@@ -32,8 +32,15 @@ export function mergePages(newest: Page, older: readonly Page[]) {
   return { rows: list, bars: [...bars.values()] };
 }
 
+/** UX-99: the machine is the group heading, so a row says "slot 1", never "GameRoomPC slot 1" on two lines. */
 export function toRows(rows: readonly Schemas['TimelineRow'][]): TimelineRowData[] {
-  return rows.map((r) => ({ key: r.key, label: r.label, group: r.machine_name }));
+  return rows.map((r) => ({
+    key: r.key,
+    label: r.label.startsWith(`${r.machine_name} `)
+      ? r.label.slice(r.machine_name.length + 1)
+      : r.label,
+    group: r.machine_name,
+  }));
 }
 
 export function toBars(

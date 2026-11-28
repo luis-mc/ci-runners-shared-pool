@@ -1,8 +1,10 @@
 // Components 86 to 91: the marketing frame of a public, signed-out site (website R4): the frame with its page gutter, the
 // hero, the feature band, a screenshot, running text from the docs, and a static doc search. No script is needed to
 // read any of them; the search box only gains a behaviour when the site's one script finds it.
-import type { ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
 import { Link } from 'react-router-dom';
+import { HScroll } from './HScroll';
 
 /** Component 86: the frame of a public page. The menu, the page and the footer share one gutter and one width. */
 export function SiteFrame({
@@ -121,7 +123,52 @@ export function Shot({
  * lists, tables, code and links. `html` is the rendered body; the caller escapes any raw HTML in the source first.
  */
 export function Prose({ html }: { html: string }) {
-  return <div className="ds-prose" dangerouslySetInnerHTML={{ __html: html }} />;
+  const root = useRef<HTMLDivElement | null>(null);
+  // UX-97: a code block, a table or a diagram that is wider than the text scrolls inside an HScroll, so the track
+  // stands under it. The element is adopted as it is; only a wrapper is added around it.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const roots: Root[] = [];
+    for (const target of Array.from(
+      el.querySelectorAll<HTMLElement>('pre, .ds-prose__table, .ds-prose__diagram'),
+    )) {
+      if (target.parentElement?.closest('.ds-hscroll__box')) continue;
+      const host = document.createElement('div');
+      target.replaceWith(host);
+      const r = createRoot(host);
+      roots.push(r);
+      r.render(
+        <HScroll label={PROSE_WORDS[proseKind(target)]}>
+          <Adopt node={target} />
+        </HScroll>,
+      );
+    }
+    return () => {
+      for (const r of roots) queueMicrotask(() => r.unmount());
+    };
+  }, [html]);
+  return (
+    <div ref={root} className="ds-prose" dangerouslySetInnerHTML={{ __html: html }} />
+  );
+}
+
+const PROSE_WORDS = { code: 'Code', table: 'Table', diagram: 'Diagram' } as const;
+function proseKind(e: HTMLElement): keyof typeof PROSE_WORDS {
+  if (e.matches('pre')) return 'code';
+  return e.matches('.ds-prose__table') ? 'table' : 'diagram';
+}
+
+/** Puts an element that already exists into the tree, as it is. */
+function Adopt({ node }: { node: HTMLElement }) {
+  const host = useRef<HTMLSpanElement | null>(null);
+  useLayoutEffect(() => {
+    const h = host.current;
+    if (!h) return;
+    h.replaceWith(node);
+    return () => undefined;
+  }, [node]);
+  return <span ref={host} />;
 }
 
 export interface DocSearchGroup {

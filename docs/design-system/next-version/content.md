@@ -928,12 +928,26 @@ The fixed words of the slot timeline (component 77, LOOK58). Every other word co
 | running, waiting for a runner, waiting for room, reserved, forecast, no runner fits, timer ran out, done, failed | The nine states: each with its glyph in the legend, on the bars and in the table. |
 | States | Name of the legend list. |
 | now {time} | The label of the now line on the axis. |
-| Back to now | Button shown when the chart is scrolled away from now; pins it again. |
+| ● Auto | The Auto button while the chart follows now (pressed). |
+| ○ Auto — paused at {time} | The Auto button after the reader scrolled; {time} is the end of what is shown. Pressing it follows now again. |
+| {time}–{time} of {n} h | The range of the chart that shows, after the track. |
 | Loading older jobs | Note while older jobs load. |
 | Showing the last 24 hours | Note when no older jobs exist. |
-| Left and Right arrows scroll. Home goes to now. End goes to the end of the forecast. | The key hint under the chart (read with the chart). |
+| Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast. | The key hint under the chart (read with the chart). |
 | Slot, Job, State, Start, End or forecast | Table heads under *Show as table*. |
 | now, about {time}, about {time} to {time} | The End or forecast cell of a running job and of a forecast. |
+
+## Scroller words
+
+The fixed words of the horizontal scroller (component 93, UX-97). The range text comes in through props.
+
+| Word | Where |
+|---|---|
+| Scroll left, Scroll right | The names of the arrows `◂` and `▸`. |
+| Scroll position: {area} | The name of the track for a screen reader. |
+| Code, Table, Diagram | The names of the scroll areas of running text. |
+| Command log lines | The name of the terminal body's scroll area. |
+| slot 1 | A slot row of the slot timeline, under the machine's heading (UX-99). |
 
 ## Ordered list words
 

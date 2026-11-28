@@ -4,6 +4,7 @@ import { NumberKeypad } from '../pickers/NumberKeypad';
 import { commitValue } from '../pickers/number-keypad-logic';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
+import { HScroll } from './HScroll';
 import { CaretInput } from './CaretInput';
 import { ChangedMark } from './Fields';
 
@@ -194,9 +195,9 @@ export function CodeBlock({ text, label }: { text: string; label: string }) {
   const [done, setDone] = useState(false);
   return (
     <div className="ds-codeblock" data-layout-group>
-      <pre className="ds-pre" aria-label={label} tabIndex={0}>
-        {text}
-      </pre>
+      <HScroll label={label}>
+        <pre className="ds-pre">{text}</pre>
+      </HScroll>
       <Button
         onPress={() => {
           void navigator.clipboard

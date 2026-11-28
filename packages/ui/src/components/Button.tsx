@@ -27,6 +27,8 @@ export interface ButtonProps {
   /** This button shows or hides the region `controls` (a disclosure button): sets aria-expanded and aria-controls. */
   expanded?: boolean | undefined;
   controls?: string | undefined;
+  /** A toggle button: sets aria-pressed (the timeline's Auto, UX-98). */
+  pressed?: boolean | undefined;
 }
 
 export function Button({
@@ -44,6 +46,7 @@ export function Button({
   describedBy,
   expanded,
   controls,
+  pressed,
 }: ButtonProps) {
   const reasonId = useId();
   const formOwner = useContext(FormOwnerContext);
@@ -63,6 +66,7 @@ export function Button({
         aria-describedby={showReason ? reasonId : describedBy}
         aria-expanded={expanded}
         aria-controls={controls}
+        aria-pressed={pressed}
         title={title}
         data-part={part}
         onClick={onPress}

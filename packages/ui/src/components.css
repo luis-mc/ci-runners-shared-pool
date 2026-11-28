@@ -963,6 +963,83 @@ body {
 .ds-state[data-state='failed'] {
   border-color: var(--ds-color-problem);
 }
+/* UX-97: a box that scrolls sideways never shows the browser's bar; HScroll draws the text track under it. */
+.ds-hscroll__box,
+.ds-pre,
+.ds-prose pre,
+.ds-prose .ds-prose__table,
+.ds-prose .ds-prose__diagram,
+.ds-terminal__body,
+.ds-timeline__scroll {
+  scrollbar-width: none;
+}
+.ds-hscroll__box::-webkit-scrollbar,
+.ds-pre::-webkit-scrollbar,
+.ds-prose pre::-webkit-scrollbar,
+.ds-prose .ds-prose__table::-webkit-scrollbar,
+.ds-prose .ds-prose__diagram::-webkit-scrollbar,
+.ds-terminal__body::-webkit-scrollbar,
+.ds-timeline__scroll::-webkit-scrollbar {
+  display: none;
+}
+.ds-hscroll {
+  display: grid;
+  gap: var(--ds-space-1);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.ds-hscroll__box {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.ds-hscroll__box > .ds-pre,
+.ds-hscroll__box > .ds-prose pre,
+.ds-hscroll__box > pre,
+.ds-hscroll__box > .ds-prose__table,
+.ds-hscroll__box > .ds-prose__diagram {
+  overflow: visible;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  box-sizing: border-box;
+}
+.ds-hscroll__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: center;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+.ds-hscroll__arrow {
+  min-block-size: var(--ds-target-min);
+  min-inline-size: var(--ds-target-min);
+  padding: 0;
+  font: inherit;
+  color: var(--ds-color-text);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.ds-hscroll__arrow:disabled {
+  color: var(--ds-color-text-muted);
+  cursor: default;
+}
+.ds-hscroll__track {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--ds-target-min);
+  white-space: pre;
+  color: var(--ds-color-text);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.ds-hscroll__range {
+  white-space: nowrap;
+}
 .ds-pre {
   margin: 0;
   max-inline-size: 100%;
