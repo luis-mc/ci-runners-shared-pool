@@ -78,6 +78,8 @@ type Status struct {
 	// ServiceStarted is when this process started; ServerTime is the clock now.
 	ServiceStarted time.Time
 	ServerTime     time.Time
+	// NoAnswerSince is set while the drain waits on a machine that does not answer it (CRSP409).
+	NoAnswerSince time.Time
 }
 
 // Attempt is one update or restart from the yes to its end. Its id tells a page
@@ -97,6 +99,12 @@ type Drainer interface {
 	DrainTimeoutMinutes(ctx context.Context) int
 	// CancelDrain ends a drain and lets the machine take jobs again.
 	CancelDrain(ctx context.Context, actor string) error
+}
+
+// DrainWatcher is an optional part of a Drainer: since when the machine has not
+// answered the drain; zero while it answers (CRSP409).
+type DrainWatcher interface {
+	NoAnswerSince(ctx context.Context) time.Time
 }
 
 // NeedsConfirmation is returned for a request without confirmed=true (R5.16).
@@ -316,6 +324,9 @@ func (m *Manager) Status(ctx context.Context) Status {
 			st.RunningJobs = jobs
 		}
 		st.DrainTimeoutMinutes = m.o.Drainer.DrainTimeoutMinutes(ctx)
+		if w, ok := m.o.Drainer.(DrainWatcher); ok && st.State == StateWaitingForJobs {
+			st.NoAnswerSince = w.NoAnswerSince(ctx)
+		}
 	}
 	return st
 }

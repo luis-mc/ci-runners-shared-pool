@@ -4568,6 +4568,25 @@ paths:
                 $ref: '#/components/schemas/UpdateStatus'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/update/cancel:
+    post:
+      operationId: cancelUpdate
+      tags: [update]
+      summary: Cancel the update while it waits for jobs or downloads
+      description: >-
+        CRSP409. Nothing has been installed yet: the drain ends, the machine takes jobs again and the
+        version on offer stays. From installing on it answers 409. No running job is stopped.
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      responses:
+        '200':
+          description: The update status after the cancel.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateStatus'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/update/status:
     get:
       operationId: getLifecycleStatus
@@ -12424,6 +12443,44 @@ components:
             kind:
               type: string
               enum: [manual, automatic]
+        progress:
+          $ref: '#/components/schemas/UpdateProgress'
+    UpdateProgress:
+      type: object
+      description: >-
+        The update that runs now, as the update engine sees it (CRSP409): its true stage, the
+        version it goes from and to, and what it waits on. Absent when no update runs. While it is
+        present, state follows the engine: waiting while the drain waits, downloading while it downloads.
+      required: [stage, from, to, since, jobs, cancellable]
+      properties:
+        stage:
+          type: string
+          enum: [waiting_for_jobs, downloading, installing, restarting]
+        from:
+          type: string
+          example: 0.1.32
+        to:
+          type: string
+          example: 0.1.34
+        since:
+          type: string
+          format: date-time
+          description: When this stage began.
+        percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: downloading only, when the size is known.
+        jobs:
+          type: integer
+          description: waiting_for_jobs only, the running jobs it waits for.
+        no_answer_since:
+          type: string
+          format: date-time
+          description: waiting_for_jobs only. The machine has not answered the drain since then; crsp asks again every 30 seconds.
+        cancellable:
+          type: boolean
+          description: Cancel still works (while it waits or downloads); POST /api/v1/update/cancel.
     UpdateWindow:
       type: object
       description: A daily install window, in UTC.
@@ -12592,6 +12649,10 @@ components:
           type: string
           format: date-time
           description: The service's clock now, so a page can say how long a restart took without its own clock.
+        no_answer_since:
+          type: string
+          format: date-time
+          description: waiting_for_jobs only. The machine has not answered the drain since then; crsp asks again every 30 seconds (CRSP409).
       example:
         current_version: 1.4.0
         latest_version: 1.5.0

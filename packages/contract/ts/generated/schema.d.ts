@@ -2998,6 +2998,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/update/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel the update while it waits for jobs or downloads
+         * @description CRSP409. Nothing has been installed yet: the drain ends, the machine takes jobs again and the version on offer stays. From installing on it answers 409. No running job is stopped.
+         */
+        post: operations["cancelUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/update/status": {
         parameters: {
             query?: never;
@@ -7666,6 +7686,32 @@ export interface components {
                 /** @enum {string} */
                 kind: "manual" | "automatic";
             } | null;
+            progress?: components["schemas"]["UpdateProgress"];
+        };
+        /** @description The update that runs now, as the update engine sees it (CRSP409): its true stage, the version it goes from and to, and what it waits on. Absent when no update runs. While it is present, state follows the engine: waiting while the drain waits, downloading while it downloads. */
+        UpdateProgress: {
+            /** @enum {string} */
+            stage: "waiting_for_jobs" | "downloading" | "installing" | "restarting";
+            /** @example 0.1.32 */
+            from: string;
+            /** @example 0.1.34 */
+            to: string;
+            /**
+             * Format: date-time
+             * @description When this stage began.
+             */
+            since: string;
+            /** @description downloading only, when the size is known. */
+            percent?: number;
+            /** @description waiting_for_jobs only, the running jobs it waits for. */
+            jobs: number;
+            /**
+             * Format: date-time
+             * @description waiting_for_jobs only. The machine has not answered the drain since then; crsp asks again every 30 seconds.
+             */
+            no_answer_since?: string;
+            /** @description Cancel still works (while it waits or downloads); POST /api/v1/update/cancel. */
+            cancellable: boolean;
         };
         /** @description A daily install window, in UTC. */
         UpdateWindow: {
@@ -7776,6 +7822,11 @@ export interface components {
              * @description The service's clock now, so a page can say how long a restart took without its own clock.
              */
             server_time?: string;
+            /**
+             * Format: date-time
+             * @description waiting_for_jobs only. The machine has not answered the drain since then; crsp asks again every 30 seconds (CRSP409).
+             */
+            no_answer_since?: string;
         };
         /** @description One update or restart, from the yes to its end. Its id tells a page which outcome is its own (CRSP205). */
         UpdateAttempt: {
@@ -13788,6 +13839,27 @@ export interface operations {
         responses: {
             /** @description Draining or installing. */
             202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateStatus"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cancelUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The update status after the cancel. */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
