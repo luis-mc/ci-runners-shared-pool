@@ -61,6 +61,7 @@ var operationCommands = map[string]string{
 	"getUpdateStatus":            "update status",
 	"checkForUpdate":             "update check",
 	"applyUpdate":                "update apply",
+	"cancelUpdate":               "update cancel",
 	"restartService":             "restart",
 	"getPublicRepositories":      "settings public-repositories",
 	"exportConfigFile":           "config export",

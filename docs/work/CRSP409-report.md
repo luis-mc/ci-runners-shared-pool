@@ -1,6 +1,6 @@
 # CRSP409 report
 
-Status: in progress. Branch CRSP409-update-drain from origin/main.
+Status: built; gate green before push. Branch CRSP409-update-drain from origin/main.
 
 ## Diagnosis (evidence, read only)
 
@@ -26,4 +26,12 @@ Status: in progress. Branch CRSP409-update-drain from origin/main.
 3. update: the lifecycle status carries the engine's live progress (stage, from, to, percent, jobs, no answer since, cancellable) and a cancel call; the state is the engine's when they differ.
 4. console: the Updates card shows the stage, "Updating a → b", what it waits on, and Cancel.
 
-## Owner's safe path for this PC (filled at the end)
+## Owner's safe path for this PC (0.1.32 to 0.1.34; the owner does it, no agent did)
+
+Evidence: the change ch_7nhwsiv3jodxgdho waits with waiting_for [] and running_jobs [], slots_used 0, and the session is live (last_seen and the load sample move). In v0.1.32 a Drain goes out again on only two paths: a reconnect of the agent (`link.go` OpenChange then `sendDrain`) and the decision Wait longer (`DecideChange` WaitLonger then `sendDrain`, accepted while the change waits or needs you). Any DrainStatus answer with no job runs the change. No path cuts a job: the agent's `Gate.HoldRunners` checks idle and holds in one step (R5.32).
+
+1. Safest, no restart: choose **Wait longer** (5 minutes is enough) on the pending change of GameRoomPC. The console's machine page offers it once the drain timeout has passed (default 60 minutes, so from about 22:38:42 UTC on 28 Nov). Before that, the same decision is `POST /api/v1/machines/m_p7fsaimerpsrmxzv/changes/ch_7nhwsiv3jodxgdho` with `{"decision":"wait_longer","wait_minutes":5}` as an admin. It sends the Drain again on the live session; with no job the agent answers idle and the update installs and restarts by itself. Check: `crsp update status --json` leaves waiting_for_jobs, and `crsp version` says 0.1.34 after the restart.
+2. If it still waits a minute later: **Cancel** the update (tray or Settings > Updates; v0.1.32 cancels while it waits for jobs), then **Update** again. A new change sends a new Drain; the release is already downloaded, so it goes on at once.
+3. Last resort: run the 0.1.34 Controller MSI by hand while no job runs (slots_used 0). It stops and starts the service itself.
+
+Not advised: restarting the service only so the agent reconnects. It would re-send the Drain, but it is a restart while an update is open. The fix of this branch is not in 0.1.34; it ships with RELEASE-78.

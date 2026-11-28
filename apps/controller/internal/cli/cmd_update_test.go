@@ -79,3 +79,17 @@ func TestUpdateAutoTogglesTheSetting(t *testing.T) {
 		t.Fatalf("%d", code)
 	}
 }
+
+// CRSP409: crsp update cancel ends an update that waits; installing is refused with the reason.
+func TestUpdateCancel(t *testing.T) {
+	f := newFixture(t)
+	f.reply("POST /api/v1/update/cancel", 200, updateJSON(true))
+	if code, _, e := f.run("update", "cancel"); code != 0 || !f.called("POST /api/v1/update/cancel") {
+		t.Fatalf("%d %v %q", code, f.calls, e)
+	}
+	g := newFixture(t)
+	g.reply("POST /api/v1/update/cancel", 409, map[string]any{"error": map[string]any{"code": "conflict", "message": "The update is installing now and cannot be cancelled. It finishes by itself."}})
+	if code, _, e := g.run("update", "cancel"); code == 0 || !strings.Contains(e, "cannot be cancelled") {
+		t.Fatalf("installing: %d %q", code, e)
+	}
+}
