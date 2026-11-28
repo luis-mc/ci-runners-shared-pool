@@ -100,7 +100,7 @@ func TestProblemClearsWhenTheServiceRuns(t *testing.T) {
 	})
 }
 
-// R5.178: the controller's own agent carries no Runners, only a Healer; the
+// R5.182: the controller's own agent carries no Runners, only a Healer; the
 // heal still runs at start, so a runner service that stopped at boot starts again.
 func TestAgentHealsWithAHealerAndNoRunners(t *testing.T) {
 	c := startController(t)

@@ -9,7 +9,7 @@ import (
 
 // A runner service that stops, as at a boot that came before crsp could give
 // the runner group its right to list the runners folder, is started again by
-// the heal pass (runners R5.178). A service that keeps failing is not tried on
+// the heal pass (runners R5.182). A service that keeps failing is not tried on
 // every pass: the wait grows from one pass to an hour, and one success starts
 // over.
 

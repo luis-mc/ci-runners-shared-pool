@@ -68,7 +68,7 @@ type Config struct {
 	// nil answers each with a failure that says the agent has no backend.
 	Runners runners.Agent
 	// Healer is the heal step for the runner services of this machine
-	// (runners R5.89, R5.178). Nil takes Runners when it can heal. The
+	// (runners R5.89, R5.182). Nil takes Runners when it can heal. The
 	// controller's own agent sets it: it carries no Runners, because the
 	// controller runs its own machine's runner commands itself.
 	Healer backend.ServiceHealer

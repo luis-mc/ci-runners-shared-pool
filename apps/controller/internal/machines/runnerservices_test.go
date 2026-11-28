@@ -36,7 +36,7 @@ func TestRunnerServiceProblemShowsAndClears(t *testing.T) {
 	}
 }
 
-// R5.178 (runners): a service the agent started again after it stopped is
+// R5.182 (runners): a service the agent started again after it stopped is
 // recorded in the audit log and shown as running; one it could not start is
 // recorded once, not on every pass.
 func TestRunnerServiceRestartAndFailureAreAudited(t *testing.T) {

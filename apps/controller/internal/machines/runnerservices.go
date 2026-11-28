@@ -39,7 +39,7 @@ func (s *Service) HandleRunnerServices(machineID string, rs []*agentv1.RunnerSer
 		})
 	}
 	// A service that runs with a Problem is the one-time note of a restart; the
-	// stored copy shows it as running with no problem (R5.178).
+	// stored copy shows it as running with no problem (R5.182).
 	var restarted, failed []RunnerService
 	for i, r := range next {
 		switch {
@@ -85,7 +85,7 @@ func (v View) RunnerProblems() []RunnerService {
 // auditRunnerServices records a runner service the agent started again after
 // it stopped, and one that stopped and could not be started (a failure is
 // recorded when it first appears or its reason changes), so the owner can see
-// what crsp did on their machine (runners R5.178).
+// what crsp did on their machine (runners R5.182).
 func (s *Service) auditRunnerServices(machineID string, old, restarted, failed []RunnerService) {
 	if s.o.Repo == nil {
 		return

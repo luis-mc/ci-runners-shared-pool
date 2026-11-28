@@ -258,7 +258,7 @@ func TestHealGivesTheListRightBeforeStart(t *testing.T) {
 
 const restartedNote = "started again after it stopped"
 
-// R5.178: a service that stopped (a boot before crsp gave the runner group its
+// R5.182: a service that stopped (a boot before crsp gave the runner group its
 // list right) is started again, with the reason it gave.
 func TestHealStartsStoppedServiceAndSaysWhy(t *testing.T) {
 	why := "An error occurred: Permission to read the directory contents is required"
@@ -277,7 +277,7 @@ func TestHealStartsStoppedServiceAndSaysWhy(t *testing.T) {
 	}
 }
 
-// R5.178: a service that keeps failing is tried again after a wait that
+// R5.182: a service that keeps failing is tried again after a wait that
 // doubles, from one pass to an hour, and the wait answers with the last reason.
 func TestHealBacksOffAFailingService(t *testing.T) {
 	r, sc, _ := stoppedRig(t, func(_ int, c sys.Command) sys.Result {
