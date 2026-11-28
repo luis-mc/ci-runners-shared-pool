@@ -146,6 +146,21 @@ export interface UpdateFailure {
   retryAt: string;
 }
 
+/** The update that runs now, as the update engine reports it (CRSP409). Times are already formatted. */
+export interface UpdateProgressView {
+  stage: 'waiting_for_jobs' | 'downloading' | 'installing' | 'restarting';
+  from: string;
+  to: string;
+  /** downloading only, when the size is known. */
+  percent?: number | undefined;
+  /** waiting_for_jobs only: the running jobs it waits for. */
+  jobs: number;
+  /** waiting_for_jobs only: the machine has not answered the drain since then. */
+  noAnswerSince?: string | undefined;
+  /** Cancel still works (while it waits or downloads). */
+  cancellable: boolean;
+}
+
 export interface UpdatesCardProps {
   policy: UpdatePolicy;
   window?: { start: string; end: string } | null | undefined;
@@ -175,6 +190,55 @@ export interface UpdatesCardProps {
   onInstall?: (() => void) | undefined;
   /** The owner-facing note of the offered version, from the signed manifest. Nothing is drawn without one. */
   notes?: string | null | undefined;
+  /** The update that runs now (CRSP409): its true stage, from and to, what it waits on, Cancel. */
+  progress?: UpdateProgressView | undefined;
+  onCancel?: (() => void) | undefined;
+  /** The Cancel request is open. */
+  cancelling?: boolean | undefined;
+}
+
+/** The running update in the pane: stage, from and to, what it waits on, a bar only when it says something, Cancel. */
+function UpdateProgressBlock(p: {
+  progress: UpdateProgressView;
+  onCancel?: (() => void) | undefined;
+  cancelling?: boolean | undefined;
+}) {
+  const g = p.progress;
+  const word =
+    g.stage === 'downloading' && g.percent !== undefined
+      ? lw('progress.downloading_pct', { percent: g.percent })
+      : lw(`progress.${g.stage}`);
+  const waits =
+    g.stage !== 'waiting_for_jobs'
+      ? null
+      : g.noAnswerSince
+        ? lw('progress.no_answer', { time: g.noAnswerSince })
+        : g.jobs === 1
+          ? lw('progress.jobs_one')
+          : g.jobs > 1
+            ? lw('progress.jobs_many', { n: g.jobs })
+            : lw('progress.no_jobs');
+  return (
+    <Stack gap="tight">
+      <Status kind={g.stage === 'waiting_for_jobs' ? 'waiting' : 'running'} word={word} />
+      <Text>{lw('progress.from_to', { from: g.from, to: g.to })}</Text>
+      {waits ? <Text>{waits}</Text> : null}
+      {g.stage === 'downloading' && g.percent !== undefined ? (
+        <Progress label={word} value={g.percent} max={100} />
+      ) : g.stage === 'installing' ? (
+        <Progress label={word} />
+      ) : null}
+      {g.cancellable && p.onCancel ? (
+        <Button
+          onPress={p.onCancel}
+          busy={p.cancelling === true}
+          busyLabel={lw('progress.cancelling')}
+        >
+          {lw('progress.cancel')}
+        </Button>
+      ) : null}
+    </Stack>
+  );
 }
 
 const RUNNING_STEPS: readonly UpdateState[] = [
@@ -329,6 +393,12 @@ export function UpdatesCard(p: UpdatesCardProps) {
         <Stack>
           {p.restarting ? (
             <Status kind="waiting" word={lw('state.restarting')} />
+          ) : p.progress ? (
+            <UpdateProgressBlock
+              progress={p.progress}
+              onCancel={p.onCancel}
+              cancelling={p.cancelling}
+            />
           ) : (
             <>
               <Status kind={STATE_KIND[p.state] ?? 'off'} word={lw(`state.${p.state}`)} />
