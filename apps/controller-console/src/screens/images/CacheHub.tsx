@@ -8,7 +8,9 @@ import {
   Empty,
   Facts,
   Message,
+  LevelBar,
   Meter,
+  MeterList,
   NumberField,
   Section,
   Stack,
@@ -102,12 +104,17 @@ function HubView({ hub, reload }: { hub: Hub; reload: () => void }) {
           <StatGrid>
             <StatTile
               label="Hit rate"
+              tone="ok"
               value={rate}
               unit={rate === undefined ? undefined : '%'}
             />
-            <StatTile label="Served" value={formatSize(hub.served_bytes)} />
+            <StatTile label="Served" tone="info" value={formatSize(hub.served_bytes)} />
             <StatTile label="Used" value={formatSize(used)} unit={`of ${budgetText}`} />
-            <StatTile label="Warm machines" value={formatNumber(hub.warm_machines)} />
+            <StatTile
+              label="Warm machines"
+              tone="ok"
+              value={formatNumber(hub.warm_machines)}
+            />
           </StatGrid>
         </Stack>
       </Section>
@@ -116,12 +123,14 @@ function HubView({ hub, reload }: { hub: Hub; reload: () => void }) {
         hint="All caches share this space. When it is full, the least recently used entries go first."
       >
         <Stack>
-          <Meter
-            label="Cache budget"
-            value={used}
-            max={budget}
-            text={`${formatSize(used)} of ${budgetText} used`}
-          />
+          <MeterList>
+            <LevelBar
+              label="Cache budget"
+              value={used}
+              max={budget}
+              text={`${formatSize(used)} of ${budgetText} used`}
+            />
+          </MeterList>
           {admin ? (
             <NumberField
               label="Budget"

@@ -55,6 +55,7 @@ export function Insights() {
               <StatGrid>
                 <StatTile
                   label="Waiting now"
+                  tone="warn"
                   {...(queued === undefined ? {} : { value: String(queued) })}
                   unit={queued === 1 ? 'job' : 'jobs'}
                   to="/pool/jobs?state=queued"
@@ -62,6 +63,7 @@ export function Insights() {
                 />
                 <StatTile
                   label="Wait slow end (p90)"
+                  tone="time"
                   {...(last.waitP90 === undefined
                     ? {}
                     : { value: formatDuration(Math.round(last.waitP90)) })}
@@ -73,6 +75,7 @@ export function Insights() {
                 />
                 <StatTile
                   label="Jobs that passed"
+                  tone="ok"
                   {...(rate === undefined ? {} : { value: `${Math.round(rate)}%` })}
                   {...(pass ? { change: pass.change, changeText: pass.text } : {})}
                   trend={last.passSeries}
@@ -82,6 +85,7 @@ export function Insights() {
                 />
                 <StatTile
                   label="Pool busy"
+                  tone="info"
                   {...(pool
                     ? {
                         value: `${Math.round((pool.used / pool.slots) * 100)}%`,

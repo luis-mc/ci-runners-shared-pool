@@ -443,11 +443,14 @@ The words of Settings, Appearance (UX-60).
 |---|---|
 | Choice label | Theme |
 | Choice help | The colours of the console. The choice is saved at once. |
-| Theme choices | Phosphor, Tokyo Night, Catppuccin, Gruvbox, Solarized, Nord, Terminal Green, Terminal Amber, Terminal Ice |
+| Theme choices | Phosphor, Tokyo Night, Catppuccin, Gruvbox, Solarized, Nord, Terminal Green, Terminal Amber, Terminal Ice, Terminal btop, Terminal Dracula, Terminal Mocha |
 | Graphs label | Graphs |
-| Graphs help | How the Terminal themes draw charts; bars keep their blocks. The choice is saved at once. |
+| Graphs help | How charts are drawn in every theme; bars keep their blocks. The choice is saved at once. |
 | Graphs choices | Blocks, Dots |
-| Theme names | Phosphor, Tokyo Night, Catppuccin, Gruvbox, Solarized, Nord, Terminal Green, Terminal Amber, Terminal Ice |
+| Text size label | Text size |
+| Text size help | How big the text is, in percent of the standard size. The choice is saved at once. |
+| Text size choices | 80%, 90%, 100%, 110%, 120%, 130% |
+| Theme names | Phosphor, Tokyo Night, Catppuccin, Gruvbox, Solarized, Nord, Terminal Green, Terminal Amber, Terminal Ice, Terminal btop, Terminal Dracula, Terminal Mocha |
 | Mode label | Mode |
 | Mode help | System follows your device. The choice is saved at once. |
 | Mode choices | System, Dark, Light |
@@ -1696,9 +1699,15 @@ The top menu, in this order: Overview, Setup, Pool, Doctor, Analytics, Settings,
 | A job at risk | Needs you (a word, a glyph and a colour, UX-58) |
 | Needs you, no runner has its labels | {job} will not start by itself. Add a runner with its labels, or change the labels of the job. |
 | Needs you, its machine does not take jobs | {job} waits on a machine that is not taking jobs. Let the machine take jobs again, or add a runner on another machine. |
-| Queue Analysis, filter | All {n}, Waiting for room, No runner fits |
+| Queue Analysis, filter | All {n}, Waiting for room {n}, Reserved {n}, No runner fits {n} (each count is real) |
 | Queue Analysis, panes | Queue, in start order; Where running jobs are going |
-| Queue Analysis, an entry | {place}. {job} {repository} #{run}; the wait words; Plan: {machine} · {runner}.; Label {labels}. |
+| Queue Analysis, table | One row per waiting job, columns Job ({place}. {job}), Repository (the name without its owner; the full name and the run are its hover text), Why it waits, Labels, Waiting. At phone width a row is two lines (job and status, then repository and waiting time) and Labels are left out. The row opens by click or Enter; there is no Details button |
+| Queue Analysis, why it waits | One word: Waiting for room (a runner that fits exists and is busy), Reserved, No runner fits, Machine not taking jobs |
+| Queue Analysis, same reason | Once above the table: {n} job asks for the label {labels}, which no runner has. Check the repository's runs-on variable. (more than one: {n} jobs ask for ...); link Open Setup > Pool setup |
+| Queue Analysis, Waiting | How long it has waited: 4 h 10 min, 4 d 2 h; not known |
+| Queue Analysis, opened row | The wait words, Starts about {time} or Start not known, Plan: {machine} · {runner}. or No machine yet., the labels, link Open {job} in Pool > Jobs, button Open on GitHub |
+| Wait words, no runner has its labels | No runner has the label {label}. Check the repository's runs-on variable. (labels: No runner has the labels {a}, {b}. ...) |
+| Pool > Overview, Routing labels in use | The labels and their jobs show at once; the last column says checking until the runner list is read, then the runners, or none yet; not read when the list failed |
 | Pool > Live, panes | Jobs over time (Each row is a slot of a machine. Scroll left for the past 24 hours, right for the forecast.), Machines |
 | Pool > Live, empty | No job runs or waits. Jobs show here as they come. |
 | Pool > Machines, note | This page shows what runs where. To change a machine, its pool size or its load budget, go to Setup > Machines. |
@@ -2088,7 +2097,7 @@ The rows the console writes into the Terminal and the phases of the weighted bar
 | Group actions | Repair; Repair {n}; Turn off; Turn off {n}; Turn on; Turn on {n} |
 | Locked reasons | Tick at least one repository.; You need admin rights on this repository in GitHub.; Public repositories are off. Turn them on in Settings first. |
 | Health tiles | Machines; Runners; GitHub App; Repositories; {n} online; {n} ready; Installed; {n} of {m} use the pool; {n} needs you; all well; webhooks delivering |
-| Change wizard | Turn on the pool; Turn off the pool; Repair the pool; These will start using the pool; These will stop using the pool; These will be repaired; Their runners are removed and their settings are kept.; The missing variable is written again.; Nothing to repair: the variables are already right.; Technical steps ({n}); Turning on; Turning off; Repairing; using the pool; not using the pool; Back to the repositories; No repository was chosen. Go back to Pool setup and tick the repositories first. |
+| Change wizard | Turn on the pool; Turn off the pool; Repair the pool; These will start using the pool; These will stop using the pool; These will be repaired; Their runners are removed and their settings are kept.; The missing variable is written again.; Nothing to repair: the variables are already right.; Technical steps ({n}); Turning on; Turning off; Repairing; Adjust the pool runners for {repo}; Check the variables of {repo}; using the pool; not using the pool; Back to the repositories; No repository was chosen. Go back to Pool setup and tick the repositories first. |
 ## Runners filter words (CRSP339, the owner's pick of option 3)
 
 The filter bar of Setup > Runners. One row: search, Filters, the selection words. A wide screen opens the four joined-choice rows in the page; a phone opens a bottom sheet.
@@ -2208,3 +2217,39 @@ The Import agent installers wizard (Settings, Updates) and its entry point. Buil
 | The agent installers are stored. | Done after reload. |
 | Version, Installers stored | The facts of Done. |
 | Open Updates | The action of Done. |
+
+## Pool name words
+
+The words of the first-run step that names the pool and of the wizard that renames it (web-console R5.178, runners R5.178 to R5.181, CRSP400). The pool name is the runner label every crsp runner carries.
+
+| Word | Where and meaning |
+|---|---|
+| Name the pool | The first-run step and the wizard name at the first setup. Primary on Review: Name the pool. Busy word: Saving. |
+| Rename the pool | The wizard name, the Setup, Summary button and the page title. Primary on Review: Rename the pool. Busy word: Renaming. |
+| Name, Review, Saving, Renaming, Done | The steps of the two wizards (Saving for the first setup, Renaming for a rename). |
+| Pool name | The text field and the Setup, Summary section title. Help: Small letters, digits and hyphens, starting with crsp-, like crsp-home. |
+| The pool name is the runner label every crsp runner carries. crsp writes it into each repository's CRSP_RUNS_ON variables. | First line of the Name step. |
+| Give the pool a name. | Mistake: the field is empty. |
+| A pool name has at most 40 characters. | Mistake: the name is too long. |
+| A pool name starts with crsp- and then small letters, digits and hyphens, like crsp-home. | Mistake: the name is not a label crsp can use. |
+| The pool is called {name} already. | Mistake: the new name is the one in force. |
+| The service sets the pool name with CRSP_POOL_NAME, which wins over this page. Remove that value from the service, then name the pool here. | Needs-you message when the environment value sets the name. Next is disabled and says: The service sets the name. |
+| The pool will be called {name}. Nothing carries the label yet. | Review of the first setup. |
+| Old name, New name, Runners, Repositories, Scale set | The facts of Review. The scale set line: started again under the new name. |
+| A job queued with {old} still finds a runner until the last step takes that label off. Runners made for one job get the new label when they are made. | Note on Review of a rename. |
+| Add the label {new} to runner {name} (it keeps {old} for now) | A technical step: the runner gets the new label first. |
+| Store the new name {new}; new runners and the console use it from here | A technical step. |
+| Write the CRSP_RUNS_ON variables of {repository} with {new} | A technical step for each repository that uses the pool. |
+| Remove the label {old} from runner {name} | A technical step after the variables are written. |
+| Start the scale set again under the name {new} | A technical step when scale-set demand is on. |
+| Finish: a job queued with {old} no longer finds a runner | The last technical step. |
+| Renaming {n} of {N}: {step} | The live line of the work step. Stop is offered. |
+| Paused. The page closed while the rename ran. Run it again to go on where it ended. | Paused message. |
+| Stopped. {n} steps were done and {m} are left. Jobs queued with {old} still find a runner. Run again goes on where it ended. | Stopped message (one step: step was, is). |
+| {n} steps failed. {reason} {done} done, {left} left. Run again repeats the failed step and goes on. | Failed message (one step: step). |
+| Run again | The primary of a stopped or failed rename. |
+| The pool is called {name}. | Done and Done after reload. |
+| Open Setup | The action of Done. |
+| The pool was not named. {reason} Try again. | Failed before a rename was made. |
+| Reading the pool name | The wait line while the wizard reads the controller. |
+| Pool name, Rename | The facts of the Setup, Summary section. The value of Name is the pool name; Rename holds the button. |

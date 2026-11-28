@@ -121,9 +121,12 @@ describe('Colour themes (UX-60)', () => {
       'terminal-green',
       'terminal-amber',
       'terminal-ice',
+      'terminal-btop',
+      'terminal-dracula',
+      'terminal-mocha',
     ]);
-    // Every card, the three Terminal ones too, shows a dark and a light sample (CRSP371).
-    expect(group.querySelectorAll('.ds-theme-preview')).toHaveLength(18);
+    // Every card, the six Terminal ones too, shows a dark and a light sample (CRSP371).
+    expect(group.querySelectorAll('.ds-theme-preview')).toHaveLength(24);
     expect(within(group).getByRole('img', { name: 'Nord, light' })).toBeTruthy();
     const amberLight = within(group).getByRole('img', { name: 'Terminal Amber, light' });
     expect(amberLight.getAttribute('data-pal')).toBe('amber');
@@ -173,21 +176,71 @@ describe('Colour themes (UX-60)', () => {
     ).toBe(true);
   });
 
-  it('offers the graph style as its own setting for Terminal only and keeps it in this browser', async () => {
+  it('offers the graph style as its own setting in every theme and keeps it in this browser (CRSP398)', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-graphs');
     renderApp(signedIn(), '/settings/appearance');
     await screen.findByRole('group', { name: 'Theme' });
-    expect(screen.queryByRole('group', { name: 'Graphs' })).toBeNull();
-    fireEvent.click(screen.getByRole('radio', { name: /^Terminal Green/ }));
+    // A colour theme shows it, and Blocks is the default.
     const graphs = screen.getByRole('group', { name: 'Graphs' });
+    expect(
+      within(graphs).getByRole<HTMLInputElement>('radio', { name: /^Blocks/ }).checked,
+    ).toBe(true);
+    expect(screen.queryByText(/Terminal themes/)).toBeNull();
     fireEvent.click(within(graphs).getByRole('radio', { name: /^Dots/ }));
     expect(document.documentElement.getAttribute('data-graphs')).toBe('dotted');
     expect(window.localStorage.getItem('crsp.theme-graphs')).toBe('dotted');
-    fireEvent.click(within(graphs).getByRole('radio', { name: /^Blocks/ }));
-    expect(document.documentElement.hasAttribute('data-graphs')).toBe(false);
+    // The choice stays when the theme changes, to a Terminal theme and to another colour theme.
+    fireEvent.click(screen.getByRole('radio', { name: /^Terminal Mocha/ }));
+    expect(screen.getByRole('group', { name: 'Graphs' })).toBeTruthy();
+    expect(document.documentElement.getAttribute('data-graphs')).toBe('dotted');
     fireEvent.click(screen.getByRole('radio', { name: /^Nord/ }));
-    expect(screen.queryByRole('group', { name: 'Graphs' })).toBeNull();
+    expect(document.documentElement.getAttribute('data-graphs')).toBe('dotted');
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Graphs' })).getByRole('radio', {
+        name: /^Blocks/,
+      }),
+    );
+    expect(document.documentElement.hasAttribute('data-graphs')).toBe(false);
+  });
+
+  it('applies the new Terminal palettes at once: btop, Dracula and Mocha (CRSP397)', async () => {
+    window.localStorage.clear();
+    document.documentElement.removeAttribute('data-pal');
+    renderApp(signedIn(), '/settings/appearance');
+    for (const [name, pal] of [
+      ['btop', 'btop'],
+      ['Dracula', 'dracula'],
+      ['Mocha', 'mocha'],
+    ] as const) {
+      fireEvent.click(
+        await screen.findByRole('radio', { name: new RegExp(`^Terminal ${name}`) }),
+      );
+      expect(document.documentElement.getAttribute('data-theme-name')).toBe('terminal');
+      expect(document.documentElement.getAttribute('data-pal')).toBe(pal);
+      expect(window.localStorage.getItem('crsp.theme-palette')).toBe(pal);
+    }
+  });
+
+  it('offers the text size in six steps, applies it at once and keeps it in this browser (CRSP399)', async () => {
+    window.localStorage.clear();
+    document.documentElement.removeAttribute('data-text-size');
+    renderApp(signedIn(), '/settings/appearance');
+    const size = await screen.findByRole('group', { name: 'Text size' });
+    expect(
+      within(size)
+        .getAllByRole('radio')
+        .map((r) => r.parentElement?.textContent),
+    ).toEqual(['80%', '90%', '100%', '110%', '120%', '130%']);
+    expect(
+      within(size).getByRole<HTMLInputElement>('radio', { name: /^100%/ }).checked,
+    ).toBe(true);
+    fireEvent.click(within(size).getByRole('radio', { name: /^130%/ }));
+    expect(document.documentElement.getAttribute('data-text-size')).toBe('130');
+    expect(window.localStorage.getItem('crsp.text-size')).toBe('130');
+    fireEvent.click(within(size).getByRole('radio', { name: /^100%/ }));
+    expect(document.documentElement.hasAttribute('data-text-size')).toBe(false);
+    expect(window.localStorage.getItem('crsp.text-size')).toBe('100');
   });
 
   it('picks a theme, applies it at once and keeps it in this browser', async () => {

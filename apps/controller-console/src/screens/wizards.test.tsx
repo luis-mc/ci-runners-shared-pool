@@ -678,6 +678,121 @@ const installersDriver: WizardDriver = {
   },
 };
 
+// ---------------------------------------------------------------------------------------------------- Rename the pool
+const rnStep = (id: string, text: string, state = 'pending', error?: string) => ({
+  id,
+  kind: id.split(':')[0] ?? id,
+  text,
+  state,
+  ...(error ? { error } : {}),
+});
+const RN_A = 'Add the label crsp-lab to runner box-1';
+const RN_S = 'Store the new name crsp-lab';
+const rnJob = (state: string, steps: ReturnType<typeof rnStep>[]) => ({
+  id: 'pr1',
+  old: 'crsp-home',
+  new: 'crsp-lab',
+  state,
+  steps,
+  counts: { runners: 1, registered: 1, ephemeral: 0, repositories: 2, scale_set: false },
+  created_at: '2026-11-28T10:00:00Z',
+  updated_at: '2026-11-28T10:00:00Z',
+});
+const rnPlanned = () =>
+  rnJob('planned', [rnStep('add_label:r1', RN_A), rnStep('store_name', RN_S)]);
+const rnApplying = () =>
+  rnJob('applying', [
+    rnStep('add_label:r1', RN_A, 'running'),
+    rnStep('store_name', RN_S),
+  ]);
+
+const renameDriver: WizardDriver = {
+  id: 'rename-the-pool',
+  async open(state) {
+    const api = signedIn().on('GET', '/api/v1/pool/name', {
+      name: 'crsp-home',
+      source: 'stored',
+      env_override: false,
+    });
+    let stopAsked = false;
+    let path = '/setup/pool/rename';
+    if (state === 'loading') api.on('GET', '/api/v1/pool/name', never);
+    if (state === 'planning') api.on('POST', '/api/v1/pool/renames', never);
+    else api.on('POST', '/api/v1/pool/renames', rnPlanned());
+    api.on('POST', '/api/v1/pool/renames/:id/apply', rnApplying());
+    api.on('POST', '/api/v1/pool/renames/:id/stop', () => {
+      stopAsked = true;
+      return rnApplying();
+    });
+    const after = (st: string, steps: ReturnType<typeof rnStep>[]) =>
+      api.on('GET', '/api/v1/pool/renames/:id', () => rnJob(st, steps));
+    if (state === 'paused') {
+      path += '?rename=pr1';
+      after('applying', rnApplying().steps);
+    } else if (state === 'done-after-reload') {
+      path += '?rename=pr1';
+      after('done', [rnStep('store_name', RN_S, 'done')]);
+    } else if (state === 'failed') {
+      after('failed', [
+        rnStep('add_label:r1', RN_A, 'done'),
+        rnStep('store_name', RN_S, 'failed', 'GitHub refused the variable.'),
+      ]);
+    } else if (state === 'done') {
+      after('done', [
+        rnStep('add_label:r1', RN_A, 'done'),
+        rnStep('store_name', RN_S, 'done'),
+      ]);
+    } else if (state === 'stopped') {
+      api.on('GET', '/api/v1/pool/renames/:id', () =>
+        stopAsked
+          ? rnJob('stopped', [
+              rnStep('add_label:r1', RN_A, 'done'),
+              rnStep('store_name', RN_S, 'skipped'),
+            ])
+          : rnApplying(),
+      );
+    } else after('applying', rnApplying().steps);
+    renderApp(api, path);
+    const snap = () => read(state, 'Rename the pool', state === 'running');
+    if (state === 'loading') {
+      await step('Rename the pool');
+      return snap();
+    }
+    if (state === 'paused') {
+      await screen.findByText(/^Paused\./);
+      return snap();
+    }
+    if (state === 'done-after-reload') {
+      await screen.findByText('The pool is called crsp-lab.');
+      return snap();
+    }
+    fireEvent.change(await screen.findByLabelText('Pool name'), {
+      target: { value: 'crsp-lab' },
+    });
+    if (state === 'first-run') return snap();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    if (state === 'planning') {
+      await step('Rename the pool');
+      return snap();
+    }
+    const go = await screen.findByRole('button', { name: 'Rename the pool' });
+    if (state === 'ready-to-review') return snap();
+    fireEvent.click(go);
+    if (state === 'running') {
+      await screen.findByRole('button', { name: 'Stop' });
+      return snap();
+    }
+    if (state === 'stopped') {
+      fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
+      await screen.findByText(/step was done and 1 is left/);
+      return snap();
+    }
+    if (state === 'failed') await screen.findByText(/1 step failed/);
+    else await screen.findByText('The pool is called crsp-lab.');
+    return snap();
+  },
+};
+
 describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
   const drivers = [
     connectDriver,
@@ -688,6 +803,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
     updatePageDriver,
     restartDriver,
     installersDriver,
+    renameDriver,
   ];
   for (const d of drivers) {
     it(`${d.id} passes the ten states and keeps its known list empty`, async () => {

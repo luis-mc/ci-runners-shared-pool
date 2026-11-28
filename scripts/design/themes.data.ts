@@ -22,6 +22,25 @@ export interface Palette {
   readonly accent?: string;
   /** Orange of the concept: a warm hint. Defaults to the needs-you colour. */
   readonly warm?: string;
+  /** The extra colours of the btop, Dracula and Mocha palettes (CRSP397): pane outlines, the meter gradient and a few accents. */
+  readonly look?: Look;
+}
+
+/** The look tokens of a palette, written as `--ds-look-*` (tokens.md, Terminal btop, Dracula and Mocha). */
+export interface Look {
+  /** The outline colour of a pane, cycling over four panes. */
+  readonly box: readonly [string, string, string, string];
+  /** The meter gradient: start, middle, end; `endText` is the end as text (defaults to `end`). */
+  readonly grad: readonly [string, string, string];
+  readonly endText?: string;
+  /** The highlight: the selected row's edge, the key in a key hint, the number in a pane title. */
+  readonly hi: string;
+  /** Titles and headings, the brightest text. */
+  readonly title: string;
+  /** A zero or an empty value, lowlit (it carries nothing but "nothing"; 3:1, UX-17 exception). */
+  readonly low: string;
+  /** The money value. */
+  readonly money: string;
 }
 
 export interface ThemeData {
@@ -50,8 +69,10 @@ function terminal(p: {
   m: string;
   o: string;
   sel: string;
+  look?: Look;
 }): Palette {
   return {
+    ...(p.look ? { look: p.look } : {}),
     page: p.bg,
     surface: p.panel,
     text: p.fg,
@@ -71,7 +92,7 @@ function terminal(p: {
 }
 
 /** The three palettes of the concept page (tokens --bg --panel --fg --dim --g --y --r --c --m --o --sel). */
-export const TERMINAL: Record<'green' | 'amber' | 'ice', Palette> = {
+export const TERMINAL: Record<TerminalPalette, Palette> = {
   green: terminal({
     bg: '#0b0e0d',
     panel: '#0f1413',
@@ -114,6 +135,77 @@ export const TERMINAL: Record<'green' | 'amber' | 'ice', Palette> = {
     o: '#f0a060',
     sel: '#112a3d',
   }),
+  // CRSP397: btop's own Default theme as abtop draws it, on a pure black page (owner, 28 Nov). Panels sit a hair above black.
+  btop: terminal({
+    bg: '#000000',
+    panel: '#0a0a0a',
+    fg: '#cccccc',
+    dim: '#707070',
+    muted: '#b0b0b0',
+    g: '#77ca9b',
+    y: '#dca032',
+    r: '#e0605a',
+    c: '#5fb8e8',
+    m: '#dcafde',
+    o: '#ffb814',
+    sel: '#6a2f2f',
+    look: {
+      box: ['#56c28a', '#d0c25a', '#8f86e6', '#e8707a'],
+      grad: ['#77ca9b', '#cbc06c', '#dc4c4c'],
+      endText: '#ee5c5c',
+      hi: '#ee5c5c',
+      title: '#eeeeee',
+      low: '#6b6b6b',
+      money: '#b5e685',
+    },
+  }),
+  // Dracula as abtop has it, on pure black.
+  dracula: terminal({
+    bg: '#000000',
+    panel: '#0a0a0a',
+    fg: '#f8f8f2',
+    dim: '#6c7cb0',
+    muted: '#b4bce0',
+    g: '#50fa7b',
+    y: '#f1fa8c',
+    r: '#ff5555',
+    c: '#8be9fd',
+    m: '#bd93f9',
+    o: '#ffb86c',
+    sel: '#44475a',
+    look: {
+      box: ['#8be9fd', '#bd93f9', '#ff79c6', '#ff5555'],
+      grad: ['#50fa7b', '#f1fa8c', '#ff5555'],
+      endText: '#ff6e6e',
+      hi: '#ff79c6',
+      title: '#f8f8f2',
+      low: '#6d7db3',
+      money: '#f1fa8c',
+    },
+  }),
+  // Catppuccin Mocha as abtop has it, on pure black (shown as Terminal Mocha: a colour theme named Catppuccin exists).
+  mocha: terminal({
+    bg: '#000000',
+    panel: '#0a0a0a',
+    fg: '#cdd6f4',
+    dim: '#6c7086',
+    muted: '#a6adc8',
+    g: '#a6e3a1',
+    y: '#f9e2af',
+    r: '#f38ba8',
+    c: '#89b4fa',
+    m: '#cba6f7',
+    o: '#fab387',
+    sel: '#313244',
+    look: {
+      box: ['#89b4fa', '#cba6f7', '#f5c2e7', '#f38ba8'],
+      grad: ['#a6e3a1', '#f9e2af', '#f38ba8'],
+      hi: '#f38ba8',
+      title: '#cdd6f4',
+      low: '#6c7086',
+      money: '#d8e8a0',
+    },
+  }),
 };
 
 /**
@@ -121,7 +213,7 @@ export const TERMINAL: Record<'green' | 'amber' | 'ice', Palette> = {
  * flat look. Every text pair meets 4.5:1 and the border 3:1 on the page and the panel (UX-17); the divider and the
  * empty segments are the panel mixed 30% toward the border, as in every theme.
  */
-export const TERMINAL_LIGHT: Record<'green' | 'amber' | 'ice', Palette> = {
+export const TERMINAL_LIGHT: Record<TerminalPalette, Palette> = {
   green: terminal({
     bg: '#e9efe5',
     panel: '#f4f8f1',
@@ -163,6 +255,73 @@ export const TERMINAL_LIGHT: Record<'green' | 'amber' | 'ice', Palette> = {
     m: '#5a3aaa',
     o: '#9a4710',
     sel: '#c9dcec',
+  }),
+  // CRSP397: a real light form of each new palette, a tinted page and a lighter panel (owner, 28 Nov).
+  btop: terminal({
+    bg: '#e6eae7',
+    panel: '#f4f6f4',
+    fg: '#1a1a1a',
+    dim: '#666666',
+    muted: '#444444',
+    g: '#1d6b44',
+    y: '#7a5400',
+    r: '#a8302a',
+    c: '#14618f',
+    m: '#7d3f85',
+    o: '#8f5200',
+    sel: '#cdd8d1',
+    look: {
+      box: ['#2f7d57', '#857516', '#5b53b8', '#b5424a'],
+      grad: ['#1d6b44', '#7a5400', '#a8302a'],
+      hi: '#a8302a',
+      title: '#000000',
+      low: '#6e6e6e',
+      money: '#4d6b00',
+    },
+  }),
+  dracula: terminal({
+    bg: '#ebe8f5',
+    panel: '#f6f4fc',
+    fg: '#1c1930',
+    dim: '#625b9c',
+    muted: '#423c6a',
+    g: '#17702f',
+    y: '#6b5a00',
+    r: '#b01e3c',
+    c: '#0a6a85',
+    m: '#6b3fb0',
+    o: '#a24a10',
+    sel: '#d6cff0',
+    look: {
+      box: ['#0a6a85', '#6b3fb0', '#b0307f', '#b01e3c'],
+      grad: ['#17702f', '#6b5a00', '#b01e3c'],
+      hi: '#b0307f',
+      title: '#100d24',
+      low: '#7770a8',
+      money: '#5f5a00',
+    },
+  }),
+  mocha: terminal({
+    bg: '#e4e8f0',
+    panel: '#f3f5f9',
+    fg: '#2f3249',
+    dim: '#70748a',
+    muted: '#4f5270',
+    g: '#276b1a',
+    y: '#8a5a00',
+    r: '#c0203f',
+    c: '#1a52c4',
+    m: '#6f2fc4',
+    o: '#a8450a',
+    sel: '#c9cfdd',
+    look: {
+      box: ['#1a52c4', '#6f2fc4', '#b4488e', '#c0203f'],
+      grad: ['#276b1a', '#8a5a00', '#c0203f'],
+      hi: '#c0203f',
+      title: '#1c1e33',
+      low: '#80849a',
+      money: '#566f00',
+    },
   }),
 };
 
@@ -391,7 +550,14 @@ export const THEME_DATA: readonly ThemeData[] = [
 ];
 
 /** The palettes of the terminal theme, picked with `data-pal` (green is the default and has no attribute). */
-export const TERMINAL_PALETTES = ['green', 'amber', 'ice'] as const;
+export const TERMINAL_PALETTES = [
+  'green',
+  'amber',
+  'ice',
+  'btop',
+  'dracula',
+  'mocha',
+] as const;
 export type TerminalPalette = (typeof TERMINAL_PALETTES)[number];
 
 export const DEFAULT_THEME = 'phosphor';
