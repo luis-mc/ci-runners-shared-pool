@@ -5982,7 +5982,7 @@ export interface components {
         PlanStep: {
             id: string;
             /** @enum {string} */
-            action: "pool_on" | "pool_off" | "write_variable" | "delete_variable" | "add_runner" | "stop_old_service" | "remove_old_runner" | "delete_old_folder";
+            action: "pool_on" | "pool_off" | "write_variable" | "delete_variable" | "sync_runners" | "check_runs_on" | "add_runner" | "stop_old_service" | "remove_old_runner" | "delete_old_folder";
             text: string;
             target?: string;
             needs_yes: boolean;
@@ -5991,6 +5991,11 @@ export interface components {
             /** @enum {string} */
             state: "planned" | "running" | "done" | "failed" | "skipped" | "waiting";
             error?: string;
+            /**
+             * Format: int64
+             * @description The repository a step of a repository plan works on; a page groups the steps by it.
+             */
+            repository_id?: number;
         };
         /**
          * @example {

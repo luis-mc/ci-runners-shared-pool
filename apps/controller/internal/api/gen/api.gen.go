@@ -2680,12 +2680,14 @@ func (e PlanRepositoryChangesRequestChangesPool) Valid() bool {
 // Defines values for PlanStepAction.
 const (
 	AddRunner       PlanStepAction = "add_runner"
+	CheckRunsOn     PlanStepAction = "check_runs_on"
 	DeleteOldFolder PlanStepAction = "delete_old_folder"
 	DeleteVariable  PlanStepAction = "delete_variable"
 	PoolOff         PlanStepAction = "pool_off"
 	PoolOn          PlanStepAction = "pool_on"
 	RemoveOldRunner PlanStepAction = "remove_old_runner"
 	StopOldService  PlanStepAction = "stop_old_service"
+	SyncRunners     PlanStepAction = "sync_runners"
 	WriteVariable   PlanStepAction = "write_variable"
 )
 
@@ -2693,6 +2695,8 @@ const (
 func (e PlanStepAction) Valid() bool {
 	switch e {
 	case AddRunner:
+		return true
+	case CheckRunsOn:
 		return true
 	case DeleteOldFolder:
 		return true
@@ -2705,6 +2709,8 @@ func (e PlanStepAction) Valid() bool {
 	case RemoveOldRunner:
 		return true
 	case StopOldService:
+		return true
+	case SyncRunners:
 		return true
 	case WriteVariable:
 		return true
@@ -8699,9 +8705,12 @@ type PlanStep struct {
 	Error    *string        `json:"error,omitempty"`
 	Id       string         `json:"id"`
 	NeedsYes bool           `json:"needs_yes"`
-	State    PlanStepState  `json:"state"`
-	Target   *string        `json:"target,omitempty"`
-	Text     string         `json:"text"`
+
+	// RepositoryId The repository a step of a repository plan works on; a page groups the steps by it.
+	RepositoryId *int64        `json:"repository_id,omitempty"`
+	State        PlanStepState `json:"state"`
+	Target       *string       `json:"target,omitempty"`
+	Text         string        `json:"text"`
 
 	// WaitsFor The step this one waits for, such as the new runner being online.
 	WaitsFor *string `json:"waits_for,omitempty"`
