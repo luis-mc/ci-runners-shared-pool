@@ -622,6 +622,9 @@ func prBody(p Patch) string {
 			fmt.Fprintf(&b, "- `%s` job `%s` (line %d)\n", f.Path, c.Job, c.Line)
 		}
 	}
+	if note := p.HostedNote(); note != "" {
+		b.WriteString("\n" + note + "\n")
+	}
 	if len(p.Skipped) > 0 {
 		b.WriteString("\nNot changed (runs-on is not on one line): " + strings.Join(p.Skipped, ", ") + "\n")
 	}

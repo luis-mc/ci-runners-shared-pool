@@ -121,6 +121,57 @@ type Change struct {
 	Line int
 	From string
 	To   string
+	// Hosted is true when the job named a GitHub-hosted runner (ubuntu-latest) and
+	// the change moves it to crsp only, with no hosted fallback (CRSP407).
+	Hosted bool
+}
+
+// HostedJob is a job whose runs-on names a GitHub-hosted runner as a literal.
+type HostedJob struct {
+	Path  string
+	Key   string
+	Line  int
+	OS    string // linux, windows or macos
+	Label string // the literal, such as windows-latest
+}
+
+// hostedRE is a GitHub-hosted runner label: ubuntu-latest, ubuntu-24.04,
+// windows-2022, macos-14, macos-13-xlarge.
+var hostedRE = regexp.MustCompile(`^(ubuntu|windows|macos)-[A-Za-z0-9][A-Za-z0-9._-]*$`)
+
+var hostedOS = map[string]string{"ubuntu": "linux", "windows": "windows", "macos": "macos"}
+
+// Hosted reads the jobs of a set of workflow files whose runs-on is one
+// GitHub-hosted label, written as a string or as a one-item list, sorted by path
+// and line. A matrix value, a self-hosted list and any other expression are not
+// hosted jobs.
+func Hosted(files map[string][]byte) []HostedJob {
+	paths := make([]string, 0, len(files))
+	for p := range files {
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+	var out []HostedJob
+	for _, p := range paths {
+		jobs, err := runson.Parse(p, files[p])
+		if err != nil {
+			continue
+		}
+		for _, j := range jobs {
+			if j.Kind != runson.Literal || len(j.Labels) != 1 || !hostedRE.MatchString(j.Labels[0]) {
+				continue
+			}
+			os := hostedOS[strings.SplitN(j.Labels[0], "-", 2)[0]]
+			out = append(out, HostedJob{Path: p, Key: j.Job, Line: j.Line, OS: os, Label: j.Labels[0]})
+		}
+	}
+	return out
+}
+
+// HostedExpression is the runs-on of a job that moves from a hosted runner to
+// crsp only: no default, so a missing variable never falls back to GitHub.
+func HostedExpression(varName, base string) string {
+	return "${{ fromJSON(vars." + varName + " || vars." + base + ") }}"
 }
 
 // FilePatch is the new content of one workflow file.
@@ -138,6 +189,9 @@ type Patch struct {
 	// Skipped lists routed jobs whose runs-on is not on one line, so the
 	// patch leaves them as they are ("path: job").
 	Skipped []string
+	// Hosted lists the jobs the patch moves from a GitHub-hosted runner to crsp
+	// only (CRSP407). They run nowhere else once the pull request is merged.
+	Hosted []HostedJob
 }
 
 // Empty says whether the patch changes nothing.
@@ -194,19 +248,34 @@ var runsOnLineRE = regexp.MustCompile(`^(\s*(?:-\s+)?runs-on:\s*)(\S.*?)(\s+#.*)
 // variables the sync writes always agree.
 func MakePatch(files map[string][]byte) Patch {
 	routed := Routed(files)
-	keys := make([]string, 0, len(routed))
+	hosted := Hosted(files)
+	keys := make([]string, 0, len(routed)+len(hosted))
 	for _, r := range routed {
 		keys = append(keys, r.Key)
+	}
+	for _, h := range hosted {
+		keys = append(keys, h.Key)
 	}
 	names := VarNames(keys)
 	byPath := map[string][]RoutedJob{}
 	for _, r := range routed {
 		byPath[r.Path] = append(byPath[r.Path], r)
 	}
+	hostedBy := map[string][]HostedJob{}
+	for _, h := range hosted {
+		hostedBy[h.Path] = append(hostedBy[h.Path], h)
+	}
 	var patch Patch
-	paths := make([]string, 0, len(byPath))
+	seen := map[string]bool{}
+	paths := make([]string, 0, len(byPath)+len(hostedBy))
 	for p := range byPath {
+		seen[p] = true
 		paths = append(paths, p)
+	}
+	for p := range hostedBy {
+		if !seen[p] {
+			paths = append(paths, p)
+		}
 	}
 	sort.Strings(paths)
 	for _, p := range paths {
@@ -231,12 +300,58 @@ func MakePatch(files map[string][]byte) Patch {
 			lines[r.Line-1] = to + strings.TrimPrefix(lines[r.Line-1], ln)
 			fp.Changes = append(fp.Changes, Change{Job: r.Key, Line: r.Line, From: ln, To: to})
 		}
+		for _, h := range hostedBy[p] {
+			if h.Line < 1 || h.Line > len(lines) {
+				patch.Skipped = append(patch.Skipped, p+": "+h.Key)
+				continue
+			}
+			ln := strings.TrimRight(lines[h.Line-1], "")
+			m := runsOnLineRE.FindStringSubmatch(ln)
+			if m == nil || !isHostedValue(m[2], h.Label) {
+				patch.Skipped = append(patch.Skipped, p+": "+h.Key)
+				continue
+			}
+			to := m[1] + HostedExpression(names[h.Key], PoolVarPrefix+strings.ToUpper(h.OS)) + m[3]
+			lines[h.Line-1] = to + strings.TrimPrefix(lines[h.Line-1], ln)
+			fp.Changes = append(fp.Changes, Change{Job: h.Key, Line: h.Line, From: ln, To: to, Hosted: true})
+			patch.Hosted = append(patch.Hosted, h)
+		}
+		sort.Slice(fp.Changes, func(i, j int) bool { return fp.Changes[i].Line < fp.Changes[j].Line })
 		if len(fp.Changes) > 0 {
 			fp.New = []byte(strings.Join(lines, "\n"))
 			patch.Files = append(patch.Files, fp)
 		}
 	}
 	return patch
+}
+
+// HostedNote is the text the pull request and the preview show when the patch
+// moves jobs off GitHub-hosted runners; "" when it moves none (CRSP407).
+func (p Patch) HostedNote() string {
+	if len(p.Hosted) == 0 {
+		return ""
+	}
+	var jobs, osNames []string
+	seen := map[string]bool{}
+	for _, h := range p.Hosted {
+		jobs = append(jobs, "`"+h.Path+"` job `"+h.Key+"` (was `"+h.Label+"`)")
+		if !seen[h.OS] {
+			seen[h.OS] = true
+			osNames = append(osNames, PoolVarPrefix+strings.ToUpper(h.OS))
+		}
+	}
+	return "These jobs named a GitHub-hosted runner and will no longer run on GitHub-hosted runners: they run only on crsp runners, and wait when none is free. They need the repository variable " +
+		strings.Join(osNames, ", ") + " (crsp writes it when the repository uses the pool): " + strings.Join(jobs, ", ") + "."
+}
+
+// isHostedValue says whether the runs-on value on its line is the label alone,
+// bare, quoted or as a one-item flow list.
+func isHostedValue(v, label string) bool {
+	v = strings.TrimSpace(v)
+	if strings.HasPrefix(v, "[") && strings.HasSuffix(v, "]") {
+		v = strings.TrimSpace(v[1 : len(v)-1])
+	}
+	return strings.Trim(v, `'"`) == label
 }
 
 // Diff writes the patch as a unified diff that git apply takes, three lines

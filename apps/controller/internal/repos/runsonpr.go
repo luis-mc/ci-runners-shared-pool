@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/routing"
 )
 
@@ -146,10 +148,45 @@ func (s *Service) PreviewRunsOnPR(ctx context.Context, p auth.Principal, t RunsO
 				one := routing.Patch{Files: []routing.FilePatch{f}}
 				pv.Files = append(pv.Files, RunsOnPRFile{Path: f.Path, Changes: len(f.Changes), Diff: one.Diff()})
 			}
+			pv.Message = s.hostedMessage(ctx, r, patch)
 		}
 		out = append(out, pv)
 	}
 	return out, nil
+}
+
+// hostedMessage is the text for jobs the patch moves off GitHub-hosted runners
+// (CRSP407): they run only on crsp, so it names a pool that is off for the
+// repository and a CRSP_RUNS_ON_<OS> variable that is missing.
+func (s *Service) hostedMessage(ctx context.Context, r Repository, patch routing.Patch) string {
+	msg := patch.HostedNote()
+	if msg == "" {
+		return ""
+	}
+	if !r.PoolOn {
+		msg += " The pool is off for " + r.FullName + ", so these jobs would wait for ever: turn the pool on first."
+	}
+	have, err := s.cfg.GitHub.ListVariables(github.Background(ctx), r.InstallationID, r.Owner, r.Name)
+	if err != nil {
+		return msg + " crsp could not read the repository variables: " + err.Error() + "."
+	}
+	names := map[string]bool{}
+	for _, v := range have {
+		names[strings.ToUpper(v.Name)] = true
+	}
+	var missing []string
+	seen := map[string]bool{}
+	for _, h := range patch.Hosted {
+		n := routing.PoolVarPrefix + strings.ToUpper(h.OS)
+		if !names[n] && !seen[n] {
+			seen[n] = true
+			missing = append(missing, n)
+		}
+	}
+	if len(missing) > 0 {
+		msg += " Missing variable: " + strings.Join(missing, ", ") + "."
+	}
+	return msg
 }
 
 // runsOnOwned says whether crsp may open a pull request on the repository.
