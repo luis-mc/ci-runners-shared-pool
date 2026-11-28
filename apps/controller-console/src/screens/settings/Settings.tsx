@@ -35,7 +35,6 @@ import {
   savedTextSize,
   TEXT_SIZE_STEPS,
   applyThemeChoice,
-  isTerminalChoice,
   savedThemeChoice,
   savedPalette,
   formatDateTime,
