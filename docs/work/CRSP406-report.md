@@ -1,0 +1,2 @@
+# CRSP406 report
+READY (see PR). Term help is the term itself (UX-93): dotted underlined word is the trigger; no ? box. LevelBar/Facts `help` replaces the plain name; HelpTerm takes `label`. Applied to Slots, Load budget, Runner type, Run elsewhere. Design system next-version: UX-93, component 66, CHANGES, content. Tests: Help.test (ui), console vitest, e2e ux-term-help.spec (360/393/1300), help.spec.
