@@ -1,0 +1,125 @@
+// CRSP397, CRSP398 (web-console R5.172; design system tokens Terminal btop, Dracula and Mocha, UX-17, UX-96):
+// the three new Terminal palettes in dark (a pure black page) and light (their own tinted page), the Overview at 360,
+// 393 and 1300 px with the DOM layout judge and the text measures, and Settings > Appearance: the Graphs choice is
+// there in every theme, a Terminal palette applies at once and both choices survive a reload.
+import { expect, test } from '@playwright/test';
+import { judgeLayout, measureDomLayout } from '../../../scripts/design/dom-layout';
+import { signedIn } from './fixtures';
+import {
+  MODES,
+  TEXT_WIDTHS,
+  frames,
+  headingShown,
+  measure,
+  openRoute,
+  type Measure,
+} from './ux-guards';
+
+const PALETTES = ['btop', 'dracula', 'mocha'] as const;
+const TEXT: Measure[] = [
+  'wrapped',
+  'wordBroken',
+  'textOverText',
+  'textOverBorder',
+  'wordsGlued',
+  'cutText',
+  'noScrollbar',
+  'pane',
+];
+
+/** The computed page colour of the root, as `rgb(r, g, b)`. */
+const pageColour = (page: import('@playwright/test').Page): Promise<string> =>
+  page.evaluate(() => {
+    const probe = document.createElement('i');
+    probe.style.color = 'var(--ds-color-page)';
+    document.body.append(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    return c;
+  });
+
+for (const pal of PALETTES) {
+  for (const mode of MODES) {
+    for (const w of TEXT_WIDTHS) {
+      test(`Terminal ${pal} ${mode} at ${w.width} px: Overview lays out and its page colour is right`, async ({
+        page,
+      }) => {
+        await page.addInitScript((p) => {
+          try {
+            window.localStorage.setItem('crsp.theme-palette', p);
+          } catch {
+            // storage blocked
+          }
+        }, pal);
+        await openRoute(
+          page,
+          { url: '/', signedOut: false },
+          { mode, themeName: 'terminal', width: w.width },
+        );
+        await headingShown(page);
+        const root = page.locator('html');
+        await expect(root).toHaveAttribute('data-theme-name', 'terminal');
+        await expect(root).toHaveAttribute('data-pal', pal);
+        const colour = await pageColour(page);
+        if (mode === 'dark') expect(colour).toBe('rgb(0, 0, 0)');
+        else expect(colour).not.toBe('rgb(255, 255, 255)');
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        ).toBe(true);
+        const problems = await measureDomLayout(page, {
+          known: [],
+          spaceVar: '--ds-space-',
+          sectionGapVar: '--ds-space-6',
+          focusVars: {
+            width: '--ds-focus-width',
+            offset: '--ds-focus-offset',
+            glow: '--ds-glow-focus',
+          },
+          ready: () => frames(page),
+        });
+        expect(judgeLayout(`${pal} ${w.width} ${mode}`, problems, []).unknown).toEqual(
+          [],
+        );
+        for (const id of TEXT) expect(await measure(page, id), id).toEqual([]);
+      });
+    }
+  }
+}
+
+test.describe('Settings > Appearance', () => {
+  test('Graphs is offered in a colour theme; a Terminal palette applies at once; both survive a reload', async ({
+    page,
+  }) => {
+    const mock = signedIn().on('GET', '/api/v1/me/preferences', { theme: 'dark' });
+    await mock.install(page);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/settings/appearance');
+    await headingShown(page);
+    const root = page.locator('html');
+    // A colour theme (Phosphor by default) already shows the Graphs choice, with Blocks chosen.
+    const graphs = page.getByRole('group', { name: 'Graphs' });
+    await expect(graphs).toBeVisible();
+    await expect(graphs.getByRole('radio', { name: /^Blocks/ })).toBeChecked();
+    await expect(page.getByText('How charts are drawn in every theme')).toBeVisible();
+    await expect(root).not.toHaveAttribute('data-graphs', /.*/);
+    await graphs.getByRole('radio', { name: /^Dots/ }).check({ force: true });
+    await expect(root).toHaveAttribute('data-graphs', 'dotted');
+    // A Terminal palette applies at once and the Graphs choice stays.
+    await page.getByRole('radio', { name: /^Terminal Dracula/ }).check({ force: true });
+    await expect(root).toHaveAttribute('data-theme-name', 'terminal');
+    await expect(root).toHaveAttribute('data-pal', 'dracula');
+    await expect(root).toHaveAttribute('data-graphs', 'dotted');
+    await page.reload();
+    await headingShown(page);
+    await expect(root).toHaveAttribute('data-pal', 'dracula');
+    await expect(root).toHaveAttribute('data-graphs', 'dotted');
+    await expect(page.getByRole('radio', { name: /^Terminal Dracula/ })).toBeChecked();
+    // Back to a colour theme: the dots stay, the palette goes.
+    await page
+      .locator('label')
+      .filter({ has: page.getByRole('radio', { name: /^Nord/ }) })
+      .click();
+    await expect(root).toHaveAttribute('data-theme-name', 'nord');
+    await expect(root).toHaveAttribute('data-graphs', 'dotted');
+  });
+});
