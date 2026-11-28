@@ -69,12 +69,12 @@ test('an Open link of a card goes to its console screen', async ({ page }) => {
   await expect(page).toHaveURL(/\/pool\/live$/);
 });
 
-test('the ? beside Slots opens a short answer that links to its Help section', async ({
+test('the term Slots in use opens a short answer that links to its Help section', async ({
   page,
 }) => {
   await signedIn().on('GET', '/api/v1/machines/:id', real).install(page);
   await page.goto('/setup/machines/m1');
-  await page.getByRole('button', { name: 'What does Slots mean?' }).click();
+  await page.getByRole('button', { name: 'Slots in use', exact: true }).click();
   const panel = page.getByRole('group', { name: 'Slots' });
   await expect(panel).toBeVisible();
   await panel.getByRole('link', { name: 'More about this in Help' }).click();
@@ -82,11 +82,11 @@ test('the ? beside Slots opens a short answer that links to its Help section', a
   await expect(page.getByRole('region', { name: 'Pool and load budget' })).toBeVisible();
 });
 
-test('Escape closes the ? answer', async ({ page }) => {
+test('Escape closes the term answer', async ({ page }) => {
   // LOOK61: the Overview no longer carries the Queue term; the machine page's Slots term shows the same.
   await signedIn().on('GET', '/api/v1/machines/:id', real).install(page);
   await page.goto('/setup/machines/m1');
-  await page.getByRole('button', { name: 'What does Slots mean?' }).click();
+  await page.getByRole('button', { name: 'Slots in use', exact: true }).click();
   await expect(page.getByRole('group', { name: 'Slots' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('group', { name: 'Slots' })).toHaveCount(0);

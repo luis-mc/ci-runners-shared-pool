@@ -215,13 +215,13 @@ describe('Help is the picture and the cards (LOOK48, LOOK63)', () => {
   });
 });
 
-describe('the ? beside a term (LOOK44, LOOK63)', () => {
+describe('a term opens its own help (LOOK44, LOOK63, UX-93)', () => {
   it('opens a short answer with a link to its Help section and closes with Escape', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/machines/:id', machine()),
       '/setup/machines/m1',
     );
-    const ask = await screen.findByRole('button', { name: 'What does Slots mean?' });
+    const ask = await screen.findByRole('button', { name: 'Slots in use' });
     expect(ask.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(ask);
     const panel = await screen.findByRole('group', { name: 'Slots' });

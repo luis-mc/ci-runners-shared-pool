@@ -873,10 +873,6 @@ body {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
-/* The help button keeps its 44 px target but does not make its row taller than the others (UX-92: one row height). */
-.ds-level__name .ds-termhelp {
-  margin-block: calc((1lh - var(--ds-target-min)) / 2);
-}
 .ds-level__bar {
   min-inline-size: 0;
 }
@@ -3376,23 +3372,31 @@ button.ds-jobpath__box {
   display: inline-block;
   vertical-align: middle;
 }
-.ds-facts dt .ds-termhelp,
-.ds-level__name .ds-termhelp {
-  margin-inline-start: var(--ds-space-2);
-}
 .ds-termhelp__button {
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: var(--ds-target-min);
-  min-block-size: var(--ds-target-min);
-  box-sizing: border-box;
+  position: relative;
+  display: inline;
   padding: 0;
   font: inherit;
-  font-weight: var(--ds-weight-bold);
-  color: var(--ds-color-primary);
+  color: inherit;
+  text-align: inherit;
   background: none;
   border: 0;
-  cursor: pointer;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+/* The touch target reaches past the word without making its row taller (UX-16, UX-92). */
+.ds-termhelp__button::after {
+  content: '';
+  position: absolute;
+  inset-block: calc((var(--ds-target-min) - 1lh) / -2);
+  inset-inline: calc(var(--ds-space-2) * -1);
+}
+.ds-termhelp__button:hover,
+.ds-termhelp__button[aria-expanded='true'] {
+  color: var(--ds-color-primary);
+  text-decoration-style: solid;
 }
 .ds-termhelp__panel {
   inset-inline: 0 auto;

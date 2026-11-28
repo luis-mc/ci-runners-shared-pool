@@ -256,7 +256,7 @@ function JobBody({ j }: { j: JobDetail }) {
               {
                 name: 'Runner type',
                 value: RUNNER_KIND_WORDS[runner.kind],
-                help: <HelpTerm term="runnerType" />,
+                help: <HelpTerm term="runnerType" label="Runner type" />,
               },
               { name: 'Machine', value: runner.machine_name ?? 'not known' },
               {

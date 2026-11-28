@@ -1547,8 +1547,8 @@ The words of the Help page and of the ? beside a term (LOOK44, owner pick I of 2
 | Runner type | Persistent keeps its tools and caches. Ephemeral is fresh for every job. |
 | Run elsewhere | Another runner runs the job, not your pool, for example a GitHub-hosted runner. |
 | No machine yet. Add a machine to see its slots. / ... its load budget. | The card when the pool has no machine. |
-| What does {term} mean? | Name of the ? button. {term} is Slots, Load budget, Queue, Runner type or Run elsewhere. |
-| More about this in Help | The link in the ? answer. |
+| What does {term} mean? | The hover tip of a term that explains itself (UX-93). {term} is Slots, Load budget, Queue, Runner type or Run elsewhere. The term itself is the trigger; there is no ? button. |
+| More about this in Help | The link in the answer of a term. |
 | Open ... | The link at the foot of each question card: Open Setup > Pool setup, Open Pool > Jobs, Open Pool > Overview, Open Analytics > Run elsewhere, Open Pool > Queue Analysis, Open Setup > Size and backends, Open Pool > Live, Open Doctor, Open Analytics > Suggestions. |
 | Load budget | Fact row on the machine page: `memory {n}%, CPU {m}%`. |
 

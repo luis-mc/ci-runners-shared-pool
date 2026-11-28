@@ -84,7 +84,7 @@ export const CARDS: readonly HelpCard[] = [
   },
 ];
 
-/** The terms that carry a ? in the console: the short answer in the popover and the Help section it links to. */
+/** The terms that carry their own help in the console (the word is the trigger, UX-93): the short answer in the popover and the Help section it links to. */
 export const TERMS = {
   slot: {
     term: 'Slots',

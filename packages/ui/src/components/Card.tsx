@@ -55,6 +55,7 @@ export function Card({
 export function Facts({
   items,
 }: {
+  /** `help` is a term help (component 66, UX-93) that takes the place of the plain name. */
   items: readonly { name: string; value: ReactNode; help?: ReactNode }[];
 }) {
   return (
@@ -62,8 +63,7 @@ export function Facts({
       {items.map((f) => (
         <div className="ds-facts__row" key={f.name}>
           <dt>
-            {f.name}
-            {f.help}
+            {f.help ?? f.name}
           </dt>
           <dd>{f.value}</dd>
         </div>

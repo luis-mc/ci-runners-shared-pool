@@ -722,15 +722,15 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 
 ## 66. Term help
 
-- **Used for:** the ? beside a word the user may not know (_Slots_, _Load budget_, _Queue_, _Runner type_, _Run elsewhere_): a short answer where the word is, and a link to the same card on the Help page (LOOK44, D57).
-- **Anatomy:** a small button with the sign ? and the name _What does {term} mean?_, placed after the word. It opens a popover (component 31) with the term in bold, one or two short sentences and the link _More about this in Help_. It is not a command: the screen's primary-button check and the rule of no command buttons on the Overview (UX-52) leave it out (`data-term-help`).
-- **States:** _closed_ (`aria-expanded="false"`), _open_. Escape and a press outside close it; Escape puts focus back on the ? (LOOK30).
+- **Used for:** a word the user may not know (_Slots_, _Load budget_, _Queue_, _Runner type_, _Run elsewhere_): a short answer where the word is, and a link to the same card on the Help page (LOOK44, D57). The term itself is the trigger; there is no separate ? box (UX-93, CRSP406, owner decision 28 Nov 2026).
+- **Anatomy:** the word, drawn as running text with a dotted underline (`TermHelp`, a button with no box, no border and no icon). The page may say the term in its own words (_Slots in use_); the answer is still titled with the term. In a meter list (component 92) or a facts list (component 8) the term takes the place of the plain label, so the row keeps the one row height and its columns. It opens a popover (component 31) with the term in bold, one or two short sentences and the link _More about this in Help_. Hover shows the tip _What does {term} mean?_. It is not a command: the screen's primary-button check and the rule of no command buttons on the Overview (UX-52) leave it out (`data-term-help`).
+- **States:** _closed_ (`aria-expanded="false"`), _open_ (`aria-expanded="true"`, solid underline, primary colour). Escape and a press outside close it; Escape puts focus back on the word (LOOK30).
 - **Tokens:** `--ds-color-primary`, `--ds-color-surface`, `--ds-color-border`, `--ds-space-2`, `--ds-space-3`, `--ds-space-4`, `--ds-radius-3`, `--ds-target-min`, `--ds-z-menu`. No new token.
-- **Keyboard and screen reader:** one tab stop; Enter or Space opens; the open answer is a group named by the term (UX-43, UX-44).
-- **Phone (360, 393 px):** the answer is a sheet at the bottom of the screen, full width (UX-43); the button is `--ds-target-min` square (UX-16).
+- **Keyboard and screen reader:** one tab stop; Enter or Space opens; the button is named by its visible words; the open answer is a group named by the term (UX-43, UX-44).
+- **Phone (360, 393 px):** the answer is a sheet at the bottom of the screen, full width (UX-43); the touch target reaches `--ds-target-min` high around the word without making the row taller (UX-16).
 - **Source:** `packages/ui/src/components/Help.tsx` (`TermHelp`), `packages/ui/src/components/Popover.tsx`, `packages/ui/src/components.css`
-- **Rules:** UX-43, UX-44, UX-46, UX-47, UX-16, UX-17, UX-57, CORE-3.
-- **Guard:** `apps/controller-console/src/screens/help/Help.test.tsx`, `e2e/tests/web-console/help.spec.ts`, and the `primary` guard of `e2e/tests/web-console/ux-guards.ts`.
+- **Rules:** UX-93, UX-92, UX-43, UX-44, UX-46, UX-47, UX-16, UX-17, UX-57, CORE-3.
+- **Guard:** `packages/ui/src/components/Help.test.tsx`, `apps/controller-console/src/screens/help/Help.test.tsx`, `e2e/tests/web-console/help.spec.ts`, `e2e/tests/web-console/ux-term-help.spec.ts`, and the `primary` guard of `e2e/tests/web-console/ux-guards.ts`.
 
 ## 67. Search table
 
