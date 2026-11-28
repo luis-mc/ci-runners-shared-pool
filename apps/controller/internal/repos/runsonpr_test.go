@@ -70,7 +70,7 @@ func TestPreviewRunsOnPRShowsFilesAndDiff(t *testing.T) { // R5.113
 }
 
 func TestPreviewRunsOnPRNothingToChange(t *testing.T) {
-	e, _ := runsOnEnv(t, map[string][]byte{"ci.yml": []byte("jobs:\n  a:\n    runs-on: ubuntu-latest\n")})
+	e, _ := runsOnEnv(t, map[string][]byte{"ci.yml": []byte("jobs:\n  a:\n    runs-on: [self-hosted, linux]\n")})
 	out, err := e.svc.PreviewRunsOnPR(context.Background(), adminP, RunsOnPRTarget{RepositoryID: 100})
 	if err != nil || out[0].State != PRNothing {
 		t.Fatalf("%v %+v", err, out)
