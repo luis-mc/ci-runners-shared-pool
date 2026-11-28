@@ -183,6 +183,8 @@ There are two kinds of installer. The **Controller installer** is the only one a
 
 **R5.137** (CRSP279) — **The doctor covers the agent installers of the release.** The check `install.agent_packages` (doctor spec) reads the release's `SHA256SUMS` and fails when an agent archive is missing for one of the six systems, and warns when a native package is missing. It skips on a development build or when the release is unknown. A milestone release (tag, notes, doctor) is therefore complete when the tag's release has its 30 assets, its notes and an OK `install.agent_packages`.
 
+**R5.138** (built, CRSP409; machines R5.87; R5.14) — **The update status says what really happens, and Cancel works while nothing is installed.** `GET /api/v1/update/status` carries `progress` while an update runs, read from the update engine: `stage` (`waiting_for_jobs`, `downloading`, `installing`, `restarting`), `from` and `to` (the version that runs and the one being installed), `since` (when the stage began), `percent` (downloading only, when the size is known), `jobs` (the running jobs the drain waits for), `no_answer_since` (the machine has not answered the drain since then, machines R5.87) and `cancellable`. While it is present the lifecycle `state` follows the engine: `waiting` while the drain waits and `downloading` while it downloads, never `installing` before the install has begun. `GET /api/v1/update` carries `no_answer_since` too. `POST /api/v1/update/cancel` (`cancelUpdate`, admin) ends an update that waits for jobs or downloads: the drain ends, the machine takes jobs again and the offer goes back to review; from installing on it answers 409 and the update finishes by itself. No running job is stopped.
+
 ### Config file and data folder
 
 **R5.8** (M1) — The controller and the agent read one config file, `config.toml`, checked against one schema. A `CRSP_*` environment variable overrides the matching key. `crsp config check` prints every problem at once and exits non-zero.
@@ -580,6 +582,7 @@ All tests are planned; none exists yet. Paths are where each test will live.
 | R5.135 | installer/agent/wxs_test.go; scripts/ci/test_release_scripts.py (AgentInstallers: native names, release job, deb built and read back with dpkg-deb); apps/controller/internal/agentinstallers/agentinstallers_test.go (TestNativePackagesAreNotArchives); apps/web/src/lib/release.test.ts; the MSI and pkg are built by release.yml on windows-latest and macos-latest |
 | R5.136 | scripts/ci/test_release_scripts.py (ReleaseNotes) |
 | R5.137 | apps/controller/internal/doctor/checks/agentpackages_test.go; agentinstallers_test.go (TestCoverageOf) |
+| R5.138 | apps/controller/internal/api/handlers_update_progress_test.go (TestLifecycleStatusSaysTheEngineStage, TestProgressStages, TestCancelUpdate); apps/controller/internal/update/lifecycle/core_test.go (TestAbortBeforeInstallGoesBackToReview) |
 
 ## 10. Decisions
 

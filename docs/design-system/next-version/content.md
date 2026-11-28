@@ -2159,6 +2159,14 @@ Where an update shows (CRSP364, CRSP368). The progress lives only in the Updates
 | Last checked {time}, by {who} (manual). | The Updates pane line after a check a person asked for. |
 | Last checked {time} (automatic). | The Updates pane line after crsp's own check. |
 | See all in the Audit log | The link under that line; it opens the Audit log. |
+| Waiting for jobs to end | The stage of a running update while the machine drains (CRSP409). |
+| Downloading / Downloading {percent}% | The stage while the release downloads; the percent only when the size is known. |
+| Installing / Restarting | The stage while it installs and while the service restarts. |
+| Updating {from} → {to} | The line under the stage: the version that runs and the one being installed. |
+| Waiting for 1 running job to end. It is never stopped. / Waiting for {n} running jobs to end. They are never stopped. | What the drain waits for. |
+| Nothing runs now. The update goes on in a moment. | The drain waits for no job. |
+| Waiting for the machine to answer since {time}. crsp asks it again every 30 seconds. | The machine did not answer three Drains (machines R5.87). |
+| Cancel the update (busy: Cancelling) | The button while the update waits or downloads. |
 ## Cloud overflow words (CRSP281)
 
 | Where | Words |
