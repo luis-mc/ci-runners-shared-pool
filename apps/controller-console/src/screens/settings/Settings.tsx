@@ -513,22 +513,20 @@ export function AppearanceSettings() {
                 preview: t.id,
               }))}
             />
-            {isTerminalChoice(themeChoice) ? (
-              <ChoiceField
-                label="Graphs"
-                help="How the Terminal themes draw charts; bars keep their blocks. The choice is saved at once."
-                value={graphs}
-                onChange={(v) => {
-                  const style = v === 'dotted' ? 'dotted' : 'blocks';
-                  setGraphs(style);
-                  applyGraphs(style);
-                }}
-                choices={[
-                  { value: 'blocks', label: 'Blocks' },
-                  { value: 'dotted', label: 'Dots' },
-                ]}
-              />
-            ) : null}
+            <ChoiceField
+              label="Graphs"
+              help="How charts are drawn in every theme; bars keep their blocks. The choice is saved at once."
+              value={graphs}
+              onChange={(v) => {
+                const style = v === 'dotted' ? 'dotted' : 'blocks';
+                setGraphs(style);
+                applyGraphs(style);
+              }}
+              choices={[
+                { value: 'blocks', label: 'Blocks' },
+                { value: 'dotted', label: 'Dots' },
+              ]}
+            />
             <ChoiceField
               label="Mode"
               help="System follows your device. The choice is saved at once."

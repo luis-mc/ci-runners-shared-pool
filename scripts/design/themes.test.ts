@@ -12,9 +12,10 @@ import {
   DEFAULT_THEME,
   TERMINAL,
   TERMINAL_LIGHT,
+  TERMINAL_PALETTES,
   type ThemeData,
 } from './themes.data.ts';
-import { colourTokens, effectTokens, ratio } from './themes.ts';
+import { colourTokens, effectTokens, lookTokens, mix, ratio } from './themes.ts';
 
 const css = readFileSync(
   new URL('../../packages/ui/src/tokens.css', import.meta.url),
@@ -119,7 +120,8 @@ const REQUIRED_COLOURS = [
     `on-${n}-tint`,
   ]),
 ];
-const ALLOWED = /^--ds-(color-|radius-[123]$|glow-focus$|scanline-focus$|shadow-[23]$)/;
+const ALLOWED =
+  /^--ds-(color-|look-|radius-[123]$|glow-focus$|scanline-focus$|shadow-[23]$)/;
 
 describe('every theme defines every token', () => {
   it('has the seven themes, Phosphor default', () => {
@@ -220,7 +222,7 @@ describe('contrast in every theme (UX-17)', () => {
 });
 
 describe('terminal palettes (data-pal)', () => {
-  for (const pal of ['amber', 'ice'] as const)
+  for (const pal of TERMINAL_PALETTES.filter((x) => x !== 'green'))
     for (const mode of MODES)
       it(`${pal} ${mode}: written after the mode rules, tokens only, contrast holds`, () => {
         const palette = mode === 'dark' ? TERMINAL[pal] : TERMINAL_LIGHT[pal];
@@ -239,6 +241,8 @@ describe('terminal palettes (data-pal)', () => {
           expect(r, `${pal} ${mode} rule`).toBeTruthy();
           for (const [k, v] of Object.entries(want))
             expect(r?.decls.get(`--ds-color-${k}`), k).toBe(norm(v));
+          for (const [k, v] of Object.entries(lookTokens(palette)))
+            expect(r?.decls.get(`--ds-look-${k}`), k).toBe(norm(v));
           for (const k of r?.decls.keys() ?? []) expect(k).toMatch(ALLOWED);
         }
         for (const bg of ['page', 'surface', 'selection'])
@@ -255,9 +259,83 @@ describe('terminal palettes (data-pal)', () => {
   it('green has its own light form, and a Terminal light page is light', () => {
     const t = THEME_DATA.find((x) => x.id === 'terminal') as ThemeData;
     expect(t.light).toBe(TERMINAL_LIGHT.green);
-    for (const pal of ['green', 'amber', 'ice'] as const) {
+    for (const pal of TERMINAL_PALETTES) {
       const c = colourTokens(TERMINAL_LIGHT[pal], 'light');
       expect(ratio(c.page as string, '#000000')).toBeGreaterThan(15);
     }
   });
+});
+
+describe('btop, Dracula and Mocha: a real light form and the look colours (CRSP397)', () => {
+  const NEW = ['btop', 'dracula', 'mocha'] as const;
+  it('the dark form has a pure black page; the light form is its own, tinted and light', () => {
+    for (const pal of NEW) {
+      expect(TERMINAL[pal].page, `${pal} dark page`).toBe('#000000');
+      expect(TERMINAL_LIGHT[pal].page, `${pal} light page`).not.toBe('#ffffff');
+      expect(ratio(TERMINAL_LIGHT[pal].page, '#000000')).toBeGreaterThan(12);
+      for (const old of ['green', 'amber', 'ice'] as const)
+        expect(TERMINAL_LIGHT[pal]).not.toBe(TERMINAL_LIGHT[old]);
+    }
+  });
+  for (const pal of NEW)
+    for (const mode of MODES) {
+      const p = mode === 'dark' ? TERMINAL[pal] : TERMINAL_LIGHT[pal];
+      it(`${pal} ${mode}: every colour pair of the palette and of its look tokens meets the rule`, () => {
+        const c = colourTokens(p, mode);
+        const l = lookTokens(p);
+        const page = c.page as string;
+        const surface = c.surface as string;
+        for (const bg of [page, surface]) {
+          for (const k of ['text', 'text-muted', 'done', 'note', 'needs-you', 'problem'])
+            expect(ratio(c[k] as string, bg), `${k} on ${bg}`).toBeGreaterThanOrEqual(
+              4.5,
+            );
+          // Text colours of the look: titles, the highlight (key hints), money and the gradient as text.
+          for (const k of [
+            'title',
+            'hi',
+            'money',
+            'grad-end-text',
+            'grad-start',
+            'grad-mid',
+          ])
+            expect(
+              ratio(l[k] as string, bg),
+              `look ${k} on ${bg}`,
+            ).toBeGreaterThanOrEqual(4.5);
+          // The pane outlines are borders and the gradient fills graphics: 3:1.
+          for (const k of ['box-1', 'box-2', 'box-3', 'box-4', 'grad-end'])
+            expect(
+              ratio(l[k] as string, bg),
+              `look ${k} on ${bg}`,
+            ).toBeGreaterThanOrEqual(3);
+          // A lowlit zero carries nothing but "nothing": the one 3:1 exception (UX-92).
+          expect(ratio(l.low as string, bg), `look low on ${bg}`).toBeGreaterThanOrEqual(
+            3,
+          );
+        }
+        expect(
+          ratio(l.title as string, c.selection as string),
+          'look title on selection',
+        ).toBeGreaterThanOrEqual(4.5);
+        // The highlight is an edge on a selected row (3:1); as text it sits on the page and the surface only.
+        expect(
+          ratio(l.hi as string, c.selection as string),
+          'look hi on selection',
+        ).toBeGreaterThanOrEqual(3);
+        // A percent runs along the gradient: every step of it is text on the surface, 4.5:1.
+        const [a, b] = [l['grad-start'] as string, l['grad-mid'] as string];
+        const end = l['grad-end-text'] as string;
+        for (let t = 0; t <= 1.0001; t += 0.1) {
+          expect(
+            ratio(mix(a, b, t), surface),
+            `grad ${t.toFixed(1)}`,
+          ).toBeGreaterThanOrEqual(4.5);
+          expect(
+            ratio(mix(b, end, t), surface),
+            `grad ${(1 + t).toFixed(1)}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      });
+    }
 });

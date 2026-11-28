@@ -48,6 +48,7 @@ export function PoolHealth({
     <StatGrid>
       <StatTile
         label="Machines"
+        tone={ms && online < ms.length ? 'warn' : 'ok'}
         {...(ms ? { value: String(online), unit: 'online' } : {})}
         change={ms && online < ms.length ? 'worse' : 'same'}
         changeText={
@@ -65,6 +66,7 @@ export function PoolHealth({
       />
       <StatTile
         label="Runners"
+        tone={rs && ready.length < rs.length ? 'warn' : 'ok'}
         {...(rs ? { value: String(ready.length), unit: 'ready' } : {})}
         change={rs && ready.length < rs.length ? 'worse' : 'same'}
         changeText={rs ? `${idle} idle, ${ready.length - idle} busy` : ''}
@@ -74,6 +76,7 @@ export function PoolHealth({
       />
       <StatTile
         label="GitHub App"
+        tone={missed > 0 ? 'warn' : 'ok'}
         value="Installed"
         change={missed > 0 ? 'worse' : 'better'}
         changeText={
@@ -84,6 +87,7 @@ export function PoolHealth({
       />
       <StatTile
         label="Repositories"
+        tone={needsYou > 0 ? 'warn' : 'info'}
         value={`${using.length} of ${listed.length}`}
         unit="use the pool"
         change={needsYou > 0 ? 'worse' : 'same'}

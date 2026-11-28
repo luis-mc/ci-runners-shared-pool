@@ -102,12 +102,17 @@ function HubView({ hub, reload }: { hub: Hub; reload: () => void }) {
           <StatGrid>
             <StatTile
               label="Hit rate"
+              tone="ok"
               value={rate}
               unit={rate === undefined ? undefined : '%'}
             />
-            <StatTile label="Served" value={formatSize(hub.served_bytes)} />
+            <StatTile label="Served" tone="info" value={formatSize(hub.served_bytes)} />
             <StatTile label="Used" value={formatSize(used)} unit={`of ${budgetText}`} />
-            <StatTile label="Warm machines" value={formatNumber(hub.warm_machines)} />
+            <StatTile
+              label="Warm machines"
+              tone="ok"
+              value={formatNumber(hub.warm_machines)}
+            />
           </StatGrid>
         </Stack>
       </Section>

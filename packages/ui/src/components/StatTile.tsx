@@ -5,6 +5,12 @@ import { Sparkline } from './Charts';
 import type { Unit } from './Viz.types';
 
 export type StatChange = 'better' | 'worse' | 'same';
+/**
+ * What a tile's number means, so the Terminal btop, Dracula and Mocha themes can colour it by meaning (UX-92): `ok` is
+ * healthy work, `info` a plain count, `warn` something waiting, `problem` something wrong, `time` a duration,
+ * `money` an amount. A tile without a tone is plain. The screen sets it from what the tile says, never from its place.
+ */
+export type StatTone = 'ok' | 'info' | 'warn' | 'problem' | 'money' | 'time';
 
 const GLYPH: Record<StatChange, string> = { better: '✓', worse: '◷', same: '' };
 
@@ -19,6 +25,7 @@ export function StatTile({
   to,
   linkName,
   loading = false,
+  tone,
 }: {
   label: string;
   /** The value as text; leave out for "no data yet". */
@@ -36,8 +43,12 @@ export function StatTile({
   to?: string | undefined;
   linkName?: string | undefined;
   loading?: boolean | undefined;
+  /** What the number means (UX-92). */
+  tone?: StatTone | undefined;
 }) {
   const none = value === undefined;
+  /** A zero that says only "nothing" is lowlit in the Terminal themes that do so (UX-92). */
+  const zero = !loading && !none && /^0([.,]0+)?$/.test(value);
   const body = (
     <>
       <span className="ds-stat__label">{label}</span>{' '}
@@ -79,11 +90,22 @@ export function StatTile({
     </>
   );
   return to ? (
-    <Link to={to} className="ds-stat" data-layout-group>
+    <Link
+      to={to}
+      className="ds-stat"
+      data-layout-group
+      data-tone={tone}
+      data-zero={zero || undefined}
+    >
       {body}
     </Link>
   ) : (
-    <div className="ds-stat" data-layout-group>
+    <div
+      className="ds-stat"
+      data-layout-group
+      data-tone={tone}
+      data-zero={zero || undefined}
+    >
       {body}
     </div>
   );

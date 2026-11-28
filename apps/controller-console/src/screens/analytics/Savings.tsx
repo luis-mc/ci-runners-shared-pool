@@ -100,15 +100,17 @@ export function Savings() {
             <StatGrid>
               <StatTile
                 label="Minutes saved"
+                tone="time"
                 value={formatNumber(r.total.minutes)}
                 unit={W.minutesUnit}
               />
               <StatTile
                 label="Money saved"
+                tone="money"
                 value={money(r.total.money)}
                 unit={W.estimate}
               />
-              <StatTile label="Jobs" value={formatNumber(r.total.jobs)} />
+              <StatTile label="Jobs" tone="info" value={formatNumber(r.total.jobs)} />
             </StatGrid>
             <Text tone="muted">{r.note}</Text>
             {r.total.public_minutes > 0 ? (

@@ -1,4 +1,4 @@
-// The dotted form of the data charts (UX-91, CRSP370): in the Cool Terminal themes with Graphs set to Dots, a chart is
+// The dotted form of the data charts (UX-91, CRSP370): in every theme with Graphs set to Dots, a chart is
 // drawn with solid round filled dots. A stretched SVG would squash a circle, so the dots are drawn here, in an overlay
 // whose circles sit at a percent of the plot and keep a fixed pixel radius. The pages never draw a dot.
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
@@ -12,10 +12,9 @@ export const GRID_GAP = 3;
 
 const on = (): boolean =>
   typeof document !== 'undefined' &&
-  document.documentElement.getAttribute('data-theme-name') === 'terminal' &&
   document.documentElement.getAttribute('data-graphs') === 'dotted';
 
-/** True while the page root says Cool Terminal with Graphs set to Dots; follows the setting when it changes. */
+/** True while the page root says Graphs is set to Dots; follows the setting when it changes. */
 export function useDotted(): boolean {
   const [dotted, setDotted] = useState(on);
   useEffect(() => {
@@ -23,7 +22,7 @@ export function useDotted(): boolean {
     const mo = new MutationObserver(() => setDotted(on()));
     mo.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-graphs', 'data-theme-name'],
+      attributeFilter: ['data-graphs'],
     });
     return () => mo.disconnect();
   }, []);
