@@ -77,13 +77,16 @@ func (s *Service) beginChange(ctx context.Context, actor string, m Machine, kind
 		}
 	}
 	_ = s.o.Repo.Audit(ctx, actor, "machine."+kind, m.ID, d.Reason)
-	s.sendDrain(c, timeoutMinutes)
+	_ = s.sendDrain(c, timeoutMinutes) // a Drain that does not go out is sent again by the tick
 	s.notifyMachine(m.ID)
 	return c, nil
 }
 
-func (s *Service) sendDrain(c Change, timeoutMinutes int) {
-	_ = s.sessions.send(c.MachineID, &agentv1.SessionResponse{Message: &agentv1.SessionResponse_Drain{Drain: &agentv1.Drain{
+// sendDrain asks the agent to drain for c. The error says the message did not
+// go out (no session, or a queue that does not keep up); the tick tries again
+// (CRSP409).
+func (s *Service) sendDrain(c Change, timeoutMinutes int) error {
+	return s.sessions.send(c.MachineID, &agentv1.SessionResponse{Message: &agentv1.SessionResponse_Drain{Drain: &agentv1.Drain{
 		CommandId: c.ID, ChangeKind: c.Kind, TimeoutSeconds: int32(timeoutMinutes * 60), //nolint:gosec // 5 minutes to 24 hours
 		RunnerNames: c.Detail.RunnerNames,
 	}}})
@@ -349,7 +352,7 @@ func (s *Service) DecideChange(ctx context.Context, actor, machineID, changeID s
 			return Change{}, err
 		}
 		_ = s.o.Repo.Audit(ctx, actor, "machine.change.wait_longer", machineID, fmt.Sprintf("%d minutes", waitMinutes))
-		s.sendDrain(c, waitMinutes)
+		_ = s.sendDrain(c, waitMinutes)
 	case CancelIt:
 		c.State, c.FinishedAt = ChangeCancel, s.now()
 		if err := s.o.Repo.UpdateChange(ctx, c); err != nil {
@@ -387,6 +390,7 @@ func (s *Service) HandleDrainStatus(ctx context.Context, machineID string, st *a
 	jobs = JobsOn(jobs, c.Detail.RunnerNames)
 	sort.Slice(jobs, func(i, j int) bool { return jobs[i].StartedAt.Before(jobs[j].StartedAt) })
 	c.Detail.WaitingFor = jobs
+	c.Detail.AnsweredAt, c.Detail.NoAnswerSince, c.Detail.Resends = s.now(), time.Time{}, 0
 	s.refreshHolder(ctx, &c)
 	if !st.GetIdle() && len(jobs) > 0 {
 		return s.o.Repo.UpdateChange(ctx, c)
@@ -399,9 +403,9 @@ func (s *Service) execute(ctx context.Context, c Change) error {
 	if err != nil {
 		return err
 	}
-	c.State = ChangeRunning
-	if err := s.o.Repo.UpdateChange(ctx, c); err != nil {
-		return err
+	won, err := s.claim(ctx, &c)
+	if err != nil || !won {
+		return err // another caller runs this change already
 	}
 	finish := func() error {
 		c.State, c.FinishedAt = ChangeDone, s.now()

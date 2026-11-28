@@ -25,6 +25,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/depsetup"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/depstore"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/load"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/logs"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/mirror"
@@ -253,12 +254,18 @@ func startMachines(ctx context.Context, cfg config.Config, logger *slog.Logger, 
 		close(done)
 	} else {
 		go refreshLocalCredential(runCtx, logger, svc, credFile)
+		// The controller holds its own agent's gate directly, so a drain of this
+		// machine never waits on a message of the built-in agent (CRSP409).
+		sampler := load.NewSampler(agent.OSSys{})
+		gate := agent.NewGate(sampler)
+		svc.SetLocalHold(func(runners []string) (bool, []machines.JobRef) { return gate.HoldRunners(runners) })
 		go func() {
 			defer close(done)
+			defer svc.SetLocalHold(nil) // the built-in agent stopped or was skipped: drains go through the link
 			acfg := agent.Config{
 				Controller: loop, Pin: ca.Fingerprint(), LocalCredentialFile: credFile, Secrets: agentStore, DataDir: agentDir,
 				Version: version, Logger: logger.With("component", "local-agent"), Caches: agentCacheSource(), DiskFloorGiB: diskFloorFor(cfg),
-				Images: agentImageSource(), Redactor: secretRedactor,
+				Images: agentImageSource(), Redactor: secretRedactor, Sampler: sampler, Gate: gate,
 			}
 			if err := agent.Run(runCtx, acfg); err != nil {
 				if strings.Contains(err.Error(), machines.LocalDuplicateMarker) {

@@ -127,6 +127,10 @@ type Service struct {
 	// agent (heartbeat, facts) never writes back a stale copy over a change of
 	// the user (a rename, a drain) made between its read and its write.
 	rec sync.Mutex
+	// claimMu lets one caller move a waiting change to running (claim).
+	claimMu sync.Mutex
+	// lh is the hold of the built-in agent of the controller's own machine.
+	lh localHoldBox
 
 	mu       sync.Mutex
 	presence PresenceObserver

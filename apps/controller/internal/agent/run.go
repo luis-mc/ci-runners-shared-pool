@@ -644,10 +644,23 @@ func (l *link) reportDrain() error {
 	for _, j := range waiting {
 		st.WaitingFor = append(st.WaitingFor, jobToProto(j))
 	}
-	if idle {
-		l.setDrain("") // the controller acts on this one report
+	if err := l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_DrainStatus{DrainStatus: st}}); err != nil {
+		return err // the drain stays set: the next poll sends the report again (CRSP409)
 	}
-	return l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_DrainStatus{DrainStatus: st}})
+	if idle {
+		l.clearDrain(id) // the controller acts on this one report
+	}
+	return nil
+}
+
+// clearDrain ends the drain id only when it is still id: a newer Drain that came
+// in while the report went out stays (CRSP409).
+func (l *link) clearDrain(id string) {
+	l.drainMu.Lock()
+	if l.drainID == id {
+		l.drainID, l.drainRunners = "", nil
+	}
+	l.drainMu.Unlock()
 }
 
 func (l *link) handle(ctx context.Context, msg *agentv1.SessionResponse) error {

@@ -372,6 +372,15 @@ type ChangeDetail struct {
 	// OverdueSince is when the drain timeout passed with jobs still running.
 	// The change keeps waiting; nothing is stopped (R5.33).
 	OverdueSince time.Time `json:"overdue_since,omitempty"`
+	// DrainSentAt is when the Drain last went out again; AnsweredAt is the last
+	// answer of the agent (or the controller's own check) for this change.
+	DrainSentAt time.Time `json:"drain_sent_at,omitempty"`
+	AnsweredAt  time.Time `json:"answered_at,omitempty"`
+	// Resends counts the Drains sent again without an answer (CRSP409).
+	Resends int `json:"resends,omitempty"`
+	// NoAnswerSince is set after DrainNoAnswerTries unanswered Drains: the
+	// machine has not answered since then. An answer clears it (CRSP409).
+	NoAnswerSince time.Time `json:"no_answer_since,omitempty"`
 }
 
 // Holder is the job a drain waits for longest, with its usual duration from job
