@@ -136,7 +136,7 @@ for (const width of [360, 393, 1300]) {
         .install(page);
       await page.goto('/pool/queue');
       await expect(
-        page.getByRole('button', { name: 'Reserved', exact: true }),
+        page.getByRole('button', { name: 'Reserved 1', exact: true }),
       ).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Reservation' })).toBeVisible();
       await noSideways(page);

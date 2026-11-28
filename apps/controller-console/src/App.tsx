@@ -100,8 +100,9 @@ const ConfigApplyPage = later(
 const ChangePoolPage = later(() =>
   import('./screens/repositories/ChangePool').then((m) => m.ChangePoolWizard),
 );
-const PoolRenamePage = later(() =>
-  import('./screens/setup/PoolName').then((m) => m.PoolRenamePage),
+const PoolRenamePage = later(
+  () => import('./screens/setup/PoolName').then((m) => m.PoolRenamePage),
+  { heading: 'Rename the pool' },
 );
 const TurnOnPoolPage = later(
   () => import('./screens/repositories/TurnOnPool').then((m) => m.TurnOnPoolPage),
