@@ -105,6 +105,7 @@ export function statusFromWire(w: WireStatus): UpdateStatusV2 {
     waiting_for_jobs: w.waiting_for_jobs,
     notes: w.notes ?? null,
     updated: w.updated ?? null,
+    ...(w.progress ? { progress: w.progress } : {}),
   };
 }
 
@@ -137,6 +138,8 @@ export interface UpdateStatusV2 {
   notes: string | null;
   /** The note of the version that runs now, or null when that release had none. */
   updated: { version: string; notes: string } | null;
+  /** The update that runs now, as the engine sees it (CRSP409); absent when none runs. */
+  progress?: Schemas['UpdateProgress'] | undefined;
   /** The last time crsp looked for an update, when the controller says (CRSP368). */
   last_check?: { at: string; by: string; kind: 'manual' | 'automatic' } | undefined;
   /** 0 to 100 while a step runs. */
@@ -177,6 +180,8 @@ export interface LifecycleApi {
   ) => Promise<void>;
   check: () => Promise<void>;
   install: (version: string, machineId?: string) => Promise<void>;
+  /** Cancel the update while it waits for jobs or downloads (CRSP409). */
+  cancel: () => Promise<void>;
   remove: (deleteData: boolean, machineId?: string) => Promise<void>;
 }
 
@@ -206,6 +211,7 @@ export function makeLifecycleApi(raw: Raw): LifecycleApi {
       (await get<WireFleetMachine[]>('/api/v1/update/fleet')).map(fleetFromWire),
     setPolicy: (policy, window) => post('/api/v1/update/policy', { policy, window }),
     check: () => post('/api/v1/update/check'),
+    cancel: () => post('/api/v1/update/cancel'),
     install: (version, machineId) =>
       post(
         '/api/v1/update/install',

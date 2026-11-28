@@ -58,6 +58,10 @@ func toGenUpdate(st update.Status) gen.UpdateStatus {
 		e := st.ErrorAttempt
 		out.ErrorAttempt = &e
 	}
+	if !st.NoAnswerSince.IsZero() {
+		t := st.NoAnswerSince
+		out.NoAnswerSince = &t
+	}
 	if a := st.Attempt; a != nil {
 		out.Attempt = &gen.UpdateAttempt{Id: a.ID, Kind: gen.UpdateAttemptKind(a.Kind), StartedAt: a.StartedAt}
 	}

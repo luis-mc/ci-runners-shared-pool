@@ -4673,6 +4673,30 @@ func (e UpdatePolicyRequestPolicy) Valid() bool {
 	}
 }
 
+// Defines values for UpdateProgressStage.
+const (
+	UpdateProgressStageDownloading    UpdateProgressStage = "downloading"
+	UpdateProgressStageInstalling     UpdateProgressStage = "installing"
+	UpdateProgressStageRestarting     UpdateProgressStage = "restarting"
+	UpdateProgressStageWaitingForJobs UpdateProgressStage = "waiting_for_jobs"
+)
+
+// Valid indicates whether the value is a known member of the UpdateProgressStage enum.
+func (e UpdateProgressStage) Valid() bool {
+	switch e {
+	case UpdateProgressStageDownloading:
+		return true
+	case UpdateProgressStageInstalling:
+		return true
+	case UpdateProgressStageRestarting:
+		return true
+	case UpdateProgressStageWaitingForJobs:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateStageFailedAt.
 const (
 	UpdateStageFailedAtDownloading      UpdateStageFailedAt = "downloading"
@@ -7800,10 +7824,13 @@ type LifecycleStatus struct {
 	NextCheckAt *time.Time `json:"next_check_at"`
 
 	// Notes The owner-facing note of the version on offer, signed in the update manifest. Absent when the release has none.
-	Notes    *string               `json:"notes,omitempty"`
-	Policy   LifecycleStatusPolicy `json:"policy"`
-	Required bool                  `json:"required"`
-	State    LifecycleStatusState  `json:"state"`
+	Notes  *string               `json:"notes,omitempty"`
+	Policy LifecycleStatusPolicy `json:"policy"`
+
+	// Progress The update that runs now, as the update engine sees it (CRSP409): its true stage, the version it goes from and to, and what it waits on. Absent when no update runs. While it is present, state follows the engine: waiting while the drain waits, downloading while it downloads.
+	Progress *UpdateProgress      `json:"progress,omitempty"`
+	Required bool                 `json:"required"`
+	State    LifecycleStatusState `json:"state"`
 
 	// Updated The note of the release this machine now runs, kept until the next update. Absent when that release had none.
 	Updated *struct {
@@ -10899,6 +10926,30 @@ type UpdatePolicyRequest struct {
 // UpdatePolicyRequestPolicy defines model for UpdatePolicyRequest.Policy.
 type UpdatePolicyRequestPolicy string
 
+// UpdateProgress The update that runs now, as the update engine sees it (CRSP409): its true stage, the version it goes from and to, and what it waits on. Absent when no update runs. While it is present, state follows the engine: waiting while the drain waits, downloading while it downloads.
+type UpdateProgress struct {
+	// Cancellable Cancel still works (while it waits or downloads); POST /api/v1/update/cancel.
+	Cancellable bool   `json:"cancellable"`
+	From        string `json:"from"`
+
+	// Jobs waiting_for_jobs only, the running jobs it waits for.
+	Jobs int `json:"jobs"`
+
+	// NoAnswerSince waiting_for_jobs only. The machine has not answered the drain since then; crsp asks again every 30 seconds.
+	NoAnswerSince *time.Time `json:"no_answer_since,omitempty"`
+
+	// Percent downloading only, when the size is known.
+	Percent *int `json:"percent,omitempty"`
+
+	// Since When this stage began.
+	Since time.Time           `json:"since"`
+	Stage UpdateProgressStage `json:"stage"`
+	To    string              `json:"to"`
+}
+
+// UpdateProgressStage defines model for UpdateProgress.Stage.
+type UpdateProgressStage string
+
 // UpdateStage The live stage of the last or running update (TRAY4). It is kept in a file, so it survives the service restart.
 type UpdateStage struct {
 	At time.Time `json:"at"`
@@ -10948,7 +10999,10 @@ type UpdateStatus struct {
 
 	// LatestVersion The newest stable release found; absent before the first look.
 	LatestVersion *string `json:"latest_version,omitempty"`
-	ReleaseUrl    *string `json:"release_url,omitempty"`
+
+	// NoAnswerSince waiting_for_jobs only. The machine has not answered the drain since then; crsp asks again every 30 seconds (CRSP409).
+	NoAnswerSince *time.Time `json:"no_answer_since,omitempty"`
+	ReleaseUrl    *string    `json:"release_url,omitempty"`
 
 	// RunningJobs Jobs running on this machine that the drain waits for.
 	RunningJobs []UpdateJob `json:"running_jobs"`
@@ -14493,6 +14547,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/update/apply (the `ApplyUpdate` operationId).
 	ApplyUpdate(ctx context.Context, params *ApplyUpdateParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelUpdate Cancel the update while it waits for jobs or downloads
+	//
+	// CRSP409. Nothing has been installed yet: the drain ends, the machine takes jobs again and the version on offer stays. From installing on it answers 409. No running job is stopped.
+	//
+	// Corresponds with POST /api/v1/update/cancel (the `CancelUpdate` operationId).
+	CancelUpdate(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CheckForUpdate Look for a newer stable release now
 	//
@@ -20094,6 +20155,23 @@ func (c *Client) GetUpdateStatus(ctx context.Context, reqEditors ...RequestEdito
 // Corresponds with POST /api/v1/update/apply (the `ApplyUpdate` operationId).
 func (c *Client) ApplyUpdate(ctx context.Context, params *ApplyUpdateParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewApplyUpdateRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelUpdate Cancel the update while it waits for jobs or downloads
+//
+// CRSP409. Nothing has been installed yet: the drain ends, the machine takes jobs again and the version on offer stays. From installing on it answers 409. No running job is stopped.
+//
+// Corresponds with POST /api/v1/update/cancel (the `CancelUpdate` operationId).
+func (c *Client) CancelUpdate(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelUpdateRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -31563,6 +31641,33 @@ func NewApplyUpdateRequest(server string, params *ApplyUpdateParams) (*http.Requ
 	return req, nil
 }
 
+// NewCancelUpdateRequest constructs an http.Request for the CancelUpdate method
+func NewCancelUpdateRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/update/cancel")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewCheckForUpdateRequest constructs an http.Request for the CheckForUpdate method
 func NewCheckForUpdateRequest(server string) (*http.Request, error) {
 	var err error
@@ -35051,6 +35156,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/update/apply (the `ApplyUpdate` operationId).
 	ApplyUpdateWithResponse(ctx context.Context, params *ApplyUpdateParams, reqEditors ...RequestEditorFn) (*ApplyUpdateResponse, error)
+
+	// CancelUpdateWithResponse Cancel the update while it waits for jobs or downloads
+	//
+	// CRSP409. Nothing has been installed yet: the drain ends, the machine takes jobs again and the version on offer stays. From installing on it answers 409. No running job is stopped.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/update/cancel (the `CancelUpdate` operationId).
+	CancelUpdateWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CancelUpdateResponse, error)
 
 	// CheckForUpdateWithResponse Look for a newer stable release now
 	//
@@ -46849,6 +46963,54 @@ func (r ApplyUpdateResponse) ContentType() string {
 	return ""
 }
 
+type CancelUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UpdateStatus
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CancelUpdateResponse) GetJSON200() *UpdateStatus {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CancelUpdateResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CancelUpdateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CancelUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CancelUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CancelUpdateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type CheckForUpdateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -52217,6 +52379,21 @@ func (c *ClientWithResponses) ApplyUpdateWithResponse(ctx context.Context, param
 		return nil, err
 	}
 	return ParseApplyUpdateResponse(rsp)
+}
+
+// CancelUpdateWithResponse Cancel the update while it waits for jobs or downloads
+//
+// CRSP409. Nothing has been installed yet: the drain ends, the machine takes jobs again and the version on offer stays. From installing on it answers 409. No running job is stopped.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/update/cancel (the `CancelUpdate` operationId).
+func (c *ClientWithResponses) CancelUpdateWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CancelUpdateResponse, error) {
+	rsp, err := c.CancelUpdate(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelUpdateResponse(rsp)
 }
 
 // CheckForUpdateWithResponse Look for a newer stable release now
@@ -60599,6 +60776,39 @@ func ParseApplyUpdateResponse(rsp *http.Response) (*ApplyUpdateResponse, error) 
 			return nil, err
 		}
 		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCancelUpdateResponse parses an HTTP response from a CancelUpdateWithResponse call
+func ParseCancelUpdateResponse(rsp *http.Response) (*CancelUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CancelUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UpdateStatus
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

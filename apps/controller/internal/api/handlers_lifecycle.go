@@ -93,6 +93,7 @@ func (s *server) GetLifecycleStatus(ctx context.Context, _ gen.GetLifecycleStatu
 		return gen.GetLifecycleStatusdefaultJSONResponse{StatusCode: f.status, Body: f.body}, nil
 	}
 	out := toGenLifecycle(s.opts.Lifecycle.Status(ctx))
+	s.withProgress(ctx, &out)
 	// The last check, from the update audit rows (newest first): a user's check is manual, the updater's own is automatic (CRSP368).
 	if rows, err := s.opts.Lifecycle.History(ctx); err == nil {
 		for _, r := range rows {

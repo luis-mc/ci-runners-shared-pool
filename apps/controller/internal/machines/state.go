@@ -117,6 +117,14 @@ func (s *Service) Tick(ctx context.Context) error {
 		return err
 	}
 	for _, c := range cs {
+		// A drain nobody answered goes out again; the controller's own machine
+		// is checked here directly (CRSP409).
+		if err := s.tickDrain(ctx, c, now); err != nil {
+			return err
+		}
+		if fresh, err := s.o.Repo.GetChange(ctx, c.MachineID, c.ID); err == nil {
+			c = fresh
+		}
 		// The holder's running time grows between the agent's reports: flag a job
 		// far past its usual duration as it happens (R5.56).
 		if c.State == ChangeWaiting && len(c.Detail.WaitingFor) > 0 && s.refreshHolder(ctx, &c) {

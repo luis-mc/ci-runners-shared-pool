@@ -338,6 +338,16 @@ func (s *Service) Install(ctx context.Context, actor string, remote bool, versio
 	return s.statusLocked(), nil
 }
 
+// Abort puts the lifecycle back to review after the engine cancelled the
+// update before it installed (CRSP409).
+func (s *Service) Abort(ctx context.Context) LifecycleStatus {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.ctx = ctx
+	s.u.Abort()
+	return s.statusLocked()
+}
+
 // SetPolicy saves the install policy and its window.
 func (s *Service) SetPolicy(ctx context.Context, policy string, w *lifecycle.Window) (LifecycleStatus, error) {
 	if policy != lifecycle.PolicyAutomatic && policy != lifecycle.PolicyAskFirst {
