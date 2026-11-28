@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { formatDuration } from './format';
 import { Segments } from './SegMeter';
 
@@ -161,7 +161,7 @@ export function LevelBar({
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   const { used, rest } = splitLevelText(text);
   return (
-    <div className="ds-level">
+    <div className="ds-level" style={{ '--ds-pct': Math.round(pct) } as CSSProperties}>
       <span className="ds-level__name">
         {label}
         {help}

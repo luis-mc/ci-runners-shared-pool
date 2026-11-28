@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// CRSP362, CRSP370: every chart part has a dotted form of solid round filled dots under the Cool Terminal Graphs setting (UX-91, components 52 to 55).
+// CRSP362, CRSP370: every chart part has a dotted form of solid round filled dots under the Graphs setting, in every theme (UX-91, components 52 to 55).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanup, render } from '@testing-library/react';
@@ -9,7 +9,8 @@ import { TrendChart } from './Charts';
 import { boxDots, GRID_GAP, GRID_R } from './dots';
 
 const css = readFileSync(join(import.meta.dirname, '..', 'components.css'), 'utf8');
-const DOTTED = "[data-theme-name='terminal'][data-graphs='dotted']";
+// CRSP398: Dots works in every theme, so no dotted rule names the Terminal theme.
+const DOTTED = "[data-graphs='dotted']";
 
 describe('dotted charts', () => {
   const parts: Record<string, string> = {
@@ -38,6 +39,21 @@ describe('dotted charts', () => {
       .split('}')
       .find((r) => r.includes(DOTTED) && r.includes('.ds-trend__column'));
     expect(hide).toMatch(/display: none/);
+  });
+  it('no dotted rule needs the Terminal theme (CRSP398)', () => {
+    const terminalDotted = css
+      .split('}')
+      .filter((r) => r.includes("[data-theme-name='terminal'][data-graphs='dotted']"));
+    expect(terminalDotted).toEqual([]);
+  });
+  it('useDotted follows data-graphs in a colour theme, not only in Terminal (CRSP398)', async () => {
+    document.documentElement.setAttribute('data-theme-name', 'nord');
+    document.documentElement.setAttribute('data-graphs', 'dotted');
+    const { useDotted } = await import('./dots');
+    const { renderHook } = await import('@testing-library/react');
+    expect(renderHook(() => useDotted()).result.current).toBe(true);
+    document.documentElement.removeAttribute('data-graphs');
+    expect(renderHook(() => useDotted()).result.current).toBe(false);
   });
   it('the chart parts draw circles themselves', () => {
     const charts = readFileSync(join(import.meta.dirname, 'Charts.tsx'), 'utf8');

@@ -18,6 +18,7 @@ export function SavingsTiles() {
     <StatGrid>
       <StatTile
         label={SAVINGS_WORDS.tileMinutes}
+        tone="time"
         value={r ? formatNumber(r.total.minutes) : undefined}
         unit={SAVINGS_WORDS.minutesUnit}
         loading={loading}
@@ -26,6 +27,7 @@ export function SavingsTiles() {
       />
       <StatTile
         label={SAVINGS_WORDS.tileMoney}
+        tone="money"
         value={r ? money(r.total.money) : undefined}
         unit={SAVINGS_WORDS.estimate}
         changeText={r ? `Rates copied ${r.copied_on}` : undefined}

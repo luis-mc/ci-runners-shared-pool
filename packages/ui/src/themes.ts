@@ -20,9 +20,12 @@ export const TERMINAL_PALETTE_CHOICES: readonly ThemeInfo[] = [
   { id: 'green', name: 'Green' },
   { id: 'amber', name: 'Amber' },
   { id: 'ice', name: 'Ice' },
+  { id: 'btop', name: 'btop' },
+  { id: 'dracula', name: 'Dracula' },
+  { id: 'mocha', name: 'Mocha' },
 ];
 export const PALETTE_STORAGE = 'crsp.theme-palette';
-/** How the Cool Terminal themes draw graphs: blocks, or dots (`data-graphs=dotted` on the page root; blocks sets none). */
+/** How every theme draws charts: blocks, or dots (`data-graphs=dotted` on the page root; blocks sets none). */
 export const GRAPHS_STORAGE = 'crsp.theme-graphs';
 /** The text size choice (CRSP399): a percent of the base type scale, kept in this browser. 100 is the base (`--ds-type-scale`). */
 export const TEXT_SIZE_STORAGE = 'crsp.text-size';
@@ -31,9 +34,9 @@ export const TEXT_SIZE_DEFAULT = 100;
 
 export const DEFAULT_THEME_ID = 'phosphor';
 
-/** The id of a Terminal choice: `terminal-green`, `terminal-amber` or `terminal-ice` (CRSP358). */
+/** The id of a Terminal choice: `terminal-green` to `terminal-mocha` (CRSP358). */
 export const TERMINAL_CHOICE_PREFIX = 'terminal-';
-/** The one Theme list of Settings, Appearance: the six colour themes, then the three Terminal palettes (CRSP358). */
+/** The one Theme list of Settings, Appearance: the six colour themes, then the six Terminal palettes (CRSP358). */
 export const THEME_CHOICES: readonly ThemeInfo[] = [
   ...THEMES,
   ...TERMINAL_PALETTE_CHOICES.map((p) => ({
@@ -159,7 +162,7 @@ export function applyTextSize(pct: number): void {
   remember(TEXT_SIZE_STORAGE, String(step));
 }
 
-/** True for `terminal-green`, `terminal-amber` and `terminal-ice`. */
+/** True for every Terminal palette. */
 export function isTerminalChoice(id: string): boolean {
   return (
     id.startsWith(TERMINAL_CHOICE_PREFIX) &&

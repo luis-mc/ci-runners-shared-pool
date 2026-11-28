@@ -6,6 +6,7 @@ import {
   DEFAULT_THEME,
   TERMINAL,
   TERMINAL_LIGHT,
+  TERMINAL_PALETTES,
   THEME_DATA,
   type Palette,
   type ThemeData,
@@ -118,6 +119,26 @@ export function effectTokens(
       };
 }
 
+/** The look tokens of a palette (CRSP397), name (without `--ds-look-`) to value; empty for a palette without them. */
+export function lookTokens(p: Palette): Record<string, string> {
+  const l = p.look;
+  if (!l) return {};
+  return {
+    'box-1': l.box[0],
+    'box-2': l.box[1],
+    'box-3': l.box[2],
+    'box-4': l.box[3],
+    'grad-start': l.grad[0],
+    'grad-mid': l.grad[1],
+    'grad-end': l.grad[2],
+    'grad-end-text': l.endText ?? l.grad[2],
+    hi: l.hi,
+    title: l.title,
+    low: l.low,
+    money: l.money,
+  };
+}
+
 export function themeDeclarations(
   t: ThemeData,
   mode: 'dark' | 'light',
@@ -129,6 +150,7 @@ export function themeDeclarations(
     lines.push(`--ds-color-${k}: ${v};`);
   for (const [k, v] of Object.entries(effectTokens(p, mode, t.flat === true)))
     lines.push(`--ds-${k}: ${v};`);
+  for (const [k, v] of Object.entries(lookTokens(p))) lines.push(`--ds-look-${k}: ${v};`);
   t.radius.forEach((r, i) => lines.push(`--ds-radius-${i + 1}: ${r};`));
   return lines.map((l) => `${indent}${l}`).join('\n');
 }
@@ -175,13 +197,13 @@ export function renderThemeCss(): string {
 }
 
 /**
- * The terminal theme's amber and ice palettes: `data-pal` on the page root (and on a theme preview, which is not the
+ * The terminal theme's amber, ice, btop, Dracula and Mocha palettes: `data-pal` on the page root (and on a theme preview, which is not the
  * root), after every mode rule so it wins. Each palette has a dark and a light form (CRSP371): dark is the default,
  * light follows the device under the system mode and applies by choice.
  */
 export function renderPaletteCss(): string[] {
   const t = THEME_DATA.find((x) => x.id === 'terminal') as ThemeData;
-  return (['amber', 'ice'] as const).map((pal) => {
+  return TERMINAL_PALETTES.filter((x) => x !== 'green').map((pal) => {
     const base = `[data-theme-name='terminal'][data-pal='${pal}']`;
     const preview = `.ds-theme-preview${base}`;
     const both = { ...t, dark: TERMINAL[pal], light: TERMINAL_LIGHT[pal] };

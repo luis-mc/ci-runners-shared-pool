@@ -67,6 +67,7 @@ function Tiles({ windows }: { windows: readonly Window[] }) {
       {windows.map((w) => (
         <StatTile
           key={w.window}
+          tone="ok"
           label={WINDOW_WORDS[w.window]?.label ?? w.window}
           value={w.uptime_pct === undefined ? undefined : pct(w.uptime_pct)}
           unit="% online"

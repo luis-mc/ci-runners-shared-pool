@@ -576,7 +576,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 
 - **Used for:** one to four series over time or over categories, as lines or columns, with an optional range band.
 - **Looks:** inline SVG to scale with the top and bottom value and the first and last time named; lines differ by dash as well as colour, and a legend names them. A table under "Show as table" lists every point. A `stacked` mode stacks the parts of one total (component 63).
-- **Dotted form:** in the Terminal themes with Graphs set to Dots, a line is a line of solid round filled dots, evenly spaced (each series has its own colour; the legend swatch is a short line of dots), a band or an area is a grid of filled dots, a column covers the same box as the filled bar (same x, width and top) with a grid of filled dots of fixed size and gap (`--ds-dot-r`, `--ds-dot-gap`; a wide bar has several dots across, a narrow one at least one) whose top row is partly lit by the remainder, with no track and no empty dots. A line follows the path of the standard line and an area fills the standard area. The part draws the dots itself (`dots.tsx`; circles in a layer over the plot, so a stretched chart never squashes one), never an outline over a wash and never a page. The grid follows. The words, the legend and the table do not change.
+- **Dotted form:** in every theme with Graphs set to Dots (each theme's own chart colours), a line is a line of solid round filled dots, evenly spaced (each series has its own colour; the legend swatch is a short line of dots), a band or an area is a grid of filled dots, a column covers the same box as the filled bar (same x, width and top) with a grid of filled dots of fixed size and gap (`--ds-dot-r`, `--ds-dot-gap`; a wide bar has several dots across, a narrow one at least one) whose top row is partly lit by the remainder, with no track and no empty dots. A line follows the path of the standard line and an area fills the standard area. The part draws the dots itself (`dots.tsx`; circles in a layer over the plot, so a stretched chart never squashes one), never an outline over a wash and never a page. The grid follows. The words, the legend and the table do not change.
 - **Source:** `packages/ui/src/components/Charts.tsx` (`TrendChart`), `packages/ui/src/components.css`
 - **Rules:** UX-41, UX-17, UX-18, UX-11, UX-58.
 - **Guard:** `packages/ui/src/components/Viz.test.tsx`.
@@ -585,7 +585,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 
 - **Used for:** a small trend in a table cell or a facts row.
 - **Looks:** one line with no axes; the last value can be marked with a dot. It always has its label and the last, lowest and highest value as text. No values say "no data yet".
-- **Dotted form:** in the Terminal themes with Graphs set to Dots, the line is a line of solid round filled dots; the last-value dot stays. The text alternative does not change.
+- **Dotted form:** in every theme with Graphs set to Dots (each theme's own chart colours), the line is a line of solid round filled dots; the last-value dot stays. The text alternative does not change.
 - **Source:** `packages/ui/src/components/Charts.tsx` (`Sparkline`), `packages/ui/src/components.css`
 - **Rules:** UX-41, UX-17, UX-11.
 - **Guard:** `packages/ui/src/components/Viz.test.tsx`.
@@ -594,7 +594,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 
 - **Used for:** a weekday by hour grid of counts or seconds ("busiest hours").
 - **Looks:** seven rows of 24 cells in five steps of one colour; the highest step has an outline. It fits 360 px without scrolling. A table under "Show as table" gives each day's total and busiest hour.
-- **Dotted form:** in the Terminal themes with Graphs set to Dots, each cell keeps its footprint and is filled with a grid of round dots (`--ds-dot-r`, `--ds-dot-gap`) tinted by the level, like the filled square it replaces. The table and the cell hover text do not change.
+- **Dotted form:** in every theme with Graphs set to Dots (each theme's own chart colours), each cell keeps its footprint and is filled with a grid of round dots (`--ds-dot-r`, `--ds-dot-gap`) tinted by the level, like the filled square it replaces. The table and the cell hover text do not change.
 - **Source:** `packages/ui/src/components/Charts.tsx` (`Heatmap`), `packages/ui/src/components.css`
 - **Rules:** UX-41, UX-17, UX-18, UX-49, UX-58.
 - **Guard:** `packages/ui/src/components/Viz.test.tsx`.
@@ -603,7 +603,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 
 - **Used for:** how good a forecast was: one dot per finished job, forecast across and actual up.
 - **Looks:** a dashed diagonal for "forecast = actual"; a bracket with end caps at the height of each dot for its range. A dot inside its range is round, one outside is a diamond. A table under "Show as table" says each job in words.
-- **Dotted form:** in the Terminal themes with Graphs set to Dots, the diagonal is a line of solid round filled dots. The dots, brackets and diamonds keep their shapes, so inside and outside stay readable without colour.
+- **Dotted form:** in every theme with Graphs set to Dots (each theme's own chart colours), the diagonal is a line of solid round filled dots. The dots, brackets and diamonds keep their shapes, so inside and outside stay readable without colour.
 - **Source:** `packages/ui/src/components/Charts.tsx` (`ForecastChart`), `packages/ui/src/components.css`
 - **Rules:** UX-41, UX-17, UX-18, UX-58.
 - **Guard:** `packages/ui/src/components/Viz.test.tsx`.
@@ -630,6 +630,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 - **Anatomy:** a card (the shared card, CORE-7) with, top to bottom: the label (_Waiting now_), the value in the large type role with its unit, the change line (an arrow glyph, the amount and _vs the previous 7 days_), a sparkline (component 53) and, when the tile leads somewhere, the whole tile is one link whose name says the target (_Open the jobs that wait now_). Tiles of one row share one width and one height.
 - **States:** _normal_; _better_ (`✓`, Done tone), _worse_ (`◷`, Needs you tone; never the Problem tone for a number that is only slower) and _same_ (no glyph tone), each a word, a glyph and a colour (UX-58); _no data yet_ (the value is a dash, the change and the sparkline say _no data yet_); _loading_ (the label stays, the value area says _Loading_); _failed_ (a quiet line with the reason and a retry link, UX-4).
 - **Tokens:** `--ds-color-surface`, `--ds-color-divider`, `--ds-color-text`, `--ds-color-text-muted`, the tone tokens `--ds-color-done`, `--ds-color-needs-you` with their tints, `--ds-color-note` for the sparkline line, `--ds-space-3`, `--ds-space-4`, `--ds-space-5`, `--ds-radius-2`, the type roles for a large value and a quiet label. No new token.
+- **Tone (CRSP397, UX-96):** the optional `tone` prop (`ok`, `info`, `warn`, `problem`, `money`, `time`) says what the number means; a screen sets it from what the tile says, never from its place in the row. The Terminal btop, Dracula and Mocha themes colour the value by it (ok Done, info Note, warn and time Needs you, problem Problem, money the money colour); every other theme ignores it, so the value stays plain text colour. A tile whose value is a bare zero carries `data-zero` and the three themes lowlit it. The tile never colours a number by its position.
 - **Keyboard and screen reader:** the tile is one tab stop; Enter opens its link. The sparkline is hidden from assistive technology; the tile says the same in words: _Waiting now: 3 jobs, up 2 against the previous 7 days, worse. Oldest 4 min._ (UX-17). The focus ring is the shared one (UX-17).
 - **Phone (360, 393 px):** two tiles per row, equal width, row gap `--ds-space-3`; the label and the change line wrap (UX-72), the value never wraps and the unit goes under it only when it does not fit; a tile never gets narrower than 160 px. Four tiles make two rows, never one long column.
 - **Looks:** the tiles sit in the card grid (component 8) above every other card.

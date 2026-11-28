@@ -37,24 +37,28 @@ export function PoolCountTiles({
       <StatGrid>
         <StatTile
           label="Running"
+          tone="ok"
           {...(counts ? { value: String(counts.running) } : {})}
           to="/pool/jobs?state=running"
           linkName="Open the running jobs"
         />
         <StatTile
           label="Starting"
+          tone="info"
           {...(counts ? { value: String(counts.starting) } : {})}
           to="/pool/jobs?state=running"
           linkName="Open the jobs that are starting"
         />
         <StatTile
           label="Queued"
+          tone="warn"
           {...(counts ? { value: String(counts.queued) } : {})}
           to="/pool/queue"
           linkName="Open the queue plan"
         />
         <StatTile
           label="No runner fits"
+          tone="problem"
           {...(counts ? { value: String(counts.noRunner) } : {})}
           to="/pool/queue"
           linkName="Open the jobs that no runner fits"
