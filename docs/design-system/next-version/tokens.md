@@ -467,7 +467,7 @@ Owner-approved concept of 2026-11-25 (btop look). A seventh theme that is chosen
 - **Panel title:** plain text in `--ds-color-text` over the border, no cut-in marks, no coloured letter. A machine name is bold and coloured (component 78).
 - **Selected row:** the `--ds-color-selection` tint with a 2 px `--ds-color-primary` inset on its left edge, instead of the reverse-video fill of the other themes.
 - **New tokens, in every theme:** `--ds-color-accent` (an ephemeral or new thing; the note colour in the six themes) and `--ds-color-warm` (a warm hint; the needs-you colour in the six themes).
-- **Graphs (CRSP302, CRSP358):** the two graph styles differ only in how graphs are drawn. `data-graphs` on the page root is absent for _Blocks_ (blocks: `■` segments, `▁▂▃▄▅▆▇█` sparks) and `dotted` for _Dots_ (round dot segments, braille sparks `⢀⣀⣄⣤⣦⣶⣷⣿`). It is a presentation choice only and changes no colour (UX-55). The segment gap is the token `--ds-seg-gap` (`2px`, every theme).
+- **Graphs (CRSP302, CRSP358, CRSP398):** the two graph styles (in every theme, not only Terminal) differ only in how graphs are drawn. `data-graphs` on the page root is absent for _Blocks_ (blocks: `■` segments, `▁▂▃▄▅▆▇█` sparks) and `dotted` for _Dots_ (round dot segments, braille sparks `⢀⣀⣄⣤⣦⣶⣷⣿`). It is a presentation choice only and changes no colour (UX-55); the dots take the theme's own chart colours. The segment gap is the token `--ds-seg-gap` (`2px`, every theme).
 - **Palettes:** `data-pal=green` (default, no attribute), `amber`, `ice` on the page root, picked with the cards **Terminal Green**, **Terminal Amber** and **Terminal Ice** of the one Theme choice (CRSP358). A theme preview of a Terminal card carries `data-pal` itself, so the palette rules also match `.ds-theme-preview[data-theme-name=terminal][data-pal]`. A palette is a set of token values and nothing else (UX-55). Each palette has a dark and a light value set; light is paper-like in the hue of the palette (green, amber or ice), with the same flat look, and the segment blocks, dotted charts, divider and empty segments keep their tokens, so they stay clear.
 - **Contrast:** the concept's `--dim` is the border (3:1). The muted text is `--dim` lightened to 4.5:1 on the page, the surface and the selection fill, so UX-17 holds in all three palettes.
 
@@ -506,6 +506,57 @@ Light forms (CRSP371):
 Every text pair is 4.5:1 and the border 3:1 on the page and the surface in light too (UX-17).
 
 The values live in `scripts/design/themes.data.ts` (`TERMINAL`, `TERMINAL_LIGHT`); `scripts/design/themes.test.ts` proves the CSS and the contrast.
+
+### Terminal btop, Dracula and Mocha (CRSP397)
+
+Owner decision of 28 Nov 2026: three more palettes of the Cool Terminal theme, picked with the cards **Terminal btop**, **Terminal Dracula** and **Terminal Mocha** (`data-pal=btop`, `dracula`, `mocha`). The Mocha palette is Catppuccin Mocha; it is named Mocha because a colour theme called Catppuccin exists.
+
+- **Dark:** the page is pure black `#000000` in all three. The surface is `#0a0a0a`, a hair above black, so a pane still reads as a pane next to its outline. Every pair is checked against black.
+- **Light:** each palette has its own light form with a tinted page and a lighter surface (not borrowed from another palette): btop a soft grey-green, Dracula a lavender, Mocha a blue-grey. Contrast rules as above (UX-17).
+- **Graphs:** Blocks is the default, as in every theme.
+- **Look tokens (generated, `--ds-look-*`):** the extra colours the three palettes draw on top of the colour tokens: `--ds-look-box-1` to `-4` (the outline of a pane, cycling over four panes), `--ds-look-grad-start`, `-grad-mid`, `-grad-end` (the meter gradient, green to yellow to red), `--ds-look-grad-end-text` (the red end as text), `--ds-look-hi` (the selected row's edge, a key in a key hint, the number in a pane title), `--ds-look-title` (titles, the brightest text), `--ds-look-low` (a lowlit zero, UX-96) and `--ds-look-money`. Text colours of the look are 4.5:1 on the page and the surface; the outlines and the gradient 3:1; `low` is the one 3:1 exception for text (a zero that says only nothing).
+
+| Token | btop | Dracula | Mocha |
+| --- | --- | --- | --- |
+| `page` | `#000000` | `#000000` | `#000000` |
+| `surface` | `#0a0a0a` | `#0a0a0a` | `#0a0a0a` |
+| `text` | `#cccccc` | `#f8f8f2` | `#cdd6f4` |
+| `text-muted`, `text-inactive` | `#b0b0b0` | `#b4bce0` | `#a6adc8` |
+| `border` | `#707070` | `#6c7cb0` | `#6c7086` |
+| `primary`, `focus`, `done` | `#77ca9b` | `#50fa7b` | `#a6e3a1` |
+| `needs-you` | `#dca032` | `#f1fa8c` | `#f9e2af` |
+| `problem` | `#e0605a` | `#ff5555` | `#f38ba8` |
+| `note` | `#5fb8e8` | `#8be9fd` | `#89b4fa` |
+| `accent` | `#dcafde` | `#bd93f9` | `#cba6f7` |
+| `warm` | `#ffb814` | `#ffb86c` | `#fab387` |
+| `selection` | `#6a2f2f` | `#44475a` | `#313244` |
+| `look-hi` | `#ee5c5c` | `#ff79c6` | `#f38ba8` |
+| `look-title` | `#eeeeee` | `#f8f8f2` | `#cdd6f4` |
+| `look-low` | `#6b6b6b` | `#6d7db3` | `#6c7086` |
+| `look-money` | `#b5e685` | `#f1fa8c` | `#d8e8a0` |
+
+Light forms:
+
+| Token | btop light | Dracula light | Mocha light |
+| --- | --- | --- | --- |
+| `page` | `#e6eae7` | `#ebe8f5` | `#e4e8f0` |
+| `surface` | `#f4f6f4` | `#f6f4fc` | `#f3f5f9` |
+| `text` | `#1a1a1a` | `#1c1930` | `#2f3249` |
+| `text-muted`, `text-inactive` | `#444444` | `#423c6a` | `#4f5270` |
+| `border` | `#666666` | `#625b9c` | `#70748a` |
+| `primary`, `focus`, `done` | `#1d6b44` | `#17702f` | `#276b1a` |
+| `needs-you` | `#7a5400` | `#6b5a00` | `#8a5a00` |
+| `problem` | `#a8302a` | `#b01e3c` | `#c0203f` |
+| `note` | `#14618f` | `#0a6a85` | `#1a52c4` |
+| `accent` | `#7d3f85` | `#6b3fb0` | `#6f2fc4` |
+| `warm` | `#8f5200` | `#a24a10` | `#a8450a` |
+| `selection` | `#cdd8d1` | `#d6cff0` | `#c9cfdd` |
+| `look-hi` | `#a8302a` | `#b0307f` | `#c0203f` |
+| `look-title` | `#000000` | `#100d24` | `#1c1e33` |
+| `look-low` | `#6e6e6e` | `#7770a8` | `#80849a` |
+| `look-money` | `#4d6b00` | `#5f5a00` | `#566f00` |
+
+The outline and gradient look tokens of each palette (`--ds-look-box-1` to `-4`, `-grad-start`, `-grad-mid`, `-grad-end`, `-grad-end-text`) are in `scripts/design/themes.data.ts` (`look`); `scripts/design/themes.test.ts` proves the CSS and the contrast of every pair, light and dark.
 
 ## Add a named theme
 

@@ -4777,7 +4777,7 @@ a.ds-stat:focus-visible {
   color: var(--look-bright);
   font-weight: 700;
 }
-/* The number of a tile takes the colour of what it means (the tone prop, UX-92); a tile without a tone is plain. */
+/* The number of a tile takes the colour of what it means (the tone prop, UX-96); a tile without a tone is plain. */
 [data-theme-name='terminal']:is(
     [data-pal='btop'],
     [data-pal='dracula'],
@@ -4823,7 +4823,7 @@ a.ds-stat:focus-visible {
   .ds-stat__value {
   color: var(--ds-look-money);
 }
-/* A zero that says only "nothing" is lowlit; it may sit at 3:1 (UX-92). */
+/* A zero that says only "nothing" is lowlit; it may sit at 3:1 (UX-96). */
 [data-theme-name='terminal']:is(
     [data-pal='btop'],
     [data-pal='dracula'],

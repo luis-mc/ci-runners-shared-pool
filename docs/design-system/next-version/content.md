@@ -443,11 +443,11 @@ The words of Settings, Appearance (UX-60).
 |---|---|
 | Choice label | Theme |
 | Choice help | The colours of the console. The choice is saved at once. |
-| Theme choices | Phosphor, Tokyo Night, Catppuccin, Gruvbox, Solarized, Nord, Terminal Green, Terminal Amber, Terminal Ice |
+| Theme choices | Phosphor, Tokyo Night, Catppuccin, Gruvbox, Solarized, Nord, Terminal Green, Terminal Amber, Terminal Ice, Terminal btop, Terminal Dracula, Terminal Mocha |
 | Graphs label | Graphs |
-| Graphs help | How the Terminal themes draw charts; bars keep their blocks. The choice is saved at once. |
+| Graphs help | How charts are drawn in every theme; bars keep their blocks. The choice is saved at once. |
 | Graphs choices | Blocks, Dots |
-| Theme names | Phosphor, Tokyo Night, Catppuccin, Gruvbox, Solarized, Nord, Terminal Green, Terminal Amber, Terminal Ice |
+| Theme names | Phosphor, Tokyo Night, Catppuccin, Gruvbox, Solarized, Nord, Terminal Green, Terminal Amber, Terminal Ice, Terminal btop, Terminal Dracula, Terminal Mocha |
 | Mode label | Mode |
 | Mode help | System follows your device. The choice is saved at once. |
 | Mode choices | System, Dark, Light |

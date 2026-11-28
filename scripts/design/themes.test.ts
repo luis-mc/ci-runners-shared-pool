@@ -309,7 +309,7 @@ describe('btop, Dracula and Mocha: a real light form and the look colours (CRSP3
               ratio(l[k] as string, bg),
               `look ${k} on ${bg}`,
             ).toBeGreaterThanOrEqual(3);
-          // A lowlit zero carries nothing but "nothing": the one 3:1 exception (UX-92).
+          // A lowlit zero carries nothing but "nothing": the one 3:1 exception (UX-96).
           expect(ratio(l.low as string, bg), `look low on ${bg}`).toBeGreaterThanOrEqual(
             3,
           );
