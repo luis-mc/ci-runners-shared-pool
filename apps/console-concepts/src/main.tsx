@@ -1,5 +1,5 @@
 // The review shell: a gallery of the ten concepts and a small bar to move between them. It is not part of any
-// concept. Keys: [ and ] change concept, G gallery, 1 to 6 screens. Every word here comes from data.ts.
+// concept. Keys: [ and ] change concept, G gallery, 1 to 8 screens. Every word here comes from data.ts.
 import { StrictMode, Suspense, useCallback, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import {

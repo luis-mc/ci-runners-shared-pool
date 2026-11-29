@@ -1,4 +1,4 @@
-// The six screens every concept renders (LOOK76), as route ids and paths, and the props a concept receives.
+// The eight screens every concept renders (LOOK76), as route ids and paths, and the props a concept receives.
 import { placeWords, poolStatusWords } from './data.ts';
 import type { DemoData, Ui, WizardStateId } from './data.ts';
 
@@ -6,8 +6,10 @@ export const SCREEN_IDS = [
   'overview',
   'machines',
   'machine',
+  'pool',
   'jobs',
   'repositories',
+  'suggestions',
   'add-machine',
 ] as const;
 
@@ -17,7 +19,7 @@ export interface ScreenInfo {
   id: ScreenId;
   /** The last segment of the route: `/c/NN/<path>`. */
   path: string;
-  /** The key that opens it in the review shell (1 to 6). */
+  /** The key that opens it in the review shell (1 to 8). */
   key: string;
 }
 
@@ -42,6 +44,8 @@ export interface NavSubItem {
   href: string | null;
   /** True for the page shown now. */
   current: boolean;
+  /** A read-only `crsp` command that reads the same thing, or null when the command line has none. */
+  cli: string | null;
 }
 
 /** One of the seven areas of the real top menu. */
@@ -55,6 +59,24 @@ export interface NavAreaItem {
   current: boolean;
   /** The real sub-pages in the real order; empty for an area without a second row. */
   sub: readonly NavSubItem[];
+  /** A read-only `crsp` command that reads the same thing, or null when the command line has none. */
+  cli: string | null;
+}
+
+/** A key hint of the real bar at the foot of the window. */
+export interface NavKeyItem {
+  key: string;
+  label: string;
+}
+
+/** An entry of the command palette. `href` is null when the prototype has no such page (show it inert). */
+export interface NavCommandItem {
+  id: string;
+  label: string;
+  /** The group word the real palette shows at the right: `area` or `command`. */
+  hint: string;
+  realPath: string;
+  href: string | null;
 }
 
 export interface NavCrumbItem {
@@ -71,6 +93,12 @@ export interface ConceptNav {
   area: NavAreaItem;
   /** The sub-pages of the current area (the second menu row); empty when the area has none. */
   sub: readonly NavSubItem[];
+  /** The label of the second row, for its `aria-label`. */
+  subLabel: string;
+  /** The key hints of the real bar: `/ search`, `Enter open`, `? keys`, `j / k Move`. Make them visible. */
+  keys: readonly NavKeyItem[];
+  /** The command palette entries of the real window (Ctrl+K): the areas, then Add a machine, Add runners, Turn on the pool. */
+  commands: readonly NavCommandItem[];
   /** The breadcrumb the real page shows; empty when it shows none. */
   trail: readonly NavCrumbItem[];
   /** Where the shown screen lives in the real console. */
@@ -85,7 +113,7 @@ export interface ConceptProps {
   ui: Ui;
   /** The screen to render now. */
   screen: ScreenId;
-  /** The six screens, in order. */
+  /** The eight screens, in order. */
   screens: readonly ScreenInfo[];
   /** Go to a screen of this concept. */
   go: (screen: ScreenId) => void;
@@ -125,7 +153,9 @@ export function buildNav(
         realPath: x.path,
         href: link(x.screen),
         current: a.id === place.area && x.id === place.sub,
+        cli: x.cli,
       })),
+      cli: a.cli,
     };
   });
   const area = areas.find((a) => a.current) ?? areas[0]!;
@@ -135,6 +165,15 @@ export function buildNav(
     areas,
     area,
     sub: area.sub,
+    subLabel: n.areas.find((a) => a.id === area.id)?.subLabel ?? '',
+    keys: n.keys,
+    commands: n.commands.map((c) => ({
+      id: c.id,
+      label: c.label,
+      hint: c.hint,
+      realPath: c.realPath,
+      href: link(c.screen),
+    })),
     trail: place.trail.map((c) => ({
       label: c.label,
       href: c.path ? link(pageOf(c.path)) : null,
