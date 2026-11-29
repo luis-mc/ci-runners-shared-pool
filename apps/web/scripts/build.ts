@@ -102,7 +102,11 @@ const define = (release: ReleaseData) => ({
   __CRSP_VERSION__: JSON.stringify(release.version),
 });
 
-export async function buildSite(outDir: string, data: SiteData, llms?: string): Promise<void> {
+export async function buildSite(
+  outDir: string,
+  data: SiteData,
+  llms?: string,
+): Promise<void> {
   const pages = pagesFor();
   await build({
     root,
@@ -176,6 +180,10 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   const repo = process.env['CRSP_REPO_DIR'] ?? resolve(root, '..', '..');
   const llmsFile = join(repo, 'docs', 'llms.txt');
   const { data } = loadSiteData(release);
-  await buildSite(join(root, 'dist'), data, existsSync(llmsFile) ? readFileSync(llmsFile, 'utf8') : undefined);
+  await buildSite(
+    join(root, 'dist'),
+    data,
+    existsSync(llmsFile) ? readFileSync(llmsFile, 'utf8') : undefined,
+  );
   console.log(`site built: release ${release.tag}, ${pagesFor().length} pages`);
 }

@@ -509,8 +509,6 @@
   font-weight: 700;
 }
 
-
-
 .c06 .c06-note {
   margin-top: 1.5rem;
   padding: 0.75rem 1rem;
@@ -1052,7 +1050,6 @@
   }
 }
 
-
 /* Scroll looks of the hero file (kit/Scroll.tsx). Rail: the line numbers stay in place while the code moves. */
 .c06 .c06-file__line[data-kind='add'] {
   --c06-tint: var(--ds-color-done-tint);
@@ -1086,7 +1083,6 @@
 .c06 .c06-sec p.c06-note {
   max-width: none;
 }
-
 
 /* Limits: two columns on a wide screen, so each box is as wide as its text. */
 @media (min-width: 900px) {
@@ -1145,7 +1141,6 @@
   max-width: none;
 }
 
-
 /* Phone: the main menu is a bar at the bottom of the screen; the header keeps the name and the theme. */
 .c06 .c06-tabbar {
   display: none;
@@ -1201,7 +1196,6 @@
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
-
 
 /* Install as a wizard: way switch, three step tabs, one panel. */
 .c06 .c06-wiz__bar {
@@ -1285,7 +1279,6 @@
   opacity: 0.45;
   cursor: default;
 }
-
 
 /* A button element looks like a link button (no browser default background). */
 .c06 button.c06-btn {

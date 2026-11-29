@@ -47,7 +47,9 @@ export function CodeScroll({
     const el = box.current;
     if (el)
       setS((p) =>
-        p.left === el.scrollLeft && p.width === el.scrollWidth && p.view === el.clientWidth
+        p.left === el.scrollLeft &&
+        p.width === el.scrollWidth &&
+        p.view === el.clientWidth
           ? p
           : { left: el.scrollLeft, width: el.scrollWidth, view: el.clientWidth },
       );
@@ -110,7 +112,10 @@ export function CodeScroll({
 
   // The thumb as shares of the bar: its size and where it starts.
   const th = hscrollThumb(s, cells);
-  const size = mode === 'rail' ? clamp(s.width > 0 ? s.view / s.width : 1, 0.08, 1) : th.size / cells;
+  const size =
+    mode === 'rail'
+      ? clamp(s.width > 0 ? s.view / s.width : 1, 0.08, 1)
+      : th.size / cells;
   const at = max > 0 ? (clamp(s.left, 0, max) / max) * (1 - size) : 0;
 
   const share = (clientX: number): number | undefined => {

@@ -19,7 +19,20 @@ const ORDER: readonly { os: Asset['os']; arch: Asset['arch']; format: Format }[]
 /** `18.6 MB`: megabytes of 1,000,000 bytes, one decimal. */
 export const fileSize = (bytes: number): string => `${(bytes / 1_000_000).toFixed(1)} MB`;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 
 /** `2026-11-29` as `29 Nov 2026`. */
 export function publishedOn(date: string): string {
@@ -33,7 +46,9 @@ export function installersOf(release: ReleaseData): DownloadAsset[] {
       (x) => x.os === o.os && x.arch === o.arch && x.format === o.format,
     );
     if (!a)
-      throw new Error(`The release has no Crsp-${release.version}-${o.os}-${o.arch}.${o.format}`);
+      throw new Error(
+        `The release has no Crsp-${release.version}-${o.os}-${o.arch}.${o.format}`,
+      );
     return {
       os: a.os,
       arch: a.arch,

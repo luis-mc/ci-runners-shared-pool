@@ -36,7 +36,8 @@ export const homeD = {
       { name: 'mac-mini', system: 'macOS', slots: 2 },
     ],
     slot: 'runner',
-    legend: 'Each box is a slot for one runner, and a runner takes one job at a time. The pool makes the runner when a job needs it and removes it after.',
+    legend:
+      'Each box is a slot for one runner, and a runner takes one job at a time. The pool makes the runner when a job needs it and removes it after.',
     anyRepo: 'Any repository can use any free slot.',
     // Before: a plain self-hosted runner is registered to one repository, so each repository needs its own
     // runner on each system it builds for.
@@ -45,7 +46,8 @@ export const homeD = {
       { name: 'windows runner', on: 'desk-win' },
       { name: 'macos runner', on: 'mac-mini' },
     ],
-    beforeSum: '9 runners to register and keep up by hand. Each one serves a single repository.',
+    beforeSum:
+      '9 runners to register and keep up by hand. Each one serves a single repository.',
   },
   places: {
     title: 'You choose where each job runs',
@@ -54,7 +56,11 @@ export const homeD = {
       id: p.id,
       title: p.title,
       availability: p.availability,
-      line: ['Free, fast, on your network.', 'A fallback with a monthly cap.', 'Overflow machines the pool starts.'][i]!,
+      line: [
+        'Free, fast, on your network.',
+        'A fallback with a monthly cap.',
+        'Overflow machines the pool starts.',
+      ][i]!,
     })),
   },
   change: {
@@ -70,7 +76,8 @@ export const homeD = {
     hosted: `${hosted.perMinute} ${c.ui.perMinute}`,
     badge: c.cost.badge,
     assumption: c.cost.assumption,
-    limits: 'Power and hardware are yours, and public repositories run free on hosted runners anyway.',
+    limits:
+      'Power and hardware are yours, and public repositories run free on hosted runners anyway.',
   },
   install: {
     title: c.how.title,

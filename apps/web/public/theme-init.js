@@ -10,7 +10,9 @@
       return null;
     }
   }
-  var names = 'terminal phosphor tokyo-night catppuccin gruvbox solarized nord'.split(' ');
+  var names = 'terminal phosphor tokyo-night catppuccin gruvbox solarized nord'.split(
+    ' ',
+  );
   var pals = 'green amber ice btop dracula mocha'.split(' ');
   var name = get('crsp.theme-name');
   var pal = get('crsp.theme-palette');

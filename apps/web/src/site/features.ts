@@ -13,7 +13,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'With plain self-hosted runners, each machine is registered to one repository or organisation. Here a machine joins the pool once, and every repository you turn on uses it. The console shows one install command with a one-time join code. You run it on the computer. The machine gets its own key, keeps one outbound TLS link to the controller, and reports what it is and how loaded it is.' },
+          {
+            kind: 'p',
+            text: 'With plain self-hosted runners, each machine is registered to one repository or organisation. Here a machine joins the pool once, and every repository you turn on uses it. The console shows one install command with a one-time join code. You run it on the computer. The machine gets its own key, keeps one outbound TLS link to the controller, and reports what it is and how loaded it is.',
+          },
           {
             kind: 'list',
             items: [
@@ -24,7 +27,10 @@ export const featurePages: DocPage[] = [
               'Runs as a service that starts at boot and restarts after a crash.',
             ],
           },
-          { kind: 'p', text: 'The controller’s own computer joins as a machine too, without a code, and follows the same rules as every other machine.' },
+          {
+            kind: 'p',
+            text: 'The controller’s own computer joins as a machine too, without a code, and follows the same rules as every other machine.',
+          },
         ],
       },
       {
@@ -34,28 +40,78 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Press Add machine', text: 'The console shows one command per system. It carries the controller address, port 8461, the certificate fingerprint and a one-time join code.' },
+              {
+                title: 'Press Add machine',
+                text: 'The console shows one command per system. It carries the controller address, port 8461, the certificate fingerprint and a one-time join code.',
+              },
               {
                 title: 'Run the command on the machine',
                 text: 'The agent checks the controller certificate against the fingerprint in the command and stops if they differ. One step needs admin rights: it lists what it does and asks first.',
                 commands: [
-                  { os: 'linux', label: 'Linux', prompt: '$', lines: ['sudo crsp agent install --controller pool.lan:8461 \\', '  --fingerprint sha256:9f2c…e1a7 --join-code 7K2M-Q9XD'] },
-                  { os: 'macos', label: 'macOS', prompt: '$', lines: ['sudo crsp agent install --controller pool.lan:8461 \\', '  --fingerprint sha256:9f2c…e1a7 --join-code 7K2M-Q9XD'] },
-                  { os: 'windows', label: 'Windows', prompt: 'PS>', lines: ['crsp.exe agent install --controller pool.lan:8461 `', '  --fingerprint sha256:9f2c…e1a7 --join-code 7K2M-Q9XD'] },
+                  {
+                    os: 'linux',
+                    label: 'Linux',
+                    prompt: '$',
+                    lines: [
+                      'sudo crsp agent install --controller pool.lan:8461 \\',
+                      '  --fingerprint sha256:9f2c…e1a7 --join-code 7K2M-Q9XD',
+                    ],
+                  },
+                  {
+                    os: 'macos',
+                    label: 'macOS',
+                    prompt: '$',
+                    lines: [
+                      'sudo crsp agent install --controller pool.lan:8461 \\',
+                      '  --fingerprint sha256:9f2c…e1a7 --join-code 7K2M-Q9XD',
+                    ],
+                  },
+                  {
+                    os: 'windows',
+                    label: 'Windows',
+                    prompt: 'PS>',
+                    lines: [
+                      'crsp.exe agent install --controller pool.lan:8461 `',
+                      '  --fingerprint sha256:9f2c…e1a7 --join-code 7K2M-Q9XD',
+                    ],
+                  },
                 ],
               },
-              { title: 'Watch it join', text: 'The wizard shows three steps live: waiting for the code, connected, and ready once the first heartbeat arrives.' },
-              { title: 'Set the machine up', text: 'Set the load budget, the job slots and the backends it may use. Changes to the budget, the slots and the windows apply to the next job.' },
+              {
+                title: 'Watch it join',
+                text: 'The wizard shows three steps live: waiting for the code, connected, and ready once the first heartbeat arrives.',
+              },
+              {
+                title: 'Set the machine up',
+                text: 'Set the load budget, the job slots and the backends it may use. Changes to the budget, the slots and the windows apply to the next job.',
+              },
             ],
           },
-          { kind: 'p', text: 'Other ways to join: choose "I have SSH" (Linux, macOS or Windows with the OpenSSH server) and give the host, user and an SSH key file, or download a `.cmd` (Windows), `.sh` (Linux) or `.command` (macOS) installer that holds the same details and a one-time code.' },
+          {
+            kind: 'p',
+            text: 'Other ways to join: choose "I have SSH" (Linux, macOS or Windows with the OpenSSH server) and give the host, user and an SSH key file, or download a `.cmd` (Windows), `.sh` (Linux) or `.command` (macOS) installer that holds the same details and a one-time code.',
+          },
           {
             kind: 'commands',
             commands: [
-              { os: 'linux', label: 'Linux', prompt: '$', lines: ['crsp machine list', 'crsp machine add', 'crsp machine drain build-01', 'crsp machine resume build-01', 'crsp machine remove build-01'] },
+              {
+                os: 'linux',
+                label: 'Linux',
+                prompt: '$',
+                lines: [
+                  'crsp machine list',
+                  'crsp machine add',
+                  'crsp machine drain build-01',
+                  'crsp machine resume build-01',
+                  'crsp machine remove build-01',
+                ],
+              },
             ],
           },
-          { kind: 'p', text: 'Settings, drain, resume and removal need the admin or owner role. Viewers see machines and load only.' },
+          {
+            kind: 'p',
+            text: 'Settings, drain, resume and removal need the admin or owner role. Viewers see machines and load only.',
+          },
         ],
       },
       {
@@ -70,7 +126,11 @@ export const featurePages: DocPage[] = [
               ['Load budget, memory', '85%', '10 to 95%'],
               ['Load budget, CPU', '60%', '10 to 95%'],
               ['Job slots', '2', '0 to 64'],
-              ['Allowed backends', 'Persistent runner only', 'Any backend the machine can use'],
+              [
+                'Allowed backends',
+                'Persistent runner only',
+                'Any backend the machine can use',
+              ],
               ['Cache size cap', '20 GiB', '1 GiB to the free disk'],
               ['Time to finish running jobs', '60 minutes', '5 minutes to 24 hours'],
               ['Mode', 'Automatic', 'Automatic, always, paused'],
@@ -83,11 +143,26 @@ export const featurePages: DocPage[] = [
             kind: 'facts',
             rows: [
               { name: 'Agent link port', value: '8461 (gRPC over TLS)' },
-              { name: 'Join code', value: 'Works once, expires after 15 minutes (24 hours at most)' },
-              { name: 'Load sample', value: 'Every 2 seconds; the median of the last 5 decides' },
-              { name: 'Heartbeat', value: 'Every 10 seconds; offline after 30 seconds without one' },
-              { name: 'Reconnect', value: '1 s, doubling to 60 s, with up to 20% jitter' },
-              { name: 'Settings reach the machine', value: 'Within 5 seconds while it is online' },
+              {
+                name: 'Join code',
+                value: 'Works once, expires after 15 minutes (24 hours at most)',
+              },
+              {
+                name: 'Load sample',
+                value: 'Every 2 seconds; the median of the last 5 decides',
+              },
+              {
+                name: 'Heartbeat',
+                value: 'Every 10 seconds; offline after 30 seconds without one',
+              },
+              {
+                name: 'Reconnect',
+                value: '1 s, doubling to 60 s, with up to 20% jitter',
+              },
+              {
+                name: 'Settings reach the machine',
+                value: 'Within 5 seconds while it is online',
+              },
             ],
           },
         ],
@@ -135,7 +210,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'A runner is a GitHub Actions self-hosted runner that the pool creates on one of your machines. You do not fetch runner tokens or register anything by hand, and a container runner gives each job a clean start. The pool registers each runner, keeps its state, updates it and removes it.' },
+          {
+            kind: 'p',
+            text: 'A runner is a GitHub Actions self-hosted runner that the pool creates on one of your machines. You do not fetch runner tokens or register anything by hand, and a container runner gives each job a clean start. The pool registers each runner, keeps its state, updates it and removes it.',
+          },
           {
             kind: 'list',
             items: [
@@ -154,14 +232,32 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Open Runners and choose Create', text: 'Pick the system and the kind (persistent or ephemeral). The console lists only machines that can take it, and says why the others cannot.' },
-              { title: 'Review the plan', text: 'Review shows the account, its rights, the folder, the service, the labels and the runner version. Nothing has changed on the machine yet.' },
-              { title: 'Apply', text: 'The agent runs the plan. The setup log streams to the console, with tokens and passwords replaced by `***`.' },
-              { title: 'Point a workflow at it', text: 'Jobs reach your runners through the variables the pool sets on each repository you turn on: `CRSP_RUNS_ON_LINUX`, `CRSP_RUNS_ON_WINDOWS` and `CRSP_RUNS_ON_MACOS`. See [Workflows](/docs/guides/workflows).' },
+              {
+                title: 'Open Runners and choose Create',
+                text: 'Pick the system and the kind (persistent or ephemeral). The console lists only machines that can take it, and says why the others cannot.',
+              },
+              {
+                title: 'Review the plan',
+                text: 'Review shows the account, its rights, the folder, the service, the labels and the runner version. Nothing has changed on the machine yet.',
+              },
+              {
+                title: 'Apply',
+                text: 'The agent runs the plan. The setup log streams to the console, with tokens and passwords replaced by `***`.',
+              },
+              {
+                title: 'Point a workflow at it',
+                text: 'Jobs reach your runners through the variables the pool sets on each repository you turn on: `CRSP_RUNS_ON_LINUX`, `CRSP_RUNS_ON_WINDOWS` and `CRSP_RUNS_ON_MACOS`. See [Workflows](/docs/guides/workflows).',
+              },
             ],
           },
-          { kind: 'p', text: 'Removing a runner lists what goes (its GitHub registration, the service, the account and the folder) and asks first. A busy runner drains: it takes no new job and goes when its job ends.' },
-          { kind: 'p', text: 'The agent also finds runners that are already on a machine from the system service list. When a repository has a hand-made runner for the same system, the plan can remove it, but only after the new runner is online.' },
+          {
+            kind: 'p',
+            text: 'Removing a runner lists what goes (its GitHub registration, the service, the account and the folder) and asks first. A busy runner drains: it takes no new job and goes when its job ends.',
+          },
+          {
+            kind: 'p',
+            text: 'The agent also finds runners that are already on a machine from the system service list. When a repository has a hand-made runner for the same system, the plan can remove it, but only after the new runner is online.',
+          },
         ],
       },
       {
@@ -171,11 +267,30 @@ export const featurePages: DocPage[] = [
           {
             kind: 'facts',
             rows: [
-              { name: 'Runner states', value: 'creating, idle, busy, draining, updating, offline, failed, removing' },
-              { name: 'Labels', value: '`self-hosted`, the system, the architecture, `docker`, `kvm`, `gpu` and the pool name. A capability label is added only after the agent has checked it works' },
-              { name: 'Runner version', value: 'One version pinned per system and architecture, with its SHA-256. A download that does not match is deleted and refused' },
-              { name: 'Tool and Rust cache quotas', value: '20 GiB and 40 GiB per persistent runner (set in the configuration)' },
-              { name: 'Backend choice', value: 'The best allowed backend for the system, unless you choose' },
+              {
+                name: 'Runner states',
+                value:
+                  'creating, idle, busy, draining, updating, offline, failed, removing',
+              },
+              {
+                name: 'Labels',
+                value:
+                  '`self-hosted`, the system, the architecture, `docker`, `kvm`, `gpu` and the pool name. A capability label is added only after the agent has checked it works',
+              },
+              {
+                name: 'Runner version',
+                value:
+                  'One version pinned per system and architecture, with its SHA-256. A download that does not match is deleted and refused',
+              },
+              {
+                name: 'Tool and Rust cache quotas',
+                value:
+                  '20 GiB and 40 GiB per persistent runner (set in the configuration)',
+              },
+              {
+                name: 'Backend choice',
+                value: 'The best allowed backend for the system, unless you choose',
+              },
               { name: 'Backend detection', value: 'At start and every 10 minutes' },
               { name: 'Images kept', value: 'The newest 3 per system (a setting)' },
             ],
@@ -185,11 +300,31 @@ export const featurePages: DocPage[] = [
             caption: 'What a job in a pool container can and cannot reach',
             head: ['Area', 'A job can', 'A job cannot'],
             rows: [
-              ['Privileges', 'Run as a non-root user', 'Become root, gain a capability, turn off seccomp, use the container engine socket'],
-              ['Files', 'Write its own work folders; use the cache folders you turned on', 'Write anywhere else in the image (the root file system is read-only)'],
-              ['Devices', 'Use `/dev/kvm` when the machine allows it for that runner', 'Use any other device or the GPU'],
-              ['Network', 'Open outgoing connections on the engine’s default bridge', 'Join the host network or another container’s network'],
-              ['Other jobs', 'Share the container with other jobs of the same repository', 'See the container of another repository'],
+              [
+                'Privileges',
+                'Run as a non-root user',
+                'Become root, gain a capability, turn off seccomp, use the container engine socket',
+              ],
+              [
+                'Files',
+                'Write its own work folders; use the cache folders you turned on',
+                'Write anywhere else in the image (the root file system is read-only)',
+              ],
+              [
+                'Devices',
+                'Use `/dev/kvm` when the machine allows it for that runner',
+                'Use any other device or the GPU',
+              ],
+              [
+                'Network',
+                'Open outgoing connections on the engine’s default bridge',
+                'Join the host network or another container’s network',
+              ],
+              [
+                'Other jobs',
+                'Share the container with other jobs of the same repository',
+                'See the container of another repository',
+              ],
             ],
           },
         ],
@@ -235,7 +370,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'Several runners from several repositories can ask to start a job on the same computer at the same moment. Without one queue they overload it. The pool puts every job that wants a machine into that machine’s queue and lets it start only when three things are true.' },
+          {
+            kind: 'p',
+            text: 'Several runners from several repositories can ask to start a job on the same computer at the same moment. Without one queue they overload it. The pool puts every job that wants a machine into that machine’s queue and lets it start only when three things are true.',
+          },
           {
             kind: 'list',
             items: [
@@ -244,8 +382,14 @@ export const featurePages: DocPage[] = [
               'The machine is under its load budget: by default at or below 85% memory and 60% CPU in total.',
             ],
           },
-          { kind: 'p', text: 'When the job ends, its slot is freed. Slots and queue tickets left behind by dead jobs, lost machines or cancelled runs are found and freed.' },
-          { kind: 'p', text: 'The order of service is: repository priority, then event class (a ready pull request or a run on the default branch before anything else), then fair share, then time queued. Fair share gives the next turn to the repository with the fewest jobs running in the pool. You can change the order in Settings, Budgets.' },
+          {
+            kind: 'p',
+            text: 'When the job ends, its slot is freed. Slots and queue tickets left behind by dead jobs, lost machines or cancelled runs are found and freed.',
+          },
+          {
+            kind: 'p',
+            text: 'The order of service is: repository priority, then event class (a ready pull request or a run on the default branch before anything else), then fair share, then time queued. Fair share gives the next turn to the repository with the fewest jobs running in the pool. You can change the order in Settings, Budgets.',
+          },
         ],
       },
       {
@@ -255,13 +399,28 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Set each machine’s budget and slots', text: 'Open the machine in the console and set the memory and CPU budget and the job slots. See [Machines](/docs/features/machines).' },
-              { title: 'Set repository priority and parallel limits', text: 'A repository can have a priority and a limit on how many jobs it runs in the pool at once. A repository at its limit is passed over, and keeps its place in the queue.' },
-              { title: 'Mark light and heavy jobs', text: 'Light jobs (by default `smoke`, `prune`, `cleanup` and a few others) take a light slot at once when the load is under budget. Heavy jobs take a heavy slot first, then go through the normal queue.' },
-              { title: 'Read why a job waits', text: 'The console shows every queued or held job with the first reason in words, for example "memory 91% > 85%", a drained machine, or no machine with the labels it asks for.' },
+              {
+                title: 'Set each machine’s budget and slots',
+                text: 'Open the machine in the console and set the memory and CPU budget and the job slots. See [Machines](/docs/features/machines).',
+              },
+              {
+                title: 'Set repository priority and parallel limits',
+                text: 'A repository can have a priority and a limit on how many jobs it runs in the pool at once. A repository at its limit is passed over, and keeps its place in the queue.',
+              },
+              {
+                title: 'Mark light and heavy jobs',
+                text: 'Light jobs (by default `smoke`, `prune`, `cleanup` and a few others) take a light slot at once when the load is under budget. Heavy jobs take a heavy slot first, then go through the normal queue.',
+              },
+              {
+                title: 'Read why a job waits',
+                text: 'The console shows every queued or held job with the first reason in words, for example "memory 91% > 85%", a drained machine, or no machine with the labels it asks for.',
+              },
             ],
           },
-          { kind: 'p', text: 'A repository may lower the load budget for its own jobs, never raise it above the machine’s.' },
+          {
+            kind: 'p',
+            text: 'A repository may lower the load budget for its own jobs, never raise it above the machine’s.',
+          },
         ],
       },
       {
@@ -271,7 +430,10 @@ export const featurePages: DocPage[] = [
           {
             kind: 'facts',
             rows: [
-              { name: 'Load budget', value: '85% memory, 60% CPU (10 to 95% per machine)' },
+              {
+                name: 'Load budget',
+                value: '85% memory, 60% CPU (10 to 95% per machine)',
+              },
               { name: 'Job slots', value: '2 per machine' },
               { name: 'Light slots', value: '1' },
               { name: 'Heavy slots', value: '1 (0 means no heavy limit)' },
@@ -279,7 +441,10 @@ export const featurePages: DocPage[] = [
               { name: 'Gate maximum wait', value: '2 minutes, never more' },
               { name: 'Gate poll', value: 'Every 15 seconds' },
               { name: 'On timeout', value: '`fail` (or `run`)' },
-              { name: 'No-runner alert', value: 'After 2 minutes without a runner for the labels (1 to 60)' },
+              {
+                name: 'No-runner alert',
+                value: 'After 2 minutes without a runner for the labels (1 to 60)',
+              },
             ],
           },
           {
@@ -287,8 +452,14 @@ export const featurePages: DocPage[] = [
             caption: 'Job timers',
             head: ['Timer', 'What it does'],
             rows: [
-              ['Job timer, 30 minutes by default', 'Starts at the job’s first real step. When it runs out, the console counts down 30 seconds, then stops that job’s runner. A repository can set its own per job in `.crsp.yml`.'],
-              ['Run timer, 45 minutes by default', 'Cancels the whole run after the same 30 second grace. If both run out together, only the run is cancelled.'],
+              [
+                'Job timer, 30 minutes by default',
+                'Starts at the job’s first real step. When it runs out, the console counts down 30 seconds, then stops that job’s runner. A repository can set its own per job in `.crsp.yml`.',
+              ],
+              [
+                'Run timer, 45 minutes by default',
+                'Cancels the whole run after the same 30 second grace. If both run out together, only the run is cancelled.',
+              ],
               ['Extend', 'Adds 10 minutes once per job during the grace.'],
             ],
           },
@@ -335,7 +506,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'A first-run wizard creates a GitHub App that belongs to you, for a personal account or an organisation. The App’s private key, client secret and webhook secret stay in the operating system’s secret store on the controller. There is no shared app and no shared secret.' },
+          {
+            kind: 'p',
+            text: 'A first-run wizard creates a GitHub App that belongs to you, for a personal account or an organisation. The App’s private key, client secret and webhook secret stay in the operating system’s secret store on the controller. There is no shared app and no shared secret.',
+          },
           {
             kind: 'list',
             items: [
@@ -366,32 +540,71 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Run the first-run wizard', text: 'The controller prints a one-time setup code at start. Enter it, choose the console address and let the wizard register the GitHub App. Accept the permissions it lists.' },
-              { title: 'Sign in', text: 'Sign in with GitHub in the console. In a terminal, `crsp login` shows a code and a URL (GitHub’s device flow) and gives the CLI its own token.' },
-              { title: 'Turn a repository on', text: 'Turning it on needs the admin role in the pool and the GitHub admin permission on that repository. The pool writes its variables and may register runners for it.' },
+              {
+                title: 'Run the first-run wizard',
+                text: 'The controller prints a one-time setup code at start. Enter it, choose the console address and let the wizard register the GitHub App. Accept the permissions it lists.',
+              },
+              {
+                title: 'Sign in',
+                text: 'Sign in with GitHub in the console. In a terminal, `crsp login` shows a code and a URL (GitHub’s device flow) and gives the CLI its own token.',
+              },
+              {
+                title: 'Turn a repository on',
+                text: 'Turning it on needs the admin role in the pool and the GitHub admin permission on that repository. The pool writes its variables and may register runners for it.',
+              },
               {
                 title: 'Read the variables in the workflow',
                 text: 'Change `runs-on` to read the variable for the system. An unset variable means GitHub-hosted.',
                 commands: [
-                  { os: 'linux', label: 'Linux', prompt: '', lines: ['runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX) }}'] },
-                  { os: 'macos', label: 'macOS', prompt: '', lines: ['runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_MACOS) }}'] },
-                  { os: 'windows', label: 'Windows', prompt: '', lines: ['runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_WINDOWS) }}'] },
+                  {
+                    os: 'linux',
+                    label: 'Linux',
+                    prompt: '',
+                    lines: ['runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX) }}'],
+                  },
+                  {
+                    os: 'macos',
+                    label: 'macOS',
+                    prompt: '',
+                    lines: ['runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_MACOS) }}'],
+                  },
+                  {
+                    os: 'windows',
+                    label: 'Windows',
+                    prompt: '',
+                    lines: ['runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_WINDOWS) }}'],
+                  },
                 ],
               },
             ],
           },
-          { kind: 'p', text: 'For repositories you own, the console can preview the workflow change as a diff and open one pull request per repository, only when you ask for it. Nothing else opens that pull request.' },
+          {
+            kind: 'p',
+            text: 'For repositories you own, the console can preview the workflow change as a diff and open one pull request per repository, only when you ask for it. Nothing else opens that pull request.',
+          },
           {
             kind: 'table',
             caption: 'Permissions the GitHub App asks for, and no others',
             head: ['Permission', 'Access', 'Why'],
             rows: [
-              ['Administration', 'Read and write', 'Create and remove runners on a repository'],
+              [
+                'Administration',
+                'Read and write',
+                'Create and remove runners on a repository',
+              ],
               ['Actions', 'Read', 'See queued and running jobs'],
-              ['Variables', 'Read and write', 'Set `CRSP_RUNS_ON_*` on repositories you turn on'],
+              [
+                'Variables',
+                'Read and write',
+                'Set `CRSP_RUNS_ON_*` on repositories you turn on',
+              ],
               ['Contents', 'Read', 'Read workflow files for the checks'],
               ['Metadata', 'Read', 'List repositories'],
-              ['Self-hosted runners (organisation)', 'Read and write', 'Create and remove runners in an organisation'],
+              [
+                'Self-hosted runners (organisation)',
+                'Read and write',
+                'Create and remove runners in an organisation',
+              ],
             ],
           },
         ],
@@ -404,22 +617,46 @@ export const featurePages: DocPage[] = [
             kind: 'facts',
             rows: [
               { name: 'Console port', value: '8460 (HTTPS)' },
-              { name: 'Sign-in state and codes', value: 'Single use, expire after 10 minutes' },
-              { name: 'CLI token', value: 'Carries your role, expires after 30 days, can be revoked in Settings' },
-              { name: 'Web session', value: 'Lasts until you sign out or the owner removes you' },
-              { name: 'Per-repository policy', value: 'Maximum parallel jobs (default 2), priority, fork pull requests (default off)' },
-              { name: 'Installation changes', value: 'Followed by webhook when on, and by a check every 10 minutes' },
-              { name: 'Workflow check', value: 'On turn-on, on a policy change and every hour' },
+              {
+                name: 'Sign-in state and codes',
+                value: 'Single use, expire after 10 minutes',
+              },
+              {
+                name: 'CLI token',
+                value:
+                  'Carries your role, expires after 30 days, can be revoked in Settings',
+              },
+              {
+                name: 'Web session',
+                value: 'Lasts until you sign out or the owner removes you',
+              },
+              {
+                name: 'Per-repository policy',
+                value:
+                  'Maximum parallel jobs (default 2), priority, fork pull requests (default off)',
+              },
+              {
+                name: 'Installation changes',
+                value: 'Followed by webhook when on, and by a check every 10 minutes',
+              },
+              {
+                name: 'Workflow check',
+                value: 'On turn-on, on a policy change and every hour',
+              },
               { name: 'Labels per runner', value: 'At most 100, GitHub’s limit' },
             ],
           },
           {
             kind: 'table',
-            caption: 'Cloud overflow targets, set in Settings, Repositories, Cloud overflow',
+            caption:
+              'Cloud overflow targets, set in Settings, Repositories, Cloud overflow',
             head: ['Setting', 'Meaning'],
             rows: [
               ['Order', 'An ordered list of targets. A target appears at most once'],
-              ['GitHub-hosted runners', 'Available. Uses `ubuntu-latest`, `windows-latest` and `macos-latest` unless you give a label'],
+              [
+                'GitHub-hosted runners',
+                'Available. Uses `ubuntu-latest`, `windows-latest` and `macos-latest` unless you give a label',
+              ],
               ['Minutes cap per repository', 'Per month; 0 or empty means no cap'],
               ['Minutes cap in total', 'Per month across all repositories'],
               ['Budget in US dollars', 'Per month across all repositories'],
@@ -496,30 +733,73 @@ export const featurePages: DocPage[] = [
                 title: 'Install',
                 text: 'Use the installer for your system (`.msi`, `.pkg`, `.deb`, `.rpm`) from the [download page](/download), or the archive and this command. Admin rights are needed in this one step only.',
                 commands: [
-                  { os: 'linux', label: 'Linux', prompt: '$', lines: ['sudo crsp install --mode controller'] },
-                  { os: 'macos', label: 'macOS', prompt: '$', lines: ['sudo crsp install --mode controller'] },
-                  { os: 'windows', label: 'Windows', prompt: 'PS>', lines: ['crsp.exe install --mode controller'] },
+                  {
+                    os: 'linux',
+                    label: 'Linux',
+                    prompt: '$',
+                    lines: ['sudo crsp install --mode controller'],
+                  },
+                  {
+                    os: 'macos',
+                    label: 'macOS',
+                    prompt: '$',
+                    lines: ['sudo crsp install --mode controller'],
+                  },
+                  {
+                    os: 'windows',
+                    label: 'Windows',
+                    prompt: 'PS>',
+                    lines: ['crsp.exe install --mode controller'],
+                  },
                 ],
               },
-              { title: 'Open the first-run link', text: 'On first start the controller makes its TLS certificate, opens ports 8460 and 8461 and prints a one-time link to the setup wizard. The tray opens it for you.' },
-              { title: 'Choose how updates run', text: 'With "ask" (the policy default), nothing installs until you say yes in the tray or the console. The question names the version and the jobs it waits for. You can also turn automatic updates on.' },
+              {
+                title: 'Open the first-run link',
+                text: 'On first start the controller makes its TLS certificate, opens ports 8460 and 8461 and prints a one-time link to the setup wizard. The tray opens it for you.',
+              },
+              {
+                title: 'Choose how updates run',
+                text: 'With "ask" (the policy default), nothing installs until you say yes in the tray or the console. The question names the version and the jobs it waits for. You can also turn automatic updates on.',
+              },
               {
                 title: 'Check the backups',
                 text: 'A backup runs every day at 03:00 local time. You can run one at any time, restore from a file, and try a restore without touching the live pool.',
                 commands: [
-                  { os: 'linux', label: 'Linux', prompt: '$', lines: ['crsp backup', 'crsp backup list', 'crsp backup drill', 'crsp restore FILE'] },
+                  {
+                    os: 'linux',
+                    label: 'Linux',
+                    prompt: '$',
+                    lines: [
+                      'crsp backup',
+                      'crsp backup list',
+                      'crsp backup drill',
+                      'crsp restore FILE',
+                    ],
+                  },
                 ],
               },
               {
                 title: 'Export, review and apply the setup',
                 text: 'The plan lists each add, change and remove by name and ends with "Nothing has changed." Apply refuses if the pool changed since the plan.',
                 commands: [
-                  { os: 'linux', label: 'Linux', prompt: '$', lines: ['crsp config export --out pool.toml', 'crsp config plan pool.toml', 'crsp config apply pool.toml'] },
+                  {
+                    os: 'linux',
+                    label: 'Linux',
+                    prompt: '$',
+                    lines: [
+                      'crsp config export --out pool.toml',
+                      'crsp config plan pool.toml',
+                      'crsp config apply pool.toml',
+                    ],
+                  },
                 ],
               },
             ],
           },
-          { kind: 'p', text: 'To check the config file, run `crsp config check`. It prints every problem at once and exits with an error code when it finds any.' },
+          {
+            kind: 'p',
+            text: 'To check the config file, run `crsp config check`. It prints every problem at once and exits with an error code when it finds any.',
+          },
         ],
       },
       {
@@ -533,19 +813,45 @@ export const featurePages: DocPage[] = [
             rows: [
               ['Windows', '`%ProgramData%\\crsp`', '`%ProgramData%\\crsp\\config.toml`'],
               ['Linux', '`/var/lib/crsp`', '`/etc/crsp/config.toml`'],
-              ['macOS', '`/Library/Application Support/crsp`', '`/Library/Application Support/crsp/config.toml`'],
+              [
+                'macOS',
+                '`/Library/Application Support/crsp`',
+                '`/Library/Application Support/crsp/config.toml`',
+              ],
             ],
           },
           {
             kind: 'facts',
             rows: [
-              { name: 'Update check', value: 'Every 6 hours, on the `stable` channel by default (or `edge`)' },
-              { name: 'Healthy after an update', value: 'Within 60 seconds, or the old build and the backup come back' },
-              { name: 'Agent updates', value: 'One machine at a time, after the controller' },
-              { name: 'Backup', value: 'Daily at 03:00 local time, kept 14 days, the newest good one never deleted' },
-              { name: 'Restore drill warning', value: 'When no drill has passed in 90 days' },
-              { name: 'Runner pin', value: 'Moved within 7 days of a new GitHub runner release' },
-              { name: 'Recovery goal', value: 'Lose at most 24 hours of data and be back within 1 hour' },
+              {
+                name: 'Update check',
+                value: 'Every 6 hours, on the `stable` channel by default (or `edge`)',
+              },
+              {
+                name: 'Healthy after an update',
+                value: 'Within 60 seconds, or the old build and the backup come back',
+              },
+              {
+                name: 'Agent updates',
+                value: 'One machine at a time, after the controller',
+              },
+              {
+                name: 'Backup',
+                value:
+                  'Daily at 03:00 local time, kept 14 days, the newest good one never deleted',
+              },
+              {
+                name: 'Restore drill warning',
+                value: 'When no drill has passed in 90 days',
+              },
+              {
+                name: 'Runner pin',
+                value: 'Moved within 7 days of a new GitHub runner release',
+              },
+              {
+                name: 'Recovery goal',
+                value: 'Lose at most 24 hours of data and be back within 1 hour',
+              },
             ],
           },
         ],
@@ -593,7 +899,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'The command line talks to the controller through the same API as the web console, so there are no hidden paths. It prints plain tables for people and JSON for scripts.' },
+          {
+            kind: 'p',
+            text: 'The command line talks to the controller through the same API as the web console, so there are no hidden paths. It prints plain tables for people and JSON for scripts.',
+          },
           {
             kind: 'list',
             items: [
@@ -613,10 +922,64 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Sign in', text: 'The command shows the controller certificate’s fingerprint and asks for a yes the first time, then pins it. It prints a code and a link for GitHub’s device flow, and saves a token for you.', commands: [{ os: 'linux', label: 'Linux', prompt: '$', lines: ['crsp login https://pool.lan:8460'] }] },
-              { title: 'Look around', text: 'List repositories, machines and jobs. Add `--json` for scripts.', commands: [{ os: 'linux', label: 'Linux', prompt: '$', lines: ['crsp repo list', 'crsp machine list', 'crsp job list', 'crsp job watch'] }] },
-              { title: 'Make changes', text: 'A command that removes, disables, restores, applies or restarts prints what goes and asks for a yes. `--yes` skips the question but still prints the list.', commands: [{ os: 'linux', label: 'Linux', prompt: '$', lines: ['crsp repo enable acme/api', 'crsp machine add', 'crsp machine drain build-01', 'crsp doctor'] }] },
-              { title: 'Do host maintenance without cutting a job', text: '`machine maintain` drains the machine, waits for running jobs, runs one command on it and lifts the hold, even if the command fails.', commands: [{ os: 'linux', label: 'Linux', prompt: '$', lines: ['crsp machine maintain build-01 -- COMMAND [ARG...]'] }] },
+              {
+                title: 'Sign in',
+                text: 'The command shows the controller certificate’s fingerprint and asks for a yes the first time, then pins it. It prints a code and a link for GitHub’s device flow, and saves a token for you.',
+                commands: [
+                  {
+                    os: 'linux',
+                    label: 'Linux',
+                    prompt: '$',
+                    lines: ['crsp login https://pool.lan:8460'],
+                  },
+                ],
+              },
+              {
+                title: 'Look around',
+                text: 'List repositories, machines and jobs. Add `--json` for scripts.',
+                commands: [
+                  {
+                    os: 'linux',
+                    label: 'Linux',
+                    prompt: '$',
+                    lines: [
+                      'crsp repo list',
+                      'crsp machine list',
+                      'crsp job list',
+                      'crsp job watch',
+                    ],
+                  },
+                ],
+              },
+              {
+                title: 'Make changes',
+                text: 'A command that removes, disables, restores, applies or restarts prints what goes and asks for a yes. `--yes` skips the question but still prints the list.',
+                commands: [
+                  {
+                    os: 'linux',
+                    label: 'Linux',
+                    prompt: '$',
+                    lines: [
+                      'crsp repo enable acme/api',
+                      'crsp machine add',
+                      'crsp machine drain build-01',
+                      'crsp doctor',
+                    ],
+                  },
+                ],
+              },
+              {
+                title: 'Do host maintenance without cutting a job',
+                text: '`machine maintain` drains the machine, waits for running jobs, runs one command on it and lifts the hold, even if the command fails.',
+                commands: [
+                  {
+                    os: 'linux',
+                    label: 'Linux',
+                    prompt: '$',
+                    lines: ['crsp machine maintain build-01 -- COMMAND [ARG...]'],
+                  },
+                ],
+              },
             ],
           },
           {
@@ -624,15 +987,24 @@ export const featurePages: DocPage[] = [
             caption: 'The main commands',
             head: ['Command', 'What it does'],
             rows: [
-              ['`login`, `logout`, `open`', 'Sign in, forget the token, print a one-time console link that works once and expires after 60 seconds'],
+              [
+                '`login`, `logout`, `open`',
+                'Sign in, forget the token, print a one-time console link that works once and expires after 60 seconds',
+              ],
               ['`context list|use|remove`', 'Choose between controllers'],
               ['`repo list|enable|disable|policy`', 'Repositories and their pool policy'],
-              ['`machine list|add|drain|resume|remove|maintain`', 'Machines, with load and slots'],
+              [
+                '`machine list|add|drain|resume|remove|maintain`',
+                'Machines, with load and slots',
+              ],
               ['`runner list|add|remove|start`', 'Runners on machines'],
               ['`job list|watch`, `history`', 'Queue, live view and finished jobs'],
               ['`doctor`', 'Every check with its fix'],
               ['`config export|plan|apply`', 'The whole setup as one file'],
-              ['`backup`, `restore`, `update`, `uninstall`', 'Operate the controller or this machine'],
+              [
+                '`backup`, `restore`, `update`, `uninstall`',
+                'Operate the controller or this machine',
+              ],
               ['`completion bash|zsh|fish|powershell`', 'A shell completion script'],
             ],
           },
@@ -653,7 +1025,10 @@ export const featurePages: DocPage[] = [
               ['3', 'Not signed in, token expired, or role too low'],
               ['4', 'Not found'],
               ['5', 'Not confirmed: no yes was given, nothing changed'],
-              ['6', 'The controller could not be reached, or its certificate did not match'],
+              [
+                '6',
+                'The controller could not be reached, or its certificate did not match',
+              ],
               ['7', 'Conflict: the state changed since it was read, nothing changed'],
               ['8', '`doctor` found a problem, or a config plan has changes'],
             ],
@@ -661,9 +1036,19 @@ export const featurePages: DocPage[] = [
           {
             kind: 'facts',
             rows: [
-              { name: 'Choosing a controller', value: '`--context NAME`, then `CRSP_CONTEXT`, then the current context' },
-              { name: 'Output', value: 'Tables on stdout, messages and questions on stderr; `--json` prints one JSON document' },
-              { name: 'Colour', value: 'Off when not a terminal, with `NO_COLOR`, or with `--no-color`' },
+              {
+                name: 'Choosing a controller',
+                value: '`--context NAME`, then `CRSP_CONTEXT`, then the current context',
+              },
+              {
+                name: 'Output',
+                value:
+                  'Tables on stdout, messages and questions on stderr; `--json` prints one JSON document',
+              },
+              {
+                name: 'Colour',
+                value: 'Off when not a terminal, with `NO_COLOR`, or with `--no-color`',
+              },
             ],
           },
         ],
@@ -709,7 +1094,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'A job on a self-hosted runner otherwise fetches its caches and tools from the internet, which is slow on a home or office link and counts against GitHub’s cache quota. The pool keeps a local copy of each kind.' },
+          {
+            kind: 'p',
+            text: 'A job on a self-hosted runner otherwise fetches its caches and tools from the internet, which is slow on a home or office link and counts against GitHub’s cache quota. The pool keeps a local copy of each kind.',
+          },
           {
             kind: 'list',
             items: [
@@ -730,10 +1118,22 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Open Images and caches', text: 'The Caches tab opens with the hub: hit rate, what each cache holds and what each machine holds.' },
-              { title: 'Turn on what you want', text: 'Each cache is off until you turn it on: the Actions cache, the git mirror, the package proxy and the registry mirror. A change applies to runners started after it. A runner that needs a restart drains first.' },
-              { title: 'Set the budget', text: 'All hub caches count against one budget for the pool. Over it, the least recently read entries go first.' },
-              { title: 'Wipe what you do not need', text: 'You can wipe one entry, one repository’s entries, the whole Actions cache, one git mirror, one machine’s tool cache or the registry mirror. The console lists each item and its size and asks for a yes. A viewer cannot wipe.' },
+              {
+                title: 'Open Images and caches',
+                text: 'The Caches tab opens with the hub: hit rate, what each cache holds and what each machine holds.',
+              },
+              {
+                title: 'Turn on what you want',
+                text: 'Each cache is off until you turn it on: the Actions cache, the git mirror, the package proxy and the registry mirror. A change applies to runners started after it. A runner that needs a restart drains first.',
+              },
+              {
+                title: 'Set the budget',
+                text: 'All hub caches count against one budget for the pool. Over it, the least recently read entries go first.',
+              },
+              {
+                title: 'Wipe what you do not need',
+                text: 'You can wipe one entry, one repository’s entries, the whole Actions cache, one git mirror, one machine’s tool cache or the registry mirror. The console lists each item and its size and asks for a yes. A viewer cannot wipe.',
+              },
             ],
           },
         ],
@@ -746,18 +1146,47 @@ export const featurePages: DocPage[] = [
             kind: 'facts',
             rows: [
               { name: 'Hub budget', value: '60 GiB for the pool (1 to 4096 GiB)' },
-              { name: 'Git mirror refresh', value: 'On a push, and at least every 15 minutes (1 to 1440)' },
-              { name: 'Warmth', value: 'Falls to 0 after 24 hours without a job of that repository on that machine' },
-              { name: 'Actions cache entries', value: 'Evicted after 7 days unread (configurable), or oldest read first when the cap is passed' },
+              {
+                name: 'Git mirror refresh',
+                value: 'On a push, and at least every 15 minutes (1 to 1440)',
+              },
+              {
+                name: 'Warmth',
+                value:
+                  'Falls to 0 after 24 hours without a job of that repository on that machine',
+              },
+              {
+                name: 'Actions cache entries',
+                value:
+                  'Evicted after 7 days unread (configurable), or oldest read first when the cap is passed',
+              },
               { name: 'Unfinished upload', value: 'Deleted after 1 hour' },
-              { name: 'Tool cache cap', value: '20 GiB per machine; least recently used first' },
-              { name: 'Per-runner quotas', value: 'Tool cache 20 GiB, Rust build cache 40 GiB' },
-              { name: 'Disk guard', value: 'New jobs wait while the cache volume has under 10% free' },
-              { name: 'Machine cache budget', value: '150 GiB for all runner caches on a machine' },
-              { name: 'Size alert', value: 'A warning when one cache file or folder passes 20 GiB' },
+              {
+                name: 'Tool cache cap',
+                value: '20 GiB per machine; least recently used first',
+              },
+              {
+                name: 'Per-runner quotas',
+                value: 'Tool cache 20 GiB, Rust build cache 40 GiB',
+              },
+              {
+                name: 'Disk guard',
+                value: 'New jobs wait while the cache volume has under 10% free',
+              },
+              {
+                name: 'Machine cache budget',
+                value: '150 GiB for all runner caches on a machine',
+              },
+              {
+                name: 'Size alert',
+                value: 'A warning when one cache file or folder passes 20 GiB',
+              },
             ],
           },
-          { kind: 'p', text: 'The package proxy answers only to private, link-local or loopback addresses and only with the token of its repository. The apt proxy serves five hosts: `archive.ubuntu.com`, `security.ubuntu.com`, `ports.ubuntu.com`, `deb.debian.org` and the Debian security host.' },
+          {
+            kind: 'p',
+            text: 'The package proxy answers only to private, link-local or loopback addresses and only with the token of its repository. The apt proxy serves five hosts: `archive.ubuntu.com`, `security.ubuntu.com`, `ports.ubuntu.com`, `deb.debian.org` and the Debian security host.',
+          },
         ],
       },
       {
@@ -804,7 +1233,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'Without a registry, every machine builds its own job image, and two machines with the same stack build the same image twice. The registry keeps every built image once. The first machine that needs an image builds it and pushes it. The controller checks it and offers it to the others.' },
+          {
+            kind: 'p',
+            text: 'Without a registry, every machine builds its own job image, and two machines with the same stack build the same image twice. The registry keeps every built image once. The first machine that needs an image builds it and pushes it. The controller checks it and offers it to the others.',
+          },
           {
             kind: 'list',
             items: [
@@ -824,11 +1256,26 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Do nothing to start', text: 'When a job needs an image, the machine asks the controller first. It builds locally only when the registry does not have it.' },
-              { title: 'Open the registry screens', text: 'The console shows what the registry holds, what it saved in the last 7 days (pulls, builds avoided, time saved) and what may go.' },
-              { title: 'Set the budgets', text: 'There is one budget for standard images and one for custom images. Their sum cannot pass half the free disk of the registry folder’s volume.' },
-              { title: 'Replace or roll back an image', text: 'A replace plan starts as a draft ("Nothing has changed yet."). Start moves each repository to the new image and asks machines to pull it. Roll back while the old image is still kept.' },
-              { title: 'Clean up', text: 'A cleanup runs every Sunday at 03:00 local time, or when you press Clean up now. The registry goes read-only for pushes while it runs. Pulls keep working.' },
+              {
+                title: 'Do nothing to start',
+                text: 'When a job needs an image, the machine asks the controller first. It builds locally only when the registry does not have it.',
+              },
+              {
+                title: 'Open the registry screens',
+                text: 'The console shows what the registry holds, what it saved in the last 7 days (pulls, builds avoided, time saved) and what may go.',
+              },
+              {
+                title: 'Set the budgets',
+                text: 'There is one budget for standard images and one for custom images. Their sum cannot pass half the free disk of the registry folder’s volume.',
+              },
+              {
+                title: 'Replace or roll back an image',
+                text: 'A replace plan starts as a draft ("Nothing has changed yet."). Start moves each repository to the new image and asks machines to pull it. Roll back while the old image is still kept.',
+              },
+              {
+                title: 'Clean up',
+                text: 'A cleanup runs every Sunday at 03:00 local time, or when you press Clean up now. The registry goes read-only for pushes while it runs. Pulls keep working.',
+              },
             ],
           },
         ],
@@ -843,13 +1290,30 @@ export const featurePages: DocPage[] = [
               { name: 'Standard images budget', value: '40 GB (decimal)' },
               { name: 'Custom images budget', value: '30 GB (decimal)' },
               { name: 'Unused image', value: 'Recommended for deletion after 30 days' },
-              { name: 'Keep an old image', value: '7 days after a replace, so you can roll back' },
-              { name: 'Branch variant', value: 'Goes 7 days after its branch merged or was deleted, or 14 days unused' },
-              { name: 'Staged or refused images', value: 'Removed at the next cleanup when older than 1 day' },
-              { name: 'Registry token', value: 'Lasts 10 minutes; a machine may push only to its own staging name' },
+              {
+                name: 'Keep an old image',
+                value: '7 days after a replace, so you can roll back',
+              },
+              {
+                name: 'Branch variant',
+                value:
+                  'Goes 7 days after its branch merged or was deleted, or 14 days unused',
+              },
+              {
+                name: 'Staged or refused images',
+                value: 'Removed at the next cleanup when older than 1 day',
+              },
+              {
+                name: 'Registry token',
+                value:
+                  'Lasts 10 minutes; a machine may push only to its own staging name',
+              },
               { name: 'Mirror tag re-check', value: '60 minutes by default' },
               { name: 'Pull records', value: 'Kept 30 days; daily totals 180 days' },
-              { name: 'Image labels', value: 'Every image carries its profile, key, base and revision' },
+              {
+                name: 'Image labels',
+                value: 'Every image carries its profile, key, base and revision',
+              },
             ],
           },
         ],
@@ -898,7 +1362,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'Waiting usually costs more than testing. Jobs wait for a runner, hold a slot while a runner starts, and run for commits that a newer push already replaced. The pool measures this for every repository it watches, including jobs that other runners ran, and turns it into one list of things to do.' },
+          {
+            kind: 'p',
+            text: 'Waiting usually costs more than testing. Jobs wait for a runner, hold a slot while a runner starts, and run for commits that a newer push already replaced. The pool measures this for every repository it watches, including jobs that other runners ran, and turns it into one list of things to do.',
+          },
           {
             kind: 'list',
             items: [
@@ -910,7 +1377,10 @@ export const featurePages: DocPage[] = [
               'Shows where each repository stands on the test guardrails, and writes a weekly digest to a local file.',
             ],
           },
-          { kind: 'p', text: 'Every finding has a title in plain words, the fix in plain words, the evidence and an estimate of the minutes a week it would save. Findings are ranked by those minutes in one "Do next" list across repositories.' },
+          {
+            kind: 'p',
+            text: 'Every finding has a title in plain words, the fix in plain words, the evidence and an estimate of the minutes a week it would save. Findings are ranked by those minutes in one "Do next" list across repositories.',
+          },
         ],
       },
       {
@@ -920,13 +1390,28 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Open the insights screens', text: 'The Charts area shows the Do next list. Each screen shows the findings that belong to it. The Overview shows only a count and a link.' },
-              { title: 'Read a finding', text: 'A finding names what is wrong, the fix, the evidence and the estimated minutes saved. If the fix is in a workflow file, it says what to change there.' },
-              { title: 'Act on a setup finding', text: 'A finding that changes the pool, such as the slots of a machine, a repository’s parallel limit or a light slot for short jobs, offers an action: a plan you review, the work, then Done. Nothing starts by itself.' },
-              { title: 'Hide one you have decided to keep', text: 'An admin can hide an open finding. It comes back after 7 days if it is still true.' },
+              {
+                title: 'Open the insights screens',
+                text: 'The Charts area shows the Do next list. Each screen shows the findings that belong to it. The Overview shows only a count and a link.',
+              },
+              {
+                title: 'Read a finding',
+                text: 'A finding names what is wrong, the fix, the evidence and the estimated minutes saved. If the fix is in a workflow file, it says what to change there.',
+              },
+              {
+                title: 'Act on a setup finding',
+                text: 'A finding that changes the pool, such as the slots of a machine, a repository’s parallel limit or a light slot for short jobs, offers an action: a plan you review, the work, then Done. Nothing starts by itself.',
+              },
+              {
+                title: 'Hide one you have decided to keep',
+                text: 'An admin can hide an open finding. It comes back after 7 days if it is still true.',
+              },
             ],
           },
-          { kind: 'p', text: 'Test reports are read in these formats: JUnit XML (also cargo nextest and pytest), Playwright JSON, vitest JSON, `go test -json`, cargo libtest JSON and dotnet TRX. A run has to upload its report as an artifact for the pool to read it.' },
+          {
+            kind: 'p',
+            text: 'Test reports are read in these formats: JUnit XML (also cargo nextest and pytest), Playwright JSON, vitest JSON, `go test -json`, cargo libtest JSON and dotnet TRX. A run has to upload its report as an artifact for the pool to read it.',
+          },
         ],
       },
       {
@@ -936,16 +1421,34 @@ export const featurePages: DocPage[] = [
           {
             kind: 'facts',
             rows: [
-              { name: 'Analysis window', value: 'Last 7 days; 14 days for flaky tests; 28 days for trends' },
+              {
+                name: 'Analysis window',
+                value: 'Last 7 days; 14 days for flaky tests; 28 days for trends',
+              },
               { name: 'Passes', value: 'After each CI run and on a 15 minute timer' },
               { name: 'Keep CI data', value: 'On by default, 30 days (7 to 365)' },
               { name: 'Size cap per repository', value: '1024 MiB (64 to 20480)' },
               { name: 'Parsed test results', value: 'Kept 90 days (14 to 400)' },
               { name: 'Resource samples', value: 'Kept 7 days (1 to 30)' },
-              { name: 'Hold flag', value: 'A hold over 2 minutes is flagged with its reason (30 to 900 seconds)' },
-              { name: 'Pool size finding', value: 'When the p95 wait is over 2 minutes and one more slot would cut it by at least 30%' },
-              { name: 'Test limits for slow tests', value: 'Unit 10 s, integration 60 s, end-to-end 2 minutes' },
-              { name: 'Weekly digest', value: 'Every Monday at 08:00 (Europe/Lisbon), top 3 findings, a local file that is never sent' },
+              {
+                name: 'Hold flag',
+                value:
+                  'A hold over 2 minutes is flagged with its reason (30 to 900 seconds)',
+              },
+              {
+                name: 'Pool size finding',
+                value:
+                  'When the p95 wait is over 2 minutes and one more slot would cut it by at least 30%',
+              },
+              {
+                name: 'Test limits for slow tests',
+                value: 'Unit 10 s, integration 60 s, end-to-end 2 minutes',
+              },
+              {
+                name: 'Weekly digest',
+                value:
+                  'Every Monday at 08:00 (Europe/Lisbon), top 3 findings, a local file that is never sent',
+              },
             ],
           },
         ],
@@ -999,7 +1502,10 @@ export const featurePages: DocPage[] = [
               'Searchable runner setup logs and agent logs, structured log files and crash files.',
             ],
           },
-          { kind: 'p', text: 'Nothing is sent anywhere else. Jobs, logs and audit rows stay in the controller’s own databases.' },
+          {
+            kind: 'p',
+            text: 'Nothing is sent anywhere else. Jobs, logs and audit rows stay in the controller’s own databases.',
+          },
         ],
       },
       {
@@ -1009,11 +1515,26 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Watch the pool', text: 'The Overview and the running-jobs strip read one live stream. A console that reconnects gets what it missed, or a fresh snapshot.' },
-              { title: 'Look back', text: 'The Jobs screens list runs and jobs, newest first, filtered by repository, machine, backend and result. Export the filtered list to CSV. In a terminal, run `crsp history --json`.' },
-              { title: 'Read the savings', text: 'Analytics, Savings shows minutes and money saved today, over 7 days, over 30 days or over a range you choose, by repository, system and machine.' },
-              { title: 'Check who changed what', text: 'Settings, Audit log lists changes newest first and filters by who, action, target and time. In a terminal, run `crsp audit --json`.' },
-              { title: 'Turn on the metrics export if you want one', text: 'In Settings, turn on the Prometheus page, the OpenTelemetry push, or both. Both carry the same metrics. The console gives a ready `prometheus.yml` block.' },
+              {
+                title: 'Watch the pool',
+                text: 'The Overview and the running-jobs strip read one live stream. A console that reconnects gets what it missed, or a fresh snapshot.',
+              },
+              {
+                title: 'Look back',
+                text: 'The Jobs screens list runs and jobs, newest first, filtered by repository, machine, backend and result. Export the filtered list to CSV. In a terminal, run `crsp history --json`.',
+              },
+              {
+                title: 'Read the savings',
+                text: 'Analytics, Savings shows minutes and money saved today, over 7 days, over 30 days or over a range you choose, by repository, system and machine.',
+              },
+              {
+                title: 'Check who changed what',
+                text: 'Settings, Audit log lists changes newest first and filters by who, action, target and time. In a terminal, run `crsp audit --json`.',
+              },
+              {
+                title: 'Turn on the metrics export if you want one',
+                text: 'In Settings, turn on the Prometheus page, the OpenTelemetry push, or both. Both carry the same metrics. The console gives a ready `prometheus.yml` block.',
+              },
             ],
           },
         ],
@@ -1029,13 +1550,27 @@ export const featurePages: DocPage[] = [
               { name: 'Job rows', value: 'Kept 90 days' },
               { name: 'Step rows', value: 'Kept 30 days' },
               { name: 'Daily summaries', value: 'Kept 400 days' },
-              { name: 'Forecast', value: 'The last 30 successful attempts of the job, no older than 90 days, with at least 5 samples' },
-              { name: 'Metrics export', value: 'Off by default. Prometheus page on `127.0.0.1`, port 9464 unless changed' },
-              { name: 'OpenTelemetry push', value: 'Every 60 seconds by default (10 to 3600)' },
+              {
+                name: 'Forecast',
+                value:
+                  'The last 30 successful attempts of the job, no older than 90 days, with at least 5 samples',
+              },
+              {
+                name: 'Metrics export',
+                value:
+                  'Off by default. Prometheus page on `127.0.0.1`, port 9464 unless changed',
+              },
+              {
+                name: 'OpenTelemetry push',
+                value: 'Every 60 seconds by default (10 to 3600)',
+              },
               { name: 'Retention job', value: 'Runs every hour' },
             ],
           },
-          { kind: 'p', text: 'Minutes saved counts each job’s run time rounded up to the next whole minute, the way GitHub bills hosted jobs. Money saved is those minutes times the rate of the matching hosted runner. You can change every rate in Settings and reset them to the shipped table. Jobs in public repositories count their minutes but save no money, because hosted runners are free there.' },
+          {
+            kind: 'p',
+            text: 'Minutes saved counts each job’s run time rounded up to the next whole minute, the way GitHub bills hosted jobs. Money saved is those minutes times the rate of the matching hosted runner. You can change every rate in Settings and reset them to the shipped table. Jobs in public repositories count their minutes but save no money, because hosted runners are free there.',
+          },
         ],
       },
       {
@@ -1081,7 +1616,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'A self-hosted pool fails in quiet ways. A machine goes offline, a runner loses a label, a hook points at the wrong file, a repository variable is unset. Jobs then queue for ever, or run on hosted runners and use minutes. The doctor looks for these.' },
+          {
+            kind: 'p',
+            text: 'A self-hosted pool fails in quiet ways. A machine goes offline, a runner loses a label, a hook points at the wrong file, a repository variable is unset. Jobs then queue for ever, or run on hosted runners and use minutes. The doctor looks for these.',
+          },
           {
             kind: 'list',
             items: [
@@ -1093,7 +1631,10 @@ export const featurePages: DocPage[] = [
               'Caches, tools and the hosted fallback.',
             ],
           },
-          { kind: 'p', text: 'Each problem is a finding with a severity, a detail and a fix: words, and a command or a console link where one exists.' },
+          {
+            kind: 'p',
+            text: 'Each problem is a finding with a severity, a detail and a fix: words, and a command or a console link where one exists.',
+          },
         ],
       },
       {
@@ -1103,13 +1644,31 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Run it from the console', text: 'Open the Doctor screen and start a run. Findings appear live and can be filtered by severity, group and machine.' },
+              {
+                title: 'Run it from the console',
+                text: 'Open the Doctor screen and start a run. Findings appear live and can be filtered by severity, group and machine.',
+              },
               {
                 title: 'Or run it from a terminal',
                 text: 'The command prints the findings worst first, one block per finding with its fix. Narrow it by machine, repository or check.',
-                commands: [{ os: 'linux', label: 'Linux', prompt: '$', lines: ['crsp doctor', 'crsp doctor --machine build-01', 'crsp doctor --repo acme/api', 'crsp doctor --json'] }],
+                commands: [
+                  {
+                    os: 'linux',
+                    label: 'Linux',
+                    prompt: '$',
+                    lines: [
+                      'crsp doctor',
+                      'crsp doctor --machine build-01',
+                      'crsp doctor --repo acme/api',
+                      'crsp doctor --json',
+                    ],
+                  },
+                ],
               },
-              { title: 'Follow the fix', text: 'Each finding says what to do. A check that needs admin rights on a machine says so and how to run it there.' },
+              {
+                title: 'Follow the fix',
+                text: 'Each finding says what to do. A check that needs admin rights on a machine says so and how to run it there.',
+              },
             ],
           },
           {
@@ -1133,12 +1692,32 @@ export const featurePages: DocPage[] = [
           {
             kind: 'facts',
             rows: [
-              { name: 'Full run', value: 'Every 30 minutes, at start, and when an agent connects' },
-              { name: 'Quick run', value: 'Every 60 seconds: machine online, fresh load, disk and runner registered' },
-              { name: 'Concurrent runs', value: 'One per scope. A second request joins the running one' },
-              { name: 'Restore drill warning', value: 'When no backup drill has passed in 90 days' },
-              { name: 'Runner version pin', value: 'Warns when the pin is behind GitHub’s newest runner' },
-              { name: 'Timers', value: 'Reports that job and run timers only observe until you turn on Enforce' },
+              {
+                name: 'Full run',
+                value: 'Every 30 minutes, at start, and when an agent connects',
+              },
+              {
+                name: 'Quick run',
+                value:
+                  'Every 60 seconds: machine online, fresh load, disk and runner registered',
+              },
+              {
+                name: 'Concurrent runs',
+                value: 'One per scope. A second request joins the running one',
+              },
+              {
+                name: 'Restore drill warning',
+                value: 'When no backup drill has passed in 90 days',
+              },
+              {
+                name: 'Runner version pin',
+                value: 'Warns when the pin is behind GitHub’s newest runner',
+              },
+              {
+                name: 'Timers',
+                value:
+                  'Reports that job and run timers only observe until you turn on Enforce',
+              },
             ],
           },
         ],
@@ -1185,7 +1764,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'A self-hosted pool fails quietly. A machine sleeps or a disk fills, and jobs queue for hours before anyone opens the console. Notifications reach you without it.' },
+          {
+            kind: 'p',
+            text: 'A self-hosted pool fails quietly. A machine sleeps or a disk fills, and jobs queue for hours before anyone opens the console. Notifications reach you without it.',
+          },
           {
             kind: 'list',
             items: [
@@ -1205,13 +1787,28 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Open Settings, Notifications', text: 'Add a channel: your email address, or a webhook. Choose its events and its lowest severity. The default lowest severity is warning.' },
-              { title: 'Press Send test', text: 'A test travels the real path, signing included, and is marked as a test in its body and headers. It answers with the result of the first try: delivered, or what failed and why. One test per channel every 10 seconds.' },
-              { title: 'Set the thresholds', text: 'The owner and admins set the pool-wide thresholds: the offline grace time, how many minutes a waiting job may wait, and the disk percentage. Viewers cannot change them.' },
-              { title: 'Check the notices list', text: 'The Notices page shows what was sent, to which channel, and whether it arrived.' },
+              {
+                title: 'Open Settings, Notifications',
+                text: 'Add a channel: your email address, or a webhook. Choose its events and its lowest severity. The default lowest severity is warning.',
+              },
+              {
+                title: 'Press Send test',
+                text: 'A test travels the real path, signing included, and is marked as a test in its body and headers. It answers with the result of the first try: delivered, or what failed and why. One test per channel every 10 seconds.',
+              },
+              {
+                title: 'Set the thresholds',
+                text: 'The owner and admins set the pool-wide thresholds: the offline grace time, how many minutes a waiting job may wait, and the disk percentage. Viewers cannot change them.',
+              },
+              {
+                title: 'Check the notices list',
+                text: 'The Notices page shows what was sent, to which channel, and whether it arrived.',
+              },
             ],
           },
-          { kind: 'p', text: 'A webhook is pool-wide. Only the owner and admins add, edit, remove or test one. Each webhook carries its own filter of event types and lowest severity.' },
+          {
+            kind: 'p',
+            text: 'A webhook is pool-wide. Only the owner and admins add, edit, remove or test one. Each webhook carries its own filter of event types and lowest severity.',
+          },
         ],
       },
       {
@@ -1221,14 +1818,44 @@ export const featurePages: DocPage[] = [
           {
             kind: 'facts',
             rows: [
-              { name: 'Webhook address', value: 'HTTPS only. Redirects are never followed' },
-              { name: 'Webhook body', value: 'JSON POST: schema version, event id, delivery id, type, subject, state, tone, time, a plain-English summary and a console link. No secret' },
-              { name: 'Signature', value: 'HMAC-SHA256 over the timestamp and the body. The delivery id is the same on every retry' },
-              { name: 'Webhook rate', value: 'At most 60 deliveries a minute. The rest wait in the queue; none are dropped' },
-              { name: 'Personal channels', value: 'At most 20 notices an hour (up to 200); the rest become one summary' },
-              { name: 'Grouping', value: 'Five or more notices of one type within 60 seconds are sent as one grouped notice' },
-              { name: 'Flap window', value: '10 minutes: a key that fires again within it makes no new notice' },
-              { name: 'Retries', value: 'After about 30 s, 2 min, 10 min, 30 min, 1 h and 2 h; a delivery times out after 10 s' },
+              {
+                name: 'Webhook address',
+                value: 'HTTPS only. Redirects are never followed',
+              },
+              {
+                name: 'Webhook body',
+                value:
+                  'JSON POST: schema version, event id, delivery id, type, subject, state, tone, time, a plain-English summary and a console link. No secret',
+              },
+              {
+                name: 'Signature',
+                value:
+                  'HMAC-SHA256 over the timestamp and the body. The delivery id is the same on every retry',
+              },
+              {
+                name: 'Webhook rate',
+                value:
+                  'At most 60 deliveries a minute. The rest wait in the queue; none are dropped',
+              },
+              {
+                name: 'Personal channels',
+                value:
+                  'At most 20 notices an hour (up to 200); the rest become one summary',
+              },
+              {
+                name: 'Grouping',
+                value:
+                  'Five or more notices of one type within 60 seconds are sent as one grouped notice',
+              },
+              {
+                name: 'Flap window',
+                value: '10 minutes: a key that fires again within it makes no new notice',
+              },
+              {
+                name: 'Retries',
+                value:
+                  'After about 30 s, 2 min, 10 min, 30 min, 1 h and 2 h; a delivery times out after 10 s',
+              },
               { name: 'History', value: '30 days' },
             ],
           },
@@ -1276,7 +1903,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'The controller and the agent run as background services, which cannot draw on the desktop. The tray is the part that does. It runs on Windows, macOS and Linux desktops, starts at login, and runs once per logon session.' },
+          {
+            kind: 'p',
+            text: 'The controller and the agent run as background services, which cannot draw on the desktop. The tray is the part that does. It runs on Windows, macOS and Linux desktops, starts at login, and runs once per logon session.',
+          },
           {
             kind: 'list',
             items: [
@@ -1297,19 +1927,39 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Find the icon', text: 'The installer on a desktop machine adds the tray to start at login. A headless Linux machine gets no tray.' },
-              { title: 'Pick Open console', text: 'The console opens in your browser and signs you in. The first time, you sign in with GitHub once and the pool remembers which GitHub user belongs to this account on this machine.' },
-              { title: 'Pause when you need the machine', text: 'Choose Pause, then "for 1 hour" or "until I resume". Running jobs finish. No new job starts here until the pause ends. Choose "Resume now" to end it.' },
-              { title: 'Restart or update', text: 'Restart the service and any update that needs your yes open the console at a Review step. It names each job running on this machine and asks for the yes. Nothing happens without it.' },
+              {
+                title: 'Find the icon',
+                text: 'The installer on a desktop machine adds the tray to start at login. A headless Linux machine gets no tray.',
+              },
+              {
+                title: 'Pick Open console',
+                text: 'The console opens in your browser and signs you in. The first time, you sign in with GitHub once and the pool remembers which GitHub user belongs to this account on this machine.',
+              },
+              {
+                title: 'Pause when you need the machine',
+                text: 'Choose Pause, then "for 1 hour" or "until I resume". Running jobs finish. No new job starts here until the pause ends. Choose "Resume now" to end it.',
+              },
+              {
+                title: 'Restart or update',
+                text: 'Restart the service and any update that needs your yes open the console at a Review step. It names each job running on this machine and asks for the yes. Nothing happens without it.',
+              },
             ],
           },
           {
             kind: 'commands',
             commands: [
-              { os: 'linux', label: 'Linux', prompt: '$', lines: ['crsp open', 'crsp open --print'] },
+              {
+                os: 'linux',
+                label: 'Linux',
+                prompt: '$',
+                lines: ['crsp open', 'crsp open --print'],
+              },
             ],
           },
-          { kind: 'p', text: 'On a headless Linux machine, or on a desktop with no tray area, `crsp open` prints the same one-time link. The link works once and expires after 60 seconds.' },
+          {
+            kind: 'p',
+            text: 'On a headless Linux machine, or on a desktop with no tray area, `crsp open` prints the same one-time link. The link works once and expires after 60 seconds.',
+          },
         ],
       },
       {
@@ -1319,12 +1969,32 @@ export const featurePages: DocPage[] = [
           {
             kind: 'facts',
             rows: [
-              { name: 'Status refresh', value: 'Every 5 seconds; the icon, tooltip and menu change within 10 seconds' },
+              {
+                name: 'Status refresh',
+                value:
+                  'Every 5 seconds; the icon, tooltip and menu change within 10 seconds',
+              },
               { name: 'Pause options', value: 'For 1 hour, or until you resume' },
-              { name: 'Mode', value: 'Automatic or Always (the same setting as in the console and the CLI)' },
-              { name: 'Autostart', value: 'A per-user entry: a Run key on Windows, a LaunchAgent on macOS, an autostart file on Linux' },
-              { name: 'Local channel', value: 'A named pipe on Windows, a Unix socket on Linux and macOS. Only this machine can reach it' },
-              { name: 'Updates', value: 'Automatic updates can be switched off in Settings, Updates, or with `crsp update auto on|off`' },
+              {
+                name: 'Mode',
+                value:
+                  'Automatic or Always (the same setting as in the console and the CLI)',
+              },
+              {
+                name: 'Autostart',
+                value:
+                  'A per-user entry: a Run key on Windows, a LaunchAgent on macOS, an autostart file on Linux',
+              },
+              {
+                name: 'Local channel',
+                value:
+                  'A named pipe on Windows, a Unix socket on Linux and macOS. Only this machine can reach it',
+              },
+              {
+                name: 'Updates',
+                value:
+                  'Automatic updates can be switched off in Settings, Updates, or with `crsp update auto on|off`',
+              },
             ],
           },
         ],
@@ -1372,18 +2042,33 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'The console is the one place that shows what runs where, why a job waits and what to fix. It is served by the controller from the same binary as the API, and every screen reads one live event stream.' },
+          {
+            kind: 'p',
+            text: 'The console is the one place that shows what runs where, why a job waits and what to fix. It is served by the controller from the same binary as the API, and every screen reads one live event stream.',
+          },
           {
             kind: 'table',
             caption: 'The areas of the console',
             head: ['Area', 'What it holds'],
             rows: [
-              ['Overview', 'The pool at a glance: running, starting, queued, and jobs with no runner that fits'],
-              ['Setup', 'Configuration only: repositories, machines, runners, images and caches'],
-              ['Pool', 'What runs now: live jobs, runs, machine health and a timeline per slot'],
+              [
+                'Overview',
+                'The pool at a glance: running, starting, queued, and jobs with no runner that fits',
+              ],
+              [
+                'Setup',
+                'Configuration only: repositories, machines, runners, images and caches',
+              ],
+              [
+                'Pool',
+                'What runs now: live jobs, runs, machine health and a timeline per slot',
+              ],
               ['Doctor', 'Findings with their fixes. It opens on what needs you'],
               ['Analytics', 'Suggestions, charts and savings'],
-              ['Settings', 'Users and roles, budgets, notifications, updates, appearance, retention, backups, audit log and config export'],
+              [
+                'Settings',
+                'Users and roles, budgets, notifications, updates, appearance, retention, backups, audit log and config export',
+              ],
               ['Help', 'Short sections on how the pool decides'],
             ],
           },
@@ -1405,10 +2090,22 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Open it', text: 'On the controller machine, open `http://127.0.0.1:8460`. From another machine, open `https://pool.lan:8460`. The tray’s Open item and `crsp open` give you a signed-in link.' },
-              { title: 'Follow the first-run checklist', text: 'Connect GitHub (the wizard creates your own GitHub App), add the first machine, and turn the pool on for the first repository. A wizard opens only when the one before it is done, and the checklist stays on screen until all three are done.' },
-              { title: 'Sign in with GitHub', text: 'The first person to sign in becomes the owner. Later users get in only when the owner has added their GitHub login.' },
-              { title: 'Work from the Overview', text: 'A live stream keeps every screen current. If it drops, the console keeps the last data with its age, says "Live updates paused" and reconnects.' },
+              {
+                title: 'Open it',
+                text: 'On the controller machine, open `http://127.0.0.1:8460`. From another machine, open `https://pool.lan:8460`. The tray’s Open item and `crsp open` give you a signed-in link.',
+              },
+              {
+                title: 'Follow the first-run checklist',
+                text: 'Connect GitHub (the wizard creates your own GitHub App), add the first machine, and turn the pool on for the first repository. A wizard opens only when the one before it is done, and the checklist stays on screen until all three are done.',
+              },
+              {
+                title: 'Sign in with GitHub',
+                text: 'The first person to sign in becomes the owner. Later users get in only when the owner has added their GitHub login.',
+              },
+              {
+                title: 'Work from the Overview',
+                text: 'A live stream keeps every screen current. If it drops, the console keeps the last data with its age, says "Live updates paused" and reconnects.',
+              },
             ],
           },
         ],
@@ -1421,10 +2118,20 @@ export const featurePages: DocPage[] = [
             kind: 'facts',
             rows: [
               { name: 'Console port', value: '8460 (changeable in the config)' },
-              { name: 'Loopback', value: 'Plain HTTP on 127.0.0.1 and ::1, so the default address needs no certificate warning' },
-              { name: 'Other addresses', value: 'HTTPS, with a certificate the controller makes' },
+              {
+                name: 'Loopback',
+                value:
+                  'Plain HTTP on 127.0.0.1 and ::1, so the default address needs no certificate warning',
+              },
+              {
+                name: 'Other addresses',
+                value: 'HTTPS, with a certificate the controller makes',
+              },
               { name: 'Command palette', value: '`Ctrl+K` or `Cmd+K`' },
-              { name: 'Done list', value: '25 rows at a time, up to 100 per page; history kept 90 days' },
+              {
+                name: 'Done list',
+                value: '25 rows at a time, up to 100 per page; history kept 90 days',
+              },
               { name: 'Charts', value: 'Last 14 days, switchable to 7 or 30' },
               { name: 'Join code', value: 'One-time, 15 minutes' },
             ],
@@ -1468,7 +2175,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'The pool detects a missing container engine and, once an engine answers, makes the job images and the pool container by itself. This feature closes the gap before that point: getting the engine onto the machine.' },
+          {
+            kind: 'p',
+            text: 'The pool detects a missing container engine and, once an engine answers, makes the job images and the pool container by itself. This feature closes the gap before that point: getting the engine onto the machine.',
+          },
           {
             kind: 'list',
             items: [
@@ -1486,7 +2196,10 @@ export const featurePages: DocPage[] = [
             rows: [
               ['Windows', 'Docker in WSL2'],
               ['Linux', 'Docker Engine on Ubuntu, Debian, Fedora and the Red Hat family'],
-              ['macOS', 'Docker Desktop through Homebrew, after you tick its licence note'],
+              [
+                'macOS',
+                'Docker Desktop through Homebrew, after you tick its licence note',
+              ],
             ],
           },
         ],
@@ -1498,14 +2211,43 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Open "Get this machine ready"', text: 'The wizard opens from Add runners, Add machine and Setup. Setup shows it for every online machine in the pool that has no container engine. An offline machine gets none.' },
-              { title: 'Review', text: 'The Review step is your consent. Nothing runs without it, and the consent is written to the audit log. Docker Desktop is offered only with its licence note and a tick from you.' },
-              { title: 'Watch it work', text: 'The wizard shows the real command lines, the download progress and the result.' },
-              { title: 'Restart if asked', text: 'A restart is your choice. It asks first and is refused while a job runs. The job is stored and resumes when the agent is back.' },
+              {
+                title: 'Open "Get this machine ready"',
+                text: 'The wizard opens from Add runners, Add machine and Setup. Setup shows it for every online machine in the pool that has no container engine. An offline machine gets none.',
+              },
+              {
+                title: 'Review',
+                text: 'The Review step is your consent. Nothing runs without it, and the consent is written to the audit log. Docker Desktop is offered only with its licence note and a tick from you.',
+              },
+              {
+                title: 'Watch it work',
+                text: 'The wizard shows the real command lines, the download progress and the result.',
+              },
+              {
+                title: 'Restart if asked',
+                text: 'A restart is your choice. It asks first and is refused while a job runs. The job is stored and resumes when the agent is back.',
+              },
             ],
           },
-          { kind: 'p', text: 'For a controller with no internet access, the controller can keep the downloads itself. Fetch or import a file once and machines get it from the controller, with the same SHA-256 check.' },
-          { kind: 'commands', commands: [{ os: 'linux', label: 'Linux', prompt: '$', lines: ['crsp dependencies', 'crsp dependencies fetch ID', 'crsp dependencies import ID FILE'] }] },
+          {
+            kind: 'p',
+            text: 'For a controller with no internet access, the controller can keep the downloads itself. Fetch or import a file once and machines get it from the controller, with the same SHA-256 check.',
+          },
+          {
+            kind: 'commands',
+            commands: [
+              {
+                os: 'linux',
+                label: 'Linux',
+                prompt: '$',
+                lines: [
+                  'crsp dependencies',
+                  'crsp dependencies fetch ID',
+                  'crsp dependencies import ID FILE',
+                ],
+              },
+            ],
+          },
         ],
       },
       {
@@ -1515,9 +2257,18 @@ export const featurePages: DocPage[] = [
           {
             kind: 'facts',
             rows: [
-              { name: 'Download store', value: 'The `dependencies/` folder in the controller’s data folder' },
-              { name: 'Imported file', value: 'At most 2 GiB, checked against its SHA-256' },
-              { name: 'Docker Desktop on a Mac', value: 'The wizard waits up to 4 minutes for the engine to answer' },
+              {
+                name: 'Download store',
+                value: 'The `dependencies/` folder in the controller’s data folder',
+              },
+              {
+                name: 'Imported file',
+                value: 'At most 2 GiB, checked against its SHA-256',
+              },
+              {
+                name: 'Docker Desktop on a Mac',
+                value: 'The wizard waits up to 4 minutes for the engine to answer',
+              },
               { name: 'Role', value: 'Admins change the store. Viewers see state only' },
             ],
           },
@@ -1564,7 +2315,10 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'p', text: 'A job sometimes fails only on the pool: a missing library, a wrong path, a full disk. Without a shell you read the log, edit the workflow, push and wait for a full run, again and again. A debug session lets an admin look inside the job instead.' },
+          {
+            kind: 'p',
+            text: 'A job sometimes fails only on the pool: a missing library, a wrong path, a full disk. Without a shell you read the log, edit the workflow, push and wait for a full run, again and again. A debug session lets an admin look inside the job instead.',
+          },
           {
             kind: 'list',
             items: [
@@ -1584,10 +2338,22 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Switch it on for a repository', text: 'An admin or the owner turns on Debug access in the repository’s settings. You can narrow it to the owner only, allow it on persistent runners, and turn on holding failed jobs.' },
-              { title: 'Press Debug on the job', text: 'Do it on a running job, or on a failed job that was held. The console checks the switch, your role, whether the repository is public or the job comes from a fork, and whether the environment can be entered safely. The first failure stops it and says why.' },
-              { title: 'Give a reason', text: 'Type a reason of 3 to 200 characters. It goes into the session record and the audit log.' },
-              { title: 'Use the shell, then end it', text: 'Press End, or let it end by itself. The transcript is kept for 30 days for admins and the owner.' },
+              {
+                title: 'Switch it on for a repository',
+                text: 'An admin or the owner turns on Debug access in the repository’s settings. You can narrow it to the owner only, allow it on persistent runners, and turn on holding failed jobs.',
+              },
+              {
+                title: 'Press Debug on the job',
+                text: 'Do it on a running job, or on a failed job that was held. The console checks the switch, your role, whether the repository is public or the job comes from a fork, and whether the environment can be entered safely. The first failure stops it and says why.',
+              },
+              {
+                title: 'Give a reason',
+                text: 'Type a reason of 3 to 200 characters. It goes into the session record and the audit log.',
+              },
+              {
+                title: 'Use the shell, then end it',
+                text: 'Press End, or let it end by itself. The transcript is kept for 30 days for admins and the owner.',
+              },
             ],
           },
           { kind: 'p', text: 'The same works from a terminal with `crsp debug`.' },
@@ -1600,14 +2366,36 @@ export const featurePages: DocPage[] = [
           {
             kind: 'facts',
             rows: [
-              { name: 'Default', value: 'Off for every repository, including new and restored ones' },
-              { name: 'Who may open', value: 'The owner and admins who can see the repository' },
-              { name: 'Session limit', value: '30 minutes by default, up to 120 per repository' },
+              {
+                name: 'Default',
+                value: 'Off for every repository, including new and restored ones',
+              },
+              {
+                name: 'Who may open',
+                value: 'The owner and admins who can see the repository',
+              },
+              {
+                name: 'Session limit',
+                value: '30 minutes by default, up to 120 per repository',
+              },
               { name: 'Idle limit', value: '10 minutes by default (1 to 60)' },
-              { name: 'Extension', value: 'Once, by 15 minutes, never past 120 minutes in all' },
-              { name: 'Open sessions', value: 'At most 2 per user and 1 per job (setting, at most 2)' },
-              { name: 'Hold failed jobs', value: 'Off by default; 0 to 30 minutes; at most 2 held environments per machine' },
-              { name: 'Transcript', value: 'Kept 30 days, cleaned by the redactor before it is stored' },
+              {
+                name: 'Extension',
+                value: 'Once, by 15 minutes, never past 120 minutes in all',
+              },
+              {
+                name: 'Open sessions',
+                value: 'At most 2 per user and 1 per job (setting, at most 2)',
+              },
+              {
+                name: 'Hold failed jobs',
+                value:
+                  'Off by default; 0 to 30 minutes; at most 2 held environments per machine',
+              },
+              {
+                name: 'Transcript',
+                value: 'Kept 30 days, cleaned by the redactor before it is stored',
+              },
             ],
           },
         ],
@@ -1654,8 +2442,16 @@ export const featurePages: DocPage[] = [
         id: 'what',
         title: 'What it does',
         blocks: [
-          { kind: 'note', tone: 'planned', title: 'Not built yet', text: 'This page describes what is planned. No part of it is built. Today, overflow goes to GitHub-hosted runners, with a cap in minutes.' },
-          { kind: 'p', text: 'A queued job that no machine of yours can take within a grace time goes to your AWS account. The pool starts one EC2 instance for that one job, gives it a single-use GitHub runner configuration, and ends it after the job.' },
+          {
+            kind: 'note',
+            tone: 'planned',
+            title: 'Not built yet',
+            text: 'This page describes what is planned. No part of it is built. Today, overflow goes to GitHub-hosted runners, with a cap in minutes.',
+          },
+          {
+            kind: 'p',
+            text: 'A queued job that no machine of yours can take within a grace time goes to your AWS account. The pool starts one EC2 instance for that one job, gives it a single-use GitHub runner configuration, and ends it after the job.',
+          },
           {
             kind: 'list',
             items: [
@@ -1674,10 +2470,22 @@ export const featurePages: DocPage[] = [
           {
             kind: 'steps',
             items: [
-              { title: 'Connect AWS, once', text: 'A wizard in the console writes a CloudFormation file with every value filled in. You upload it in the AWS console, tick AWS’s own IAM box and press Create stack. You paste one connection string back into the console.' },
-              { title: 'Test the connection', text: 'Seven checks run in order, each with a plain-words result. An optional test job on AWS costs a few cents and says so first.' },
-              { title: 'Choose a repository’s fallback', text: 'Pick "Run on crsp AWS runners" for a repository, in Settings, Repositories, Cloud overflow, beside the GitHub-hosted option.' },
-              { title: 'Set the caps', text: 'Set how many runners may run at once, the longest job and a monthly limit in dollars.' },
+              {
+                title: 'Connect AWS, once',
+                text: 'A wizard in the console writes a CloudFormation file with every value filled in. You upload it in the AWS console, tick AWS’s own IAM box and press Create stack. You paste one connection string back into the console.',
+              },
+              {
+                title: 'Test the connection',
+                text: 'Seven checks run in order, each with a plain-words result. An optional test job on AWS costs a few cents and says so first.',
+              },
+              {
+                title: 'Choose a repository’s fallback',
+                text: 'Pick "Run on crsp AWS runners" for a repository, in Settings, Repositories, Cloud overflow, beside the GitHub-hosted option.',
+              },
+              {
+                title: 'Set the caps',
+                text: 'Set how many runners may run at once, the longest job and a monthly limit in dollars.',
+              },
             ],
           },
         ],
@@ -1689,13 +2497,41 @@ export const featurePages: DocPage[] = [
           {
             kind: 'facts',
             rows: [
-              { name: 'Credentials', value: 'In memory only, 1 hour, fetched again about 5 minutes before they expire' },
-              { name: 'One job, one instance', value: 'Each instance gets a single-use runner configuration and shuts down after its job' },
-              { name: 'Pool caps first', value: 'Runners at once, the longest job and a monthly limit in money, checked before every launch' },
-              { name: 'AWS Budget last', value: 'A monthly budget in your account filtered by the controller’s tag' },
-              { name: 'Cleanup sweep', value: 'At start and every 5 minutes: ends tagged instances past their time or unknown to the pool' },
-              { name: 'Network', value: 'One new VPC and subnet, and a security group with no inbound rule' },
-              { name: 'Account ceiling', value: 'The page shows your region’s vCPU quota and refuses caps that cannot fit' },
+              {
+                name: 'Credentials',
+                value:
+                  'In memory only, 1 hour, fetched again about 5 minutes before they expire',
+              },
+              {
+                name: 'One job, one instance',
+                value:
+                  'Each instance gets a single-use runner configuration and shuts down after its job',
+              },
+              {
+                name: 'Pool caps first',
+                value:
+                  'Runners at once, the longest job and a monthly limit in money, checked before every launch',
+              },
+              {
+                name: 'AWS Budget last',
+                value:
+                  'A monthly budget in your account filtered by the controller’s tag',
+              },
+              {
+                name: 'Cleanup sweep',
+                value:
+                  'At start and every 5 minutes: ends tagged instances past their time or unknown to the pool',
+              },
+              {
+                name: 'Network',
+                value:
+                  'One new VPC and subnet, and a security group with no inbound rule',
+              },
+              {
+                name: 'Account ceiling',
+                value:
+                  'The page shows your region’s vCPU quota and refuses caps that cannot fit',
+              },
             ],
           },
         ],

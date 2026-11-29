@@ -5,7 +5,9 @@
 @import '@fontsource-variable/inter';
 
 :root {
-  --wc-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --wc-mono:
+    'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas,
+    monospace;
   --wc-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 

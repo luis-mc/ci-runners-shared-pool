@@ -4,7 +4,18 @@
 // usable from 320 px, keyboard reachable, no network. Parts used: Tabs, Card, CardGrid, LevelBar, MeterList, Status,
 // Table, Badge (all from @crsp/ui; none needs a provider; no link is rendered, so nothing navigates away).
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { Badge, Card, CardGrid, LevelBar, MeterList, Status, Table, Tabs, type Column, type StatusKind } from '@crsp/ui';
+import {
+  Badge,
+  Card,
+  CardGrid,
+  LevelBar,
+  MeterList,
+  Status,
+  Table,
+  Tabs,
+  type Column,
+  type StatusKind,
+} from '@crsp/ui';
 import { content, type Job, type Machine } from '../content.ts';
 import './console-preview.css';
 
@@ -20,8 +31,17 @@ export interface ConsolePreviewProps {
   className?: string;
 }
 
-const MACHINE_KIND: Record<Machine['state'], StatusKind> = { online: 'ok', busy: 'running', offline: 'off' };
-const JOB_KIND: Record<Job['state'], StatusKind> = { running: 'running', queued: 'waiting', done: 'ok', failed: 'failed' };
+const MACHINE_KIND: Record<Machine['state'], StatusKind> = {
+  online: 'ok',
+  busy: 'running',
+  offline: 'off',
+};
+const JOB_KIND: Record<Job['state'], StatusKind> = {
+  running: 'running',
+  queued: 'waiting',
+  done: 'ok',
+  failed: 'failed',
+};
 
 function MachineCard({ m }: { m: Machine }) {
   const l = content.demo.labels;
@@ -30,8 +50,18 @@ function MachineCard({ m }: { m: Machine }) {
       <Status kind={MACHINE_KIND[m.state]} word={m.stateLabel} />
       <MeterList>
         <LevelBar label={l.cpu} value={m.cpuLoad} max={100} text={`${m.cpuLoad}%`} />
-        <LevelBar label={l.memory} value={m.memoryLoad} max={100} text={`${m.memoryLoad}%`} />
-        <LevelBar label={l.slots} value={m.busy} max={m.slots} text={`${m.busy} ${content.ui.of} ${m.slots}`} />
+        <LevelBar
+          label={l.memory}
+          value={m.memoryLoad}
+          max={100}
+          text={`${m.memoryLoad}%`}
+        />
+        <LevelBar
+          label={l.slots}
+          value={m.busy}
+          max={m.slots}
+          text={`${m.busy} ${content.ui.of} ${m.slots}`}
+        />
       </MeterList>
     </Card>
   );
@@ -44,20 +74,32 @@ function OverviewView({ compact }: { compact: boolean }) {
   const slots = d.machines.reduce((n, m) => n + m.slots, 0);
   const busy = d.machines.reduce((n, m) => n + m.busy, 0);
   const waiting = d.jobs.filter((j) => j.state === 'queued').length;
-  const busiest = [...d.machines].sort((a, b) => b.cpuLoad - a.cpuLoad).slice(0, compact ? 2 : 3);
+  const busiest = [...d.machines]
+    .sort((a, b) => b.cpuLoad - a.cpuLoad)
+    .slice(0, compact ? 2 : 3);
   return (
     <>
       <CardGrid>
         <Card title={l.machines}>
           <p className="kit-console__figure">{d.pool.machinesOnline}</p>
           <MeterList>
-            <LevelBar label={l.machines} value={online} max={d.machines.length} text={`${online} ${content.ui.of} ${d.machines.length}`} />
+            <LevelBar
+              label={l.machines}
+              value={online}
+              max={d.machines.length}
+              text={`${online} ${content.ui.of} ${d.machines.length}`}
+            />
           </MeterList>
         </Card>
         <Card title={l.slots}>
           <p className="kit-console__figure">{d.pool.slots}</p>
           <MeterList>
-            <LevelBar label={l.slots} value={busy} max={slots} text={`${busy} ${content.ui.of} ${slots}`} />
+            <LevelBar
+              label={l.slots}
+              value={busy}
+              max={slots}
+              text={`${busy} ${content.ui.of} ${slots}`}
+            />
           </MeterList>
         </Card>
         {!compact && (
@@ -65,7 +107,12 @@ function OverviewView({ compact }: { compact: boolean }) {
             <Card title={l.queue}>
               <p className="kit-console__figure">{d.pool.queue}</p>
               <MeterList>
-                <LevelBar label={l.queue} value={waiting} max={Math.max(waiting, 4)} text={`${waiting}`} />
+                <LevelBar
+                  label={l.queue}
+                  value={waiting}
+                  max={Math.max(waiting, 4)}
+                  text={`${waiting}`}
+                />
               </MeterList>
             </Card>
             <Card title={l.today}>
@@ -100,15 +147,37 @@ function JobsView({ compact }: { compact: boolean }) {
   const columns: Column<Job>[] = [
     { id: 'repo', header: l.repo, cell: (j) => j.repo, kind: 'fit' },
     { id: 'job', header: l.job, cell: (j) => `${j.workflow} / ${j.job}`, kind: 'fit' },
-    { id: 'machine', header: l.machine, cell: (j) => j.machine, kind: 'fit', secondary: true },
-    { id: 'state', header: l.state, cell: (j) => <Status kind={JOB_KIND[j.state]} word={j.stateLabel} />, kind: 'fit' },
-    { id: 'waited', header: l.waited, cell: (j) => j.waited, kind: 'fit', secondary: true },
+    {
+      id: 'machine',
+      header: l.machine,
+      cell: (j) => j.machine,
+      kind: 'fit',
+      secondary: true,
+    },
+    {
+      id: 'state',
+      header: l.state,
+      cell: (j) => <Status kind={JOB_KIND[j.state]} word={j.stateLabel} />,
+      kind: 'fit',
+    },
+    {
+      id: 'waited',
+      header: l.waited,
+      cell: (j) => j.waited,
+      kind: 'fit',
+      secondary: true,
+    },
     { id: 'ran', header: l.ran, cell: (j) => j.ran, kind: 'fit', secondary: true },
   ];
   return <Table caption={l.jobs} columns={columns} rows={rows} rowKey={(j) => j.id} />;
 }
 
-export function ConsolePreview({ view = 'overview', tabs = true, compact = false, className }: ConsolePreviewProps) {
+export function ConsolePreview({
+  view = 'overview',
+  tabs = true,
+  compact = false,
+  className,
+}: ConsolePreviewProps) {
   const d = content.demo;
   const [current, setCurrent] = useState<ConsoleView>(view);
   const bar = useRef<HTMLDivElement>(null);
@@ -126,10 +195,16 @@ export function ConsolePreview({ view = 'overview', tabs = true, compact = false
     const i = list.findIndex((t) => t.id === current);
     const next = edge >= 0 ? edge : (i + step + list.length) % list.length;
     setCurrent(list[next]!.id as ConsoleView);
-    window.requestAnimationFrame(() => bar.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus());
+    window.requestAnimationFrame(() =>
+      bar.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus(),
+    );
   };
   return (
-    <figure className={`kit-console ${className ?? ''}`} data-view={shown} data-compact={compact || undefined}>
+    <figure
+      className={`kit-console ${className ?? ''}`}
+      data-view={shown}
+      data-compact={compact || undefined}
+    >
       <div className="kit-console__chrome" aria-hidden="true">
         <span className="kit-console__dots">
           <i />
@@ -143,7 +218,12 @@ export function ConsolePreview({ view = 'overview', tabs = true, compact = false
       </div>
       {tabs && (
         <div className="kit-console__tabs" ref={bar} onKeyDown={onKeyDown}>
-          <Tabs label={d.title} tabs={list} current={current} onChange={(t) => setCurrent(t as ConsoleView)} />
+          <Tabs
+            label={d.title}
+            tabs={list}
+            current={current}
+            onChange={(t) => setCurrent(t as ConsoleView)}
+          />
         </div>
       )}
       <div className="kit-console__body">

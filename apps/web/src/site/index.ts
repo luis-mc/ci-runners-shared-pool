@@ -8,4 +8,5 @@ export type * from './types.ts';
 
 /** Every doc page: start, guides, features, reference. */
 export const allDocs: DocPage[] = [...pages.docs, ...featurePages];
-export const findDoc = (path: string): DocPage | undefined => allDocs.find((d) => d.path === path);
+export const findDoc = (path: string): DocPage | undefined =>
+  allDocs.find((d) => d.path === path);

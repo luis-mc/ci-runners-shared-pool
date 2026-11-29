@@ -321,7 +321,8 @@ export interface Content {
 const REPO = 'https://github.com/luis-mc/ci-runners-shared-pool';
 const SITE = 'https://crsp.luismc.net';
 /** The version of the latest release: the build writes it in (`__CRSP_VERSION__`), so no page repeats a number by hand. The build's own script only reads titles, so it needs no version. */
-export const VERSION: string = typeof __CRSP_VERSION__ === 'string' ? __CRSP_VERSION__ : '0.0.0';
+export const VERSION: string =
+  typeof __CRSP_VERSION__ === 'string' ? __CRSP_VERSION__ : '0.0.0';
 
 export const content: Content = {
   product: {

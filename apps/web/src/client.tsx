@@ -9,4 +9,5 @@ import type { ReleaseData } from './lib/release.ts';
 const data = document.getElementById('crsp-release');
 const release = (data ? JSON.parse(data.textContent ?? '{}') : {}) as ReleaseData;
 const root = document.getElementById('root');
-if (root) hydrateRoot(root, <App route={routeOf(window.location.pathname)} release={release} />);
+if (root)
+  hydrateRoot(root, <App route={routeOf(window.location.pathname)} release={release} />);

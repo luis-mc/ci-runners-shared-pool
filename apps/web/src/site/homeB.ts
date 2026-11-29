@@ -36,7 +36,8 @@ export const homeB = {
       title: 'No runner to set up for each repository',
       text: 'A machine joins the pool, not a repository. Every repository you turn on shares it, and the pool makes and removes the runners.',
       link: { label: 'Machines', href: '/docs/features/machines' },
-      items: undefined as { id: string; title: string; availability: 'now' | 'planned' }[] | undefined,
+      items: undefined as
+        { id: string; title: string; availability: 'now' | 'planned' }[] | undefined,
       stats: undefined as { k: string; v: string }[] | undefined,
     },
     {

@@ -1243,9 +1243,7 @@ const whereJobsRun: DocPage = {
       ],
     },
   ],
-  next: [
-    { label: 'Settings to look at first', href: '/docs/guides/settings' },
-  ],
+  next: [{ label: 'Settings to look at first', href: '/docs/guides/settings' }],
 };
 
 const settings: DocPage = {
@@ -1683,9 +1681,7 @@ const decisions: DocPage = {
       ],
     },
   ],
-  next: [
-    { label: 'Questions and fixes', href: '/docs/reference/faq' },
-  ],
+  next: [{ label: 'Questions and fixes', href: '/docs/reference/faq' }],
 };
 
 const faq: DocPage = {
