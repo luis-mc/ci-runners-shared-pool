@@ -295,6 +295,8 @@ describe('Caches', () => {
       ),
     ).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Add runners' }).length).toBe(1);
+    // CRSP412 (UX-4): the reason sits next to the primary.
+    expect(screen.getByText('Runners you add use these images and caches.')).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Caches per machine' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
   });

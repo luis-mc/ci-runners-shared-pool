@@ -1,0 +1,39 @@
+// CRSP412: the console review's fixes in the shared stylesheet (no app CSS). Each rule is named by its ID.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const css = readFileSync(join(import.meta.dirname, '..', 'components.css'), 'utf8');
+const rule = (selector: string, last = false): string => {
+  const at = last ? css.lastIndexOf(`${selector} {`) : css.indexOf(`${selector} {`);
+  expect(at, selector).toBeGreaterThan(-1);
+  return css.slice(at, css.indexOf('}', at));
+};
+
+describe('console review CSS (CRSP412)', () => {
+  it('card and stat grids fit their columns to the cards they hold (CORE-7)', () => {
+    expect(rule('.ds-card-grid')).toMatch(/repeat\(auto-fit,/);
+    expect(rule('.ds-stat-grid')).toMatch(/repeat\(auto-fit,/);
+  });
+
+  it('a field-grid box keeps its own height beside a taller choice list (component 43)', () => {
+    expect(
+      rule(
+        '.ds-field-grid > .ds-field > :not(.ds-field__head, .ds-field__help, .ds-field__error)',
+      ),
+    ).toMatch(/align-self: start;/);
+  });
+
+  it('the phone header hides the key hint of Commands (UX-69)', () => {
+    const phone = css.indexOf('.ds-header__commands > .ds-kbd {');
+    expect(phone).toBeGreaterThan(-1);
+    expect(css.slice(phone, css.indexOf('}', phone))).toMatch(/display: none;/);
+    const media = css.lastIndexOf('@media', phone);
+    expect(css.slice(media, phone)).toMatch(/max-width: 599px/);
+  });
+
+  it('a theme preview wraps its sample button inside its own box (UX-10)', () => {
+    expect(rule('.ds-theme-preview > *')).toMatch(/min-inline-size: 0;/);
+    expect(rule('.ds-theme-preview__button', true)).toMatch(/max-inline-size: 100%;/);
+  });
+});

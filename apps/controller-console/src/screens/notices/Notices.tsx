@@ -124,7 +124,8 @@ const columns: Column<Notice>[] = [
   {
     id: 'summary',
     header: 'What happened',
-    cell: (n) => n.summary + (n.flaps > 0 ? ` It came back ${n.flaps} times.` : ''),
+    // CRSP412: the long text is the cell (as on Jobs and Runs); a cell of its own showed the summary twice.
+    cell: () => null,
     long: (n) => ({
       full: n.summary + (n.flaps > 0 ? ` It came back ${n.flaps} times.` : ''),
     }),
@@ -140,7 +141,8 @@ const columns: Column<Notice>[] = [
     long: (n) =>
       n.deliveries.length === 0
         ? null
-        : { full: n.deliveries.map(deliveryText).join('\n'), short: rowStatus(n).word },
+        : // CRSP412: the status word is the cell; the short form stays empty so the word is said once (UX-14).
+          { full: n.deliveries.map(deliveryText).join('\n'), short: '' },
   },
 ];
 

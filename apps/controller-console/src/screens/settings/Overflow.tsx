@@ -350,19 +350,21 @@ function OverflowForm({
               changed={changedField(t, 'enabled')}
               onChange={(v) => change(t.kind, { enabled: v })}
             />
+            {/* CRSP412 (component 43, field-row): the label is a medium field, so it sits on its own line above the
+                row of short number fields; side by side the boxes differed in width. */}
+            <TextField
+              label={`Label of ${NAME[t.kind]}`}
+              help={
+                t.kind === 'github_hosted'
+                  ? 'Leave it empty for ubuntu-latest, windows-latest and macos-latest.'
+                  : 'The label your EC2 runners carry in the workflow.'
+              }
+              value={t.label ?? ''}
+              changed={changedField(t, 'label')}
+              mono
+              onChange={(v) => change(t.kind, { label: v })}
+            />
             <FieldGrid>
-              <TextField
-                label={`Label of ${NAME[t.kind]}`}
-                help={
-                  t.kind === 'github_hosted'
-                    ? 'Leave it empty for ubuntu-latest, windows-latest and macos-latest.'
-                    : 'The label your EC2 runners carry in the workflow.'
-                }
-                value={t.label ?? ''}
-                changed={changedField(t, 'label')}
-                mono
-                onChange={(v) => change(t.kind, { label: v })}
-              />
               <NumberField
                 label={`Minutes of ${NAME[t.kind]} per repository and month`}
                 help="0 means no limit. When a repository has used them, the next target is tried. A target is used only while both limits have minutes left."

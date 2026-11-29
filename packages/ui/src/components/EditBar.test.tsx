@@ -59,6 +59,8 @@ describe('EditBar', () => {
       within(bar).getByRole<HTMLButtonElement>('button', { name: 'Cancel' }).disabled,
     ).toBe(true);
     expect(within(bar).getByText('Nothing has changed yet.')).toBeTruthy();
+    // CRSP412 (UX-38): the reason is said once, not under Cancel as well.
+    expect(within(bar).getAllByText(/^Nothing has changed/).length).toBe(1);
   });
 
   it('counts the changes and enables Save and Cancel', () => {

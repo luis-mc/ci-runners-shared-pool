@@ -126,7 +126,9 @@ export function AuditLogSettings() {
               <SearchBar label="Search what" value={action} onChange={setAction} />
             </>
           }
-          actions={<ExportButton primary what="the audit log" onExport={exportAll} />}
+          // CRSP412 (component 29, UX-71): Export is the quiet button at the end of the toolbar; a primary outside
+          // the action bar breaks UX-71.
+          actions={<ExportButton what="the audit log" onExport={exportAll} />}
         />
         <Load
           result={result.state === 'ready' ? { ...result, data: rows } : result}

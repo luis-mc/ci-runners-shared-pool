@@ -61,6 +61,20 @@ describe('progressOf', () => {
 });
 
 describe('Copy and wait', () => {
+  it('puts the system and the join method side by side in one field grid (CRSP412, CORE-7)', async () => {
+    renderApp(
+      api(() => code()),
+      '/setup/machines/add',
+    );
+    const grid = (await screen.findByRole('radio', { name: 'Linux' })).closest(
+      '.ds-field-grid',
+    );
+    expect(grid).toBeTruthy();
+    expect(
+      screen.getByRole('radio', { name: 'Copy a command' }).closest('.ds-field-grid'),
+    ).toBe(grid);
+  });
+
   it('shows one Copy button with the join command, then waiting, connected and ready', async () => {
     let n = 0;
     const a = api(() => {

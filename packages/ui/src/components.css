@@ -1994,6 +1994,9 @@ legend > .ds-field__changed {
 }
 .ds-field-grid > .ds-field > :not(.ds-field__head, .ds-field__help, .ds-field__error) {
   grid-row: 2;
+  /* CRSP412: a box keeps its own height beside a taller neighbour (a list of choices); stretched, a number box
+     grew to the height of the whole choice list. */
+  align-self: start;
 }
 .ds-field-grid > .ds-field > .ds-field__help {
   grid-row: 3;
@@ -2067,6 +2070,17 @@ legend > .ds-field__changed {
   background: var(--ds-color-primary);
   border-radius: var(--ds-radius-1);
   font-weight: var(--ds-weight-bold);
+}
+/* CRSP412 (UX-10): at phone width two previews share a narrow card; the sample button wraps inside its preview
+   instead of running past the card border and over the next preview. */
+.ds-theme-preview > * {
+  min-inline-size: 0;
+}
+.ds-theme-preview__button {
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 /* file field (component 14b, LOOK8) */

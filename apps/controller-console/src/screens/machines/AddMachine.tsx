@@ -13,6 +13,7 @@ import {
   LinkButton,
   Message,
   ChoiceField,
+  FieldGrid,
   NumberField,
   Status,
   TextAreaField,
@@ -385,30 +386,33 @@ export function AddMachineWizard({ onDone }: Props) {
   if (step === 0) {
     body = (
       <Stack>
-        <ChoiceField
-          label="Operating system of the machine"
-          help="The machine runs the agent. Pick the system it has."
-          value={os}
-          onChange={(v) => {
-            setOs(v as OS);
-          }}
-          choices={[
-            { value: 'linux', label: 'Linux' },
-            { value: 'windows', label: 'Windows' },
-            { value: 'macos', label: 'macOS' },
-          ]}
-        />
-        <ChoiceField
-          label="How the machine joins"
-          help="Copy one command and run it on the machine, let crsp sign in over SSH once, or download a file to open on the machine."
-          value={method}
-          onChange={(v) => setMethod(v as Method)}
-          choices={[
-            { value: 'copy', label: 'Copy a command' },
-            { value: 'ssh', label: 'I have SSH' },
-            { value: 'download', label: 'Download an installer' },
-          ]}
-        />
+        {/* CRSP412 (CORE-7, component 43): the two short choice lists share one row on a wide screen. */}
+        <FieldGrid>
+          <ChoiceField
+            label="Operating system of the machine"
+            help="The machine runs the agent. Pick the system it has."
+            value={os}
+            onChange={(v) => {
+              setOs(v as OS);
+            }}
+            choices={[
+              { value: 'linux', label: 'Linux' },
+              { value: 'windows', label: 'Windows' },
+              { value: 'macos', label: 'macOS' },
+            ]}
+          />
+          <ChoiceField
+            label="How the machine joins"
+            help="Copy one command and run it on the machine, let crsp sign in over SSH once, or download a file to open on the machine."
+            value={method}
+            onChange={(v) => setMethod(v as Method)}
+            choices={[
+              { value: 'copy', label: 'Copy a command' },
+              { value: 'ssh', label: 'I have SSH' },
+              { value: 'download', label: 'Download an installer' },
+            ]}
+          />
+        </FieldGrid>
         {os === 'windows' && method !== 'download' ? (
           <Message tone="note">
             {method === 'ssh'
