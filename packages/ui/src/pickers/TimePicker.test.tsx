@@ -10,8 +10,9 @@ import {
   parseTime,
   spinKey,
   to12,
+  typeDigit,
 } from './time-picker-logic';
-import { byLabel, click, key, mount, type Mounted } from './test-dom';
+import { byLabel, click, focus, key, mount, type Mounted } from './test-dom';
 
 let m: Mounted | null = null;
 afterEach(() => {
@@ -20,6 +21,17 @@ afterEach(() => {
 });
 
 describe('time logic', () => {
+  it('types a number into a segment and never out of bounds', () => {
+    expect(typeDigit('', '0', 23)).toEqual({ value: 0, buffer: '0', done: false });
+    expect(typeDigit('0', '7', 23)).toEqual({ value: 7, buffer: '', done: true });
+    expect(typeDigit('', '2', 23)).toEqual({ value: 2, buffer: '2', done: false });
+    expect(typeDigit('2', '3', 23)).toEqual({ value: 23, buffer: '', done: true });
+    expect(typeDigit('2', '5', 23)).toEqual({ value: 5, buffer: '', done: true });
+    expect(typeDigit('', '7', 23)).toEqual({ value: 7, buffer: '', done: true });
+    expect(typeDigit('', '6', 59)).toEqual({ value: 6, buffer: '', done: true });
+    expect(typeDigit('5', '9', 59)).toEqual({ value: 59, buffer: '', done: true });
+    expect(typeDigit('1', '3', 12)).toEqual({ value: 3, buffer: '', done: true });
+  });
   it('steps and wraps', () => {
     expect(spinKey(23, 'ArrowUp', { max: 23 })).toBe(0);
     expect(spinKey(0, 'ArrowDown', { max: 23 })).toBe(23);
@@ -139,8 +151,12 @@ describe('TimePicker', () => {
         spy={spy}
       />,
     );
+    // The - and + keys step the segment last used (the first one until another has focus).
+    expect(byLabel(m.container, 'More hours')).toBeTruthy();
+    focus(spins()[2]!);
     click(byLabel(m.container, 'More seconds'));
     expect(spy).toHaveBeenLastCalledWith('00:01:45');
+    focus(spins()[1]!);
     click(byLabel(m.container, 'Fewer minutes'));
     expect(spy).toHaveBeenLastCalledWith('00:00:45');
   });
@@ -214,5 +230,67 @@ describe('TimePicker', () => {
     expect(onDone).toHaveBeenCalledWith('06:15');
     key(spins()[1]!, 'Escape');
     expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  it('types HH:MM: two digits fill a segment and move on', () => {
+    const spy = vi.fn();
+    m = mount(
+      <Harness label="From" start="01:00" units="hm" hourCycle="h23" spy={spy} />,
+    );
+    const [h, mins] = spins() as [HTMLElement, HTMLElement];
+    focus(h);
+    key(h, '1');
+    key(h, '8');
+    expect(spy).toHaveBeenLastCalledWith('18:00');
+    expect(document.activeElement).toBe(mins);
+    key(mins, '4');
+    key(mins, '5');
+    expect(spy).toHaveBeenLastCalledWith('18:45');
+  });
+
+  it('a hour or minute out of bounds is never set', () => {
+    const spy = vi.fn();
+    m = mount(
+      <Harness label="From" start="01:00" units="hm" hourCycle="h23" spy={spy} />,
+    );
+    const [h, mins] = spins() as [HTMLElement, HTMLElement];
+    focus(h);
+    key(h, '2');
+    key(h, '5'); // 25 is not an hour: the 5 starts over
+    expect(spy).toHaveBeenLastCalledWith('05:00');
+    focus(mins);
+    key(mins, '9'); // no minute starts with 9 and has a second digit: 09
+    expect(spy).toHaveBeenLastCalledWith('05:09');
+    for (const c of spy.mock.calls) {
+      const [hh, mm] = (c[0] as string).split(':').map(Number);
+      expect(hh).toBeLessThanOrEqual(23);
+      expect(mm).toBeLessThanOrEqual(59);
+    }
+  });
+
+  it('a colon moves to the next segment, a letter does nothing', () => {
+    const spy = vi.fn();
+    m = mount(<Harness label="From" start="01:00" units="hm" spy={spy} />);
+    focus(spins()[0]!);
+    key(spins()[0]!, 'a');
+    expect(spy).not.toHaveBeenCalled();
+    key(spins()[0]!, ':');
+    expect(document.activeElement).toBe(spins()[1]!);
+  });
+
+  it('is one line: the name, then the value box, with a name for the group', () => {
+    m = mount(<Harness label="From" start="07:30" units="hm" />);
+    const group = m.container.querySelector('[role="group"]') as HTMLElement;
+    expect(group.getAttribute('aria-labelledby')).toBeTruthy();
+    expect(group.firstElementChild?.textContent).toBe('From');
+    expect(group.textContent).toContain('07:30');
+    for (const k of ['Fewer hours', 'More hours'])
+      expect(byLabel(m.container, k)).toBeTruthy();
+  });
+
+  it('shows the unset words, with no segments, while no time is chosen', () => {
+    m = mount(<Harness label="From" start={null} unset="Any time" units="hm" />);
+    expect(spins()).toHaveLength(0);
+    expect(m.container.textContent).toContain('Any time');
   });
 });
