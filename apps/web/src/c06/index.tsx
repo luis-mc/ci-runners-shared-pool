@@ -14,7 +14,13 @@ import { RouteProvider, type Route } from './router.tsx';
 import { content } from '../content.ts';
 import '../kit/nojs.css';
 
-export function Page({ route, release }: { route: Route; release: ReleaseData }): ReactNode {
+export function Page({
+  route,
+  release,
+}: {
+  route: Route;
+  release: ReleaseData;
+}): ReactNode {
   switch (route.page) {
     case 'home':
       return <HomeE content={content} />;

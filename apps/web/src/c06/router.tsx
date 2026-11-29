@@ -1,6 +1,11 @@
 // The small router of the site: real paths (`/`, `/download`, `/docs/...`). Every page is its own HTML file, so a
 // link is a plain anchor and the browser loads the next file; nothing here needs script.
-import { createContext, useContext, type AnchorHTMLAttributes, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  type AnchorHTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { content } from '../content.ts';
 import { findDoc, type DocPage } from '../site/index.ts';
 
@@ -28,7 +33,13 @@ export function routeOf(pathname: string): Route {
 
 const RouteContext = createContext<Route>({ page: 'home' });
 
-export function RouteProvider({ route, children }: { route: Route; children: ReactNode }) {
+export function RouteProvider({
+  route,
+  children,
+}: {
+  route: Route;
+  children: ReactNode;
+}) {
   return <RouteContext.Provider value={route}>{children}</RouteContext.Provider>;
 }
 

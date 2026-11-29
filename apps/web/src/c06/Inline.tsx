@@ -12,7 +12,12 @@ export function Inline({ text }: { text: string }) {
     const at = m.index ?? 0;
     if (at > last) out.push(text.slice(last, at));
     if (m[1] !== undefined) out.push(<code key={k++}>{m[1]}</code>);
-    else out.push(<SiteLink key={k++} href={m[3]!}>{m[2]}</SiteLink>);
+    else
+      out.push(
+        <SiteLink key={k++} href={m[3]!}>
+          {m[2]}
+        </SiteLink>,
+      );
     last = at + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));

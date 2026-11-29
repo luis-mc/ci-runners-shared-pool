@@ -6,7 +6,17 @@ import { Blocks } from './Blocks.tsx';
 import { SiteLink } from './router.tsx';
 
 /** A section head: the diff mark (+ added, ~ changed, - removed), the h2 and an optional line. */
-export function Head({ mark, id, title, line }: { mark: string; id?: string; title: ReactNode; line?: ReactNode }) {
+export function Head({
+  mark,
+  id,
+  title,
+  line,
+}: {
+  mark: string;
+  id?: string;
+  title: ReactNode;
+  line?: ReactNode;
+}) {
   return (
     <header className="c06-head">
       <span className="c06-mark" aria-hidden="true">
@@ -19,7 +29,6 @@ export function Head({ mark, id, title, line }: { mark: string; id?: string; tit
     </header>
   );
 }
-
 
 const STATUS_MARK = { available: '+', partly: '~', planned: '○' } as const;
 

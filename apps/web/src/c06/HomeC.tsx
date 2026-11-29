@@ -67,7 +67,9 @@ export function Explorer({ c, skip = [] }: { c: Content; skip?: string[] }) {
   const tabs = homeC.see.tabs.filter((t) => !skip.includes(t.id));
   const go = (n: number) => {
     setCur(n);
-    window.requestAnimationFrame(() => document.getElementById(`c06c-tab-${tabs[n]!.id}`)?.focus());
+    window.requestAnimationFrame(() =>
+      document.getElementById(`c06c-tab-${tabs[n]!.id}`)?.focus(),
+    );
   };
   const onKey = (e: KeyboardEvent) => {
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -78,7 +80,12 @@ export function Explorer({ c, skip = [] }: { c: Content; skip?: string[] }) {
   };
   return (
     <div className="c06c-explorer">
-      <div className="c06c-tabs kit-js" role="tablist" aria-label={homeC.see.tabsLabel} onKeyDown={onKey}>
+      <div
+        className="c06c-tabs kit-js"
+        role="tablist"
+        aria-label={homeC.see.tabsLabel}
+        onKeyDown={onKey}
+      >
         {tabs.map((x, n) => (
           <button
             key={x.id}

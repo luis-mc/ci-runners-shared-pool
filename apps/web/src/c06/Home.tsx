@@ -3,11 +3,7 @@ import { useState } from 'react';
 import type { ConceptProps } from './props.ts';
 import type { DiffLine } from '../content.ts';
 import { CodeScroll, type ScrollMode } from '../kit/Scroll.tsx';
-import {
-  Availability,
-  CommandTabs,
-  SystemPicker,
-} from '../kit/parts.tsx';
+import { Availability, CommandTabs, SystemPicker } from '../kit/parts.tsx';
 import { ConsolePreview } from '../kit/ConsolePreview.tsx';
 import { Head } from './parts.tsx';
 import { SiteLink } from './router.tsx';
@@ -230,7 +226,9 @@ export function InstallWizard({ content: c }: ConceptProps) {
                 {w.id === 'terminal' && cmds && (
                   <CommandTabs commands={cmds} className="c06-cmd" tabs={false} />
                 )}
-                {w.id === 'terminal' && s.term.note && <p className="c06-fine">{s.term.note}</p>}
+                {w.id === 'terminal' && s.term.note && (
+                  <p className="c06-fine">{s.term.note}</p>
+                )}
                 {w.id === 'terminal' && s.n === 2 && s.note && (
                   <p className="c06-fine">{s.note}</p>
                 )}

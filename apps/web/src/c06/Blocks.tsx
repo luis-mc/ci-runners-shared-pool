@@ -48,16 +48,22 @@ function BlockView({ b }: { b: Block }) {
                 <p className="c06-p">
                   <Inline text={s.text} />
                 </p>
-                {s.commands && s.commands.length > 0 && <CommandTabs commands={s.commands} className="c06-cmd" />}
+                {s.commands && s.commands.length > 0 && (
+                  <CommandTabs commands={s.commands} className="c06-cmd" />
+                )}
               </div>
             </li>
           ))}
         </ol>
       ) : null;
     case 'commands':
-      return b.commands.length ? <CommandTabs commands={b.commands} className="c06-cmd" /> : null;
+      return b.commands.length ? (
+        <CommandTabs commands={b.commands} className="c06-cmd" />
+      ) : null;
     case 'file':
-      return b.lines.length ? <DiffBlock name={b.name} lines={b.lines} className="c06-diff" /> : null;
+      return b.lines.length ? (
+        <DiffBlock name={b.name} lines={b.lines} className="c06-diff" />
+      ) : null;
     case 'table':
       return b.head.length ? (
         <table className="c06-table c06-dtable">
@@ -118,4 +124,3 @@ function BlockView({ b }: { b: Block }) {
       );
   }
 }
-

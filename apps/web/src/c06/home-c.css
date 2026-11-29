@@ -310,104 +310,306 @@
 }
 
 /* The width of a load bar: a step of the value, so no style attribute is needed (CSP style-src 'self'). */
-.c06 .c06c-load__fill[data-pct='0'] { width: 0%; }
-.c06 .c06c-load__fill[data-pct='1'] { width: 1%; }
-.c06 .c06c-load__fill[data-pct='2'] { width: 2%; }
-.c06 .c06c-load__fill[data-pct='3'] { width: 3%; }
-.c06 .c06c-load__fill[data-pct='4'] { width: 4%; }
-.c06 .c06c-load__fill[data-pct='5'] { width: 5%; }
-.c06 .c06c-load__fill[data-pct='6'] { width: 6%; }
-.c06 .c06c-load__fill[data-pct='7'] { width: 7%; }
-.c06 .c06c-load__fill[data-pct='8'] { width: 8%; }
-.c06 .c06c-load__fill[data-pct='9'] { width: 9%; }
-.c06 .c06c-load__fill[data-pct='10'] { width: 10%; }
-.c06 .c06c-load__fill[data-pct='11'] { width: 11%; }
-.c06 .c06c-load__fill[data-pct='12'] { width: 12%; }
-.c06 .c06c-load__fill[data-pct='13'] { width: 13%; }
-.c06 .c06c-load__fill[data-pct='14'] { width: 14%; }
-.c06 .c06c-load__fill[data-pct='15'] { width: 15%; }
-.c06 .c06c-load__fill[data-pct='16'] { width: 16%; }
-.c06 .c06c-load__fill[data-pct='17'] { width: 17%; }
-.c06 .c06c-load__fill[data-pct='18'] { width: 18%; }
-.c06 .c06c-load__fill[data-pct='19'] { width: 19%; }
-.c06 .c06c-load__fill[data-pct='20'] { width: 20%; }
-.c06 .c06c-load__fill[data-pct='21'] { width: 21%; }
-.c06 .c06c-load__fill[data-pct='22'] { width: 22%; }
-.c06 .c06c-load__fill[data-pct='23'] { width: 23%; }
-.c06 .c06c-load__fill[data-pct='24'] { width: 24%; }
-.c06 .c06c-load__fill[data-pct='25'] { width: 25%; }
-.c06 .c06c-load__fill[data-pct='26'] { width: 26%; }
-.c06 .c06c-load__fill[data-pct='27'] { width: 27%; }
-.c06 .c06c-load__fill[data-pct='28'] { width: 28%; }
-.c06 .c06c-load__fill[data-pct='29'] { width: 29%; }
-.c06 .c06c-load__fill[data-pct='30'] { width: 30%; }
-.c06 .c06c-load__fill[data-pct='31'] { width: 31%; }
-.c06 .c06c-load__fill[data-pct='32'] { width: 32%; }
-.c06 .c06c-load__fill[data-pct='33'] { width: 33%; }
-.c06 .c06c-load__fill[data-pct='34'] { width: 34%; }
-.c06 .c06c-load__fill[data-pct='35'] { width: 35%; }
-.c06 .c06c-load__fill[data-pct='36'] { width: 36%; }
-.c06 .c06c-load__fill[data-pct='37'] { width: 37%; }
-.c06 .c06c-load__fill[data-pct='38'] { width: 38%; }
-.c06 .c06c-load__fill[data-pct='39'] { width: 39%; }
-.c06 .c06c-load__fill[data-pct='40'] { width: 40%; }
-.c06 .c06c-load__fill[data-pct='41'] { width: 41%; }
-.c06 .c06c-load__fill[data-pct='42'] { width: 42%; }
-.c06 .c06c-load__fill[data-pct='43'] { width: 43%; }
-.c06 .c06c-load__fill[data-pct='44'] { width: 44%; }
-.c06 .c06c-load__fill[data-pct='45'] { width: 45%; }
-.c06 .c06c-load__fill[data-pct='46'] { width: 46%; }
-.c06 .c06c-load__fill[data-pct='47'] { width: 47%; }
-.c06 .c06c-load__fill[data-pct='48'] { width: 48%; }
-.c06 .c06c-load__fill[data-pct='49'] { width: 49%; }
-.c06 .c06c-load__fill[data-pct='50'] { width: 50%; }
-.c06 .c06c-load__fill[data-pct='51'] { width: 51%; }
-.c06 .c06c-load__fill[data-pct='52'] { width: 52%; }
-.c06 .c06c-load__fill[data-pct='53'] { width: 53%; }
-.c06 .c06c-load__fill[data-pct='54'] { width: 54%; }
-.c06 .c06c-load__fill[data-pct='55'] { width: 55%; }
-.c06 .c06c-load__fill[data-pct='56'] { width: 56%; }
-.c06 .c06c-load__fill[data-pct='57'] { width: 57%; }
-.c06 .c06c-load__fill[data-pct='58'] { width: 58%; }
-.c06 .c06c-load__fill[data-pct='59'] { width: 59%; }
-.c06 .c06c-load__fill[data-pct='60'] { width: 60%; }
-.c06 .c06c-load__fill[data-pct='61'] { width: 61%; }
-.c06 .c06c-load__fill[data-pct='62'] { width: 62%; }
-.c06 .c06c-load__fill[data-pct='63'] { width: 63%; }
-.c06 .c06c-load__fill[data-pct='64'] { width: 64%; }
-.c06 .c06c-load__fill[data-pct='65'] { width: 65%; }
-.c06 .c06c-load__fill[data-pct='66'] { width: 66%; }
-.c06 .c06c-load__fill[data-pct='67'] { width: 67%; }
-.c06 .c06c-load__fill[data-pct='68'] { width: 68%; }
-.c06 .c06c-load__fill[data-pct='69'] { width: 69%; }
-.c06 .c06c-load__fill[data-pct='70'] { width: 70%; }
-.c06 .c06c-load__fill[data-pct='71'] { width: 71%; }
-.c06 .c06c-load__fill[data-pct='72'] { width: 72%; }
-.c06 .c06c-load__fill[data-pct='73'] { width: 73%; }
-.c06 .c06c-load__fill[data-pct='74'] { width: 74%; }
-.c06 .c06c-load__fill[data-pct='75'] { width: 75%; }
-.c06 .c06c-load__fill[data-pct='76'] { width: 76%; }
-.c06 .c06c-load__fill[data-pct='77'] { width: 77%; }
-.c06 .c06c-load__fill[data-pct='78'] { width: 78%; }
-.c06 .c06c-load__fill[data-pct='79'] { width: 79%; }
-.c06 .c06c-load__fill[data-pct='80'] { width: 80%; }
-.c06 .c06c-load__fill[data-pct='81'] { width: 81%; }
-.c06 .c06c-load__fill[data-pct='82'] { width: 82%; }
-.c06 .c06c-load__fill[data-pct='83'] { width: 83%; }
-.c06 .c06c-load__fill[data-pct='84'] { width: 84%; }
-.c06 .c06c-load__fill[data-pct='85'] { width: 85%; }
-.c06 .c06c-load__fill[data-pct='86'] { width: 86%; }
-.c06 .c06c-load__fill[data-pct='87'] { width: 87%; }
-.c06 .c06c-load__fill[data-pct='88'] { width: 88%; }
-.c06 .c06c-load__fill[data-pct='89'] { width: 89%; }
-.c06 .c06c-load__fill[data-pct='90'] { width: 90%; }
-.c06 .c06c-load__fill[data-pct='91'] { width: 91%; }
-.c06 .c06c-load__fill[data-pct='92'] { width: 92%; }
-.c06 .c06c-load__fill[data-pct='93'] { width: 93%; }
-.c06 .c06c-load__fill[data-pct='94'] { width: 94%; }
-.c06 .c06c-load__fill[data-pct='95'] { width: 95%; }
-.c06 .c06c-load__fill[data-pct='96'] { width: 96%; }
-.c06 .c06c-load__fill[data-pct='97'] { width: 97%; }
-.c06 .c06c-load__fill[data-pct='98'] { width: 98%; }
-.c06 .c06c-load__fill[data-pct='99'] { width: 99%; }
-.c06 .c06c-load__fill[data-pct='100'] { width: 100%; }
+.c06 .c06c-load__fill[data-pct='0'] {
+  width: 0%;
+}
+.c06 .c06c-load__fill[data-pct='1'] {
+  width: 1%;
+}
+.c06 .c06c-load__fill[data-pct='2'] {
+  width: 2%;
+}
+.c06 .c06c-load__fill[data-pct='3'] {
+  width: 3%;
+}
+.c06 .c06c-load__fill[data-pct='4'] {
+  width: 4%;
+}
+.c06 .c06c-load__fill[data-pct='5'] {
+  width: 5%;
+}
+.c06 .c06c-load__fill[data-pct='6'] {
+  width: 6%;
+}
+.c06 .c06c-load__fill[data-pct='7'] {
+  width: 7%;
+}
+.c06 .c06c-load__fill[data-pct='8'] {
+  width: 8%;
+}
+.c06 .c06c-load__fill[data-pct='9'] {
+  width: 9%;
+}
+.c06 .c06c-load__fill[data-pct='10'] {
+  width: 10%;
+}
+.c06 .c06c-load__fill[data-pct='11'] {
+  width: 11%;
+}
+.c06 .c06c-load__fill[data-pct='12'] {
+  width: 12%;
+}
+.c06 .c06c-load__fill[data-pct='13'] {
+  width: 13%;
+}
+.c06 .c06c-load__fill[data-pct='14'] {
+  width: 14%;
+}
+.c06 .c06c-load__fill[data-pct='15'] {
+  width: 15%;
+}
+.c06 .c06c-load__fill[data-pct='16'] {
+  width: 16%;
+}
+.c06 .c06c-load__fill[data-pct='17'] {
+  width: 17%;
+}
+.c06 .c06c-load__fill[data-pct='18'] {
+  width: 18%;
+}
+.c06 .c06c-load__fill[data-pct='19'] {
+  width: 19%;
+}
+.c06 .c06c-load__fill[data-pct='20'] {
+  width: 20%;
+}
+.c06 .c06c-load__fill[data-pct='21'] {
+  width: 21%;
+}
+.c06 .c06c-load__fill[data-pct='22'] {
+  width: 22%;
+}
+.c06 .c06c-load__fill[data-pct='23'] {
+  width: 23%;
+}
+.c06 .c06c-load__fill[data-pct='24'] {
+  width: 24%;
+}
+.c06 .c06c-load__fill[data-pct='25'] {
+  width: 25%;
+}
+.c06 .c06c-load__fill[data-pct='26'] {
+  width: 26%;
+}
+.c06 .c06c-load__fill[data-pct='27'] {
+  width: 27%;
+}
+.c06 .c06c-load__fill[data-pct='28'] {
+  width: 28%;
+}
+.c06 .c06c-load__fill[data-pct='29'] {
+  width: 29%;
+}
+.c06 .c06c-load__fill[data-pct='30'] {
+  width: 30%;
+}
+.c06 .c06c-load__fill[data-pct='31'] {
+  width: 31%;
+}
+.c06 .c06c-load__fill[data-pct='32'] {
+  width: 32%;
+}
+.c06 .c06c-load__fill[data-pct='33'] {
+  width: 33%;
+}
+.c06 .c06c-load__fill[data-pct='34'] {
+  width: 34%;
+}
+.c06 .c06c-load__fill[data-pct='35'] {
+  width: 35%;
+}
+.c06 .c06c-load__fill[data-pct='36'] {
+  width: 36%;
+}
+.c06 .c06c-load__fill[data-pct='37'] {
+  width: 37%;
+}
+.c06 .c06c-load__fill[data-pct='38'] {
+  width: 38%;
+}
+.c06 .c06c-load__fill[data-pct='39'] {
+  width: 39%;
+}
+.c06 .c06c-load__fill[data-pct='40'] {
+  width: 40%;
+}
+.c06 .c06c-load__fill[data-pct='41'] {
+  width: 41%;
+}
+.c06 .c06c-load__fill[data-pct='42'] {
+  width: 42%;
+}
+.c06 .c06c-load__fill[data-pct='43'] {
+  width: 43%;
+}
+.c06 .c06c-load__fill[data-pct='44'] {
+  width: 44%;
+}
+.c06 .c06c-load__fill[data-pct='45'] {
+  width: 45%;
+}
+.c06 .c06c-load__fill[data-pct='46'] {
+  width: 46%;
+}
+.c06 .c06c-load__fill[data-pct='47'] {
+  width: 47%;
+}
+.c06 .c06c-load__fill[data-pct='48'] {
+  width: 48%;
+}
+.c06 .c06c-load__fill[data-pct='49'] {
+  width: 49%;
+}
+.c06 .c06c-load__fill[data-pct='50'] {
+  width: 50%;
+}
+.c06 .c06c-load__fill[data-pct='51'] {
+  width: 51%;
+}
+.c06 .c06c-load__fill[data-pct='52'] {
+  width: 52%;
+}
+.c06 .c06c-load__fill[data-pct='53'] {
+  width: 53%;
+}
+.c06 .c06c-load__fill[data-pct='54'] {
+  width: 54%;
+}
+.c06 .c06c-load__fill[data-pct='55'] {
+  width: 55%;
+}
+.c06 .c06c-load__fill[data-pct='56'] {
+  width: 56%;
+}
+.c06 .c06c-load__fill[data-pct='57'] {
+  width: 57%;
+}
+.c06 .c06c-load__fill[data-pct='58'] {
+  width: 58%;
+}
+.c06 .c06c-load__fill[data-pct='59'] {
+  width: 59%;
+}
+.c06 .c06c-load__fill[data-pct='60'] {
+  width: 60%;
+}
+.c06 .c06c-load__fill[data-pct='61'] {
+  width: 61%;
+}
+.c06 .c06c-load__fill[data-pct='62'] {
+  width: 62%;
+}
+.c06 .c06c-load__fill[data-pct='63'] {
+  width: 63%;
+}
+.c06 .c06c-load__fill[data-pct='64'] {
+  width: 64%;
+}
+.c06 .c06c-load__fill[data-pct='65'] {
+  width: 65%;
+}
+.c06 .c06c-load__fill[data-pct='66'] {
+  width: 66%;
+}
+.c06 .c06c-load__fill[data-pct='67'] {
+  width: 67%;
+}
+.c06 .c06c-load__fill[data-pct='68'] {
+  width: 68%;
+}
+.c06 .c06c-load__fill[data-pct='69'] {
+  width: 69%;
+}
+.c06 .c06c-load__fill[data-pct='70'] {
+  width: 70%;
+}
+.c06 .c06c-load__fill[data-pct='71'] {
+  width: 71%;
+}
+.c06 .c06c-load__fill[data-pct='72'] {
+  width: 72%;
+}
+.c06 .c06c-load__fill[data-pct='73'] {
+  width: 73%;
+}
+.c06 .c06c-load__fill[data-pct='74'] {
+  width: 74%;
+}
+.c06 .c06c-load__fill[data-pct='75'] {
+  width: 75%;
+}
+.c06 .c06c-load__fill[data-pct='76'] {
+  width: 76%;
+}
+.c06 .c06c-load__fill[data-pct='77'] {
+  width: 77%;
+}
+.c06 .c06c-load__fill[data-pct='78'] {
+  width: 78%;
+}
+.c06 .c06c-load__fill[data-pct='79'] {
+  width: 79%;
+}
+.c06 .c06c-load__fill[data-pct='80'] {
+  width: 80%;
+}
+.c06 .c06c-load__fill[data-pct='81'] {
+  width: 81%;
+}
+.c06 .c06c-load__fill[data-pct='82'] {
+  width: 82%;
+}
+.c06 .c06c-load__fill[data-pct='83'] {
+  width: 83%;
+}
+.c06 .c06c-load__fill[data-pct='84'] {
+  width: 84%;
+}
+.c06 .c06c-load__fill[data-pct='85'] {
+  width: 85%;
+}
+.c06 .c06c-load__fill[data-pct='86'] {
+  width: 86%;
+}
+.c06 .c06c-load__fill[data-pct='87'] {
+  width: 87%;
+}
+.c06 .c06c-load__fill[data-pct='88'] {
+  width: 88%;
+}
+.c06 .c06c-load__fill[data-pct='89'] {
+  width: 89%;
+}
+.c06 .c06c-load__fill[data-pct='90'] {
+  width: 90%;
+}
+.c06 .c06c-load__fill[data-pct='91'] {
+  width: 91%;
+}
+.c06 .c06c-load__fill[data-pct='92'] {
+  width: 92%;
+}
+.c06 .c06c-load__fill[data-pct='93'] {
+  width: 93%;
+}
+.c06 .c06c-load__fill[data-pct='94'] {
+  width: 94%;
+}
+.c06 .c06c-load__fill[data-pct='95'] {
+  width: 95%;
+}
+.c06 .c06c-load__fill[data-pct='96'] {
+  width: 96%;
+}
+.c06 .c06c-load__fill[data-pct='97'] {
+  width: 97%;
+}
+.c06 .c06c-load__fill[data-pct='98'] {
+  width: 98%;
+}
+.c06 .c06c-load__fill[data-pct='99'] {
+  width: 99%;
+}
+.c06 .c06c-load__fill[data-pct='100'] {
+  width: 100%;
+}
