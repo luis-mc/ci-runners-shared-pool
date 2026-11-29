@@ -171,9 +171,10 @@ describe('minutes and money saved', () => {
     // CRSP412 (UX-6): before the first run the page says what will show; the two fields share one field grid.
     expect(screen.getByText(/^Nothing compared yet\./)).toBeTruthy();
     expect(
-      screen.getByLabelText('Repository').closest('.ds-field-grid')?.contains(
-        screen.getByLabelText('Days'),
-      ),
+      screen
+        .getByLabelText('Repository')
+        .closest('.ds-field-grid')
+        ?.contains(screen.getByLabelText('Days')),
     ).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
     const table = await screen.findByRole('table', {
