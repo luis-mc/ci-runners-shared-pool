@@ -299,7 +299,7 @@ function MachineTable({
               <td data-label={c.slots} className="c04-r c04-num">
                 {m.slotsUsed} / {m.slotsTotal}
               </td>
-              <td data-label={c.lastSeen} className="c04-num c04-muted">
+              <td data-label={c.lastSeen} className="c04-muted">
                 {m.lastSeen}
               </td>
             </tr>
@@ -425,23 +425,21 @@ function Overview(p: P) {
           caption={ui.sections.machines}
         />
       </Panel>
-      <div className="c04-pair">
-        <Panel id="c04-running" title={ui.sections.running} tone="note">
-          {running.length === 0 ? (
-            <p className="c04-empty">{ui.empty.queue}</p>
-          ) : (
-            <JobTable jobs={running} ui={ui} caption={ui.sections.running} />
-          )}
-        </Panel>
-        <Panel id="c04-next" title={ui.sections.nextToStart} tone="quiet">
-          <p className="c04-lead">{ui.hints.nextToStart}</p>
-          {next.length === 0 ? (
-            <p className="c04-empty">{ui.empty.queue}</p>
-          ) : (
-            <JobTable jobs={next} ui={ui} caption={ui.sections.nextToStart} />
-          )}
-        </Panel>
-      </div>
+      <Panel id="c04-running" title={ui.sections.running} tone="note">
+        {running.length === 0 ? (
+          <p className="c04-empty">{ui.empty.queue}</p>
+        ) : (
+          <JobTable jobs={running} ui={ui} caption={ui.sections.running} />
+        )}
+      </Panel>
+      <Panel id="c04-next" title={ui.sections.nextToStart} tone="quiet">
+        <p className="c04-lead">{ui.hints.nextToStart}</p>
+        {next.length === 0 ? (
+          <p className="c04-empty">{ui.empty.queue}</p>
+        ) : (
+          <JobTable jobs={next} ui={ui} caption={ui.sections.nextToStart} />
+        )}
+      </Panel>
     </>
   );
 }

@@ -410,6 +410,10 @@
   display: none;
 }
 
+.c04 .c04-btn:not(.c04-btn--needs, .c04-btn--problem) {
+  --t: initial;
+}
+
 .c04 .c04-btn {
   --b: var(--c04-edge);
   display: inline-flex;
@@ -618,17 +622,17 @@
 }
 
 .c04 .c04-table thead th {
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0.55rem;
   border-bottom: 1px solid var(--c04-line);
   color: var(--c04-muted);
   font-size: 0.75rem;
   font-weight: 600;
   text-align: left;
-  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 .c04 .c04-table tbody :is(th, td) {
-  padding: 0.6rem 0.75rem;
+  padding: 0.6rem 0.55rem;
   border-bottom: 1px solid var(--c04-line);
   text-align: left;
   vertical-align: top;
@@ -641,6 +645,7 @@
 
 .c04 .c04-table tbody th {
   position: relative;
+  white-space: nowrap;
   color: var(--c04-title);
   font-weight: 600;
 }
@@ -667,6 +672,14 @@
 
 .c04 .c04-table .c04-r {
   text-align: right;
+}
+
+.c04 .c04-table :is(th, td):first-child {
+  padding-left: 0.6rem;
+}
+
+.c04 .c04-table :is(th, td):last-child {
+  padding-right: 0;
 }
 
 .c04 .c04-sub {
@@ -950,7 +963,7 @@
 }
 
 .c04 .c04-step__n {
-  color: var(--c04-comment);
+  color: var(--c04-muted);
 }
 
 .c04 .c04-step__t {
@@ -1135,7 +1148,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .c04 .c04-side {
-    position: static;
+    position: relative;
     height: auto;
     padding: 0.75rem 1rem;
     border-right: 0;
@@ -1223,6 +1236,9 @@
     width: 100%;
   }
   .c04 .c04-table thead {
+    display: block;
+    left: 0;
+    top: 0;
     position: absolute;
     width: 1px;
     height: 1px;
