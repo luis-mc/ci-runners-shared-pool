@@ -36,6 +36,10 @@ func toJobStats(st jobsdata.Stats) gen.JobStats {
 		}
 		out.ForecastPoints = append(out.ForecastPoints, fp)
 	}
+	if st.ForecastTotal > 0 {
+		total, sampled := st.ForecastTotal, st.ForecastSampled
+		out.ForecastTotal, out.ForecastSampled = &total, &sampled
+	}
 	return out
 }
 

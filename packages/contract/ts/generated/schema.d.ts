@@ -7306,7 +7306,12 @@ export interface components {
         JobStats: {
             days: components["schemas"]["DayStat"][];
             hours: components["schemas"]["HourStat"][];
+            /** @description One point per finished job that had a forecast, newest last. At most 300: when more jobs had a forecast, the newest points are whole and each older day is one real job of that day, and forecast_sampled is true. */
             forecast_points: components["schemas"]["ForecastPoint"][];
+            /** @description How many finished jobs of the range had a forecast, before the cap. Absent from an older controller. */
+            forecast_total?: number;
+            /** @description True when forecast_points holds fewer points than forecast_total. */
+            forecast_sampled?: boolean;
         };
         /** @description One job type of one repository on one day (OPS34 D2). */
         JobSummary: {

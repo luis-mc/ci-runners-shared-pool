@@ -11685,8 +11685,18 @@ components:
             $ref: '#/components/schemas/HourStat'
         forecast_points:
           type: array
+          maxItems: 300
+          description: >-
+            One point per finished job that had a forecast, newest last. At most 300: when more jobs had a forecast,
+            the newest points are whole and each older day is one real job of that day, and forecast_sampled is true.
           items:
             $ref: '#/components/schemas/ForecastPoint'
+        forecast_total:
+          type: integer
+          description: How many finished jobs of the range had a forecast, before the cap. Absent from an older controller.
+        forecast_sampled:
+          type: boolean
+          description: True when forecast_points holds fewer points than forecast_total.
     JobSummary:
       type: object
       description: One job type of one repository on one day (OPS34 D2).
