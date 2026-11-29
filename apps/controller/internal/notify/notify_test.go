@@ -95,6 +95,7 @@ func newEnv(t *testing.T, tweak func(*Config)) *env {
 		DB: db, Secrets: e.sec, AllowLoopback: true,
 		Logger: slog.New(slog.NewTextHandler(e.logs, &slog.HandlerOptions{Level: slog.LevelDebug})),
 		Now:    func() time.Time { return *e.now },
+		Wait:   func(context.Context, time.Duration) {},
 	}
 	if tweak != nil {
 		tweak(&cfg)
@@ -764,7 +765,7 @@ func TestDesktopTestSaysWhatIsMissing(t *testing.T) {
 	}
 }
 
-func TestTestRateLimitPerChannelAndUser(t *testing.T) { // R5.31
+func TestTestRateLimitPerUser(t *testing.T) { // R5.31
 	srv, _, _ := hookServer(t, 200, "")
 	e := newEnv(t, func(c *Config) { c.Trust = trustOf(srv) })
 	ctx := context.Background()
@@ -782,6 +783,73 @@ func TestTestRateLimitPerChannelAndUser(t *testing.T) { // R5.31
 	*e.now = e.now.Add(TestMinGap)
 	if _, err := e.svc.Test(ctx, owner, c.ID); err != nil {
 		t.Fatalf("after 10 s: %v", err)
+	}
+}
+
+// A new channel does not reset the limit of the user who makes it.
+func TestTestRateLimitSurvivesANewChannel(t *testing.T) { // R5.31
+	srv, _, _ := hookServer(t, 200, "")
+	e := newEnv(t, func(c *Config) { c.Trust = trustOf(srv) })
+	ctx := context.Background()
+	c, _ := e.svc.Create(ctx, owner, webhookInput(srv.URL+"/x"))
+	if _, err := e.svc.Test(ctx, owner, c.ID); err != nil {
+		t.Fatal(err)
+	}
+	c2, err := e.svc.Create(ctx, owner, webhookInput(srv.URL+"/y"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.svc.Test(ctx, owner, c2.ID); !errors.Is(err, ErrTooSoon) {
+		t.Fatalf("a new channel starts a new limit: %v", err)
+	}
+}
+
+// Two different failures answer after the same time on the faked clock.
+func TestFailedEmailTestsAnswerAfterTheSameTime(t *testing.T) { // R5.31
+	refuser, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = refuser.Close() })
+	go func() {
+		for {
+			c, err := refuser.Accept()
+			if err != nil {
+				return
+			}
+			_, _ = c.Write([]byte("-ERR no\r\n"))
+			_ = c.Close()
+		}
+	}()
+	closed, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	closedPort := closed.Addr().(*net.TCPAddr).Port
+	_ = closed.Close()
+	ctx := context.Background()
+	var e *env
+	e = newEnv(t, func(c *Config) {
+		c.Wait = func(_ context.Context, d time.Duration) { *e.now = e.now.Add(d) }
+	})
+	elapsed := func(port int) time.Duration {
+		in := emailInput(port)
+		in.SMTP.Username, in.SMTP.Password = "", ""
+		c, err := e.svc.Create(ctx, alice, in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		*e.now = e.now.Add(TestMinGap)
+		start := *e.now
+		res, err := e.svc.Test(ctx, alice, c.ID)
+		if err != nil || res.OK {
+			t.Fatalf("%+v %v", res, err)
+		}
+		return e.now.Sub(start)
+	}
+	a, b := elapsed(closedPort), elapsed(refuser.Addr().(*net.TCPAddr).Port)
+	if a != smtpTimeout || b != smtpTimeout {
+		t.Fatalf("closed port %v, refusing server %v, want %v", a, b, smtpTimeout)
 	}
 }
 

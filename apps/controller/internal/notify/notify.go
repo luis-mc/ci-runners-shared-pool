@@ -190,6 +190,9 @@ type Config struct {
 	Logger  *slog.Logger
 	// Now is the clock; nil uses time.Now.
 	Now func() time.Time
+	// Wait pauses for d or until ctx ends; nil uses a real timer. A test of an
+	// email channel that fails is padded to a fixed time with it.
+	Wait func(ctx context.Context, d time.Duration)
 	// Thresholds returns the pool thresholds (R5.8); nil means the defaults.
 	Thresholds func(ctx context.Context) Thresholds
 	// ConsoleURL is the console's address, for the link in a notice; empty gives a path only.
@@ -208,7 +211,7 @@ type Service struct {
 	audit *audit.Log
 
 	mu        sync.Mutex
-	lastTest  map[string]time.Time // channel id + user
+	lastTest  map[string]time.Time // user
 	lastMaint time.Time
 
 	engMu   sync.Mutex // one state change at a time
@@ -222,6 +225,16 @@ func New(cfg Config) *Service {
 	}
 	if cfg.Now == nil {
 		cfg.Now = time.Now
+	}
+	if cfg.Wait == nil {
+		cfg.Wait = func(ctx context.Context, d time.Duration) {
+			t := time.NewTimer(d)
+			defer t.Stop()
+			select {
+			case <-t.C:
+			case <-ctx.Done():
+			}
+		}
 	}
 	return &Service{cfg: cfg, audit: audit.New(cfg.DB), lastTest: map[string]time.Time{}}
 }
@@ -532,15 +545,15 @@ func (s *Service) Delete(ctx context.Context, who Caller, id string, confirm boo
 
 // Test sends one clearly marked test notice through the channel's real path
 // and says what happened (R5.29, R5.30). A failed delivery is a result, not an
-// error. It is not retried, and it is limited to one per channel per user per
-// 10 s (R5.31).
+// error. It is not retried, and it is limited to one per user per 10 s,
+// whichever channel it is (R5.31).
 func (s *Service) Test(ctx context.Context, who Caller, id string) (TestResult, error) {
 	c, err := s.load(ctx, who, id)
 	if err != nil {
 		return TestResult{}, err
 	}
 	now := s.cfg.Now()
-	gate := c.ID + "\x00" + who.Login
+	gate := who.Login
 	s.mu.Lock()
 	if last, ok := s.lastTest[gate]; ok && now.Sub(last) < TestMinGap {
 		s.mu.Unlock()
@@ -553,6 +566,12 @@ func (s *Service) Test(ctx context.Context, who Caller, id string) (TestResult, 
 	switch c.Kind {
 	case KindEmail:
 		res.OK, res.Message = s.testEmail(ctx, c)
+		if !res.OK {
+			// Every failed test answers after the same time, whichever way it failed.
+			if rest := smtpTimeout - s.cfg.Now().Sub(now); rest > 0 {
+				s.cfg.Wait(ctx, rest)
+			}
+		}
 	case KindWebhook:
 		res.OK, res.Message = s.testWebhook(ctx, c)
 	default:
