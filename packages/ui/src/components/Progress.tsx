@@ -162,9 +162,7 @@ export function LevelBar({
   const { used, rest } = splitLevelText(text);
   return (
     <div className="ds-level" style={{ '--ds-pct': Math.round(pct) } as CSSProperties}>
-      <span className="ds-level__name">
-        {help ?? label}
-      </span>
+      <span className="ds-level__name">{help ?? label}</span>
       <div
         className="ds-level__bar"
         role="meter"

@@ -29,7 +29,9 @@ for (const width of [360, 393, 1300, 1920]) {
       const chart = page.getByRole('region', { name: /Jobs of the pool/ });
       await chart.focus();
       await page.keyboard.press('ArrowLeft');
-      await expect(page.getByRole('button', { name: /^○ Auto — paused at/ })).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: /^○ Auto — paused at/ }),
+      ).toBeVisible();
       await page.keyboard.press('Home');
       await expect(page.getByRole('button', { name: '● Auto' })).toBeVisible();
       await expect(chart).toBeVisible();

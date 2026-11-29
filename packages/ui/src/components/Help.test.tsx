@@ -84,7 +84,13 @@ describe('TermHelp (UX-93)', () => {
           text="1 of 4"
         />
         <Facts
-          items={[{ name: 'Load budget', value: '85%', help: <TermHelp term="Load budget" answer="b" to="/help" /> }]}
+          items={[
+            {
+              name: 'Load budget',
+              value: '85%',
+              help: <TermHelp term="Load budget" answer="b" to="/help" />,
+            },
+          ]}
         />
       </MemoryRouter>,
     );

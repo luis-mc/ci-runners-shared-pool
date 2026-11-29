@@ -62,9 +62,7 @@ export function Facts({
     <dl className="ds-facts">
       {items.map((f) => (
         <div className="ds-facts__row" key={f.name}>
-          <dt>
-            {f.help ?? f.name}
-          </dt>
+          <dt>{f.help ?? f.name}</dt>
           <dd>{f.value}</dd>
         </div>
       ))}

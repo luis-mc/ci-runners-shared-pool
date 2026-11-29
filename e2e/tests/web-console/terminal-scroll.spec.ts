@@ -8,7 +8,9 @@ for (const width of [360, 393, 1300]) {
     test.use({ viewport: { width, height: 900 } });
 
     for (const path of ['/pool/live', '/pool/machines/m1']) {
-      test(`${path}: no element shows a native horizontal scroll bar`, async ({ page }) => {
+      test(`${path}: no element shows a native horizontal scroll bar`, async ({
+        page,
+      }) => {
         await signedIn().install(page);
         await page.goto(path);
         await expect(page.getByText('slot 1').first()).toBeVisible();
@@ -16,31 +18,47 @@ for (const width of [360, 393, 1300]) {
           Array.from(document.querySelectorAll('body *'))
             .filter((e) => {
               const s = getComputedStyle(e);
-              return (s.overflowX === 'auto' || s.overflowX === 'scroll') && s.scrollbarWidth !== 'none';
+              return (
+                (s.overflowX === 'auto' || s.overflowX === 'scroll') &&
+                s.scrollbarWidth !== 'none'
+              );
             })
             .map((e) => e.tagName + '.' + e.className),
         );
         expect(bad).toEqual([]);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        ).toBe(true);
       });
 
-      test(`${path}: an HScroll track stands under the chart and rows say slot 1`, async ({ page }) => {
+      test(`${path}: an HScroll track stands under the chart and rows say slot 1`, async ({
+        page,
+      }) => {
         await signedIn().install(page);
         await page.goto(path);
-        const chart = page.getByRole('region', { name: /Jobs of (the pool|this machine)/ });
+        const chart = page.getByRole('region', {
+          name: /Jobs of (the pool|this machine)/,
+        });
         await expect(chart).toBeVisible();
         const wider = await chart.evaluate((e) => e.scrollWidth > e.clientWidth);
         expect(wider).toBe(true);
         const track = page.getByRole('scrollbar').first();
         await expect(track).toBeVisible();
         await expect(track).toHaveText(/^·*\[=+\]·*$/);
-        await expect(track).toHaveAttribute('aria-controls', (await chart.getAttribute('id')) ?? '');
-        await expect(page.locator('.ds-timeline__label').filter({ hasText: 'build-1' })).toHaveCount(0);
+        await expect(track).toHaveAttribute(
+          'aria-controls',
+          (await chart.getAttribute('id')) ?? '',
+        );
+        await expect(
+          page.locator('.ds-timeline__label').filter({ hasText: 'build-1' }),
+        ).toHaveCount(0);
         await expect(page.getByText('slot 1').first()).toBeVisible();
       });
     }
 
-    test('Auto: opens in Auto, a manual scroll pauses it, Auto follows now again', async ({ page }) => {
+    test('Auto: opens in Auto, a manual scroll pauses it, Auto follows now again', async ({
+      page,
+    }) => {
       await signedIn().install(page);
       await page.goto('/pool/live');
       const chart = page.getByRole('region', { name: /Jobs of (the pool|this machine)/ });

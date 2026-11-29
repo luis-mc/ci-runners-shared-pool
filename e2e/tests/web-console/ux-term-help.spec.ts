@@ -42,7 +42,9 @@ for (const width of [360, 393, 1300]) {
     }) => {
       const card = await open(page);
       const rect = async (name: string) => {
-        const row = card.locator('.ds-level').filter({ has: page.getByRole('meter', { name }) });
+        const row = card
+          .locator('.ds-level')
+          .filter({ has: page.getByRole('meter', { name }) });
         const [bar, label, value, whole] = await Promise.all([
           row.locator('.ds-level__bar').boundingBox(),
           row.locator('.ds-level__name').boundingBox(),
@@ -51,20 +53,31 @@ for (const width of [360, 393, 1300]) {
         ]);
         return { bar: bar!, label: label!, value: value!, whole: whole! };
       };
-      const [mem, cpu, slots] = [await rect('Memory'), await rect('CPU'), await rect('Slots')];
+      const [mem, cpu, slots] = [
+        await rect('Memory'),
+        await rect('CPU'),
+        await rect('Slots'),
+      ];
       for (const r of [cpu, slots]) {
         expect(Math.abs(r.bar.x - mem.bar.x)).toBeLessThanOrEqual(1);
-        expect(Math.abs(r.bar.x + r.bar.width - (mem.bar.x + mem.bar.width))).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(r.bar.x + r.bar.width - (mem.bar.x + mem.bar.width)),
+        ).toBeLessThanOrEqual(1);
         expect(Math.abs(r.label.x - mem.label.x)).toBeLessThanOrEqual(1);
-        expect(Math.abs(r.value.x + r.value.width - (mem.value.x + mem.value.width))).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(r.value.x + r.value.width - (mem.value.x + mem.value.width)),
+        ).toBeLessThanOrEqual(1);
         expect(Math.abs(r.whole.height - mem.whole.height)).toBeLessThanOrEqual(1);
       }
       // the term is the trigger: a button named by its words, with no ? anywhere
-      await expect(card.getByRole('button', { name: 'Slots', exact: true })).toBeVisible();
-      const lone = await page.evaluate(() =>
-        Array.from(document.querySelectorAll('button, [role=button], a')).filter(
-          (e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim() === '?',
-        ).length,
+      await expect(
+        card.getByRole('button', { name: 'Slots', exact: true }),
+      ).toBeVisible();
+      const lone = await page.evaluate(
+        () =>
+          Array.from(document.querySelectorAll('button, [role=button], a')).filter(
+            (e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim() === '?',
+          ).length,
       );
       expect(lone).toBe(0);
       const problems = await measureDomLayout(page, {
@@ -84,7 +97,9 @@ for (const width of [360, 393, 1300]) {
       await term.click();
       const panel = page.getByRole('group', { name: 'Slots' });
       await expect(panel).toBeVisible();
-      await expect(panel.getByRole('link', { name: 'More about this in Help' })).toBeVisible();
+      await expect(
+        panel.getByRole('link', { name: 'More about this in Help' }),
+      ).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(panel).toHaveCount(0);
       await term.focus();
