@@ -337,7 +337,17 @@ for (const screen of SCREENS) {
     await page.waitForLoadState('networkidle');
     if (screen.policy)
       await expect(page.getByRole('heading', { name: 'Policy' })).toBeVisible();
-    await expectDomLayout(page, screen.name, { spaceVar: '--ds-space-' });
+    // After each width change the page gets two frames to lay out again, as a person sees it after a resize.
+    await expectDomLayout(page, screen.name, {
+      spaceVar: '--ds-space-',
+      ready: () =>
+        page.evaluate(
+          () =>
+            new Promise<void>((r) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => r())),
+            ),
+        ),
+    });
   });
 }
 

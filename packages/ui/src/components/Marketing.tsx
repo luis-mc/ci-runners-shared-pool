@@ -134,6 +134,11 @@ export function Prose({ html }: { html: string }) {
       el.querySelectorAll<HTMLElement>('pre, .ds-prose__table, .ds-prose__diagram'),
     )) {
       if (target.parentElement?.closest('.ds-hscroll__box')) continue;
+      // LOOK75 (D109): code wraps and has no scroller; only code marked `data-nowrap` scrolls inside an HScroll.
+      if (target.matches('pre') && !target.hasAttribute('data-nowrap')) {
+        wrapCode(target);
+        continue;
+      }
       const host = document.createElement('div');
       target.replaceWith(host);
       const r = createRoot(host);
@@ -150,6 +155,23 @@ export function Prose({ html }: { html: string }) {
   }, [html]);
   return (
     <div ref={root} className="ds-prose" dangerouslySetInnerHTML={{ __html: html }} />
+  );
+}
+
+/** Code that can wrap: each line is its own block, so a continuation line is indented. It never scrolls or takes focus. */
+function wrapCode(pre: HTMLElement) {
+  pre.removeAttribute('tabindex');
+  pre.dataset.wrap = 'on';
+  const code = pre.querySelector('code') ?? pre;
+  if (code.children.length > 0 || pre.querySelector('.ds-code__line')) return;
+  const lines = (code.textContent ?? '').replace(/\n$/, '').split('\n');
+  code.replaceChildren(
+    ...lines.map((line) => {
+      const row = document.createElement('span');
+      row.className = 'ds-code__line';
+      row.textContent = line;
+      return row;
+    }),
   );
 }
 

@@ -1,5 +1,5 @@
 // Components 86 to 91 (website R4, R6.2, R6.3, R6.4): the marketing frame reads without script and has its words.
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DocSearch, FeatureBand, Hero, Prose, Shot, SiteFrame } from './Marketing';
@@ -45,6 +45,21 @@ describe('marketing parts', () => {
   it('prose draws the given html', () => {
     const { container } = render(<Prose html="<h2>Title</h2><p>Text</p>" />);
     expect(container.querySelector('.ds-prose h2')?.textContent).toBe('Title');
+  });
+
+  it('prose code wraps in lines and has no scroller; only code marked data-nowrap scrolls', async () => {
+    const html =
+      '<pre tabindex="0"><code>one\ntwo</code></pre><pre data-nowrap tabindex="0"><code>wide</code></pre>';
+    const { container } = render(<Prose html={html} />);
+    await waitFor(() => expect(container.querySelectorAll('.ds-hscroll').length).toBe(1));
+    const [wrapped, kept] = Array.from(container.querySelectorAll('pre'));
+    expect(wrapped!.dataset.wrap).toBe('on');
+    expect(wrapped!.hasAttribute('tabindex')).toBe(false);
+    expect(wrapped!.closest('.ds-hscroll')).toBeNull();
+    expect(
+      Array.from(wrapped!.querySelectorAll('.ds-code__line')).map((l) => l.textContent),
+    ).toEqual(['one', 'two']);
+    expect(kept!.closest('.ds-hscroll')).not.toBeNull();
   });
 
   it('the doc search starts hidden (it needs script) and keeps its list', () => {

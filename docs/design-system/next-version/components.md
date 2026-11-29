@@ -465,10 +465,10 @@ A `Tag` is the small outlined label that names a kind next to a word, such as `i
 ## 39. Copyable command block
 
 - **Used for:** a command the user copies and runs elsewhere, such as the install command of a machine. The Copy button copies the text and says "Copied". It changes nothing else.
-- **Looks:** a monospace block that wraps long lines, with the Copy button under it.
-- **Source:** `packages/ui/src/components/Controls.tsx` (`CodeBlock`)
-- **Rules:** UX-1, UX-17, UX-27.
-- **Guard:** none yet.
+- **Looks:** a monospace block with the Copy button under it. **A long line wraps** (default): the continuation lines are indented by two characters, so the eye sees where each line starts. Line numbers, where the part shows them (`lineNumbers`), stand in a column beside the first visual line of each line and never repeat on a continuation. Code that can wrap never scrolls sideways. **A block marked as not wrappable** (`wrap={false}`: a table drawn in text, a diagram, a log whose columns line up) keeps every line whole and scrolls sideways in an `HScroll` (component 93), so the text track stands under it, stretched to the full width of the block with an arrow at each end, and the line numbers stay pinned at the left edge while the code moves. The browser's own bar is never drawn (UX-97).
+- **Source:** `packages/ui/src/components/Controls.tsx` (`CodeBlock`), `packages/ui/src/components/State.tsx` (the Details of a failed state wraps)
+- **Rules:** UX-1, UX-17, UX-27, UX-49, UX-97.
+- **Guard:** `packages/ui/src/components/Controls.test.tsx`, `packages/ui/src/components/HScroll.test.tsx`.
 
 ## 40. Level meter
 
@@ -970,11 +970,11 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 ## 90. Prose
 
 - **Used for:** running text written in a document (a doc page): headings, paragraphs, lists, tables, code and links, drawn with the design system's type and colours.
-- **Anatomy:** one column no wider than `--ds-measure-prose`. A table and a diagram scroll inside their own box (a diagram is drawn at build time with the theme's colours, as an image with a text name); a code block scrolls inside its own box and is a tab stop.
+- **Anatomy:** one column no wider than `--ds-measure-prose`. A table and a diagram scroll inside their own box (a diagram is drawn at build time with the theme's colours, as an image with a text name); a code block wraps its long lines like the command block (component 39) and does not scroll sideways; only a block marked `data-nowrap` keeps its lines whole and scrolls inside its own box with a tab stop.
 - **States:** normal; a link is normal, visited, hover or focus-visible and takes its colour from a token (UX-85).
 - **Tokens:** `--ds-measure-prose`, `--ds-color-primary`, `--ds-color-text`, `--ds-color-divider`, `--ds-color-focus`, `--ds-font-mono`, `--ds-size-2` to `--ds-size-5`, `--ds-space-1`, `--ds-space-3`.
-- **Keyboard and screen reader:** headings keep the document's order; a code block is focusable so it can be scrolled by keyboard.
-- **Phone (360, 393 px):** one column; wide code, tables and diagrams scroll inside their box, never the page.
+- **Keyboard and screen reader:** headings keep the document's order; a code block marked `data-nowrap` is focusable so it can be scrolled by keyboard.
+- **Phone (360, 393 px):** one column; code wraps, wide tables and diagrams (and code marked `data-nowrap`) scroll inside their box, never the page.
 - **Source:** `packages/ui/src/components/Marketing.tsx` (`Prose`: `html`), `packages/ui/src/components.css` (`ds-prose`).
 - **Rules:** UX-85, CORE-1, CORE-5.
 - **Guard:** `packages/ui/src/components/marketing.test.tsx`.
@@ -1002,13 +1002,14 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 
 ## 93. Horizontal scroller
 
-- **Used for:** every area that scrolls sideways: the slot Timeline (component 77), a code block (`CodeBlock`, `.ds-pre`), the Details of a failed state, the code blocks, tables and diagrams of Prose (component 90), the terminal body (component 18) and a wide table. No browser scroll bar is drawn anywhere (UX-97).
-- **Looks:** the area, its native bar hidden (`scrollbar-width: none`, `::-webkit-scrollbar`, in `components.css` only), and under it one line in the mono font: optional controls (the timeline's Auto), `◂`, the track, `▸` and the range text. The track is 24 cells: dots for the track and `[====]` for the visible part, so `◂ ······[========]·········· ▸   17:00–21:00 of 24 h`. The thumb is as long as the share of the content that shows (at least 3 cells) and sits where `scrollLeft` is. The line wraps at 360 px. The text takes the theme's text and muted-text tokens; no colour is set.
+- **Used for:** every area that scrolls sideways and cannot fold: the slot Timeline (component 77), a code block that is marked as not wrappable (`CodeBlock` with `wrap={false}`), the tables and diagrams of Prose (component 90), the terminal body (component 18) and a wide table. A code block that can wrap does not use it: it wraps (component 39) and never scrolls sideways. No browser scroll bar is drawn anywhere (UX-97).
+- **Looks:** the area, its native bar hidden (`scrollbar-width: none`, `::-webkit-scrollbar`, in `components.css` only), and under it one line in the mono font: optional controls (the timeline's Auto), `◂`, the track, `▸` and the range text. The track is stretched to the full width of the block, so the arrows stand at its two ends and the range text follows the right arrow (it wraps under the line at 360 px). The track has as many cells as fit between the arrows (at least 8): dots for the track and `[====]` for the visible part, so `◂ ······[========]·········· ▸   17:00–21:00 of 24 h`. The cell count follows the width when the block is resized. The thumb is as long as the share of the content that shows (at least 3 cells) and sits where `scrollLeft` is. The line wraps at 360 px. The text takes the theme's text and muted-text tokens; no colour is set.
 - **Behaviour:** an arrow scrolls a quarter of the width (a part may set `step`), a press on the track moves the window there, the thumb drags, and the wheel, trackpad and touch scroll the area as usual. Keys on the area and on the track: Left, Right, Home, End, PageUp, PageDown. `onUserScroll` tells the part that a person moved it (a key, an arrow, a drag, a wheel or a touch; not code), which is how the timeline goes manual. Nothing is drawn when the content fits.
+- **Pinned lines:** a part may put a column that stays at the left edge while the content moves (the line numbers of a code block that cannot wrap, `position: sticky` in `components.css`). The pinned column has the page background so the moving text slides under it.
 - **Words:** `rangeText` says what shows: a time range and the length of the chart on a timeline, "columns 1–6 of 11" on a table, nothing elsewhere.
 - **States:** at the start (the left arrow is off), in the middle, at the end (the right arrow is off), content fits (no line).
 - **Screen reader:** the area is a region named by `label`, a tab stop. The track is `role="scrollbar"`, horizontal, with `aria-controls` (the area), `aria-valuenow`, `aria-valuemin` and `aria-valuemax`; the arrows are named _Scroll left_ and _Scroll right_.
 - **Tokens:** `--ds-color-text`, `--ds-color-text-muted`, `--ds-font-mono`, `--ds-size-1`, `--ds-space-1`, `--ds-space-2`, `--ds-target-min`. No new token.
-- **Source:** `packages/ui/src/components/HScroll.tsx` (`HScroll`, `hscrollText`, `hscrollThumb`), `packages/ui/src/components.css` (`ds-hscroll`). A page passes data only.
+- **Source:** `packages/ui/src/components/HScroll.tsx` (`HScroll`, `hscrollText`, `hscrollThumb`, `hscrollCells`), `packages/ui/src/components.css` (`ds-hscroll`). A page passes data only.
 - **Rules:** UX-97, UX-98, UX-49, UX-16, UX-58, CORE-1, CORE-3, CORE-6.
 - **Guard:** `packages/ui/src/components/HScroll.test.tsx`, `e2e/tests/web-console/terminal-scroll.spec.ts`.

@@ -41,7 +41,7 @@ $Out = (Resolve-Path $Out).Path
 $work = Join-Path $Out "work-$Arch"
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 
-# The licence page: the MIT text from LICENSE as RTF.
+# The licence page: the Apache 2.0 text from LICENSE as RTF.
 $lic = (Get-Content -Raw (Join-Path $repo 'LICENSE')) -replace '\\', '\\' -replace '\{', '\{' -replace '\}', '\}'
 $lic = ($lic -replace "`r?`n", "\par`n")
 $rtf = Join-Path $work 'license.rtf'

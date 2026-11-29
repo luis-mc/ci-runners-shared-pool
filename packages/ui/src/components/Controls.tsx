@@ -190,14 +190,73 @@ export function Tabs({
   );
 }
 
-/** A monospace block with a Copy button (owner question Q2). Copy never changes anything. */
-export function CodeBlock({ text, label }: { text: string; label: string }) {
+/**
+ * Code as lines (component 39, LOOK75): each line is its own block so a continuation line is indented, and line
+ * numbers stand beside the first visual line only. `wrap` (default) lets a long line wrap, so the block never scrolls
+ * sideways; `wrap={false}` keeps every line whole for content that cannot fold, and the block scrolls inside an
+ * HScroll with the numbers pinned (UX-97).
+ */
+export function CodeLines({
+  text,
+  wrap = true,
+  lineNumbers = false,
+}: {
+  text: string;
+  wrap?: boolean | undefined;
+  lineNumbers?: boolean | undefined;
+}) {
+  const lines = text.replace(/\n$/, '').split('\n');
+  return (
+    <pre
+      className="ds-pre"
+      data-wrap={wrap ? 'on' : 'off'}
+      data-numbers={lineNumbers ? '' : undefined}
+      data-digits={lineNumbers ? Math.min(5, String(lines.length).length) : undefined}
+    >
+      {lines.map((line, i) => (
+        <span key={i} className="ds-code__line">
+          {lineNumbers ? (
+            <span className="ds-code__no" aria-hidden="true">
+              {i + 1}
+            </span>
+          ) : null}
+          {lineNumbers ? <span className="ds-code__text">{line}</span> : line}
+          {/* The break stays in the text so copy and textContent keep the lines apart; a block line adds no row for it. */}
+          {i < lines.length - 1 ? '\n' : null}
+        </span>
+      ))}
+    </pre>
+  );
+}
+
+/**
+ * A monospace block with a Copy button (owner question Q2). Copy never changes anything. A long line wraps; a block
+ * marked `wrap={false}` scrolls sideways with the text track (UX-97).
+ */
+export function CodeBlock({
+  text,
+  label,
+  wrap = true,
+  lineNumbers = false,
+}: {
+  text: string;
+  label: string;
+  /** False for content that cannot wrap: its lines stay whole and the block scrolls with the text track. */
+  wrap?: boolean | undefined;
+  /** Numbers each line; on a block that cannot wrap they stay pinned while the code moves. */
+  lineNumbers?: boolean | undefined;
+}) {
   const [done, setDone] = useState(false);
+  const lines = <CodeLines text={text} wrap={wrap} lineNumbers={lineNumbers} />;
   return (
     <div className="ds-codeblock" data-layout-group>
-      <HScroll label={label}>
-        <pre className="ds-pre">{text}</pre>
-      </HScroll>
+      {wrap ? (
+        <div role="group" aria-label={label}>
+          {lines}
+        </div>
+      ) : (
+        <HScroll label={label}>{lines}</HScroll>
+      )}
       <Button
         onPress={() => {
           void navigator.clipboard
