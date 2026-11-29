@@ -14,7 +14,6 @@ export const THEMES: readonly ThemeInfo[] = [
   { id: 'nord', name: 'Nord' },
 ];
 
-/** The theme of a new install, and of a page where none is set: Phosphor, dark (owner decision LOOK D11). */
 /** The palettes of the terminal theme (`data-pal` on the page root; green is the default and sets no attribute). */
 export const TERMINAL_PALETTE_CHOICES: readonly ThemeInfo[] = [
   { id: 'green', name: 'Green' },
@@ -32,7 +31,12 @@ export const TEXT_SIZE_STORAGE = 'crsp.text-size';
 export const TEXT_SIZE_STEPS = [80, 90, 100, 110, 120, 130] as const;
 export const TEXT_SIZE_DEFAULT = 100;
 
-export const DEFAULT_THEME_ID = 'phosphor';
+/** The theme of a new install, and of a page where none is set: Terminal Dracula, dark (owner decision 29 Nov 2026, CRSP430; was Phosphor, LOOK D11). */
+export const DEFAULT_THEME_ID = 'terminal';
+/** The Terminal palette of a new install (CRSP430). A saved palette, green included, wins. */
+export const DEFAULT_PALETTE_ID = 'dracula';
+/** The colour theme Settings returns to when the choice leaves Terminal and none was used before. */
+export const FALLBACK_COLOUR_THEME_ID = 'phosphor';
 
 /** The id of a Terminal choice: `terminal-green` to `terminal-mocha` (CRSP358). */
 export const TERMINAL_CHOICE_PREFIX = 'terminal-';
@@ -93,7 +97,7 @@ export function rememberThemeMode(mode: string): void {
   remember(THEME_MODE_STORAGE, mode);
 }
 
-/** The saved terminal palette of this browser, or green. */
+/** The saved terminal palette of this browser, or Dracula. */
 export function savedPalette(): string {
   try {
     const v = window.localStorage.getItem(PALETTE_STORAGE);
@@ -101,7 +105,7 @@ export function savedPalette(): string {
   } catch {
     // Storage may be blocked.
   }
-  return 'green';
+  return DEFAULT_PALETTE_ID;
 }
 
 /** Applies a terminal palette to the page and remembers it for the next first paint. */
@@ -120,7 +124,7 @@ export function lastColourTheme(): string {
   } catch {
     // Storage may be blocked.
   }
-  return DEFAULT_THEME_ID;
+  return FALLBACK_COLOUR_THEME_ID;
 }
 
 /** The saved graph style of this browser: blocks (default) or dotted. */
@@ -181,8 +185,12 @@ export function terminalChoicePalette(id: string): string {
  * stay as they were, so nothing needs rewriting and the first paint (public/theme-init.js) is unchanged.
  */
 export function themeChoiceOf(name: string, palette: string): string {
-  if (name !== TERMINAL_THEME_ID) return isThemeId(name) ? name : DEFAULT_THEME_ID;
-  const pal = TERMINAL_PALETTE_CHOICES.some((p) => p.id === palette) ? palette : 'green';
+  if (name !== TERMINAL_THEME_ID) {
+    return isThemeId(name) ? name : TERMINAL_CHOICE_PREFIX + DEFAULT_PALETTE_ID;
+  }
+  const pal = TERMINAL_PALETTE_CHOICES.some((p) => p.id === palette)
+    ? palette
+    : DEFAULT_PALETTE_ID;
   return TERMINAL_CHOICE_PREFIX + pal;
 }
 
