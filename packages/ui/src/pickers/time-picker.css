@@ -1,62 +1,62 @@
-/* TimePicker (luismc-docs template). Design tokens only. Needs picker-base.css. */
+/* TimePicker. Design tokens only. Needs picker-base.css.
+   One line: the name, then one box that holds the value (HH:MM) and the - and + keys. The box has the height
+   and the border of a text field (UX-22, UX-43); the segment in focus is reverse video like a focused table row
+   (UX-17); the figures use the mono font so the colon and the digits line up in every theme. */
 .ds-timepicker {
   display: grid;
-  gap: var(--ds-space-3);
+  gap: var(--ds-space-2);
   font-family: var(--ds-font-body);
   color: var(--ds-color-text);
 }
-.ds-timepicker__header {
-  display: grid;
-  gap: var(--ds-space-1);
-  padding-block-end: var(--ds-space-2);
-  border-block-end: var(--ds-border-medium) solid var(--ds-color-divider);
-}
-.ds-timepicker__value {
-  font-size: var(--ds-size-5);
-  font-weight: var(--ds-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-.ds-timepicker__columns {
+.ds-timepicker__line {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: var(--ds-space-2);
+  gap: var(--ds-space-3);
+  min-inline-size: 0;
 }
-.ds-timepicker__column {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
+.ds-timepicker__label {
+  flex: none;
+  min-inline-size: calc(var(--ds-space-7) + var(--ds-space-2));
 }
-.ds-timepicker__spin {
-  display: grid;
-  gap: var(--ds-space-1);
-  justify-items: stretch;
+.ds-timepicker__box {
+  display: inline-flex;
+  align-items: stretch;
+  min-block-size: var(--ds-control-height);
+  box-sizing: border-box;
+  font-family: var(--ds-font-mono);
+  background: var(--ds-color-surface);
+  border: var(--ds-border-medium) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
 }
-.ds-timepicker__key {
+.ds-timepicker__box:focus-within {
+  border-color: var(--ds-color-focus);
+}
+.ds-timepicker__unit {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  border-block-end-width: var(--ds-border-thick);
 }
 .ds-timepicker__number {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-block-size: var(--ds-control-height-large);
-  padding-inline: var(--ds-space-3);
-  font-size: var(--ds-size-6);
+  padding-inline: var(--ds-space-2);
   font-weight: var(--ds-weight-bold);
   font-variant-numeric: tabular-nums;
-  border-width: var(--ds-border-medium);
-  cursor: default;
+  cursor: text;
 }
 .ds-timepicker__sep {
-  font-size: var(--ds-size-6);
   font-weight: var(--ds-weight-bold);
+  color: var(--ds-color-text-muted);
+}
+.ds-timepicker__unset {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--ds-space-3);
+  color: var(--ds-color-text-muted);
 }
 .ds-timepicker__period {
-  display: grid;
-  gap: var(--ds-space-1);
+  display: inline-flex;
 }
 .ds-timepicker__period-option[aria-pressed='true'],
 .ds-timepicker__chip[aria-pressed='true'] {
@@ -71,6 +71,5 @@
 }
 .ds-timepicker__chip {
   padding-inline: var(--ds-space-3);
-  border-radius: var(--ds-radius-round);
   font-variant-numeric: tabular-nums;
 }

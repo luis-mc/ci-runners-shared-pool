@@ -116,6 +116,10 @@ type statsEntry struct {
 
 var _ jobsdata.Store = (*Store)(nil)
 
+// Unwrap gives the store underneath, so the optional readers it has (batch, timeline, commit) stay reachable
+// through jobsdata.As. Without it the wrapper hid them and every list and the timeline read the long way (CRSP410).
+func (s *Store) Unwrap() jobsdata.Store { return s.Store }
+
 // New wraps a store and starts the background rebuild. The default groups and the
 // 14-day stats are built at once, not on the first request.
 func New(o Options) *Store {

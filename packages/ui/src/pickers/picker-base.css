@@ -30,6 +30,24 @@
   border-radius: var(--ds-radius-1);
   cursor: pointer;
 }
+/* Inside the time box the segments and keys share the box's own border and have no frame of their own. */
+.ds-timepicker__box [role='spinbutton'],
+.ds-timepicker__box button {
+  border-width: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.ds-timepicker__box [role='spinbutton']:focus,
+.ds-timepicker__box button:hover {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+}
+.ds-timepicker__box button {
+  border-inline-start: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.ds-timepicker__box [role='spinbutton']:focus-visible {
+  outline-offset: calc(var(--ds-focus-width) * -1);
+}
 .ds-datepicker :focus-visible,
 .ds-timepicker :focus-visible,
 .ds-keypad :focus-visible {
