@@ -6,6 +6,8 @@ You build ONE of ten console design concepts. Your prompt names your slot (`cNN`
 
 Owner, 29 Nov: make the CRSP console "look great while still keeping the Terminal console vibe". The owner picks one of the ten. The owner's complaints about today's console, all four: it looks flat or boxy (too many equal borders and boxes); it is hard to scan (weak hierarchy, hard to see what needs action); it is too dense or too empty (spacing and use of width); colour and type do not feel premium. Your concept must visibly answer these, most of all the one your direction attacks hardest.
 
+Owner, 29 Nov, second round, after browsing the first ten: be creative and innovative; new, cool, intuitive designs, ranging from serious to fun, always within the terminal approach. "The goal is for the user to feel he is using a modern design app, but still get that emotion from using a terminal shell, ranging from vintage to modern-cool look." The first round was too timid and too alike. This round each concept must be unmistakable at a glance, and must still be an app a person would enjoy working in all day. Read `REAL-CONSOLE.md` first: it describes the shipped console screen by screen and lists what is weak today.
+
 ## Setup
 
 - Node 24 from https://nodejs.org/dist/latest-v24.x/ (linux-x64 tar.xz) into /tmp/node24, its bin first on PATH, `corepack enable --install-directory /tmp/node24/bin`; `export GOTOOLCHAIN=go1.27.4`; `git config core.hooksPath .githooks`; gitleaks 8.30.1 linux_x64 into ~/bin (sha256 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb), ~/bin first on PATH; `GOTOOLCHAIN=go1.27.4 GOBIN=$HOME/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0`.
@@ -33,11 +35,12 @@ The first prototypes showed an invented flat menu. The owner's review: none show
 - A working mini-console: its own frame (the real navigation from `nav`, see Navigation below; header; page area) and all six screens: `overview`, `machines`, `machine`, `jobs`, `repositories`, `add-machine`, with real navigation between them through `href()` / `go()`. The wizard shows all four states from `wizardState` (first-run, running, done, failed).
 - Use the whole demo pool: every job state, the over-budget machine, the offline and the drained machine, the needs-you items, the doctor findings, the repository that is off. A screen that hides the hard cases does not help the owner choose.
 - Commit to your direction. It must be told apart from the other nine in two seconds. Bold inside your range tag: `look only` keeps the console's menu and page structure and changes only styling; `look and layout` keeps the menu and may change page layouts; `free` may present navigation its own way within the Navigation rule below.
-- It must still feel like a terminal: monospace for data, glyphs with meaning, restraint. Premium, not retro.
+- It must feel like a terminal shell AND like a modern app: monospace for data, glyphs with meaning, keyboard first, and modern craft (clear hierarchy, generous rhythm, crisp states, responsive). Where your direction is vintage, the vintage is the costume; the usability is today's.
+- Terminal emotion is more than a font. Use what your direction calls for: a prompt, a visible command line, key hints that are part of the design, box-drawing, block meters, status lines, a caret. The real console's key-hint bar and command palette are yours to make prominent (`nav.keys`, `nav.commands`, and the `cli` strings, when the data has them).
 - Words: only from `ui` and the data in `src/data.ts`; the no-copy scan fails the build on any other visible word. Glyphs and numbers are fine. If a word you need does not exist, compose from existing words or leave it out, and list it in your report.
 - Colour: start from the `--ds-*` tokens. If your idea is its palette or its surface steps, define your own `--cNN-*` variables under `.cNN` for dark and for light (the shell sets the mode on the document; read how `src/kit` marks it). AA contrast in both: 4.5:1 text, 3:1 control edges and graphics. A state is never colour alone: always a word and a glyph.
 - Keyboard: every control reachable, visible focus ring, sensible order, a skip link target. Real `table`, `th scope`, headings in order, `aria-current` on the current place, buttons are buttons.
-- Sizes: 360, 393 and 1300 px. No sideways scroll of the page. No native scroll bar inside a page (fold, wrap or restack; a wide table restacks on a phone). Touch targets 44 px on phones.
+- Sizes: 360, 393, 1300, 1600 and 1920 px. On wide windows the content must use the width or sit in a deliberate measure: a grid column that collapses to a few characters at 1600 px (it happened in round one) fails the concept. No sideways scroll of the page. No native scroll bar inside a page (fold, wrap or restack; a wide table restacks on a phone). Touch targets 44 px on phones.
 - Motion: only where it says something (a running job, a live number), under 200 ms or a slow pulse, and off under `prefers-reduced-motion`.
 - No new dependency. No inline `style=` for layout or colour except a CSS variable that carries a data value (a load percent).
 - Light and fast: no images, no icon fonts; CSS and text glyphs only.
@@ -45,7 +48,7 @@ The first prototypes showed an invented flat menu. The owner's review: none show
 ## Checks before you push
 
 - `pnpm --filter console-concepts typecheck` and `pnpm --filter console-concepts build` green (the build runs the no-copy scan). `pnpm exec prettier --write apps/console-concepts/src/concepts/cNN`.
-- Look at your own work: start `pnpm --filter console-concepts dev` (port 4180), and with Playwright (`pnpm exec playwright install chromium` is fine in this sandbox) open your six screens and the four wizard states at 1300 and 390 px, dark and light (key `m` or the review bar switch). Read the screenshots. Fix what looks broken, cramped, empty or unreadable. Assert no horizontal overflow and no console error. Stop the server by its process id.
+- Look at your own work: start `pnpm --filter console-concepts dev` (port 4180), and with Playwright (`pnpm exec playwright install chromium` is fine in this sandbox) open your six screens and the four wizard states at 1300, 1920 and 390 px, dark and light (key `m` or the review bar switch). Read the screenshots. Fix what looks broken, cramped, empty or unreadable. Assert no horizontal overflow and no console error. Stop the server by its process id.
 - Do not commit screenshots or any e2e spec file.
 
 ## Rules
@@ -67,90 +70,77 @@ Design-system facts that bound the directions (read from `docs/design-system/v4/
 - All text is system monospace at six sizes (12 to 28 px) and three weights (400, 600, 700); spacing 4 to 48 px; touch target 44 px (UX-16).
 - Motion today: a 1000 ms block caret and a focus scanline, both off under reduced motion.
 
-## Ten directions
+## Ten directions (round two)
 
-All ten keep monospace for data, work in dark (Dracula-like) and light, target WCAG AA (4.5:1 text, 3:1 control edges and graphics; tone never by colour alone), and use only subtle motion: under 200 ms, state changes and live data only, off under reduced motion.
+All ten: the real top menu and sub-page row (restyled freely) unless tagged free; dark and light; WCAG AA (4.5:1 text, 3:1 control edges and graphics; a state is never colour alone); motion only for live things or state changes and off under reduced motion; every screen and every hard case of the demo pool. The scale runs from serious to fun and from vintage to modern-cool; your slot says where you sit. Go all the way to your end of it.
 
-### 1. Tonal Ledger (look only)
+### 1. Night Shift (serious, modern-cool)
 
-- **Bet:** surfaces, not borders. Three background steps (page, panel, raised) replace the equal-weight boxes; no card outline.
-- **Attacks hardest:** looks flat or boxy.
-- **Layout:** same menu and pages. **Type:** one mono, weights 400/600 only; titles in the brightest step, labels in a 900-step grey. **Colour:** a neutral ramp of ten steps (Geist roles) with one accent; tones at equal lightness. **Borders:** a hairline only on inputs and on a focused row; cards separate by tone. **Spacing:** 8 px grid, 24 px inside panels, 32 between. **Glyphs:** the existing tone glyphs only. **Motion:** 120 ms fade on hover tone.
-- **Inspired by:** Linear redesign (elevation) and Vercel Geist colour steps.
-- **Range tag:** look only.
+- **Bet:** the calm premium tool. Tonal surfaces instead of boxes, hairlines only where they separate data, one accent, big quiet numerals.
+- **Terminal emotion:** a thin status line under the header that reads like a shell prompt for the current place (`pool / jobs`), a caret on the live number, key hints as small keycaps.
+- **Layout:** header, area menu and sub-page row merge into one compact bar (about 96 px in all instead of 280). Overview leads with what needs the user, then numbers, then the chart at a third of today's height.
+- **Reference feel:** Linear, Vercel dashboard, Raycast.
 
-### 2. Phosphor Mono Display (look only)
+### 2. Prompt (modern-cool, a little playful)
 
-- **Bet:** type is the premium. A deliberate type pair: a mono display for titles and numbers at large size, a calm mono for the body, tabular figures everywhere.
-- **Attacks hardest:** colour and type not premium.
-- **Layout:** unchanged. **Type:** big page titles (36 to 40 px) with tight leading, numerals tabular and right-aligned, small caps-like 12 px labels with letter spacing in the muted colour. A bundled face is a design-system change; a system-only fallback must still look right. **Colour:** near-black green-tinted page, one phosphor green accent, amber and red used only for tones. **Borders:** thin dividers only. **Spacing:** generous 48 px page padding on wide screens. **Glyphs:** a `>` prompt before the page title. **Motion:** a one-time 150 ms caret blink on page title load.
-- **Inspired by:** Vercel Geist (Mono plus Sans pair) and Warp's mono-led editorial look (inference from text).
-- **Range tag:** look only.
+- **Bet:** the page is a shell session. The place is a prompt line (`crsp pool jobs ❯`); every section is the output of a command shown above it in dim text (from the `cli` strings in the data); the command line at the top is always visible and is the palette.
+- **Terminal emotion:** prompt, command echo, exit-status glyphs (`✓ 0`, `✗ 1`) for section states, a blinking caret in the command line only.
+- **Layout:** outputs are modern: aligned tables, soft surfaces, clear headings. Not a fake scrollback: sections stay scannable and sticky.
+- **Reference feel:** Warp, Fig, starship prompt.
 
-### 3. Status Rail (look only)
+### 3. Phosphor (serious, vintage)
 
-- **Bet:** colour is rationed. Everything is neutral except a 3 px rail on the left edge of a row or card, plus a glyph and word, in the tone. What needs you is the only saturated thing on screen.
-- **Attacks hardest:** hard to scan.
-- **Layout:** unchanged. **Type:** state words in the tone colour, everything else in two greys. **Colour:** neutral base; amber and red filled tints only on Needs you and Problem; Done is quiet grey-green (no fill). **Borders:** none except the rail. **Spacing:** unchanged. **Glyphs:** `●` done, `▲` needs you, `✕` problem, `◌` waiting, `›` selected. **Motion:** the rail grows 4 to 6 px on hover, a slow 2 s pulse on a running job only.
-- **Inspired by:** k9s status colours and lazygit's small colour legend.
-- **Range tag:** look only.
+- **Bet:** a single-colour CRT done with taste. One phosphor hue per mode (amber in dark, deep green ink in light) in five brightness steps; state by brightness, inversion, glyph and word.
+- **Terminal emotion:** inverse-video title bars, block caret, box-drawing frames, a faint scanline and glow on headings only (off under reduced motion), function-key legend at the bottom (`F1 Help  F2 Setup`).
+- **Layout:** today's structure, tightened: 80-column feeling on wide screens with two or three columns of frames.
+- **Reference feel:** VT220, IBM 3270, cool-retro-term.
 
-### 4. Dracula Hairline (look only)
+### 4. Multiplexer (modern, keyboard heavy; free)
 
-- **Bet:** a real Dracula palette (purple, pink, cyan, green, orange on a `#282a36`-style base) with 1 px gradient hairlines as the only decoration. It needs a Dracula theme added next to the six existing ones.
-- **Attacks hardest:** colour and type not premium.
-- **Layout:** unchanged. **Type:** system mono, titles in soft white, purple for section names. **Colour:** Dracula base with the five hues mapped to the four tones (green done, orange needs you, red problem, cyan note, purple accent); check each pair at 4.5:1 because Dracula grey comments (`#6272a4`) fail on its base for body text. **Borders:** a faint gradient line on the top edge of a panel only. **Spacing:** unchanged. **Glyphs:** thin box-drawing corners. **Motion:** the focus glow already in the system, 150 ms.
-- **Inspired by:** Charm and Warp (themes as a first-class idea); btop (shareable theme files). Rule note: the current rule says "nothing else glows", so the gradient hairline needs a `next-version` rule.
-- **Range tag:** look only.
+- **Bet:** tmux for the pool. The page is tiled panes with titles in their borders; one pane is active (bright border); the areas live in a status line at the bottom like tmux windows (`0:overview* 1:setup 2:pool`), the sub-pages at its right; the top is only a thin title.
+- **Terminal emotion:** status line, pane numbers, active pane, a clock and pool state in the status line right side.
+- **Layout:** each screen picks a tiling that fits (overview: needs-you pane wide left, numbers and machines right, chart along the bottom). On a phone panes stack and the status line becomes the Menu button.
+- **Say in your report** why the bottom status line beats the top menu, or where it does not.
+- **Reference feel:** tmux, zellij, lazygit.
 
-### 5. Table Is The Page (look and layout)
+### 5. Bulletin Board (fun, vintage)
 
-- **Bet:** drop most cards; each section is a full-width dense table with a sticky header and sticky first column, and one summary strip above it.
-- **Attacks hardest:** too dense or too empty (width use) and boxy.
-- **Layout:** menu stays. Pages become: title, one line of filters (with a clear active-filter indicator), a table, a bottom action bar. Row height 32 px with a 40 px comfortable switch. **Type:** first column is the human name; numbers right-aligned tabular; 14 px. **Colour:** zebra at 3 percent tone; hover and selection reverse-video as today. **Borders:** header underline only. **Spacing:** tight, 12 px cell padding. **Glyphs:** `▲▼` on the sorted column only; tone glyph in a narrow first cell. **Motion:** none beyond hover. **Phone:** locked name column, cut-off column to hint at scroll, a column chooser.
-- **Inspired by:** k9s column views and Carbon / Primer data tables, NN/g tables.
-- **Range tag:** look and layout.
+- **Bet:** a 1990s BBS with today's usability. ANSI 16-colour palette tuned to AA, double-line box drawing, a block-letter header built from characters, numbered menu items (`[1] Overview  [2] Setup`) that also work as shortcuts.
+- **Terminal emotion:** ANSI colour bars, shaded blocks (`░▒▓`) for meters and dividers, a sysop-style status row.
+- **Layout:** today's structure with the top menu as the numbered row. Tables keep modern alignment and spacing. Playful, never a joke: the data is still the star.
+- **Reference feel:** ANSI art boards, Norton Commander.
 
-### 6. Needs-You First (look and layout)
+### 6. Neon (fun, modern-cool)
 
-- **Bet:** every page opens with a calm action queue ("3 need you") and everything healthy collapses below it.
-- **Attacks hardest:** hard to scan (what needs action).
-- **Layout:** menu stays; each page gets a top band listing items that need action, one line each with the one action button; below it, a quiet list and a counts row. Empty queue shows "Nothing needs you" with last-checked time. **Type:** the band in 16 px; the rest 14 px muted. **Colour:** amber and red appear only in the band; the rest neutral. **Borders:** the band has one outline; the rest none. **Spacing:** large gap under the band. **Glyphs:** `▲`, `✕`, numbered `[1] [2]` quick-keys. **Motion:** a row slides out in 150 ms when handled.
-- **Inspired by:** Depot Insights (recommendations) and Linear's inbox-style notification grouping (inference from the redesign page).
-- **Range tag:** look and layout.
+- **Bet:** Dracula turned up. Deep violet-black, neon pink, cyan and green with a soft glow on live things only, large numerals with a gradient, rounded modern cards, generous space.
+- **Terminal emotion:** mono everywhere, glowing caret, sparklines in block characters, state chips that look like lit keys.
+- **Layout:** Overview as a hero: one big sentence of state, the count tiles as a lit strip, machines as glowing meters.
+- **Reference feel:** synthwave, Hyper terminal themes, Arc.
 
-### 7. Split Panes (look and layout)
+### 7. Monitor (serious to fun, modern TUI)
 
-- **Bet:** list on the left, detail on the right, like lazygit panels; selecting a row never leaves the page.
-- **Attacks hardest:** too empty (width) and boxy.
-- **Layout:** menu stays; at 1300 px a 40/60 split with a focused pane marked by a bright edge, the other dimmed; at 390 px the detail becomes a full-screen sheet with Back. **Type:** the pane title in 18 px; detail rows are label/value pairs, labels muted. **Colour:** the focused pane in the base surface, the other 4 percent darker. **Borders:** one vertical divider. **Spacing:** 16 px. **Glyphs:** `│` divider, `›` selected row. **Motion:** 120 ms slide of the detail on change.
-- **Inspired by:** lazygit panels and k9s drill-down.
-- **Range tag:** look and layout.
+- **Bet:** a system monitor you can click. Dense, alive, everything a meter: block and braille-style bars, sparklines, percentages; hotkey letters highlighted in every menu item and button (`[O]verview`).
+- **Terminal emotion:** btop-style frames with titles and values in the border, a footer key legend, colour ramps on meters (green to amber to red, plus the word).
+- **Layout:** Overview and machine pages become one-screen dashboards (no six-screen scroll): sections as a grid of meters with detail on demand.
+- **Reference feel:** btop, k9s, htop.
 
-### 8. Pulse Strip (look and layout)
+### 8. Teletype (vintage, light first)
 
-- **Bet:** each page begins with a live strip of big tabular numbers and tiny block-glyph sparklines (`▁▂▃▅▇`), then the lists; cost per repository is one number on the strip.
-- **Attacks hardest:** hard to scan and not premium.
-- **Layout:** menu stays; strip of 4 to 6 cells (running, queued, failed, cost today, runner health). **Type:** 28 px numerals, 12 px labels. **Colour:** one accent for the live line; tones only on thresholds. **Borders:** none; cells separated by space. **Spacing:** 24 px between cells, 32 below. **Glyphs:** block-element sparklines, `↑↓` deltas with a word. **Motion:** the sparkline shifts one step per update, 200 ms, off under reduced motion. Every sparkline has a text equivalent (UX-17).
-- **Inspired by:** btop (block or braille graphs), Depot analytics summary, Blacksmith cost view.
-- **Range tag:** look and layout.
+- **Bet:** a line printer. Light mode is the lead: warm paper, green-bar stripes on tables, ink black and one red; dark mode is carbon paper. Typewriter-like mono weight, rules made of dashes and equals signs.
+- **Terminal emotion:** form-feed dividers, a print-head caret on live lines, column rulers above tables, perforation edge on the page (CSS only).
+- **Layout:** today's structure as report pages: a title block, then ruled sections; the chart as a printed plot of characters.
+- **Reference feel:** DEC LA36 printouts, mainframe reports, receipt printers.
 
-### 9. Command Deck (free)
+### 9. Blocks (modern-cool)
 
-- **Bet:** navigation is a keyboard-first command line plus a narrow rail of single glyphs; the page is a stack of focus-able panels.
-- **Attacks hardest:** hard to scan and too dense or too empty.
-- **Layout:** the area names stay visible and unchanged (all seven, plus the sub-pages), shown as a 56 px rail (glyph plus short word on focus); `:` opens a palette ("machines", "runner 4", "doctor"), `/` filters the page, `?` lists keys; a breadcrumb line shows where you are (CORE-3). On phones a bottom bar with four items and a "more" sheet. **Type:** 14 px, the command line in 16 px. **Colour:** neutral; the prompt accent only. **Borders:** none; the focused panel gets the focus ring. **Spacing:** airy 24 px. **Glyphs:** `:` `/` `?` hints in a status line at the bottom like k9s. **Motion:** palette fades in, 100 ms. Needs a no-keyboard path for everything (UX-16).
-- **Inspired by:** k9s (command mode, filter, hotkeys) and Linear.
-- **Range tag:** free.
+- **Bet:** every section is a block, as in a modern terminal: a header line (title, count, state badge, the action), a body, and a collapsed form of one line. Needs-you blocks float to the top and are open; healthy ones collapse to a line. A long machine page becomes a list of one-line blocks you open.
+- **Terminal emotion:** block gutters with a status colour bar and glyph, a command bar at the bottom of the window with the key hints inside it, timestamps in dim text.
+- **Layout:** top menu kept; a sticky block index at the right on wide screens to jump between blocks.
+- **Reference feel:** Warp blocks, Jupyter cells, GitHub Actions log groups.
 
-### 10. Pool Map (free)
+### 10. Mission Control (serious, modern, big)
 
-- **Bet:** replace menu-of-lists with a map (the seven area names and the sub-page names still appear, see Navigation): machines as nodes, runners attached to each, jobs flowing in as small marks; click to drill into a list.
-- **Attacks hardest:** boxy and hard to scan (the shape of the pool is visible).
-- **Layout:** home is the map; the former pages become lenses (Machines, Runners, Jobs, Repositories, Doctor, Settings) in a top segmented bar. Each machine node shows name, runner count, load bar, tone glyph. The list lens is always one click away, and a text list equivalent of the map is always present for screen readers and phones (map becomes a stacked list at 390 px). **Type:** node names 14 px bold, numbers tabular. **Colour:** neutral nodes, tone only on state; thin connecting lines at 3:1. **Borders:** none on nodes, tonal fills. **Spacing:** a 12-column grid with equal node sizes (keeps CORE-7). **Glyphs:** `●` nodes, `─` `┬` `└` box-drawing connectors. **Motion:** a job mark moves along a connector, 300 ms, once per event, off under reduced motion.
-- **Inspired by:** Railway's canvas (the docs page mentions a canvas and a screenshot; I could not see its look) and btop's box layout.
-- **Range tag:** free.
-
-Tag count: look only = 1, 2, 3, 4; look and layout = 5, 6, 7, 8; free = 9, 10.
-
-How to tell them apart in two seconds: 1 no boxes, only tone steps; 2 giant mono titles and numerals; 3 grey screen with one coloured left rail; 4 purple and pink Dracula with gradient hairlines; 5 one wall-to-wall table; 6 an action queue on top; 7 two panes side by side; 8 a strip of big numbers and sparklines; 9 a command line and a glyph rail instead of a menu; 10 a node map as home.
+- **Bet:** a control room. One status sentence across the top in large type says the state of the pool and the one thing to do; under it a wall of telemetry: counters with tiny trend lines, machines as panels with lamps, the queue as a countdown list.
+- **Terminal emotion:** lamps with words (the data's state words), segmented-display numerals made of mono characters, a mission clock, thin console lines.
+- **Layout:** widest use of a wide screen (1920 px shows everything without scrolling on Overview and Pool); on a phone the status sentence and the action come first.
+- **Reference feel:** flight consoles, Grafana at its best, launch overlays.
