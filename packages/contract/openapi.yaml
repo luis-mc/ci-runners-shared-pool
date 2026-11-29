@@ -12965,7 +12965,15 @@ components:
           description: failed only, the log that has the detail.
         failed_at:
           type: string
-          enum: [downloading, verifying, waiting_for_jobs, installing, waiting_installer, restarting]
+          enum:
+            [
+              downloading,
+              verifying,
+              waiting_for_jobs,
+              installing,
+              waiting_installer,
+              restarting,
+            ]
           description: failed only, the stage that failed.
         bytes_done:
           type: integer
