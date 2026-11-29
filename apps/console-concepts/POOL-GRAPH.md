@@ -98,3 +98,57 @@ The pool at the centre; systems as sectors; machines as bodies on a ring with th
 ### 15. Rack (serious, dense, the map is the app)
 
 Machines as racks side by side, each a grid of slot cells (like CPU cores in a system monitor), runners listed on the rack door, the load meter on its edge. Above the racks the queue as lanes per label feeding down into the racks; lanes with no rack under them are marked. The map stays on screen as the frame: choosing any node opens its real page in a pane beside the map instead of leaving it, so the map is also the navigation (the top menu remains for the areas). Reference feel: data-centre rack views, htop core grids, tmux.
+
+## UX research: what makes a map clear (29 Nov 2026)
+
+Web research, about 20 pages opened. Items marked (unverified) rest on a search summary, not on the opened page. Not checked at all: Lens, Octant, Buildkite, CircleCI, Jenkins Blue Ocean, Tekton, Datadog service map, Honeycomb, Jaeger, Netdata, btop, lazygit, tmux, Tailscale, Portainer; the Argo CD and Headlamp pages did not open.
+
+### Rules, with their source
+
+1. **Overview first, zoom and filter, details on demand.** Shneiderman (unverified). The map is the overview; the page of a node is the detail.
+2. **A node-link picture wins for small, sparse graphs and for "what connects to what"; tables win for large, dense data.** Ghoniem et al. (unverified). Our two trees are sparse. Only the job-to-pool wires can clutter.
+3. **Layered left-to-right beats force-directed for ordered systems.** Grafana's node graph defaults to layered, shows 200 nodes at most and folds the rest behind "hidden nodes" markers, and offers a grid view without edges: https://grafana.com/docs/grafana/latest/panels-visualizations/visualizations/node-graph/
+4. **About 100 visible nodes is the working limit.** User reports on topology views at hundreds of objects: https://bugzilla.redhat.com/show_bug.cgi?id=1403325 (unverified). Fold above it.
+5. **Progressive disclosure.** Show the few essentials, defer the rest: https://www.nngroup.com/articles/progressive-disclosure/
+6. **Draw relations on demand.** GitLab highlights the jobs a hovered job needs: https://docs.gitlab.com/ci/pipelines/ . Nomad draws lines between the allocations of the selected job only: https://developer.hashicorp.com/nomad/docs/monitor/cluster-topology
+7. **Positions never jump.** Animated transitions help people track an object only when the object keeps its identity and landmarks stay (Heer and Robertson, unverified). A node's place is tied to what it is, never recomputed on an event.
+8. **State is never colour alone.** WCAG 1.4.1: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html . Glyph, word and colour together.
+9. **Motion is brief, subtle and means something** (feedback, state change, where a thing went); never decorative, never several at once: https://www.nngroup.com/articles/animation-purpose-ux/ . Under reduced motion, replace travel with a swap: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
+10. **Keyboard: the tree view pattern.** Right opens or enters, Left closes or goes to the parent, Up and Down move, Home and End jump, Enter activates, typing a letter jumps: https://www.w3.org/WAI/ARIA/apg/patterns/treeview/
+11. **A complex picture has a full text equivalent shown to everyone**, not a hidden fallback: https://www.w3.org/WAI/tutorials/images/complex/
+12. **A live view can be paused.** Kiali's graph has a pause control: https://kiali.io/docs/features/topology/
+
+### Known products and what to take from each
+
+| Product                        | What it draws                                                                                                                                                               | Take                                                                          | Leave                                                                                                                                   |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| HashiCorp Nomad, topology      | Each client is a box with a CPU row and a memory row; each allocation is a cell sized by what it reserves; selecting a job draws lines to its cells; detail in a side panel | Machine card with slot cells; lines only for the selection; side panel        | It shows reservation, not live use, and its own docs warn that free space in total does not mean a job fits. Say which number is shown. |
+| Datadog, host map              | One hexagon per host, grouped, fill = a metric, filter box                                                                                                                  | The many-machines form: one cell per machine grouped by system, with a filter | Colour-only fill                                                                                                                        |
+| GitHub Actions, workflow graph | Jobs left to right with dependency lines, a live status icon per job, click opens the log                                                                                   | Left-to-right job order, live status on the node                              | Nothing about why a job waits                                                                                                           |
+| GitLab, pipeline graph         | Stages, or a needs view; hover highlights prerequisites; a compact mini graph                                                                                               | Highlight a path on focus; the mini graph as "you are here"                   | —                                                                                                                                       |
+| Kiali, service graph           | Services with traffic dots (rate = density, errors = red diamonds), pause, find and hide                                                                                    | Dots for movement, pause, find                                                | Constant traffic animation distracts at volume: move only on events                                                                     |
+| Grafana, node graph            | Layered, force or grid; hidden-nodes markers                                                                                                                                | Fold markers; the grid as the big-pool form                                   | The view choice resets on refresh: keep the user's choice                                                                               |
+| k9s (terminal)                 | Command prompt (`:pods`), an x-ray tree of a resource, a pulses overview                                                                                                    | Jump by command; the tree as a first-class view                               | Poor discoverability alone: pair with visible search                                                                                    |
+| Railway, project canvas        | Services as cards on a canvas                                                                                                                                               | Cards with state on a canvas as the home of a project                         | (deploy state on canvas not confirmed)                                                                                                  |
+
+### What this means for the console (binding for slots 11 to 15)
+
+1. **The gates are columns.** The strongest picture found for "why does my job wait" is ours to make: the seven gates in their fixed order as columns from left to right (labels, machine, room, reservation, queue order, slot, runner), every queued job sitting in the column that stops it with the reason word, running jobs past the last column in their slot. No product checked shows this. Fixed columns also give the stable layout rule for free.
+2. **Machines are cards with slot cells** (Nomad), each cell a slot holding a job glyph or free; the load meter against its budget mark; the card says "pool size" for what is reserved and "load" for what is measured.
+3. **Wires on demand.** At rest, wires are bundled and counted ("7 jobs → label pool-main"). Focusing or selecting any node draws its full path end to end and dims the rest.
+4. **Nothing reshuffles.** Order by identity (system, then name); a new node takes the next place; an offline machine keeps its place, dimmed, with its word.
+5. **Fold with the worst state showing.** Over about 100 nodes, fold by system, size or repository into one counted node that carries the worst state inside it ("linux x64: 12 machines, ✗ 1 over budget"). For many machines, the grid of cells (one per machine, grouped by system) replaces the cards.
+6. **Three equal views of the same data: map, tree, table**, one switch, the choice remembered. The tree follows the tree view keyboard pattern. On a phone the tree is the default and the map shows one selected path.
+7. **Detail in a side pane** on desktop and tablet (the map stays), a full sheet on a phone; "Open" goes to the real page.
+8. **Live with a pause.** A Pause control and a lasting `PAUSED` mark; events queue while paused and a count shows how many.
+9. **Motion budget.** A job token moves only on an event, one path at a time, under 600 ms, then rests; a state change is a 150 ms swap; a waiting job does not move (a slow caret blink on the gate word at most). Reduced motion: swaps only.
+10. **Jump by command.** The command line accepts a node name (`machine build-linux-02`, `repo octo/app`, `label pool-infra`) and the map centres and selects it; a visible search box does the same.
+11. **Beyond the plain terminal look, allowed:** thin square-cornered vector lines for wires (box-drawing where it stays crisp), a soft lift for the selected path, smooth easing, depth by tone. **Kept:** monospace, text cells as nodes, glyph + word states, block meters, key hints, square geometry.
+
+### The five directions, revised by the research
+
+- **11. Tree:** unchanged, and now the reference build of the tree view (rule 10) with the wire gutter; the other four reuse its keyboard model.
+- **12. Flow becomes Gate Board:** the gate columns of point 1 are the page: repositories at the left, the seven gates, machine cards with slot cells at the right. The lead candidate.
+- **13. Switchboard:** unchanged, with rule 4 (sockets never move) and wires on demand for cords beyond the selected one.
+- **14. Orbit:** kept as the bold one, with its risk named: a radial layout is not layered, so it must prove a stable order, a readable fold and the tree and table views, or say plainly in its report that it fails.
+- **15. Rack:** Nomad's cards and Datadog's grid, with the side pane and the map as the frame; the reference build of the many-machines form (show it with 120 machines from `graph.big`).
