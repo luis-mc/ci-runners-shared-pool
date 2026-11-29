@@ -21,8 +21,8 @@ export function useHelpData(): HelpData {
   const machinesList = useMachines().result;
   const jv = useVersion('jobs');
   const rv = useVersion('runners');
-  const overview = useLoad(() => unwrap(client.GET('/api/v1/overview')), [jv]).result;
-  const runners = useLoad(() => unwrap(client.GET('/api/v1/runners')), [rv]).result;
+  const overview = useLoad((signal) => unwrap(client.GET('/api/v1/overview', { signal })), [], [jv]).result;
+  const runners = useLoad((signal) => unwrap(client.GET('/api/v1/runners', { signal })), [], [rv]).result;
 
   const machines = machinesList.state === 'ready' ? machinesList.data.items : [];
   const machine = machines.find((m) => m.online) ?? machines[0];

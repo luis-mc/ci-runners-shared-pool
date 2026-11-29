@@ -63,7 +63,7 @@ export function hitRate(hits: number, misses: number): string | undefined {
 export function CacheHub() {
   const client = useClient();
   const v = useVersion('caches');
-  const { result, reload } = useLoad(() => unwrap(client.GET('/api/v1/caches/hub')), [v]);
+  const { result, reload } = useLoad((signal) => unwrap(client.GET('/api/v1/caches/hub', { signal })), [], [v]);
   return (
     <Load result={result} what="the cache hub" reload={reload}>
       {(hub) => <HubView hub={hub} reload={reload} />}
