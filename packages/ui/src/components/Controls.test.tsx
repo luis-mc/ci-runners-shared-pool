@@ -10,6 +10,7 @@ afterEach(cleanup);
 const pre = () => document.querySelector('pre.ds-pre') as HTMLElement;
 const lines = () => Array.from(pre().querySelectorAll('.ds-code__line'));
 
+const NL = String.fromCharCode(10);
 describe('a code block that can wrap', () => {
   it('wraps by default and has no scroller', () => {
     render(<CodeBlock label="Join command" text={'one\ntwo'} />);
@@ -20,8 +21,14 @@ describe('a code block that can wrap', () => {
   });
   it('draws each line as its own block so a continuation line can be indented', () => {
     render(<CodeBlock label="Steps" text={'first\nsecond\n\nfourth'} />);
-    expect(lines().map((l) => l.textContent)).toEqual(['first', 'second', '', 'fourth']);
-    expect(pre().textContent).toBe('firstsecondfourth');
+    expect(lines().map((l) => l.textContent)).toEqual([
+      'first' + NL,
+      'second' + NL,
+      NL,
+      'fourth',
+    ]);
+    // The text keeps its line breaks (copy, screen readers, textContent); each line is still its own block.
+    expect(pre().textContent).toBe(['first', 'second', '', 'fourth'].join(NL));
   });
   it('numbers each line once, beside its first visual line, and the numbers are not text of the code', () => {
     render(<CodeBlock label="Steps" text={'a\nb\nc'} lineNumbers />);

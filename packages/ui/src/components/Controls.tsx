@@ -221,6 +221,8 @@ export function CodeLines({
             </span>
           ) : null}
           {lineNumbers ? <span className="ds-code__text">{line}</span> : line}
+          {/* The break stays in the text so copy and textContent keep the lines apart; a block line adds no row for it. */}
+          {i < lines.length - 1 ? '\n' : null}
         </span>
       ))}
     </pre>

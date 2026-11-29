@@ -13,7 +13,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LAYOUT_WIDTHS, type PageLike } from './dom-layout.ts';
+import { LAYOUT_WIDTHS, type PageLike } from './dom-layout';
 
 /** One known breach: the screen, the width ('*' for every width), the element path and the task that removes it. */
 export interface KnownNativeScrollbar {
