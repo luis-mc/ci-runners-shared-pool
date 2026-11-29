@@ -549,7 +549,7 @@ The words of the action that deletes the registration of an offline runner whose
 
 | Word | Where and meaning |
 |---|---|
-| Delete registration | The button in the Managed column of a managed runner whose state is offline, and the action of its question card. Admin only (busy word: Deleting). |
+| Delete registration | The row action of a managed runner whose state is offline (Runners), and the action of its question card. Admin only (busy word: Deleting). |
 | Delete {runner}? | The title of the question card. |
 | The registration of offline runner {runner} on GitHub. | First line of the card: what goes. |
 | Its record here, and its folder if its machine answers. | Second line of the card. |
@@ -567,9 +567,9 @@ The words of a runner whose registration GitHub deleted (runners R5.152, R5.153)
 | could not be set up again: {reason} | The reason on the State failed when a new release tried once more to set up a runner whose set-up failed or did not finish, and that failed too (runners R5.155). |
 | (crsp {version}) | Ends a failed reason that crsp wrote when it tried by itself: the release that tried. That release does not try again by itself; a newer one tries once. |
 | registering this runner again failed | The reason the pool container keeps for a runner whose register again failed after its old files were removed; it shows as not registered until it is registered again. |
-| Register again | The button in the Managed column of a managed runner that is not registered, failed with a lost registration or a set-up that did not finish, or whose pool registration failed, and on its page. Admin only (busy word: Registering). |
+| Register again | The row action (Runners) of a managed runner that is not registered, failed with a lost registration or a set-up that did not finish, or whose pool registration failed, and on its page. Admin only (busy word: Registering). |
 | Could not register again. {why} | Problem message under the list or the page when the press is refused or fails. |
-| Start | The button in the Managed column of a managed runner whose service is stopped, and on its page next to the reason. Admin only (busy word: Starting). |
+| Start | The row action (Runners) of a managed runner whose service is stopped, and on its page next to the reason. Admin only (busy word: Starting). |
 | Could not start. {why} | Problem message under the list or the page when the start is refused or fails. {why} is the reason the runner service gave, for example that it started and stopped again at once (runners R5.156, R5.157). |
 
 ## Device Flow words
@@ -752,7 +752,7 @@ The words of the first-run fixes (web-console 4.1 and 4.3, CRSP124). The console
 | No repository is waiting. Install the App on a repository to turn the pool on for it, or open Repositories to see the ones that already use it. | Needs-you message in Turn on the pool when no repository is free. |
 | {n} runners failed. The State column says why. Remove a failed runner with Remove, then add runners again. | Needs-you message in Runners. |
 | Clear search and filter, Clear search and filters | The action of the "hidden by the search" note in Machines and Runners. |
-| Runners list columns and filter groups (LOOK71) | Columns: Name, Type, Size, System, State, Current job, Managed. Type, Size and System are tags (`Tag`): Type is the isolation word (container, VM, microVM, persistent), Size is small, medium, large or xl (*not set* without one), System is Linux, Windows or macOS. Filter groups, each named by its label: System (Linux, Windows, macOS), Isolation (container, VM, microVM), Kind (persistent, ephemeral), Size (small, medium, large, xl). The runner page shows Labels and Created. |
+| Runners list columns and filter groups (LOOK71) | Columns: Name, Type, Size, System, State, Current job, Managed (the value `yes` or `no`, never a button), then the row action column. Select all N and Clear sit in the filter row; `N selected`, `Delete N runners` and the primary `Add runners` sit in the foot action bar (CRSP426). Type, Size and System are tags (`Tag`): Type is the isolation word (container, VM, microVM, persistent), Size is small, medium, large or xl (*not set* without one), System is Linux, Windows or macOS. Filter groups, each named by its label: System (Linux, Windows, macOS), Isolation (container, VM, microVM), Kind (persistent, ephemeral), Size (small, medium, large, xl). The runner page shows Labels and Created. |
 | Tick {backend} | The action that ticks an installed backend that is not turned on (machine page). |
 | {backend} is installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its runners. | Needs-you message on the machine page. |
 | {backend} is installed on this machine but not turned on. Open the machine, tick it and press Save to let it run runners. | Needs-you message on Done of Add a machine. Action: Open the machine. |
@@ -1250,9 +1250,11 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Why | Row action of a job row in the Jobs list (Pool > Jobs): opens the inspector of the job beside the list. A press, not a link. |
 | Open job | Row action of a job row (Jobs view of Queue, Running, Done): opens the Job page. |
 | Remove | Row action of a failed runner (Runners): removes it and does not open a page. A press, not a link. Admin only (busy word: Removing). |
+| Start | Row action of a managed runner whose service is stopped (Runners). A press. Admin only (busy word: Starting). |
+| Register again | Row action of a managed runner that is not registered (Runners). A press. Admin only (busy word: Registering). |
 | Edit | Row action of a user (Settings, Access): opens the change of its role. A press, not a link. Admin only. |
-| Replace | Button of an unmanaged runner (Runners): replaces it with one the pool manages, after a question. A press. Admin only (busy word: Replacing). |
-| Delete registration | Button of an offline managed runner (Runners): deletes its registration on GitHub, after a question. A press. Admin only (busy word: Deleting). |
+| Replace | Row action of an unmanaged runner (Runners): replaces it with one the pool manages, after a question. A press. Admin only (busy word: Replacing). |
+| Delete registration | Row action of an offline managed runner (Runners): deletes its registration on GitHub, after a question. A press. Admin only (busy word: Deleting). |
 | Copy line | Row action of a job size (Repository page, Job sizes): copies the line for `.crsp.yml` and says what it copied. It changes nothing. A press. |
 | Copy | The button of a code block in a cell (Doctor, a finding's command): copies the text and says Copied. It changes nothing. A press. |
 | On, Off | The word of a switch in a cell (Repositories, the pool for a repository): it shows the state; pressing it changes the state. Admin only. |

@@ -51,6 +51,7 @@
   --ds-control-height: 44px;
   --ds-control-height-large: 52px;
   --ds-row-action-width: 8rem;
+  --ds-row-action-width-wide: 13rem;
   --ds-cell-grow-min: 6rem;
   --ds-border-thin: 1px;
   --ds-border-width: var(--ds-border-thin);

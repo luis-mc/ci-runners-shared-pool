@@ -6,6 +6,7 @@ import {
   LinkButton,
   Message,
   Page,
+  Pane,
   Section,
   Stack,
   Status,
@@ -20,6 +21,8 @@ import {
   type Column,
   type StatusKind,
   ActionBar,
+  selectedStatus,
+  type RowPress,
 } from '@crsp/ui';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -260,7 +263,7 @@ export function RunnersList() {
       header: 'Name',
       cell: (r) => <TextLink to={`/setup/runners/${r.id}`}>{r.name}</TextLink>,
       title: (r) => r.name,
-      grow: 2,
+      kind: 'fit',
       sort: (r) => r.name,
     },
     {
@@ -300,7 +303,7 @@ export function RunnersList() {
         const s = runnerStatus(r);
         return <Status kind={s.kind} word={s.word} />;
       },
-      grow: 1,
+      grow: 3,
       long: (r) => {
         const full = r.unclean_reason
           ? uncleanText(r.unclean_reason)
@@ -321,72 +324,84 @@ export function RunnersList() {
       id: 'managed',
       header: 'Managed',
       kind: 'fit',
-      cell: (r) =>
-        r.managed ? (
-          r.can_reregister ? (
-            <Button
-              onPress={() => void again.run(r.id)}
-              busy={again.busy && againId === r.id}
-              busyLabel="Registering"
-              disabled={!admin || again.busy}
-              reason={why}
-            >
-              Register again
-            </Button>
-          ) : r.can_start ? (
-            <Button
-              onPress={() => void start.run(r.id)}
-              busy={start.busy && startId === r.id}
-              busyLabel="Starting"
-              disabled={!admin || start.busy}
-              reason={why}
-            >
-              Start
-            </Button>
-          ) : r.state === 'offline' ? (
-            <Button
-              onPress={() => {
-                cleanup.cancel();
-                setCleaning(r);
-                cleanup.ask(
-                  [
-                    `The registration of offline runner ${r.name} on GitHub.`,
-                    `Its record here, and its folder if its machine answers.`,
-                  ],
-                  [],
-                );
-              }}
-              disabled={!admin}
-              reason={why}
-            >
-              Delete registration
-            </Button>
-          ) : (
-            'yes'
-          )
-        ) : (
-          <Button
-            onPress={() => {
-              replace.cancel();
-              setReplacing(r);
-              replace.ask(
-                [
-                  `Runner ${r.name} is replaced by one this pool manages.`,
-                  `The old runner is removed after the new one is ready.`,
-                ],
-                r.current_job
-                  ? [`${r.current_job.repository} ${r.current_job.job_name}`]
-                  : [],
-              );
-            }}
-            disabled={!admin}
-            reason={why}
-          >
-            Replace
-          </Button>
-        ),
+      // UX-72 (4): a column shows a value; the press for the row is the row action, last column.
+      cell: (r) => (r.managed ? 'yes' : 'no'),
+      sort: (r) => (r.managed ? 'yes' : 'no'),
     },
   ];
+
+  // UX-72 (4): one press per row in the row action column, with the word of the work it does. A runner whose
+  // registration GitHub deleted registers again; one whose service stopped starts; a failed one is removed; an
+  // offline one has its registration deleted; one the pool does not manage is replaced.
+  const rowPress = (r: Runner): RowPress | null => {
+    if (!r.managed) {
+      return {
+        label: 'Replace',
+        onPress: () => {
+          replace.cancel();
+          setReplacing(r);
+          replace.ask(
+            [
+              `Runner ${r.name} is replaced by one this pool manages.`,
+              `The old runner is removed after the new one is ready.`,
+            ],
+            r.current_job
+              ? [`${r.current_job.repository} ${r.current_job.job_name}`]
+              : [],
+          );
+        },
+        disabled: !admin,
+        reason: why,
+      };
+    }
+    if (r.can_reregister)
+      return {
+        label: 'Register again',
+        onPress: () => void again.run(r.id),
+        busy: again.busy && againId === r.id,
+        busyLabel: 'Registering',
+        disabled: !admin || again.busy,
+        reason: why,
+      };
+    if (r.can_start)
+      return {
+        label: 'Start',
+        onPress: () => void start.run(r.id),
+        busy: start.busy && startId === r.id,
+        busyLabel: 'Starting',
+        disabled: !admin || start.busy,
+        reason: why,
+      };
+    if (r.state === 'failed')
+      return {
+        label: 'Remove',
+        kind: 'danger',
+        onPress: () => {
+          setPicked(new Set([r.id]));
+          del.ask([`Runner ${r.name}`], []);
+        },
+        disabled: !admin,
+        reason: why,
+      };
+    if (r.state === 'offline')
+      return {
+        label: 'Delete registration',
+        onPress: () => {
+          cleanup.cancel();
+          setCleaning(r);
+          cleanup.ask(
+            [
+              `The registration of offline runner ${r.name} on GitHub.`,
+              `Its record here, and its folder if its machine answers.`,
+            ],
+            [],
+          );
+        },
+        disabled: !admin,
+        reason: why,
+      };
+    return null;
+  };
 
   const chosen = (result.state === 'ready' ? result.data.items : []).filter((r) =>
     picked.has(r.id),
@@ -457,30 +472,6 @@ export function RunnersList() {
                         >
                           Clear
                         </Button>
-                        {picked.size > 0 ? (
-                          <>
-                            <span>{`${picked.size} selected`}</span>
-                            <Button
-                              kind="danger"
-                              disabled={!admin}
-                              reason={why}
-                              onPress={() =>
-                                del.ask(
-                                  chosen.map((r) => `Runner ${r.name}`),
-                                  chosen.flatMap((r) =>
-                                    r.current_job
-                                      ? [
-                                          `${r.current_job.repository} ${r.current_job.job_name}`,
-                                        ]
-                                      : [],
-                                  ),
-                                )
-                              }
-                            >
-                              {`Delete ${chosen.length} ${chosen.length === 1 ? 'runner' : 'runners'}`}
-                            </Button>
-                          </>
-                        ) : null}
                       </>
                     }
                   />
@@ -510,15 +501,11 @@ export function RunnersList() {
               {rows.length > 0 ? (
                 <Stack>
                   {groupByMachine(rows).map((g) => (
-                    <Section
+                    <Pane
                       key={g.id}
                       title={`Machine ${g.name}`}
                       count={g.rows.length}
-                      actions={
-                        <LinkButton to={`/setup/machines/${g.id}`}>
-                          {`Open ${g.name}`}
-                        </LinkButton>
-                      }
+                      to={`/setup/machines/${g.id}`}
                     >
                       <Table
                         caption={`Runners on ${g.name}`}
@@ -529,20 +516,10 @@ export function RunnersList() {
                         rowLabel={(r) => r.name}
                         oneLine
                         action={{
-                          label: 'Remove',
+                          label: 'Action',
+                          wide: true,
                           name: (r) => r.name,
-                          press: (r) =>
-                            r.managed && r.state === 'failed'
-                              ? {
-                                  kind: 'danger',
-                                  onPress: () => {
-                                    setPicked(new Set([r.id]));
-                                    del.ask([`Runner ${r.name}`], []);
-                                  },
-                                  disabled: !admin,
-                                  reason: why,
-                                }
-                              : null,
+                          press: rowPress,
                         }}
                         selected={picked}
                         onToggle={(k) =>
@@ -555,7 +532,7 @@ export function RunnersList() {
                         }
                         toggleLabel={(r) => `Select ${r.name}`}
                       />
-                    </Section>
+                    </Pane>
                   ))}
                 </Stack>
               ) : null}
@@ -600,6 +577,28 @@ export function RunnersList() {
         onConfirm={() => void cleanup.confirm()}
       />
       <ActionBar
+        status={chosen.length > 0 ? selectedStatus(chosen.length) : undefined}
+        secondary={
+          chosen.length > 0 ? (
+            <Button
+              kind="danger"
+              disabled={!admin}
+              reason={why}
+              onPress={() =>
+                del.ask(
+                  chosen.map((r) => `Runner ${r.name}`),
+                  chosen.flatMap((r) =>
+                    r.current_job
+                      ? [`${r.current_job.repository} ${r.current_job.job_name}`]
+                      : [],
+                  ),
+                )
+              }
+            >
+              {`Delete ${chosen.length} ${chosen.length === 1 ? 'runner' : 'runners'}`}
+            </Button>
+          ) : undefined
+        }
         primary={
           <Button
             kind="primary"
