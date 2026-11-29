@@ -147,7 +147,7 @@ The band, the buttons and the focus ring follow the design system, component 49 
 
 **Confirmation for Restart and Update.** The tray does not draw its own question. It opens the console at a Review step (`/settings/updates/review?kind=restart` or `kind=update`) through a one-time link. The Review step names each running job on this machine and says "Nothing has changed yet." (UX-30, UX-62). The question card follows UX-9. With Automatic updates on, an update needs no yes: it downloads, verifies, drains and installs by itself, and the header reads `- updating…`.
 
-**Link this tray (console, after a sign-in that the tray started; R5.9).** One page in the console at `/tray/link`, built from shared parts only (Page, PageHeader, Facts, Message, Button, FormActions; CORE-1, CORE-3, CORE-5, UX-8, UX-9, UX-13), with the words of the design system `content` section Tray link words.
+**Link this tray (console, after a sign-in that the tray started; R5.9).** One page in the console at `/tray/link`, built from shared parts only (Page, PageHeader, Facts, Message, Button, ActionBar; CORE-1, CORE-3, CORE-5, UX-8, UX-9, UX-13), with the words of the design system `content` section Tray link words.
 
 | State | What the page shows | Buttons |
 |---|---|---|

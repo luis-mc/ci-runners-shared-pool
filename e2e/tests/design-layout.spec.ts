@@ -205,6 +205,7 @@ const SCREENS: {
   { name: 'caches', path: '/setup/images?tab=caches', ready: 'Setup' },
   { name: 'downloads', path: '/setup/images?tab=downloads', ready: 'Setup' },
   { name: 'settings access', path: '/settings/access', ready: 'Settings' },
+  { name: 'link this tray', path: '/tray/link?ticket=t1', ready: 'Link this tray' },
   {
     name: 'settings repositories',
     path: '/settings/repositories',

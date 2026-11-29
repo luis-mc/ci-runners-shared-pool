@@ -1,9 +1,9 @@
 // The question after a sign-in that the tray started: link the tray of an account on this PC to the signed-in
 // console user? The link is written only when the person presses Link (tray R5.9). Shared parts only (UX-8, UX-9).
 import {
+  ActionBar,
   Button,
   Facts,
-  FormActions,
   Message,
   Page,
   PageHeader,
@@ -57,11 +57,13 @@ export function TrayLinkPage() {
               ? 'Linked. The tray now opens the console as you.'
               : 'Not linked. Nothing was changed.'}
           </Message>
-          <FormActions>
-            <Button kind="primary" onPress={() => void navigate(next)}>
-              Open the console
-            </Button>
-          </FormActions>
+          <ActionBar
+            primary={
+              <Button kind="primary" onPress={() => void navigate(next)}>
+                Open the console
+              </Button>
+            }
+          />
         </Stack>
       ) : (
         <Load result={result} what="the link request" reload={reload}>
@@ -83,20 +85,24 @@ export function TrayLinkPage() {
                   {link.error ?? cancel.error ?? ''} Open the console from the tray again.
                 </Message>
               ) : null}
-              <FormActions>
-                <Button disabled={busy} onPress={() => void cancel.run()}>
-                  Cancel
-                </Button>
-                <Button
-                  kind="primary"
-                  busy={link.busy}
-                  busyLabel="Linking"
-                  disabled={busy}
-                  onPress={() => void link.run()}
-                >
-                  Link
-                </Button>
-              </FormActions>
+              <ActionBar
+                secondary={
+                  <Button disabled={busy} onPress={() => void cancel.run()}>
+                    Cancel
+                  </Button>
+                }
+                primary={
+                  <Button
+                    kind="primary"
+                    busy={link.busy}
+                    busyLabel="Linking"
+                    disabled={busy}
+                    onPress={() => void link.run()}
+                  >
+                    Link
+                  </Button>
+                }
+              />
             </Stack>
           )}
         </Load>

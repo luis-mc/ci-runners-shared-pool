@@ -695,6 +695,13 @@ function signedInBase(user: unknown): Mock {
       items: [repository()],
       stale: { stale: false },
     })
+    .on('GET', '/api/v1/auth/tray-links', {
+      items: [
+        { id: 'bGluaw', account: 'DESKTOP\\octo', login: 'octo', user_id: 1 },
+        { id: 'bGluazI', account: 'DESKTOP\\alice', login: 'alice', user_id: 3 },
+      ],
+    })
+    .on('GET', '/api/v1/auth/tray-link', { account: 'DESKTOP\\octo', login: 'octo' })
     .on('GET', '/api/v1/users', {
       items: [
         owner,
