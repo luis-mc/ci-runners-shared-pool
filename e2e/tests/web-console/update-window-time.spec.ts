@@ -58,7 +58,9 @@ test('the From and Until lines share their edge and height at 360, 393 and 1300 
       els.map((el) => {
         const line = el.getBoundingClientRect();
         const box = el.querySelector('.ds-timepicker__box')!.getBoundingClientRect();
-        const keys = [...el.querySelectorAll('.ds-timepicker__box button')].map((b) => {
+        const keys = Array.from(
+          el.querySelectorAll<HTMLButtonElement>('.ds-timepicker__box button'),
+        ).map((b) => {
           const r = b.getBoundingClientRect();
           return [r.width, r.height];
         });
