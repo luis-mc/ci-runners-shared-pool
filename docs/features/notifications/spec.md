@@ -179,7 +179,7 @@ No mocks yet. The screens below cite the design system v1 by ID and add no rules
 
 **R5.29** (partly built, CRSP37: email and webhook travel the real path (SMTP, signing) and are marked as a test in body and headers; a desktop test cannot, see section 7) — Each channel (the user's tray, the user's email, each webhook) MUST have **Send test**. A test MUST travel the real path (signing, adapter, OS notice), MUST be marked as a test in its body and headers, and MUST NOT count toward the rate limits of R5.12.
 
-**R5.30** (built, CRSP37) — Send test MUST answer with the result of the first try: delivered, or what failed and why (status code, timeout, refused, suppressed). It MUST NOT be retried.
+**R5.30** (built, CRSP37) — Send test MUST answer with the result of the first try: delivered, or what failed and why (status code, timeout, refused, suppressed). It MUST NOT be retried. The test of an email channel answers with one fixed sentence per outcome (sent; refused by the mail server at a named step; could not connect), the same sentence for a closed port and a port that does not speak mail; what the network or the server said goes to the log, not to the screen.
 
 **R5.31** (built, CRSP37) — Send test MUST be limited to one per channel per 10 s per user.
 
