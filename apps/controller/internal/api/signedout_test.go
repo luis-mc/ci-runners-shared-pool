@@ -82,17 +82,23 @@ func TestHealthVersionStaysOnThisComputerAndWithASession(t *testing.T) {
 	if fromThisComputer(nil) {
 		t.Fatal("no request is not this computer")
 	}
-	for addr, want := range map[string]bool{"127.0.0.1:5000": true, "[::1]:5000": true, "192.168.1.20:5000": false, "": false} {
-		r := &requestStub{addr}
-		if got := fromThisComputer(r.req()); got != want {
-			t.Errorf("RemoteAddr %q: %v, want %v", addr, got, want)
+	for _, c := range []struct {
+		addr, host string
+		want       bool
+	}{
+		{"127.0.0.1:5000", "127.0.0.1:8460", true},
+		{"[::1]:5000", "[::1]:8460", true},
+		{"127.0.0.1:5000", "pool.lan:8460", false},
+		{"127.0.0.1:5000", "", false},
+		{"192.168.1.20:5000", "127.0.0.1:8460", false},
+		{"", "127.0.0.1:8460", false},
+	} {
+		r := &http.Request{RemoteAddr: c.addr, Host: c.host}
+		if got := fromThisComputer(r); got != c.want {
+			t.Errorf("RemoteAddr %q Host %q: %v, want %v", c.addr, c.host, got, c.want)
 		}
 	}
 }
-
-type requestStub struct{ addr string }
-
-func (r *requestStub) req() *http.Request { return &http.Request{RemoteAddr: r.addr} }
 
 func TestHealthOfACallerOnTheNetworkHasNoVersion(t *testing.T) {
 	s := &server{opts: Options{DB: okPinger{}, Version: "test"}}

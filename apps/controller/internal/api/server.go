@@ -16,6 +16,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backup"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/envsets"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/events"
@@ -229,7 +230,8 @@ func Recover(logger *slog.Logger, next http.Handler) http.Handler {
 	})
 }
 
-// fromThisComputer is true for a request that came in on a loopback address.
+// fromThisComputer is true for a request that came in on a loopback address and
+// names a loopback host, the way the update helper calls.
 func fromThisComputer(r *http.Request) bool {
 	if r == nil {
 		return false
@@ -239,5 +241,5 @@ func fromThisComputer(r *http.Request) bool {
 		host = r.RemoteAddr
 	}
 	ip := net.ParseIP(strings.Trim(host, "[]"))
-	return ip != nil && ip.IsLoopback()
+	return ip != nil && ip.IsLoopback() && auth.IsLoopbackHost(r.Host)
 }
