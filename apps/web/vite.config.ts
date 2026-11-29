@@ -1,16 +1,17 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-// The client build is one stylesheet (the shared UI package's) and one small script that picks the visitor's
-// system. The pages themselves are rendered to static HTML by scripts/build.mjs (website R6.2, R6.6).
+// The client build is one stylesheet and one script that hydrates the page (website R6.2, R6.6). The pages themselves are
+// rendered to static HTML by scripts/build.ts. `__CRSP_VERSION__` is the version of the latest release, set by the build.
 export default defineConfig({
   plugins: [react()],
+  define: { __CRSP_VERSION__: JSON.stringify(process.env['CRSP_VERSION'] ?? '0.0.0') },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
     manifest: true,
     cssCodeSplit: false,
     modulePreload: false,
-    rollupOptions: { input: 'src/client.ts' },
+    rollupOptions: { input: 'src/client.tsx' },
   },
 });
