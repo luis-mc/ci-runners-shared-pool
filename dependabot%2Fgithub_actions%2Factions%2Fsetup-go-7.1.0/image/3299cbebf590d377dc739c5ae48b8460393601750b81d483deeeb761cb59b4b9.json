@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "image",
+  "key": "3299cbebf590d377dc739c5ae48b8460393601750b81d483deeeb761cb59b4b9",
+  "state": "success",
+  "sha": "9ab10ea5dc6b76c9d0ba5d62e0ac5abc30c780c6",
+  "branch": "dependabot/github_actions/actions/setup-go-7.1.0",
+  "seconds": 0.0,
+  "at": "2026-11-29T18:39:46Z"
+}
