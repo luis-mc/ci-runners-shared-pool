@@ -15,6 +15,9 @@
  * 11. (CRSP391) a top-level pane takes the width of its row: it is as wide as the column it sits in, unless another
  *     block shares its row (a card grid, two panes side by side). A pane in a form-field grid keeps the 12.5 rem column
  *     of a field and leaves the rest of the row empty; this finds it.
+ * 13. (CRSP428, UX-100) a one-choice list of 2 to 4 answers named in one or two words, with nothing else on a row, sits
+ *     side by side (`data-short` on `.ds-choice`): it wraps only between answers, never inside one, and keeps one row
+ *     while the answers fit the width; every other choice list keeps one answer to a row (UX-22).
  * 12. (CRSP395, UX-92) the rows of a meter list (MeterList) share the left edge of the labels, the left edge and width of
  *     the bars and the right edge of the values; a level bar row sits only inside a MeterList.
  *  8. no clipped text (CRSP210): no element whose text is wider than its box while it hides the rest (`overflow` hidden
@@ -51,7 +54,8 @@ export type LayoutRule =
   | 'title-clear'
   | 'time-one-line'
   | 'pane-width'
-  | 'meter-align';
+  | 'meter-align'
+  | 'choice-row';
 
 /** One known breach: the screen, the width it happens at ('*' for every width), the rule and the task that removes it. */
 export interface KnownLayoutBreach {
@@ -410,6 +414,56 @@ export function domLayoutSource(
         if (lvl.closest('.ds-meters__grid')) continue;
         add('meter-align', 'the level bar ' + name(lvl) + ' is not inside a MeterList');
         break;
+      }
+    }
+
+    // 13. short choices sit in one row (UX-100): picked from the data, so the DOM must agree with the data
+    {
+      const near = (a, b) => Math.abs(a - b) <= 1;
+      const lines = (e) => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const tops = Array.from(range.getClientRects()).filter((r) => r.width > 0).map((r) => Math.round(r.top));
+        return new Set(tops).size;
+      };
+      const labelWords = (row) => {
+        const text = row.querySelector('.ds-choice__text');
+        if (!text) return 0;
+        return (text.textContent || '').trim().split(/\\s+/).filter(Boolean).length;
+      };
+      for (const set of Array.from(document.querySelectorAll('fieldset.ds-choice')).filter(visible)) {
+        if (set.hasAttribute('data-cards')) continue;
+        const kids = Array.from(set.children).filter(visible);
+        const options = kids.filter((k) => k.classList.contains('ds-choice__option'));
+        const rows = kids.filter((k) => k.matches('.ds-choice__row') && k.querySelector(':scope > input[type=radio]'));
+        if (rows.length + options.length < 2) continue;
+        const plain = (r) =>
+          !r.hasAttribute('data-card') && !r.hasAttribute('data-structured') &&
+          !r.querySelector('.ds-choice__reason, .ds-swatches, .ds-choice__previews, .ds-choice__description, .ds-choice__detail');
+        const expected = options.length === 0 && rows.length >= 2 && rows.length <= 4 &&
+          rows.every((r) => plain(r) && labelWords(r) >= 1 && labelWords(r) <= 2);
+        const short = set.hasAttribute('data-short');
+        const label = (set.querySelector(':scope > legend') || set).textContent.trim().slice(0, 40);
+        if (expected && !short) { add('choice-row', 'the short choice list "' + label + '" keeps one answer to a row; UX-100 puts its ' + rows.length + ' answers side by side'); continue; }
+        if (!expected && short) { add('choice-row', 'the choice list "' + label + '" sits in one row but is not short (UX-100: 2 to 4 answers of one or two words, nothing else)'); continue; }
+        const boxes = rows.map((r) => r.getBoundingClientRect());
+        if (short) {
+          const st = getComputedStyle(set);
+          for (const r of rows) {
+            const t = r.querySelector('.ds-choice__text');
+            if (t && lines(t) > 1) add('choice-row', 'in the short choice list "' + label + '" the answer "' + t.textContent.trim() + '" wraps inside itself');
+          }
+          const inner = set.getBoundingClientRect().width - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+          const gap = parseFloat(st.columnGap) || 0;
+          const need = boxes.reduce((a, b) => a + b.width, 0) + gap * (boxes.length - 1);
+          if (need <= inner + 1 && boxes.some((b) => !near(b.top, boxes[0].top)))
+            add('choice-row', 'the short choice list "' + label + '" wraps although its answers fit in one row (' + Math.round(need) + ' of ' + Math.round(inner) + ' px)');
+          if (!boxes.slice(1).some((b) => near(b.top, boxes[0].top)) && boxes.length > 1 && boxes[0].width + gap + boxes[1].width <= inner + 1)
+            add('choice-row', 'the short choice list "' + label + '" keeps one answer to a row');
+        } else {
+          for (let i = 1; i < boxes.length; i++)
+            if (near(boxes[i].top, boxes[i - 1].top)) add('choice-row', 'the choice list "' + label + '" puts two answers in one row; UX-22 keeps one answer to a row');
+        }
       }
     }
 

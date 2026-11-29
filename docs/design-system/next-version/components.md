@@ -170,10 +170,10 @@ The body scrolls when the content is taller than the space. The overlay never gr
 - **Used for:** picking one answer from rows (up to 6) or a drop-down (7 or more). A multi-choice list starts with Select all N and Clear.
 - **Looks:** rows with a round mark where one is chosen, or a drop-down when there are many.
 - **Option with detail (LOOK14):** an option may carry a name, a value and a description. The radio sits on the first line. Line 1 is the name in bold. Line 2 is the value in the normal colour, when the option has one. Line 3 is the description in the muted colour. Options are set apart by a space token and a divider line. The whole option is the click target, with a hover and a selected state (a bar on the start edge). An option's own field (such as Another address) shows under its description only while the option is chosen. A page passes the three parts as data (`Choice.label`, `Choice.detail`, `Choice.description`, `Choice.extra`) and never joins them into one label.
-- **Short row (proposed, CRSP412, UX-100):** 2 to 4 answers of one or two words and no description sit side by side in one wrapping row (`data-short` on `.ds-choice`), the same round marks and the same click targets; at 360 px the row wraps between answers, never inside one. Not built until the owner approves UX-100.
+- **Short row (CRSP412, approved 29 Nov 2026, built in CRSP428, UX-100):** 2 to 4 answers of one or two words and no description sit side by side in one wrapping row (`data-short` on `.ds-choice`), the same round marks and the same click targets; at 360 px the row wraps between answers, never inside one. Picked from the data by `ChoiceField` (`isShortChoiceRow`), never by a page; a list whose answers show a reason why they are off keeps one answer to a row.
 - **Source:** `src/ui/choice-list`, `packages/ui/src/components/Fields.tsx`
-- **Rules:** UX-12, UX-22, UX-7, UX-100 (proposed).
-- **Guard:** none yet.
+- **Rules:** UX-12, UX-22, UX-7, UX-100.
+- **Guard:** DOM layout rule `choice-row` (`scripts/design/dom-layout.ts`) at 360, 393 and 1300 px; `packages/ui/src/components/ux100-short-row.test.tsx`.
 
 ## 14. Form field family
 
