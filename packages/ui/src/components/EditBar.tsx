@@ -81,7 +81,6 @@ export interface EditBarProps {
 }
 
 export const EDIT_WORDS = {
-  cancelReason: 'Nothing has changed.',
   saveReason: 'Nothing has changed yet.',
 } as const;
 
@@ -109,8 +108,9 @@ export function EditBar({
         secondary={
           <Button
             onPress={onCancel}
+            // CRSP412 (UX-38: a wait is said once): Save's reason already says nothing has changed, so Cancel
+            // carries none; two lines of the same words took a fifth of a phone screen.
             disabled={clean || busy}
-            reason={EDIT_WORDS.cancelReason}
           >
             Cancel
           </Button>

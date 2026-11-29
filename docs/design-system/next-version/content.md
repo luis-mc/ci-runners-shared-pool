@@ -192,6 +192,7 @@ The words of the images and caches screen (web-console 4.7).
 | Where | Word |
 |---|---|
 | Tabs | Images, Caches |
+| Add runners reason | Runners you add use these images and caches. (CRSP412, UX-4: the reason next to the primary) |
 | Cache kinds | Tool cache, Rust build cache, Actions cache, Git mirror, Registry mirror, Dependency cache |
 | Empty images | No images yet. A machine shows one here once it can run container jobs. |
 | Empty caches | No caches yet. Caches show here when a runner has been added. |
@@ -2007,6 +2008,7 @@ The words of the savings tiles, the Savings and Compare tabs and the Savings rat
 | Write the repository as owner/repo. | Reason Compare is off. |
 | Compare, Comparing | The button and its busy word. |
 | Job, crsp, median run, Hosted, median run, Minutes saved, Cost avoided | Columns of the Compare table. |
+| Nothing compared yet. Write a repository and press Compare: each job shows its median run on crsp and on GitHub-hosted runners, the minutes saved and the cost avoided. | Compare before its first run (CRSP412). |
 | No job of this repository ran on both kinds of runner in this window. | Empty Compare. |
 | Hosted minutes are free for a public repository, so there is nothing to compare. | Public repository in Compare. |
 | In this window: {n} minutes saved, {amount} avoided (estimate). | Total line of Compare. |
@@ -2106,12 +2108,12 @@ The rows the console writes into the Terminal and the phases of the weighted bar
 | Where | Words |
 |---|---|
 | Groups | Needs you; Using the pool; Not using the pool |
-| Group lines | Nothing here. |
+| Group lines | Nothing here. Empty Using the pool (CRSP412): No repository uses the pool yet. Tick one under Not using the pool, then press Turn on. Empty Not using the pool: Every repository uses the pool. An empty group shows no button. |
 | Page note | {n} public repositories are not listed: the pool serves private repositories only.; Open the setting; left the installation; {n} selected; Add a repository |
 | Group actions | Repair; Repair {n}; Turn off; Turn off {n}; Turn on; Turn on {n} |
 | Locked reasons | Tick at least one repository.; You need admin rights on this repository in GitHub.; Public repositories are off. Turn them on in Settings first. |
 | Health tiles | Machines; Runners; GitHub App; Repositories; {n} online; {n} ready; Installed; {n} of {m} use the pool; {n} needs you; all well; webhooks delivering |
-| Change wizard | Turn on the pool; Turn off the pool; Repair the pool; These will start using the pool; These will stop using the pool; These will be repaired; Their runners are removed and their settings are kept.; The missing variable is written again.; Nothing to repair: the variables are already right.; Technical steps ({n}); Turning on; Turning off; Repairing; Adjust the pool runners for {repo}; Check the variables of {repo}; using the pool; not using the pool; Back to the repositories; No repository was chosen. Go back to Pool setup and tick the repositories first. |
+| Change wizard | Turn on the pool; Turn off the pool; Repair the pool; These will start using the pool; These will stop using the pool; These will be repaired; Their runners are removed and their settings are kept.; The missing variable is written again.; Nothing to repair: the variables are already right.; Technical steps ({n}); Turning on; Turning off; Repairing; Adjust the pool runners for {repo}; Check the variables of {repo}; using the pool; not using the pool; Back to the repositories; No repository was chosen. Go back to Pool setup and tick the repositories first.; Tick the repositories in Pool setup first. (CRSP412: why Turn on is off with nothing chosen) |
 ## Runners filter words (CRSP339, the owner's pick of option 3)
 
 The filter bar of Setup > Runners. One row: search, Filters, the selection words. A wide screen opens the four joined-choice rows in the page; a phone opens a bottom sheet.

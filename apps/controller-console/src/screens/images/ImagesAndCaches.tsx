@@ -87,6 +87,8 @@ export function ImagesAndCaches() {
       {tab === 'downloads' ? <DownloadsTab /> : null}
       {session.can('admin') && tab !== 'registry' && tab !== 'downloads' ? (
         <ActionBar
+          // CRSP412 (UX-4): the primary has its reason next to it.
+          status="Runners you add use these images and caches."
           primary={
             <Button kind="primary" onPress={() => void navigate('/setup/runners/add')}>
               Add runners

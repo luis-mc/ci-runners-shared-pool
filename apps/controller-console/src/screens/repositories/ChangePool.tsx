@@ -433,6 +433,10 @@ export function ChangePoolWizard() {
           label: `${word.button} ${repos(list.length)}`,
           busyLabel: word.work,
           onPress: () => void apply(),
+          // CRSP412 (UX-4, UX-38): with nothing chosen the primary is off and says what to do.
+          ...(list.length === 0
+            ? { disabled: true, reason: 'Tick the repositories in Pool setup first.' }
+            : {}),
         }}
         review={step === 0 && phase === 'ready-to-review'}
         onStartAgain={back}

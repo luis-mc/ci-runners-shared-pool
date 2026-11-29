@@ -44,9 +44,10 @@ describe('Repositories list', () => {
     expect(within(needs).getByText('wrong variable')).toBeTruthy();
     const not = screen.getByRole('region', { name: /^Not using the pool/ });
     expect(within(not).getByRole('checkbox', { name: 'octo/app' })).toBeTruthy();
-    expect(
-      screen.queryByRole('region', { name: /^Using the pool/ })?.textContent,
-    ).toContain('Nothing here.');
+    // CRSP412 (UX-6, UX-38): an empty group says what to do and shows no locked button.
+    const using = screen.getByRole('region', { name: /^Using the pool/ });
+    expect(using.textContent).toContain('No repository uses the pool yet.');
+    expect(within(using).queryByRole('button', { name: /^Turn off/ })).toBeNull();
   });
 
   it('starts the Needs you rows ticked; Repair is the one primary in the action bar and Turn on waits for a tick (UX-4, UX-12, UX-71)', async () => {

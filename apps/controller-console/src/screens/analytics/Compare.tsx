@@ -112,7 +112,10 @@ export function Compare() {
             </Text>
           </Section>
         )
-      ) : null}
+      ) : (
+        // CRSP412 (UX-6): before the first run the page says what Compare will show, not an empty area.
+        <Empty title={W.compareBefore} />
+      )}
       <ActionBar
         primary={
           <Button

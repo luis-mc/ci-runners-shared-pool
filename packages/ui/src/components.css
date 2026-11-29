@@ -132,6 +132,12 @@ body {
     grid-area: commands;
     justify-self: end;
   }
+  /* UX-69 (phone: two lines; CRSP412): a key hint means nothing on a touch screen, and it made the Commands
+     column so wide that the name and the status wrapped to four lines at 360 px. The shortcut stays in
+     aria-keyshortcuts and in the ? list. */
+  .ds-header__commands > .ds-kbd {
+    display: none;
+  }
   .ds-header__login {
     grid-area: login;
     justify-self: end;
@@ -1201,6 +1207,11 @@ body {
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
+  /* CRSP412 (UX-10): a long status word ("Held for the hourly summary") wraps inside its value column. */
+  .ds-table td .ds-status {
+    white-space: normal;
+    min-inline-size: 0;
+  }
   .ds-table td.ds-table__pick {
     display: block;
   }
@@ -1514,6 +1525,14 @@ legend > .ds-field__changed {
 @media (max-width: 40rem) {
   .ds-choice[data-cards] {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* CRSP412 (UX-10): on a phone the two previews take the whole width of the card, under the radio and the name;
+     beside the radio they were narrower than a preview's content, which ran past the card border. */
+  .ds-choice__row[data-card] > .ds-choice__text {
+    display: contents;
+  }
+  .ds-choice__row[data-card] .ds-choice__previews {
+    grid-column: 1 / -1;
   }
 }
 /* option with a name, a value and a description: radio on the first line, a divider between options,
@@ -1986,6 +2005,9 @@ legend > .ds-field__changed {
 }
 .ds-field-grid > .ds-field > :not(.ds-field__head, .ds-field__help, .ds-field__error) {
   grid-row: 2;
+  /* CRSP412: a box keeps its own height beside a taller neighbour (a list of choices); stretched, a number box
+     grew to the height of the whole choice list. */
+  align-self: start;
 }
 .ds-field-grid > .ds-field > .ds-field__help {
   grid-row: 3;
@@ -3660,7 +3682,11 @@ button.ds-jobpath__box {
 /* Component 58: stat tile. */
 .ds-stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* CORE-7 (CRSP412): four to a row; a row of two or three tiles fills the width instead of leaving empty columns. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(12rem, calc((100% - 3 * var(--ds-space-3)) / 4)), 1fr)
+  );
   gap: var(--ds-space-3);
 }
 @media (max-width: 900px) {
@@ -3799,23 +3825,23 @@ a.ds-stat:focus-visible {
 }
 
 /* Component 75: numbered steps. */
-.ds-steps {
+.ds-numsteps {
   display: grid;
   gap: var(--ds-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.ds-steps__item {
+.ds-numsteps__item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--ds-space-3);
 }
-.ds-steps__number {
+.ds-numsteps__number {
   color: var(--ds-color-primary);
   font-weight: var(--ds-weight-bold);
 }
-.ds-steps__text {
+.ds-numsteps__text {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }

@@ -36,6 +36,20 @@ describe('Settings > Console > Metrics', () => {
     expect(screen.queryByLabelText('Prometheus scrape configuration')).toBeNull();
   });
 
+  it('puts the collector address on its own line, not beside Push every (CRSP412, component 43)', async () => {
+    renderApp(
+      signedIn().on(
+        'GET',
+        '/api/v1/settings/metrics',
+        metrics({ push_enabled: true, push_endpoint: 'https://m.example.com' }),
+      ),
+      '/settings/networking',
+    );
+    const address = await screen.findByLabelText('Collector address');
+    expect(address.closest('.ds-field-grid')).toBeNull();
+    expect(screen.getByLabelText('Push every').closest('.ds-field-grid')).toBeNull();
+  });
+
   it('shows the scrape text when the page is on', async () => {
     renderApp(
       signedIn().on(

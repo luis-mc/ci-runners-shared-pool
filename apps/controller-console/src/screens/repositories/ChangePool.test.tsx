@@ -92,6 +92,10 @@ describe('Change pool wizard', () => {
   it('says so when no repository was chosen', async () => {
     renderApp(api(), '/setup/pool/change?to=on');
     expect(await screen.findByText(/No repository was chosen/)).toBeTruthy();
+    // CRSP412 (UX-4): the primary is off and says what to do.
+    const b = screen.getByRole<HTMLButtonElement>('button', { name: /^Turn on/ });
+    expect(b.disabled).toBe(true);
+    expect(screen.getByText('Tick the repositories in Pool setup first.')).toBeTruthy();
   });
 });
 

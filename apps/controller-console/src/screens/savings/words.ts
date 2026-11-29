@@ -58,6 +58,8 @@ export const SAVINGS_WORDS = {
   compareDays: 'Days',
   compareRun: 'Compare',
   compareRunning: 'Comparing',
+  compareBefore:
+    'Nothing compared yet. Write a repository and press Compare: each job shows its median run on crsp and on GitHub-hosted runners, the minutes saved and the cost avoided.',
   compareEmpty: 'No job of this repository ran on both kinds of runner in this window.',
   compareExcluded:
     'Hosted minutes are free for a public repository, so there is nothing to compare.',

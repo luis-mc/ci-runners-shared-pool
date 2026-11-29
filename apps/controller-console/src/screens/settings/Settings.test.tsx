@@ -222,6 +222,19 @@ describe('Colour themes (UX-60)', () => {
     }
   });
 
+  it('puts Graphs, Text size and Mode side by side in one field grid (CRSP412, CORE-7)', async () => {
+    renderApp(signedIn(), '/settings/appearance');
+    const size = await screen.findByRole('group', { name: 'Text size' });
+    const grid = size.closest('.ds-field-grid');
+    expect(grid).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Graphs' }).closest('.ds-field-grid')).toBe(
+      grid,
+    );
+    expect(screen.getByRole('group', { name: 'Mode' }).closest('.ds-field-grid')).toBe(
+      grid,
+    );
+  });
+
   it('offers the text size in six steps, applies it at once and keeps it in this browser (CRSP399)', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-text-size');
