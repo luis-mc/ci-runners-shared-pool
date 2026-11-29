@@ -17,7 +17,7 @@ async function emulatePhone(page: Page): Promise<void> {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 }
 
-for (const path of ['/', '/product', '/download', '/docs', '/docs/guides/install']) {
+for (const path of ['/', '/download', '/docs', '/docs/guides/install']) {
   test(`${path} paints fast and stays still`, async ({ page }) => {
     await emulatePhone(page);
     await page.addInitScript(() => {

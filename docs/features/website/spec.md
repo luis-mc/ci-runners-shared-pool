@@ -13,13 +13,13 @@ design_system:
   - v4 ux-rules one primary action, no dead ends, accessible, an overview only shows and links, status as word glyph and colour
   - v4 tokens themes, breakpoints, focus
   - v4 content dates times and numbers, message wording
-last_verified: 2026-11-28
+last_verified: 2026-11-29
 artifact:
 generator: luismc-docs 2.21.0
 ---
 # Public website
 
-**Status: built (CRSP303, CRSP332), waiting for the owner's Vercel setup.** `apps/web` holds Home, Product, Download (with the older versions), Docs with search, Security and a 404 page, with real console screenshots, the marketing frame in the design system and the site's own browser tests. What is not built is in section 10. Points that need the owner are in section 9.
+**Status: built (CRSP303, CRSP332), waiting for the owner's Vercel setup.** `apps/web` holds Home, Download, Docs and a 404 page in the approved "version E" design (CRSP436: Diff first, Terminal Dracula), with the console parts drawn by `@crsp/ui` and the site's own browser tests. The Security page and the Product page are removed (owner, 29 Nov: "remove Security page from everywhere"). What is not built is in section 10. Points that need the owner are in section 9.
 
 ## 1. In one paragraph
 
@@ -56,11 +56,10 @@ flowchart TD
   visit[Visitor opens the site] --> home[Home: what it is, who it is for]
   home --> dl[Download: Controller]
   home --> docs[Docs]
-  home --> more[Product, Security]
   dl --> os{Visitor's system}
   os -- Windows --> msi[.msi x64 or arm64]
   os -- macOS --> pkg[.pkg arm64 or x64]
-  os -- Linux --> pk[.deb, .rpm or .tar.gz]
+  os -- Linux --> pk[.deb or .rpm]
   msi --> check[Checksum, SBOMs, release notes, signing note]
   pkg --> check
   pk --> check
@@ -89,13 +88,11 @@ The look is a signed-out landing page in the Comiclex style: a hero, feature ban
 | Page | Path | Purpose | Primary action |
 |---|---|---|---|
 | Home | `/` | Hero with one real console screenshot, who it is for, how it works in three steps, why (the study's numbers, labelled), docs links | Download |
-| Product | `/product` | What the pool does, built from the feature specs' one-paragraph summaries, with console screenshots | Download |
-| Download | `/download` | The Controller installer per system, checksums, SBOMs, signing note, release notes, older versions | the system's installer |
-| Docs | `/docs/...` | The published `docs/` with search | Search |
-| Security | `/security` | Link to `SECURITY.md`, what is signed, checksums, attestations, SBOMs | Report privately |
+| Download | `/download` | The Controller installers (`.msi`, `.pkg`, `.deb`, `.rpm`) from the latest release with their checksums, one system picker for every command, and the install commands | the system's installer |
+| Docs | `/docs`, `/docs/...` | The quickstart at `/docs`, then one left menu of every page. No index page, no search, no contents column | the next page |
 | 404 | any | Says the page is gone; links Home and Docs | Home |
 
-**States.** With no JavaScript, Download lists every system. Docs search needs JavaScript; without it the docs stay readable and navigable. If the release data cannot be built, the build fails and the last good deploy stays live (R5.8). Every screenshot has alt text. On a phone the page is one column and the install steps stay readable (R6.3).
+**States.** With no JavaScript, Download lists every system. Tabs, pickers, the theme switch and Copy need script; without it the wizard shows all steps of both ways, the explorer shows every tab, and the docs stay readable and navigable. If the release data cannot be built, the build fails and the last good deploy stays live (R5.8). Every screenshot has alt text. On a phone the page is one column and the install steps stay readable (R6.3).
 
 Layout, colour and imagery follow the shared Terminal look and the marketing frame (design system components 86 to 91); brand assets are the owner's call (section 9, Q5).
 
@@ -129,13 +126,13 @@ All requirements are built (CRSP303, CRSP332) except those section 10 lists as n
 - **R5.16** The build reads the generated `docs/docs-map.json` for navigation and `docs/llms.txt` for `/llms.txt`. It reads the generated files and never writes them.
 - **R5.17** Public folders: `overview`, `features`, `guides`, `architecture`, `reference`, `studies`, `design-system`. Never published: `work`, `project`, `archive`, `review`, `specs`. Confirmation in Q6.
 - **R5.18** Relative links between docs are rewritten to site paths. Mermaid blocks render at build time.
-- **R5.19** Docs search is a static index built at build time and searched in the browser. No search service.
+- **R5.19** Removed (CRSP436): the approved design has no docs search. The docs have one left menu; a reader finds a page there.
 - **R5.20** A broken doc link or an unlisted public page fails the build.
 - **R5.21** Each doc page shows its version and last verified date from front matter and an "Edit on GitHub" link.
 
 ## 6. Non-functional requirements
 
-- **R6.1** Per page: Largest Contentful Paint under 2.0 s on a mid phone over 4G, under 50 kB of JavaScript, no layout shift above 0.05.
+- **R6.1** Per page: Largest Contentful Paint under 2.0 s on a mid phone over 4G, under 50 kB of JavaScript (not met by version E: the React runtime and the real console parts weigh about 140 kB gzipped; a build test caps it at 170 kB and the owner decides), no layout shift above 0.05.
 - **R6.2** Reading and downloading work with JavaScript off.
 - **R6.3** Every page works at 360, 393 and 1300 px with no sideways scroll.
 - **R6.4** Every image has alt text. axe finds no serious or critical issue in light or dark (design system rule: accessible).
@@ -183,9 +180,9 @@ Only the owner can do these. No agent creates the Vercel project.
 
 ## 10. How it is proven and what is not built
 
-**Built (CRSP303, CRSP332).** The site is `apps/web`: Vite and React, rendered to static HTML by `apps/web/scripts/build.ts` with the shared `packages/ui` parts (no app CSS). Pages: Home, Product, Download, Docs (an index with search and one page per published doc), Security and 404, with `sitemap.xml`, `robots.txt`, `llms.txt`, `search-index.json` and `release.json`. The docs build (`src/lib/docs.ts`) reads `docs/llms.txt` for the list of pages and titles and `docs/docs-map.json` (every doc it names must exist), renders Markdown with `marked`, rewrites relative links, draws Mermaid at build time to inline SVG with the theme's colours (`beautiful-mermaid`; its style block, inline style and font import are removed, so the strict policy and the no-third-party rule hold), and fails the build on a broken link or anchor, a public page that `llms.txt` does not list, or two pages with one path. Generated indexes and `changes/` notes are not pages. A picture in a doc is not copied; its words stay. Product reads the first paragraph of each feature spec. The savings example on Home reads section 6 of the study and fails the build when it changes shape (R5.5). Console shots are made by `pnpm --filter web shots` (`apps/web/shots/shots.spec.ts`: the built console, the console e2e suite's mocked API as a seeded demo Controller, and `src/lib/shotcheck.ts`, which refuses a page that shows this computer's name, the person's login, the repository owner, a token or an email address) and committed under `apps/web/content/shots/` with a manifest. R5.13: the full older-versions list from the release feed, newest first, never `edge`. R5.14: no deploy workflow; the orchestrator redeploys after each release. R5.15 to R5.21: docs publishing, search (a static word index of about 90 kB gzipped, loaded on the first key; the search box needs script and is hidden without it), the version and last-verified line, "Edit on GitHub". Release data ignores the agent installers (`CrspAgent-*`) that a release also holds: they are never listed (R5.7).
+**Built (CRSP436, version E).** The site is `apps/web`: Vite and React, rendered to static HTML by `apps/web/scripts/build.ts` (`renderToString` of the same components, then `hydrateRoot` in the browser). Routes: `/`, `/download`, `/docs` (the quickstart) and one page per doc, plus the 404, `sitemap.xml`, `robots.txt` and `llms.txt`. The words of every page are the approved prototype's own files (`src/content.ts`, `src/site/*.ts`, copied, not retyped; docs pages come from that data and no longer publish `docs/`). The look is the prototype's stylesheets in `src/c06/` and `src/kit/`, with Inter and JetBrains Mono served from the site itself (`@fontsource-variable`) and twelve themes, Terminal Dracula first; `public/theme-init.js` sets the theme before the first paint and marks the page `data-js`. With script off the structure is written in full: every wizard step of both ways and every explorer tab carry `data-off` (hidden only when script runs), and script-only controls carry `kit-js`. The strict policy has no inline style, so the shared parts' `style=` values are written as `data-style` in the HTML and applied by `src/client.tsx` with `style.cssText`, and the load bars use `data-pct` classes. Download reads the latest release at build time (`src/lib/release.ts`, `src/lib/installers.ts`): Controller installers only, every link `releases/download/v<version>/Crsp-<version>-<win|macos|linux>-<x64|arm64>.<ext>`, the version injected into the install commands. The release workflow uploads `install.sh` and `install.ps1` as release assets (32 assets, all in `SHA256SUMS`). Terminal step 2 starts with `crsp login` because the CLI needs a signed-in session before `crsp machine add`.
 
-**Tests.** Unit and build tests run in the site project (`apps/web/src/**/*.test.ts(x)`, one build in `beforeAll`, no timeout above 10 s): T1, T2, T4, T5, T6, T7, T9, T13, T14 and the JavaScript size part of T15. The site's own Playwright project (`apps/web/playwright.config.ts`, `apps/web/browser/`, run by `pnpm --filter web browser` and by `.github/workflows/website.yml`; separate from the console's e2e suite at the repository root) builds the site from the recorded release and serves it with the headers of `vercel.json`: T3 and T11 (`nojs.spec.ts`), T8 (`docs.spec.ts`), T10 (`layout.spec.ts` at 360, 393 and 1300 px, `axe.spec.ts` in light and dark), T12 (`network.spec.ts`: same-origin requests only, no cookie, the four headers, no policy violation in the console) and the LCP and layout-shift part of T15 (`perf.spec.ts`: 393 px, 4x CPU slowdown, 4G).
+**Tests.** Unit and build tests run in the site project (`apps/web/src/**/*.test.ts(x)`, one build in `beforeAll`, no timeout above 10 s): T1, T2, T4, T5, T6, T7, T9, T13, T14 and the JavaScript size part of T15. The site's own Playwright project (`apps/web/playwright.config.ts`, `apps/web/browser/`, run by `pnpm --filter web browser` and by `.github/workflows/website.yml`; separate from the console's e2e suite at the repository root) builds the site from the recorded release and serves it with the headers of `vercel.json`: T3 and T11 (`nojs.spec.ts`), T8 (`docs.spec.ts`: the left menu, the visitor's system, no link to Security), T10 (`layout.spec.ts` at 360, 393 and 1300 px, `axe.spec.ts` in light and dark), T12 (`network.spec.ts`: same-origin requests only, no cookie, the four headers, no policy violation in the console) and the LCP and layout-shift part of T15 (`perf.spec.ts`: 393 px, 4x CPU slowdown, 4G).
 
 **Not built.** The macOS and Windows build matrix (T17): `website.yml` runs on Linux only. A per-system primary action on Download (the buttons are per file). The weekly check of links to sites other than GitHub. The Vercel project, domain and deploy hook (section 9). Brand assets (Q5). Measured savings numbers (Q4): only the study's example is shown.
 
@@ -198,7 +195,7 @@ Only the owner can do these. No agent creates the Vercel project.
 | T5 | The signing text equals `SIGNING_ENABLED` state and the install guide | unit | R5.12 |
 | T6 | Docs build renders public folders and omits `work`, `project`, `archive`, `review`, `specs` | integration | R5.15 to R5.17 |
 | T7 | Relative links and Mermaid render; a seeded broken link fails | integration | R5.18, R5.20 |
-| T8 | Static search finds a known doc | e2e | R5.19 |
+| T8 | `/docs` opens the quickstart with the left menu; no page links to Security, `/security` is a 404 | e2e | R5.15 |
 | T9 | `/llms.txt` equals `docs/llms.txt` | integration | R5.16 |
 | T10 | axe clean, light and dark; no sideways scroll at 360, 393, 1300 px | e2e | R6.3, R6.4 |
 | T11 | Pages work with JavaScript off | e2e | R6.2 |
@@ -208,6 +205,6 @@ Only the owner can do these. No agent creates the Vercel project.
 | T15 | JavaScript size and LCP within budget | perf | R6.1 |
 | T17 | Build runs on Windows, macOS, Linux | CI matrix | R6.7 |
 
-**Suggested rows, in order:** (1) scaffold `apps/web` and its workflow; (2) release data and Download; (3) docs publishing; (4) Home, Product, Security with real screenshots; (5) SEO, accessibility, performance gates; (6) the owner's Vercel setup and launch.
+**Suggested rows, in order:** (1) scaffold `apps/web` and its workflow; (2) release data and Download; (3) docs publishing; (4) Home and Download in the approved design; (5) SEO, accessibility, performance gates; (6) the owner's Vercel setup and launch.
 
 **Code map.** Built: `apps/web/**`, `.github/workflows/website.yml`, the marketing parts in `packages/ui/src/components/Marketing.tsx`.
