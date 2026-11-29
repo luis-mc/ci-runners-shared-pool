@@ -1523,6 +1523,14 @@ legend > .ds-field__changed {
   .ds-choice[data-cards] {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* CRSP412 (UX-10): on a phone the two previews take the whole width of the card, under the radio and the name;
+     beside the radio they were narrower than a preview's content, which ran past the card border. */
+  .ds-choice__row[data-card] > .ds-choice__text {
+    display: contents;
+  }
+  .ds-choice__row[data-card] .ds-choice__previews {
+    grid-column: 1 / -1;
+  }
 }
 /* option with a name, a value and a description: radio on the first line, a divider between options,
    the whole option is the target, a hover and a selected bar (LOOK14) */
@@ -2070,17 +2078,6 @@ legend > .ds-field__changed {
   background: var(--ds-color-primary);
   border-radius: var(--ds-radius-1);
   font-weight: var(--ds-weight-bold);
-}
-/* CRSP412 (UX-10): at phone width two previews share a narrow card; the sample button wraps inside its preview
-   instead of running past the card border and over the next preview. */
-.ds-theme-preview > * {
-  min-inline-size: 0;
-}
-.ds-theme-preview__button {
-  max-inline-size: 100%;
-  box-sizing: border-box;
-  text-align: center;
-  overflow-wrap: anywhere;
 }
 
 /* file field (component 14b, LOOK8) */

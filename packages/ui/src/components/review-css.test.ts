@@ -32,8 +32,14 @@ describe('console review CSS (CRSP412)', () => {
     expect(css.slice(media, phone)).toMatch(/max-width: 599px/);
   });
 
-  it('a theme preview wraps its sample button inside its own box (UX-10)', () => {
-    expect(rule('.ds-theme-preview > *')).toMatch(/min-inline-size: 0;/);
-    expect(rule('.ds-theme-preview__button', true)).toMatch(/max-inline-size: 100%;/);
+  it('on a phone the theme previews take the whole card width (UX-10)', () => {
+    const at = css.indexOf(
+      '.ds-choice__row[data-card] .ds-choice__previews {\n    grid-column: 1 / -1;',
+    );
+    expect(at).toBeGreaterThan(-1);
+    expect(css.slice(css.lastIndexOf('@media', at), at)).toMatch(/max-width: 40rem/);
+    expect(rule('.ds-choice__row[data-card] > .ds-choice__text')).toMatch(
+      /display: contents;/,
+    );
   });
 });

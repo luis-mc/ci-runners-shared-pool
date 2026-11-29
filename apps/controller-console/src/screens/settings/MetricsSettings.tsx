@@ -179,8 +179,10 @@ function MetricsForm({ saved, onSaved }: { saved: Metrics; onSaved: () => void }
         disabledReason={reason}
         onChange={(v) => setS({ ...s, push_enabled: v })}
       />
+      {/* CRSP412 (component 43, field-row): the address is a medium field, so it sits on its own line; side by
+          side with Push every the two boxes differed in width. */}
       {s.push_enabled ? (
-        <FieldGrid>
+        <Stack>
           <TextField
             label="Collector address"
             help="Start with http:// or https://, then the host and port."
@@ -197,7 +199,7 @@ function MetricsForm({ saved, onSaved }: { saved: Metrics; onSaved: () => void }
             max={3600}
             onChange={(v) => setS({ ...s, push_seconds: v })}
           />
-        </FieldGrid>
+        </Stack>
       ) : null}
       {saved.pushing && saved.last_push_at ? (
         <Message tone="done">The last push worked.</Message>
