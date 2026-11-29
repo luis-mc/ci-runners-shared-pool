@@ -12,7 +12,6 @@ import {
   FieldGrid,
   FileField,
   FormActions,
-  Loading,
   Message,
   NumberField,
   Page,
@@ -43,12 +42,13 @@ import {
   savedThemeName,
   type Column,
 } from '@crsp/ui';
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
+import { later } from '../lazy';
 import { TabForm, useTabPart } from './TabForm';
 import { SECTIONS, settingsPath } from './sections';
 import { AuditLogSettings, ConfigExportSettings } from './AuditLog';
@@ -61,8 +61,9 @@ import { NotificationsSettings } from './Notifications';
 import { PublicRepositoriesSettings } from './PublicRepositoriesSettings';
 import { NetworkSettings } from './ListenAddress';
 import { MetricsSettings } from './MetricsSettings';
-const UpdatesSettings = lazy(() =>
-  import('./UpdatesLifecycle').then((m) => ({ default: m.UpdatesSettings })),
+const UpdatesSettings = later(
+  () => import('./UpdatesLifecycle').then((m) => m.UpdatesSettings),
+  { loading: 'Loading the update status' },
 );
 import { WebhooksSettings } from './Webhooks';
 
@@ -192,9 +193,7 @@ export function NetworkingTab() {
 export function UpdatesTab() {
   return (
     <At id="updates">
-      <Suspense fallback={<Loading what="Loading the update status" />}>
-        <UpdatesSettings />
-      </Suspense>
+      <UpdatesSettings />
     </At>
   );
 }

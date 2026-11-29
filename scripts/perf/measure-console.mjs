@@ -109,6 +109,7 @@ const results = [];
 for (const route of routes) {
   const page = await ctx.newPage();
   const times = [];
+  const starts = []; // per open: [first API call start, last API call start], ms after the navigation began
   const calls = new Map();
   let cur = 0;
   page.on('requestfinished', async (req) => {
@@ -141,6 +142,17 @@ for (const route of routes) {
     await page.goto(base + route, { waitUntil: 'commit' });
     await page.waitForLoadState('domcontentloaded');
     times.push(await page.evaluate(settle));
+    starts.push(
+      await page.evaluate(() => {
+        const t = performance
+          .getEntriesByType('resource')
+          .filter(
+            (e) => e.name.includes('/api/') && !/\/(live|events|stream)\b/.test(e.name),
+          )
+          .map((e) => e.startTime);
+        return t.length ? [Math.min(...t), Math.max(...t)] : [-1, -1];
+      }),
+    );
   }
   await page.close();
   const apis = [...calls.entries()].map(([key, c]) => {
@@ -158,10 +170,18 @@ for (const route of routes) {
       status: c[0].status,
     };
   });
-  results.push({ route, cold: times[0], warm: times[1], warmAll: times.slice(1), apis });
+  results.push({
+    route,
+    cold: times[0],
+    warm: times[1],
+    warmAll: times.slice(1),
+    firstApi: starts[1]?.[0] ?? -1,
+    lastApi: starts[1]?.[1] ?? -1,
+    apis,
+  });
   const slow = apis.filter((a) => a.p95 > 200 || a.wireKb > 50);
   console.log(
-    `${route.padEnd(34)} cold ${String(Math.round(times[0])).padStart(6)} ms  warm ${String(Math.round(times[1])).padStart(6)} ms  calls ${apis.length}` +
+    `${route.padEnd(34)} cold ${String(Math.round(times[0])).padStart(6)} ms  warm ${String(Math.round(times[1])).padStart(6)} ms  api first ${String(Math.round(starts[1][0])).padStart(5)} last ${String(Math.round(starts[1][1])).padStart(5)} ms  calls ${apis.length}` +
       (slow.length
         ? '  SLOW: ' +
           slow
