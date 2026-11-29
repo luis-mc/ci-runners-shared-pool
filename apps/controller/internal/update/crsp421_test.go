@@ -124,6 +124,18 @@ func TestDrainRefusedIsARefusalAndCountsNoFailure(t *testing.T) {
 
 // ---- CRSP421: cancelling a drain ends the update that waits on it
 
+// signalDrainer tells a test when the drain is cancelled, so it waits on a signal, not a sleep.
+type signalDrainer struct {
+	*fakeDrainer
+	cancelled chan struct{}
+}
+
+func (d *signalDrainer) CancelDrain(ctx context.Context, actor string) error {
+	err := d.fakeDrainer.CancelDrain(ctx, actor)
+	d.cancelled <- struct{}{}
+	return err
+}
+
 type openDrainer struct {
 	*fakeDrainer
 	open atomic.Bool
@@ -202,6 +214,8 @@ func TestReconcileEndsAWaitWhoseDrainIsGone(t *testing.T) {
 func TestOnIdleWithAJobKeepsTheTimer(t *testing.T) {
 	h := newHarness(t, "windows", true, true)
 	h.m.o.AutoDrainLimit = 50 * time.Millisecond
+	cd := &signalDrainer{fakeDrainer: h.d, cancelled: make(chan struct{}, 1)}
+	h.m.o.Drainer = cd
 	h.d.jobs = []Job{{Repository: "o/r", RunID: 1, Job: "build"}}
 	ctx := context.Background()
 	if _, err := h.m.Apply(ctx, KindUpdate, true, "auto-update"); err != nil {
@@ -210,7 +224,11 @@ func TestOnIdleWithAJobKeepsTheTimer(t *testing.T) {
 	if err := h.m.OnIdle(ctx, KindUpdate); !errors.Is(err, ErrNotIdle) {
 		t.Fatalf("want ErrNotIdle, got %v", err)
 	}
-	time.Sleep(200 * time.Millisecond)
+	select {
+	case <-cd.cancelled:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the limit timer never ended the wait")
+	}
 	st := h.m.Status(ctx)
 	if st.State != StateIdle || !strings.Contains(st.Error, "did not end within") {
 		t.Fatalf("the limit timer must still end the wait: %s %q", st.State, st.Error)
