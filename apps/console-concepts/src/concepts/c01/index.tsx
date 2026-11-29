@@ -959,7 +959,7 @@ export default function TonalLedger(props: ConceptProps) {
   const needs = data.needsYou.length;
   const running = data.jobs.filter((j) => j.state === 'running').length;
   return (
-    <div className="c01">
+    <div className="c01-frame">
       <aside className="c01-menu">
         <Link className="c01-brand" to={href('overview')}>
           <span className="c01-brand__mark" aria-hidden="true">
