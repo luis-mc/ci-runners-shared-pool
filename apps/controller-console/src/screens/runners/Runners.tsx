@@ -144,7 +144,11 @@ export function RunnersList() {
   const session = useSession();
   const now = useNow();
   const v = useVersion('runners');
-  const { result, reload } = useLoad((signal) => unwrap(client.GET('/api/v1/runners', { signal })), [], [v]);
+  const { result, reload } = useLoad(
+    (signal) => unwrap(client.GET('/api/v1/runners', { signal })),
+    [],
+    [v],
+  );
   // A runner on its way out (draining, removing) is read again every few seconds, so the row goes
   // without a reload even when the live stream is quiet (OPS19).
   const leaving =

@@ -108,7 +108,11 @@ function ImagesTab({ nameOf }: { nameOf: (id: string) => string }) {
   const client = useClient();
   const navigate = useNavigate();
   const v = useVersion('images');
-  const { result, reload } = useLoad((signal) => unwrap(client.GET('/api/v1/images', { signal })), [], [v]);
+  const { result, reload } = useLoad(
+    (signal) => unwrap(client.GET('/api/v1/images', { signal })),
+    [],
+    [v],
+  );
   return (
     <Load result={result} what="images" reload={reload}>
       {(data) =>
@@ -164,7 +168,11 @@ function CachesTab({ nameOf }: { nameOf: (id: string) => string }) {
   const client = useClient();
   const live = useLiveStore();
   const v = useVersion('caches');
-  const { result, reload } = useLoad((signal) => unwrap(client.GET('/api/v1/caches', { signal })), [], [v]);
+  const { result, reload } = useLoad(
+    (signal) => unwrap(client.GET('/api/v1/caches', { signal })),
+    [],
+    [v],
+  );
   const items = result.state === 'ready' ? result.data.items : undefined;
   const anyWiping = items?.some((c) => c.state === 'wiping') ?? false;
   const [q, setQ] = useState('');

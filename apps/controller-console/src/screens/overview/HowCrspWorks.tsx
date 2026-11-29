@@ -34,7 +34,11 @@ export function HowCrspWorks() {
   const client = useClient();
   const machines = useMachines();
   const rv = useVersion('runners');
-  const runners = useLoad((signal) => unwrap(client.GET('/api/v1/runners', { signal })), [], [rv]);
+  const runners = useLoad(
+    (signal) => unwrap(client.GET('/api/v1/runners', { signal })),
+    [],
+    [rv],
+  );
   const repos = useLoad(() => allRepositories(client, { pool: 'on' }), []);
   const [dismissed, setDismissed] = useState(wasDismissed);
   // Nothing shows while the three counts are still loading: a set-up pool never sees it flash.

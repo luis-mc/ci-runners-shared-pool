@@ -121,7 +121,9 @@ describe('useLoad bursts and aborts (CRSP440)', () => {
     expect(calls.length).toBeGreaterThanOrEqual(2);
     // Two requests are never closer than the gap.
     for (let i = 1; i < calls.length; i++) {
-      expect((calls[i]?.at ?? 0) - (calls[i - 1]?.at ?? 0)).toBeGreaterThanOrEqual(REFRESH_GAP_MS);
+      expect((calls[i]?.at ?? 0) - (calls[i - 1]?.at ?? 0)).toBeGreaterThanOrEqual(
+        REFRESH_GAP_MS,
+      );
     }
   });
 

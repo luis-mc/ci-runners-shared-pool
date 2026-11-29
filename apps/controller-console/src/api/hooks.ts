@@ -39,7 +39,10 @@ export function useLoad<T>(
   const seen = useRef<readonly unknown[]>(refreshOn);
   const schedule = () => {
     if (timer.current !== undefined) return;
-    const wait = Math.max(REFRESH_WAIT_MS, startedAt.current + (options.gapMs ?? REFRESH_GAP_MS) - Date.now());
+    const wait = Math.max(
+      REFRESH_WAIT_MS,
+      startedAt.current + (options.gapMs ?? REFRESH_GAP_MS) - Date.now(),
+    );
     timer.current = setTimeout(() => {
       timer.current = undefined;
       setTick((t) => t + 1);
