@@ -80,6 +80,25 @@ export function spinKey(
   }
 }
 
+/**
+ * Typing into one segment: the digits of "HH" or "MM". A first digit that cannot start a valid pair
+ * (3 to 9 for hours) is the whole number and is done; otherwise the second digit completes it; a pair
+ * above `max` starts over with the new digit, so a number out of bounds is never produced.
+ */
+export function typeDigit(
+  buffer: string,
+  digit: string,
+  max: number,
+): { value: number; buffer: string; done: boolean } {
+  if (buffer.length === 1) {
+    const pair = Number(buffer + digit);
+    if (pair <= max) return { value: pair, buffer: '', done: true };
+  }
+  const d = Number(digit);
+  if (d * 10 > max) return { value: d, buffer: '', done: true };
+  return { value: d, buffer: digit, done: false };
+}
+
 function snap(n: number, step: number, top: number): number {
   return Math.min(top, Math.round(n / step) * step);
 }

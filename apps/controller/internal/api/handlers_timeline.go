@@ -74,7 +74,7 @@ func (s *server) GetTimeline(ctx context.Context, req gen.GetTimelineRequestObje
 // window is hours long, ends at the "before" mark or now, and never reaches past the 24-hour horizon. Other readers
 // are read the long way: every done job of 48 hours, a page at a time.
 func (s *server) finishedJobs(ctx context.Context, in timelineInput) (jobs []jobsdata.Job, older bool, err error) {
-	if tr, ok := s.opts.JobsData.(jobsdata.TimelineReader); ok {
+	if tr, ok := jobsdata.As[jobsdata.TimelineReader](s.opts.JobsData); ok {
 		floor := in.Now.Add(-timelineHorizon)
 		upper := in.Now
 		if in.Before != nil && in.Before.Before(upper) {

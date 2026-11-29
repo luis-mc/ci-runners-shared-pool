@@ -1,8 +1,10 @@
 package jobsdata
 
 import (
+	"context"
 	"reflect"
 	"testing"
+	"time"
 )
 
 func TestSplitName(t *testing.T) {
@@ -38,5 +40,37 @@ func TestTaskFromBranch(t *testing.T) {
 		if got := TaskFromBranch(in); got != want {
 			t.Errorf("TaskFromBranch(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+type wrapStore struct{ Store }
+
+func (w wrapStore) Unwrap() Store { return w.Store }
+
+type timelineOnly struct{ Store }
+
+func (timelineOnly) FinishedBetween(context.Context, time.Time, time.Time, int) ([]Job, error) {
+	return nil, nil
+}
+func (timelineOnly) AnyFinishedBetween(context.Context, time.Time, time.Time, string) (bool, error) {
+	return false, nil
+}
+
+// CRSP410: a wrapper that embeds the Store interface hides the optional readers of the store under it; As finds them.
+func TestAsFindsOptionalReadersThroughWrappers(t *testing.T) {
+	inner := timelineOnly{}
+	if _, ok := any(wrapStore{inner}).(TimelineReader); ok {
+		t.Fatal("the wrapper alone is not a TimelineReader: that is the bug As works around")
+	}
+	for name, s := range map[string]Store{"direct": inner, "wrapped": wrapStore{inner}, "wrapped twice": wrapStore{wrapStore{inner}}} {
+		if _, ok := As[TimelineReader](s); !ok {
+			t.Errorf("%s: As did not find the TimelineReader", name)
+		}
+	}
+	if _, ok := As[BatchReader](wrapStore{inner}); ok {
+		t.Error("As found a BatchReader that no store in the chain has")
+	}
+	if _, ok := As[TimelineReader](nil); ok {
+		t.Error("As found a reader on a nil store")
 	}
 }

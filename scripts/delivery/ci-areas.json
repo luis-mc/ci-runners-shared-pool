@@ -30,7 +30,7 @@
       "jobs": ["test-os", "go_win_lint", "build"]
     },
     "web": {
-      "paths": ["apps/controller-console/**", "packages/**", "scripts/design/**"],
+      "paths": ["apps/controller-console/**", "packages/**", "scripts/design/**", "scripts/perf/**"],
       "jobs": ["types", "web-tests", "build", "image", "e2e-shards"]
     },
     "site": {

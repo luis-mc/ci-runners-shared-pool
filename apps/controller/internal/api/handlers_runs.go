@@ -166,7 +166,7 @@ func (s *server) openRunEtas(ctx context.Context, fc *forecaster, rows []jobsdat
 		return out, nil
 	}
 	var details []jobsdata.RunDetail
-	if br, ok := s.opts.JobsData.(jobsdata.BatchReader); ok {
+	if br, ok := jobsdata.As[jobsdata.BatchReader](s.opts.JobsData); ok {
 		var err error
 		if details, err = br.RunsWithJobs(ctx, open); err != nil {
 			return nil, err

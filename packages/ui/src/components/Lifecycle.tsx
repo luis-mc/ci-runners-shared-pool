@@ -10,7 +10,7 @@ import { Dialog } from './Dialog';
 import { TimePicker } from '../pickers/TimePicker';
 import { ChoiceField } from './Fields';
 import { Facts } from './Card';
-import { Stack, Strong, Text } from './layout';
+import { Cluster, Stack, Strong, Text } from './layout';
 import { Message } from './Message';
 import { Pane } from './Pane';
 import { Progress } from './Progress';
@@ -301,33 +301,39 @@ export function updateStateLine(
   }
 }
 
-/** One end of the update window: Any time, or a time from the time picker with a way back to Any time (UX-56). */
+/** One end of the update window, one line: the name, the time in the time picker (or Any time), and the way to switch (UX-56). */
 function WindowEnd(p: {
   label: string;
   value: string;
   locked: boolean;
   onChange: (value: string) => void;
 }) {
-  if (p.value === '' || p.locked)
+  const none = p.value === '';
+  if (p.locked)
     return (
-      <Stack gap="tight">
-        <Text>
-          <Strong>{p.label}</Strong> {p.value === '' ? lw('policy.window_none') : p.value}
-        </Text>
-        {p.locked ? null : (
-          <Button onPress={() => p.onChange('00:00')}>
-            {lw('policy.window_choose', { name: p.label })}
-          </Button>
-        )}
-      </Stack>
+      <Text>
+        <Strong>{p.label}</Strong> {none ? lw('policy.window_none') : p.value}
+      </Text>
     );
   return (
-    <Stack gap="tight">
-      <TimePicker label={p.label} value={p.value} onChange={p.onChange} units="hm" />
-      <Button onPress={() => p.onChange('')}>
-        {lw('policy.window_clear', { name: p.label })}
-      </Button>
-    </Stack>
+    <Cluster>
+      <TimePicker
+        label={p.label}
+        value={none ? null : p.value}
+        unset={lw('policy.window_none')}
+        onChange={p.onChange}
+        units="hm"
+      />
+      {none ? (
+        <Button onPress={() => p.onChange('00:00')}>
+          {lw('policy.window_choose', { name: p.label })}
+        </Button>
+      ) : (
+        <Button onPress={() => p.onChange('')}>
+          {lw('policy.window_clear', { name: p.label })}
+        </Button>
+      )}
+    </Cluster>
   );
 }
 
