@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "test-os",
+  "key": "aa8a0c2b753b301daa31071f7a9fd309c62b97d2fbcadc552dddf0ee2cdafd00",
+  "state": "success",
+  "sha": "9ab10ea5dc6b76c9d0ba5d62e0ac5abc30c780c6",
+  "branch": "dependabot/github_actions/actions/setup-go-7.1.0",
+  "seconds": 0.0,
+  "at": "2026-11-29T18:39:48Z"
+}
