@@ -1,6 +1,6 @@
 // Components 64 and 66 (LOOK44, LOOK47): the Help page parts. Job path: the parts a job passes through, in order.
-// Term help: the ? next to a word that opens a short answer and a link to the same card on the Help page. Pages pass
-// data only (UX-2, UX-54).
+// Term help: the word itself (dotted underline) opens a short answer and a link to the same card on the Help page.
+// There is no separate ? box (UX-93). Pages pass data only (UX-2, UX-54).
 import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from './Card';
@@ -99,20 +99,24 @@ export function JobPath({
 export const TERM_HELP_WORDS = { more: 'More about this in Help' } as const;
 
 /**
- * Component 66. A ? button beside a term. It opens a short answer in a popover (a bottom sheet on a phone) with a
- * link to the same card on the Help page. Escape and a press outside close it (LOOK30).
+ * Component 66 (UX-93). The term itself is the trigger: the word is a button drawn as text with a dotted underline.
+ * It opens a short answer in a popover (a bottom sheet on a phone) with a link to the same card on the Help page.
+ * A press, Enter and Space open it; hover shows a short tip. Escape and a press outside close it (LOOK30).
  */
 export function TermHelp({
   term,
   answer,
   to,
+  children,
 }: {
-  /** The word it explains: Slots. The button is named `What does Slots mean?`. */
+  /** The word it explains: Slots. The popover is titled with it. */
   term: string;
   /** One or two short sentences. */
   answer: ReactNode;
   /** The Help card of the term: `/help#q-slot`. */
   to: string;
+  /** The words shown as the trigger when the page says the term in other words (`Slots in use`). Default: `term`. */
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -124,12 +128,12 @@ export function TermHelp({
         type="button"
         className="ds-termhelp__button"
         data-term-help
-        aria-label={`What does ${term} mean?`}
+        title={`What does ${term} mean?`}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((o) => !o)}
       >
-        <span aria-hidden="true">?</span>
+        {children ?? term}
       </button>
       {open ? (
         <div

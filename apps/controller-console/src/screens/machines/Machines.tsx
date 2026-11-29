@@ -476,12 +476,12 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
             {
               name: 'Slots in use',
               value: `${m.slots_used} of ${m.settings.job_slots}`,
-              help: <HelpTerm term="slot" />,
+              help: <HelpTerm term="slot" label="Slots in use" />,
             },
             {
               name: 'Load budget',
               value: `memory ${formatPercent(m.settings.budget_memory_pct)}, CPU ${formatPercent(m.settings.budget_cpu_pct)}`,
-              help: <HelpTerm term="budget" />,
+              help: <HelpTerm term="budget" label="Load budget" />,
             },
             ...(f?.cpu_model
               ? [{ name: 'CPU', value: `${f.cpu_model}, ${f.cores ?? '?'} cores` }]

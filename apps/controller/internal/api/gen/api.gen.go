@@ -4672,6 +4672,30 @@ func (e UpdatePolicyRequestPolicy) Valid() bool {
 	}
 }
 
+// Defines values for UpdateProgressStage.
+const (
+	UpdateProgressStageDownloading    UpdateProgressStage = "downloading"
+	UpdateProgressStageInstalling     UpdateProgressStage = "installing"
+	UpdateProgressStageRestarting     UpdateProgressStage = "restarting"
+	UpdateProgressStageWaitingForJobs UpdateProgressStage = "waiting_for_jobs"
+)
+
+// Valid indicates whether the value is a known member of the UpdateProgressStage enum.
+func (e UpdateProgressStage) Valid() bool {
+	switch e {
+	case UpdateProgressStageDownloading:
+		return true
+	case UpdateProgressStageInstalling:
+		return true
+	case UpdateProgressStageRestarting:
+		return true
+	case UpdateProgressStageWaitingForJobs:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateStageFailedAt.
 const (
 	UpdateStageFailedAtDownloading      UpdateStageFailedAt = "downloading"
@@ -7799,10 +7823,13 @@ type LifecycleStatus struct {
 	NextCheckAt *time.Time `json:"next_check_at"`
 
 	// Notes The owner-facing note of the version on offer, signed in the update manifest. Absent when the release has none.
-	Notes    *string               `json:"notes,omitempty"`
-	Policy   LifecycleStatusPolicy `json:"policy"`
-	Required bool                  `json:"required"`
-	State    LifecycleStatusState  `json:"state"`
+	Notes  *string               `json:"notes,omitempty"`
+	Policy LifecycleStatusPolicy `json:"policy"`
+
+	// Progress The update that runs now, as the update engine sees it (CRSP409): its true stage, the version it goes from and to, and what it waits on. Absent when no update runs. While it is present, state follows the engine: waiting while the drain waits, downloading while it downloads.
+	Progress *UpdateProgress      `json:"progress,omitempty"`
+	Required bool                 `json:"required"`
+	State    LifecycleStatusState `json:"state"`
 
 	// Updated The note of the release this machine now runs, kept until the next update. Absent when that release had none.
 	Updated *struct {
@@ -10898,6 +10925,30 @@ type UpdatePolicyRequest struct {
 // UpdatePolicyRequestPolicy defines model for UpdatePolicyRequest.Policy.
 type UpdatePolicyRequestPolicy string
 
+// UpdateProgress The update that runs now, as the update engine sees it (CRSP409): its true stage, the version it goes from and to, and what it waits on. Absent when no update runs. While it is present, state follows the engine: waiting while the drain waits, downloading while it downloads.
+type UpdateProgress struct {
+	// Cancellable Cancel still works (while it waits or downloads); POST /api/v1/update/cancel.
+	Cancellable bool   `json:"cancellable"`
+	From        string `json:"from"`
+
+	// Jobs waiting_for_jobs only, the running jobs it waits for.
+	Jobs int `json:"jobs"`
+
+	// NoAnswerSince waiting_for_jobs only. The machine has not answered the drain since then; crsp asks again every 30 seconds.
+	NoAnswerSince *time.Time `json:"no_answer_since,omitempty"`
+
+	// Percent downloading only, when the size is known.
+	Percent *int `json:"percent,omitempty"`
+
+	// Since When this stage began.
+	Since time.Time           `json:"since"`
+	Stage UpdateProgressStage `json:"stage"`
+	To    string              `json:"to"`
+}
+
+// UpdateProgressStage defines model for UpdateProgress.Stage.
+type UpdateProgressStage string
+
 // UpdateStage The live stage of the last or running update (TRAY4). It is kept in a file, so it survives the service restart.
 type UpdateStage struct {
 	At time.Time `json:"at"`
@@ -10947,7 +10998,10 @@ type UpdateStatus struct {
 
 	// LatestVersion The newest stable release found; absent before the first look.
 	LatestVersion *string `json:"latest_version,omitempty"`
-	ReleaseUrl    *string `json:"release_url,omitempty"`
+
+	// NoAnswerSince waiting_for_jobs only. The machine has not answered the drain since then; crsp asks again every 30 seconds (CRSP409).
+	NoAnswerSince *time.Time `json:"no_answer_since,omitempty"`
+	ReleaseUrl    *string    `json:"release_url,omitempty"`
 
 	// RunningJobs Jobs running on this machine that the drain waits for.
 	RunningJobs []UpdateJob `json:"running_jobs"`
@@ -12776,6 +12830,9 @@ type ServerInterface interface {
 	// ApplyUpdate Update to the newest stable release after a drain
 	// (POST /api/v1/update/apply)
 	ApplyUpdate(w http.ResponseWriter, r *http.Request, params ApplyUpdateParams)
+	// CancelUpdate Cancel the update while it waits for jobs or downloads
+	// (POST /api/v1/update/cancel)
+	CancelUpdate(w http.ResponseWriter, r *http.Request)
 	// CheckForUpdate Look for a newer stable release now
 	// (POST /api/v1/update/check)
 	CheckForUpdate(w http.ResponseWriter, r *http.Request)
@@ -20035,6 +20092,20 @@ func (siw *ServerInterfaceWrapper) ApplyUpdate(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// CancelUpdate operation middleware
+func (siw *ServerInterfaceWrapper) CancelUpdate(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CancelUpdate(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CheckForUpdate operation middleware
 func (siw *ServerInterfaceWrapper) CheckForUpdate(w http.ResponseWriter, r *http.Request) {
 
@@ -20825,6 +20896,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/update", wrapper.GetUpdateStatus)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/update/check", wrapper.CheckForUpdate)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/update/apply", wrapper.ApplyUpdate)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/update/cancel", wrapper.CancelUpdate)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/update/status", wrapper.GetLifecycleStatus)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/update/policy", wrapper.SetUpdatePolicy)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/update/install", wrapper.InstallUpdate)
@@ -30580,6 +30652,44 @@ func (response ApplyUpdatedefaultJSONResponse) VisitApplyUpdateResponse(w http.R
 	return err
 }
 
+type CancelUpdateRequestObject struct {
+}
+
+type CancelUpdateResponseObject interface {
+	VisitCancelUpdateResponse(w http.ResponseWriter) error
+}
+
+type CancelUpdate200JSONResponse UpdateStatus
+
+func (response CancelUpdate200JSONResponse) VisitCancelUpdateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CancelUpdatedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response CancelUpdatedefaultJSONResponse) VisitCancelUpdateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CheckForUpdateRequestObject struct {
 }
 
@@ -31937,6 +32047,9 @@ type StrictServerInterface interface {
 	// ApplyUpdate Update to the newest stable release after a drain
 	// (POST /api/v1/update/apply)
 	ApplyUpdate(ctx context.Context, request ApplyUpdateRequestObject) (ApplyUpdateResponseObject, error)
+	// CancelUpdate Cancel the update while it waits for jobs or downloads
+	// (POST /api/v1/update/cancel)
+	CancelUpdate(ctx context.Context, request CancelUpdateRequestObject) (CancelUpdateResponseObject, error)
 	// CheckForUpdate Look for a newer stable release now
 	// (POST /api/v1/update/check)
 	CheckForUpdate(ctx context.Context, request CheckForUpdateRequestObject) (CheckForUpdateResponseObject, error)
@@ -38626,6 +38739,30 @@ func (sh *strictHandler) ApplyUpdate(w http.ResponseWriter, r *http.Request, par
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ApplyUpdateResponseObject); ok {
 		if err := validResponse.VisitApplyUpdateResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CancelUpdate operation middleware
+func (sh *strictHandler) CancelUpdate(w http.ResponseWriter, r *http.Request) {
+	var request CancelUpdateRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CancelUpdate(ctx, request.(CancelUpdateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CancelUpdate")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CancelUpdateResponseObject); ok {
+		if err := validResponse.VisitCancelUpdateResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

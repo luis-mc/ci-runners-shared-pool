@@ -107,6 +107,16 @@ func (d machineDrainer) CancelDrain(ctx context.Context, actor string) error {
 	return err
 }
 
+// NoAnswerSince implements update.DrainWatcher: the open change of this
+// machine says since when the machine has not answered its drain (CRSP409).
+func (d machineDrainer) NoAnswerSince(ctx context.Context) time.Time {
+	v, err := d.local(ctx)
+	if err != nil || v.PendingChange == nil {
+		return time.Time{}
+	}
+	return v.PendingChange.Detail.NoAnswerSince
+}
+
 func (d machineDrainer) DrainTimeoutMinutes(ctx context.Context) int {
 	if v, err := d.local(ctx); err == nil {
 		return v.Settings.DrainTimeoutMinutes

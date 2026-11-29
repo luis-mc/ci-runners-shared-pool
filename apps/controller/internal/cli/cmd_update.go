@@ -57,6 +57,21 @@ func cmdUpdate() *command {
 							return r.JSON202, r.StatusCode(), r.Body, nil
 						})
 				}},
+			{name: "cancel", summary: "cancel an update that waits for jobs or downloads; no job is stopped",
+				run: func(c *call, _ []string) error {
+					s, err := c.open()
+					if err != nil {
+						return err
+					}
+					r, err := s.client.CancelUpdateWithResponse(c.env.Context)
+					if err != nil {
+						return s.transport(err)
+					}
+					if err := apiError(r.StatusCode(), r.Body); err != nil {
+						return err
+					}
+					return c.printUpdate(r.JSON200)
+				}},
 			{name: "auto", summary: "turn automatic updates on or off", args: "on|off",
 				run: func(c *call, args []string) error {
 					if len(args) != 1 || (args[0] != "on" && args[0] != "off") {

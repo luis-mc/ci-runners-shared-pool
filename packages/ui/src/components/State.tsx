@@ -3,6 +3,7 @@
 // (so a failed or empty page keeps its h1, UX-17) and the next action appears in the state only, never also in the
 // header (UX-64). The page passes its action to the state, not to the header.
 import type { ReactNode } from 'react';
+import { HScroll } from './HScroll';
 import { PageHeader } from './layout';
 import { Progress } from './Progress';
 
@@ -80,7 +81,9 @@ export function Failed({
         {details ? (
           <details className="ds-details">
             <summary>Details</summary>
-            <pre className="ds-pre">{details}</pre>
+            <HScroll label="Details">
+              <pre className="ds-pre">{details}</pre>
+            </HScroll>
           </details>
         ) : null}
         {action ?? null}

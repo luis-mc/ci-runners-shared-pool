@@ -155,17 +155,14 @@ export function LevelBar({
   text: string;
   /** Segments in the Cool Terminal themes (3 to 20, default 10, UX-91). */
   segments?: number | undefined;
-  /** A term-help button (component 66) beside the name. */
+  /** The name as a term help (component 66, UX-93): it takes the place of the plain name; the word is the trigger. */
   help?: ReactNode;
 }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   const { used, rest } = splitLevelText(text);
   return (
     <div className="ds-level" style={{ '--ds-pct': Math.round(pct) } as CSSProperties}>
-      <span className="ds-level__name">
-        {label}
-        {help}
-      </span>
+      <span className="ds-level__name">{help ?? label}</span>
       <div
         className="ds-level__bar"
         role="meter"

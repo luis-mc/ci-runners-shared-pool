@@ -273,7 +273,7 @@ func TestOpenPROnceAndOnlyForOwner(t *testing.T) {
 	if p, err := s.PatchFor(ctx, other); err != nil || p.Empty() || p.Diff() == "" {
 		t.Fatalf("doctor patch %v %v", p, err)
 	}
-	f.files = map[string][]byte{"x.yml": []byte("jobs:\n  a:\n    runs-on: ubuntu-latest\n")}
+	f.files = map[string][]byte{"x.yml": []byte("jobs:\n  a:\n    runs-on: [self-hosted, linux]\n")}
 	if res, err := s.OpenPR(ctx, routing.Repo{Installation: 3, Owner: "luis-mc", Name: "plain", DefaultBranch: "main"}); err != nil || !res.Empty || len(f.prs) != 1 {
 		t.Fatalf("nothing to change must open nothing: %+v %v", res, err)
 	}

@@ -14,6 +14,7 @@ import {
   updateStateLine,
   type AuditEvent,
   type BannerState,
+  type UpdateProgressView,
   type UpdateState,
 } from './Lifecycle';
 
@@ -95,6 +96,76 @@ describe('UpdatesCard progress and restart (CRSP364)', () => {
     );
     expect(screen.getAllByText('Restarting, back in a moment.')).toHaveLength(1);
     expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+});
+
+describe('UpdatesCard running update (CRSP409)', () => {
+  const base: UpdateProgressView = {
+    stage: 'waiting_for_jobs',
+    from: '0.1.32',
+    to: '0.1.34',
+    jobs: 0,
+    cancellable: true,
+  };
+  const card = (progress: UpdateProgressView, onCancel?: () => void) =>
+    wrap(
+      <UpdatesCard
+        policy="automatic_when_idle"
+        state="waiting_for_jobs"
+        current="0.1.32"
+        available="0.1.34"
+        progress={progress}
+        onCancel={onCancel}
+      />,
+    );
+  it('says it waits for jobs, from and to, with no bar and no Installing', () => {
+    card({ ...base, jobs: 2 });
+    expect(screen.getByText('Waiting for jobs to end')).toBeTruthy();
+    expect(screen.getByText('Updating 0.1.32 → 0.1.34')).toBeTruthy();
+    expect(
+      screen.getByText('Waiting for 2 running jobs to end. They are never stopped.'),
+    ).toBeTruthy();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByText('Installing')).toBeNull();
+  });
+  it('says since when the machine has not answered', () => {
+    card({ ...base, noAnswerSince: '28 Nov 21:38' });
+    expect(
+      screen.getByText(
+        'Waiting for the machine to answer since 28 Nov 21:38. crsp asks it again every 30 seconds.',
+      ),
+    ).toBeTruthy();
+  });
+  it('says one job and no job in words', () => {
+    card({ ...base, jobs: 1 });
+    expect(
+      screen.getByText('Waiting for 1 running job to end. It is never stopped.'),
+    ).toBeTruthy();
+    cleanup();
+    card(base);
+    expect(
+      screen.getByText('Nothing runs now. The update goes on in a moment.'),
+    ).toBeTruthy();
+  });
+  it('shows the download percent on the bar', () => {
+    card({ ...base, stage: 'downloading', percent: 40 });
+    expect(screen.getAllByText('Downloading 40%').length).toBeGreaterThan(0);
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('40');
+  });
+  it('says Installing and Restarting with no Cancel once it cannot stop', () => {
+    card({ ...base, stage: 'installing', cancellable: false }, () => undefined);
+    expect(screen.getAllByText('Installing').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Cancel the update' })).toBeNull();
+    cleanup();
+    card({ ...base, stage: 'restarting', cancellable: false }, () => undefined);
+    expect(screen.getByText('Restarting')).toBeTruthy();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+  it('cancels with Cancel the update', () => {
+    const onCancel = vi.fn();
+    card(base, onCancel);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel the update' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -196,3 +196,21 @@ func TestManifestNotesAreSignedAndOptional(t *testing.T) {
 		t.Fatalf("long note kept %d", len([]rune(m.Notes)))
 	}
 }
+
+// CRSP409: an install handed to the engine and cancelled before it ran goes back to review; the offer stays.
+func TestAbortBeforeInstallGoesBackToReview(t *testing.T) {
+	u, e, _, _ := fixture(t)
+	e.handed = true
+	u.Advance(601)
+	if u.State != "installing" {
+		t.Fatalf("state %s", u.State)
+	}
+	u.Abort()
+	if u.State != "review" || u.Offered == nil || u.Version == "1.1.0" {
+		t.Fatalf("after abort: %s offered=%v version=%s", u.State, u.Offered, u.Version)
+	}
+	u.Abort() // nothing runs: no change
+	if u.State != "review" {
+		t.Fatalf("second abort moved to %s", u.State)
+	}
+}

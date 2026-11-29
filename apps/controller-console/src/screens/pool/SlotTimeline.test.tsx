@@ -67,7 +67,7 @@ describe('toBars and toRows', () => {
     expect(opened).toEqual([7]);
     expect(toRows([row(1)])[0]).toEqual({
       key: 'm1:1',
-      label: 'build-1 slot 1',
+      label: 'slot 1',
       group: 'build-1',
     });
   });
@@ -90,7 +90,7 @@ describe('SlotTimeline on the machine page', () => {
         return page({ bars: [bar('a', { label: 'unit tests' })] });
       });
     renderApp(api, '/pool/machines/m1');
-    await screen.findAllByText('build-1 slot 1');
+    await screen.findAllByText('slot 1');
     expect(asked).toContain('m1');
   });
 });

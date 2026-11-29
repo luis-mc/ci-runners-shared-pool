@@ -354,6 +354,17 @@ func (u *Updater) Reeval() {
 	}
 }
 
+// Abort puts an install that has not run yet back to review: the update was
+// cancelled while it waited for jobs or downloaded. The offer stays (CRSP409).
+func (u *Updater) Abort() {
+	switch u.State {
+	case "downloading", "verifying", "installing":
+		if u.Offered != nil {
+			u.go_("review")
+		}
+	}
+}
+
 // Install starts an install by a click or by a remote owner (LC-25).
 func (u *Updater) Install(actor string, remote, click bool) {
 	switch u.State {

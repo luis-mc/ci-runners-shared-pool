@@ -66,6 +66,61 @@ describe('Settings > Updates (lifecycle)', () => {
     expect(screen.getByText('Needs you')).toBeTruthy();
   });
 
+  it('says the true stage of a running update, from and to, what it waits on, and cancels (CRSP409)', async () => {
+    const a = api(
+      status({
+        state: 'waiting',
+        current: '0.1.32',
+        available: '0.1.34',
+        waiting_for_jobs: true,
+        progress: {
+          stage: 'waiting_for_jobs',
+          from: '0.1.32',
+          to: '0.1.34',
+          since: '2026-11-28T21:38:42Z',
+          jobs: 0,
+          no_answer_since: '2026-11-28T21:38:42Z',
+          cancellable: true,
+        },
+      }),
+    ).on('POST', '/api/v1/update/cancel', {});
+    renderApp(a, '/settings/updates');
+    expect(await screen.findByText('Waiting for jobs to end')).toBeTruthy();
+    expect(screen.getByText('Updating 0.1.32 → 0.1.34')).toBeTruthy();
+    const line = screen.getByText(
+      /^Waiting for the machine to answer since .+\. crsp asks it again every 30 seconds\.$/,
+    );
+    expect(line.textContent).not.toMatch(/T\d\d:\d\d|Z\./);
+    expect(screen.queryByText('Installing')).toBeNull();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel the update' }));
+    await waitFor(() => expect(a.count('POST', '/api/v1/update/cancel')).toBe(1));
+  });
+
+  it('shows the download percent while it downloads (CRSP409)', async () => {
+    renderApp(
+      api(
+        status({
+          state: 'downloading',
+          current: '0.1.32',
+          available: '0.1.34',
+          progress: {
+            stage: 'downloading',
+            from: '0.1.32',
+            to: '0.1.34',
+            since: '2026-11-28T21:38:42Z',
+            percent: 55,
+            jobs: 0,
+            cancellable: true,
+          },
+        }),
+      ),
+      '/settings/updates',
+    );
+    expect((await screen.findAllByText('Downloading 55%')).length).toBeGreaterThan(0);
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('55');
+  });
+
   it('saves the policy at once', async () => {
     const a = api();
     renderApp(a, '/settings/updates');

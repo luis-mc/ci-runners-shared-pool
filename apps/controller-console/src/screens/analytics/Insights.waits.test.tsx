@@ -134,9 +134,7 @@ describe('Insights, Waits and Runner timeline', () => {
       .on('GET', '/api/v1/timeline', timeline());
     renderApp(mock, '/analytics/insights');
     const pane = await screen.findByRole('region', { name: 'Runner timeline' });
-    expect(
-      (await within(pane).findAllByText('BuildTower slot 1')).length,
-    ).toBeGreaterThan(0);
+    expect((await within(pane).findAllByText('slot 1')).length).toBeGreaterThan(0);
     expect(within(pane).getAllByText(/reserved/i).length).toBeGreaterThan(0);
   });
 

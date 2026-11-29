@@ -19,7 +19,7 @@ import { useRefreshTick } from '../../api/machines';
 import { useLifecycle, type FleetItem, type UpdateStatusV2 } from '../../api/lifecycle';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
-import { cardFailure, fmtTime } from './lifecycleView';
+import { cardFailure, cardProgress, fmtTime } from './lifecycleView';
 
 const REFRESH_MS = 5_000;
 export const PRODUCT = 'crsp';
@@ -55,6 +55,10 @@ export function UpdatesSettings() {
     await api.check();
     status.reload();
   });
+  const cancel = useCommand(async () => {
+    await api.cancel();
+    status.reload();
+  });
   const install = useCommand(async (version: string, machineId?: string) => {
     await api.install(version, machineId);
     status.reload();
@@ -68,7 +72,7 @@ export function UpdatesSettings() {
 
   return (
     <Stack gap="section">
-      {[policy, check, install, remove].map((c, i) =>
+      {[policy, check, install, cancel, remove].map((c, i) =>
         c.error ? (
           <Message tone="problem" key={i}>
             {c.error}
@@ -94,6 +98,9 @@ export function UpdatesSettings() {
             nextCheck={fmtTime(s.next_check_at)}
             checking={check.busy}
             percent={s.percent}
+            progress={cardProgress(s)}
+            onCancel={() => void cancel.run()}
+            cancelling={cancel.busy}
             lastCheck={
               s.last_check
                 ? {

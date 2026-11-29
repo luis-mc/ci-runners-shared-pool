@@ -998,11 +998,16 @@ func TestWorkflowPerJob(t *testing.T) {
 	// CRSP402: CI_RUNS_ON-only workflows are routable; once patched they are routed.
 	const ciOnly = "jobs:\n  e2e:\n    runs-on: ${{ fromJSON(vars.CI_RUNS_ON) }}\n"
 	const ciDone = "jobs:\n  e2e:\n    runs-on: ${{ fromJSON(vars.CRSP_E2E || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON) }}\n"
+	// CRSP407: a hosted literal is a warning (it runs on GitHub-hosted, not crsp)
+	// until the pull request moves it; then it reads as routed.
+	const hosted = "jobs:\n  e2e:\n    runs-on: ubuntu-latest\n"
+	const hostedDone = "jobs:\n  e2e:\n    runs-on: ${{ fromJSON(vars.CRSP_E2E || vars.CRSP_RUNS_ON_LINUX) }}\n"
 	for _, tc := range []struct {
 		full, src string
 		sev       doctor.Severity
 		patch     bool
-	}{{"luis-mc/app", ciOnly, doctor.Info, false}, {"other/app", ciOnly, doctor.Info, true}, {"other/app", ciDone, doctor.OK, false},
+	}{{"luis-mc/app", hosted, doctor.Warn, false}, {"other/app", hosted, doctor.Warn, true}, {"other/app", hostedDone, doctor.OK, false},
+		{"luis-mc/app", ciOnly, doctor.Info, false}, {"other/app", ciOnly, doctor.Info, true}, {"other/app", ciDone, doctor.OK, false},
 		{"luis-mc/app", old, doctor.Info, false}, {"other/app", old, doctor.Info, true}, {"other/app", done, doctor.OK, false},
 		{"other/app", oldName, doctor.Info, true}, {"other/app", oldFallback, doctor.Info, true}} {
 		g := newGH()
@@ -1012,13 +1017,16 @@ func TestWorkflowPerJob(t *testing.T) {
 		if f.Severity != tc.sev || (f.Fix.Command != "") != tc.patch {
 			t.Fatalf("%s: %+v", tc.full, f)
 		}
-		if tc.patch && !strings.Contains(f.Fix.Command, "+    runs-on: ${{ fromJSON(vars.CRSP_E2E || vars.CRSP_RUNS_ON_LINUX || ") {
+		if tc.src == hosted && !strings.Contains(f.Title, "run on GitHub-hosted, not crsp") {
+			t.Fatalf("title %q", f.Title)
+		}
+		if tc.patch && tc.src != hosted && !strings.Contains(f.Fix.Command, "+    runs-on: ${{ fromJSON(vars.CRSP_E2E || vars.CRSP_RUNS_ON_LINUX || ") {
 			t.Fatalf("patch %q", f.Fix.Command)
 		}
 	}
 	// A repository with no routed job gives no finding.
 	g := newGH()
-	g.files["o/r"] = []github.WorkflowFile{{Path: ".github/workflows/ci.yml", Content: []byte("jobs:\n  a:\n    runs-on: ubuntu-latest\n")}}
+	g.files["o/r"] = []github.WorkflowFile{{Path: ".github/workflows/ci.yml", Content: []byte("jobs:\n  a:\n    runs-on: [self-hosted, linux]\n")}}
 	env := doctor.Env{GitHub: g, Fleet: &fleet{repos: []doctor.Repository{repo(1, "o/r", nil)}}}
 	if fs := run(t, env, "workflow.perjob"); len(fs) != 0 {
 		t.Fatalf("%+v", fs)

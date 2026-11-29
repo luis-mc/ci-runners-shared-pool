@@ -196,12 +196,12 @@ func (l *Link) Session(ctx context.Context, stream *connect.BidiStream[agentv1.S
 		return err
 	}
 	// A change that was waiting when the link dropped drains again (R5.31).
-	if c, open, _ := svc.o.Repo.OpenChange(ctx, m.ID); open {
+	if c, open, _ := svc.o.Repo.OpenChange(ctx, m.ID); open && (c.State == ChangeWaiting || c.State == ChangeNeedsYou) {
 		mins := int(time.Until(c.Deadline).Minutes())
 		if mins < 1 {
 			mins = 1
 		}
-		svc.sendDrain(c, mins)
+		_ = svc.sendDrain(c, mins)
 	}
 
 	// One writer: stream.Send is never called from two goroutines.

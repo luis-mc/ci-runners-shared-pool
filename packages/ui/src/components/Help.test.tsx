@@ -2,7 +2,9 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Facts } from './Card';
 import { HelpQuestionCard, JobPath, TermHelp } from './Help';
+import { LevelBar } from './Progress';
 import { PictureBudget, PictureSlots } from './HelpPictures';
 
 afterEach(cleanup);
@@ -37,21 +39,64 @@ describe('JobPath', () => {
   });
 });
 
-describe('TermHelp', () => {
-  it('opens and closes the answer and links to Help', () => {
+describe('TermHelp (UX-93)', () => {
+  it('is the word itself, with no ? box, and opens and closes the answer with a link to Help', () => {
     render(
       <MemoryRouter>
         <TermHelp term="Slots" answer="Room for one job." to="/help#q-slot" />
       </MemoryRouter>,
     );
-    const ask = screen.getByRole('button', { name: 'What does Slots mean?' });
+    const ask = screen.getByRole('button', { name: 'Slots' });
+    expect(ask.textContent).toBe('Slots');
     expect(ask.hasAttribute('data-term-help')).toBe(true);
+    expect(ask.getAttribute('title')).toBe('What does Slots mean?');
+    expect(screen.queryByText('?')).toBeNull();
+    expect(screen.queryByRole('button', { name: '?' })).toBeNull();
     fireEvent.click(ask);
+    expect(ask.getAttribute('aria-expanded')).toBe('true');
     expect(
       screen.getByRole('link', { name: 'More about this in Help' }).getAttribute('href'),
     ).toBe('/help#q-slot');
     fireEvent.click(ask);
     expect(screen.queryByRole('group', { name: 'Slots' })).toBeNull();
+  });
+
+  it('shows the page words as the trigger and still titles the answer with the term', () => {
+    render(
+      <MemoryRouter>
+        <TermHelp term="Slots" answer="Room for one job." to="/help#q-slot">
+          Slots in use
+        </TermHelp>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Slots in use' }));
+    expect(screen.getByRole('group', { name: 'Slots' })).toBeTruthy();
+  });
+
+  it('takes the place of the name in a level bar and a facts row', () => {
+    render(
+      <MemoryRouter>
+        <LevelBar
+          label="Slots"
+          help={<TermHelp term="Slots" answer="a" to="/help" />}
+          value={1}
+          max={4}
+          text="1 of 4"
+        />
+        <Facts
+          items={[
+            {
+              name: 'Load budget',
+              value: '85%',
+              help: <TermHelp term="Load budget" answer="b" to="/help" />,
+            },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    expect(screen.getAllByText('Slots').length).toBe(1);
+    expect(screen.getAllByText('Load budget').length).toBe(1);
   });
 });
 

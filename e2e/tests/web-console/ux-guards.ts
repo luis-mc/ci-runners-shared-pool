@@ -318,7 +318,12 @@ const MEASURES = {
       if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label'); if (l && visible(l)) box = l; }
       const r = box.getBoundingClientRect();
       if (r.width <= 2 && r.height <= 2) continue; // a skip link or a hidden control
-      if (r.width < 43.5 || r.height < 43.5) bad.push(label(e) + ' is ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' px');
+      let w = r.width, h = r.height;
+      if (e.matches('.ds-termhelp__button')) { // UX-93: the word is small, its hit area is the ::after box
+        const cs = getComputedStyle(e, '::after');
+        w = Math.max(w, parseFloat(cs.width) || 0); h = Math.max(h, parseFloat(cs.height) || 0);
+      }
+      if (w < 43.5 || h < 43.5) bad.push(label(e) + ' is ' + Math.round(w) + 'x' + Math.round(h) + ' px');
     }
     return bad;`,
   /** UX-4: one primary button on the screen (a screen that offers an action has exactly one). The tabs and
@@ -356,14 +361,15 @@ const MEASURES = {
       }
     }
     return bad;`,
-  /** UX-49 (LOOK29): nothing shows a horizontal scroll bar: the page does not overflow, and no box that scrolls (overflow auto or scroll) has more width than it shows. */
+  /** UX-49 (LOOK29), UX-97: nothing shows a horizontal scroll bar: the page does not overflow, and no box that scrolls (overflow auto or scroll) has more width than it shows, unless it is an HScroll area whose native bar is hidden (scrollbar-width none) and whose text track stands under it. */
   noScrollbar: `${VISIBLE}
     const bad = [];
     const de = document.documentElement;
     if (de.scrollWidth > de.clientWidth) bad.push('the page scrolls sideways (' + de.scrollWidth + ' px in ' + de.clientWidth + ' px)');
     for (const e of document.querySelectorAll('body *')) {
-      if (e.matches('input, textarea, select, option, svg, svg *, .ds-timeline__scroll') || !visible(e)) continue;
+      if (e.matches('input, textarea, select, option, svg, svg *') || !visible(e)) continue;
       const s = getComputedStyle(e);
+      if (e.matches('.ds-hscroll__box') && s.scrollbarWidth === 'none') continue;
       if ((s.overflowX === 'auto' || s.overflowX === 'scroll') && e.scrollWidth > e.clientWidth + 1) bad.push(label(e) + ' has a horizontal scroll bar (' + e.scrollWidth + ' px in ' + e.clientWidth + ' px)');
     }
     return bad;`,

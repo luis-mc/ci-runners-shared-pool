@@ -40,15 +40,16 @@ jobs:
 func TestMakePatchRewritesRoutedRunsOn(t *testing.T) {
 	files := map[string][]byte{".github/workflows/ci.yml": []byte(ciYML)}
 	p := routing.MakePatch(files)
-	if len(p.Files) != 1 || len(p.Files[0].Changes) != 3 {
+	if len(p.Files) != 1 || len(p.Files[0].Changes) != 4 {
 		t.Fatalf("patch %+v", p)
 	}
 	got := string(p.Files[0].New)
 	for _, want := range []string{
+		"runs-on: ${{ fromJSON(vars.CRSP_HOSTED || vars.CRSP_RUNS_ON_LINUX) }}",
 		"runs-on: ${{ fromJSON(vars.CRSP_UNIT || vars.CRSP_RUNS_ON_LINUX || '\"ubuntu-latest\"') }}",
 		"runs-on: ${{ fromJSON(vars.CRSP_E2E || vars.CRSP_RUNS_ON_LINUX_LARGE || '[\"self-hosted\",\"Linux\"]') }}  # big one",
 		"runs-on: ${{ fromJSON(vars.CRSP_WIN || vars.CRSP_RUNS_ON_WINDOWS || '\"windows-latest\"') }}",
-		"runs-on: ubuntu-latest", "runs-on: [self-hosted, Linux]", "vars.CRSP_DONE || vars.CRSP_RUNS_ON_LINUX ||",
+		"runs-on: [self-hosted, Linux]", "vars.CRSP_DONE || vars.CRSP_RUNS_ON_LINUX ||",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in\n%s", want, got)
@@ -80,7 +81,7 @@ func TestPatchDiff(t *testing.T) {
 
 // R5.107: a file that does not parse, or has no routed job, gives no patch.
 func TestPatchIgnoresBrokenAndUnroutedFiles(t *testing.T) {
-	p := routing.MakePatch(map[string][]byte{"a.yml": []byte("jobs: [unterminated"), "b.yml": []byte("jobs:\n  x:\n    runs-on: ubuntu-latest\n")})
+	p := routing.MakePatch(map[string][]byte{"a.yml": []byte("jobs: [unterminated"), "b.yml": []byte("jobs:\n  x:\n    runs-on: [self-hosted, linux]\n")})
 	if !p.Empty() {
 		t.Fatalf("patch %+v", p)
 	}
@@ -187,7 +188,7 @@ func TestMakePatchMixedFileAndPerJobPresent(t *testing.T) {
       ${{ fromJSON(vars.CI_RUNS_ON) }}
 `
 	p := routing.MakePatch(map[string][]byte{"w.yml": []byte(wf)})
-	if len(p.Files) != 1 || len(p.Files[0].Changes) != 2 {
+	if len(p.Files) != 1 || len(p.Files[0].Changes) != 3 {
 		t.Fatalf("patch %+v", p)
 	}
 	if len(p.Skipped) != 1 || !strings.HasSuffix(p.Skipped[0], ": f") {

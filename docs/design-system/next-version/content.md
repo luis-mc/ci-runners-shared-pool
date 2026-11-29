@@ -928,12 +928,26 @@ The fixed words of the slot timeline (component 77, LOOK58). Every other word co
 | running, waiting for a runner, waiting for room, reserved, forecast, no runner fits, timer ran out, done, failed | The nine states: each with its glyph in the legend, on the bars and in the table. |
 | States | Name of the legend list. |
 | now {time} | The label of the now line on the axis. |
-| Back to now | Button shown when the chart is scrolled away from now; pins it again. |
+| ● Auto | The Auto button while the chart follows now (pressed). |
+| ○ Auto — paused at {time} | The Auto button after the reader scrolled; {time} is the end of what is shown. Pressing it follows now again. |
+| {time}–{time} of {n} h | The range of the chart that shows, after the track. |
 | Loading older jobs | Note while older jobs load. |
 | Showing the last 24 hours | Note when no older jobs exist. |
-| Left and Right arrows scroll. Home goes to now. End goes to the end of the forecast. | The key hint under the chart (read with the chart). |
+| Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast. | The key hint under the chart (read with the chart). |
 | Slot, Job, State, Start, End or forecast | Table heads under *Show as table*. |
 | now, about {time}, about {time} to {time} | The End or forecast cell of a running job and of a forecast. |
+
+## Scroller words
+
+The fixed words of the horizontal scroller (component 93, UX-97). The range text comes in through props.
+
+| Word | Where |
+|---|---|
+| Scroll left, Scroll right | The names of the arrows `◂` and `▸`. |
+| Scroll position: {area} | The name of the track for a screen reader. |
+| Code, Table, Diagram | The names of the scroll areas of running text. |
+| Command log lines | The name of the terminal body's scroll area. |
+| slot 1 | A slot row of the slot timeline, under the machine's heading (UX-99). |
 
 ## Ordered list words
 
@@ -1547,8 +1561,8 @@ The words of the Help page and of the ? beside a term (LOOK44, owner pick I of 2
 | Runner type | Persistent keeps its tools and caches. Ephemeral is fresh for every job. |
 | Run elsewhere | Another runner runs the job, not your pool, for example a GitHub-hosted runner. |
 | No machine yet. Add a machine to see its slots. / ... its load budget. | The card when the pool has no machine. |
-| What does {term} mean? | Name of the ? button. {term} is Slots, Load budget, Queue, Runner type or Run elsewhere. |
-| More about this in Help | The link in the ? answer. |
+| What does {term} mean? | The hover tip of a term that explains itself (UX-93). {term} is Slots, Load budget, Queue, Runner type or Run elsewhere. The term itself is the trigger; there is no ? button. |
+| More about this in Help | The link in the answer of a term. |
 | Open ... | The link at the foot of each question card: Open Setup > Pool setup, Open Pool > Jobs, Open Pool > Overview, Open Analytics > Run elsewhere, Open Pool > Queue Analysis, Open Setup > Size and backends, Open Pool > Live, Open Doctor, Open Analytics > Suggestions. |
 | Load budget | Fact row on the machine page: `memory {n}%, CPU {m}%`. |
 
@@ -2168,6 +2182,14 @@ Where an update shows (CRSP364, CRSP368). The progress lives only in the Updates
 | Last checked {time}, by {who} (manual). | The Updates pane line after a check a person asked for. |
 | Last checked {time} (automatic). | The Updates pane line after crsp's own check. |
 | See all in the Audit log | The link under that line; it opens the Audit log. |
+| Waiting for jobs to end | The stage of a running update while the machine drains (CRSP409). |
+| Downloading / Downloading {percent}% | The stage while the release downloads; the percent only when the size is known. |
+| Installing / Restarting | The stage while it installs and while the service restarts. |
+| Updating {from} → {to} | The line under the stage: the version that runs and the one being installed. |
+| Waiting for 1 running job to end. It is never stopped. / Waiting for {n} running jobs to end. They are never stopped. | What the drain waits for. |
+| Nothing runs now. The update goes on in a moment. | The drain waits for no job. |
+| Waiting for the machine to answer since {time}. crsp asks it again every 30 seconds. | The machine did not answer three Drains (machines R5.87). |
+| Cancel the update (busy: Cancelling) | The button while the update waits or downloads. |
 ## Cloud overflow words (CRSP281)
 
 | Where | Words |
