@@ -101,7 +101,7 @@ describe('Appearance (UX-60)', () => {
 });
 
 describe('Colour themes (UX-60)', () => {
-  it('has one Theme group of nine cards, with no Look and no Palette, and Phosphor by default', async () => {
+  it('has one Theme group of nine cards, with no Look and no Palette, and Terminal Dracula by default', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-theme-name');
     renderApp(signedIn(), '/settings/appearance');
@@ -135,7 +135,8 @@ describe('Colour themes (UX-60)', () => {
     expect(amber.getAttribute('data-theme-name')).toBe('terminal');
     expect(amber.getAttribute('data-pal')).toBe('amber');
     expect(
-      within(group).getByRole<HTMLInputElement>('radio', { name: /^Phosphor/ }).checked,
+      within(group).getByRole<HTMLInputElement>('radio', { name: /^Terminal Dracula/ })
+        .checked,
     ).toBe(true);
   });
 

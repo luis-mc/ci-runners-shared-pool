@@ -62,9 +62,9 @@ describe('theme choice with a preview', () => {
   it('turns the old Look and Palette into one choice', () => {
     expect(themeChoiceOf('terminal', 'amber')).toBe('terminal-amber');
     expect(themeChoiceOf('terminal', 'green')).toBe('terminal-green');
-    expect(themeChoiceOf('terminal', 'bogus')).toBe('terminal-green');
+    expect(themeChoiceOf('terminal', 'bogus')).toBe('terminal-dracula');
     expect(themeChoiceOf('nord', 'amber')).toBe('nord');
-    expect(themeChoiceOf('nonsense', 'amber')).toBe('phosphor');
+    expect(themeChoiceOf('nonsense', 'amber')).toBe('terminal-dracula');
   });
 });
 
