@@ -28,6 +28,8 @@ interface ManifestEntry {
   file: string;
   css?: string[];
   isEntry?: boolean;
+  /** The latin web fonts of the first screen (added by the build from the manifest). */
+  fonts?: string[];
 }
 
 const escape = (s: string): string =>
@@ -85,7 +87,14 @@ export function pageHtml(
   release: ReleaseData,
   values: Map<string, string> = new Map(),
 ): string {
+  // The first screen is drawn in the web fonts at once: the latin subset of each face is preloaded before the stylesheet.
+  const preload = (entry.fonts ?? [])
+    .map(
+      (f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${f}">`,
+    )
+    .join('');
   const css =
+    preload +
     (entry.css ?? []).map((f) => `<link rel="stylesheet" href="/${f}">`).join('') +
     '<link rel="stylesheet" href="/site-values.css">';
   const content = classifyStyles(body, values);
@@ -154,7 +163,15 @@ export async function buildSite(
   const sheets = Object.values(manifest)
     .filter((m) => m.file.endsWith('.css'))
     .map((m) => m.file);
-  const entry = found ? { ...found, css: [...(found.css ?? []), ...sheets] } : undefined;
+  // The hashed names come from the manifest: the latin subset of Inter and of JetBrains Mono.
+  const fonts = Object.values(manifest)
+    .map((m) => m.file)
+    .filter((f) => /(?:inter|jetbrains-mono)-latin-wght-normal-[^/]*\.woff2$/.test(f));
+  if (fonts.length !== 2)
+    throw new Error(`Expected 2 latin fonts in the build, found ${fonts.length}`);
+  const entry = found
+    ? { ...found, css: [...(found.css ?? []), ...sheets], fonts }
+    : undefined;
   if (!entry) throw new Error('The client build has no entry');
 
   const ssrDir = mkdtempSync(join(root, 'node_modules', '.crsp-ssr-'));
