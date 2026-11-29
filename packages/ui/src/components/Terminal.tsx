@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from './Button';
 import { formatTime } from './format';
+import { HScroll } from './HScroll';
 
 export interface TerminalRow {
   machine: { name: string; role: 'controller' | 'agent'; os: string };
@@ -78,45 +79,47 @@ export function Terminal({
         </Button>
       </div>
       {open ? (
-        <div
-          id={id}
-          ref={box}
-          className="ds-terminal__body"
-          role="log"
-          aria-label="Command log"
-          tabIndex={0}
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < 8);
-          }}
-        >
-          {blocks.length === 0 ? <p className="ds-text">No commands yet.</p> : null}
-          {blocks.map((b) => (
-            <div key={b.key} className="ds-terminal__block">
-              <p className="ds-terminal__head">
-                <strong>{b.machine.name}</strong>
-                <span className="ds-tag" data-role={b.machine.role}>
-                  {b.machine.role}
-                </span>
-                <span>{b.machine.os}</span>
-                <span>{formatTime(b.ts)}</span>
-              </p>
-              {b.command ? (
-                <code className="ds-code ds-terminal__cmd">{`$ ${b.command}`}</code>
-              ) : null}
-              {b.lines.map((l) => (
-                <code
-                  key={l.key}
-                  className="ds-code ds-terminal__line"
-                  data-error={l.error || undefined}
-                >
-                  {l.error ? <span className="ds-terminal__mark">error </span> : null}
-                  {l.text}
-                </code>
-              ))}
-            </div>
-          ))}
-        </div>
+        <HScroll label="Command log lines">
+          <div
+            id={id}
+            ref={box}
+            className="ds-terminal__body"
+            role="log"
+            aria-label="Command log"
+            tabIndex={0}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < 8);
+            }}
+          >
+            {blocks.length === 0 ? <p className="ds-text">No commands yet.</p> : null}
+            {blocks.map((b) => (
+              <div key={b.key} className="ds-terminal__block">
+                <p className="ds-terminal__head">
+                  <strong>{b.machine.name}</strong>
+                  <span className="ds-tag" data-role={b.machine.role}>
+                    {b.machine.role}
+                  </span>
+                  <span>{b.machine.os}</span>
+                  <span>{formatTime(b.ts)}</span>
+                </p>
+                {b.command ? (
+                  <code className="ds-code ds-terminal__cmd">{`$ ${b.command}`}</code>
+                ) : null}
+                {b.lines.map((l) => (
+                  <code
+                    key={l.key}
+                    className="ds-code ds-terminal__line"
+                    data-error={l.error || undefined}
+                  >
+                    {l.error ? <span className="ds-terminal__mark">error </span> : null}
+                    {l.text}
+                  </code>
+                ))}
+              </div>
+            ))}
+          </div>
+        </HScroll>
       ) : null}
       {open && !follow ? (
         <Button

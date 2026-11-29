@@ -18,7 +18,7 @@ export type TimelineState =
 export interface TimelineRowData {
   /** `<machine>:<slot>`; the row `<machine>:waiting` holds jobs with no slot yet. */
   key: string;
-  /** "M1 slot 1". */
+  /** "slot 1": the machine is the `group` heading (UX-99). */
   label: string;
   /** Rows of one group are adjacent; the group name is a heading ("M1"). */
   group?: string | undefined;

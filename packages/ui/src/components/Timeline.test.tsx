@@ -12,7 +12,10 @@ import {
 } from './Timeline';
 import type { TimelineBarData, TimelineProps, TimelineState } from './Timeline.types';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+});
 
 const MIN = 60_000;
 const NOW = Date.UTC(2026, 10, 22, 12, 0, 0);
@@ -24,9 +27,9 @@ const SCROLL_W = TIMELINE_LABEL_PX + px(TO);
 const PIN = TIMELINE_LABEL_PX + px(NOW) - TIMELINE_FOLLOW_AT * CLIENT;
 
 const rows = [
-  { key: 'm1:1', label: 'M1 slot 1', group: 'M1' },
-  { key: 'm1:2', label: 'M1 slot 2', group: 'M1' },
-  { key: 'm2:1', label: 'M2 slot 1', group: 'M2' },
+  { key: 'm1:1', label: 'slot 1', group: 'M1' },
+  { key: 'm1:2', label: 'slot 2', group: 'M1' },
+  { key: 'm2:1', label: 'slot 1', group: 'M2' },
 ];
 const ALL = Object.keys(TIMELINE_STATES) as TimelineState[];
 const bars: TimelineBarData[] = ALL.map((state, i) => ({
@@ -275,47 +278,92 @@ describe('scroll box, follow and keys', () => {
     expect(screen.queryByText('Back to now')).toBeNull();
   });
 
-  it('stops following when the reader scrolls away and shows Back to now', () => {
+  it('opens in Auto: the button is pressed and says so', () => {
+    sessionStorage.clear();
+    mount();
+    const auto = screen.getByRole('button', { name: '● Auto' });
+    expect(auto.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByText('Back to now')).toBeNull();
+  });
+
+  it('in Auto an update moves the view to the new now', () => {
+    sessionStorage.clear();
     const v = mount();
     again(v);
+    again(v, { nowMs: NOW + 30 * MIN, toMs: TO + 30 * MIN });
+    expect(region().scrollLeft).toBeCloseTo(PIN + 30 * TIMELINE_PX_PER_MIN);
+  });
+
+  it('a wheel, touch, drag or key goes manual: the button says paused and an update leaves the view', () => {
+    sessionStorage.clear();
+    const v = mount();
+    again(v);
+    fireEvent.wheel(region());
     region().scrollLeft = 1000;
     fireEvent.scroll(region());
-    expect(screen.getByText('Back to now')).toBeTruthy();
+    const paused = screen.getByRole('button', { name: /^○ Auto — paused at \d\d:\d\d$/ });
+    expect(paused.getAttribute('aria-pressed')).toBe('false');
     again(v, { nowMs: NOW + 10 * MIN, toMs: TO + 10 * MIN });
     expect(region().scrollLeft).toBe(1000);
   });
 
-  it('keeps following when a scroll lands on the pinned place', () => {
-    const v = mount();
-    again(v);
-    region().scrollLeft = PIN + 3;
-    fireEvent.scroll(region());
-    expect(screen.queryByText('Back to now')).toBeNull();
-  });
-
-  it('pins again on Back to now and the button goes away', () => {
+  it('a scroll with no person behind it keeps Auto', () => {
+    sessionStorage.clear();
     const v = mount();
     again(v);
     region().scrollLeft = 1000;
     fireEvent.scroll(region());
-    fireEvent.click(screen.getByText('Back to now'));
-    expect(region().scrollLeft).toBeCloseTo(PIN);
-    expect(screen.queryByText('Back to now')).toBeNull();
+    expect(screen.getByRole('button', { name: '● Auto' })).toBeTruthy();
   });
 
-  it('Home re-pins and End goes to the end of the forecast', () => {
+  it('pressing Auto follows now again', () => {
+    sessionStorage.clear();
     const v = mount();
     again(v);
-    region().scrollLeft = 500;
+    fireEvent.touchMove(region());
+    region().scrollLeft = 1000;
     fireEvent.scroll(region());
+    fireEvent.click(screen.getByRole('button', { name: /paused/ }));
+    expect(region().scrollLeft).toBeCloseTo(PIN);
+    expect(screen.getByRole('button', { name: '● Auto' })).toBeTruthy();
+  });
+
+  it('keeps the choice per timeline in sessionStorage', () => {
+    sessionStorage.clear();
+    const v = mount();
+    fireEvent.keyDown(region(), { key: 'ArrowLeft' });
+    expect(sessionStorage.getItem('ds-timeline-auto:Jobs of the pool')).toBe('manual');
+    v.unmount();
+    mount();
+    expect(screen.getByRole('button', { name: /paused/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /paused/ }));
+    expect(sessionStorage.getItem('ds-timeline-auto:Jobs of the pool')).toBeNull();
+  });
+
+  it('Home follows now again and End goes to the end of the forecast', () => {
+    sessionStorage.clear();
+    const v = mount();
+    again(v);
+    fireEvent.keyDown(region(), { key: 'PageDown' });
+    expect(screen.getByRole('button', { name: /paused/ })).toBeTruthy();
     fireEvent.keyDown(region(), { key: 'Home' });
     expect(region().scrollLeft).toBeCloseTo(PIN);
+    expect(screen.getByRole('button', { name: '● Auto' })).toBeTruthy();
     fireEvent.keyDown(region(), { key: 'End' });
     expect(region().scrollLeft).toBe(SCROLL_W - CLIENT);
-    expect(screen.getByText('Back to now')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /paused/ })).toBeTruthy();
+  });
+
+  it('shows the time range of the view and the length of the chart after the track', () => {
+    sessionStorage.clear();
+    mount();
+    expect(document.querySelector('.ds-hscroll__range')!.textContent).toMatch(
+      /^\d\d:\d\d–\d\d:\d\d of 30 h$/,
+    );
   });
 
   it('scrolls one step on the arrow keys and never below zero', () => {
+    sessionStorage.clear();
     const v = mount();
     again(v);
     region().scrollLeft = 1000;
@@ -356,7 +404,9 @@ describe('paging', () => {
 
   it('does not ask away from the edge or with nothing older', () => {
     const load = vi.fn();
+    sessionStorage.clear();
     const v = mount({ onLoadBefore: load });
+    fireEvent.wheel(region());
     region().scrollLeft = 300;
     fireEvent.scroll(region());
     again(v, { onLoadBefore: load, moreBefore: false });
@@ -367,6 +417,7 @@ describe('paging', () => {
 
   it('keeps the view anchored when older time is added on the left', () => {
     const v = mount();
+    fireEvent.wheel(region());
     region().scrollLeft = 1000;
     fireEvent.scroll(region());
     const added = 6 * 60 * MIN;

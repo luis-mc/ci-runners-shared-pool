@@ -356,14 +356,15 @@ const MEASURES = {
       }
     }
     return bad;`,
-  /** UX-49 (LOOK29): nothing shows a horizontal scroll bar: the page does not overflow, and no box that scrolls (overflow auto or scroll) has more width than it shows. */
+  /** UX-49 (LOOK29), UX-97: nothing shows a horizontal scroll bar: the page does not overflow, and no box that scrolls (overflow auto or scroll) has more width than it shows, unless it is an HScroll area whose native bar is hidden (scrollbar-width none) and whose text track stands under it. */
   noScrollbar: `${VISIBLE}
     const bad = [];
     const de = document.documentElement;
     if (de.scrollWidth > de.clientWidth) bad.push('the page scrolls sideways (' + de.scrollWidth + ' px in ' + de.clientWidth + ' px)');
     for (const e of document.querySelectorAll('body *')) {
-      if (e.matches('input, textarea, select, option, svg, svg *, .ds-timeline__scroll') || !visible(e)) continue;
+      if (e.matches('input, textarea, select, option, svg, svg *') || !visible(e)) continue;
       const s = getComputedStyle(e);
+      if (e.matches('.ds-hscroll__box') && s.scrollbarWidth === 'none') continue;
       if ((s.overflowX === 'auto' || s.overflowX === 'scroll') && e.scrollWidth > e.clientWidth + 1) bad.push(label(e) + ' has a horizontal scroll bar (' + e.scrollWidth + ' px in ' + e.clientWidth + ' px)');
     }
     return bad;`,

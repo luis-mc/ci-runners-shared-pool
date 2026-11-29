@@ -1,8 +1,10 @@
 // Component 77: the slot timeline. One part draws every "jobs over time" chart: rows are runner slots grouped by
 // machine, bars sit in their row by time, a now line and an axis of clock times run across, and a legend names the
-// nine states with a glyph and words (a state is never colour alone, UX-58). Only the chart scrolls sideways, in its
-// own focusable box (UX-49); the row labels stay at the inline start. The scale is fixed pixels per minute, so
-// history is scrolled, not squeezed. The chart follows now until the reader scrolls away; `Back to now` pins it again.
+// nine states with a glyph and words (a state is never colour alone, UX-58). Only the chart scrolls sideways, in an
+// HScroll (component 93, UX-97) that draws the text track instead of a browser bar; the row labels stay at the inline
+// start. The scale is fixed pixels per minute, so history is scrolled, not squeezed. UX-98: the chart opens in Auto,
+// which follows now; any scroll, drag, key, wheel or touch by the reader pauses it (`○ Auto — paused at 17:40`) and
+// the Auto button (or Home) follows now again. The choice is kept per timeline in sessionStorage.
 // Scrolling to the left edge loads older jobs (`onLoadBefore`) and the view stays where it was. A bar with `onOpen`
 // is a real button (UX-57). The text alternative is a table under "Show as table". No clock is read here: `nowMs` is
 // a prop, so a test uses fixed times.
@@ -17,9 +19,15 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { Button } from './Button';
+import { HScroll, type HScrollState } from './HScroll';
 import { formatDate, formatShortDateTime, formatTime } from './format';
 import { Empty } from './State';
-import type { TimelineBarData, TimelineProps, TimelineState } from './Timeline.types';
+import type {
+  TimelineBarData,
+  TimelineProps,
+  TimelineRowData,
+  TimelineState,
+} from './Timeline.types';
 import { VizAlt } from './VizAlt';
 
 const MINUTE = 60_000;
@@ -33,9 +41,24 @@ export const TIMELINE_LABEL_PX = 144;
 export const TIMELINE_FOLLOW_AT = 0.75;
 /** One press of an arrow key scrolls this far: one hour. */
 export const TIMELINE_STEP_PX = 60 * TIMELINE_PX_PER_MIN;
-/** How far from the pinned place a scroll still counts as following. */
-const PIN_TOLERANCE_PX = 8;
 const EDGE_PX = 1;
+
+/** The choice of Auto is kept per timeline for the tab only. */
+function readAuto(key: string): boolean {
+  try {
+    return window.sessionStorage.getItem(key) !== 'manual';
+  } catch {
+    return true;
+  }
+}
+function writeAuto(key: string, on: boolean) {
+  try {
+    if (on) window.sessionStorage.removeItem(key);
+    else window.sessionStorage.setItem(key, 'manual');
+  } catch {
+    // storage is blocked: the choice lasts until the page closes
+  }
+}
 
 export const TIMELINE_STATES: Record<TimelineState, { glyph: string; word: string }> = {
   running: { glyph: '▶', word: 'running' },
@@ -52,11 +75,14 @@ const STATE_ORDER = Object.keys(TIMELINE_STATES) as TimelineState[];
 
 export const TIMELINE_WORDS = {
   now: 'now',
-  backToNow: 'Back to now',
+  autoOn: '● Auto',
+  autoPaused: '○ Auto — paused at',
+  of: 'of',
+  hours: 'h',
   legend: 'States',
   loadingBefore: 'Loading older jobs',
   noMoreBefore: 'Showing the last 24 hours',
-  keys: 'Left and Right arrows scroll. Home goes to now. End goes to the end of the forecast.',
+  keys: 'Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast.',
   slot: 'Slot',
   job: 'Job',
   state: 'State',
@@ -80,6 +106,11 @@ function endText(bar: TimelineBarData): string {
     return `${TIMELINE_WORDS.about} ${formatTime(bar.endLoMs)} ${TIMELINE_WORDS.to} ${formatTime(bar.endHiMs)}`;
   const one = bar.endHiMs ?? bar.endLoMs;
   return one !== undefined ? `${TIMELINE_WORDS.about} ${formatTime(one)}` : '';
+}
+
+/** The text-table name of a row: the machine, then the slot. */
+function slotName(row: TimelineRowData | undefined): string | undefined {
+  return row ? [row.group, row.label].filter(Boolean).join(' ') : undefined;
 }
 
 function hourTicks(fromMs: number, toMs: number): number[] {
@@ -107,10 +138,15 @@ export function Timeline({
 }: TimelineProps) {
   const hintId = useId();
   const box = useRef<HTMLDivElement | null>(null);
-  const [following, setFollowing] = useState(true);
+  const autoKey = `ds-timeline-auto:${label}`;
+  const [auto, setAutoState] = useState(() => readAuto(autoKey));
   const prevFrom = useRef(fromMs);
   const asked = useRef(false);
   const wasLoading = useRef(false);
+  const setAuto = (on: boolean) => {
+    setAutoState(on);
+    writeAuto(autoKey, on);
+  };
 
   const x = (ms: number): number => ((ms - fromMs) / MINUTE) * TIMELINE_PX_PER_MIN;
   const width = Math.max(0, x(toMs));
@@ -126,19 +162,7 @@ export function Timeline({
     [nowMs, fromMs],
   );
 
-  const syncFollow = useCallback(
-    (el: HTMLElement) => {
-      setFollowing(Math.abs(el.scrollLeft - pinTarget(el)) <= PIN_TOLERANCE_PX);
-    },
-    [pinTarget],
-  );
-
-  const scrollTo = (el: HTMLElement, left: number) => {
-    el.scrollLeft = Math.max(0, left);
-    syncFollow(el);
-  };
-
-  // The view stays where it was when older time is added at the left, then the pin is applied while following.
+  // The view stays where it was when older time is added at the left, then the pin is applied in Auto.
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -146,19 +170,19 @@ export function Timeline({
       el.scrollLeft += ((prevFrom.current - fromMs) / MINUTE) * TIMELINE_PX_PER_MIN;
     }
     prevFrom.current = fromMs;
-    if (following) el.scrollLeft = pinTarget(el);
-  }, [fromMs, nowMs, toMs, following, pinTarget]);
+    if (auto) el.scrollLeft = pinTarget(el);
+  }, [fromMs, nowMs, toMs, auto, pinTarget]);
 
-  // A resize of the box (a rotated phone, a wider window) keeps now at the pin while following.
+  // A resize of the box (a rotated phone, a wider window) keeps now at the pin in Auto.
   useLayoutEffect(() => {
     const el = box.current;
-    if (!el || !following || typeof ResizeObserver === 'undefined') return;
+    if (!el || !auto || typeof ResizeObserver === 'undefined') return;
     const watch = new ResizeObserver(() => {
       el.scrollLeft = pinTarget(el);
     });
     watch.observe(el);
     return () => watch.disconnect();
-  }, [following, pinTarget]);
+  }, [auto, pinTarget]);
 
   // A new load may be asked for once the earlier one ended or the start moved.
   useLayoutEffect(() => {
@@ -186,19 +210,32 @@ export function Timeline({
 
   if (rows.length === 0 || bars.length === 0) return <Empty title={emptyText} />;
 
+  // Home follows now. The other keys, and every other way to scroll, are HScroll's and pause Auto.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget) return;
-    const el = e.currentTarget;
-    if (e.key === 'ArrowLeft') scrollTo(el, el.scrollLeft - TIMELINE_STEP_PX);
-    else if (e.key === 'ArrowRight') scrollTo(el, el.scrollLeft + TIMELINE_STEP_PX);
-    else if (e.key === 'Home') {
-      setFollowing(true);
-      el.scrollLeft = pinTarget(el);
-    } else if (e.key === 'End') {
-      const max = el.scrollWidth > 0 ? el.scrollWidth - el.clientWidth : width;
-      scrollTo(el, max);
-    } else return;
+    if (e.key !== 'Home') return;
+    setAuto(true);
     e.preventDefault();
+  };
+
+  /** The time the visible chart starts and ends at, from the scroll numbers. */
+  const window_ = (s: HScrollState): [number, number] => {
+    const t0 = fromMs + (s.left / TIMELINE_PX_PER_MIN) * MINUTE;
+    const t1 =
+      fromMs + ((s.left + s.view - TIMELINE_LABEL_PX) / TIMELINE_PX_PER_MIN) * MINUTE;
+    return [t0, Math.max(t0, t1)];
+  };
+  const rangeText = (s: HScrollState): string => {
+    if (s.view <= 0) return '';
+    const [t0, t1] = window_(s);
+    const total = Math.round((toMs - fromMs) / HOUR);
+    return `${formatTime(t0)}–${formatTime(t1)} ${TIMELINE_WORDS.of} ${total} ${TIMELINE_WORDS.hours}`;
+  };
+  const pausedAt = (): string => {
+    const el = box.current;
+    if (!el) return '';
+    return formatTime(
+      window_({ left: el.scrollLeft, width: el.scrollWidth, view: el.clientWidth })[1],
+    );
   };
 
   const rowKeys = new Set(rows.map((r) => r.key));
@@ -209,17 +246,6 @@ export function Timeline({
   return (
     <div className="ds-timeline" data-compact={compact || undefined} data-layout-group>
       <div className="ds-timeline__bar">
-        {following ? null : (
-          <Button
-            onPress={() => {
-              const el = box.current;
-              setFollowing(true);
-              if (el) el.scrollLeft = pinTarget(el);
-            }}
-          >
-            {TIMELINE_WORDS.backToNow}
-          </Button>
-        )}
         {loadingBefore ? (
           <span className="ds-timeline__note" role="status">
             {TIMELINE_WORDS.loadingBefore}
@@ -228,18 +254,23 @@ export function Timeline({
           <span className="ds-timeline__note">{TIMELINE_WORDS.noMoreBefore}</span>
         ) : null}
       </div>
-      <div
-        ref={box}
-        className="ds-timeline__scroll"
-        role="region"
-        aria-label={label}
-        aria-describedby={hintId}
-        tabIndex={0}
-        onScroll={(e) => {
-          syncFollow(e.currentTarget);
-          maybeLoadBefore(e.currentTarget);
+      <HScroll
+        label={label}
+        boxRef={box}
+        boxClassName="ds-timeline__scroll"
+        describedBy={hintId}
+        step={TIMELINE_STEP_PX}
+        rangeText={rangeText}
+        onUserScroll={() => {
+          if (auto) setAuto(false);
         }}
+        onScroll={maybeLoadBefore}
         onKeyDown={onKeyDown}
+        start={
+          <Button pressed={auto} onPress={() => setAuto(true)}>
+            {auto ? TIMELINE_WORDS.autoOn : `${TIMELINE_WORDS.autoPaused} ${pausedAt()}`}
+          </Button>
+        }
       >
         <div
           className="ds-timeline__canvas"
@@ -372,7 +403,7 @@ export function Timeline({
             })}
           </ul>
         </div>
-      </div>
+      </HScroll>
       <p id={hintId} className="ds-timeline__hint">
         {TIMELINE_WORDS.keys}
       </p>
@@ -401,7 +432,7 @@ export function Timeline({
         rows={bars
           .filter((b) => rowKeys.has(b.rowKey))
           .map((b) => [
-            rows.find((r) => r.key === b.rowKey)?.label ?? b.rowKey,
+            slotName(rows.find((r) => r.key === b.rowKey)) ?? b.rowKey,
             b.label,
             `${TIMELINE_STATES[b.state].word}, ${b.detail}`,
             formatShortDateTime(b.startMs),
