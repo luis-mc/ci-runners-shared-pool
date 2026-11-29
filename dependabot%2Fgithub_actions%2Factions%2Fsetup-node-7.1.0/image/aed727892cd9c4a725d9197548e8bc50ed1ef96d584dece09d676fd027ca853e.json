@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "image",
+  "key": "aed727892cd9c4a725d9197548e8bc50ed1ef96d584dece09d676fd027ca853e",
+  "state": "success",
+  "sha": "946dfc8d95e4ce1992125a759a36ed3e6b4616ef",
+  "branch": "dependabot/github_actions/actions/setup-node-7.1.0",
+  "seconds": 0.0,
+  "at": "2026-11-29T18:42:25Z"
+}
