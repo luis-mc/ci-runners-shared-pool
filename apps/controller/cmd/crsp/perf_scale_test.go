@@ -75,7 +75,7 @@ func isBenchmark(tb testing.TB) bool { _, ok := tb.(*testing.B); return ok }
 func (s scaled) get(tb testing.TB, target string) *httptest.ResponseRecorder {
 	tb.Helper()
 	rec := httptest.NewRecorder()
-	s.mux.ServeHTTP(rec, httptest.NewRequestWithContext(context.Background(), http.MethodGet, target, nil))
+	s.mux.ServeHTTP(rec, httptest.NewRequestWithContext(s.qc.Counted(context.Background()), http.MethodGet, target, nil))
 	if rec.Code != http.StatusOK {
 		tb.Fatalf("%s: %d %s", target, rec.Code, rec.Body)
 	}
@@ -91,8 +91,8 @@ func TestListReadsAtScaleUseAFixedNumberOfStatements(t *testing.T) {
 		target string
 		max    int64
 	}{
-		{"/api/v1/timeline", 14},
-		{"/api/v1/timeline?machine_id=m1", 14},
+		{"/api/v1/timeline", 10},
+		{"/api/v1/timeline?machine_id=m1", 10},
 		{"/api/v1/runs?limit=50", 12},
 		{"/api/v1/jobs?limit=50", 12},
 		{"/api/v1/jobs?state=done&limit=100", 12},

@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
@@ -69,7 +70,7 @@ func (s *Store) SeedScale(ctx context.Context, p ScaleSeed) (cookie string, err 
 func (s *Store) seedAccess(ctx context.Context, p ScaleSeed) error {
 	au := s.Auth()
 	if err := au.SaveApp(ctx, auth.AppRecord{ID: 1, Slug: "crsp-perf", ClientID: "perf", OwnerLogin: "perf-org", OwnerType: "Organization",
-		HTMLURL: "https://github.invalid/apps/crsp-perf", WebhookActive: true, Permissions: map[string]string{"actions": "write"}}); err != nil {
+		HTMLURL: addresses.DefaultGitHubURL + "/apps/crsp-perf", WebhookActive: true, Permissions: map[string]string{"actions": "write"}}); err != nil {
 		return err
 	}
 	if err := au.InsertUser(ctx, p.Owner); err != nil {
@@ -158,7 +159,7 @@ func (s *Store) seedJobs(ctx context.Context, p ScaleSeed, rng *rand.Rand) error
 			created = p.Now.Add(-time.Duration(rng.IntN(40)+1) * time.Minute)
 		}
 		run := jobsdata.Run{RepositoryID: repo, Repository: repoName(int(repo)), RunID: runID, Attempt: 1, Workflow: wf, WorkflowName: "CI", Event: "push",
-			Branch: branches[rng.IntN(len(branches))], HeadSHA: fmt.Sprintf("%040x", runID), HTMLURL: fmt.Sprintf("https://github.invalid/%s/actions/runs/%d", repoName(int(repo)), runID),
+			Branch: branches[rng.IntN(len(branches))], HeadSHA: fmt.Sprintf("%040x", runID), HTMLURL: fmt.Sprintf("%s/%s/actions/runs/%d", addresses.DefaultGitHubURL, repoName(int(repo)), runID),
 			CreatedAt: created, StartedAt: created.Add(5 * time.Second)}
 		if !isOpen {
 			run.CompletedAt = created.Add(time.Duration(2+rng.IntN(20)) * time.Minute)

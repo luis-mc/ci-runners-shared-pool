@@ -15,7 +15,26 @@ import (
 
 // QueryCount counts the statements a store ran, for tests that pin how many queries a handler makes (CRSP290: a list
 // page must not ask one question per row). Like OpenForTests it is for tests; production uses Open.
-type QueryCount struct{ n atomic.Int64 }
+type QueryCount struct {
+	n    atomic.Int64
+	only atomic.Bool // count only statements run on a context from Counted
+}
+
+type countedKey struct{}
+
+// Counted marks ctx so its statements are counted, and from then on counts only marked statements: work a store
+// does in the background (a live view refreshing itself) no longer lands in the count of the request under test.
+func (c *QueryCount) Counted(ctx context.Context) context.Context {
+	c.only.Store(true)
+	return context.WithValue(ctx, countedKey{}, true)
+}
+
+func (c *QueryCount) add(ctx context.Context) {
+	if c.only.Load() && ctx.Value(countedKey{}) == nil {
+		return
+	}
+	c.n.Add(1)
+}
 
 // Load is the number of statements run so far.
 func (c *QueryCount) Load() int64 { return c.n.Load() }
@@ -76,7 +95,7 @@ func (c *countConn) QueryContext(ctx context.Context, q string, args []driver.Na
 	if !ok {
 		return nil, driver.ErrSkip
 	}
-	c.count.n.Add(1)
+	c.count.add(ctx)
 	return qc.QueryContext(ctx, q, args)
 }
 
@@ -85,7 +104,7 @@ func (c *countConn) ExecContext(ctx context.Context, q string, args []driver.Nam
 	if !ok {
 		return nil, driver.ErrSkip
 	}
-	c.count.n.Add(1)
+	c.count.add(ctx)
 	return ec.ExecContext(ctx, q, args)
 }
 
