@@ -480,7 +480,7 @@ A command the role does not allow is shown disabled with its reason. The API ref
 
 **R5.109** (OPS34, decisions 9, 10) — **What the groupings mean.** By runner is the runner name. By runner type is persistent against ephemeral, with the backend as a column. Job type is the job name without matrix values, with a light or heavy badge.
 
-**R5.110** (OPS34, decision 11; UX-33, UX-41) — **Charts.** Charts show the last 14 days and switch to 7 or 30: waits and run times, forecast against actual, busiest hours. Each has a text alternative and a table view.
+**R5.110** (OPS34, decision 11; UX-33, UX-41) — **Charts.** Charts show the last 14 days and switch to 7 or 30: waits and run times, forecast against actual, busiest hours. Each has a text alternative and a table view. The forecast line says how many finished jobs ran inside their range; when the controller caps the points and sends `forecast_total` (group C, CRSP439), the line adds "This chart is a sample of {total} finished jobs." and reads the count from `forecast_total`, not from the points (CRSP454).
 
 **R5.111** (OPS34, decision 8) — **Queue start range.** A queued job shows its queue order, why it waits (UX-29), how long it has waited and a start range (scheduling R5.72).
 
