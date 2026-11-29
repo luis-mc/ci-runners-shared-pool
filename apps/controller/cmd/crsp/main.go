@@ -262,12 +262,12 @@ func runController() error {
 
 	// The one-time link the tray's Open asks for over the local channel (tray R5.6 to R5.9, R6.1).
 	console := consoleURL(localAddr)
-	startTrayChannel(ctx, logger, trayBackend{
+	startTrayChannel(ctx, logger, guardedTray{Roles: ctl.Auth, Logger: logger.With("component", "tray-channel"), Next: trayBackend{
 		Updates: um, Drain: machineDrainer{svc: mr.Service}, Console: console,
 		Links:  setupOrConsole{auth: ctl.Auth, console: console, next: authLinks{svc: ctl.Auth, console: console}},
 		Digest: func() string { return latestDigest(cfg.DataDir) },
 		Notes:  notesOf(lc),
-	})
+	}})
 
 	// The pull-through mirror of upstream bases, under its own route prefix (registry R5.63).
 	// The registry core guards the mirror with its token check; without a core
