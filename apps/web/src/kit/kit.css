@@ -1,0 +1,393 @@
+/* The little every concept shares: fonts, a reset inside the concept root, focus, the skip link and the bare
+   minimum for the kit parts to be usable unstyled. Colours come from the console's --ds-* tokens only, so the
+   twelve themes and both modes work everywhere. A concept adds its look under its own root class (.c01 … .c10). */
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/inter';
+
+:root {
+  --wc-mono:
+    'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas,
+    monospace;
+  --wc-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+.wc-root {
+  min-height: 100vh;
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+  font-family: var(--wc-mono);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-x: clip;
+  padding-bottom: 4rem; /* room for the review bar */
+}
+
+.wc-root *,
+.wc-root *::before,
+.wc-root *::after {
+  box-sizing: border-box;
+}
+
+.wc-root :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre, blockquote) {
+  margin: 0;
+}
+
+.wc-root :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+.wc-root :where(a) {
+  color: var(--ds-color-primary);
+  text-underline-offset: 0.2em;
+}
+
+.wc-root :where(button, select, input) {
+  font: inherit;
+  color: inherit;
+}
+
+.wc-root :where(pre, code, kbd) {
+  font-family: var(--wc-mono);
+}
+
+.wc-root :where(pre) {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.wc-root :where(ins) {
+  text-decoration: none;
+}
+
+.wc-root :where(a, button, select, input, summary, [tabindex]):focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+
+.wc-root ::selection {
+  background: var(--ds-color-selection);
+}
+
+.kit-skip {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 1000;
+  padding: 0.6rem 1rem;
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary) !important;
+  text-decoration: none;
+}
+
+.kit-skip:focus {
+  top: 0.5rem;
+}
+
+.kit-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Kit parts: usable with no concept styling. */
+.kit-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.kit-theme__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kit-theme__select,
+.kit-theme__mode,
+.kit-copy,
+.kit-cmd__tab {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.6rem;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+  cursor: pointer;
+}
+
+.kit-cmd__tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.kit-cmd__tab[aria-selected='true'] {
+  background: var(--ds-color-selection);
+  border-color: var(--ds-color-primary);
+}
+
+.kit-cmd__panel,
+.kit-diff {
+  position: relative;
+}
+
+.kit-cmd__pre,
+.kit-diff__pre {
+  padding: 1rem;
+  padding-right: 5.5rem;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-divider);
+}
+
+.kit-cmd__copy,
+.kit-diff__copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.kit-cmd__prompt {
+  color: var(--ds-color-text-muted);
+  user-select: none;
+}
+
+.kit-diff__sign {
+  display: inline-block;
+  width: 2ch;
+  user-select: none;
+}
+
+.kit-diff__line[data-kind='add'] {
+  color: var(--ds-color-done);
+  background: var(--ds-color-done-tint);
+}
+
+.kit-diff__line[data-kind='remove'] {
+  color: var(--ds-color-problem);
+  background: var(--ds-color-problem-tint);
+}
+
+.kit-diff__line {
+  display: block;
+}
+
+.kit-diff__line del {
+  text-decoration: line-through;
+}
+
+.kit-tag {
+  display: inline-block;
+  padding: 0 0.5em;
+  border: 1px solid currentColor;
+  font-size: 0.75em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.kit-tag[data-availability='planned'] {
+  color: var(--ds-color-needs-you);
+}
+
+.kit-tag[data-availability='now'] {
+  color: var(--ds-color-done);
+}
+
+/* No browser scroll bar anywhere (console rules UX-49, UX-97). Code that cannot fold scrolls inside the shared
+   HScroll part of @crsp/ui, which hides the native bar and draws the text track under the box. The block inside is as
+   wide as its longest line, so line backgrounds reach the end. */
+.wc-root .kit-scroll {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+}
+.wc-root .kit-scroll__view {
+  position: relative;
+  min-width: 0;
+}
+.wc-root .kit-scroll__box {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.wc-root .kit-scroll__box::-webkit-scrollbar {
+  display: none;
+}
+.wc-root .kit-scroll__box > pre {
+  overflow: visible;
+  max-width: none;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+/* The bar: as wide as the part it scrolls, arrows at both ends. */
+.wc-root .kit-scroll__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-top: 1px solid var(--ds-color-divider);
+  font-family: var(--wc-mono);
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: var(--ds-color-text-muted);
+}
+.wc-root .kit-scroll__arrow {
+  flex: none;
+  min-width: 2.75rem;
+  min-height: 2.25rem;
+  padding: 0;
+  font: inherit;
+  color: var(--ds-color-text);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.wc-root .kit-scroll__arrow:disabled {
+  color: var(--ds-color-text-muted);
+  opacity: 0.5;
+  cursor: default;
+}
+.wc-root .kit-scroll__track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 2.25rem;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.wc-root .kit-scroll__probe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+.wc-root .kit-scroll__thumb {
+  color: var(--ds-color-primary);
+  font-weight: 700;
+}
+/* Rail: a thin dashed line with a solid block for the part in view. */
+.wc-root .kit-scroll__rail {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 2.25rem;
+}
+.wc-root .kit-scroll__rail::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  border-top: 1px dashed var(--ds-color-border);
+}
+.wc-root .kit-scroll__block {
+  position: absolute;
+  top: calc(50% - 3px);
+  left: calc(var(--at) * 100%);
+  width: calc(var(--size) * 100%);
+  height: 6px;
+  background: var(--ds-color-primary);
+}
+.wc-root .kit-scroll__track:hover .kit-scroll__block,
+.wc-root .kit-scroll__track:focus-visible .kit-scroll__block {
+  top: calc(50% - 5px);
+  height: 10px;
+}
+/* A scrolling block also fades the right edge while it hides more code (the pinned numbers mark the left). */
+.wc-root .kit-scroll:not([data-mode='wrap']) .kit-scroll__view::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.5rem;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.wc-root .kit-scroll:not([data-mode='wrap']) .kit-scroll__view::after {
+  right: 0;
+  background: linear-gradient(to right, transparent, var(--ds-color-surface));
+}
+.wc-root .kit-scroll[data-more-right] .kit-scroll__view::after {
+  opacity: 1;
+}
+/* Wrap: nothing scrolls; a long line continues on the next row, indented. */
+.wc-root .kit-scroll[data-mode='wrap'] pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  margin: 0;
+}
+.wc-root .kit-scroll[data-mode='wrap'] .kit-diff__line {
+  padding-left: 8ch;
+  text-indent: -8ch;
+}
+.wc-root .kit-scroll[data-mode='wrap'] .kit-diff__sign {
+  text-indent: 0;
+}
+/* Anything else that still scrolls sideways shows no browser bar either. */
+.wc-root :where(pre) {
+  scrollbar-width: none;
+}
+.wc-root :where(pre)::-webkit-scrollbar {
+  display: none;
+}
+
+.wc-root .kit-scroll[data-mode='wrap'] .kit-cmd__line {
+  display: block;
+  padding-left: 4ch;
+  text-indent: -4ch;
+}
+
+.kit-diff__body {
+  position: relative;
+}
+
+.kit-syspick {
+  align-items: center;
+}
+.kit-syspick__label {
+  margin-right: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--ds-color-text-muted);
+}
+.kit-syspick .kit-cmd__tab[aria-pressed='true'] {
+  background: var(--ds-color-selection);
+  border-color: var(--ds-color-primary);
+  color: var(--ds-color-text);
+}

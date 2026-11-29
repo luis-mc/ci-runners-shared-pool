@@ -1,0 +1,68 @@
+/* The console preview frame. The parts inside carry the console's own look; this is only the window around them. */
+.kit-console {
+  display: block;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-3);
+  overflow: hidden;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-size-3);
+  line-height: var(--ds-line-height);
+}
+.kit-console__chrome {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background: var(--ds-color-surface);
+  border-bottom: 1px solid var(--ds-color-divider);
+}
+.kit-console__dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+.kit-console__dots i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid var(--ds-color-border);
+  border-radius: 999px;
+}
+.kit-console__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem 0;
+}
+.kit-console__name {
+  font-weight: var(--ds-weight-bold);
+  color: var(--ds-color-primary);
+}
+.kit-console__tabs {
+  padding: 0.5rem 0.75rem 0;
+  min-width: 0; /* nothing scrolls here: tabs wrap, the table folds (UX-49, UX-68) */
+}
+.kit-console__body {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.25rem 0.75rem 0.75rem;
+  min-width: 0;
+}
+.kit-console__scroll {
+  min-width: 0; /* nothing scrolls here: tabs wrap, the table folds (UX-49, UX-68) */
+  max-width: 100%;
+}
+.kit-console__figure {
+  margin: 0;
+  font-weight: var(--ds-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.kit-console__caption {
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--ds-color-divider);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-2);
+}
