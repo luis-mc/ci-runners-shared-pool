@@ -76,6 +76,10 @@ describe('Charts, LOOK65 first two charts', () => {
   });
 });
 
+// The contract gains forecast_total and forecast_sampled with group C (#550); until then the screen reads them loosely.
+const sampled = (total: number) =>
+  ({ ...stats, forecast_total: total, forecast_sampled: total > 2 }) as typeof stats;
+
 describe('Charts', () => {
   it('asks for 14 days first and switches to 7 and 30', async () => {
     const api = jobsApi({ stats });
@@ -112,6 +116,21 @@ describe('Charts', () => {
     expect(screen.getAllByText(/Show as table/i).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByText(/crsp keeps steps for 30 days/)).toBeTruthy();
+  });
+
+  it('says the forecast chart is a sample when the controller sends fewer points than jobs', async () => {
+    renderApp(jobsApi({ stats: sampled(1200) }), '/analytics/charts');
+    expect(
+      await screen.findByText(
+        /50% of 2 finished jobs ran inside their forecast range. This chart is a sample of 1 200 finished jobs./,
+      ),
+    ).toBeTruthy();
+  });
+
+  it('says nothing about a sample when every point is sent', async () => {
+    renderApp(jobsApi({ stats: sampled(2) }), '/analytics/charts');
+    const line = await screen.findByText(/50% of 2 finished jobs ran inside/);
+    expect(line.textContent).not.toContain('sample');
   });
 
   it('says there is nothing to draw with no finished jobs', async () => {
