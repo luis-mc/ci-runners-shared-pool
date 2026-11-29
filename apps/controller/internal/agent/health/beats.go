@@ -5,18 +5,37 @@ import (
 	"time"
 )
 
+// sampleLife is how long a round trip or skew figure stays known after the
+// last good sample; a link that stopped answering shows unknown, not a stale number.
+const sampleLife = 3 * time.Minute
+
+// maxPending is how many unanswered heartbeats are remembered.
+const maxPending = 16
+
+// busyTaint is the longest the agent may be busy with another message between
+// a heartbeat and its answer before the sample says nothing about the link.
+const busyTaint = 500 * time.Millisecond
+
 // Beats keeps what the heartbeats and the session say about the link to the
 // controller: the round trip, the last answer, the reconnects of 24 hours and
 // the clock skew. The agent's link feeds it; the clock is injected.
+//
+// Every answer is paired with the heartbeat it echoes (CRSP420). An answer that
+// was queued, or that came after a sleep, is measured against its own heartbeat
+// or dropped, never against a newer one: that gave a round trip of seconds and
+// a clock "hours ahead" on a PC that had slept.
 type Beats struct {
 	mu         sync.Mutex
 	now        func() time.Time
-	sentAt     time.Time
+	pending    map[int64]time.Time // sent_at_unix_ms of a heartbeat -> local send time
 	rtt        time.Duration
 	haveRTT    bool
 	lastBeat   time.Time
 	skew       time.Duration
 	haveSkew   bool
+	sampledAt  time.Time
+	busyEnd    time.Time
+	busyLen    time.Duration
 	reconnects []time.Time
 	opened     bool
 }
@@ -26,31 +45,61 @@ func NewBeats(now func() time.Time) *Beats {
 	if now == nil {
 		now = time.Now
 	}
-	return &Beats{now: now}
+	return &Beats{now: now, pending: map[int64]time.Time{}}
 }
 
-// Sent records that a heartbeat left.
-func (b *Beats) Sent() {
-	b.mu.Lock()
-	b.sentAt = b.now()
-	b.mu.Unlock()
-}
-
-// Replied records the controller's heartbeat answer; controllerMs is the
-// controller's clock in the answer. The round trip is the time since Sent; the
-// skew is the agent's clock at the middle of the trip minus the controller's.
-func (b *Beats) Replied(controllerMs int64) {
+// Sent records that the heartbeat stamped sentMs (its sent_at_unix_ms) left.
+func (b *Beats) Sent(sentMs int64) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	now := b.now()
-	b.lastBeat = now
-	if b.sentAt.IsZero() {
+	for k, t := range b.pending {
+		if now.Sub(t) > sampleLife {
+			delete(b.pending, k)
+		}
+	}
+	if len(b.pending) >= maxPending {
+		clear(b.pending)
+	}
+	b.pending[sentMs] = now
+}
+
+// Busy records that the agent spent [start, end] handling one message, so it
+// read nothing else then. A round trip that overlaps a long one is not a measure of the link.
+func (b *Beats) Busy(start, end time.Time) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.busyEnd, b.busyLen = end, end.Sub(start)
+}
+
+// Replied records the controller's heartbeat answer. echoMs is the
+// sent_at_unix_ms of the heartbeat it answers and controllerMs the controller's
+// clock in the answer. The round trip is the time since that heartbeat left; the
+// skew is the agent's clock at the middle of the trip minus the controller's.
+// An answer that echoes nothing known (an older controller, a heartbeat of a
+// lost session) counts as a sign of life only. at is when the answer was read.
+func (b *Beats) Replied(controllerMs, echoMs int64, at time.Time) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.lastBeat = at
+	sent, ok := b.pending[echoMs]
+	if !ok {
 		return
 	}
-	b.rtt, b.haveRTT = now.Sub(b.sentAt), true
-	mid := b.sentAt.Add(b.rtt / 2)
+	delete(b.pending, echoMs)
+	for k := range b.pending { // older ones can no longer be answered in order
+		if k < echoMs {
+			delete(b.pending, k)
+		}
+	}
+	rtt := at.Sub(sent)
+	if rtt < 0 || rtt > sampleLife || (b.busyLen >= busyTaint && b.busyEnd.After(sent)) {
+		return
+	}
+	b.rtt, b.haveRTT = rtt, true
+	mid := sent.Add(rtt / 2)
 	b.skew, b.haveSkew = mid.Sub(time.UnixMilli(controllerMs)), true
-	b.sentAt = time.Time{}
+	b.sampledAt = at
 }
 
 // Reconnected records a session that opened after a lost one.
@@ -93,5 +142,6 @@ func (b *Beats) View() BeatsView {
 		}
 	}
 	b.reconnects = keep
-	return BeatsView{RTT: b.rtt, RTTKnown: b.haveRTT, LastBeat: b.lastBeat, Reconnects24: len(keep), Skew: b.skew, SkewKnown: b.haveSkew}
+	fresh := !b.sampledAt.IsZero() && b.now().Sub(b.sampledAt) <= sampleLife
+	return BeatsView{RTT: b.rtt, RTTKnown: b.haveRTT && fresh, LastBeat: b.lastBeat, Reconnects24: len(keep), Skew: b.skew, SkewKnown: b.haveSkew && fresh}
 }

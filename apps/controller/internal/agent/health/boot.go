@@ -11,6 +11,10 @@ type bootState struct {
 	BootMs       int64 `json:"boot_ms"`
 	ExpectedMs   int64 `json:"expected_ms"`
 	UnexpectedMs int64 `json:"unexpected_ms"`
+	// UptimeMs is the uptime at the last read. A new boot is told by the uptime
+	// going back, never by the computed boot time moving: a PC that slept or
+	// whose clock was set right keeps counting up, but its boot time shifts.
+	UptimeMs int64 `json:"uptime_ms"`
 }
 
 // bootTolerance is how far two reads of the boot time may differ before it is a new boot.
@@ -48,15 +52,24 @@ func trackBoot(env Env, file string, bootMs int64) bool {
 	}
 	st := readBootState(env, file)
 	now := env.Now().UnixMilli()
+	up := now - bootMs
 	changed := false
 	switch {
 	case st.BootMs == 0:
-		st.BootMs, changed = bootMs, true
+		st.BootMs, st.UptimeMs, changed = bootMs, up, true
 	case abs64(bootMs-st.BootMs) > bootTolerance.Milliseconds():
+		// Windows leaves sleep out of its tick count and a clock can be set
+		// right, so the boot time can move with no restart: the uptime still grows.
+		if st.UptimeMs > 0 && up >= st.UptimeMs-bootTolerance.Milliseconds() {
+			st.BootMs, st.UptimeMs, changed = bootMs, up, true
+			break
+		}
 		if st.ExpectedMs == 0 || st.ExpectedMs > bootMs {
 			st.UnexpectedMs = now
 		}
-		st.BootMs, st.ExpectedMs, changed = bootMs, 0, true
+		st.BootMs, st.UptimeMs, st.ExpectedMs, changed = bootMs, up, 0, true
+	case up > st.UptimeMs+bootTolerance.Milliseconds()*5:
+		st.UptimeMs, changed = up, true
 	}
 	if changed {
 		_ = writeBootState(env, file, st)
