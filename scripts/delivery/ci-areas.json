@@ -12,7 +12,7 @@
     "scripts/ci/**",
     "scripts/delivery/**"
   ],
-  "docs": ["docs/**", "**/*.md", "LICENSE", ".claude/**", ".delivery/**"],
+  "docs": ["docs/**", "**/*.md", "LICENSE", "NOTICE", ".claude/**", ".delivery/**"],
   "areas": {
     "go": {
       "paths": ["**/*.go", "apps/controller/cmd/**", "apps/controller/internal/**", "sqlc.yaml"],

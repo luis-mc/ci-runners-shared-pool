@@ -50,4 +50,16 @@ describe('console review CSS (CRSP412)', () => {
     expect(css.slice(at, css.indexOf('}', at))).toMatch(/white-space: normal;/);
     expect(css.slice(css.lastIndexOf('@media', at), at)).toMatch(/max-width: 599px/);
   });
+
+  it('a key cap counts in its line, so the shortcut list of the ? overlay never scrolls (CRSP432, UX-97)', () => {
+    const at = css.indexOf('\n.ds-kbd {');
+    expect(at).toBeGreaterThan(-1);
+    expect(css.slice(at, css.indexOf('}', at))).toMatch(/display: inline-block;/);
+  });
+
+  it('code that wraps has no scroll box of its own; only code marked not wrappable scrolls (LOOK75, CRSP432)', () => {
+    expect(rule('.ds-pre')).toMatch(/overflow: visible;/);
+    expect(rule('.ds-prose pre', true)).toMatch(/overflow: visible;/);
+    expect(rule(".ds-pre[data-wrap='off']")).toMatch(/white-space: pre;/);
+  });
 });

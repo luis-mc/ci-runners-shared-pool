@@ -14,7 +14,7 @@ description: |
   Join the controller with: crsp agent install --controller <url> --join-code <code>
 vendor: luis-mc
 homepage: https://github.com/luis-mc/ci-runners-shared-pool
-license: MIT
+license: Apache-2.0
 # The controller package ships the same /usr/bin/crsp.
 conflicts:
   - crsp
