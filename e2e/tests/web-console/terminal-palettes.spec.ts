@@ -96,7 +96,9 @@ test.describe('Settings > Appearance', () => {
     await page.goto('/settings/appearance');
     await headingShown(page);
     const root = page.locator('html');
-    // A colour theme (Phosphor by default) already shows the Graphs choice, with Blocks chosen.
+    // The default (Terminal Dracula) already shows the Graphs choice, with Blocks chosen.
+    await expect(root).toHaveAttribute('data-theme-name', 'terminal');
+    await expect(root).toHaveAttribute('data-pal', 'dracula');
     const graphs = page.getByRole('group', { name: 'Graphs' });
     await expect(graphs).toBeVisible();
     await expect(graphs.getByRole('radio', { name: /^Blocks/ })).toBeChecked();

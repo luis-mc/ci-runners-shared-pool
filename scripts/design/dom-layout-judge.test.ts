@@ -69,6 +69,23 @@ describe('dom layout judge', () => {
     expect(src).toContain('not inside a MeterList');
     expect(src).toContain('which is not a level bar row');
   });
+  it('judges the choice-row rule like every other rule (CRSP428, UX-100)', () => {
+    expect(
+      judgeLayout('machines', [{ width: 360, rule: 'choice-row', text: 'x' }], [])
+        .unknown,
+    ).toHaveLength(1);
+    const src = domLayoutSource();
+    expect(src).toContain("add('choice-row'");
+    for (const part of [
+      'wraps inside itself',
+      'wraps although its answers fit',
+      'keeps one answer to a row',
+      'UX-22 keeps one answer',
+    ])
+      expect(src).toContain(part);
+    // the injected source must stay valid JavaScript
+    expect(() => new Function('return ' + src)).not.toThrow();
+  });
   it('builds a source that carries the options', () => {
     const src = domLayoutSource({ primary: '#go', spaceVar: '--s-' });
     expect(src).toContain('"#go"');

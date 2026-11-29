@@ -12,7 +12,6 @@ import {
   FieldGrid,
   FileField,
   FormActions,
-  Loading,
   Message,
   NumberField,
   Page,
@@ -37,20 +36,22 @@ import {
   applyThemeChoice,
   savedThemeChoice,
   savedPalette,
+  TERMINAL_THEME_ID,
   formatDateTime,
   formatSize,
   rememberThemeMode,
   savedThemeName,
   type Column,
 } from '@crsp/ui';
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
-import { TabForm, useTabPart } from './TabForm';
-import { SECTIONS, settingsPath } from './sections';
+import { later } from '../lazy';
+import { TabForm, TabSaveContext, useTabPart } from './TabForm';
+import { SECTIONS, settingsPath, tabSaves } from './sections';
 import { AuditLogSettings, ConfigExportSettings } from './AuditLog';
 import { ConfigAsCodeSettings } from './ConfigAsCode';
 import { InsightsUpdateSettings } from './InsightsUpdate';
@@ -61,8 +62,9 @@ import { NotificationsSettings } from './Notifications';
 import { PublicRepositoriesSettings } from './PublicRepositoriesSettings';
 import { NetworkSettings } from './ListenAddress';
 import { MetricsSettings } from './MetricsSettings';
-const UpdatesSettings = lazy(() =>
-  import('./UpdatesLifecycle').then((m) => ({ default: m.UpdatesSettings })),
+const UpdatesSettings = later(
+  () => import('./UpdatesLifecycle').then((m) => m.UpdatesSettings),
+  { loading: 'Loading the update status' },
 );
 import { WebhooksSettings } from './Webhooks';
 
@@ -114,7 +116,9 @@ export function SettingsLayout() {
         current={current}
         onChange={(id) => void navigate(`/settings/${id}`)}
       />
-      <Outlet />
+      <TabSaveContext.Provider value={tabSaves(current)}>
+        <Outlet />
+      </TabSaveContext.Provider>
     </Page>
   );
 }
@@ -192,9 +196,7 @@ export function NetworkingTab() {
 export function UpdatesTab() {
   return (
     <At id="updates">
-      <Suspense fallback={<Loading what="Loading the update status" />}>
-        <UpdatesSettings />
-      </Suspense>
+      <UpdatesSettings />
     </At>
   );
 }
@@ -470,7 +472,8 @@ export function ThemeApplier() {
   const client = useClient();
   useEffect(() => {
     applyThemeName(savedThemeName());
-    applyPalette(savedPalette());
+    // The palette belongs to the Terminal theme: a saved colour theme gets none (CRSP430).
+    if (savedThemeName() === TERMINAL_THEME_ID) applyPalette(savedPalette());
     applyGraphs(savedGraphs());
     applyTextSize(savedTextSize());
     let on = true;

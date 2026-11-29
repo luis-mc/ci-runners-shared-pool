@@ -23,15 +23,40 @@ function Waiting({ heading, compact = false }: LaterOptions) {
   return compact ? <main>{page}</main> : page;
 }
 
+/**
+ * A screen that starts loading when the module is read, not when its route first renders (R6.15).
+ * The console is one script (R6.14), so the load is a module already in memory and settles in a microtask.
+ * Once it has settled the screen renders at once: no Suspense, no loading frame, and so no reveal throttle (React
+ * holds a revealed screen back about 300 ms after a fallback was committed) and the screen's own data request
+ * starts in the first commit. Only a load that is still running shows the fallback.
+ */
 export function later<P extends object>(
   load: () => Promise<ComponentType<P>>,
-  options?: LaterOptions,
+  options?:
+    | LaterOptions
+    | { /** The words of the loading part while the load runs. */ loading: string },
 ) {
-  const Screen = lazy(() => load().then((component) => ({ default: component })));
+  let loaded: ComponentType<P> | null = null;
+  const ready = load().then((component) => {
+    loaded = component;
+    return component;
+  });
+  ready.catch(() => undefined); // the lazy screen below shows the failure; nothing is left unhandled here
+  const Screen = lazy(() => ready.then((component) => ({ default: component })));
   return function Later(props: P) {
+    if (loaded) {
+      const Loaded = loaded;
+      return <Loaded {...props} />;
+    }
     return (
       <Suspense
-        fallback={options ? <Waiting {...options} /> : <Loading what="Loading" />}
+        fallback={
+          options && 'heading' in options ? (
+            <Waiting {...options} />
+          ) : (
+            <Loading what={options?.loading ?? 'Loading'} />
+          )
+        }
       >
         <Screen {...props} />
       </Suspense>
