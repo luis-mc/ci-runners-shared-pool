@@ -12988,6 +12988,7 @@ components:
       properties:
         key:
           type: string
+          x-go-type: string
           enum: [download, verify, wait_for_jobs, install, restart, self_test]
         state:
           type: string

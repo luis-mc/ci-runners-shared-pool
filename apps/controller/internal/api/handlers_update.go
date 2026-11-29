@@ -128,7 +128,7 @@ func toGenJob(j update.Job) gen.UpdateJob {
 }
 
 func toGenStep(p update.Step) gen.UpdateStep {
-	g := gen.UpdateStep{Key: gen.UpdateStepKey(p.Key), State: gen.UpdateStepState(p.State)}
+	g := gen.UpdateStep{Key: p.Key, State: gen.UpdateStepState(p.State)}
 	if !p.Began.IsZero() {
 		t := p.Began
 		g.BeganAt = &t

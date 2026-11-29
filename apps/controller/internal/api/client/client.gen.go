@@ -3928,22 +3928,22 @@ func (e RunnerKind) Valid() bool {
 
 // Defines values for RunnerLeftoverKind.
 const (
-	RunnerLeftoverKindAccount  RunnerLeftoverKind = "account"
-	RunnerLeftoverKindDownload RunnerLeftoverKind = "download"
-	RunnerLeftoverKindFolder   RunnerLeftoverKind = "folder"
-	RunnerLeftoverKindService  RunnerLeftoverKind = "service"
+	Account  RunnerLeftoverKind = "account"
+	Download RunnerLeftoverKind = "download"
+	Folder   RunnerLeftoverKind = "folder"
+	Service  RunnerLeftoverKind = "service"
 )
 
 // Valid indicates whether the value is a known member of the RunnerLeftoverKind enum.
 func (e RunnerLeftoverKind) Valid() bool {
 	switch e {
-	case RunnerLeftoverKindAccount:
+	case Account:
 		return true
-	case RunnerLeftoverKindDownload:
+	case Download:
 		return true
-	case RunnerLeftoverKindFolder:
+	case Folder:
 		return true
-	case RunnerLeftoverKindService:
+	case Service:
 		return true
 	default:
 		return false
@@ -4615,16 +4615,16 @@ func (e TrialSetMode) Valid() bool {
 
 // Defines values for UpdateAttemptKind.
 const (
-	UpdateAttemptKindRestart UpdateAttemptKind = "restart"
-	UpdateAttemptKindUpdate  UpdateAttemptKind = "update"
+	Restart UpdateAttemptKind = "restart"
+	Update  UpdateAttemptKind = "update"
 )
 
 // Valid indicates whether the value is a known member of the UpdateAttemptKind enum.
 func (e UpdateAttemptKind) Valid() bool {
 	switch e {
-	case UpdateAttemptKindRestart:
+	case Restart:
 		return true
-	case UpdateAttemptKindUpdate:
+	case Update:
 		return true
 	default:
 		return false
@@ -4790,36 +4790,6 @@ func (e UpdateStatusState) Valid() bool {
 	case UpdateStatusStateRestarting:
 		return true
 	case UpdateStatusStateWaitingForJobs:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for UpdateStepKey.
-const (
-	UpdateStepKeyDownload    UpdateStepKey = "download"
-	UpdateStepKeyInstall     UpdateStepKey = "install"
-	UpdateStepKeyRestart     UpdateStepKey = "restart"
-	UpdateStepKeySelfTest    UpdateStepKey = "self_test"
-	UpdateStepKeyVerify      UpdateStepKey = "verify"
-	UpdateStepKeyWaitForJobs UpdateStepKey = "wait_for_jobs"
-)
-
-// Valid indicates whether the value is a known member of the UpdateStepKey enum.
-func (e UpdateStepKey) Valid() bool {
-	switch e {
-	case UpdateStepKeyDownload:
-		return true
-	case UpdateStepKeyInstall:
-		return true
-	case UpdateStepKeyRestart:
-		return true
-	case UpdateStepKeySelfTest:
-		return true
-	case UpdateStepKeyVerify:
-		return true
-	case UpdateStepKeyWaitForJobs:
 		return true
 	default:
 		return false
@@ -11141,8 +11111,8 @@ type UpdateStep struct {
 	EndedAt *time.Time `json:"ended_at,omitempty"`
 
 	// Jobs wait_for_jobs only, while it runs; the jobs it waits for.
-	Jobs *[]UpdateJob  `json:"jobs,omitempty"`
-	Key  UpdateStepKey `json:"key"`
+	Jobs *[]UpdateJob `json:"jobs,omitempty"`
+	Key  string       `json:"key"`
 
 	// Percent install only, while it runs; a rough guess from the installer log.
 	Percent *int            `json:"percent,omitempty"`
@@ -11154,9 +11124,6 @@ type UpdateStep struct {
 	// WaitingOn What a running step waits for. jobs are running jobs (see `jobs`), installer is another installer (see `waiting_name`), machine is a machine that does not answer the drain.
 	WaitingOn *UpdateStepWaitingOn `json:"waiting_on,omitempty"`
 }
-
-// UpdateStepKey defines model for UpdateStep.Key.
-type UpdateStepKey string
 
 // UpdateStepState defines model for UpdateStep.State.
 type UpdateStepState string
