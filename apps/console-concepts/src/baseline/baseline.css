@@ -41,8 +41,8 @@
 }
 .cn-bl table {
   border-collapse: collapse;
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
+  min-width: 36rem;
 }
 .cn-bl th,
 .cn-bl td {
@@ -167,5 +167,137 @@
     min-height: 2.75rem;
     display: inline-flex;
     align-items: center;
+  }
+}
+
+/* Eight real pages: cards, meters, the slot chart, the key-hint bar. Plain; tokens only. */
+.cn-bl-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cn-bl-cards > li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ds-color-divider);
+  min-width: 0;
+}
+.cn-bl-meter {
+  display: grid;
+  grid-template-columns: 6rem 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+.cn-bl-meter progress {
+  width: 100%;
+}
+.cn-bl-cli {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+.cn-bl-cli__label {
+  margin-right: 0.5rem;
+}
+.cn-bl-ticks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cn-bl-palette {
+  padding: 0.75rem;
+  border: 1px solid var(--ds-color-border);
+}
+.cn-bl-footer {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 3rem;
+}
+.cn-bl-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ds-color-text-muted);
+}
+.cn-bl-chart {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.cn-bl-chart__axis {
+  position: relative;
+  height: 1.5rem;
+  margin-left: 6rem;
+}
+.cn-bl-chart__axis > span {
+  position: absolute;
+  left: var(--at);
+  font-size: 0.75rem;
+  color: var(--ds-color-text-muted);
+  white-space: nowrap;
+}
+.cn-bl-chart__axis .cn-bl-chart__now {
+  top: 0.75rem;
+  color: var(--ds-color-text);
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+.cn-bl-chart__machine h3 {
+  font-size: 1rem;
+}
+.cn-bl-chart__row {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 0.5rem;
+  align-items: center;
+}
+.cn-bl-chart__label {
+  color: var(--ds-color-text-muted);
+  font-size: 0.8125rem;
+}
+.cn-bl-chart__track {
+  position: relative;
+  display: block;
+  height: 1.5rem;
+  border-bottom: 1px dotted var(--ds-color-divider);
+  overflow: hidden;
+}
+.cn-bl-span {
+  position: absolute;
+  top: 0.125rem;
+  bottom: 0.125rem;
+  left: var(--from);
+  width: var(--len);
+  min-width: 0.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  border: 1px solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+}
+.cn-bl-span[data-kind='forecast'] {
+  border-style: dashed;
+}
+.cn-bl-span[data-kind='running'] {
+  border-color: var(--ds-color-primary);
+}
+@media (max-width: 48rem) {
+  .cn-bl-meter {
+    grid-template-columns: 5rem 1fr;
+  }
+  .cn-bl-meter span:last-child {
+    grid-column: 1 / -1;
+  }
+  .cn-bl-chart__axis {
+    margin-left: 4rem;
+  }
+  .cn-bl-chart__row {
+    grid-template-columns: 4rem 1fr;
   }
 }

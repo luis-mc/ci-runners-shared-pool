@@ -3,17 +3,32 @@
 // the summary, the runners and the queue are all derived from the machines and the jobs.
 // The words follow the real console (docs/design-system/v4/content.md and apps/controller-console/src screens).
 
+import { buildPages } from './pages.ts';
+import type { Pages, PagesBase } from './pages.ts';
+
+export type * from './pages.ts';
+
 // ---------------------------------------------------------------------------------------------- types
 
 export type OsKind = 'linux' | 'windows' | 'macos';
 export type MachineState = 'online' | 'busy' | 'drained' | 'offline';
-export type JobState = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled';
+export type JobState =
+  | 'queued'
+  | 'reserved'
+  | 'starting'
+  | 'running'
+  | 'succeeded'
+  | 'failed'
+  | 'timed_out'
+  | 'lost'
+  | 'cancelled';
 export type WaitReason =
   | 'free_slot'
   | 'load_over_budget'
   | 'no_runner_with_labels'
   | 'repository_parallel_limit'
-  | 'machine_drained';
+  | 'machine_drained'
+  | 'reserved';
 export type RunnerBackend = 'docker' | 'native' | 'vm';
 export type Severity = 'problem' | 'needs-you' | 'note';
 export type Priority = 'high' | 'normal' | 'low';
@@ -37,9 +52,17 @@ export interface Machine {
   id: string;
   name: string;
   os: OsKind;
+  /** `amd64` or `arm64`, as the real System column says it. */
+  arch: string;
+  /** The OS of the container engine when it differs from the machine (Windows running Linux containers). */
+  engine: OsKind | null;
   cpu: string;
   cores: number;
   memoryGb: number;
+  /** What the pool may use of the machine; null when the pool size is not set. */
+  pool: { cpus: number; memoryGib: number } | null;
+  /** Memory budget in percent (the real list shows memory and CPU budgets apart). */
+  memoryBudget: number;
   /** Load now, in percent. */
   load: number;
   /** The load budget, in percent. A machine over it takes no new job. */
@@ -75,6 +98,16 @@ export interface Job {
   state: JobState;
   /** Machine name, or null for a job still queued. */
   machine: string | null;
+  /** The run the job belongs to. */
+  runId: number;
+  /** The routing labels the job asks for. */
+  labels: readonly string[];
+  /** Place in the queue (1 is next), or null when the job is not waiting. */
+  queuePosition: number | null;
+  /** Machine and runner the plan puts a waiting job on, or null (`none yet`). */
+  plan: { machine: string; runner: string } | null;
+  /** The forecast start as `HH:MM`, or null when crsp does not know. */
+  startsAt: string | null;
   /** Seconds waited for a runner. */
   waited: number;
   /** Seconds ran so far or in all; null for a queued job. */
@@ -91,6 +124,8 @@ export interface Repository {
   id: string;
   fullName: string;
   poolOn: boolean;
+  /** The repository left the App installation; it cannot be ticked. */
+  leftInstallation: boolean;
   labels: readonly string[];
   /** Parallel limit, or null for no limit. */
   parallelLimit: number | null;
@@ -126,7 +161,7 @@ export interface NeedsYouItem {
   text: string;
   action: string;
   /** The screen the action opens. */
-  screen: 'machines' | 'machine' | 'jobs' | 'repositories' | 'add-machine';
+  screen: NavScreen;
 }
 
 export interface MachineDetail {
@@ -181,7 +216,14 @@ export interface WizardData {
 
 /** The screens the prototypes draw (the same ids as `SCREEN_IDS` in screens.ts). */
 export type NavScreen =
-  'overview' | 'machines' | 'machine' | 'jobs' | 'repositories' | 'add-machine';
+  | 'overview'
+  | 'machines'
+  | 'machine'
+  | 'pool'
+  | 'jobs'
+  | 'repositories'
+  | 'suggestions'
+  | 'add-machine';
 
 /** A sub-page of an area, as the real second menu row lists it (Setup and Pool only). */
 export interface NavSub {
@@ -191,6 +233,8 @@ export interface NavSub {
   path: string;
   /** The prototype screen that shows this page, or null when the prototype has no such page. */
   screen: NavScreen | null;
+  /** A read-only `crsp` command that reads the same thing; null when the command line has none. */
+  cli: string | null;
 }
 
 /** One of the seven areas of the real top menu, in the real order. */
@@ -202,8 +246,12 @@ export interface NavArea {
   end: boolean;
   /** The prototype screen that shows the area page itself, or null. */
   screen: NavScreen | null;
+  /** The label of the second row (`Pool sections`); empty for an area without one. */
+  subLabel: string;
   /** The sub-pages in the real order; empty for an area without a second row. */
   sub: readonly NavSub[];
+  /** A read-only `crsp` command that reads the same thing; null when the command line has none. */
+  cli: string | null;
 }
 
 /** One step of the breadcrumb the real page shows. A step without a path is the page itself. */
@@ -224,14 +272,35 @@ export interface NavPlace {
   trail: readonly NavCrumb[];
 }
 
+/** One hint of the key-hint bar at the foot of the real window. */
+export interface NavKey {
+  key: string;
+  label: string;
+}
+
+/** One entry of the command palette (Ctrl+K). `hint` is the group word the real palette shows at the right. */
+export interface NavCommand {
+  id: string;
+  label: string;
+  hint: string;
+  /** The real route. */
+  realPath: string;
+  /** The prototype screen it opens, or null (shown, inert). */
+  screen: NavScreen | null;
+}
+
 export interface DemoNav {
   areas: readonly NavArea[];
+  /** The key-hint bar of the real window: `/ search`, `Enter open`, `? keys`, `j / k Move`. */
+  keys: readonly NavKey[];
+  /** The command palette entries: the areas, then the commands. */
+  commands: readonly NavCommand[];
   places: Readonly<Record<NavScreen, NavPlace>>;
   /** The signed-in user the header shows. */
   user: { login: string; role: string };
 }
 
-export interface DemoData {
+export interface DemoData extends Pages {
   nav: DemoNav;
   summary: PoolSummary;
   machines: readonly Machine[];
@@ -303,28 +372,28 @@ export const ui = {
     paletteHint: 'Ctrl+K',
     live: 'live updates',
     notBuilt: 'not in the prototype',
+    keys: 'Keys',
+    cli: 'Command line',
+    commandsTitle: 'Commands',
+    commandsSearch: 'Search areas, items and commands',
+    commandsEmpty: 'Nothing matches. Clear the search to see every area.',
+    needsYou: 'Needs you',
     machinesOnline: ['machine online', 'machines online'],
     of: 'of',
     placeSeparator: '>',
     realPage: 'Real page',
   },
+  /** The short name of each screen: the review bar, the gallery and the document title. */
   screens: {
     overview: 'Overview',
     machines: 'Machines',
     machine: 'Machine',
+    pool: 'Pool',
     jobs: 'Jobs',
-    repositories: 'Repositories',
+    repositories: 'Pool setup',
+    suggestions: 'Suggestions',
     'add-machine': 'Add a machine',
-  },
-  /** The page heading of each screen (a headline says where the user is). */
-  headings: {
-    overview: 'Overview',
-    machines: 'Machines',
-    machine: 'Machine',
-    jobs: 'Jobs',
-    repositories: 'Repositories',
-    'add-machine': 'Add a machine',
-  },
+  } satisfies Record<NavScreen, string>,
   sections: {
     pool: 'The pool',
     needsYou: 'Needs you',
@@ -403,18 +472,23 @@ export const ui = {
     string
   >,
   machineState: {
-    online: 'Online',
+    online: 'Taking jobs',
     busy: 'Busy',
-    drained: 'Not taking new jobs',
+    drained: 'Not taking jobs',
     offline: 'Offline',
   } satisfies Record<MachineState, string>,
   overBudget: 'over its load budget',
+  /** The status words of the real console (apps/controller-console screens/jobs/words.ts). */
   jobState: {
-    queued: 'Queued',
-    running: 'Running',
-    succeeded: 'Succeeded',
-    failed: 'Failed',
-    cancelled: 'Cancelled',
+    queued: 'waiting',
+    reserved: 'Reserved',
+    starting: 'starting',
+    running: 'running',
+    succeeded: 'success',
+    failed: 'failure',
+    timed_out: 'timed out',
+    lost: 'lost',
+    cancelled: 'cancelled',
   } satisfies Record<JobState, string>,
   waitReason: {
     free_slot: 'waits for a free slot',
@@ -422,6 +496,7 @@ export const ui = {
     no_runner_with_labels: 'waits for a runner with its labels',
     repository_parallel_limit: "waits for the repository's parallel limit",
     machine_drained: 'waits because its machine is not taking jobs',
+    reserved: 'is reserved: the machine keeps room free for it',
   } satisfies Record<WaitReason, string>,
   waitShort: {
     free_slot: 'waits for a slot',
@@ -429,6 +504,7 @@ export const ui = {
     no_runner_with_labels: 'no runner with its labels',
     repository_parallel_limit: 'repository limit',
     machine_drained: 'machine not taking jobs',
+    reserved: 'reserved',
   } satisfies Record<WaitReason, string>,
   noMachine: 'not placed yet',
   persistence: { persistent: 'Persistent', ephemeral: 'Ephemeral' },
@@ -533,8 +609,8 @@ export const ui = {
     themeSwitch: 'Theme',
     skip: 'Skip to the screen',
     title: 'Console concepts (review)',
-    lead: 'One data layer, ten designs. Same pool, same words, six screens each. Pick the direction, not the copy.',
-    keys: 'Keys: [ and ] change concept, G gallery, 1 to 6 screens.',
+    lead: 'One data layer, ten designs. Same pool, same words as the real console, eight screens each. Pick the direction, not the copy.',
+    keys: 'Keys: [ and ] change concept, G gallery, 1 to 8 screens.',
     open: 'Open',
     range: {
       'look only': 'Look only',
@@ -542,7 +618,7 @@ export const ui = {
       free: 'Free',
     },
     baseline: 'Plain baseline with the real menu',
-    placesTitle: 'The six screens and their real pages',
+    placesTitle: 'The eight screens and their real pages',
     bet: 'The bet',
     rangeLabel: 'Range',
     notFound: 'There is no such concept.',
@@ -559,13 +635,17 @@ const machines: readonly Machine[] = [
     id: 'm-linux-1',
     name: 'build-linux-01',
     os: 'linux',
+    arch: 'amd64',
+    engine: null,
     cpu: 'AMD Ryzen 9 7950X',
     cores: 16,
     memoryGb: 64,
+    pool: { cpus: 8, memoryGib: 24 },
+    memoryBudget: 80,
     load: 62,
     loadBudget: 80,
     overBudget: false,
-    slotsUsed: 3,
+    slotsUsed: 4,
     slotsTotal: 6,
     state: 'busy',
     lastSeen: '2026-11-29 14:31:55',
@@ -574,9 +654,13 @@ const machines: readonly Machine[] = [
     id: 'm-linux-2',
     name: 'build-linux-02',
     os: 'linux',
+    arch: 'amd64',
+    engine: null,
     cpu: 'Intel Xeon E-2388G',
     cores: 8,
     memoryGb: 32,
+    pool: { cpus: 6, memoryGib: 20 },
+    memoryBudget: 75,
     load: 91,
     loadBudget: 75,
     overBudget: true,
@@ -589,9 +673,13 @@ const machines: readonly Machine[] = [
     id: 'm-win-1',
     name: 'win-build-01',
     os: 'windows',
+    arch: 'amd64',
+    engine: 'linux',
     cpu: 'Intel Core i7-13700',
     cores: 16,
     memoryGb: 32,
+    pool: { cpus: 6, memoryGib: 16 },
+    memoryBudget: 80,
     load: 35,
     loadBudget: 80,
     overBudget: false,
@@ -604,9 +692,13 @@ const machines: readonly Machine[] = [
     id: 'm-mac-1',
     name: 'mac-mini-01',
     os: 'macos',
+    arch: 'arm64',
+    engine: null,
     cpu: 'Apple M2 Pro',
     cores: 10,
     memoryGb: 16,
+    pool: null,
+    memoryBudget: 70,
     load: 12,
     loadBudget: 70,
     overBudget: false,
@@ -619,9 +711,13 @@ const machines: readonly Machine[] = [
     id: 'm-linux-3',
     name: 'build-linux-03',
     os: 'linux',
+    arch: 'amd64',
+    engine: null,
     cpu: 'AMD Ryzen 7 5800X',
     cores: 8,
     memoryGb: 32,
+    pool: { cpus: 4, memoryGib: 12 },
+    memoryBudget: 80,
     load: 0,
     loadBudget: 80,
     overBudget: false,
@@ -636,7 +732,22 @@ const machineById = (id: string): Machine => machines.find((m) => m.id === id)!;
 
 // ---------------------------------------------------------------------------------------------- jobs
 
-// [repository, workflow, job, branch, state, machine id, waited s, ran s, progress, wait reason, queued at]
+/** The minute of a stamp like `29 Nov 14:12`, counted from 29 Nov 00:00 (28 Nov is negative). */
+export function minuteOf(stamp: string): number {
+  const m = /^(\d+) Nov (\d+):(\d+)$/.exec(stamp);
+  if (!m) return 0;
+  return (Number(m[1]) - 29) * 1440 + Number(m[2]) * 60 + Number(m[3]);
+}
+
+/** `HH:MM` of a minute counted from 29 Nov 00:00. */
+export function clockOf(minute: number): string {
+  const t = ((minute % 1440) + 1440) % 1440;
+  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+}
+
+// [repository, workflow, job, branch, state, machine id, waited s, ran s, progress, wait reason, queued at, extra]
+// `extra`: labels it asks for, the machine id and runner number the plan puts it on, the forecast start.
+type JobExtra = { l?: readonly string[]; plan?: readonly [string, number]; at?: string };
 type JobRow = readonly [
   string,
   string,
@@ -649,24 +760,37 @@ type JobRow = readonly [
   number | null,
   WaitReason | null,
   string,
+  JobExtra?,
 ];
 
 const R = {
-  web: 'acme/web-app',
-  api: 'acme/api',
-  ios: 'acme/mobile-ios',
-  infra: 'acme/infra',
-  docs: 'acme/docs-site',
-  data: 'acme/data-pipeline',
+  web: 'octo/app',
+  api: 'octo/api',
+  ios: 'octo/mobile',
+  infra: 'octo/infra',
+  docs: 'octo/docs',
+  data: 'octo/data',
 } as const;
+
+/** The routing labels a repository's jobs ask for. */
+const REPO_LABELS: Record<string, readonly string[]> = {
+  [R.web]: ['pool-main', 'linux'],
+  [R.api]: ['pool-main', 'linux'],
+  [R.ios]: ['pool-main', 'macos'],
+  [R.infra]: ['pool-infra'],
+  [R.docs]: ['pool-main', 'linux'],
+  [R.data]: ['pool-main', 'linux'],
+};
 
 const L1 = 'm-linux-1';
 const L2 = 'm-linux-2';
 const W1 = 'm-win-1';
 const M1 = 'm-mac-1';
+const GPU = ['gpu', 'linux'] as const;
+const INFRA = ['pool-infra'] as const;
 
 const jobRows: readonly JobRow[] = [
-  // queued: 6
+  // waiting, in queue order: 11 (5 need a runner with a label no machine has, 1 waits on a machine that is not taking jobs)
   [
     R.web,
     'CI',
@@ -679,6 +803,35 @@ const jobRows: readonly JobRow[] = [
     null,
     'free_slot',
     '29 Nov 14:30',
+    { plan: [L1, 5], at: '14:36' },
+  ],
+  [
+    R.infra,
+    'Plan',
+    'terraform plan',
+    'chore/vpc',
+    'queued',
+    null,
+    71,
+    null,
+    null,
+    'no_runner_with_labels',
+    '29 Nov 14:31',
+    { l: INFRA },
+  ],
+  [
+    R.api,
+    'CI',
+    'deploy check',
+    'main',
+    'reserved',
+    null,
+    66,
+    null,
+    null,
+    'reserved',
+    '29 Nov 14:31',
+    { plan: [L1, 6], at: '14:39' },
   ],
   [
     R.api,
@@ -687,24 +840,12 @@ const jobRows: readonly JobRow[] = [
     'main',
     'queued',
     null,
-    71,
+    61,
     null,
     null,
     'load_over_budget',
-    '29 Nov 14:30',
-  ],
-  [
-    R.ios,
-    'Release',
-    'archive',
-    'release/3.2',
-    'queued',
-    null,
-    58,
-    null,
-    null,
-    'machine_drained',
     '29 Nov 14:31',
+    { at: '14:41' },
   ],
   [
     R.data,
@@ -718,11 +859,26 @@ const jobRows: readonly JobRow[] = [
     null,
     'repository_parallel_limit',
     '29 Nov 14:31',
+    { plan: [L1, 6], at: '14:47' },
+  ],
+  [
+    R.ios,
+    'Release',
+    'archive',
+    'release/3.2',
+    'queued',
+    null,
+    58,
+    null,
+    null,
+    'machine_drained',
+    '29 Nov 14:31',
+    { plan: [M1, 1] },
   ],
   [
     R.infra,
     'Plan',
-    'terraform plan',
+    'tflint',
     'chore/vpc',
     'queued',
     null,
@@ -731,6 +887,49 @@ const jobRows: readonly JobRow[] = [
     null,
     'no_runner_with_labels',
     '29 Nov 14:31',
+    { l: INFRA },
+  ],
+  [
+    R.infra,
+    'Plan',
+    'terraform apply (dry run)',
+    'chore/vpc',
+    'queued',
+    null,
+    30,
+    null,
+    null,
+    'no_runner_with_labels',
+    '29 Nov 14:32',
+    { l: INFRA },
+  ],
+  [
+    R.data,
+    'CI',
+    'train (gpu)',
+    'feat/embeddings',
+    'queued',
+    null,
+    24,
+    null,
+    null,
+    'no_runner_with_labels',
+    '29 Nov 14:32',
+    { l: GPU },
+  ],
+  [
+    R.data,
+    'CI',
+    'eval (gpu)',
+    'feat/embeddings',
+    'queued',
+    null,
+    22,
+    null,
+    null,
+    'no_runner_with_labels',
+    '29 Nov 14:32',
+    { l: GPU },
   ],
   [
     R.web,
@@ -743,6 +942,21 @@ const jobRows: readonly JobRow[] = [
     null,
     null,
     'free_slot',
+    '29 Nov 14:32',
+    { plan: [L1, 5], at: '14:52' },
+  ],
+  // starting: 1
+  [
+    R.web,
+    'CI',
+    'typecheck',
+    'feat/billing-page',
+    'starting',
+    L1,
+    4,
+    null,
+    null,
+    null,
     '29 Nov 14:32',
   ],
   // running: 8 (3 on linux-1, 4 on linux-2, 1 on windows)
@@ -813,8 +1027,9 @@ const jobRows: readonly JobRow[] = [
     46,
     null,
     '29 Nov 14:27',
+    { l: ['pool-main', 'windows'] },
   ],
-  // succeeded: 18
+  // finished: 18 succeeded, 5 failed, 3 cancelled, 1 timed out, 1 lost
   [
     R.web,
     'CI',
@@ -881,6 +1096,7 @@ const jobRows: readonly JobRow[] = [
     100,
     null,
     '29 Nov 13:48',
+    { l: ['pool-main', 'macos'] },
   ],
   [R.ios, 'CI', 'lint', 'main', 'succeeded', M1, 11, 52, 100, null, '29 Nov 13:48'],
   [
@@ -895,8 +1111,22 @@ const jobRows: readonly JobRow[] = [
     100,
     null,
     '29 Nov 13:40',
+    { l: ['pool-main', 'linux'] },
   ],
-  [R.infra, 'Plan', 'tflint', 'main', 'succeeded', L1, 5, 23, 100, null, '29 Nov 13:40'],
+  [
+    R.infra,
+    'Plan',
+    'tflint',
+    'main',
+    'succeeded',
+    L1,
+    5,
+    23,
+    100,
+    null,
+    '29 Nov 13:40',
+    { l: ['pool-main', 'linux'] },
+  ],
   [
     R.data,
     'Nightly',
@@ -976,8 +1206,8 @@ const jobRows: readonly JobRow[] = [
     100,
     null,
     '29 Nov 12:30',
+    { l: ['pool-main', 'windows'] },
   ],
-  // failed: 5
   [
     R.web,
     'CI',
@@ -1029,9 +1259,9 @@ const jobRows: readonly JobRow[] = [
     20,
     null,
     '28 Nov 16:12',
+    { l: ['pool-main', 'linux'] },
   ],
   [R.data, 'CI', 'dbt test', 'main', 'failed', L2, 21, 301, 70, null, '28 Nov 15:03'],
-  // cancelled: 3
   [
     R.web,
     'CI',
@@ -1059,22 +1289,57 @@ const jobRows: readonly JobRow[] = [
     '29 Nov 11:58',
   ],
   [R.docs, 'Docs', 'build site', 'main', 'cancelled', L1, 9, 12, 8, null, '28 Nov 11:25'],
+  [
+    R.data,
+    'CI',
+    'dbt run',
+    'fix/late-orders',
+    'timed_out',
+    L2,
+    12,
+    1800,
+    100,
+    null,
+    '29 Nov 13:35',
+  ],
+  [R.ios, 'CI', 'ui tests', 'release/3.2', 'lost', M1, 18, 220, 55, null, '29 Nov 13:55'],
 ];
 
-const jobs: readonly Job[] = jobRows.map((r, i) => ({
-  id: `j-${4120 - i}`,
-  repository: r[0],
-  workflow: r[1],
-  name: r[2],
-  branch: r[3],
-  state: r[4],
-  machine: r[5] ? machineById(r[5]).name : null,
-  waited: r[6],
-  ran: r[7],
-  progress: r[8],
-  waitReason: r[9],
-  queuedAt: r[10],
-}));
+const isWaiting = (s: JobState) => s === 'queued' || s === 'reserved';
+
+const jobs: readonly Job[] = (() => {
+  let position = 0;
+  return jobRows.map((r, i): Job => {
+    const extra = r[11] ?? {};
+    const waiting = isWaiting(r[4]);
+    if (waiting) position += 1;
+    const plan = extra.plan
+      ? {
+          machine: machineById(extra.plan[0]).name,
+          runner: `${machineById(extra.plan[0]).name}-${extra.plan[1]}`,
+        }
+      : null;
+    return {
+      id: `j-${4120 - i}`,
+      repository: r[0],
+      workflow: r[1],
+      name: r[2],
+      branch: r[3],
+      state: r[4],
+      machine: r[5] ? machineById(r[5]).name : null,
+      runId: 28400 + i * 7,
+      labels: extra.l ?? REPO_LABELS[r[0]] ?? [],
+      queuePosition: waiting ? position : null,
+      plan,
+      startsAt: extra.at ?? null,
+      waited: r[6],
+      ran: r[7],
+      progress: r[8],
+      waitReason: r[9],
+      queuedAt: r[10],
+    };
+  });
+})();
 
 // ---------------------------------------------------------------------------------------------- runners
 
@@ -1091,7 +1356,9 @@ const RUNNER_SETUP: Record<
 
 const runners: readonly Runner[] = machines.flatMap((m) => {
   const setup = RUNNER_SETUP[m.id]!;
-  const running = jobs.filter((j) => j.state === 'running' && j.machine === m.name);
+  const running = jobs.filter(
+    (j) => (j.state === 'running' || j.state === 'starting') && j.machine === m.name,
+  );
   return Array.from({ length: m.slotsTotal }, (_, i): Runner => {
     const job = running[i] ?? null;
     return {
@@ -1131,12 +1398,14 @@ const repoRow = (
   priority: Priority,
   variables: VariableState,
   extraToday: number,
+  leftInstallation = false,
 ): Repository => {
   const s = repoStats(fullName);
   return {
     id,
     fullName,
     poolOn,
+    leftInstallation,
     labels,
     parallelLimit,
     priority,
@@ -1154,6 +1423,7 @@ const repositories: readonly Repository[] = [
   repoRow('r-infra', R.infra, true, ['pool-infra'], 1, 'low', 'missing', 9),
   repoRow('r-docs', R.docs, false, [], null, 'low', 'missing', 0),
   repoRow('r-data', R.data, true, ['pool-main', 'linux'], 2, 'normal', 'differs', 28),
+  repoRow('r-site', 'octo/site', false, [], null, 'low', 'missing', 0, true),
 ];
 
 // ---------------------------------------------------------------------------------------------- doctor
@@ -1179,7 +1449,7 @@ const findings: readonly DoctorFinding[] = [
     id: 'f-label',
     severity: 'needs-you',
     title: 'No runner has the label pool-infra',
-    text: "acme/infra waits for a runner with its label. Check the repository's runs-on variable.",
+    text: "octo/infra waits for a runner with its label. Check the repository's runs-on variable.",
     fix: 'Open',
     scope: 'r-infra',
   },
@@ -1202,7 +1472,7 @@ const needsYou: readonly NeedsYouItem[] = [
   },
   {
     id: 'n-labels',
-    text: 'acme/infra waits for a runner with the label pool-infra. Open the repository to fix its runs-on variable.',
+    text: 'octo/infra waits for a runner with the label pool-infra. Open the repository to fix its runs-on variable.',
     action: 'Open',
     screen: 'repositories',
   },
@@ -1350,7 +1620,7 @@ const summary: PoolSummary = {
   machinesTotal: machines.length,
   slotsBusy: online.reduce((n, m) => n + m.slotsUsed, 0),
   slotsTotal: online.reduce((n, m) => n + m.slotsTotal, 0),
-  queueLength: jobs.filter((j) => j.state === 'queued').length,
+  queueLength: jobs.filter((j) => isWaiting(j.state)).length,
   jobsToday: repositories.reduce((n, r) => n + r.jobsToday, 0),
   minutesSaved,
   savedCents: Math.round(minutesSaved * 0.8),
@@ -1361,6 +1631,14 @@ const summary: PoolSummary = {
 // screens/setup/SetupLayout.tsx, POOL_TABS in screens/pool/PoolSection.tsx, the routes in src/App.tsx and
 // screens/jobs/routes.tsx. Labels and order are copied, never edited.
 
+const sub = (
+  id: string,
+  label: string,
+  path: string,
+  screen: NavScreen | null,
+  cli: string | null = null,
+): NavSub => ({ id, label, path, screen, cli });
+
 const nav: DemoNav = {
   areas: [
     {
@@ -1369,7 +1647,9 @@ const nav: DemoNav = {
       path: '/',
       end: true,
       screen: 'overview',
+      subLabel: '',
       sub: [],
+      cli: null,
     },
     {
       id: 'setup',
@@ -1377,42 +1657,59 @@ const nav: DemoNav = {
       path: '/setup',
       end: false,
       screen: null,
+      subLabel: 'Setup sections',
       sub: [
-        { id: 'summary', label: 'Summary', path: '/setup/summary', screen: null },
-        {
-          id: 'machines',
-          label: 'Machines',
-          path: '/setup/machines',
-          screen: 'machines',
-        },
-        { id: 'runners', label: 'Runners', path: '/setup/runners', screen: null },
-        { id: 'images', label: 'Images and caches', path: '/setup/images', screen: null },
-        { id: 'size', label: 'Size and backends', path: '/setup/size', screen: null },
-        { id: 'pool', label: 'Pool setup', path: '/setup/pool', screen: 'repositories' },
+        sub('summary', 'Summary', '/setup/summary', null),
+        sub('machines', 'Machines', '/setup/machines', 'machines', 'crsp machine list'),
+        sub('runners', 'Runners', '/setup/runners', null, 'crsp runner list'),
+        sub('images', 'Images and caches', '/setup/images', null),
+        sub('size', 'Size and backends', '/setup/size', null),
+        sub('pool', 'Pool setup', '/setup/pool', 'repositories', 'crsp repo list'),
       ],
+      cli: null,
     },
     {
       id: 'pool',
       label: 'Pool',
       path: '/pool',
       end: false,
-      screen: null,
+      screen: 'pool',
+      subLabel: 'Pool sections',
       sub: [
-        { id: 'overview', label: 'Overview', path: '/pool', screen: null },
-        { id: 'live', label: 'Live', path: '/pool/live', screen: null },
-        { id: 'queue', label: 'Queue Analysis', path: '/pool/queue', screen: null },
-        { id: 'jobs', label: 'Jobs', path: '/pool/jobs', screen: 'jobs' },
-        { id: 'machines', label: 'Machines', path: '/pool/machines', screen: null },
+        sub('overview', 'Overview', '/pool', 'pool'),
+        sub('live', 'Live', '/pool/live', null),
+        sub('queue', 'Queue Analysis', '/pool/queue', null),
+        sub('jobs', 'Jobs', '/pool/jobs', 'jobs', 'crsp job list'),
+        sub('machines', 'Machines', '/pool/machines', null, 'crsp machine list'),
       ],
+      cli: null,
     },
-    { id: 'doctor', label: 'Doctor', path: '/doctor', end: false, screen: null, sub: [] },
+    {
+      id: 'doctor',
+      label: 'Doctor',
+      path: '/doctor',
+      end: false,
+      screen: null,
+      subLabel: '',
+      sub: [],
+      cli: 'crsp doctor',
+    },
     {
       id: 'analytics',
       label: 'Analytics',
       path: '/analytics',
       end: false,
-      screen: null,
-      sub: [],
+      screen: 'suggestions',
+      subLabel: 'Analytics sections',
+      sub: [
+        sub('suggestions', 'Suggestions', '/analytics', 'suggestions'),
+        sub('insights', 'Insights', '/analytics/insights', null),
+        sub('savings', 'Savings', '/analytics/savings', null),
+        sub('compare', 'Compare', '/analytics/compare', null),
+        sub('charts', 'Charts', '/analytics/charts', null),
+        sub('elsewhere', 'Run elsewhere', '/analytics/elsewhere', null),
+      ],
+      cli: null,
     },
     {
       id: 'settings',
@@ -1420,9 +1717,96 @@ const nav: DemoNav = {
       path: '/settings',
       end: false,
       screen: null,
-      sub: [],
+      subLabel: 'Settings',
+      sub: [
+        sub('access', 'Access', '/settings/access', null),
+        sub('repositories', 'Repositories', '/settings/repositories', null),
+        sub('themes', 'Themes', '/settings/themes', null),
+        sub('networking', 'Networking', '/settings/networking', null),
+        sub('updates', 'Updates', '/settings/updates', null),
+        sub('data', 'Data', '/settings/data', null),
+        sub('audit', 'Audit log', '/settings/audit', null),
+      ],
+      cli: null,
     },
-    { id: 'help', label: 'Help', path: '/help', end: false, screen: null, sub: [] },
+    {
+      id: 'help',
+      label: 'Help',
+      path: '/help',
+      end: false,
+      screen: null,
+      subLabel: '',
+      sub: [],
+      cli: null,
+    },
+  ],
+  // The key-hint bar at the foot of the real window (shell/shortcuts.ts, packages/ui KeyHints, Table).
+  keys: [
+    { key: '/', label: 'search' },
+    { key: 'Enter', label: 'open' },
+    { key: '?', label: 'keys' },
+    { key: 'j / k', label: 'Move' },
+  ],
+  // The command palette (Shell.tsx): the areas, then the commands for an admin.
+  commands: [
+    {
+      id: 'area-overview',
+      label: 'Overview',
+      hint: 'area',
+      realPath: '/',
+      screen: 'overview',
+    },
+    {
+      id: 'area-setup',
+      label: 'Setup',
+      hint: 'area',
+      realPath: '/setup',
+      screen: 'machines',
+    },
+    { id: 'area-pool', label: 'Pool', hint: 'area', realPath: '/pool', screen: 'pool' },
+    {
+      id: 'area-doctor',
+      label: 'Doctor',
+      hint: 'area',
+      realPath: '/doctor',
+      screen: null,
+    },
+    {
+      id: 'area-analytics',
+      label: 'Analytics',
+      hint: 'area',
+      realPath: '/analytics',
+      screen: 'suggestions',
+    },
+    {
+      id: 'area-settings',
+      label: 'Settings',
+      hint: 'area',
+      realPath: '/settings',
+      screen: null,
+    },
+    { id: 'area-help', label: 'Help', hint: 'area', realPath: '/help', screen: null },
+    {
+      id: 'add-machine',
+      label: 'Add a machine',
+      hint: 'command',
+      realPath: '/setup/machines/add',
+      screen: 'add-machine',
+    },
+    {
+      id: 'add-runners',
+      label: 'Add runners',
+      hint: 'command',
+      realPath: '/setup/runners/add',
+      screen: null,
+    },
+    {
+      id: 'turn-on-pool',
+      label: 'Turn on the pool',
+      hint: 'command',
+      realPath: '/setup/pool',
+      screen: 'repositories',
+    },
   ],
   places: {
     overview: { area: 'overview', sub: null, realPath: '/', trail: [] },
@@ -1436,8 +1820,15 @@ const nav: DemoNav = {
         { label: machineDetail.machine.name, path: null },
       ],
     },
+    pool: { area: 'pool', sub: 'overview', realPath: '/pool', trail: [] },
     jobs: { area: 'pool', sub: 'jobs', realPath: '/pool/jobs', trail: [] },
     repositories: { area: 'setup', sub: 'pool', realPath: '/setup/pool', trail: [] },
+    suggestions: {
+      area: 'analytics',
+      sub: 'suggestions',
+      realPath: '/analytics',
+      trail: [],
+    },
     'add-machine': {
       area: 'setup',
       sub: 'machines',
@@ -1466,7 +1857,7 @@ export function placeWords(n: DemoNav, screen: NavScreen): string {
   return parts.filter((x): x is string => !!x).join(` ${ui.shell.placeSeparator} `);
 }
 
-export const data: DemoData = {
+const base: PagesBase = {
   nav,
   summary,
   machines,
@@ -1478,4 +1869,9 @@ export const data: DemoData = {
   findings,
   needsYou,
   asOf: '2026-11-29 14:32',
+};
+
+export const data: DemoData = {
+  ...base,
+  ...buildPages(base, { ui, fmt, minuteOf, clockOf }),
 };
