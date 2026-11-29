@@ -58,8 +58,8 @@ describe('Link this tray', () => {
 
   it('goes only to a path of this console', () => {
     expect(safeNext('/machines')).toBe('/machines');
-    expect(safeNext('//evil.example')).toBe('/');
-    expect(safeNext('https://evil.example')).toBe('/');
+    expect(safeNext('//other.example')).toBe('/');
+    expect(safeNext('https://other.example')).toBe('/');
     expect(safeNext(null)).toBe('/');
   });
 });

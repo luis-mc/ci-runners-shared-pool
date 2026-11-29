@@ -28,11 +28,11 @@ func ownHarness(t *testing.T) (*harness, string) {
 func TestRequestForAForeignHostIsMisdirected(t *testing.T) {
 	h, port := ownHarness(t)
 	for _, path := range []string{"/api/v1/setup", "/healthz", "/", "/v2/"} {
-		res, b := h.doHost("GET", path, "rebind.example", nil)
+		res, b := h.doHost("GET", path, "other.example", nil)
 		if res.StatusCode != http.StatusMisdirectedRequest || errCode(b) != CodeMisdirected {
 			t.Errorf("GET %s with a foreign Host: %d %s", path, res.StatusCode, b)
 		}
-		res, b = h.doHost("GET", path, "rebind.example:"+port, nil)
+		res, b = h.doHost("GET", path, "other.example:"+port, nil)
 		if res.StatusCode != http.StatusMisdirectedRequest {
 			t.Errorf("GET %s with a foreign Host and the console port: %d %s", path, res.StatusCode, b)
 		}
@@ -47,12 +47,12 @@ func TestRequestForAForeignHostIsMisdirected(t *testing.T) {
 func TestPublicChangeNeedsAnOriginOfTheControllerItself(t *testing.T) {
 	h, port := ownHarness(t)
 	body := map[string]string{"code": "x"}
-	res, b := h.doRaw("POST", "/api/v1/setup/redeem", body, nil, nil, "https://rebind.example")
+	res, b := h.doRaw("POST", "/api/v1/setup/redeem", body, nil, nil, "https://other.example")
 	if res.StatusCode != http.StatusForbidden {
 		t.Fatalf("a foreign Origin: %d %s", res.StatusCode, b)
 	}
 	// The same Host the request names does not make a foreign Origin its own.
-	res, b = h.doRaw("POST", "/api/v1/setup/redeem", body, nil, nil, "http://rebind.example:"+port)
+	res, b = h.doRaw("POST", "/api/v1/setup/redeem", body, nil, nil, "http://other.example:"+port)
 	if res.StatusCode != http.StatusForbidden {
 		t.Fatalf("a foreign Origin on the console port: %d %s", res.StatusCode, b)
 	}
@@ -79,7 +79,7 @@ func TestSignInStartsOnlyOnOwnAddress(t *testing.T) {
 		}
 		return out
 	}
-	foreign, ok := start("https://rebind.example:8460/auth/github/login", true).(gen.StartSignIndefaultJSONResponse)
+	foreign, ok := start("https://other.example:8460/auth/github/login", true).(gen.StartSignIndefaultJSONResponse)
 	if !ok || foreign.StatusCode != http.StatusBadRequest {
 		t.Fatalf("a start on a foreign address: %#v", foreign)
 	}

@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-const foreignConsole = "https://rebind.example:8460"
+const foreignConsole = "https://other.example:8460"
 
 func TestSignInStartsOnlyOnOwnAddresses(t *testing.T) {
 	ctx := context.Background()

@@ -204,10 +204,8 @@ func (s *Service) testEmail(ctx context.Context, c store.NotificationChannel) (b
 	where := c.SMTPHost + ":" + strconv.Itoa(c.SMTPPort)
 
 	if err := s.sendMail(ctx, c, password, msg); err != nil {
-		// The person who pressed Test reads one fixed sentence per outcome. What
-		// the network or the server said goes to the log: a different text for a
-		// closed port, a slow host or an odd answer would let a test map the
-		// network behind the controller.
+		// The person who pressed Test reads one fixed sentence per outcome; the
+		// detail goes to the log.
 		s.cfg.Logger.Warn("notify: test email failed", "channel", c.ID, "host", where, "err", scrub(oneLine(err.Error()), password))
 		var se *smtpStepError
 		var ge *guardError
