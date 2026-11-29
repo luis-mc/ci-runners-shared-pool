@@ -36,6 +36,7 @@ import {
   applyThemeChoice,
   savedThemeChoice,
   savedPalette,
+  TERMINAL_THEME_ID,
   formatDateTime,
   formatSize,
   rememberThemeMode,
@@ -49,8 +50,8 @@ import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
 import { later } from '../lazy';
-import { TabForm, useTabPart } from './TabForm';
-import { SECTIONS, settingsPath } from './sections';
+import { TabForm, TabSaveContext, useTabPart } from './TabForm';
+import { SECTIONS, settingsPath, tabSaves } from './sections';
 import { AuditLogSettings, ConfigExportSettings } from './AuditLog';
 import { ConfigAsCodeSettings } from './ConfigAsCode';
 import { InsightsUpdateSettings } from './InsightsUpdate';
@@ -115,7 +116,9 @@ export function SettingsLayout() {
         current={current}
         onChange={(id) => void navigate(`/settings/${id}`)}
       />
-      <Outlet />
+      <TabSaveContext.Provider value={tabSaves(current)}>
+        <Outlet />
+      </TabSaveContext.Provider>
     </Page>
   );
 }
@@ -469,7 +472,8 @@ export function ThemeApplier() {
   const client = useClient();
   useEffect(() => {
     applyThemeName(savedThemeName());
-    applyPalette(savedPalette());
+    // The palette belongs to the Terminal theme: a saved colour theme gets none (CRSP430).
+    if (savedThemeName() === TERMINAL_THEME_ID) applyPalette(savedPalette());
     applyGraphs(savedGraphs());
     applyTextSize(savedTextSize());
     let on = true;

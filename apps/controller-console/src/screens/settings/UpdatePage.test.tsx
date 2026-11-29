@@ -129,6 +129,100 @@ describe('Update page (/update)', () => {
     expect(busy.disabled).toBe(true);
   });
 
+  const stepsData = (jobs: object[], extra: object = {}) => [
+    {
+      key: 'download',
+      state: 'done',
+      began_at: '2026-11-21T10:00:00Z',
+      ended_at: '2026-11-21T10:00:42Z',
+    },
+    { key: 'verify', state: 'done' },
+    {
+      key: 'wait_for_jobs',
+      state: 'running',
+      began_at: '2026-11-21T10:01:00Z',
+      ...(jobs.length > 0 ? { waiting_on: 'jobs' } : {}),
+      jobs,
+      ...extra,
+    },
+    { key: 'install', state: 'todo' },
+    { key: 'restart', state: 'todo' },
+    { key: 'self_test', state: 'todo' },
+  ];
+
+  it('running: names every step with what it waits on and how long it ran (CRSP423)', async () => {
+    const job = { repository: 'octo/app', workflow: 'ci', run_id: 7, job: 'test' };
+    let polls = 0;
+    const api = signedIn()
+      .on('GET', '/api/v1/update', () =>
+        polls++ === 0
+          ? status()
+          : status({
+              state: 'waiting_for_jobs',
+              server_time: '2026-11-21T10:05:12Z',
+              steps: stepsData([job]),
+            }),
+      )
+      .on('POST', '/api/v1/update/apply', status({ state: 'waiting_for_jobs' }));
+    renderApp(api, '/update');
+    await pressUpdateNow();
+    expect(await screen.findByText('Wait for running jobs to end')).toBeTruthy();
+    expect(screen.getByText(/Waiting for 1 running job to end/)).toBeTruthy();
+    expect(screen.getByText(/Running for 4 min 12 s/)).toBeTruthy();
+    expect(screen.getByText('octo/app ci, run 7, job test')).toBeTruthy();
+    expect(screen.getByText('Took 42 s.')).toBeTruthy();
+    expect(screen.getByText('Run the installer')).toBeTruthy();
+    expect(screen.getAllByText('Not started').length).toBe(3);
+    // A done step without times says only Done (the verify step).
+    expect(screen.getAllByText('Done').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('running: says it waits on nothing when no job runs (CRSP423)', async () => {
+    let polls = 0;
+    const api = signedIn()
+      .on('GET', '/api/v1/update', () =>
+        polls++ === 0
+          ? status()
+          : status({
+              state: 'waiting_for_jobs',
+              running_jobs: [],
+              server_time: '2026-11-21T10:01:30Z',
+              steps: stepsData([]),
+            }),
+      )
+      .on('POST', '/api/v1/update/apply', status({ state: 'waiting_for_jobs' }));
+    renderApp(api, '/update');
+    await pressUpdateNow();
+    expect(
+      await screen.findByText(
+        /No job is running\. Checking that the machine is idle\. Running for 30 s\./,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText('Jobs still running')).toBeNull();
+  });
+
+  it('failed: shows the cause and the last lines of the log in the code box (CRSP418)', async () => {
+    renderApp(
+      signedIn().on(
+        'GET',
+        '/api/v1/update',
+        status({
+          state: 'failed',
+          error: 'the installer failed with exit code 1603',
+          error_attempt: 'earlier',
+          error_lines: ['msiexec started', 'msiexec exit 1603'],
+          ...stage('failed', { failed_at: 'installing', error: 'x' }),
+        }),
+      ),
+      '/update',
+    );
+    expect(await screen.findByText('Last lines of the log')).toBeTruthy();
+    expect(document.querySelector('.ds-codeblock')?.textContent).toMatch(
+      /msiexec started\n?.*msiexec exit 1603/s,
+    );
+    expect(screen.getByText(/the installer failed with exit code 1603/)).toBeTruthy();
+  });
+
   it('opened on a running update it follows without asking again', async () => {
     renderApp(
       signedIn().on(

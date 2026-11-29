@@ -75,6 +75,18 @@ func toGenLifecycle(st update.LifecycleStatus) gen.LifecycleStatus {
 			Version string     `json:"version"`
 		}{Count: f.Count, RetryAt: f.RetryAt, Version: f.Version}
 	}
+	if st.Refusal != "" {
+		r := st.Refusal
+		out.Refusal = &r
+	}
+	if st.Cause != "" {
+		c := st.Cause
+		out.Cause = &c
+	}
+	if len(st.LogLines) > 0 {
+		l := st.LogLines
+		out.LogLines = &l
+	}
 	return out
 }
 

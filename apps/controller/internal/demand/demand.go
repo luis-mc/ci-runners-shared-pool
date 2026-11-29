@@ -121,7 +121,15 @@ type waiting struct {
 	fails   int
 	nextTry time.Time
 	why     string
+	// since is when the job first waited with a reason; loggedAt when the log
+	// last said so. A job is logged when it starts to wait and when its reason
+	// changes, and at most once in waitSummaryEvery after that (CRSP422).
+	since, loggedAt time.Time
 }
+
+// waitSummaryEvery is the longest a job that keeps waiting for the same reason
+// goes without one log line.
+const waitSummaryEvery = 30 * time.Minute
 
 type startedRunner struct {
 	id, name string
@@ -403,19 +411,30 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		l.note(j, w, "a fork pull request; the policy does not allow it")
 		return
 	}
-	var labelWhy string
-	for _, h := range hosts {
+	// One reason per try, never one per machine: with several machines the
+	// reasons differ and each would replace the last. The closest to a start wins;
+	// machines are read in a fixed order so the answer is the same on every tick.
+	sorted := append([]Host(nil), hosts...)
+	sort.SliceStable(sorted, func(a, b int) bool { return sorted[a].MachineID < sorted[b].MachineID })
+	var best string
+	bestRank := 0
+	reason := func(rank int, why string) {
+		if rank > bestRank {
+			best, bestRank = why, rank
+		}
+	}
+	for _, h := range sorted {
 		labels, why := matchPools(j.Labels, h.Arch, l.PoolName, l.Pools)
 		if why != "" {
-			labelWhy = why
+			reason(1, why)
 			continue
 		}
 		if limit[h.MachineID] < 0 {
-			l.note(j, w, "no ephemeral runners are set up on the machine; add some in Runners")
+			reason(2, "no ephemeral runners are set up on the machine; add some in Runners")
 			continue
 		}
 		if h.Slots < 1 || used[h.MachineID] >= limit[h.MachineID] {
-			l.note(j, w, "every ephemeral runner of the machine is in use")
+			reason(3, "every ephemeral runner of the machine is in use")
 			continue
 		}
 		if !l.stillQueued(ctx, j, repo) {
@@ -443,8 +462,8 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		l.Logger.Info("runner started for a queued job", "job", j.ID, "repository", j.Repository, "machine", h.MachineID, "runner", name)
 		return
 	}
-	if labelWhy != "" {
-		l.note(j, w, labelWhy)
+	if best != "" {
+		l.note(j, w, best)
 	}
 }
 
@@ -488,14 +507,27 @@ func (l *Loop) stillQueued(ctx context.Context, j github.Job, repo Repo) bool {
 	return false
 }
 
-// note keeps the reason a job waits and logs it once.
+// note keeps the reason a job waits and logs it when the job starts to wait and
+// when the reason changes, plus one summary line every waitSummaryEvery.
 func (l *Loop) note(j github.Job, w *waiting, why string) {
+	now := l.Now()
 	l.mu.Lock()
 	changed := w.why != why
 	w.why = why
+	if w.since.IsZero() {
+		w.since = now
+	}
+	summary := !changed && now.Sub(w.loggedAt) >= waitSummaryEvery
+	waited := now.Sub(w.since)
+	if changed || summary {
+		w.loggedAt = now
+	}
 	l.mu.Unlock()
-	if changed {
+	switch {
+	case changed:
 		l.Logger.Info("queued job waits", "job", j.ID, "repository", j.Repository, "why", why)
+	case summary:
+		l.Logger.Info("queued job still waits", "job", j.ID, "repository", j.Repository, "why", why, "waited", waited.Round(time.Second).String())
 	}
 }
 
@@ -538,7 +570,14 @@ func Match(jobLabels []string, arch, pool string) ([]string, string) {
 		return nil, "the job asks for " + other + " and the machine is " + arch
 	}
 	set := map[string]bool{arch: true}
+	// Sorted, so the label named in the reason is the same on every call (a map
+	// gave a new one each time, and the log said a new reason every 5 s).
+	asked := make([]string, 0, len(have))
 	for l := range have {
+		asked = append(asked, l)
+	}
+	sort.Strings(asked)
+	for _, l := range asked {
 		switch {
 		case l == "self-hosted", l == "linux", l == "x64", l == "arm64", l == "docker", l == runners.EphemeralLabel:
 			set[l] = true

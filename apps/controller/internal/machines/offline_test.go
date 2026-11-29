@@ -86,3 +86,18 @@ func TestNeverConnectedMachineIsOffline(t *testing.T) {
 		t.Fatal("a machine with no session must be offline")
 	}
 }
+
+// CRSP420: the answer to a heartbeat carries the sent_at of that heartbeat, so
+// the agent pairs the two and a late answer is never measured against a newer one.
+func TestHeartbeatAnswerEchoesTheHeartbeat(t *testing.T) {
+	e, id, key := setup(t)
+	fa, err := e.session(id, key, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fa.Send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_Heartbeat{Heartbeat: &agentv1.Heartbeat{SentAtUnixMs: 1234567}}})
+	m := fa.Next(func(m *agentv1.SessionResponse) bool { return m.GetHeartbeat() != nil })
+	if got := m.GetHeartbeat().GetEchoUnixMs(); got != 1234567 {
+		t.Fatalf("echo = %d", got)
+	}
+}

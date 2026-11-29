@@ -7838,6 +7838,12 @@ export interface components {
                 kind: "manual" | "automatic";
             } | null;
             progress?: components["schemas"]["UpdateProgress"];
+            /** @description state refused only (CRSP421): why nothing was installed. busy, no_update, locked, drain_refused and no_drain mean the update did not start (no rollback, no failure counted); anything else is a download or signature check that did not pass. */
+            refusal?: string;
+            /** @description state refused, rolled_back or skipped (CRSP418). The engine's words for what went wrong. Absent when it has none. */
+            cause?: string;
+            /** @description With `cause`, the last relevant lines of the controller's own logs (CRSP418). */
+            log_lines?: string[];
         };
         /** @description The update that runs now, as the update engine sees it (CRSP409): its true stage, the version it goes from and to, and what it waits on. Absent when no update runs. While it is present, state follows the engine: waiting while the drain waits, downloading while it downloads. */
         UpdateProgress: {
@@ -7978,6 +7984,10 @@ export interface components {
              * @description waiting_for_jobs only. The machine has not answered the drain since then; crsp asks again every 30 seconds (CRSP409).
              */
             no_answer_since?: string;
+            /** @description The named steps of the update or restart that runs or ran last, in order, each with its state and times (CRSP423). Absent when none ran. */
+            steps?: components["schemas"]["UpdateStep"][];
+            /** @description While `error` is set, the last relevant lines of the controller's own logs, read by the controller itself because the data folder needs admin rights (CRSP418). */
+            error_lines?: string[];
         };
         /** @description One update or restart, from the yes to its end. Its id tells a page which outcome is its own (CRSP205). */
         UpdateAttempt: {
@@ -7993,7 +8003,7 @@ export interface components {
              * @description waiting_installer means another installer holds Windows Installer; the update starts when it ends (TRAY11). restarting is set only once the installer has finished.
              * @enum {string}
              */
-            name: "downloading" | "waiting_for_jobs" | "installing" | "waiting_installer" | "restarting" | "done" | "failed";
+            name: "downloading" | "verifying" | "waiting_for_jobs" | "installing" | "waiting_installer" | "restarting" | "done" | "failed";
             /** @description waiting_installer only, the name of the other installer when it is known. */
             waiting_for?: string;
             /** @description Only for downloading and installing; absent when the stage has no number. Installing is a rough guess from the installer log. */
@@ -8008,9 +8018,57 @@ export interface components {
              * @description failed only, the stage that failed.
              * @enum {string}
              */
-            failed_at?: "downloading" | "waiting_for_jobs" | "installing" | "waiting_installer" | "restarting";
+            failed_at?: "downloading" | "verifying" | "waiting_for_jobs" | "installing" | "waiting_installer" | "restarting";
+            /**
+             * Format: int64
+             * @description downloading only, the bytes received so far (CRSP423).
+             */
+            bytes_done?: number;
+            /**
+             * Format: int64
+             * @description downloading only, the size of the file; absent when the size is not known.
+             */
+            bytes_total?: number;
             /** Format: date-time */
             at: string;
+        };
+        /** @description One named step of the update or restart that runs or ran last (CRSP423), built from the live stage file and the drain. Every step says its state; a step that began says since when, and one that ended says when, so a page shows elapsed time without a clock of its own. */
+        UpdateStep: {
+            /** @enum {string} */
+            key: "download" | "verify" | "wait_for_jobs" | "install" | "restart" | "self_test";
+            /** @enum {string} */
+            state: "done" | "running" | "todo" | "failed";
+            /**
+             * Format: date-time
+             * @description Absent while the step has not begun, or when no start time was kept.
+             */
+            began_at?: string;
+            /**
+             * Format: date-time
+             * @description Absent while the step runs or has not begun.
+             */
+            ended_at?: string;
+            /**
+             * Format: int64
+             * @description download only, while it runs.
+             */
+            bytes_done?: number;
+            /**
+             * Format: int64
+             * @description download only; absent when the size is not known.
+             */
+            bytes_total?: number;
+            /** @description install only, while it runs; a rough guess from the installer log. */
+            percent?: number;
+            /**
+             * @description What a running step waits for. jobs are running jobs (see `jobs`), installer is another installer (see `waiting_name`), machine is a machine that does not answer the drain.
+             * @enum {string}
+             */
+            waiting_on?: "jobs" | "installer" | "machine";
+            /** @description waiting_on installer only, the other installer's name when it is known. */
+            waiting_name?: string;
+            /** @description wait_for_jobs only, while it runs; the jobs it waits for. */
+            jobs?: components["schemas"]["UpdateJob"][];
         };
         UpdateJob: {
             repository: string;

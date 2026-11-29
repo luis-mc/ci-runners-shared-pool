@@ -366,6 +366,64 @@ describe('Machine detail, a drain that waits', () => {
     expect(screen.getByText('10 min')).toBeTruthy();
     expect(screen.getByText(/never stops a job/)).toBeTruthy();
   });
+
+  const waiting = (choices: ('wait_longer' | 'cancel')[]) => {
+    const job = {
+      id: 9,
+      github_job_id: 9,
+      job_name: 'build',
+      repository: 'octo/app',
+      run_id: 7,
+      run_attempt: 1,
+      labels: [],
+      state: 'running' as const,
+      runner_name: 'runner-1',
+    };
+    return machine({
+      state: 'draining',
+      pending_change: {
+        id: 'c1',
+        machine_id: 'm1',
+        kind: 'drain',
+        state: 'needs_you',
+        started_at: 'x',
+        waiting_for: [job],
+        choices,
+      },
+    });
+  };
+
+  it('has a Wait longer button that sends the decision with the machine timeout', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/machines/:id', waiting(['wait_longer', 'cancel']))
+      .on('POST', '/api/v1/machines/:id/changes/:cid', {});
+    renderApp(api, '/setup/machines/m1');
+    fireEvent.click(await screen.findByRole('button', { name: 'Wait longer' }));
+    await waitFor(() =>
+      expect(api.count('POST', '/api/v1/machines/m1/changes/c1')).toBe(1),
+    );
+    expect(
+      api.calls.find((c) => c.path === '/api/v1/machines/m1/changes/c1')?.body,
+    ).toEqual({ decision: 'wait_longer', wait_minutes: 30 });
+  });
+
+  it('says why Wait longer failed', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/machines/:id', waiting(['wait_longer']))
+      .on('POST', '/api/v1/machines/:id/changes/:cid', () =>
+        apiError(409, 'conflict', 'The change has ended.'),
+      );
+    renderApp(api, '/setup/machines/m1');
+    fireEvent.click(await screen.findByRole('button', { name: 'Wait longer' }));
+    expect(await screen.findByText(/Could not wait longer/)).toBeTruthy();
+  });
+
+  it('offers no Wait longer when the change does not allow it', async () => {
+    const api = signedIn().on('GET', '/api/v1/machines/:id', waiting(['cancel']));
+    renderApp(api, '/setup/machines/m1');
+    await screen.findByText('Waiting for jobs to finish');
+    expect(screen.queryByRole('button', { name: 'Wait longer' })).toBeNull();
+  });
 });
 
 // machines R5.58, LOOK22: the pool size is a plain section with a choice of three, a live check line and the page's one Save.

@@ -113,11 +113,18 @@ export interface RowActionSpec<T> {
   press?: ((row: T) => RowPress | null) | undefined;
   /** What it opens or acts on, for a screen reader. */
   name: (row: T) => string;
+  /** The rows have different words, some long (Register again, Delete registration): the column takes the wide width. */
+  wide?: boolean | undefined;
 }
 
 /** The press of a row action that opens no page. */
 export interface RowPress {
+  /** The word of this row's press when rows of one table differ (Start, Register again); else the action's `label`. */
+  label?: string | undefined;
   onPress: () => void;
+  /** The request is open: the button locks and shows `busyLabel` (UX-13). */
+  busy?: boolean | undefined;
+  busyLabel?: string | undefined;
   kind?: 'default' | 'danger' | undefined;
   disabled?: boolean | undefined;
   /** Why it is disabled, shown next to the button. */
@@ -315,7 +322,11 @@ export function Table<T>({
               </th>
             ))}
             {(detail && !detail.rowOpen) || action ? (
-              <th scope="col" className="ds-table__action">
+              <th
+                scope="col"
+                className="ds-table__action"
+                data-wide={(action?.wide && !detail) || undefined}
+              >
                 <span className="ds-visually-hidden">
                   {detail?.label ?? action?.label}
                 </span>
@@ -460,7 +471,7 @@ export function Table<T>({
                     </td>
                   ) : null}
                   {action ? (
-                    <td className="ds-table__action">
+                    <td className="ds-table__action" data-wide={action.wide || undefined}>
                       {(() => {
                         const to = action.to?.(row);
                         if (to) {

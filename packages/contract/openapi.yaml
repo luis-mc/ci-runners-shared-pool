@@ -12675,6 +12675,20 @@ components:
               enum: [manual, automatic]
         progress:
           $ref: '#/components/schemas/UpdateProgress'
+        refusal:
+          type: string
+          description: >-
+            state refused only (CRSP421): why nothing was installed. busy, no_update, locked, drain_refused
+            and no_drain mean the update did not start (no rollback, no failure counted); anything else is a
+            download or signature check that did not pass.
+        cause:
+          type: string
+          description: state refused, rolled_back or skipped (CRSP418). The engine's words for what went wrong. Absent when it has none.
+        log_lines:
+          type: array
+          description: With `cause`, the last relevant lines of the controller's own logs (CRSP418).
+          items:
+            type: string
     UpdateProgress:
       type: object
       description: >-
@@ -12883,6 +12897,16 @@ components:
           type: string
           format: date-time
           description: waiting_for_jobs only. The machine has not answered the drain since then; crsp asks again every 30 seconds (CRSP409).
+        steps:
+          type: array
+          description: The named steps of the update or restart that runs or ran last, in order, each with its state and times (CRSP423). Absent when none ran.
+          items:
+            $ref: '#/components/schemas/UpdateStep'
+        error_lines:
+          type: array
+          description: While `error` is set, the last relevant lines of the controller's own logs, read by the controller itself because the data folder needs admin rights (CRSP418).
+          items:
+            type: string
       example:
         current_version: 1.4.0
         latest_version: 1.5.0
@@ -12913,6 +12937,7 @@ components:
           enum:
             [
               downloading,
+              verifying,
               waiting_for_jobs,
               installing,
               waiting_installer,
@@ -12940,11 +12965,75 @@ components:
           description: failed only, the log that has the detail.
         failed_at:
           type: string
-          enum: [downloading, waiting_for_jobs, installing, waiting_installer, restarting]
+          enum:
+            [
+              downloading,
+              verifying,
+              waiting_for_jobs,
+              installing,
+              waiting_installer,
+              restarting,
+            ]
           description: failed only, the stage that failed.
+        bytes_done:
+          type: integer
+          format: int64
+          description: downloading only, the bytes received so far (CRSP423).
+        bytes_total:
+          type: integer
+          format: int64
+          description: downloading only, the size of the file; absent when the size is not known.
         at:
           type: string
           format: date-time
+    UpdateStep:
+      type: object
+      description: >-
+        One named step of the update or restart that runs or ran last (CRSP423), built from the live
+        stage file and the drain. Every step says its state; a step that began says since when, and one
+        that ended says when, so a page shows elapsed time without a clock of its own.
+      required: [key, state]
+      properties:
+        key:
+          type: string
+          x-go-type: string
+          enum: [download, verify, wait_for_jobs, install, restart, self_test]
+        state:
+          type: string
+          enum: [done, running, todo, failed]
+        began_at:
+          type: string
+          format: date-time
+          description: Absent while the step has not begun, or when no start time was kept.
+        ended_at:
+          type: string
+          format: date-time
+          description: Absent while the step runs or has not begun.
+        bytes_done:
+          type: integer
+          format: int64
+          description: download only, while it runs.
+        bytes_total:
+          type: integer
+          format: int64
+          description: download only; absent when the size is not known.
+        percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: install only, while it runs; a rough guess from the installer log.
+        waiting_on:
+          type: string
+          enum: [jobs, installer, machine]
+          description: What a running step waits for. jobs are running jobs (see `jobs`), installer is another installer (see `waiting_name`), machine is a machine that does not answer the drain.
+        waiting_name:
+          type: string
+          description: waiting_on installer only, the other installer's name when it is known.
+        jobs:
+          type: array
+          description: wait_for_jobs only, while it runs; the jobs it waits for.
+          items:
+            $ref: '#/components/schemas/UpdateJob'
     UpdateJob:
       type: object
       required: [repository, run_id, job]

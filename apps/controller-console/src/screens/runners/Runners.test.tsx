@@ -292,6 +292,56 @@ describe('Runners list', () => {
     await waitFor(() => expect(screen.queryByText('2 selected')).toBeNull());
   });
 
+  // CRSP426, UX-71: the selection count and its actions are in the action bar, not in the filter row.
+  it('keeps "N selected" and Delete in the action bar with one primary, and the filter row holds none of them', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/runners', {
+        items: [runner(), runner({ id: 'r2', name: 'crsp-2' })],
+      }),
+      '/setup/runners',
+    );
+    await screen.findByRole('button', { name: 'Select all 2' });
+    const bar = screen.getByRole('region', { name: 'Actions' });
+    expect(within(bar).queryByText('2 selected')).toBeNull();
+    expect(within(bar).queryByRole('button', { name: /^Delete/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Select all 2' }));
+    expect(await within(bar).findByText('2 selected')).toBeTruthy();
+    const filters = screen.getByRole('region', { name: 'Runners' });
+    expect(within(filters).queryByText('2 selected')).toBeNull();
+    expect(within(filters).queryByRole('button', { name: /^Delete/ })).toBeNull();
+    expect(within(bar).getByRole('button', { name: 'Delete 2 runners' })).toBeTruthy();
+    // One primary: Add runners, last in the bar.
+    const buttons = within(bar).getAllByRole('button');
+    expect(buttons.map((b) => b.textContent)).toEqual([
+      'Delete 2 runners',
+      'Add runners',
+    ]);
+    expect(bar.querySelectorAll('[data-primary]')).toHaveLength(1);
+  });
+
+  // CRSP426, UX-72: the Managed column holds a value; the press of the row is the row action.
+  it('shows yes or no in the Managed column and the press in the row action column', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/runners', {
+        items: [
+          runner({ state: 'stopped', can_start: true }),
+          runner({ id: 'r2', name: 'crsp-2', managed: false }),
+        ],
+      }),
+      '/setup/runners',
+    );
+    const table = await screen.findByRole('table', { name: 'Runners on box' });
+    const rows = within(table).getAllByRole('row').slice(1);
+    const managedCol = within(table)
+      .getAllByRole('columnheader')
+      .findIndex((h) => h.textContent === 'Managed');
+    expect(rows.map((r) => r.children[managedCol]?.textContent)).toEqual(['yes', 'no']);
+    for (const r of rows) {
+      const press = within(r).getByRole('button', { name: /^(Start|Replace)$/ });
+      expect(press.closest('td')?.className).toContain('ds-table__action');
+    }
+  });
+
   it('deletes after a question that names each runner and the job it runs (UX-62)', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/runners', {
@@ -634,8 +684,10 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
     });
     renderApp(api, '/setup/runners');
     const table = await screen.findByRole('table', { name: 'Runners on GameRoomPC' });
-    const link = screen.getByText('Open GameRoomPC').closest('a');
-    expect(link?.getAttribute('href')).toBe('/setup/machines/m9');
+    // CRSP426: the pane title is the link; there is no button under the table.
+    const link = screen.getByRole('link', { name: 'Machine GameRoomPC' });
+    expect(link.getAttribute('href')).toBe('/setup/machines/m9');
+    expect(screen.queryByRole('link', { name: 'Open GameRoomPC' })).toBeNull();
     expect(within(table).queryByText('m9')).toBeNull();
   });
 

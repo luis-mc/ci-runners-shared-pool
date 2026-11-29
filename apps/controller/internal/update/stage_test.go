@@ -133,7 +133,7 @@ func TestManagerStageFailedCarriesErrorAndLog(t *testing.T) {
 		t.Fatal("a bad checksum must refuse")
 	}
 	s, ok := ReadStage(filepath.Join(h.dir, "updates"))
-	if !ok || s.Name != StageFailed || s.Error == "" || !strings.HasSuffix(s.LogPath, LogFile) || s.FailedAt != StageDownloading {
+	if !ok || s.Name != StageFailed || s.Error == "" || !strings.HasSuffix(s.LogPath, LogFile) || s.FailedAt != StageVerifying {
 		t.Fatalf("%+v", s)
 	}
 }
