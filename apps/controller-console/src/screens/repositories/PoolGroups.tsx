@@ -108,8 +108,11 @@ export function PoolGroup({
   why,
   aside,
   onAct,
+  empty = 'Nothing here.',
 }: {
   title: string;
+  /** What the group says when it has no row (UX-6); the default is for a group that is shown only with rows. */
+  empty?: string | undefined;
   rows: readonly Repository[];
   picked: ReadonlySet<number>;
   setPicked: (next: Set<number>) => void;
@@ -135,7 +138,8 @@ export function PoolGroup({
       title={title}
       count={rows.length}
       actions={
-        action ? (
+        // CRSP412 (UX-38): an empty group has nothing to tick, so it shows no locked button.
+        action && rows.length > 0 ? (
           <Button
             disabled={sel.length === 0 || blocked !== undefined}
             reason={blocked ?? 'Tick at least one repository.'}
@@ -147,7 +151,7 @@ export function PoolGroup({
       }
     >
       <Stack gap="tight">
-        {rows.length === 0 ? <Text tone="muted">Nothing here.</Text> : null}
+        {rows.length === 0 ? <Text tone="muted">{empty}</Text> : null}
         {rows.map((r) => {
           const locked = why(r);
           const a = aside?.(r);

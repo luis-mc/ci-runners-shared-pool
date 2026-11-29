@@ -168,11 +168,19 @@ describe('minutes and money saved', () => {
         compare.getAttribute('aria-disabled') === 'true',
     ).toBe(true);
     fireEvent.change(screen.getByLabelText('Repository'), { target: { value: 'o/app' } });
+    // CRSP412 (UX-6): before the first run the page says what will show; the two fields share one field grid.
+    expect(screen.getByText(/^Nothing compared yet\./)).toBeTruthy();
+    expect(
+      screen.getByLabelText('Repository').closest('.ds-field-grid')?.contains(
+        screen.getByLabelText('Days'),
+      ),
+    ).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
     const table = await screen.findByRole('table', {
       name: 'crsp against GitHub-hosted runners',
     });
     expect(within(table).getByText('build')).toBeTruthy();
+    expect(screen.queryByText(/^Nothing compared yet\./)).toBeNull();
     expect(
       mock.calls.some(
         (c) => c.path === '/api/v1/compare' && c.query.get('repository') === 'o/app',

@@ -4,6 +4,7 @@ import {
   ActionBar,
   Button,
   Empty,
+  FieldGrid,
   Message,
   NumberField,
   Section,
@@ -76,19 +77,22 @@ export function Compare() {
   return (
     <Stack>
       <Section title={W.compareTitle}>
-        <TextField
-          label={W.compareRepository}
-          value={repo}
-          onChange={setRepo}
-          help={W.compareHelp}
-        />
-        <NumberField
-          label={W.compareDays}
-          value={days}
-          min={1}
-          max={90}
-          onChange={setDays}
-        />
+        {/* CRSP412: the two fields share one row (component 43), so the form is not a tall column. */}
+        <FieldGrid>
+          <TextField
+            label={W.compareRepository}
+            value={repo}
+            onChange={setRepo}
+            help={W.compareHelp}
+          />
+          <NumberField
+            label={W.compareDays}
+            value={days}
+            min={1}
+            max={90}
+            onChange={setDays}
+          />
+        </FieldGrid>
         {run.error ? (
           <Message tone="problem">Could not compare. {run.error}</Message>
         ) : null}
@@ -112,7 +116,10 @@ export function Compare() {
             </Text>
           </Section>
         )
-      ) : null}
+      ) : (
+        // CRSP412 (UX-6): before the first run the page says what Compare will show, not an empty area.
+        <Empty title={W.compareBefore} />
+      )}
       <ActionBar
         primary={
           <Button

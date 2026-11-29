@@ -302,6 +302,7 @@ export function RepositoriesList() {
               ) : null}
               <PoolGroup
                 title="Using the pool"
+                empty="No repository uses the pool yet. Tick one under Not using the pool, then press Turn on."
                 rows={g.good}
                 picked={picked}
                 setPicked={setPicked}
@@ -312,6 +313,7 @@ export function RepositoriesList() {
               />
               <PoolGroup
                 title="Not using the pool"
+                empty="Every repository uses the pool."
                 rows={g.not}
                 picked={picked}
                 setPicked={setPicked}

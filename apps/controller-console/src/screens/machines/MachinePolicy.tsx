@@ -5,6 +5,7 @@ import {
   ChoiceField,
   Cluster,
   Facts,
+  FieldGrid,
   Message,
   Section,
   Stack,
@@ -175,16 +176,41 @@ export function MachinePolicySection({
             {t.note}
           </Message>
         ) : null}
-        <ChoiceField
-          label="Mode"
-          help={MODE_HELP[mode]}
-          value={mode}
-          choices={MODES.map((c) => ({
-            ...c,
-            ...(!session.can('admin') ? { disabledReason: why } : {}),
-          }))}
-          onChange={(v) => void change.run({ mode: v as Schemas['MachineMode'] })}
-        />
+        {/* CRSP412 (CORE-7, UX-15): the two short choice lists share one row (component 43) instead of one
+            tall column with the pane's width empty beside it. */}
+        <FieldGrid>
+          <ChoiceField
+            label="Mode"
+            help={MODE_HELP[mode]}
+            value={mode}
+            choices={MODES.map((c) => ({
+              ...c,
+              ...(!session.can('admin') ? { disabledReason: why } : {}),
+            }))}
+            onChange={(v) => void change.run({ mode: v as Schemas['MachineMode'] })}
+          />
+          <ChoiceField
+            label="CPU for runners"
+            help={
+              capUnsupported
+                ? 'Not supported on macOS yet. The runners use all the CPU.'
+                : 'The most CPU the runner processes may use. The load budget stays as it is.'
+            }
+            value={String(cap)}
+            choices={CAPS.map((c) => ({
+              value: String(c),
+              label: `${c}%`,
+              ...(capUnsupported
+                ? { disabledReason: 'Not supported on macOS yet.' }
+                : !session.can('admin')
+                  ? { disabledReason: why }
+                  : {}),
+            }))}
+            onChange={(v) =>
+              void change.run({ cpu_cap_pct: Number(v) as Schemas['CpuCapPct'] })
+            }
+          />
+        </FieldGrid>
         <Switch
           label="Pause on battery"
           on={mode === 'always' ? false : (s.pause_on_battery ?? true)}
@@ -199,27 +225,6 @@ export function MachinePolicySection({
               : 'On: Automatic takes no new job while the machine runs on battery.'}
           </Text>
         )}
-        <ChoiceField
-          label="CPU for runners"
-          help={
-            capUnsupported
-              ? 'Not supported on macOS yet. The runners use all the CPU.'
-              : 'The most CPU the runner processes may use. The load budget stays as it is.'
-          }
-          value={String(cap)}
-          choices={CAPS.map((c) => ({
-            value: String(c),
-            label: `${c}%`,
-            ...(capUnsupported
-              ? { disabledReason: 'Not supported on macOS yet.' }
-              : !session.can('admin')
-                ? { disabledReason: why }
-                : {}),
-          }))}
-          onChange={(v) =>
-            void change.run({ cpu_cap_pct: Number(v) as Schemas['CpuCapPct'] })
-          }
-        />
         {applying ? (
           <Message tone="note" dismissible={false}>
             Setting the CPU cap.

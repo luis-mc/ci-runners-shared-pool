@@ -132,6 +132,12 @@ body {
     grid-area: commands;
     justify-self: end;
   }
+  /* UX-69 (phone: two lines; CRSP412): a key hint means nothing on a touch screen, and it made the Commands
+     column so wide that the name and the status wrapped to four lines at 360 px. The shortcut stays in
+     aria-keyshortcuts and in the ? list. */
+  .ds-header__commands > .ds-kbd {
+    display: none;
+  }
   .ds-header__login {
     grid-area: login;
     justify-self: end;
@@ -693,7 +699,9 @@ body {
 /* cards */
 .ds-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ds-card-min)), 1fr));
+  /* CORE-7 (CRSP412): auto-fit, so a grid with fewer cards than columns shares the row out among them instead
+     of leaving a narrow card with empty columns beside it. A full row keeps equal columns. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ds-card-min)), 1fr));
   gap: var(--ds-space-4);
   /* A two-line card title reaches 30 px above its border: the row gap keeps it off the card above (UX-10, UX-51). */
   row-gap: var(--ds-space-6);
@@ -3660,7 +3668,8 @@ button.ds-jobpath__box {
 /* Component 58: stat tile. */
 .ds-stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* CORE-7 (CRSP412): four to a row; a row of two or three tiles fills the width instead of leaving empty columns. */
+  grid-template-columns: repeat(auto-fit, minmax(max(12rem, calc((100% - 3 * var(--ds-space-3)) / 4)), 1fr));
   gap: var(--ds-space-3);
 }
 @media (max-width: 900px) {
@@ -3799,23 +3808,23 @@ a.ds-stat:focus-visible {
 }
 
 /* Component 75: numbered steps. */
-.ds-steps {
+.ds-numsteps {
   display: grid;
   gap: var(--ds-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.ds-steps__item {
+.ds-numsteps__item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--ds-space-3);
 }
-.ds-steps__number {
+.ds-numsteps__number {
   color: var(--ds-color-primary);
   font-weight: var(--ds-weight-bold);
 }
-.ds-steps__text {
+.ds-numsteps__text {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
