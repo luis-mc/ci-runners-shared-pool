@@ -16,7 +16,7 @@ code:
   - apps/controller/internal/machinehealth/**
   - apps/controller/internal/dockercompact/**
 design_system: [UX-4, UX-5, UX-6, UX-9, UX-13, UX-16, UX-17, UX-18, UX-19, UX-22, UX-26, UX-29, UX-30, UX-38, UX-41, UX-52, UX-53, UX-58, UX-62]
-last_verified: 2026-11-28
+last_verified: 2026-11-29
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -365,6 +365,10 @@ The controller serves the packages of the release it was built from at `GET /api
 
 **R5.87** (M1, built CRSP409; R5.31 to R5.33) — **A drain never waits on one lost message.** A change that waits sends its `Drain` again when the agent has not answered it for 30 seconds (`DrainResendAfter`), from the controller's tick, for as long as the change waits; an agent that connects again gets it at once (R5.31). After three Drains with no answer (`DrainNoAnswerTries`) the change records `no_answer_since` (the start of the change or the last answer), the audit log gets `machine.drain.no_answer` once, and the console and the update status say *waiting for the machine to answer since* that time; any answer of the agent clears it. On the controller's own machine the controller does not depend on a message at all: it holds the gate of its built-in agent directly (`Service.SetLocalHold`, the same idle check and hold in one step as the agent's, R5.32) at each tick and runs the change when no job runs there; a job that runs is waited for and named. Only one caller runs a change (`claim`): the agent's answer and the tick never both run it. The agent keeps a drain until its idle report has gone out, so a report that failed is sent again. Nothing here stops a job. Root cause of the case that led to it (28 Nov, v0.1.32): an update of the controller's own machine waited with no job running, its one Drain or its one idle answer was lost on a live session, and nothing sent it again.
 
+**R5.88** (built, CRSP421; operations R5.140) — **A drain ends when the machine is idle, and when it is cancelled the feature that waits is told.** The agent's idle report is the truth (R5.32): when it says idle for a change on the whole machine, the controller clears the running-jobs list it kept from older reports before it runs the change, so a job that ended long ago is not found at the install. An install that still finds a job answers `ErrStillRunning`: the change goes back to `waiting`, the drain goes out again after 30 seconds and the next idle answer runs it; it never stays at "needs you" with nothing left to ask. Resume and the cancel decision call `Options.OnCancel` after they cancel the change, so the update manager ends the update or restart that waits (operations R5.140). A future-dated report of an agent does not keep a drain waiting: the controller dates every answer with its own clock; the agent's time is only shown. Root cause of the case that led to it (28 and 29 Nov, v0.1.32 to v0.1.38): the drain of an update started 28 Nov 21:38 and went on waiting with 0 running jobs (the automatic update's limit timer was stopped before the idle check, and a job found there left the change at needs you with no report coming), the Resume of 07:42 cancelled the change but not the update that waited on it, and the next automatic try then got "an update is already running" and was shown as a failed test.
+
+**R5.89** (built, CRSP419; R5.33, R5.56) — **The drain box has the button its words promise.** On the machine page the box "Waiting for jobs to finish" offers Wait longer next to Resume once the drain timeout has passed or the holder is far past its usual time: it sends the decision `wait_longer` (`POST /api/v1/machines/{machineId}/changes/{changeId}`) with a number of minutes between 5 and 24 hours, for admins, busy and disabled with its reason while it runs. It stops no job.
+
 ## 6. Non-functional requirements
 
 **R6.1** (M1) — The agent link uses TLS 1.3 only. A connection without a valid pinned certificate and a valid machine key is refused. The same server also serves `/dep-files/<id>` (GET, HEAD): the dependency files the controller keeps for machines without internet. It hands out only a file whose SHA-256 matched its pin; the machine checks it again (dependency-setup DEP15, CRSP278).
@@ -569,6 +573,8 @@ A row marked built has its test. A row marked planned has no test yet; its path 
 | R5.85 | `apps/controller/internal/machinehealth/uptime_test.go` TestComputeUptimeWindowsAndPeriods | built (CRSP263) |
 | R5.86 | `apps/controller/internal/api/handlers_machineuptime_test.go` TestMachineUptimeRoute, TestMachineUptimeOffAnswers501; `apps/controller-console/src/screens/machines/MachineUptime.test.tsx` | built (CRSP263) |
 | R5.87 | `apps/controller/internal/machines/drain_resend_test.go` TestDrainWithNoAnswerIsSentAgainAndRuns, TestDrainSaysTheMachineDoesNotAnswer, TestReconnectSendsTheOpenDrainAgain, TestControllerMachineRunsWhenIdleWithoutTheAgent, TestControllerMachineAndAgentAnswerRunOnce, TestLocalHoldIsOnlyForTheControllerMachine; `apps/controller/internal/agent/drain_report_test.go` TestClearDrainKeepsANewerDrain | built (CRSP409) |
+| R5.88 | apps/controller/internal/machines/drain_stall_test.go TestDrainWithAStaleJobListStillEnds, TestIdleReportClearsAStaleRunningList, TestResumeAndCancelTellTheFeatureThatWaits | built (CRSP421) |
+| R5.89 | apps/controller-console/src/screens/machines/Machines.test.tsx (Wait longer) | built (CRSP419) |
 
 ## 10. Decisions
 
