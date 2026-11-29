@@ -2192,6 +2192,31 @@ Where an update shows (CRSP364, CRSP368). The progress lives only in the Updates
 | Nothing runs now. The update goes on in a moment. | The drain waits for no job. |
 | Waiting for the machine to answer since {time}. crsp asks it again every 30 seconds. | The machine did not answer three Drains (machines R5.87). |
 | Cancel the update (busy: Cancelling) | The button while the update waits or downloads. |
+
+### Update did not start, why it failed, steps (CRSP421, CRSP418, CRSP423, CRSP419)
+
+| Words | Used for |
+|---|---|
+| Update did not start | The state word of the Updates pane when the update was refused before it began (refusal busy, no_update, locked, drain_refused, no_drain). It is never *Update failed*: nothing was installed, there is no rollback and no failure is counted. |
+| The update did not start. Another update or restart is already running. Nothing was installed. Wait for it to end, or cancel it. | Refusal busy. |
+| The update did not start. Version {version} is already the newest. Nothing was installed. | Refusal no_update. |
+| The update did not start. Another install holds the update lock. Nothing was installed. If none runs, restart the service. | Refusal locked. |
+| The update did not start. The machine would not stop taking jobs. Nothing changed. Try again from the machine page. | Refusal drain_refused. |
+| The update did not start. This machine has not joined the pool. Nothing changed. | Refusal no_drain. |
+| Why it failed / Why it did not start | Title above the engine's own words (`cause`) of a rolled back, skipped or refused update. |
+| Last lines of the log | Title above the last lines of the controller's log (`log_lines`, `error_lines`), drawn in the shared code box. |
+| Download, Check the download, Wait for running jobs to end, Run the installer, Restart the service, Test the new version | The names of the steps on the update and restart page and in the compact update window, in this order (the steps the service sends). |
+| Not started / Waiting / Running / Done / Failed | The state word of a step. |
+| {done} of {total}. | A running download, in sizes (for example 4.0 MB of 10.0 MB). With no known size: {done} so far. |
+| Checking the signature and the checksum. | The verify step while it runs. |
+| Waiting for 1 running job to end. It is never stopped. / Waiting for {n} running jobs to end. They are never stopped. | The wait step, with one line under it for each job: repository, workflow, run and job. |
+| No job is running. Checking that the machine is idle. | The wait step while it waits on nothing. |
+| The machine does not answer. crsp asks it again every 30 seconds. | The wait step when the machine does not answer the drain. |
+| Waiting for {name} to finish installing. Windows installs one program at a time. / Waiting for another installer to finish. Windows installs one program at a time. | The installer step while another installer holds Windows Installer. |
+| Installing, {percent}%. | The installer step while it runs, when the installer log gives a percent. |
+| Waiting for the service to come back. / Testing the new version. | The restart and test steps while they run. |
+| Running for {time}. / Took {time}. / Stopped after {time}. | The time a step ran: from its start to its end, or to the service's clock while it runs. A step with no times says only its state. |
+| Wait longer, Wait longer waits {n} more minutes. Running jobs are never stopped. | The button and its line under the job that holds a drain (machine page); {n} is the machine's drain timeout. Busy: Waiting longer. Failure: Could not wait longer. {reason} |
 ## Cloud overflow words (CRSP281)
 
 | Where | Words |
