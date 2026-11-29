@@ -1209,6 +1209,11 @@ body {
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
+  /* CRSP412 (UX-10): a long status word ("Held for the hourly summary") wraps inside its value column. */
+  .ds-table td .ds-status {
+    white-space: normal;
+    min-inline-size: 0;
+  }
   .ds-table td.ds-table__pick {
     display: block;
   }

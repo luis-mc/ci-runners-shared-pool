@@ -42,4 +42,11 @@ describe('console review CSS (CRSP412)', () => {
       /display: contents;/,
     );
   });
+
+  it('a stacked table row lets a long status word wrap in its column (UX-10)', () => {
+    const at = css.indexOf('.ds-table td .ds-status {');
+    expect(at).toBeGreaterThan(-1);
+    expect(css.slice(at, css.indexOf('}', at))).toMatch(/white-space: normal;/);
+    expect(css.slice(css.lastIndexOf('@media', at), at)).toMatch(/max-width: 599px/);
+  });
 });
