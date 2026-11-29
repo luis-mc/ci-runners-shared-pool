@@ -80,6 +80,10 @@ type Status struct {
 	ServerTime     time.Time
 	// NoAnswerSince is set while the drain waits on a machine that does not answer it (CRSP409).
 	NoAnswerSince time.Time
+	// Steps are the named steps of the update or restart the stage file describes (CRSP423).
+	Steps []Step
+	// ErrorLines are the last relevant lines of the controller's own logs, set while Error is (CRSP418).
+	ErrorLines []string
 }
 
 // Attempt is one update or restart from the yes to its end. Its id tells a page
@@ -122,6 +126,8 @@ var (
 	ErrNoUpdate = errors.New("this is already the newest stable release")
 	ErrBusy     = errors.New("an update or restart is already running")
 	ErrNotIdle  = errors.New("a job started before the install; the drain goes on waiting")
+	// ErrNoDrainer says the machine has no drain service, so nothing can start (a refusal).
+	ErrNoDrainer = errors.New("this machine has no drain service")
 	// ErrCancelled ends an update the person cancelled before the install began.
 	ErrCancelled = errors.New("the update was cancelled; nothing changed")
 	// ErrNotCancellable says the update is past the point where it can stop.
@@ -183,6 +189,9 @@ type Options struct {
 	// Privileged says whether this process may install (default: root or an elevated token).
 	Privileged func() bool
 	Pid        func() int
+	// LogFiles are the controller's own logs, read for the last lines of a failed update or
+	// restart (CRSP418). The update log and the installer log are read too.
+	LogFiles []string
 }
 
 // Manager runs checks, updates and restarts. It is safe for concurrent use.
@@ -211,6 +220,8 @@ type Manager struct {
 	started time.Time
 	// prepared is the download that PrepareVersion verified; begin installs it without a second download.
 	prepared *preparedFile
+	// missed counts the looks in a row that found the drain of a waiting update gone (Reconcile).
+	missed int
 }
 
 type preparedFile struct{ version, file string }
@@ -318,6 +329,7 @@ func (m *Manager) Status(ctx context.Context) Status {
 		}
 	}
 	st.Available = Newer(st.Current, st.Latest)
+
 	st.AutoUpdate = m.o.AutoUpdate(ctx)
 	if m.o.Drainer != nil {
 		if jobs, err := m.o.Drainer.RunningJobs(ctx); err == nil {
@@ -327,6 +339,10 @@ func (m *Manager) Status(ctx context.Context) Status {
 		if w, ok := m.o.Drainer.(DrainWatcher); ok && st.State == StateWaitingForJobs {
 			st.NoAnswerSince = w.NoAnswerSince(ctx)
 		}
+	}
+	st.Steps = BuildSteps(st)
+	if st.Error != "" {
+		st.ErrorLines = m.errorLines(st.Stage)
 	}
 	return st
 }
@@ -452,7 +468,7 @@ func (m *Manager) setError(text string) {
 // machine drains first (R5.17); a running job is never cut.
 func (m *Manager) Apply(ctx context.Context, kind Kind, confirmed bool, actor string) (Status, error) {
 	if m.o.Drainer == nil {
-		return Status{}, errors.New("this machine has no drain service")
+		return Status{}, ErrNoDrainer
 	}
 	jobs, err := m.o.Drainer.RunningJobs(ctx)
 	if err != nil {
@@ -516,11 +532,12 @@ func (m *Manager) begin(ctx context.Context, kind Kind, actor string) (Status, e
 	p := &pending{kind: kind, version: m.o.Current}
 	if kind == KindUpdate {
 		m.stage(Stage{Name: StageDownloading, Percent: 0, Version: rel.Version})
-		last := -2
+		last, lastBytes := -2, int64(0)
 		dctx := WithProgress(ctx, func(done, total int64) {
-			if pc := Percent(done, total); pc != last {
-				last = pc
-				m.stage(Stage{Name: StageDownloading, Percent: pc, Version: rel.Version})
+			// One write per percent, or per 512 KiB when the size is unknown.
+			if pc := Percent(done, total); pc != last || (pc < 0 && done-lastBytes >= 512<<10) {
+				last, lastBytes = pc, done
+				m.stage(Stage{Name: StageDownloading, Percent: pc, Version: rel.Version, BytesDone: done, BytesTotal: total})
 			}
 		})
 		dctx, stop := context.WithCancel(dctx)
@@ -549,8 +566,10 @@ func (m *Manager) begin(ctx context.Context, kind Kind, actor string) (Status, e
 	m.mu.Unlock()
 	m.stage(Stage{Name: StageWaitingForJobs, Percent: -1, Version: p.version})
 	if err := m.o.Drainer.BeginDrain(ctx, kind, actor); err != nil {
-		m.fail(err, p.version)
-		return m.Status(ctx), err
+		// The drain was refused before anything changed: a refusal, not a failed update (CRSP421).
+		r := &Refused{Reason: RefusedDrain, Err: err}
+		m.refuse(r, p.version)
+		return m.Status(ctx), r
 	}
 	if autoActor(actor) {
 		// An automatic update waits at most AutoDrainLimit; then it lets go and retries at the next check.
@@ -616,6 +635,96 @@ func (m *Manager) endCancelled(ctx context.Context, endDrain bool, actor string)
 	lock.Release()
 }
 
+// DrainCancelled tells the manager that the drain it waits on ended without it: the
+// person pressed Resume on the machine page, or answered cancel. The update or restart
+// that waits ends too, the machine takes jobs again, and the manager goes idle with a
+// clear message (CRSP421). It does nothing when no such change waits.
+func (m *Manager) DrainCancelled(kind Kind, actor string) bool {
+	m.mu.Lock()
+	if m.state != StateWaitingForJobs || m.pending == nil || m.pending.kind != kind {
+		m.mu.Unlock()
+		return false
+	}
+	if m.timer != nil {
+		m.timer.Stop()
+	}
+	what := "The update"
+	if kind == KindRestart {
+		what = "The restart"
+	}
+	m.pending, m.state = nil, StateIdle
+	m.errText = what + " was stopped because the machine was resumed" + byActor(actor) + ". It did not start and nothing changed. Start it again when you want it."
+	m.errAttempt = m.attempt
+	lock := m.lock
+	m.lock = nil
+	m.mu.Unlock()
+	ClearStage(m.o.Dir)
+	lock.Release()
+	return true
+}
+
+func byActor(actor string) string {
+	if actor == "" || actor == "system" {
+		return ""
+	}
+	return " by " + actor
+}
+
+// DrainOpener is an optional part of a Drainer: whether a change of this kind still waits
+// on the machine. Without it the manager cannot tell a lost drain from a slow one.
+type DrainOpener interface {
+	DrainOpen(ctx context.Context, kind Kind) (open bool, err error)
+}
+
+// Reconcile ends a wait whose drain is gone: a Resume or a cancel that the manager did not
+// hear of. It needs the drain to be missing on two looks in a row, so the moment between
+// the manager's own start and the drain's first write is not mistaken for a loss.
+func (m *Manager) Reconcile(ctx context.Context) {
+	d, ok := m.o.Drainer.(DrainOpener)
+	m.mu.Lock()
+	var kind Kind
+	waiting := m.state == StateWaitingForJobs && m.pending != nil
+	if waiting {
+		kind = m.pending.kind
+	}
+	if !waiting || !ok {
+		m.missed = 0
+		m.mu.Unlock()
+		return
+	}
+	m.mu.Unlock()
+	open, err := d.DrainOpen(ctx, kind)
+	if err != nil {
+		return
+	}
+	m.mu.Lock()
+	if open {
+		m.missed = 0
+		m.mu.Unlock()
+		return
+	}
+	m.missed++
+	gone := m.missed >= 2
+	m.mu.Unlock()
+	if gone {
+		m.DrainCancelled(kind, "")
+	}
+}
+
+// Watch runs Reconcile every interval until ctx ends.
+func (m *Manager) Watch(ctx context.Context, every time.Duration) {
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			m.Reconcile(ctx)
+		}
+	}
+}
+
 // autoDrainLimit is how long an automatic update waits: the explicit option,
 // else the machine's drain timeout setting (machines R5.33), else 60 minutes.
 // After it the drain is cancelled and no job is cut.
@@ -662,6 +771,19 @@ func (m *Manager) fail(err error, version string) {
 	m.o.Logger.Warn("update refused or failed", "err", err)
 }
 
+// refuse ends an update or restart that was refused before it installed anything: the
+// error shows, the lock goes, and no failure is counted (CRSP421).
+func (m *Manager) refuse(err error, version string) {
+	m.mu.Lock()
+	m.state, m.errText, m.errAttempt, m.pending = StateFailed, err.Error(), m.attempt, nil
+	lock := m.lock
+	m.lock = nil
+	m.mu.Unlock()
+	lock.Release()
+	m.stage(Stage{Name: StageFailed, Percent: -1, Version: version, Error: err.Error(), LogPath: m.logPath(), FailedAt: m.currentStage()})
+	m.o.Logger.Warn("update or restart refused before it began", "err", err)
+}
+
 // prepare downloads the asset and SHA256SUMS, verifies both checks, and (on
 // unix) extracts the binary and runs the self-check. It returns the file to install.
 func (m *Manager) prepare(ctx context.Context, rel Release) (string, error) {
@@ -694,6 +816,9 @@ func (m *Manager) prepare(ctx context.Context, rel Release) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if m.attemptID() != "" { // a check-only look (PrepareVersion) has no attempt and writes no stage
+		m.stage(Stage{Name: StageVerifying, Percent: -1, Version: rel.Version})
+	}
 	if err := Verify(ctx, file, asset, sums, m.o.Attester); err != nil {
 		return "", err
 	}
@@ -724,20 +849,24 @@ func (m *Manager) prepare(ctx context.Context, rel Release) (string, error) {
 func (m *Manager) OnIdle(ctx context.Context, kind Kind) error {
 	m.mu.Lock()
 	p := m.pending
-	if m.timer != nil {
-		m.timer.Stop()
-	}
 	m.mu.Unlock()
 	if p == nil || p.kind != kind {
 		return nil // not our change
 	}
 	jobs, err := m.o.Drainer.RunningJobs(ctx)
 	if err != nil {
+		m.refuse(err, p.version) // the drain must not go on waiting for an answer that cannot come
 		return err
 	}
 	if len(jobs) > 0 {
+		// The drain goes on and so does its limit timer: the machines service waits again.
 		return ErrNotIdle
 	}
+	m.mu.Lock()
+	if m.timer != nil {
+		m.timer.Stop()
+	}
+	m.mu.Unlock()
 	plan := Plan{
 		Kind: string(kind), GOOS: m.o.GOOS, InstallKind: m.o.InstallKind, From: m.o.Current, To: p.version, File: p.file, Exe: m.o.Exe,
 		Service: m.o.Service, HealthURL: m.o.HealthURL, Dir: m.o.Dir, Attempt: m.attemptID(),

@@ -51,6 +51,20 @@ type LifecycleStatus struct {
 	// Updated is the note of the release this machine now runs, kept until the next update; nil when
 	// that release had no note.
 	Updated *WhatsNew
+	// Refusal is the reason code when the state is refused (CRSP421: busy, no_update, locked,
+	// drain_refused, no_drain, or a signature or download reason) and Why the engine's own words
+	// for it; both are empty otherwise.
+	Refusal, Why string
+	// Cause is the engine's words for the last failed or refused update or restart, and LogLines the
+	// last relevant lines of the controller's logs; the console shows both (CRSP418).
+	Cause    string
+	LogLines []string
+}
+
+// FailureReporter is an optional part of an Engine: the cause and the log lines of the last
+// failed or refused update or restart.
+type FailureReporter interface {
+	FailureDetail(ctx context.Context) (cause string, lines []string)
 }
 
 // WhatsNew is the note of a release that was installed.
@@ -261,6 +275,9 @@ func (e *serviceEnv) Install(m lifecycle.Manifest, actor string, remote bool) (b
 	}
 	if _, err := e.s.o.Engine.Apply(e.s.ctx, KindUpdate, true, who); err != nil {
 		_ = os.Remove(filepath.Join(e.s.o.Dir, installFile))
+		if r := AsRefusal(err); r != nil {
+			return true, r // nothing was installed: a refusal, never a rollback (CRSP421)
+		}
 		return true, err
 	}
 	return false, nil // the helper installs and restarts the service
@@ -387,6 +404,15 @@ func (s *Service) statusLocked() LifecycleStatus {
 	u := s.u
 	st := LifecycleStatus{State: u.State, Current: u.Version, Policy: u.Policy, Window: u.Window,
 		NextCheckAt: epoch(u.NextCheckAt), WaitingForJobs: u.WaitingForJobs(), Updated: s.updatedNotes()}
+	if u.State == "refused" {
+		st.Refusal, st.Why = u.Refusal, u.Why
+	}
+	if fr, ok := s.o.Engine.(FailureReporter); ok && (u.State == "refused" || u.State == "rolled_back" || u.State == "skipped") {
+		st.Cause, st.LogLines = fr.FailureDetail(s.ctx)
+	}
+	if st.Cause == "" {
+		st.Cause = st.Why
+	}
 	if u.Offered != nil {
 		st.Available, st.Required, st.Notes = u.Offered.Version, u.Offered.Required, u.Offered.Notes
 		if u.Failures > 0 {

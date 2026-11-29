@@ -9,6 +9,7 @@ import { Button, LinkButton, TextLink } from './Button';
 import { Dialog } from './Dialog';
 import { TimePicker } from '../pickers/TimePicker';
 import { ChoiceField } from './Fields';
+import { CodeBlock } from './Controls';
 import { Facts } from './Card';
 import { Cluster, Stack, Strong, Text } from './layout';
 import { Message } from './Message';
@@ -161,6 +162,15 @@ export interface UpdateProgressView {
   cancellable: boolean;
 }
 
+/** The refusals that mean the update did not start: nothing installed, no rollback, no failure counted (CRSP421). */
+const NOT_STARTED = ['busy', 'no_update', 'locked', 'drain_refused', 'no_drain'] as const;
+export type NotStartedRefusal = (typeof NOT_STARTED)[number];
+
+/** True when a refused update never started (not a download or signature check that did not pass). */
+export function notStarted(refusal: string | undefined): refusal is NotStartedRefusal {
+  return refusal !== undefined && (NOT_STARTED as readonly string[]).includes(refusal);
+}
+
 export interface UpdatesCardProps {
   policy: UpdatePolicy;
   window?: { start: string; end: string } | null | undefined;
@@ -168,6 +178,12 @@ export interface UpdatesCardProps {
   current: string;
   available?: string | undefined;
   required?: boolean | undefined;
+  /** state refused: why nothing was installed (CRSP421). busy, no_update, locked, drain_refused and no_drain mean it did not start. */
+  refusal?: string | undefined;
+  /** state refused, rolled back or skipped: the engine's words for what went wrong (CRSP418). */
+  cause?: string | undefined;
+  /** With `cause`: the last relevant lines of the controller's log (CRSP418). */
+  logLines?: readonly string[] | undefined;
   /** The version the machine ran before a rolled back update. */
   failure?: UpdateFailure | null | undefined;
   /** When the next check is, already formatted. */
@@ -265,7 +281,9 @@ const STATE_KIND: Record<UpdateState, StatusKind> = {
 
 /** The state of the update in one sentence (the retry and failure text included). */
 export function updateStateLine(
-  p: Pick<UpdatesCardProps, 'state' | 'current' | 'available' | 'failure'>,
+  p: Pick<UpdatesCardProps, 'state' | 'current' | 'available' | 'failure'> & {
+    refusal?: string | undefined;
+  },
 ): string {
   const version = p.available ?? p.current;
   switch (p.state) {
@@ -295,10 +313,45 @@ export function updateStateLine(
             time: p.failure?.retryAt ?? '',
           });
     case 'refused':
-      return lw('refused.title', { version });
+      return notStarted(p.refusal)
+        ? lw(`refused.${p.refusal}`, { version: p.current })
+        : lw('refused.title', { version });
     case 'failed':
       return lw('banner.failed');
   }
+}
+
+/** The state word of the card: a refusal that never started is not a failure (CRSP421). */
+function stateWord(p: Pick<UpdatesCardProps, 'state' | 'refusal'>): string {
+  return p.state === 'refused' && notStarted(p.refusal)
+    ? lw('state.not_started')
+    : lw(`state.${p.state}`);
+}
+
+/** Why it failed and the last lines of the log, in the shared code box (CRSP418). */
+function FailureDetail(p: {
+  cause?: string | undefined;
+  lines?: readonly string[] | undefined;
+  started: boolean;
+}) {
+  const lines = p.lines ?? [];
+  if (!p.cause && lines.length === 0) return null;
+  return (
+    <Stack gap="tight">
+      {p.cause ? (
+        <>
+          <Strong>{lw(p.started ? 'cause.title' : 'cause.title_not_started')}</Strong>
+          <Text>{p.cause}</Text>
+        </>
+      ) : null}
+      {lines.length > 0 ? (
+        <>
+          <Strong>{lw('log.title')}</Strong>
+          <CodeBlock label={lw('log.label')} text={lines.join('\n')} />
+        </>
+      ) : null}
+    </Stack>
+  );
 }
 
 /** One end of the update window, one line: the name, the time in the time picker (or Any time), and the way to switch (UX-56). */
@@ -407,10 +460,24 @@ export function UpdatesCard(p: UpdatesCardProps) {
             />
           ) : (
             <>
-              <Status kind={STATE_KIND[p.state] ?? 'off'} word={lw(`state.${p.state}`)} />
-              {updateStateLine(p) === lw(`state.${p.state}`) ? null : (
+              <Status
+                kind={
+                  p.state === 'refused' && notStarted(p.refusal)
+                    ? 'info'
+                    : (STATE_KIND[p.state] ?? 'off')
+                }
+                word={stateWord(p)}
+              />
+              {updateStateLine(p) === stateWord(p) ? null : (
                 <Text>{updateStateLine(p)}</Text>
               )}
+              {p.state === 'rolled_back' || p.state === 'refused' ? (
+                <FailureDetail
+                  cause={p.cause}
+                  lines={p.logLines}
+                  started={!(p.state === 'refused' && notStarted(p.refusal))}
+                />
+              ) : null}
               {RUNNING_STEPS.includes(p.state) ? (
                 <Progress
                   label={lw(`step.${p.state as UpdateStep}`)}

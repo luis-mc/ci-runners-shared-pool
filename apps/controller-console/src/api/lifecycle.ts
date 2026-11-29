@@ -106,6 +106,9 @@ export function statusFromWire(w: WireStatus): UpdateStatusV2 {
     notes: w.notes ?? null,
     updated: w.updated ?? null,
     ...(w.progress ? { progress: w.progress } : {}),
+    ...(w.refusal ? { refusal: w.refusal } : {}),
+    ...(w.cause ? { cause: w.cause } : {}),
+    ...(w.log_lines && w.log_lines.length > 0 ? { log_lines: w.log_lines } : {}),
   };
 }
 
@@ -140,6 +143,12 @@ export interface UpdateStatusV2 {
   updated: { version: string; notes: string } | null;
   /** The update that runs now, as the engine sees it (CRSP409); absent when none runs. */
   progress?: Schemas['UpdateProgress'] | undefined;
+  /** state refused: why nothing was installed (CRSP421). */
+  refusal?: string | undefined;
+  /** state refused or rolled back: the engine's words (CRSP418). */
+  cause?: string | undefined;
+  /** With `cause`: the last lines of the controller's log (CRSP418). */
+  log_lines?: string[] | undefined;
   /** The last time crsp looked for an update, when the controller says (CRSP368). */
   last_check?: { at: string; by: string; kind: 'manual' | 'automatic' } | undefined;
   /** 0 to 100 while a step runs. */

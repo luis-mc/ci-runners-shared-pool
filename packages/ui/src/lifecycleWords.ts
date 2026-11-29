@@ -21,6 +21,20 @@ export const LIFECYCLE_WORDS = {
   'refused.title':
     'The download for {version} did not pass its signature check. Nothing changed.',
   'waiting.title': 'Version {version} waits for running work to finish.',
+  'refused.busy':
+    'The update did not start. Another update or restart is already running. Nothing was installed. Wait for it to end, or cancel it.',
+  'refused.no_update':
+    'The update did not start. Version {version} is already the newest. Nothing was installed.',
+  'refused.locked':
+    'The update did not start. Another install holds the update lock. Nothing was installed. If none runs, restart the service.',
+  'refused.drain_refused':
+    'The update did not start. The machine would not stop taking jobs. Nothing changed. Try again from the machine page.',
+  'refused.no_drain':
+    'The update did not start. This machine has not joined the pool. Nothing changed.',
+  'cause.title': 'Why it failed',
+  'cause.title_not_started': 'Why it did not start',
+  'log.title': 'Last lines of the log',
+  'log.label': 'Last lines of the log of the update',
   up_to_date: 'Up to date. Version {version} is the newest.',
   not_looked: 'Not looked for yet.',
   required: 'This update is required. It installs even when you choose Ask first.',
@@ -37,6 +51,7 @@ export const LIFECYCLE_WORDS = {
   'state.rolled_back': 'Update failed',
   'state.refused': 'Update failed',
   'state.failed': 'Update failed',
+  'state.not_started': 'Update did not start',
   'progress.waiting_for_jobs': 'Waiting for jobs to end',
   'progress.downloading': 'Downloading',
   'progress.downloading_pct': 'Downloading {percent}%',

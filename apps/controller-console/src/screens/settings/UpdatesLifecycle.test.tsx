@@ -179,6 +179,71 @@ describe('Settings > Updates (lifecycle)', () => {
     ).toBeTruthy();
   });
 
+  it.each([
+    [
+      'busy',
+      /Another update or restart is already running/,
+      /Wait for it to end, or cancel it/,
+    ],
+    ['locked', /Another install holds the update lock/, /restart the service/],
+    ['drain_refused', /would not stop taking jobs/, /Try again from the machine page/],
+    ['no_update', /already the newest/, /Nothing was installed/],
+    ['no_drain', /has not joined the pool/, /Nothing changed/],
+  ])(
+    'a refusal "%s" says the update did not start, never a failure (CRSP421)',
+    async (refusal, a, b) => {
+      renderApp(
+        api(status({ state: 'refused', available: '1.5.0', refusal })),
+        '/settings/updates',
+      );
+      // The banner and the card both say it.
+      const lines = await screen.findAllByText(/^The update did not start\./);
+      expect(lines.length).toBeGreaterThan(0);
+      for (const line of lines) {
+        expect(line.textContent).toMatch(a);
+        expect(line.textContent).toMatch(b);
+      }
+      expect(screen.getByText('Update did not start')).toBeTruthy();
+      expect(
+        screen.queryByText(/failed its test|Update failed|signature check/),
+      ).toBeNull();
+    },
+  );
+
+  it('a refusal that is a failed signature check keeps its words (CRSP421)', async () => {
+    renderApp(
+      api(status({ state: 'refused', available: '1.5.0', refusal: 'signature' })),
+      '/settings/updates',
+    );
+    expect(
+      (await screen.findAllByText(/did not pass its signature check/)).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByText('Update failed')).toBeTruthy();
+  });
+
+  it('shows why it failed and the last lines of the log in the code box (CRSP418)', async () => {
+    renderApp(
+      api(
+        status({
+          state: 'rolled_back',
+          available: '1.5.0',
+          failures: { version: '1.5.0', count: 1, retry_at: '2026-11-21T15:30:00Z' },
+          cause: 'The new version did not answer its self test.',
+          log_lines: ['2026-11-21 service started', '2026-11-21 self test timed out'],
+        }),
+      ),
+      '/settings/updates',
+    );
+    expect(await screen.findByText('Why it failed')).toBeTruthy();
+    expect(
+      screen.getByText('The new version did not answer its self test.'),
+    ).toBeTruthy();
+    expect(screen.getByText('Last lines of the log')).toBeTruthy();
+    expect(document.querySelector('.ds-codeblock')?.textContent).toMatch(
+      /service started\n?.*self test timed out/s,
+    );
+  });
+
   it('starts an update on another machine', async () => {
     const a = api(
       status({ state: 'available', available: '1.5.0', policy: 'ask_first' }),
