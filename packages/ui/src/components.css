@@ -3447,7 +3447,9 @@ button.ds-jobpath__box {
 .ds-termhelp {
   position: relative;
   display: inline-block;
-  vertical-align: middle;
+  /* Baseline, not middle: a middle-aligned box grows its line box by a sub-pixel, so a row with a term is taller. */
+  vertical-align: baseline;
+  line-height: inherit;
 }
 .ds-termhelp__button {
   position: relative;
