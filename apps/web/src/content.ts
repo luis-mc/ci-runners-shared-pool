@@ -709,6 +709,7 @@ export const content: Content = {
               label: 'Linux',
               prompt: '$',
               lines: [
+                'crsp login https://pool.lan:8460',
                 'crsp machine add',
                 '# It prints a join command with a one-time code. On each computer that joins:',
                 'sudo crsp agent install --controller pool.lan:8461 \\',
@@ -720,6 +721,7 @@ export const content: Content = {
               label: 'macOS',
               prompt: '$',
               lines: [
+                'crsp login https://pool.lan:8460',
                 'crsp machine add',
                 '# It prints a join command with a one-time code. On each computer that joins:',
                 'sudo crsp agent install --controller pool.lan:8461 \\',
@@ -731,6 +733,7 @@ export const content: Content = {
               label: 'Windows',
               prompt: 'PS>',
               lines: [
+                'crsp login https://pool.lan:8460',
                 'crsp machine add',
                 '# It prints a join command with a one-time code. On each computer that joins:',
                 'crsp.exe agent install --controller pool.lan:8461 `',

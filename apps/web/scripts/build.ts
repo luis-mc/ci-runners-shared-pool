@@ -49,6 +49,14 @@ const jsonLd = (page: PageMeta): string =>
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   }).replace(/</g, '\\u003c');
 
+/**
+ * The shared console parts size their bars with a style attribute, which the page's policy (`style-src 'self'`) refuses. The
+ * page carries the same text as `data-style`, and the script puts it on the element through the style object, which the
+ * policy allows (`client.tsx`).
+ */
+export const withoutStyleAttributes = (html: string): string =>
+  html.replace(/ style="([^"]*)"/g, ' data-style="$1"');
+
 export function pageHtml(
   page: PageMeta,
   body: string,
@@ -80,7 +88,7 @@ export function pageHtml(
     page.jsonLd ? `<script type="application/ld+json">${jsonLd(page)}</script>` : '',
     `<script type="module" src="/${entry.file}"></script>`,
     '</head><body>',
-    `<div id="root">${body}</div>`,
+    `<div id="root">${withoutStyleAttributes(body)}</div>`,
     data,
     '</body></html>',
   ].join('');

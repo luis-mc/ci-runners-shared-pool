@@ -11,3 +11,9 @@ const release = (data ? JSON.parse(data.textContent ?? '{}') : {}) as ReleaseDat
 const root = document.getElementById('root');
 if (root)
   hydrateRoot(root, <App route={routeOf(window.location.pathname)} release={release} />);
+
+// A bar's size arrives as `data-style` (the page's policy refuses a style attribute). Setting it through the style object is
+// allowed, and the elements stay the same ones, so hydration keeps them.
+for (const el of document.querySelectorAll<HTMLElement>('[data-style]')) {
+  el.style.cssText = el.dataset['style'] ?? '';
+}

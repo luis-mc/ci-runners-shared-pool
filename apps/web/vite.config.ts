@@ -10,6 +10,8 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     manifest: true,
+    // Nothing is inlined as a data: address: the page's policy allows files from the site itself only.
+    assetsInlineLimit: 0,
     cssCodeSplit: false,
     modulePreload: false,
     rollupOptions: { input: 'src/client.tsx' },
