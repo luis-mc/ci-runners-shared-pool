@@ -4,6 +4,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { ConceptProps } from '../screens.ts';
 
+export type ConceptGroup = 'console' | 'map';
 export type ConceptRange = 'look only' | 'look and layout' | 'free';
 
 export interface ConceptInfo {
@@ -15,6 +16,8 @@ export interface ConceptInfo {
   /** One line for the gallery: the idea the concept bets on. */
   bet: string;
   range: ConceptRange;
+  /** `console`: the ten console looks; `map`: the five pool maps (slots 11 to 15). */
+  group: ConceptGroup;
   load: () => Promise<{ default: ComponentType<ConceptProps> }>;
 }
 
@@ -30,6 +33,7 @@ const slot = (
   name,
   bet,
   range,
+  group: n > 10 ? 'map' : 'console',
   load,
 });
 
@@ -103,6 +107,41 @@ export const CONCEPTS: readonly ConceptInfo[] = [
     'The pool as a map: machines as nodes, runners attached, jobs flowing in.',
     'free',
     () => import('./c10/index.tsx'),
+  ),
+  slot(
+    11,
+    'Tree',
+    'Two tree outlines side by side, work on the left and pool on the right, with a gutter of wires that carry the gate word; folding a branch bundles its wires into one counted wire.',
+    'look and layout',
+    () => import('./c11/index.tsx'),
+  ),
+  slot(
+    12,
+    'Gate Board',
+    'The seven gates are the columns: repositories at the left, every waiting job in the column that stops it with the reason word, machine cards with slot cells at the right.',
+    'look and layout',
+    () => import('./c12/index.tsx'),
+  ),
+  slot(
+    13,
+    'Switchboard',
+    'A patch bay: labels are the sockets, repositories plug in from the top and runners from the bottom, a job is a lamp on its cord, and a cord with no runner socket hangs loose.',
+    'free',
+    () => import('./c13/index.tsx'),
+  ),
+  slot(
+    14,
+    'Orbit',
+    'The pool at the centre, systems as sectors, machines on a ring with their slots as cells, queued jobs on the outer ring falling inward along a spoke when they start.',
+    'free',
+    () => import('./c14/index.tsx'),
+  ),
+  slot(
+    15,
+    'Rack',
+    'Machines as racks side by side, each a grid of slot cells, with the queue as lanes per label above; choosing a node opens its page in a pane beside the map, so the map is the navigation.',
+    'free',
+    () => import('./c15/index.tsx'),
   ),
 ];
 

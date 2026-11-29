@@ -1,6 +1,9 @@
 // The eight screens every concept renders (LOOK76), as route ids and paths, and the props a concept receives.
 import { placeWords, poolStatusWords } from './data.ts';
 import type { DemoData, Ui, WizardStateId } from './data.ts';
+import type { GraphClock, PoolGraph } from './graphTypes.ts';
+
+export type * from './graphTypes.ts';
 
 export const SCREEN_IDS = [
   'overview',
@@ -127,6 +130,14 @@ export interface ConceptProps {
   wizardHref: (state: WizardStateId) => string;
   /** The theme mode now. The tokens change by themselves; this is for a concept that needs to know. */
   mode: Mode;
+  /** The pool as a graph (same as `data.graph`): nodes, edges, gates, the looped event script and `big`. */
+  graph: PoolGraph;
+  /**
+   * The looped time of the graph: `const clock = useGraphClock(graph)`. Call it as a hook, always, in the same
+   * place. `clock.live` is the graph state now; `clock.fresh` the events of the last tick; `clock.paused`,
+   * `clock.held` and `clock.toggle` are the pause control; under reduced motion time stands still.
+   */
+  useGraphClock: (graph: PoolGraph) => GraphClock;
 }
 
 /** Build the real navigation for a screen. `href` is the concept's own screen address builder. */

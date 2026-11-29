@@ -18,6 +18,7 @@ import './shell.css';
 import { data, placeWords, ui } from './data.ts';
 import type { WizardStateId } from './data.ts';
 import { Baseline } from './baseline/Baseline.tsx';
+import { useGraphClock } from './graphClock.ts';
 import { CONCEPTS, conceptComponent } from './concepts/registry.ts';
 import { ThemeSwitch, useMode } from './kit/theme.tsx';
 import {
@@ -103,25 +104,34 @@ function Gallery() {
             ))}
           </ul>
         </section>
-        <ol className="shell-gallery__list">
-          {CONCEPTS.map((c) => (
-            <li key={c.id} className="shell-card">
-              <div className="shell-card__top">
-                <kbd>{c.num}</kbd>
-                <span className="shell-card__range">
-                  {ui.review.rangeLabel}: {ui.review.range[c.range]}
-                </span>
-              </div>
-              <h2>
-                <Link to={conceptPath(c.num, 'overview')}>{c.name}</Link>
-              </h2>
-              <p>{c.bet}</p>
-              <p>
-                <Link to={conceptPath(c.num, 'overview')}>{ui.review.open}</Link>
-              </p>
-            </li>
-          ))}
-        </ol>
+        {(['console', 'map'] as const).map((group) => (
+          <section
+            key={group}
+            aria-labelledby={group === 'map' ? 'group-map-h' : undefined}
+            aria-label={group === 'map' ? undefined : ui.review.title}
+          >
+            {group === 'map' ? <h2 id="group-map-h">{ui.graph.groupTitle}</h2> : null}
+            <ol className="shell-gallery__list">
+              {CONCEPTS.filter((c) => c.group === group).map((c) => (
+                <li key={c.id} className="shell-card">
+                  <div className="shell-card__top">
+                    <kbd>{c.num}</kbd>
+                    <span className="shell-card__range">
+                      {ui.review.rangeLabel}: {ui.review.range[c.range]}
+                    </span>
+                  </div>
+                  <h2>
+                    <Link to={conceptPath(c.num, 'overview')}>{c.name}</Link>
+                  </h2>
+                  <p>{c.bet}</p>
+                  <p>
+                    <Link to={conceptPath(c.num, 'overview')}>{ui.review.open}</Link>
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
       </main>
     </div>
   );
@@ -169,6 +179,8 @@ function ConceptPage() {
     wizardState,
     wizardHref,
     mode,
+    graph: data.graph,
+    useGraphClock,
   };
   return (
     <>
@@ -253,6 +265,8 @@ function BaselinePage() {
         wizardState={wizardState}
         wizardHref={(state) => `${href('add-machine')}?state=${state}`}
         mode={mode}
+        graph={data.graph}
+        useGraphClock={useGraphClock}
       />
     </div>
   );

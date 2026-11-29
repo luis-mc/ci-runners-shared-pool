@@ -146,3 +146,17 @@ All ten: the real top menu and sub-page row (restyled freely) unless tagged free
 - **Terminal emotion:** lamps with words (the data's state words), segmented-display numerals made of mono characters, a mission clock, thin console lines.
 - **Layout:** widest use of a wide screen (1920 px shows everything without scrolling on Overview and Pool); on a phone the status sentence and the action come first.
 - **Reference feel:** flight consoles, Grafana at its best, launch overlays.
+
+## Map concepts (slots 11 to 15)
+
+Slots 11 Tree, 12 Gate Board, 13 Switchboard, 14 Orbit and 15 Rack show the pool as a map. All other sections of this brief apply to them; this section adds to it.
+
+- Read `POOL-GRAPH.md` first: the model, the research and the five directions. The eleven points under "What this means for the console" are binding.
+- The map leads Overview and Pool > Overview. Every other screen shows the local piece of the map for its subject (a machine page shows its branch with slots and tickets, the repository page shows repositories to labels to runners, Suggestions marks where each change would act, the wizard shows the new machine joining the tree).
+- Three equal views of the same data: map, tree, table, with one switch whose choice is remembered. The tree follows the tree view keyboard pattern (rule 10 of the research).
+- A pause control with a lasting PAUSED mark; events queue while paused and a count shows how many.
+- A side pane for the chosen node on desktop and tablet (the map stays); a full sheet on a phone. The phone defaults to the tree.
+- Show the folded form with `graph.big` (120 machines over three systems, about 300 jobs): fold with the worst state showing.
+- Data: `ConceptProps.graph` (the same as `data.graph`): typed `nodes` and `edges` (contains, carries, wants, holds, needs, ticket), `graph.gates` (the seven gates with their words, the gate and reason that stop each queued job, the reason words), `graph.events` (a 60-second looped script of live events) and `graph.big`. `src/graph.ts` has the pure helpers (`graphAt`, `indexGraph`, `applyEvent`). `ConceptProps.useGraphClock(graph)` is the looped clock as a hook: `t`, `live` (the graph state now), `fresh` (the events of the last tick, for one token to travel), `paused`, `held`, `toggle`. Under reduced motion time stands still at a fixed moment. The plain reference of the data is at the foot of `/baseline/overview` and `/baseline/pool`.
+- A node never changes its place when an event arrives; order is by identity (system, then name).
+- Edit only your own `src/concepts/cNN/` folder.

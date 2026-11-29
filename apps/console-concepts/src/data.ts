@@ -5,8 +5,25 @@
 
 import { buildPages } from './pages.ts';
 import type { Pages, PagesBase } from './pages.ts';
+import { bigSource, buildBody, slotId } from './graphBuild.ts';
+import type { GraphSource, SrcJob } from './graphBuild.ts';
+import type {
+  GateId,
+  GateInfo,
+  GateKey,
+  GraphEvent,
+  GraphJobState,
+  GraphMachineState,
+  GraphReason,
+  GraphResult,
+  PoolGraph,
+  ReasonInfo,
+  RunnerSize,
+  RunnerState,
+} from './graphTypes.ts';
 
 export type * from './pages.ts';
+export type * from './graphTypes.ts';
 
 // ---------------------------------------------------------------------------------------------- types
 
@@ -313,6 +330,8 @@ export interface DemoData extends Pages {
   needsYou: readonly NeedsYouItem[];
   /** The date and time of the data, as the console shows them. */
   asOf: string;
+  /** The pool as a graph (LOOK77), derived from the machines, runners, repositories and jobs above. */
+  graph: PoolGraph;
 }
 
 // ---------------------------------------------------------------------------------------------- helpers
@@ -597,6 +616,188 @@ export const ui = {
     steps: 'Steps',
     live: 'Live progress',
     stateLabel: 'Shown as',
+  },
+  graph: {
+    /** The gallery group of the five map concepts. */
+    groupTitle: 'Pool map',
+    title: 'The pool as a map',
+    supply: 'Supply tree: what you own',
+    demand: 'Demand tree: what asks for work',
+    gatesTitle: 'Gates: where a job waits',
+    gateColumns: { gate: 'Gate', jobs: 'Jobs stopped here', reason: 'Reason' },
+    gateWord: 'Gate',
+    noJobs: 'none',
+    nodeKind: {
+      pool: 'Pool',
+      system: 'System',
+      machine: 'Machine',
+      backend: 'Backend',
+      runner: 'Runner',
+      slot: 'Slot',
+      label: 'Label',
+      repository: 'Repository',
+      workflow: 'Workflow',
+      run: 'Run',
+      job: 'Job',
+    },
+    edgeKind: {
+      contains: 'contains',
+      carries: 'carries',
+      wants: 'wants',
+      holds: 'holds',
+      needs: 'needs',
+      ticket: 'ticket',
+    },
+    gates: {
+      labels: { name: 'Labels', passes: 'one runner carries every label of the job' },
+      machine: {
+        name: 'Machine',
+        passes: 'the machine is online, taking jobs and of the job’s system',
+      },
+      room: { name: 'Room', passes: 'the job fits the pool size, under the load budget' },
+      reservation: { name: 'Reservation', passes: 'no bigger job holds the room' },
+      queue_order: {
+        name: 'Queue order',
+        passes: 'its turn by priority and fair share, under the parallel limit',
+      },
+      slot: { name: 'Slot', passes: 'a free slot of the job’s kind' },
+      runner: {
+        name: 'Runner',
+        passes: 'the smallest runner that holds the job starts it',
+      },
+    } satisfies Record<GateKey, { name: string; passes: string }>,
+    reasons: {
+      no_runner_with_labels: {
+        short: 'no runner with its labels',
+        long: 'waits for a runner with its labels',
+      },
+      machine_drained: {
+        short: 'machine not taking jobs',
+        long: 'waits because its machine is not taking jobs',
+      },
+      paused: { short: 'machine paused', long: 'waits because its machine is paused' },
+      on_battery: {
+        short: 'machine on battery',
+        long: 'waits because its machine is on battery',
+      },
+      load_over_budget: {
+        short: 'machine load too high',
+        long: 'waits until the machine load is under its budget',
+      },
+      load_not_measured: {
+        short: 'load not measured',
+        long: 'waits until the machine load is measured',
+      },
+      over_memory: {
+        short: 'over memory',
+        long: 'waits for memory to be free on its machine',
+      },
+      reserved: {
+        short: 'reserved',
+        long: 'is reserved: the machine keeps room free for it',
+      },
+      repository_parallel_limit: {
+        short: 'repository limit',
+        long: 'waits for the repository’s parallel limit',
+      },
+      free_slot: { short: 'waits for a slot', long: 'waits for a free slot' },
+      starting: { short: 'starting', long: 'is starting: its runner is coming up' },
+    } satisfies Record<GraphReason, { short: string; long: string }>,
+    /** A label that jobs want and no runner carries. */
+    looseLabel: 'no runner carries it',
+    carriedBy: 'carried by',
+    wantedBy: 'wanted by',
+    machineState: {
+      online: 'Taking jobs',
+      busy: 'Busy',
+      drained: 'Not taking jobs',
+      offline: 'Offline',
+      paused: 'Paused',
+    } satisfies Record<GraphMachineState, string>,
+    battery: 'on battery',
+    runnerState: {
+      idle: 'idle',
+      busy: 'busy',
+      starting: 'starting',
+      offline: 'offline',
+      failed: 'failed',
+    } satisfies Record<RunnerState, string>,
+    jobState: {
+      absent: 'not queued yet',
+      queued: 'waiting',
+      starting: 'starting',
+      running: 'running',
+      done: 'finished',
+    } satisfies Record<GraphJobState, string>,
+    result: {
+      success: 'success',
+      failure: 'failure',
+      cancelled: 'cancelled',
+      timed_out: 'timed out',
+      lost: 'lost',
+    } satisfies Record<GraphResult, string>,
+    slot: {
+      free: 'free',
+      heldBy: 'held by',
+      kind: { ci: 'CI', light: 'light', heavy: 'heavy' },
+    },
+    size: {
+      small: 'small',
+      medium: 'medium',
+      large: 'large',
+      xl: 'xl',
+    } satisfies Record<RunnerSize, string>,
+    isolation: {
+      container: 'container',
+      vm: 'virtual machine',
+      microvm: 'micro virtual machine',
+      persistent: 'persistent',
+    },
+    routing: { crsp: 'crsp', hosted: 'hosted', waiting: 'waiting' },
+    facts: {
+      poolSize: 'Pool size',
+      load: 'Load',
+      budget: 'Load budget',
+      place: 'Place in line',
+      tickets: 'Tickets',
+      target: 'Target system',
+      slots: 'Slots',
+      runners: 'Runners',
+      labels: 'Labels',
+    },
+    view: { label: 'View', map: 'Map', tree: 'Tree', table: 'Table' },
+    live: {
+      pause: 'Pause',
+      resume: 'Resume',
+      paused: 'PAUSED',
+      held: 'events waiting',
+      saved: 'Saved today',
+    },
+    pane: {
+      title: 'Details',
+      open: 'Open',
+      close: 'Close',
+      pick: 'Pick a node',
+      youAreHere: 'You are here',
+    },
+    search: {
+      label: 'Find a node',
+      placeholder: 'machine build-linux-01',
+      none: 'No such node',
+    },
+    fold: {
+      folded: 'Folded',
+      open: 'Open',
+      by: 'Fold by',
+      system: 'System',
+      size: 'Size',
+      repository: 'Repository',
+      machines: 'machines',
+      jobs: 'jobs',
+      worst: 'worst state',
+      overBudget: 'over budget',
+    },
+    wire: { jobsTo: 'jobs to' },
   },
   review: {
     bar: 'Review bar',
@@ -1857,6 +2058,438 @@ export function placeWords(n: DemoNav, screen: NavScreen): string {
   return parts.filter((x): x is string => !!x).join(` ${ui.shell.placeSeparator} `);
 }
 
+// ---------------------------------------------------------------------------------------------- graph
+// The pool as a graph (LOOK77, POOL-GRAPH.md). Built by code from the machines, runners, repositories and jobs
+// above, so the picture and the screens cannot drift. Eight scripted jobs and a looped script of live events
+// bring change to the same pool.
+
+const GATE_KEYS: readonly GateKey[] = [
+  'labels',
+  'machine',
+  'room',
+  'reservation',
+  'queue_order',
+  'slot',
+  'runner',
+];
+const REASON_GATE: Record<GraphReason, GateId> = {
+  no_runner_with_labels: 1,
+  machine_drained: 2,
+  paused: 2,
+  on_battery: 2,
+  load_over_budget: 3,
+  load_not_measured: 3,
+  over_memory: 3,
+  reserved: 4,
+  repository_parallel_limit: 5,
+  free_slot: 6,
+  starting: 7,
+};
+const REASONS = Object.keys(REASON_GATE) as GraphReason[];
+
+const gateOrder: readonly GateInfo[] = GATE_KEYS.map((key, i) => ({
+  id: (i + 1) as GateId,
+  key,
+  name: ui.graph.gates[key].name,
+  passes: ui.graph.gates[key].passes,
+  reasons: REASONS.filter((r) => REASON_GATE[r] === i + 1),
+}));
+const reasonInfo = Object.fromEntries(
+  REASONS.map((r): [GraphReason, ReasonInfo] => [
+    r,
+    {
+      gate: REASON_GATE[r],
+      short: ui.graph.reasons[r].short,
+      long: ui.graph.reasons[r].long,
+    },
+  ]),
+) as Record<GraphReason, ReasonInfo>;
+
+const systemWords = (os: OsKind, arch: string) => `${ui.os[os]} ${arch}`;
+const osOfLabels = (labels: readonly string[]): OsKind | null =>
+  (['linux', 'windows', 'macos'] as const).find((o) => labels.includes(o)) ?? null;
+const machineByName = (name: string) => machines.find((m) => m.name === name)!;
+
+const RESULT_OF: Partial<Record<JobState, GraphResult>> = {
+  succeeded: 'success',
+  failed: 'failure',
+  cancelled: 'cancelled',
+  timed_out: 'timed_out',
+  lost: 'lost',
+};
+
+const runnerSize = (m: Machine): RunnerSize | null => {
+  if (!m.pool) return null;
+  const per = m.pool.cpus / m.slotsTotal;
+  return per <= 2 ? 'small' : per <= 4 ? 'medium' : per <= 8 ? 'large' : 'xl';
+};
+
+/** The jobs of the screens, as graph source rows. */
+const sourceJobs: readonly SrcJob[] = (() => {
+  const held = new Map<string, number>();
+  return jobs.map((j): SrcJob => {
+    const repo = repositories.find((r) => r.fullName === j.repository)!;
+    const waiting = isWaiting(j.state);
+    const holds = j.state === 'running' || j.state === 'starting';
+    const m = j.machine ? machineByName(j.machine) : null;
+    let slot: number | null = null;
+    if (holds && m) {
+      slot = (held.get(m.id) ?? 0) + 1;
+      held.set(m.id, slot);
+    }
+    const reason = waiting ? (j.waitReason as GraphReason) : null;
+    let ticket: string | null = null;
+    if (waiting && reason !== 'no_runner_with_labels') {
+      ticket = j.plan
+        ? machineByName(j.plan.machine).id
+        : (machines.find((x) => x.overBudget && x.os === osOfLabels(j.labels))?.id ??
+          null);
+    }
+    const state: GraphJobState = waiting
+      ? 'queued'
+      : j.state === 'starting' || j.state === 'running'
+        ? j.state
+        : 'done';
+    return {
+      id: j.id,
+      name: j.name,
+      repoId: repo.id,
+      workflow: j.workflow,
+      runId: j.runId,
+      labels: j.labels,
+      branch: j.branch,
+      state,
+      result: RESULT_OF[j.state] ?? null,
+      reason,
+      machineId: waiting ? ticket : (m?.id ?? null),
+      slot,
+      order: j.queuePosition ?? 0,
+      scripted: false,
+      needs: [],
+    };
+  });
+})();
+
+// [id, name, repository, workflow, run, labels, state at time 0, reason, machine, queue order, needs]
+type ScriptJob = readonly [
+  string,
+  string,
+  string,
+  string,
+  number,
+  readonly string[],
+  'queued' | 'absent',
+  GraphReason | null,
+  string | null,
+  number,
+  readonly string[],
+];
+const MAC = REPO_LABELS[R.ios]!;
+const scriptJobs: readonly ScriptJob[] = [
+  [
+    'j-4121',
+    'lint',
+    R.web,
+    'CI',
+    28800,
+    REPO_LABELS[R.web]!,
+    'queued',
+    'free_slot',
+    L1,
+    12,
+    [],
+  ],
+  [
+    'j-4125',
+    'e2e (firefox)',
+    R.web,
+    'CI',
+    28800,
+    REPO_LABELS[R.web]!,
+    'queued',
+    'over_memory',
+    L1,
+    13,
+    ['j-4121'],
+  ],
+  ['j-4122', 'build ios', R.ios, 'CI', 28801, MAC, 'absent', null, null, 101, []],
+  [
+    'j-4123',
+    'terraform apply',
+    R.infra,
+    'Plan',
+    28802,
+    INFRA,
+    'absent',
+    null,
+    null,
+    102,
+    [],
+  ],
+  ['j-4124', 'train model', R.data, 'CI', 28803, GPU, 'absent', null, null, 103, []],
+  [
+    'j-4126',
+    'build windows',
+    R.ios,
+    'CI',
+    28804,
+    ['pool-main', 'windows'],
+    'absent',
+    null,
+    null,
+    104,
+    [],
+  ],
+  [
+    'j-4127',
+    'ui tests (ios)',
+    R.ios,
+    'CI',
+    28801,
+    MAC,
+    'absent',
+    null,
+    null,
+    105,
+    ['j-4122'],
+  ],
+  [
+    'j-4128',
+    'integration',
+    R.api,
+    'CI',
+    28805,
+    REPO_LABELS[R.api]!,
+    'absent',
+    null,
+    null,
+    106,
+    [],
+  ],
+];
+
+const graphSource: GraphSource = {
+  pool: { name: ui.product, label: 'pool-main' },
+  systemName: systemWords,
+  reasonGate: REASON_GATE,
+  machines: machines.map((m) => ({
+    id: m.id,
+    name: m.name,
+    os: m.os,
+    arch: m.arch,
+    state: m.state,
+    battery: false,
+    load: m.load,
+    loadBudget: m.loadBudget,
+    poolSize: m.pool,
+    slots: m.slotsTotal,
+    backend: runners.find((r) => r.machineId === m.id)!.backend,
+  })),
+  runners: runners.map((r) => {
+    const m = machines.find((x) => x.id === r.machineId)!;
+    const job = jobs.find((j) => j.id === r.jobId);
+    return {
+      id: r.id,
+      name: r.name,
+      machineId: r.machineId,
+      labels: r.labels,
+      persistence: r.persistence,
+      backend: r.backend,
+      size: runnerSize(m),
+      state: !r.online
+        ? ('offline' as const)
+        : job
+          ? job.state === 'starting'
+            ? ('starting' as const)
+            : ('busy' as const)
+          : ('idle' as const),
+      slot: Number(/-r(\d+)$/.exec(r.id)![1]),
+    };
+  }),
+  repos: repositories.map((r) => ({
+    id: r.id,
+    name: r.fullName,
+    poolOn: r.poolOn,
+    leftInstallation: r.leftInstallation,
+    priority: r.priority,
+    parallelLimit: r.parallelLimit,
+  })),
+  jobs: [
+    ...sourceJobs,
+    ...scriptJobs.map((x): SrcJob => ({
+      id: x[0],
+      name: x[1],
+      repoId: repositories.find((r) => r.fullName === x[2])!.id,
+      workflow: x[3],
+      runId: x[4],
+      labels: x[5],
+      branch: 'main',
+      state: x[6],
+      result: null,
+      reason: x[7],
+      machineId: x[8],
+      slot: null,
+      order: x[9],
+      scripted: true,
+      needs: x[10],
+    })),
+  ],
+};
+
+// The looped script, 60 seconds. Ids: machine `m-*`, runner `m-*-rN`, slot `m-*-sN`, job `j-*`.
+const L3 = 'm-linux-3';
+const slotOf = slotId;
+const rn = (m: string, n: number) => `${m}-r${n}`;
+const queuedAt = (
+  t: number,
+  job: string,
+  reason: GraphReason,
+  machine: string | null,
+): GraphEvent => ({ t, kind: 'queued', job, reason, machine });
+const waitAt = (
+  t: number,
+  job: string,
+  reason: GraphReason,
+  machine: string | null,
+): GraphEvent => ({ t, kind: 'waiting', job, reason, machine });
+const startAt = (t: number, job: string, machine: string, n: number): GraphEvent => ({
+  t,
+  kind: 'started',
+  job,
+  machine,
+  slot: slotOf(machine, n),
+  runner: rn(machine, n),
+});
+const doneAt = (t: number, job: string, result: GraphResult): GraphEvent => ({
+  t,
+  kind: 'finished',
+  job,
+  result,
+});
+const loadAt = (t: number, machine: string, load: number | null): GraphEvent => ({
+  t,
+  kind: 'load',
+  machine,
+  load,
+});
+const machineAt = (
+  t: number,
+  machine: string,
+  state: GraphMachineState,
+  battery: boolean,
+): GraphEvent => ({ t, kind: 'machine', machine, state, battery });
+const runnerAt = (t: number, runner: string, state: RunnerState): GraphEvent => ({
+  t,
+  kind: 'runner',
+  runner,
+  state,
+});
+
+const graphEvents: readonly GraphEvent[] = [
+  doneAt(4, 'j-4108', 'success'),
+  startAt(5, 'j-4120', L1, 5),
+  doneAt(6, 'j-4101', 'success'),
+  queuedAt(7, 'j-4122', 'machine_drained', M1),
+  queuedAt(8, 'j-4123', 'no_runner_with_labels', null),
+  waitAt(8, 'j-4121', 'starting', L1),
+  startAt(9, 'j-4121', L1, 6),
+  queuedAt(10, 'j-4124', 'no_runner_with_labels', null),
+  runnerAt(11, rn(W1, 3), 'failed'),
+  loadAt(12, L2, 74),
+  waitAt(12, 'j-4117', 'free_slot', L2),
+  doneAt(14, 'j-4105', 'success'),
+  startAt(15, 'j-4117', L2, 1),
+  loadAt(16, W1, null),
+  queuedAt(17, 'j-4126', 'load_not_measured', W1),
+  queuedAt(19, 'j-4128', 'reserved', L1),
+  machineAt(20, M1, 'paused', false),
+  waitAt(20, 'j-4115', 'paused', M1),
+  waitAt(20, 'j-4122', 'paused', M1),
+  doneAt(20, 'j-4107', 'failure'),
+  waitAt(22, 'j-4118', 'free_slot', L1),
+  doneAt(24, 'j-4104', 'cancelled'),
+  runnerAt(24, rn(W1, 3), 'idle'),
+  startAt(25, 'j-4118', L1, 3),
+  loadAt(26, W1, 30),
+  waitAt(26, 'j-4126', 'free_slot', W1),
+  startAt(27, 'j-4126', W1, 1),
+  startAt(28, 'j-4110', L1, 2),
+  machineAt(30, M1, 'online', true),
+  waitAt(30, 'j-4115', 'on_battery', M1),
+  waitAt(30, 'j-4122', 'on_battery', M1),
+  doneAt(32, 'j-4103', 'timed_out'),
+  waitAt(33, 'j-4116', 'free_slot', L1),
+  doneAt(34, 'j-4120', 'success'),
+  startAt(35, 'j-4116', L1, 5),
+  machineAt(36, M1, 'online', false),
+  waitAt(36, 'j-4115', 'free_slot', M1),
+  waitAt(36, 'j-4122', 'free_slot', M1),
+  startAt(38, 'j-4115', M1, 1),
+  startAt(39, 'j-4122', M1, 2),
+  doneAt(40, 'j-4121', 'success'),
+  waitAt(41, 'j-4125', 'free_slot', L1),
+  startAt(42, 'j-4125', L1, 6),
+  machineAt(46, L3, 'online', false),
+  waitAt(46, 'j-4128', 'free_slot', L1),
+  runnerAt(47, rn(L1, 4), 'offline'),
+  doneAt(48, 'j-4106', 'lost'),
+  runnerAt(50, rn(L1, 4), 'idle'),
+  startAt(52, 'j-4128', L1, 4),
+  doneAt(56, 'j-4126', 'success'),
+];
+
+const bigWords = {
+  pool: graphSource.pool,
+  systemName: systemWords,
+  reasonGate: REASON_GATE,
+  machinePrefix: { linux: 'build-linux', windows: 'win-build', macos: 'mac-mini' },
+  owner: 'octo',
+  repoNames: [
+    'app',
+    'api',
+    'mobile',
+    'infra',
+    'docs',
+    'data',
+    'site',
+    'web',
+    'billing',
+    'search',
+    'auth',
+    'edge',
+    'ml',
+    'tools',
+  ],
+  workflows: ['CI', 'Plan', 'Release', 'Nightly'],
+  jobNames: [
+    'build',
+    'unit tests',
+    'lint',
+    'e2e (chromium)',
+    'deploy check',
+    'integration',
+    'package',
+  ],
+  branches: ['main', 'feat/search', 'fix/cache', 'release/3.2'],
+  labelMain: 'pool-main',
+  labelsLoose: ['gpu', 'pool-infra'],
+} as const;
+
+const graphBody = buildBody(graphSource);
+let bigBody: ReturnType<typeof buildBody> | null = null;
+
+const graph: PoolGraph = {
+  ...graphBody,
+  gates: { order: gateOrder, stops: graphBody.stops, reasons: reasonInfo },
+  loop: 60,
+  savedMinutes: minutesSaved,
+  events: graphEvents,
+  get big() {
+    bigBody ??= buildBody(bigSource(bigWords));
+    return bigBody;
+  },
+};
+
 const base: PagesBase = {
   nav,
   summary,
@@ -1874,4 +2507,5 @@ const base: PagesBase = {
 export const data: DemoData = {
   ...base,
   ...buildPages(base, { ui, fmt, minuteOf, clockOf }),
+  graph,
 };
