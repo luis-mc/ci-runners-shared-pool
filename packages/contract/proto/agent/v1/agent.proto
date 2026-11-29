@@ -212,7 +212,12 @@ message HelloAck {
 // Heartbeat goes both ways every 10 seconds. The controller marks a machine
 // offline after 30 seconds without one (machines R5.35).
 message Heartbeat {
+  // The sender's clock when this message left.
   int64 sent_at_unix_ms = 1;
+  // In an answer: the sent_at_unix_ms of the heartbeat it answers, so the agent
+  // pairs each answer with its own heartbeat and never measures a late or
+  // queued answer against a newer one (CRSP420). 0 from a controller that does not echo.
+  int64 echo_unix_ms = 2;
 }
 
 // ---------------------------------------------------------------- facts and load

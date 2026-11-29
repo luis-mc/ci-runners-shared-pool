@@ -2095,8 +2095,13 @@ func (x *HelloAck) GetHeartbeatSeconds() int32 {
 // Heartbeat goes both ways every 10 seconds. The controller marks a machine
 // offline after 30 seconds without one (machines R5.35).
 type Heartbeat struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SentAtUnixMs  int64                  `protobuf:"varint,1,opt,name=sent_at_unix_ms,json=sentAtUnixMs,proto3" json:"sent_at_unix_ms,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The sender's clock when this message left.
+	SentAtUnixMs int64 `protobuf:"varint,1,opt,name=sent_at_unix_ms,json=sentAtUnixMs,proto3" json:"sent_at_unix_ms,omitempty"`
+	// In an answer: the sent_at_unix_ms of the heartbeat it answers, so the agent
+	// pairs each answer with its own heartbeat and never measures a late or
+	// queued answer against a newer one (CRSP420). 0 from a controller that does not echo.
+	EchoUnixMs    int64 `protobuf:"varint,2,opt,name=echo_unix_ms,json=echoUnixMs,proto3" json:"echo_unix_ms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2134,6 +2139,13 @@ func (*Heartbeat) Descriptor() ([]byte, []int) {
 func (x *Heartbeat) GetSentAtUnixMs() int64 {
 	if x != nil {
 		return x.SentAtUnixMs
+	}
+	return 0
+}
+
+func (x *Heartbeat) GetEchoUnixMs() int64 {
+	if x != nil {
+		return x.EchoUnixMs
 	}
 	return 0
 }
@@ -11186,9 +11198,11 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x10protocol_version\x18\x01 \x01(\x0e2\x19.agent.v1.ProtocolVersionR\x0fprotocolVersion\x12-\n" +
 	"\x12controller_version\x18\x02 \x01(\tR\x11controllerVersion\x125\n" +
 	"\bsettings\x18\x03 \x01(\v2\x19.agent.v1.MachineSettingsR\bsettings\x12+\n" +
-	"\x11heartbeat_seconds\x18\x04 \x01(\x05R\x10heartbeatSeconds\"2\n" +
+	"\x11heartbeat_seconds\x18\x04 \x01(\x05R\x10heartbeatSeconds\"T\n" +
 	"\tHeartbeat\x12%\n" +
-	"\x0fsent_at_unix_ms\x18\x01 \x01(\x03R\fsentAtUnixMs\"\xac\x05\n" +
+	"\x0fsent_at_unix_ms\x18\x01 \x01(\x03R\fsentAtUnixMs\x12 \n" +
+	"\fecho_unix_ms\x18\x02 \x01(\x03R\n" +
+	"echoUnixMs\"\xac\x05\n" +
 	"\x05Facts\x12\x1b\n" +
 	"\thost_name\x18\x01 \x01(\tR\bhostName\x12\x0e\n" +
 	"\x02os\x18\x02 \x01(\tR\x02os\x12\x17\n" +

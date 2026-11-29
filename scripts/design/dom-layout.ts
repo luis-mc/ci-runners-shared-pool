@@ -391,6 +391,16 @@ export function domLayoutSource(
           if (first.val && r.val && !near(first.val.right, r.val.right)) add('meter-align', 'in the meter list ' + name(list) + ' the values end at ' + Math.round(first.val.right) + ' and ' + Math.round(r.val.right) + ' px');
         }
         // the "of" words of a split value start at one x, and the numbers end at one x
+        // a list that stacks its bars under the labels: each value ends at the right edge of its bar (UX-92 5)
+        for (const row of rows) {
+          const bar = row.querySelector('.ds-level__bar');
+          const end = row.querySelector('.ds-level__rest, .ds-level__text');
+          if (!bar || !end || !visible(bar) || !visible(end)) continue;
+          const br = bar.getBoundingClientRect();
+          const er = end.getBoundingClientRect();
+          if (er.bottom <= br.top + 1 && Math.abs(er.right - br.right) > 1)
+            add('meter-align', 'in the meter list ' + name(list) + ' a value ends at ' + Math.round(er.right) + ' px and its bar at ' + Math.round(br.right) + ' px');
+        }
         const used = Array.from(list.querySelectorAll('.ds-level__used')).filter(visible).map((e) => e.getBoundingClientRect().right);
         const rest = Array.from(list.querySelectorAll('.ds-level__rest')).filter(visible).map((e) => e.getBoundingClientRect().left);
         if (used.some((x) => !near(x, used[0]))) add('meter-align', 'in the meter list ' + name(list) + ' the numbers do not end at one x');

@@ -62,8 +62,29 @@ describe('MeterList', () => {
     expect(
       screen.getByRole('meter', { name: 'Memory' }).getAttribute('aria-valuetext'),
     ).toBe('19.5 of 31.7 GiB');
-    expect(document.querySelector('.ds-level__used')?.getAttribute('aria-hidden')).toBe(
+    expect(document.querySelector('.ds-level__value')?.getAttribute('aria-hidden')).toBe(
       'true',
+    );
+  });
+
+  // CRSP424: in a narrow list the value is one run whose last character is at the right edge of the bar
+  it('keeps the split value in one box that a narrow list right-aligns', () => {
+    const { container } = render(
+      <MeterList>
+        <LevelBar label="CPU" value={3.2} max={32} text="3.2 of 32" />
+        <LevelBar label="Memory" value={21} max={31.7} text="21 of 31.7 GiB" />
+      </MeterList>,
+    );
+    const values = container.querySelectorAll('.ds-level > .ds-level__value');
+    expect(values).toHaveLength(2);
+    for (const v of Array.from(values)) {
+      expect(v.querySelector('.ds-level__used')).not.toBeNull();
+      expect(v.querySelector('.ds-level__rest')).not.toBeNull();
+    }
+    expect(css).toMatch(/\.ds-level__value \{\s*display: contents;/);
+    const narrow = css.slice(css.indexOf('@container (max-inline-size: 26rem)'));
+    expect(narrow).toMatch(
+      /\.ds-level__value \{\s*display: block;\s*grid-column: 3 \/ 5;\s*grid-row: 1;\s*text-align: end;/,
     );
   });
 

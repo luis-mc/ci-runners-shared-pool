@@ -33,10 +33,21 @@ func TestWindowsBootSwapOOM(t *testing.T) {
 	}
 }
 
+func TestWindowsPendingFileRenameAloneIsNoRestart(t *testing.T) {
+	u := parseWindowsUpdates(`{"rr":false,"cbs":false,"pfro":true,"count":0,"start":null,"end":null,"noauto":null}`, time.Now())
+	if u.RestartPending || len(u.RestartReasons) != 0 {
+		t.Fatalf("a PC with only PendingFileRenameOperations needs no restart: %+v", u)
+	}
+	u = parseWindowsUpdates(`{"rr":false,"cbs":true,"pfro":true,"count":0,"start":null,"end":null,"noauto":null}`, time.Now())
+	if !u.RestartPending || len(u.RestartReasons) != 1 {
+		t.Fatalf("%+v", u)
+	}
+}
+
 func TestParseWindowsUpdates(t *testing.T) {
 	noon := time.Date(2026, 11, 22, 12, 0, 0, 0, time.Local)
 	u := parseWindowsUpdates(`{"rr":true,"cbs":false,"pfro":true,"count":3,"start":8,"end":17,"noauto":null}`, noon)
-	if !u.RestartPending || len(u.RestartReasons) != 2 || u.PendingUpdateCount != 3 || !u.ActiveHoursKnown {
+	if !u.RestartPending || len(u.RestartReasons) != 1 || u.PendingUpdateCount != 3 || !u.ActiveHoursKnown {
 		t.Fatalf("%+v", u)
 	}
 	if u.RestartAllowedNow {
@@ -157,6 +168,98 @@ func TestParseDockerDF(t *testing.T) {
 	}
 }
 
+// A PC that slept: the answers to heartbeats sent before the sleep arrive after
+// it. They must not be measured against the heartbeat sent at wake-up.
+func TestBeatsLateAnswerIsNotMeasuredAgainstANewerHeartbeat(t *testing.T) {
+	now := time.Date(2026, 11, 29, 7, 0, 0, 0, time.UTC)
+	b := NewBeats(func() time.Time { return now })
+	old := now
+	b.Sent(old.UnixMilli())
+	now = now.Add(12*time.Hour + 28*time.Minute) // asleep
+	wake := now
+	b.Sent(wake.UnixMilli())
+	b.Replied(old.UnixMilli(), old.UnixMilli(), now) // the answer that waited
+	if v := b.View(); v.RTTKnown || v.SkewKnown {
+		t.Fatalf("a late answer says nothing: %+v", v)
+	}
+	if !b.View().LastBeat.Equal(now) {
+		t.Fatal("it is still a sign of life")
+	}
+	now = now.Add(30 * time.Millisecond)
+	b.Replied(wake.Add(15*time.Millisecond).UnixMilli(), wake.UnixMilli(), now)
+	if v := b.View(); !v.RTTKnown || v.RTT != 30*time.Millisecond || !v.SkewKnown || v.Skew != 0 {
+		t.Fatalf("the answer to the new heartbeat is measured: %+v", v)
+	}
+}
+
+// Same PC: both clocks are the same instant, whatever the local time zone is.
+func TestBeatsSkewIsZeroInAnyTimeZone(t *testing.T) {
+	old := time.Local
+	defer func() { time.Local = old }()
+	for _, off := range []int{14 * 3600, -12 * 3600, 5*3600 + 1800, 0} {
+		time.Local = time.FixedZone("test", off)
+		var now time.Time
+		clock := func() time.Time { return now }
+		b := NewBeats(clock)
+		now = time.Date(2026, 11, 29, 7, 43, 0, 0, time.Local)
+		b.Sent(now.UnixMilli())
+		sent := now
+		now = now.Add(20 * time.Millisecond)
+		b.Replied(sent.Add(10*time.Millisecond).UnixMilli(), sent.UnixMilli(), now)
+		if v := b.View(); !v.SkewKnown || v.Skew != 0 || v.RTT != 20*time.Millisecond {
+			t.Fatalf("offset %d: %+v", off, v)
+		}
+	}
+}
+
+func TestBeatsBusyAgentAndExpiry(t *testing.T) {
+	now := time.Date(2026, 11, 29, 7, 0, 0, 0, time.UTC)
+	b := NewBeats(func() time.Time { return now })
+	sent := now
+	b.Sent(sent.UnixMilli())
+	b.Busy(now, now.Add(9*time.Second)) // a slow handler held the receive loop
+	now = now.Add(9752 * time.Millisecond)
+	b.Replied(sent.UnixMilli(), sent.UnixMilli(), now)
+	if v := b.View(); v.RTTKnown {
+		t.Fatalf("a round trip that waited for the agent is no round trip: %+v", v)
+	}
+	sent = now
+	b.Sent(sent.UnixMilli())
+	now = now.Add(5 * time.Millisecond)
+	b.Replied(sent.UnixMilli(), sent.UnixMilli(), now)
+	if v := b.View(); !v.RTTKnown || v.RTT != 5*time.Millisecond {
+		t.Fatalf("%+v", v)
+	}
+	now = now.Add(sampleLife + time.Second)
+	if v := b.View(); v.RTTKnown || v.SkewKnown {
+		t.Fatalf("an old figure is unknown, not shown: %+v", v)
+	}
+	// An answer that echoes nothing (an older controller) is a sign of life only.
+	b.Replied(now.UnixMilli(), 0, now)
+	if v := b.View(); v.RTTKnown || !v.LastBeat.Equal(now) {
+		t.Fatalf("%+v", v)
+	}
+}
+
+func TestBootTrackingSleepDriftIsNoRestart(t *testing.T) {
+	f := newFake("windows")
+	boot := f.now.Add(-2 * time.Hour).UnixMilli()
+	if trackBoot(f, "/s.json", boot) {
+		t.Fatal("baseline")
+	}
+	// The PC slept 10 hours and the tick count left them out: the computed boot time moved.
+	f.now = f.now.Add(12 * time.Hour)
+	moved := f.now.Add(-4 * time.Hour).UnixMilli()
+	if trackBoot(f, "/s.json", moved) {
+		t.Fatal("the uptime kept growing, so it is the same boot")
+	}
+	// A real restart: the uptime goes back.
+	f.now = f.now.Add(time.Hour)
+	if !trackBoot(f, "/s.json", f.now.Add(-3*time.Minute).UnixMilli()) {
+		t.Fatal("a restart nobody asked for")
+	}
+}
+
 func TestBootTracking(t *testing.T) {
 	f := newFake("linux")
 	boot := f.now.Add(-time.Hour).UnixMilli()
@@ -194,11 +297,11 @@ func TestBeats(t *testing.T) {
 	if v := b.View(); v.RTTKnown || v.SkewKnown {
 		t.Fatal("nothing yet")
 	}
-	b.Sent()
 	sent := now
+	b.Sent(sent.UnixMilli())
 	now = now.Add(200 * time.Millisecond)
 	// The controller's clock is 40 s behind the agent's.
-	b.Replied(sent.Add(100*time.Millisecond - 40*time.Second).UnixMilli())
+	b.Replied(sent.Add(100*time.Millisecond-40*time.Second).UnixMilli(), sent.UnixMilli(), now)
 	v := b.View()
 	if !v.RTTKnown || v.RTT != 200*time.Millisecond || !v.SkewKnown || v.Skew != 40*time.Second || !v.LastBeat.Equal(now) {
 		t.Fatalf("%+v", v)
