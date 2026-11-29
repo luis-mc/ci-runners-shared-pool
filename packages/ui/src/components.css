@@ -699,9 +699,7 @@ body {
 /* cards */
 .ds-card-grid {
   display: grid;
-  /* CORE-7 (CRSP412): auto-fit, so a grid with fewer cards than columns shares the row out among them instead
-     of leaving a narrow card with empty columns beside it. A full row keeps equal columns. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ds-card-min)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ds-card-min)), 1fr));
   gap: var(--ds-space-4);
   /* A two-line card title reaches 30 px above its border: the row gap keeps it off the card above (UX-10, UX-51). */
   row-gap: var(--ds-space-6);

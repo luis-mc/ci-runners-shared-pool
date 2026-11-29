@@ -11,8 +11,9 @@ const rule = (selector: string, last = false): string => {
 };
 
 describe('console review CSS (CRSP412)', () => {
-  it('card and stat grids fit their columns to the cards they hold (CORE-7)', () => {
-    expect(rule('.ds-card-grid')).toMatch(/repeat\(auto-fit,/);
+  it('stat grids fit their columns to the tiles they hold (CORE-7)', () => {
+    // The card grid keeps auto-fill: auto-fit made the Caches tab loop on its own layout (design-layout e2e).
+    expect(rule('.ds-card-grid')).toMatch(/repeat\(auto-fill,/);
     expect(rule('.ds-stat-grid')).toMatch(/repeat\(\s*auto-fit,/);
   });
 

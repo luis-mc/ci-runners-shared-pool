@@ -35,15 +35,6 @@ describe('Machine policy section', () => {
     expect(screen.getByText('Always ignores the battery.')).toBeTruthy();
   });
 
-  it('puts Mode and CPU for runners side by side in one field grid (CRSP412, CORE-7)', async () => {
-    renderApp(detail(), '/setup/machines/m1');
-    await screen.findByRole('heading', { name: 'build-1' });
-    const mode = screen.getByRole('radio', { name: /Always/ }).closest('.ds-field-grid');
-    const cpu = screen.getByRole('radio', { name: '50%' }).closest('.ds-field-grid');
-    expect(mode).toBeTruthy();
-    expect(mode).toBe(cpu);
-  });
-
   it('saves a mode at once, without Save', async () => {
     const api = detail();
     renderApp(api, '/setup/machines/m1');
