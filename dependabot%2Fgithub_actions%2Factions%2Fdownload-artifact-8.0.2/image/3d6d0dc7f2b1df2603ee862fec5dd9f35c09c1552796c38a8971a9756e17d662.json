@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "image",
+  "key": "3d6d0dc7f2b1df2603ee862fec5dd9f35c09c1552796c38a8971a9756e17d662",
+  "state": "success",
+  "sha": "191d27739eb735fc2d735ee9c08508dd52322c2b",
+  "branch": "dependabot/github_actions/actions/download-artifact-8.0.2",
+  "seconds": 0.0,
+  "at": "2026-11-29T18:43:45Z"
+}
