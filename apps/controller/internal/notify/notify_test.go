@@ -806,7 +806,7 @@ func TestTestRateLimitSurvivesANewChannel(t *testing.T) { // R5.31
 
 // Two different failures answer after the same time on the faked clock.
 func TestFailedEmailTestsAnswerAfterTheSameTime(t *testing.T) { // R5.31
-	refuser, err := net.Listen("tcp", "127.0.0.1:0")
+	refuser, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -821,7 +821,7 @@ func TestFailedEmailTestsAnswerAfterTheSameTime(t *testing.T) { // R5.31
 			_ = c.Close()
 		}
 	}()
-	closed, err := net.Listen("tcp", "127.0.0.1:0")
+	closed, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
