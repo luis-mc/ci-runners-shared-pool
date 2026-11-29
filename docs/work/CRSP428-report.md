@@ -12,4 +12,4 @@ Status: IN PROGRESS
 4. Push 1 (code + guard): pre-push hook passed (G4 sleep lines are in files not touched). Full vitest packages/ui, apps/controller-console, scripts/design: 169 files, 1579 tests pass.
 5. Docs: next-version CHANGES line now "approved by the owner 29 Nov 2026, built in CRSP428"; UX-100 and component 13 Short row marked built with their guard; web-console R5.187; machines spec row; Proof lines; change notes CRSP428 (web-console, machines); docs_index build; design_system visuals --apply; docs_check --strict 0 errors 0 warnings.
 6. Real browser check (bin/crsp built locally, Chromium /opt/pw-browsers): ux-routes `ux layout` for machines and settings/themes routes, dark+light: 14 passed. Throwaway probe (not committed) stripping data-short makes `choice-row` fire on Add a machine, machine page and Themes. Temp files removed.
-7. Opening the draft PR to main.
+7. Draft PR #528 to main opened (no attribution, design-system checklist in body). Waiting for CI on head.
