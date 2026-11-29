@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "test-os",
+  "key": "9b39833fb197e458ccbeea46f9212732a69c234472624919e5d9577542984462",
+  "state": "success",
+  "sha": "191d27739eb735fc2d735ee9c08508dd52322c2b",
+  "branch": "dependabot/github_actions/actions/download-artifact-8.0.2",
+  "seconds": 0.0,
+  "at": "2026-11-29T18:43:47Z"
+}
