@@ -16,3 +16,6 @@ Status: READY (see end)
 8. CI on head 4667d528 (11:35-11:36 UTC): CI success, dev-standards success, website success. Note: the CI workflow took ~7 s on the draft (heavy jobs likely run on the ready PR / join).
 
 Status: READY. PR #528 (draft, to main).
+
+9. 16:13 UTC: GitHub reports a merge conflict on PR #528. Cause: main got RELEASE-81 (#529, 6e8bfb9b), which already carries CRSP428 (isShortChoiceRow, data-short, choice-row rule, ux100-short-row test, UX-100 and component 13 marked built). The conflicts are only the generated docs (docs/index.html, docs/features/index.md). PR #528 is superseded. I did not merge main in: that would leave only docs/work in the PR, and it is not mine to close.
+   Left on main from the join: next-version/CHANGES.md still has the old line "CRSP412 (proposal, waiting for the owner)" (line 114) above the approved line, and the CRSP426 line appears twice. A docs-only fix on a new branch is needed; the owner decides.
