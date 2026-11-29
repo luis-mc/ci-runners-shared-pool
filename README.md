@@ -44,4 +44,4 @@ Commits carry no AI attribution trailers; a commit hook checks this.
 
 ## Licence
 
-MIT. See `LICENSE`.
+Apache License 2.0. See `LICENSE` and `NOTICE`.
