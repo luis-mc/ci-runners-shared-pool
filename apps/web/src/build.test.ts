@@ -89,6 +89,25 @@ describe('built site', () => {
     }
   });
 
+  it('preloads both latin fonts in the head of every page, before the stylesheet', () => {
+    for (const f of htmlFiles()) {
+      const html = readFileSync(f, 'utf8');
+      const head = html.slice(0, html.indexOf('</head>'));
+      const hrefs = [
+        ...head.matchAll(
+          /<link rel="preload" as="font" type="font\/woff2" crossorigin href="([^"]+)">/g,
+        ),
+      ].map((m) => m[1]!);
+      expect(
+        hrefs.map((h) => h.replace(/^\/assets\//, '').split('-latin-')[0]).sort(),
+      ).toEqual(['inter', 'jetbrains-mono']);
+      for (const h of hrefs) expect(() => statSync(join(out, h))).not.toThrow();
+      expect(head.indexOf('rel="preload"')).toBeLessThan(
+        head.indexOf('rel="stylesheet"'),
+      );
+    }
+  });
+
   it('names no licence in what a visitor reads on the home page', () => {
     const text = file('index.html')
       .replace(/<script[\s\S]*?<\/script>/g, '')
