@@ -760,6 +760,68 @@
   }
 }
 
+/* The repositories table has nine columns: it restacks below 1200 px too. */
+@media (max-width: 1199px) {
+  .c02-page--repositories .c02-table,
+  .c02-page--repositories .c02-table tbody,
+  .c02-page--repositories .c02-table tr,
+  .c02-page--repositories .c02-table td,
+  .c02-page--repositories .c02-table tbody th {
+    display: block;
+  }
+  .c02-page--repositories .c02-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .c02-page--repositories .c02-table tbody tr {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--c02-faint);
+  }
+  .c02-page--repositories .c02-table tbody tr:first-child {
+    border-top: 1px solid var(--c02-rule);
+  }
+  .c02-page--repositories .c02-table td,
+  .c02-page--repositories .c02-table tbody th,
+  .c02-page--repositories .c02-table tr > :first-child,
+  .c02-page--repositories .c02-table tr > :last-child {
+    padding: 0.15rem 0;
+    border: 0;
+  }
+  .c02-page--repositories .c02-table tbody th {
+    font-size: 0.9375rem;
+    padding-bottom: 0.4rem;
+  }
+  .c02-page--repositories .c02-table tr.c02-row--prob > th,
+  .c02-page--repositories .c02-table tr.c02-row--need > th {
+    padding-left: 0.6rem;
+  }
+  .c02-page--repositories .c02-table td[data-label] {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+    gap: 0.75rem;
+    text-align: left;
+  }
+  .c02-page--repositories .c02-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c02-muted);
+    padding-top: 0.15rem;
+  }
+  .c02-page--repositories .c02-table td[data-label] > * {
+    grid-column: 2;
+  }
+  .c02-page--repositories .c02-table .c02-num {
+    white-space: normal;
+  }
+}
+
 /* ------------------------------------------------------------------ machine */
 
 .c02-intro {
@@ -1155,5 +1217,21 @@
   }
   .c02 * {
     transition: none;
+  }
+}
+
+/* Repositories: keep names and labels on one line on a wide screen. */
+@media (min-width: 1200px) {
+  .c02-page--repositories .c02-table tbody th,
+  .c02-tags code {
+    white-space: nowrap;
+  }
+  .c02-page--repositories .c02-table td,
+  .c02-page--repositories .c02-table th {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  .c02-page--repositories .c02-table tr > :first-child {
+    padding-left: 0;
   }
 }
