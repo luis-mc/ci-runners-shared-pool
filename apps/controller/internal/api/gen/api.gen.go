@@ -6725,8 +6725,10 @@ type GuardrailStatusList struct {
 
 // Health defines model for Health.
 type Health struct {
-	Status  HealthStatus `json:"status"`
-	Version string       `json:"version"`
+	Status HealthStatus `json:"status"`
+
+	// Version The controller version. Present only for a signed-in caller and for a caller on the controller's own computer; the restart check of the updater reads it there.
+	Version *string `json:"version,omitempty"`
 }
 
 // HealthStatus defines model for Health.Status.
@@ -10422,7 +10424,7 @@ type Settings struct {
 // SettingsInsightsUpdatePeriod ci-run-insights R5.44 (owner decisions D18, D19). How often insights are re-analysed. every_run (the default) analyses after each CI run; every_nth_run after every Nth run; hourly once an hour. The cost warning recommends a slower one.
 type SettingsInsightsUpdatePeriod string
 
-// SetupState defines model for SetupState.
+// SetupState Once setup is done, a signed-out caller gets `has_app`, `has_owner` and `setup_link_redeemed` only; `app` and `steps` come with a session.
 type SetupState struct {
 	App      *GitHubApp `json:"app,omitempty"`
 	HasApp   bool       `json:"has_app"`
@@ -10430,11 +10432,11 @@ type SetupState struct {
 
 	// SetupLinkRedeemed True when this browser holds a valid setup cookie.
 	SetupLinkRedeemed bool `json:"setup_link_redeemed"`
-	Steps             struct {
+	Steps             *struct {
 		ConnectGithub   SetupStateStepsConnectGithub   `json:"connect_github"`
 		FirstMachine    SetupStateStepsFirstMachine    `json:"first_machine"`
 		FirstRepository SetupStateStepsFirstRepository `json:"first_repository"`
-	} `json:"steps"`
+	} `json:"steps,omitempty"`
 }
 
 // SetupStateStepsConnectGithub defines model for SetupState.Steps.ConnectGithub.

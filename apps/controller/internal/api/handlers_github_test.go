@@ -140,7 +140,8 @@ func newHarnessWith(t *testing.T, wrap func(*secrets.Memory) secrets.Store, twea
 	opts.GitHub = &GitHubArea{Auth: asvc, Repos: rsvc, Webhook: h.hook, WebBase: f.URL, Health: h.health,
 		Logger: slog.New(slog.NewTextHandler(h.logs, nil))}
 	Register(mux, opts)
-	h.srv = httptest.NewServer(Recover(slog.New(slog.NewTextHandler(io.Discard, nil)), mux))
+	quiet := slog.New(slog.NewTextHandler(io.Discard, nil))
+	h.srv = httptest.NewServer(Recover(quiet, OwnHosts(opts.Own, quiet, mux)))
 	t.Cleanup(h.srv.Close)
 	h.client = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	return h

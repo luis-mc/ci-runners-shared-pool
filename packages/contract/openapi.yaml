@@ -13,7 +13,8 @@ info:
     R5.15). Every error uses the ErrorEnvelope. Stable error codes: bad_request,
     unauthenticated, session_expired, forbidden, not_found, conflict,
     rate_limited, needs_confirmation, github_unavailable, not_implemented,
-    internal, unavailable.
+    internal, unavailable, misdirected. A request whose Host is not one of the
+    controller's own addresses answers 421 `misdirected` before any operation runs.
 servers:
   - url: /
 tags:
@@ -7120,13 +7121,17 @@ components:
         total_cost_avoided_usd: { type: number }
     Health:
       type: object
-      required: [status, version]
+      required: [status]
       properties:
         status:
           type: string
           enum: [ok]
         version:
           type: string
+          description: >-
+            The controller version. Present only for a signed-in caller and for
+            a caller on the controller's own computer; the restart check of the
+            updater reads it there.
       example:
         status: ok
         version: v0.1.0
@@ -7981,7 +7986,10 @@ components:
     # ---------- setup and auth
     SetupState:
       type: object
-      required: [has_app, has_owner, setup_link_redeemed, steps]
+      description: >-
+        Once setup is done, a signed-out caller gets `has_app`, `has_owner` and
+        `setup_link_redeemed` only; `app` and `steps` come with a session.
+      required: [has_app, has_owner, setup_link_redeemed]
       properties:
         has_app:
           type: boolean

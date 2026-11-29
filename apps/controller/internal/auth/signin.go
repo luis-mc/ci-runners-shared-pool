@@ -97,6 +97,12 @@ func (s *Service) StartSignIn(ctx context.Context, o SignInOptions) (SignInStart
 	if err != nil {
 		return SignInStart{}, ErrInsecure
 	}
+	// The address the sign-in starts on, and so the one the session returns
+	// to, must be one of the controller's own (github-integration R5.8).
+	if !s.ownOrigin(ctx, origin) {
+		s.audit(ctx, "anonymous", "auth.signin_failed", "session", "", "address is not the controller's own", "failed")
+		return SignInStart{}, ErrNotOwnAddress
+	}
 	redirect, handoff, err := s.chooseRedirect(ctx, origin, o.SameMachine)
 	if err != nil {
 		return SignInStart{}, err
@@ -196,6 +202,10 @@ func (s *Service) CompleteSignIn(ctx context.Context, code, state, origin string
 		s.audit(ctx, "anonymous", "auth.signin_failed", "session", "", "state for another address", "failed")
 		return SignedIn{}, signInFail(SignInStateMismatch, ErrBadState)
 	}
+	if ho := data["handoff_origin"]; ho != "" && !s.ownOrigin(ctx, ho) {
+		s.audit(ctx, "anonymous", "auth.signin_failed", "session", "", "return address is not the controller's own", "failed")
+		return SignedIn{}, signInFail(SignInAddressRefused, ErrNotOwnAddress)
+	}
 	tok, err := s.cfg.GitHub.ExchangeCode(ctx, code, data["verifier"], redirect)
 	if err != nil {
 		s.audit(ctx, "anonymous", "auth.signin_failed", "session", "", "code refused", "failed")
@@ -237,7 +247,7 @@ func (s *Service) RedeemHandoff(ctx context.Context, code, state, origin, bindCo
 		return SignedIn{}, ErrBadCode
 	}
 	o, err := NormalizeConsoleURL(origin)
-	if err != nil || o != data["origin"] || !equal(state, data["state"]) ||
+	if err != nil || o != data["origin"] || !s.ownOrigin(ctx, o) || !equal(state, data["state"]) ||
 		bindCookie == "" || !equal(Hash(bindCookie), data["bind"]) {
 		_ = s.store.EndSession(ctx, Hash(data["cookie"]))
 		s.audit(ctx, "anonymous", "auth.handoff_failed", "session", "", "wrong address, state or browser", "failed")

@@ -41,6 +41,11 @@ type Config struct {
 	// so the controller keeps the list it made the manifest with, plus every
 	// address a dry sign-in confirmed (OPS16).
 	LoadRegistered func(ctx context.Context) ([]string, error)
+	// OwnOrigin says whether an origin is one of the controller's own
+	// addresses (github-integration R5.8). A sign-in that starts on, or hands
+	// the session back to, any other origin is refused. Nil accepts only the
+	// loopback origins and the registered ones.
+	OwnOrigin func(origin string) bool
 	SaveRegistered func(ctx context.Context, origins []string) error
 	// LoadWebhookAddress and SaveWebhookAddress keep the public address the
 	// owner gave for webhooks (OPS25). Nil keeps none.

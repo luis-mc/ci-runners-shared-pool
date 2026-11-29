@@ -4577,7 +4577,8 @@ export interface components {
         Health: {
             /** @enum {string} */
             status: "ok";
-            version: string;
+            /** @description The controller version. Present only for a signed-in caller and for a caller on the controller's own computer; the restart check of the updater reads it there. */
+            version?: string;
         };
         EnvVar: {
             name: string;
@@ -5109,6 +5110,7 @@ export interface components {
         /** @enum {string} */
         VariableStatus: "ok" | "missing" | "wrong" | "not_managed";
         /**
+         * @description Once setup is done, a signed-out caller gets `has_app`, `has_owner` and `setup_link_redeemed` only; `app` and `steps` come with a session.
          * @example {
          *       "has_app": false,
          *       "has_owner": false,
@@ -5126,7 +5128,7 @@ export interface components {
             /** @description True when this browser holds a valid setup cookie. */
             setup_link_redeemed: boolean;
             app?: components["schemas"]["GitHubApp"];
-            steps: {
+            steps?: {
                 /** @enum {string} */
                 connect_github: "todo" | "done";
                 /** @enum {string} */

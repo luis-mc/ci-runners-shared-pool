@@ -189,7 +189,7 @@ func errorFor(err error) (int, string, string) {
 	case errors.Is(err, auth.ErrConflict), errors.Is(err, repos.ErrPlanStale), errors.Is(err, repos.ErrPlanNotPlanned), errors.Is(err, repos.ErrPlanNotApplying),
 		errors.Is(err, repos.ErrNothingToChange), errors.Is(err, auth.ErrSetupDone):
 		return http.StatusConflict, CodeConflict, err.Error()
-	case errors.Is(err, auth.ErrBadState), errors.Is(err, auth.ErrBadCode), errors.Is(err, auth.ErrInsecure), errors.As(err, &inv):
+	case errors.Is(err, auth.ErrBadState), errors.Is(err, auth.ErrBadCode), errors.Is(err, auth.ErrInsecure), errors.Is(err, auth.ErrNotOwnAddress), errors.As(err, &inv):
 		return http.StatusBadRequest, CodeBadRequest, err.Error()
 	case errors.As(err, &not):
 		return http.StatusConflict, CodeConflict, not.Error()
@@ -252,7 +252,19 @@ func (s *server) GetSetupState(ctx context.Context, _ gen.GetSetupStateRequestOb
 		code, body := failure(err)
 		return gen.GetSetupStatedefaultJSONResponse{StatusCode: code, Body: body}, nil
 	}
-	return gen.GetSetupState200JSONResponse(a.setupState(ctx, requestFrom(ctx), st, s.machineJoined(ctx, a))), nil
+	out := a.setupState(ctx, requestFrom(ctx), st, s.machineJoined(ctx, a))
+	if st.HasApp && st.HasOwner && !signedIn(ctx) {
+		// Setup is done and nobody is signed in: the sign-in page needs to know
+		// only that, so the App, its account and the step list stay behind a session.
+		out = gen.SetupState{HasApp: out.HasApp, HasOwner: out.HasOwner, SetupLinkRedeemed: out.SetupLinkRedeemed}
+	}
+	return gen.GetSetupState200JSONResponse(out), nil
+}
+
+// signedIn is true when the request carries a valid session or CLI token.
+func signedIn(ctx context.Context) bool {
+	_, ok := PrincipalFrom(ctx)
+	return ok
 }
 
 // machineJoined is true when at least one machine has joined, in any state.
@@ -278,12 +290,12 @@ func (a *GitHubArea) setupState(ctx context.Context, r *http.Request, st auth.Se
 		out.App = &gen.GitHubApp{HtmlUrl: st.App.HTMLURL, Id: st.App.ID, OwnerLogin: st.App.OwnerLogin, Slug: st.App.Slug,
 			WebhookActive: st.App.WebhookActive, Permissions: &perms}
 	}
-	out.Steps.ConnectGithub, out.Steps.FirstMachine, out.Steps.FirstRepository = "todo", "todo", "todo"
+	connect, machine, repo := gen.SetupStateStepsConnectGithub("todo"), gen.SetupStateStepsFirstMachine("todo"), gen.SetupStateStepsFirstRepository("todo")
 	if st.HasApp && st.HasOwner {
-		out.Steps.ConnectGithub = "done"
+		connect = "done"
 	}
 	if machineJoined || (a.HasMachine != nil && a.HasMachine(ctx)) {
-		out.Steps.FirstMachine = "done"
+		machine = "done"
 	}
 	if a.Repos != nil {
 		hasPool, err := a.Repos.AnyPoolOn(ctx)
@@ -291,9 +303,14 @@ func (a *GitHubArea) setupState(ctx context.Context, r *http.Request, st auth.Se
 			a.log().Warn("setup state: listing pool-on repositories failed", "err", err)
 		}
 		if hasPool {
-			out.Steps.FirstRepository = "done"
+			repo = "done"
 		}
 	}
+	out.Steps = &struct {
+		ConnectGithub   gen.SetupStateStepsConnectGithub   `json:"connect_github"`
+		FirstMachine    gen.SetupStateStepsFirstMachine    `json:"first_machine"`
+		FirstRepository gen.SetupStateStepsFirstRepository `json:"first_repository"`
+	}{connect, machine, repo}
 	return out
 }
 
@@ -391,7 +408,7 @@ func signInCode(err error) string {
 		return "not_allowed"
 	case errors.Is(err, auth.ErrNoApp):
 		return "no_app"
-	case errors.Is(err, auth.ErrInsecure):
+	case errors.Is(err, auth.ErrInsecure), errors.Is(err, auth.ErrNotOwnAddress):
 		return auth.SignInAddressRefused
 	case errors.Is(err, auth.ErrBadCode):
 		return "handoff_failed"
@@ -425,6 +442,12 @@ func (s *server) StartSignIn(ctx context.Context, req gen.StartSignInRequestObje
 				q.Set("app_url", nr.AppURL)
 			}
 			return a.redirectWithError("/sign-in", "callback_not_registered", q), nil
+		}
+		if errors.Is(err, auth.ErrNotOwnAddress) {
+			// No state, no cookie and no redirect to GitHub.
+			a.log().Warn("sign-in failed", "stage", "start", "code", auth.SignInAddressRefused)
+			code, body := failure(err)
+			return gen.StartSignIndefaultJSONResponse{StatusCode: code, Body: body}, nil
 		}
 		return a.signInFailure("start", err, nil), nil
 	}
@@ -563,7 +586,8 @@ func (s *server) GetCliLoginConfig(ctx context.Context, _ gen.GetCliLoginConfigR
 	}
 	out := gen.GetCliLoginConfig200JSONResponse{ClientId: st.App.ClientID,
 		DeviceCodeUrl: base + "/login/device/code", VerificationUrl: base + "/login/device"}
-	if u := github.AppSettingsURL(base, st.App.Slug, st.App.OwnerType, st.App.OwnerLogin); u != "" {
+	// The App's settings page names its account, so only a signed-in caller gets it.
+	if u := github.AppSettingsURL(base, st.App.Slug, st.App.OwnerType, st.App.OwnerLogin); u != "" && signedIn(ctx) {
 		out.SettingsUrl = &u
 	}
 	return out, nil

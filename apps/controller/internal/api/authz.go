@@ -12,6 +12,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/ownaddr"
 )
 
 // Authenticator says who a request acts as: a session cookie or a CLI bearer
@@ -106,6 +107,9 @@ type authz struct {
 	authn  Authenticator
 	github bool
 	log    *slog.Logger
+	// own is the list of the controller's own addresses; nil (a test) falls
+	// back to the address the request itself names.
+	own *ownaddr.Set
 }
 
 func newAuthz(authn Authenticator, github bool, log *slog.Logger) *authz {
@@ -147,7 +151,7 @@ func (z *authz) middleware() gen.StrictMiddlewareFunc {
 			if known && need == authPublic {
 				// A browser change must come from the console's own page even
 				// where nobody is signed in yet (the setup form).
-				if unsafeMethod(r.Method) && !originAllowed(r, false) {
+				if unsafeMethod(r.Method) && !originAllowedBy(z.own, r, false) {
 					WriteError(w, http.StatusForbidden, CodeForbidden, "the request does not come from this console")
 					return nil, nil
 				}
@@ -175,7 +179,7 @@ func (z *authz) middleware() gen.StrictMiddlewareFunc {
 				return nil, nil
 			}
 			if unsafeMethod(r.Method) && p.SessionHash != "" {
-				if !originAllowed(r, true) {
+				if !originAllowedBy(z.own, r, true) {
 					WriteError(w, http.StatusForbidden, CodeForbidden, "the request does not come from this console")
 					return nil, nil
 				}
@@ -193,10 +197,17 @@ func (z *authz) middleware() gen.StrictMiddlewareFunc {
 // browser used. With a session (required) the header must be there and equal
 // the console's own origin; without one, a header that is there must match and
 // a missing one is a non-browser client (R6.2).
-func originAllowed(r *http.Request, required bool) bool {
+func originAllowed(r *http.Request, required bool) bool { return originAllowedBy(nil, r, required) }
+
+// originAllowedBy is originAllowed against the list of the controller's own
+// addresses: the Origin must be one of them, whatever Host the request names.
+func originAllowedBy(own *ownaddr.Set, r *http.Request, required bool) bool {
 	got := r.Header.Get("Origin")
 	if got == "" {
 		return !required
+	}
+	if own != nil {
+		return own.Origin(got)
 	}
 	return strings.EqualFold(got, origin(r))
 }

@@ -307,7 +307,7 @@ func runController() error {
 	}
 	mux.Handle("/", webui.Handler())
 
-	handler := api.Recover(logger, mux)
+	handler := api.Recover(logger, api.OwnHosts(ctl.Own, logger, mux))
 	srv := webui.NewServer(listenAt, mr.CA.ServerTLS(), handler)
 	srv.ErrorLog = webui.ServerErrorLog(logger)
 	servers := []*http.Server{srv}

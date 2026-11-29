@@ -40,6 +40,19 @@ func (s *Service) isRegistered(ctx context.Context, origin string) bool {
 	return false
 }
 
+// ownOrigin says whether origin is one of the controller's own addresses
+// (github-integration R5.8). Without a configured list only a loopback origin
+// and a registered one are the controller's own.
+func (s *Service) ownOrigin(ctx context.Context, origin string) bool {
+	if s.cfg.OwnOrigin != nil {
+		return s.cfg.OwnOrigin(origin)
+	}
+	if u, err := url.Parse(origin); err == nil && IsLoopbackHost(u.Host) {
+		return true
+	}
+	return s.isRegistered(ctx, origin)
+}
+
 // AddRegistered keeps an origin GitHub was seen to accept.
 func (s *Service) addRegistered(ctx context.Context, origin string) {
 	if s.cfg.SaveRegistered == nil || s.isRegistered(ctx, origin) {
