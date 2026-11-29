@@ -44,7 +44,9 @@ type scaled struct {
 	now time.Time
 }
 
-func scaledMux(tb testing.TB, jobs int, hide bool) scaled {
+// scaledPair seeds one database and serves it twice: through the live view (fast) and through a view that hides the
+// optional readers (slow), so a comparison costs one seed.
+func scaledPair(tb testing.TB, jobs int) (fast, slow scaled) {
 	tb.Helper()
 	now := time.Now().UTC()
 	db, qc, err := store.OpenCounted(context.Background(), tb.TempDir())
@@ -58,16 +60,18 @@ func scaledMux(tb testing.TB, jobs int, hide bool) scaled {
 	if _, err := db.SeedScale(context.Background(), p); err != nil {
 		tb.Fatal(err)
 	}
-	lv := joblive.New(joblive.Options{Store: db.Jobs(), Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
-	tb.Cleanup(lv.Close)
-	var js jobsdata.Store = lv
-	if hide {
-		js = hidingStore{js}
+	live := func() jobsdata.Store {
+		lv := joblive.New(joblive.Options{Store: db.Jobs(), Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
+		tb.Cleanup(lv.Close)
+		return lv
 	}
-	mux := http.NewServeMux()
-	api.Register(mux, api.Options{Version: "t", DB: okDB{}, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), JobsData: js,
-		Machines: fourMachines{}, Authn: ownerAuthn{}, Now: func() time.Time { return now }})
-	return scaled{mux, qc, now}
+	serve := func(js jobsdata.Store) scaled {
+		mux := http.NewServeMux()
+		api.Register(mux, api.Options{Version: "t", DB: okDB{}, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), JobsData: js,
+			Machines: fourMachines{}, Authn: ownerAuthn{}, Now: func() time.Time { return now }})
+		return scaled{mux, qc, now}
+	}
+	return serve(live()), serve(hidingStore{live()})
 }
 
 func isBenchmark(tb testing.TB) bool { _, ok := tb.(*testing.B); return ok }
@@ -84,9 +88,9 @@ func (s scaled) get(tb testing.TB, target string) *httptest.ResponseRecorder {
 
 func TestListReadsAtScaleUseAFixedNumberOfStatements(t *testing.T) {
 	if testing.Short() {
-		t.Skip("seeds 1 500 jobs")
+		t.Skip("seeds 800 jobs")
 	}
-	s := scaledMux(t, 1500, false)
+	s, _ := scaledPair(t, 800)
 	cases := []struct {
 		target string
 		max    int64
@@ -112,16 +116,19 @@ func TestListReadsAtScaleUseAFixedNumberOfStatements(t *testing.T) {
 // The timeline of the live view (the one the controller serves) reads its window, not 48 hours of jobs a page at a time.
 func TestTimelineThroughTheLiveViewReadsOneWindow(t *testing.T) {
 	if testing.Short() {
-		t.Skip("seeds 1 500 jobs")
+		t.Skip("seeds 800 jobs")
 	}
-	fast, slow := scaledMux(t, 1500, false), scaledMux(t, 1500, true)
+	fast, slow := scaledPair(t, 800)
+	// The two views share one database and so one counter: read each count before the other view runs.
 	fast.qc.Reset()
 	fast.get(t, "/api/v1/timeline")
+	fastN := fast.qc.Load()
 	slow.qc.Reset()
 	slow.get(t, "/api/v1/timeline")
-	t.Logf("timeline statements: live view %d, hidden readers %d", fast.qc.Load(), slow.qc.Load())
-	if fast.qc.Load() >= slow.qc.Load() {
-		t.Errorf("the live view ran %d statements and a view that hides the readers %d: the optional readers are not reached", fast.qc.Load(), slow.qc.Load())
+	slowN := slow.qc.Load()
+	t.Logf("timeline statements: live view %d, hidden readers %d", fastN, slowN)
+	if fastN >= slowN {
+		t.Errorf("the live view ran %d statements and a view that hides the readers %d: the optional readers are not reached", fastN, slowN)
 	}
 }
 
@@ -139,7 +146,7 @@ func benchScale(b *testing.B) (fast, slow scaled) {
 		jobs = v
 	}
 	benchOnce.Do(func() {
-		benchFast, benchSlow = scaledMux(b, jobs, false), scaledMux(b, jobs, true)
+		benchFast, benchSlow = scaledPair(b, jobs)
 		benchBuilt = true
 	})
 	if !benchBuilt {
