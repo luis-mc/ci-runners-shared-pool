@@ -17,7 +17,6 @@ import {
   PageHeader,
   Pane,
   Stack,
-  Loading,
   Status,
   TextAreaField,
   TextField,
@@ -27,7 +26,7 @@ import {
   type StatusKind,
   EditBar,
 } from '@crsp/ui';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { signInUrl } from '../../auth/session';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
@@ -37,6 +36,7 @@ import { RunsOnPrPane } from './RunsOnPr';
 import { RolloutPane } from './Rollout';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
+import { later } from '../lazy';
 import {
   ANY_RUNNER_WARNING,
   NO_CAPACITY,
@@ -64,9 +64,9 @@ import { OrgPools } from './OrgPools';
 import { PoolGroup, PoolHealth, groupsOf } from './PoolGroups';
 
 // Job sizes is below the fold: it loads with the page, so the first JavaScript stays within its budget (R6.12).
-const JobSizesPane = lazy(() =>
-  import('./JobSizes').then((m) => ({ default: m.JobSizesPane })),
-);
+const JobSizesPane = later(() => import('./JobSizes').then((m) => m.JobSizesPane), {
+  loading: 'Loading job sizes',
+});
 import { allRepositories, applyChanges, type Repository } from './plans';
 import {
   PUBLIC_OFF_REASON,
@@ -788,9 +788,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
         <RolloutPane repositoryId={r.id} fullName={r.full_name} poolOn={r.pool_on} />
       ) : null}
       {r.pool_on ? <RunsOnPrPane repositoryId={r.id} /> : null}
-      <Suspense fallback={<Loading what="Loading job sizes" />}>
-        <JobSizesPane fullName={r.full_name} />
-      </Suspense>
+      <JobSizesPane fullName={r.full_name} />
       {saved ? <Message tone="done">{saved}</Message> : null}
       {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
       <EditBar

@@ -34,3 +34,22 @@ export function settingsPath(old: string): string {
   const at = SECTIONS[old] ?? { tab: 'access' };
   return `/settings/${at.tab}${at.section ? `#${at.section}` : ''}`;
 }
+
+/**
+ * How each Settings tab saves (UX-71): a `form` tab ends in the one Cancel/Save bar; an `at-once` tab saves every
+ * choice the moment it is made, so it has no bar. A new tab is a form until it says otherwise.
+ */
+export type TabSaveMode = 'form' | 'at-once';
+export const TAB_SAVES: Record<string, TabSaveMode> = {
+  access: 'form',
+  repositories: 'form',
+  themes: 'at-once',
+  networking: 'form',
+  updates: 'at-once',
+  data: 'form',
+  audit: 'at-once',
+};
+
+export function tabSaves(tab: string): TabSaveMode {
+  return TAB_SAVES[tab] ?? 'form';
+}

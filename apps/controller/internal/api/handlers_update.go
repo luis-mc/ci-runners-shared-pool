@@ -87,6 +87,14 @@ func toGenUpdate(st update.Status) gen.UpdateStatus {
 			w := sg.WaitingFor
 			g.WaitingFor = &w
 		}
+		if sg.BytesDone > 0 {
+			b := sg.BytesDone
+			g.BytesDone = &b
+		}
+		if sg.BytesTotal > 0 {
+			b := sg.BytesTotal
+			g.BytesTotal = &b
+		}
 		if sg.FailedAt != "" {
 			f := gen.UpdateStageFailedAt(sg.FailedAt)
 			g.FailedAt = &f
@@ -94,14 +102,69 @@ func toGenUpdate(st update.Status) gen.UpdateStatus {
 		out.Stage = &g
 	}
 	for _, j := range st.RunningJobs {
-		g := gen.UpdateJob{Repository: j.Repository, RunId: j.RunID, Job: j.Job}
-		if j.Workflow != "" {
-			w := j.Workflow
-			g.Workflow = &w
+		out.RunningJobs = append(out.RunningJobs, toGenJob(j))
+	}
+	if len(st.Steps) > 0 {
+		steps := make([]gen.UpdateStep, 0, len(st.Steps))
+		for _, p := range st.Steps {
+			steps = append(steps, toGenStep(p))
 		}
-		out.RunningJobs = append(out.RunningJobs, g)
+		out.Steps = &steps
+	}
+	if len(st.ErrorLines) > 0 {
+		l := st.ErrorLines
+		out.ErrorLines = &l
 	}
 	return out
+}
+
+func toGenJob(j update.Job) gen.UpdateJob {
+	g := gen.UpdateJob{Repository: j.Repository, RunId: j.RunID, Job: j.Job}
+	if j.Workflow != "" {
+		w := j.Workflow
+		g.Workflow = &w
+	}
+	return g
+}
+
+func toGenStep(p update.Step) gen.UpdateStep {
+	g := gen.UpdateStep{Key: p.Key, State: gen.UpdateStepState(p.State)}
+	if !p.Began.IsZero() {
+		t := p.Began
+		g.BeganAt = &t
+	}
+	if !p.Ended.IsZero() {
+		t := p.Ended
+		g.EndedAt = &t
+	}
+	if p.BytesDone > 0 {
+		b := p.BytesDone
+		g.BytesDone = &b
+	}
+	if p.BytesTotal > 0 {
+		b := p.BytesTotal
+		g.BytesTotal = &b
+	}
+	if p.Percent >= 0 {
+		pc := p.Percent
+		g.Percent = &pc
+	}
+	if p.WaitingOn != "" {
+		w := gen.UpdateStepWaitingOn(p.WaitingOn)
+		g.WaitingOn = &w
+	}
+	if p.WaitingName != "" {
+		n := p.WaitingName
+		g.WaitingName = &n
+	}
+	if len(p.Jobs) > 0 {
+		js := make([]gen.UpdateJob, 0, len(p.Jobs))
+		for _, j := range p.Jobs {
+			js = append(js, toGenJob(j))
+		}
+		g.Jobs = &js
+	}
+	return g
 }
 
 // updateError maps an update error to the error envelope.

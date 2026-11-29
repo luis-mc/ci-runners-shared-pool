@@ -4,11 +4,14 @@
 import {
   Breadcrumbs,
   BulletList,
+  CodeBlock,
   Facts,
   Message,
   Page,
   PageHeader,
   Stack,
+  Status,
+  Strong,
   Text,
   Wizard,
   formatDateTime,
@@ -20,10 +23,12 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { TIMING } from '../../timing';
 import { useLiveLog } from '../liveLog';
 import { settingsPath } from './sections';
+import { jobLine, stepRows } from './updateSteps';
+
+export { jobLine };
 
 type UpdateStatus = Schemas['UpdateStatus'];
 type UpdateStage = NonNullable<UpdateStatus['stage']>;
-type UpdateJob = Schemas['UpdateJob'];
 
 const IN_PROGRESS: readonly UpdateStatus['state'][] = [
   'waiting_for_jobs',
@@ -43,6 +48,7 @@ const COMPACT_STEPS = [
 ] as const;
 const STAGE_STEP: Record<UpdateStage['name'], number> = {
   downloading: 1,
+  verifying: 1,
   waiting_for_jobs: 2,
   installing: 3,
   waiting_installer: 3,
@@ -70,6 +76,7 @@ const stageRecentDone = (u: UpdateStatus): boolean =>
 
 const STAGE_WORDS: Record<UpdateStage['name'], string> = {
   downloading: 'Downloading',
+  verifying: 'Checking the download',
   waiting_for_jobs: 'Waiting for running jobs to end',
   installing: 'Installing',
   waiting_installer: 'Waiting for another installer',
@@ -87,10 +94,6 @@ export function stageLine(u: UpdateStatus): string {
 
 /** A reason as a sentence: it ends with a full stop. */
 const sentence = (t: string): string => (t === '' || /[.!?]$/.test(t) ? t : `${t}.`);
-
-export function jobLine(j: UpdateJob): string {
-  return `${j.repository}${j.workflow ? ` ${j.workflow}` : ''}, run ${j.run_id}, job ${j.job}`;
-}
 
 const numbers = (v: string | undefined): number[] | null => {
   const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec((v ?? '').trim());
@@ -166,6 +169,34 @@ export function took(ms: number): string {
   if (min === 0) return secs;
   const mins = `${min} ${min === 1 ? 'minute' : 'minutes'}`;
   return sec === 0 ? mins : `${mins} ${secs}`;
+}
+
+/** The named steps of the work, each with its state, what it waits on and how long it ran (CRSP423). */
+function StepList({ status }: { status: UpdateStatus }) {
+  return (
+    <Facts
+      items={stepRows(status).map((r) => ({
+        name: r.name,
+        value: (
+          <Stack gap="tight">
+            <Status kind={r.kind} word={r.word} />
+            {r.detail ? <Text>{r.detail}</Text> : null}
+            {r.jobs.length > 0 ? <BulletList items={r.jobs} /> : null}
+          </Stack>
+        ),
+      }))}
+    />
+  );
+}
+
+/** Why the work failed and the last lines of the controller's log, in the shared code box (CRSP418). */
+function FailureLog({ lines }: { lines: readonly string[] }) {
+  return lines.length === 0 ? null : (
+    <Stack gap="tight">
+      <Strong>Last lines of the log</Strong>
+      <CodeBlock label="Last lines of the log of the update" text={lines.join('\n')} />
+    </Stack>
+  );
 }
 
 /** The Review step of an update or a restart: reads, Review, the work (drain, install), Done. */
@@ -521,7 +552,12 @@ export function UpdateWizard({ compact = false }: { compact?: boolean } = {}) {
             The service is restarting. This page waits for it.
           </Message>
         ) : null}
-        {compact ? (
+        {status?.steps && status.steps.length > 0 ? (
+          <Stack>
+            <Text>Running jobs are safe.</Text>
+            <StepList status={status} />
+          </Stack>
+        ) : compact ? (
           <Text>Running jobs are safe.</Text>
         ) : (
           <Facts
@@ -536,13 +572,19 @@ export function UpdateWizard({ compact = false }: { compact?: boolean } = {}) {
     );
   } else if (phase === 'failed') {
     body = (
-      <Message tone="problem">
-        {kind === 'update' ? 'The update did not finish.' : 'The restart did not finish.'}{' '}
-        {sentence(problem ?? '')} The running version stays.{' '}
-        {compact && status?.stage?.log_path
-          ? `The log is ${status.stage.log_path}. Open the log folder from the tray menu. Then try again.`
-          : 'Try again.'}
-      </Message>
+      <Stack>
+        <Message tone="problem">
+          {kind === 'update'
+            ? 'The update did not finish.'
+            : 'The restart did not finish.'}{' '}
+          {sentence(problem ?? '')} The running version stays.{' '}
+          {compact && status?.stage?.log_path
+            ? `The log is ${status.stage.log_path}. Open the log folder from the tray menu. Then try again.`
+            : 'Try again.'}
+        </Message>
+        {status?.steps && status.steps.length > 0 ? <StepList status={status} /> : null}
+        <FailureLog lines={status?.error_lines ?? []} />
+      </Stack>
     );
   } else if (phase === 'done' || phase === 'done-after-reload') {
     body = (

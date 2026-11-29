@@ -9,7 +9,7 @@ import {
   PageHeader,
 } from '@crsp/ui';
 import type { ApiClient } from '@crsp/contract';
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { ApiProvider } from './api/api';
 import { SignInPage, NoAccess } from './auth/SignIn';
@@ -116,8 +116,11 @@ const RunnerPage = later(
   () => import('./screens/runners/RunnerPage').then((m) => m.RunnerPage),
   { heading: 'Runner' },
 );
-const SetupEntry = lazy(() =>
-  import('./screens/setup/Setup').then((m) => ({ default: m.SetupEntry })),
+const SetupEntry = later(
+  () => import('./screens/setup/Setup').then((m) => m.SetupEntry),
+  {
+    loading: 'Loading the page',
+  },
 );
 const UpdateCompactPage = later(
   () => import('./screens/settings/Updates').then((m) => m.UpdateCompactPage),
@@ -136,9 +139,9 @@ const AgentInstallersImportPage = later(
 );
 
 // Help is not a first screen: its pictures load with the page, so the first JavaScript stays within its budget (R6.12).
-const HelpScreen = lazy(() =>
-  import('./screens/help/Help').then((m) => ({ default: m.HelpScreen })),
-);
+const HelpScreen = later(() => import('./screens/help/Help').then((m) => m.HelpScreen), {
+  loading: 'Loading the page',
+});
 
 /** No valid session: every path but /sign-in and /setup goes to /sign-in and keeps the path (R5.8). */
 function Gate({ factory }: { factory: EventSourceFactory | undefined }) {

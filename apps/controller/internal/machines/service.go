@@ -74,6 +74,9 @@ type Options struct {
 	// rebuild, service restart) once the machine is idle; it runs in the step
 	// that keeps new jobs out (R5.32). Nil means nothing else to do.
 	OnIdle func(ctx context.Context, c Change) error
+	// OnCancel runs after a waiting change was cancelled by a person (Resume, or the cancel
+	// decision), so the feature that waits on the drain ends its own wait (CRSP421).
+	OnCancel func(ctx context.Context, c Change, actor string)
 	// PoolDefaults gives the pool's defaults for a machine that joins
 	// (Settings, Budgets: machines R5.22). Nil, or an error, means the
 	// built-in defaults. Changing them never touches a machine that already

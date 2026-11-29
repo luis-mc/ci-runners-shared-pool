@@ -62,6 +62,9 @@ func (s *Service) tickDrain(ctx context.Context, c Change, now time.Time) error 
 		if idle && len(jobs) == 0 {
 			c.Detail.WaitingFor = nil
 			c.Detail.AnsweredAt, c.Detail.NoAnswerSince, c.Detail.Resends = now, time.Time{}, 0
+			if len(c.Detail.RunnerNames) == 0 {
+				s.SetRunning(c.MachineID, nil, nil) // the hold is the truth, see HandleDrainStatus
+			}
 			return s.execute(ctx, c)
 		}
 		if !sameJobs(c.Detail.WaitingFor, jobs) || !c.Detail.NoAnswerSince.IsZero() {

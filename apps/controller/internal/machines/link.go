@@ -260,7 +260,7 @@ func (l *Link) Session(ctx context.Context, stream *connect.BidiStream[agentv1.S
 func (s *Service) dispatch(ctx context.Context, id, agentVersion string, req *agentv1.SessionRequest, reply func(*agentv1.SessionResponse)) {
 	switch msg := req.GetMessage().(type) {
 	case *agentv1.SessionRequest_Heartbeat:
-		reply(&agentv1.SessionResponse{Message: &agentv1.SessionResponse_Heartbeat{Heartbeat: &agentv1.Heartbeat{SentAtUnixMs: s.now().UnixMilli()}}})
+		reply(&agentv1.SessionResponse{Message: &agentv1.SessionResponse_Heartbeat{Heartbeat: &agentv1.Heartbeat{SentAtUnixMs: s.now().UnixMilli(), EchoUnixMs: msg.Heartbeat.GetSentAtUnixMs()}}})
 	case *agentv1.SessionRequest_LoadReport:
 		_ = s.HandleLoad(ctx, id, msg.LoadReport)
 	case *agentv1.SessionRequest_AcceptingReport:
