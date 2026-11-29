@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "image",
+  "key": "9e46fe9c93e2386395f61400037d6c1562e3bf54a29d938f9118a361feb0a3ad",
+  "state": "success",
+  "sha": "db3b8d437c43dc3ae000de2696d950054064a7fd",
+  "branch": "dependabot/github_actions/actions-minor-patch-540b05cf07",
+  "seconds": 0.0,
+  "at": "2026-11-29T18:38:03Z"
+}
