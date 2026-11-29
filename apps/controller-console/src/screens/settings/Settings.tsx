@@ -36,6 +36,7 @@ import {
   applyThemeChoice,
   savedThemeChoice,
   savedPalette,
+  TERMINAL_THEME_ID,
   formatDateTime,
   formatSize,
   rememberThemeMode,
@@ -471,7 +472,8 @@ export function ThemeApplier() {
   const client = useClient();
   useEffect(() => {
     applyThemeName(savedThemeName());
-    applyPalette(savedPalette());
+    // The palette belongs to the Terminal theme: a saved colour theme gets none (CRSP430).
+    if (savedThemeName() === TERMINAL_THEME_ID) applyPalette(savedPalette());
     applyGraphs(savedGraphs());
     applyTextSize(savedTextSize());
     let on = true;

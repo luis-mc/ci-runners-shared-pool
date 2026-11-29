@@ -14,12 +14,15 @@
     ];
     var name = window.localStorage.getItem('crsp.theme-name');
     // A new install is Terminal Dracula, dark (owner decision 29 Nov 2026, CRSP430); a saved 'system' leaves the mode to the OS.
-    root.setAttribute('data-theme-name', names.indexOf(name) >= 0 ? name : 'terminal');
+    var shown = names.indexOf(name) >= 0 ? name : 'terminal';
+    root.setAttribute('data-theme-name', shown);
     var pal = window.localStorage.getItem('crsp.theme-palette');
     var pals = ['amber', 'ice', 'btop', 'dracula', 'mocha'];
-    // Nothing saved: Dracula. A saved green sets no attribute (green is the base palette).
+    // Nothing saved: Dracula, but only for the Terminal theme (a colour theme has no palette).
+    // A saved green sets no attribute (green is the base palette).
     if (pals.indexOf(pal) >= 0) root.setAttribute('data-pal', pal);
-    else if (pal !== 'green') root.setAttribute('data-pal', 'dracula');
+    else if (pal !== 'green' && shown === 'terminal')
+      root.setAttribute('data-pal', 'dracula');
     if (window.localStorage.getItem('crsp.theme-graphs') === 'dotted')
       root.setAttribute('data-graphs', 'dotted');
     var size = window.localStorage.getItem('crsp.text-size');
