@@ -68,3 +68,23 @@ func (s *states) gc() {
 		}
 	}
 }
+
+// claim ties a live key of kind to a session, once: it reports true for the
+// first claim and false for a later one or for a key that is not live. The
+// data of a claimed key is replaced by a copy that carries the session.
+func (s *states) claim(kind, key, session string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, ok := s.m[key]
+	if !ok || e.kind != kind || !s.now().Before(e.expires) || e.data["session"] != "" {
+		return false
+	}
+	d := make(map[string]string, len(e.data)+1)
+	for k, v := range e.data {
+		d[k] = v
+	}
+	d["session"] = session
+	e.data = d
+	s.m[key] = e
+	return true
+}

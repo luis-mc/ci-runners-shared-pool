@@ -261,6 +261,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/tray-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a tray link ticket would link
+         * @description tray R5.9. After a sign-in that started from the tray, the console asks the person to link the tray of a named OS account to their console user. Only the session that signed in with the ticket can read it.
+         */
+        get: operations["getTrayLink"];
+        put?: never;
+        /**
+         * Link the tray of an OS account to the signed-in console user
+         * @description tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+         */
+        post: operations["confirmTrayLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/tray-link/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Drop a tray link ticket without linking
+         * @description tray R5.9. The ticket is used up and nothing is linked.
+         */
+        post: operations["cancelTrayLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/tray-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The tray links of the signed-in user (an admin sees all)
+         * @description tray R5.9.
+         */
+        get: operations["listTrayLinks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/tray-links/{linkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a tray link
+         * @description tray R5.9. The user it is linked to, or an admin.
+         */
+        delete: operations["removeTrayLink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -5293,6 +5377,25 @@ export interface components {
         CliTokenList: {
             items: components["schemas"]["CliToken"][];
         };
+        TrayLinkPrompt: {
+            /** @description The OS account whose tray asked. */
+            account: string;
+            /** @description The console user it would be linked to. */
+            login: string;
+        };
+        TrayLinkTicket: {
+            ticket: string;
+        };
+        TrayLink: {
+            id: string;
+            account: string;
+            login: string;
+            /** Format: int64 */
+            user_id: number;
+        };
+        TrayLinkList: {
+            items: components["schemas"]["TrayLink"][];
+        };
         ConsoleLink: {
             /** @description The one-time console link. Shown once. */
             url: string;
@@ -10045,6 +10148,117 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Revoked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getTrayLink: {
+        parameters: {
+            query?: {
+                ticket?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The OS account and the console user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrayLinkPrompt"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    confirmTrayLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrayLinkTicket"];
+            };
+        };
+        responses: {
+            /** @description Linked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cancelTrayLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrayLinkTicket"];
+            };
+        };
+        responses: {
+            /** @description Dropped. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listTrayLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The links. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrayLinkList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    removeTrayLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
             204: {
                 headers: {
                     [name: string]: unknown;

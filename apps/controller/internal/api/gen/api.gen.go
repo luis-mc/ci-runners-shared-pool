@@ -10871,6 +10871,33 @@ type TimerSettingsProblem struct {
 // TimerSettingsProblemField defines model for TimerSettingsProblem.Field.
 type TimerSettingsProblemField string
 
+// TrayLink defines model for TrayLink.
+type TrayLink struct {
+	Account string `json:"account"`
+	Id      string `json:"id"`
+	Login   string `json:"login"`
+	UserId  int64  `json:"user_id"`
+}
+
+// TrayLinkList defines model for TrayLinkList.
+type TrayLinkList struct {
+	Items []TrayLink `json:"items"`
+}
+
+// TrayLinkPrompt defines model for TrayLinkPrompt.
+type TrayLinkPrompt struct {
+	// Account The OS account whose tray asked.
+	Account string `json:"account"`
+
+	// Login The console user it would be linked to.
+	Login string `json:"login"`
+}
+
+// TrayLinkTicket defines model for TrayLinkTicket.
+type TrayLinkTicket struct {
+	Ticket string `json:"ticket"`
+}
+
 // Trial defines model for Trial.
 type Trial struct {
 	CanaryJobs     *[]string  `json:"canary_jobs,omitempty"`
@@ -11443,6 +11470,11 @@ type ListAuditEventsParams struct {
 	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// GetTrayLinkParams defines parameters for GetTrayLink.
+type GetTrayLinkParams struct {
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty"`
+}
+
 // RestoreBackupParams defines parameters for RestoreBackup.
 type RestoreBackupParams struct {
 	// Confirm The yes to a question card that named what goes (UX-62).
@@ -12010,6 +12042,12 @@ type SetAppWebhookJSONRequestBody = AppWebhookUpdate
 // ExchangeCliTokenJSONRequestBody defines body for ExchangeCliToken for application/json ContentType.
 type ExchangeCliTokenJSONRequestBody = ExchangeCliTokenRequest
 
+// ConfirmTrayLinkJSONRequestBody defines body for ConfirmTrayLink for application/json ContentType.
+type ConfirmTrayLinkJSONRequestBody = TrayLinkTicket
+
+// CancelTrayLinkJSONRequestBody defines body for CancelTrayLink for application/json ContentType.
+type CancelTrayLinkJSONRequestBody = TrayLinkTicket
+
 // PutCacheSettingsJSONRequestBody defines body for PutCacheSettings for application/json ContentType.
 type PutCacheSettingsJSONRequestBody = CacheHubSettings
 
@@ -12255,6 +12293,21 @@ type ServerInterface interface {
 	// SignOut End this session
 	// (POST /api/v1/auth/logout)
 	SignOut(w http.ResponseWriter, r *http.Request)
+	// GetTrayLink What a tray link ticket would link
+	// (GET /api/v1/auth/tray-link)
+	GetTrayLink(w http.ResponseWriter, r *http.Request, params GetTrayLinkParams)
+	// ConfirmTrayLink Link the tray of an OS account to the signed-in console user
+	// (POST /api/v1/auth/tray-link)
+	ConfirmTrayLink(w http.ResponseWriter, r *http.Request)
+	// CancelTrayLink Drop a tray link ticket without linking
+	// (POST /api/v1/auth/tray-link/cancel)
+	CancelTrayLink(w http.ResponseWriter, r *http.Request)
+	// ListTrayLinks The tray links of the signed-in user (an admin sees all)
+	// (GET /api/v1/auth/tray-links)
+	ListTrayLinks(w http.ResponseWriter, r *http.Request)
+	// RemoveTrayLink Remove a tray link
+	// (DELETE /api/v1/auth/tray-links/{linkId})
+	RemoveTrayLink(w http.ResponseWriter, r *http.Request, linkId string)
 	// ListBackups Backups with date, size and check result
 	// (GET /api/v1/backups)
 	ListBackups(w http.ResponseWriter, r *http.Request)
@@ -13344,6 +13397,107 @@ func (siw *ServerInterfaceWrapper) SignOut(w http.ResponseWriter, r *http.Reques
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SignOut(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetTrayLink operation middleware
+func (siw *ServerInterfaceWrapper) GetTrayLink(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetTrayLinkParams
+
+	// ------------- Optional query parameter "ticket" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "ticket", r.URL.Query(), &params.Ticket, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "ticket"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "ticket", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetTrayLink(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ConfirmTrayLink operation middleware
+func (siw *ServerInterfaceWrapper) ConfirmTrayLink(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ConfirmTrayLink(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CancelTrayLink operation middleware
+func (siw *ServerInterfaceWrapper) CancelTrayLink(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CancelTrayLink(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListTrayLinks operation middleware
+func (siw *ServerInterfaceWrapper) ListTrayLinks(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListTrayLinks(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RemoveTrayLink operation middleware
+func (siw *ServerInterfaceWrapper) RemoveTrayLink(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "linkId" -------------
+	var linkId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "linkId", r.PathValue("linkId"), &linkId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "linkId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RemoveTrayLink(w, r, linkId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -20834,6 +20988,11 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/cli", wrapper.ExchangeCliToken)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/auth/cli/tokens", wrapper.ListCliTokens)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/auth/cli/tokens/{tokenId}", wrapper.RevokeCliToken)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/auth/tray-link", wrapper.GetTrayLink)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/tray-link", wrapper.ConfirmTrayLink)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/tray-link/cancel", wrapper.CancelTrayLink)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/auth/tray-links", wrapper.ListTrayLinks)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/auth/tray-links/{linkId}", wrapper.RemoveTrayLink)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/logout", wrapper.SignOut)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/console-links", wrapper.CreateConsoleLink)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/me", wrapper.GetSession)
@@ -21627,6 +21786,182 @@ type SignOutdefaultJSONResponse struct {
 }
 
 func (response SignOutdefaultJSONResponse) VisitSignOutResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTrayLinkRequestObject struct {
+	Params GetTrayLinkParams
+}
+
+type GetTrayLinkResponseObject interface {
+	VisitGetTrayLinkResponse(w http.ResponseWriter) error
+}
+
+type GetTrayLink200JSONResponse TrayLinkPrompt
+
+func (response GetTrayLink200JSONResponse) VisitGetTrayLinkResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTrayLinkdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetTrayLinkdefaultJSONResponse) VisitGetTrayLinkResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmTrayLinkRequestObject struct {
+	Body *ConfirmTrayLinkJSONRequestBody
+}
+
+type ConfirmTrayLinkResponseObject interface {
+	VisitConfirmTrayLinkResponse(w http.ResponseWriter) error
+}
+
+type ConfirmTrayLink204Response struct {
+}
+
+func (response ConfirmTrayLink204Response) VisitConfirmTrayLinkResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type ConfirmTrayLinkdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ConfirmTrayLinkdefaultJSONResponse) VisitConfirmTrayLinkResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CancelTrayLinkRequestObject struct {
+	Body *CancelTrayLinkJSONRequestBody
+}
+
+type CancelTrayLinkResponseObject interface {
+	VisitCancelTrayLinkResponse(w http.ResponseWriter) error
+}
+
+type CancelTrayLink204Response struct {
+}
+
+func (response CancelTrayLink204Response) VisitCancelTrayLinkResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type CancelTrayLinkdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response CancelTrayLinkdefaultJSONResponse) VisitCancelTrayLinkResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTrayLinksRequestObject struct {
+}
+
+type ListTrayLinksResponseObject interface {
+	VisitListTrayLinksResponse(w http.ResponseWriter) error
+}
+
+type ListTrayLinks200JSONResponse TrayLinkList
+
+func (response ListTrayLinks200JSONResponse) VisitListTrayLinksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTrayLinksdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListTrayLinksdefaultJSONResponse) VisitListTrayLinksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveTrayLinkRequestObject struct {
+	LinkId string `json:"linkId"`
+}
+
+type RemoveTrayLinkResponseObject interface {
+	VisitRemoveTrayLinkResponse(w http.ResponseWriter) error
+}
+
+type RemoveTrayLink204Response struct {
+}
+
+func (response RemoveTrayLink204Response) VisitRemoveTrayLinkResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type RemoveTrayLinkdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response RemoveTrayLinkdefaultJSONResponse) VisitRemoveTrayLinkResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -31472,6 +31807,21 @@ type StrictServerInterface interface {
 	// SignOut End this session
 	// (POST /api/v1/auth/logout)
 	SignOut(ctx context.Context, request SignOutRequestObject) (SignOutResponseObject, error)
+	// GetTrayLink What a tray link ticket would link
+	// (GET /api/v1/auth/tray-link)
+	GetTrayLink(ctx context.Context, request GetTrayLinkRequestObject) (GetTrayLinkResponseObject, error)
+	// ConfirmTrayLink Link the tray of an OS account to the signed-in console user
+	// (POST /api/v1/auth/tray-link)
+	ConfirmTrayLink(ctx context.Context, request ConfirmTrayLinkRequestObject) (ConfirmTrayLinkResponseObject, error)
+	// CancelTrayLink Drop a tray link ticket without linking
+	// (POST /api/v1/auth/tray-link/cancel)
+	CancelTrayLink(ctx context.Context, request CancelTrayLinkRequestObject) (CancelTrayLinkResponseObject, error)
+	// ListTrayLinks The tray links of the signed-in user (an admin sees all)
+	// (GET /api/v1/auth/tray-links)
+	ListTrayLinks(ctx context.Context, request ListTrayLinksRequestObject) (ListTrayLinksResponseObject, error)
+	// RemoveTrayLink Remove a tray link
+	// (DELETE /api/v1/auth/tray-links/{linkId})
+	RemoveTrayLink(ctx context.Context, request RemoveTrayLinkRequestObject) (RemoveTrayLinkResponseObject, error)
 	// ListBackups Backups with date, size and check result
 	// (GET /api/v1/backups)
 	ListBackups(ctx context.Context, request ListBackupsRequestObject) (ListBackupsResponseObject, error)
@@ -32611,6 +32961,144 @@ func (sh *strictHandler) SignOut(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SignOutResponseObject); ok {
 		if err := validResponse.VisitSignOutResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetTrayLink operation middleware
+func (sh *strictHandler) GetTrayLink(w http.ResponseWriter, r *http.Request, params GetTrayLinkParams) {
+	var request GetTrayLinkRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTrayLink(ctx, request.(GetTrayLinkRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTrayLink")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetTrayLinkResponseObject); ok {
+		if err := validResponse.VisitGetTrayLinkResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ConfirmTrayLink operation middleware
+func (sh *strictHandler) ConfirmTrayLink(w http.ResponseWriter, r *http.Request) {
+	var request ConfirmTrayLinkRequestObject
+
+	var body ConfirmTrayLinkJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ConfirmTrayLink(ctx, request.(ConfirmTrayLinkRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ConfirmTrayLink")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ConfirmTrayLinkResponseObject); ok {
+		if err := validResponse.VisitConfirmTrayLinkResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CancelTrayLink operation middleware
+func (sh *strictHandler) CancelTrayLink(w http.ResponseWriter, r *http.Request) {
+	var request CancelTrayLinkRequestObject
+
+	var body CancelTrayLinkJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CancelTrayLink(ctx, request.(CancelTrayLinkRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CancelTrayLink")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CancelTrayLinkResponseObject); ok {
+		if err := validResponse.VisitCancelTrayLinkResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListTrayLinks operation middleware
+func (sh *strictHandler) ListTrayLinks(w http.ResponseWriter, r *http.Request) {
+	var request ListTrayLinksRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTrayLinks(ctx, request.(ListTrayLinksRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTrayLinks")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListTrayLinksResponseObject); ok {
+		if err := validResponse.VisitListTrayLinksResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RemoveTrayLink operation middleware
+func (sh *strictHandler) RemoveTrayLink(w http.ResponseWriter, r *http.Request, linkId string) {
+	var request RemoveTrayLinkRequestObject
+
+	request.LinkId = linkId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RemoveTrayLink(ctx, request.(RemoveTrayLinkRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RemoveTrayLink")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RemoveTrayLinkResponseObject); ok {
+		if err := validResponse.VisitRemoveTrayLinkResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

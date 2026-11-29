@@ -63,7 +63,8 @@ var githubAreaAuth = map[string]string{
 	"getSetupState": authPublic, "redeemSetupLink": authPublic, "startAppManifest": authPublic,
 	"completeAppManifest": authPublic, "startSignIn": authPublic, "completeSignIn": authPublic, "redeemSignInHandoff": authPublic, "checkSignInAddress": authAdmin,
 	"redeemTrayLink": authPublic, "getCliLoginConfig": authPublic, "exchangeCliToken": authPublic,
-	"listCliTokens": authUser, "revokeCliToken": authUser, "signOut": authUser, "getSession": authUser,
+	"listCliTokens": authUser, "revokeCliToken": authUser,
+	"getTrayLink": authUser, "confirmTrayLink": authUser, "cancelTrayLink": authUser, "listTrayLinks": authUser, "removeTrayLink": authUser, "signOut": authUser, "getSession": authUser,
 	"getPreferences": authUser, "updatePreferences": authUser,
 	"listUsers": authOwner, "addUser": authOwner, "updateUserRole": authOwner, "removeUser": authOwner,
 	"listInstallations": authUser, "listOrgPools": authUser, "setOrgPool": authAdmin, "getAppInstallUrl": authAdmin, "getAppHealth": authUser, "listRepositories": authUser,
@@ -778,4 +779,63 @@ func (s *server) RemoveUser(ctx context.Context, req gen.RemoveUserRequestObject
 func (s *server) ReceiveGithubWebhook(_ context.Context, _ gen.ReceiveGithubWebhookRequestObject) (gen.ReceiveGithubWebhookResponseObject, error) {
 	return gen.ReceiveGithubWebhookdefaultJSONResponse{StatusCode: http.StatusNotFound,
 		Body: gen.ErrorEnvelope{Error: gen.ErrorBody{Code: CodeNotFound, Message: "webhooks are off for this controller"}}}, nil
+}
+
+// GetTrayLink implements GET /api/v1/auth/tray-link: what the ticket would link (tray R5.9).
+func (s *server) GetTrayLink(ctx context.Context, req gen.GetTrayLinkRequestObject) (gen.GetTrayLinkResponseObject, error) {
+	pr, err := s.ghArea().Auth.TrayBindPrompt(ctx, s.principal(ctx), deref(req.Params.Ticket))
+	if err != nil {
+		code, body := failure(err)
+		return gen.GetTrayLinkdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.GetTrayLink200JSONResponse{Account: pr.Account, Login: pr.Login}, nil
+}
+
+// ConfirmTrayLink implements POST /api/v1/auth/tray-link: the one place a tray link is written.
+func (s *server) ConfirmTrayLink(ctx context.Context, req gen.ConfirmTrayLinkRequestObject) (gen.ConfirmTrayLinkResponseObject, error) {
+	ticket := ""
+	if req.Body != nil {
+		ticket = req.Body.Ticket
+	}
+	if err := s.ghArea().Auth.ConfirmTrayBind(ctx, s.principal(ctx), ticket); err != nil {
+		code, body := failure(err)
+		return gen.ConfirmTrayLinkdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.ConfirmTrayLink204Response{}, nil
+}
+
+// CancelTrayLink implements POST /api/v1/auth/tray-link/cancel.
+func (s *server) CancelTrayLink(ctx context.Context, req gen.CancelTrayLinkRequestObject) (gen.CancelTrayLinkResponseObject, error) {
+	ticket := ""
+	if req.Body != nil {
+		ticket = req.Body.Ticket
+	}
+	if err := s.ghArea().Auth.CancelTrayBind(ctx, s.principal(ctx), ticket); err != nil {
+		code, body := failure(err)
+		return gen.CancelTrayLinkdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.CancelTrayLink204Response{}, nil
+}
+
+// ListTrayLinks implements GET /api/v1/auth/tray-links.
+func (s *server) ListTrayLinks(ctx context.Context, _ gen.ListTrayLinksRequestObject) (gen.ListTrayLinksResponseObject, error) {
+	vs, err := s.ghArea().Auth.ListTrayBindings(ctx, s.principal(ctx))
+	if err != nil {
+		code, body := failure(err)
+		return gen.ListTrayLinksdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	items := make([]gen.TrayLink, 0, len(vs))
+	for _, v := range vs {
+		items = append(items, gen.TrayLink{Id: v.ID, Account: v.Account, Login: v.Login, UserId: v.UserID})
+	}
+	return gen.ListTrayLinks200JSONResponse{Items: items}, nil
+}
+
+// RemoveTrayLink implements DELETE /api/v1/auth/tray-links/{linkId}.
+func (s *server) RemoveTrayLink(ctx context.Context, req gen.RemoveTrayLinkRequestObject) (gen.RemoveTrayLinkResponseObject, error) {
+	if err := s.ghArea().Auth.RemoveTrayBinding(ctx, s.principal(ctx), req.LinkId); err != nil {
+		code, body := failure(err)
+		return gen.RemoveTrayLinkdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.RemoveTrayLink204Response{}, nil
 }

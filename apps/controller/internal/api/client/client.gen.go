@@ -10872,6 +10872,33 @@ type TimerSettingsProblem struct {
 // TimerSettingsProblemField defines model for TimerSettingsProblem.Field.
 type TimerSettingsProblemField string
 
+// TrayLink defines model for TrayLink.
+type TrayLink struct {
+	Account string `json:"account"`
+	Id      string `json:"id"`
+	Login   string `json:"login"`
+	UserId  int64  `json:"user_id"`
+}
+
+// TrayLinkList defines model for TrayLinkList.
+type TrayLinkList struct {
+	Items []TrayLink `json:"items"`
+}
+
+// TrayLinkPrompt defines model for TrayLinkPrompt.
+type TrayLinkPrompt struct {
+	// Account The OS account whose tray asked.
+	Account string `json:"account"`
+
+	// Login The console user it would be linked to.
+	Login string `json:"login"`
+}
+
+// TrayLinkTicket defines model for TrayLinkTicket.
+type TrayLinkTicket struct {
+	Ticket string `json:"ticket"`
+}
+
 // Trial defines model for Trial.
 type Trial struct {
 	CanaryJobs     *[]string  `json:"canary_jobs,omitempty"`
@@ -11444,6 +11471,11 @@ type ListAuditEventsParams struct {
 	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// GetTrayLinkParams defines parameters for GetTrayLink.
+type GetTrayLinkParams struct {
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty"`
+}
+
 // RestoreBackupParams defines parameters for RestoreBackup.
 type RestoreBackupParams struct {
 	// Confirm The yes to a question card that named what goes (UX-62).
@@ -12011,6 +12043,12 @@ type SetAppWebhookJSONRequestBody = AppWebhookUpdate
 // ExchangeCliTokenJSONRequestBody defines body for ExchangeCliToken for application/json ContentType.
 type ExchangeCliTokenJSONRequestBody = ExchangeCliTokenRequest
 
+// ConfirmTrayLinkJSONRequestBody defines body for ConfirmTrayLink for application/json ContentType.
+type ConfirmTrayLinkJSONRequestBody = TrayLinkTicket
+
+// CancelTrayLinkJSONRequestBody defines body for CancelTrayLink for application/json ContentType.
+type CancelTrayLinkJSONRequestBody = TrayLinkTicket
+
 // PutCacheSettingsJSONRequestBody defines body for PutCacheSettings for application/json ContentType.
 type PutCacheSettingsJSONRequestBody = CacheHubSettings
 
@@ -12418,6 +12456,63 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/auth/logout (the `SignOut` operationId).
 	SignOut(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTrayLink What a tray link ticket would link
+	//
+	// tray R5.9. After a sign-in that started from the tray, the console asks the person to link the tray of a named OS account to their console user. Only the session that signed in with the ticket can read it.
+	//
+	// Corresponds with GET /api/v1/auth/tray-link (the `GetTrayLink` operationId).
+	GetTrayLink(ctx context.Context, params *GetTrayLinkParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmTrayLinkWithBody Link the tray of an OS account to the signed-in console user
+	//
+	// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+	ConfirmTrayLinkWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmTrayLink Link the tray of an OS account to the signed-in console user
+	//
+	// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+	ConfirmTrayLink(ctx context.Context, body ConfirmTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelTrayLinkWithBody Drop a tray link ticket without linking
+	//
+	// tray R5.9. The ticket is used up and nothing is linked.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+	CancelTrayLinkWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelTrayLink Drop a tray link ticket without linking
+	//
+	// tray R5.9. The ticket is used up and nothing is linked.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+	CancelTrayLink(ctx context.Context, body CancelTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTrayLinks The tray links of the signed-in user (an admin sees all)
+	//
+	// tray R5.9.
+	//
+	// Corresponds with GET /api/v1/auth/tray-links (the `ListTrayLinks` operationId).
+	ListTrayLinks(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveTrayLink Remove a tray link
+	//
+	// tray R5.9. The user it is linked to, or an admin.
+	//
+	// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
+	RemoveTrayLink(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListBackups Backups with date, size and check result
 	//
@@ -15126,6 +15221,133 @@ func (c *Client) CreateConsoleLink(ctx context.Context, reqEditors ...RequestEdi
 // Corresponds with POST /api/v1/auth/logout (the `SignOut` operationId).
 func (c *Client) SignOut(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSignOutRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetTrayLink What a tray link ticket would link
+//
+// tray R5.9. After a sign-in that started from the tray, the console asks the person to link the tray of a named OS account to their console user. Only the session that signed in with the ticket can read it.
+//
+// Corresponds with GET /api/v1/auth/tray-link (the `GetTrayLink` operationId).
+func (c *Client) GetTrayLink(ctx context.Context, params *GetTrayLinkParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTrayLinkRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmTrayLinkWithBody Link the tray of an OS account to the signed-in console user
+//
+// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+func (c *Client) ConfirmTrayLinkWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmTrayLinkRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmTrayLink Link the tray of an OS account to the signed-in console user
+//
+// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+func (c *Client) ConfirmTrayLink(ctx context.Context, body ConfirmTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmTrayLinkRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelTrayLinkWithBody Drop a tray link ticket without linking
+//
+// tray R5.9. The ticket is used up and nothing is linked.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+func (c *Client) CancelTrayLinkWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelTrayLinkRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelTrayLink Drop a tray link ticket without linking
+//
+// tray R5.9. The ticket is used up and nothing is linked.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+func (c *Client) CancelTrayLink(ctx context.Context, body CancelTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelTrayLinkRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTrayLinks The tray links of the signed-in user (an admin sees all)
+//
+// tray R5.9.
+//
+// Corresponds with GET /api/v1/auth/tray-links (the `ListTrayLinks` operationId).
+func (c *Client) ListTrayLinks(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTrayLinksRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveTrayLink Remove a tray link
+//
+// tray R5.9. The user it is linked to, or an admin.
+//
+// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
+func (c *Client) RemoveTrayLink(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveTrayLinkRequest(c.Server, linkId)
 	if err != nil {
 		return nil, err
 	}
@@ -21243,6 +21465,201 @@ func NewSignOutRequest(server string) (*http.Request, error) {
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetTrayLinkRequest constructs an http.Request for the GetTrayLink method
+func NewGetTrayLinkRequest(server string, params *GetTrayLinkParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/tray-link")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Ticket != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "ticket", *params.Ticket, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewConfirmTrayLinkRequest calls the generic ConfirmTrayLink builder with application/json body
+func NewConfirmTrayLinkRequest(server string, body ConfirmTrayLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewConfirmTrayLinkRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewConfirmTrayLinkRequestWithBody constructs an http.Request for the ConfirmTrayLink method, with any body, and a specified content type
+func NewConfirmTrayLinkRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/tray-link")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCancelTrayLinkRequest calls the generic CancelTrayLink builder with application/json body
+func NewCancelTrayLinkRequest(server string, body CancelTrayLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCancelTrayLinkRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCancelTrayLinkRequestWithBody constructs an http.Request for the CancelTrayLink method, with any body, and a specified content type
+func NewCancelTrayLinkRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/tray-link/cancel")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListTrayLinksRequest constructs an http.Request for the ListTrayLinks method
+func NewListTrayLinksRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/tray-links")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRemoveTrayLinkRequest constructs an http.Request for the RemoveTrayLink method
+func NewRemoveTrayLinkRequest(server string, linkId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "linkId", linkId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/tray-links/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -32698,6 +33115,69 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/auth/logout (the `SignOut` operationId).
 	SignOutWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SignOutResponse, error)
 
+	// GetTrayLinkWithResponse What a tray link ticket would link
+	//
+	// tray R5.9. After a sign-in that started from the tray, the console asks the person to link the tray of a named OS account to their console user. Only the session that signed in with the ticket can read it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/auth/tray-link (the `GetTrayLink` operationId).
+	GetTrayLinkWithResponse(ctx context.Context, params *GetTrayLinkParams, reqEditors ...RequestEditorFn) (*GetTrayLinkResponse, error)
+
+	// ConfirmTrayLinkWithBodyWithResponse Link the tray of an OS account to the signed-in console user
+	//
+	// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+	ConfirmTrayLinkWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmTrayLinkResponse, error)
+
+	// ConfirmTrayLinkWithResponse Link the tray of an OS account to the signed-in console user
+	//
+	// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+	ConfirmTrayLinkWithResponse(ctx context.Context, body ConfirmTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmTrayLinkResponse, error)
+
+	// CancelTrayLinkWithBodyWithResponse Drop a tray link ticket without linking
+	//
+	// tray R5.9. The ticket is used up and nothing is linked.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+	CancelTrayLinkWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CancelTrayLinkResponse, error)
+
+	// CancelTrayLinkWithResponse Drop a tray link ticket without linking
+	//
+	// tray R5.9. The ticket is used up and nothing is linked.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+	CancelTrayLinkWithResponse(ctx context.Context, body CancelTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CancelTrayLinkResponse, error)
+
+	// ListTrayLinksWithResponse The tray links of the signed-in user (an admin sees all)
+	//
+	// tray R5.9.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/auth/tray-links (the `ListTrayLinks` operationId).
+	ListTrayLinksWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListTrayLinksResponse, error)
+
+	// RemoveTrayLinkWithResponse Remove a tray link
+	//
+	// tray R5.9. The user it is linked to, or an admin.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
+	RemoveTrayLinkWithResponse(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*RemoveTrayLinkResponse, error)
+
 	// ListBackupsWithResponse Backups with date, size and check result
 	//
 	// operations R5.24.
@@ -36113,6 +36593,225 @@ func (r SignOutResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SignOutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetTrayLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TrayLinkPrompt
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetTrayLinkResponse) GetJSON200() *TrayLinkPrompt {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetTrayLinkResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetTrayLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTrayLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTrayLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetTrayLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ConfirmTrayLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ConfirmTrayLinkResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ConfirmTrayLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ConfirmTrayLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConfirmTrayLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ConfirmTrayLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CancelTrayLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CancelTrayLinkResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CancelTrayLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CancelTrayLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CancelTrayLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CancelTrayLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTrayLinksResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TrayLinkList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTrayLinksResponse) GetJSON200() *TrayLinkList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListTrayLinksResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTrayLinksResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTrayLinksResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTrayLinksResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTrayLinksResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemoveTrayLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RemoveTrayLinkResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RemoveTrayLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveTrayLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveTrayLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveTrayLinkResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -48182,6 +48881,111 @@ func (c *ClientWithResponses) SignOutWithResponse(ctx context.Context, reqEditor
 	return ParseSignOutResponse(rsp)
 }
 
+// GetTrayLinkWithResponse What a tray link ticket would link
+//
+// tray R5.9. After a sign-in that started from the tray, the console asks the person to link the tray of a named OS account to their console user. Only the session that signed in with the ticket can read it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/auth/tray-link (the `GetTrayLink` operationId).
+func (c *ClientWithResponses) GetTrayLinkWithResponse(ctx context.Context, params *GetTrayLinkParams, reqEditors ...RequestEditorFn) (*GetTrayLinkResponse, error) {
+	rsp, err := c.GetTrayLink(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTrayLinkResponse(rsp)
+}
+
+// ConfirmTrayLinkWithBodyWithResponse Link the tray of an OS account to the signed-in console user
+//
+// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+func (c *ClientWithResponses) ConfirmTrayLinkWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmTrayLinkResponse, error) {
+	rsp, err := c.ConfirmTrayLinkWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmTrayLinkResponse(rsp)
+}
+
+// ConfirmTrayLinkWithResponse Link the tray of an OS account to the signed-in console user
+//
+// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+func (c *ClientWithResponses) ConfirmTrayLinkWithResponse(ctx context.Context, body ConfirmTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmTrayLinkResponse, error) {
+	rsp, err := c.ConfirmTrayLink(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmTrayLinkResponse(rsp)
+}
+
+// CancelTrayLinkWithBodyWithResponse Drop a tray link ticket without linking
+//
+// tray R5.9. The ticket is used up and nothing is linked.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+func (c *ClientWithResponses) CancelTrayLinkWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CancelTrayLinkResponse, error) {
+	rsp, err := c.CancelTrayLinkWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelTrayLinkResponse(rsp)
+}
+
+// CancelTrayLinkWithResponse Drop a tray link ticket without linking
+//
+// tray R5.9. The ticket is used up and nothing is linked.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+func (c *ClientWithResponses) CancelTrayLinkWithResponse(ctx context.Context, body CancelTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CancelTrayLinkResponse, error) {
+	rsp, err := c.CancelTrayLink(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelTrayLinkResponse(rsp)
+}
+
+// ListTrayLinksWithResponse The tray links of the signed-in user (an admin sees all)
+//
+// tray R5.9.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/auth/tray-links (the `ListTrayLinks` operationId).
+func (c *ClientWithResponses) ListTrayLinksWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListTrayLinksResponse, error) {
+	rsp, err := c.ListTrayLinks(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTrayLinksResponse(rsp)
+}
+
+// RemoveTrayLinkWithResponse Remove a tray link
+//
+// tray R5.9. The user it is linked to, or an admin.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
+func (c *ClientWithResponses) RemoveTrayLinkWithResponse(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*RemoveTrayLinkResponse, error) {
+	rsp, err := c.RemoveTrayLink(ctx, linkId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveTrayLinkResponse(rsp)
+}
+
 // ListBackupsWithResponse Backups with date, size and check result
 //
 // operations R5.24.
@@ -53259,6 +54063,159 @@ func ParseSignOutResponse(rsp *http.Response) (*SignOutResponse, error) {
 	}
 
 	response := &SignOutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetTrayLinkResponse parses an HTTP response from a GetTrayLinkWithResponse call
+func ParseGetTrayLinkResponse(rsp *http.Response) (*GetTrayLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTrayLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TrayLinkPrompt
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseConfirmTrayLinkResponse parses an HTTP response from a ConfirmTrayLinkWithResponse call
+func ParseConfirmTrayLinkResponse(rsp *http.Response) (*ConfirmTrayLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConfirmTrayLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCancelTrayLinkResponse parses an HTTP response from a CancelTrayLinkWithResponse call
+func ParseCancelTrayLinkResponse(rsp *http.Response) (*CancelTrayLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CancelTrayLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTrayLinksResponse parses an HTTP response from a ListTrayLinksWithResponse call
+func ParseListTrayLinksResponse(rsp *http.Response) (*ListTrayLinksResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTrayLinksResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TrayLinkList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveTrayLinkResponse parses an HTTP response from a RemoveTrayLinkWithResponse call
+func ParseRemoveTrayLinkResponse(rsp *http.Response) (*RemoveTrayLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveTrayLinkResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}

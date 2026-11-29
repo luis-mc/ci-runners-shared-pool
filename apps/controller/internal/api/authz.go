@@ -90,6 +90,26 @@ func roleFor(op string) (string, bool) {
 	return r, ok
 }
 
+// MinimumRole is the role an operation needs, for callers outside the HTTP
+// path that stand for that operation (the tray's local channel, tray R5.9). It
+// reads the same tables the middleware reads. A public or unknown operation has
+// no role and answers false.
+func MinimumRole(op string) (auth.Role, bool) {
+	need, ok := roleFor(op)
+	if !ok {
+		return "", false
+	}
+	switch need {
+	case authUser:
+		return auth.RoleViewer, true
+	case authAdmin:
+		return auth.RoleAdmin, true
+	case authOwner:
+		return auth.RoleOwner, true
+	}
+	return "", false
+}
+
 // roleAllows reports whether p may call an operation that needs `need`.
 func roleAllows(p auth.Principal, need string) bool {
 	switch need {

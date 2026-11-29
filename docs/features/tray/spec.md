@@ -11,7 +11,7 @@ code:
   - apps/controller/internal/tray/**
   - apps/controller/internal/updatewindow/**
 design_system: [UX-1, UX-6, UX-9, UX-17, UX-18, UX-26, UX-29, UX-30, UX-58, UX-62]
-last_verified: 2026-11-27
+last_verified: 2026-11-29
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -147,6 +147,17 @@ The band, the buttons and the focus ring follow the design system, component 49 
 
 **Confirmation for Restart and Update.** The tray does not draw its own question. It opens the console at a Review step (`/settings/updates/review?kind=restart` or `kind=update`) through a one-time link. The Review step names each running job on this machine and says "Nothing has changed yet." (UX-30, UX-62). The question card follows UX-9. With Automatic updates on, an update needs no yes: it downloads, verifies, drains and installs by itself, and the header reads `- updating…`.
 
+**Link this tray (console, after a sign-in that the tray started; R5.9).** One page in the console at `/tray/link`, built from shared parts only (Page, PageHeader, Facts, Message, Button, FormActions; CORE-1, CORE-3, CORE-5, UX-8, UX-9, UX-13), with the words of the design system `content` section Tray link words.
+
+| State | What the page shows | Buttons |
+|---|---|---|
+| Question | Title `Link this tray`. `Link the tray of the account <account> on this PC to your console user <login>?` and the two facts Account on this PC and Console user | `Cancel`, `Link` (primary, busy word `Linking`, both locked while a request runs) |
+| Linked | `Linked. The tray now opens the console as you.` | `Open the console` |
+| Cancelled | `Not linked. Nothing was changed.` | `Open the console` |
+| Old or used request | Problem: `Could not load the link request.` with the reason | `Try again` |
+
+The list of linked trays is a section of Settings, Access (`Linked trays`): a table with the account, the console user and a Remove action behind a question card; empty it says `No tray is linked to a console user.`
+
 ## 5. Functional requirements
 
 ### Menu and status
@@ -173,7 +184,9 @@ The band, the buttons and the focus ring follow the design system, component 49 
 
 **R5.8** — The local channel MUST be a named pipe on Windows and a Unix socket on Linux and macOS. It MUST refuse callers from other machines, and MUST read the calling OS user from the OS (pipe client identity or peer credentials), never from the request. (M1)
 
-**R5.9** — A one-time link MUST sign in as the GitHub user bound to the calling OS user on this machine. When the OS user is not bound yet, Open MUST open the console's sign-in with GitHub and, after sign-in, bind that GitHub user to this machine and OS user. The console MUST list these bindings and let the owner remove one. (M1; see open question 1)
+**R5.9** — A one-time link MUST sign in as the GitHub user bound to the calling OS user on this machine. When the OS user is not bound yet, Open MUST open the console's sign-in with GitHub. Signing in binds nothing: the console then shows one confirm page that names the OS account and the signed-in console user, with Link and Cancel, and the binding is written only when the person presses Link (a request with the session's CSRF token, from the session that signed in with the ticket). Cancel, an old ticket (10 minutes), a used ticket and a ticket of another session write nothing. The console MUST list the bindings under Settings, Access, Linked trays: each user sees and removes their own, and an admin sees and removes all. (M1; see open question 1)
+
+**R5.58** (CRSP446, CRSP447; source: security review of 0.1.39, tray channel) — **Who may use the local channel, and what a tray may change.** (a) On Windows the pipe is open to the service (SYSTEM), administrators and the interactive user (S-1-5-4) only; an account that runs jobs is not interactive and has no access. On Linux and macOS the socket is mode 0660 for the service user and the `crsp` group; no account is in that group unless the owner adds it. (b) `status` and `check` stay open to every caller the channel admits. `install`, `cancel`, `mode`, `pause` and `resume` run only for a caller whose OS user is linked (R5.9) to a console user whose role is at least the role the console asks for the same action: Install is the console's Apply update, Cancel is Cancel update, Mode, Pause and Resume are Update machine. The role is read from the same table as the console and again at every call, so a removed user or a lowered role counts at once. A refused call changes nothing and the tray shows *Not allowed: link this tray to a console admin first.* (c) While the console has no owner, `link` returns the link that carries the one-time setup code only to a caller the OS vouches for as the person at this PC (an administrator or the interactive user on Windows; any caller the socket admits on Linux and macOS). (d) The audit actor of a tray action is the OS user and the console user its tray is linked to. (M1)
 
 **R5.10** — `crsp open` MUST print a one-time sign-in link to standard output, made the same way as R5.6, and open it in a browser when one is available. On headless Linux it only prints. (M1)
 
@@ -282,7 +295,7 @@ The band, the buttons and the focus ring follow the design system, component 49 
 
 **R6.7** — Every word the tray shows MUST come from `docs/design-system/v1/content.md` (UX-1). (M1)
 
-**R6.8** — The local channel MUST be reachable only by local users: on Windows the pipe rejects remote clients; on Linux and macOS the socket file is mode 0660, owned by the service user and the `crsp` group. (M1)
+**R6.8** — The local channel MUST be reachable only by local users: on Windows the pipe rejects remote clients and grants access to SYSTEM, administrators and the interactive user only (R5.58); on Linux and macOS the socket file is mode 0660, owned by the service user and the `crsp` group. (M1)
 
 ## 7. Design
 
@@ -355,7 +368,8 @@ Rows marked built have tests that exist and run in CI. Rows marked planned are n
 | R5.6 | built: apps/controller/internal/tray/tray_test.go, TestOpenAsksLinkAndLaunchesBrowser, TestClientStatusAndLink (fake channel and browser) |
 | R5.7 | built (TRAY1): apps/controller/cmd/crsp/auth_wiring_unix_test.go, TestOpenSignsInOnceFromTheBoundOSUser (redirect without the code, working session, replay refused), TestOpenLinkExpiresAfterSixtySeconds; apps/controller-console/src/shell/Shell.test.tsx, says the tray link expired and offers GitHub sign-in |
 | R5.8 | built: apps/controller/internal/trayserver/server_unix_test.go, TestChannelReadsPeerUserFromTheOS (Linux; the caller's uid comes from SO_PEERCRED, a spoofed field in the request is ignored), TestChannelClosedWhenCallerUnknownAndBadCalls; Windows (client process SID, PIPE_REJECT_REMOTE_CLIENTS) and macOS (LOCAL_PEERCRED) built, compiled in CI only |
-| R5.9 | built in part (TRAY1): apps/controller/cmd/crsp/auth_wiring_unix_test.go, TestOpenFromAnUnboundOSUserGetsGitHubSignInNotASession, TestOpenAfterTheBoundUserWasRemovedAsksForGitHubAgain, TestOpenBeforeSetupGivesThePlainConsole; apps/controller/internal/auth/tray_test.go, TestTrayBindingByGitHubSignIn; apps/controller/internal/store/authstore_test.go, TestTrayBindingIsPerOSUserAndGoesWithTheUser. NOT YET IMPLEMENTED: the console list of bindings and Remove (apps/controller/internal/api/binding_test.go, TestOwnerRemovesBinding) |
+| R5.9 | built in part (TRAY1): apps/controller/cmd/crsp/auth_wiring_unix_test.go, TestOpenFromAnUnboundOSUserGetsGitHubSignInNotASession, TestOpenAfterTheBoundUserWasRemovedAsksForGitHubAgain, TestOpenBeforeSetupGivesThePlainConsole; apps/controller/internal/auth/tray_test.go, TestTrayBindingNeedsConfirmation, TestTrayBindingCancelDropsTicket, TestTrayBindingTicketTakenBySecondSignIn, TestTrayBindingTicketExpires, TestTrayLinksListAndRemove; apps/controller/internal/api/traylink_test.go, TestTrayLinkIsWrittenOnlyOnConfirm (a wrong CSRF token is refused and nothing is written), TestTrayLinkCancelDropsTheTicket; apps/controller-console/src/auth/TrayLink.test.tsx; apps/controller-console/src/screens/settings/TrayLinks.test.tsx; apps/controller/internal/store/authstore_test.go, TestTrayBindingIsPerOSUserAndGoesWithTheUser |
+| R5.58 | built (CRSP446): apps/controller/internal/trayserver/listen_windows_test.go, TestPipeAccessIsServiceAdminsAndInteractiveUser, TestPipeRefusesACallerThatIsNotInteractive (Windows) |
 | R5.10 | built: apps/controller/internal/tray/tray_test.go, TestOpenCommandPrintsLink; the service side of `link` is built in TRAY1 (apps/controller/cmd/crsp/auth_wiring_unix_test.go) |
 | R5.11 | planned: apps/controller/internal/agent/link_test.go, TestAgentAsksControllerForLink |
 | R5.12 | built: apps/controller/internal/tray/tray_test.go, TestStoppedStateWithExitCode, TestPollerKeepsLastThenAsksOS (Linux parser tested; Windows and macOS readers built, run only in CI smoke) |
@@ -387,7 +401,7 @@ Rows marked built have tests that exist and run in CI. Rows marked planned are n
 | R6.5 | built: apps/controller/internal/tray/tray_test.go, TestTooltipCutAt127 |
 | R6.6 | built: apps/controller/internal/tray/tray_test.go, TestSlowServiceTimesOutIn3s |
 | R6.7 | planned: guards/content-words test over apps/controller/internal/tray strings |
-| R6.8 | built (Unix): apps/controller/internal/trayserver/server_unix_test.go, TestSocketMode0660; the Windows pipe refuses remote clients with PIPE_REJECT_REMOTE_CLIENTS and is open to local signed-in users only (SDDL), not run in CI yet |
+| R6.8 | built (Unix): apps/controller/internal/trayserver/server_unix_test.go, TestSocketMode0660; the Windows pipe refuses remote clients with PIPE_REJECT_REMOTE_CLIENTS and its DACL (read back from the live pipe) grants SYSTEM, administrators and the interactive user only: apps/controller/internal/trayserver/listen_windows_test.go, TestPipeAccessIsServiceAdminsAndInteractiveUser, TestPipeRefusesACallerThatIsNotInteractive (Windows only; skipped elsewhere) |
 
 ## 10. Decisions
 
@@ -404,7 +418,7 @@ Rows marked built have tests that exist and run in CI. Rows marked planned are n
 
 ## 11. Not built yet
 
-Built in CRSP26: the tray process and everything it runs in the user's session. Built in CRSP19: the service side of the local channel (`apps/controller/internal/trayserver`, wired in `apps/controller/cmd/crsp/tray_wiring.go`): `status` (with version, auto_update, latest, update state, running jobs of the controller's machine), `check`, and `link`. The socket is `/run/crsp/tray.sock` or `/var/run/crsp/tray.sock` (mode 0660, group `crsp` when it exists; `CRSP_TRAY_SOCKET` overrides), the pipe is `\\.\pipe\crsp-tray`. Built in TRAY1: the controller builds the auth service on its database (`apps/controller/internal/store/authstore.go`, `apps/controller/cmd/crsp/auth_wiring.go`) and `trayBackend.Links` makes the link. A bound OS user gets `/auth/link?code=...` (60 seconds, once, stored as a hash, loopback only). An OS user with no binding, or whose bound user was removed, gets `/auth/github/login?bind_tray=...`: GitHub sign-in, then the binding. A GitHub account that the owner has not allowed ends at "No access", so no OS user gets a session for a person who is not a console user. A console with no owner yet gets the plain address (the setup wizard). A used, expired, unknown or non-loopback code lands on `/sign-in?error=link_expired` or `link_local_only`. The bindings are keyed by the machine name `controller` and the OS user (Unix uid or Windows SID). Not built: the console list of bindings with Remove (R5.9, second half), and the first-run shortcut that binds the owner at setup. Sign-in now applies to the whole console, because the controller passes the GitHub area to the API; the repository routes of that area wait for their store (github-integration spec). `status` fills `State` with `ok` and does not yet count waiting jobs or runners.
+Built in CRSP26: the tray process and everything it runs in the user's session. Built in CRSP19: the service side of the local channel (`apps/controller/internal/trayserver`, wired in `apps/controller/cmd/crsp/tray_wiring.go`): `status` (with version, auto_update, latest, update state, running jobs of the controller's machine), `check`, and `link`. The socket is `/run/crsp/tray.sock` or `/var/run/crsp/tray.sock` (mode 0660, group `crsp` when it exists; `CRSP_TRAY_SOCKET` overrides), the pipe is `\\.\pipe\crsp-tray`. Built in TRAY1: the controller builds the auth service on its database (`apps/controller/internal/store/authstore.go`, `apps/controller/cmd/crsp/auth_wiring.go`) and `trayBackend.Links` makes the link. A bound OS user gets `/auth/link?code=...` (60 seconds, once, stored as a hash, loopback only). An OS user with no binding, or whose bound user was removed, gets `/auth/github/login?bind_tray=...`: GitHub sign-in, then the confirm page (R5.9), then the binding. A GitHub account that the owner has not allowed ends at "No access", so no OS user gets a session for a person who is not a console user. A console with no owner yet gets the plain address (the setup wizard). A used, expired, unknown or non-loopback code lands on `/sign-in?error=link_expired` or `link_local_only`. The bindings are keyed by the machine name `controller` and the OS user (Unix uid or Windows SID). Built in CRSP446: the confirm page and the list of linked trays with Remove. Not built: the first-run shortcut that binds the owner at setup. Sign-in now applies to the whole console, because the controller passes the GitHub area to the API; the repository routes of that area wait for their store (github-integration spec). `status` fills `State` with `ok` and does not yet count waiting jobs or runners.
 
 Seams that will change:
 

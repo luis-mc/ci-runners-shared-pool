@@ -169,6 +169,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	health := webhookhealth.New()
 	asvc := auth.New(authStore, auth.Config{
 		OwnOrigin:          own.Origin,
+		OSAccount:          osAccountName,
 		LoadWebhookAddress: cbSettings.GetWebhookAddress,
 		SaveWebhookAddress: cbSettings.SetWebhookAddress,
 		HookHealth:         health,

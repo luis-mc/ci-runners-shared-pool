@@ -291,14 +291,16 @@ func (s *Service) finishSignIn(ctx context.Context, gu github.User, data map[str
 	if err != nil {
 		return SignedIn{}, err
 	}
+	returnTo := data["return_to"]
 	if t := data["bind"]; t != "" {
-		if b, ok := s.states.take("bind", t); ok {
-			_ = s.store.UpsertTrayBinding(ctx, TrayBinding{MachineID: b["machine"], OSUserID: b["os_user"], UserID: u.GitHubID})
-			s.auditUser(ctx, p, "auth.tray_bound", "user", u.Login, "")
+		// The sign-in binds nothing. The ticket is tied to this session, and the
+		// person goes on to the page that asks to link the OS account.
+		if s.states.claim("bind", t, p.SessionHash) {
+			returnTo = TrayLinkPath + "?ticket=" + url.QueryEscape(t) + "&return_to=" + url.QueryEscape(SafeReturnTo(returnTo))
 		}
 	}
 	s.auditUser(ctx, p, "auth.signin", "session", u.Login, "")
-	return SignedIn{Principal: p, Cookie: cookie, ReturnTo: data["return_to"], Owner: owner}, nil
+	return SignedIn{Principal: p, Cookie: cookie, ReturnTo: returnTo, Owner: owner}, nil
 }
 
 // csrfFor derives the CSRF token of a session from its id, so GET /me can

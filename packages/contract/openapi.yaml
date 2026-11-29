@@ -358,6 +358,117 @@ paths:
           description: Revoked.
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/auth/tray-link:
+    get:
+      operationId: getTrayLink
+      x-cli: none
+      x-cli-reason: 'A page of the console sign-in flow; the CLI has no tray.'
+      tags: [auth]
+      summary: What a tray link ticket would link
+      description: >-
+        tray R5.9. After a sign-in that started from the tray, the console asks
+        the person to link the tray of a named OS account to their console user.
+        Only the session that signed in with the ticket can read it.
+      x-auth: user
+      x-rate-limit: 60/minute/user
+      parameters:
+        - name: ticket
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The OS account and the console user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrayLinkPrompt'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: confirmTrayLink
+      x-cli: none
+      x-cli-reason: 'A page of the console sign-in flow; the CLI has no tray.'
+      tags: [auth]
+      summary: Link the tray of an OS account to the signed-in console user
+      description: >-
+        tray R5.9. The binding is written only here, with the session's CSRF
+        token. The ticket is used up.
+      x-auth: user
+      x-rate-limit: 20/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrayLinkTicket'
+      responses:
+        '204':
+          description: Linked.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/auth/tray-link/cancel:
+    post:
+      operationId: cancelTrayLink
+      x-cli: none
+      x-cli-reason: 'A page of the console sign-in flow; the CLI has no tray.'
+      tags: [auth]
+      summary: Drop a tray link ticket without linking
+      description: tray R5.9. The ticket is used up and nothing is linked.
+      x-auth: user
+      x-rate-limit: 20/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrayLinkTicket'
+      responses:
+        '204':
+          description: Dropped.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/auth/tray-links:
+    get:
+      operationId: listTrayLinks
+      x-cli: none
+      x-cli-reason: 'Later: remaining console screens get commands in their own task (cli open question 7).'
+      tags: [auth]
+      summary: The tray links of the signed-in user (an admin sees all)
+      description: tray R5.9.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The links.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrayLinkList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/auth/tray-links/{linkId}:
+    delete:
+      operationId: removeTrayLink
+      x-cli: none
+      x-cli-reason: 'Later: remaining console screens get commands in their own task (cli open question 7).'
+      tags: [auth]
+      summary: Remove a tray link
+      description: tray R5.9. The user it is linked to, or an admin.
+      x-auth: user
+      x-rate-limit: 60/minute/user
+      parameters:
+        - name: linkId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Removed.
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/auth/logout:
     post:
       operationId: signOut
@@ -8266,6 +8377,43 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CliToken'
+    TrayLinkPrompt:
+      type: object
+      required: [account, login]
+      properties:
+        account:
+          type: string
+          description: The OS account whose tray asked.
+        login:
+          type: string
+          description: The console user it would be linked to.
+    TrayLinkTicket:
+      type: object
+      required: [ticket]
+      properties:
+        ticket:
+          type: string
+    TrayLink:
+      type: object
+      required: [id, account, login, user_id]
+      properties:
+        id:
+          type: string
+        account:
+          type: string
+        login:
+          type: string
+        user_id:
+          type: integer
+          format: int64
+    TrayLinkList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrayLink'
     ConsoleLink:
       type: object
       required: [url, expires_at]

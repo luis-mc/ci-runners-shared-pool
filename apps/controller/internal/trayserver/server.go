@@ -23,6 +23,13 @@ import (
 type Caller struct {
 	// OSUser is the Windows SID or the Unix uid, as stored in tray bindings.
 	OSUser string
+	// Local says the OS vouches that the caller is the person at this machine: an
+	// interactive logon or an administrator on Windows, any caller the socket's
+	// group admits on Unix. It is the check for the one-time owner setup code.
+	Local bool
+	// ConsoleUser is the login of the console user this caller's tray is linked
+	// to; the service fills it after it has checked the link (tray R5.9).
+	ConsoleUser string
 }
 
 // Backend answers the calls. Errors are sent to the tray as the error text.
