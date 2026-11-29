@@ -21,7 +21,15 @@ import (
 // idleHook lets the machines service call the update manager, which is built
 // after it. The machines service runs OnIdle when a drain has finished.
 type idleHook struct {
-	fn atomic.Pointer[func(context.Context, machines.Change) error]
+	fn     atomic.Pointer[func(context.Context, machines.Change) error]
+	cancel atomic.Pointer[func(context.Context, machines.Change, string)]
+}
+
+// onCancel tells the update manager that a person cancelled the change it waits on (CRSP421).
+func (h *idleHook) onCancel(ctx context.Context, c machines.Change, actor string) {
+	if f := h.cancel.Load(); f != nil {
+		(*f)(ctx, c, actor)
+	}
 }
 
 func (h *idleHook) call(ctx context.Context, c machines.Change) error {
@@ -107,6 +115,20 @@ func (d machineDrainer) CancelDrain(ctx context.Context, actor string) error {
 	return err
 }
 
+// DrainOpen implements update.DrainOpener: a change of this kind still waits on this machine.
+func (d machineDrainer) DrainOpen(ctx context.Context, kind update.Kind) (bool, error) {
+	v, err := d.local(ctx)
+	if err != nil {
+		return false, err
+	}
+	want := machines.KindAgentUpdate
+	if kind == update.KindRestart {
+		want = machines.KindServiceRestart
+	}
+	c := v.PendingChange
+	return c != nil && c.Kind == want && (c.State == machines.ChangeWaiting || c.State == machines.ChangeNeedsYou), nil
+}
+
 // NoAnswerSince implements update.DrainWatcher: the open change of this
 // machine says since when the machine has not answered its drain (CRSP409).
 func (d machineDrainer) NoAnswerSince(ctx context.Context) time.Time {
@@ -164,6 +186,7 @@ func startUpdates(ctx context.Context, cfg config.Config, logger *slog.Logger, m
 		HealthURL: healthURL(cfg.ListenAddr),
 		Exe:       exe,
 		Logger:    logger.With("component", "update"),
+		LogFiles:  []string{filepath.Join(cfg.DataDir, "logs", serviceLogFile)},
 		// The MSI ends every tray; after it the service starts the tray again for the signed-in user (CRSP147).
 		AfterInstall: func(v string) {
 			n, err := tray.StartForSignedInUsers(exe)
@@ -174,12 +197,19 @@ func startUpdates(ctx context.Context, cfg config.Config, logger *slog.Logger, m
 			logger.Info("tray started after the update", "version", v, "started", n)
 		},
 	})
+	// A job that runs after all sends the change back to waiting; the machines service asks again.
+	idleErr := func(err error) error {
+		if errors.Is(err, update.ErrNotIdle) {
+			return errors.Join(machines.ErrStillRunning, err)
+		}
+		return err
+	}
 	fn := func(ctx context.Context, c machines.Change) error {
 		switch c.Kind {
 		case machines.KindAgentUpdate:
-			return m.OnIdle(ctx, update.KindUpdate)
+			return idleErr(m.OnIdle(ctx, update.KindUpdate))
 		case machines.KindServiceRestart:
-			return m.OnIdle(ctx, update.KindRestart)
+			return idleErr(m.OnIdle(ctx, update.KindRestart))
 		}
 		return nil
 	}
@@ -201,6 +231,22 @@ func startUpdates(ctx context.Context, cfg config.Config, logger *slog.Logger, m
 		History: lifecycleHistory(log),
 		Logger:  logger.With("component", "update-lifecycle"),
 	})
+	// A Resume or a cancel on the machine page ends the update or restart that waits on that
+	// drain, and the lifecycle goes back to review (CRSP421). The manager also looks for a lost
+	// drain every 15 s.
+	cancelFn := func(ctx context.Context, c machines.Change, actor string) {
+		kind := update.KindUpdate
+		if c.Kind == machines.KindServiceRestart {
+			kind = update.KindRestart
+		} else if c.Kind != machines.KindAgentUpdate {
+			return
+		}
+		if m.DrainCancelled(kind, actor) && kind == update.KindUpdate {
+			svc.Abort(ctx)
+		}
+	}
+	idle.cancel.Store(&cancelFn)
+	go m.Watch(ctx, 15*time.Second)
 	// The state machine checks every 6 h +/- 20%, the first 1 to 10 min after start, and backs off after a failed check.
 	go svc.Run(ctx, 15*time.Second)
 	// Connected agent machines follow the controller's version (operations R5.39).

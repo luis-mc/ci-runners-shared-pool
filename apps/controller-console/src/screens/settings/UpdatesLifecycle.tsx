@@ -95,6 +95,9 @@ export function UpdatesSettings() {
             required={s.required}
             notes={s.notes}
             failure={cardFailure(s)}
+            refusal={s.refusal}
+            cause={s.cause}
+            logLines={s.log_lines}
             nextCheck={fmtTime(s.next_check_at)}
             checking={check.busy}
             percent={s.percent}

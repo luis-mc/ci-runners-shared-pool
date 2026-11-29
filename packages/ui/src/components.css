@@ -659,6 +659,8 @@ body {
 }
 .ds-message__body {
   flex: 1 1 12rem;
+  /* The body fills the height of its line, so a taller action beside it never leaves a gap that is not a spacing step. */
+  align-self: stretch;
   overflow-wrap: break-word;
 }
 .ds-message[data-dismissible] .ds-message__body {
@@ -749,6 +751,10 @@ body {
 }
 .ds-pane__title .ds-link {
   color: inherit;
+}
+/* A link title is a touch target high: the cut-in marks and the count centre on it, not on its first line. */
+.ds-pane__title:has(.ds-link) {
+  align-items: center;
 }
 .ds-pane__count {
   margin-inline-start: var(--ds-space-2);
@@ -876,14 +882,14 @@ body {
   font-size: var(--ds-size-2);
 }
 .ds-level__name {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
+  /* break-word, not anywhere: the label track never shrinks below the longest word, so a word is never cut over lines. */
+  overflow-wrap: break-word;
 }
 .ds-level__bar {
   min-inline-size: 0;
 }
-/* The split value is one box. Beside the bar it vanishes (contents), so the number and the words sit in their own tracks.
-   Under the label (narrow list) it is one right-aligned run, so its last character is at the right edge of the bar. */
+/* The split value is one box that vanishes (contents), so the number and the words sit in their own tracks, beside the bar
+   and under the label alike: the numbers end at one x and the words end at the right edge of the bar. */
 .ds-level__value {
   display: contents;
 }
@@ -903,7 +909,8 @@ body {
 @container (max-inline-size: 26rem) {
   .ds-meters__grid,
   .ds-bars {
-    --ds-meter-cols: fit-content(14rem) minmax(0, 1fr) max-content minmax(0, max-content);
+    --ds-meter-cols: fit-content(14rem) minmax(0, 1fr) minmax(0, max-content)
+      minmax(0, max-content);
     row-gap: var(--ds-space-1);
   }
   .ds-level {
@@ -917,12 +924,16 @@ body {
     grid-column: 1;
     grid-row: 1;
   }
-  .ds-level__value {
-    display: block;
-    grid-column: 3 / 5;
+  /* The number and the words keep the two value tracks of the list, so in every row the numbers end at one x and the
+     "of" words sit in one box; the words are right-aligned in it, so the value ends at the right edge of its bar. */
+  .ds-level__used {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .ds-level__rest {
+    grid-column: 4;
     grid-row: 1;
     text-align: end;
-    white-space: nowrap;
   }
   .ds-level__text {
     grid-column: 3 / 5;
@@ -1126,17 +1137,17 @@ body {
   background: var(--ds-color-selection);
 }
 .ds-table tr[data-list-row]:focus,
-.ds-table tr[data-list-row]:focus-within,
+.ds-table tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)),
 .ds-table tr[data-active] {
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
 }
 .ds-table tr[data-list-row]:focus a,
-.ds-table tr[data-list-row]:focus-within a,
+.ds-table tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)) a,
 .ds-table tr[data-active] a,
 .ds-table tr[data-list-row]:focus .ds-table__sort,
 .ds-table tr[data-list-row]:focus td,
-.ds-table tr[data-list-row]:focus-within td,
+.ds-table tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)) td,
 .ds-table tr[data-active] td {
   color: inherit;
 }
@@ -1158,14 +1169,18 @@ body {
   color: var(--ds-color-text-muted);
 }
 .ds-table tr[data-list-row]:focus .ds-table__clip,
-.ds-table tr[data-list-row]:focus-within .ds-table__clip,
+.ds-table
+  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
+  .ds-table__clip,
 .ds-table tr[data-active] .ds-table__clip {
   color: inherit;
 }
 /* A status word keeps its meaning in its word and sign, so on the reverse-video row it takes the row's own text
    colour: a problem red on the primary fill cannot be read (OPS87). */
 .ds-table tr[data-list-row]:focus .ds-status,
-.ds-table tr[data-list-row]:focus-within .ds-status,
+.ds-table
+  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
+  .ds-status,
 .ds-table tr[data-active] .ds-status {
   color: inherit;
 }
@@ -1450,6 +1465,22 @@ legend > .ds-field__changed {
 }
 .ds-choice__row[data-disabled] {
   color: var(--ds-color-text-muted);
+}
+/* UX-100 (component 13, Short row): 2 to 4 one- or two-word answers sit side by side in one row that wraps
+   between answers, never inside one, at every width (data-short is set by ChoiceField from the data). */
+.ds-choice[data-short] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ds-space-6);
+  row-gap: var(--ds-space-1);
+}
+.ds-choice[data-short] > :not(.ds-choice__row) {
+  flex-basis: 100%;
+}
+.ds-choice[data-short] > .ds-choice__row {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .ds-swatches {
   display: flex;
@@ -3117,6 +3148,13 @@ button.ds-jobgraph__node:hover {
   max-inline-size: var(--ds-row-action-width);
   white-space: nowrap;
 }
+/* A table whose row actions have different long words (Register again, Delete registration) asks for the wide column. */
+.ds-table th.ds-table__action[data-wide],
+.ds-table td.ds-table__action[data-wide] {
+  inline-size: var(--ds-row-action-width-wide);
+  min-inline-size: var(--ds-row-action-width-wide);
+  max-inline-size: var(--ds-row-action-width-wide);
+}
 .ds-table td.ds-table__action .ds-button-wrap {
   display: flex;
 }
@@ -3206,11 +3244,16 @@ button.ds-jobgraph__node:hover {
     white-space: normal;
     overflow-wrap: break-word;
   }
+  /* A reason has at least a readable line (36ch) and stays beside its status word: the cell asks the table for
+     the word, the gap and the line, so the reason never drops under the word (UX-72). */
+  .ds-table[data-one-line] .ds-table__value:has(> [data-long]) {
+    flex-wrap: nowrap;
+  }
   .ds-table[data-one-line] .ds-table__clip {
     white-space: normal;
     overflow-wrap: anywhere;
-    min-inline-size: 12ch;
-    flex: 1 1 auto;
+    min-inline-size: 36ch;
+    flex: 1 1 36ch;
     max-inline-size: none;
   }
   .ds-table[data-one-line] .ds-table__value .ds-button-wrap {
@@ -4070,22 +4113,33 @@ a.ds-stat:focus-visible {
 /* Selected row: the selection tint and a 2 px primary inset on the left edge (instead of the reverse-video fill). */
 [data-theme-name='terminal'] .ds-table tr[data-selected],
 [data-theme-name='terminal'] .ds-table tr[data-list-row]:focus,
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus-within,
+[data-theme-name='terminal']
+  .ds-table
+  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)),
 [data-theme-name='terminal'] .ds-table tr[data-active] {
   background: var(--ds-color-selection);
   color: var(--ds-color-text);
 }
 [data-theme-name='terminal'] .ds-table tr[data-selected] > :first-child,
 [data-theme-name='terminal'] .ds-table tr[data-list-row]:focus > :first-child,
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus-within > :first-child,
+[data-theme-name='terminal']
+  .ds-table
+  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
+  > :first-child,
 [data-theme-name='terminal'] .ds-table tr[data-active] > :first-child {
   box-shadow: inset 2px 0 var(--ds-color-primary);
 }
 [data-theme-name='terminal'] .ds-table tr[data-list-row]:focus a,
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus-within a,
+[data-theme-name='terminal']
+  .ds-table
+  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
+  a,
 [data-theme-name='terminal'] .ds-table tr[data-active] a,
 [data-theme-name='terminal'] .ds-table tr[data-list-row]:focus td,
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus-within td,
+[data-theme-name='terminal']
+  .ds-table
+  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
+  td,
 [data-theme-name='terminal'] .ds-table tr[data-active] td {
   color: var(--ds-color-text);
 }
@@ -4878,7 +4932,7 @@ a.ds-stat:focus-visible {
     [data-pal='mocha']
   )
   .ds-table
-  tr[data-list-row]:focus-within
+  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
   > :first-child,
 [data-theme-name='terminal']:is(
     [data-pal='btop'],
@@ -5281,7 +5335,7 @@ a.ds-stat:focus-visible {
     [data-pal='mocha']
   )
   .ds-table
-  tr[data-list-row]:focus-within,
+  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)),
 [data-theme-name='terminal']:is(
     [data-pal='btop'],
     [data-pal='dracula'],
@@ -5314,7 +5368,7 @@ a.ds-stat:focus-visible {
     [data-pal='mocha']
   )
   .ds-table
-  tr[data-list-row]:focus-within
+  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
   td,
 [data-theme-name='terminal']:is(
     [data-pal='btop'],

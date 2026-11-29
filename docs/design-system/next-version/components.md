@@ -152,7 +152,7 @@ The body scrolls when the content is taller than the space. The overlay never gr
 ## 11. List toolbar
 
 - **Used for:** search, filters, the count, and the grid or list toggle above a list. The filter bar extends it: the search field, a Filter button that shows its active count, and a labelled Sort that is always visible. Active filters show as chips, with Clear all after them. The filters themselves open in a sheet (component 9) that ends with a primary "Show N items". The bar is not sticky.
-- **Looks:** one row above a list with a search field, the filter button, the count and the view toggle. Every list screen (Repositories, Machines, Runners, Jobs, Images and caches, Users, Audit log) uses this one part and passes the parts in its slots: search, filters, selection (Select all N, Clear, "N selected" and the buttons that act on the selection), count, and the list's own actions (Add). The row is one line on a wide screen and wraps only when it does not fit (360 and 393 px). A screen never lays the toolbar out itself.
+- **Looks:** one row above a list with a search field, the filter button, the count and the view toggle. Every list screen (Repositories, Machines, Runners, Jobs, Images and caches, Users, Audit log) uses this one part and passes the parts in its slots: search, filters, selection (Select all N and Clear only; the count "N selected" and the buttons that act on the selection belong in the foot action bar, UX-71, CRSP426), count, and the list's own actions (Add). The row is one line on a wide screen and wraps only when it does not fit (360 and 393 px). A screen never lays the toolbar out itself.
 - **Source:** `packages/ui` `ListToolbar` (`src/ui/list-toolbar`)
 - **Rules:** UX-7, UX-11, UX-16.
 - **Guard:** none yet.
@@ -170,10 +170,10 @@ The body scrolls when the content is taller than the space. The overlay never gr
 - **Used for:** picking one answer from rows (up to 6) or a drop-down (7 or more). A multi-choice list starts with Select all N and Clear.
 - **Looks:** rows with a round mark where one is chosen, or a drop-down when there are many.
 - **Option with detail (LOOK14):** an option may carry a name, a value and a description. The radio sits on the first line. Line 1 is the name in bold. Line 2 is the value in the normal colour, when the option has one. Line 3 is the description in the muted colour. Options are set apart by a space token and a divider line. The whole option is the click target, with a hover and a selected state (a bar on the start edge). An option's own field (such as Another address) shows under its description only while the option is chosen. A page passes the three parts as data (`Choice.label`, `Choice.detail`, `Choice.description`, `Choice.extra`) and never joins them into one label.
-- **Short row (proposed, CRSP412, UX-100):** 2 to 4 answers of one or two words and no description sit side by side in one wrapping row (`data-short` on `.ds-choice`), the same round marks and the same click targets; at 360 px the row wraps between answers, never inside one. Not built until the owner approves UX-100.
+- **Short row (CRSP412, approved 29 Nov 2026, built in CRSP428, UX-100):** 2 to 4 answers of one or two words and no description sit side by side in one wrapping row (`data-short` on `.ds-choice`), the same round marks and the same click targets; at 360 px the row wraps between answers, never inside one. Picked from the data by `ChoiceField` (`isShortChoiceRow`), never by a page; a list whose answers show a reason why they are off keeps one answer to a row.
 - **Source:** `src/ui/choice-list`, `packages/ui/src/components/Fields.tsx`
-- **Rules:** UX-12, UX-22, UX-7, UX-100 (proposed).
-- **Guard:** none yet.
+- **Rules:** UX-12, UX-22, UX-7, UX-100.
+- **Guard:** DOM layout rule `choice-row` (`scripts/design/dom-layout.ts`) at 360, 393 and 1300 px; `packages/ui/src/components/ux100-short-row.test.tsx`.
 
 ## 14. Form field family
 
@@ -620,7 +620,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 ## 57. Row action
 
 - **Used for:** the one button at the end of a table row that opens the thing the row is: a run, a group (repository, machine, runner, runner type, job type) or a job.
-- **Looks:** a normal button on one line, in a last column of fixed width (`--ds-row-action-width`), the same size in every row and every list. Its words come from the Row action words of content.md: _Open run_, _Open_, _Open job_; an action that acts on the row and opens no page (_Remove_, _Edit_, _Replace_, _Delete registration_, _Revoke_) is a press in the same column, with the same one-line word. A group's name is already in the row, so the button says only _Open_; a screen reader hears the word and the name (`Open: runner-1`). At phone width it fills the last line of the card.
+- **Looks:** a normal button on one line, in a last column of fixed width (`--ds-row-action-width`), the same size in every row and every list. Its words come from the Row action words of content.md: _Open run_, _Open_, _Open job_; an action that acts on the row and opens no page (_Remove_, _Edit_, _Replace_, _Start_, _Register again_, _Delete registration_, _Revoke_) is a press in the same column, with the same one-line word. A table whose rows have different words, some long, asks for the wide column (`--ds-row-action-width-wide`, `action.wide`). A press may carry its own word per row, and a busy word (`Registering`), so a column such as Managed keeps a value and never a button (UX-72). A group's name is already in the row, so the button says only _Open_; a screen reader hears the word and the name (`Open: runner-1`). At phone width it fills the last line of the card.
 - **Source:** `packages/ui/src/components/RowAction.tsx`, `packages/ui/src/components.css`
 - **Rules:** UX-72, UX-16, UX-8.
 - **Guard:** `packages/ui/src/components/parts.test.tsx`.

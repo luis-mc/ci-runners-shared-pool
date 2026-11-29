@@ -467,7 +467,16 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
       {resume.error ? (
         <Message tone="problem">Could not resume. {resume.error}</Message>
       ) : null}
-      {m.pending_change ? <DrainHolder change={m.pending_change} /> : null}
+      {m.pending_change ? (
+        <DrainHolder
+          machineId={m.id}
+          change={m.pending_change}
+          minutes={m.settings.drain_timeout_minutes}
+          admin={admin}
+          why={why}
+          onChanged={onChanged}
+        />
+      ) : null}
       <Section title="Facts">
         <Facts
           items={[
@@ -738,7 +747,33 @@ function minutes(seconds: number): string {
 }
 
 /** The job that holds a drain, how long it runs and its usual time (machines R5.55, R5.56). */
-function DrainHolder({ change }: { change: Schemas['MachineChange'] }) {
+function DrainHolder({
+  machineId,
+  change,
+  minutes: timeout,
+  admin,
+  why,
+  onChanged,
+}: {
+  machineId: string;
+  change: Schemas['MachineChange'];
+  /** The machine's own drain timeout: the wait that Wait longer adds. */
+  minutes: number | undefined;
+  admin: boolean;
+  why: string | undefined;
+  onChanged: () => void;
+}) {
+  const client = useClient();
+  const more = Math.min(1440, Math.max(5, timeout ?? 60));
+  const waitLonger = useCommand(async () => {
+    await unwrap(
+      client.POST('/api/v1/machines/{machineId}/changes/{changeId}', {
+        params: { path: { machineId, changeId: change.id } },
+        body: { decision: 'wait_longer', wait_minutes: more },
+      }),
+    );
+    onChanged();
+  });
   const h = change.holder;
   const waiting = change.waiting_for ?? [];
   if (waiting.length === 0) return null;
@@ -762,6 +797,23 @@ function DrainHolder({ change }: { change: Schemas['MachineChange'] }) {
             This job runs far past its usual time. crsp never stops a job. Wait longer, or
             cancel the change with Resume.
           </Message>
+        ) : null}
+        {change.choices?.includes('wait_longer') ? (
+          <Stack gap="tight">
+            <Text>{`Wait longer waits ${more} more minutes. Running jobs are never stopped.`}</Text>
+            <Button
+              onPress={() => void waitLonger.run()}
+              busy={waitLonger.busy}
+              busyLabel="Waiting longer"
+              disabled={!admin}
+              reason={why}
+            >
+              Wait longer
+            </Button>
+            {waitLonger.error ? (
+              <Message tone="problem">Could not wait longer. {waitLonger.error}</Message>
+            ) : null}
+          </Stack>
         ) : null}
         {change.choices?.length && !h?.over_usual ? (
           <Message tone="note">

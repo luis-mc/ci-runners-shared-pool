@@ -67,8 +67,8 @@ describe('MeterList', () => {
     );
   });
 
-  // CRSP424: in a narrow list the value is one run whose last character is at the right edge of the bar
-  it('keeps the split value in one box that a narrow list right-aligns', () => {
+  // CRSP424: in a narrow list the value ends at the right edge of the bar and the numbers still end at one x
+  it('keeps the split value in two tracks that a narrow list right-aligns', () => {
     const { container } = render(
       <MeterList>
         <LevelBar label="CPU" value={3.2} max={32} text="3.2 of 32" />
@@ -83,9 +83,12 @@ describe('MeterList', () => {
     }
     expect(css).toMatch(/\.ds-level__value \{\s*display: contents;/);
     const narrow = css.slice(css.indexOf('@container (max-inline-size: 26rem)'));
+    // the number and the words keep the list's two value tracks; the words are right-aligned in theirs
+    expect(narrow).toMatch(/\.ds-level__used \{\s*grid-column: 3;\s*grid-row: 1;/);
     expect(narrow).toMatch(
-      /\.ds-level__value \{\s*display: block;\s*grid-column: 3 \/ 5;\s*grid-row: 1;\s*text-align: end;/,
+      /\.ds-level__rest \{\s*grid-column: 4;\s*grid-row: 1;\s*text-align: end;/,
     );
+    expect(narrow).not.toMatch(/\.ds-level__value \{\s*display: block/);
   });
 
   it('draws the grid from shared tracks, in tabular figures, and stacks in a narrow box', () => {
