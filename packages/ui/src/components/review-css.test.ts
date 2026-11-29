@@ -13,7 +13,7 @@ const rule = (selector: string, last = false): string => {
 describe('console review CSS (CRSP412)', () => {
   it('card and stat grids fit their columns to the cards they hold (CORE-7)', () => {
     expect(rule('.ds-card-grid')).toMatch(/repeat\(auto-fit,/);
-    expect(rule('.ds-stat-grid')).toMatch(/repeat\(auto-fit,/);
+    expect(rule('.ds-stat-grid')).toMatch(/repeat\(\s*auto-fit,/);
   });
 
   it('a field-grid box keeps its own height beside a taller choice list (component 43)', () => {

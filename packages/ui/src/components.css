@@ -3683,7 +3683,10 @@ button.ds-jobpath__box {
 .ds-stat-grid {
   display: grid;
   /* CORE-7 (CRSP412): four to a row; a row of two or three tiles fills the width instead of leaving empty columns. */
-  grid-template-columns: repeat(auto-fit, minmax(max(12rem, calc((100% - 3 * var(--ds-space-3)) / 4)), 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(12rem, calc((100% - 3 * var(--ds-space-3)) / 4)), 1fr)
+  );
   gap: var(--ds-space-3);
 }
 @media (max-width: 900px) {
