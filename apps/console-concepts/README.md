@@ -1,0 +1,43 @@
+# console-concepts
+
+LOOK76 review prototypes: ten console design concepts that show the same demo pool through six screens. Review only, never shipped. A plain client-rendered Vite + React 19 app, modelled on `apps/web-concepts` of CRSP429.
+
+## Run it
+
+```
+pnpm install
+pnpm --filter console-concepts dev        # http://localhost:4180 (strict port)
+pnpm --filter console-concepts typecheck
+pnpm --filter console-concepts build      # tsc, the no-copy lint, then vite build
+```
+
+- `/` is the gallery: ten cards with name, bet and range.
+- `/c/NN/<screen>` is a concept on a screen. Screens: `overview`, `machines`, `machine`, `jobs`, `repositories`, `add-machine`. The wizard shows a state with `?state=first-run|running|done|failed`.
+- A fixed review bar (bottom centre) holds previous and next concept (same screen), the six screens, the gallery and a Dark / Light switch. Keys: `[` and `]` change concept, `g` gallery, `1` to `6` screens, `m` dark or light.
+- The theme is Terminal Dracula, dark by default, with its own light mode. The tokens come from `@crsp/ui` (`ui.css`, `applyThemeChoice`); the choice survives a reload.
+
+## Files
+
+| File | Holds |
+|---|---|
+| `src/data.ts` | The one typed data and words layer: the demo pool, `ui` words, `fmt` helpers, all types. |
+| `src/screens.ts` | `SCREEN_IDS`, `SCREENS`, `ScreenId`, `ConceptProps`. |
+| `src/concepts/registry.ts` | Ten slots `c01` to `c10`: `{ id, num, name, bet, range, load }`. |
+| `src/concepts/cNN/index.tsx`, `style.css` | One concept. Today a stub over the shared plain baseline. |
+| `src/baseline/` | The plain baseline every stub shows. A concept never edits it. |
+| `src/kit/` | Only what all ten share: the theme switch, fonts, focus ring, skip link, reset. No visual parts. |
+| `scripts/no-copy.mjs` | Fails the build when a concept holds visible words. |
+
+## Rules for a concept
+
+1. Replace only your own `src/concepts/cNN/index.tsx` and `style.css` (more files inside your folder are fine). Edit nothing else, not even the registry name and bet: ask the owner of the registry to fill them.
+2. Render all six screens from `ConceptProps`: `overview`, `machines`, `machine`, `jobs`, `repositories`, `add-machine`, with real headings, tables and links. Show every wizard state from `wizardState`.
+3. Words come only from `src/data.ts` (`ui`, and the data itself). The no-copy scan fails on any other visible word.
+4. Dark and light both work. Take every colour from the `--ds-*` tokens; do not copy token values.
+5. Text and controls reach AA contrast in both modes.
+6. Everything is reachable by keyboard with a visible focus ring.
+7. No sideways scroll of the page at 360, 393 and 1300 px.
+8. No native scroll bar inside a page: hide it and draw your own, or fold the content.
+9. Motion is subtle and off under `prefers-reduced-motion`.
+10. No new dependency. Fonts are Inter and JetBrains Mono, loaded by the kit.
+11. The root is `.cNN`: put every selector under it.

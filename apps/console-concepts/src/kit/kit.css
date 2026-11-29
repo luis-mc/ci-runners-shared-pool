@@ -1,0 +1,109 @@
+/* What all ten concepts truly share: fonts, a reset inside the concept root, the focus ring, the skip link.
+   Colours come from the console's --ds-* tokens only. A concept adds its whole look under its own root class
+   (.c01 .. .c10) and shares no visual part with another. */
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/inter';
+
+:root {
+  --cn-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --cn-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ds-color-page);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The concept root: a plain reset, nothing visual. */
+.cn-root {
+  min-height: 100vh;
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+  font-family: var(--cn-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-x: clip;
+  padding-bottom: 4.5rem; /* room for the review bar */
+}
+
+.cn-root *,
+.cn-root *::before,
+.cn-root *::after {
+  box-sizing: border-box;
+}
+
+.cn-root :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre, blockquote) {
+  margin: 0;
+}
+
+.cn-root :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+.cn-root :where(a) {
+  color: var(--ds-color-primary);
+  text-underline-offset: 0.2em;
+}
+
+.cn-root :where(button, select, input, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+.cn-root :where(pre, code, kbd) {
+  font-family: var(--cn-mono);
+}
+
+.cn-root ::selection {
+  background: var(--ds-color-selection);
+}
+
+/* A visible focus ring on every control, in every concept. */
+:where(a, button, select, input, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+
+.kit-skip {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 1000;
+  padding: 0.6rem 1rem;
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  text-decoration: none;
+}
+
+.kit-skip:focus {
+  top: 0.5rem;
+}
+
+.kit-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

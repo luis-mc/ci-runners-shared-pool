@@ -1,0 +1,98 @@
+/* The plain baseline: readable, usable, no design. Tokens only (--ds-*). */
+.cn-bl {
+  display: grid;
+  gap: 1rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.cn-bl main {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.cn-bl h1 {
+  font-size: 1.5rem;
+}
+.cn-bl h2 {
+  font-size: 1.125rem;
+}
+.cn-bl section {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.cn-bl-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.cn-bl a[aria-current] {
+  color: var(--ds-color-text);
+  font-weight: 700;
+}
+.cn-bl-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cn-bl-scroll::-webkit-scrollbar {
+  display: none;
+}
+.cn-bl table {
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+}
+.cn-bl th,
+.cn-bl td {
+  padding: 0.35rem 0.75rem 0.35rem 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ds-color-divider);
+  font-weight: 400;
+}
+.cn-bl thead th {
+  color: var(--ds-color-text-muted);
+}
+.cn-bl tbody th {
+  font-weight: 700;
+}
+.cn-bl-tiles,
+.cn-bl-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+.cn-bl dd {
+  margin: 0;
+}
+.cn-bl dt {
+  color: var(--ds-color-text-muted);
+}
+.cn-bl pre {
+  padding: 0.75rem;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-divider);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cn-bl button {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  border: 1px solid var(--ds-color-border);
+  cursor: pointer;
+}
+.cn-bl button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.cn-bl fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  border: 1px solid var(--ds-color-divider);
+}

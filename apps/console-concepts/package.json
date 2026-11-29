@@ -1,0 +1,29 @@
+{
+  "name": "console-concepts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LOOK76 review prototypes: ten console design concepts from one data and words layer. Review only, never shipped.",
+  "scripts": {
+    "dev": "vite --port 4180 --strictPort",
+    "build": "tsc -p tsconfig.json --noEmit && node scripts/no-copy.mjs && vite build",
+    "preview": "vite preview --port 4180 --strictPort",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "no-copy": "node scripts/no-copy.mjs"
+  },
+  "dependencies": {
+    "@crsp/ui": "workspace:*",
+    "@fontsource-variable/inter": "^5.0.0",
+    "@fontsource-variable/jetbrains-mono": "^5.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "vite": "8.3.8"
+  }
+}

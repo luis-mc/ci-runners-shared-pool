@@ -1,0 +1,136 @@
+/* The review shell: the gallery and the bar. Not part of any concept. */
+.shell-gallery {
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.shell-gallery__head {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 60rem;
+  margin: 0 auto 2rem;
+  justify-items: start;
+}
+
+.shell-gallery__head h1 {
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  line-height: 1.15;
+}
+
+.shell-gallery__how {
+  color: var(--ds-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.shell-gallery__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.shell-card {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: 1rem;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+}
+
+.shell-card h2 {
+  font-size: 1.125rem;
+}
+
+.shell-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--ds-color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.shell-loading {
+  padding: 1rem;
+}
+
+/* The review bar: fixed, bottom centre, clearly not part of a concept. */
+.shell-bar {
+  position: fixed;
+  bottom: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+  max-width: calc(100vw - 1rem);
+  padding: 0.25rem 0.5rem;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+  font-family: var(--cn-mono);
+  font-size: 0.8125rem;
+  line-height: 1;
+}
+
+.shell-bar__screens {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.shell-bar__now {
+  color: var(--ds-color-text-muted);
+}
+
+.shell-bar__link,
+.shell-bar__theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  justify-content: center;
+  padding: 0 0.4rem;
+  color: var(--ds-color-text);
+  background: transparent;
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.shell-bar__theme {
+  border-color: var(--ds-color-border);
+  font: inherit;
+}
+
+.shell-bar__link[aria-current='page'] {
+  border-color: var(--ds-color-primary);
+  background: var(--ds-color-selection);
+}
+
+.shell-bar kbd,
+.shell-card kbd {
+  font-family: var(--cn-mono);
+}
+
+.kit-theme {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  border: 1px solid var(--ds-color-border);
+  cursor: pointer;
+  font: inherit;
+}
+
+@media (max-width: 480px) {
+  .shell-bar {
+    bottom: 0;
+    border-radius: 0;
+  }
+}
