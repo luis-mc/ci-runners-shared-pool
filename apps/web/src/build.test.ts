@@ -78,8 +78,15 @@ describe('built site', () => {
     expect(file('download/index.html')).toMatch(/[0-9a-f]{64}/);
   });
 
-  it('keeps inline style out of the pages (the strict policy has no inline style)', () => {
-    for (const f of htmlFiles()) expect(readFileSync(f, 'utf8')).not.toMatch(/ style="/);
+  it('keeps inline style out of the pages and gives every value a class in site-values.css', () => {
+    const css = file('site-values.css');
+    for (const f of htmlFiles()) {
+      const html = readFileSync(f, 'utf8');
+      expect(html).not.toMatch(/ style="/);
+      expect(html).not.toContain('data-style');
+      for (const [, cls] of html.matchAll(/(sv-[A-Za-z0-9-]+)/g))
+        expect(css).toContain(`.${cls!}.`);
+    }
   });
 
   it('names no licence in what a visitor reads on the home page', () => {
@@ -96,7 +103,7 @@ describe('built site', () => {
       (s, n) => s + gzipSync(readFileSync(join(out, 'assets', n))).length,
       0,
     );
-    // R6.1 sets 50 kB; the React runtime and the real console parts are heavier (reported to the owner). A hard ceiling stops growth.
+    // R6.1 keeps 50 kB as the target; version E ships near 140 kB until CRSP453 trims it (D124). This ceiling stops growth.
     expect(gz).toBeLessThan(170 * 1024);
     const init = file('theme-init.js');
     for (const t of [{ id: 'terminal' }, ...THEMES, ...TERMINAL_PALETTE_CHOICES])

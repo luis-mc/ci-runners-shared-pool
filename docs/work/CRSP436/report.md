@@ -9,16 +9,14 @@ Branch CRSP436-website-diff-first, draft PR 532. Prototype reference head 376a7f
 - Links: no internal link is broken except one anchor (below); no link to /security.
 - apps/web vitest 20 passed; Playwright 53 passed (axe, layout, network, nojs, perf).
 
-## Failing or not met
-- Design guards no-app-css (17 breaches: the prototype's stylesheets and style.cssText in client.tsx) and raw-controls (12 raw button/select in the moved parts). Not edited, no known list changed: owner decision needed.
-- JavaScript is about 140 kB gzipped against the 50 kB budget (R6.1). A build test caps it at 170 kB.
-- scripts/ci/test_release_scripts.py: 13 failures on this Windows PC (bash path problems), the same 13 as on main. The two tests that touch my change pass.
+## Owner answers applied (D123 to D126)
+- D123: guards scoped to the console (`appRoots`, `appPaths`), rule UX-101 and CHANGES entry added; no known list or threshold changed. The `data-style` workaround is gone: each style value is a class in the generated `site-values.css`. CRSP452 (website design system) not started.
+- D124: spec keeps 50 kB, notes about 140 kB until CRSP453; build test caps at 170 kB.
+- D125: `crsp login https://pool.lan:8460` kept. D126: noted in the spec. Both CLI spellings confirmed by the orchestrator.
+- Height gaps explained: home is 61 px (1300) and 109 px (360) shorter only because the prototype page carries its review strip (every section has the same height). Download at 360 is 24 px shorter because the file name is shorter (1.2.3 against 0.1.39) and the command line wraps one line less. Meant differences, no port cause.
+- Spacing measured: 56 px above and 40 px padding (41 px to the title) on every part at 360, 393 and 1300, equal to the prototype.
 
-## New words for owner review
-- Terminal step 2 gains the line `crsp login https://pool.lan:8460` before `crsp machine add` (the CLI says "Not signed in. Run crsp login" without a token). Nothing else new.
-
-## Open facts
-- /docs/guides/install links to /docs/start/quickstart#github, and that anchor exists in the page; my link check missed it because ids sit on a wrapper (not verified in the browser).
-- The prototype's docs have no feature "website" page and no diagrams, so the old diagram test is gone.
-- Terminal step 3 spellings (`repo enable`, `repos runs-on-pr`) not checked against a built binary.
-- Light themes on the new parts and a real-release build (the review site uses the fixture release 1.2.3, so its download links 404).
+## Not met
+- JavaScript about 140 kB gzipped against 50 kB (R6.1), tracked as CRSP453.
+- scripts/ci/test_release_scripts.py: 13 failures on this Windows PC (bash paths), same as main.
+- Not run: real-release build, Linux/macOS matrix.

@@ -50,22 +50,45 @@ const jsonLd = (page: PageMeta): string =>
   }).replace(/</g, '\\u003c');
 
 /**
- * The shared console parts size their bars with a style attribute, which the page's policy (`style-src 'self'`) refuses. The
- * page carries the same text as `data-style`, and the script puts it on the element through the style object, which the
- * policy allows (`client.tsx`).
+ * The shared console parts size their bars with a style attribute, which the page's policy (`style-src 'self'`) refuses.
+ * Every such value becomes a real class (`sv-...`) and a rule in the site's `site-values.css` (D123: the site keeps its
+ * own stylesheets). The rule repeats its class so it wins over the part's own rule, as the inline style did.
  */
-export const withoutStyleAttributes = (html: string): string =>
-  html.replace(/ style="([^"]*)"/g, ' data-style="$1"');
+export function classifyStyles(html: string, values: Map<string, string>): string {
+  return html.replace(
+    /<[a-zA-Z][^<>]*? style="([^"]*)"[^<>]*>/g,
+    (tag, style: string) => {
+      const decl = style
+        .replace(/&#x27;|&quot;/g, '')
+        .trim()
+        .replace(/;$/, '');
+      const cls = `sv-${decl.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+      values.set(cls, decl);
+      const bare = tag.replace(/ style="[^"]*"/, '');
+      return /\sclass="/.test(bare)
+        ? bare.replace(/\sclass="([^"]*)"/, ` class="$1 ${cls}"`)
+        : bare.replace(/^<([a-zA-Z0-9]+)/, `<$1 class="${cls}"`);
+    },
+  );
+}
+
+export const valuesCss = (values: Map<string, string>): string =>
+  [...values]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([cls, decl]) => `.wc-root .${cls}.${cls} { ${decl}; }`)
+    .join('\n') + '\n';
 
 export function pageHtml(
   page: PageMeta,
   body: string,
   entry: ManifestEntry,
   release: ReleaseData,
+  values: Map<string, string> = new Map(),
 ): string {
-  const css = (entry.css ?? [])
-    .map((f) => `<link rel="stylesheet" href="/${f}">`)
-    .join('');
+  const css =
+    (entry.css ?? []).map((f) => `<link rel="stylesheet" href="/${f}">`).join('') +
+    '<link rel="stylesheet" href="/site-values.css">';
+  const content = classifyStyles(body, values);
   const canonicalPath = page.canonicalPath ?? page.path;
   // The Download page hydrates with the release it was written from, carried as a data block (no inline script).
   const data =
@@ -88,7 +111,7 @@ export function pageHtml(
     page.jsonLd ? `<script type="application/ld+json">${jsonLd(page)}</script>` : '',
     `<script type="module" src="/${entry.file}"></script>`,
     '</head><body>',
-    `<div id="root">${withoutStyleAttributes(body)}</div>`,
+    `<div id="root">${content}</div>`,
     data,
     '</body></html>',
   ].join('');
@@ -155,14 +178,22 @@ export async function buildSite(
     )) as {
       render: (path: string, release: ReleaseData) => string;
     };
+    const values = new Map<string, string>();
     for (const page of pages) {
       const file = join(outDir, page.file);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(
         file,
-        pageHtml(page, server.render(page.path, data.release), entry, data.release),
+        pageHtml(
+          page,
+          server.render(page.path, data.release),
+          entry,
+          data.release,
+          values,
+        ),
       );
     }
+    writeFileSync(join(outDir, 'site-values.css'), valuesCss(values));
   } finally {
     rmSync(ssrDir, { recursive: true, force: true });
   }
