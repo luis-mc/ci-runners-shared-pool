@@ -66,7 +66,9 @@ describe('Notices page', () => {
     expect(first.getByText('build-02')).toBeTruthy();
     expect(first.getByText('Open')).toBeTruthy();
     expect(first.getByText('Problem')).toBeTruthy();
-    expect(first.getByText(/It came back 2 times/)).toBeTruthy();
+    // CRSP412: the summary and the status word are said once per row, not twice.
+    expect(first.getAllByText(/stopped answering/).length).toBe(1);
+    expect(first.getAllByText('Failed').length).toBe(1);
     // The tone is a word, so it reads without colour (R6.8).
     expect(within(table).getByText('Done')).toBeTruthy();
     expect(within(table).getByText('Resolved')).toBeTruthy();

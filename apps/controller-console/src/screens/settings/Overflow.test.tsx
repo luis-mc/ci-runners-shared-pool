@@ -24,6 +24,17 @@ describe('cloud overflow words and checks', () => {
 });
 
 describe('cloud overflow settings', () => {
+  it('puts the label on its own line above the row of number fields (CRSP412, component 43)', async () => {
+    renderApp(signedIn().on('GET', '/api/v1/settings', {}), '/settings/repositories');
+    await screen.findByRole('heading', { name: 'Cloud overflow' });
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
+    const label = await screen.findByLabelText(/Label of AWS EC2 runners/);
+    expect(label.closest('.ds-field-grid')).toBeNull();
+    expect(
+      screen.getByLabelText(/Total minutes of AWS EC2 runners/).closest('.ds-field-grid'),
+    ).toBeTruthy();
+  });
+
   it('saves the order and the label with the tab Save', async () => {
     const a = signedIn()
       .on('GET', '/api/v1/settings', {})

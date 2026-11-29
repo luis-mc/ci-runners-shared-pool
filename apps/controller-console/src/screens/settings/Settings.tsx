@@ -517,41 +517,48 @@ export function AppearanceSettings() {
                 preview: t.id,
               }))}
             />
-            <ChoiceField
-              label="Graphs"
-              help="How charts are drawn in every theme; bars keep their blocks. The choice is saved at once."
-              value={graphs}
-              onChange={(v) => {
-                const style = v === 'dotted' ? 'dotted' : 'blocks';
-                setGraphs(style);
-                applyGraphs(style);
-              }}
-              choices={[
-                { value: 'blocks', label: 'Blocks' },
-                { value: 'dotted', label: 'Dots' },
-              ]}
-            />
-            <ChoiceField
-              label="Text size"
-              help="How big the text is, in percent of the standard size. The choice is saved at once."
-              value={String(textSize)}
-              onChange={(v) => {
-                setTextSize(Number(v));
-                applyTextSize(Number(v));
-              }}
-              choices={TEXT_SIZE_STEPS.map((n) => ({ value: String(n), label: `${n}%` }))}
-            />
-            <ChoiceField
-              label="Mode"
-              help="System follows your device. The choice is saved at once."
-              value={p.theme}
-              onChange={(v) => void save.run(v as Schemas['Theme'])}
-              choices={[
-                { value: 'system', label: 'System' },
-                { value: 'dark', label: 'Dark' },
-                { value: 'light', label: 'Light' },
-              ]}
-            />
+            {/* CRSP412 (CORE-7, component 43): the three short choice lists share one row on a wide screen
+                instead of a long column of one radio per row. */}
+            <FieldGrid>
+              <ChoiceField
+                label="Graphs"
+                help="How charts are drawn in every theme; bars keep their blocks. The choice is saved at once."
+                value={graphs}
+                onChange={(v) => {
+                  const style = v === 'dotted' ? 'dotted' : 'blocks';
+                  setGraphs(style);
+                  applyGraphs(style);
+                }}
+                choices={[
+                  { value: 'blocks', label: 'Blocks' },
+                  { value: 'dotted', label: 'Dots' },
+                ]}
+              />
+              <ChoiceField
+                label="Text size"
+                help="How big the text is, in percent of the standard size. The choice is saved at once."
+                value={String(textSize)}
+                onChange={(v) => {
+                  setTextSize(Number(v));
+                  applyTextSize(Number(v));
+                }}
+                choices={TEXT_SIZE_STEPS.map((n) => ({
+                  value: String(n),
+                  label: `${n}%`,
+                }))}
+              />
+              <ChoiceField
+                label="Mode"
+                help="System follows your device. The choice is saved at once."
+                value={p.theme}
+                onChange={(v) => void save.run(v as Schemas['Theme'])}
+                choices={[
+                  { value: 'system', label: 'System' },
+                  { value: 'dark', label: 'Dark' },
+                  { value: 'light', label: 'Light' },
+                ]}
+              />
+            </FieldGrid>
             {save.busy ? (
               <Message tone="note" dismissible={false}>
                 Saving the mode.
