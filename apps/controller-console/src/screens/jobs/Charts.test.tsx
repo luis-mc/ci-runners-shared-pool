@@ -76,7 +76,7 @@ describe('Charts, LOOK65 first two charts', () => {
   });
 });
 
-// The contract gains forecast_total and forecast_sampled with group C (#550); until then the screen reads them loosely.
+// The contract gains forecast_total and forecast_sampled with group C (pull request 550); until then the screen reads them loosely.
 const sampled = (total: number) =>
   ({ ...stats, forecast_total: total, forecast_sampled: total > 2 }) as typeof stats;
 

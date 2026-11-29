@@ -109,7 +109,7 @@ function ChartsBody() {
               {actions}
             </>
           );
-        // The controller caps forecast_points at 300 and sends forecast_total (group C, #550); an older one sends neither.
+        // The controller caps forecast_points at 300 and sends forecast_total (group C, pull request 550); an older one sends neither.
         const forecastTotal =
           (s as { forecast_total?: number }).forecast_total ?? s.forecast_points.length;
         const at = (day: string) => Date.parse(`${day}T00:00:00Z`);
