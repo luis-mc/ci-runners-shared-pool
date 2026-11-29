@@ -175,3 +175,12 @@
   gap: 0.25rem 0.5rem;
   overflow-wrap: anywhere;
 }
+
+/* The second gallery group (the pool maps) sits under its own title, in the same grid. */
+.shell-gallery > main > section + section {
+  max-width: 60rem;
+  margin: 2rem auto 0;
+}
+.shell-gallery > main > section + section > h2 {
+  margin-bottom: 1rem;
+}

@@ -3,6 +3,7 @@
 import { Link } from 'react-router-dom';
 import type { Block, Timeline, TimelineSpan, WizardState } from '../data.ts';
 import type { ConceptProps } from '../screens.ts';
+import { GraphReference } from './GraphReference.tsx';
 import { Bar, Chips, PageLinkItem, Section, Status, Table, Tiles } from './parts.tsx';
 
 type P = Pick<ConceptProps, 'data' | 'ui' | 'href' | 'wizardHref' | 'wizardState'>;
@@ -166,6 +167,7 @@ function Overview(p: P) {
         </p>
       </Section>
       <TimelineView t={o.timeline} cliLabel={cli} />
+      <GraphReference graph={p.data.graph} ui={p.ui} />
     </>
   );
 }
@@ -413,6 +415,7 @@ function PoolScreen(p: P) {
           />
         )}
       </Section>
+      <GraphReference graph={p.data.graph} ui={p.ui} />
     </>
   );
 }

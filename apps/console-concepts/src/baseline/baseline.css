@@ -301,3 +301,9 @@
     grid-template-columns: 4rem 1fr;
   }
 }
+
+/* The plain graph reference: nested lists keep their indent so the trees read as trees. */
+#bl-graph ul {
+  padding-left: 1.5rem;
+  list-style: square;
+}
