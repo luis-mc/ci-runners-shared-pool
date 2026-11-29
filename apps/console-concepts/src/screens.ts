@@ -1,4 +1,5 @@
 // The six screens every concept renders (LOOK76), as route ids and paths, and the props a concept receives.
+import { placeWords, poolStatusWords } from './data.ts';
 import type { DemoData, Ui, WizardStateId } from './data.ts';
 
 export const SCREEN_IDS = [
@@ -31,6 +32,53 @@ export const isScreenId = (v: string | undefined): v is ScreenId =>
 
 export type Mode = 'dark' | 'light';
 
+/** A sub-page in the real second menu row. */
+export interface NavSubItem {
+  id: string;
+  label: string;
+  /** The real path in the console. */
+  realPath: string;
+  /** The address in the prototype, or null when the prototype has no such page (show it inert). */
+  href: string | null;
+  /** True for the page shown now. */
+  current: boolean;
+}
+
+/** One of the seven areas of the real top menu. */
+export interface NavAreaItem {
+  id: string;
+  label: string;
+  realPath: string;
+  /** The area page when the prototype has it, else its first prototyped sub-page, else null (inert). */
+  href: string | null;
+  /** True for the area of the shown screen. */
+  current: boolean;
+  /** The real sub-pages in the real order; empty for an area without a second row. */
+  sub: readonly NavSubItem[];
+}
+
+export interface NavCrumbItem {
+  label: string;
+  /** The prototype address, or null for the page itself or a page the prototype lacks. */
+  href: string | null;
+}
+
+/** The real navigation, ready to render, with the shown screen marked. */
+export interface ConceptNav {
+  /** The seven areas in the real order. Render all of them; an item with `href: null` is inert (aria-disabled). */
+  areas: readonly NavAreaItem[];
+  /** The current area. */
+  area: NavAreaItem;
+  /** The sub-pages of the current area (the second menu row); empty when the area has none. */
+  sub: readonly NavSubItem[];
+  /** The breadcrumb the real page shows; empty when it shows none. */
+  trail: readonly NavCrumbItem[];
+  /** Where the shown screen lives in the real console. */
+  place: { words: string; realPath: string };
+  /** The header words of the real console. */
+  header: { product: string; status: string; live: string; login: string; role: string };
+}
+
 /** What a concept receives. It renders `screen` from `data` and `ui`; it holds no words of its own. */
 export interface ConceptProps {
   data: DemoData;
@@ -43,10 +91,61 @@ export interface ConceptProps {
   go: (screen: ScreenId) => void;
   /** The address of a screen of this concept, for a real link: `<Link to={href('jobs')}>`. */
   href: (screen: ScreenId) => string;
+  /** The real navigation: areas, sub-pages, breadcrumb, header words. Every concept renders it (CONCEPT-BRIEF.md). */
+  nav: ConceptNav;
   /** The state of the Add a machine wizard to show (`?state=` in the address). Other screens ignore it. */
   wizardState: WizardStateId;
   /** The address of the Add a machine screen in a state. */
   wizardHref: (state: WizardStateId) => string;
   /** The theme mode now. The tokens change by themselves; this is for a concept that needs to know. */
   mode: Mode;
+}
+
+/** Build the real navigation for a screen. `href` is the concept's own screen address builder. */
+export function buildNav(
+  data: DemoData,
+  ui: Ui,
+  screen: ScreenId,
+  href: (s: ScreenId) => string,
+): ConceptNav {
+  const n = data.nav;
+  const place = n.places[screen];
+  const link = (s: ScreenId | null) => (s ? href(s) : null);
+  const areas: NavAreaItem[] = n.areas.map((a) => {
+    const firstSub = a.sub.find((x) => x.screen);
+    return {
+      id: a.id,
+      label: a.label,
+      realPath: a.path,
+      href: link(a.screen ?? firstSub?.screen ?? null),
+      current: a.id === place.area,
+      sub: a.sub.map((x) => ({
+        id: x.id,
+        label: x.label,
+        realPath: x.path,
+        href: link(x.screen),
+        current: a.id === place.area && x.id === place.sub,
+      })),
+    };
+  });
+  const area = areas.find((a) => a.current) ?? areas[0]!;
+  const pageOf = (path: string) =>
+    n.areas.flatMap((a) => a.sub).find((x) => x.path === path)?.screen ?? null;
+  return {
+    areas,
+    area,
+    sub: area.sub,
+    trail: place.trail.map((c) => ({
+      label: c.label,
+      href: c.path ? link(pageOf(c.path)) : null,
+    })),
+    place: { words: placeWords(n, screen), realPath: place.realPath },
+    header: {
+      product: ui.shell.product,
+      status: poolStatusWords(data.summary),
+      live: ui.shell.live,
+      login: n.user.login,
+      role: n.user.role,
+    },
+  };
 }

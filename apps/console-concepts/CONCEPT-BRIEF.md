@@ -9,16 +9,30 @@ Owner, 29 Nov: make the CRSP console "look great while still keeping the Termina
 ## Setup
 
 - Node 24 from https://nodejs.org/dist/latest-v24.x/ (linux-x64 tar.xz) into /tmp/node24, its bin first on PATH, `corepack enable --install-directory /tmp/node24/bin`; `export GOTOOLCHAIN=go1.27.4`; `git config core.hooksPath .githooks`; gitleaks 8.30.1 linux_x64 into ~/bin (sha256 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb), ~/bin first on PATH; `GOTOOLCHAIN=go1.27.4 GOBIN=$HOME/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0`.
+- Before the first push: `GOTOOLCHAIN=go1.27.4 GOBIN=$HOME/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0`, and push with `PATH=/tmp/node24/bin:$HOME/bin:$PATH GOTOOLCHAIN=go1.27.4`. The hook lines `G1 5 breaks` and `G4 5 breaks` are known output, not the failure; the failing step is the line that says FAIL.
+- The pull request body is passed as text (`-f body="$(cat body.md)"`), not as a file path (`@body.md` sends the path). CI on these pull requests is expected red on a design guard that scans the prototype shell: do not act on it.
 - `git fetch origin LOOK76-console-concepts`; `git checkout -b LOOK76-cNN-<slug> origin/LOOK76-console-concepts`; `pnpm install --frozen-lockfile`.
 - Read `AGENTS.md`, then `apps/console-concepts/README.md` (the rules for a concept), `src/screens.ts`, `src/data.ts`, `src/baseline/Baseline.tsx` (how the six screens read the data), your stub `src/concepts/cNN/`.
 - For how the real console looks and names things: `apps/controller-console/src/screens`, `packages/ui`, `docs/design-system/v4/tokens.md`.
 
+## Navigation (the real menu)
+
+The first prototypes showed an invented flat menu. The owner's review: none showed the actual menu of the app, and only one kept the top bar of the current console. Now every concept renders the real navigation from `nav` (`ConceptProps.nav`, built from `data.nav`, read from `apps/controller-console`): the seven areas in the real order (Overview, Setup, Pool, Doctor, Analytics, Settings, Help) and the sub-pages of the current area (Setup: Summary, Machines, Runners, Images and caches, Size and backends, Pool setup; Pool: Overview, Live, Queue Analysis, Jobs, Machines).
+
+- Render every item of `nav.areas` and `nav.sub`. An item with `href: null` has no prototype page: show it, inert, with `aria-disabled="true"`, never hide it.
+- Concepts 1 to 8 keep it as a TOP menu with the sub-page row under it. They may restyle it, never move it to a side bar, never rename, reorder or drop an item.
+- Concepts 9 and 10 (range free) may present navigation their own way, but must show the same seven area names and the same sub-page names, and say in their report why their form beats the top menu.
+- On a phone every concept offers the real items behind one Menu button or an equal pattern (the real console: one Menu button that opens the list).
+- Header words come from `nav.header` (product, pool status, live state, user). `nav.trail` is the breadcrumb the real page shows (Machines, then the machine; Machines, then Add a machine). `nav.place` says which real page the screen stands for; the review bar and the gallery show it.
+- Screen to real page: overview = Overview `/`; machines = Setup > Machines `/setup/machines`; machine = Setup > Machines > one machine `/setup/machines/:id`; jobs = Pool > Jobs `/pool/jobs`; repositories = Setup > Pool setup `/setup/pool` (the real label is "Pool setup", the prototype heading stays "Repositories"); add-machine = Setup > Machines > Add a machine `/setup/machines/add`.
+- A reference of the plain shell is at `/baseline/<screen>`.
+
 ## What to build
 
 - Replace `apps/console-concepts/src/concepts/cNN/index.tsx` and `style.css` (more files inside your folder are fine). Touch nothing outside your folder: not the registry, not `data.ts`, not the kit, not the baseline, not another concept, no lockfile, no docs.
-- A working mini-console: its own frame (menu or what your direction puts in its place, header, page area) and all six screens: `overview`, `machines`, `machine`, `jobs`, `repositories`, `add-machine`, with real navigation between them through `href()` / `go()`. The wizard shows all four states from `wizardState` (first-run, running, done, failed).
+- A working mini-console: its own frame (the real navigation from `nav`, see Navigation below; header; page area) and all six screens: `overview`, `machines`, `machine`, `jobs`, `repositories`, `add-machine`, with real navigation between them through `href()` / `go()`. The wizard shows all four states from `wizardState` (first-run, running, done, failed).
 - Use the whole demo pool: every job state, the over-budget machine, the offline and the drained machine, the needs-you items, the doctor findings, the repository that is off. A screen that hides the hard cases does not help the owner choose.
-- Commit to your direction. It must be told apart from the other nine in two seconds. Bold inside your range tag: `look only` keeps the console's menu and page structure and changes only styling; `look and layout` keeps the menu and may change page layouts; `free` may change navigation too.
+- Commit to your direction. It must be told apart from the other nine in two seconds. Bold inside your range tag: `look only` keeps the console's menu and page structure and changes only styling; `look and layout` keeps the menu and may change page layouts; `free` may present navigation its own way within the Navigation rule below.
 - It must still feel like a terminal: monospace for data, glyphs with meaning, restraint. Premium, not retro.
 - Words: only from `ui` and the data in `src/data.ts`; the no-copy scan fails the build on any other visible word. Glyphs and numbers are fine. If a word you need does not exist, compose from existing words or leave it out, and list it in your report.
 - Colour: start from the `--ds-*` tokens. If your idea is its palette or its surface steps, define your own `--cNN-*` variables under `.cNN` for dark and for light (the shell sets the mode on the document; read how `src/kit` marks it). AA contrast in both: 4.5:1 text, 3:1 control edges and graphics. A state is never colour alone: always a word and a glyph.
@@ -38,7 +52,7 @@ Owner, 29 Nov: make the CRSP console "look great while still keeping the Termina
 
 - Commits: `LOOK76: cNN <what>` with a line `Docs: none, review prototype only`. NO Co-Authored-By or any AI attribution (the commit-msg hook refuses them). Never `--no-verify`. Never touch `.gitleaksignore` or `.gitleaks.toml`, any test, guard or known list.
 - Push `git push -u origin LOOK76-cNN-<slug>` after each working step; the pre-push hook takes about 3 minutes; fix what it reports in your own files only. If it fails on something outside your folder, stop and report it.
-- Open ONE draft pull request with base `LOOK76-console-concepts` (never main): `gh api repos/luis-mc/ci-runners-shared-pool/pulls -f title='LOOK76: cNN <name>' -f head=LOOK76-cNN-<slug> -f base=LOOK76-console-concepts -F draft=true -f body=@body.md` (GraphQL is blocked). Never mark it ready, never merge, never comment, never open an issue.
+- Open ONE draft pull request with base `LOOK76-console-concepts` (never main): `gh api repos/luis-mc/ci-runners-shared-pool/pulls -f title='LOOK76: cNN <name>' -f head=LOOK76-cNN-<slug> -f base=LOOK76-console-concepts -F draft=true -f body="$(cat body.md)"` (GraphQL is blocked). Never mark it ready, never merge, never comment, never open an issue.
 - The body is your report: what the concept bets on; what you did for each of the four complaints; what you changed against the console's structure; design-system rules or tokens the real console would need changed if this is picked; words you missed; checks with results; what you did not check. Plain and honest: say what failed.
 - Never use pkill or kill by name; stop only process ids you started.
 - Final message: READY or NOT READY, branch, head sha, pull request number, checks with results, open points.
@@ -125,13 +139,13 @@ All ten keep monospace for data, work in dark (Dracula-like) and light, target W
 
 - **Bet:** navigation is a keyboard-first command line plus a narrow rail of single glyphs; the page is a stack of focus-able panels.
 - **Attacks hardest:** hard to scan and too dense or too empty.
-- **Layout:** the left menu becomes a 56 px rail (glyph plus short word on focus); `:` opens a palette ("machines", "runner 4", "doctor"), `/` filters the page, `?` lists keys; a breadcrumb line shows where you are (CORE-3). On phones a bottom bar with four items and a "more" sheet. **Type:** 14 px, the command line in 16 px. **Colour:** neutral; the prompt accent only. **Borders:** none; the focused panel gets the focus ring. **Spacing:** airy 24 px. **Glyphs:** `:` `/` `?` hints in a status line at the bottom like k9s. **Motion:** palette fades in, 100 ms. Needs a no-keyboard path for everything (UX-16).
+- **Layout:** the area names stay visible and unchanged (all seven, plus the sub-pages), shown as a 56 px rail (glyph plus short word on focus); `:` opens a palette ("machines", "runner 4", "doctor"), `/` filters the page, `?` lists keys; a breadcrumb line shows where you are (CORE-3). On phones a bottom bar with four items and a "more" sheet. **Type:** 14 px, the command line in 16 px. **Colour:** neutral; the prompt accent only. **Borders:** none; the focused panel gets the focus ring. **Spacing:** airy 24 px. **Glyphs:** `:` `/` `?` hints in a status line at the bottom like k9s. **Motion:** palette fades in, 100 ms. Needs a no-keyboard path for everything (UX-16).
 - **Inspired by:** k9s (command mode, filter, hotkeys) and Linear.
 - **Range tag:** free.
 
 ### 10. Pool Map (free)
 
-- **Bet:** replace menu-of-lists with a map: machines as nodes, runners attached to each, jobs flowing in as small marks; click to drill into a list.
+- **Bet:** replace menu-of-lists with a map (the seven area names and the sub-page names still appear, see Navigation): machines as nodes, runners attached to each, jobs flowing in as small marks; click to drill into a list.
 - **Attacks hardest:** boxy and hard to scan (the shape of the pool is visible).
 - **Layout:** home is the map; the former pages become lenses (Machines, Runners, Jobs, Repositories, Doctor, Settings) in a top segmented bar. Each machine node shows name, runner count, load bar, tone glyph. The list lens is always one click away, and a text list equivalent of the map is always present for screen readers and phones (map becomes a stacked list at 390 px). **Type:** node names 14 px bold, numbers tabular. **Colour:** neutral nodes, tone only on state; thin connecting lines at 3:1. **Borders:** none on nodes, tonal fills. **Spacing:** a 12-column grid with equal node sizes (keeps CORE-7). **Glyphs:** `●` nodes, `─` `┬` `└` box-drawing connectors. **Motion:** a job mark moves along a connector, 300 ms, once per event, off under reduced motion.
 - **Inspired by:** Railway's canvas (the docs page mentions a canvas and a screenshot; I could not see its look) and btop's box layout.

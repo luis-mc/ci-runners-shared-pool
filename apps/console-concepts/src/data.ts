@@ -179,7 +179,60 @@ export interface WizardData {
   states: Record<WizardStateId, WizardState>;
 }
 
+/** The screens the prototypes draw (the same ids as `SCREEN_IDS` in screens.ts). */
+export type NavScreen =
+  'overview' | 'machines' | 'machine' | 'jobs' | 'repositories' | 'add-machine';
+
+/** A sub-page of an area, as the real second menu row lists it (Setup and Pool only). */
+export interface NavSub {
+  id: string;
+  label: string;
+  /** The real path in apps/controller-console. */
+  path: string;
+  /** The prototype screen that shows this page, or null when the prototype has no such page. */
+  screen: NavScreen | null;
+}
+
+/** One of the seven areas of the real top menu, in the real order. */
+export interface NavArea {
+  id: string;
+  label: string;
+  path: string;
+  /** The real top menu matches this area by exact path only (Overview, `/`). */
+  end: boolean;
+  /** The prototype screen that shows the area page itself, or null. */
+  screen: NavScreen | null;
+  /** The sub-pages in the real order; empty for an area without a second row. */
+  sub: readonly NavSub[];
+}
+
+/** One step of the breadcrumb the real page shows. A step without a path is the page itself. */
+export interface NavCrumb {
+  label: string;
+  path: string | null;
+}
+
+/** Where a prototype screen lives in the real console. */
+export interface NavPlace {
+  /** `NavArea.id`. */
+  area: string;
+  /** `NavSub.id`, or null when the page is an area page. */
+  sub: string | null;
+  /** The real route, with `:id` for the one machine. */
+  realPath: string;
+  /** The breadcrumb the real page shows (empty when the real page shows none). */
+  trail: readonly NavCrumb[];
+}
+
+export interface DemoNav {
+  areas: readonly NavArea[];
+  places: Readonly<Record<NavScreen, NavPlace>>;
+  /** The signed-in user the header shows. */
+  user: { login: string; role: string };
+}
+
 export interface DemoData {
+  nav: DemoNav;
   summary: PoolSummary;
   machines: readonly Machine[];
   runners: readonly Runner[];
@@ -237,6 +290,24 @@ export const fmt = { duration, count, money, num, percent, gb };
 export const ui = {
   product: 'crsp',
   asOfLabel: 'Data as of',
+  /** The real header, menu and breadcrumb words (apps/controller-console Shell.tsx, packages/ui Shell.tsx). */
+  shell: {
+    product: 'CI Runners Shared Pool',
+    areas: 'Areas',
+    setupSections: 'Setup sections',
+    poolSections: 'Pool sections',
+    youAreHere: 'You are here',
+    menuHere: 'Menu',
+    menuClose: 'Close the menu',
+    commands: 'Commands',
+    paletteHint: 'Ctrl+K',
+    live: 'live updates',
+    notBuilt: 'not in the prototype',
+    machinesOnline: ['machine online', 'machines online'],
+    of: 'of',
+    placeSeparator: '>',
+    realPage: 'Real page',
+  },
   screens: {
     overview: 'Overview',
     machines: 'Machines',
@@ -470,6 +541,8 @@ export const ui = {
       'look and layout': 'Look and layout',
       free: 'Free',
     },
+    baseline: 'Plain baseline with the real menu',
+    placesTitle: 'The six screens and their real pages',
     bet: 'The bet',
     rangeLabel: 'Range',
     notFound: 'There is no such concept.',
@@ -1283,7 +1356,118 @@ const summary: PoolSummary = {
   savedCents: Math.round(minutesSaved * 0.8),
 };
 
+// ---------------------------------------------------------------------------------------------- navigation
+// Read from the real console: AREAS in apps/controller-console/src/shell/Shell.tsx, SETUP_TABS in
+// screens/setup/SetupLayout.tsx, POOL_TABS in screens/pool/PoolSection.tsx, the routes in src/App.tsx and
+// screens/jobs/routes.tsx. Labels and order are copied, never edited.
+
+const nav: DemoNav = {
+  areas: [
+    {
+      id: 'overview',
+      label: 'Overview',
+      path: '/',
+      end: true,
+      screen: 'overview',
+      sub: [],
+    },
+    {
+      id: 'setup',
+      label: 'Setup',
+      path: '/setup',
+      end: false,
+      screen: null,
+      sub: [
+        { id: 'summary', label: 'Summary', path: '/setup/summary', screen: null },
+        {
+          id: 'machines',
+          label: 'Machines',
+          path: '/setup/machines',
+          screen: 'machines',
+        },
+        { id: 'runners', label: 'Runners', path: '/setup/runners', screen: null },
+        { id: 'images', label: 'Images and caches', path: '/setup/images', screen: null },
+        { id: 'size', label: 'Size and backends', path: '/setup/size', screen: null },
+        { id: 'pool', label: 'Pool setup', path: '/setup/pool', screen: 'repositories' },
+      ],
+    },
+    {
+      id: 'pool',
+      label: 'Pool',
+      path: '/pool',
+      end: false,
+      screen: null,
+      sub: [
+        { id: 'overview', label: 'Overview', path: '/pool', screen: null },
+        { id: 'live', label: 'Live', path: '/pool/live', screen: null },
+        { id: 'queue', label: 'Queue Analysis', path: '/pool/queue', screen: null },
+        { id: 'jobs', label: 'Jobs', path: '/pool/jobs', screen: 'jobs' },
+        { id: 'machines', label: 'Machines', path: '/pool/machines', screen: null },
+      ],
+    },
+    { id: 'doctor', label: 'Doctor', path: '/doctor', end: false, screen: null, sub: [] },
+    {
+      id: 'analytics',
+      label: 'Analytics',
+      path: '/analytics',
+      end: false,
+      screen: null,
+      sub: [],
+    },
+    {
+      id: 'settings',
+      label: 'Settings',
+      path: '/settings',
+      end: false,
+      screen: null,
+      sub: [],
+    },
+    { id: 'help', label: 'Help', path: '/help', end: false, screen: null, sub: [] },
+  ],
+  places: {
+    overview: { area: 'overview', sub: null, realPath: '/', trail: [] },
+    machines: { area: 'setup', sub: 'machines', realPath: '/setup/machines', trail: [] },
+    machine: {
+      area: 'setup',
+      sub: 'machines',
+      realPath: '/setup/machines/:id',
+      trail: [
+        { label: 'Machines', path: '/setup/machines' },
+        { label: machineDetail.machine.name, path: null },
+      ],
+    },
+    jobs: { area: 'pool', sub: 'jobs', realPath: '/pool/jobs', trail: [] },
+    repositories: { area: 'setup', sub: 'pool', realPath: '/setup/pool', trail: [] },
+    'add-machine': {
+      area: 'setup',
+      sub: 'machines',
+      realPath: '/setup/machines/add',
+      trail: [
+        { label: 'Machines', path: '/setup/machines' },
+        { label: 'Add a machine', path: null },
+      ],
+    },
+  },
+  user: { login: 'demo-admin', role: 'admin' },
+};
+
+/** The pool status words of the header, as the real console writes them: `4 of 5 machines online`. */
+export function poolStatusWords(sum: PoolSummary): string {
+  const w = ui.shell.machinesOnline;
+  return `${sum.machinesOnline} ${ui.shell.of} ${sum.machinesTotal} ${sum.machinesTotal === 1 ? w[0] : w[1]}`;
+}
+
+/** The real place of a screen as words: `Pool > Jobs`, `Setup > Machines > <machine name>`. */
+export function placeWords(n: DemoNav, screen: NavScreen): string {
+  const place = n.places[screen];
+  const area = n.areas.find((a) => a.id === place.area);
+  const sub = area?.sub.find((x) => x.id === place.sub);
+  const parts = [area?.label, sub?.label, ...place.trail.slice(1).map((c) => c.label)];
+  return parts.filter((x): x is string => !!x).join(` ${ui.shell.placeSeparator} `);
+}
+
 export const data: DemoData = {
+  nav,
   summary,
   machines,
   runners,

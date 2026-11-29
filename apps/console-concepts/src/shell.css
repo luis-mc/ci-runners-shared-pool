@@ -134,3 +134,44 @@
     border-radius: 0;
   }
 }
+
+/* The real place of each screen: gallery list and the review bar line. */
+.shell-places {
+  max-width: 60rem;
+  margin: 0 auto 1rem;
+}
+
+.shell-places h2 {
+  font-size: 1.125rem;
+  margin-bottom: 0.5rem;
+}
+
+.shell-places ul {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.shell-places li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.shell-places__name {
+  min-width: 7rem;
+  font-weight: 700;
+}
+
+.shell-places code,
+.shell-bar__place code {
+  color: var(--ds-color-text-muted);
+}
+
+.shell-bar__place {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  overflow-wrap: anywhere;
+}

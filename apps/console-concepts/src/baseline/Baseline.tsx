@@ -1,11 +1,11 @@
 // The plain baseline every slot starts with: real tables, real links, real headings, no design. A concept agent
 // replaces its own cNN/index.tsx and never edits this file. All words come from ConceptProps (data.ts).
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import './baseline.css';
 import { fmt } from '../data.ts';
 import type { Job, Machine, Ui, WizardState } from '../data.ts';
-import type { ConceptProps, ScreenId } from '../screens.ts';
+import type { ConceptProps, NavAreaItem, NavSubItem, ScreenId } from '../screens.ts';
 
 type P = Pick<ConceptProps, 'data' | 'ui' | 'href' | 'wizardHref' | 'wizardState'>;
 
@@ -439,9 +439,29 @@ function AddMachine({ data, ui, wizardState, wizardHref }: P) {
   );
 }
 
-/** The plain baseline: a screen list, one heading, then the screen. */
+/** One menu entry: a link when the prototype has the page, an inert item (aria-disabled) when it does not. */
+function NavEntry({ item }: { item: NavAreaItem | NavSubItem }) {
+  if (item.href === null)
+    return (
+      <span className="cn-bl-nav__item" aria-disabled="true">
+        {item.label}
+      </span>
+    );
+  return (
+    <Link
+      className="cn-bl-nav__item"
+      to={item.href}
+      aria-current={item.current ? 'page' : undefined}
+    >
+      {item.label}
+    </Link>
+  );
+}
+
+/** The plain baseline in the real shell: header, top menu of seven areas, sub-page row, then the page. */
 export function Baseline(props: ConceptProps) {
-  const { data, ui, screen, href, wizardHref, wizardState, screens } = props;
+  const { data, ui, screen, href, wizardHref, wizardState, nav } = props;
+  const [open, setOpen] = useState(false);
   const p: P = { data, ui, href, wizardHref, wizardState };
   const body: Record<ScreenId, ReactElement> = {
     overview: <Overview {...p} />,
@@ -451,22 +471,80 @@ export function Baseline(props: ConceptProps) {
     repositories: <Repositories {...p} />,
     'add-machine': <AddMachine {...p} />,
   };
+  const sh = ui.shell;
+  const h = nav.header;
   return (
     <div className="cn-bl">
-      <header>
-        <nav aria-label={ui.product}>
-          <ul className="cn-bl-inline">
-            {screens.map((s) => (
-              <li key={s.id}>
-                <Link to={href(s.id)} aria-current={s.id === screen ? 'page' : undefined}>
-                  {ui.screens[s.id]}
-                </Link>
+      <header className="cn-bl-header">
+        <span className="cn-bl-header__product">{h.product}</span>
+        <span className="cn-bl-header__state">
+          <span>{h.status}</span>
+          <span>{h.live}</span>
+        </span>
+        <span className="cn-bl-header__user">
+          <button type="button">
+            {sh.commands} <kbd>{sh.paletteHint}</kbd>
+          </button>{' '}
+          <button type="button">{h.login}</button>
+        </span>
+      </header>
+      <div className="cn-bl-menu">
+        <button
+          type="button"
+          className="cn-bl-menu__toggle"
+          aria-expanded={open}
+          aria-controls="bl-areas"
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? sh.menuClose : `${sh.menuHere}: ${nav.area.label}`}
+        </button>
+        <nav
+          id="bl-areas"
+          className="cn-bl-nav"
+          aria-label={sh.areas}
+          data-open={open ? 'true' : 'false'}
+        >
+          <ul className="cn-bl-nav__list">
+            {nav.areas.map((a) => (
+              <li key={a.id}>
+                <NavEntry item={a} />
               </li>
             ))}
           </ul>
         </nav>
-      </header>
+        {nav.sub.length > 0 ? (
+          <nav
+            className="cn-bl-nav cn-bl-nav--sub"
+            aria-label={nav.area.id === 'pool' ? sh.poolSections : sh.setupSections}
+          >
+            <ul className="cn-bl-nav__list">
+              {nav.sub.map((x) => (
+                <li key={x.id}>
+                  <NavEntry item={x} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+      </div>
       <main id="screen" tabIndex={-1}>
+        {nav.trail.length > 0 ? (
+          <nav aria-label={sh.youAreHere}>
+            <ol className="cn-bl-inline">
+              {nav.trail.map((c, i) => (
+                <li key={`${c.label}-${i}`}>
+                  {c.href ? (
+                    <Link to={c.href}>{c.label}</Link>
+                  ) : (
+                    <span aria-current={i === nav.trail.length - 1 ? 'page' : undefined}>
+                      {c.label}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        ) : null}
         <h1>{ui.headings[screen]}</h1>
         {body[screen]}
       </main>

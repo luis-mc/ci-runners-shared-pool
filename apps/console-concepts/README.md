@@ -16,12 +16,27 @@ pnpm --filter console-concepts build      # tsc, the no-copy lint, then vite bui
 - A fixed review bar (bottom centre) holds previous and next concept (same screen), the six screens, the gallery and a Dark / Light switch. Keys: `[` and `]` change concept, `g` gallery, `1` to `6` screens, `m` dark or light.
 - The theme is Terminal Dracula, dark by default, with its own light mode. The tokens come from `@crsp/ui` (`ui.css`, `applyThemeChoice`); the choice survives a reload.
 
+## The real menu
+
+The shell shows the real console navigation, read from `apps/controller-console` (`Shell.tsx`, `SetupLayout.tsx`, `PoolSection.tsx`, `App.tsx`) and held as data in `src/data.ts` (`nav`). A concept gets it as `ConceptProps.nav`: seven areas (Overview, Setup, Pool, Doctor, Analytics, Settings, Help), the sub-pages of the current area, the real breadcrumb, the header words. Pages the prototype lacks are shown inert (`href: null`, `aria-disabled`).
+
+| Screen         | Real page                                              |
+| -------------- | ------------------------------------------------------ |
+| `overview`     | Overview `/`                                           |
+| `machines`     | Setup > Machines `/setup/machines`                     |
+| `machine`      | Setup > Machines > one machine `/setup/machines/:id`   |
+| `jobs`         | Pool > Jobs `/pool/jobs`                               |
+| `repositories` | Setup > Pool setup `/setup/pool`                       |
+| `add-machine`  | Setup > Machines > Add a machine `/setup/machines/add` |
+
+Concepts 1 to 8 keep it as a top menu with the sub-page row under it; 9 and 10 may present it their own way but show the same names (CONCEPT-BRIEF.md). The gallery and the review bar show each screen's real place and path. `/baseline/<screen>` is the plain shell.
+
 ## Files
 
 | File                                      | Holds                                                                                            |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `src/data.ts`                             | The one typed data and words layer: the demo pool, `ui` words, `fmt` helpers, all types.         |
-| `src/screens.ts`                          | `SCREEN_IDS`, `SCREENS`, `ScreenId`, `ConceptProps`.                                             |
+| `src/screens.ts`                          | `SCREEN_IDS`, `SCREENS`, `ScreenId`, `ConceptProps` (with `nav`), `buildNav`.                    |
 | `src/concepts/registry.ts`                | Ten slots `c01` to `c10`: `{ id, num, name, bet, range, load }`.                                 |
 | `src/concepts/cNN/index.tsx`, `style.css` | One concept. Today a stub over the shared plain baseline.                                        |
 | `src/baseline/`                           | The plain baseline every stub shows. A concept never edits it.                                   |

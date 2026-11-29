@@ -15,11 +15,18 @@ import {
 import '@crsp/ui/ui.css';
 import './kit/kit.css';
 import './shell.css';
-import { data, ui } from './data.ts';
+import { data, placeWords, ui } from './data.ts';
 import type { WizardStateId } from './data.ts';
+import { Baseline } from './baseline/Baseline.tsx';
 import { CONCEPTS, conceptComponent } from './concepts/registry.ts';
 import { ThemeSwitch, useMode } from './kit/theme.tsx';
-import { SCREENS, isScreenId, type ConceptProps, type ScreenId } from './screens.ts';
+import {
+  SCREENS,
+  buildNav,
+  isScreenId,
+  type ConceptProps,
+  type ScreenId,
+} from './screens.ts';
 
 const WIZARD_STATES = Object.keys(data.wizard.states) as WizardStateId[];
 
@@ -78,8 +85,24 @@ function Gallery() {
         <p>{ui.review.lead}</p>
         <p className="shell-gallery__how">{ui.review.keys}</p>
         <ThemeSwitch />
+        <p>
+          <Link to="/baseline/overview">{ui.review.baseline}</Link>
+        </p>
       </header>
       <main id="main" tabIndex={-1}>
+        <section className="shell-places" aria-labelledby="places-h">
+          <h2 id="places-h">{ui.review.placesTitle}</h2>
+          <ul>
+            {SCREENS.map((s) => (
+              <li key={s.id}>
+                <kbd>{s.key}</kbd>
+                <span className="shell-places__name">{ui.screens[s.id]}</span>
+                <span>{placeWords(data.nav, s.id)}</span>
+                <code>{data.nav.places[s.id].realPath}</code>
+              </li>
+            ))}
+          </ul>
+        </section>
         <ol className="shell-gallery__list">
           {CONCEPTS.map((c) => (
             <li key={c.id} className="shell-card">
@@ -134,7 +157,9 @@ function ConceptPage() {
   const asked = search.get('state');
   const wizardState: WizardStateId =
     WIZARD_STATES.find((s) => s === asked) ?? 'first-run';
+  const nav = buildNav(data, ui, screenId, href);
   const props: ConceptProps = {
+    nav,
     data,
     ui,
     screen: screenId,
@@ -168,6 +193,9 @@ function ConceptPage() {
           <kbd>[</kbd>
         </Link>
         <span className="shell-bar__now">{concept.name}</span>
+        <span className="shell-bar__place" title={ui.shell.realPage}>
+          {nav.place.words} <code>{nav.place.realPath}</code>
+        </span>
         <Link
           to={conceptPath(next.num, screenId)}
           className="shell-bar__link"
@@ -183,7 +211,7 @@ function ConceptPage() {
                 className="shell-bar__link"
                 aria-current={s.id === screenId ? 'page' : undefined}
                 aria-label={ui.screens[s.id]}
-                title={ui.screens[s.id]}
+                title={`${ui.screens[s.id]}: ${placeWords(data.nav, s.id)}`}
               >
                 <kbd>{s.key}</kbd>
               </Link>
@@ -199,11 +227,43 @@ function ConceptPage() {
   );
 }
 
+/** The plain baseline in the real shell, at `/baseline/<screen>`: the reference for the real menu. */
+function BaselinePage() {
+  const { screen } = useParams();
+  const [search] = useSearchParams();
+  const { mode } = useMode();
+  const screenId: ScreenId = isScreenId(screen) ? screen : 'overview';
+  const href = (s: ScreenId) => `/baseline/${s}`;
+  const asked = search.get('state');
+  const wizardState: WizardStateId =
+    WIZARD_STATES.find((s) => s === asked) ?? 'first-run';
+  useEffect(() => {
+    document.title = `${ui.review.baseline} / ${ui.screens[screenId]}`;
+  }, [screenId]);
+  return (
+    <div className="cn-root" data-concept="baseline" data-screen={screenId}>
+      <Baseline
+        nav={buildNav(data, ui, screenId, href)}
+        data={data}
+        ui={ui}
+        screen={screenId}
+        screens={SCREENS}
+        go={() => undefined}
+        href={href}
+        wizardState={wizardState}
+        wizardHref={(state) => `${href('add-machine')}?state=${state}`}
+        mode={mode}
+      />
+    </div>
+  );
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Gallery />} />
+        <Route path="/baseline/:screen" element={<BaselinePage />} />
         <Route path="/c/:num/:screen" element={<ConceptPage />} />
         <Route path="/c/:num" element={<ConceptPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
