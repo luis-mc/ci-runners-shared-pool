@@ -49,7 +49,7 @@ const jsonLd = (page: PageMeta): string =>
     name: 'CI Runners Shared Pool',
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'Windows, macOS, Linux',
-    license: 'https://opensource.org/license/mit',
+    license: 'https://www.apache.org/licenses/LICENSE-2.0',
     url: canonical(page.path),
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   }).replace(/</g, '\\u003c');

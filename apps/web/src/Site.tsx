@@ -20,7 +20,7 @@ export function Site({ children }: { children: ReactNode }) {
       menu={<TopMenu items={MENU} label="Site" />}
       footer={
         <Text tone="muted">
-          CI Runners Shared Pool is open source under the MIT licence. Read the{' '}
+          CI Runners Shared Pool is open source under the Apache 2.0 licence. Read the{' '}
           <TextLink to={DOCS_URL}>docs</TextLink> or see the{' '}
           <TextLink to={REPO_URL}>repository</TextLink>.
         </Text>
