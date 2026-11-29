@@ -196,6 +196,9 @@ body {
   display: none;
 }
 .ds-kbd {
+  /* A key cap is a box on the line, not a run of text: its padding counts in the line, so it never runs past the
+     box that holds it (CRSP432: it made the shortcut list of the ? overlay scroll by 3 px). */
+  display: inline-block;
   font-family: var(--ds-font-mono);
   font-size: var(--ds-size-1);
   padding: var(--ds-space-1);
