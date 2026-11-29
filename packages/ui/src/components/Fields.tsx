@@ -171,6 +171,19 @@ function Swatches({ theme }: { theme: string }) {
   );
 }
 
+/** UX-100 (component 13, Short row): 2 to 4 answers, each named in one or two words with nothing else on the row
+ * (no detail, description, preview, swatch, extra or disabled reason), sit side by side in one wrapping row.
+ * Picked from the data, never by a page. */
+export function isShortChoiceRow(choices: readonly Choice[]): boolean {
+  if (choices.length < 2 || choices.length > 4) return false;
+  return choices.every((c) => {
+    if (c.detail || c.description || c.preview || c.swatch || c.extra || c.disabledReason)
+      return false;
+    const words = c.label.trim().split(/\s+/).filter(Boolean);
+    return words.length >= 1 && words.length <= 2;
+  });
+}
+
 /** A one-choice list (component 13): rows for up to 6 answers, a drop-down for 7 or more (UX-22); cards with a preview stay rows at any count (UX-60). */
 export function ChoiceField(
   props: FieldShellProps & {
@@ -210,6 +223,7 @@ export function ChoiceField(
       <fieldset
         className="ds-choice"
         data-cards={props.choices.some((c) => c.preview) || undefined}
+        data-short={isShortChoiceRow(props.choices) || undefined}
         aria-describedby={props.help ? helpId : undefined}
       >
         <legend className="ds-field__label">

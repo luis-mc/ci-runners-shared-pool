@@ -86,6 +86,9 @@ type Updater struct {
 	// the manifest's default package.
 	Target   string
 	Failures int
+	// Refusal is the reason code of the last refusal and Why the engine's words for it; both are
+	// empty after an install begins (CRSP421).
+	Refusal, Why string
 
 	Env  Env
 	Sink Sink
@@ -316,7 +319,11 @@ func (u *Updater) doCheck() {
 	u.decide()
 }
 
-func (u *Updater) refuse(reason string) {
+func (u *Updater) refuse(reason string) { u.refuseWhy(reason, "") }
+
+// refuseWhy is refuse with the engine's words for the cause; Why keeps them for the status.
+func (u *Updater) refuseWhy(reason, why string) {
+	u.Refusal, u.Why = reason, why
 	u.go_("refused")
 	u.result("refused")
 	u.row("refused", "refused", "updater", reason, false)
@@ -378,6 +385,7 @@ func (u *Updater) Install(actor string, remote, click bool) {
 func (u *Updater) download(actor string, remote bool) {
 	m := u.Offered
 	u.go_("downloading")
+	u.Refusal, u.Why = "", ""
 	sum, err := u.Env.Package(*m)
 	if err != nil {
 		reason := "download_failed"
@@ -398,6 +406,13 @@ func (u *Updater) download(actor string, remote bool) {
 	if !done {
 		u.pendingActor, u.pendingRemote = actor, remote
 		return // the helper restarts the service; Resume reports the outcome
+	}
+	var r interface{ Refusal() string }
+	if err != nil && errors.As(err, &r) {
+		// The install never began (busy, no update, lock taken, drain refused): nothing ran,
+		// so it is a refusal and never a rollback or a counted failure (CRSP421).
+		u.refuseWhy(r.Refusal(), err.Error())
+		return
 	}
 	u.finish(actor, remote, err == nil)
 }

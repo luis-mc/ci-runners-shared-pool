@@ -17,7 +17,9 @@ const StageFile = "stage.json"
 
 // Stage names. They are the update states plus StageDone.
 const (
-	StageDownloading    = "downloading"
+	StageDownloading = "downloading"
+	// StageVerifying: the download is whole; its checksum, provenance and manifest are checked.
+	StageVerifying      = "verifying"
 	StageWaitingForJobs = "waiting_for_jobs"
 	StageInstalling     = "installing"
 	// StageWaitingInstaller: another installer holds Windows Installer; the update starts when it ends (TRAY11).
@@ -49,6 +51,12 @@ type Stage struct {
 	AttemptKind    string    `json:"attempt_kind,omitempty"`
 	AttemptStarted time.Time `json:"attempt_started,omitempty"`
 	At             time.Time `json:"at"`
+	// BytesDone and BytesTotal are the download so far (downloading only; BytesTotal 0 = size unknown).
+	BytesDone  int64 `json:"bytes_done,omitempty"`
+	BytesTotal int64 `json:"bytes_total,omitempty"`
+	// Began says when each stage of this attempt began, by stage name, so a page can show how long
+	// every step took (CRSP423). WriteStage keeps it across writes, and across the restart.
+	Began map[string]time.Time `json:"began,omitempty"`
 }
 
 // Who started an update (Stage.StartedBy).
@@ -77,7 +85,26 @@ func WriteStage(dir string, s Stage) error {
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return err
 	}
+	s.Began = mergeBegan(dir, s)
 	return writeJSON(filepath.Join(dir, StageFile), s)
+}
+
+// mergeBegan carries the start times of the stages of the same attempt and adds this stage's
+// own, the first time it is written. A new attempt starts a new record.
+func mergeBegan(dir string, s Stage) map[string]time.Time {
+	out := map[string]time.Time{}
+	if prev, ok := ReadStage(dir); ok && (s.Attempt == "" || prev.Attempt == s.Attempt) {
+		for k, v := range prev.Began {
+			out[k] = v
+		}
+	}
+	for k, v := range s.Began {
+		out[k] = v
+	}
+	if _, ok := out[s.Name]; !ok && !s.At.IsZero() && s.Name != StageDone && s.Name != StageFailed {
+		out[s.Name] = s.At
+	}
+	return out
 }
 
 // ReadStage reads the stage; ok is false when there is none.

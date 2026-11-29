@@ -534,7 +534,16 @@ func runSession(ctx context.Context, cfg Config, key, id, pin string) error {
 			return classify(err)
 		}
 		lastRecv.set()
-		if rerr := l.handle(ctx, msg); rerr != nil {
+		got := time.Now()
+		if hb := msg.GetHeartbeat(); hb != nil && cfg.Health != nil {
+			cfg.Health.Beats().Replied(hb.GetSentAtUnixMs(), hb.GetEchoUnixMs(), got)
+			continue
+		}
+		rerr := l.handle(ctx, msg)
+		if cfg.Health != nil {
+			cfg.Health.Beats().Busy(got, time.Now())
+		}
+		if rerr != nil {
 			return rerr
 		}
 	}
@@ -602,10 +611,11 @@ func (l *link) sendLoop(ctx context.Context, cancel context.CancelFunc, lastRecv
 				cancel()
 				return
 			}
+			sentMs := time.Now().UnixMilli()
 			if cfg.Health != nil {
-				cfg.Health.Beats().Sent()
+				cfg.Health.Beats().Sent(sentMs)
 			}
-			if fail(l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_Heartbeat{Heartbeat: &agentv1.Heartbeat{SentAtUnixMs: time.Now().UnixMilli()}}})) {
+			if fail(l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_Heartbeat{Heartbeat: &agentv1.Heartbeat{SentAtUnixMs: sentMs}}})) {
 				return
 			}
 		case <-ld.C:
@@ -672,9 +682,7 @@ func (l *link) handle(ctx context.Context, msg *agentv1.SessionResponse) error {
 	cfg := l.cfg
 	switch m := msg.GetMessage().(type) {
 	case *agentv1.SessionResponse_Heartbeat:
-		if cfg.Health != nil {
-			cfg.Health.Beats().Replied(m.Heartbeat.GetSentAtUnixMs())
-		}
+		// read in the receive loop, which stamps the arrival
 	case *agentv1.SessionResponse_Settings:
 		applySettings(cfg, m.Settings)
 		l.kickPolicy()

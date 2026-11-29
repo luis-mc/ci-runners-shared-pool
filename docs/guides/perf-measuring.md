@@ -28,7 +28,7 @@ The seeded GitHub App has no key, so the controller does no GitHub work and the 
 node scripts/perf/measure-console.mjs --base http://127.0.0.1:18090 --cookie "$(cat /tmp/cookie.txt)" --opens 5 --json out.json
 ```
 
-For each route of `apps/controller-console/src/App.tsx` the script opens the page `--opens` times in headless Chromium. Open 1 is cold, open 2 is the warm number, and the warm opens feed the call table. "Data shown" is the first moment the main region has content, no "Loading" text is left and no API call is in flight (the live stream is left out). A call is listed as slow when its p95 is over 200 ms or its body over 50 KB on the wire.
+The line of a route also gives "api first" and "api last": when its first and its last API call started, in ms after the navigation began (CRSP416). For each route of `apps/controller-console/src/App.tsx` the script opens the page `--opens` times in headless Chromium. Open 1 is cold, open 2 is the warm number, and the warm opens feed the call table. "Data shown" is the first moment the main region has content, no "Loading" text is left and no API call is in flight (the live stream is left out). A call is listed as slow when its p95 is over 200 ms or its body over 50 KB on the wire.
 
 ## 4. Go benchmarks
 

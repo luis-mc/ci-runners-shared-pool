@@ -3,6 +3,7 @@
 // for the whole tab. A section that is not saving (Add channel, Choose an address, Back up now) keeps a normal
 // button inside its own section.
 import { EditBar, Stack } from '@crsp/ui';
+import type { TabSaveMode } from './sections';
 import {
   createContext,
   useCallback,
@@ -24,6 +25,9 @@ export interface TabPart {
   blocked?: string | undefined;
 }
 
+/** How the current Settings tab saves; the layout provides it from `TAB_SAVES`, so the bar never waits on a render. */
+export const TabSaveContext = createContext<TabSaveMode>('form');
+
 type Register = (id: string, part: TabPart | null) => void;
 const Registry = createContext<Register | undefined>(undefined);
 
@@ -37,6 +41,7 @@ export function useTabPart(id: string, part: TabPart): void {
 }
 
 export function TabForm({ children }: { children: ReactNode }) {
+  const mode = useContext(TabSaveContext);
   const parts = useRef(new Map<string, TabPart>());
   const [, bump] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -72,14 +77,16 @@ export function TabForm({ children }: { children: ReactNode }) {
       >
         <Stack gap="section">
           {children}
-          <EditBar
-            changes={total}
-            onSave={() => void saveAll()}
-            onCancel={() => parts.current.forEach((p) => p.reset())}
-            busy={busy}
-            blocked={Boolean(blocked)}
-            why={blocked}
-          />
+          {mode === 'form' && (
+            <EditBar
+              changes={total}
+              onSave={() => void saveAll()}
+              onCancel={() => parts.current.forEach((p) => p.reset())}
+              busy={busy}
+              blocked={Boolean(blocked)}
+              why={blocked}
+            />
+          )}
         </Stack>
       </form>
     </Registry.Provider>

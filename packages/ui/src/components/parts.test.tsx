@@ -10,7 +10,7 @@ import { Empty, Failed } from './State';
 import { Status } from './Status';
 import { Table } from './Table';
 import { ThemePreview } from './ThemePreview';
-import { DEFAULT_THEME_ID, THEMES } from '../themes';
+import { DEFAULT_PALETTE_ID, DEFAULT_THEME_ID, THEMES } from '../themes';
 
 afterEach(cleanup);
 const css = readFileSync(join(import.meta.dirname, '..', 'components.css'), 'utf8');
@@ -204,8 +204,9 @@ describe('ThemePreview and the default theme (LOOK D11)', () => {
     const b = css.slice(css.indexOf('.ds-theme-preview {'));
     expect(b).not.toMatch(/#[0-9a-f]{3,6}\b/i);
   });
-  it('new installs are Phosphor', () => {
-    expect(DEFAULT_THEME_ID).toBe('phosphor');
+  it('new installs are Terminal Dracula', () => {
+    expect(DEFAULT_THEME_ID).toBe('terminal');
+    expect(DEFAULT_PALETTE_ID).toBe('dracula');
   });
 });
 

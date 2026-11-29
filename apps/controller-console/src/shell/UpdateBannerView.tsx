@@ -31,6 +31,7 @@ export default function UpdateBannerView(p: {
               current: d.current,
               available: d.available ?? undefined,
               failure: cardFailure(d),
+              refusal: d.refusal,
             })
           : p.error
       }

@@ -77,6 +77,9 @@ func windowsUpdates(env Env, timeout time.Duration) *agentv1.UpdateHealth {
 	return parseWindowsUpdates(out, env.Now())
 }
 
+// parseWindowsUpdates reads the answer of winUpdateScript. PendingFileRenameOperations
+// (pfro) is read but does not make a restart pending: installers, drivers and
+// anti-virus leave it set on a PC that nobody needs to restart (CRSP420).
 func parseWindowsUpdates(out string, now time.Time) *agentv1.UpdateHealth {
 	var v struct {
 		RR, CBS, PFRO bool
@@ -91,7 +94,7 @@ func parseWindowsUpdates(out string, now time.Time) *agentv1.UpdateHealth {
 	for _, r := range []struct {
 		on   bool
 		text string
-	}{{v.RR, "Windows Update asks for a restart (RebootRequired)"}, {v.CBS, "a component update waits for a restart (RebootPending)"}, {v.PFRO, "files wait to be renamed at the next start (PendingFileRenameOperations)"}} {
+	}{{v.RR, "Windows Update asks for a restart (RebootRequired)"}, {v.CBS, "a component update waits for a restart (RebootPending)"}} {
 		if r.on {
 			u.RestartPending = true
 			u.RestartReasons = append(u.RestartReasons, r.text)

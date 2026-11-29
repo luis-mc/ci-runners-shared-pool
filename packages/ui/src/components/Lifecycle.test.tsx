@@ -528,3 +528,26 @@ describe('ReleaseNotes', () => {
     expect(screen.queryByText('Live progress.')).toBeNull();
   });
 });
+
+describe('refused updates (CRSP421)', () => {
+  const line = (refusal?: string) =>
+    updateStateLine({
+      state: 'refused',
+      current: '1.4.0',
+      available: '1.5.0',
+      failure: null,
+      refusal,
+    });
+  it('says an update that did not start is not a failure and what to do', () => {
+    for (const r of ['busy', 'no_update', 'locked', 'drain_refused', 'no_drain']) {
+      expect(line(r)).toMatch(/^The update did not start\./);
+      expect(line(r)).not.toMatch(/failed|signature/);
+    }
+    expect(line('busy')).toMatch(/cancel it/);
+    expect(line('no_update')).toMatch(/Version 1\.4\.0 is already the newest/);
+  });
+  it('keeps the signature words for any other refusal', () => {
+    expect(line('signature')).toMatch(/signature check/);
+    expect(line(undefined)).toMatch(/signature check/);
+  });
+});
