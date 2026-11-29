@@ -16,8 +16,7 @@ import (
 // ---- CRSP421: a refusal before the install is a refusal, never a rollback
 
 type refusingEnv struct {
-	err    error
-	handed bool
+	err error
 }
 
 func (e *refusingEnv) Get(string) ([]byte, error)                 { return nil, errors.New("unused") }
