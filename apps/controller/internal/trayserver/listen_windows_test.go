@@ -49,6 +49,9 @@ func TestPipeAccessIsServiceAdminsAndInteractiveUser(t *testing.T) {
 			t.Errorf("%s has no access; DACL: %v", want, granted)
 		}
 	}
+	if m := granted["S-1-5-4"]; m&0x4 != 0 { // FILE_CREATE_PIPE_INSTANCE
+		t.Errorf("the interactive user may create a pipe instance: mask %#x", uint32(m))
+	}
 	if len(granted) != 3 {
 		t.Errorf("only the service, administrators and the interactive user may have access; DACL: %v", granted)
 	}

@@ -17,11 +17,11 @@ import (
 )
 
 // The pipe's access: the service (SYSTEM) and administrators in full, and the
-// interactive user (S-1-5-4, the person at the desktop) may read and write. A
+// interactive user (S-1-5-4, the person at the desktop) may read and write but not create another pipe instance. A
 // service account or a batch logon, such as an account that runs jobs, is not
 // interactive and has no access. Remote clients are refused by
 // PIPE_REJECT_REMOTE_CLIENTS (tray R6.8, R5.9).
-const pipeSDDL = "D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)"
+const pipeSDDL = "D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x12019b;;;IU)"
 
 // DefaultPath is unused on Windows: the pipe name is fixed.
 func DefaultPath() string { return "" }
