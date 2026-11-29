@@ -30,10 +30,10 @@ pnpm --filter console-concepts build      # tsc, the no-copy lint, then vite bui
 
 ## Rules for a concept
 
-1. Replace only your own `src/concepts/cNN/index.tsx` and `style.css` (more files inside your folder are fine). Edit nothing else, not even the registry name and bet: ask the owner of the registry to fill them.
+1. Replace only your own `src/concepts/cNN/index.tsx` and `style.css` (more files inside your folder are fine). Edit nothing else, not even the registry.
 2. Render all six screens from `ConceptProps`: `overview`, `machines`, `machine`, `jobs`, `repositories`, `add-machine`, with real headings, tables and links. Show every wizard state from `wizardState`.
 3. Words come only from `src/data.ts` (`ui`, and the data itself). The no-copy scan fails on any other visible word.
-4. Dark and light both work. Take every colour from the `--ds-*` tokens; do not copy token values.
+4. Dark and light both work. Start from the `--ds-*` tokens. A concept whose idea is its palette or its surface steps may define its own `--cNN-*` variables in its `style.css`, for dark and for light, under its root class.
 5. Text and controls reach AA contrast in both modes.
 6. Everything is reachable by keyboard with a visible focus ring.
 7. No sideways scroll of the page at 360, 393 and 1300 px.
