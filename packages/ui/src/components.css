@@ -1447,6 +1447,22 @@ legend > .ds-field__changed {
 .ds-choice__row[data-disabled] {
   color: var(--ds-color-text-muted);
 }
+/* UX-100 (component 13, Short row): 2 to 4 one- or two-word answers sit side by side in one row that wraps
+   between answers, never inside one, at every width (data-short is set by ChoiceField from the data). */
+.ds-choice[data-short] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ds-space-6);
+  row-gap: var(--ds-space-1);
+}
+.ds-choice[data-short] > :not(.ds-choice__row) {
+  flex-basis: 100%;
+}
+.ds-choice[data-short] > .ds-choice__row {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 .ds-swatches {
   display: flex;
   gap: var(--ds-space-1);

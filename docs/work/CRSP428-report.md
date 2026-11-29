@@ -6,3 +6,6 @@ Status: IN PROGRESS
 
 ## Steps
 1. 11:21 UTC: branch CRSP428-ux100-short-row created from origin/main; this report written and pushed.
+2. Setup per agent-common.md (Node 24, gitleaks 8.30.1 sha256 OK, golangci-lint, dev-standards 7f582c8, hooks on). Note: agent-common says branch from CRSP383-integration; this brief says origin/main and a PR to main, so the brief wins.
+3. Built: `isShortChoiceRow` + `data-short` on `.ds-choice` in packages/ui Fields.tsx (picked from data: 2-4 answers, 1-2 words, no detail/description/preview/swatch/extra/disabled reason); components.css wrapping flex row, nowrap inside an answer. Guard: dom-layout.ts rule 13 `choice-row` (runs on every route at 360/393/1300 via ux-routes.spec). Tests: ux100-short-row.test.tsx, dom-layout-judge.test.ts: 15/15 pass.
+   Decision: a list whose answers carry a disabled reason (viewer role, macOS CPU cap) keeps rows, since the reason is a line beside each answer (UX-100 "no description").
