@@ -354,6 +354,7 @@ These tokens take a different value at each width. The gutter is the space at th
 | `--ds-control-height`       | `44px` | a button, a field and a select. Never below `--ds-target-min`                                                                                                                                                                     |
 | `--ds-control-height-large` | `52px` | the one primary action on a small screen                                                                                                                                                                                          |
 | `--ds-row-action-width`     | `8rem` | the width of the row-action column of a table (UX-72); the label never wraps                                                                                                                                                      |
+| `--ds-row-action-width-wide` | `13rem` | the width of the row-action column of a table whose rows have different, longer words (Runners: Register again, Delete registration); the table asks for it with `action.wide` (UX-72) |
 | `--ds-cell-grow-min`        | `6rem` | the narrowest a grow column of a one-line table gets before the table drops a column into the detail; a grow column takes the width its values need from the rest and wraps; the weight (`--ds-grow`) scales this minimum (UX-72) |
 
 ## Border widths

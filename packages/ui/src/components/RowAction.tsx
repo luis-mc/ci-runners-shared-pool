@@ -39,7 +39,10 @@ export function RowPressAction({
   name,
 }: {
   press: {
+    label?: string | undefined;
     onPress: () => void;
+    busy?: boolean | undefined;
+    busyLabel?: string | undefined;
     kind?: 'default' | 'danger' | undefined;
     disabled?: boolean | undefined;
     reason?: string | undefined;
@@ -53,11 +56,13 @@ export function RowPressAction({
     <Button
       kind={press.kind ?? 'default'}
       onPress={press.onPress}
+      busy={press.busy}
+      busyLabel={press.busyLabel}
       disabled={press.disabled}
       reason={press.reason}
-      title={`${label}: ${name}`}
+      title={`${press.label ?? label}: ${name}`}
     >
-      {label}
+      {press.label ?? label}
     </Button>
   );
 }
