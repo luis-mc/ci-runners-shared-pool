@@ -40,7 +40,11 @@ function start(): void {
 }
 
 /** The mode of the page and a way to change it. Every switch on a page shares it. */
-export function useMode(): { mode: Mode; setMode: (m: Mode) => void; toggle: () => void } {
+export function useMode(): {
+  mode: Mode;
+  setMode: (m: Mode) => void;
+  toggle: () => void;
+} {
   start();
   const [, tick] = useState(0);
   useEffect(() => {
@@ -55,7 +59,11 @@ export function useMode(): { mode: Mode; setMode: (m: Mode) => void; toggle: () 
     apply(m);
     listeners.forEach((l) => l());
   };
-  return { mode: current, setMode, toggle: () => setMode(current === 'dark' ? 'light' : 'dark') };
+  return {
+    mode: current,
+    setMode,
+    toggle: () => setMode(current === 'dark' ? 'light' : 'dark'),
+  };
 }
 
 /** The Dark / Light switch: one real button that names the mode it switches to. */

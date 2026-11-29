@@ -46,7 +46,9 @@ export const CONCEPTS: readonly ConceptInfo[] = [
 const cache = new Map<string, LazyExoticComponent<ComponentType<ConceptProps>>>();
 
 /** The lazy component of a slot, made once per slot. */
-export function conceptComponent(info: ConceptInfo): LazyExoticComponent<ComponentType<ConceptProps>> {
+export function conceptComponent(
+  info: ConceptInfo,
+): LazyExoticComponent<ComponentType<ConceptProps>> {
   let c = cache.get(info.id);
   if (!c) {
     c = lazy(info.load);

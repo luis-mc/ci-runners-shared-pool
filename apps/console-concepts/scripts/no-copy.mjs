@@ -26,7 +26,9 @@ for (const file of files) {
   lines.forEach((line, i) => {
     const code = line.replace(/\/\/.*$/, '');
     if (
-      /^\s*(import|export|const|let|type|interface|return|function|\}|\)|\/\*|\*)/.test(code) &&
+      /^\s*(import|export|const|let|type|interface|return|function|\}|\)|\/\*|\*)/.test(
+        code,
+      ) &&
       !code.includes('</')
     )
       return;
@@ -42,7 +44,9 @@ for (const file of files) {
   });
 }
 if (problems.length > 0) {
-  console.error(`Copy found in a concept (move it to src/data.ts):\n- ${problems.join('\n- ')}`);
+  console.error(
+    `Copy found in a concept (move it to src/data.ts):\n- ${problems.join('\n- ')}`,
+  );
   process.exit(1);
 }
 console.log(`no-copy: ${files.length} concept files hold no copy`);

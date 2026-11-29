@@ -35,7 +35,9 @@ function JobTable({ jobs, ui }: { jobs: readonly Job[]; ui: Ui }) {
               <td>{j.repository}</td>
               <td>
                 {ui.jobState[j.state]}
-                {j.state === 'running' && j.progress !== null ? ` ${fmt.percent(j.progress)}` : ''}
+                {j.state === 'running' && j.progress !== null
+                  ? ` ${fmt.percent(j.progress)}`
+                  : ''}
                 {j.waitReason ? `, ${ui.waitShort[j.waitReason]}` : ''}
               </td>
               <td>{j.machine ?? ui.noMachine}</td>
@@ -256,7 +258,11 @@ function MachineScreen({ data, ui }: P) {
       </section>
       <section aria-labelledby="bl-recent">
         <h2 id="bl-recent">{ui.sections.recentJobs}</h2>
-        {d.recentJobs.length === 0 ? <p>{ui.empty.jobs}</p> : <JobTable jobs={d.recentJobs} ui={ui} />}
+        {d.recentJobs.length === 0 ? (
+          <p>{ui.empty.jobs}</p>
+        ) : (
+          <JobTable jobs={d.recentJobs} ui={ui} />
+        )}
       </section>
       <section aria-labelledby="bl-caches">
         <h2 id="bl-caches">{ui.sections.caches}</h2>
@@ -300,7 +306,11 @@ function Jobs({ data, ui }: P) {
   return (
     <>
       <p>{ui.hints.jobsIntro}</p>
-      {data.jobs.length === 0 ? <p>{ui.empty.jobs}</p> : <JobTable jobs={data.jobs} ui={ui} />}
+      {data.jobs.length === 0 ? (
+        <p>{ui.empty.jobs}</p>
+      ) : (
+        <JobTable jobs={data.jobs} ui={ui} />
+      )}
     </>
   );
 }
@@ -333,7 +343,9 @@ function Repositories({ data, ui }: P) {
                 <tr key={r.id}>
                   <th scope="row">{r.fullName}</th>
                   <td>
-                    <button type="button">{r.poolOn ? ui.actions.turnOff : ui.actions.turnOn}</button>{' '}
+                    <button type="button">
+                      {r.poolOn ? ui.actions.turnOff : ui.actions.turnOn}
+                    </button>{' '}
                     {r.poolOn ? ui.poolOn : ui.poolOff}
                   </td>
                   <td>{r.labels.join(', ')}</td>
@@ -363,7 +375,10 @@ function AddMachine({ data, ui, wizardState, wizardHref }: P) {
         <ul className="cn-bl-inline">
           {(Object.keys(w.states) as (keyof typeof w.states)[]).map((k) => (
             <li key={k}>
-              <Link to={wizardHref(k)} aria-current={k === wizardState ? 'true' : undefined}>
+              <Link
+                to={wizardHref(k)}
+                aria-current={k === wizardState ? 'true' : undefined}
+              >
                 {w.states[k].label}
               </Link>
             </li>

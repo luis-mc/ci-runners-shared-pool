@@ -18,15 +18,15 @@ pnpm --filter console-concepts build      # tsc, the no-copy lint, then vite bui
 
 ## Files
 
-| File | Holds |
-|---|---|
-| `src/data.ts` | The one typed data and words layer: the demo pool, `ui` words, `fmt` helpers, all types. |
-| `src/screens.ts` | `SCREEN_IDS`, `SCREENS`, `ScreenId`, `ConceptProps`. |
-| `src/concepts/registry.ts` | Ten slots `c01` to `c10`: `{ id, num, name, bet, range, load }`. |
-| `src/concepts/cNN/index.tsx`, `style.css` | One concept. Today a stub over the shared plain baseline. |
-| `src/baseline/` | The plain baseline every stub shows. A concept never edits it. |
-| `src/kit/` | Only what all ten share: the theme switch, fonts, focus ring, skip link, reset. No visual parts. |
-| `scripts/no-copy.mjs` | Fails the build when a concept holds visible words. |
+| File                                      | Holds                                                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `src/data.ts`                             | The one typed data and words layer: the demo pool, `ui` words, `fmt` helpers, all types.         |
+| `src/screens.ts`                          | `SCREEN_IDS`, `SCREENS`, `ScreenId`, `ConceptProps`.                                             |
+| `src/concepts/registry.ts`                | Ten slots `c01` to `c10`: `{ id, num, name, bet, range, load }`.                                 |
+| `src/concepts/cNN/index.tsx`, `style.css` | One concept. Today a stub over the shared plain baseline.                                        |
+| `src/baseline/`                           | The plain baseline every stub shows. A concept never edits it.                                   |
+| `src/kit/`                                | Only what all ten share: the theme switch, fonts, focus ring, skip link, reset. No visual parts. |
+| `scripts/no-copy.mjs`                     | Fails the build when a concept holds visible words.                                              |
 
 ## Rules for a concept
 

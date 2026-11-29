@@ -114,7 +114,8 @@ function ConceptPage() {
   const screenId: ScreenId = valid ? screen : 'overview';
   useReviewKeys(concept?.num, screenId);
   useEffect(() => {
-    if (concept) document.title = `${concept.num} ${concept.name} / ${ui.screens[screenId]}`;
+    if (concept)
+      document.title = `${concept.num} ${concept.name} / ${ui.screens[screenId]}`;
     window.scrollTo(0, 0);
   }, [concept, screenId]);
 
@@ -131,7 +132,8 @@ function ConceptPage() {
   const next = CONCEPTS[(i + 1) % CONCEPTS.length]!;
   const C = conceptComponent(concept);
   const asked = search.get('state');
-  const wizardState: WizardStateId = WIZARD_STATES.find((s) => s === asked) ?? 'first-run';
+  const wizardState: WizardStateId =
+    WIZARD_STATES.find((s) => s === asked) ?? 'first-run';
   const props: ConceptProps = {
     data,
     ui,
@@ -148,7 +150,11 @@ function ConceptPage() {
       <a className="kit-skip" href="#screen">
         {ui.review.skip}
       </a>
-      <div className={`cn-root ${concept.id}`} data-concept={concept.id} data-screen={screenId}>
+      <div
+        className={`cn-root ${concept.id}`}
+        data-concept={concept.id}
+        data-screen={screenId}
+      >
         <Suspense fallback={<p className="shell-loading">{ui.review.loading}</p>}>
           <C {...props} />
         </Suspense>
