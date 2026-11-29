@@ -170,7 +170,7 @@ func startMachines(ctx context.Context, cfg config.Config, logger *slog.Logger, 
 	}
 	svc := machines.New(machines.Options{
 		Repo: repo, ControllerAddress: public, AgentPort: port, Fingerprint: ca.Fingerprint(),
-		OnIdle: idle.call, PoolDefaults: pool, SSH: machines.NewSSHRunner(), MinProtocol: minAgentProtocol,
+		OnIdle: idle.call, OnCancel: idle.onCancel, PoolDefaults: pool, SSH: machines.NewSSHRunner(), MinProtocol: minAgentProtocol,
 		Packages: pkgSource, ConsoleURL: consoleURL, WindowsPackages: winPackages, AgentInstallers: agentSource,
 	})
 	hub := newMirrorService(cfg, db, rec, svc, logger)

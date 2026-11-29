@@ -3927,22 +3927,22 @@ func (e RunnerKind) Valid() bool {
 
 // Defines values for RunnerLeftoverKind.
 const (
-	Account  RunnerLeftoverKind = "account"
-	Download RunnerLeftoverKind = "download"
-	Folder   RunnerLeftoverKind = "folder"
-	Service  RunnerLeftoverKind = "service"
+	RunnerLeftoverKindAccount  RunnerLeftoverKind = "account"
+	RunnerLeftoverKindDownload RunnerLeftoverKind = "download"
+	RunnerLeftoverKindFolder   RunnerLeftoverKind = "folder"
+	RunnerLeftoverKindService  RunnerLeftoverKind = "service"
 )
 
 // Valid indicates whether the value is a known member of the RunnerLeftoverKind enum.
 func (e RunnerLeftoverKind) Valid() bool {
 	switch e {
-	case Account:
+	case RunnerLeftoverKindAccount:
 		return true
-	case Download:
+	case RunnerLeftoverKindDownload:
 		return true
-	case Folder:
+	case RunnerLeftoverKindFolder:
 		return true
-	case Service:
+	case RunnerLeftoverKindService:
 		return true
 	default:
 		return false
@@ -4614,16 +4614,16 @@ func (e TrialSetMode) Valid() bool {
 
 // Defines values for UpdateAttemptKind.
 const (
-	Restart UpdateAttemptKind = "restart"
-	Update  UpdateAttemptKind = "update"
+	UpdateAttemptKindRestart UpdateAttemptKind = "restart"
+	UpdateAttemptKindUpdate  UpdateAttemptKind = "update"
 )
 
 // Valid indicates whether the value is a known member of the UpdateAttemptKind enum.
 func (e UpdateAttemptKind) Valid() bool {
 	switch e {
-	case Restart:
+	case UpdateAttemptKindRestart:
 		return true
-	case Update:
+	case UpdateAttemptKindUpdate:
 		return true
 	default:
 		return false
@@ -4701,6 +4701,7 @@ const (
 	UpdateStageFailedAtDownloading      UpdateStageFailedAt = "downloading"
 	UpdateStageFailedAtInstalling       UpdateStageFailedAt = "installing"
 	UpdateStageFailedAtRestarting       UpdateStageFailedAt = "restarting"
+	UpdateStageFailedAtVerifying        UpdateStageFailedAt = "verifying"
 	UpdateStageFailedAtWaitingForJobs   UpdateStageFailedAt = "waiting_for_jobs"
 	UpdateStageFailedAtWaitingInstaller UpdateStageFailedAt = "waiting_installer"
 )
@@ -4713,6 +4714,8 @@ func (e UpdateStageFailedAt) Valid() bool {
 	case UpdateStageFailedAtInstalling:
 		return true
 	case UpdateStageFailedAtRestarting:
+		return true
+	case UpdateStageFailedAtVerifying:
 		return true
 	case UpdateStageFailedAtWaitingForJobs:
 		return true
@@ -4730,6 +4733,7 @@ const (
 	UpdateStageNameFailed           UpdateStageName = "failed"
 	UpdateStageNameInstalling       UpdateStageName = "installing"
 	UpdateStageNameRestarting       UpdateStageName = "restarting"
+	UpdateStageNameVerifying        UpdateStageName = "verifying"
 	UpdateStageNameWaitingForJobs   UpdateStageName = "waiting_for_jobs"
 	UpdateStageNameWaitingInstaller UpdateStageName = "waiting_installer"
 )
@@ -4746,6 +4750,8 @@ func (e UpdateStageName) Valid() bool {
 	case UpdateStageNameInstalling:
 		return true
 	case UpdateStageNameRestarting:
+		return true
+	case UpdateStageNameVerifying:
 		return true
 	case UpdateStageNameWaitingForJobs:
 		return true
@@ -4783,6 +4789,81 @@ func (e UpdateStatusState) Valid() bool {
 	case UpdateStatusStateRestarting:
 		return true
 	case UpdateStatusStateWaitingForJobs:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateStepKey.
+const (
+	UpdateStepKeyDownload    UpdateStepKey = "download"
+	UpdateStepKeyInstall     UpdateStepKey = "install"
+	UpdateStepKeyRestart     UpdateStepKey = "restart"
+	UpdateStepKeySelfTest    UpdateStepKey = "self_test"
+	UpdateStepKeyVerify      UpdateStepKey = "verify"
+	UpdateStepKeyWaitForJobs UpdateStepKey = "wait_for_jobs"
+)
+
+// Valid indicates whether the value is a known member of the UpdateStepKey enum.
+func (e UpdateStepKey) Valid() bool {
+	switch e {
+	case UpdateStepKeyDownload:
+		return true
+	case UpdateStepKeyInstall:
+		return true
+	case UpdateStepKeyRestart:
+		return true
+	case UpdateStepKeySelfTest:
+		return true
+	case UpdateStepKeyVerify:
+		return true
+	case UpdateStepKeyWaitForJobs:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateStepState.
+const (
+	UpdateStepStateDone    UpdateStepState = "done"
+	UpdateStepStateFailed  UpdateStepState = "failed"
+	UpdateStepStateRunning UpdateStepState = "running"
+	UpdateStepStateTodo    UpdateStepState = "todo"
+)
+
+// Valid indicates whether the value is a known member of the UpdateStepState enum.
+func (e UpdateStepState) Valid() bool {
+	switch e {
+	case UpdateStepStateDone:
+		return true
+	case UpdateStepStateFailed:
+		return true
+	case UpdateStepStateRunning:
+		return true
+	case UpdateStepStateTodo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateStepWaitingOn.
+const (
+	UpdateStepWaitingOnInstaller UpdateStepWaitingOn = "installer"
+	UpdateStepWaitingOnJobs      UpdateStepWaitingOn = "jobs"
+	UpdateStepWaitingOnMachine   UpdateStepWaitingOn = "machine"
+)
+
+// Valid indicates whether the value is a known member of the UpdateStepWaitingOn enum.
+func (e UpdateStepWaitingOn) Valid() bool {
+	switch e {
+	case UpdateStepWaitingOnInstaller:
+		return true
+	case UpdateStepWaitingOnJobs:
+		return true
+	case UpdateStepWaitingOnMachine:
 		return true
 	default:
 		return false
@@ -7803,7 +7884,10 @@ type LayerNeededBy struct {
 type LifecycleStatus struct {
 	// Available The version on offer; null when none.
 	Available *string `json:"available"`
-	Current   string  `json:"current"`
+
+	// Cause state refused, rolled_back or skipped (CRSP418). The engine's words for what went wrong. Absent when it has none.
+	Cause   *string `json:"cause,omitempty"`
+	Current string  `json:"current"`
 
 	// Failures The failed installs of the version on offer, or null.
 	Failures *struct {
@@ -7820,6 +7904,9 @@ type LifecycleStatus struct {
 		By   string                       `json:"by"`
 		Kind LifecycleStatusLastCheckKind `json:"kind"`
 	} `json:"last_check,omitempty"`
+
+	// LogLines With `cause`, the last relevant lines of the controller's own logs (CRSP418).
+	LogLines    *[]string  `json:"log_lines,omitempty"`
 	NextCheckAt *time.Time `json:"next_check_at"`
 
 	// Notes The owner-facing note of the version on offer, signed in the update manifest. Absent when the release has none.
@@ -7827,7 +7914,10 @@ type LifecycleStatus struct {
 	Policy LifecycleStatusPolicy `json:"policy"`
 
 	// Progress The update that runs now, as the update engine sees it (CRSP409): its true stage, the version it goes from and to, and what it waits on. Absent when no update runs. While it is present, state follows the engine: waiting while the drain waits, downloading while it downloads.
-	Progress *UpdateProgress      `json:"progress,omitempty"`
+	Progress *UpdateProgress `json:"progress,omitempty"`
+
+	// Refusal state refused only (CRSP421): why nothing was installed. busy, no_update, locked, drain_refused and no_drain mean the update did not start (no rollback, no failure counted); anything else is a download or signature check that did not pass.
+	Refusal  *string              `json:"refusal,omitempty"`
 	Required bool                 `json:"required"`
 	State    LifecycleStatusState `json:"state"`
 
@@ -10953,6 +11043,12 @@ type UpdateProgressStage string
 type UpdateStage struct {
 	At time.Time `json:"at"`
 
+	// BytesDone downloading only, the bytes received so far (CRSP423).
+	BytesDone *int64 `json:"bytes_done,omitempty"`
+
+	// BytesTotal downloading only, the size of the file; absent when the size is not known.
+	BytesTotal *int64 `json:"bytes_total,omitempty"`
+
 	// Error failed only, in words.
 	Error *string `json:"error,omitempty"`
 
@@ -10996,6 +11092,9 @@ type UpdateStatus struct {
 	// ErrorAttempt The id of the attempt that `error` belongs to. Absent for a failure recorded before attempts had ids. A page shows an error only when this is the id of the attempt it started (CRSP205).
 	ErrorAttempt *string `json:"error_attempt,omitempty"`
 
+	// ErrorLines While `error` is set, the last relevant lines of the controller's own logs, read by the controller itself because the data folder needs admin rights (CRSP418).
+	ErrorLines *[]string `json:"error_lines,omitempty"`
+
 	// LatestVersion The newest stable release found; absent before the first look.
 	LatestVersion *string `json:"latest_version,omitempty"`
 
@@ -11016,12 +11115,53 @@ type UpdateStatus struct {
 	Stage *UpdateStage `json:"stage,omitempty"`
 
 	// State waiting_for_jobs is the drain. failed carries `error`.
-	State           UpdateStatusState `json:"state"`
-	UpdateAvailable bool              `json:"update_available"`
+	State UpdateStatusState `json:"state"`
+
+	// Steps The named steps of the update or restart that runs or ran last, in order, each with its state and times (CRSP423). Absent when none ran.
+	Steps           *[]UpdateStep `json:"steps,omitempty"`
+	UpdateAvailable bool          `json:"update_available"`
 }
 
 // UpdateStatusState waiting_for_jobs is the drain. failed carries `error`.
 type UpdateStatusState string
+
+// UpdateStep One named step of the update or restart that runs or ran last (CRSP423), built from the live stage file and the drain. Every step says its state; a step that began says since when, and one that ended says when, so a page shows elapsed time without a clock of its own.
+type UpdateStep struct {
+	// BeganAt Absent while the step has not begun, or when no start time was kept.
+	BeganAt *time.Time `json:"began_at,omitempty"`
+
+	// BytesDone download only, while it runs.
+	BytesDone *int64 `json:"bytes_done,omitempty"`
+
+	// BytesTotal download only; absent when the size is not known.
+	BytesTotal *int64 `json:"bytes_total,omitempty"`
+
+	// EndedAt Absent while the step runs or has not begun.
+	EndedAt *time.Time `json:"ended_at,omitempty"`
+
+	// Jobs wait_for_jobs only, while it runs; the jobs it waits for.
+	Jobs *[]UpdateJob  `json:"jobs,omitempty"`
+	Key  UpdateStepKey `json:"key"`
+
+	// Percent install only, while it runs; a rough guess from the installer log.
+	Percent *int            `json:"percent,omitempty"`
+	State   UpdateStepState `json:"state"`
+
+	// WaitingName waiting_on installer only, the other installer's name when it is known.
+	WaitingName *string `json:"waiting_name,omitempty"`
+
+	// WaitingOn What a running step waits for. jobs are running jobs (see `jobs`), installer is another installer (see `waiting_name`), machine is a machine that does not answer the drain.
+	WaitingOn *UpdateStepWaitingOn `json:"waiting_on,omitempty"`
+}
+
+// UpdateStepKey defines model for UpdateStep.Key.
+type UpdateStepKey string
+
+// UpdateStepState defines model for UpdateStep.State.
+type UpdateStepState string
+
+// UpdateStepWaitingOn What a running step waits for. jobs are running jobs (see `jobs`), installer is another installer (see `waiting_name`), machine is a machine that does not answer the drain.
+type UpdateStepWaitingOn string
 
 // UpdateUserRoleRequest defines model for UpdateUserRoleRequest.
 type UpdateUserRoleRequest struct {

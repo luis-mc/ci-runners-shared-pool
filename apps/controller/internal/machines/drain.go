@@ -2,6 +2,7 @@ package machines
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"reflect"
 	"sort"
@@ -173,9 +174,17 @@ func (s *Service) Resume(ctx context.Context, actor, id string, confirm bool) (V
 			return View{}, err
 		}
 		_ = s.o.Repo.Audit(ctx, actor, "machine.change.cancel", id, c.Kind)
+		defer s.changeCancelled(ctx, c, actor)
 	}
 	s.setActive(ctx, id, actor)
 	return s.Get(ctx, id)
+}
+
+// changeCancelled tells the feature that waits on a change that a person cancelled it.
+func (s *Service) changeCancelled(ctx context.Context, c Change, actor string) {
+	if s.o.OnCancel != nil {
+		s.o.OnCancel(ctx, c, actor)
+	}
 }
 
 func (s *Service) setActive(ctx context.Context, id, actor string) {
@@ -311,6 +320,11 @@ func (s *Service) GetChange(ctx context.Context, machineID, id string) (Change, 
 	return s.o.Repo.GetChange(ctx, machineID, id)
 }
 
+// ErrStillRunning is what OnIdle answers when a job runs after all: the change goes back to
+// waiting and the drain asks again, so a change never sits at "needs you" for a job that has
+// ended since (CRSP421).
+var ErrStillRunning = errors.New("a job is still running; the drain goes on waiting")
+
 // Decision is the user's answer to a change that needs them (R5.33). There is
 // no decision that stops a job: crsp never cuts a running job (R5.33).
 type Decision string
@@ -360,6 +374,7 @@ func (s *Service) DecideChange(ctx context.Context, actor, machineID, changeID s
 		}
 		_ = s.o.Repo.Audit(ctx, actor, "machine.change.cancel", machineID, c.Kind)
 		s.setActive(ctx, machineID, actor)
+		s.changeCancelled(ctx, c, actor)
 	default:
 		return Change{}, fmt.Errorf("%w: unknown decision %q", ErrInvalid, d)
 	}
@@ -394,6 +409,12 @@ func (s *Service) HandleDrainStatus(ctx context.Context, machineID string, st *a
 	s.refreshHolder(ctx, &c)
 	if !st.GetIdle() && len(jobs) > 0 {
 		return s.o.Repo.UpdateChange(ctx, c)
+	}
+	if len(c.Detail.RunnerNames) == 0 {
+		// The agent took the idle check and the hold in one step (R5.32): it is the truth. A list
+		// of running jobs the controller kept from an older report must not outlive it, or the
+		// install would find "a job" that ended long ago and the drain would wait for good.
+		s.SetRunning(machineID, nil, nil)
 	}
 	return s.execute(ctx, c)
 }
@@ -448,6 +469,15 @@ func (s *Service) execute(ctx context.Context, c Change) error {
 		}
 		if s.o.OnIdle != nil {
 			if err := s.o.OnIdle(ctx, c); err != nil {
+				if errors.Is(err, ErrStillRunning) {
+					// A job showed up between the idle answer and the install. Wait again; the
+					// tick sends the drain again and the next idle answer runs the change.
+					c.State = ChangeWaiting
+					c.Detail.DrainSentAt, c.Detail.AnsweredAt = s.now(), time.Time{}
+					_ = s.o.Repo.UpdateChange(ctx, c)
+					s.notifyMachine(m.ID)
+					return nil
+				}
 				c.State = ChangeNeedsYou
 				c.Detail.Reason = "the change could not run: " + err.Error()
 				_ = s.o.Repo.UpdateChange(ctx, c)
