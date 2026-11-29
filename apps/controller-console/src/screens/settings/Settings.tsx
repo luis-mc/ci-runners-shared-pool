@@ -49,8 +49,8 @@ import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
 import { later } from '../lazy';
-import { TabForm, useTabPart } from './TabForm';
-import { SECTIONS, settingsPath } from './sections';
+import { TabForm, TabSaveContext, useTabPart } from './TabForm';
+import { SECTIONS, settingsPath, tabSaves } from './sections';
 import { AuditLogSettings, ConfigExportSettings } from './AuditLog';
 import { ConfigAsCodeSettings } from './ConfigAsCode';
 import { InsightsUpdateSettings } from './InsightsUpdate';
@@ -115,7 +115,9 @@ export function SettingsLayout() {
         current={current}
         onChange={(id) => void navigate(`/settings/${id}`)}
       />
-      <Outlet />
+      <TabSaveContext.Provider value={tabSaves(current)}>
+        <Outlet />
+      </TabSaveContext.Provider>
     </Page>
   );
 }
