@@ -13,6 +13,7 @@
   --c09-bar-h: 3.75rem;
   /* the review bar of the shell sits at the bottom on a phone; the deck bar rides above it */
   --c09-bar-lift: 0px;
+  --c09-review: 6.5rem;
   font-family: var(--c09-mono);
   font-size: 0.875rem;
   line-height: 1.55;
@@ -22,7 +23,7 @@
 .c09 .c09-frame {
   display: grid;
   grid-template-columns: var(--c09-rail) minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: calc(100vh - var(--c09-review));
 }
 
 /* ------------------------------------------------------------------ rail */
@@ -30,7 +31,7 @@
 .c09 .c09-rail {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: calc(100vh - var(--c09-review));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -308,29 +309,15 @@
 @media (min-width: 1100px) {
   .c09 .c09-deck--overview {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    grid-template-areas:
-      'needs  doctor'
-      'run    run'
-      'next   pool'
-      'next   machines';
   }
-  .c09 #c09-needs {
-    grid-area: needs;
+  .c09 .c09-deck--overview > .c09-panel--wide {
+    grid-column: 1 / -1;
   }
-  .c09 #c09-doctor {
-    grid-area: doctor;
-  }
-  .c09 #c09-pool {
-    grid-area: pool;
-  }
-  .c09 #c09-running {
-    grid-area: run;
-  }
-  .c09 #c09-next {
-    grid-area: next;
-  }
-  .c09 #c09-machines {
-    grid-area: machines;
+  .c09 .c09-deck__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--c09-gap);
+    min-width: 0;
   }
   .c09 .c09-deck--machine {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -449,7 +436,8 @@
   align-items: center;
   gap: 0.5rem 1rem;
 }
-.c09 .c09-num {
+.c09 .c09-num,
+.c09 .c09-table .c09-num {
   text-align: right;
   white-space: nowrap;
 }
@@ -1153,6 +1141,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1rem;
+  margin-top: 1rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--c09-line);
 }
@@ -1376,6 +1365,30 @@
   text-align: center;
 }
 
+@media (max-width: 1099px) {
+  .c09 .c09-deck__col {
+    display: contents;
+  }
+  .c09 #c09-needs {
+    order: 1;
+  }
+  .c09 #c09-doctor {
+    order: 2;
+  }
+  .c09 #c09-pool {
+    order: 3;
+  }
+  .c09 #c09-running {
+    order: 4;
+  }
+  .c09 #c09-next {
+    order: 5;
+  }
+  .c09 #c09-machines {
+    order: 6;
+  }
+}
+
 /* ------------------------------------------------------------------ phone bar (hidden on wide screens) */
 
 .c09 .c09-bar {
@@ -1432,6 +1445,7 @@
   }
   .c09 .c09-table .c09-num {
     white-space: normal;
+    text-align: left;
   }
   .c09 .c09-table .c09-row--problem,
   .c09 .c09-table .c09-row--needs-you,
@@ -1463,6 +1477,16 @@
 @media (max-width: 719px) {
   .c09 {
     --c09-gap: 1rem;
+    /* the review bar of the shell is 152 px tall on a phone; the deck bar rides above it */
+    --c09-bar-lift: 9.5rem;
+  }
+  .c09 .c09-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .c09 .c09-filter__input {
+    min-height: 2.75rem;
   }
   .c09 .c09-frame {
     grid-template-columns: minmax(0, 1fr);

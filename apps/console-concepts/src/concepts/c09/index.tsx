@@ -585,7 +585,10 @@ function Palette({
   const list = useMemo(() => {
     const n = q.trim().toLowerCase();
     const hits = n
-      ? commands.filter((c) => `${c.label} ${c.hint}`.toLowerCase().includes(n))
+      ? commands.filter((c) => {
+          const hay = `${c.label} ${c.hint}`.toLowerCase();
+          return n.split(/\s+/).every((w) => hay.includes(w));
+        })
       : commands.filter((c) => !c.id.startsWith('r-'));
     return hits.slice(0, 9);
   }, [q, commands]);

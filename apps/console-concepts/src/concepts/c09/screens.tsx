@@ -218,54 +218,128 @@ export function Overview({ data, ui, href }: SP) {
   const problems = data.findings.filter((f) => f.severity !== 'note').length;
   return (
     <div className="c09-deck c09-deck--overview">
-      <Panel
-        id="c09-needs"
-        title={ui.sections.needsYou}
-        glyph="▲"
-        count={data.needsYou.length}
-        tone={data.needsYou.length ? 'needs-you' : undefined}
-      >
-        {data.needsYou.length === 0 ? (
-          <p className="c09-muted">{ui.empty.needsYou}</p>
-        ) : (
-          <ol className="c09-queue">
-            {data.needsYou.map((n, i) => (
-              <li key={n.id} className="c09-queue__item">
-                <kbd className="c09-queue__key" aria-hidden="true">
-                  {i + 1}
-                </kbd>
-                <p>{n.text}</p>
-                <Link className="c09-btn c09-btn--primary" to={href(n.screen)}>
-                  {n.action}
-                </Link>
-              </li>
+      <div className="c09-deck__col">
+        <Panel
+          id="c09-needs"
+          title={ui.sections.needsYou}
+          glyph="▲"
+          count={data.needsYou.length}
+          tone={data.needsYou.length ? 'needs-you' : undefined}
+        >
+          {data.needsYou.length === 0 ? (
+            <p className="c09-muted">{ui.empty.needsYou}</p>
+          ) : (
+            <ol className="c09-queue">
+              {data.needsYou.map((n, i) => (
+                <li key={n.id} className="c09-queue__item">
+                  <kbd className="c09-queue__key" aria-hidden="true">
+                    {i + 1}
+                  </kbd>
+                  <p>{n.text}</p>
+                  <Link className="c09-btn c09-btn--primary" to={href(n.screen)}>
+                    {n.action}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          )}
+        </Panel>
+        <Panel id="c09-pool" title={ui.sections.pool} glyph="◉">
+          <dl className="c09-numbers">
+            {pool.map(([k, v, of]) => (
+              <div key={k} className="c09-numbers__cell">
+                <dt>{k}</dt>
+                <dd>
+                  <span className="c09-numbers__big">{v}</span>
+                  {of ? <span className="c09-muted"> {of}</span> : null}
+                </dd>
+              </div>
             ))}
-          </ol>
-        )}
-      </Panel>
-      <Panel
-        id="c09-doctor"
-        title={ui.sections.doctor}
-        glyph="✚"
-        count={problems}
-        tone={problems ? 'problem' : undefined}
-      >
-        <Findings ui={ui} list={data.findings} />
-      </Panel>
-      <Panel id="c09-pool" title={ui.sections.pool} glyph="◉">
-        <dl className="c09-numbers">
-          {pool.map(([k, v, of]) => (
-            <div key={k} className="c09-numbers__cell">
-              <dt>{k}</dt>
-              <dd>
-                <span className="c09-numbers__big">{v}</span>
-                {of ? <span className="c09-muted"> {of}</span> : null}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="c09-muted c09-small">{ui.sections.savings}</p>
-      </Panel>
+          </dl>
+          <p className="c09-muted c09-small">{ui.sections.savings}</p>
+        </Panel>
+        <Panel
+          id="c09-next"
+          title={ui.sections.nextToStart}
+          glyph="◌"
+          count={queued.length}
+        >
+          <p className="c09-muted c09-lead">{ui.hints.nextToStart}</p>
+          {queued.length === 0 ? (
+            <p className="c09-muted">{ui.empty.queue}</p>
+          ) : (
+            <ol className="c09-next">
+              {queued.map((j, i) => (
+                <li key={j.id} className="c09-next__item">
+                  <span className="c09-next__n c09-mono" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="c09-stack">
+                    <span className="c09-strong">
+                      {j.workflow} / {j.name}
+                    </span>
+                    <span className="c09-muted c09-mono">{j.repository}</span>
+                  </span>
+                  <span className="c09-next__why">
+                    <State
+                      glyph="◌"
+                      tone={j.waitReason === 'free_slot' ? 'quiet' : 'needs-you'}
+                    >
+                      {j.waitReason ? ui.waitReason[j.waitReason] : ui.jobState.queued}
+                    </State>
+                  </span>
+                  <span className="c09-num c09-muted">{fmt.duration(j.waited)}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </Panel>
+      </div>
+      <div className="c09-deck__col">
+        <Panel
+          id="c09-doctor"
+          title={ui.sections.doctor}
+          glyph="✚"
+          count={problems}
+          tone={problems ? 'problem' : undefined}
+        >
+          <Findings ui={ui} list={data.findings} />
+        </Panel>
+        <Panel
+          id="c09-machines"
+          title={ui.sections.machines}
+          glyph="▣"
+          count={`${s.machinesOnline} / ${s.machinesTotal}`}
+          aside={
+            <Link className="c09-link" to={href('machines')}>
+              {ui.actions.seeAll}
+            </Link>
+          }
+        >
+          <ul className="c09-mlist">
+            {data.machines.map((m) => {
+              const [g, tn] = MACHINE_GLYPH[m.state];
+              return (
+                <li key={m.id} className="c09-mlist__item">
+                  <Link className="c09-link c09-mono" to={href('machine')}>
+                    {m.name}
+                  </Link>
+                  <State
+                    glyph={m.overBudget ? '✕' : g}
+                    tone={m.overBudget ? 'problem' : tn}
+                  >
+                    {m.overBudget ? ui.overBudget : ui.machineState[m.state]}
+                  </State>
+                  <span className="c09-mlist__load">
+                    <Meter pct={m.load} budget={m.loadBudget} tone={loadTone(m)} />
+                    <span className="c09-num c09-muted">{fmt.percent(m.load)}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      </div>
       <Panel
         id="c09-running"
         title={ui.sections.running}
@@ -284,77 +358,6 @@ export function Overview({ data, ui, href }: SP) {
           rows={running}
           rowKey={(j) => j.id}
         />
-      </Panel>
-      <Panel
-        id="c09-next"
-        title={ui.sections.nextToStart}
-        glyph="◌"
-        count={queued.length}
-        wide
-      >
-        <p className="c09-muted c09-lead">{ui.hints.nextToStart}</p>
-        {queued.length === 0 ? (
-          <p className="c09-muted">{ui.empty.queue}</p>
-        ) : (
-          <ol className="c09-next">
-            {queued.map((j, i) => (
-              <li key={j.id} className="c09-next__item">
-                <span className="c09-next__n c09-mono" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="c09-stack">
-                  <span className="c09-strong">
-                    {j.workflow} / {j.name}
-                  </span>
-                  <span className="c09-muted c09-mono">{j.repository}</span>
-                </span>
-                <span className="c09-next__why">
-                  <State
-                    glyph="◌"
-                    tone={j.waitReason === 'free_slot' ? 'quiet' : 'needs-you'}
-                  >
-                    {j.waitReason ? ui.waitReason[j.waitReason] : ui.jobState.queued}
-                  </State>
-                </span>
-                <span className="c09-num c09-muted">{fmt.duration(j.waited)}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Panel>
-      <Panel
-        id="c09-machines"
-        title={ui.sections.machines}
-        glyph="▣"
-        count={`${s.machinesOnline} / ${s.machinesTotal}`}
-        aside={
-          <Link className="c09-link" to={href('machines')}>
-            {ui.actions.seeAll}
-          </Link>
-        }
-      >
-        <ul className="c09-mlist">
-          {data.machines.map((m) => {
-            const [g, tn] = MACHINE_GLYPH[m.state];
-            return (
-              <li key={m.id} className="c09-mlist__item">
-                <Link className="c09-link c09-mono" to={href('machine')}>
-                  {m.name}
-                </Link>
-                <State
-                  glyph={m.overBudget ? '✕' : g}
-                  tone={m.overBudget ? 'problem' : tn}
-                >
-                  {m.overBudget ? ui.overBudget : ui.machineState[m.state]}
-                </State>
-                <span className="c09-mlist__load">
-                  <Meter pct={m.load} budget={m.loadBudget} tone={loadTone(m)} />
-                  <span className="c09-num c09-muted">{fmt.percent(m.load)}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
       </Panel>
     </div>
   );
