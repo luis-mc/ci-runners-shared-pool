@@ -180,11 +180,9 @@ export function LevelBar({
       {rest ? (
         <>
           <span className="ds-visually-hidden">{text}</span>
-          <span className="ds-level__used" aria-hidden="true">
-            {used}
-          </span>
-          <span className="ds-level__rest" aria-hidden="true">
-            {rest}
+          <span className="ds-level__value" aria-hidden="true">
+            <span className="ds-level__used">{used}</span>{' '}
+            <span className="ds-level__rest">{rest}</span>
           </span>
         </>
       ) : (

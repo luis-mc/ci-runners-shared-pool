@@ -882,6 +882,11 @@ body {
 .ds-level__bar {
   min-inline-size: 0;
 }
+/* The split value is one box. Beside the bar it vanishes (contents), so the number and the words sit in their own tracks.
+   Under the label (narrow list) it is one right-aligned run, so its last character is at the right edge of the bar. */
+.ds-level__value {
+  display: contents;
+}
 .ds-level__used {
   text-align: end;
   white-space: nowrap;
@@ -912,13 +917,12 @@ body {
     grid-column: 1;
     grid-row: 1;
   }
-  .ds-level__used {
-    grid-column: 3;
+  .ds-level__value {
+    display: block;
+    grid-column: 3 / 5;
     grid-row: 1;
-  }
-  .ds-level__rest {
-    grid-column: 4;
-    grid-row: 1;
+    text-align: end;
+    white-space: nowrap;
   }
   .ds-level__text {
     grid-column: 3 / 5;
