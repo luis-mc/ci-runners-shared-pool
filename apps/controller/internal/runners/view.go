@@ -161,17 +161,46 @@ func (s *Service) withPool(ctx context.Context, recs []Record, hideKids, live bo
 			}
 		}
 	}
+	machineNames := s.machineNames(ctx, parents)
 	for _, p := range parents {
-		machine := p.MachineID
-		if s.Machines != nil {
-			if m, err := s.Machines.GetMachine(ctx, p.MachineID); err == nil && m.Name != "" {
-				machine = m.Name
-			}
-		}
+		machine := machineNames[p.MachineID]
 		out = append(out, poolView(p, s.views(ctx, kids[p.ID], live), names, machine))
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
+}
+
+// machineNames maps each distinct machine id of recs to the name to show; the
+// id itself when the name is unknown. With a MachineNamer it is one read for
+// all machines, otherwise one lookup per distinct machine.
+func (s *Service) machineNames(ctx context.Context, recs []Record) map[string]string {
+	names := map[string]string{}
+	var ids []string
+	for _, r := range recs {
+		if _, ok := names[r.MachineID]; !ok {
+			names[r.MachineID] = r.MachineID
+			ids = append(ids, r.MachineID)
+		}
+	}
+	if s.Machines == nil || len(ids) == 0 {
+		return names
+	}
+	if n, ok := s.Machines.(MachineNamer); ok {
+		if found, err := n.MachineNames(ctx, ids); err == nil {
+			for id, name := range found {
+				if name != "" {
+					names[id] = name
+				}
+			}
+			return names
+		}
+	}
+	for _, id := range ids {
+		if m, err := s.Machines.GetMachine(ctx, id); err == nil && m.Name != "" {
+			names[id] = m.Name
+		}
+	}
+	return names
 }
 
 type ghList struct {
@@ -184,17 +213,9 @@ type ghList struct {
 func (s *Service) views(ctx context.Context, recs []Record, live bool) []View {
 	gh := map[string]ghList{}
 	svc := map[string]map[string]backend.Found{}
-	names := map[string]string{}
+	names := s.machineNames(ctx, recs)
 	out := make([]View, 0, len(recs))
 	for _, r := range recs {
-		if _, ok := names[r.MachineID]; !ok {
-			names[r.MachineID] = r.MachineID
-			if s.Machines != nil {
-				if m, err := s.Machines.GetMachine(ctx, r.MachineID); err == nil && m.Name != "" {
-					names[r.MachineID] = m.Name
-				}
-			}
-		}
 		var f Facts
 		pending := false // the first refresh after a start has not finished
 		if wantsFacts(r) {
