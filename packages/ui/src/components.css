@@ -659,6 +659,8 @@ body {
 }
 .ds-message__body {
   flex: 1 1 12rem;
+  /* The body fills the height of its line, so a taller action beside it never leaves a gap that is not a spacing step. */
+  align-self: stretch;
   overflow-wrap: break-word;
 }
 .ds-message[data-dismissible] .ds-message__body {
@@ -880,14 +882,14 @@ body {
   font-size: var(--ds-size-2);
 }
 .ds-level__name {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
+  /* break-word, not anywhere: the label track never shrinks below the longest word, so a word is never cut over lines. */
+  overflow-wrap: break-word;
 }
 .ds-level__bar {
   min-inline-size: 0;
 }
-/* The split value is one box. Beside the bar it vanishes (contents), so the number and the words sit in their own tracks.
-   Under the label (narrow list) it is one right-aligned run, so its last character is at the right edge of the bar. */
+/* The split value is one box that vanishes (contents), so the number and the words sit in their own tracks, beside the bar
+   and under the label alike: the numbers end at one x and the words end at the right edge of the bar. */
 .ds-level__value {
   display: contents;
 }
@@ -907,7 +909,8 @@ body {
 @container (max-inline-size: 26rem) {
   .ds-meters__grid,
   .ds-bars {
-    --ds-meter-cols: fit-content(14rem) minmax(0, 1fr) max-content minmax(0, max-content);
+    --ds-meter-cols: fit-content(14rem) minmax(0, 1fr) minmax(0, max-content)
+      minmax(0, max-content);
     row-gap: var(--ds-space-1);
   }
   .ds-level {
@@ -921,12 +924,16 @@ body {
     grid-column: 1;
     grid-row: 1;
   }
-  .ds-level__value {
-    display: block;
-    grid-column: 3 / 5;
+  /* The number and the words keep the two value tracks of the list, so in every row the numbers end at one x and the
+     "of" words sit in one box; the words are right-aligned in it, so the value ends at the right edge of its bar. */
+  .ds-level__used {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .ds-level__rest {
+    grid-column: 4;
     grid-row: 1;
     text-align: end;
-    white-space: nowrap;
   }
   .ds-level__text {
     grid-column: 3 / 5;

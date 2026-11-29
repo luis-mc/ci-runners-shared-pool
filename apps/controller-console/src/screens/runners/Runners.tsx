@@ -263,7 +263,7 @@ export function RunnersList() {
       header: 'Name',
       cell: (r) => <TextLink to={`/setup/runners/${r.id}`}>{r.name}</TextLink>,
       title: (r) => r.name,
-      kind: 'fit',
+      grow: 2,
       sort: (r) => r.name,
     },
     {
