@@ -44,7 +44,9 @@ func (r *recorder) note(name string, c trayserver.Caller) (tray.Response, error)
 	return tray.Response{}, nil
 }
 func (r *recorder) Status(context.Context) (tray.Response, error) { return r.note("status", r.caller) }
-func (r *recorder) Check(context.Context) (tray.Response, error)  { return r.note("check", r.caller) }
+func (r *recorder) Check(_ context.Context, c trayserver.Caller) (tray.Response, error) {
+	return r.note("check", c)
+}
 func (r *recorder) Install(_ context.Context, c trayserver.Caller) (tray.Response, error) {
 	return r.note("install", c)
 }
@@ -71,6 +73,10 @@ type trayCall struct {
 }
 
 var changingCalls = []trayCall{
+	{"check", func(g guardedTray, c trayserver.Caller) error {
+		_, err := g.Check(context.Background(), c)
+		return err
+	}},
 	{"install", func(g guardedTray, c trayserver.Caller) error {
 		_, err := g.Install(context.Background(), c)
 		return err
@@ -149,23 +155,20 @@ func TestTrayRoleIsReadAtEachCall(t *testing.T) {
 	}
 }
 
-func TestTrayStatusAndCheckStayOpen(t *testing.T) {
+func TestTrayStatusStaysOpen(t *testing.T) {
 	g, rec := newGuard(fakeRoles{hasOwner: true})
 	c := trayserver.Caller{OSUser: "S-unlinked"}
 	if _, err := g.Status(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := g.Check(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	if len(rec.calls) != 2 {
+	if len(rec.calls) != 1 {
 		t.Fatalf("%v %+v", rec.calls, c)
 	}
 }
 
 // The role of each tray call is the one the console asks for, from the same table.
 func TestTrayCallsUseTheConsoleRoles(t *testing.T) {
-	for op, want := range map[string]auth.Role{opTrayInstall: auth.RoleAdmin, opTrayCancel: auth.RoleAdmin, opTrayMachine: auth.RoleAdmin} {
+	for op, want := range map[string]auth.Role{opTrayInstall: auth.RoleAdmin, opTrayCancel: auth.RoleAdmin, opTrayMachine: auth.RoleAdmin, opTrayCheck: auth.RoleAdmin} {
 		got, ok := api.MinimumRole(op)
 		if !ok || got != want {
 			t.Errorf("%s: %v %v, want %v", op, got, ok, want)

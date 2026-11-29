@@ -154,7 +154,7 @@ func (b trayBackend) Status(ctx context.Context) (tray.Response, error) {
 	return b.response(ctx, b.Updates.Status(ctx)), nil
 }
 
-func (b trayBackend) Check(ctx context.Context) (tray.Response, error) {
+func (b trayBackend) Check(ctx context.Context, _ trayserver.Caller) (tray.Response, error) {
 	st, err := b.Updates.Check(ctx)
 	if err != nil {
 		return tray.Response{}, err

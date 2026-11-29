@@ -23,6 +23,7 @@ const (
 	opTrayInstall = "applyUpdate"
 	opTrayCancel  = "cancelUpdate"
 	opTrayMachine = "updateMachine" // mode, pause and resume
+	opTrayCheck   = "checkForUpdate"
 )
 
 // Words the tray shows when a call is refused (design-system content, tray section).
@@ -73,7 +74,13 @@ func (g guardedTray) allow(ctx context.Context, c trayserver.Caller, op string) 
 }
 
 func (g guardedTray) Status(ctx context.Context) (tray.Response, error) { return g.Next.Status(ctx) }
-func (g guardedTray) Check(ctx context.Context) (tray.Response, error)  { return g.Next.Check(ctx) }
+func (g guardedTray) Check(ctx context.Context, c trayserver.Caller) (tray.Response, error) {
+	c, err := g.allow(ctx, c, opTrayCheck)
+	if err != nil {
+		return tray.Response{}, err
+	}
+	return g.Next.Check(ctx, c)
+}
 
 func (g guardedTray) Install(ctx context.Context, c trayserver.Caller) (tray.Response, error) {
 	c, err := g.allow(ctx, c, opTrayInstall)

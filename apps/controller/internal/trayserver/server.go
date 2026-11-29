@@ -37,7 +37,7 @@ type Backend interface {
 	// Status answers `status`.
 	Status(ctx context.Context) (tray.Response, error)
 	// Check answers `check`: look for a newer stable release now, then like Status.
-	Check(ctx context.Context) (tray.Response, error)
+	Check(ctx context.Context, c Caller) (tray.Response, error)
 	// Install answers `install`: the person said Install now. Drain, then install, then like Status.
 	Install(ctx context.Context, c Caller) (tray.Response, error)
 	// Cancel answers `cancel`: stop an update that downloads or waits for jobs, then like Status.
@@ -133,7 +133,7 @@ func (s *Server) handle(ctx context.Context, conn net.Conn) {
 		r, err := s.Backend.Status(ctx)
 		answer(reply, fail, r, err)
 	case "check":
-		r, err := s.Backend.Check(ctx)
+		r, err := s.Backend.Check(ctx, who)
 		answer(reply, fail, r, err)
 	case "install":
 		r, err := s.Backend.Install(ctx, who)
