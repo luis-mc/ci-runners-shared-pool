@@ -21,7 +21,7 @@ code:
   - apps/controller-console/src/features/repositories/**
   - apps/controller-console/src/features/users/**
 design_system: [CORE-3, CORE-5, components 4, components 9, components 15, components 18, components 19, rules UX-5, rules UX-6, rules UX-9, rules UX-22, rules UX-26, rules UX-28, rules UX-29, rules UX-30, rules UX-38, rules UX-58, rules UX-62]
-last_verified: 2026-11-28
+last_verified: 2026-11-29
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -382,6 +382,8 @@ Back end only. Admission (OPS74) and runner creation before assignment (wave 2) 
 
 **R6.12** (M1, built by CRSP111) — **Accessibility.** The wizard, sign-in, repositories and users screens follow design system v1 (rules UX-17 and the components cited in section 4). No new UX rule is made here.
 
+**R6.13** (built, CRSP410, owner decision 28 Nov) — **A page never waits for GitHub when it has stored rows.** A repository or installation list whose stored listing is under 1 minute old is answered from the store and asks GitHub nothing. When the listing is older and the store already holds repositories, the call answers from the store at once and starts one refresh in the background; the next read has the refreshed rows, and a refresh that failed is reported as the stale reason of that next read. Only the very first listing, with nothing stored, waits for GitHub. One refresh runs per user at a time, however many calls ask (the list and the installations of one page share it). The per-repository permission questions of a refresh go to GitHub eight at a time, not one after the other. The refresh does not stop when the page that started it is closed.
+
 ## 7. Design
 
 ```mermaid
@@ -530,6 +532,7 @@ Rows marked planned are not built yet; the others name the test files. The fake 
 | R6.10 | apps/controller/internal/store/retention_test.go (user and session columns) |
 | R6.11 | apps/controller/internal/github/client_test.go (1,001 repositories over 11 pages, both listings); apps/controller/internal/api/handlers_github_test.go (API paging); planned: e2e/github-repositories.spec.ts (console pager) |
 | R6.12 | e2e/tests/web-console/a11y.spec.ts (axe in both themes, visible focus, focus order: sign-in, wizard, repositories, users); e2e/tests/design-layout.spec.ts (sign-in, wizard, repositories, users at 360, 393 and 1300 px); scripts/design/no-app-css.test.ts (CRSP111) |
+| R6.13 | apps/controller/internal/api/handlers_repos_refresh_test.go (TestRepositoryListShowsStoredRowsWhileGitHubRefreshes: stored rows while GitHub is held, one refresh for four calls, new rows on the next read) |
 | R5.82 | removed (CRSP227) |
 | R5.83 | removed (CRSP227) |
 | R5.84 | removed (CRSP227) |

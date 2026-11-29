@@ -22,7 +22,7 @@ func (s *server) GetCommitView(ctx context.Context, req gen.GetCommitViewRequest
 	fail := func(status int, code, msg string) (gen.GetCommitViewResponseObject, error) {
 		return gen.GetCommitViewdefaultJSONResponse{StatusCode: status, Body: errBody(code, msg)}, nil
 	}
-	cr, ok := s.opts.JobsData.(jobsdata.CommitReader)
+	cr, ok := jobsdata.As[jobsdata.CommitReader](s.opts.JobsData)
 	if s.opts.JobsData == nil || !ok {
 		return fail(http.StatusNotImplemented, CodeNotImplemented, "this operation is not built yet")
 	}

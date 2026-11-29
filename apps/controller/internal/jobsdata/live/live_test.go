@@ -288,3 +288,31 @@ func TestCloseStopsTheLoop(t *testing.T) {
 		t.Fatal("Close did not return")
 	}
 }
+
+// CRSP410: the live view must not hide the optional readers of the store under it (batch, timeline, commit): the
+// timeline, the run list and the forecast read the long way, one question per row, when it does.
+func TestLiveStoreKeepsOptionalReadersReachable(t *testing.T) {
+	var s jobsdata.Store = New(Options{Store: timelineStore{}, Events: &pub{}, Encode: func(jobsdata.Job) []byte { return nil }})
+	defer s.(*Store).Close()
+	if _, ok := jobsdata.As[jobsdata.TimelineReader](s); !ok {
+		t.Fatal("the live view hides the store's TimelineReader")
+	}
+	if _, ok := jobsdata.As[jobsdata.BatchReader](s); ok {
+		t.Fatal("As found a BatchReader the store does not have")
+	}
+}
+
+type timelineStore struct{ jobsdata.Store }
+
+func (timelineStore) Groups(context.Context, jobsdata.GroupBy) ([]jobsdata.GroupRow, error) {
+	return nil, nil
+}
+func (timelineStore) Stats(context.Context, int, jobsdata.JobFilter) (jobsdata.Stats, error) {
+	return jobsdata.Stats{}, nil
+}
+func (timelineStore) FinishedBetween(context.Context, time.Time, time.Time, int) ([]jobsdata.Job, error) {
+	return nil, nil
+}
+func (timelineStore) AnyFinishedBetween(context.Context, time.Time, time.Time, string) (bool, error) {
+	return false, nil
+}

@@ -57,7 +57,7 @@ func needsSamples(j jobsdata.Job) bool { return j.State == jobsdata.Queued || j.
 // (the reader answers many questions in one query). A reader without batch reads is left to forJob, one question at
 // a time. Nothing here changes an answer: forJob finds the same samples in the memo that it would have read.
 func (f *forecaster) prefetch(ctx context.Context, lists ...[]jobsdata.Job) error {
-	br, ok := f.r.(jobsdata.BatchReader)
+	br, ok := jobsdata.As[jobsdata.BatchReader](f.r)
 	if !ok {
 		return nil
 	}
