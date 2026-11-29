@@ -28,7 +28,7 @@ code:
   - apps/controller-console/src/live/store.ts
   - apps/controller-console/src/api/hooks.ts
 design_system: [UX-6, UX-13, UX-22, UX-24, UX-38, UX-17, UX-18, UX-19, UX-28, UX-29, UX-31, UX-33, UX-34, UX-39, UX-41, UX-52, UX-53, UX-58]
-last_verified: 2026-11-28
+last_verified: 2026-11-29
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -410,6 +410,8 @@ The live view flows one way: controller to browser. Commands go through the norm
 
 **R6.22** — (CRSP292) The console sends one request for the same GET while it is on its way and gives every caller the answer; nothing is kept once the answer has arrived, so a reload after an event reads fresh data, and a change is never shared.
 
+**R6.23** — (CRSP410) The optional readers of the jobs store (`BatchReader`, `TimelineReader`, `CommitReader`) stay reachable through the live view that wraps it: a wrapper implements `Unwrap() jobsdata.Store` and the handlers find a reader with `jobsdata.As`, never with a type check on the wrapper alone. Before CRSP410 the live view hid them, so the controller read the timeline the long way (50 pages of 100 jobs, 195 ms at 20 000 jobs, now 7 ms in 4 statements), the run list and the forecast one question per row, and the commit view answered 501. A change that adds a wrapper of the store keeps this: `TestAsFindsOptionalReadersThroughWrappers` and `TestTimelineThroughTheLiveViewReadsOneWindow` fail when a reader is hidden again.
+
 ## 9. How it is proven
 
 Rows that name a file without "planned" are built (CRSP18, CRSP23, CRSP271c). Planned rows are NOT YET IMPLEMENTED; their paths are where each test will live.
@@ -423,6 +425,7 @@ Rows that name a file without "planned" are built (CRSP18, CRSP23, CRSP271c). Pl
 | R6.20 | apps/controller/internal/store/jobsdata_history_plan_test.go TestFinishedWindowQueryPlans, TestSampleQueryPlanKeepsSampleIndex, TestCreatedWindowQueryPlan, TestFollowUpsQueryPlan; apps/controller/internal/store/aggcache_test.go TestGroupsAndStatsAreCachedUntilAWrite, TestSamplesManyKeepsAnswersUntilAWrite, TestSampleCacheIsBounded; apps/controller/internal/store/fasttime_test.go TestUnixMillisMatchesParse; apps/controller/internal/api/transport_version_test.go TestGroupsNotModifiedSkipsTheRead |
 | R6.21 | apps/controller/cmd/crsp/overview_source_test.go TestPoolOverviewSourceListsOpenJobs; apps/controller-console/src/screens/overview/Overview.test.tsx "shows a timer alert for a job whose timer ran out" |
 | R6.22 | apps/controller-console/src/api/dedupe.test.ts |
+| R6.23 | apps/controller/internal/jobsdata/types_test.go (TestAsFindsOptionalReadersThroughWrappers), apps/controller/internal/jobsdata/live/live_test.go (TestLiveStoreKeepsOptionalReadersReachable), apps/controller/cmd/crsp/perf_scale_test.go (TestTimelineThroughTheLiveViewReadsOneWindow, BenchmarkScaleReads) |
 | R5.1 | apps/controller/internal/overview/overview_test.go TestGetBuildsOverview, TestQueueListIsCappedButCountIsExact; apps/controller/internal/api/handlers_live_test.go TestGetOverview (the e2e screen test is planned) |
 | R5.2 | apps/controller/internal/events/hub_test.go TestFirstEventIsSnapshotThenChangesInOrder; apps/controller/internal/api/handlers_live_test.go TestStreamEventsSnapshotThenChanges |
 | R5.3 | apps/controller/internal/events/hub_test.go TestReplayByLastEventID, TestReplayGapSendsMarkedSnapshot, TestReplayAgeLimit; apps/controller/internal/api/handlers_live_test.go TestStreamEventsReplayByLastEventID |

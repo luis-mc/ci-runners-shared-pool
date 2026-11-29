@@ -408,6 +408,27 @@ type Store interface {
 	Reader
 }
 
+// Unwrapper is implemented by a Store that wraps another and adds to it (the live view does). It lets As reach the
+// optional readers of the store underneath: a wrapper that embeds the Store interface passes on only the methods of
+// the interface, so a type check on the wrapper alone loses BatchReader, TimelineReader and CommitReader.
+type Unwrapper interface{ Unwrap() Store }
+
+// As finds the optional reader T (BatchReader, TimelineReader, CommitReader) on s or on any store it wraps.
+func As[T any](s any) (T, bool) {
+	for s != nil {
+		if t, ok := s.(T); ok {
+			return t, true
+		}
+		u, ok := s.(Unwrapper)
+		if !ok {
+			break
+		}
+		s = u.Unwrap()
+	}
+	var zero T
+	return zero, false
+}
+
 // SplitName gives the job type (the name without matrix values) and the matrix values of a GitHub job name:
 // "test (ubuntu, 22)" is "test" with ["ubuntu", "22"]; "build" is "build" with none.
 func SplitName(name string) (jobType string, matrix []string) {

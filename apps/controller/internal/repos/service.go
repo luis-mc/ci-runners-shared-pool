@@ -11,6 +11,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
+	"golang.org/x/sync/errgroup"
 )
 
 // Config builds a Service.
@@ -90,8 +91,11 @@ type Service struct {
 	mu     sync.Mutex
 	admin  map[int64]map[int64]bool // user id -> repository id -> GitHub admin, from the last sync; a missing repository is unknown
 	synced map[int64]time.Time
-	etags  map[int64]map[string]string // repository id -> workflow path -> etag
-	cache  map[int64]map[string][]byte // repository id -> workflow path -> content
+	// syncErr is why the last background sync of a user failed; nil after one that worked (CRSP410).
+	syncErr map[int64]error
+	syncing map[int64]*syncCall
+	etags   map[int64]map[string]string // repository id -> workflow path -> etag
+	cache   map[int64]map[string][]byte // repository id -> workflow path -> content
 
 	fb fallbackState
 
@@ -111,7 +115,7 @@ func New(cfg Config) *Service {
 	if cfg.Addresses == (addresses.Set{}) {
 		cfg.Addresses = addresses.Defaults()
 	}
-	return &Service{cfg: cfg, admin: map[int64]map[int64]bool{}, synced: map[int64]time.Time{},
+	return &Service{cfg: cfg, admin: map[int64]map[int64]bool{}, synced: map[int64]time.Time{}, syncErr: map[int64]error{}, syncing: map[int64]*syncCall{},
 		etags: map[int64]map[string]string{}, cache: map[int64]map[string][]byte{}, stops: map[string]bool{}, running: map[string]bool{}, fb: newFallbackState(), started: cfg.Now(), absent: map[string]absence{}}
 }
 
@@ -161,14 +165,14 @@ func (e *ErrNotAdmin) Error() string {
 // Is lets errors.Is(err, auth.ErrForbidden) match.
 func (e *ErrNotAdmin) Is(target error) bool { return target == auth.ErrForbidden }
 
-// Sync lists the installations and repositories the App can reach and keeps
+// syncOnce lists the installations and repositories the App can reach and keeps
 // them in the store. It reads them with the App's own key (an installation
 // token), so it needs no personal sign-in and survives a restart (R5.17,
 // R5.18). When the user's GitHub token is still in memory it also refreshes
 // the user's admin flags; without it the flags stay as they were and the
 // admin check (requireGitHubAdmin) still reads the permission fresh. A failed
 // App call is returned as it is, so the page shows the real reason.
-func (s *Service) Sync(ctx context.Context, p auth.Principal) error {
+func (s *Service) syncOnce(ctx context.Context, p auth.Principal) error {
 	if err := auth.Require(p, auth.RoleViewer); err != nil {
 		return err
 	}
@@ -242,6 +246,11 @@ func (s *Service) appAdminFlags(ctx context.Context, p auth.Principal, ins []git
 		return nil
 	}
 	flags := map[int64]bool{}
+	var mu sync.Mutex
+	// One GitHub question per repository, a few at a time: asked one after the other, an organisation with many
+	// repositories kept the first page load waiting for minutes (CRSP410).
+	var g errgroup.Group
+	g.SetLimit(adminFlagWorkers)
 	for _, in := range ins {
 		if in.Suspended {
 			continue
@@ -253,19 +262,99 @@ func (s *Service) appAdminFlags(ctx context.Context, p auth.Principal, ins []git
 		ownsAccount := in.AccountType != "Organization" && strings.EqualFold(in.AccountLogin, p.Login)
 		for _, r := range repos {
 			if ownsAccount {
+				mu.Lock()
 				flags[r.ID] = true
+				mu.Unlock()
 				continue
 			}
-			perm, err := s.cfg.GitHub.CollaboratorPermission(ctx, in.ID, r.Owner, r.Name, p.Login)
-			switch {
-			case err == nil:
-				flags[r.ID] = strings.EqualFold(perm, "admin")
-			case errors.Is(err, github.ErrNotFound):
-				flags[r.ID] = false
-			}
+			g.Go(func() error {
+				perm, err := s.cfg.GitHub.CollaboratorPermission(ctx, in.ID, r.Owner, r.Name, p.Login)
+				mu.Lock()
+				defer mu.Unlock()
+				switch {
+				case err == nil:
+					flags[r.ID] = strings.EqualFold(perm, "admin")
+				case errors.Is(err, github.ErrNotFound):
+					flags[r.ID] = false
+				}
+				return nil
+			})
 		}
 	}
+	_ = g.Wait()
 	return flags
+}
+
+// adminFlagWorkers is how many permission questions go to GitHub at once.
+const adminFlagWorkers = 8
+
+// syncCall is one sync in flight for a user; callers that arrive meanwhile wait for it instead of asking GitHub again.
+type syncCall struct {
+	done chan struct{}
+	err  error
+}
+
+// Sync refreshes the user's listing from GitHub and waits for it. One sync runs per user at a time: a second caller
+// shares the first one's answer, so the page's several calls (repositories, installations) cost GitHub one pass.
+func (s *Service) Sync(ctx context.Context, p auth.Principal) error {
+	s.mu.Lock()
+	c, running := s.syncing[p.UserID]
+	if !running {
+		c = &syncCall{done: make(chan struct{})}
+		s.syncing[p.UserID] = c
+		go func() {
+			// The sync does not stop when the first caller's page is closed: the others wait on it too.
+			bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), syncTimeout)
+			defer cancel()
+			err := s.syncOnce(bg, p)
+			s.mu.Lock()
+			c.err = err
+			if err == nil {
+				delete(s.syncErr, p.UserID)
+			} else {
+				s.syncErr[p.UserID] = err
+			}
+			delete(s.syncing, p.UserID)
+			s.mu.Unlock()
+			close(c.done)
+		}()
+	}
+	s.mu.Unlock()
+	select {
+	case <-c.done:
+		return c.err
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// syncTimeout bounds one sync with GitHub, however many pages wait on it.
+const syncTimeout = 2 * time.Minute
+
+// SyncInBackground starts a refresh and returns at once: a page that already has stored rows shows them first and
+// the refreshed rows come with the next read (CRSP410, owner decision: stored data may be shown only while it is
+// under a minute old, otherwise the stored part is shown first and the refresh runs beside it).
+func (s *Service) SyncInBackground(ctx context.Context, p auth.Principal) {
+	s.mu.Lock()
+	_, running := s.syncing[p.UserID]
+	s.mu.Unlock()
+	if running {
+		return
+	}
+	go func() { _ = s.Sync(context.WithoutCancel(ctx), p) }()
+}
+
+// SyncError is why the last refresh of the user's listing failed, nil when it worked or none ran yet.
+func (s *Service) SyncError(userID int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.syncErr[userID]
+}
+
+// HasStored says whether the store already holds at least one repository to show.
+func (s *Service) HasStored(ctx context.Context) bool {
+	rs, err := s.cfg.Store.ListRepositories(ctx, ListFilter{Limit: 1})
+	return err == nil && len(rs) > 0
 }
 
 // LastSync is when the user's listing was last refreshed from GitHub.

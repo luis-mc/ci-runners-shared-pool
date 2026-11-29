@@ -16,8 +16,9 @@ import (
 )
 
 // syncMaxAge is how old a user's repository listing may get before a list
-// call refreshes it from GitHub (R6.11).
-const syncMaxAge = 5 * time.Minute
+// call refreshes it from GitHub (R6.11). Under this age the stored rows are shown as they are; over it the stored
+// rows are still shown first and a refresh runs beside the call (CRSP410, owner decision of 28 November).
+const syncMaxAge = time.Minute
 
 // syncState is what a list call knows of its refresh: the age of the data,
 // whether it is the last copy, and the error that made it so.
@@ -69,12 +70,20 @@ func staleCause(err error) (gen.StalenessReason, int, string) {
 	return gen.GithubError, status, msg
 }
 
-// refresh syncs the user's listing when it is old or never made. A failure
-// is not an error: the page shows the last known state, says how old it is
-// and why it could not be refreshed (section 8).
+// refresh keeps the user's listing current without making a page wait for GitHub. Fresh data (under syncMaxAge) is
+// used as it is. Older data that is stored is shown at once while one refresh runs in the background (the next read
+// has its rows); a failed refresh is not an error: the page shows the last known state, says how old it is and why it
+// could not be refreshed (section 8). Only a first listing, with nothing stored yet, waits for GitHub.
 func (a *GitHubArea) refresh(ctx context.Context, p auth.Principal) syncState {
 	last := a.Repos.LastSync(p.UserID)
 	if !last.IsZero() && time.Since(last) < syncMaxAge {
+		return syncState{at: last}
+	}
+	if a.Repos.HasStored(ctx) {
+		a.Repos.SyncInBackground(ctx, p)
+		if err := a.Repos.SyncError(p.UserID); err != nil {
+			return syncState{at: last, stale: true, cause: err}
+		}
 		return syncState{at: last}
 	}
 	if err := a.Repos.Sync(ctx, p); err != nil {
