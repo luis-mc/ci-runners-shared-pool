@@ -15,7 +15,7 @@ description: |
   Installs the crsp binary, the crsp systemd service and the tray autostart entry.
 vendor: luis-mc
 homepage: https://github.com/luis-mc/ci-runners-shared-pool
-license: MIT
+license: Apache-2.0
 contents:
   - src: ${BIN}
     dst: /usr/bin/crsp

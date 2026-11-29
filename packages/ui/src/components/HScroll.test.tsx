@@ -2,11 +2,20 @@
 // Component 93: the horizontal scroller. jsdom has no layout, so scroll sizes and the track's box are stubbed.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { HSCROLL_CELLS, HScroll, hscrollText, hscrollThumb } from './HScroll';
+import {
+  HSCROLL_CELLS,
+  HSCROLL_CELLS_MAX,
+  HSCROLL_CELLS_MIN,
+  HScroll,
+  hscrollCells,
+  hscrollText,
+  hscrollThumb,
+} from './HScroll';
 
 afterEach(cleanup);
 
 const lefts = new WeakMap<Element, number>();
+let trackWidth = 240;
 const saved = Object.getOwnPropertyDescriptors(Element.prototype);
 function stub(width: number, view: number) {
   Object.defineProperty(Element.prototype, 'clientWidth', {
@@ -26,11 +35,13 @@ function stub(width: number, view: number) {
       lefts.set(this, v);
     },
   });
-  Element.prototype.getBoundingClientRect = function () {
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    // the probe holds 10 characters of 10 px; the track is 240 px wide, so 24 cells fit
+    const w = this.classList.contains('ds-hscroll__probe') ? 100 : trackWidth;
     return {
       left: 0,
-      right: 240,
-      width: 240,
+      right: w,
+      width: w,
       top: 0,
       bottom: 10,
       height: 10,
@@ -41,6 +52,7 @@ function stub(width: number, view: number) {
   };
 }
 afterEach(() => {
+  trackWidth = 240;
   for (const k of [
     'clientWidth',
     'scrollWidth',
@@ -190,5 +202,37 @@ describe('arrows and track', () => {
     fireEvent.pointerUp(bar(), { pointerId: 1 });
     fireEvent.pointerMove(bar(), { clientX: 200, pointerId: 1 });
     expect(region().scrollLeft).toBe(900);
+  });
+});
+
+describe('a track as wide as the block', () => {
+  it('has as many cells as fit between the arrows', () => {
+    expect(hscrollCells(240, 10)).toBe(24);
+    expect(hscrollCells(1000, 10)).toBe(100);
+    expect(hscrollCells(1000000, 10)).toBe(HSCROLL_CELLS_MAX);
+    expect(hscrollCells(40, 10)).toBe(HSCROLL_CELLS_MIN);
+    expect(hscrollCells(0, 10)).toBe(HSCROLL_CELLS);
+    expect(hscrollCells(240, 0)).toBe(HSCROLL_CELLS);
+  });
+  it('draws the cells that fit: a wide block has a long track and the arrows stay at its ends', () => {
+    trackWidth = 800;
+    mount();
+    expect(Array.from(bar().textContent ?? '').length).toBe(80);
+    const parts = Array.from(document.querySelector('.ds-hscroll__bar')!.children);
+    expect(parts[0]!.textContent).toBe('◂');
+    expect(parts[1]).toBe(bar());
+    expect(parts[2]!.textContent).toBe('▸');
+  });
+  it('keeps the probe out of the track and away from a screen reader', () => {
+    mount();
+    const probe = document.querySelector('.ds-hscroll__probe')!;
+    expect(probe.getAttribute('aria-hidden')).toBe('true');
+    expect(bar().contains(probe)).toBe(false);
+  });
+  it('a press on a wide track moves the window to the cell that was pressed', () => {
+    trackWidth = 800;
+    mount();
+    fireEvent.pointerDown(bar(), { clientX: 790, pointerId: 1 });
+    expect(region().scrollLeft).toBe(1800);
   });
 });
