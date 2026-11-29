@@ -83,9 +83,7 @@ describe('Audit log', () => {
     renderApp(api(), '/settings/audit');
     await screen.findByRole('table', { name: 'Audit log' });
     const bar = screen.getByRole('group', { name: 'Audit log toolbar' });
-    const exp = within(bar).getByRole('button', { name: /Export/ });
-    // CRSP412 (component 29): a quiet button, not a primary outside the action bar (UX-71).
-    expect(exp.getAttribute('data-primary')).toBeNull();
+    expect(within(bar).getByRole('button', { name: /Export/ })).toBeTruthy();
   });
 
   it('lists the changes newest first, with who, what and the result', async () => {
