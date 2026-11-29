@@ -496,7 +496,7 @@ A command the role does not allow is shown disabled with its reason. The API ref
 
 **R5.117** (OPS34, decision 13; LOOK56) — **Replaces the old Jobs.** The old Jobs screens are replaced by Pool and Analytics. The old addresses (`/jobs/...`, `/repositories`, `/shared-pool/...` and the old children of `/pool`) are removed with no redirects, and no source file links to one.
 
-**R5.150** (LOOK56) — **Pool is realtime.** Job state changes reach Pool > Live and Pool > Jobs through the event stream as they happen; job and run timers count every second in the browser; if the stream drops the lists ask again every 5 seconds and *Live updates paused* shows until it reconnects. Machine load is sampled and sent every 2 s (observability R6.2).
+**R5.150** (LOOK56) — **Pool is realtime.** Job state changes reach Pool > Live and Pool > Jobs through the event stream as they happen; job and run timers count every second in the browser; if the stream drops the lists ask again every 5 seconds and *Live updates paused* shows until it reconnects. Bursts are merged into one reload: a screen waits 150 ms for the rest of a burst of events, asks at most once per 500 ms, and cancels a request that a newer one replaces or that the screen leaves behind; Groups and Stats ask at most every 5 s while events flow (CRSP440). Machine load is sampled and sent every 2 s (observability R6.2).
 
 **R5.151** (LOOK56) — **The console has seven areas** in this order: Overview, Setup, Pool, Doctor, Analytics, Settings, Help; Setup holds configuration only, Pool holds what runs, Doctor opens on *Needs you*, Analytics opens on Suggestions, and the page frame is `--ds-frame-wide` (96 rem, wide layouts from 1400 px).
 
@@ -556,7 +556,7 @@ Requirements marked (built, CRSP24) or (built, CRSP33) are built. The others are
 
 **R6.11** (built, CRSP24) — Under `prefers-reduced-motion` nothing in the console moves (UX-36, UX-59).
 
-**R6.12** (built, CRSP34, decided D40, 14 Nov) — Budgets, confirmed by the owner (D40): the first screen is usable within 2 s on the local network; the console's first JavaScript is at most 300 KB gzipped; a live event shows on screen within 2 s of the controller sending it. The numbers live in one file, `apps/controller-console/perf-budgets.json`; the checks read it, so the owner changes a budget there. Measured at CRSP34 (Linux CI-like run): first screen usable in about 0.25 s, first JavaScript about 113 KB gzipped, live event on screen in about 20 ms.
+**R6.12** (built, CRSP34, decided D40, 14 Nov; page budget changed to 1 s by D188, 29 Nov, CRSP454) — Budgets, confirmed by the owner (D40, D188): a console page is usable within 1 s on the local network, for the first screen and for each later page; the console's first JavaScript is at most 300 KB gzipped; a live event shows on screen within 2 s of the controller sending it (a burst waits at most 150 ms, or 500 ms after a request just ran, before its reload starts: CRSP440). The numbers live in one file, `apps/controller-console/perf-budgets.json`; the checks read it, so the owner changes a budget there. Measured at CRSP34 (Linux CI-like run): first screen usable in about 0.25 s, first JavaScript about 113 KB gzipped, live event on screen in about 20 ms.
 
 **R6.13** (built, CRSP34) — The console keeps working when the internet is down: local screens load, and screens that need GitHub say so (UX-28).
 
