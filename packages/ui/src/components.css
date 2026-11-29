@@ -3468,7 +3468,7 @@ button.ds-jobpath__box {
   content: '';
   position: absolute;
   inset-block: calc((var(--ds-target-min) - 1lh) / -2);
-  inset-inline: calc(var(--ds-space-2) * -1);
+  inset-inline: calc(max(var(--ds-space-2), (var(--ds-target-min) - 100%) / 2) * -1);
 }
 .ds-termhelp__button:hover,
 .ds-termhelp__button[aria-expanded='true'] {
