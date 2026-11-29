@@ -3221,10 +3221,10 @@ button.ds-jobgraph__node:hover {
     white-space: normal;
     overflow-wrap: break-word;
   }
-  /* A reason has at least a readable line (36ch): when the status word, the reason and the Full error button do not
-     fit one line, the button goes under the reason, the reason is never squeezed into a narrow column (UX-72). */
+  /* A reason has at least a readable line (36ch) and stays beside its status word: the cell asks the table for
+     the word, the gap and the line, so the reason never drops under the word (UX-72). */
   .ds-table[data-one-line] .ds-table__value:has(> [data-long]) {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
   .ds-table[data-one-line] .ds-table__clip {
     white-space: normal;
