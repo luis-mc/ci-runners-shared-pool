@@ -210,8 +210,8 @@ export function Bot({
     <span className="px-bot" data-size={size} data-pose={pose} aria-hidden="true">
       {pair ? (
         <>
-          <Sprite name={pair[0]} size={size} className="px-frame px-frame--a" />
-          <Sprite name={pair[1]} size={size} className="px-frame px-frame--b" />
+          <Sprite name={pair[0]} size={size} className="px-fr px-fr--a" />
+          <Sprite name={pair[1]} size={size} className="px-fr px-fr--b" />
         </>
       ) : (
         <Sprite name={`bot-${pose}` as SpriteName} size={size} />

@@ -215,14 +215,14 @@
   width: 64px;
   height: 64px;
 }
-.px-frame {
+.px-fr {
   position: absolute;
   inset: 0;
 }
-.px-frame--a {
+.px-fr--a {
   animation: px-a 800ms steps(1) infinite;
 }
-.px-frame--b {
+.px-fr--b {
   animation: px-b 800ms steps(1) infinite;
 }
 @keyframes px-a {
@@ -248,11 +248,11 @@
   color: var(--t-problem);
 }
 @media (prefers-reduced-motion: reduce) {
-  .px-frame--a,
-  .px-frame--b {
+  .px-fr--a,
+  .px-fr--b {
     animation: none;
   }
-  .px-frame--b {
+  .px-fr--b {
     visibility: hidden;
   }
 }
@@ -1538,5 +1538,42 @@ button.px-path__name {
   }
   .px-input {
     max-width: none;
+  }
+  .px-yard__row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .px-yard__row > .px-yard__state {
+    grid-column: 2;
+  }
+}
+
+/* children of a column never shrink under their content (the shared parts scroll inside themselves) */
+.px-page > *,
+.px-panel__body > *,
+.px-sections > * {
+  flex: none;
+}
+
+.px-field > .px-input,
+.px-fieldset .px-input {
+  flex: none;
+  width: 100%;
+}
+.px-cli {
+  flex-wrap: wrap;
+}
+.px-cli__copy {
+  flex: none;
+  white-space: nowrap;
+}
+
+.px-tile__value {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (min-width: 1100px) {
+  .px-scores {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   }
 }
