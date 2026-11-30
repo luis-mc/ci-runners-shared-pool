@@ -469,8 +469,8 @@ export function AppearanceSettings() {
   const [graphs, setGraphs] = useState(savedGraphs);
   const [textSize, setTextSize] = useState(savedTextSize);
   const save = useCommand(async (theme: Schemas['Theme']) => {
-    const p = await unwrap(client.PUT('/api/v1/me/preferences', { body: { theme } }));
-    applyTheme(p.theme);
+    const p = await unwrap(client.PUT('/api/v1/me/preferences', { body: { mode: theme } }));
+    applyTheme(p.mode);
     reload();
   });
   return (
@@ -525,7 +525,7 @@ export function AppearanceSettings() {
               <ChoiceField
                 label="Mode"
                 help="System follows your device. The choice is saved at once."
-                value={p.theme}
+                value={p.mode}
                 onChange={(v) => void save.run(v as Schemas['Theme'])}
                 choices={[
                   { value: 'system', label: 'System' },

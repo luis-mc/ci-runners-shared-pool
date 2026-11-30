@@ -5478,12 +5478,38 @@ export interface components {
             expires_at?: string;
         };
         /**
+         * @description The user's own look settings (web-console 4.9). A user reads and writes only their own record.
          * @example {
-         *       "theme": "dark"
+         *       "layout": "current",
+         *       "theme": "default",
+         *       "mode": "dark",
+         *       "textSize": 100,
+         *       "graphs": "blocks"
          *     }
          */
         Preferences: {
-            theme: components["schemas"]["Theme"];
+            /** @description A console layout slug. */
+            layout: string;
+            /** @description A console theme id. */
+            theme: string;
+            mode: components["schemas"]["Theme"];
+            /** @description Text size in percent (70, 80, 90, 100, 110, 120 or 130). */
+            textSize: number;
+            /** @description Graph style, blocks or dots. */
+            graphs: string;
+        };
+        /**
+         * @description The fields to change; a field left out keeps its value. An older client may send the mode as `theme` with one of system, dark or light and no `mode`; it is read as the mode.
+         * @example {
+         *       "mode": "dark"
+         *     }
+         */
+        PreferencesUpdate: {
+            layout?: string;
+            theme?: string;
+            mode?: components["schemas"]["Theme"];
+            textSize?: number;
+            graphs?: string;
         };
         /**
          * @example {
@@ -10453,7 +10479,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Preferences"];
+                "application/json": components["schemas"]["PreferencesUpdate"];
             };
         };
         responses: {

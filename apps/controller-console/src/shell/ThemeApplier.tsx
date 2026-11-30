@@ -33,7 +33,7 @@ export function ThemeApplier() {
     applyTextSize(savedTextSize());
     let on = true;
     unwrap(client.GET('/api/v1/me/preferences'))
-      .then((p) => on && applyTheme(p.theme))
+      .then((p) => on && applyTheme(p.mode))
       .catch(() => undefined);
     return () => {
       on = false;

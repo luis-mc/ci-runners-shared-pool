@@ -9050,9 +9050,29 @@ type PoolTimeline struct {
 	To    time.Time      `json:"to"`
 }
 
-// Preferences defines model for Preferences.
+// Preferences The user's own look settings (web-console 4.9). A user reads and writes only their own record.
 type Preferences struct {
-	Theme Theme `json:"theme"`
+	// Graphs Graph style, blocks or dots.
+	Graphs string `json:"graphs"`
+
+	// Layout A console layout slug.
+	Layout string `json:"layout"`
+	Mode   Theme  `json:"mode"`
+
+	// TextSize Text size in percent (70, 80, 90, 100, 110, 120 or 130).
+	TextSize int `json:"textSize"`
+
+	// Theme A console theme id.
+	Theme string `json:"theme"`
+}
+
+// PreferencesUpdate The fields to change; a field left out keeps its value. An older client may send the mode as `theme` with one of system, dark or light and no `mode`; it is read as the mode.
+type PreferencesUpdate struct {
+	Graphs   *string `json:"graphs,omitempty"`
+	Layout   *string `json:"layout,omitempty"`
+	Mode     *Theme  `json:"mode,omitempty"`
+	TextSize *int    `json:"textSize,omitempty"`
+	Theme    *string `json:"theme,omitempty"`
 }
 
 // PublicRepositories defines model for PublicRepositories.
@@ -12207,7 +12227,7 @@ type RemoveRunnerLeftoversJSONRequestBody = RemoveRunnerLeftoversRequest
 type FreeStaleSlotsJSONRequestBody = FreeSlotsRequest
 
 // UpdatePreferencesJSONRequestBody defines body for UpdatePreferences for application/json ContentType.
-type UpdatePreferencesJSONRequestBody = Preferences
+type UpdatePreferencesJSONRequestBody = PreferencesUpdate
 
 // CreateNotificationChannelJSONRequestBody defines body for CreateNotificationChannel for application/json ContentType.
 type CreateNotificationChannelJSONRequestBody = NotificationChannelInput

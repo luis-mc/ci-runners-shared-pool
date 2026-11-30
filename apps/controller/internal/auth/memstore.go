@@ -20,7 +20,7 @@ type MemStore struct {
 	links    map[string]linkRow
 	bindings map[[2]string]TrayBinding
 	audit    []AuditEvent
-	themes   map[int64]string
+	prefs    map[int64]Preferences
 	// FailAudit makes Audit fail, to test that callers do not lose the error.
 	FailAudit bool
 }
@@ -42,7 +42,7 @@ type linkRow struct {
 // NewMemStore returns an empty store.
 func NewMemStore() *MemStore {
 	return &MemStore{setup: map[string]setupRow{}, users: map[int64]User{}, sessions: map[string]sessionRow{},
-		tokens: map[string]CLIToken{}, links: map[string]linkRow{}, bindings: map[[2]string]TrayBinding{}, themes: map[int64]string{}}
+		tokens: map[string]CLIToken{}, links: map[string]linkRow{}, bindings: map[[2]string]TrayBinding{}, prefs: map[int64]Preferences{}}
 }
 
 var _ Store = (*MemStore)(nil)
@@ -447,15 +447,16 @@ func (m *MemStore) Audit(_ context.Context, e AuditEvent) error {
 	return nil
 }
 
-func (m *MemStore) GetTheme(_ context.Context, id int64) (string, error) {
+func (m *MemStore) GetPreferences(_ context.Context, id int64) (Preferences, bool, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return m.themes[id], nil
+	p, ok := m.prefs[id]
+	return p, ok, nil
 }
 
-func (m *MemStore) SetTheme(_ context.Context, id int64, theme string) error {
+func (m *MemStore) SetPreferences(_ context.Context, id int64, p Preferences) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.themes[id] = theme
+	m.prefs[id] = p
 	return nil
 }
