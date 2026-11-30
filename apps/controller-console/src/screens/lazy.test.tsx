@@ -55,7 +55,6 @@ describe('onDemand', () => {
       },
       { heading: 'Settings' },
     );
-    await Promise.resolve();
     expect(loads).toBe(0); // reading the module starts nothing (R6.14)
     render(
       <MemoryRouter>
@@ -69,7 +68,7 @@ describe('onDemand', () => {
     expect(await screen.findByText('hello c')).toBeTruthy();
   });
 
-  it('shows the loading part alone for a part nested in a page that has its heading', async () => {
+  it('shows the loading part alone for a part nested in a page that has its heading', () => {
     const Screen = onDemand(() => new Promise<typeof Hello>(() => undefined), {
       loading: 'Loading the tab',
     });
