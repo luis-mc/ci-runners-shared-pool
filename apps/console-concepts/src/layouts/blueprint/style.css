@@ -467,9 +467,9 @@
   overflow-wrap: anywhere;
 }
 
-.bp-tb__product,
-.bp-tb__asof,
-.bp-tb__real {
+.bp-tb p.bp-tb__product,
+.bp-tb p.bp-tb__asof,
+.bp-tb p.bp-tb__real {
   display: none;
 }
 
@@ -699,7 +699,7 @@
 /* ---- the detail: the one section pattern ---- */
 
 .bp-detail,
-.blueprint .sb {
+.blueprint .sb:has(.sb-title) {
   counter-increment: bp-d;
   margin-bottom: 24px;
   min-width: 0;
@@ -715,7 +715,7 @@
 }
 
 .bp-dhead::before,
-.blueprint .sb-bar::before {
+.blueprint .sb-bar:has(.sb-title)::before {
   content: counter(bp-d, bp-circled) / '';
   color: var(--t-border);
   font-size: 1.125rem;
@@ -2723,7 +2723,7 @@ select.bp-input {
     margin-top: 16px;
   }
 
-  .bp-tb__product {
+  .bp-tb p.bp-tb__product {
     display: flex;
     grid-column: 1 / -1;
     font-weight: 700;
@@ -2737,8 +2737,8 @@ select.bp-input {
     border-bottom: 1px solid var(--t-border);
   }
 
-  .bp-tb__asof,
-  .bp-tb__real {
+  .bp-tb p.bp-tb__asof,
+  .bp-tb p.bp-tb__real {
     display: flex;
   }
 
@@ -3041,6 +3041,16 @@ select.bp-input {
   .bp-main a.bp-btn,
   .bp-main button {
     min-height: 44px;
+  }
+
+  .bp-main a:not(.bp-btn):not(.bp-tab),
+  .bp-head__needs,
+  .bp-cmdbtn,
+  .bp-keysbtn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
   }
 
   .bp-chip,
@@ -3382,4 +3392,85 @@ select.bp-input {
   outline: 2px solid var(--t-focus);
   outline-offset: 2px;
   border-radius: 0;
+}
+
+/* ---- contrast: text on a state tint, and chips of the shared board ---- */
+
+.bp-table tbody tr[data-tone] .bp-sub,
+.bp-table tbody tr[data-tone] .bp-help,
+.bp-table tbody tr[data-tone] .bp-dimtext,
+.bp-group--needs-you .bp-sub,
+.bp-group--needs-you .bp-help,
+.bp-rev .bp-help,
+.bp-rev .bp-sub {
+  color: var(--t-text);
+}
+
+.blueprint .sb-chip {
+  color: var(--t-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---- the review bar sits under the drawing: reserve its row at tablet and wider ---- */
+
+@media (min-width: 768px) {
+  .cn-root.blueprint {
+    --bp-rb: 64px;
+  }
+
+  .bp-frame__border {
+    bottom: calc(var(--bp-inset) + var(--bp-rb));
+  }
+
+  .bp-page {
+    min-height: calc(100vh - var(--bp-rb));
+    padding-bottom: calc(var(--bp-bottom) + var(--bp-rb));
+  }
+
+  .bp-zones--left {
+    bottom: calc(var(--bp-inset) + var(--bp-rb));
+  }
+}
+
+@media (min-width: 1024px) {
+  .bp-tb,
+  .bp-bottom {
+    bottom: calc(var(--bp-inset) + var(--bp-rb));
+  }
+
+  .bp-savebar,
+  .bp-actionbar {
+    bottom: calc(176px + var(--bp-rb));
+  }
+}
+
+/* ---- eye-check fixes ---- */
+
+.bp-crumb ol {
+  align-items: center;
+}
+
+.bp-head__needs {
+  gap: 6px;
+}
+
+@media (min-width: 768px) {
+  .cn-root.blueprint {
+    --bp-rb: 104px;
+  }
+
+  .bp-index__fold summary {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .bp-tb {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .bp-tb__sheet {
+    padding-inline: 12px;
+  }
 }

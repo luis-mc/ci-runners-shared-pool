@@ -855,6 +855,16 @@ function MachineScreen(p: P) {
     cpuBudget: mm?.loadBudget ?? null,
     memBudget: mm?.memoryBudget ?? null,
   };
+  const [wideView, setWideView] = useState(
+    () =>
+      typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches,
+  );
+  useEffect(() => {
+    const q = window.matchMedia('(min-width: 768px)');
+    const on = () => setWideView(q.matches);
+    q.addEventListener('change', on);
+    return () => q.removeEventListener('change', on);
+  }, []);
   const jump = (id: string) => {
     refs.current[id]?.scrollIntoView({ block: 'start' });
     setCurrent(id);
@@ -869,7 +879,7 @@ function MachineScreen(p: P) {
   return (
     <div className="bp-mach">
       <nav className="bp-index" aria-label={ui.blueprint.index}>
-        <details className="bp-index__fold">
+        <details className="bp-index__fold" open={wideView ? true : undefined}>
           <summary>
             <span aria-hidden="true">{circled(curNo)}</span> {cur?.title}
           </summary>
