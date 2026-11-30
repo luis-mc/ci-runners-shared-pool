@@ -6,7 +6,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './style.css';
-import type { ConceptProps, NavAreaItem, NavSubItem } from '../../screens.ts';
+import type {
+  ConceptProps,
+  LayoutProps,
+  NavAreaItem,
+  NavSubItem,
+} from '../../screens.ts';
 import { BODIES } from './screens.tsx';
 import { Cli } from './parts.tsx';
 import { orbit } from './store.ts';
@@ -43,7 +48,9 @@ interface Hit {
   node: string | null;
 }
 
-export default function C14(props: ConceptProps) {
+export default function C14(layoutProps: LayoutProps) {
+  // The shell hands this layout all eleven screens; the eight of round two read `ConceptProps`.
+  const props = layoutProps as ConceptProps;
   const { data, ui, screen, href, nav, graph } = props;
   const clock = props.useGraphClock(graph);
   const navigate = useNavigate();

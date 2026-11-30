@@ -20,6 +20,8 @@ import type {
 } from '../../graphTypes.ts';
 
 export const VIEW = { x: -80, y: 0, w: 1160, h: 1000 } as const;
+/** The radar shows larger nodes and labels (LOOK78), so it needs room at the sides for the repository names. */
+export const VIEW_ORBIT = { x: -130, y: 0, w: 1260, h: 1000 } as const;
 export const CX = 500;
 export const CY = 500;
 export const GATE_R: Readonly<Record<GateId, number>> = {
@@ -33,8 +35,8 @@ export const GATE_R: Readonly<Record<GateId, number>> = {
 };
 export const RIM_R = 446;
 export const MACHINE_R = 166;
-export const SLOT_R = 33;
-export const PIP_R = 47;
+export const SLOT_R = 37;
+export const PIP_R = 50;
 
 export interface Pt {
   x: number;
