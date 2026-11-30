@@ -229,15 +229,16 @@ function Overview(p: P) {
         <StepBoard env={p} scope="overview" id="bt-board-overview" bare />
       </Tile>
       {o.machines.cards.map((m, i) => {
-        const bad = m.status === ui.overBudget;
-        const dim = m.status === st.offline || m.status === st.drained;
+        const sw = (m.status ?? '').toLowerCase();
+        const bad = sw === ui.overBudget.toLowerCase();
+        const dim = sw === st.offline.toLowerCase() || sw === st.drained.toLowerCase();
         const glyph = bad
           ? '✗'
-          : m.status === st.offline
+          : sw === st.offline.toLowerCase()
             ? '○'
-            : m.status === st.drained
+            : sw === st.drained.toLowerCase()
               ? '◌'
-              : m.status === st.busy
+              : sw === st.busy.toLowerCase()
                 ? '▸'
                 : '✓';
         return (

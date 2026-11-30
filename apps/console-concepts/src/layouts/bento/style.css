@@ -437,6 +437,9 @@
   letter-spacing: -0.02em;
 }
 .bento .bt-num__value small {
+  display: block;
+  margin: 2px 0 0 !important;
+
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
@@ -2319,4 +2322,11 @@
   .bento .bt-sheet__areas > ul > li:not([data-cur='true']) .bt-sheet__area {
     min-height: 48px;
   }
+}
+
+.bento .bt-tile[data-fill] {
+  --t-text-3: var(--t-text-2);
+}
+.bento .bt-tile--dim {
+  --t-text-3: var(--t-text-2);
 }
