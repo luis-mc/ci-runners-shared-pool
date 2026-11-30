@@ -143,6 +143,19 @@ The owner wants the UX design done by **Fable** agents and the coding by **Sonne
 | Eight new layouts                                           | Fable 5.2                                                          | Sonnet 5.5 |
 | Settings > UX, Pool tree, Step board placement              | Fable 5.2, inside each layout's design sheet                       | Sonnet 5.5 |
 
+The eight new layouts. Each has a placeholder folder `src/layouts/<slug>/` (the classic baseline and a copy of classic's theme), so its coding agent replaces only that folder. Its design sheet is `design/<slug>.md`.
+
+| Slug       | Name       | One line                                                               | Design sheet           | Folder                    | Design    | Code       |
+| ---------- | ---------- | ---------------------------------------------------------------------- | ---------------------- | ------------------------- | --------- | ---------- |
+| blueprint  | Blueprint  | An engineering drawing: thin lines, dimensions, a title block.         | `design/blueprint.md`  | `src/layouts/blueprint/`  | Fable 5.2 | Sonnet 5.5 |
+| broadsheet | Broadsheet | The pool as a newspaper: a front page, columns, headlines.             | `design/broadsheet.md` | `src/layouts/broadsheet/` | Fable 5.2 | Sonnet 5.5 |
+| bento      | Bento      | A modern tile grid: one rounded tile for each thing that matters.      | `design/bento.md`      | `src/layouts/bento/`      | Fable 5.2 | Sonnet 5.5 |
+| zen        | Zen        | Calm and minimal: few words, much space, one thing at a time.          | `design/zen.md`        | `src/layouts/zen/`        | Fable 5.2 | Sonnet 5.5 |
+| pixel      | Pixel      | 8-bit and playful: chunky pixels, game-like badges and bars.           | `design/pixel.md`      | `src/layouts/pixel/`      | Fable 5.2 | Sonnet 5.5 |
+| sheet      | Sheet      | A keyboard-first spreadsheet: rows, cells, and a cursor.               | `design/sheet.md`      | `src/layouts/sheet/`      | Fable 5.2 | Sonnet 5.5 |
+| ledger     | Ledger     | A thermal receipt roll: a narrow strip of lines, newest at the bottom. | `design/ledger.md`     | `src/layouts/ledger/`     | Fable 5.2 | Sonnet 5.5 |
+| greenhouse | Greenhouse | Machines as planters and runners as plants.                            | `design/greenhouse.md` | `src/layouts/greenhouse/` | Fable 5.2 | Sonnet 5.5 |
+
 ### Design sheets
 
 A design agent writes, and does not code. Its output is one file per layout: `apps/console-concepts/design/<slug>.md`, plus optional small images it renders itself under `design/<slug>/`. The coding agent builds exactly what the sheet says; where the sheet is silent, the coding agent asks nothing and picks the plainest option.
