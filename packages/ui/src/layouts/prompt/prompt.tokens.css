@@ -1,4 +1,4 @@
-/* Colours of prompt-default: the data of theme.ts, in its own file because only token files may hold a raw colour (design-system-follow guard). prompt.test.tsx fails when they drift. */
+/* Colours of prompt-default: the data of themeData.ts, in its own file because only token files may hold a raw colour (design-system-follow guard). prompt.test.tsx fails when they drift. */
 /* theme:start */
 :root.layout-prompt[data-theme-id='prompt-default'] {
   --ds-color-page: #0b0d14;

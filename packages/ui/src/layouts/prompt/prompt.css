@@ -4,7 +4,7 @@
  * read `./name`, the product word has a block caret, panes are plain surfaces with a 1 px edge. Shape belongs to the
  * layout, colour to the theme (tokens.md): every colour is a theme token or derived from one (UX-103), every size is
  * in the type scale (`--ds-size-*`), so the Text size choice moves it (UX-111). Every rule sits under the page root
- * class `layout-prompt`. Colours of the default theme: `prompt.tokens.css`, from `theme.ts`.
+ * class `layout-prompt`. Colours of the default theme: `prompt.tokens.css`, from `themeData.ts`.
  */
 :root.layout-prompt {
   --ds-radius-1: 4px;

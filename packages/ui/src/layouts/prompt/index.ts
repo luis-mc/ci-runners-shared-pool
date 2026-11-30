@@ -2,11 +2,11 @@
 import type { LayoutInfo } from '../registry';
 import { PromptFrame } from './Frame';
 import { PromptPreview } from './Preview';
-import { PROMPT_THEME_ID } from './theme';
+import { PROMPT_THEME_ID } from './themeData';
 
 export { PromptFrame } from './Frame';
 export { PromptPreview } from './Preview';
-export { PROMPT_THEME_ID, promptTheme, themeDeclarations } from './theme';
+export { PROMPT_THEME_ID, promptTheme, themeDeclarations } from './themeData';
 
 /** Prompt (`prompt`): the console as a shell session. Its CSS is `layouts/prompt/prompt.css` under `layout-prompt`. */
 export const PROMPT_LAYOUT: LayoutInfo = {

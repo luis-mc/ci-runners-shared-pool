@@ -2,7 +2,7 @@
 // caret, the menu row with the current place marked `❯`, one pane and the key-hint foot. Drawn with the theme's
 // colours, never a screenshot, and in the mode asked for.
 import type { LayoutPreviewProps } from '../registry';
-import { promptTheme } from './theme';
+import { promptTheme } from './themeData';
 
 export function PromptPreview({ mode }: LayoutPreviewProps) {
   const t = promptTheme[mode];

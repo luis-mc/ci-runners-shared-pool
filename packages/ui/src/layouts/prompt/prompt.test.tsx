@@ -9,7 +9,12 @@ import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../re
 import { PROMPT_LAYOUT } from './index';
 import { PromptFrame } from './Frame';
 import { PromptPreview } from './Preview';
-import { PROMPT_THEME_ID, promptTheme, themeDeclarations, type ThemeKeys } from './theme';
+import {
+  PROMPT_THEME_ID,
+  promptTheme,
+  themeDeclarations,
+  type ThemeKeys,
+} from './themeData';
 
 const css = readFileSync(join(import.meta.dirname, 'prompt.css'), 'utf8');
 const tokens = readFileSync(join(import.meta.dirname, 'prompt.tokens.css'), 'utf8');
@@ -72,7 +77,7 @@ describe('Prompt (Default) theme', () => {
       expect(ratio(t['note-bg'], t.note)).toBeGreaterThanOrEqual(4.5);
     });
   }
-  it('is written into prompt.tokens.css exactly as theme.ts says, dark and light', () => {
+  it('is written into prompt.tokens.css exactly as themeData.ts says, dark and light', () => {
     const block = tokens;
     for (const mode of ['dark', 'light'] as const)
       for (const [k, v] of Object.entries(themeDeclarations(promptTheme[mode])))
