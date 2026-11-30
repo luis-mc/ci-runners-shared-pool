@@ -1,4 +1,4 @@
-// The review shell: a gallery of the seventeen layouts and a small bar to move between them. It is not part of any
+// The review shell: a gallery of the layouts (the approved one first, then the selected ones) and a small bar to move between them. It is not part of any
 // layout. Keys: [ and ] change layout, G gallery, 1 to 9 screens, M dark or light. Every word comes from data.ts.
 import { StrictMode, Suspense, useCallback, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -87,7 +87,11 @@ function creditLine(l: LayoutInfo): string {
   return `${designBy}: ${models[l.design]} · ${codeBy}: ${models[l.code]}`;
 }
 
-const GROUPS = ['kept', 'redesigned', 'new'] as const;
+const GROUPS = ['approved', 'kept', 'redesigned', 'new'] as const;
+
+/** A sentence of the gallery with the number of layouts in the registry written in. */
+const withCount = (text: string): string =>
+  text.replace('{count}', String(LAYOUTS.length));
 
 function Gallery() {
   useReviewKeys();
@@ -102,7 +106,7 @@ function Gallery() {
       </a>
       <header className="shell-gallery__head">
         <h1>{ui.review.title}</h1>
-        <p>{ui.review.lead}</p>
+        <p>{withCount(ui.review.lead)}</p>
         <p className="shell-gallery__how">{ui.review.keys}</p>
         <div className="shell-gallery__tools">
           <ThemeSelect />
