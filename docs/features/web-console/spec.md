@@ -900,6 +900,7 @@ Source: apps/controller/internal/api/authz.go
 A rule this spec cites is proven by a test that exists. A rule whose guard is still `none yet` (ux-rules.md) is held by the follow guard, which fails when the rule table is malformed or a citation does not resolve.
 
 Proof: CORE-1, CORE-5, CORE-7, UX-1, UX-2, UX-3, UX-5, UX-6, UX-7, UX-8, UX-11, UX-14, UX-18, UX-19, UX-20, UX-21, UX-22, UX-24, UX-25, UX-26, UX-27, UX-28, UX-29, UX-30, UX-31, UX-33, UX-34, UX-35, UX-36, UX-39, UX-41, UX-43, UX-44, UX-46, UX-52, UX-53, UX-54, UX-56, UX-58, UX-59, UX-61, UX-62, UX-75 `scripts/design/design-system-follow.test.ts`
+Proof: UX-109 `apps/controller-console/src/screens/settings/Settings.test.tsx`
 Proof: UX-100 `packages/ui/src/components/ux100-short-row.test.tsx`
 Proof: UX-91 `packages/ui/src/components/segmeter.test.tsx`
 Proof: UX-93 `e2e/tests/web-console/ux-term-help.spec.ts`
