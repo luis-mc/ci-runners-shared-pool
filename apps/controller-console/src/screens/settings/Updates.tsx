@@ -641,7 +641,8 @@ export function UpdateWizard({ compact = false }: { compact?: boolean } = {}) {
       name={kind === 'update' ? 'Update' : 'Restart the service'}
       steps={STEPS}
       current={step}
-      firstStep={0}
+      // The compact page's first button (Not now) is its way out, so it stays pressable on the first step.
+      firstStep={compact ? -1 : 0}
       phase={phase}
       reading="Reading the service"
       live={compact ? undefined : live.events}

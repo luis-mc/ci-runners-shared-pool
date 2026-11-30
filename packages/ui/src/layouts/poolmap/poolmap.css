@@ -1,0 +1,257 @@
+/*
+ * The Pool Map layout (slug `poolmap`, "Pool Map", CRSP490). Tonal nodes with no outline, a 3 px stripe on top that
+ * carries the state, box-drawing rails at 3:1 and the current place filled in the menu bar like a lens. Shape belongs
+ * to the layout, colour to the theme (tokens.md): corners 0, no shadow, no gradient. Every rule sits under the page
+ * root class `layout-poolmap`; sizes are in the type scale (`--ds-size-*`), so the Text size choice moves them
+ * (UX-111). Colours: `poolmap.tokens.css`, from `themeData.ts`. The map view is `PoolRail.tsx` (layout-local).
+ */
+/* shape (UX-103: no new colour token; a layout derives what it needs from the theme's tokens) */
+:root.layout-poolmap {
+  --pm-node: color-mix(in srgb, var(--ds-color-text) 7%, var(--ds-color-surface));
+  --pm-node-hi: color-mix(in srgb, var(--ds-color-text) 12%, var(--ds-color-surface));
+  --pm-rail: var(--ds-color-border);
+  --ds-radius-1: 0;
+  --ds-radius-2: 0;
+  --ds-radius-3: 0;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: none;
+  --ds-scanline-focus: none;
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+}
+.layout-poolmap body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* the frame: the page colour all the way, the product name in the accent */
+.layout-poolmap .ds-header {
+  background: var(--ds-color-page);
+  border-block-end-color: transparent;
+}
+.layout-poolmap .ds-header__product {
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+}
+
+/* the lens bar: tonal cells on one strip, the open area filled */
+.layout-poolmap .ds-topmenu__list {
+  background: var(--pm-node);
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-0);
+}
+.layout-poolmap .ds-topmenu__link {
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-semibold);
+  border-radius: 0;
+}
+.layout-poolmap .ds-topmenu__link:hover {
+  background: var(--pm-node-hi);
+}
+.layout-poolmap .ds-topmenu__link[aria-current='page'],
+.layout-poolmap .ds-topmenu__link[aria-current='page']:visited,
+.layout-poolmap .ds-topmenu__link[aria-current='page']:hover,
+.layout-poolmap .ds-topmenu__link[aria-current='page']:focus-visible {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border-block-end-color: transparent;
+}
+.layout-poolmap .ds-topmenu__sublink[aria-current='page'],
+.layout-poolmap .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-poolmap .ds-topmenu__sublink[aria-current='page']:hover {
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-bold);
+}
+
+/* nodes: a tonal block with the stripe on top; no outline */
+.layout-poolmap .ds-pane {
+  background: var(--pm-node);
+  border: 0;
+  border-block-start: 3px solid var(--pm-rail);
+  border-radius: 0;
+  box-shadow: none;
+}
+.layout-poolmap .ds-pane__title {
+  font-weight: var(--ds-weight-bold);
+}
+.layout-poolmap .ds-stat {
+  background: var(--pm-node);
+  border: 0;
+  border-radius: 0;
+}
+.layout-poolmap .ds-stat__label {
+  color: var(--ds-color-text-muted);
+}
+.layout-poolmap .ds-stat__value {
+  font-weight: var(--ds-weight-bold);
+}
+
+/* needs you: the only amber on the map */
+.layout-poolmap .ds-needsyou {
+  background: var(--ds-color-needs-you-bg);
+  border: 0;
+  border-radius: 0;
+}
+.layout-poolmap .ds-needsyou__title,
+.layout-poolmap .ds-needsyou__word {
+  color: var(--ds-color-needs-you);
+}
+
+/* the pool tree: rows are tonal bars with the rail glyphs in the rail colour */
+.layout-poolmap .ds-pooltree__row {
+  background: var(--pm-node);
+}
+.layout-poolmap .ds-pooltree__guide,
+.layout-poolmap .ds-pooltree__wires {
+  color: var(--pm-rail);
+}
+
+/* the foot: the key-hint bar on the surface */
+.layout-poolmap .ds-keyhints {
+  background: var(--ds-color-surface);
+  border-block-start-color: var(--ds-color-divider);
+}
+.layout-poolmap .ds-kbd {
+  border-color: var(--ds-color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ds-color-text);
+}
+
+/* focus: a plain 2 px ring, no glow */
+.layout-poolmap :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* the map view (PoolRail.tsx): the pool node, a stem, a rail and one node per machine */
+.layout-poolmap .pm-map {
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-space-1);
+}
+.layout-poolmap .pm-map__pool {
+  width: 100%;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  background: var(--pm-node-hi);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-poolmap .pm-map__stem,
+.layout-poolmap .pm-node__conn {
+  color: var(--pm-rail);
+  line-height: 1;
+}
+.layout-poolmap .pm-map__nodes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--ds-space-3);
+  width: 100%;
+  margin: 0;
+  padding: var(--ds-space-4) 0 0;
+  list-style: none;
+}
+.layout-poolmap .pm-map__nodes::before {
+  content: '';
+  position: absolute;
+  inset-block-start: var(--ds-space-2);
+  inset-inline: 10%;
+  border-block-start: 1px solid var(--pm-rail);
+}
+.layout-poolmap .pm-node {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-3);
+  background: var(--pm-node);
+  border-block-start: 3px solid var(--pm-rail);
+  overflow-wrap: anywhere;
+}
+.layout-poolmap .pm-node__conn {
+  position: absolute;
+  inset-block-start: calc(var(--ds-space-4) * -1);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+}
+.layout-poolmap .pm-node__name {
+  font-weight: var(--ds-weight-bold);
+}
+.layout-poolmap .pm-node__state {
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-poolmap .pm-node__detail {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-2);
+}
+.layout-poolmap .pm-node[data-tone='done'] {
+  border-block-start-color: var(--ds-color-done);
+}
+.layout-poolmap .pm-node[data-tone='done'] .pm-node__state {
+  color: var(--ds-color-done);
+}
+.layout-poolmap .pm-node[data-tone='note'] {
+  border-block-start-color: var(--ds-color-note);
+}
+.layout-poolmap .pm-node[data-tone='note'] .pm-node__state {
+  color: var(--ds-color-note);
+}
+.layout-poolmap .pm-node[data-tone='needs'] {
+  border-block-start-color: var(--ds-color-needs-you);
+  background: var(--ds-color-needs-you-bg);
+}
+.layout-poolmap .pm-node[data-tone='needs'] .pm-node__state {
+  color: var(--ds-color-needs-you);
+}
+.layout-poolmap .pm-node[data-tone='problem'] {
+  border-block-start-color: var(--ds-color-problem);
+  background: var(--ds-color-problem-bg);
+}
+.layout-poolmap .pm-node[data-tone='problem'] .pm-node__state {
+  color: var(--ds-color-problem);
+}
+.layout-poolmap .pm-node[data-tone='quiet'] .pm-node__state {
+  color: var(--ds-color-text-muted);
+}
+
+/* medium: three nodes a row, the rail glyph stays above each node */
+@media (max-width: 1179px) {
+  .layout-poolmap .pm-map__nodes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: var(--ds-space-5);
+  }
+  .layout-poolmap .pm-map__nodes::before {
+    display: none;
+  }
+}
+
+/* phone: the map is a stacked list under one rail line */
+@media (max-width: 759px) {
+  .layout-poolmap .pm-map__nodes {
+    grid-template-columns: 1fr;
+    gap: var(--ds-space-2);
+    padding-block-start: 0;
+    padding-inline-start: var(--ds-space-3);
+    border-inline-start: 1px solid var(--pm-rail);
+  }
+  .layout-poolmap .pm-node__conn {
+    display: none;
+  }
+}
+
+/* Reduced motion (UX-106): the map has no motion of its own; the shared parts' transitions go too. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-poolmap *,
+  .layout-poolmap *::before,
+  .layout-poolmap *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

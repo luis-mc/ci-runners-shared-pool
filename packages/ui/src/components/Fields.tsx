@@ -4,6 +4,7 @@
 import { useId, type ReactNode } from 'react';
 import { CaretInput } from './CaretInput';
 import { ThemePreview } from './ThemePreview';
+import { ThemeSwatch } from './ThemeSwatch';
 
 export { FileField } from './FileField';
 export { FileListField } from './FileListField';
@@ -150,6 +151,8 @@ export interface Choice {
   swatch?: string | undefined;
   /** A theme id: the row shows a live ThemePreview of that theme in dark and in light; a Terminal choice has no light sample (UX-60, component 42). */
   preview?: string | undefined;
+  /** A theme id: the row shows a dark and a light ThemeSwatch of that theme under the name (component 42, 95). */
+  swatches?: { theme: string; dark: string; light: string } | undefined;
   /** Why the choice cannot be taken (UX-38). */
   disabledReason?: string | undefined;
   /** Line 2, in the normal colour: the value of the option, such as an address (LOOK14). */
@@ -163,7 +166,12 @@ export interface Choice {
 /** A row of a theme's colours. The theme id scopes the tokens, so the colours are the theme's own. */
 function Swatches({ theme }: { theme: string }) {
   return (
-    <span className="ds-swatches" data-theme-name={theme} aria-hidden="true">
+    <span
+      className="ds-swatches"
+      data-theme-id={theme}
+      data-theme-name={theme}
+      aria-hidden="true"
+    >
       {['surface', 'primary', 'done', 'note', 'needs-you', 'problem'].map((t) => (
         <span className="ds-swatch" data-swatch={t} key={t} />
       ))}
@@ -177,7 +185,15 @@ function Swatches({ theme }: { theme: string }) {
 export function isShortChoiceRow(choices: readonly Choice[]): boolean {
   if (choices.length < 2 || choices.length > 4) return false;
   return choices.every((c) => {
-    if (c.detail || c.description || c.preview || c.swatch || c.extra || c.disabledReason)
+    if (
+      c.detail ||
+      c.description ||
+      c.preview ||
+      c.swatch ||
+      c.swatches ||
+      c.extra ||
+      c.disabledReason
+    )
       return false;
     const words = c.label.trim().split(/\s+/).filter(Boolean);
     return words.length >= 1 && words.length <= 2;
@@ -195,7 +211,7 @@ export function ChoiceField(
   const id = useId();
   const helpId = `${id}-h`;
   const errorId = `${id}-e`;
-  if (props.choices.length >= 7 && !props.choices.some((c) => c.preview)) {
+  if (props.choices.length >= 7 && !props.choices.some((c) => c.preview || c.swatches)) {
     return (
       <Shell {...props} htmlFor={id} helpId={helpId} errorId={errorId}>
         <select
@@ -222,7 +238,7 @@ export function ChoiceField(
     >
       <fieldset
         className="ds-choice"
-        data-cards={props.choices.some((c) => c.preview) || undefined}
+        data-cards={props.choices.some((c) => c.preview || c.swatches) || undefined}
         data-short={isShortChoiceRow(props.choices) || undefined}
         aria-describedby={props.help ? helpId : undefined}
       >
@@ -243,7 +259,7 @@ export function ChoiceField(
             <label
               className="ds-choice__row"
               key={structured ? undefined : c.value}
-              data-card={c.preview ? true : undefined}
+              data-card={c.preview || c.swatches ? true : undefined}
               data-structured={structured || undefined}
               data-selected={props.value === c.value || undefined}
               data-disabled={Boolean(c.disabledReason) || undefined}
@@ -272,6 +288,20 @@ export function ChoiceField(
                   <span className="ds-choice__previews">
                     <ThemePreview theme={c.preview} mode="dark" />
                     <ThemePreview theme={c.preview} mode="light" />
+                  </span>
+                ) : null}
+                {c.swatches ? (
+                  <span className="ds-choice__previews">
+                    <ThemeSwatch
+                      theme={c.swatches.theme}
+                      side="dark"
+                      label={c.swatches.dark}
+                    />
+                    <ThemeSwatch
+                      theme={c.swatches.theme}
+                      side="light"
+                      label={c.swatches.light}
+                    />
                   </span>
                 ) : null}
                 {c.disabledReason ? (

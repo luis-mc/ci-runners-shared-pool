@@ -99,6 +99,15 @@ A wizard that changes something ends with three steps (UX-30).
 
 A step that only reads before Review is named by what it reads ("Reading files", "Reading folders"). It changes nothing. It is never called "Checking". The wait for the data of the current step is one line of the same words ("Reading machines"), shown in that step and beside its locked primary; it is not a step in the step row.
 
+## Wizard progress words (CRSP474)
+
+The state words of the progress list of a wizard (component 4). Every other word comes in through props.
+
+| Word | Where |
+|---|---|
+| done, working, waiting, failed | The state word after a progress row, with its glyph (✓, ▍, ○, ✕). |
+| Progress | Name of the progress list. |
+
 ## Wizard state words
 
 Each word is used for one thing in a wizard (UX-30).
@@ -277,6 +286,7 @@ The words of the machine mode, the battery pause and the CPU cap (machines R5.61
 | It takes no new job while it runs on battery. The jobs that run finish. | Note when the machine is on battery. |
 | Its load is over the budget. A new job waits until the load drops. | Note when the state is Busy. |
 | Could not save. {why} | Problem message when a change was not saved. |
+| Could not save your look. {why} | Problem message when a look choice (layout, theme, mode, text size, graphs) was not saved; the choice stays on screen (CRSP469). |
 | Could not change the mode. Could not pause. Could not resume. | Titles of the tray notice when a menu change failed. |
 | This service cannot change the mode. Open the console and go to Machines. | Tray notice for a service that does not report a policy. |
 | waits because its machine is paused, waits because its machine runs on battery | Job wait reasons on the jobs screen. |
@@ -382,6 +392,8 @@ The words of the shared components (`design_system.py components`). A project ch
 | Previous month | Date picker |
 | Next month | Date picker |
 | Month | Date picker |
+| over budget | Meter, Segment meter (after the level words when the level is past its `budget`: `70%, over budget`) |
+| (live) | Spark (after the label in the text alternative when `live` is set) |
 | Year | Date picker |
 | Or type the date | Date picker |
 | Type the date as {pattern}. | Date picker |
@@ -983,6 +995,7 @@ The fixed words of the slot timeline (component 77, LOOK58). Every other word co
 | Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast. | The key hint under the chart (read with the chart). |
 | Slot, Job, State, Start, End or forecast | Table heads under *Show as table*. |
 | now, about {time}, about {time} to {time} | The End or forecast cell of a running job and of a forecast. |
+| {slot}: no jobs, {slot}: {job}, {state} | What a screen reader says for one line of the text form (CRSP474). |
 
 ## Scroller words
 
@@ -2351,3 +2364,100 @@ The words of the first-run step that names the pool and of the wizard that renam
 | The pool was not named. {reason} Try again. | Failed before a rename was made. |
 | Reading the pool name | The wait line while the wizard reads the controller. |
 | Pool name, Rename | The facts of the Setup, Summary section. The value of Name is the pool name; Rename holds the button. |
+
+## Layout words (LOOK84, built in CRSP470)
+
+> **Proposal (LOOK84), owner decisions D148 to D162 applied (LOOK86).** The words of Settings, Look (UX-109) and of the parts proposed in components.md 94 to 105. Taken from the review app's words (`apps/console-concepts/src/data.ts:2646-2735`, `src/pages.ts:1800-1855` on `LOOK76-console-concepts`, head `0b81634b`; line numbers may have moved); Theme words above keep Graphs, Text size and Mode.
+
+| Place | Word |
+|---|---|
+| Settings tab | Look (owner decision D152; it replaces the tab Themes) |
+| Page title | Look |
+| Page lead | The layout, the colours and the size of the text. Each choice is saved at once. |
+| Layout label | Layout |
+| Layout help | How the console is arranged. The choice is saved at once. |
+| Current mark | Current |
+| Busy while a layout loads | Loading the layout |
+| Theme help | The colours of the console. The choice is saved at once. |
+| A layout's own theme | {layout} (Default) |
+| Swatch sides | Dark, Light |
+| Passing message | Saving the layout. / Saving the theme. |
+| Failure | Could not save the layout. / Could not save the theme. |
+| Needs-you count | Needs you {n} |
+| Needs-you, nothing to do | Nothing needs you. |
+| Live mark | live; paused · {n} held; as of {time} |
+| Pause control | Pause, Resume |
+| Command echo, copy done | Copied |
+| Slot row | {used} of {total} busy; {n} not ready |
+| Detail pane | Close |
+| Text size choices (component 105) | 70%, 80%, 90%, 100%, 110%, 120%, 130% (built; replaces the drop-down of the Theme words) |
+| Text size sample line | Sample: {machine} is running 8 jobs, 3 waiting. |
+| Text size help | How big the text is, in percent of the standard size. The choice is saved at once. |
+| A layout's own theme, Radar, Pool Map and Pulse | Radar (Default), Pool Map (Default), Pulse (Default) (D151) |
+
+Layout names and their one line (the Layout picker):
+
+| Layout | One line |
+|---|---|
+| Terminal | The console as it ships today. |
+| Bulletin | A dial-up board: ANSI blocks, a numbered menu, big banner titles. |
+| Mission Control | One status sentence, then a wall of telemetry in simple colours. |
+| Phosphor | An old terminal: one glowing ink, a legend of function keys along the bottom. |
+| Radar | The pool as a radar: machines on a ring, waiting jobs falling inward. |
+| Pool Map | The pool as a map of machines and their slots. |
+| Pulse | A live strip of pulses along the top, then the pool. |
+| Frames | Every pane in a titled frame, a Needs-you strip on top and count tiles with coloured edges. |
+| Neon | Deep purple-black with flat fills and a glow on live things only. |
+| Gate Board | The seven gates as columns: each waiting job sits where it is stopped. |
+| Pixel | 8-bit and playful: chunky pixels, game-like badges and bars. |
+| Sheet | A keyboard-first spreadsheet: rows, cells, and a cursor. |
+| Ledger | A thermal receipt roll: a narrow strip of lines, newest at the bottom. |
+| Greenhouse | Machines as planters and runners as plants. |
+| Tree | Two outlines side by side: the work that waits and the pool that runs it. |
+| Prompt | A shell session: the place is a prompt line, each section the output of a command. |
+
+The layout's own theme takes the layout's name: "Frames (Default)", "Neon (Default)". The words a layout needs beyond these (Pixel's, Sheet's) are added here when that layout is built, never in the layout's code (UX-108).
+
+## Step board, Pool tree and Live mark words (CRSP471)
+
+The default words of the parts in components.md 97, 98, 99 and 104. A page may pass its own; the parts hold no other copy.
+
+| Place | Word |
+|---|---|
+| Step board title | Steps |
+| Step board view switch | View: Board, Tree, Table |
+| The six steps | Queued, Finding, Room, Starting, Running, Finished |
+| Step board lane with nothing | Nothing here |
+| Step board crowded cell | +{n} |
+| Step board table columns | Job, Step, Update |
+| Pool tree title and sides | Work and pool; Work; Pool |
+| Pool tree fold switch | Group by: System, Size, Repository |
+| Pool tree group row | {n} machines |
+| Pool tree branch twist | Open, Close |
+| Pool tree route (phone) | Route; Select a row to see its route. |
+| Live mark | live; paused · {n} held; as of {time} |
+| Pause control | Pause, Resume |
+| Detail pane | Close |
+## Parts words (CRSP472)
+
+The words of the parts built in components.md 2, 41, 100 and 102. A page may pass its own through `words`; these are the default.
+
+| Place | Word |
+|---|---|
+| Needs-you list, title | Needs you |
+| Needs-you strip, link to the whole list | Open all |
+| Needs-you list, rows hidden by the limit | Show {n} more |
+| Needs-you list, tone words | Problem, Needs you, Note |
+| Command echo, press | Copy |
+| Rail menu, key hint | 1-9 Go to an area |
+| Rail menu, phone button | Menu: {area}; Close the menu |
+| Status line, name of the landmark | Status |
+| Key hints, name of the list | Keys |
+## Command palette words (CRSP474)
+
+The fixed words of the command palette (component 38). The name of the box and every result come in through props.
+
+| Word | Where |
+|---|---|
+| command, node | The quiet word after a result: it says what the result is. |
+| Nothing matches. Clear the search to see everything. | Said when nothing matches. |

@@ -153,6 +153,30 @@ export function scanApps(root: string, config = CONFIG): Breach[] {
   return found;
 }
 
+/**
+ * Layout CSS lives only under `packages/ui/src/layouts/` (CRSP467): a rule that names a layout root class
+ * (`.layout-<name>`) or `[data-layout=...]` in any other stylesheet of the shared package is a breach. Returns the
+ * repo-relative paths of those stylesheets.
+ */
+export function layoutCssOutsideLayouts(root: string, config = CONFIG): string[] {
+  const files: string[] = [];
+  walk(join(root, config.uiRoot), files);
+  const layoutsDir = `${config.uiRoot}/layouts/`;
+  const out: string[] = [];
+  for (const file of files.sort()) {
+    const rel = relative(root, file).split('\\').join('/');
+    if (!rel.endsWith('.css') || rel.startsWith(layoutsDir)) continue;
+    if (layoutRule(readFileSync(file, 'utf8'))) out.push(rel);
+  }
+  return out;
+}
+
+/** True when stylesheet text has a selector on a layout root class or `data-layout`. */
+export function layoutRule(css: string): boolean {
+  const noComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  return /\.layout-[a-z][\w-]*|\[data-layout\s*[=~|^$*\]]/.test(noComments);
+}
+
 /** Breaches grouped to "file|kind" -> count. */
 export function countBreaches(found: readonly Breach[]): Map<string, number> {
   const counts = new Map<string, number>();

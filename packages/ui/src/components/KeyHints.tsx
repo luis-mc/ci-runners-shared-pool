@@ -116,8 +116,21 @@ function measureHeight(el: HTMLElement | null): (() => void) | void {
   };
 }
 
-/** The bar: the registered keys, plus any `items` the caller passes. Draws nothing when no key works. */
-export function KeyHints({ items = [] }: { items?: readonly KeyHint[] | undefined }) {
+export type KeyHintsVariant = 'bar' | 'inline' | 'legend';
+
+/**
+ * The keys: the registered keys, plus any `items` the caller passes. Draws nothing when no key works.
+ * `bar` (default) is the fixed bar at the window foot. `inline` is a plain list for the status line (component 101),
+ * no bar of its own. `legend` is the numbered or function-key legend (`F1 Help`, `1 Overview`): the same list, one
+ * key and its word per item, in order. Both are text, never buttons, and are not drawn on a coarse pointer.
+ */
+export function KeyHints({
+  items = [],
+  variant = 'bar',
+}: {
+  items?: readonly KeyHint[] | undefined;
+  variant?: KeyHintsVariant | undefined;
+}) {
   const registry = useContext(Ctx);
   const merged: KeyHint[] = [];
   const seen = new Set<string>();
@@ -127,6 +140,16 @@ export function KeyHints({ items = [] }: { items?: readonly KeyHint[] | undefine
       merged.push(h);
     }
   if (merged.length === 0) return null;
+  if (variant !== 'bar')
+    return (
+      <ul className={`ds-keyhints-${variant}`} aria-label="Keys" data-keyhints={variant}>
+        {merged.map((h) => (
+          <li key={keyId(h.keys)}>
+            <kbd className="ds-kbd">{h.keys}</kbd> {h.does}
+          </li>
+        ))}
+      </ul>
+    );
   return (
     <footer className="ds-keyhints" aria-label="Keys" ref={measureHeight}>
       <ul className="ds-keyhints__list ds-band" data-frame-band>
