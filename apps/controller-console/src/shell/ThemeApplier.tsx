@@ -22,6 +22,14 @@ export function applyTheme(theme: Schemas['Theme']): void {
   rememberThemeMode(theme);
 }
 
+/** The mode of a preferences reply. A reply from before CRSP468 carried the mode as `theme`; it is still read. */
+export function modeOf(p: { mode?: string; theme?: string }): Schemas['Theme'] {
+  for (const v of [p.mode, p.theme]) {
+    if (v === 'system' || v === 'dark' || v === 'light') return v;
+  }
+  return 'dark';
+}
+
 /** Loads the user's theme once signed in and applies it (UX-60). */
 export function ThemeApplier() {
   const client = useClient();
@@ -33,7 +41,7 @@ export function ThemeApplier() {
     applyTextSize(savedTextSize());
     let on = true;
     unwrap(client.GET('/api/v1/me/preferences'))
-      .then((p) => on && applyTheme(p.mode))
+      .then((p) => on && applyTheme(modeOf(p)))
       .catch(() => undefined);
     return () => {
       on = false;

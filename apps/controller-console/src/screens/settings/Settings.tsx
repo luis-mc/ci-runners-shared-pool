@@ -43,7 +43,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
-import { applyTheme } from '../../shell/ThemeApplier';
+import { applyTheme, modeOf } from '../../shell/ThemeApplier';
 import { later } from '../lazy';
 import { TabForm, TabSaveContext, useTabPart } from './TabForm';
 import { SECTIONS, settingsPath, tabSaves } from './sections';
@@ -469,8 +469,10 @@ export function AppearanceSettings() {
   const [graphs, setGraphs] = useState(savedGraphs);
   const [textSize, setTextSize] = useState(savedTextSize);
   const save = useCommand(async (theme: Schemas['Theme']) => {
-    const p = await unwrap(client.PUT('/api/v1/me/preferences', { body: { mode: theme } }));
-    applyTheme(p.mode);
+    const p = await unwrap(
+      client.PUT('/api/v1/me/preferences', { body: { mode: theme } }),
+    );
+    applyTheme(modeOf(p));
     reload();
   });
   return (
@@ -525,7 +527,7 @@ export function AppearanceSettings() {
               <ChoiceField
                 label="Mode"
                 help="System follows your device. The choice is saved at once."
-                value={p.mode}
+                value={modeOf(p)}
                 onChange={(v) => void save.run(v as Schemas['Theme'])}
                 choices={[
                   { value: 'system', label: 'System' },
