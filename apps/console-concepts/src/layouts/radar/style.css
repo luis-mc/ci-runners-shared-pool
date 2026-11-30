@@ -324,7 +324,7 @@
   z-index: 40;
   background: var(--t-bg-1);
   border: 1px solid var(--t-accent);
-  box-shadow: 0 8px 24px color-mix(in srgb, black 40%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--t-bg-0) 40%, transparent);
 }
 .c14 .c14-hits li {
   padding: 8px 12px;
@@ -1759,7 +1759,7 @@
   margin: var(--c14-gap) 0;
   padding: 12px;
   min-width: 0;
-  background-color: var(--c14-scope);
+  background-color: var(--t-bg-1);
   background-image:
     linear-gradient(var(--c14-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--c14-grid) 1px, transparent 1px);
@@ -2006,4 +2006,43 @@
   background: var(--t-accent);
   border-color: var(--t-accent);
   font-weight: 700;
+}
+
+/* Phone tap targets of at least 40 px (LOOK78 checks). */
+@media (max-width: 699px) {
+  .c14 .c14-cmd,
+  .c14 .c14-cmd input {
+    min-height: 40px;
+  }
+  .c14 select {
+    min-height: 40px;
+  }
+  .c14 .c14-row {
+    min-height: 40px;
+    align-items: center;
+  }
+  .c14 main a,
+  .c14 .c14-link,
+  .c14 .c14-check,
+  .c14 .c14-jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .c14 .c14-jump a {
+    display: flex;
+  }
+  .c14 main summary {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .c14 main select,
+  .c14 .c14-field select,
+  .c14 .c14-input input,
+  .c14 .c14-search input,
+  .c14 main input:not([type='radio'], [type='checkbox']) {
+    min-height: 40px;
+  }
 }
