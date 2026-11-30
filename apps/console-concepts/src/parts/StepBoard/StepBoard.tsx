@@ -26,7 +26,7 @@ const VIEWS: readonly View[] = ['board', 'tree', 'table'];
 const STORE = 'parts.stepboard.view';
 
 /** Column widths: six equal columns, each with room for its words. */
-const colsOf = (): string => 'repeat(6, minmax(7rem, 1fr))';
+const colsOf = (): string => 'repeat(6, minmax(8rem, 1fr))';
 
 /** Chips drawn in one overview cell before the rest becomes a count. */
 const CHIPS = 4;
