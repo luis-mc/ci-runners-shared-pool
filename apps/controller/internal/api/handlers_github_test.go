@@ -26,8 +26,11 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github/fake"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/profiles"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/store"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/webhookhealth"
 )
 
@@ -956,5 +959,56 @@ func TestAppCreatedFailureLinksHalfMadeApp(t *testing.T) { // R5.3
 	}
 	if loc.Query().Get("error") != "unavailable" || loc.Query().Get("app_url") != "https://github.com/apps/crsp-dev-fake" {
 		t.Fatalf("error and app_url: %s", loc.RawQuery)
+	}
+}
+
+// CRSP457 (registry R5.77, R5.78): the owner picks the image profile of a
+// repository and sees the layers it adds; a profile the repository cannot use
+// is refused and changes nothing.
+func TestRepositoryImageProfileGetSetAndRefuse(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.OpenForTests(ctx, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	if err := profiles.Seed(ctx, db.Profiles()); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Profiles().Put(ctx, profiles.Profile{ID: "theirs", Kind: registry.KindCustom, Repository: "other/repo", Title: "Theirs", BaseName: "ubuntu:24.04"}); err != nil {
+		t.Fatal(err)
+	}
+	h := newHarnessWith(t, nil, func(_ *repos.Config, o *Options) { o.Profiles = db.Profiles() })
+	owner, csrf := h.setup(1, "alice")
+	hdr := map[string]string{"X-CSRF-Token": csrf}
+	h.fake.AddInstall(10, "alice", "User", 1)
+	h.fake.AddRepo(100, 10, "alice", "comics-organizer", true)
+	_, _ = h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
+
+	res, b := h.do("GET", "/api/v1/repositories/100/image-profile", nil, owner, nil)
+	if res.StatusCode != 200 || !strings.Contains(string(b), `"chosen":""`) || !strings.Contains(string(b), `"id":"base"`) {
+		t.Fatalf("no choice gives the base profile: %d %s", res.StatusCode, b)
+	}
+	res, b = h.do("PUT", "/api/v1/repositories/100/image-profile", map[string]any{"profile_id": "rust-cross"}, owner, hdr)
+	if res.StatusCode != 200 || !strings.Contains(string(b), `"chosen":"rust-cross"`) || !strings.Contains(string(b), `"id":"llvm"`) {
+		t.Fatalf("pick rust-cross: %d %s", res.StatusCode, b)
+	}
+	if id, _ := db.Profiles().RepositoryProfile(ctx, "alice/comics-organizer"); id != "rust-cross" {
+		t.Fatalf("stored choice %q", id)
+	}
+	for _, bad := range []string{"nope", "theirs"} {
+		if res, b = h.do("PUT", "/api/v1/repositories/100/image-profile", map[string]any{"profile_id": bad}, owner, hdr); res.StatusCode != 400 && res.StatusCode != 422 {
+			t.Fatalf("%s is refused: %d %s", bad, res.StatusCode, b)
+		}
+	}
+	if id, _ := db.Profiles().RepositoryProfile(ctx, "alice/comics-organizer"); id != "rust-cross" {
+		t.Fatalf("a refused pick changed the choice to %q", id)
+	}
+	if res, b = h.do("PUT", "/api/v1/repositories/100/image-profile", map[string]any{"profile_id": ""}, owner, hdr); res.StatusCode != 200 || !strings.Contains(string(b), `"chosen":""`) {
+		t.Fatalf("empty removes the choice: %d %s", res.StatusCode, b)
+	}
+	res, b = h.do("GET", "/api/v1/image-profiles", nil, owner, nil)
+	if res.StatusCode != 200 || !strings.Contains(string(b), `"id":"rust-cross"`) {
+		t.Fatalf("list: %d %s", res.StatusCode, b)
 	}
 }
