@@ -83,7 +83,7 @@ const defs: readonly Def[] = [
     group: 'kept',
     theme: phosphorTheme,
     rootClass: 'c03',
-    carried: true,
+    carried: false,
     load: () => carriedLoad(import('./phosphor/index.tsx')),
   },
   {
