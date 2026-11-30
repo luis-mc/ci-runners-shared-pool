@@ -296,6 +296,33 @@ The words of the tray menu (tray R5.1, R5.42; owner decision D10, TRAY3). No ent
 | Mode: {mode} | The tray submenu; {mode} is Automatic or Always. It holds those two modes only. |
 | Running - {n} jobs - {m} runners | The tray status line. Pressing it opens the console Jobs page. Reads "Running - no runners yet" before the first runner. |
 | ↑ Update to {version} | The tray entry for a newer release. It opens the update dialog, which asks first. |
+| Not allowed: link this tray to a console admin first. | The notice the tray shows when Install, Cancel update, Mode, Pause or Resume is refused because the tray is not linked to a console admin or owner (tray R5.9). |
+| Not allowed: link this tray to the console owner first. | The same notice for a call that needs the owner. |
+| Not allowed: link this tray to a console user first. | The same notice for a call that needs any console user. |
+| Not allowed: open the console from your own desktop session to set it up. | The notice when the one-time setup link is asked for by a caller that is not the person at this PC (tray R5.9). |
+
+## Tray link words
+
+The page that asks whether to link a tray to the signed-in console user, and the list of links (tray R5.9; CRSP446).
+
+| Word | Where and meaning |
+|---|---|
+| Link this tray | Title of the page. |
+| Link the tray of the account {account} on this PC to your console user {login}? That tray can then open the console as you and run the update and machine actions your role allows. | The question. {account} is the account name of the PC's own account that asked. |
+| Account on this PC | Fact name: the account that asked. |
+| Console user | Fact name: the user who is signed in. |
+| Link | The primary action; busy word Linking. It is the only thing that writes the link. |
+| Cancel | The other action: drops the request and links nothing. |
+| Linked. The tray now opens the console as you. | Done. |
+| Not linked. Nothing was changed. | After Cancel. |
+| Open the console | The action after the answer. |
+| Could not load the link request. {why} Try again. | The page when the request is old, was used or belongs to another sign-in. |
+| Open the console from the tray again. | The end of the problem message when Link or Cancel was refused. |
+| Linked trays | Section title in Settings, Access. Hint: The trays of this PC that open the console as a user. Link one from the tray menu, Open console. |
+| Account on this PC, Console user, Actions | The columns of the list; the action of a row is Remove, behind a question card. |
+| Remove the link of {account}? | Title of the question card. |
+| The tray of {account} no longer opens the console as {login}. | The line of the question card. |
+| No tray is linked to a console user. | The empty list. |
 
 ## Connect GitHub words
 
@@ -610,6 +637,23 @@ The words of the section on the repositories screen (github-integration R5.21).
 | Reason, not available | The pool per organization is not available here. / the reason the controller names, for example that the App lacks the organization runner permission |
 | Failure | Could not change the pool. {reason} |
 | Refusal | you are not an owner of the {organization} organization in GitHub. |
+
+## Image profile words (CRSP457)
+
+The words of the pane *Image profile* on a repository's page (registry R5.77, R5.78; owner decision D197).
+
+| Where | Word |
+|---|---|
+| Pane title and field | Image profile |
+| Help | The tools the pool image of this repository starts with. |
+| First row | Let crsp decide, with the line: The profile of the stack, or {base profile title}. |
+| Row line, with layers | Adds {layer names, comma separated}. |
+| Row line, none | Adds no layers. |
+| Action | Use this profile; busy: Saving |
+| Off reason, nothing changed | Pick another profile first. |
+| Done | Image profile saved. The pool image builds again with its layers. |
+| Failure | Could not save. {reason} |
+| Load failure | the image profile |
 
 ## Runs-on pull request words
 

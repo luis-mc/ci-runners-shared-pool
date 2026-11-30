@@ -14,7 +14,7 @@ const DefaultBase = "ubuntu:24.04"
 func Defaults() []Profile {
 	pins := func() map[string]string { return map[string]string{"runner": "2.330.0", "gh": "2.62.0"} }
 	std := func(id, title string, stacks []string, tc ...registry.Toolchain) Profile {
-		return Profile{
+		return Profile{Layers: []string{},
 			ID: id, Kind: registry.KindStandard, Title: title, BaseName: DefaultBase, Pins: pins(),
 			Toolchains: tc, Labels: []string{"crsp-" + id}, Stacks: stacks, BuiltIn: true,
 		}
@@ -22,12 +22,17 @@ func Defaults() []Profile {
 	return []Profile{
 		std("node-web", "Node and web", []string{StackNode},
 			registry.Toolchain{Tool: "node", Version: "22.11.0"}, registry.Toolchain{Tool: "pnpm", Version: "10.34.5"}),
-		std("rust-cross", "Rust and cross builds", []string{StackRust},
-			registry.Toolchain{Tool: "rust", Version: "1.84.0"}),
+		withLayers(std("rust-cross", "Rust and cross builds", []string{StackRust},
+			registry.Toolchain{Tool: "rust", Version: "1.84.0"}), "llvm"), // cargo-xwin needs clang-cl (runners R5.43, D197)
 		std("go", "Go", []string{StackGo},
 			registry.Toolchain{Tool: "go", Version: "1.24.0"}),
 		std("python", "Python", []string{StackPython},
 			registry.Toolchain{Tool: "python", Version: "3.13.0"}),
 		std(BaseProfileID, "Base", nil),
 	}
+}
+
+func withLayers(p Profile, layers ...string) Profile {
+	p.Layers = NormalLayers(layers)
+	return p
 }

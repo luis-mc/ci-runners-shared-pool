@@ -36,7 +36,9 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/mirror"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/notify"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/ownaddr"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poolname"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/profiles"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
@@ -106,6 +108,8 @@ type controllerDeps struct {
 // at start, and the pieces runController also needs.
 type controller struct {
 	Options api.Options
+	// Own is the list of the controller's own addresses; the server answers 421 to any other Host.
+	Own *ownaddr.Set
 	// SetupLink is the one-time first-run link; empty when an owner exists.
 	SetupLink string
 	Auth      *auth.Service
@@ -160,8 +164,13 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	})
 	authStore := d.DB.Auth()
 	cbSettings := settings.New(d.DB)
+	own := newOwnAddresses(ctx, d.Cfg.ListenAddr, d.PublicHost, cbSettings)
+	c.Own = own
+	c.Options.Own = own
 	health := webhookhealth.New()
 	asvc := auth.New(authStore, auth.Config{
+		OwnOrigin:          own.Origin,
+		OSAccount:          osAccountName,
 		LoadWebhookAddress: cbSettings.GetWebhookAddress,
 		SaveWebhookAddress: cbSettings.SetWebhookAddress,
 		HookHealth:         health,
@@ -287,6 +296,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		SharedToolsRoot: os.Getenv("CRSP_SHARED_TOOLS_ROOT"), NoSharedTools: os.Getenv("CRSP_NO_SHARED_TOOLS") != "",
 		// The package proxy key and token of the runner's repository (caches R5.76).
 		PackageProxy: hubGrant(d.Hub),
+		// The image layers of the repository's pool come from its image profile (registry R5.77, D197).
+		PoolSettings: profilePoolSettings(&profiles.Resolver{Store: d.DB.Profiles()}, repoStore),
 		// A public repository gets no new runner while the setting is off (github-integration R5.55).
 		// A plan with no scope takes the first repository with the pool on (D31, until OPS23).
 		DefaultScope: func(ctx context.Context) (runners.Scope, error) {
@@ -492,6 +503,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	}
 	c.closers = append(c.closers, msvc.Close)
 	c.Options.Metrics = msvc
+	c.Options.Profiles = d.DB.Profiles()
 	c.Options.ConfigAsCode = newConfigAsCode(d, version, rsvc, c.Options.RunnerClasses, nsvc)
 	c.Options.Config = configexport.Source{
 		Version: version, Config: d.Cfg, Settings: d.Ops.Settings, Secrets: d.MachineSecrets,

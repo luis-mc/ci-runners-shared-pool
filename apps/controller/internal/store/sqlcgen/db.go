@@ -183,6 +183,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.deleteTicketStmt, err = db.PrepareContext(ctx, deleteTicket); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteTicket: %w", err)
 	}
+	if q.deleteTrayBindingStmt, err = db.PrepareContext(ctx, deleteTrayBinding); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteTrayBinding: %w", err)
+	}
 	if q.deleteUserStmt, err = db.PrepareContext(ctx, deleteUser); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteUser: %w", err)
 	}
@@ -876,6 +879,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.listTestResultsForRunStmt, err = db.PrepareContext(ctx, listTestResultsForRun); err != nil {
 		return nil, fmt.Errorf("error preparing query ListTestResultsForRun: %w", err)
 	}
+	if q.listTrayBindingsStmt, err = db.PrepareContext(ctx, listTrayBindings); err != nil {
+		return nil, fmt.Errorf("error preparing query ListTrayBindings: %w", err)
+	}
 	if q.listUsersStmt, err = db.PrepareContext(ctx, listUsers); err != nil {
 		return nil, fmt.Errorf("error preparing query ListUsers: %w", err)
 	}
@@ -1564,6 +1570,11 @@ func (q *Queries) Close() error {
 	if q.deleteTicketStmt != nil {
 		if cerr := q.deleteTicketStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing deleteTicketStmt: %w", cerr)
+		}
+	}
+	if q.deleteTrayBindingStmt != nil {
+		if cerr := q.deleteTrayBindingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteTrayBindingStmt: %w", cerr)
 		}
 	}
 	if q.deleteUserStmt != nil {
@@ -2721,6 +2732,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing listTestResultsForRunStmt: %w", cerr)
 		}
 	}
+	if q.listTrayBindingsStmt != nil {
+		if cerr := q.listTrayBindingsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listTrayBindingsStmt: %w", cerr)
+		}
+	}
 	if q.listUsersStmt != nil {
 		if cerr := q.listUsersStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing listUsersStmt: %w", cerr)
@@ -3513,6 +3529,7 @@ type Queries struct {
 	deleteTestResultsForJobLogStmt              *sql.Stmt
 	deleteTestResultsForReportStmt              *sql.Stmt
 	deleteTicketStmt                            *sql.Stmt
+	deleteTrayBindingStmt                       *sql.Stmt
 	deleteUserStmt                              *sql.Stmt
 	deleteWebhookDeliveriesBeforeStmt           *sql.Stmt
 	deleteWorkflowChecksBeforeStmt              *sql.Stmt
@@ -3744,6 +3761,7 @@ type Queries struct {
 	listStaleJobRunsStmt                        *sql.Stmt
 	listTestResultsBetweenStmt                  *sql.Stmt
 	listTestResultsForRunStmt                   *sql.Stmt
+	listTrayBindingsStmt                        *sql.Stmt
 	listUsersStmt                               *sql.Stmt
 	listWaitingTrayStmt                         *sql.Stmt
 	listWorkflowChecksForCommitStmt             *sql.Stmt
@@ -3943,6 +3961,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		deleteTestResultsForJobLogStmt:              q.deleteTestResultsForJobLogStmt,
 		deleteTestResultsForReportStmt:              q.deleteTestResultsForReportStmt,
 		deleteTicketStmt:                            q.deleteTicketStmt,
+		deleteTrayBindingStmt:                       q.deleteTrayBindingStmt,
 		deleteUserStmt:                              q.deleteUserStmt,
 		deleteWebhookDeliveriesBeforeStmt:           q.deleteWebhookDeliveriesBeforeStmt,
 		deleteWorkflowChecksBeforeStmt:              q.deleteWorkflowChecksBeforeStmt,
@@ -4174,6 +4193,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		listStaleJobRunsStmt:                        q.listStaleJobRunsStmt,
 		listTestResultsBetweenStmt:                  q.listTestResultsBetweenStmt,
 		listTestResultsForRunStmt:                   q.listTestResultsForRunStmt,
+		listTrayBindingsStmt:                        q.listTrayBindingsStmt,
 		listUsersStmt:                               q.listUsersStmt,
 		listWaitingTrayStmt:                         q.listWaitingTrayStmt,
 		listWorkflowChecksForCommitStmt:             q.listWorkflowChecksForCommitStmt,

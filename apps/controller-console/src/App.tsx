@@ -92,6 +92,9 @@ const MachineRestartPage = later(
   () => import('./screens/machines/MachineRestart').then((m) => m.MachineRestartPage),
   { heading: 'Restart the service' },
 );
+const TrayLinkPage = later(() => import('./auth/TrayLink').then((m) => m.TrayLinkPage), {
+  heading: 'Link this tray',
+});
 const ConfigApplyPage = later(
   () => import('./screens/settings/ConfigAsCode').then((m) => m.ConfigApplyPage),
   { heading: 'Apply a config file' },
@@ -283,6 +286,7 @@ export function App({
                   <Route path="pool/change" element={<ChangePoolPage />} />
                 </Route>
                 <Route path="config/apply" element={<ConfigApplyPage />} />
+                <Route path="tray/link" element={<TrayLinkPage />} />
                 <Route path="setup/pool/turn-on" element={<TurnOnPoolPage />} />
                 <Route path="setup/pool/rename" element={<PoolRenamePage />} />
                 <Route path="setup/pool/:owner/:name" element={<RepositoryDetail />} />
