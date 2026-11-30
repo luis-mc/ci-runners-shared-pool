@@ -336,6 +336,33 @@ func (a *AuthStore) UpsertTrayBinding(ctx context.Context, b auth.TrayBinding) e
 	return a.s.q.UpsertTrayBinding(ctx, sqlcgen.UpsertTrayBindingParams{MachineID: b.MachineID, OsUserID: b.OSUserID, GithubUserID: b.UserID})
 }
 
+func (a *AuthStore) ListTrayBindings(ctx context.Context) ([]auth.TrayBinding, error) {
+	ctx, cancel := withDeadline(ctx)
+	defer cancel()
+	rows, err := a.s.q.ListTrayBindings(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]auth.TrayBinding, 0, len(rows))
+	for _, b := range rows {
+		out = append(out, auth.TrayBinding{MachineID: b.MachineID, OSUserID: b.OsUserID, UserID: b.GithubUserID})
+	}
+	return out, nil
+}
+
+func (a *AuthStore) DeleteTrayBinding(ctx context.Context, machineID, osUserID string) error {
+	ctx, cancel := withDeadline(ctx)
+	defer cancel()
+	n, err := a.s.q.DeleteTrayBinding(ctx, sqlcgen.DeleteTrayBindingParams{MachineID: machineID, OsUserID: osUserID})
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return auth.ErrNotFound
+	}
+	return nil
+}
+
 func (a *AuthStore) GetTheme(ctx context.Context, userID int64) (string, error) {
 	ctx, cancel := withDeadline(ctx)
 	defer cancel()

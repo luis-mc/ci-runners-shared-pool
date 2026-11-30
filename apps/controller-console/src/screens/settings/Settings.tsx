@@ -62,6 +62,7 @@ import { NotificationsSettings } from './Notifications';
 import { PublicRepositoriesSettings } from './PublicRepositoriesSettings';
 import { NetworkSettings } from './ListenAddress';
 import { MetricsSettings } from './MetricsSettings';
+import { TrayLinksSettings } from './TrayLinks';
 const UpdatesSettings = later(
   () => import('./UpdatesLifecycle').then((m) => m.UpdatesSettings),
   { loading: 'Loading the update status' },
@@ -128,6 +129,9 @@ export function AccessTab() {
     <TabForm>
       <At id="users">
         <UsersSettings />
+      </At>
+      <At id="tray-links">
+        <TrayLinksSettings />
       </At>
       <At id="github-app">
         <AppKeySettings />

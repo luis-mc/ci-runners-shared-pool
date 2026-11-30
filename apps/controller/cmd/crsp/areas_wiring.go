@@ -36,6 +36,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/mirror"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/notify"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/ownaddr"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poolname"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/profiles"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
@@ -107,6 +108,8 @@ type controllerDeps struct {
 // at start, and the pieces runController also needs.
 type controller struct {
 	Options api.Options
+	// Own is the list of the controller's own addresses; the server answers 421 to any other Host.
+	Own *ownaddr.Set
 	// SetupLink is the one-time first-run link; empty when an owner exists.
 	SetupLink string
 	Auth      *auth.Service
@@ -161,8 +164,13 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	})
 	authStore := d.DB.Auth()
 	cbSettings := settings.New(d.DB)
+	own := newOwnAddresses(ctx, d.Cfg.ListenAddr, d.PublicHost, cbSettings)
+	c.Own = own
+	c.Options.Own = own
 	health := webhookhealth.New()
 	asvc := auth.New(authStore, auth.Config{
+		OwnOrigin:          own.Origin,
+		OSAccount:          osAccountName,
 		LoadWebhookAddress: cbSettings.GetWebhookAddress,
 		SaveWebhookAddress: cbSettings.SetWebhookAddress,
 		HookHealth:         health,

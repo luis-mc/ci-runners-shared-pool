@@ -322,7 +322,7 @@ Requirements marked (built, CRSP24) or (built, CRSP33) are built. The others are
 
 ### Serving and the shell
 
-**R5.1** (built, CRSP33, changed by CRSP42, D38) — The controller serves the console and its API on one port, 8460 by default, set in config. On `127.0.0.1` and `::1` (and only there) the port speaks plain HTTP, so the default address works without a certificate warning. On every other address, a name, a LAN address or a wildcard, it speaks HTTPS only, with the certificate the controller's own CA made (`apps/controller/internal/tlsca`, the one the agent link uses), TLS 1.3 only, and a plain-HTTP request gets TLS's refusal, never a page. The R6.3 headers, the CSRF and Origin checks and the role check hold on both. An OAuth callback over HTTP on a non-loopback host is refused (github-integration R5.4, R6.4).
+**R5.1** (built, CRSP33, changed by CRSP42, D38) — The controller serves the console and its API on one port, 8460 by default, set in config. On `127.0.0.1` and `::1` (and only there) the port speaks plain HTTP, so the default address works without a certificate warning. On every other address, a name, a LAN address or a wildcard, it speaks HTTPS only, with the certificate the controller's own CA made (`apps/controller/internal/tlsca`, the one the agent link uses), TLS 1.3 only, and a plain-HTTP request gets TLS's refusal, never a page. The R6.3 headers, the CSRF and Origin checks and the role check hold on both. A request whose `Host` is not one of the controller's own addresses (the loopback names, the addresses of this PC, the name runners reach it at, the registered console origins and the webhook address, each with the console port) answers 421 `misdirected` with the error envelope before any handler runs, and the Origin check of a change compares the header with that same list; the agent link on its own port is another listener. An OAuth callback over HTTP on a non-loopback host is refused (github-integration R5.4, R6.4).
 
 **R5.2** — Any path that is not under `/api/` returns the console, so a deep link opens its screen after sign-in. An unknown console path shows the not-found state with a link to the overview.
 
@@ -480,7 +480,7 @@ A command the role does not allow is shown disabled with its reason. The API ref
 
 **R5.109** (OPS34, decisions 9, 10) — **What the groupings mean.** By runner is the runner name. By runner type is persistent against ephemeral, with the backend as a column. Job type is the job name without matrix values, with a light or heavy badge.
 
-**R5.110** (OPS34, decision 11; UX-33, UX-41) — **Charts.** Charts show the last 14 days and switch to 7 or 30: waits and run times, forecast against actual, busiest hours. Each has a text alternative and a table view.
+**R5.110** (OPS34, decision 11; UX-33, UX-41) — **Charts.** Charts show the last 14 days and switch to 7 or 30: waits and run times, forecast against actual, busiest hours. Each has a text alternative and a table view. The forecast chart shows at most 300 points (CRSP441): when more finished jobs had a forecast, the newest points are whole and each older day is shown by one real job of that day, and the stats answer says so (`forecast_sampled`, with `forecast_total` the number before the cap). The forecast line says how many finished jobs ran inside their range; when the controller caps the points and sends `forecast_total` (CRSP441), the line adds "This chart is a sample of {total} finished jobs." and reads the count from `forecast_total`, not from the points (CRSP454).
 
 **R5.111** (OPS34, decision 8) — **Queue start range.** A queued job shows its queue order, why it waits (UX-29), how long it has waited and a start range (scheduling R5.72).
 
@@ -496,7 +496,7 @@ A command the role does not allow is shown disabled with its reason. The API ref
 
 **R5.117** (OPS34, decision 13; LOOK56) — **Replaces the old Jobs.** The old Jobs screens are replaced by Pool and Analytics. The old addresses (`/jobs/...`, `/repositories`, `/shared-pool/...` and the old children of `/pool`) are removed with no redirects, and no source file links to one.
 
-**R5.150** (LOOK56) — **Pool is realtime.** Job state changes reach Pool > Live and Pool > Jobs through the event stream as they happen; job and run timers count every second in the browser; if the stream drops the lists ask again every 5 seconds and *Live updates paused* shows until it reconnects. Machine load is sampled and sent every 2 s (observability R6.2).
+**R5.150** (LOOK56) — **Pool is realtime.** Job state changes reach Pool > Live and Pool > Jobs through the event stream as they happen; job and run timers count every second in the browser; if the stream drops the lists ask again every 5 seconds and *Live updates paused* shows until it reconnects. Bursts are merged into one reload: a screen waits 150 ms for the rest of a burst of events, asks at most once per 500 ms, and cancels a request that a newer one replaces or that the screen leaves behind; Groups and Stats ask at most every 5 s while events flow (CRSP440). Machine load is sampled and sent every 2 s (observability R6.2).
 
 **R5.151** (LOOK56) — **The console has seven areas** in this order: Overview, Setup, Pool, Doctor, Analytics, Settings, Help; Setup holds configuration only, Pool holds what runs, Doctor opens on *Needs you*, Analytics opens on Suggestions, and the page frame is `--ds-frame-wide` (96 rem, wide layouts from 1400 px).
 
@@ -556,7 +556,7 @@ Requirements marked (built, CRSP24) or (built, CRSP33) are built. The others are
 
 **R6.11** (built, CRSP24) — Under `prefers-reduced-motion` nothing in the console moves (UX-36, UX-59).
 
-**R6.12** (built, CRSP34, decided D40, 14 Nov) — Budgets, confirmed by the owner (D40): the first screen is usable within 2 s on the local network; the console's first JavaScript is at most 300 KB gzipped; a live event shows on screen within 2 s of the controller sending it. The numbers live in one file, `apps/controller-console/perf-budgets.json`; the checks read it, so the owner changes a budget there. Measured at CRSP34 (Linux CI-like run): first screen usable in about 0.25 s, first JavaScript about 113 KB gzipped, live event on screen in about 20 ms.
+**R6.12** (built, CRSP34, decided D40, 14 Nov; page budget changed to 1 s by D188, 29 Nov, CRSP454) — Budgets, confirmed by the owner (D40, D188): a console page is usable within 1 s on the local network, for the first screen and for each later page; the console's first JavaScript is at most 300 KB gzipped; a live event shows on screen within 2 s of the controller sending it (a burst waits at most 150 ms, or 500 ms after a request just ran, before its reload starts: CRSP440). The numbers live in one file, `apps/controller-console/perf-budgets.json`; the checks read it, so the owner changes a budget there. Measured at CRSP34 (Linux CI-like run): first screen usable in about 0.25 s, first JavaScript about 113 KB gzipped, live event on screen in about 20 ms.
 
 **R6.13** (built, CRSP34) — The console keeps working when the internet is down: local screens load, and screens that need GitHub say so (UX-28).
 

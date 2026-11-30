@@ -102,3 +102,9 @@ SELECT * FROM tray_bindings WHERE machine_id = ? AND os_user_id = ?;
 -- name: UpsertTrayBinding :exec
 INSERT INTO tray_bindings (machine_id, os_user_id, github_user_id) VALUES (?, ?, ?)
 ON CONFLICT (machine_id, os_user_id) DO UPDATE SET github_user_id = excluded.github_user_id;
+
+-- name: ListTrayBindings :many
+SELECT * FROM tray_bindings ORDER BY created_at, machine_id, os_user_id;
+
+-- name: DeleteTrayBinding :execrows
+DELETE FROM tray_bindings WHERE machine_id = ? AND os_user_id = ?;

@@ -16,6 +16,9 @@ export type GroupBy = NonNullable<
 /** Milliseconds between refreshes of a list that holds running jobs. */
 export const POLL_MS = 5000;
 
+/** Groups and stats scan a long window: while events flow they refresh at most this often (CRSP440). */
+export const SLOW_REFRESH_MS = 5000;
+
 /**
  * A counter that goes up every `ms` while the event stream is not live, so a screen asks again every 5 seconds
  * when the stream has dropped (R5.150). While the stream is live it stays still: the events reload the lists.
@@ -43,10 +46,10 @@ export function useJobList(
   const v = useVersion('jobs');
   const tick = useTick();
   return useLoad(
-    () =>
+    (signal) =>
       off
         ? new Promise<Schemas['JobPage']>(() => undefined)
-        : unwrap(client.GET('/api/v1/jobs', { params: { query } })),
+        : unwrap(client.GET('/api/v1/jobs', { params: { query }, signal })),
     [JSON.stringify(query), off],
     [v, poll ? tick : 0],
   );
@@ -62,10 +65,10 @@ export function useRunList(
   const v = useVersion('jobs');
   const tick = useTick();
   return useLoad(
-    () =>
+    (signal) =>
       off
         ? new Promise<Schemas['RunPage']>(() => undefined)
-        : unwrap(client.GET('/api/v1/runs', { params: { query } })),
+        : unwrap(client.GET('/api/v1/runs', { params: { query }, signal })),
     [JSON.stringify(query), off],
     [v, poll ? tick : 0],
   );
@@ -81,10 +84,11 @@ export function useRun(
   const v = useVersion('jobs');
   const tick = useTick();
   return useLoad(
-    () =>
+    (signal) =>
       unwrap(
         client.GET('/api/v1/runs/{runId}', {
           params: { path: { runId }, query: attempt ? { attempt } : {} },
+          signal,
         }),
       ),
     [runId, attempt],
@@ -98,7 +102,8 @@ export function useJobDetail(jobId: number): Hook<Schemas['JobDetail']> {
   const v = useVersion('jobs');
   const tick = useTick();
   return useLoad(
-    () => unwrap(client.GET('/api/v1/jobs/{jobId}', { params: { path: { jobId } } })),
+    (signal) =>
+      unwrap(client.GET('/api/v1/jobs/{jobId}', { params: { path: { jobId } }, signal })),
     [jobId],
     [v, tick],
   );
@@ -109,9 +114,11 @@ export function useGroups(by: GroupBy): Hook<Schemas['JobGroupList']> {
   const v = useVersion('jobs');
   const tick = useTick();
   return useLoad(
-    () => unwrap(client.GET('/api/v1/jobs/groups', { params: { query: { by } } })),
+    (signal) =>
+      unwrap(client.GET('/api/v1/jobs/groups', { params: { query: { by } }, signal })),
     [by],
     [v, tick],
+    { gapMs: SLOW_REFRESH_MS },
   );
 }
 
@@ -119,9 +126,11 @@ export function useStats(days: 7 | 14 | 30): Hook<Schemas['JobStats']> {
   const client = useClient();
   const v = useVersion('jobs');
   return useLoad(
-    () => unwrap(client.GET('/api/v1/jobs/stats', { params: { query: { days } } })),
+    (signal) =>
+      unwrap(client.GET('/api/v1/jobs/stats', { params: { query: { days } }, signal })),
     [days],
     [v],
+    { gapMs: SLOW_REFRESH_MS },
   );
 }
 

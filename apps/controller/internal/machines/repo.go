@@ -25,6 +25,8 @@ type Repository interface {
 	MarkRemoved(ctx context.Context, machineID string, at time.Time) error
 
 	GetSettings(ctx context.Context, machineID string) (Settings, error)
+	// ListSettings reads the settings of every machine in one call, by machine id.
+	ListSettings(ctx context.Context) (map[string]Settings, error)
 	PutSettings(ctx context.Context, machineID string, s Settings) error
 
 	InsertJoinCode(ctx context.Context, c JoinCode) error

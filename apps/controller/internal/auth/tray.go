@@ -49,10 +49,17 @@ func (s *Service) IssueLinkForOSUser(ctx context.Context, machineID, osUserID, t
 }
 
 // CreateBindTicket makes the ticket the tray hands to /auth/github/login
-// (bind_tray) so the GitHub sign-in binds that GitHub user to the OS user.
+// (bind_tray). Signing in with it does not bind anything: it leads the signed-in
+// person to a page that names the OS account and asks (ConfirmTrayBind).
 func (s *Service) CreateBindTicket(machineID, osUserID string) string {
+	return s.CreateBindTicketFor(machineID, osUserID, "")
+}
+
+// CreateBindTicketFor is CreateBindTicket with the name of the OS account, which
+// the confirm page shows.
+func (s *Service) CreateBindTicketFor(machineID, osUserID, account string) string {
 	s.audit(context.Background(), "tray", "auth.bind_started", "session", "", "an OS user has no binding yet", "done")
-	return s.states.put("bind", StateTTL, map[string]string{"machine": machineID, "os_user": osUserID})
+	return s.states.put("bind", StateTTL, map[string]string{"machine": machineID, "os_user": osUserID, "account": account})
 }
 
 // RedeemLink signs in with a tray link. Loopback only: remoteAddr must be a

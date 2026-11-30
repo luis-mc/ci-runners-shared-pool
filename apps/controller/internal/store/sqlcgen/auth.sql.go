@@ -21,6 +21,23 @@ func (q *Queries) CountUsers(ctx context.Context) (int64, error) {
 	return count, err
 }
 
+const deleteTrayBinding = `-- name: DeleteTrayBinding :execrows
+DELETE FROM tray_bindings WHERE machine_id = ? AND os_user_id = ?
+`
+
+type DeleteTrayBindingParams struct {
+	MachineID string
+	OsUserID  string
+}
+
+func (q *Queries) DeleteTrayBinding(ctx context.Context, arg DeleteTrayBindingParams) (int64, error) {
+	result, err := q.exec(ctx, q.deleteTrayBindingStmt, deleteTrayBinding, arg.MachineID, arg.OsUserID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const deleteUser = `-- name: DeleteUser :execrows
 DELETE FROM users WHERE github_user_id = ? AND role <> 'owner'
 `
@@ -339,6 +356,38 @@ func (q *Queries) ListCliTokens(ctx context.Context, userID interface{}) ([]List
 			&i.RevokedAt,
 			&i.GithubUserID,
 			&i.Login,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listTrayBindings = `-- name: ListTrayBindings :many
+SELECT machine_id, os_user_id, github_user_id, created_at FROM tray_bindings ORDER BY created_at, machine_id, os_user_id
+`
+
+func (q *Queries) ListTrayBindings(ctx context.Context) ([]TrayBinding, error) {
+	rows, err := q.query(ctx, q.listTrayBindingsStmt, listTrayBindings)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []TrayBinding
+	for rows.Next() {
+		var i TrayBinding
+		if err := rows.Scan(
+			&i.MachineID,
+			&i.OsUserID,
+			&i.GithubUserID,
+			&i.CreatedAt,
 		); err != nil {
 			return nil, err
 		}
