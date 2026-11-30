@@ -81,13 +81,13 @@
   font-weight: inherit;
   font-size: inherit;
 }
-.zen a {
+.zen :where(a) {
   color: inherit;
   text-decoration: underline;
   text-decoration-color: var(--t-text-3);
   text-underline-offset: 3px;
 }
-.zen a:hover {
+.zen :where(a):hover {
   text-decoration-color: currentcolor;
 }
 .zen code,
@@ -145,7 +145,7 @@
   font-size: var(--s);
   white-space: nowrap;
 }
-.zen-top a {
+.zen .zen-top a {
   text-decoration: none;
 }
 .zen-top__brand {
@@ -239,9 +239,6 @@
   }
 }
 @media (min-width: 1300px) {
-  .zen-top {
-    font-size: var(--m);
-  }
   .zen-top__full {
     display: inline;
   }
@@ -249,7 +246,7 @@
     display: none;
   }
   .zen-areas ul {
-    gap: 28px;
+    gap: 24px;
   }
   .zen-top__live .zen-w {
     position: static;
@@ -588,6 +585,9 @@
 }
 .zen a.zbtn {
   text-decoration: none;
+}
+.zen .sb-pulse {
+  color: var(--t-text-2);
 }
 .zbtn[data-danger='true'] {
   color: var(--t-problem);
@@ -1821,4 +1821,14 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* the page already names the map; the part's own title would say it twice */
+.zmap .pt-map__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

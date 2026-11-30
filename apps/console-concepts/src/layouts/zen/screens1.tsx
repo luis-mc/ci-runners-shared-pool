@@ -501,10 +501,10 @@ export function Machines(p: P) {
           })}
         </ul>
       )}
-      <p className="zcount">
+      <div className="zcount">
         <Echo cli={data.pages.machines.cli} copy={ui.actions.copy} />
         <span className="zdim">{m.countText}</span>
-      </p>
+      </div>
     </>
   );
 }
@@ -1136,13 +1136,13 @@ export function Jobs(p: P) {
           );
         })
       )}
-      <p className="zcount">
+      <div className="zcount">
         <Echo cli={data.pages.jobs.cli} copy={ui.actions.copy} />
         <span className="zdim">{j.footer}</span>
         <button type="button" className="ztext">
           {j.export}
         </button>
-      </p>
+      </div>
       <span hidden>{colLabel('job')}</span>
     </SeeAllContext.Provider>
   );
