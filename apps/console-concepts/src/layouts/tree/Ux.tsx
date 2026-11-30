@@ -74,19 +74,21 @@ export function Ux({ p }: { p: LayoutProps }) {
     ...THEMES,
   ];
   const seg = <T extends string | number>(
+    id: string,
+    last: boolean,
     label: string,
     help: string,
     choices: readonly { value: T; label: string }[],
     now: T,
     set: (v: T) => void,
   ) => (
-    <div className="c11-ux__field">
-      <h3 className="c11-ux__h3">
-        <span aria-hidden="true">├─ </span>
+    <section className="c11-local" aria-labelledby={`c11-ux-${id}`}>
+      <h2 id={`c11-ux-${id}`} className="c11-map__title">
+        <span aria-hidden="true">{last ? '└─ ' : '├─ '}</span>
         {label}
-      </h3>
+      </h2>
       <p className="c11-dim">{help}</p>
-      <div role="group" aria-label={label} className="c11-seg">
+      <div role="group" aria-label={label} className="c11-seg c11-ux__seg">
         {choices.map((c) => (
           <button
             key={String(c.value)}
@@ -99,7 +101,7 @@ export function Ux({ p }: { p: LayoutProps }) {
           </button>
         ))}
       </div>
-    </div>
+    </section>
   );
   return (
     <div className="c11-ux">
@@ -178,14 +180,10 @@ export function Ux({ p }: { p: LayoutProps }) {
         </ul>
       </section>
 
-      <section className="c11-local" aria-labelledby="c11-ux-more">
-        <h2 id="c11-ux-more" className="c11-map__title">
-          <span aria-hidden="true">└─ </span>
-          <span id="c11-ux-more-t">
-            {u.graphs.label} · {u.textSize.label} · {u.mode.label}
-          </span>
-        </h2>
+      <>
         {seg(
+          'graphs',
+          false,
           u.graphs.label,
           u.graphs.help,
           u.graphs.choices.map((c) => ({
@@ -196,6 +194,8 @@ export function Ux({ p }: { p: LayoutProps }) {
           (v) => prefs.setGraphs(v),
         )}
         {seg(
+          'text',
+          false,
           u.textSize.label,
           u.textSize.help,
           TEXT_SIZE_STEPS.map((n) => ({ value: n, label: `${n}%` })),
@@ -203,6 +203,8 @@ export function Ux({ p }: { p: LayoutProps }) {
           (v) => prefs.setTextSize(v),
         )}
         {seg(
+          'mode',
+          true,
           u.mode.label,
           u.mode.help,
           u.mode.choices.map((c) => ({
@@ -212,7 +214,7 @@ export function Ux({ p }: { p: LayoutProps }) {
           prefs.modeChoice,
           (v) => prefs.setModeChoice(v),
         )}
-      </section>
+      </>
     </div>
   );
 }
