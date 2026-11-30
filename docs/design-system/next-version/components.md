@@ -1084,7 +1084,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 - **Props:** `layouts` (`{slug, name, description, preview}`), `current`, `onPick(slug)`, `variant: cards | rows`.
 - **States:** normal, hover, focus-visible, current (`aria-pressed`, marked in words), busy while the new layout loads (`Loading the layout`).
 - **Layouts:** all 16 hand-roll it today (inventory row "Layout picker card"); Terminal uses `Card` and `Button`.
-- **Keyboard and screen reader:** a group named Layout; each card is one button; arrows move between cards.
+- **Keyboard and screen reader:** a group named Layout; each card is one button and one stop of the page's arrow walk (UX-57): Down and Up move to the next and previous card in reading order and, from the last or first card, on to the control after or before the picker; Left and Right move between cards and stop at the ends; Home and End go to the first and last card.
 - **Source:** `packages/ui/src/components/LayoutPicker.tsx`; the page passes each registered layout's own `Preview` (`packages/ui/src/layouts/registry.ts`). Only registered layouts are listed.
 - **Rules:** UX-109, UX-22, UX-60, CORE-1, CORE-7.
 - **Guard:** none yet; the DOM layout checks at 360, 393 and 1300 px on Settings, Look.

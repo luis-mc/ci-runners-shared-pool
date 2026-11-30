@@ -6,24 +6,10 @@
 import type { ComponentType } from 'react';
 import type { FrameProps } from '../components/Shell';
 import { THEME_CHOICES, TEXT_SIZE_DEFAULT, TEXT_SIZE_STEPS } from '../themes';
-import { ClassicFrame, ClassicPreview, CLASSIC_THEME_ID } from './classic';
-import { NEON_LAYOUT } from './neon';
-import { GATES_LAYOUT } from './gates';
-import { PROMPT_LAYOUT } from './prompt';
-import { BULLETIN_LAYOUT } from './bulletin';
-import { PHOSPHOR_LAYOUT } from './phosphor';
-import { MISSION_LAYOUT } from './mission';
-import { PULSE_LAYOUT } from './pulse';
-import { PIXEL_LAYOUT } from './pixel';
-import { SHEET_LAYOUT } from './sheet';
-import { LEDGER_LAYOUT } from './ledger';
-import { GREENHOUSE_LAYOUT } from './greenhouse';
-import { RADAR_LAYOUT } from './radar';
-import { POOLMAP_LAYOUT } from './poolmap';
-import { TreeFrame, TreePreview, TREE_THEME_ID } from './tree';
+import { lazyLayout } from './lazy';
 import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
-import { CURRENT_DEFAULT_THEME } from './current/theme';
+import { CURRENT_THEME_ID } from './current/themeId';
 
 /** The 16 console layouts, in the order the picker shows them: Terminal first (D150). */
 export const LAYOUT_SLUGS = [
@@ -75,47 +61,49 @@ export function defaultThemeAlias(slug: LayoutSlug): string {
 export const TERMINAL_LAYOUT: LayoutInfo = {
   slug: 'current',
   rootClass: 'layout-terminal',
-  theme: CURRENT_DEFAULT_THEME.themeId,
+  theme: CURRENT_THEME_ID,
   Frame,
   Preview,
 };
 
+// CRSP494 (R6.14): every layout but Terminal is a chunk of its own (`lazy.tsx`). The registry holds its slug; its root
+// class is `layout-<slug>` and its theme `<slug>-default` (never an import of its theme data, which goes with the
+// chunk). Its Frame and Preview arrive with the chunk (the folder's own entry, `NEON_LAYOUT` and the others) the first
+// time the layout is drawn.
+
 /** Frames (`classic`, CRSP476): the shipped console with the clutter taken out. Its CSS is `layouts/classic/classic.css` under `layout-classic`. */
-export const CLASSIC_LAYOUT: LayoutInfo = {
-  slug: 'classic',
-  rootClass: 'layout-classic',
-  theme: CLASSIC_THEME_ID,
-  Frame: ClassicFrame,
-  Preview: ClassicPreview,
-};
+export const CLASSIC_LAYOUT = lazyLayout('classic', () =>
+  import('./classic/index').then((m) => ({
+    Frame: m.ClassicFrame,
+    Preview: m.ClassicPreview,
+  })),
+);
 
 /** Tree (`tree`, CRSP480): a thin re-skin of the shared parts. Its CSS is `layouts/tree/tree.css` under `layout-tree`. */
-export const TREE_LAYOUT: LayoutInfo = {
-  slug: 'tree',
-  rootClass: 'layout-tree',
-  theme: TREE_THEME_ID,
-  Frame: TreeFrame,
-  Preview: TreePreview,
-};
+export const TREE_LAYOUT = lazyLayout('tree', () =>
+  import('./tree/index').then((m) => ({ Frame: m.TreeFrame, Preview: m.TreePreview })),
+);
 
-/** The registered layouts. The other layouts are filled by the layout tasks (CRSP464 phase C), one entry each. */
+/** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
   CLASSIC_LAYOUT,
-  NEON_LAYOUT,
-  GATES_LAYOUT,
-  PROMPT_LAYOUT,
+  lazyLayout('neon', () => import('./neon/index').then((m) => m.NEON_LAYOUT)),
+  lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT)),
+  lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT)),
   TREE_LAYOUT,
-  BULLETIN_LAYOUT,
-  PHOSPHOR_LAYOUT,
-  MISSION_LAYOUT,
-  PULSE_LAYOUT,
-  PIXEL_LAYOUT,
-  SHEET_LAYOUT,
-  LEDGER_LAYOUT,
-  GREENHOUSE_LAYOUT,
-  RADAR_LAYOUT,
-  POOLMAP_LAYOUT,
+  lazyLayout('bulletin', () => import('./bulletin/index').then((m) => m.BULLETIN_LAYOUT)),
+  lazyLayout('phosphor', () => import('./phosphor/index').then((m) => m.PHOSPHOR_LAYOUT)),
+  lazyLayout('mission', () => import('./mission/index').then((m) => m.MISSION_LAYOUT)),
+  lazyLayout('pulse', () => import('./pulse/index').then((m) => m.PULSE_LAYOUT)),
+  lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT)),
+  lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT)),
+  lazyLayout('ledger', () => import('./ledger/index').then((m) => m.LEDGER_LAYOUT)),
+  lazyLayout('greenhouse', () =>
+    import('./greenhouse/index').then((m) => m.GREENHOUSE_LAYOUT),
+  ),
+  lazyLayout('radar', () => import('./radar/index').then((m) => m.RADAR_LAYOUT)),
+  lazyLayout('poolmap', () => import('./poolmap/index').then((m) => m.POOLMAP_LAYOUT)),
 ];
 
 /** The slugs with no entry yet: the layout tasks shrink this list to nothing. */
