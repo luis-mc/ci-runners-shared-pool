@@ -1,0 +1,2392 @@
+/* Greenhouse (LOOK79): the pool as a greenhouse bench. Coloured only by the --t-* variables and color-mix of them.
+   Sizes are in rem so the text-size setting scales every step (1rem = 16px at 100%). */
+
+.cn-root.greenhouse {
+  --gh-mono:
+    ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas,
+    'DejaVu Sans Mono', monospace;
+  --gh-top: 2.75rem;
+  --gh-ground: 2.25rem;
+  --gh-review: 3rem;
+  --gh-trellis: 13.5rem;
+  --gh-sticky: 5.25rem;
+  --gh-soil: color-mix(in srgb, var(--t-accent) 22%, var(--t-bg-1));
+  --gh-shadow: 0 8px 24px color-mix(in srgb, var(--t-bg-0) 70%, transparent);
+  background: var(--t-bg-0);
+  color: var(--t-text);
+  font-family: var(--gh-mono);
+  font-size: 0.875rem;
+  line-height: 1.5714;
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+  padding-bottom: 0;
+}
+
+.greenhouse a {
+  color: inherit;
+}
+.greenhouse :focus-visible {
+  outline: 2px solid var(--t-focus);
+  outline-offset: 2px;
+}
+.greenhouse .gh-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.greenhouse .gh-small {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.greenhouse .gh-quiet {
+  color: var(--t-text-2);
+}
+.greenhouse .gh-strong {
+  font-weight: 600;
+}
+.greenhouse .gh-number {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+.greenhouse .gh-number--big {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+}
+.greenhouse .gh-number--code {
+  letter-spacing: 0.15em;
+}
+.greenhouse .gh-sentence {
+  max-width: 80ch;
+}
+.greenhouse code {
+  font-family: var(--gh-mono);
+}
+
+/* ------------------------------------------------------------------------------------------------ the frame */
+
+.greenhouse .gh-frame {
+  display: grid;
+  grid-template-columns: var(--gh-trellis) minmax(0, 1fr);
+  grid-template-rows: var(--gh-top) 1fr;
+  grid-template-areas:
+    'top top'
+    'trellis main';
+  min-height: 100vh;
+  padding-bottom: calc(var(--gh-ground) + var(--gh-review) + 1rem);
+}
+
+.greenhouse .gh-top {
+  grid-area: top;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0 1rem;
+  background: var(--t-bg-0);
+  border-bottom: 1px solid var(--t-divider);
+  min-width: 0;
+}
+.greenhouse .gh-top__product {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.greenhouse .gh-top__short {
+  display: none;
+}
+.greenhouse .gh-top__status {
+  color: var(--t-ok);
+  white-space: nowrap;
+}
+.greenhouse .gh-top__live {
+  color: var(--t-text-2);
+  white-space: nowrap;
+}
+.greenhouse .gh-top__live > span:first-child {
+  color: var(--t-ok);
+}
+.greenhouse .gh-top__cmd {
+  margin-left: auto;
+}
+.greenhouse .gh-top__initial {
+  display: none;
+}
+
+.greenhouse .gh-key {
+  font-family: var(--gh-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--t-border);
+  border-radius: 4px;
+  color: var(--t-text);
+  white-space: nowrap;
+}
+
+/* the trellis */
+.greenhouse .gh-trellis {
+  grid-area: trellis;
+  position: sticky;
+  top: var(--gh-top);
+  align-self: start;
+  padding: 1rem 0.5rem 1rem 1rem;
+}
+.greenhouse .gh-areas {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  padding-left: 1.5rem;
+}
+.greenhouse .gh-areas::before {
+  content: '';
+  position: absolute;
+  left: 0.4rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 1px;
+  background: var(--t-border);
+}
+.greenhouse .gh-area {
+  position: relative;
+}
+.greenhouse .gh-node {
+  display: flex;
+  align-items: center;
+  min-height: 1.875rem;
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--t-text);
+}
+.greenhouse .gh-node__dot {
+  position: absolute;
+  left: -1.5rem;
+  width: 1.25rem;
+  text-align: center;
+  background: var(--t-bg-0);
+  color: var(--t-text-2);
+}
+.greenhouse .gh-area[data-current='true'] > .gh-node {
+  font-weight: 600;
+}
+.greenhouse .gh-area[data-current='true'] > .gh-node .gh-node__dot {
+  color: var(--t-accent);
+}
+.greenhouse .gh-node:hover,
+.greenhouse .gh-twig:hover {
+  background: var(--t-bg-1);
+}
+.greenhouse [aria-disabled='true'] {
+  color: var(--t-text-3);
+  cursor: default;
+}
+.greenhouse .gh-twigs {
+  display: none;
+  padding-left: 0.5rem;
+}
+.greenhouse .gh-area[data-current='true'] > .gh-twigs {
+  display: block;
+}
+.greenhouse .gh-twig {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--t-text);
+}
+.greenhouse .gh-twig[aria-current='page'] {
+  font-weight: 600;
+}
+.greenhouse .gh-twig__mark {
+  color: var(--t-border);
+  white-space: pre;
+}
+.greenhouse .gh-twig__leaf {
+  color: var(--t-accent);
+  width: 1ch;
+  white-space: pre;
+}
+
+/* main: prompt line, page */
+.greenhouse .gh-main {
+  grid-area: main;
+  min-width: 0;
+  outline: none;
+}
+.greenhouse .gh-prompt {
+  position: sticky;
+  top: var(--gh-top);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 1.5rem;
+  background: var(--t-bg-0);
+  cursor: text;
+}
+.greenhouse .gh-prompt__crsp {
+  color: var(--t-text-2);
+}
+.greenhouse .gh-prompt__arrow {
+  color: var(--t-accent);
+}
+.greenhouse .gh-prompt ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.greenhouse .gh-prompt li + li::before {
+  content: '›';
+  margin-right: 0.5rem;
+  color: var(--t-text-2);
+}
+.greenhouse .gh-prompt a {
+  text-decoration: none;
+}
+.greenhouse .gh-prompt a:hover {
+  text-decoration: underline;
+}
+.greenhouse .gh-prompt__caret,
+.greenhouse .gh-caret {
+  color: var(--t-accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  animation: gh-blink 1s steps(1) infinite;
+}
+.greenhouse .gh-prompt__caret {
+  cursor: text;
+}
+@keyframes gh-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.greenhouse .gh-palette {
+  position: absolute;
+  z-index: 40;
+  margin: 0 1.5rem;
+  width: min(32rem, calc(100% - 3rem));
+  padding: 0.75rem;
+  background: var(--t-bg-2);
+  border-radius: 10px;
+  box-shadow: var(--gh-shadow);
+}
+.greenhouse .gh-palette ul {
+  display: grid;
+  margin-top: 0.5rem;
+}
+.greenhouse .gh-palette li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2rem;
+  align-items: center;
+  padding: 0 0.5rem;
+}
+.greenhouse .gh-palette li a {
+  text-decoration: none;
+}
+.greenhouse .gh-palette small {
+  color: var(--t-text-2);
+}
+
+.greenhouse .gh-page {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+  padding: 0.5rem 1.5rem 1.5rem;
+  max-width: 97.5rem;
+}
+.greenhouse .gh-title {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+  margin: 0;
+}
+.greenhouse .gh-lead {
+  color: var(--t-text-2);
+  max-width: 80ch;
+  margin-top: -1rem;
+}
+.greenhouse .gh-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.greenhouse .gh-head__open {
+  margin-left: auto;
+}
+.greenhouse .gh-head__sys {
+  color: var(--t-text-2);
+}
+
+/* ground bar */
+.greenhouse .gh-ground {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--gh-review);
+  z-index: 25;
+  height: var(--gh-ground);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1rem;
+  background: var(--t-bg-1);
+  border-top: 2px solid var(--t-border);
+}
+.greenhouse .gh-ground__keys {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: var(--t-text-2);
+}
+.greenhouse .gh-ground__keys li {
+  white-space: nowrap;
+}
+.greenhouse .gh-ground__menu,
+.greenhouse .gh-ground__here,
+.greenhouse .gh-ground__needs {
+  display: none;
+}
+.greenhouse .gh-ground__cli {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--t-text-2);
+  min-width: 0;
+}
+.greenhouse .gh-ground__cli code {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.greenhouse .gh-ground .gh-btn {
+  min-height: 1.5rem;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+}
+
+/* ------------------------------------------------------------------------------------------------ controls */
+
+.greenhouse .gh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--t-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--t-text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.greenhouse .gh-btn:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--t-bg-2);
+}
+.greenhouse .gh-btn--primary {
+  background: var(--t-accent);
+  border-color: var(--t-accent);
+  color: var(--t-on-accent);
+  font-weight: 600;
+}
+.greenhouse .gh-btn--primary:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--t-accent);
+  filter: brightness(1.08);
+}
+.greenhouse .gh-btn--danger {
+  border-color: var(--t-problem);
+  color: var(--t-problem);
+}
+.greenhouse .gh-btn:disabled {
+  color: var(--t-text-3);
+  border-color: var(--t-divider);
+  background: transparent;
+  cursor: default;
+}
+.greenhouse .gh-btn--primary:disabled {
+  background: var(--t-bg-2);
+  color: var(--t-text-2);
+  border-color: var(--t-border);
+}
+.greenhouse .gh-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--t-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.greenhouse .gh-link[aria-disabled='true'] {
+  color: var(--t-text-3);
+  text-decoration: none;
+}
+.greenhouse .gh-rowbtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--t-text);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--t-border);
+  text-underline-offset: 0.25em;
+}
+.greenhouse .gh-input {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  background: var(--t-bg-0);
+  color: var(--t-text);
+  border: 1px solid var(--t-border);
+  border-radius: 8px;
+  font: inherit;
+  max-width: 100%;
+}
+.greenhouse .gh-input--short {
+  width: 7rem;
+}
+.greenhouse .gh-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.greenhouse .gh-field--select {
+  flex-wrap: nowrap;
+}
+.greenhouse .gh-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.greenhouse .gh-tools__primary {
+  margin-left: auto;
+}
+.greenhouse .gh-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.25rem 0;
+}
+.greenhouse .gh-check input,
+.greenhouse .gh-card input {
+  accent-color: var(--t-accent);
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.2rem;
+  flex: none;
+}
+.greenhouse .gh-segment {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  border: 1px solid var(--t-border);
+  border-radius: 8px;
+  background: var(--t-border);
+  overflow: hidden;
+}
+.greenhouse .gh-segment__item {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  background: var(--t-bg-0);
+  color: var(--t-text);
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.greenhouse .gh-segment--small .gh-segment__item {
+  min-height: 2.25rem;
+}
+.greenhouse .gh-segment__item[aria-checked='true'] {
+  background: var(--t-accent);
+  color: var(--t-on-accent);
+  font-weight: 600;
+}
+
+/* tags */
+.greenhouse .gh-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.5rem;
+  align-items: center;
+}
+.greenhouse .gh-tag {
+  --tag: var(--t-text-2);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.5rem;
+  padding: 0 0.5rem 0 1.125rem;
+  border: 1px solid var(--tag);
+  border-radius: 6px;
+  color: var(--tag);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.greenhouse .gh-tag::before {
+  content: '';
+  position: absolute;
+  left: 0.4rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--t-bg-0);
+  box-shadow: 0 0 0 1px var(--tag);
+}
+.greenhouse .gh-tag[data-role='ok'] {
+  --tag: var(--t-ok);
+}
+.greenhouse .gh-tag[data-role='info'] {
+  --tag: var(--t-info);
+}
+.greenhouse .gh-tag[data-role='waiting'] {
+  --tag: var(--t-waiting);
+}
+.greenhouse .gh-tag[data-role='problem'] {
+  --tag: var(--t-problem);
+}
+.greenhouse .gh-tag[data-role='note'] {
+  --tag: var(--t-note);
+}
+.greenhouse .gh-tag[data-role='plain'] {
+  --tag: var(--t-text);
+}
+.greenhouse a.gh-tag {
+  --tag: var(--t-text);
+  min-height: 2rem;
+}
+.greenhouse a.gh-tag[aria-current='true'] {
+  --tag: var(--t-accent);
+  font-weight: 600;
+}
+
+/* trays and the page grid */
+.greenhouse .gh-tray {
+  background: var(--t-bg-1);
+  border-radius: 10px;
+  padding: 1rem;
+  min-width: 0;
+}
+.greenhouse .gh-tray--bare {
+  background: none;
+  padding: 0;
+}
+.greenhouse .gh-tray--part {
+  padding: 0.5rem 1rem 1rem;
+}
+.greenhouse .gh-tray--table {
+  padding: 0.5rem 0.75rem;
+}
+.greenhouse .gh-tray--here {
+  box-shadow: inset 2px 0 0 var(--t-accent);
+}
+.greenhouse .gh-tray[data-tone='problem'] {
+  box-shadow: inset 2px 0 0 var(--t-problem);
+}
+.greenhouse .gh-tray__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.5rem;
+}
+.greenhouse .gh-tray__title {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+}
+.greenhouse .gh-tray__count {
+  font-size: 1.25rem;
+  color: var(--t-text-2);
+}
+.greenhouse .gh-tray__cli {
+  margin-left: auto;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--t-text-2);
+}
+.greenhouse .gh-tray__actions {
+  margin-left: auto;
+}
+.greenhouse .gh-tray__cli + .gh-tray__actions {
+  margin-left: 0;
+}
+.greenhouse .gh-tray__body {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.greenhouse .gh-tray--bare > .gh-tray__body {
+  gap: 0.5rem;
+}
+
+.greenhouse .gh-overview,
+.greenhouse .gh-pool,
+.greenhouse .gh-jobs,
+.greenhouse .gh-repos,
+.greenhouse .gh-suggest,
+.greenhouse .gh-machines,
+.greenhouse .gh-machine,
+.greenhouse .gh-run,
+.greenhouse .gh-runner,
+.greenhouse .gh-ux {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+.greenhouse .gh-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.greenhouse .gh-pair {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.greenhouse .gh-trio {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.greenhouse .gh-lines div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.125rem 0;
+}
+.greenhouse .gh-lines dt {
+  color: var(--t-text-2);
+}
+.greenhouse .gh-lines dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.greenhouse .gh-minis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+.greenhouse .gh-minis dd {
+  margin: 0;
+}
+
+/* stakes */
+.greenhouse .gh-stakes {
+  display: grid;
+  gap: 0.5rem;
+}
+.greenhouse .gh-stake {
+  --st: var(--t-waiting);
+  --st-bg: var(--t-waiting-bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem 1rem 0.75rem 1.75rem;
+  background: var(--st-bg);
+  clip-path: polygon(0.875rem 0, 100% 0, 100% 100%, 0.875rem 100%, 0 50%);
+  border-radius: 6px;
+  position: relative;
+}
+.greenhouse .gh-stake[data-role='problem'] {
+  --st: var(--t-problem);
+  --st-bg: var(--t-problem-bg);
+}
+.greenhouse .gh-stake__hole {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--st);
+  font-size: 0.75rem;
+}
+.greenhouse .gh-stake__word {
+  color: var(--st);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.greenhouse .gh-stake__text {
+  flex: 1 1 14rem;
+  max-width: 80ch;
+}
+.greenhouse .gh-stake__action {
+  margin-left: auto;
+}
+.greenhouse .gh-stake::after {
+  content: '';
+  position: absolute;
+  left: 1.25rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--st);
+}
+
+/* reading strip */
+.greenhouse .gh-strip {
+  padding: 0.5rem 0;
+}
+.greenhouse .gh-strip ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+}
+.greenhouse .gh-strip li {
+  padding: 0.5rem 1rem;
+  border-left: 1px solid var(--t-divider);
+  min-width: 0;
+}
+.greenhouse .gh-strip li:first-child {
+  border-left: 0;
+}
+.greenhouse .gh-strip a,
+.greenhouse .gh-strip li > span {
+  display: grid;
+  text-decoration: none;
+}
+.greenhouse .gh-strip__label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--t-text-2);
+}
+.greenhouse .gh-strip__value {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.greenhouse .gh-strip__unit,
+.greenhouse .gh-strip__note {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+  color: var(--t-text-2);
+}
+.greenhouse .gh-strip a:hover .gh-strip__value {
+  text-decoration: underline;
+  text-decoration-color: var(--t-accent);
+}
+
+/* ------------------------------------------------------------------------------------------------ plants */
+
+.greenhouse .gh-plant {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 5ch;
+  height: calc(var(--rows, 5) * 1em);
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: pre;
+  user-select: none;
+  font-family: var(--gh-mono);
+  font-variant-ligatures: none;
+}
+.greenhouse .gh-plant[data-big='true'] {
+  font-size: 2.625rem;
+}
+.greenhouse .gh-plant__row {
+  display: block;
+  height: 1em;
+  text-align: center;
+}
+.greenhouse [data-tint='ok'] {
+  color: var(--t-ok);
+}
+.greenhouse [data-tint='info'] {
+  color: var(--t-info);
+}
+.greenhouse [data-tint='problem'] {
+  color: var(--t-problem);
+}
+.greenhouse [data-tint='dim'] {
+  color: var(--t-text-2);
+}
+.greenhouse [data-tint='seed'] {
+  color: var(--t-waiting);
+}
+.greenhouse [data-tint='stem'] {
+  color: var(--t-border);
+}
+.greenhouse [data-tint='text3'] {
+  color: var(--t-text-3);
+}
+.greenhouse .gh-plant[data-dim='true'] [data-tint] {
+  color: var(--t-text-3);
+}
+.greenhouse .gh-seed {
+  color: var(--t-waiting);
+}
+.greenhouse .gh-head {
+  --h: 0;
+}
+.greenhouse span.gh-head {
+  display: inline-block;
+  width: 3ch;
+  text-align: center;
+  margin-right: 0.5rem;
+  font-family: var(--gh-mono);
+}
+.greenhouse .gh-meter {
+  font-family: var(--gh-mono);
+  color: var(--t-ok);
+  letter-spacing: 0;
+  white-space: pre;
+}
+.greenhouse .gh-meter[data-over='true'] {
+  color: var(--t-problem);
+}
+
+/* planters */
+.greenhouse .gh-bench {
+  display: grid;
+  gap: 1.25rem 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  align-items: stretch;
+}
+.greenhouse .gh-bench > li {
+  display: flex;
+  min-width: 0;
+  padding-top: 0.25rem;
+}
+.greenhouse .gh-planter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 11.875rem;
+  max-width: 22.5rem;
+  padding: 1rem 1rem 0;
+  background: var(--t-bg-1);
+  border-radius: 0 0 14px 14px;
+}
+.greenhouse .gh-planter::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -6px;
+  right: -6px;
+  height: 4px;
+  background: var(--t-accent);
+}
+.greenhouse .gh-planter[data-state='drained']::before {
+  background: none;
+  border-top: 4px dashed var(--t-waiting);
+}
+.greenhouse .gh-planter[data-state='offline']::before {
+  background: var(--t-text-3);
+}
+.greenhouse .gh-planter[data-state='offline'] {
+  color: var(--t-text-2);
+}
+.greenhouse .gh-planter__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+}
+.greenhouse .gh-planter__name {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.greenhouse .gh-planter__over {
+  color: var(--t-problem);
+  font-weight: 600;
+}
+.greenhouse .gh-planter__load {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+.greenhouse .gh-planter__nums[data-over='true'] {
+  color: var(--t-problem);
+}
+.greenhouse .gh-planter__foot {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.greenhouse .gh-holes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+  margin-top: auto;
+  gap: 0;
+}
+.greenhouse .gh-hole {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border-bottom: 2px solid var(--t-border);
+  min-width: 0;
+}
+.greenhouse .gh-hole__word {
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  color: var(--t-text-2);
+  padding-bottom: 0.125rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.greenhouse .gh-planter__soil {
+  height: 0.75rem;
+  margin: 0 -1rem;
+  background: var(--gh-soil);
+  border-radius: 0 0 14px 14px;
+}
+.greenhouse .gh-planter--pot {
+  max-width: 17.5rem;
+  margin-bottom: 0.75rem;
+}
+.greenhouse .gh-pot__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+.greenhouse .gh-pot__row > .gh-small {
+  width: 5rem;
+}
+.greenhouse .gh-pot__holes {
+  margin-top: 0.5rem;
+  color: var(--t-text-3);
+  white-space: pre;
+  border-bottom: 2px solid var(--t-border);
+  overflow-wrap: anywhere;
+}
+.greenhouse .gh-pot {
+  color: var(--t-accent);
+  margin-right: 0.5rem;
+}
+
+/* seeds, cells */
+.greenhouse .gh-seeds {
+  display: grid;
+}
+.greenhouse .gh-seeds li {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  gap: 0 0.5rem;
+  align-items: baseline;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--t-divider);
+}
+.greenhouse .gh-seeds li:first-child {
+  border-top: 0;
+}
+.greenhouse .gh-seeds__n {
+  color: var(--t-text-2);
+}
+.greenhouse .gh-seeds__job {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.greenhouse .gh-seeds__when {
+  color: var(--t-text-2);
+  text-align: right;
+}
+.greenhouse .gh-seeds__why {
+  grid-column: 3 / 5;
+  padding-top: 0.125rem;
+}
+.greenhouse .gh-cells {
+  --cols: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 1px;
+  background: var(--t-divider);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.greenhouse .gh-cell {
+  background: var(--t-bg-1);
+  min-width: 0;
+}
+.greenhouse .gh-cell[data-needs='true'] {
+  background: var(--t-waiting-bg);
+}
+.greenhouse .gh-cell__btn {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: 7.5rem;
+  align-content: start;
+  padding: 0.75rem;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.greenhouse .gh-cell__btn:hover {
+  background: color-mix(in srgb, var(--t-bg-2) 55%, transparent);
+}
+.greenhouse .gh-cell__job {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+.greenhouse .gh-cell__n {
+  color: var(--t-text-2);
+}
+.greenhouse .gh-cell__line {
+  overflow-wrap: anywhere;
+}
+.greenhouse .gh-runlist {
+  display: grid;
+}
+.greenhouse .gh-runlist li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-height: 2.75rem;
+  border-top: 1px solid var(--t-divider);
+}
+.greenhouse .gh-runlist li:first-child {
+  border-top: 0;
+}
+.greenhouse .gh-runlist__time {
+  margin-left: auto;
+}
+.greenhouse .gh-labels {
+  display: grid;
+  gap: 0.5rem;
+}
+.greenhouse .gh-labels li {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--t-divider);
+  justify-items: start;
+}
+.greenhouse .gh-labels li:first-child {
+  border-top: 0;
+}
+.greenhouse .gh-labels__line {
+  overflow-wrap: anywhere;
+}
+.greenhouse .gh-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  text-align: center;
+}
+.greenhouse .gh-empty__hole {
+  display: grid;
+  color: var(--t-text-3);
+  white-space: pre;
+  line-height: 1;
+}
+.greenhouse .gh-empty p {
+  color: var(--t-text-2);
+  max-width: 60ch;
+}
+
+/* ------------------------------------------------------------------------------------------------ tables */
+
+.greenhouse .gh-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.greenhouse .gh-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+  color: var(--t-text-2);
+  padding: 0.5rem 0.75rem;
+}
+.greenhouse .gh-table td {
+  padding: 0.5rem 0.75rem;
+  vertical-align: top;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+.greenhouse .gh-table tbody tr {
+  border-top: 1px solid var(--t-divider);
+}
+.greenhouse .gh-table--jobs thead th {
+  position: sticky;
+  top: var(--gh-sticky);
+  background: var(--t-bg-1);
+  z-index: 5;
+}
+.greenhouse .gh-table--rows {
+  border-collapse: separate;
+  border-spacing: 0 0.5rem;
+}
+.greenhouse .gh-table--rows tbody tr {
+  border: 0;
+}
+.greenhouse .gh-table--rows td {
+  background: var(--t-bg-1);
+  vertical-align: middle;
+  height: 4rem;
+}
+.greenhouse .gh-table--rows td:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.greenhouse .gh-table--rows td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.greenhouse .gh-table--rows tr[data-attention='problem'] td:first-child {
+  box-shadow: inset 2px 0 0 var(--t-problem);
+}
+.greenhouse .gh-table--rows tr[data-attention='waiting'] td:first-child {
+  box-shadow: inset 2px 0 0 var(--t-waiting);
+}
+.greenhouse .gh-cell--name {
+  white-space: nowrap;
+}
+.greenhouse .gh-table--rows .gh-meter {
+  color: var(--t-ok);
+}
+.greenhouse .gh-progress {
+  display: block;
+  height: 2px;
+  margin-top: 0.25rem;
+  width: var(--p);
+  max-width: 12rem;
+  background: var(--t-ok);
+}
+
+/* ------------------------------------------------------------------------------------------------ pane */
+
+.greenhouse .gh-pane {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--gh-ground) + var(--gh-review));
+  z-index: 35;
+  max-height: 55vh;
+  padding: 1rem;
+  background: var(--t-bg-2);
+  border-radius: 10px 10px 0 0;
+  box-shadow: var(--gh-shadow);
+}
+.greenhouse .gh-pane[data-open='true'] {
+  display: block;
+}
+.greenhouse .gh-pane__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.greenhouse .gh-pane__head h2 {
+  font-size: 1rem;
+  margin-right: auto;
+}
+.greenhouse .gh-pane__name {
+  font-weight: 600;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.greenhouse .gh-pane__body {
+  display: grid;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------------------------------------ machine page */
+
+.greenhouse .gh-jump {
+  position: sticky;
+  top: var(--gh-sticky);
+  z-index: 10;
+  background: var(--t-bg-0);
+  padding: 0.5rem 0;
+}
+.greenhouse .gh-sections {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.greenhouse .gh-sections .gh-tray {
+  scroll-margin-top: 9rem;
+}
+.greenhouse .gh-fieldrow {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.25rem 0;
+}
+.greenhouse .gh-choice {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.greenhouse .gh-choice legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+.greenhouse .gh-savebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  justify-content: flex-end;
+}
+.greenhouse .gh-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.greenhouse .gh-ticks li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  min-height: 2.75rem;
+  border-top: 1px solid var(--t-divider);
+}
+.greenhouse .gh-ticks li:first-child {
+  border-top: 0;
+}
+.greenhouse .gh-actionbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--gh-ground) + var(--gh-review));
+  z-index: 26;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--t-bg-2);
+  border-radius: 10px 10px 0 0;
+  box-shadow: var(--gh-shadow);
+}
+
+/* suggestions */
+.greenhouse .gh-lead-tray__body {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.greenhouse .gh-saving {
+  display: grid;
+  text-align: right;
+}
+.greenhouse .gh-table--plain td:nth-child(1) {
+  width: 3rem;
+}
+
+/* ------------------------------------------------------------------------------------------------ jobs over time */
+
+.greenhouse .gh-time {
+  display: grid;
+  gap: 0.75rem;
+  max-height: 20rem;
+  overflow: hidden;
+}
+.greenhouse .gh-time__axis {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 7rem;
+  font-size: 0.75rem;
+  color: var(--t-text-2);
+}
+.greenhouse .gh-time__now {
+  color: var(--t-accent);
+}
+.greenhouse .gh-time__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.greenhouse .gh-time__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.125rem;
+  font-size: 0.75rem;
+}
+.greenhouse .gh-time__label {
+  flex: 0 0 6.5rem;
+  color: var(--t-text-2);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.greenhouse .gh-time__track {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1;
+}
+.greenhouse .gh-time__seg {
+  flex: var(--n) 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--t-ok);
+  letter-spacing: -0.05em;
+}
+.greenhouse .gh-time__seg[data-state='none'] {
+  color: var(--t-divider);
+}
+.greenhouse .gh-time__seg[data-state^='forecast'] {
+  color: var(--t-waiting);
+}
+.greenhouse .gh-time__seg[data-state^='past-failed'] {
+  color: var(--t-problem);
+}
+.greenhouse .gh-time__seg[data-state*='waiting'],
+.greenhouse .gh-time__seg[data-state*='reserved'] {
+  color: var(--t-waiting);
+}
+.greenhouse .gh-time__seg[data-state*='no_runner'],
+.greenhouse .gh-time__seg[data-state*='timer'] {
+  color: var(--t-problem);
+}
+
+/* ------------------------------------------------------------------------------------------------ runner */
+
+.greenhouse .gh-runnerhead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 2rem;
+  align-items: flex-start;
+}
+.greenhouse .gh-bigpot {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  width: 12.5rem;
+}
+.greenhouse .gh-bigpot__pot {
+  position: relative;
+  width: 100%;
+  padding: 1rem 0.5rem 0;
+  background: var(--t-bg-2);
+  border-radius: 0 0 14px 14px;
+  display: grid;
+  justify-items: center;
+}
+.greenhouse .gh-bigpot__pot::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -6px;
+  right: -6px;
+  height: 4px;
+  background: var(--t-accent);
+}
+.greenhouse .gh-bigpot__pot::after {
+  content: '';
+  display: block;
+  width: calc(100% + 1rem);
+  height: 0.75rem;
+  margin: 0 -0.5rem;
+  border-top: 2px solid var(--t-border);
+  background: var(--gh-soil);
+  border-radius: 0 0 14px 14px;
+}
+.greenhouse .gh-bigpot__pot .gh-plant {
+  width: 5ch;
+  margin-bottom: 0.25rem;
+}
+.greenhouse .gh-bigpot__pot[data-sway='true'] .gh-plant__row:first-child {
+  transform-origin: 50% 100%;
+  animation: gh-sway 4s ease-in-out infinite;
+}
+@keyframes gh-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+.greenhouse .gh-runnerhead__facts {
+  flex: 1 1 18rem;
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.greenhouse .gh-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+/* ------------------------------------------------------------------------------------------------ wizard */
+
+.greenhouse .gh-wizard {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.greenhouse .gh-vine ol {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.greenhouse .gh-vine li {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--t-text-2);
+  min-width: 0;
+}
+.greenhouse .gh-vine li::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--t-border);
+  margin: 0 0.25rem;
+}
+.greenhouse .gh-vine li:last-child::after {
+  display: none;
+}
+.greenhouse .gh-vine li[data-node='current']::after,
+.greenhouse .gh-vine li[data-node='later']::after,
+.greenhouse .gh-vine li[data-node='failed']::after,
+.greenhouse .gh-vine li[data-node='stopped']::after {
+  border-top-style: dotted;
+}
+.greenhouse .gh-vine__node {
+  font-weight: 600;
+}
+.greenhouse .gh-vine li[data-node='done'] .gh-vine__node {
+  color: var(--t-ok);
+}
+.greenhouse .gh-vine li[data-node='current'] {
+  color: var(--t-text);
+  font-weight: 600;
+}
+.greenhouse .gh-vine li[data-node='current'] .gh-vine__node {
+  color: var(--t-accent);
+}
+.greenhouse .gh-vine li[data-node='failed'] .gh-vine__node,
+.greenhouse .gh-vine li[data-node='failed'] {
+  color: var(--t-problem);
+}
+.greenhouse .gh-vine li[data-node='later'] {
+  color: var(--t-text-3);
+}
+.greenhouse .gh-vine__name {
+  display: none;
+}
+.greenhouse .gh-vine li[aria-current='step'] .gh-vine__name {
+  display: inline;
+}
+.greenhouse .gh-vine__count {
+  color: var(--t-text-2);
+  margin-top: 0.25rem;
+}
+.greenhouse .gh-wizard__body {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+.greenhouse .gh-wizard__states {
+  font-size: 0.75rem;
+}
+.greenhouse .gh-cards {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+.greenhouse .gh-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--t-bg-0);
+  border: 1px solid var(--t-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.greenhouse .gh-card[data-on='true'] {
+  border-color: var(--t-accent);
+  box-shadow: inset 2px 0 0 var(--t-accent);
+}
+.greenhouse .gh-card__name {
+  font-weight: 600;
+}
+.greenhouse .gh-command__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.greenhouse .gh-command__box {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--t-border);
+  border-radius: 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--gh-mono);
+}
+.greenhouse .gh-code {
+  display: grid;
+  gap: 0.125rem;
+}
+.greenhouse .gh-progress-list {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+.greenhouse .gh-progress-list li[data-status='done'] > span:first-child {
+  color: var(--t-ok);
+}
+.greenhouse .gh-progress-list li[data-status='active'] {
+  font-weight: 600;
+}
+.greenhouse .gh-progress-list li[data-status='later'] {
+  color: var(--t-text-3);
+}
+.greenhouse .gh-progress-list li[data-status='failed'] {
+  color: var(--t-problem);
+}
+.greenhouse .gh-progress-list li[data-frozen='true'] {
+  color: var(--t-text-2);
+}
+.greenhouse .gh-failed {
+  padding: 0.75rem 1rem;
+  background: var(--t-problem-bg);
+  border-radius: 6px;
+}
+.greenhouse .gh-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.greenhouse .gh-vinepot {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+.greenhouse .gh-vinepot__pot {
+  position: relative;
+  width: 10rem;
+  padding: 1rem 0.5rem 0;
+  background: var(--t-bg-2);
+  border-radius: 0 0 14px 14px;
+  display: grid;
+  justify-items: center;
+}
+.greenhouse .gh-vinepot__pot::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -6px;
+  right: -6px;
+  height: 4px;
+  background: var(--t-accent);
+}
+.greenhouse .gh-vinepot__pot::after {
+  content: '';
+  width: calc(100% + 1rem);
+  height: 0.75rem;
+  margin: 0 -0.5rem;
+  border-top: 2px solid var(--t-border);
+  background: var(--gh-soil);
+  border-radius: 0 0 14px 14px;
+}
+.greenhouse .gh-vinepot[data-dim='true'] .gh-vinepot__pot::before {
+  background: var(--t-text-3);
+}
+.greenhouse .gh-vinepot[data-fresh='true'] .gh-plant__row:first-child {
+  animation: gh-bloom 300ms ease-out 1;
+}
+@keyframes gh-bloom {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.greenhouse .gh-vinepot__words {
+  display: grid;
+  gap: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--t-text-2);
+}
+.greenhouse .gh-vinepot--side {
+  display: none;
+}
+.greenhouse .gh-vinepot--inline {
+  display: grid;
+  justify-items: center;
+}
+
+/* ------------------------------------------------------------------------------------------------ settings > ux */
+
+.greenhouse .gh-packets {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0.5rem;
+}
+.greenhouse .gh-packet {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  justify-items: start;
+  padding: 0 0 0.75rem;
+  background: var(--t-bg-0);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  min-width: 0;
+}
+.greenhouse .gh-packet > * {
+  margin-inline: 0.75rem;
+}
+.greenhouse .gh-packet__fold {
+  display: block;
+  width: calc(100% + 0px);
+  margin: 0;
+  height: 0.75rem;
+  line-height: 0.75rem;
+  background: var(--t-bg-2);
+  text-align: center;
+  font-size: 0.625rem;
+}
+.greenhouse .gh-packet[aria-checked='true'] {
+  border-color: var(--t-accent);
+}
+.greenhouse .gh-packet[aria-checked='true'] .gh-packet__fold {
+  background: var(--t-accent);
+  color: var(--t-on-accent);
+}
+.greenhouse .gh-packet__name {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.greenhouse .gh-packet__text {
+  color: var(--t-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.greenhouse .gh-pv {
+  position: relative;
+  display: block;
+  width: calc(100% - 1.5rem);
+  aspect-ratio: 16 / 10;
+  background: var(--t-bg-0);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--t-divider);
+}
+.greenhouse .gh-pv i {
+  position: absolute;
+  display: block;
+}
+.greenhouse .gh-pv__bar {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 12%;
+  background: var(--t-bg-2);
+}
+.greenhouse .gh-pv__side {
+  left: 4%;
+  top: 20%;
+  bottom: 8%;
+  width: 14%;
+  border-left: 1px solid var(--t-border);
+}
+.greenhouse .gh-pv__tray {
+  background: var(--t-bg-1);
+  border-radius: 3px;
+  top: 22%;
+  height: 28%;
+}
+.greenhouse .gh-pv__tray:nth-of-type(3) {
+  left: 24%;
+  width: 34%;
+}
+.greenhouse .gh-pv__tray:nth-of-type(4) {
+  left: 62%;
+  width: 34%;
+}
+.greenhouse .gh-pv__lip {
+  left: 24%;
+  width: 34%;
+  top: 58%;
+  height: 6%;
+  background: var(--t-accent);
+}
+.greenhouse .gh-pots {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0.5rem;
+}
+.greenhouse .gh-potset {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+}
+.greenhouse .gh-potset__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.greenhouse .gh-potset__pair {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.greenhouse .gh-pot-btn {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  width: 4.5rem;
+  min-height: 3.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--pt-text);
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.greenhouse .gh-pot-btn__check {
+  height: 1rem;
+  line-height: 1rem;
+  text-align: center;
+  color: var(--t-text);
+}
+.greenhouse .gh-pot-btn__lip {
+  display: block;
+  height: 4px;
+  margin: 0 -3px;
+  background: var(--pt-lip);
+}
+.greenhouse .gh-pot-btn__body {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  height: 2.75rem;
+  padding-top: 0.25rem;
+  background: var(--pt-body);
+  border: 1px solid var(--pt-line);
+  border-radius: 0 0 10px 10px;
+}
+.greenhouse .gh-pot-btn[aria-checked='true'] {
+  outline: 2px solid var(--t-focus);
+  outline-offset: 2px;
+}
+.greenhouse .gh-pot-btn__aa {
+  font-weight: 600;
+  line-height: 1.125rem;
+}
+.greenhouse .gh-pot-btn__dots {
+  display: flex;
+  gap: 0.25rem;
+}
+.greenhouse .gh-pot-btn__dots i {
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+.greenhouse .gh-pot-btn__dots i[data-d='ok'] {
+  background: var(--pt-ok);
+}
+.greenhouse .gh-pot-btn__dots i[data-d='wait'] {
+  background: var(--pt-wait);
+}
+.greenhouse .gh-pot-btn__dots i[data-d='bad'] {
+  background: var(--pt-bad);
+}
+
+/* ------------------------------------------------------------------------------------------------ widths */
+
+@media (min-width: 768px) {
+  .greenhouse .gh-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .greenhouse .gh-cells {
+    --cols: 2;
+  }
+  .greenhouse .gh-packets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .greenhouse .gh-pots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .greenhouse .gh-trio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .greenhouse .gh-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* the trellis lies down under 1024 px */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .greenhouse {
+    --gh-sticky: 5.25rem;
+  }
+  .greenhouse .gh-frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'top'
+      'trellis'
+      'main';
+    grid-template-rows: var(--gh-top) auto 1fr;
+  }
+  .greenhouse .gh-trellis {
+    position: static;
+    padding: 0.5rem 1.5rem;
+    border-bottom: 1px solid var(--t-divider);
+  }
+  .greenhouse .gh-areas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    padding-left: 0;
+  }
+  .greenhouse .gh-areas::before {
+    left: 0;
+    right: 0;
+    top: 1rem;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+  .greenhouse .gh-area[data-current='true'] {
+    display: contents;
+  }
+  .greenhouse .gh-node {
+    position: relative;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.5rem 0 1.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .greenhouse .gh-node__dot {
+    left: 0;
+    top: 0.1rem;
+    width: auto;
+    padding: 0 0.25rem;
+  }
+  .greenhouse .gh-area[data-current='true'] > .gh-twigs {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    order: 2;
+    padding: 0.25rem 0 0;
+  }
+  .greenhouse .gh-twig {
+    min-height: 2.5rem;
+    align-items: center;
+  }
+  .greenhouse .gh-prompt {
+    top: var(--gh-top);
+  }
+}
+
+@media (min-width: 1024px) {
+  .greenhouse {
+    --gh-trellis: 11.5rem;
+  }
+  .greenhouse .gh-cells {
+    --cols: 3;
+  }
+  .greenhouse .gh-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+  .greenhouse .gh-grid__machines {
+    grid-column: 1 / -1;
+  }
+  .greenhouse .gh-grid__next {
+    grid-column: 1 / -1;
+  }
+  .greenhouse .gh-grid__best {
+    grid-column: 1 / 7;
+  }
+  .greenhouse .gh-grid__routing {
+    grid-column: 7 / -1;
+  }
+  .greenhouse .gh-packets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .greenhouse .gh-pots {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .greenhouse .gh-sections .gh-tray--remove {
+    grid-column: auto;
+  }
+  .greenhouse .gh-wizard {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+  .greenhouse .gh-vine ol {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-left: 0.5rem;
+  }
+  .greenhouse .gh-vine li {
+    flex: none;
+    flex-direction: row;
+    align-items: flex-start;
+    min-height: 3rem;
+    margin-left: 0.5rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--t-border);
+    position: relative;
+  }
+  .greenhouse .gh-vine li::after {
+    display: none;
+  }
+  .greenhouse .gh-vine li[data-node='current'],
+  .greenhouse .gh-vine li[data-node='later'],
+  .greenhouse .gh-vine li[data-node='failed'],
+  .greenhouse .gh-vine li[data-node='stopped'] {
+    border-left-style: dotted;
+  }
+  .greenhouse .gh-vine__node {
+    position: absolute;
+    left: -0.6rem;
+    top: 0;
+    width: 1.2rem;
+    text-align: center;
+    background: var(--t-bg-0);
+  }
+  .greenhouse .gh-vine__name {
+    display: inline;
+  }
+  .greenhouse .gh-vine__count {
+    display: none;
+  }
+  .greenhouse .gh-vine li[data-node='done']::before {
+    content: '╲';
+    position: absolute;
+    left: 0.25rem;
+    top: 1rem;
+    color: var(--t-ok);
+  }
+}
+
+@media (min-width: 1300px) {
+  .greenhouse {
+    --gh-trellis: 13.5rem;
+  }
+  .greenhouse .gh-cells {
+    --cols: 4;
+  }
+  .greenhouse .gh-grid__machines {
+    grid-column: 1 / 10;
+  }
+  .greenhouse .gh-grid__next {
+    grid-column: 10 / -1;
+  }
+  .greenhouse .gh-grid__best {
+    grid-column: 1 / 7;
+  }
+  .greenhouse .gh-grid__routing {
+    grid-column: 7 / -1;
+  }
+  .greenhouse .gh-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .greenhouse .gh-wizard {
+    grid-template-columns: 13rem minmax(0, 1fr) 16rem;
+  }
+  .greenhouse .gh-vinepot--side {
+    display: block;
+  }
+  .greenhouse .gh-vinepot--inline {
+    display: none;
+  }
+  .greenhouse .gh-vinepot--side .gh-vinepot__pot {
+    width: 12.5rem;
+  }
+  .greenhouse .gh-vinepot--side .gh-vinepot__words {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 1600px) {
+  .greenhouse .gh-frame[data-detail='open'] {
+    grid-template-columns: var(--gh-trellis) minmax(0, 1fr) 20rem;
+    grid-template-areas:
+      'top top top'
+      'trellis main pane';
+  }
+  .greenhouse .gh-frame[data-detail='open'] .gh-pane {
+    display: block;
+    position: sticky;
+    top: var(--gh-top);
+    grid-area: pane;
+    align-self: start;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    max-height: calc(100vh - var(--gh-top) - var(--gh-ground) - var(--gh-review));
+    margin: 1rem 1rem 0 0;
+    border-radius: 10px;
+  }
+  .greenhouse .gh-cells {
+    --cols: 6;
+  }
+  .greenhouse .gh-grid__machines {
+    grid-column: 1 / -1;
+  }
+  .greenhouse .gh-grid__next {
+    grid-column: 1 / 5;
+  }
+  .greenhouse .gh-grid__best {
+    grid-column: 5 / 9;
+  }
+  .greenhouse .gh-grid__routing {
+    grid-column: 9 / -1;
+  }
+  .greenhouse .gh-packets {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .greenhouse .gh-pots {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1920px) {
+  .greenhouse .gh-frame[data-pool='true'] {
+    grid-template-columns: var(--gh-trellis) minmax(0, 1fr) 20rem;
+    grid-template-areas:
+      'top top top'
+      'trellis main pane';
+  }
+  .greenhouse .gh-frame[data-pool='true'] .gh-pane {
+    display: block;
+    position: sticky;
+    top: var(--gh-top);
+    grid-area: pane;
+    align-self: start;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    margin: 1rem 1rem 0 0;
+    border-radius: 10px;
+  }
+  .greenhouse .gh-page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 97.5rem;
+  }
+  .greenhouse .gh-packets {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .greenhouse .gh-bench {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* phone */
+@media (max-width: 767.98px) {
+  .greenhouse {
+    --gh-ground: 3.25rem;
+    --gh-sticky: 2.75rem;
+  }
+  .greenhouse .gh-frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'top'
+      'main';
+    grid-template-rows: var(--gh-top) 1fr;
+  }
+  .greenhouse .gh-top {
+    gap: 0.5rem 0.75rem;
+    padding: 0 0.75rem;
+  }
+  .greenhouse .gh-top__long,
+  .greenhouse .gh-top__livewords,
+  .greenhouse .gh-top__login,
+  .greenhouse .gh-top__cmd {
+    display: none;
+  }
+  .greenhouse .gh-top__short {
+    display: inline;
+  }
+  .greenhouse .gh-top__status {
+    margin-left: auto;
+    font-size: 0.75rem;
+  }
+  .greenhouse .gh-top__initial {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--t-border);
+    border-radius: 50%;
+    font-size: 0.75rem;
+  }
+  .greenhouse .gh-prompt {
+    display: none;
+  }
+  .greenhouse .gh-palette {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--gh-top);
+    margin: 0.5rem;
+    width: auto;
+  }
+  .greenhouse .gh-page {
+    padding: 0.75rem 1rem 1.5rem;
+    gap: 1.25rem;
+  }
+  .greenhouse .gh-lead {
+    margin-top: -0.75rem;
+  }
+  .greenhouse .gh-tray {
+    padding: 0.75rem;
+  }
+  .greenhouse .gh-tray--bare {
+    padding: 0;
+  }
+  .greenhouse .gh-trellis {
+    display: none;
+    position: fixed;
+    inset: var(--gh-top) 0 calc(var(--gh-ground) + var(--gh-review)) 0;
+    z-index: 28;
+    background: var(--t-bg-0);
+    padding: 1rem;
+    overflow-y: auto;
+  }
+  .greenhouse .gh-trellis[data-open='true'] {
+    display: block;
+  }
+  .greenhouse .gh-twigs,
+  .greenhouse .gh-area[data-current='true'] > .gh-twigs {
+    display: block;
+  }
+  .greenhouse .gh-node,
+  .greenhouse .gh-twig {
+    min-height: 2.75rem;
+    align-items: center;
+  }
+  .greenhouse .gh-ground {
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+  }
+  .greenhouse .gh-ground__keys,
+  .greenhouse .gh-ground__cli {
+    display: none;
+  }
+  .greenhouse .gh-ground__menu {
+    display: inline-flex;
+    min-height: 2.75rem;
+  }
+  .greenhouse .gh-ground__here {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+    background: none;
+    border: 0;
+    color: var(--t-text);
+    font: inherit;
+    min-height: 2.75rem;
+  }
+  .greenhouse .gh-ground__needs {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    color: var(--t-waiting);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .greenhouse .gh-btn,
+  .greenhouse .gh-input,
+  .greenhouse .gh-segment__item {
+    min-height: 2.75rem;
+  }
+  .greenhouse .gh-buttons .gh-btn,
+  .greenhouse .gh-stake__action .gh-btn {
+    flex: 1 1 100%;
+  }
+  .greenhouse .gh-stake__action {
+    margin-left: 0;
+    width: 100%;
+  }
+  .greenhouse .gh-tools__primary {
+    margin-left: 0;
+    width: 100%;
+  }
+  .greenhouse .gh-field,
+  .greenhouse .gh-field .gh-input {
+    width: 100%;
+  }
+  .greenhouse .gh-pane {
+    inset: var(--gh-top) 0 calc(var(--gh-ground) + var(--gh-review)) 0;
+    max-height: none;
+    border-radius: 0;
+    overflow-y: auto;
+  }
+  .greenhouse .gh-bigpot {
+    width: 8.75rem;
+    margin-inline: auto;
+  }
+  .greenhouse .gh-vinepot__pot {
+    width: 7.5rem;
+  }
+  .greenhouse .gh-time__axis {
+    padding-left: 4.5rem;
+  }
+  .greenhouse .gh-time__label {
+    flex-basis: 4rem;
+  }
+  .greenhouse .gh-jump {
+    position: static;
+  }
+  .greenhouse .gh-lines div {
+    grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr);
+  }
+  .greenhouse .gh-ticks li {
+    padding: 0.25rem 0;
+  }
+
+  /* tables restack as cards */
+  .greenhouse .gh-table,
+  .greenhouse .gh-table tbody,
+  .greenhouse .gh-table tr,
+  .greenhouse .gh-table td {
+    display: block;
+  }
+  .greenhouse .gh-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .greenhouse .gh-table--rows {
+    border-spacing: 0;
+  }
+  .greenhouse .gh-table--rows tbody tr {
+    background: var(--t-bg-1);
+    border-radius: 10px;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .greenhouse .gh-table--rows td {
+    background: none;
+    height: auto;
+    border-radius: 0;
+    padding: 0.125rem 0;
+  }
+  .greenhouse .gh-table--rows tr[data-attention] {
+    box-shadow: inset 2px 0 0 var(--t-waiting);
+  }
+  .greenhouse .gh-table--rows tr[data-attention='problem'] {
+    box-shadow: inset 2px 0 0 var(--t-problem);
+  }
+  .greenhouse .gh-table--rows tr[data-attention] td:first-child {
+    box-shadow: none;
+  }
+  .greenhouse .gh-table td[data-label]::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 6.5rem;
+    margin-right: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--t-text-2);
+  }
+  .greenhouse .gh-table td[data-label]:first-child::before {
+    display: none;
+  }
+  .greenhouse .gh-table--jobs tbody tr {
+    padding: 0.5rem 0.25rem;
+  }
+  .greenhouse .gh-table .gh-cell--action .gh-btn {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+}
+
+/* the vine lies down as five nodes on one line under 1024 px */
+@media (max-width: 1023.98px) {
+  .greenhouse .gh-vine li {
+    flex: 1 1 0;
+  }
+  .greenhouse .gh-vine ol {
+    flex-direction: row;
+  }
+  .greenhouse .gh-vine__count {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .greenhouse .gh-prompt__caret,
+  .greenhouse .gh-caret {
+    animation: none;
+  }
+  .greenhouse .gh-bigpot__pot[data-sway='true'] .gh-plant__row:first-child,
+  .greenhouse .gh-vinepot[data-fresh='true'] .gh-plant__row:first-child {
+    animation: none;
+  }
+}
