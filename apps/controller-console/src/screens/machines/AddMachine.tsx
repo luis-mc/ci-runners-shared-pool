@@ -1,6 +1,8 @@
 // The "Add a machine" wizard (web-console 4.1 and 4.4, R5.17). Steps: Machine, Review, Joining, Done.
 // Its behaviour comes from the shared wizard (UX-54); this page passes data only. The phase is read from the
 // server: a stored join code that is still waiting with no live wait here reads Paused (UX-30).
+// When the controller's own PC is not in the pool, step 1 offers Add this PC first: one press, no system, code or
+// installer question; the controller's built-in agent joins by itself (CRSP496).
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import {
   Breadcrumbs,
@@ -39,6 +41,8 @@ type Machine = Schemas['Machine'];
 type OS = Schemas['OS'];
 type Progress = NonNullable<JoinCode['progress']>;
 type Method = 'copy' | 'ssh' | 'download';
+type ThisPc = Schemas['ThisPc'];
+type Target = 'this-pc' | 'other';
 
 const STEPS = ['Machine', 'Review', 'Joining', 'Done'] as const;
 const TTL_MINUTES = 15;
@@ -118,6 +122,8 @@ export function AddMachineWizard({ onDone }: Props) {
   const [downloadError, setDownloadError] = useState<string | undefined>(undefined);
   const [fileName, setFileName] = useState<string | undefined>(undefined);
   const [errors, setErrors] = useState<string[]>([]);
+  const [thisPc, setThisPc] = useState<ThisPc | undefined>(undefined);
+  const [target, setTarget] = useState<Target>('other');
   const known = useRef<Set<string>>(new Set());
   const live = useRef(false);
 
@@ -150,6 +156,11 @@ export function AddMachineWizard({ onDone }: Props) {
         const list = await unwrap(client.GET('/api/v1/machines'));
         if (!on) return;
         known.current = new Set(list.items.map((m) => m.id));
+        // An older controller has no this-pc answer: the wizard then offers other machines only.
+        const pc = await unwrap(client.GET('/api/v1/this-pc')).catch(() => undefined);
+        if (!on) return;
+        setThisPc(pc);
+        if (pc?.can_add) setTarget('this-pc');
         if (storedJoin) {
           const join = await unwrap(
             client.GET('/api/v1/join-codes/{joinCodeId}', {
@@ -182,6 +193,47 @@ export function AddMachineWizard({ onDone }: Props) {
       on = false;
     };
   }, [client, storedJoin, finish]);
+
+  // Add this PC: one press; the built-in agent joins on its next try, within a minute (CRSP496).
+  const addThisPc = async () => {
+    setStep(2);
+    setPhase('running');
+    setProgress('waiting');
+    live.current = true;
+    try {
+      await unwrap(client.POST('/api/v1/this-pc'));
+    } catch (e) {
+      live.current = false;
+      setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
+      setStep(3);
+      setPhase('failed');
+    }
+  };
+
+  useEffect(() => {
+    if (phase !== 'running' || target !== 'this-pc') return;
+    const timer = setInterval(() => {
+      void unwrap(client.GET('/api/v1/this-pc'))
+        .then(async (pc) => {
+          if (!live.current || !pc.in_pool) return;
+          live.current = false;
+          setProgress('ready');
+          await finish(
+            {
+              id: '',
+              state: 'joined',
+              created_at: '',
+              expires_at: '',
+              ...(pc.machine_id ? { machine_id: pc.machine_id } : {}),
+            } as JoinCode,
+            false,
+          );
+          if (onDone) onDone(undefined);
+        })
+        .catch(() => undefined);
+    }, TIMING.joinPollMs);
+    return () => clearInterval(timer);
+  }, [phase, target, client, finish, onDone]);
 
   // Planning: the install command for the chosen system.
   const toReview = async () => {
@@ -366,6 +418,7 @@ export function AddMachineWizard({ onDone }: Props) {
     setDownloadError(undefined);
     setFileName(undefined);
     setIdentity('');
+    live.current = false;
     setStep(0);
     setPhase('first-run');
   };
@@ -382,10 +435,40 @@ export function AddMachineWizard({ onDone }: Props) {
     await toReview();
   };
   const usingSsh = method === 'ssh';
+  const addingThisPc = target === 'this-pc';
   let body;
-  if (step === 0) {
+  if (step === 0 && addingThisPc) {
     body = (
       <Stack>
+        <ChoiceField
+          label="Which machine"
+          value={target}
+          onChange={(v) => setTarget(v as Target)}
+          choices={[
+            { value: 'this-pc', label: 'Add this PC' },
+            { value: 'other', label: 'Another machine' },
+          ]}
+        />
+        <Text>
+          This PC runs the controller. It joins the pool by itself: no join code, no
+          command and no installer.
+        </Text>
+      </Stack>
+    );
+  } else if (step === 0) {
+    body = (
+      <Stack>
+        {thisPc?.can_add ? (
+          <ChoiceField
+            label="Which machine"
+            value={target}
+            onChange={(v) => setTarget(v as Target)}
+            choices={[
+              { value: 'this-pc', label: 'Add this PC' },
+              { value: 'other', label: 'Another machine' },
+            ]}
+          />
+        ) : null}
         {/* CRSP412 (CORE-7, component 43): the two short choice lists share one row on a wide screen. */}
         <FieldGrid>
           <ChoiceField
@@ -479,6 +562,13 @@ export function AddMachineWizard({ onDone }: Props) {
         {downloadError ? (
           <Message tone="problem">Could not make the installer. {downloadError}</Message>
         ) : null}
+      </Stack>
+    );
+  } else if (step === 2 && addingThisPc) {
+    body = (
+      <Stack>
+        <Text>This PC joins the pool within a minute. Waiting for it.</Text>
+        <ProgressSteps at={progress} />
       </Stack>
     );
   } else if (step === 2) {
@@ -597,19 +687,21 @@ export function AddMachineWizard({ onDone }: Props) {
       phase={phase}
       reading="Reading the controller"
       progress={
-        phase === 'running'
-          ? {
-              text: created
-                ? `${PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? 'Waiting for the agent'}, ${formatTimeLeft(Date.parse(created.join.expires_at) - now)}`
-                : usingSsh
-                  ? 'Signing in over SSH'
-                  : method === 'download'
-                    ? 'Making the installer'
-                    : 'Making the join code',
-            }
-          : undefined
+        phase === 'running' && addingThisPc
+          ? { text: 'Waiting for this PC to join' }
+          : phase === 'running'
+            ? {
+                text: created
+                  ? `${PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? 'Waiting for the agent'}, ${formatTimeLeft(Date.parse(created.join.expires_at) - now)}`
+                  : usingSsh
+                    ? 'Signing in over SSH'
+                    : method === 'download'
+                      ? 'Making the installer'
+                      : 'Making the join code',
+              }
+            : undefined
       }
-      canStop
+      canStop={!addingThisPc}
       stopping={stopping}
       onStop={() => void stop()}
       onBack={() => {
@@ -622,13 +714,19 @@ export function AddMachineWizard({ onDone }: Props) {
         setPhase(i === 0 ? 'first-run' : 'ready-to-review');
       }}
       primary={
-        step === 0
-          ? { label: 'Next', onPress: () => void next() }
-          : {
-              label: 'Join a machine',
-              busyLabel: 'Joining',
-              onPress: () => void startJoining(),
+        step === 0 && addingThisPc
+          ? {
+              label: 'Add this PC',
+              busyLabel: 'Adding this PC',
+              onPress: () => void addThisPc(),
             }
+          : step === 0
+            ? { label: 'Next', onPress: () => void next() }
+            : {
+                label: 'Join a machine',
+                busyLabel: 'Joining',
+                onPress: () => void startJoining(),
+              }
       }
       review={step === 1}
       onStartAgain={startAgain}
