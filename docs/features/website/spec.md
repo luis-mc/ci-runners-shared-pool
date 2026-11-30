@@ -208,3 +208,5 @@ Only the owner can do these. No agent creates the Vercel project.
 **Suggested rows, in order:** (1) scaffold `apps/web` and its workflow; (2) release data and Download; (3) docs publishing; (4) Home and Download in the approved design; (5) SEO, accessibility, performance gates; (6) the owner's Vercel setup and launch.
 
 **Code map.** Built: `apps/web/**`, `.github/workflows/website.yml`, the marketing parts in `packages/ui/src/components/Marketing.tsx`.
+
+Proof: UX-101 `apps/web/src/build.test.ts`
