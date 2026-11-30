@@ -855,7 +855,7 @@ function AddMachine(p: P) {
         steps={w.steps.map((s) => s.name)}
         current={st.current}
         phase={PHASE[wizardState]}
-        stateNote={st.line}
+        {...(wizardState === 'running' ? {} : { stateNote: st.line })}
         progress={{ text: st.line }}
         canStop={st.stop !== null}
         onStop={() => undefined}
