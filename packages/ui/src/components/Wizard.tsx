@@ -50,6 +50,26 @@ export type WizardPhase =
   | 'done'
   | 'done-after-reload';
 
+/** How the step names are laid out (component 4): a row (bar, the default), a column of lines (list), or a side column (rail). Behaviour is the same in all three. */
+export type WizardStepsVariant = 'bar' | 'list' | 'rail';
+
+/** One line of the wizard's progress list: what each part of the work is doing. */
+export interface WizardProgressRow {
+  name: string;
+  status: 'done' | 'active' | 'later' | 'failed';
+}
+
+/** The glyph and the word of each status of the progress list. A status is never colour alone (UX-58). */
+export const WIZARD_PROGRESS: Record<
+  WizardProgressRow['status'],
+  { glyph: string; word: string }
+> = {
+  done: { glyph: '✓', word: 'done' },
+  active: { glyph: '▍', word: 'working' },
+  later: { glyph: '○', word: 'waiting' },
+  failed: { glyph: '✕', word: 'failed' },
+};
+
 export interface WizardPrimary {
   label: string;
   onPress: () => void;
@@ -103,6 +123,12 @@ export interface WizardProps {
   review?: boolean | undefined;
   /** The words for the state a stored run is in, said once above the content. */
   stateNote?: string | undefined;
+  /** Where the step names sit: `bar` (a row, the default), `list` (one per line) or `rail` (a side column). A layout picks it; the locks, Stop and busy are the same. */
+  stepsVariant?: WizardStepsVariant | undefined;
+  /** A result picture (a pot, a badge) drawn after the step content once the wizard is done. Decorative: the words carry the result. */
+  picture?: ReactNode;
+  /** What each part of the work is doing, one line per part (glyph, name, state word), drawn by the wizard under the live line. */
+  progressList?: readonly WizardProgressRow[] | undefined;
   /** The wizard sits on a screen whose own primary is elsewhere: its buttons are default, never primary (UX-4). */
   embedded?: boolean | undefined;
   children: ReactNode;
@@ -256,7 +282,13 @@ export function Wizard(p: WizardProps) {
   const canStopNow = p.phase === 'running' && p.canStop;
 
   return (
-    <div className="ds-wizard" data-phase={p.phase} role="group" aria-label={p.name}>
+    <div
+      className="ds-wizard"
+      data-phase={p.phase}
+      data-steps-variant={p.stepsVariant ?? 'bar'}
+      role="group"
+      aria-label={p.name}
+    >
       <ol className="ds-steps" aria-label="Steps" data-layout-group>
         {p.steps.map((name, i) => {
           const standing = i < current ? 'done' : i === current ? 'now' : 'later';
@@ -304,6 +336,25 @@ export function Wizard(p: WizardProps) {
             statusId={`${runId}-line`}
           />
         ) : null}
+        {p.progressList && p.progressList.length > 0 && p.phase !== 'loading' ? (
+          <ol className="ds-wizard__progress" aria-label="Progress">
+            {p.progressList.map((row) => (
+              <li
+                key={row.name}
+                className="ds-wizard__progress-row"
+                data-status={row.status}
+              >
+                <span className="ds-wizard__progress-glyph" aria-hidden="true">
+                  {WIZARD_PROGRESS[row.status].glyph}
+                </span>
+                <span>{row.name}</span>
+                <span className="ds-wizard__progress-word">
+                  {WIZARD_PROGRESS[row.status].word}
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : null}
         {p.phase !== 'loading' ? (
           <div
             className="ds-wizard__step"
@@ -311,6 +362,11 @@ export function Wizard(p: WizardProps) {
             data-wizard-done={atEnd || undefined}
           >
             {p.children}
+          </div>
+        ) : null}
+        {p.picture && isDone ? (
+          <div className="ds-wizard__picture" aria-hidden="true">
+            {p.picture}
           </div>
         ) : null}
         {p.review && !atEnd && p.phase !== 'running' && p.phase !== 'loading' ? (

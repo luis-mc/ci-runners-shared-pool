@@ -50,6 +50,21 @@ describe('one action bar for the main action', () => {
         1,
       );
     });
+    it('a primary inside a bar docked at the foot passes, outside it fails (CRSP473, dock)', () => {
+      expect(
+        count('<ActionBar dock="foot" primary={<Button kind="primary">Go</Button>} />'),
+      ).toEqual([]);
+      expect(
+        count(
+          '<ActionBar dock="foot" secondary={<Button kind="primary">A</Button>} primary={<Button>B</Button>} />',
+        ).map((b) => b.kind),
+      ).toEqual(['outside']);
+      expect(
+        count(
+          '<ActionBar dock="foot" primary={<><Button kind="primary">A</Button><Button kind="primary">B</Button></>} />',
+        ).map((b) => b.kind),
+      ).toEqual(['many']);
+    });
     it('two primaries in one bar fail', () => {
       expect(
         count(

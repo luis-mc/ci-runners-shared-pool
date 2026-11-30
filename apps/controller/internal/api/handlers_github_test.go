@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 	"sync"
@@ -536,18 +537,109 @@ func TestUsersFlow(t *testing.T) { // R5.10, R5.11
 	}
 }
 
-func TestPreferences(t *testing.T) {
-	h := newHarness(t)
-	c, csrf := h.setup(1, "alice")
+func prefsOf(t *testing.T, h *harness, c cookies) map[string]any {
+	t.Helper()
 	res, b := h.do("GET", "/api/v1/me/preferences", nil, c, nil)
-	if !strings.Contains(string(b), `"theme":"dark"`) {
+	if res.StatusCode != 200 {
 		t.Fatalf("%d %s", res.StatusCode, b)
 	}
-	if res, _ := h.do("PUT", "/api/v1/me/preferences", map[string]string{"theme": "dark"}, c, map[string]string{"X-CSRF-Token": csrf}); res.StatusCode != 200 {
-		t.Fatal(res.StatusCode)
+	var m map[string]any
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
 	}
-	if _, b := h.do("GET", "/api/v1/me/preferences", nil, c, nil); !strings.Contains(string(b), `"dark"`) {
-		t.Fatalf("%s", b)
+	return m
+}
+
+func TestPreferencesDefaultsWithNoRecord(t *testing.T) { // web-console 4.9, CRSP468
+	h := newHarness(t)
+	c, _ := h.setup(1, "alice")
+	want := map[string]any{"layout": "current", "theme": "default", "mode": "system", "textSize": float64(100), "graphs": "blocks"}
+	if got := prefsOf(t, h, c); !reflect.DeepEqual(got, want) {
+		t.Fatalf("%v", got)
+	}
+}
+
+func TestPreferencesRoundTripAndPartialPut(t *testing.T) {
+	h := newHarness(t)
+	c, csrf := h.setup(1, "alice")
+	hdr := map[string]string{"X-CSRF-Token": csrf}
+	put := func(body map[string]any) (int, []byte) {
+		res, b := h.do("PUT", "/api/v1/me/preferences", body, c, hdr)
+		return res.StatusCode, b
+	}
+	if code, b := put(map[string]any{"layout": "radar", "theme": "nord", "mode": "light", "textSize": 120, "graphs": "dots"}); code != 200 {
+		t.Fatalf("%d %s", code, b)
+	}
+	want := map[string]any{"layout": "radar", "theme": "nord", "mode": "light", "textSize": float64(120), "graphs": "dots"}
+	if got := prefsOf(t, h, c); !reflect.DeepEqual(got, want) {
+		t.Fatalf("%v", got)
+	}
+	// A partial save keeps what it does not send.
+	if code, b := put(map[string]any{"layout": "ledger"}); code != 200 || !strings.Contains(string(b), `"ledger"`) {
+		t.Fatalf("%d %s", code, b)
+	}
+	want["layout"] = "ledger"
+	if got := prefsOf(t, h, c); !reflect.DeepEqual(got, want) {
+		t.Fatalf("%v", got)
+	}
+	for _, f := range []map[string]any{{"theme": "poolmap-default"}, {"theme": "terminal-amber"}, {"textSize": 70}, {"textSize": 130}} {
+		if code, b := put(f); code != 200 {
+			t.Fatalf("%v: %d %s", f, code, b)
+		}
+	}
+}
+
+func TestPreferencesBadValueIsRefused(t *testing.T) {
+	h := newHarness(t)
+	c, csrf := h.setup(1, "alice")
+	hdr := map[string]string{"X-CSRF-Token": csrf}
+	for _, bad := range []map[string]any{
+		{"layout": "nope"}, {"theme": "nope"}, {"mode": "sepia"}, {"textSize": 95}, {"graphs": "lines"},
+		// One bad value refuses the whole save.
+		{"layout": "radar", "graphs": "lines"},
+	} {
+		res, b := h.do("PUT", "/api/v1/me/preferences", bad, c, hdr)
+		if res.StatusCode != 400 || errCode(b) == "" {
+			t.Fatalf("%v: %d %s", bad, res.StatusCode, b)
+		}
+	}
+	if got := prefsOf(t, h, c); got["layout"] != "current" {
+		t.Fatalf("a refused save must change nothing: %v", got)
+	}
+}
+
+func TestPreferencesOlderModeOnlyClientKeepsWorking(t *testing.T) {
+	h := newHarness(t)
+	c, csrf := h.setup(1, "alice")
+	hdr := map[string]string{"X-CSRF-Token": csrf}
+	if res, b := h.do("PUT", "/api/v1/me/preferences", map[string]string{"theme": "dark"}, c, hdr); res.StatusCode != 200 {
+		t.Fatalf("%d %s", res.StatusCode, b)
+	}
+	got := prefsOf(t, h, c)
+	if got["mode"] != "dark" || got["theme"] != "default" {
+		t.Fatalf("%v", got)
+	}
+}
+
+func TestPreferencesAreOwnedByTheUser(t *testing.T) {
+	h := newHarness(t)
+	alice, acsrf := h.setup(1, "alice")
+	h.fake.AddUser(2, "bob")
+	if res, b := h.do("POST", "/api/v1/users", map[string]string{"login": "bob", "role": "viewer"}, alice, map[string]string{"X-CSRF-Token": acsrf}); res.StatusCode != 201 {
+		t.Fatalf("%d %s", res.StatusCode, b)
+	}
+	bob, bcsrf := h.signIn(2, cookies{})
+	if res, b := h.do("PUT", "/api/v1/me/preferences", map[string]any{"layout": "pulse", "mode": "dark"}, alice, map[string]string{"X-CSRF-Token": acsrf}); res.StatusCode != 200 {
+		t.Fatalf("%d %s", res.StatusCode, b)
+	}
+	if got := prefsOf(t, h, bob); got["layout"] != "current" || got["mode"] != "system" {
+		t.Fatalf("bob must not read alice's record: %v", got)
+	}
+	if res, b := h.do("PUT", "/api/v1/me/preferences", map[string]any{"layout": "sheet"}, bob, map[string]string{"X-CSRF-Token": bcsrf}); res.StatusCode != 200 {
+		t.Fatalf("%d %s", res.StatusCode, b)
+	}
+	if got := prefsOf(t, h, alice); got["layout"] != "pulse" || got["mode"] != "dark" {
+		t.Fatalf("bob must not write alice's record: %v", got)
 	}
 }
 

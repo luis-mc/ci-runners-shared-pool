@@ -693,17 +693,21 @@ func (s *server) GetSession(ctx context.Context, _ gen.GetSessionRequestObject) 
 	return gen.GetSession200JSONResponse{User: toUser(u), Csrf: p.CSRF, GithubSignin: signin}, nil
 }
 
-// GetPreferences implements GET /api/v1/me/preferences.
+func toPreferences(p auth.Preferences) gen.Preferences {
+	return gen.Preferences{Layout: p.Layout, Theme: p.Theme, Mode: gen.Theme(p.Mode), TextSize: p.TextSize, Graphs: p.Graphs}
+}
+
+// GetPreferences implements GET /api/v1/me/preferences: the caller's own record, or the defaults.
 func (s *server) GetPreferences(ctx context.Context, _ gen.GetPreferencesRequestObject) (gen.GetPreferencesResponseObject, error) {
-	t, err := s.ghArea().Auth.Theme(ctx, s.principal(ctx))
+	p, err := s.ghArea().Auth.Preferences(ctx, s.principal(ctx))
 	if err != nil {
 		code, body := failure(err)
 		return gen.GetPreferencesdefaultJSONResponse{StatusCode: code, Body: body}, nil
 	}
-	return gen.GetPreferences200JSONResponse{Theme: gen.Theme(t)}, nil
+	return gen.GetPreferences200JSONResponse(toPreferences(p)), nil
 }
 
-// UpdatePreferences implements PUT /api/v1/me/preferences.
+// UpdatePreferences implements PUT /api/v1/me/preferences: a partial save of the caller's own record.
 func (s *server) UpdatePreferences(ctx context.Context, req gen.UpdatePreferencesRequestObject) (gen.UpdatePreferencesResponseObject, error) {
 	fail := func(err error) (gen.UpdatePreferencesResponseObject, error) {
 		code, body := failure(err)
@@ -712,10 +716,17 @@ func (s *server) UpdatePreferences(ctx context.Context, req gen.UpdatePreference
 	if req.Body == nil {
 		return fail(auth.Invalid("the request is empty"))
 	}
-	if err := s.ghArea().Auth.SetTheme(ctx, s.principal(ctx), string(req.Body.Theme)); err != nil {
+	b := req.Body
+	u := auth.PreferencesUpdate{Layout: b.Layout, Theme: b.Theme, TextSize: b.TextSize, Graphs: b.Graphs}
+	if b.Mode != nil {
+		m := string(*b.Mode)
+		u.Mode = &m
+	}
+	p, err := s.ghArea().Auth.UpdatePreferences(ctx, s.principal(ctx), u)
+	if err != nil {
 		return fail(err)
 	}
-	return gen.UpdatePreferences200JSONResponse{Theme: req.Body.Theme}, nil
+	return gen.UpdatePreferences200JSONResponse(toPreferences(p)), nil
 }
 
 // ListUsers implements GET /api/v1/users.

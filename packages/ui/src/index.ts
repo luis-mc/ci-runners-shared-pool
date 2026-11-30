@@ -42,6 +42,7 @@ export * from './components/Navigation';
 export * from './components/RowKeys';
 export * from './components/SearchList';
 export * from './themes';
+export * from './layouts';
 export * from './components/Rows';
 export * from './components/ShortText';
 export * from './components/RowAction';
@@ -62,3 +63,21 @@ export * from './components/Timeline.types';
 export * from './components/Terminal';
 export * from './components/DownloadProgress';
 export * from './components/Marketing';
+
+/* CRSP471: Live mark (99), Step board (97), Pool tree (98), Detail pane (104). */
+export * from './components/Live';
+export * from './components/DetailPane';
+export * from './components/StepBoard.model';
+export * from './components/StepBoard';
+export * from './components/PoolTree';
+/* CRSP472 */
+export * from './components/NeedsYou';
+export * from './components/CommandEcho';
+export * from './components/SlotRow';
+/* CRSP474 */
+export * from './components/CommandPalette';
+/* CRSP470: Settings, Look (94, 95, 96, 105) */
+export * from './components/LayoutPicker';
+export * from './components/ThemeSwatch';
+export * from './components/TextSizeChoice';
+export * from './components/LookSettings';

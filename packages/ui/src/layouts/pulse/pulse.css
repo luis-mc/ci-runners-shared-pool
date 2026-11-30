@@ -1,0 +1,149 @@
+/*
+ * The Pulse layout (slug `pulse`, "Pulse", CRSP484). A quiet console in one mono face: a rail at the left, flat panels
+ * on a slightly lifted tone instead of boxed panes, small capital headings, big tabular numbers with block
+ * sparklines, and one green live accent that breathes. Shape belongs to the layout, colour to the theme (tokens.md):
+ * corners 2 px, no shadow, no gradient. Every rule sits under the page root class `layout-pulse`; sizes are in the
+ * type scale (`--ds-size-*`), so the Text size choice moves them (UX-111). Colours: `pulse.tokens.css`, from
+ * `themeData.ts`; the panel and track tones below are derived from the theme's text and page tokens (UX-103).
+ */
+:root.layout-pulse {
+  --ds-radius-1: 0;
+  --ds-radius-2: 2px;
+  --ds-radius-3: 2px;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: none;
+  --ds-scanline-focus: none;
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  --pulse-panel: color-mix(in srgb, var(--ds-color-text) 5%, var(--ds-color-page));
+  --pulse-panel-2: color-mix(in srgb, var(--ds-color-text) 9%, var(--ds-color-page));
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+}
+.layout-pulse body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* the frame: the page colour all the way, no line under the header */
+.layout-pulse .ds-header {
+  background: var(--ds-color-page);
+  border-block-end-color: transparent;
+}
+.layout-pulse .ds-header__product {
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.04em;
+}
+
+/* the rail: a lifted panel column, the open place bold on a stronger panel with the live accent on its bar */
+.layout-pulse .ds-topmenu--rail {
+  background: var(--pulse-panel);
+  padding-block: var(--ds-space-4);
+}
+.layout-pulse .ds-topmenu--rail .ds-topmenu__link {
+  color: var(--ds-color-text-muted);
+  border-radius: var(--ds-radius-2);
+}
+.layout-pulse .ds-topmenu--rail .ds-topmenu__link:hover {
+  background: var(--pulse-panel-2);
+  color: var(--ds-color-text);
+}
+.layout-pulse .ds-topmenu--rail .ds-topmenu__link[aria-current='page'],
+.layout-pulse .ds-topmenu--rail .ds-topmenu__link[aria-current='page']:visited,
+.layout-pulse .ds-topmenu--rail .ds-topmenu__link[aria-current='page']:hover,
+.layout-pulse .ds-topmenu--rail .ds-topmenu__link[aria-current='page']:focus-visible {
+  background: var(--pulse-panel-2);
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-bold);
+  border-inline-start-color: var(--ds-color-primary);
+}
+.layout-pulse .ds-topmenu__sublink[aria-current='page'],
+.layout-pulse .ds-topmenu__sublink[aria-current='page']:visited {
+  color: var(--ds-color-text);
+}
+
+/* panels: flat, no border, small capital headings */
+.layout-pulse .ds-pane {
+  background: var(--pulse-panel);
+  border-color: transparent;
+  border-radius: var(--ds-radius-2);
+  box-shadow: none;
+}
+.layout-pulse .ds-pane__title {
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+
+/* the strip: big numbers on flat tiles; the open state colours the number */
+.layout-pulse .ds-stat {
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 0;
+}
+.layout-pulse .ds-stat__label {
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.layout-pulse .ds-stat__value {
+  letter-spacing: -0.01em;
+}
+.layout-pulse .ds-stat[data-tone='problem'] .ds-stat__value {
+  color: var(--ds-color-problem);
+}
+.layout-pulse .ds-stat[data-tone='warn'] .ds-stat__value {
+  color: var(--ds-color-needs-you);
+}
+.layout-pulse .ds-stat[data-tone='ok'] .ds-stat__value {
+  color: var(--ds-color-done);
+}
+
+/* the sparkline and the live mark carry the live accent and breathe */
+.layout-pulse .ds-spark__last {
+  animation: pulse-breathe 2s ease-in-out infinite;
+}
+@keyframes pulse-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* the foot: the key-hint bar on the page colour, no line */
+.layout-pulse .ds-keyhints {
+  background: var(--ds-color-page);
+  border-block-start-color: transparent;
+}
+.layout-pulse .ds-kbd {
+  border-color: var(--ds-color-border);
+  border-radius: var(--ds-radius-2);
+  background: transparent;
+  color: var(--ds-color-text);
+}
+
+/* focus: a plain 2 px ring, no glow */
+.layout-pulse :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* Reduced motion (UX-106): the live pulse stops and the shared parts' transitions go too. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-pulse *,
+  .layout-pulse *::before,
+  .layout-pulse *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

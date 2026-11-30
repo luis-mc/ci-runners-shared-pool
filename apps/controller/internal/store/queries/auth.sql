@@ -47,8 +47,9 @@ DELETE FROM users WHERE github_user_id = ? AND role <> 'owner';
 SELECT * FROM user_preferences WHERE github_user_id = ?;
 
 -- name: SetPreferences :exec
-INSERT INTO user_preferences (github_user_id, theme) VALUES (?, ?)
-ON CONFLICT (github_user_id) DO UPDATE SET theme = excluded.theme, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now');
+INSERT INTO user_preferences (github_user_id, theme, layout, theme_id, text_size, graphs) VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT (github_user_id) DO UPDATE SET theme = excluded.theme, layout = excluded.layout, theme_id = excluded.theme_id,
+    text_size = excluded.text_size, graphs = excluded.graphs, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now');
 
 -- name: InsertSession :exec
 INSERT INTO sessions (id_hash, github_user_id, csrf_hash, source) VALUES (?, ?, ?, ?);

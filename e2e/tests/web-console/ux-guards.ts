@@ -222,12 +222,25 @@ export function stressData(mock: Mock): Mock {
 export async function openRoute(
   page: Page,
   route: Pick<ConsoleRoute, 'url' | 'signedOut'>,
-  opts: { mode?: Mode; state?: ScreenState; themeName?: string; width?: number } = {},
+  opts: {
+    mode?: Mode;
+    state?: ScreenState;
+    themeName?: string;
+    width?: number;
+    /** CRSP491: the saved look of the user (the preferences record); the default is Terminal at 100 %. */
+    look?: { layout?: string; theme?: string; textSize?: number };
+  } = {},
 ): Promise<Mock> {
   const mode = opts.mode ?? 'dark';
   const state = opts.state ?? 'data';
   const mock = insightsApi(jobsAndDoctor(signedIn()));
-  mock.on('GET', '/api/v1/me/preferences', { theme: mode });
+  mock.on('GET', '/api/v1/me/preferences', {
+    layout: opts.look?.layout ?? 'current',
+    theme: opts.look?.theme ?? 'default',
+    mode,
+    textSize: opts.look?.textSize ?? 100,
+    graphs: 'blocks',
+  });
   if (state === 'stress') stressData(mock);
   if (route.signedOut)
     mock.on('GET', '/api/v1/me', failure(401, 'unauthenticated', 'Sign in.'));
@@ -327,11 +340,11 @@ const MEASURES = {
     }
     return bad;`,
   /** UX-4: one primary button on the screen (a screen that offers an action has exactly one). The tabs and
-   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) are not the screen's actions. */
+   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) and the choices of a choice group that saves at once (radio groups, the Layout picker cards of component 94; UX-71: no action bar, so no primary) are not the screen's actions. */
   primary: `${VISIBLE}
     const all = Array.from(document.querySelectorAll('[data-primary], button[data-kind=primary], a[data-button][data-kind=primary]')).filter(visible);
     const names = all.map(label);
-    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !e.closest('[role=tablist], .ds-segmented, .ds-chips, .ds-jobpath, .ds-timeline, table, [role=table], [role=row]') && !e.hasAttribute('data-term-help'));
+    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !e.closest('[role=tablist], .ds-segmented, .ds-chips, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row]') && !e.hasAttribute('data-term-help'));
     if (names.length > 1) return ['more than one primary: ' + names.join(' | ')];
     if (names.length === 0 && hasActions) return ['no primary button although the screen has actions'];
     return [];`,

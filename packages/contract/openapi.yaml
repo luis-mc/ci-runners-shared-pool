@@ -557,7 +557,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Preferences'
+              $ref: '#/components/schemas/PreferencesUpdate'
       responses:
         '200':
           description: Saved.
@@ -8535,12 +8535,47 @@ components:
           description: When the sign-in ends. Present when state is active and GitHub gave a limit.
     Preferences:
       type: object
-      required: [theme]
+      description: The user's own look settings (web-console 4.9). A user reads and writes only their own record.
+      required: [layout, theme, mode, textSize, graphs]
       properties:
+        layout:
+          type: string
+          description: A console layout slug.
         theme:
+          type: string
+          description: A console theme id.
+        mode:
           $ref: '#/components/schemas/Theme'
+        textSize:
+          type: integer
+          description: Text size in percent (70, 80, 90, 100, 110, 120 or 130).
+        graphs:
+          type: string
+          description: Graph style, blocks or dots.
       example:
-        theme: dark
+        layout: current
+        theme: default
+        mode: dark
+        textSize: 100
+        graphs: blocks
+    PreferencesUpdate:
+      type: object
+      description: >-
+        The fields to change; a field left out keeps its value. An older client may send the mode as `theme` with
+        one of system, dark or light and no `mode`; it is read as the mode.
+      properties:
+        layout:
+          type: string
+        theme:
+          type: string
+        mode:
+          $ref: '#/components/schemas/Theme'
+        textSize:
+          type: integer
+        graphs:
+          type: string
+      example:
+        mode: dark
 
     # ---------- users
     User:

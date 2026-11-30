@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
   countBreaches,
   judgeBreaches,
+  layoutCssOutsideLayouts,
+  layoutRule,
   KINDS,
   scanApps,
   scanText,
@@ -38,7 +40,20 @@ describe('no app CSS', () => {
     expect(stale, 'fixed breach still listed: shrink the known list').toEqual([]);
   });
 
+  it('layout CSS lives only under packages/ui/src/layouts/', () => {
+    expect(
+      layoutCssOutsideLayouts(root),
+      'a layout root class or data-layout selector outside packages/ui/src/layouts/',
+    ).toEqual([]);
+  });
+
   describe('the scan itself', () => {
+    it('finds a layout selector, and ignores a comment', () => {
+      expect(layoutRule(':root.layout-terminal { --a: 1 }')).toBe(true);
+      expect(layoutRule("[data-layout='neon'] .x { top: 0 }")).toBe(true);
+      expect(layoutRule('.ds-frame { top: 0 } /* .layout-terminal */')).toBe(false);
+      expect(layoutRule('.ds-layout-group { top: 0 }')).toBe(false);
+    });
     const kit = new Set(['k-btn', 'k-card']);
     const kinds = (file: string, text: string): string[] =>
       scanText(file, text, kit).map((b) => b.kind);

@@ -20,7 +20,7 @@ describe('Settings tabs (D8)', () => {
     expect(tabs.map((t) => t.textContent)).toEqual([
       'Access',
       'Repositories',
-      'Themes',
+      'Look',
       'Networking',
       'Updates',
       'Data',
@@ -67,7 +67,7 @@ describe('Settings tabs (D8)', () => {
     renderApp(signedIn(), `/settings/${old}`);
     expect(
       (await screen.findByRole('tab', { selected: true })).textContent?.toLowerCase(),
-    ).toBe(tab === 'access' ? 'access' : tab);
+    ).toBe(tab === 'themes' ? 'look' : tab);
     await waitFor(() => expect(section(id)).toBeTruthy());
   });
 
@@ -81,7 +81,7 @@ describe('Settings tabs (D8)', () => {
   });
 
   it.each([
-    ['/settings/console', 'Themes', 'appearance'],
+    ['/settings/console', 'Look', 'appearance'],
     ['/settings/console#notifications', 'Networking', 'notifications'],
     ['/settings/console#network', 'Networking', 'network'],
     ['/settings/console#metrics', 'Networking', 'metrics'],

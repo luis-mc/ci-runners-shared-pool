@@ -1,0 +1,202 @@
+/*
+ * The Sheet layout (slug `sheet`, "Sheet", CRSP486). The console as one worksheet: a ruler of column letters under a
+ * bar that shows the address of the cursor and what is under it, a gutter of row numbers down the left of the page,
+ * quiet grid lines and one bright cursor with its row number and column letter lit. Shape belongs to the layout,
+ * colour to the theme (tokens.md): corners 0, 1 px lines, no shadow, no gradient. The menu is the shared rail menu
+ * (D161). Every rule sits under the page root class `layout-sheet`; sizes are in the type scale (`--ds-size-*`), so
+ * the Text size choice moves them (UX-111). Colours: `sheet.tokens.css`, from `themeData.ts`.
+ */
+:root.layout-sheet {
+  --ds-radius-1: 0;
+  --ds-radius-2: 0;
+  --ds-radius-3: 0;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: none;
+  --ds-scanline-focus: none;
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas,
+    monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.layout-sheet body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* the frame: the page colour all the way, ruled lines between header, menu and page */
+.layout-sheet .ds-header {
+  background: var(--ds-color-surface);
+  border-block-end-color: var(--ds-color-border);
+}
+.layout-sheet .ds-topmenu__link {
+  color: var(--ds-color-text-muted);
+}
+.layout-sheet .ds-topmenu--rail {
+  background: var(--ds-color-surface);
+  border-inline-end: 1px solid var(--ds-color-border);
+}
+.layout-sheet .ds-topmenu__num {
+  color: var(--ds-color-text-muted);
+}
+.layout-sheet .ds-topmenu__link[aria-current='page'],
+.layout-sheet .ds-topmenu__link[aria-current='page']:visited,
+.layout-sheet .ds-topmenu__link[aria-current='page']:hover,
+.layout-sheet .ds-topmenu__link[aria-current='page']:focus-visible {
+  background: var(--ds-color-selection);
+  color: var(--ds-color-primary);
+  border-inline-start-color: var(--ds-color-primary);
+}
+
+/* the sheet: bar and ruler stick to the top of the page area */
+.layout-sheet .sh-sheet {
+  --sh-n: 12;
+  --sh-gut: 4ch;
+  min-inline-size: 0;
+}
+.layout-sheet .sh-sheet[data-n='2'] {
+  --sh-n: 2;
+  --sh-gut: 3ch;
+}
+.layout-sheet .sh-sheet[data-n='6'] {
+  --sh-n: 6;
+}
+.layout-sheet .sh-sheet[data-n='8'] {
+  --sh-n: 8;
+}
+.layout-sheet .sh-sheet[data-n='14'] {
+  --sh-n: 14;
+}
+.layout-sheet .sh-sheet[data-n='16'] {
+  --sh-n: 16;
+}
+.layout-sheet .sh-top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--ds-color-surface);
+}
+.layout-sheet .sh-bar {
+  display: flex;
+  align-items: stretch;
+  min-block-size: 2.25rem;
+  border-block-end: 1px solid var(--ds-color-divider);
+  font-size: var(--ds-size-2);
+}
+.layout-sheet .sh-bar__addr {
+  display: flex;
+  flex: 0 0 var(--sh-gut);
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 5ch;
+  background: var(--ds-color-page);
+  border-inline-end: 1px solid var(--ds-color-border);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-sheet .sh-bar__eq {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--ds-space-2);
+  color: var(--ds-color-text-muted);
+}
+.layout-sheet .sh-bar__text {
+  display: -webkit-box;
+  flex: 1;
+  align-self: center;
+  min-inline-size: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.layout-sheet .sh-ruler {
+  display: grid;
+  grid-template-columns: var(--sh-gut) repeat(var(--sh-n), minmax(0, 1fr));
+  border-block-end: 1px solid var(--ds-color-border);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  text-align: center;
+}
+.layout-sheet .sh-ruler__l {
+  padding-block: var(--ds-space-1);
+  border-inline-start: 1px solid var(--ds-color-divider);
+}
+.layout-sheet .sh-ruler__l[data-lit='true'] {
+  background: var(--ds-color-selection);
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+}
+
+/* the grid: the gutter at the left, a number at the top of each block, the lit one in the accent */
+.layout-sheet .sh-grid {
+  position: relative;
+  padding-inline-start: var(--sh-gut);
+  min-inline-size: 0;
+}
+.layout-sheet .sh-grid::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--sh-gut);
+  background: var(--ds-color-surface);
+  border-inline-end: 1px solid var(--ds-color-border);
+}
+.layout-sheet .sh-grid [data-sh-row] {
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+.layout-sheet .sh-grid [data-sh-row]::before {
+  content: attr(data-sh-row);
+  position: absolute;
+  inset-inline-start: 0;
+  inline-size: var(--sh-gut);
+  box-sizing: border-box;
+  padding-inline-end: var(--ds-space-1);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  text-align: end;
+}
+.layout-sheet .sh-grid [data-sh-lit='true']::before {
+  background: var(--ds-color-selection);
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+}
+
+/* panes and the foot: square lines, no shadow */
+.layout-sheet .ds-pane {
+  background: var(--ds-color-page);
+  border-color: var(--ds-color-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+.layout-sheet .ds-keyhints {
+  background: var(--ds-color-surface);
+  border-block-start-color: var(--ds-color-border);
+}
+.layout-sheet .ds-kbd {
+  border-color: var(--ds-color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ds-color-text);
+}
+
+/* the cursor: a plain ring in the accent, no glow */
+.layout-sheet :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* Reduced motion (UX-106): the Sheet has no motion of its own; the shared parts' transitions go too. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-sheet *,
+  .layout-sheet *::before,
+  .layout-sheet *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
