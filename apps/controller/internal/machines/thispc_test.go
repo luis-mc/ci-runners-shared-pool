@@ -172,7 +172,12 @@ func TestBuiltInAgentWaitsOutOfThePoolThenJoinsAfterAddThisPC(t *testing.T) {
 	runCtx, cancel := context.WithCancel(ctx)
 	done := make(chan error, 1)
 	go func() { done <- agent.Run(runCtx, cfg) }()
-	t.Cleanup(func() { cancel(); _ = <-done })
+	t.Cleanup(func() {
+		cancel()
+		if err := <-done; err != nil {
+			t.Log(err)
+		}
+	})
 	inPool := func() bool { st, _ := e.Svc.ThisPC(ctx); return st.InPool }
 	waitFor(t, "the built-in agent joined", inPool)
 	st, _ := e.Svc.ThisPC(ctx)
