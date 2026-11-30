@@ -126,3 +126,10 @@ A design sheet holds, in this order:
 11. **What the coding agent must check by eye** before it calls the layout ready.
 
 Design agents read: this file, `CONCEPT-BRIEF.md`, `REAL-CONSOLE.md`, `POOL-GRAPH.md`, `src/data.ts`, `src/screens.ts`, `src/themes.ts`, and they look at the running prototypes (`pnpm dev`, Playwright screenshots) of rounds one to three to stay distinct from them. Round one is in git history before commit 99e86d5c; round two at commit d36805e3.
+
+## Owner answers (30 Nov 01:35)
+
+- **Do not change what the owner liked.** Bulletin, Mission Control, Phosphor, Radar, Pool Map, Pulse and Tree keep their look exactly: layout, type, colours of their default theme, decoration, motion. Their coding agents only (a) move colours to the `--t-*` variables with the same default values, (b) draw Settings > UX in the layout's own style, (c) place the shared parts and the `run` and `runner` screens in the layout's own style, (d) apply the fixes listed in "The nine layouts" for that layout and nothing else. Screenshots before and after with the default theme must look the same apart from those points.
+- **Tree is a tenth kept layout** (`tree`, round two c11 at commit d36805e3), unchanged, design Sonnet 5.5, code Sonnet 5.5. The two-tree view is also the shared Pool tree part in every layout.
+- The eight new Fable layouts stand as started. The six step names stand. Layout names stand.
+- Overnight, faults found at the join go back to a coding agent until the checks pass.
