@@ -22,7 +22,7 @@ import {
   GATE_R,
   MACHINE_R,
   RIM_R,
-  VIEW,
+  VIEW_ORBIT,
   layoutOf,
   machineFacts,
   polar,
@@ -316,8 +316,8 @@ function OrbitMapView(p: MapProps) {
   return (
     <svg
       ref={svg}
-      className="c14-svg"
-      viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
+      className="c14-svg c14-svg--orbit"
+      viewBox={`${VIEW_ORBIT.x} ${VIEW_ORBIT.y} ${VIEW_ORBIT.w} ${VIEW_ORBIT.h}`}
       role="group"
       aria-label={g.title}
       onKeyDown={onKey}
@@ -345,7 +345,7 @@ function OrbitMapView(p: MapProps) {
                 textAnchor="middle"
               >
                 {w1}
-                <tspan x={label.x} dy="13">
+                <tspan x={label.x} dy="18">
                   {rest.join(' ')}
                 </tspan>
               </text>
@@ -388,11 +388,11 @@ function OrbitMapView(p: MapProps) {
 
       {/* the pool */}
       <g className="c14-pool" aria-hidden="true">
-        <rect x={CX - 46} y={CY - 22} width="92" height="44" />
-        <text x={CX} y={CY - 3} textAnchor="middle" className="c14-pool__name">
+        <rect x={CX - 56} y={CY - 27} width="112" height="54" />
+        <text x={CX} y={CY - 4} textAnchor="middle" className="c14-pool__name">
           {ui.product}
         </text>
-        <text x={CX} y={CY + 14} textAnchor="middle" className="c14-pool__label">
+        <text x={CX} y={CY + 17} textAnchor="middle" className="c14-pool__label">
           {
             (graph.nodes.find((n) => n.kind === 'pool') as { label: string } | undefined)
               ?.label
@@ -412,8 +412,8 @@ function OrbitMapView(p: MapProps) {
         const right = Math.sin((r.angle * Math.PI) / 180);
         const side = Math.abs(right) < 0.3 ? 'middle' : right > 0 ? 'start' : 'end';
         const top = Math.cos((r.angle * Math.PI) / 180) > 0;
-        const tx = r.at.x + (side === 'middle' ? 0 : right > 0 ? 20 : -20);
-        const ty = r.at.y + (side === 'middle' ? (top ? -20 : 28) : 5);
+        const tx = r.at.x + (side === 'middle' ? 0 : right > 0 ? 26 : -26);
+        const ty = r.at.y + (side === 'middle' ? (top ? -26 : 36) : 7);
         const d = describe(ui, graph, live, r.node);
         const mark = marks?.get(r.node.id);
         return (
@@ -425,8 +425,8 @@ function OrbitMapView(p: MapProps) {
             data-lit={lit === r.node.id ? 'true' : undefined}
             {...nodeProps(r.node.id)}
           >
-            <rect x={r.at.x - 13} y={r.at.y - 13} width="26" height="26" />
-            <text x={r.at.x} y={r.at.y + 5} textAnchor="middle" className="c14-glyph">
+            <rect x={r.at.x - 19} y={r.at.y - 19} width="38" height="38" />
+            <text x={r.at.x} y={r.at.y + 7} textAnchor="middle" className="c14-glyph">
               {d.glyph}
             </text>
             <text x={tx} y={ty} textAnchor={side} className="c14-name">
@@ -434,8 +434,8 @@ function OrbitMapView(p: MapProps) {
             </text>
             {mark ? (
               <g className="c14-mark">
-                <rect x={r.at.x + 8} y={r.at.y - 25} width="20" height="18" />
-                <text x={r.at.x + 18} y={r.at.y - 12} textAnchor="middle">
+                <rect x={r.at.x + 12} y={r.at.y - 36} width="26" height="22" />
+                <text x={r.at.x + 25} y={r.at.y - 20} textAnchor="middle">
                   {mark}
                 </text>
               </g>
@@ -465,19 +465,21 @@ function OrbitMapView(p: MapProps) {
               {...nodeProps(m.node.id)}
               data-dim={undefined}
             >
-              <rect x={m.at.x - 23} y={m.at.y - 23} width="46" height="46" />
+              <rect x={m.at.x - 26} y={m.at.y - 26} width="52" height="52" />
               <text
                 x={m.at.x}
-                y={m.at.y + 8}
+                y={m.at.y + 10}
                 textAnchor="middle"
                 className="c14-glyph c14-glyph--big"
               >
                 {f.glyph}
               </text>
               <text
-                x={m.at.x}
-                y={m.at.y + 69}
-                textAnchor="middle"
+                x={m.at.x + (m.at.x > CX + 20 ? -26 : m.at.x < CX - 20 ? 26 : 0)}
+                y={m.at.y + 80}
+                textAnchor={
+                  m.at.x > CX + 20 ? 'start' : m.at.x < CX - 20 ? 'end' : 'middle'
+                }
                 className="c14-name c14-name--small"
               >
                 {m.node.name}
@@ -486,27 +488,27 @@ function OrbitMapView(p: MapProps) {
                 <rect
                   className="c14-load__track"
                   x={m.at.x - 36}
-                  y={m.at.y + 77}
+                  y={m.at.y + 88}
                   width="72"
-                  height="6"
+                  height="8"
                 />
                 {load !== null ? (
                   <rect
                     className="c14-load__fill"
                     x={m.at.x - 36}
-                    y={m.at.y + 77}
+                    y={m.at.y + 88}
                     width={(72 * bar(load)) / 100}
-                    height="6"
+                    height="8"
                   />
                 ) : null}
                 <rect
                   className="c14-load__mark"
                   x={m.at.x - 36 + (72 * bar(budget)) / 100 - 1}
-                  y={m.at.y + 74}
+                  y={m.at.y + 85}
                   width="2"
-                  height="12"
+                  height="14"
                 />
-                <text x={m.at.x + 42} y={m.at.y + 84} className="c14-num">
+                <text x={m.at.x + 42} y={m.at.y + 97} className="c14-num">
                   {load === null ? '–' : `${Math.round(load)}`}
                   {l?.overBudget ? '▲' : ''}
                 </text>
@@ -521,7 +523,7 @@ function OrbitMapView(p: MapProps) {
                   data-held={held ? 'true' : undefined}
                   {...nodeProps(s.node.id)}
                 >
-                  <rect x={s.at.x - 8} y={s.at.y - 8} width="16" height="16" />
+                  <rect x={s.at.x - 9} y={s.at.y - 9} width="18" height="18" />
                 </g>
               );
             })}
@@ -535,7 +537,7 @@ function OrbitMapView(p: MapProps) {
                   data-dim={dim(r.node.id)}
                   aria-hidden="true"
                 >
-                  <rect x={r.at.x - 4} y={r.at.y - 4} width="8" height="8" />
+                  <rect x={r.at.x - 5} y={r.at.y - 5} width="10" height="10" />
                 </g>
               );
             })}
@@ -555,10 +557,10 @@ function OrbitMapView(p: MapProps) {
                 role="img"
                 aria-label={ghost.label}
               >
-                <rect x={s.next.at.x - 23} y={s.next.at.y - 23} width="46" height="46" />
+                <rect x={s.next.at.x - 26} y={s.next.at.y - 26} width="52" height="52" />
                 <text
                   x={s.next.at.x}
-                  y={s.next.at.y + 8}
+                  y={s.next.at.y + 10}
                   textAnchor="middle"
                   className="c14-glyph c14-glyph--big"
                 >
@@ -578,7 +580,7 @@ function OrbitMapView(p: MapProps) {
             t.gate === 1 && !t.docked ? (
               <path
                 className="c14-stub"
-                d="M0 -13V-26M-5 -26H5"
+                d="M0 -16V-29M-5 -29H5"
                 transform="rotate(180)"
               />
             ) : null;
@@ -605,13 +607,13 @@ function OrbitMapView(p: MapProps) {
                   : { ...nodeProps(t.job.id), 'data-dim': undefined })}
               >
                 {bounds}
-                <rect x="-13" y="-13" width="26" height="26" />
-                <text y="5" textAnchor="middle" className="c14-glyph">
+                <rect x="-16" y="-16" width="32" height="32" />
+                <text y="6" textAnchor="middle" className="c14-glyph">
                   {d.glyph}
                 </text>
               </g>
               {j?.state === 'queued' && j.place !== null && !t.docked ? (
-                <text className="c14-place" x="14" y="-9">
+                <text className="c14-place" x="17" y="-11">
                   {j.place}
                 </text>
               ) : null}
@@ -659,7 +661,7 @@ function OrbitMapView(p: MapProps) {
               className="c14-flash"
               data-ok={r.ok ? 'true' : 'false'}
               x={repo.at.x}
-              y={repo.at.y - 22}
+              y={repo.at.y - 28}
               textAnchor="middle"
             >
               {r.ok ? '✓' : '✕'}

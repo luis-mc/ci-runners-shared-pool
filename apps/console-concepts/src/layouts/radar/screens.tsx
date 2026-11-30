@@ -19,7 +19,9 @@ import {
   Tiles,
   TONE_GLYPH,
 } from './parts.tsx';
+import { OverviewBoard, PoolViews, RunBody, RunnerBody } from './Boards.tsx';
 import { Branch, MachineScope, RepoRoute } from './Scope.tsx';
+import { Ux } from './Ux.tsx';
 import { orbit } from './store.ts';
 import { GateStrip, blocks } from './views.tsx';
 
@@ -160,6 +162,7 @@ function Overview({ props, clock }: Args) {
         <Tiles tiles={o.savingsTiles} href={href} />
       </div>
       <Workspace props={props} clock={clock} />
+      <OverviewBoard {...props} />
       <div className="c14-grid">
         <Section head={o.bestNext} id="c14-best" cliLabel={cli}>
           <p className="c14-lead">{o.bestNext.line}</p>
@@ -384,7 +387,9 @@ function PoolScreen({ props, clock }: Args) {
       <div className="c14-readout">
         <Tiles tiles={o.tiles} href={href} />
       </div>
-      <Workspace props={props} clock={clock} />
+      <PoolViews p={props}>
+        <Workspace props={props} clock={clock} />
+      </PoolViews>
       <Section
         head={o.queuePlan}
         id="c14-queue"
@@ -920,6 +925,9 @@ export const BODIES = {
   repositories: RepositoriesScreen,
   suggestions: SuggestionsScreen,
   'add-machine': AddMachine,
+  ux: ({ props }: Args) => <Ux {...props} />,
+  run: RunBody,
+  runner: RunnerBody,
 } as const;
 
 export { TONE_GLYPH, blocks };
