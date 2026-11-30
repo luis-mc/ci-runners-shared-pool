@@ -302,6 +302,44 @@ Settings hold configuration only (UX-52). Settings has seven tabs (CRSP159, owne
 - **Detail:** budgets are in `machines` and `scheduling`; notifications in `notifications`; updates, backup and config export in `operations`; the audit log in `observability`.
 - **Components:** 1, 3, 7, 8, 9, 13, 14, 15, 17, 19, 22, 24, 29, 37.
 
+### 4.9a Settings, Look: the 16 layouts
+
+Look is one tab of Settings (4.9). It saves every choice at once and has no action bar (UX-71). Its order is Layout, Theme, Graphs, Text size and Mode (UX-109, UX-100). The screens are drawn only from shared parts (UX-2); this section cites the rules and does not make new ones.
+
+| Part | What the user sees | Rules |
+|---|---|---|
+| Layout (component 94) | One card per layout: a small picture drawn in the theme in force, the name, one line, and `Current` on the chosen one. 3 cards a row on a desktop, 2 on a tablet, 1 on a phone. | UX-109, UX-22, UX-60 |
+| Theme (components 42, 95) | One choice of twelve themes; the layout's own default theme is first as "{layout} (Default)" and is not listed twice. Each row has a dark and a light swatch. | UX-109, UX-104, UX-58 |
+| Graphs, Mode (component 13) | One short row each: Blocks or Dots; System, Dark or Light. | UX-100 |
+| Text size (component 105) | Seven equal buttons from 70 % to 130 %, 100 % in the middle; 3 + 1 + 3 lines up to 899 px, one row above. One choice has the tab stop; arrows move focus, Enter, Space or a click choose. | UX-109, UX-111, UX-107 |
+
+States: loading, saving (a passing message), save failed (the problem notice; the screen keeps the choice), and signed out or no record (the defaults below). A failed save does not undo what the user sees.
+
+**The 16 layouts** (the slugs are in `packages/ui/src/layouts/registry.ts`; the server keeps the same list and a test compares them). Every layout is the shared window and the shared parts, restyled under its own root class; no layout changes a word, a step or a control. Each layout paints in its own default theme, named "{Layout} (Default)", until the user picks another.
+
+| Layout | Slug | What it is |
+|---|---|---|
+| Terminal | `current` | The console as it is today: header, menu, panes, key hints. The first and default layout. Default theme Terminal (Default), the Terminal Dracula colours. |
+| Frames | `classic` | The shipped console with the clutter taken out. |
+| Neon | `neon` | A night street of signs: lit tubes with halos, one dial for the glow. |
+| Gate Board | `gates` | A rail beside the page and a route strip; machines as racks of slot cells. |
+| Prompt | `prompt` | The console as a shell session: a prompt path, `❯` marks, a block caret. |
+| Tree | `tree` | A thin re-skin in ink green and bone, paper and ink in light. |
+| Bulletin | `bulletin` | A bulletin board with ANSI colour and double-line boxes. |
+| Phosphor | `phosphor` | A single-colour CRT. |
+| Mission Control | `mission` | A control room: a rail of numbered keys and one status sentence. |
+| Pulse | `pulse` | A rail menu and a breathing live mark. |
+| Pixel | `pixel` | The pool as a small yard built of tiles, with stepped corners and hard shadows. |
+| Sheet | `sheet` | The console as one worksheet: a cell address bar, column letters and row numbers. |
+| Ledger | `ledger` | The pool on a receipt roll: panes as slips on paper. Default theme Ledger (Default). |
+| Greenhouse | `greenhouse` | Machines as planters, runners as plants, jobs as growth. |
+| Radar | `radar` | The pool as a radar scope. |
+| Pool Map | `poolmap` | Home is a map of the pool: one node per machine on a rail, a state stripe on each. |
+
+Layouts that put the menu in a column (Gate Board, Mission Control, Pulse, Sheet) use the shared rail menu (component 2, `placement="rail"`, D161): a numbered column at the left from 1024 px, tabs from 768 to 1023 px, and the Menu button under 768 px; the sub-pages of the current area sit under it; number keys move between areas. Every layout has its own reduced-motion block (UX-106) and its colours only in token files.
+
+**Saved per user.** The server keeps one record per signed-in user: `GET /api/v1/me/preferences` returns `{layout, theme, mode, textSize, graphs}`; `PUT` takes any of these fields, merges, and returns the whole record. With no record, or signed out, the console uses Terminal, the layout's default theme, System, 100 % and Blocks. A value from an older build stays readable and falls back one field at a time. A bad value is refused with the problem body and nothing is saved. A user reads and writes only their own record. The browser keeps a mirror of the look so the page paints before it loads.
+
 ### 4.10 Help
 
 - **Purpose:** explain how a job gets run, in plain words, and what the terms of the console mean (LOOK44; layout G, no wizard, LOOK47, owner decision 21 Nov 2026, D58).
@@ -529,6 +567,14 @@ Proof: CORE-4 `e2e/tests/web-console/analytics-layout.spec.ts`
 **R5.118** (OPS34; UX-49) — **Layout.** Every Jobs route fits at 360, 393 and 1300 px with no sideways scroll, and passes the no-app-CSS scan and the keyboard rule (UX-57).
 
 **R5.123** (OPS85; github-integration R5.113; CORE-1 to CORE-7, UX-13, UX-38) — **Switch to crsp runners.** A pane *Switch to crsp runners* sits on the page of a repository whose pool is on, and a pane with the action *Switch all to crsp runners* sits on Repositories while some repository has the pool on. The action shows the preview first (per repository the files that change and the diff in a code block, *Nothing to change* or *not yours* for the rest), and only a second press, *Open the pull request*, opens it; the opening button is disabled and says *Opening* while it runs (UX-13). Done shows one line per repository with *Open on GitHub* linking to the pull request; an error says *Could not open the pull request.* and the reason and leaves the button. A viewer sees the action disabled with the reason (UX-38). Built from the shared Pane, Stack, Text, Button, CodeBlock, Message and ExternalButton parts only. The words are in the design-system `content` page of next-version.
+
+**R5.190** (built, CRSP470, CRSP492; design system next-version UX-109, UX-100, UX-111, UX-107, components 94, 95, 96, 105; CORE-1, CORE-4, CORE-7) — **Settings, Look.** The tab Look shows Layout, Theme, Graphs, Text size and Mode in that order. Only registered layouts are listed, the current one marked in words. Text size is seven buttons from 70 % to 130 %. Every choice is saved at once and a failed save keeps the choice on screen with a notice.
+
+**R5.191** (built, CRSP467, CRSP475 to CRSP490; design system next-version tokens "Theme keys and layouts", UX-2, UX-106) — **16 layouts.** The console has 16 layouts (section 4.9a), each a folder under `packages/ui/src/layouts/` with a Frame, a Preview, a default theme `<slug>-default` and one CSS file scoped under its root class. Each is registered once in `LAYOUTS`; the slug list equals the server list. A layout restyles the shared parts and does not change a word, step or control.
+
+**R5.192** (built, CRSP468, CRSP469; github-integration R5.117) — **Look is saved per user.** `GET` and `PUT /api/v1/me/preferences` carry layout, theme, mode, text size (70 to 130 in steps of 10) and graphs (blocks or dots). A missing record gives Terminal, the default theme, System, 100 and Blocks. A bad value gives 400 and saves nothing. An older client that sends only the mode keeps working. The browser applies the saved look before first paint from one mirrored key.
+
+**R5.193** (built, CRSP472, D161; design system next-version component 2, UX-102) — **Rail menu.** A layout may stand the top menu as a rail at the left from 1024 px, with number keys, optional glyphs and the sub-pages of the current area under it; tabs from 768 to 1023 px; the Menu button under 768 px.
 
 ## 6. Non-functional requirements
 
@@ -779,6 +825,10 @@ A row with a path has that test. A row that says NOT YET IMPLEMENTED names the p
 | R5.93 | Vitest | `packages/ui/src/components/Grant.test.tsx` (step states: none done, asked not accepted, all done; one action; opens only GitHub pages; re-check on focus and on a timer; ready once); `apps/controller-console/src/screens/repositories/Repositories.test.tsx` (the guide for an installation that lacks a permission) |
 | R5.93 | Playwright | `e2e/tests/web-console/a11y.spec.ts` (the GitHub grant part, dark and light: no serious axe violation, visible focus) |
 | R5.97 | Vitest | `packages/ui/src/components/Message.test.tsx` (Hide on a note, hides and persists, changed text shows again, blocked storage still renders, none on other tones or with an action, `dismissible={false}`); `apps/controller-console/src/screens/repositories/Repositories.owners.test.tsx` (the note has List them too and no Change active types) |
+| R5.190 | Vitest, Playwright e2e | `packages/ui/src/components/LookSettings.test.tsx`, `packages/ui/src/components/ThemeSwatch.test.tsx`, `packages/ui/src/components/TextSizeChoice.test.tsx` (order, current mark, seven steps, arrows and Enter, swatches), `apps/controller-console/src/screens/settings/Settings.test.tsx` (order Layout to Mode, only registered layouts, changing the layout keeps the route and theme, pick and save), `e2e/tests/web-console/ux-routes.spec.ts` (DOM layout at 360, 393 and 1300 px, dark and light) |
+| R5.191 | Vitest | `packages/ui/src/layouts/registry.test.ts` (the 16, Terminal first, same list as the server, `<slug>-default` themes, fallback to Terminal), `packages/ui/src/layouts/layouts.test.tsx`, one `packages/ui/src/layouts/<slug>/<slug>.test.tsx` per layout (entry, theme contrast 4.5:1 dark and light, token file equals theme data, every rule under the root class, reduced-motion block, no raw colour, Preview in both modes), `scripts/design/themes.test.ts`, `scripts/design/contrast.test.ts`, `scripts/design/no-app-css.test.ts` |
+| R5.192 | Go test, Vitest | `apps/controller/internal/auth/preferences_test.go` (theme ids), `apps/controller/internal/api/handlers_github_test.go` (defaults, round trip and partial PUT, bad value refused, older mode-only client, own record only), `apps/controller/internal/store/authstore_test.go` (store round trip and old values), `apps/controller-console/src/shell/ThemeApplier.test.ts` (server record, mirror, failed save), `apps/controller-console/src/themeInit.test.ts` (first paint from the mirror, per-field fallback, no inline style) |
+| R5.193 | Vitest | `packages/ui/src/components/Shell.test.tsx` (the rail's keys, `aria-current`, phone menu, sub-pages under the current area) |
 
 ## 10. Decisions
 
@@ -924,6 +974,11 @@ Proof: UX-78 `e2e/tests/design-layout.spec.ts`
 Proof: UX-82 `e2e/tests/web-console/updates-lifecycle.spec.ts`
 Proof: CORE-6 `scripts/design/wizard-behaviour.test.ts`
 Proof: UX-88, UX-89, UX-90 `packages/ui/src/components/LiveProgress.test.tsx`
+Proof: UX-102 `packages/ui/src/components/Shell.test.tsx`
+Proof: UX-104 `packages/ui/src/components/ThemeSwatch.test.tsx`
+Proof: UX-106 `packages/ui/src/layouts/neon/neon.test.tsx`
+Proof: UX-107 `packages/ui/src/components/TextSizeChoice.test.tsx`
+Proof: UX-111 `packages/ui/src/textSize.test.ts`
 
 **R5.171** (CRSP364, CRSP365, CRSP368; design system components 16, 18, UX-29) — **One place for update progress.** While an update runs, the progress bar with its step words (Downloading, Checking the download, Installing, Testing) is drawn only inside the Settings > Updates pane. On every other page the banner slot carries one short line, *An update is running.*, with the link *See the update* to Settings > Updates, and no bar. On the Updates page and its Review page there is no top line. While the service restarts the pane shows one line, *Restarting, back in a moment.*; the pane's own loads add no Note. A progress bar is never inside a Note. The pane shows no history table: it says *Last checked {time}, by {who} (manual).* or *Last checked {time} (automatic).* (the time in the console's own format) with *See all in the Audit log*. Test: `apps/controller-console/src/screens/settings/UpdatesLifecycle.test.tsx`, `packages/ui/src/components/Lifecycle.test.tsx`.
 
