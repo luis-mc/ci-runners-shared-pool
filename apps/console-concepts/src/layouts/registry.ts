@@ -129,7 +129,7 @@ const defs: readonly Def[] = [
     group: 'redesigned',
     theme: neonTheme,
     rootClass: 'c06',
-    carried: true,
+    carried: false,
     load: () => carriedLoad(import('./neon/index.tsx')),
   },
   {
