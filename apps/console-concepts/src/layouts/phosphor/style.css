@@ -4,17 +4,17 @@
 
 .c03 {
   /* five steps: bg < panel < line < dim < fg < hi, plus ink (the text on an inverse bar) */
-  --c03-bg: #0c0800;
-  --c03-panel: #150e00;
-  --c03-line: #9a6a00;
-  --c03-dim: #c9921f;
-  --c03-fg: #ffb000;
-  --c03-hi: #ffd98a;
-  --c03-ink: #0c0800;
+  --c03-bg: var(--t-bg-0);
+  --c03-panel: var(--t-bg-1);
+  --c03-line: var(--t-border);
+  --c03-dim: var(--t-text-2);
+  --c03-fg: var(--t-text);
+  --c03-hi: var(--t-accent);
+  --c03-ink: var(--t-bg-0);
   --c03-glow:
     0 0 6px color-mix(in srgb, var(--c03-fg) 60%, transparent),
     0 0 18px color-mix(in srgb, var(--c03-fg) 25%, transparent);
-  --c03-scan: rgba(0, 0, 0, 0.13);
+  --c03-scan: color-mix(in srgb, var(--t-bg-0) 13%, transparent);
   --c03-lift: 3.2rem; /* room for the review bar of the prototype shell */
   --c03-legend-h: 2.8rem;
   --c03-gut: 0.75rem;
@@ -31,15 +31,8 @@
 }
 
 :root[data-theme='light'] .c03 {
-  --c03-bg: #e8f0e0;
-  --c03-panel: #dbe7d2;
-  --c03-line: #4a8760;
-  --c03-dim: #2d6a40;
-  --c03-fg: #0f4a24;
-  --c03-hi: #03210e;
-  --c03-ink: #e8f0e0;
   --c03-glow: none;
-  --c03-scan: rgba(15, 74, 36, 0.05);
+  --c03-scan: color-mix(in srgb, var(--t-text) 5%, transparent);
 }
 
 @media (min-width: 720px) {
@@ -1239,7 +1232,7 @@
   background: var(--c03-bg);
   border: 4px double var(--c03-hi);
   position: sticky;
-  bottom: calc(var(--c03-lift) + var(--c03-legend-h) + 0.5rem);
+  bottom: calc(var(--c03-lift) + 0.5rem);
   z-index: 10;
 }
 
@@ -1814,8 +1807,8 @@
 /* ---------------------------------------------------------------- function-key legend */
 
 .c03 .c03-legend {
-  position: sticky;
-  bottom: var(--c03-lift);
+  position: relative;
+  margin-bottom: var(--c03-lift);
   z-index: 30;
   display: flex;
   flex-wrap: nowrap;
@@ -2017,4 +2010,129 @@
     letter-spacing: 0.04em;
     font-size: 1rem;
   }
+}
+
+/* ---------------------------------------------------------------- Settings > UX and the shared parts */
+
+.c03 .c03-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.c03 .c03-uxlist,
+.c03 .c03-uxthemes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+.c03 .c03-uxthemes {
+  gap: 0 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+
+.c03 .c03-uxcard {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  gap: 0.3rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--c03-line);
+  background: var(--c03-panel);
+  color: var(--c03-fg);
+  cursor: pointer;
+}
+
+.c03 .c03-uxcard:hover {
+  border-color: var(--c03-hi);
+}
+
+.c03 .c03-uxcard[aria-pressed='true'] {
+  border: 4px double var(--c03-hi);
+  padding: calc(0.6rem - 3px) calc(0.75rem - 3px);
+}
+
+.c03 .c03-uxcard:focus-visible {
+  outline: 2px solid var(--c03-hi);
+  outline-offset: 2px;
+}
+
+.c03 .c03-uxcard__name {
+  font-weight: 700;
+  color: var(--c03-hi);
+}
+
+.c03 .c03-pv {
+  display: grid;
+  line-height: 1.15;
+  white-space: pre;
+  overflow: hidden;
+  background: var(--c03-bg);
+  border: 1px solid var(--c03-line);
+  padding: 0.25rem 0.4rem;
+  color: var(--c03-fg);
+}
+
+.c03 .c03-pv__bar {
+  background: var(--c03-fg);
+  color: var(--c03-ink);
+  font-weight: 700;
+}
+
+.c03 .c03-pv__menu,
+.c03 .c03-pv__rows {
+  color: var(--c03-dim);
+}
+
+.c03 .c03-uxtheme {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.c03 .c03-uxtheme__name {
+  flex: 1 1 100%;
+  font-weight: 700;
+}
+
+.c03 .c03-sw {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.4rem;
+  background: var(--sw-bg);
+  border: 1px solid var(--c03-line);
+}
+
+.c03 .c03-sw__word {
+  color: var(--sw-1);
+  min-width: 5ch;
+}
+
+.c03 .c03-sw__blocks i {
+  font-style: normal;
+}
+
+.c03 .c03-sw__blocks i:nth-child(1) {
+  color: var(--sw-1);
+}
+.c03 .c03-sw__blocks i:nth-child(2) {
+  color: var(--sw-2);
+}
+.c03 .c03-sw__blocks i:nth-child(3) {
+  color: var(--sw-3);
+}
+.c03 .c03-sw__blocks i:nth-child(4) {
+  color: var(--sw-4);
+}
+.c03 .c03-sw__blocks i:nth-child(5) {
+  color: var(--sw-5);
 }

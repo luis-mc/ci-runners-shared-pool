@@ -4,7 +4,8 @@
 import './style.css';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { TEXT_SIZE_STEPS } from '@crsp/ui';
 import type {
   Block,
   Chip,
@@ -17,9 +18,14 @@ import type {
   TimelineSpan,
   Tone,
 } from '../../data.ts';
-import type { ConceptProps, ScreenId } from '../../screens.ts';
+import type { AppScreenId, LayoutProps } from '../../screens.ts';
+import { DEFAULT_THEME, usePrefs } from '../../kit/theme.tsx';
+import { PartsLive, PoolTree, StepBoard } from '../../parts/index.ts';
+import { layoutPath } from '../../routes.ts';
+import { THEMES, type ThemeVars } from '../../themes.ts';
+import { layoutBySlug } from '../registry.ts';
 
-type P = ConceptProps;
+type P = LayoutProps;
 
 const GLYPH: Record<Tone, string> = {
   ok: '✓',
@@ -876,6 +882,8 @@ function Overview(p: P) {
         <Go item={o.routing.link} href={p.href} />
       </Frame>
 
+      <BoardFrame {...p} />
+
       <Chart t={o.timeline} />
     </>
   );
@@ -1056,6 +1064,7 @@ function PoolScreen(p: P) {
   return (
     <>
       <Tiles tiles={o.tiles} href={p.href} />
+      <PoolViews {...p} />
       <Frame
         head={o.queuePlan}
         id="c03-queue"
@@ -1511,7 +1520,319 @@ function AddMachine(p: P) {
   );
 }
 
-const BODIES: Record<ScreenId, (p: P) => ReactNode> = {
+// ---------------------------------------------------------------------------------------------- shared parts
+
+function BoardFrame(p: P) {
+  return (
+    <Frame
+      head={{ title: p.ui.steps.title, count: null, hint: null, cli: null }}
+      id="c03-board-overview"
+      wide
+    >
+      <StepBoard
+        env={p}
+        scope="overview"
+        id="c03-board-overview-part"
+        headingLevel={3}
+        bare
+      />
+    </Frame>
+  );
+}
+
+/** Pool > Overview: the Pool tree and the overview Step board, one switch. */
+function PoolViews(p: P) {
+  const [view, setView] = useState<'board' | 'tree'>('board');
+  const s = p.ui.steps;
+  return (
+    <Frame
+      head={{
+        title: view === 'board' ? s.title : p.ui.graph.title,
+        count: null,
+        hint: null,
+        cli: null,
+      }}
+      id="c03-views"
+      wide
+    >
+      <PartsLive env={p}>
+        <div role="group" aria-label={s.view.label} className="c03-switch">
+          <Btn pressed={view === 'board'} onClick={() => setView('board')}>
+            {s.title}
+          </Btn>
+          <Btn pressed={view === 'tree'} onClick={() => setView('tree')}>
+            {p.ui.graph.title}
+          </Btn>
+        </div>
+        {view === 'board' ? (
+          <StepBoard env={p} scope="overview" id="c03-board-pool" headingLevel={3} bare />
+        ) : (
+          <PoolTree env={p} id="c03-tree" />
+        )}
+      </PartsLive>
+    </Frame>
+  );
+}
+
+/** Pool > Jobs > a run: `?run=r-4118` picks the run; without it the busiest run shows. */
+function RunScreen(p: P) {
+  const [q] = useSearchParams();
+  return (
+    <Frame
+      head={{ title: p.ui.steps.title, count: null, hint: null, cli: null }}
+      id="c03-run"
+      wide
+    >
+      <StepBoard
+        env={p}
+        scope="run"
+        subject={q.get('run') ?? undefined}
+        id="c03-board-run"
+        headingLevel={3}
+        bare
+      />
+    </Frame>
+  );
+}
+
+/** A runner: its board, and the board of its machine (one lane per runner of the machine). */
+function RunnerScreen(p: P) {
+  const [q] = useSearchParams();
+  const runner = q.get('runner') ?? undefined;
+  const machine = runner?.replace(/-r\d+$/, '') ?? 'm-linux-1';
+  return (
+    <PartsLive env={p}>
+      <Frame
+        head={{ title: p.ui.steps.title, count: null, hint: null, cli: null }}
+        id="c03-runner"
+        wide
+      >
+        <StepBoard
+          env={p}
+          scope="runner"
+          subject={runner}
+          id="c03-board-runner"
+          headingLevel={3}
+          bare
+        />
+      </Frame>
+      <Frame
+        head={{ title: p.data.pages.machine.title, count: null, hint: null, cli: null }}
+        id="c03-runner-machine"
+        wide
+      >
+        <StepBoard
+          env={p}
+          scope="machine"
+          subject={machine}
+          id="c03-board-machine"
+          headingLevel={3}
+          bare
+        />
+      </Frame>
+    </PartsLive>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------- Settings > UX
+
+/** A controlled radio in the phosphor style: ( ) and (•). */
+function Radio({
+  name,
+  value,
+  checked,
+  onChange,
+  children,
+}: {
+  name: string;
+  value: string | number;
+  checked: boolean;
+  onChange: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className="c03-opt">
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={onChange}
+      />
+      <span className="c03-mark" data-kind="radio" aria-hidden="true" />
+      <span className="c03-opt__text">{children}</span>
+    </label>
+  );
+}
+
+/** Five blocks in the colours of a theme side. The colours are data, carried as CSS variables. */
+function Swatch({ set, word }: { set: ThemeVars; word: string }) {
+  return (
+    <span
+      className="c03-sw"
+      style={
+        {
+          '--sw-bg': set['bg-0'],
+          '--sw-1': set.text,
+          '--sw-2': set.accent,
+          '--sw-3': set.ok,
+          '--sw-4': set.waiting,
+          '--sw-5': set.problem,
+        } as React.CSSProperties
+      }
+    >
+      <span className="c03-sw__word">{word}</span>
+      <span className="c03-sw__blocks" aria-hidden="true">
+        <i>█</i>
+        <i>█</i>
+        <i>█</i>
+        <i>█</i>
+        <i>█</i>
+      </span>
+    </span>
+  );
+}
+
+/** A small preview of a layout in the theme in force: an inverse bar, a menu row, tiles, rows. */
+function Preview() {
+  return (
+    <span className="c03-pv" aria-hidden="true">
+      <span className="c03-pv__bar">▌████████</span>
+      <span className="c03-pv__menu">░▒▓ ░▒▓ ░▒▓</span>
+      <span className="c03-pv__tiles">▇▇ ▆▆ ▅▅</span>
+      <span className="c03-pv__rows">█▓▒░░░░░░</span>
+    </span>
+  );
+}
+
+function UxScreen(p: P) {
+  const u = p.data.ux;
+  const prefs = usePrefs();
+  const go = useNavigate();
+  const own = layoutBySlug(prefs.layout);
+  const themes = [
+    {
+      id: DEFAULT_THEME,
+      name: `${own?.name ?? ''} ${p.ui.review.themeDefaultSuffix}`,
+      set: own!.theme,
+    },
+    ...THEMES,
+  ];
+  return (
+    <>
+      <Frame head={u.layout} id="c03-ux-layout" wide>
+        <p>{u.layout.help}</p>
+        <ul className="c03-uxlist">
+          {p.data.layouts.map((l) => {
+            const current = l.slug === prefs.layout;
+            return (
+              <li key={l.slug}>
+                <button
+                  type="button"
+                  className="c03-uxcard"
+                  aria-pressed={current}
+                  onClick={() => {
+                    prefs.setLayout(l.slug);
+                    go(layoutPath(l.slug, 'ux'));
+                  }}
+                >
+                  <Preview />
+                  <span className="c03-uxcard__name">
+                    <span aria-hidden="true">{current ? '[x] ' : '[ ] '}</span>
+                    {l.name}
+                    {current ? ` (${u.current})` : ''}
+                  </span>
+                  <span className="c03-dim">{l.description}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Frame>
+      <Frame head={u.theme} id="c03-ux-theme" wide>
+        <fieldset className="c03-fieldset">
+          <legend>{u.theme.title}</legend>
+          <p>{u.theme.help}</p>
+          <ul className="c03-uxthemes">
+            {themes.map((t) => (
+              <li key={t.id}>
+                <Radio
+                  name="ux-theme"
+                  value={t.id}
+                  checked={prefs.theme === t.id}
+                  onChange={() => prefs.setTheme(t.id)}
+                >
+                  <span className="c03-uxtheme">
+                    <span className="c03-uxtheme__name">{t.name}</span>
+                    <Swatch set={t.set.dark} word={u.sides.dark} />
+                    <Swatch set={t.set.light} word={u.sides.light} />
+                  </span>
+                </Radio>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      </Frame>
+      <div className="c03-cols" data-cols="3">
+        <fieldset className="c03-fieldset">
+          <legend>{u.graphs.label}</legend>
+          <p>{u.graphs.help}</p>
+          {u.graphs.choices.map((c) => (
+            <Radio
+              key={c.value}
+              name="ux-graphs"
+              value={c.value}
+              checked={prefs.graphs === c.value}
+              onChange={() => prefs.setGraphs(c.value === 'dotted' ? 'dotted' : 'blocks')}
+            >
+              {c.label}
+            </Radio>
+          ))}
+        </fieldset>
+        <fieldset className="c03-fieldset">
+          <legend>{u.textSize.label}</legend>
+          <p>{u.textSize.help}</p>
+          {TEXT_SIZE_STEPS.map((n) => (
+            <Radio
+              key={n}
+              name="ux-text"
+              value={n}
+              checked={prefs.textSize === n}
+              onChange={() => prefs.setTextSize(n)}
+            >
+              {n}%
+            </Radio>
+          ))}
+        </fieldset>
+        <fieldset className="c03-fieldset">
+          <legend>{u.mode.label}</legend>
+          <p>{u.mode.help}</p>
+          {u.mode.choices.map((c) => (
+            <Radio
+              key={c.value}
+              name="ux-mode"
+              value={c.value}
+              checked={prefs.modeChoice === c.value}
+              onChange={() =>
+                prefs.setModeChoice(
+                  c.value === 'light'
+                    ? 'light'
+                    : c.value === 'system'
+                      ? 'system'
+                      : 'dark',
+                )
+              }
+            >
+              {c.label}
+            </Radio>
+          ))}
+        </fieldset>
+      </div>
+    </>
+  );
+}
+
+const BODIES: Record<AppScreenId, (p: P) => ReactNode> = {
   overview: Overview,
   machines: Machines,
   machine: MachineScreen,
@@ -1520,9 +1841,12 @@ const BODIES: Record<ScreenId, (p: P) => ReactNode> = {
   repositories: RepositoriesScreen,
   suggestions: SuggestionsScreen,
   'add-machine': AddMachine,
+  ux: UxScreen,
+  run: RunScreen,
+  runner: RunnerScreen,
 };
 
-export default function C03(p: ConceptProps) {
+export default function C03(p: LayoutProps) {
   const Body = BODIES[p.screen];
   return (
     <Frameset p={p}>
