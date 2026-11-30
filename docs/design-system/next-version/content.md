@@ -392,6 +392,8 @@ The words of the shared components (`design_system.py components`). A project ch
 | Previous month | Date picker |
 | Next month | Date picker |
 | Month | Date picker |
+| over budget | Meter, Segment meter (after the level words when the level is past its `budget`: `70%, over budget`) |
+| (live) | Spark (after the label in the text alternative when `live` is set) |
 | Year | Date picker |
 | Or type the date | Date picker |
 | Type the date as {pattern}. | Date picker |

@@ -30,24 +30,44 @@ export function Spark({
   values,
   tone = 'ok',
   unit = '',
+  live = false,
 }: {
   label: string;
   values: readonly number[];
   tone?: 'ok' | 'note' | 'needs' | 'problem' | 'quiet' | undefined;
   unit?: string | undefined;
+  /** The values are still arriving: the last block pulses (not under reduced motion) and the alternative says `live`. */
+  live?: boolean | undefined;
 }) {
   const alt =
     values.length === 0
       ? `${label}: no values`
-      : `${label}: from ${values[0]}${unit} to ${values[values.length - 1]}${unit}, lowest ${Math.min(...values)}${unit}, highest ${Math.max(...values)}${unit}`;
+      : `${label}${live ? ' (live)' : ''}: from ${values[0]}${unit} to ${values[values.length - 1]}${unit}, lowest ${Math.min(...values)}${unit}, highest ${Math.max(...values)}${unit}`;
   return (
-    <span className="ds-spark" role="img" aria-label={alt} data-tone={tone}>
+    <span
+      className="ds-spark"
+      role="img"
+      aria-label={alt}
+      data-tone={tone}
+      data-live={live && values.length > 0 ? true : undefined}
+    >
       <span className="ds-spark__blocks" aria-hidden="true">
-        {sparkChars(values)}
+        <LastLive text={sparkChars(values)} live={live} />
       </span>
       <span className="ds-spark__dots" aria-hidden="true">
-        {sparkDots(values)}
+        <LastLive text={sparkDots(values)} live={live} />
       </span>
     </span>
+  );
+}
+
+/** The characters of a spark; with `live` the last one is its own element so it can pulse. */
+function LastLive({ text, live }: { text: string; live: boolean }) {
+  if (!live || text.length === 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, -1)}
+      <span className="ds-spark__live">{text.slice(-1)}</span>
+    </>
   );
 }
