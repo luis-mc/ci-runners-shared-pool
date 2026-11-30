@@ -2345,6 +2345,16 @@
   }
 }
 
-.bento {
+.bento > * {
+  --t-text-2: color-mix(in srgb, var(--t-text-2) 60%, var(--t-text));
   --t-text-3: var(--t-text-2);
+}
+
+.bento .bt-tile[data-fill] .bt-num__label > span[aria-hidden='true'],
+.bento .bt-tile[data-fill] .bt-glyph {
+  color: var(--t-text);
+}
+
+.bento [data-fill] .bt-state[data-c] > span:first-child {
+  color: var(--t-text);
 }
