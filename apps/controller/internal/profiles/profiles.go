@@ -67,7 +67,7 @@ func (p Profile) Validate() error {
 	if strings.TrimSpace(p.BaseName) == "" {
 		return fmt.Errorf("%w: no base", ErrBadProfile)
 	}
-	for _, l := range p.Layers {
+	for _, l := range NormalLayers(p.Layers) {
 		if _, ok := runners.LayerByName(l); !ok && l != runners.LayerBrowsers {
 			return fmt.Errorf("%w: layer %q is not one this release builds", ErrBadProfile, l)
 		}

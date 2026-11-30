@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -30,7 +31,6 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
-	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/store"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/webhookhealth"
 )
 
@@ -967,18 +967,14 @@ func TestAppCreatedFailureLinksHalfMadeApp(t *testing.T) { // R5.3
 // is refused and changes nothing.
 func TestRepositoryImageProfileGetSetAndRefuse(t *testing.T) {
 	ctx := context.Background()
-	db, err := store.OpenForTests(ctx, t.TempDir())
-	if err != nil {
+	mem := &memProfiles{p: map[string]profiles.Profile{}, chosen: map[string]string{}}
+	if err := profiles.Seed(ctx, mem); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = db.Close() })
-	if err := profiles.Seed(ctx, db.Profiles()); err != nil {
+	if err := mem.Put(ctx, profiles.Profile{ID: "theirs", Kind: registry.KindCustom, Repository: "other/repo", Title: "Theirs", BaseName: "ubuntu:24.04"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.Profiles().Put(ctx, profiles.Profile{ID: "theirs", Kind: registry.KindCustom, Repository: "other/repo", Title: "Theirs", BaseName: "ubuntu:24.04"}); err != nil {
-		t.Fatal(err)
-	}
-	h := newHarnessWith(t, nil, func(_ *repos.Config, o *Options) { o.Profiles = db.Profiles() })
+	h := newHarnessWith(t, nil, func(_ *repos.Config, o *Options) { o.Profiles = mem })
 	owner, csrf := h.setup(1, "alice")
 	hdr := map[string]string{"X-CSRF-Token": csrf}
 	h.fake.AddInstall(10, "alice", "User", 1)
@@ -993,7 +989,7 @@ func TestRepositoryImageProfileGetSetAndRefuse(t *testing.T) {
 	if res.StatusCode != 200 || !strings.Contains(string(b), `"chosen":"rust-cross"`) || !strings.Contains(string(b), `"id":"llvm"`) {
 		t.Fatalf("pick rust-cross: %d %s", res.StatusCode, b)
 	}
-	if id, _ := db.Profiles().RepositoryProfile(ctx, "alice/comics-organizer"); id != "rust-cross" {
+	if id, _ := mem.RepositoryProfile(ctx, "alice/comics-organizer"); id != "rust-cross" {
 		t.Fatalf("stored choice %q", id)
 	}
 	for _, bad := range []string{"nope", "theirs"} {
@@ -1001,7 +997,7 @@ func TestRepositoryImageProfileGetSetAndRefuse(t *testing.T) {
 			t.Fatalf("%s is refused: %d %s", bad, res.StatusCode, b)
 		}
 	}
-	if id, _ := db.Profiles().RepositoryProfile(ctx, "alice/comics-organizer"); id != "rust-cross" {
+	if id, _ := mem.RepositoryProfile(ctx, "alice/comics-organizer"); id != "rust-cross" {
 		t.Fatalf("a refused pick changed the choice to %q", id)
 	}
 	if res, b = h.do("PUT", "/api/v1/repositories/100/image-profile", map[string]any{"profile_id": ""}, owner, hdr); res.StatusCode != 200 || !strings.Contains(string(b), `"chosen":""`) {
@@ -1011,4 +1007,47 @@ func TestRepositoryImageProfileGetSetAndRefuse(t *testing.T) {
 	if res.StatusCode != 200 || !strings.Contains(string(b), `"id":"rust-cross"`) {
 		t.Fatalf("list: %d %s", res.StatusCode, b)
 	}
+}
+
+// memProfiles is profiles.Store in memory, for the API tests.
+type memProfiles struct {
+	p      map[string]profiles.Profile
+	chosen map[string]string
+}
+
+func (m *memProfiles) Get(_ context.Context, id string) (profiles.Profile, error) {
+	if p, ok := m.p[id]; ok {
+		return p, nil
+	}
+	return profiles.Profile{}, profiles.ErrNotFound
+}
+func (m *memProfiles) List(context.Context) ([]profiles.Profile, error) {
+	out := make([]profiles.Profile, 0, len(m.p))
+	for _, p := range m.p {
+		out = append(out, p)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out, nil
+}
+func (m *memProfiles) Put(_ context.Context, p profiles.Profile) error { m.p[p.ID] = p; return nil }
+func (m *memProfiles) SeedIfAbsent(_ context.Context, p profiles.Profile) error {
+	if _, ok := m.p[p.ID]; !ok {
+		m.p[p.ID] = p
+	}
+	return nil
+}
+func (m *memProfiles) Delete(_ context.Context, id string) error { delete(m.p, id); return nil }
+func (m *memProfiles) SetRepositoryProfile(_ context.Context, repo, id string) error {
+	m.chosen[repo] = id
+	return nil
+}
+func (m *memProfiles) RepositoryProfile(_ context.Context, repo string) (string, error) {
+	return m.chosen[repo], nil
+}
+func (m *memProfiles) ClearRepositoryProfile(_ context.Context, repo string) error {
+	delete(m.chosen, repo)
+	return nil
+}
+func (m *memProfiles) RepositoryProfiles(context.Context) (map[string]string, error) {
+	return m.chosen, nil
 }
