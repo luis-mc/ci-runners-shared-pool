@@ -68,10 +68,10 @@
   outline-offset: 2px;
 }
 
-.cl a {
+.cl :where(a) {
   color: var(--t-accent);
 }
-.cl button {
+.cl :where(button) {
   font: inherit;
   color: inherit;
 }
@@ -772,6 +772,8 @@ a.cl-name:focus-visible {
   pointer-events: none;
 }
 .cl-pane__h {
+  flex: 0 0 auto;
+  white-space: nowrap;
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
@@ -1184,7 +1186,7 @@ a.cl-tile__a:focus-visible {
   white-space: nowrap;
   font-size: 0.75rem;
   color: var(--t-text);
-  background: color-mix(in srgb, var(--role) 28%, var(--t-bg-1));
+  background: color-mix(in srgb, var(--role) 10%, var(--t-bg-1));
   border-left: 2px solid var(--role);
 }
 .cl-span[data-kind='forecast'] {
@@ -1895,4 +1897,16 @@ a.cl-tile__a:focus-visible {
 }
 .cl-sample {
   font-weight: 700;
+}
+
+/* phone: links are tap targets too */
+.cl[data-phone='true'] :where(a.cl-name, a.cl-link, .cl-trail a, .cl-board-pane a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+/* the tree guides are text: keep them legible in every theme */
+.cl .pt-guide,
+:root[data-theme='light'] .cl .pt-map .pt-guide {
+  color: var(--t-text-2);
 }
