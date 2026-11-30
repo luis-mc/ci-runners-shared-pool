@@ -1101,37 +1101,37 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 
 ## 97. Step board
 
-- **Status:** proposed (LOOK84), owner decisions applied (LOOK86), not built: in the review app as `parts/StepBoard`.
+- **Status:** built (CRSP471), not on a screen yet: the layout tasks place it.
 - **Used for:** where every job is in its six steps (queued, finding, room, starting, running, finished), for the overview, a machine, a runner or one run.
 - **Looks:** six columns of job cards (board), or the same as a tree or a table; a card says the glyph, the job name, its run and one line of what it is doing; a selected card opens the detail pane (104). Columns fold on a phone; the table stacks.
 - **Props:** `scope: overview | machine | runner | run`, `subject`, `headingLevel`, `bare` (no title or view switch), `view` (remembered per user).
 - **States:** live, paused (`‖ paused · N held`), empty lane (a thin line), selected card (`aria-pressed`), reduced motion (cards do not slide).
 - **Layouts:** all 16 (inventory row "StepBoard"); each frames it.
 - **Change when it moves:** read `--ds-*` tokens and the type scale (UX-111: it fixes 13 px today, `parts/StepBoard/StepBoard.css:12`); words from content.md (`ui.steps`).
-- **Source:** proposed `packages/ui/src/components/StepBoard.tsx` from `apps/console-concepts/src/parts/StepBoard/` and `src/steps.ts`.
+- **Source:** `packages/ui/src/components/StepBoard.tsx` and `StepBoard.model.ts` (the six steps, the step machine, lanes), from `apps/console-concepts/src/parts/StepBoard/` and `src/steps.ts`. The part takes its jobs and words as props; it holds no app copy.
 - **Rules:** UX-110, UX-111, UX-58, UX-57, UX-17, CORE-1, CORE-3.
 - **Guard:** none yet.
 
 ## 98. Pool tree
 
-- **Status:** proposed (LOOK84), owner decisions applied (LOOK86), not built: in the review app as `parts/PoolTree`.
+- **Status:** built (CRSP471), not on a screen yet: the layout tasks place it.
 - **Used for:** the work that waits (repository, job) beside the pool that runs it (pool, system, machine, slot), with the route between them lit.
 - **Looks:** two trees with wires in the gutter; a selected row lights its route and dims the rest; views map, tree and table; the route as chips on a phone; a side pane, a sheet under 1100 px. `fold` groups a big pool (120 machines) by system, size or repository with the worst state of each group (from Radar `L/radar/Folded.tsx` and Tree `L/tree/Fold.tsx`).
 - **Props:** `scope` (all or one machine), `only: work | pool`, `compact`, `marks` (rank marks on rows), `fold`, and a `select(nodeId)` call for the command line (38).
 - **States:** live, paused, selected route, folded and open groups, reduced motion (no travelling token).
 - **Layouts:** all 16.
-- **Source:** proposed `packages/ui/src/components/PoolTree/` from `apps/console-concepts/src/parts/PoolTree/`.
+- **Source:** `packages/ui/src/components/PoolTree/` (`PoolTree.tsx`, `model.ts`: rows, route, fold, `select`), from `apps/console-concepts/src/parts/PoolTree/`, `L/radar/Folded.tsx` and `L/tree/Fold.tsx`. `fold` and `machines` group the pool; the `handleRef.select(nodeId)` call and the `selected` prop pick a node.
 - **Rules:** UX-110, UX-111, UX-57, UX-58, UX-17, CORE-1, CORE-3.
 - **Guard:** none yet.
 
 ## 99. Live mark
 
-- **Status:** proposed (LOOK84), owner decisions applied (LOOK86), not built.
+- **Status:** built (CRSP471), not on a screen yet: the layout tasks place it.
 - **Used for:** saying a view is live, paused or how old it is, and the one Pause control of live views.
 - **Looks:** `● live` (the dot pulses at most once every 2 s; still under reduced motion), `‖ paused · 3 held` and the as-of time; Pause is a toggle (`aria-pressed`).
 - **Props:** `clock` (from the live provider that StepBoard and PoolTree share), `asOf`.
 - **Layouts:** all 16 use the live provider (`parts/live.tsx`); live dots are hand-rolled in every header.
-- **Source:** proposed `packages/ui/src/components/Live.tsx` (provider from `parts/live.tsx`, mark and Pause).
+- **Source:** `packages/ui/src/components/Live.tsx` (`LiveProvider`, `LiveMark`, `useLive`, `useReducedMotion`). The provider holds the pause and takes `held` and `asOf` from the page.
 - **Rules:** UX-106, UX-58, UX-17, CORE-5.
 - **Guard:** none yet.
 
@@ -1181,12 +1181,12 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 
 ## 104. Detail pane
 
-- **Status:** proposed (LOOK84), owner decisions applied (LOOK86), not built.
+- **Status:** built (CRSP471), not on a screen yet: the layout tasks place it.
 - **Used for:** the facts and the one action of a selected job, machine or node, beside the view that selected it.
 - **Looks:** a pane at the side from 1100 px, a sheet from the bottom below, full screen on a phone; Close and Escape close it; the view keeps its scroll.
 - **Props:** `title`, `facts`, `action`, `onClose`, `always` (open beside at 1600 px and up, Greenhouse).
 - **Layouts:** inside StepBoard and PoolTree; Radar, Greenhouse, Ledger draw their own.
-- **Source:** proposed `packages/ui/src/components/DetailPane.tsx`, shared by 97 and 98.
+- **Source:** `packages/ui/src/components/DetailPane.tsx` (title, facts, action, content slot, Close and Escape), shared by 97 and 98.
 - **Rules:** UX-49, UX-57, UX-107, CORE-4.
 - **Guard:** none yet.
 

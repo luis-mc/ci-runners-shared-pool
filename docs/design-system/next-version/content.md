@@ -2404,3 +2404,24 @@ Layout names and their one line (the Layout picker):
 | Prompt | A shell session: the place is a prompt line, each section the output of a command. |
 
 The layout's own theme takes the layout's name: "Frames (Default)", "Neon (Default)". The words a layout needs beyond these (Pixel's, Sheet's) are added here when that layout is built, never in the layout's code (UX-108).
+
+## Step board, Pool tree and Live mark words (CRSP471)
+
+The default words of the parts in components.md 97, 98, 99 and 104. A page may pass its own; the parts hold no other copy.
+
+| Place | Word |
+|---|---|
+| Step board title | Steps |
+| Step board view switch | View: Board, Tree, Table |
+| The six steps | Queued, Finding, Room, Starting, Running, Finished |
+| Step board lane with nothing | Nothing here |
+| Step board crowded cell | +{n} |
+| Step board table columns | Job, Step, Update |
+| Pool tree title and sides | Work and pool; Work; Pool |
+| Pool tree fold switch | Group by: System, Size, Repository |
+| Pool tree group row | {n} machines |
+| Pool tree branch twist | Open, Close |
+| Pool tree route (phone) | Route; Select a row to see its route. |
+| Live mark | live; paused · {n} held; as of {time} |
+| Pause control | Pause, Resume |
+| Detail pane | Close |
