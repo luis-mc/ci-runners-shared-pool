@@ -177,12 +177,6 @@ export function Overview(p: P) {
             <Sentence text={p.nav.header.status} ok={sentenceOk} />
           </h2>
           <p className="nn-hero__sub">
-            <span className="nn-chip nn-chip--live" data-r="note">
-              <span className="nn-glyph" data-glow="true" aria-hidden="true">
-                ●
-              </span>
-              {p.nav.header.live}
-            </span>
             <span className="nn-faint">
               {ui.asOfLabel} {data.asOf}
             </span>
@@ -896,7 +890,7 @@ export function JobsScreen(p: P) {
             columns={[...j.columns, { id: 'why', label: j.why }]}
             rows={rows.map((r) => {
               const open = why.has(r.id);
-              const glow = r.state === 'running' && glows++ < 3;
+              const glow = r.state === 'running' && glows++ < 2;
               const run = model.homes.get(r.id)?.run;
               return {
                 key: r.id,
