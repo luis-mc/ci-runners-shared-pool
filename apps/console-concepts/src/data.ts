@@ -920,6 +920,14 @@ export const ui = {
     menu: 'Review',
     system: 'System',
   },
+  /** Words of the Broadsheet layout (LOOK79) that no shared key holds. */
+  broadsheet: {
+    saving: 'Saving',
+    smaller: 'Smaller text',
+    larger: 'Larger text',
+    contents: 'Contents',
+    pages: 'Pages',
+  },
 };
 
 export type Ui = typeof ui;
