@@ -34,7 +34,7 @@ func (q *Queries) DeleteImageProfile(ctx context.Context, id string) (int64, err
 }
 
 const getImageProfile = `-- name: GetImageProfile :one
-SELECT id, kind, repository, title, base_name, base_digest, pins, toolchains, services, labels, stacks, built_in, created_at, updated_at FROM image_profiles WHERE id = ?
+SELECT id, kind, repository, title, base_name, base_digest, pins, toolchains, services, labels, stacks, built_in, created_at, updated_at, layers FROM image_profiles WHERE id = ?
 `
 
 func (q *Queries) GetImageProfile(ctx context.Context, id string) (ImageProfile, error) {
@@ -55,6 +55,7 @@ func (q *Queries) GetImageProfile(ctx context.Context, id string) (ImageProfile,
 		&i.BuiltIn,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Layers,
 	)
 	return i, err
 }
@@ -71,8 +72,8 @@ func (q *Queries) GetRepositoryProfile(ctx context.Context, repository string) (
 }
 
 const insertImageProfileIfAbsent = `-- name: InsertImageProfileIfAbsent :exec
-INSERT INTO image_profiles (id, kind, repository, title, base_name, base_digest, pins, toolchains, services, labels, stacks, built_in)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO image_profiles (id, kind, repository, title, base_name, base_digest, pins, toolchains, services, labels, stacks, layers, built_in)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (id) DO NOTHING
 `
 
@@ -88,6 +89,7 @@ type InsertImageProfileIfAbsentParams struct {
 	Services   string
 	Labels     string
 	Stacks     string
+	Layers     string
 	BuiltIn    int64
 }
 
@@ -104,13 +106,14 @@ func (q *Queries) InsertImageProfileIfAbsent(ctx context.Context, arg InsertImag
 		arg.Services,
 		arg.Labels,
 		arg.Stacks,
+		arg.Layers,
 		arg.BuiltIn,
 	)
 	return err
 }
 
 const listImageProfiles = `-- name: ListImageProfiles :many
-SELECT id, kind, repository, title, base_name, base_digest, pins, toolchains, services, labels, stacks, built_in, created_at, updated_at FROM image_profiles ORDER BY kind, id
+SELECT id, kind, repository, title, base_name, base_digest, pins, toolchains, services, labels, stacks, built_in, created_at, updated_at, layers FROM image_profiles ORDER BY kind, id
 `
 
 func (q *Queries) ListImageProfiles(ctx context.Context) ([]ImageProfile, error) {
@@ -137,6 +140,7 @@ func (q *Queries) ListImageProfiles(ctx context.Context) ([]ImageProfile, error)
 			&i.BuiltIn,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Layers,
 		); err != nil {
 			return nil, err
 		}
@@ -196,12 +200,12 @@ func (q *Queries) SetRepositoryProfile(ctx context.Context, arg SetRepositoryPro
 
 const upsertImageProfile = `-- name: UpsertImageProfile :exec
 
-INSERT INTO image_profiles (id, kind, repository, title, base_name, base_digest, pins, toolchains, services, labels, stacks, built_in)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO image_profiles (id, kind, repository, title, base_name, base_digest, pins, toolchains, services, labels, stacks, layers, built_in)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (id) DO UPDATE SET
     kind = excluded.kind, repository = excluded.repository, title = excluded.title, base_name = excluded.base_name,
     base_digest = excluded.base_digest, pins = excluded.pins, toolchains = excluded.toolchains,
-    services = excluded.services, labels = excluded.labels, stacks = excluded.stacks,
+    services = excluded.services, labels = excluded.labels, stacks = excluded.stacks, layers = excluded.layers,
     updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 `
 
@@ -217,6 +221,7 @@ type UpsertImageProfileParams struct {
 	Services   string
 	Labels     string
 	Stacks     string
+	Layers     string
 	BuiltIn    int64
 }
 
@@ -234,6 +239,7 @@ func (q *Queries) UpsertImageProfile(ctx context.Context, arg UpsertImageProfile
 		arg.Services,
 		arg.Labels,
 		arg.Stacks,
+		arg.Layers,
 		arg.BuiltIn,
 	)
 	return err
