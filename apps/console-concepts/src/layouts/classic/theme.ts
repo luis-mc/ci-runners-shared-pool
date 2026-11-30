@@ -1,16 +1,16 @@
-// The default theme of the classic layout: the colours it had in the prototypes, as the shared --t-* variables
-// (see ThemeVars in src/themes.ts). The layout reads only these variables; it writes no other colour literal.
-// Until its layout agent re-themes it, this is Terminal Dracula, the colours the prototype shell used.
+// The default theme of the classic layout, "Classic (Default)": the shipped console's colours (the Dracula family on
+// a black page), with two changes: `info` is the pink of the current-place underline, and `problem` is lightened to
+// pass on its tint. These are the shared --t-* variables (ThemeVars in src/themes.ts); the layout CSS reads only them.
 import type { ThemeSet } from '../../themes.ts';
 
 export const theme: ThemeSet = {
   dark: {
     'bg-0': '#000000',
     'bg-1': '#0a0a0a',
-    'bg-2': '#44475a',
+    'bg-2': '#2b2e40',
     text: '#f8f8f2',
     'text-2': '#b4bce0',
-    'text-3': '#b4bce0',
+    'text-3': '#9099c2',
     border: '#6c7cb0',
     divider: '#272c3c',
     accent: '#50fa7b',
@@ -19,12 +19,12 @@ export const theme: ThemeSet = {
     'ok-bg': '#142c1a',
     waiting: '#f1fa8c',
     'waiting-bg': '#2a2c1c',
-    problem: '#ff5555',
+    problem: '#ff6e6e',
     'problem-bg': '#2c1515',
     note: '#8be9fd',
     'note-bg': '#1c292c',
-    info: '#bd93f9',
-    focus: '#50fa7b',
+    info: '#ff79c6',
+    focus: '#8be9fd',
   },
   light: {
     'bg-0': '#ebe8f5',
@@ -32,12 +32,12 @@ export const theme: ThemeSet = {
     'bg-2': '#d6cff0',
     text: '#1c1930',
     'text-2': '#423c6a',
-    'text-3': '#423c6a',
+    'text-3': '#544e7c',
     border: '#625b9c',
     divider: '#cac6df',
-    accent: '#17702f',
-    'on-accent': '#ebe8f5',
-    ok: '#17702f',
+    accent: '#14652a',
+    'on-accent': '#ffffff',
+    ok: '#14652a',
     'ok-bg': '#dbe4e3',
     waiting: '#6b5a00',
     'waiting-bg': '#e5e2de',
@@ -45,7 +45,7 @@ export const theme: ThemeSet = {
     'problem-bg': '#eedae5',
     note: '#0a6a85',
     'note-bg': '#dae3ee',
-    info: '#6b3fb0',
-    focus: '#17702f',
+    info: '#a3146f',
+    focus: '#0a6a85',
   },
 };
