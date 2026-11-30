@@ -18,7 +18,7 @@ import { LiveProvider } from './live/LiveProvider';
 import type { EventSourceFactory } from './live/store';
 import { AppShell } from './shell/Shell';
 import { FaultBoundary } from './screens/common';
-import { later } from './screens/lazy';
+import { later, onDemand } from './screens/lazy';
 import { jobsRoutes } from './screens/jobs/routes';
 import { SetupLayout } from './screens/setup/SetupLayout';
 import { SizePage } from './screens/setup/SizePage';
@@ -28,19 +28,10 @@ import { ImagesAndCaches } from './screens/images/ImagesAndCaches';
 import { MachineDetail, MachinesList } from './screens/machines/Machines';
 import { Overview } from './screens/overview/Overview';
 import { RunnersList } from './screens/runners/Runners';
-import {
-  AccessTab,
-  AuditTab,
-  ConsoleTab,
-  NetworkingTab,
-  ThemesTab,
-  UpdatesTab,
-  DataTab,
-  RepositoriesTab,
-  OldSettingsAddress,
-  SettingsLayout,
-  ThemeApplier,
-} from './screens/settings/Settings';
+import { ThemeApplier } from './shell/ThemeApplier';
+
+// Settings loads on demand as one chunk (web-console R6.14); its flows outside /settings name the same chunk.
+const loadSettings = () => import('./screens/settings/SettingsScreens');
 
 // Screens that are not the first page load on their own, so the first JavaScript stays within its budget (R6.12).
 const NoticesScreen = later(
@@ -92,10 +83,9 @@ const MachineRestartPage = later(
   () => import('./screens/machines/MachineRestart').then((m) => m.MachineRestartPage),
   { heading: 'Restart the service' },
 );
-const ConfigApplyPage = later(
-  () => import('./screens/settings/ConfigAsCode').then((m) => m.ConfigApplyPage),
-  { heading: 'Apply a config file' },
-);
+const ConfigApplyPage = onDemand(() => loadSettings().then((m) => m.ConfigApplyPage), {
+  heading: 'Apply a config file',
+});
 // Nested in Setup, whose h1 is the page's: the fallback draws no heading of its own (one h1).
 const ChangePoolPage = later(() =>
   import('./screens/repositories/ChangePool').then((m) => m.ChangePoolWizard),
@@ -122,20 +112,49 @@ const SetupEntry = later(
     loading: 'Loading the page',
   },
 );
-const UpdateCompactPage = later(
-  () => import('./screens/settings/Updates').then((m) => m.UpdateCompactPage),
+const UpdateCompactPage = onDemand(
+  () => loadSettings().then((m) => m.UpdateCompactPage),
   { heading: 'Update', compact: true },
 );
-const UpdateReviewPage = later(
-  () => import('./screens/settings/Updates').then((m) => m.UpdateReviewPage),
-  {
-    heading: (params) =>
-      params.get('kind') === 'restart' ? 'Restart the service' : 'Update',
-  },
-);
-const AgentInstallersImportPage = later(
-  () => import('./screens/settings/AgentInstallers').then((m) => m.AgentInstallersWizard),
+const UpdateReviewPage = onDemand(() => loadSettings().then((m) => m.UpdateReviewPage), {
+  heading: (params) =>
+    params.get('kind') === 'restart' ? 'Restart the service' : 'Update',
+});
+const AgentInstallersImportPage = onDemand(
+  () => loadSettings().then((m) => m.AgentInstallersImportPage),
   { heading: 'Import agent installers' },
+);
+// Settings loads on demand as one chunk (web-console R6.14).
+const SettingsLayout = onDemand(() => loadSettings().then((m) => m.SettingsLayout), {
+  heading: 'Settings',
+});
+const AccessTab = onDemand(() => loadSettings().then((m) => m.AccessTab), {
+  loading: 'Loading',
+});
+const RepositoriesTab = onDemand(() => loadSettings().then((m) => m.RepositoriesTab), {
+  loading: 'Loading',
+});
+const ConsoleTab = onDemand(() => loadSettings().then((m) => m.ConsoleTab), {
+  loading: 'Loading',
+});
+const ThemesTab = onDemand(() => loadSettings().then((m) => m.ThemesTab), {
+  loading: 'Loading',
+});
+const NetworkingTab = onDemand(() => loadSettings().then((m) => m.NetworkingTab), {
+  loading: 'Loading',
+});
+const UpdatesTab = onDemand(() => loadSettings().then((m) => m.UpdatesTab), {
+  loading: 'Loading',
+});
+const DataTab = onDemand(() => loadSettings().then((m) => m.DataTab), {
+  loading: 'Loading',
+});
+const AuditTab = onDemand(() => loadSettings().then((m) => m.AuditTab), {
+  loading: 'Loading',
+});
+const OldSettingsAddress = onDemand(
+  () => loadSettings().then((m) => m.OldSettingsAddress),
+  { loading: 'Loading' },
 );
 
 // Help is not a first screen: its pictures load with the page, so the first JavaScript stays within its budget (R6.12).
