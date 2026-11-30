@@ -92,6 +92,21 @@ test.describe('Settings > Appearance', () => {
   }) => {
     const mock = signedIn().on('GET', '/api/v1/me/preferences', { theme: 'dark' });
     await mock.install(page);
+    // CRSP494: the choices are saved per user on the server (D154), so the mock keeps what the page PUTs and
+    // gives it back on GET; a reload then shows the saved Graphs choice and palette, as the real controller does.
+    let saved: Record<string, unknown> = { theme: 'dark' };
+    await page.route('**/api/v1/me/preferences', async (route) => {
+      if (route.request().method() === 'PUT')
+        saved = {
+          ...saved,
+          ...(route.request().postDataJSON() as Record<string, unknown>),
+        };
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(saved),
+      });
+    });
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/settings/appearance');
     await headingShown(page);
@@ -108,7 +123,9 @@ test.describe('Settings > Appearance', () => {
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
     // A Terminal palette applies at once and the Graphs choice stays. Terminal Dracula is the Terminal layout's own
     // theme, listed first as "Terminal (Default)" (UX-109, CRSP494).
-    await page.getByRole('radio', { name: /^Terminal \(Default\)/ }).check({ force: true });
+    await page
+      .getByRole('radio', { name: /^Terminal \(Default\)/ })
+      .check({ force: true });
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
@@ -116,7 +133,9 @@ test.describe('Settings > Appearance', () => {
     await headingShown(page);
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
-    await expect(page.getByRole('radio', { name: /^Terminal \(Default\)/ })).toBeChecked();
+    await expect(
+      page.getByRole('radio', { name: /^Terminal \(Default\)/ }),
+    ).toBeChecked();
     // Back to a colour theme: the dots stay, the palette goes.
     await page
       .locator('label')
