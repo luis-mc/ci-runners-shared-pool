@@ -32,6 +32,7 @@ import {
   SCREENS,
   buildNav,
   isAppScreenId,
+  isScreenId,
   type AppScreenId,
   type LayoutProps,
 } from './screens.ts';
@@ -184,7 +185,7 @@ function LayoutPage() {
   };
   // A carried-over layout draws the eight screens of round two; the plain screen stands in for `ux` until its agent
   // draws it.
-  const plain = layout.carried && screenId === 'ux';
+  const plain = layout.carried && !isScreenId(screenId);
   return (
     <>
       <a className="kit-skip" href="#screen">

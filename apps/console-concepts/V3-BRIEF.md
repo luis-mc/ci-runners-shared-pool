@@ -96,6 +96,42 @@ The shell data gains what these need: runs with their jobs, the runner of each j
 
 The Gate Board layout uses the Step board as its main view in place of its seven-gate board; "Gate Board without wires" above still applies to whatever else it draws.
 
+### Using the parts (LOOK78)
+
+Both parts live in `src/parts/` and are imported from `src/parts/index.ts`. A layout passes its own props as `env`; the part reads data, words, graph and the live clock from it. The first part on a page starts the clock; wrap several parts in `<PartsLive env={props}>` to put them on one clock. Each part loads its own CSS, coloured only by the `--t-*` variables (and `color-mix` of them). A layout may restyle the frame around a part, never its structure. Words live in `ui.steps` and `ui.graph` (`src/data.ts`); the step derivation, the runs, the runner of each job and the update lines live in `src/steps.ts`.
+
+```tsx
+import { PoolTree, StepBoard, PartsLive } from '../../parts/index.ts';
+<PoolTree env={props} />
+<StepBoard env={props} scope="overview" />
+```
+
+`PoolTree` props:
+
+| Prop      | Type                                              | Meaning                                                    |
+| --------- | ------------------------------------------------- | ---------------------------------------------------------- |
+| `env`     | `PartEnv` (the layout's `LayoutProps`)            | data, ui, graph, `useGraphClock`, `href`                   |
+| `scope`   | `{kind:'all'}` (default) or `{kind:'machine',id}` | all of the pool, or one machine and the jobs that touch it |
+| `only`    | `'work'` or `'pool'`                              | draw one outline only                                      |
+| `compact` | `boolean`                                         | a local piece: no gate chips, no side pane                 |
+| `marks`   | `Record<nodeId, string>`                          | a mark after a row (a suggestion that acts there)          |
+| `id`      | `string`                                          | prefix for element ids (default `pool-tree`)               |
+
+It offers map, tree and table views (remembered), fold and unfold, the tree view keyboard pattern, select to light one route and dim the rest, a side pane (a sheet under 1100 px), Pause with a lasting mark, and on a phone the route of the selected item as a line of chips.
+
+`StepBoard` props:
+
+| Prop           | Type                                           | Meaning                                                                                                       |
+| -------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `env`          | `PartEnv`                                      | as above                                                                                                      |
+| `scope`        | `'run' \| 'machine' \| 'runner' \| 'overview'` | what the board is about                                                                                       |
+| `subject`      | `string`                                       | run key (`r-4118`), machine id, runner id; none for `overview`; absent on `run` or `runner` picks the busiest |
+| `id`           | `string`                                       | prefix for element ids; give each board on a page its own (default `step-board`)                              |
+| `headingLevel` | `2 \| 3`                                       | level of the board title (default 2)                                                                          |
+| `bare`         | `boolean`                                      | hide the title and the view switch                                                                            |
+
+Choosing a chip or a lane heading goes to `href('run')?run=<key>` or `href('runner')?runner=<id>`; a layout's `run` and `runner` screens read those parameters (the baseline does it in `src/baseline/PartsBaseline.tsx`, which is also the example of every placement). Shared layer: `stepModel`, `jobViews`, `lanesFor`, `statusLine`, `stepOfGate` in `src/steps.ts`.
+
 ## Who designs and who codes (owner, 30 Nov 01:26)
 
 The owner wants the UX design done by **Fable** agents and the coding by **Sonnet** agents. Every layout shows its credits in the gallery card and in the review bar: `Design: <model> · Code: <model>`.

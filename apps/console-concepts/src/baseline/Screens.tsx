@@ -5,6 +5,7 @@ import type { Block, Timeline, TimelineSpan, WizardState } from '../data.ts';
 import type { ConceptProps } from '../screens.ts';
 import { Ux } from './Ux.tsx';
 import { GraphReference } from './GraphReference.tsx';
+import { OverviewBoard, PoolViews, RunBody, RunnerBody } from './PartsBaseline.tsx';
 import { Bar, Chips, PageLinkItem, Section, Status, Table, Tiles } from './parts.tsx';
 
 type P = Pick<ConceptProps, 'data' | 'ui' | 'href' | 'wizardHref' | 'wizardState'>;
@@ -168,6 +169,7 @@ function Overview(p: P) {
         </p>
       </Section>
       <TimelineView t={o.timeline} cliLabel={cli} />
+      <OverviewBoard data={p.data} ui={p.ui} href={p.href} />
       <GraphReference graph={p.data.graph} ui={p.ui} />
     </>
   );
@@ -429,6 +431,7 @@ function PoolScreen(p: P) {
           />
         )}
       </Section>
+      <PoolViews data={p.data} ui={p.ui} href={p.href} />
       <GraphReference graph={p.data.graph} ui={p.ui} />
     </>
   );
@@ -710,4 +713,6 @@ export const SCREEN_BODIES = {
   suggestions: SuggestionsScreen,
   'add-machine': AddMachine,
   ux: Ux,
+  run: RunBody,
+  runner: RunnerBody,
 } as const;
