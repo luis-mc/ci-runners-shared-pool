@@ -504,7 +504,8 @@
 .c11-needs__h {
   margin: 0;
   font-size: 1rem;
-  color: var(--c11-warn);
+  /* a hair toward the text colour: the warn colour on its tint stays at 4.5 to 1 in every theme */
+  color: color-mix(in srgb, var(--c11-warn) 92%, var(--c11-text));
 }
 
 .c11-needs__list {
@@ -2145,8 +2146,17 @@
 
 .c11-ux__row[aria-pressed='true'] .c11-name,
 .c11-ux__row[aria-checked='true'] .c11-name {
-  color: var(--c11-ok);
   font-weight: 700;
+}
+
+.c11-ux__row[aria-pressed='true'] .c11-name > span[aria-hidden],
+.c11-ux__row[aria-checked='true'] .c11-name > span[aria-hidden] {
+  color: var(--c11-ok);
+}
+
+.c11-ux__row[aria-pressed='true'] .c11-dim,
+.c11-ux__row[aria-checked='true'] .c11-dim {
+  color: var(--c11-muted);
 }
 
 .c11-ux__text {
@@ -2261,4 +2271,16 @@
 
 .c11-sw__word {
   color: var(--c11-muted);
+}
+
+/* On a phone every link and summary is a target of at least 40 px. */
+@media (max-width: 759px) {
+  .c11-page a,
+  .c11-page summary,
+  .c11-trail a,
+  .c11 .sb-lane__t a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
 }

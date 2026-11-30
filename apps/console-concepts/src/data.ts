@@ -2661,7 +2661,8 @@ const layouts: readonly LayoutDef[] = [
   {
     slug: 'tree',
     name: 'Tree',
-    description: 'Two outlines side by side: the work that waits and the pool that runs it.',
+    description:
+      'Two outlines side by side: the work that waits and the pool that runs it.',
   },
 ];
 
