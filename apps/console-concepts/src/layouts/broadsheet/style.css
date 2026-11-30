@@ -20,7 +20,7 @@
   font-variant-numeric: tabular-nums;
   font-variant-ligatures: none;
   padding-bottom: 5.5rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 @media (min-width: 768px) {
   .broadsheet {
@@ -217,8 +217,9 @@
     justify-items: stretch;
   }
   .bs-mast[data-full='true'] .bs-mast__name {
-    font-size: 2.5rem;
-    line-height: 3rem;
+    font-size: 2rem;
+    line-height: 2.5rem;
+    white-space: nowrap;
   }
   .bs-mast[data-full='true'] .bs-ears {
     display: contents;
@@ -441,8 +442,8 @@
   align-items: center;
 }
 .bs-lead__k {
-  flex: none;
-  max-width: 70%;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 .bs-lead__dots {
   flex: 1 1 12px;
@@ -1071,7 +1072,7 @@ a.bs-lead,
 /* ---- bars */
 .bs-bar {
   display: grid;
-  grid-template-columns: 3.2em minmax(60px, 1fr) auto;
+  grid-template-columns: 4.6em minmax(60px, 1fr) auto;
   gap: 8px;
   align-items: center;
   font-size: 0.75rem;
@@ -1187,6 +1188,10 @@ a.bs-lead,
 .bs-table td[data-num] {
   text-align: right;
 }
+.bs-table td .bs-st {
+  white-space: normal;
+  max-width: 100%;
+}
 @media (max-width: 767px) {
   .bs-table thead {
     position: absolute;
@@ -1275,7 +1280,7 @@ a.bs-lead,
 }
 @media (min-width: 1300px) {
   .bs-stand__row {
-    grid-template-columns: 14ch 15ch minmax(0, 1fr) minmax(0, 1fr) minmax(0, 18ch) auto;
+    grid-template-columns: 16ch 20ch minmax(0, 1fr) minmax(0, 1fr) minmax(0, 16ch) auto;
   }
 }
 .bs-stand__row[data-state='problem'] {
@@ -2465,4 +2470,42 @@ a.bs-lead,
   .bs-toc-fold {
     display: block;
   }
+}
+.bs-kicker__r .bs-chips {
+  margin: 0;
+}
+
+.bs-tl__rows {
+  position: relative;
+}
+.bs-tl__axis {
+  margin-left: calc(9ch + 8px);
+}
+.bs-tl__now {
+  left: calc(9ch + 8px + (100% - 9ch - 8px) * var(--atn));
+}
+
+.bs-figs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 8px 0;
+}
+@media (min-width: 1300px) {
+  .bs-mgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bs-mgrid > .bs-w2f {
+    grid-column: span 2;
+  }
+}
+.bs-mgrid {
+  grid-auto-flow: dense;
+}
+.bs-mast[data-full='false'] .bs-ear--box {
+  gap: 4px 12px;
+}
+.bs-code,
+.bs-lead__v code {
+  overflow-wrap: anywhere;
 }

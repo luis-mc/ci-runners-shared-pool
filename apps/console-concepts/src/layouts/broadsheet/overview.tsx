@@ -53,7 +53,9 @@ function Chart({ t, p }: { t: Timeline; p: P }) {
   const narrow = useNarrow(600);
   const [table, setTable] = useState(narrow);
   useEffect(() => setTable(narrow), [narrow]);
-  const at = { '--at': pct(t.nowMinute, t) } as React.CSSProperties;
+  const at = {
+    '--atn': Math.max(0, Math.min(1, t.nowMinute / t.windowMinutes)),
+  } as React.CSSProperties;
   return (
     <Story
       id="bs-timeline"
@@ -90,37 +92,39 @@ function Chart({ t, p }: { t: Timeline; p: P }) {
               </span>
             ))}
           </div>
-          {t.machines.map((m) => (
-            <div key={m.machineId}>
-              <p className="bs-tl__m">{m.name}</p>
-              {[...m.slots, m.waiting].map((slot) => (
-                <div key={slot.id} className="bs-tl__row">
-                  <span>{slot.label}</span>
-                  <span className="bs-tl__track">
-                    {slot.spans.map((s: TimelineSpan) => {
-                      const end =
-                        s.end ?? (s.kind === 'running' ? t.nowMinute : t.windowMinutes);
-                      return (
-                        <span
-                          key={s.id}
-                          className="bs-tl__span"
-                          data-state={s.kind === 'forecast' ? 'forecast' : s.state}
-                          title={`${s.glyph} ${s.label}`}
-                          style={
-                            {
-                              '--from': pct(s.start, t),
-                              '--len': pct(Math.max(end - s.start, 2), t),
-                            } as React.CSSProperties
-                          }
-                        />
-                      );
-                    })}
-                  </span>
-                </div>
-              ))}
-            </div>
-          ))}
-          <div className="bs-tl__plot" style={at} aria-hidden="true" />
+          <div className="bs-tl__rows">
+            {t.machines.map((m) => (
+              <div key={m.machineId}>
+                <p className="bs-tl__m">{m.name}</p>
+                {[...m.slots, m.waiting].map((slot) => (
+                  <div key={slot.id} className="bs-tl__row">
+                    <span>{slot.label}</span>
+                    <span className="bs-tl__track">
+                      {slot.spans.map((s: TimelineSpan) => {
+                        const end =
+                          s.end ?? (s.kind === 'running' ? t.nowMinute : t.windowMinutes);
+                        return (
+                          <span
+                            key={s.id}
+                            className="bs-tl__span"
+                            data-state={s.kind === 'forecast' ? 'forecast' : s.state}
+                            title={`${s.glyph} ${s.label}`}
+                            style={
+                              {
+                                '--from': pct(s.start, t),
+                                '--len': pct(Math.max(end - s.start, 2), t),
+                              } as React.CSSProperties
+                            }
+                          />
+                        );
+                      })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ))}
+            <div className="bs-tl__now" style={at} aria-hidden="true" />
+          </div>
         </div>
       )}
       <p className="bs-tl__legend">
@@ -131,9 +135,7 @@ function Chart({ t, p }: { t: Timeline; p: P }) {
           </span>
         ))}
       </p>
-      <p className="bs-s2 bs-muted">
-        {t.nowLabel} · {t.hint}
-      </p>
+      <p className="bs-s2 bs-muted">{t.nowLabel}</p>
       {p ? null : null}
     </Story>
   );
@@ -318,14 +320,13 @@ export function Overview(p: P) {
           <p className="bs-empty">{o.nextToStart.empty}</p>
         ) : (
           o.nextToStart.rows.map((r) => (
-            <div key={r.id} className="bs-lead">
+            <div key={r.id} className="bs-brief">
               <Status tone={r.tone}>
                 <code>{r.job}</code>
               </Status>
-              <span className="bs-lead__dots" aria-hidden="true" />
-              <span className="bs-lead__v">
-                {r.status} {r.when}
-              </span>
+              <p className="bs-s2 bs-muted">
+                {r.status} · {r.when}
+              </p>
             </div>
           ))
         )}
@@ -471,7 +472,7 @@ function BlockView({ b, flow, narrow }: { b: Block; flow: number; narrow: boolea
       return <p className={`bs-body ${b.muted ? 'bs-muted' : ''}`}>{b.text}</p>;
     case 'tiles':
       return (
-        <div className="bs-score">
+        <div className="bs-figs">
           {b.tiles.map((t) => (
             <div key={t.id}>
               <p className="bs-s2 bs-upper">{t.label}</p>
