@@ -6,6 +6,9 @@
   --lg-disp: 36px;
   --lg-n: 1;
   --lg-gap: 20px;
+  --lg-m: 8px;
+  /* phone: one roll; from 768 px the width of Classic (D137) */
+  --lg-wrap: min(100%, 46ch);
   --lg-mono:
     ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas,
     'DejaVu Sans Mono', monospace;
@@ -53,6 +56,18 @@
   .cn-root.ledger {
     --lg-n: 2;
     --lg-disp: 40px;
+    --lg-m: 20px;
+    --lg-wrap: min(100%, calc(1760px - 2 * var(--lg-m)));
+  }
+}
+@media (min-width: 1024px) {
+  .cn-root.ledger {
+    --lg-m: 24px;
+  }
+}
+@media (min-width: 1600px) {
+  .cn-root.ledger {
+    --lg-m: 32px;
   }
 }
 @media (min-width: 1300px) {
@@ -216,7 +231,7 @@
 
 .lg-counter {
   counter-reset: slip;
-  padding: 20px 8px calc(var(--lg-disp) + var(--lg-bar) + 24px);
+  padding: 20px var(--lg-m) calc(var(--lg-disp) + var(--lg-bar) + 24px);
   outline: none;
 }
 .lg-app[data-spike] .lg-counter {
@@ -421,7 +436,7 @@
 .lg-cols {
   column-count: var(--lg-n);
   column-gap: var(--lg-gap);
-  width: min(100%, calc(var(--lg-n) * 46ch + (var(--lg-n) - 1) * var(--lg-gap)));
+  width: var(--lg-wrap);
   margin-inline: auto;
 }
 .lg-slip,
@@ -1050,7 +1065,7 @@
 .lg-wide {
   position: relative;
   box-sizing: border-box;
-  width: min(100%, calc(var(--lg-n) * 46ch + (var(--lg-n) - 1) * var(--lg-gap)));
+  width: var(--lg-wrap);
   margin: 20px auto;
   padding: 16px 28px;
   background: var(--t-bg-1);
@@ -1358,7 +1373,7 @@
 .lg-end {
   height: 40px;
   margin: 0 auto;
-  width: min(100%, calc(var(--lg-n) * 46ch + (var(--lg-n) - 1) * var(--lg-gap)));
+  width: var(--lg-wrap);
   background: linear-gradient(
       90deg,
       color-mix(in srgb, var(--t-problem) 25%, transparent) 0 6px,
