@@ -1,0 +1,99 @@
+/*
+ * The Radar layout (slug `radar`, "Radar", CRSP489). The pool as a radar scope: a black page with a faint ring grid,
+ * square cells, mono type, panes drawn as scope tiles with a ring-coloured border and the current place marked in
+ * violet. Shape belongs to the layout, colour to the theme (tokens.md): corners 2 px, 1 px lines, no shadow. Every
+ * rule sits under the page root class `layout-radar`; sizes are in the type scale (`--ds-size-*`) so the Text size
+ * choice moves them (UX-111). Colours: `radar.tokens.css`, from `themeData.ts`.
+ */
+:root.layout-radar {
+  --ds-radius-1: 0;
+  --ds-radius-2: 2px;
+  --ds-radius-3: 2px;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: none;
+  --ds-scanline-focus: none;
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+}
+.layout-radar body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* the scope: concentric rings behind the page, faint, never behind text that needs contrast */
+.layout-radar .ds-main {
+  background-image: repeating-radial-gradient(
+    circle at 50% 0,
+    transparent 0,
+    transparent 119px,
+    color-mix(in srgb, var(--ds-color-border) 14%, transparent) 119px,
+    color-mix(in srgb, var(--ds-color-border) 14%, transparent) 120px
+  );
+}
+
+/* header and menu: the page colour, quiet lines, the current place in violet */
+.layout-radar .ds-header {
+  background: var(--ds-color-surface);
+  border-block-end-color: var(--ds-color-border);
+}
+.layout-radar .ds-header__product {
+  font-weight: var(--ds-weight-bold);
+}
+.layout-radar .ds-topmenu__link {
+  color: var(--ds-color-text-muted);
+}
+.layout-radar .ds-topmenu__link[aria-current='page'],
+.layout-radar .ds-topmenu__link[aria-current='page']:visited,
+.layout-radar .ds-topmenu__link[aria-current='page']:hover,
+.layout-radar .ds-topmenu__link[aria-current='page']:focus-visible {
+  color: var(--ds-color-text);
+  border-block-end-color: var(--ds-color-accent);
+}
+.layout-radar .ds-topmenu__sublink[aria-current='page'],
+.layout-radar .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-radar .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-radar .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  color: var(--ds-color-text);
+}
+
+/* tiles: square cells on the surface, ring-coloured line */
+.layout-radar .ds-pane {
+  background: var(--ds-color-surface);
+  border-color: color-mix(in srgb, var(--ds-color-border) 55%, transparent);
+  border-radius: var(--ds-radius-2);
+  box-shadow: none;
+}
+
+/* the foot: key hints on the surface, a ring line above */
+.layout-radar .ds-keyhints {
+  background: var(--ds-color-surface);
+  border-block-start-color: var(--ds-color-border);
+}
+.layout-radar .ds-kbd {
+  border-color: var(--ds-color-border);
+  border-radius: var(--ds-radius-2);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text-muted);
+}
+
+/* focus: a plain 2 px ring, no glow */
+.layout-radar :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* Reduced motion (UX-106): Radar has no motion of its own in the frame; the shared parts' transitions go too. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-radar *,
+  .layout-radar *::before,
+  .layout-radar *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
