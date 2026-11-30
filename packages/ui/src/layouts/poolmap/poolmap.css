@@ -42,8 +42,8 @@
 /* the lens bar: tonal cells on one strip, the open area filled */
 .layout-poolmap .ds-topmenu__list {
   background: var(--pm-node);
-  gap: 2px;
-  padding: 2px;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-0);
 }
 .layout-poolmap .ds-topmenu__link {
   color: var(--ds-color-text);
