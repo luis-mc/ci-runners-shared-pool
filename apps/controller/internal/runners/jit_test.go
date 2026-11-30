@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
 )
 
 func jobRunner() JobRunner {
@@ -180,5 +181,30 @@ func TestOneFailedRowForEachJob(t *testing.T) {
 	rows, _ = r.store.ListRunners(ctx, Filter{State: string(Failed)})
 	if len(rows) != 1 || rows[0].Name != "crsp-job-10-1" {
 		t.Fatalf("after the job ended: %+v", rows)
+	}
+}
+
+// R5.183: the services of the profile reach the agent, and a listed postgres
+// turns the pool's database on; a declared database keeps its own settings.
+func TestJitRunnerCarriesProfileServices(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		db     *backend.PoolDatabase
+		wantDB bool
+		create bool
+	}{{"postgres in the profile", nil, true, false}, {"repository database wins", &backend.PoolDatabase{CreateDB: true}, true, true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := newRig(machine("linux", "x64", true))
+			r.svc.PoolSettings = func(context.Context, Scope) (backend.PoolSetup, error) {
+				return backend.PoolSetup{Database: tc.db, Services: []jobsvc.Spec{{Name: "postgres"}, {Name: "redis"}}}, nil
+			}
+			if _, err := r.svc.StartJobRunner(context.Background(), jobRunner(), "luis-mc"); err != nil {
+				t.Fatal(err)
+			}
+			got := r.ag.added[0].Pool
+			if len(got.Services) != 2 || (got.Database != nil) != tc.wantDB || (got.Database != nil && got.Database.CreateDB != tc.create) {
+				t.Fatalf("pool = %+v", got)
+			}
+		})
 	}
 }

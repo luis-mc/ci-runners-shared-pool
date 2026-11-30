@@ -249,6 +249,9 @@
     "apps/controller/internal/jobsize/**": [
       "docs/features/scheduling/spec.md"
     ],
+    "apps/controller/internal/jobsvc/**": [
+      "docs/features/runners/spec.md"
+    ],
     "apps/controller/internal/lancache/**": [
       "docs/features/caches/spec.md"
     ],

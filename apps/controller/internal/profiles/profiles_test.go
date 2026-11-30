@@ -293,3 +293,19 @@ func TestOlderGeneration(t *testing.T) { // R5.80
 		t.Fatalf("got %v", got)
 	}
 }
+
+func TestProfileValidatesItsServices(t *testing.T) {
+	base := Profile{ID: "go", Kind: registry.KindStandard, BaseName: "ubuntu:24.04"}
+	ok := base
+	ok.Services = []Service{{Name: "postgres"}, {Name: "redis"}, {Name: "q", Image: "rabbitmq:3", Port: 5672, HostEnv: "Q_HOST"}}
+	if err := ok.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range [][]Service{{{Name: "redis"}, {Name: "redis"}}, {{Name: "q"}}, {{Name: "mysql", Image: "x:1"}}} {
+		p := base
+		p.Services = bad
+		if err := p.Validate(); !errors.Is(err, ErrBadProfile) {
+			t.Errorf("%v: err %v", bad, err)
+		}
+	}
+}
