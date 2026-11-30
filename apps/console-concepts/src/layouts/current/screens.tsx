@@ -306,9 +306,7 @@ function Machines(p: P) {
               {m.primary.label}
             </LinkButton>
           ) : (
-            <Button kind="primary" disabled>
-              {m.primary.label}
-            </Button>
+            <Text tone="muted">{m.primary.label}</Text>
           )
         }
       />
