@@ -109,6 +109,9 @@ function ChartsBody() {
               {actions}
             </>
           );
+        // The controller caps forecast_points at 300 and sends forecast_total (group C, pull request 550); an older one sends neither.
+        const forecastTotal =
+          (s as { forecast_total?: number }).forecast_total ?? s.forecast_points.length;
         const at = (day: string) => Date.parse(`${day}T00:00:00Z`);
         const inside = insideRange(
           s.forecast_points.map((p) => ({
@@ -180,7 +183,11 @@ function ChartsBody() {
                   <Text>
                     {s.forecast_points.length === 0
                       ? 'No finished job had a forecast yet.'
-                      : `${formatNumber(Math.round(inside * 100))}% of ${formatNumber(s.forecast_points.length)} finished jobs ran inside their forecast range. The aim is about 80%.`}
+                      : `${formatNumber(Math.round(inside * 100))}% of ${formatNumber(s.forecast_points.length)} finished jobs ran inside their forecast range. ${
+                          forecastTotal > s.forecast_points.length
+                            ? `This chart is a sample of ${formatNumber(forecastTotal)} finished jobs. `
+                            : ''
+                        }The aim is about 80%.`}
                   </Text>
                   <ForecastChart
                     label="Forecast against actual run time"

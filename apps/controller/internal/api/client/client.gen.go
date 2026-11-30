@@ -1358,6 +1358,24 @@ func (e ImageBuildState) Valid() bool {
 	}
 }
 
+// Defines values for ImageProfileKind.
+const (
+	ImageProfileKindCustom   ImageProfileKind = "custom"
+	ImageProfileKindStandard ImageProfileKind = "standard"
+)
+
+// Valid indicates whether the value is a known member of the ImageProfileKind enum.
+func (e ImageProfileKind) Valid() bool {
+	switch e {
+	case ImageProfileKindCustom:
+		return true
+	case ImageProfileKindStandard:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ImagePushState.
 const (
 	ImagePushStateFailed            ImagePushState = "failed"
@@ -6726,8 +6744,10 @@ type GuardrailStatusList struct {
 
 // Health defines model for Health.
 type Health struct {
-	Status  HealthStatus `json:"status"`
-	Version string       `json:"version"`
+	Status HealthStatus `json:"status"`
+
+	// Version The controller version. Present only for a signed-in caller and for a caller on the controller's own computer; the restart check of the updater reads it there.
+	Version *string `json:"version,omitempty"`
 }
 
 // HealthStatus defines model for Health.Status.
@@ -7050,6 +7070,36 @@ type ImageLayer struct {
 // ImageList defines model for ImageList.
 type ImageList struct {
 	Items []Image `json:"items"`
+}
+
+// ImageProfile defines model for ImageProfile.
+type ImageProfile struct {
+	Id   string           `json:"id"`
+	Kind ImageProfileKind `json:"kind"`
+
+	// Layers The layers the profile adds to the base image; empty on the base profile.
+	Layers []ImageProfileLayer `json:"layers"`
+
+	// Repositories Full names of the repositories that chose the profile.
+	Repositories []string `json:"repositories"`
+	Title        string   `json:"title"`
+}
+
+// ImageProfileKind defines model for ImageProfile.Kind.
+type ImageProfileKind string
+
+// ImageProfileLayer defines model for ImageProfileLayer.
+type ImageProfileLayer struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+
+	// Purpose One line, completes "Pick it when".
+	Purpose string `json:"purpose"`
+}
+
+// ImageProfileList defines model for ImageProfileList.
+type ImageProfileList struct {
+	Items []ImageProfile `json:"items"`
 }
 
 // ImagePushState defines model for ImagePushState.
@@ -7666,9 +7716,17 @@ type JobSizeUnits struct {
 
 // JobStats defines model for JobStats.
 type JobStats struct {
-	Days           []DayStat       `json:"days"`
+	Days []DayStat `json:"days"`
+
+	// ForecastPoints One point per finished job that had a forecast, newest last. At most 300: when more jobs had a forecast, the newest points are whole and each older day is one real job of that day, and forecast_sampled is true.
 	ForecastPoints []ForecastPoint `json:"forecast_points"`
-	Hours          []HourStat      `json:"hours"`
+
+	// ForecastSampled True when forecast_points holds fewer points than forecast_total.
+	ForecastSampled *bool `json:"forecast_sampled,omitempty"`
+
+	// ForecastTotal How many finished jobs of the range had a forecast, before the cap. Absent from an older controller.
+	ForecastTotal *int       `json:"forecast_total,omitempty"`
+	Hours         []HourStat `json:"hours"`
 }
 
 // JobStatsCounts defines model for JobStatsCounts.
@@ -9645,6 +9703,22 @@ type RepositoryPoolOffReason string
 // RepositoryVisibility defines model for Repository.Visibility.
 type RepositoryVisibility string
 
+// RepositoryImageProfile defines model for RepositoryImageProfile.
+type RepositoryImageProfile struct {
+	// Choices The profiles the repository can pick.
+	Choices []ImageProfile `json:"choices"`
+
+	// Chosen The profile id the owner picked; empty when none is picked.
+	Chosen  string       `json:"chosen"`
+	Profile ImageProfile `json:"profile"`
+}
+
+// RepositoryImageProfileUpdate defines model for RepositoryImageProfileUpdate.
+type RepositoryImageProfileUpdate struct {
+	// ProfileId A profile id, or empty to remove the choice.
+	ProfileId string `json:"profile_id"`
+}
+
 // RepositoryPage defines model for RepositoryPage.
 type RepositoryPage struct {
 	Items      []Repository `json:"items"`
@@ -10423,7 +10497,7 @@ type Settings struct {
 // SettingsInsightsUpdatePeriod ci-run-insights R5.44 (owner decisions D18, D19). How often insights are re-analysed. every_run (the default) analyses after each CI run; every_nth_run after every Nth run; hourly once an hour. The cost warning recommends a slower one.
 type SettingsInsightsUpdatePeriod string
 
-// SetupState defines model for SetupState.
+// SetupState Once setup is done, a signed-out caller gets `has_app`, `has_owner` and `setup_link_redeemed` only; `app` and `steps` come with a session.
 type SetupState struct {
 	App      *GitHubApp `json:"app,omitempty"`
 	HasApp   bool       `json:"has_app"`
@@ -10431,11 +10505,11 @@ type SetupState struct {
 
 	// SetupLinkRedeemed True when this browser holds a valid setup cookie.
 	SetupLinkRedeemed bool `json:"setup_link_redeemed"`
-	Steps             struct {
+	Steps             *struct {
 		ConnectGithub   SetupStateStepsConnectGithub   `json:"connect_github"`
 		FirstMachine    SetupStateStepsFirstMachine    `json:"first_machine"`
 		FirstRepository SetupStateStepsFirstRepository `json:"first_repository"`
-	} `json:"steps"`
+	} `json:"steps,omitempty"`
 }
 
 // SetupStateStepsConnectGithub defines model for SetupState.Steps.ConnectGithub.
@@ -10869,6 +10943,33 @@ type TimerSettingsProblem struct {
 
 // TimerSettingsProblemField defines model for TimerSettingsProblem.Field.
 type TimerSettingsProblemField string
+
+// TrayLink defines model for TrayLink.
+type TrayLink struct {
+	Account string `json:"account"`
+	Id      string `json:"id"`
+	Login   string `json:"login"`
+	UserId  int64  `json:"user_id"`
+}
+
+// TrayLinkList defines model for TrayLinkList.
+type TrayLinkList struct {
+	Items []TrayLink `json:"items"`
+}
+
+// TrayLinkPrompt defines model for TrayLinkPrompt.
+type TrayLinkPrompt struct {
+	// Account The OS account whose tray asked.
+	Account string `json:"account"`
+
+	// Login The console user it would be linked to.
+	Login string `json:"login"`
+}
+
+// TrayLinkTicket defines model for TrayLinkTicket.
+type TrayLinkTicket struct {
+	Ticket string `json:"ticket"`
+}
 
 // Trial defines model for Trial.
 type Trial struct {
@@ -11442,6 +11543,11 @@ type ListAuditEventsParams struct {
 	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// GetTrayLinkParams defines parameters for GetTrayLink.
+type GetTrayLinkParams struct {
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty"`
+}
+
 // RestoreBackupParams defines parameters for RestoreBackup.
 type RestoreBackupParams struct {
 	// Confirm The yes to a question card that named what goes (UX-62).
@@ -12009,6 +12115,12 @@ type SetAppWebhookJSONRequestBody = AppWebhookUpdate
 // ExchangeCliTokenJSONRequestBody defines body for ExchangeCliToken for application/json ContentType.
 type ExchangeCliTokenJSONRequestBody = ExchangeCliTokenRequest
 
+// ConfirmTrayLinkJSONRequestBody defines body for ConfirmTrayLink for application/json ContentType.
+type ConfirmTrayLinkJSONRequestBody = TrayLinkTicket
+
+// CancelTrayLinkJSONRequestBody defines body for CancelTrayLink for application/json ContentType.
+type CancelTrayLinkJSONRequestBody = TrayLinkTicket
+
 // PutCacheSettingsJSONRequestBody defines body for PutCacheSettings for application/json ContentType.
 type PutCacheSettingsJSONRequestBody = CacheHubSettings
 
@@ -12128,6 +12240,9 @@ type SetRepoDebugAccessJSONRequestBody = DebugRepoAccessInput
 
 // SetRepositoryExtraPackagesJSONRequestBody defines body for SetRepositoryExtraPackages for application/json ContentType.
 type SetRepositoryExtraPackagesJSONRequestBody = ExtraPackagesUpdate
+
+// SetRepositoryImageProfileJSONRequestBody defines body for SetRepositoryImageProfile for application/json ContentType.
+type SetRepositoryImageProfileJSONRequestBody = RepositoryImageProfileUpdate
 
 // UpdateRepositoryPolicyJSONRequestBody defines body for UpdateRepositoryPolicy for application/json ContentType.
 type UpdateRepositoryPolicyJSONRequestBody = RepositoryPolicyUpdate
@@ -12416,6 +12531,63 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/auth/logout (the `SignOut` operationId).
 	SignOut(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTrayLink What a tray link ticket would link
+	//
+	// tray R5.9. After a sign-in that started from the tray, the console asks the person to link the tray of a named OS account to their console user. Only the session that signed in with the ticket can read it.
+	//
+	// Corresponds with GET /api/v1/auth/tray-link (the `GetTrayLink` operationId).
+	GetTrayLink(ctx context.Context, params *GetTrayLinkParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmTrayLinkWithBody Link the tray of an OS account to the signed-in console user
+	//
+	// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+	ConfirmTrayLinkWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmTrayLink Link the tray of an OS account to the signed-in console user
+	//
+	// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+	ConfirmTrayLink(ctx context.Context, body ConfirmTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelTrayLinkWithBody Drop a tray link ticket without linking
+	//
+	// tray R5.9. The ticket is used up and nothing is linked.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+	CancelTrayLinkWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelTrayLink Drop a tray link ticket without linking
+	//
+	// tray R5.9. The ticket is used up and nothing is linked.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+	CancelTrayLink(ctx context.Context, body CancelTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTrayLinks The tray links of the signed-in user (an admin sees all)
+	//
+	// tray R5.9.
+	//
+	// Corresponds with GET /api/v1/auth/tray-links (the `ListTrayLinks` operationId).
+	ListTrayLinks(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveTrayLink Remove a tray link
+	//
+	// tray R5.9. The user it is linked to, or an admin.
+	//
+	// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
+	RemoveTrayLink(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListBackups Backups with date, size and check result
 	//
@@ -12829,6 +13001,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/v1/health-thresholds (the `PutHealthThresholds` operationId).
 	PutHealthThresholds(ctx context.Context, body PutHealthThresholdsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListImageProfiles The image profiles and the layers each one adds
+	//
+	// registry R5.77, runners R5.50 (CRSP457). The standard profiles first, then the custom ones. Each profile names the image layers it adds and the repositories that chose it.
+	//
+	// Corresponds with GET /api/v1/image-profiles (the `ListImageProfiles` operationId).
+	ListImageProfiles(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListImages Images per machine and OS, with layers and sizes
 	//
@@ -13976,6 +14155,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/v1/repositories/{repositoryId}/extra-packages (the `SetRepositoryExtraPackages` operationId).
 	SetRepositoryExtraPackages(ctx context.Context, repositoryId RepositoryId, body SetRepositoryExtraPackagesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetRepositoryImageProfile The image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `chosen` is the profile the owner picked, or empty when none is picked; `profile` is the one the repository gets, with the layers its image adds.
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/image-profile (the `GetRepositoryImageProfile` operationId).
+	GetRepositoryImageProfile(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetRepositoryImageProfileWithBody Pick the image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+	SetRepositoryImageProfileWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetRepositoryImageProfile Pick the image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+	SetRepositoryImageProfile(ctx context.Context, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateRepositoryPolicyWithBody Change a repository's policy
 	//
@@ -15134,6 +15338,133 @@ func (c *Client) SignOut(ctx context.Context, reqEditors ...RequestEditorFn) (*h
 	return c.Client.Do(req)
 }
 
+// GetTrayLink What a tray link ticket would link
+//
+// tray R5.9. After a sign-in that started from the tray, the console asks the person to link the tray of a named OS account to their console user. Only the session that signed in with the ticket can read it.
+//
+// Corresponds with GET /api/v1/auth/tray-link (the `GetTrayLink` operationId).
+func (c *Client) GetTrayLink(ctx context.Context, params *GetTrayLinkParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTrayLinkRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmTrayLinkWithBody Link the tray of an OS account to the signed-in console user
+//
+// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+func (c *Client) ConfirmTrayLinkWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmTrayLinkRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmTrayLink Link the tray of an OS account to the signed-in console user
+//
+// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+func (c *Client) ConfirmTrayLink(ctx context.Context, body ConfirmTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmTrayLinkRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelTrayLinkWithBody Drop a tray link ticket without linking
+//
+// tray R5.9. The ticket is used up and nothing is linked.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+func (c *Client) CancelTrayLinkWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelTrayLinkRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelTrayLink Drop a tray link ticket without linking
+//
+// tray R5.9. The ticket is used up and nothing is linked.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+func (c *Client) CancelTrayLink(ctx context.Context, body CancelTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelTrayLinkRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTrayLinks The tray links of the signed-in user (an admin sees all)
+//
+// tray R5.9.
+//
+// Corresponds with GET /api/v1/auth/tray-links (the `ListTrayLinks` operationId).
+func (c *Client) ListTrayLinks(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTrayLinksRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveTrayLink Remove a tray link
+//
+// tray R5.9. The user it is linked to, or an admin.
+//
+// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
+func (c *Client) RemoveTrayLink(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveTrayLinkRequest(c.Server, linkId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListBackups Backups with date, size and check result
 //
 // operations R5.24.
@@ -16087,6 +16418,23 @@ func (c *Client) PutHealthThresholdsWithBody(ctx context.Context, contentType st
 // Corresponds with PUT /api/v1/health-thresholds (the `PutHealthThresholds` operationId).
 func (c *Client) PutHealthThresholds(ctx context.Context, body PutHealthThresholdsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutHealthThresholdsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListImageProfiles The image profiles and the layers each one adds
+//
+// registry R5.77, runners R5.50 (CRSP457). The standard profiles first, then the custom ones. Each profile names the image layers it adds and the repositories that chose it.
+//
+// Corresponds with GET /api/v1/image-profiles (the `ListImageProfiles` operationId).
+func (c *Client) ListImageProfiles(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListImageProfilesRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -18734,6 +19082,61 @@ func (c *Client) SetRepositoryExtraPackages(ctx context.Context, repositoryId Re
 	return c.Client.Do(req)
 }
 
+// GetRepositoryImageProfile The image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `chosen` is the profile the owner picked, or empty when none is picked; `profile` is the one the repository gets, with the layers its image adds.
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/image-profile (the `GetRepositoryImageProfile` operationId).
+func (c *Client) GetRepositoryImageProfile(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRepositoryImageProfileRequest(c.Server, repositoryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetRepositoryImageProfileWithBody Pick the image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+func (c *Client) SetRepositoryImageProfileWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetRepositoryImageProfileRequestWithBody(c.Server, repositoryId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetRepositoryImageProfile Pick the image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+func (c *Client) SetRepositoryImageProfile(ctx context.Context, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetRepositoryImageProfileRequest(c.Server, repositoryId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // UpdateRepositoryPolicyWithBody Change a repository's policy
 //
 // github-integration R5.25 to R5.27, scheduling R5.4, R5.8 to R5.10. Turning fork jobs on needs `confirm_fork_risk`.
@@ -21248,6 +21651,201 @@ func NewSignOutRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetTrayLinkRequest constructs an http.Request for the GetTrayLink method
+func NewGetTrayLinkRequest(server string, params *GetTrayLinkParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/tray-link")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Ticket != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "ticket", *params.Ticket, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewConfirmTrayLinkRequest calls the generic ConfirmTrayLink builder with application/json body
+func NewConfirmTrayLinkRequest(server string, body ConfirmTrayLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewConfirmTrayLinkRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewConfirmTrayLinkRequestWithBody constructs an http.Request for the ConfirmTrayLink method, with any body, and a specified content type
+func NewConfirmTrayLinkRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/tray-link")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCancelTrayLinkRequest calls the generic CancelTrayLink builder with application/json body
+func NewCancelTrayLinkRequest(server string, body CancelTrayLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCancelTrayLinkRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCancelTrayLinkRequestWithBody constructs an http.Request for the CancelTrayLink method, with any body, and a specified content type
+func NewCancelTrayLinkRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/tray-link/cancel")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListTrayLinksRequest constructs an http.Request for the ListTrayLinks method
+func NewListTrayLinksRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/tray-links")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRemoveTrayLinkRequest constructs an http.Request for the RemoveTrayLink method
+func NewRemoveTrayLinkRequest(server string, linkId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "linkId", linkId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/tray-links/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListBackupsRequest constructs an http.Request for the ListBackups method
 func NewListBackupsRequest(server string) (*http.Request, error) {
 	var err error
@@ -23429,6 +24027,33 @@ func NewPutHealthThresholdsRequestWithBody(server string, contentType string, bo
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListImageProfilesRequest constructs an http.Request for the ListImageProfiles method
+func NewListImageProfilesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/image-profiles")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -28945,6 +29570,87 @@ func NewSetRepositoryExtraPackagesRequestWithBody(server string, repositoryId Re
 	return req, nil
 }
 
+// NewGetRepositoryImageProfileRequest constructs an http.Request for the GetRepositoryImageProfile method
+func NewGetRepositoryImageProfileRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/image-profile", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetRepositoryImageProfileRequest calls the generic SetRepositoryImageProfile builder with application/json body
+func NewSetRepositoryImageProfileRequest(server string, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetRepositoryImageProfileRequestWithBody(server, repositoryId, "application/json", bodyReader)
+}
+
+// NewSetRepositoryImageProfileRequestWithBody constructs an http.Request for the SetRepositoryImageProfile method, with any body, and a specified content type
+func NewSetRepositoryImageProfileRequestWithBody(server string, repositoryId RepositoryId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/image-profile", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewUpdateRepositoryPolicyRequest calls the generic UpdateRepositoryPolicy builder with application/json body
 func NewUpdateRepositoryPolicyRequest(server string, repositoryId RepositoryId, body UpdateRepositoryPolicyJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -32696,6 +33402,69 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/auth/logout (the `SignOut` operationId).
 	SignOutWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SignOutResponse, error)
 
+	// GetTrayLinkWithResponse What a tray link ticket would link
+	//
+	// tray R5.9. After a sign-in that started from the tray, the console asks the person to link the tray of a named OS account to their console user. Only the session that signed in with the ticket can read it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/auth/tray-link (the `GetTrayLink` operationId).
+	GetTrayLinkWithResponse(ctx context.Context, params *GetTrayLinkParams, reqEditors ...RequestEditorFn) (*GetTrayLinkResponse, error)
+
+	// ConfirmTrayLinkWithBodyWithResponse Link the tray of an OS account to the signed-in console user
+	//
+	// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+	ConfirmTrayLinkWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmTrayLinkResponse, error)
+
+	// ConfirmTrayLinkWithResponse Link the tray of an OS account to the signed-in console user
+	//
+	// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+	ConfirmTrayLinkWithResponse(ctx context.Context, body ConfirmTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmTrayLinkResponse, error)
+
+	// CancelTrayLinkWithBodyWithResponse Drop a tray link ticket without linking
+	//
+	// tray R5.9. The ticket is used up and nothing is linked.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+	CancelTrayLinkWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CancelTrayLinkResponse, error)
+
+	// CancelTrayLinkWithResponse Drop a tray link ticket without linking
+	//
+	// tray R5.9. The ticket is used up and nothing is linked.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+	CancelTrayLinkWithResponse(ctx context.Context, body CancelTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CancelTrayLinkResponse, error)
+
+	// ListTrayLinksWithResponse The tray links of the signed-in user (an admin sees all)
+	//
+	// tray R5.9.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/auth/tray-links (the `ListTrayLinks` operationId).
+	ListTrayLinksWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListTrayLinksResponse, error)
+
+	// RemoveTrayLinkWithResponse Remove a tray link
+	//
+	// tray R5.9. The user it is linked to, or an admin.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
+	RemoveTrayLinkWithResponse(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*RemoveTrayLinkResponse, error)
+
 	// ListBackupsWithResponse Backups with date, size and check result
 	//
 	// operations R5.24.
@@ -33180,6 +33949,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /api/v1/health-thresholds (the `PutHealthThresholds` operationId).
 	PutHealthThresholdsWithResponse(ctx context.Context, body PutHealthThresholdsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutHealthThresholdsResponse, error)
+
+	// ListImageProfilesWithResponse The image profiles and the layers each one adds
+	//
+	// registry R5.77, runners R5.50 (CRSP457). The standard profiles first, then the custom ones. Each profile names the image layers it adds and the repositories that chose it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/image-profiles (the `ListImageProfiles` operationId).
+	ListImageProfilesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListImageProfilesResponse, error)
 
 	// ListImagesWithResponse Images per machine and OS, with layers and sizes
 	//
@@ -34501,6 +35279,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /api/v1/repositories/{repositoryId}/extra-packages (the `SetRepositoryExtraPackages` operationId).
 	SetRepositoryExtraPackagesWithResponse(ctx context.Context, repositoryId RepositoryId, body SetRepositoryExtraPackagesJSONRequestBody, reqEditors ...RequestEditorFn) (*SetRepositoryExtraPackagesResponse, error)
+
+	// GetRepositoryImageProfileWithResponse The image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `chosen` is the profile the owner picked, or empty when none is picked; `profile` is the one the repository gets, with the layers its image adds.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/image-profile (the `GetRepositoryImageProfile` operationId).
+	GetRepositoryImageProfileWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryImageProfileResponse, error)
+
+	// SetRepositoryImageProfileWithBodyWithResponse Pick the image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+	SetRepositoryImageProfileWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetRepositoryImageProfileResponse, error)
+
+	// SetRepositoryImageProfileWithResponse Pick the image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+	SetRepositoryImageProfileWithResponse(ctx context.Context, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*SetRepositoryImageProfileResponse, error)
 
 	// UpdateRepositoryPolicyWithBodyWithResponse Change a repository's policy
 	//
@@ -36111,6 +36916,225 @@ func (r SignOutResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SignOutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetTrayLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TrayLinkPrompt
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetTrayLinkResponse) GetJSON200() *TrayLinkPrompt {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetTrayLinkResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetTrayLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTrayLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTrayLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetTrayLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ConfirmTrayLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ConfirmTrayLinkResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ConfirmTrayLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ConfirmTrayLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConfirmTrayLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ConfirmTrayLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CancelTrayLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CancelTrayLinkResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CancelTrayLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CancelTrayLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CancelTrayLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CancelTrayLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTrayLinksResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TrayLinkList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTrayLinksResponse) GetJSON200() *TrayLinkList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListTrayLinksResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTrayLinksResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTrayLinksResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTrayLinksResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTrayLinksResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemoveTrayLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RemoveTrayLinkResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RemoveTrayLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveTrayLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveTrayLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveTrayLinkResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -38372,6 +39396,54 @@ func (r PutHealthThresholdsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PutHealthThresholdsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListImageProfilesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ImageProfileList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListImageProfilesResponse) GetJSON200() *ImageProfileList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListImageProfilesResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListImageProfilesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListImageProfilesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListImageProfilesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListImageProfilesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -43991,6 +45063,102 @@ func (r SetRepositoryExtraPackagesResponse) ContentType() string {
 	return ""
 }
 
+type GetRepositoryImageProfileResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryImageProfile
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRepositoryImageProfileResponse) GetJSON200() *RepositoryImageProfile {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetRepositoryImageProfileResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRepositoryImageProfileResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRepositoryImageProfileResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRepositoryImageProfileResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRepositoryImageProfileResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetRepositoryImageProfileResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryImageProfile
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetRepositoryImageProfileResponse) GetJSON200() *RepositoryImageProfile {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetRepositoryImageProfileResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetRepositoryImageProfileResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetRepositoryImageProfileResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetRepositoryImageProfileResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetRepositoryImageProfileResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type UpdateRepositoryPolicyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -48180,6 +49348,111 @@ func (c *ClientWithResponses) SignOutWithResponse(ctx context.Context, reqEditor
 	return ParseSignOutResponse(rsp)
 }
 
+// GetTrayLinkWithResponse What a tray link ticket would link
+//
+// tray R5.9. After a sign-in that started from the tray, the console asks the person to link the tray of a named OS account to their console user. Only the session that signed in with the ticket can read it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/auth/tray-link (the `GetTrayLink` operationId).
+func (c *ClientWithResponses) GetTrayLinkWithResponse(ctx context.Context, params *GetTrayLinkParams, reqEditors ...RequestEditorFn) (*GetTrayLinkResponse, error) {
+	rsp, err := c.GetTrayLink(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTrayLinkResponse(rsp)
+}
+
+// ConfirmTrayLinkWithBodyWithResponse Link the tray of an OS account to the signed-in console user
+//
+// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+func (c *ClientWithResponses) ConfirmTrayLinkWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmTrayLinkResponse, error) {
+	rsp, err := c.ConfirmTrayLinkWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmTrayLinkResponse(rsp)
+}
+
+// ConfirmTrayLinkWithResponse Link the tray of an OS account to the signed-in console user
+//
+// tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/auth/tray-link (the `ConfirmTrayLink` operationId).
+func (c *ClientWithResponses) ConfirmTrayLinkWithResponse(ctx context.Context, body ConfirmTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmTrayLinkResponse, error) {
+	rsp, err := c.ConfirmTrayLink(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmTrayLinkResponse(rsp)
+}
+
+// CancelTrayLinkWithBodyWithResponse Drop a tray link ticket without linking
+//
+// tray R5.9. The ticket is used up and nothing is linked.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+func (c *ClientWithResponses) CancelTrayLinkWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CancelTrayLinkResponse, error) {
+	rsp, err := c.CancelTrayLinkWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelTrayLinkResponse(rsp)
+}
+
+// CancelTrayLinkWithResponse Drop a tray link ticket without linking
+//
+// tray R5.9. The ticket is used up and nothing is linked.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/auth/tray-link/cancel (the `CancelTrayLink` operationId).
+func (c *ClientWithResponses) CancelTrayLinkWithResponse(ctx context.Context, body CancelTrayLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CancelTrayLinkResponse, error) {
+	rsp, err := c.CancelTrayLink(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelTrayLinkResponse(rsp)
+}
+
+// ListTrayLinksWithResponse The tray links of the signed-in user (an admin sees all)
+//
+// tray R5.9.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/auth/tray-links (the `ListTrayLinks` operationId).
+func (c *ClientWithResponses) ListTrayLinksWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListTrayLinksResponse, error) {
+	rsp, err := c.ListTrayLinks(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTrayLinksResponse(rsp)
+}
+
+// RemoveTrayLinkWithResponse Remove a tray link
+//
+// tray R5.9. The user it is linked to, or an admin.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/auth/tray-links/{linkId} (the `RemoveTrayLink` operationId).
+func (c *ClientWithResponses) RemoveTrayLinkWithResponse(ctx context.Context, linkId string, reqEditors ...RequestEditorFn) (*RemoveTrayLinkResponse, error) {
+	rsp, err := c.RemoveTrayLink(ctx, linkId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveTrayLinkResponse(rsp)
+}
+
 // ListBackupsWithResponse Backups with date, size and check result
 //
 // operations R5.24.
@@ -48993,6 +50266,21 @@ func (c *ClientWithResponses) PutHealthThresholdsWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParsePutHealthThresholdsResponse(rsp)
+}
+
+// ListImageProfilesWithResponse The image profiles and the layers each one adds
+//
+// registry R5.77, runners R5.50 (CRSP457). The standard profiles first, then the custom ones. Each profile names the image layers it adds and the repositories that chose it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/image-profiles (the `ListImageProfiles` operationId).
+func (c *ClientWithResponses) ListImageProfilesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListImageProfilesResponse, error) {
+	rsp, err := c.ListImageProfiles(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListImageProfilesResponse(rsp)
 }
 
 // ListImagesWithResponse Images per machine and OS, with layers and sizes
@@ -51210,6 +52498,51 @@ func (c *ClientWithResponses) SetRepositoryExtraPackagesWithResponse(ctx context
 	return ParseSetRepositoryExtraPackagesResponse(rsp)
 }
 
+// GetRepositoryImageProfileWithResponse The image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `chosen` is the profile the owner picked, or empty when none is picked; `profile` is the one the repository gets, with the layers its image adds.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/image-profile (the `GetRepositoryImageProfile` operationId).
+func (c *ClientWithResponses) GetRepositoryImageProfileWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryImageProfileResponse, error) {
+	rsp, err := c.GetRepositoryImageProfile(ctx, repositoryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRepositoryImageProfileResponse(rsp)
+}
+
+// SetRepositoryImageProfileWithBodyWithResponse Pick the image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+func (c *ClientWithResponses) SetRepositoryImageProfileWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetRepositoryImageProfileResponse, error) {
+	rsp, err := c.SetRepositoryImageProfileWithBody(ctx, repositoryId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetRepositoryImageProfileResponse(rsp)
+}
+
+// SetRepositoryImageProfileWithResponse Pick the image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+func (c *ClientWithResponses) SetRepositoryImageProfileWithResponse(ctx context.Context, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*SetRepositoryImageProfileResponse, error) {
+	rsp, err := c.SetRepositoryImageProfile(ctx, repositoryId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetRepositoryImageProfileResponse(rsp)
+}
+
 // UpdateRepositoryPolicyWithBodyWithResponse Change a repository's policy
 //
 // github-integration R5.25 to R5.27, scheduling R5.4, R5.8 to R5.10. Turning fork jobs on needs `confirm_fork_risk`.
@@ -53277,6 +54610,159 @@ func ParseSignOutResponse(rsp *http.Response) (*SignOutResponse, error) {
 	return response, nil
 }
 
+// ParseGetTrayLinkResponse parses an HTTP response from a GetTrayLinkWithResponse call
+func ParseGetTrayLinkResponse(rsp *http.Response) (*GetTrayLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTrayLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TrayLinkPrompt
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseConfirmTrayLinkResponse parses an HTTP response from a ConfirmTrayLinkWithResponse call
+func ParseConfirmTrayLinkResponse(rsp *http.Response) (*ConfirmTrayLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConfirmTrayLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCancelTrayLinkResponse parses an HTTP response from a CancelTrayLinkWithResponse call
+func ParseCancelTrayLinkResponse(rsp *http.Response) (*CancelTrayLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CancelTrayLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTrayLinksResponse parses an HTTP response from a ListTrayLinksWithResponse call
+func ParseListTrayLinksResponse(rsp *http.Response) (*ListTrayLinksResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTrayLinksResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TrayLinkList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveTrayLinkResponse parses an HTTP response from a RemoveTrayLinkWithResponse call
+func ParseRemoveTrayLinkResponse(rsp *http.Response) (*RemoveTrayLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveTrayLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListBackupsResponse parses an HTTP response from a ListBackupsWithResponse call
 func ParseListBackupsResponse(rsp *http.Response) (*ListBackupsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -54877,6 +56363,39 @@ func ParsePutHealthThresholdsResponse(rsp *http.Response) (*PutHealthThresholdsR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest HealthThresholds
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListImageProfilesResponse parses an HTTP response from a ListImageProfilesWithResponse call
+func ParseListImageProfilesResponse(rsp *http.Response) (*ListImageProfilesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListImageProfilesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ImageProfileList
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -58754,6 +60273,72 @@ func ParseSetRepositoryExtraPackagesResponse(rsp *http.Response) (*SetRepository
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest ExtraPackages
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetRepositoryImageProfileResponse parses an HTTP response from a GetRepositoryImageProfileWithResponse call
+func ParseGetRepositoryImageProfileResponse(rsp *http.Response) (*GetRepositoryImageProfileResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRepositoryImageProfileResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryImageProfile
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetRepositoryImageProfileResponse parses an HTTP response from a SetRepositoryImageProfileWithResponse call
+func ParseSetRepositoryImageProfileResponse(rsp *http.Response) (*SetRepositoryImageProfileResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetRepositoryImageProfileResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryImageProfile
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

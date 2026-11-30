@@ -28,5 +28,5 @@ func PeerOf(c net.Conn) (Caller, error) {
 	if serr != nil {
 		return Caller{}, serr
 	}
-	return Caller{OSUser: strconv.FormatUint(uint64(cred.Uid), 10)}, nil
+	return Caller{OSUser: strconv.FormatUint(uint64(cred.Uid), 10), Local: true}, nil
 }

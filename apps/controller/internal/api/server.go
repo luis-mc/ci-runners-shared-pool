@@ -8,16 +8,21 @@ package api
 
 import (
 	"context"
-	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
 	"log/slog"
+	"net"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backup"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/envsets"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/events"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/ownaddr"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/profiles"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/regcreds"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler/slots"
@@ -32,8 +37,12 @@ type Pinger interface {
 // Options are the dependencies of the API.
 type Options struct {
 	Version string
-	DB      Pinger
-	Logger  *slog.Logger
+	// Own is the list of the controller's own addresses. The CSRF origin check
+	// and the sign-in handoff use it (github-integration R5.8, web-console
+	// R5.1); nil (a test server) makes the origin check use the request's own Host.
+	Own    *ownaddr.Set
+	DB     Pinger
+	Logger *slog.Logger
 	// Runners serves the runner operations; nil answers 501 (runners R5.1 to R5.7).
 	Runners RunnersService
 
@@ -62,6 +71,8 @@ type Options struct {
 	// GitHub is the GitHub integration area (setup, sign-in, users,
 	// repositories). Nil leaves its operations without a backend.
 	GitHub *GitHubArea
+	// Profiles keeps the image profiles and each repository's choice (registry R5.77); nil answers 501.
+	Profiles profiles.Store
 	// Machines serves the machines routes; nil answers 501 (machines area).
 	Machines MachinesService
 	// Deps serves the dependency setup routes (handlers_dependencies.go, CRSP248). Nil answers 501.
@@ -174,7 +185,9 @@ func Register(mux *http.ServeMux, opts Options) {
 	}
 	// One middleware checks every operation: who signed in, the role of its
 	// x-auth, the Origin and the CSRF token of a change (R6.2, R6.5).
-	strictMW := []gen.StrictMiddlewareFunc{newAuthz(authn, opts.GitHub != nil, opts.Logger).middleware()}
+	gate := newAuthz(authn, opts.GitHub != nil, opts.Logger)
+	gate.own = opts.Own
+	strictMW := []gen.StrictMiddlewareFunc{gate.middleware()}
 	strict := gen.NewStrictHandlerWithOptions(&server{opts: opts, authn: authn}, strictMW, gen.StrictHTTPServerOptions{
 		RequestErrorHandlerFunc: func(w http.ResponseWriter, _ *http.Request, err error) {
 			opts.Logger.Debug("bad request", "err", err)
@@ -195,7 +208,13 @@ func (s *server) GetHealth(ctx context.Context, _ gen.GetHealthRequestObject) (g
 		s.opts.Logger.Error("health: database down", "err", err)
 		return gen.GetHealth503JSONResponse{Error: gen.ErrorBody{Code: CodeUnavailable, Message: "database is not available"}}, nil
 	}
-	return gen.GetHealth200JSONResponse{Status: gen.HealthStatusOk, Version: s.opts.Version}, nil
+	out := gen.GetHealth200JSONResponse{Status: gen.HealthStatusOk}
+	// The version goes to a signed-in caller and to a caller on this computer
+	// (the updater confirms the restarted build by it), not to the network.
+	if v := s.opts.Version; v != "" && (signedIn(ctx) || fromThisComputer(requestFrom(ctx))) {
+		out.Version = &v
+	}
+	return out, nil
 }
 
 // Recover turns a panic in any handler into a 500 with the error envelope.
@@ -212,4 +231,18 @@ func Recover(logger *slog.Logger, next http.Handler) http.Handler {
 		}()
 		next.ServeHTTP(w, r)
 	})
+}
+
+// fromThisComputer is true for a request that came in on a loopback address and
+// names a loopback host, the way the update helper calls.
+func fromThisComputer(r *http.Request) bool {
+	if r == nil {
+		return false
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		host = r.RemoteAddr
+	}
+	ip := net.ParseIP(strings.Trim(host, "[]"))
+	return ip != nil && ip.IsLoopback() && auth.IsLoopbackHost(r.Host)
 }

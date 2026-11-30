@@ -410,6 +410,33 @@ func (m *MemStore) UpsertTrayBinding(_ context.Context, b TrayBinding) error {
 	return nil
 }
 
+func (m *MemStore) ListTrayBindings(_ context.Context) ([]TrayBinding, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := make([]TrayBinding, 0, len(m.bindings))
+	for _, b := range m.bindings {
+		out = append(out, b)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].MachineID != out[j].MachineID {
+			return out[i].MachineID < out[j].MachineID
+		}
+		return out[i].OSUserID < out[j].OSUserID
+	})
+	return out, nil
+}
+
+func (m *MemStore) DeleteTrayBinding(_ context.Context, machineID, osUser string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	k := [2]string{machineID, osUser}
+	if _, ok := m.bindings[k]; !ok {
+		return ErrNotFound
+	}
+	delete(m.bindings, k)
+	return nil
+}
+
 func (m *MemStore) Audit(_ context.Context, e AuditEvent) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
