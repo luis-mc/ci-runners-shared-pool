@@ -26,13 +26,7 @@ import {
   Tabs,
   TextField,
   TimePicker,
-  applyGraphs,
-  applyTextSize,
-  savedGraphs,
-  savedTextSize,
   TEXT_SIZE_STEPS,
-  applyThemeChoice,
-  savedThemeChoice,
   formatDateTime,
   formatSize,
   type Column,
@@ -43,7 +37,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
-import { applyTheme, modeOf } from '../../shell/ThemeApplier';
+import { saveLook, useLook } from '../../shell/lookPreferences';
 import { later } from '../lazy';
 import { TabForm, TabSaveContext, useTabPart } from './TabForm';
 import { SECTIONS, settingsPath, tabSaves } from './sections';
@@ -461,92 +455,59 @@ export function UsersSettings() {
 
 export function AppearanceSettings() {
   const client = useClient();
-  const { result, reload } = useLoad(
-    () => unwrap(client.GET('/api/v1/me/preferences')),
-    [],
-  );
-  const [themeChoice, setThemeChoice] = useState(savedThemeChoice);
-  const [graphs, setGraphs] = useState(savedGraphs);
-  const [textSize, setTextSize] = useState(savedTextSize);
-  const save = useCommand(async (theme: Schemas['Theme']) => {
-    const p = await unwrap(
-      client.PUT('/api/v1/me/preferences', { body: { mode: theme } }),
-    );
-    applyTheme(modeOf(p));
-    reload();
-  });
+  const look = useLook();
   return (
     <Section title="Appearance">
-      <Load result={result} what="your appearance" reload={reload}>
-        {(p) => (
-          <Stack>
-            <ChoiceField
-              label="Theme"
-              help="The colours of the console. The choice is saved at once."
-              value={themeChoice}
-              onChange={(v) => {
-                setThemeChoice(v);
-                applyThemeChoice(v);
-              }}
-              choices={THEME_CHOICES.map((t) => ({
-                value: t.id,
-                label: t.name,
-                preview: t.id,
-              }))}
-            />
-            {/* CRSP412 (CORE-7, component 43): the three short choice lists share one row on a wide screen
-                instead of a long column of one radio per row. */}
-            <FieldGrid>
-              <ChoiceField
-                label="Graphs"
-                help="How charts are drawn in every theme; bars keep their blocks. The choice is saved at once."
-                value={graphs}
-                onChange={(v) => {
-                  const style = v === 'dotted' ? 'dotted' : 'blocks';
-                  setGraphs(style);
-                  applyGraphs(style);
-                }}
-                choices={[
-                  { value: 'blocks', label: 'Blocks' },
-                  { value: 'dotted', label: 'Dots' },
-                ]}
-              />
-              <ChoiceField
-                label="Text size"
-                help="How big the text is, in percent of the standard size. The choice is saved at once."
-                value={String(textSize)}
-                onChange={(v) => {
-                  setTextSize(Number(v));
-                  applyTextSize(Number(v));
-                }}
-                choices={TEXT_SIZE_STEPS.map((n) => ({
-                  value: String(n),
-                  label: `${n}%`,
-                }))}
-              />
-              <ChoiceField
-                label="Mode"
-                help="System follows your device. The choice is saved at once."
-                value={modeOf(p)}
-                onChange={(v) => void save.run(v as Schemas['Theme'])}
-                choices={[
-                  { value: 'system', label: 'System' },
-                  { value: 'dark', label: 'Dark' },
-                  { value: 'light', label: 'Light' },
-                ]}
-              />
-            </FieldGrid>
-            {save.busy ? (
-              <Message tone="note" dismissible={false}>
-                Saving the mode.
-              </Message>
-            ) : null}
-            {save.error ? (
-              <Message tone="problem">Could not save the mode. {save.error}</Message>
-            ) : null}
-          </Stack>
-        )}
-      </Load>
+      <Stack>
+        <ChoiceField
+          label="Theme"
+          help="The colours of the console. The choice is saved at once."
+          value={look.themeId}
+          onChange={(v) => void saveLook(client, { theme: v })}
+          choices={THEME_CHOICES.map((t) => ({
+            value: t.id,
+            label: t.name,
+            preview: t.id,
+          }))}
+        />
+        {/* CRSP412 (CORE-7, component 43): the three short choice lists share one row on a wide screen
+            instead of a long column of one radio per row. */}
+        <FieldGrid>
+          <ChoiceField
+            label="Graphs"
+            help="How charts are drawn in every theme; bars keep their blocks. The choice is saved at once."
+            value={look.graphs}
+            onChange={(v) =>
+              void saveLook(client, { graphs: v === 'dots' ? 'dots' : 'blocks' })
+            }
+            choices={[
+              { value: 'blocks', label: 'Blocks' },
+              { value: 'dots', label: 'Dots' },
+            ]}
+          />
+          <ChoiceField
+            label="Text size"
+            help="How big the text is, in percent of the standard size. The choice is saved at once."
+            value={String(look.textSize)}
+            onChange={(v) => void saveLook(client, { textSize: Number(v) })}
+            choices={TEXT_SIZE_STEPS.map((n) => ({
+              value: String(n),
+              label: `${n}%`,
+            }))}
+          />
+          <ChoiceField
+            label="Mode"
+            help="System follows your device. The choice is saved at once."
+            value={look.mode}
+            onChange={(v) => void saveLook(client, { mode: v as Schemas['Theme'] })}
+            choices={[
+              { value: 'system', label: 'System' },
+              { value: 'dark', label: 'Dark' },
+              { value: 'light', label: 'Light' },
+            ]}
+          />
+        </FieldGrid>
+      </Stack>
     </Section>
   );
 }

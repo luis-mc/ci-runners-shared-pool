@@ -86,6 +86,10 @@
 }
 
 /* Text size (CRSP399): the Settings choice moves the one root factor; 100% is the base 0.85. */
+:root[data-text-size='70'] {
+  --ds-type-scale: 0.595;
+}
+
 :root[data-text-size='80'] {
   --ds-type-scale: 0.68;
 }

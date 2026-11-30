@@ -28,7 +28,7 @@ export const PALETTE_STORAGE = 'crsp.theme-palette';
 export const GRAPHS_STORAGE = 'crsp.theme-graphs';
 /** The text size choice (CRSP399): a percent of the base type scale, kept in this browser. 100 is the base (`--ds-type-scale`). */
 export const TEXT_SIZE_STORAGE = 'crsp.text-size';
-export const TEXT_SIZE_STEPS = [80, 90, 100, 110, 120, 130] as const;
+export const TEXT_SIZE_STEPS = [70, 80, 90, 100, 110, 120, 130] as const;
 export const TEXT_SIZE_DEFAULT = 100;
 
 /** The theme of a new install, and of a page where none is set: Terminal Dracula, dark (owner decision 29 Nov 2026, CRSP430; was Phosphor, LOOK D11). */

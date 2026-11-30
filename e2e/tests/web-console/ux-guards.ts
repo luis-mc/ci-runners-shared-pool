@@ -227,7 +227,13 @@ export async function openRoute(
   const mode = opts.mode ?? 'dark';
   const state = opts.state ?? 'data';
   const mock = insightsApi(jobsAndDoctor(signedIn()));
-  mock.on('GET', '/api/v1/me/preferences', { theme: mode });
+  mock.on('GET', '/api/v1/me/preferences', {
+    layout: 'current',
+    theme: 'default',
+    mode,
+    textSize: 100,
+    graphs: 'blocks',
+  });
   if (state === 'stress') stressData(mock);
   if (route.signedOut)
     mock.on('GET', '/api/v1/me', failure(401, 'unauthenticated', 'Sign in.'));
