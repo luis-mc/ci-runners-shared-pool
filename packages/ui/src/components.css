@@ -6186,4 +6186,133 @@ a.ds-stat:focus-visible {
     display: grid;
     padding-inline: var(--ds-space-5) 0;
   }
+/* CRSP474: wizard steps variants, progress list and picture (component 4), the text form of the slot timeline
+   (component 77) and the inline command palette (component 38). Tokens only; no colour or size of its own. */
+.ds-wizard[data-steps-variant='list'] .ds-steps,
+.ds-wizard[data-steps-variant='rail'] .ds-steps {
+  display: grid;
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  align-content: start;
+}
+.ds-wizard[data-steps-variant='list'] .ds-steps__button,
+.ds-wizard[data-steps-variant='rail'] .ds-steps__button {
+  inline-size: 100%;
+  text-align: start;
+  border-block-end-width: 0;
+  border-inline-start: var(--ds-border-medium) solid var(--ds-color-divider);
+}
+.ds-wizard[data-steps-variant='list']
+  .ds-steps__item[data-standing='now']
+  .ds-steps__button,
+.ds-wizard[data-steps-variant='rail']
+  .ds-steps__item[data-standing='now']
+  .ds-steps__button {
+  border-inline-start-color: var(--ds-color-primary);
+}
+.ds-wizard[data-steps-variant='list']
+  .ds-steps__item[data-standing='now']
+  .ds-steps__button[data-failed],
+.ds-wizard[data-steps-variant='rail']
+  .ds-steps__item[data-standing='now']
+  .ds-steps__button[data-failed] {
+  border-inline-start-color: var(--ds-color-problem, currentColor);
+}
+/* The rail sits beside the work from a tablet up; on a phone it is the list above it. */
+@media (min-width: 601px) {
+  .ds-wizard[data-steps-variant='rail'] {
+    grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+    column-gap: var(--ds-space-6);
+  }
+  .ds-wizard[data-steps-variant='rail'] > .ds-steps {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .ds-wizard[data-steps-variant='rail'] > :not(.ds-steps) {
+    grid-column: 2;
+  }
+}
+.ds-wizard__progress {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-wizard__progress-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+.ds-wizard__progress-row[data-status='active'] {
+  font-weight: var(--ds-weight-bold);
+}
+.ds-wizard__progress-row[data-status='later'],
+.ds-wizard__progress-word {
+  color: var(--ds-color-text-muted);
+}
+.ds-wizard__progress-row[data-status='failed'] .ds-wizard__progress-glyph {
+  color: var(--ds-color-problem, currentColor);
+}
+.ds-wizard__picture {
+  display: grid;
+  justify-items: center;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+.ds-timeline__text-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+.ds-timeline__text {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+.ds-timeline__text-row {
+  display: grid;
+  grid-template-columns: minmax(4rem, 8rem) minmax(0, 1fr);
+  gap: var(--ds-space-2);
+  align-items: baseline;
+}
+.ds-timeline__cells {
+  display: flex;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-family: var(--ds-font-mono, monospace);
+  line-height: 1;
+}
+.ds-timeline__cell {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  text-align: center;
+  color: var(--ds-color-text-muted);
+}
+.ds-timeline__cell[data-state] {
+  color: var(--ds-color-text);
+}
+.ds-timeline__cell[data-now] {
+  font-weight: var(--ds-weight-bold);
+  text-decoration: underline;
+}
+.ds-palette {
+  position: relative;
+  display: grid;
+  gap: var(--ds-space-1);
+  min-inline-size: 0;
+}
+.ds-palette[data-placement='inline'] > .ds-results {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  z-index: 1;
+  background: var(--ds-color-surface, Canvas);
+  border: var(--ds-border-thin, 1px) solid var(--ds-color-divider);
 }

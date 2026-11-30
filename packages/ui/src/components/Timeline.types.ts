@@ -59,4 +59,9 @@ export interface TimelineProps {
   /** Rows shorter and without the legend, for the why-waiting inspector. */
   compact?: boolean | undefined;
   emptyText: string;
+  /** `chart` (default): bars over a time axis. `text`: one line of cells per slot for narrow and text layouts; the
+   * cells are blocks (■ □) or dots (● ○) and follow the Graphs choice. The text table under the chart stays. */
+  form?: 'chart' | 'text' | undefined;
+  /** The cells of one line of the `text` form (4 to 96, default 48): the time from `fromMs` to `toMs` is cut into them. */
+  cells?: number | undefined;
 }

@@ -74,3 +74,5 @@ export * from './components/PoolTree';
 export * from './components/NeedsYou';
 export * from './components/CommandEcho';
 export * from './components/SlotRow';
+/* CRSP474 */
+export * from './components/CommandPalette';
