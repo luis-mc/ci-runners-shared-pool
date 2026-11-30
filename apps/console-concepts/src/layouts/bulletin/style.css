@@ -49,9 +49,24 @@
   --c05-on-red: oklch(from var(--c05-n-red) clamp(0, (0.58 - l) * 1000, 1) 0 0);
   --c05-on-grey: oklch(from var(--c05-b-grey) clamp(0, (0.58 - l) * 1000, 1) 0 0);
   /* Pale ink on the blue bar, and the shadow of a box. */
-  --c05-bar-1: color-mix(in srgb, var(--t-on-accent) 72%, var(--t-accent));
-  --c05-bar-2: color-mix(in srgb, var(--t-on-accent) 80%, var(--t-accent));
-  --c05-bar-3: color-mix(in srgb, var(--t-on-accent) 55%, var(--t-accent));
+  --c05-bar-1: hsl(from var(--t-accent) h s clamp(14, calc((50 - l) * 1000 + 14), 86));
+  --c05-bar-2: hsl(from var(--t-accent) h s clamp(12, calc((50 - l) * 1000 + 12), 88.2));
+  --c05-bar-3: hsl(
+    from var(--t-accent) h calc(s * 0.6) clamp(25, calc((50 - l) * 1000 + 25), 72.5)
+  );
+  --c05-bar-4: hsl(from var(--t-accent) h s clamp(10, calc((50 - l) * 1000 + 10), 91.6));
+  --c05-hot-bar: hsl(
+    from var(--t-accent) calc(h + 180) s
+      calc(
+        clamp(8, calc((50 - l) * 1000 + 8), 92) *
+          (
+            1 - clamp(0, calc(1 - abs(h - 240) / 30), 1) *
+              clamp(0, calc((34 - l) * 1000), 1)
+          ) +
+          66.667 * clamp(0, calc(1 - abs(h - 240) / 30), 1) *
+          clamp(0, calc((34 - l) * 1000), 1)
+      )
+  );
   --c05-shadow: color-mix(in srgb, var(--t-bg-0) 50%, var(--c05-k));
   --c05-mono: var(--cn-mono);
   background: var(--c05-page);
@@ -269,7 +284,7 @@
 }
 
 .c05-menu__item > span[aria-hidden='true']:first-child {
-  color: var(--c05-hot);
+  color: var(--c05-hot-bar);
 }
 
 .c05-menu a.c05-menu__item:hover {
@@ -794,7 +809,7 @@
 .c05-btn[aria-pressed='true']::before,
 .c05-btn[aria-current='true']::before {
   content: '■';
-  color: var(--c05-hot);
+  color: var(--c05-hot-bar);
 }
 
 .c05-btn:disabled,
@@ -1146,7 +1161,7 @@
 
 .c05-steps li[data-state='now'] small,
 .c05-steps li[data-state='now'] .c05-dim {
-  color: var(--c05-bar-2);
+  color: var(--c05-bar-4);
 }
 
 .c05-steps li[data-state='later'] {
@@ -1164,7 +1179,7 @@
 
 .c05-steps li[data-state='now'] .c05-steps__no,
 .c05-steps li[data-state='now'] .c05-steps__mark {
-  color: var(--c05-hot);
+  color: var(--c05-hot-bar);
 }
 
 .c05-progress {
@@ -1261,7 +1276,7 @@
 .c05-chart__track {
   position: relative;
   display: block;
-  height: 28px;
+  height: calc(28px * var(--lanes, 1));
   background: repeating-linear-gradient(
     90deg,
     var(--c05-raise) 0 8px,
@@ -1282,8 +1297,8 @@
 
 .c05-span {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
+  top: calc(var(--lane, 0) * 28px + 2px);
+  height: 24px;
   left: var(--from);
   width: var(--len);
   display: block;
@@ -1383,7 +1398,7 @@
 
 .c05-keys kbd {
   padding: 4px 6px 4px 10px;
-  color: var(--c05-hot);
+  color: var(--c05-hot-bar);
   font-weight: 700;
 }
 
@@ -1670,4 +1685,257 @@
 
 .c05 .c05-menu__item[aria-disabled='true'] > span[aria-hidden='true']:first-child {
   color: var(--c05-dim);
+}
+
+/* ------------------------------------------------------------------------------------------ shared parts */
+
+.c05-part {
+  padding: 26px 18px 18px;
+}
+
+.c05-part .sb-title,
+.c05-part .pt-map__title {
+  color: var(--c05-tone);
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.c05-part .pt-map__title > span[aria-hidden] {
+  color: var(--c05-tone);
+}
+
+.c05-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------------------------------ settings > UX */
+
+.c05-uxfield {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 22px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.c05-uxfield > legend {
+  padding: 0;
+  font-weight: 700;
+  color: var(--c05-yellow);
+}
+
+.c05-uxlayouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c05-uxcard {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  align-content: start;
+  justify-items: start;
+  padding: 10px 12px 12px;
+  background: var(--c05-surface);
+  color: var(--c05-text);
+  border: 2px solid var(--c05-rule);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.c05-uxcard:hover {
+  border-color: var(--c05-hot);
+}
+
+.c05-uxcard[aria-pressed='true'] {
+  background: var(--c05-bar);
+  color: var(--c05-on-bar);
+  border: 3px double var(--c05-hot);
+  box-shadow: 4px 4px 0 var(--c05-shadow);
+}
+
+.c05-uxcard[aria-pressed='true'] .c05-dim {
+  color: var(--c05-bar-2);
+}
+
+.c05-uxcard__name {
+  font-weight: 700;
+}
+
+.c05-pv {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  background: var(--c05-page);
+  border: 1px solid var(--c05-line);
+  font-size: 11px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.c05-pv__bar {
+  color: var(--c05-bar-1);
+  background: var(--c05-bar);
+}
+
+.c05-pv__menu {
+  display: flex;
+  gap: 4px;
+}
+
+.c05-pv__menu i {
+  font-style: normal;
+  color: var(--c05-bar);
+  background: var(--c05-hot);
+}
+
+.c05-pv__tiles {
+  display: flex;
+  gap: 4px;
+}
+
+.c05-pv__tiles i {
+  font-style: normal;
+  color: var(--c05-dim);
+}
+
+.c05-pv__tiles i[data-tone='ok'] {
+  color: var(--c05-green);
+}
+
+.c05-pv__tiles i[data-tone='waiting'] {
+  color: var(--c05-yellow);
+}
+
+.c05-pv__tiles i[data-tone='problem'] {
+  color: var(--c05-red);
+}
+
+.c05-pv__rows {
+  color: var(--c05-line);
+}
+
+.c05-uxthemes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c05-uxtheme {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 2px solid var(--c05-rule);
+  cursor: pointer;
+}
+
+.c05-uxtheme:has(input:checked) {
+  border: 3px double var(--c05-hot);
+  background: var(--c05-raise);
+}
+
+.c05-uxtheme__name {
+  font-weight: 700;
+}
+
+.c05-uxtheme .c05-sw {
+  grid-column: 1 / -1;
+}
+
+.c05-sw {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 3px 6px;
+  border: 1px solid var(--c05-rule);
+}
+
+.c05-sw__chips {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.c05-sw__chips i {
+  width: 14px;
+  height: 14px;
+}
+
+.c05-sw__chips i:nth-child(1) {
+  background: var(--sw-0);
+  outline: 1px solid var(--c05-line);
+}
+.c05-sw__chips i:nth-child(2) {
+  background: var(--sw-1);
+  outline: 1px solid var(--c05-line);
+}
+.c05-sw__chips i:nth-child(3) {
+  background: var(--sw-2);
+}
+.c05-sw__chips i:nth-child(4) {
+  background: var(--sw-3);
+}
+.c05-sw__chips i:nth-child(5) {
+  background: var(--sw-4);
+}
+.c05-sw__chips i:nth-child(6) {
+  background: var(--sw-5);
+}
+
+.c05-uxopt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.c05-uxfield > p {
+  flex-basis: 100%;
+}
+
+.c05-uxrow {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+/* Phone: links in tables and the breadcrumb, and fold summaries, are at least 40 px high. */
+@media (max-width: 480px) {
+  .c05 td a,
+  .c05 th a,
+  .c05-trail a,
+  .c05-part a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .c05 summary {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+  }
 }
