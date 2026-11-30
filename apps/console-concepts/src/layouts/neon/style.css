@@ -1124,9 +1124,10 @@
 }
 .nn-tile__value strong {
   display: inline-block;
-  font-size: clamp(36px, 4.5vw, 56px);
+  font-size: clamp(32px, 3.4vw, 44px);
   line-height: 1;
   font-weight: 800;
+  white-space: nowrap;
   letter-spacing: -0.02em;
   background: linear-gradient(120deg, var(--r), var(--t-text));
   -webkit-background-clip: text;
