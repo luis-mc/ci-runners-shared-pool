@@ -50,7 +50,13 @@
 .sheet input,
 .sheet a {
   font: inherit;
+}
+.sheet input,
+.sheet a {
   color: inherit;
+}
+:where(.sheet) button {
+  color: var(--t-text);
 }
 .sheet a {
   text-decoration: none;
@@ -755,7 +761,7 @@
   min-height: var(--sh-row);
   margin: -4px 0;
   padding: 0 12px;
-  background: transparent;
+  background: var(--t-bg-0);
   border: 1px solid var(--t-border);
   font-weight: 600;
   cursor: pointer;
@@ -776,6 +782,7 @@
   padding: 0 8px;
 }
 .sh-opt {
+  background: transparent;
   border-color: transparent;
   justify-content: flex-start;
   text-align: left;
@@ -853,7 +860,7 @@
 }
 .sheet[data-phone='true'] .sh-lab input,
 .sheet[data-phone='true'] .sh-input {
-  min-height: 36px;
+  min-height: 40px;
 }
 .sh-input {
   text-align: right;
@@ -1065,4 +1072,44 @@
 .sh-unit {
   font-size: 13px;
   font-weight: 600;
+}
+
+/* touch: every pressable thing is 40 px or more */
+@media (max-width: 1023px) {
+  .sheet .sh-hlink,
+  .sheet .sh-hbtn,
+  .sheet .sh-bar__more,
+  .sheet .sh-bar .sh-btn--sm,
+  .sheet .sh-gut__fold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+  }
+  .sheet .sh-cell a,
+  .sheet .sh-cell .sh-inert {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .sheet .sh-cell .sh-link,
+  .sheet .sh-cell .sh-btn,
+  .sheet .sh-cell .sh-opt {
+    min-height: 40px;
+  }
+  .sheet .sh-gut__fold {
+    min-width: 28px;
+    height: 40px;
+  }
+  .sheet .sh-header[data-phone='true'] .sh-header__row {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .sheet .sh-lab input,
+  .sheet .sh-input,
+  .sheet .sh-bandbtn {
+    min-height: 40px;
+  }
 }
