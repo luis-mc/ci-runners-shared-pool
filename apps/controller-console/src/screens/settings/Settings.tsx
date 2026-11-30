@@ -1,4 +1,4 @@
-// Settings (web-console 4.9, R5.27, R5.28): Users and roles, Appearance, Retention, Backups. Settings hold
+// Settings (web-console 4.9, R5.27, R5.28): Users and roles, Look, Retention, Backups. Settings hold
 // configuration only (UX-52). Each sub-page is a form that ends with Cancel and Save (UX-24), or a switch or
 // one-choice list saved at once (UX-22).
 import {
@@ -22,17 +22,12 @@ import {
   Stack,
   Status,
   Table,
-  THEME_CHOICES,
+  LAYOUTS,
+  LookSettings,
+  type LookChange,
   Tabs,
   TextField,
   TimePicker,
-  applyGraphs,
-  applyTextSize,
-  savedGraphs,
-  savedTextSize,
-  TEXT_SIZE_STEPS,
-  applyThemeChoice,
-  savedThemeChoice,
   formatDateTime,
   formatSize,
   type Column,
@@ -43,7 +38,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
-import { applyTheme } from '../../shell/ThemeApplier';
+import { saveLook, useLook } from '../../shell/lookPreferences';
 import { later } from '../lazy';
 import { TabForm, TabSaveContext, useTabPart } from './TabForm';
 import { SECTIONS, settingsPath, tabSaves } from './sections';
@@ -71,7 +66,7 @@ type User = Schemas['User'];
 const TABS = [
   { id: 'access', label: 'Access' },
   { id: 'repositories', label: 'Repositories' },
-  { id: 'themes', label: 'Themes' },
+  { id: 'themes', label: 'Look' },
   { id: 'networking', label: 'Networking' },
   { id: 'updates', label: 'Updates' },
   { id: 'data', label: 'Data' },
@@ -169,7 +164,7 @@ export function ThemesTab() {
   return (
     <TabForm>
       <At id="appearance">
-        <AppearanceSettings />
+        <LookPageSettings />
       </At>
     </TabForm>
   );
@@ -459,93 +454,34 @@ export function UsersSettings() {
   );
 }
 
-export function AppearanceSettings() {
+/** Settings, Look (D152): the shared Look settings part, fed by the saved look of the user (CRSP470). */
+export function LookPageSettings() {
   const client = useClient();
-  const { result, reload } = useLoad(
-    () => unwrap(client.GET('/api/v1/me/preferences')),
-    [],
-  );
-  const [themeChoice, setThemeChoice] = useState(savedThemeChoice);
-  const [graphs, setGraphs] = useState(savedGraphs);
-  const [textSize, setTextSize] = useState(savedTextSize);
-  const save = useCommand(async (theme: Schemas['Theme']) => {
-    const p = await unwrap(client.PUT('/api/v1/me/preferences', { body: { theme } }));
-    applyTheme(p.theme);
-    reload();
-  });
+  const look = useLook();
+  const [status, setStatus] = useState<string | undefined>();
+  const change = (patch: LookChange) => {
+    setStatus(
+      patch.layout ? 'Saving the layout.' : patch.theme ? 'Saving the theme.' : undefined,
+    );
+    void saveLook(client, patch).then(() => setStatus(undefined));
+  };
   return (
-    <Section title="Appearance">
-      <Load result={result} what="your appearance" reload={reload}>
-        {(p) => (
-          <Stack>
-            <ChoiceField
-              label="Theme"
-              help="The colours of the console. The choice is saved at once."
-              value={themeChoice}
-              onChange={(v) => {
-                setThemeChoice(v);
-                applyThemeChoice(v);
-              }}
-              choices={THEME_CHOICES.map((t) => ({
-                value: t.id,
-                label: t.name,
-                preview: t.id,
-              }))}
-            />
-            {/* CRSP412 (CORE-7, component 43): the three short choice lists share one row on a wide screen
-                instead of a long column of one radio per row. */}
-            <FieldGrid>
-              <ChoiceField
-                label="Graphs"
-                help="How charts are drawn in every theme; bars keep their blocks. The choice is saved at once."
-                value={graphs}
-                onChange={(v) => {
-                  const style = v === 'dotted' ? 'dotted' : 'blocks';
-                  setGraphs(style);
-                  applyGraphs(style);
-                }}
-                choices={[
-                  { value: 'blocks', label: 'Blocks' },
-                  { value: 'dotted', label: 'Dots' },
-                ]}
-              />
-              <ChoiceField
-                label="Text size"
-                help="How big the text is, in percent of the standard size. The choice is saved at once."
-                value={String(textSize)}
-                onChange={(v) => {
-                  setTextSize(Number(v));
-                  applyTextSize(Number(v));
-                }}
-                choices={TEXT_SIZE_STEPS.map((n) => ({
-                  value: String(n),
-                  label: `${n}%`,
-                }))}
-              />
-              <ChoiceField
-                label="Mode"
-                help="System follows your device. The choice is saved at once."
-                value={p.theme}
-                onChange={(v) => void save.run(v as Schemas['Theme'])}
-                choices={[
-                  { value: 'system', label: 'System' },
-                  { value: 'dark', label: 'Dark' },
-                  { value: 'light', label: 'Light' },
-                ]}
-              />
-            </FieldGrid>
-            {save.busy ? (
-              <Message tone="note" dismissible={false}>
-                Saving the mode.
-              </Message>
-            ) : null}
-            {save.error ? (
-              <Message tone="problem">Could not save the mode. {save.error}</Message>
-            ) : null}
-          </Stack>
-        )}
-      </Load>
-    </Section>
+    <LookSettings
+      look={{
+        layout: look.layout.slug,
+        theme: look.themeId,
+        mode: look.mode,
+        textSize: look.textSize,
+        graphs: look.graphs,
+      }}
+      layouts={LAYOUTS.map((l) => ({
+        slug: l.slug,
+        theme: l.theme,
+        preview: <l.Preview mode="dark" />,
+      }))}
+      onChange={change}
+      status={status}
+    />
   );
 }
 

@@ -1,0 +1,223 @@
+/*
+ * The Bulletin layout (slug `bulletin`, "Bulletin", CRSP481): a 1990s bulletin board with today's usability. ANSI
+ * colour, double-line boxes, a block-letter banner, blue menu buttons with the current place lit, shaded rules and a
+ * Norton-style key bar. Shape belongs to the layout, colour to the theme (tokens.md): corners 0, hard shadows, no
+ * gradient. Every rule sits under the page root class `layout-bulletin`; sizes are in the type scale (`--ds-size-*`),
+ * so the Text size choice moves them (UX-111). Colours: `bulletin.tokens.css`, from `themeData.ts`; the ANSI hues
+ * below are derived from the theme's tokens (UX-103: no new colour token).
+ */
+:root.layout-bulletin {
+  --ds-radius-1: 0;
+  --ds-radius-2: 0;
+  --ds-radius-3: 0;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: none;
+  --ds-scanline-focus: none;
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+  /* ANSI decoration: black and white, normal and bright hues, derived from the state colours */
+  --bulletin-k: oklch(from var(--ds-color-page) 0 0 0);
+  --bulletin-w: oklch(from var(--ds-color-page) 1 0 0);
+  --bulletin-n-red: oklch(from var(--ds-color-problem) calc(l * 0.6) c h);
+  --bulletin-n-green: oklch(from var(--ds-color-done) calc(l * 0.6) c h);
+  --bulletin-n-brown: oklch(from var(--ds-color-warm) calc(l * 0.6) c h);
+  --bulletin-n-magenta: oklch(from var(--ds-color-accent) calc(l * 0.6) c h);
+  --bulletin-n-cyan: oklch(from var(--ds-color-note) calc(l * 0.6) c h);
+  --bulletin-n-grey: oklch(from var(--ds-color-text-inactive) calc(l * 1) 0 h);
+  --bulletin-b-grey: oklch(from var(--ds-color-text-inactive) calc(l * 0.6) 0 h);
+  --bulletin-b-red: oklch(from var(--ds-color-problem) calc(l * 1) c h);
+  --bulletin-b-green: oklch(from var(--ds-color-done) calc(l * 1) c h);
+  --bulletin-b-yellow: oklch(from var(--ds-color-warm) calc(l * 1) c h);
+  --bulletin-b-blue: oklch(from var(--ds-color-primary) calc(l * 1) c h);
+  --bulletin-b-magenta: oklch(from var(--ds-color-accent) calc(l * 1) c h);
+  --bulletin-b-cyan: oklch(from var(--ds-color-note) calc(l * 1) c h);
+  --bulletin-shadow: color-mix(in srgb, var(--ds-color-page) 50%, var(--bulletin-k));
+}
+:root.layout-bulletin[data-theme='light'] {
+  --bulletin-shadow: color-mix(in srgb, var(--ds-color-page) 80%, var(--ds-color-text));
+}
+.layout-bulletin body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* the decoration above the header: the ANSI strip and the block-letter banner */
+.layout-bulletin .bulletin-deco {
+  max-width: 1840px;
+  margin: 0 auto;
+  padding: 0 var(--ds-space-4);
+}
+.layout-bulletin .bulletin-ansi {
+  display: flex;
+  height: 10px;
+  margin: 0 calc(var(--ds-space-4) * -1);
+}
+.layout-bulletin .bulletin-ansi i {
+  flex: 1;
+}
+.layout-bulletin .bulletin-ansi i:nth-child(1) {
+  background: var(--bulletin-k);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(2) {
+  background: var(--bulletin-n-red);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(3) {
+  background: var(--bulletin-n-green);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(4) {
+  background: var(--bulletin-n-brown);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(5) {
+  background: var(--ds-color-primary);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(6) {
+  background: var(--bulletin-n-magenta);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(7) {
+  background: var(--bulletin-n-cyan);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(8) {
+  background: var(--bulletin-n-grey);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(9) {
+  background: var(--bulletin-b-grey);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(10) {
+  background: var(--bulletin-b-red);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(11) {
+  background: var(--bulletin-b-green);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(12) {
+  background: var(--bulletin-b-yellow);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(13) {
+  background: var(--bulletin-b-blue);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(14) {
+  background: var(--bulletin-b-magenta);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(15) {
+  background: var(--bulletin-b-cyan);
+}
+.layout-bulletin .bulletin-ansi i:nth-child(16) {
+  background: var(--bulletin-w);
+}
+.layout-bulletin .bulletin-banner {
+  margin: var(--ds-space-3) 0 0;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-3);
+  line-height: 1.05;
+  white-space: pre;
+  overflow: hidden;
+  font-weight: var(--ds-weight-bold);
+}
+.layout-bulletin .bulletin-banner [data-row='0'],
+.layout-bulletin .bulletin-banner [data-row='1'] {
+  color: var(--ds-color-note);
+}
+.layout-bulletin .bulletin-banner [data-row='2'] {
+  color: var(--ds-color-accent);
+}
+.layout-bulletin .bulletin-banner [data-row='3'],
+.layout-bulletin .bulletin-banner [data-row='4'] {
+  color: var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-shade {
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--ds-color-border);
+  line-height: 1;
+  height: 1em;
+  user-select: none;
+}
+
+/* the header: the sysop box, a double line with a hard shadow */
+.layout-bulletin .ds-header {
+  background: var(--ds-color-surface);
+  border: 3px double var(--ds-color-border);
+  box-shadow: 6px 6px 0 var(--bulletin-shadow);
+}
+.layout-bulletin .ds-header__product {
+  color: var(--ds-color-warm);
+  font-weight: var(--ds-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* the menu: blue buttons, the current place lit in yellow */
+.layout-bulletin .ds-topmenu__link,
+.layout-bulletin .ds-topmenu__sublink {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border: 2px solid transparent;
+  border-radius: 0;
+  font-weight: var(--ds-weight-semibold);
+  text-decoration: none;
+}
+.layout-bulletin .ds-topmenu__link:hover,
+.layout-bulletin .ds-topmenu__sublink:hover {
+  border-color: var(--ds-color-warm);
+}
+.layout-bulletin .ds-topmenu__link[aria-current='page'],
+.layout-bulletin .ds-topmenu__link[aria-current='page']:visited,
+.layout-bulletin .ds-topmenu__link[aria-current='page']:hover,
+.layout-bulletin .ds-topmenu__link[aria-current='page']:focus-visible,
+.layout-bulletin .ds-topmenu__sublink[aria-current='page'],
+.layout-bulletin .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-bulletin .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-bulletin .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  background: var(--ds-color-warm);
+  color: var(--ds-color-page);
+}
+
+/* boxes: a double line, the title in yellow, a hard shadow */
+.layout-bulletin .ds-pane {
+  background: var(--ds-color-surface);
+  border: 3px double var(--ds-color-border);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 var(--bulletin-shadow);
+}
+.layout-bulletin .ds-pane__title {
+  color: var(--ds-color-warm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.layout-bulletin .ds-stat {
+  border-radius: 0;
+}
+
+/* the foot: the key bar, a Norton-style row on the blue */
+.layout-bulletin .ds-keyhints {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border-block-start-color: var(--ds-color-border);
+}
+.layout-bulletin .ds-kbd {
+  border-color: var(--ds-color-warm);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+
+/* focus: a plain 2 px ring, no glow */
+.layout-bulletin :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* Reduced motion (UX-106): Bulletin has no motion of its own; the shared parts' transitions go too. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-bulletin *,
+  .layout-bulletin *::before,
+  .layout-bulletin *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,116 @@
+/*
+ * The Tree layout (slug `tree`, "Tree", CRSP480). A prompt-shaped frame in one mono face: a green prompt before the
+ * product name, the menu as a line of entries with bars between them and the second row behind a branch, the current
+ * place filled in the text colour, square corners, 1 px lines and no shadow. Shape belongs to the layout, colour to the
+ * theme (tokens.md): corners 0, no shadow, no gradient. Every rule sits under the page root class `layout-tree`; sizes
+ * are in the type scale (`--ds-size-*`), so the Text size choice moves them (UX-111). Colours: `tree.tokens.css`, from
+ * `themeData.ts`. The shared parts keep their own arrangement; nothing here moves a part.
+ */
+/* shape (UX-103: no new colour token; a layout derives what it needs from the theme's tokens) */
+:root.layout-tree {
+  --ds-radius-1: 0;
+  --ds-radius-2: 0;
+  --ds-radius-3: 0;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: none;
+  --ds-scanline-focus: none;
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+}
+.layout-tree body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* the header: on the surface, the prompt before the product name */
+.layout-tree .ds-header {
+  background: var(--ds-color-surface);
+  border-block-end-color: var(--ds-color-divider);
+}
+.layout-tree .ds-header__product {
+  font-weight: var(--ds-weight-bold);
+}
+.layout-tree .ds-header__product::before {
+  content: '\276F\00a0';
+  color: var(--ds-color-primary);
+}
+
+/* the menu: entries in a line with a bar between them; the current one filled in the text colour */
+.layout-tree .ds-topmenu__link {
+  color: var(--ds-color-text-muted);
+  border-radius: 0;
+}
+.layout-tree .ds-topmenu__list > li + li::before {
+  content: '\2502';
+  color: var(--ds-color-divider);
+}
+.layout-tree .ds-topmenu__link:hover {
+  color: var(--ds-color-text);
+  background: var(--ds-color-selection);
+}
+.layout-tree .ds-topmenu__link[aria-current='page'],
+.layout-tree .ds-topmenu__link[aria-current='page']:visited,
+.layout-tree .ds-topmenu__link[aria-current='page']:hover,
+.layout-tree .ds-topmenu__link[aria-current='page']:focus-visible {
+  background: var(--ds-color-text);
+  color: var(--ds-color-page);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-tree .ds-topmenu__sublink {
+  color: var(--ds-color-text-muted);
+}
+.layout-tree .ds-topmenu__sublink[aria-current='page'],
+.layout-tree .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-tree .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-tree .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  background: transparent;
+  color: var(--ds-color-text);
+  box-shadow: inset 0 -2px 0 var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-tree .ds-topmenu__sublink[aria-current='page']::before {
+  content: '\25B8\00a0';
+  color: var(--ds-color-primary);
+}
+
+/* panes: a 1 px line, square, on the page colour */
+.layout-tree .ds-pane {
+  background: var(--ds-color-page);
+  border-color: var(--ds-color-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* the foot: the key hints on the surface, a quiet line above them */
+.layout-tree .ds-keyhints {
+  background: var(--ds-color-surface);
+  border-block-start-color: var(--ds-color-divider);
+}
+.layout-tree .ds-kbd {
+  border-color: var(--ds-color-border);
+  border-radius: 0;
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text-muted);
+}
+
+/* focus: a plain 2 px ring, no glow */
+.layout-tree :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* Reduced motion (UX-106): Tree has no motion of its own; the shared parts' transitions go too. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-tree *,
+  .layout-tree *::before,
+  .layout-tree *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

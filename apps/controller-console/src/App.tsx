@@ -3,13 +3,15 @@ import {
   ArrowNavigation,
   Button,
   ClockProvider,
+  LayoutProvider,
+  applyLayoutRoot,
   Failed,
   Loading,
   Page,
   PageHeader,
 } from '@crsp/ui';
 import type { ApiClient } from '@crsp/contract';
-import { Suspense } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { ApiProvider } from './api/api';
 import { SignInPage, NoAccess } from './auth/SignIn';
@@ -29,6 +31,7 @@ import { MachineDetail, MachinesList } from './screens/machines/Machines';
 import { Overview } from './screens/overview/Overview';
 import { RunnersList } from './screens/runners/Runners';
 import { ThemeApplier } from './shell/ThemeApplier';
+import { useLook } from './shell/lookPreferences';
 
 // Settings loads on demand as one chunk (web-console R6.14); its flows outside /settings name the same chunk.
 const loadSettings = () => import('./screens/settings/SettingsScreens');
@@ -267,6 +270,17 @@ function CompactGate() {
   );
 }
 
+/**
+ * The chosen layout of the console (CRSP467): the app frame mounts its Frame and the page root carries its class and
+ * `data-layout`. The layout is the one of the saved look (`lookPreferences.ts`, CRSP469); with no record it is
+ * `current`, Terminal.
+ */
+function LayoutRoot({ children }: { children: ReactNode }) {
+  const { layout } = useLook();
+  useEffect(() => applyLayoutRoot(layout), [layout]);
+  return <LayoutProvider layout={layout}>{children}</LayoutProvider>;
+}
+
 export function App({
   client,
   eventSource,
@@ -277,120 +291,137 @@ export function App({
 }) {
   return (
     <ApiProvider {...(client ? { client } : {})}>
-      <ClockProvider>
-        <SessionProvider>
-          <ArrowNavigation>
-            <Routes>
-              <Route path="/sign-in" element={<SignInPage />} />
-              <Route
-                path="/setup"
-                element={
-                  <Suspense fallback={<Loading what="Loading the page" />}>
-                    <SetupEntry />
-                  </Suspense>
-                }
-              />
-              <Route element={<CompactGate />}>
-                <Route path="update" element={<UpdateCompactPage />} />
-              </Route>
-              <Route element={<Gate factory={eventSource} />}>
-                <Route index element={<Overview />} />
-                <Route path="setup" element={<SetupLayout />}>
-                  <Route path="summary" element={<SetupSummary />} />
-                  <Route path="machines" element={<MachinesList />} />
-                  <Route path="runners" element={<RunnersList />} />
-                  <Route path="images" element={<ImagesAndCaches />} />
-                  <Route path="size" element={<SizePage />} />
-                  <Route path="pool" element={<RepositoriesList />} />
-                  <Route path="pool/change" element={<ChangePoolPage />} />
-                </Route>
-                <Route path="config/apply" element={<ConfigApplyPage />} />
-                <Route path="tray/link" element={<TrayLinkPage />} />
-                <Route path="setup/pool/turn-on" element={<TurnOnPoolPage />} />
-                <Route path="setup/pool/rename" element={<PoolRenamePage />} />
-                <Route path="setup/pool/:owner/:name" element={<RepositoryDetail />} />
-                <Route path="setup/machines/add" element={<AddMachinePage />} />
-                <Route path="setup/machines/:id" element={<MachineDetail />} />
+      <LayoutRoot>
+        <ClockProvider>
+          <SessionProvider>
+            <ArrowNavigation>
+              <Routes>
+                <Route path="/sign-in" element={<SignInPage />} />
                 <Route
-                  path="setup/machines/:id/restart"
-                  element={<MachineRestartPage />}
-                />
-                <Route path="setup/machines/:id/ready" element={<GetReadyPage />} />
-                <Route path="setup/runners/add" element={<AddRunnersPage />} />
-                <Route path="setup/runners/:id" element={<RunnerPage />} />
-                <Route path="setup/images/:imageId" element={<ImageDetail />} />
-                <Route
-                  path="setup/images/registry/budgets"
-                  element={<RegistryBudgetsPage />}
-                />
-                <Route
-                  path="setup/images/registry/mirror"
-                  element={<RegistryMirrorPage />}
-                />
-                <Route path="setup/images/registry/:id" element={<RegistryImagePage />} />
-                <Route
-                  path="setup/images/registry/:id/replace"
-                  element={<RegistryReplacePage />}
-                />
-                {jobsRoutes}
-                <Route path="doctor" element={<DoctorScreen />} />
-                <Route path="notices" element={<NoticesScreen />} />
-                <Route
-                  path="help/*"
+                  path="/setup"
                   element={
-                    <Suspense
-                      fallback={
-                        <Page>
-                          <PageHeader title="Help" />
-                          <Loading what="Loading Help" />
-                        </Page>
-                      }
-                    >
-                      <HelpScreen />
+                    <Suspense fallback={<Loading what="Loading the page" />}>
+                      <SetupEntry />
                     </Suspense>
                   }
                 />
-                <Route path="settings/updates/review" element={<UpdateReviewPage />} />
-                <Route
-                  path="settings/updates/agent-installers/import"
-                  element={<AgentInstallersImportPage />}
-                />
-                <Route path="settings" element={<SettingsLayout />}>
-                  <Route index element={<Navigate to="access" replace />} />
-                  <Route path="access" element={<AccessTab />} />
-                  <Route path="repositories" element={<RepositoriesTab />} />
-                  <Route path="console" element={<ConsoleTab />} />
-                  <Route path="themes" element={<ThemesTab />} />
-                  <Route path="networking" element={<NetworkingTab />} />
-                  <Route path="updates" element={<UpdatesTab />} />
-                  <Route path="data" element={<DataTab />} />
-                  <Route path="audit" element={<AuditTab />} />
-                  <Route path="users" element={<OldSettingsAddress old="users" />} />
-                  <Route path="app" element={<OldSettingsAddress old="app" />} />
-                  <Route path="budgets" element={<OldSettingsAddress old="budgets" />} />
-                  <Route
-                    path="appearance"
-                    element={<OldSettingsAddress old="appearance" />}
-                  />
-                  <Route
-                    path="notifications"
-                    element={<OldSettingsAddress old="notifications" />}
-                  />
-                  <Route path="network" element={<OldSettingsAddress old="network" />} />
-                  <Route path="metrics" element={<OldSettingsAddress old="metrics" />} />
-                  <Route
-                    path="retention"
-                    element={<OldSettingsAddress old="retention" />}
-                  />
-                  <Route path="backups" element={<OldSettingsAddress old="backups" />} />
-                  <Route path="export" element={<OldSettingsAddress old="export" />} />
+                <Route element={<CompactGate />}>
+                  <Route path="update" element={<UpdateCompactPage />} />
                 </Route>
-                <Route path="*" element={<NotFound />} />
-              </Route>
-            </Routes>
-          </ArrowNavigation>
-        </SessionProvider>
-      </ClockProvider>
+                <Route element={<Gate factory={eventSource} />}>
+                  <Route index element={<Overview />} />
+                  <Route path="setup" element={<SetupLayout />}>
+                    <Route path="summary" element={<SetupSummary />} />
+                    <Route path="machines" element={<MachinesList />} />
+                    <Route path="runners" element={<RunnersList />} />
+                    <Route path="images" element={<ImagesAndCaches />} />
+                    <Route path="size" element={<SizePage />} />
+                    <Route path="pool" element={<RepositoriesList />} />
+                    <Route path="pool/change" element={<ChangePoolPage />} />
+                  </Route>
+                  <Route path="config/apply" element={<ConfigApplyPage />} />
+                  <Route path="tray/link" element={<TrayLinkPage />} />
+                  <Route path="setup/pool/turn-on" element={<TurnOnPoolPage />} />
+                  <Route path="setup/pool/rename" element={<PoolRenamePage />} />
+                  <Route path="setup/pool/:owner/:name" element={<RepositoryDetail />} />
+                  <Route path="setup/machines/add" element={<AddMachinePage />} />
+                  <Route path="setup/machines/:id" element={<MachineDetail />} />
+                  <Route
+                    path="setup/machines/:id/restart"
+                    element={<MachineRestartPage />}
+                  />
+                  <Route path="setup/machines/:id/ready" element={<GetReadyPage />} />
+                  <Route path="setup/runners/add" element={<AddRunnersPage />} />
+                  <Route path="setup/runners/:id" element={<RunnerPage />} />
+                  <Route path="setup/images/:imageId" element={<ImageDetail />} />
+                  <Route
+                    path="setup/images/registry/budgets"
+                    element={<RegistryBudgetsPage />}
+                  />
+                  <Route
+                    path="setup/images/registry/mirror"
+                    element={<RegistryMirrorPage />}
+                  />
+                  <Route
+                    path="setup/images/registry/:id"
+                    element={<RegistryImagePage />}
+                  />
+                  <Route
+                    path="setup/images/registry/:id/replace"
+                    element={<RegistryReplacePage />}
+                  />
+                  {jobsRoutes}
+                  <Route path="doctor" element={<DoctorScreen />} />
+                  <Route path="notices" element={<NoticesScreen />} />
+                  <Route
+                    path="help/*"
+                    element={
+                      <Suspense
+                        fallback={
+                          <Page>
+                            <PageHeader title="Help" />
+                            <Loading what="Loading Help" />
+                          </Page>
+                        }
+                      >
+                        <HelpScreen />
+                      </Suspense>
+                    }
+                  />
+                  <Route path="settings/updates/review" element={<UpdateReviewPage />} />
+                  <Route
+                    path="settings/updates/agent-installers/import"
+                    element={<AgentInstallersImportPage />}
+                  />
+                  <Route path="settings" element={<SettingsLayout />}>
+                    <Route index element={<Navigate to="access" replace />} />
+                    <Route path="access" element={<AccessTab />} />
+                    <Route path="repositories" element={<RepositoriesTab />} />
+                    <Route path="console" element={<ConsoleTab />} />
+                    <Route path="themes" element={<ThemesTab />} />
+                    <Route path="networking" element={<NetworkingTab />} />
+                    <Route path="updates" element={<UpdatesTab />} />
+                    <Route path="data" element={<DataTab />} />
+                    <Route path="audit" element={<AuditTab />} />
+                    <Route path="users" element={<OldSettingsAddress old="users" />} />
+                    <Route path="app" element={<OldSettingsAddress old="app" />} />
+                    <Route
+                      path="budgets"
+                      element={<OldSettingsAddress old="budgets" />}
+                    />
+                    <Route
+                      path="appearance"
+                      element={<OldSettingsAddress old="appearance" />}
+                    />
+                    <Route
+                      path="notifications"
+                      element={<OldSettingsAddress old="notifications" />}
+                    />
+                    <Route
+                      path="network"
+                      element={<OldSettingsAddress old="network" />}
+                    />
+                    <Route
+                      path="metrics"
+                      element={<OldSettingsAddress old="metrics" />}
+                    />
+                    <Route
+                      path="retention"
+                      element={<OldSettingsAddress old="retention" />}
+                    />
+                    <Route
+                      path="backups"
+                      element={<OldSettingsAddress old="backups" />}
+                    />
+                    <Route path="export" element={<OldSettingsAddress old="export" />} />
+                  </Route>
+                  <Route path="*" element={<NotFound />} />
+                </Route>
+              </Routes>
+            </ArrowNavigation>
+          </SessionProvider>
+        </ClockProvider>
+      </LayoutRoot>
     </ApiProvider>
   );
 }

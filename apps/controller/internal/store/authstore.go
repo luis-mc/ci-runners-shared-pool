@@ -363,20 +363,25 @@ func (a *AuthStore) DeleteTrayBinding(ctx context.Context, machineID, osUserID s
 	return nil
 }
 
-func (a *AuthStore) GetTheme(ctx context.Context, userID int64) (string, error) {
+func (a *AuthStore) GetPreferences(ctx context.Context, userID int64) (auth.Preferences, bool, error) {
 	ctx, cancel := withDeadline(ctx)
 	defer cancel()
-	p, err := a.s.q.GetPreferences(ctx, userID)
+	r, err := a.s.q.GetPreferences(ctx, userID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", nil
+		return auth.Preferences{}, false, nil
 	}
-	return p.Theme, err
+	if err != nil {
+		return auth.Preferences{}, false, err
+	}
+	return auth.Preferences{Layout: r.Layout, Theme: r.ThemeID, Mode: r.Theme, TextSize: int(r.TextSize), Graphs: r.Graphs}, true, nil
 }
 
-func (a *AuthStore) SetTheme(ctx context.Context, userID int64, theme string) error {
+func (a *AuthStore) SetPreferences(ctx context.Context, userID int64, p auth.Preferences) error {
 	ctx, cancel := withDeadline(ctx)
 	defer cancel()
-	return a.s.q.SetPreferences(ctx, sqlcgen.SetPreferencesParams{GithubUserID: userID, Theme: theme})
+	return a.s.q.SetPreferences(ctx, sqlcgen.SetPreferencesParams{
+		GithubUserID: userID, Theme: p.Mode, Layout: p.Layout, ThemeID: p.Theme, TextSize: int64(p.TextSize), Graphs: p.Graphs,
+	})
 }
 
 func (a *AuthStore) Audit(ctx context.Context, e auth.AuditEvent) error {

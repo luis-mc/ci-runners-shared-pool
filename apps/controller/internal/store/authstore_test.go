@@ -135,3 +135,33 @@ func TestSessionsAndAuditRoundTrip(t *testing.T) {
 		t.Fatalf("a second owner: %v", err)
 	}
 }
+
+func TestPreferencesStoreDefaultsRoundTripAndOldValues(t *testing.T) { // CRSP468
+	db, a := authDB(t)
+	ctx := context.Background()
+	if err := a.InsertUser(ctx, auth.User{GitHubID: 2, Login: "bob", Role: auth.RoleViewer, AddedBy: "alice"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, err := a.GetPreferences(ctx, 1); err != nil || ok {
+		t.Fatalf("no record: ok=%v err=%v", ok, err)
+	}
+	want := auth.Preferences{Layout: "radar", Theme: "nord", Mode: "light", TextSize: 120, Graphs: "dots"}
+	if err := a.SetPreferences(ctx, 1, want); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok, err := a.GetPreferences(ctx, 1); err != nil || !ok || got != want {
+		t.Fatalf("%+v %v %v", got, ok, err)
+	}
+	if _, ok, _ := a.GetPreferences(ctx, 2); ok {
+		t.Fatal("another user's record must not be read")
+	}
+	// A row an older build wrote (mode only) reads with the defaults for the new fields; a value no longer known
+	// stays readable.
+	if _, err := db.db.ExecContext(ctx, `INSERT INTO user_preferences (github_user_id, theme, layout) VALUES (2, 'dark', 'retired-layout')`); err != nil {
+		t.Fatal(err)
+	}
+	got, ok, err := a.GetPreferences(ctx, 2)
+	if err != nil || !ok || got.Mode != "dark" || got.Layout != "retired-layout" || got.Theme != "default" || got.TextSize != 100 || got.Graphs != "blocks" {
+		t.Fatalf("%+v %v %v", got, ok, err)
+	}
+}
