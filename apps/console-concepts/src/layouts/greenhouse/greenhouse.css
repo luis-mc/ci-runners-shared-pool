@@ -1014,7 +1014,7 @@
 }
 .greenhouse .gh-seeds__job {
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .greenhouse .gh-seeds__when {
   color: var(--t-text-2);
@@ -2034,10 +2034,10 @@
     --cols: 4;
   }
   .greenhouse .gh-grid__machines {
-    grid-column: 1 / 10;
+    grid-column: 1 / -1;
   }
   .greenhouse .gh-grid__next {
-    grid-column: 10 / -1;
+    grid-column: 1 / -1;
   }
   .greenhouse .gh-grid__best {
     grid-column: 1 / 7;
