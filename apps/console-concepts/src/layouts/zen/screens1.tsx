@@ -259,9 +259,7 @@ export function Overview(p: P) {
         title={ui.steps.title}
         open={hasWork}
       >
-        <BreakOut>
-          <StepBoard env={p} scope="overview" bare id="zen-board-overview" />
-        </BreakOut>
+        <StepBoard env={p} scope="overview" bare id="zen-board-overview" />
       </Fold>
       <Fold
         id="zen-machines"

@@ -79,6 +79,10 @@
   line-height: 1;
 }
 
+.shell-bar-room {
+  height: var(--shell-bar-room, 4rem);
+}
+
 .shell-bar ul {
   margin: 0;
   padding: 0;

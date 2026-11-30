@@ -1,5 +1,5 @@
 // Overview (`/`): what needs you first, then the numbers, then where the jobs are, the machines and the chart.
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Timeline, TimelineSpan, TimelineState } from '../../data.ts';
 import { PartsLive, StepBoard } from '../../parts/index.ts';
@@ -29,11 +29,33 @@ const SPAN_ROLE: Record<TimelineState, Role> = {
 
 const VIEW = 180; // minutes shown at once
 
-function SpanBar({ s, t, from }: { s: TimelineSpan; t: Timeline; from: number }) {
+/** Width of one character of the 12 px mono label, plus the glyph, gap and padding. */
+const CH = 7.5;
+
+const spanEnd = (s: TimelineSpan, t: Timeline) =>
+  Math.max(s.end ?? (s.kind === 'running' ? t.nowMinute : t.windowMinutes), s.start + 2);
+
+function SpanBar({
+  s,
+  t,
+  from,
+  track,
+  before,
+}: {
+  s: TimelineSpan;
+  t: Timeline;
+  from: number;
+  track: number;
+  /** The spans of the same row drawn before this one. */
+  before: readonly TimelineSpan[];
+}) {
   const end = s.end ?? (s.kind === 'running' ? t.nowMinute : t.windowMinutes);
   const a = Math.max(0, (s.start - from) / VIEW);
   const b = Math.min(1, (Math.max(end, s.start + 2) - from) / VIEW);
   if (b <= 0 || a >= 1) return null;
+  // A label that does not fit its bar is left out; the title keeps it.
+  const covered = before.some((o) => o.start < spanEnd(s, t) && spanEnd(o, t) > s.start);
+  const fits = !covered && (b - a) * track >= (s.label.length + 3) * CH + 10;
   return (
     <span
       className="cl-span"
@@ -47,7 +69,8 @@ function SpanBar({ s, t, from }: { s: TimelineSpan; t: Timeline; from: number })
         } as React.CSSProperties
       }
     >
-      <span aria-hidden="true">{s.glyph}</span> {s.label}
+      <span aria-hidden="true">{s.glyph}</span>
+      {fits ? <> {s.label}</> : null}
     </span>
   );
 }
@@ -68,7 +91,19 @@ function JobsOverTime({
   const [from, setFrom] = useState<number | null>(null);
   const [table, setTable] = useState<boolean | null>(null);
   const at = from ?? auto;
-  const asTable = table ?? phone;
+  const [track, setTrack] = useState(0);
+  const watch = useRef<ResizeObserver | null>(null);
+  const trackRef = useCallback((el: HTMLSpanElement | null) => {
+    watch.current?.disconnect();
+    watch.current = null;
+    if (!el) return;
+    setTrack(el.clientWidth);
+    watch.current = new ResizeObserver(() => setTrack(el.clientWidth));
+    watch.current.observe(el);
+  }, []);
+  // On a phone the chart stays closed until 'Show as table' is pressed.
+  const asTable = table ?? false;
+  const closed = phone && !asTable;
   const move = (d: number) =>
     setFrom(Math.max(0, Math.min(t.windowMinutes - VIEW, at + d * 60)));
   const pos = (m: number) => `${(((m - at) / VIEW) * 100).toFixed(2)}%`;
@@ -85,7 +120,7 @@ function JobsOverTime({
       className="cl-chart-pane"
       actions={
         <span className="cl-tools">
-          {asTable ? null : (
+          {asTable || closed ? null : (
             <>
               <button
                 type="button"
@@ -125,7 +160,7 @@ function JobsOverTime({
         </span>
       }
     >
-      {asTable ? (
+      {closed ? null : asTable ? (
         <DataTable
           caption={t.label}
           columns={t.columns}
@@ -162,9 +197,16 @@ function JobsOverTime({
                 {[...m.slots, m.waiting].map((slot) => (
                   <div key={slot.id} className="cl-chart__row">
                     <span className="cl-chart__label">{slot.label}</span>
-                    <span className="cl-chart__track">
-                      {slot.spans.map((s) => (
-                        <SpanBar key={s.id} s={s} t={t} from={at} />
+                    <span className="cl-chart__track" ref={trackRef}>
+                      {slot.spans.map((s, i) => (
+                        <SpanBar
+                          key={s.id}
+                          s={s}
+                          t={t}
+                          from={at}
+                          track={track}
+                          before={slot.spans.slice(0, i)}
+                        />
                       ))}
                     </span>
                   </div>
