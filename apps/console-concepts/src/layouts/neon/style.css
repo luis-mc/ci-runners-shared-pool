@@ -91,9 +91,7 @@
   --r-edge: var(--t-text-3);
 }
 
-.c06 h1,
-.c06 h2,
-.c06 h3 {
+:where(.c06 h1, .c06 h2, .c06 h3) {
   font-size: inherit;
   font-weight: 700;
 }
