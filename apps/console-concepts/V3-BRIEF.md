@@ -68,3 +68,30 @@ Branch `LOOK78-shell` from `origin/LOOK76-console-concepts`, draft pull request 
 ## Layout agents (after the shell lands)
 
 One agent per layout, branch `LOOK78-<slug>` from `origin/LOOK76-console-concepts`, touching only `src/layouts/<slug>/`. Each: follow the table and the rules above; replace colour literals with the theme variables and put the original colours in `theme.ts` as the default theme; draw all screens including `ux`; screenshot your layout in its default theme and in two other themes (one dark, one light) at 390, 768, 1300 and 1920 px before calling it ready. End with READY or NOT READY, head sha, pull request number, checks, open points.
+
+## Shared parts: Pool tree and Step board (owner, 30 Nov, after seeing Tree)
+
+Two parts are built once, in `src/parts/`, coloured only by the theme variables, and offered in **every** layout. A layout places them and may restyle their frame (borders, headings, spacing) but not their structure. One agent builds them after the shell lands and before the layout agents start (branch `LOOK78-parts`).
+
+### Pool tree
+
+The owner likes the two-tree component of round two Tree (`src/concepts/c11`, on Pool > Overview): the demand tree (repository > job, with state) on the left, the supply tree (pool > system > machine > slot, with the job it holds) on the right, and the gutter between them carrying the state word and the wire of the selected item. Lift it into `src/parts/PoolTree`. Keep: fold and unfold, the tree view keyboard pattern, select to light one route and dim the rest, the side pane, Pause. On a phone the two trees stack and the route of the selected item is shown as a line of chips. It belongs to Pool screens (rule 1). Each layout offers it on Pool > Overview as one of the views.
+
+### Step board
+
+The owner likes a board that shows what is in each step, and found the gate board confusing: seven gates, cards grouped by label, three lines of text per card. Simplify:
+
+- **Six steps, in plain words**, always in this order, as fixed columns: `Queued` > `Finding a runner` (gates labels, machine) > `Waiting for room` (gates room, reservation, queue order, slot) > `Starting` (gate runner) > `Running` > `Finished`. The exact gate and reason stay available as the card's update line and in the side pane; they are not columns.
+- **One card per job, two lines**: line one is the state glyph and the job name; line two is the single latest update ("waits for a slot on build-linux-01, place 2", "running 2 min 41 s on build-linux-01 slot 3", "failed after 1 min 12 s"). Nothing else on the card. The card moves to the next column when its step changes (under 600 ms; reduced motion: a swap), and the update line changes in place.
+- **The board has a status line** for its subject, updated live ("Run 4118 on octo/api: 3 of 7 jobs finished, 2 running, 2 waiting").
+- **Four scopes, same part:**
+  - **Run**: all jobs of the run, each in its step. New screen `run` (Pool > Jobs > a run).
+  - **Machine**: one lane per runner of the machine; in each lane the runs and jobs on that runner, each in its step. On the machine's live page (a Pool screen).
+  - **Runner**: the runs and jobs of that runner, each in its step. New screen `runner`.
+  - **Overview**: the simplified form. One lane per repository (or per run when few), the six step columns, and in each cell small job chips (glyph and short name) or a count when there are more than about five ("+12"); the column heads carry the totals; only what waits or runs is shown, with finished as a count. Choosing a chip or a lane opens the run board. No label groups, no gate numbers.
+- A lane that is empty is one thin line, not a box saying "none".
+- Tree and table views of the same data remain one switch away.
+
+The shell data gains what these need: runs with their jobs, the runner of each job, the step of each job (derived from the gate), the latest update line per job (words in `src/data.ts`), and events that move jobs between steps. The parts agent adds the `run` and `runner` screens with a plain baseline rendering and puts the parts on the baseline's Pool > Overview, machine page and Overview.
+
+The Gate Board layout uses the Step board as its main view in place of its seven-gate board; "Gate Board without wires" above still applies to whatever else it draws.
