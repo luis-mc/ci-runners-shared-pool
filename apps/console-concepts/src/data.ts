@@ -920,6 +920,20 @@ export const ui = {
     menu: 'Review',
     system: 'System',
   },
+  /** Words only the Blueprint layout needs (LOOK79): the names of controls that are drawn as glyphs. */
+  blueprint: {
+    saving: 'Saving',
+    smaller: 'Smaller text',
+    larger: 'Larger text',
+    index: 'Sheet index',
+    /** The status of a join step, for assistive technology next to its glyph. */
+    progress: {
+      done: 'Done',
+      active: 'Working',
+      later: 'Waiting',
+      failed: 'Failed',
+    },
+  },
 };
 
 export type Ui = typeof ui;
