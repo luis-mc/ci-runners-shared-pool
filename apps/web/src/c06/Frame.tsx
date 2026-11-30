@@ -1,5 +1,5 @@
 // The frame every page shares: skip link, header (with the theme switcher and a phone menu), main, footer.
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { content as c } from '../content.ts';
 import { pages } from '../site/index.ts';
 import { SkipLink } from '../kit/parts.tsx';
@@ -39,48 +39,33 @@ function sitePages(route: Route): Item[] {
 }
 
 export function SiteFrame({ route, children }: { route: Route; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
   const panel = useId();
-  const button = useRef<HTMLButtonElement>(null);
   const list = sitePages(route);
 
   return (
     <>
       <SkipLink />
-      <header
-        className="c06-top"
-        onKeyDown={(e) => {
-          if (e.key === 'Escape' && open) {
-            setOpen(false);
-            button.current?.focus();
-          }
-        }}
-      >
+      <header className="c06-top">
         <SiteLink className="c06-top__brand" href="/">
           <span aria-hidden="true">~/</span>
           {c.product.cli}
         </SiteLink>
         <ThemeSwitcher className="c06-top__theme" />
         <button
-          ref={button}
           type="button"
           className="c06-top__menu"
-          aria-expanded={open}
+          aria-expanded={false}
           aria-controls={panel}
-          onClick={() => setOpen((v) => !v)}
+          data-menu-button
+          data-label-open={c.ui.close}
+          data-label-closed={c.ui.menu}
         >
-          <span aria-hidden="true">{open ? '×' : '≡'}</span>{' '}
-          {open ? c.ui.close : c.ui.menu}
+          <span aria-hidden="true" data-glyph>
+            ≡
+          </span>{' '}
+          <span data-word>{c.ui.menu}</span>
         </button>
-        <nav
-          id={panel}
-          className="c06-top__nav"
-          data-open={open || undefined}
-          aria-label={c.ui.menu}
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest('a')) setOpen(false);
-          }}
-        >
+        <nav id={panel} className="c06-top__nav" aria-label={c.ui.menu}>
           <ul>
             {list.map((n) => (
               <li key={n.href}>

@@ -122,10 +122,24 @@ describe('built site', () => {
       (s, n) => s + gzipSync(readFileSync(join(out, 'assets', n))).length,
       0,
     );
-    // R6.1 keeps 50 kB as the target; version E ships near 140 kB until CRSP453 trims it (D124). This ceiling stops growth.
-    expect(gz).toBeLessThan(170 * 1024);
+    // R6.1: 50 kB of JavaScript is the budget. Never raise it.
+    expect(gz).toBeLessThan(50 * 1024);
     const init = file('theme-init.js');
     for (const t of [{ id: 'terminal' }, ...THEMES, ...TERMINAL_PALETTE_CHOICES])
       expect(init).toContain(t.id);
+  });
+
+  it('loads under 50 kB of gzipped JavaScript on every page, the theme script included (R6.1)', () => {
+    for (const f of htmlFiles()) {
+      const srcs = [
+        ...readFileSync(f, 'utf8').matchAll(/<script[^>]* src="([^"]+)"/g),
+      ].map((m) => m[1]!);
+      expect(srcs.length, `${f} loads a script`).toBeGreaterThan(0);
+      const gz = srcs.reduce(
+        (n, src) => n + gzipSync(readFileSync(join(out, src))).length,
+        0,
+      );
+      expect(gz, `${f} first-load JavaScript`).toBeLessThan(50 * 1024);
+    }
   });
 });

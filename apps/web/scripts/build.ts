@@ -1,5 +1,5 @@
 // Builds the site into apps/web/dist (website R6.6, R6.7): release data, one client build (the stylesheet and the script that
-// hydrates a page), one server build that renders each page to static HTML. Run by `pnpm --filter web build` and by Vercel.
+// makes a page work), one server build that renders each page to static HTML. Run by `pnpm --filter web build` and by Vercel.
 // `CRSP_RELEASE_FILE` points at a release.json to use instead of reading GitHub (tests, offline builds); `CRSP_REPO_DIR` points at
 // another repository root for `docs/llms.txt`.
 import {
