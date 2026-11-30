@@ -9,11 +9,7 @@
 /* Default: Phosphor. Dark, then light under the system setting, then light by choice. */
 :root.layout-terminal {
   --ds-glow-focus: 0 0 0 1px #4dff88, 0 0 8px rgba(77, 255, 136, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(77, 255, 136, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(77, 255, 136, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -47,11 +43,7 @@
 .layout-terminal[data-theme-name='phosphor'],
 .layout-terminal [data-theme-name='phosphor'] {
   --ds-glow-focus: 0 0 0 1px #4dff88, 0 0 8px rgba(77, 255, 136, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(77, 255, 136, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(77, 255, 136, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -97,11 +89,7 @@
 .layout-terminal[data-theme='dark'][data-theme-name='phosphor'],
 .layout-terminal [data-theme='dark'][data-theme-name='phosphor'] {
   --ds-glow-focus: 0 0 0 1px #4dff88, 0 0 8px rgba(77, 255, 136, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(77, 255, 136, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(77, 255, 136, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -121,11 +109,7 @@
 :root.layout-terminal [data-theme='dark'][data-theme-id='phosphor'],
 :root.layout-terminal [data-theme='dark'][data-theme-name='phosphor'] {
   --ds-glow-focus: 0 0 0 1px #4dff88, 0 0 8px rgba(77, 255, 136, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(77, 255, 136, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(77, 255, 136, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -138,11 +122,7 @@
 .layout-terminal[data-theme-name='tokyo-night'],
 .layout-terminal [data-theme-name='tokyo-night'] {
   --ds-glow-focus: 0 0 0 1px #7aa2f7, 0 0 8px rgba(122, 162, 247, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(122, 162, 247, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(122, 162, 247, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -188,11 +168,7 @@
 .layout-terminal[data-theme='dark'][data-theme-name='tokyo-night'],
 .layout-terminal [data-theme='dark'][data-theme-name='tokyo-night'] {
   --ds-glow-focus: 0 0 0 1px #7aa2f7, 0 0 8px rgba(122, 162, 247, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(122, 162, 247, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(122, 162, 247, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -212,11 +188,7 @@
 :root.layout-terminal [data-theme='dark'][data-theme-id='tokyo-night'],
 :root.layout-terminal [data-theme='dark'][data-theme-name='tokyo-night'] {
   --ds-glow-focus: 0 0 0 1px #7aa2f7, 0 0 8px rgba(122, 162, 247, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(122, 162, 247, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(122, 162, 247, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -229,11 +201,7 @@
 .layout-terminal[data-theme-name='catppuccin'],
 .layout-terminal [data-theme-name='catppuccin'] {
   --ds-glow-focus: 0 0 0 1px #cba6f7, 0 0 8px rgba(203, 166, 247, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(203, 166, 247, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(203, 166, 247, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 8px;
@@ -279,11 +247,7 @@
 .layout-terminal[data-theme='dark'][data-theme-name='catppuccin'],
 .layout-terminal [data-theme='dark'][data-theme-name='catppuccin'] {
   --ds-glow-focus: 0 0 0 1px #cba6f7, 0 0 8px rgba(203, 166, 247, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(203, 166, 247, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(203, 166, 247, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 8px;
@@ -303,11 +267,7 @@
 :root.layout-terminal [data-theme='dark'][data-theme-id='catppuccin'],
 :root.layout-terminal [data-theme='dark'][data-theme-name='catppuccin'] {
   --ds-glow-focus: 0 0 0 1px #cba6f7, 0 0 8px rgba(203, 166, 247, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(203, 166, 247, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(203, 166, 247, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 8px;
@@ -320,11 +280,7 @@
 .layout-terminal[data-theme-name='gruvbox'],
 .layout-terminal [data-theme-name='gruvbox'] {
   --ds-glow-focus: 0 0 0 1px #fabd2f, 0 0 8px rgba(250, 189, 47, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(250, 189, 47, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(250, 189, 47, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -370,11 +326,7 @@
 .layout-terminal[data-theme='dark'][data-theme-name='gruvbox'],
 .layout-terminal [data-theme='dark'][data-theme-name='gruvbox'] {
   --ds-glow-focus: 0 0 0 1px #fabd2f, 0 0 8px rgba(250, 189, 47, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(250, 189, 47, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(250, 189, 47, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -394,11 +346,7 @@
 :root.layout-terminal [data-theme='dark'][data-theme-id='gruvbox'],
 :root.layout-terminal [data-theme='dark'][data-theme-name='gruvbox'] {
   --ds-glow-focus: 0 0 0 1px #fabd2f, 0 0 8px rgba(250, 189, 47, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(250, 189, 47, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(250, 189, 47, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -411,11 +359,7 @@
 .layout-terminal[data-theme-name='solarized'],
 .layout-terminal [data-theme-name='solarized'] {
   --ds-glow-focus: 0 0 0 1px #6cbcf5, 0 0 8px rgba(108, 188, 245, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(108, 188, 245, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(108, 188, 245, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -461,11 +405,7 @@
 .layout-terminal[data-theme='dark'][data-theme-name='solarized'],
 .layout-terminal [data-theme='dark'][data-theme-name='solarized'] {
   --ds-glow-focus: 0 0 0 1px #6cbcf5, 0 0 8px rgba(108, 188, 245, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(108, 188, 245, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(108, 188, 245, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -485,11 +425,7 @@
 :root.layout-terminal [data-theme='dark'][data-theme-id='solarized'],
 :root.layout-terminal [data-theme='dark'][data-theme-name='solarized'] {
   --ds-glow-focus: 0 0 0 1px #6cbcf5, 0 0 8px rgba(108, 188, 245, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(108, 188, 245, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(108, 188, 245, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 0;
@@ -502,11 +438,7 @@
 .layout-terminal[data-theme-name='nord'],
 .layout-terminal [data-theme-name='nord'] {
   --ds-glow-focus: 0 0 0 1px #88c0d0, 0 0 8px rgba(136, 192, 208, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(136, 192, 208, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(136, 192, 208, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 6px;
@@ -552,11 +484,7 @@
 .layout-terminal[data-theme='dark'][data-theme-name='nord'],
 .layout-terminal [data-theme='dark'][data-theme-name='nord'] {
   --ds-glow-focus: 0 0 0 1px #88c0d0, 0 0 8px rgba(136, 192, 208, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(136, 192, 208, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(136, 192, 208, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 6px;
@@ -576,11 +504,7 @@
 :root.layout-terminal [data-theme='dark'][data-theme-id='nord'],
 :root.layout-terminal [data-theme='dark'][data-theme-name='nord'] {
   --ds-glow-focus: 0 0 0 1px #88c0d0, 0 0 8px rgba(136, 192, 208, 0.55);
-  --ds-scanline-focus: repeating-linear-gradient(
-    0deg,
-    rgba(136, 192, 208, 0.06) 0 1px,
-    transparent 1px 3px
-  );
+  --ds-scanline-focus: repeating-linear-gradient(0deg, rgba(136, 192, 208, 0.06) 0 1px, transparent 1px 3px);
   --ds-shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.6);
   --ds-shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.8);
   --ds-radius-1: 6px;
@@ -672,8 +596,7 @@
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-amber'][data-theme='dark'],
 :root.layout-terminal[data-theme-name='terminal'][data-pal='amber'],
 .layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'],
-.layout-terminal
-  .ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'] {
+.layout-terminal .ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #e8b44a;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -684,9 +607,7 @@
 }
 @media (prefers-color-scheme: light) {
   :root.layout-terminal[data-theme-id='terminal-amber']:not([data-theme='dark']),
-  :root.layout-terminal[data-theme-name='terminal'][data-pal='amber']:not(
-      [data-theme='dark']
-    ) {
+  :root.layout-terminal[data-theme-name='terminal'][data-pal='amber']:not([data-theme='dark']) {
     --ds-glow-focus: 0 0 0 1px #865400;
     --ds-scanline-focus: none;
     --ds-shadow-2: none;
@@ -701,8 +622,7 @@
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-amber'][data-theme='light'],
 :root.layout-terminal[data-theme-name='terminal'][data-pal='amber'][data-theme='light'],
 .layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='light'],
-.layout-terminal
-  .ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='light'] {
+.layout-terminal .ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='light'] {
   --ds-glow-focus: 0 0 0 1px #865400;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -727,8 +647,7 @@
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-ice'][data-theme='dark'],
 :root.layout-terminal[data-theme-name='terminal'][data-pal='ice'],
 .layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'],
-.layout-terminal
-  .ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'] {
+.layout-terminal .ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #5fd0c4;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -739,9 +658,7 @@
 }
 @media (prefers-color-scheme: light) {
   :root.layout-terminal[data-theme-id='terminal-ice']:not([data-theme='dark']),
-  :root.layout-terminal[data-theme-name='terminal'][data-pal='ice']:not(
-      [data-theme='dark']
-    ) {
+  :root.layout-terminal[data-theme-name='terminal'][data-pal='ice']:not([data-theme='dark']) {
     --ds-glow-focus: 0 0 0 1px #08666f;
     --ds-scanline-focus: none;
     --ds-shadow-2: none;
@@ -756,8 +673,7 @@
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-ice'][data-theme='light'],
 :root.layout-terminal[data-theme-name='terminal'][data-pal='ice'][data-theme='light'],
 .layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='light'],
-.layout-terminal
-  .ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='light'] {
+.layout-terminal .ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='light'] {
   --ds-glow-focus: 0 0 0 1px #08666f;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -782,8 +698,7 @@
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-btop'][data-theme='dark'],
 :root.layout-terminal[data-theme-name='terminal'][data-pal='btop'],
 .layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'],
-.layout-terminal
-  .ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'] {
+.layout-terminal .ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #77ca9b;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -806,9 +721,7 @@
 }
 @media (prefers-color-scheme: light) {
   :root.layout-terminal[data-theme-id='terminal-btop']:not([data-theme='dark']),
-  :root.layout-terminal[data-theme-name='terminal'][data-pal='btop']:not(
-      [data-theme='dark']
-    ) {
+  :root.layout-terminal[data-theme-name='terminal'][data-pal='btop']:not([data-theme='dark']) {
     --ds-glow-focus: 0 0 0 1px #1d6b44;
     --ds-scanline-focus: none;
     --ds-shadow-2: none;
@@ -835,8 +748,7 @@
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-btop'][data-theme='light'],
 :root.layout-terminal[data-theme-name='terminal'][data-pal='btop'][data-theme='light'],
 .layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='light'],
-.layout-terminal
-  .ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='light'] {
+.layout-terminal .ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='light'] {
   --ds-glow-focus: 0 0 0 1px #1d6b44;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -885,8 +797,7 @@
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='dark'],
 :root.layout-terminal[data-theme-name='terminal'][data-pal='dracula'],
 .layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'],
-.layout-terminal
-  .ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'] {
+.layout-terminal .ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #50fa7b;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -909,9 +820,7 @@
 }
 @media (prefers-color-scheme: light) {
   :root.layout-terminal[data-theme-id='terminal-dracula']:not([data-theme='dark']),
-  :root.layout-terminal[data-theme-name='terminal'][data-pal='dracula']:not(
-      [data-theme='dark']
-    ) {
+  :root.layout-terminal[data-theme-name='terminal'][data-pal='dracula']:not([data-theme='dark']) {
     --ds-glow-focus: 0 0 0 1px #17702f;
     --ds-scanline-focus: none;
     --ds-shadow-2: none;
@@ -938,8 +847,7 @@
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='light'],
 :root.layout-terminal[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'],
 .layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'],
-.layout-terminal
-  .ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'] {
+.layout-terminal .ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'] {
   --ds-glow-focus: 0 0 0 1px #17702f;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -988,8 +896,7 @@
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='dark'],
 :root.layout-terminal[data-theme-name='terminal'][data-pal='mocha'],
 .layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'],
-.layout-terminal
-  .ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'] {
+.layout-terminal .ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'] {
   --ds-glow-focus: 0 0 0 1px #a6e3a1;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;
@@ -1012,9 +919,7 @@
 }
 @media (prefers-color-scheme: light) {
   :root.layout-terminal[data-theme-id='terminal-mocha']:not([data-theme='dark']),
-  :root.layout-terminal[data-theme-name='terminal'][data-pal='mocha']:not(
-      [data-theme='dark']
-    ) {
+  :root.layout-terminal[data-theme-name='terminal'][data-pal='mocha']:not([data-theme='dark']) {
     --ds-glow-focus: 0 0 0 1px #276b1a;
     --ds-scanline-focus: none;
     --ds-shadow-2: none;
@@ -1041,8 +946,7 @@
 .layout-terminal .ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='light'],
 :root.layout-terminal[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'],
 .layout-terminal.ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'],
-.layout-terminal
-  .ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'] {
+.layout-terminal .ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'] {
   --ds-glow-focus: 0 0 0 1px #276b1a;
   --ds-scanline-focus: none;
   --ds-shadow-2: none;

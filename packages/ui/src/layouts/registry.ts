@@ -3,17 +3,12 @@
 // slugs live here and nowhere else in the console; the server keeps its own list (`auth/preferences.go`) and a test
 // compares the two. At this task only Terminal (`current`, the first and default layout, D150) is registered; the
 // later layout tasks add their entry to `LAYOUTS` and take their slug off `PENDING_LAYOUT_SLUGS` by registering it.
-import { createElement, type ComponentType } from 'react';
-import { Frame, type FrameProps } from '../components/Shell';
-import { ThemePreview } from '../components/ThemePreview';
-import {
-  DEFAULT_PALETTE_ID,
-  DEFAULT_THEME_ID,
-  THEME_CHOICES,
-  TEXT_SIZE_DEFAULT,
-  TEXT_SIZE_STEPS,
-  themeIdOf,
-} from '../themes';
+import type { ComponentType } from 'react';
+import type { FrameProps } from '../components/Shell';
+import { THEME_CHOICES, TEXT_SIZE_DEFAULT, TEXT_SIZE_STEPS } from '../themes';
+import { Frame } from './current/Frame';
+import { Preview } from './current/Preview';
+import { CURRENT_DEFAULT_THEME } from './current/theme';
 
 /** The 16 console layouts, in the order the picker shows them: Terminal first (D150). */
 export const LAYOUT_SLUGS = [
@@ -61,24 +56,13 @@ export function defaultThemeAlias(slug: LayoutSlug): string {
   return `${slug}-default`;
 }
 
-/** The Terminal default: Terminal Dracula (CRSP430), written through the theme helpers so the id has one source. */
-const TERMINAL_DEFAULT_THEME = themeIdOf(DEFAULT_THEME_ID, DEFAULT_PALETTE_ID);
-
-function TerminalPreview({ mode }: LayoutPreviewProps) {
-  return createElement(ThemePreview, {
-    theme: TERMINAL_DEFAULT_THEME,
-    mode,
-    label: `Terminal, ${mode}`,
-  });
-}
-
-/** Terminal (`current`): the layout of today's console. Its CSS is `layouts/terminal.css` under `layout-terminal`. */
+/** Terminal (`current`): the layout of today's console. Its folder is `layouts/current/` (CSS `current.css` under `layout-terminal`). */
 export const TERMINAL_LAYOUT: LayoutInfo = {
   slug: 'current',
   rootClass: 'layout-terminal',
-  theme: TERMINAL_DEFAULT_THEME,
+  theme: CURRENT_DEFAULT_THEME.themeId,
   Frame,
-  Preview: TerminalPreview,
+  Preview,
 };
 
 /** The registered layouts. The other 15 are filled by the layout tasks (CRSP464 phase C), one entry each. */

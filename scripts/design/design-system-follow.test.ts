@@ -16,7 +16,7 @@ const CONFIG = {
     /tokens?\.css$/,
     /theme\.css$/,
     /themeData\.ts$/,
-    /layouts\/terminal\.css$/,
+    /layouts\/current\/current\.css$/,
   ], // the only files allowed to hold a raw colour: the token CSS, the theme data it is built from, and the Terminal layout's generated shape CSS (CRSP465, CRSP466)
 };
 
