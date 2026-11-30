@@ -19,6 +19,7 @@ export function applyTheme(theme: Schemas['Theme']): void {
   const root = document.documentElement;
   if (theme === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', theme);
+  root.setAttribute('data-mode', theme);
   rememberThemeMode(theme);
 }
 

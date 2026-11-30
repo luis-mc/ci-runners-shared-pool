@@ -42,6 +42,7 @@ export * from './components/Navigation';
 export * from './components/RowKeys';
 export * from './components/SearchList';
 export * from './themes';
+export * from './layouts';
 export * from './components/Rows';
 export * from './components/ShortText';
 export * from './components/RowAction';

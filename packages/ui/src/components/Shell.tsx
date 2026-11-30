@@ -252,14 +252,8 @@ export function ActivityStrip({ jobs }: { jobs: readonly ActivityJob[] }) {
   );
 }
 
-export function Frame({
-  header,
-  menu,
-  banner,
-  strip,
-  hints,
-  children,
-}: {
+/** What a layout's `Frame` takes: the slots of the window. The page passes data and nodes only. */
+export interface FrameProps {
   header: ReactNode;
   menu: ReactNode;
   banner?: ReactNode | undefined;
@@ -267,7 +261,10 @@ export function Frame({
   /** The key-hint bar at the window foot (`KeyHints`). */
   hints?: ReactNode | undefined;
   children: ReactNode;
-}) {
+}
+
+/** The Terminal layout's frame (layout `current`); `layouts/registry.ts` registers it. Every layout's Frame takes `FrameProps`. */
+export function Frame({ header, menu, banner, strip, hints, children }: FrameProps) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const host = useMemo(() => ({ slot }), [slot]);
   return (
