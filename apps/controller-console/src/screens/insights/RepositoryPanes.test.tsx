@@ -1,16 +1,17 @@
 // The insight panes of a Repository page (spec 4.4) and the Demand section of Size and backends (spec 4.3).
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { withInsights } from '../../testing/jobsData';
 import { renderApp, repository, signedIn } from '../../testing/mock';
 import { jobDetail, jobsApi } from '../../testing/jobsData';
-import { mockFindings } from './mock';
+import { mockFindings } from '../../testing/insightsData';
 
 afterEach(cleanup);
 
 describe('Repository insight panes', () => {
   it('shows CI checks, Guardrails and Job slots with a normal Review button', async () => {
     const r = repository({ id: 7, full_name: 'octo/app' });
-    const api = signedIn()
+    const api = withInsights(signedIn())
       .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
       .on('GET', '/api/v1/repositories/:id', r)
       .on('GET', '/api/v1/insights/findings', () => mockFindings({}));
@@ -26,7 +27,10 @@ describe('Repository insight panes', () => {
 
 describe('Demand on Size and backends', () => {
   it('shows the demand and the estimates in words', async () => {
-    renderApp(signedIn().on('GET', '/api/v1/machines', { items: [] }), '/setup/size');
+    renderApp(
+      withInsights(signedIn()).on('GET', '/api/v1/machines', { items: [] }),
+      '/setup/size',
+    );
     expect(await screen.findByRole('region', { name: 'Demand' })).toBeTruthy();
     expect(screen.getByText(/with 1 more slot the p95 wait would be about/)).toBeTruthy();
     expect(screen.getAllByText(/An estimate from the last 7 days/).length).toBe(2);

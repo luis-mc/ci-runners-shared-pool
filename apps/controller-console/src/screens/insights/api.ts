@@ -1,47 +1,94 @@
-// Reads of the insights API for the screens. Until CIX21 joins they answer from mock.ts (except useJobResources, which calls the API since OPS66); the join swaps each body
-// for a call of the generated client and deletes mock.ts. Every hook has the shape of the Jobs hooks.
+// Reads and changes of the insights API for the screens: every hook calls the controller, so a real pool never shows sample data.
 import { useLoad, type Loaded } from '../../api/hooks';
+import type { ApiClient } from '@crsp/contract';
 import { unwrap, useClient, type Schemas } from '../../api/api';
-import * as mock from './mock';
 
 type Hook<T> = { result: Loaded<T>; reload: () => void };
 type S = Schemas;
 
 export const useFindings = (
   repositoryId: number | undefined,
-): Hook<S['InsightFindingList']> =>
-  useLoad(
-    () => Promise.resolve(mock.mockFindings({ repository_id: repositoryId })),
+): Hook<S['InsightFindingList']> => {
+  const client = useClient();
+  return useLoad(
+    () =>
+      unwrap(
+        client.GET('/api/v1/insights/findings', {
+          params: {
+            query: repositoryId === undefined ? {} : { repository_id: repositoryId },
+          },
+        }),
+      ),
     [repositoryId],
   );
+};
 
-export const useFinding = (id: number): Hook<S['InsightFinding']> =>
-  useLoad(() => {
-    const f = mock.MOCK_FINDINGS.find((x) => x.id === id);
-    return f
-      ? Promise.resolve(f)
-      : Promise.reject(new Error('This finding is not there any more.'));
-  }, [id]);
+export const useFinding = (id: number): Hook<S['InsightFinding']> => {
+  const client = useClient();
+  return useLoad(
+    () =>
+      unwrap(
+        client.GET('/api/v1/insights/findings/{findingId}', {
+          params: { path: { findingId: id } },
+        }),
+      ),
+    [id],
+  );
+};
 
-export const useInsightSummary = (): Hook<S['InsightSummary']> =>
-  useLoad(() => Promise.resolve(mock.mockSummary()), []);
+export const useInsightSummary = (): Hook<S['InsightSummary']> => {
+  const client = useClient();
+  return useLoad(() => unwrap(client.GET('/api/v1/insights/summary')), []);
+};
 
-export const useDigests = (): Hook<S['InsightDigestList']> =>
-  useLoad(() => Promise.resolve(mock.mockDigests()), []);
+export const useDigests = (): Hook<S['InsightDigestList']> => {
+  const client = useClient();
+  return useLoad(() => unwrap(client.GET('/api/v1/insights/digests')), []);
+};
 
-export const usePoolSizing = (days: 7 | 14 | 30): Hook<S['PoolSizing']> =>
-  useLoad(() => Promise.resolve(mock.mockSizing(days)), [days]);
+export const usePoolSizing = (days: 7 | 14 | 30): Hook<S['PoolSizing']> => {
+  const client = useClient();
+  return useLoad(
+    () =>
+      unwrap(client.GET('/api/v1/insights/pool-sizing', { params: { query: { days } } })),
+    [days],
+  );
+};
 
-export const useTests = (view: string): Hook<S['TestInsightList']> =>
-  useLoad(() => Promise.resolve(mock.mockTests(view)), [view]);
+export const useTests = (view: string): Hook<S['TestInsightList']> => {
+  const client = useClient();
+  return useLoad(
+    () =>
+      unwrap(
+        client.GET('/api/v1/insights/tests', {
+          params: {
+            query: { view: view as 'slowest' | 'flaky' | 'duplicated' | 'no_assertions' },
+          },
+        }),
+      ),
+    [view],
+  );
+};
 
-export const useGuardrails = (): Hook<S['GuardrailStatusList']> =>
-  useLoad(() => Promise.resolve(mock.mockGuardrails()), []);
+export const useGuardrails = (): Hook<S['GuardrailStatusList']> => {
+  const client = useClient();
+  return useLoad(() => unwrap(client.GET('/api/v1/insights/guardrails')), []);
+};
 
-export const useRunSavings = (runId: number): Hook<S['RunSavings']> =>
-  useLoad(() => Promise.resolve(mock.mockSavings()), [runId]);
+export const useRunSavings = (runId: number): Hook<S['RunSavings']> => {
+  const client = useClient();
+  return useLoad(
+    () =>
+      unwrap(
+        client.GET('/api/v1/runs/{runId}/savings', {
+          params: { path: { runId: String(runId) } },
+        }),
+      ),
+    [runId],
+  );
+};
 
-/** CPU and memory of one job, with its measured peaks (OPS66): the real client, not the mock. */
+/** CPU and memory of one job, with its measured peaks (OPS66). */
 export function useJobResources(jobId: number): Hook<S['JobResources']> {
   const client = useClient();
   return useLoad(
@@ -53,35 +100,48 @@ export function useJobResources(jobId: number): Hook<S['JobResources']> {
   );
 }
 
-export const useWorkflowChecks = (repositoryId: number): Hook<S['WorkflowCheckList']> =>
-  useLoad(() => Promise.resolve(mock.mockChecks()), [repositoryId]);
+export const useWorkflowChecks = (repositoryId: number): Hook<S['WorkflowCheckList']> => {
+  const client = useClient();
+  return useLoad(
+    () =>
+      unwrap(
+        client.GET('/api/v1/repositories/{repositoryId}/workflow-checks', {
+          params: { path: { repositoryId } },
+        }),
+      ),
+    [repositoryId],
+  );
+};
 
 /** The plan of a finding's setup change (nothing changes until it is started). */
-export const planFor = (findingId: number): Promise<S['InsightPlan']> =>
-  Promise.resolve(mock.mockPlan(findingId));
+export const planFor = (
+  client: ApiClient,
+  findingId: number,
+): Promise<S['InsightPlan']> =>
+  unwrap(
+    client.POST('/api/v1/insights/findings/{findingId}/plans', {
+      params: { path: { findingId } },
+    }),
+  );
 
-/** Starts the plan; the mocked answer is the plan done, as the real one ends. */
-export const startPlan = (plan: S['InsightPlan']): Promise<S['InsightPlan']> =>
-  Promise.resolve({
-    ...plan,
-    state: 'done',
-    results: plan.changes.map((c) => ({
-      target: c.target,
-      field: c.field,
-      state: 'done' as const,
-    })),
-    finished_at: new Date().toISOString(),
-  });
+/** Starts the plan; the answer is the plan as the controller holds it. */
+export const startPlan = (
+  client: ApiClient,
+  plan: S['InsightPlan'],
+): Promise<S['InsightPlan']> =>
+  unwrap(
+    client.POST('/api/v1/insights/plans/{planId}/start', {
+      params: { path: { planId: plan.id } },
+    }),
+  );
 
-/**
- * Hides a finding for 7 days (owner decision D17); it comes back if it is still true. Mocked like the reads until
- * CIX21 joins: the join swaps the body for `POST /api/v1/insights/findings/{id}/dismiss` (admin).
- */
-export const dismissFinding = (findingId: number): Promise<S['InsightFinding']> => {
-  const f = mock.MOCK_FINDINGS.find((x) => x.id === findingId);
-  if (!f) return Promise.reject(new Error('This finding is not there any more.'));
-  return Promise.resolve({
-    ...f,
-    dismissed_until: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
-  });
-};
+/** Hides a finding for 7 days (owner decision D17); it comes back if it is still true. */
+export const dismissFinding = (
+  client: ApiClient,
+  findingId: number,
+): Promise<S['InsightFinding']> =>
+  unwrap(
+    client.POST('/api/v1/insights/findings/{findingId}/dismiss', {
+      params: { path: { findingId } },
+    }),
+  );

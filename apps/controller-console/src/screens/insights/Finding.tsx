@@ -23,7 +23,7 @@ import {
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useCommand } from '../../api/hooks';
-import type { Schemas } from '../../api/api';
+import { useClient, type Schemas } from '../../api/api';
 import { Load } from '../common';
 import { dismissFinding, useFinding } from './api';
 import { stepsFor } from './steps';
@@ -49,9 +49,10 @@ export const changePath = (f: Pick<Finding, 'id'>): string =>
   `/analytics/finding/${f.id}/change`;
 
 function FindingView({ f }: { f: Schemas['InsightFinding'] }) {
+  const client = useClient();
   const [until, setUntil] = useState<string | undefined>(f.dismissed_until);
   const hide = useCommand(async () => {
-    const hidden = await dismissFinding(f.id);
+    const hidden = await dismissFinding(client, f.id);
     setUntil(hidden.dismissed_until);
   });
   return (

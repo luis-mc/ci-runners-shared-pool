@@ -1,6 +1,7 @@
 // LOOK64: Setup > Size and backends: the Size classes table, the Backends table, then Demand.
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { withInsights } from '../../testing/jobsData';
 import { renderApp, signedIn } from '../../testing/mock';
 import { backendRows } from './SizePage';
 
@@ -33,7 +34,7 @@ describe('backendRows', () => {
 
 describe('Size and backends', () => {
   it('shows the Size classes and the Backends tables above Demand', async () => {
-    const api = signedIn().on('GET', '/api/v1/runner-classes', {
+    const api = withInsights(signedIn()).on('GET', '/api/v1/runner-classes', {
       preset: 'standard',
       presets: ['standard', 'compact', 'memory-heavy', 'custom'],
       classes: [
