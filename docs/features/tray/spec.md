@@ -488,3 +488,5 @@ Proof: CORE-1, CORE-7, UX-1, UX-6, UX-18, UX-26, UX-29, UX-30, UX-58, UX-62 `scr
 Proof: UX-9 `e2e/tests/web-console/ux-static.spec.ts`
 Proof: UX-17 `e2e/tests/web-console/ux-routes.spec.ts`
 Proof: UX-71 `scripts/design/action-bar.test.ts`
+
+Proof: CORE-3, CORE-5, UX-8, UX-13 `apps/controller-console/src/auth/TrayLink.test.tsx`
