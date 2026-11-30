@@ -93,7 +93,7 @@ describe('Appearance (UX-60)', () => {
     const light = await screen.findByRole('radio', { name: 'Light' });
     fireEvent.click(light);
     await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
-    expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ theme: 'light' });
+    expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ mode: 'light' });
     await waitFor(() =>
       expect(document.documentElement.getAttribute('data-theme')).toBe('light'),
     );
