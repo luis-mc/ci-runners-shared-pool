@@ -2330,3 +2330,21 @@
 .bento .bt-tile--dim {
   --t-text-3: var(--t-text-2);
 }
+
+.bento .pt-map .pt-guide,
+:root[data-theme='light'] .bento .pt-map .pt-guide {
+  color: var(--t-text-3);
+}
+@media (max-width: 767px) {
+  .bento .bt-name,
+  .bento .sb a,
+  .bento .pt-map a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}
+
+.bento {
+  --t-text-3: var(--t-text-2);
+}
