@@ -16,9 +16,10 @@ One numbered section per shared component. A part that nearly fits is extended w
 
 - **Used for:** moving between the main areas, and showing the path back up. The console has exactly seven areas: Overview, Shared Pool, Repositories, Jobs, Doctor, Settings, Help (LOOK44). An area with parts (Shared Pool, Jobs, Settings) shows them as one tab row (component 3) under the menu, never as more menu items.
 - **Looks:** a row of the main areas, starting on the frame edge, with the current one marked as a tab is marked: bold primary text and a 3 px underline, never a box (UX-69). A quiet trail of links shows the path back up. The top bar above it holds the product name and status on the left and Commands and the login on the right inside the same frame; at phone width it is two lines, name and login, then status and Commands. On a phone the areas are one Menu button (`TopMenuButton`), its box on the same frame edge as the title and the tab row; it opens the list under it (UX-15, UX-69). LOOK36.
-- **Source:** `packages/ui/src/components/Shell.tsx` (`Header`, `TopMenu`, `TopMenuButton`)
+- **Rail menu (CRSP472, D161):** `TopMenu placement="rail"`. Wide (1024 px and up) it is a column at the left (`Frame menuPlacement="rail"`), each area a number, an optional glyph and its label, with the sub-pages (`NavItem.pages`) listed under the current area only. On a tablet (768 to 1023 px) it is one row of tabs and the sub-pages a second row. On a phone (under 768 px) it is one Menu button that opens the list; Esc closes it and the focus goes back to the button, and following a link closes it. The open area is marked by `aria-current` only. Keys: Up and Down (Left and Right on a row) move along it, Home and End jump, and the digits 1 to 9 open that area unless the user is typing; `numberKeys` turns the digits off, and they are off by default for `placement="top"`. `NavItem.glyph` and `numberKeys` also work in the top row. The top row without them is as before. A layout restyles the rail with its own CSS.
+- **Source:** `packages/ui/src/components/Shell.tsx` (`Header`, `TopMenu`, `TopMenuButton`, `Frame`)
 - **Rules:** UX-1, UX-3, UX-16, UX-17, UX-69.
-- **Guard:** none yet.
+- **Guard:** `packages/ui/src/components/Shell.test.tsx` (the top row as before; the rail's keys, `aria-current`, phone menu); `packages/ui/src/components/link-frame.test.tsx` (link states).
 
 ## 3. Tabs
 
@@ -481,7 +482,7 @@ A `Tag` is the small outlined label that names a kind next to a word, such as `i
 ## 41. Selected row and key-hint bar
 
 - **Used for:** showing which list row is selected, and which keys work (UX-57).
-- **Looks:** the selected row of a table or a result list, the row under the cursor (`j` and `k`, or a click or Tab), is in reverse video: `--ds-color-primary` fill with `--ds-color-on-primary` text. A row the user has ticked (a choice list) takes the `--ds-color-selection` fill and keeps its text colour. The key-hint bar is fixed at the window foot, with a thin top border; its keys sit inside the page frame (UX-69). Each key is listed once, whatever the spelling (`j / k` and `j k` are one key). It lists only the keys that work on the page: a page registers its keys (`useKeyHints`) and a part that adds keys registers them too, so `j / k` and `Enter` show only where a list exists. Each key is in the key style of component 38. The hints are text, never buttons (UX-8). The bar is not drawn on a touch or coarse pointer, where there are no keys. The page reserves the bar's real height, which is read from the bar itself (it wraps onto two lines on a phone), not a fixed 44 px.
+- **Looks:** the selected row of a table or a result list, the row under the cursor (`j` and `k`, or a click or Tab), is in reverse video: `--ds-color-primary` fill with `--ds-color-on-primary` text. A row the user has ticked (a choice list) takes the `--ds-color-selection` fill and keeps its text colour. The key-hint bar is fixed at the window foot, with a thin top border; its keys sit inside the page frame (UX-69). Each key is listed once, whatever the spelling (`j / k` and `j k` are one key). It lists only the keys that work on the page: a page registers its keys (`useKeyHints`) and a part that adds keys registers them too, so `j / k` and `Enter` show only where a list exists. Each key is in the key style of component 38. The hints are text, never buttons (UX-8). The bar is not drawn on a touch or coarse pointer, where there are no keys. The page reserves the bar's real height, which is read from the bar itself (it wraps onto two lines on a phone), not a fixed 44 px. `variant` (CRSP472): `bar` (the default, as above), `inline` (the same list inside the status line, component 101, with no bar and no fixed place) and `legend` (the list as a numbered or function-key legend, one key and its word each); both are text, never buttons, and are not drawn on a coarse pointer.
 - **Source:** `packages/ui/src/components/Table.tsx`, `packages/ui/src/components/KeyHints.tsx` (`KeyHints`, `useKeyHints`), the `hints` slot of `Frame`, `packages/ui/src/components.css`
 - **Terminal theme:** the selected row is the `--ds-color-selection` tint with a 2 px `--ds-color-primary` inset on its left edge (CRSP300), and the key-hint bar shows each key in the main text colour over dim words.
 - **Rules:** UX-8, UX-50, UX-57, UX-60.
@@ -1137,47 +1138,47 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 
 ## 100. Needs-you list
 
-- **Status:** proposed (LOOK84), owner decisions applied (LOOK86), not built.
+- **Status:** built as a shared part (CRSP472); no screen uses it yet.
 - **Used for:** the things that need a person, first on the overview, and their count in the header.
 - **Looks:** `list`: a titled list, worst first, each row a state glyph and word, one sentence and its one action; `strip`: one line with the worst item, the count and Open all (Mission's annunciator); `count`: `◷ Needs you 3` as a link in the header or status line. With nothing to do: `✓` and the empty words.
-- **Props:** `items` (`{tone, text, action}`), `variant: list | strip | count`, `max` (rows before More).
+- **Props:** `items` (`{id, tone, text, action}`; `action` is `{label, to}` or `{label, onPress}`), `variant: list | strip | count`, `max` (rows before More), `to` (where Open all and the count go), `words`. The tones are Needs you, Problem and Note, worst first. The count form draws nothing when nothing waits; the other two say the empty words.
 - **Layouts:** 15 hand-roll it (inventory row "Needs-you list"); Terminal uses `Section` and `Message`.
-- **Source:** proposed `packages/ui/src/components/NeedsYou.tsx`, built on `Message` tones (component 18).
+- **Source:** `packages/ui/src/components/NeedsYou.tsx` (`NeedsYou`; `sortNeedsYou`), built on the tones of `Message` (component 18). Not wired into a screen yet.
 - **Rules:** UX-4, UX-58, CORE-3, CORE-5.
-- **Guard:** none yet.
+- **Guard:** `packages/ui/src/components/NeedsYou.test.tsx`.
 
 ## 101. Status line
 
-- **Status:** proposed (LOOK84), owner decisions applied (LOOK86), not built.
+- **Status:** built as a shared part (CRSP472); no screen uses it yet.
 - **Used for:** the line at the foot of the frame: where you are in words, the live mark (99), the as-of time, the key hints (41, `inline`) and the command echo (102) of the place.
 - **Looks:** one line in the mono font that wraps on a phone, each slot optional; the action bar (48, `dock="foot"`) sits above it.
-- **Props:** `place`, `live`, `asOf`, `hints`, `cli`.
+- **Props:** `place`, `live`, `asOf`, `hints`, `cli`: each a node, each optional; an empty slot is not drawn and a line with no slot is not drawn. `Header` also takes a `needs` slot (the count form of 100) after the live mark.
 - **Layouts:** 13 copies today (inventory row "Status line").
-- **Source:** proposed slot of `Frame` (`packages/ui/src/components/Shell.tsx:255`).
+- **Source:** `packages/ui/src/components/Shell.tsx` (`StatusLine`, and the `status` slot of `Frame`). The keys come from `KeyHints variant="inline"` (41), the command from `CommandEcho` (102). Not wired into a screen yet.
 - **Rules:** UX-57, UX-107, CORE-3.
-- **Guard:** none yet.
+- **Guard:** `packages/ui/src/components/Shell.test.tsx`.
 
 ## 102. Command echo
 
-- **Status:** proposed (LOOK84), owner decisions applied (LOOK86), not built.
+- **Status:** built as a shared part (CRSP472); no screen uses it yet.
 - **Used for:** the command line that does what a pane shows (`❯ crsp pool status`), so a user can copy it.
 - **Looks:** one muted mono line or chip with `❯`, the command and Copy; a press copies and says `Copied`. Long commands wrap.
-- **Props:** `cli`, `label` (what it does, for the screen reader).
+- **Props:** `cli`, `label` (what it does, for the screen reader), `words`. The press copies the command and the button says `Copied` until the command changes.
 - **Layouts:** 12 copies (inventory row "Command echo").
-- **Source:** proposed `packages/ui/src/components/CommandEcho.tsx`; `Pane` takes it as `cli`.
+- **Source:** `packages/ui/src/components/CommandEcho.tsx` (`CommandEcho`). `Pane` taking it as `cli` is task B3.
 - **Rules:** UX-108, UX-72, CORE-3.
-- **Guard:** none yet.
+- **Guard:** `packages/ui/src/components/CommandEcho.test.tsx`.
 
 ## 103. Slot row
 
-- **Status:** proposed (LOOK84), owner decisions applied (LOOK86), not built.
+- **Status:** built as a shared part (CRSP472); no screen uses it yet.
 - **Used for:** the slots of one machine: busy and free, with the words.
 - **Looks:** `■■□□ 2 of 4 busy`: one glyph per slot (busy, free, not ready), `aria-hidden`, then the words; a layout may draw the glyphs as bulbs, holes or cells.
-- **Props:** `used`, `total`, `notReady`.
+- **Props:** `used`, `total`, `notReady`, `words`. Busy slots come first, then free, then not ready; a count is held between 0 and the total. Each glyph carries `data-slot` (`busy`, `free`, `not-ready`) for a layout to draw.
 - **Layouts:** Ledger, Mission, Pool Map, Sheet, Greenhouse (inventory row "Slot row").
-- **Source:** proposed `packages/ui/src/components/SlotRow.tsx`.
+- **Source:** `packages/ui/src/components/SlotRow.tsx` (`SlotRow`, `slotStates`). Not wired into a screen yet.
 - **Rules:** UX-58, UX-86, CORE-3.
-- **Guard:** none yet.
+- **Guard:** `packages/ui/src/components/SlotRow.test.tsx`.
 
 ## 104. Detail pane
 

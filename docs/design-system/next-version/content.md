@@ -2404,3 +2404,19 @@ Layout names and their one line (the Layout picker):
 | Prompt | A shell session: the place is a prompt line, each section the output of a command. |
 
 The layout's own theme takes the layout's name: "Frames (Default)", "Neon (Default)". The words a layout needs beyond these (Pixel's, Sheet's) are added here when that layout is built, never in the layout's code (UX-108).
+
+## Parts words (CRSP472)
+
+The words of the parts built in components.md 2, 41, 100 and 102. A page may pass its own through `words`; these are the default.
+
+| Place | Word |
+|---|---|
+| Needs-you list, title | Needs you |
+| Needs-you strip, link to the whole list | Open all |
+| Needs-you list, rows hidden by the limit | Show {n} more |
+| Needs-you list, tone words | Problem, Needs you, Note |
+| Command echo, press | Copy |
+| Rail menu, key hint | 1-9 Go to an area |
+| Rail menu, phone button | Menu: {area}; Close the menu |
+| Status line, name of the landmark | Status |
+| Key hints, name of the list | Keys |

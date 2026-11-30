@@ -63,3 +63,7 @@ export * from './components/Timeline.types';
 export * from './components/Terminal';
 export * from './components/DownloadProgress';
 export * from './components/Marketing';
+/* CRSP472 */
+export * from './components/NeedsYou';
+export * from './components/CommandEcho';
+export * from './components/SlotRow';

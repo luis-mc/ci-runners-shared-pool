@@ -1,10 +1,18 @@
 // The frame of every signed-in screen (web-console spec 4.0): header, top menu (component 2), banner slot,
 // activity strip (component 27) and the page. Landmarks: header, nav, main (UX-17).
-import { useMemo, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { ActionBarSlotContext } from './ActionBar';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from './Button';
-import { KeyHintsProvider } from './KeyHints';
+import { KeyHintsProvider, useKeyHints } from './KeyHints';
+import { isTextEntry } from './Navigation';
 import { formatTime } from './format';
 import { usePopoverDismiss } from './Popover';
 import { Progress } from './Progress';
@@ -14,29 +22,224 @@ export interface NavItem {
   to: string;
   label: string;
   end?: boolean | undefined;
+  /** A small mark before the label (a glyph; decoration, the label carries the meaning). */
+  glyph?: string | undefined;
+  /** The sub-pages of this area. The rail menu shows them under the area while it is the current one. */
+  pages?: readonly { to: string; label: string; end?: boolean | undefined }[] | undefined;
+}
+
+export interface TopMenuProps {
+  items: readonly NavItem[];
+  label?: string;
+  /** `top` (default): one row of areas. `rail`: a column at the left (tabs on a tablet, a toggle on a phone). */
+  placement?: 'top' | 'rail' | undefined;
+  /** The keys 1 to 9 open the first nine areas. On for `rail`, off for `top` unless asked. */
+  numberKeys?: boolean | undefined;
+  /** The words of the rail's phone toggle and its key hint. */
+  words?: Partial<RailWords> | undefined;
+}
+
+export interface RailWords {
+  /** `{here}` is the open area. */
+  open: string;
+  close: string;
+  keyHint: string;
+}
+
+export const DEFAULT_RAIL_WORDS: RailWords = {
+  open: 'Menu: {here}',
+  close: 'Close the menu',
+  keyHint: 'Go to an area',
+};
+
+function isHere(pathname: string, to: string, end?: boolean): boolean {
+  if (end || to === '/') return pathname === to;
+  return pathname === to || pathname.startsWith(to.endsWith('/') ? to : `${to}/`);
+}
+
+/** Digits 1 to 9 open the area with that number, unless the user is typing or holds a modifier. */
+function useNumberKeys(items: readonly NavItem[], on: boolean): void {
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!on) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (!/^[1-9]$/.test(e.key) || isTextEntry(e.target)) return;
+      const item = items[Number(e.key) - 1];
+      if (!item) return;
+      e.preventDefault();
+      void navigate(item.to);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [items, on, navigate]);
 }
 
 export function TopMenu({
   items,
   label = 'Areas',
+  placement = 'top',
+  numberKeys,
+  words,
+}: TopMenuProps) {
+  if (placement === 'rail')
+    return <RailMenu items={items} label={label} numberKeys={numberKeys} words={words} />;
+  return <FlatMenu items={items} label={label} numberKeys={numberKeys === true} />;
+}
+
+function FlatMenu({
+  items,
+  label,
+  numberKeys,
 }: {
   items: readonly NavItem[];
-  label?: string;
+  label: string;
+  numberKeys: boolean;
 }) {
+  useNumberKeys(items, numberKeys);
   return (
     <nav className="ds-topmenu" aria-label={label}>
       <ul className="ds-topmenu__list ds-band" data-frame-band>
-        {items.map((i) => (
+        {items.map((i, at) => (
           <li key={i.to}>
             <NavLink
               to={i.to}
               {...(i.end ? { end: true } : {})}
               className={() => 'ds-topmenu__link'}
+              {...(numberKeys && at < 9 ? { 'aria-keyshortcuts': String(at + 1) } : {})}
             >
+              {i.glyph ? (
+                <span className="ds-topmenu__glyph" aria-hidden="true">
+                  {i.glyph}
+                </span>
+              ) : null}
+              {numberKeys && at < 9 ? (
+                <span className="ds-topmenu__num" aria-hidden="true">
+                  {at + 1}
+                </span>
+              ) : null}
               {i.label}
             </NavLink>
           </li>
         ))}
+      </ul>
+    </nav>
+  );
+}
+
+/**
+ * The rail menu (component 2, `placement: rail`; D161). A column of areas at the left on a wide view, the sub-pages of
+ * the current area under it; one row of tabs on a tablet; one Menu button that opens the list on a phone. The width
+ * breaks are in the stylesheet. Arrow keys move along it, Home and End jump, 1 to 9 open an area, Esc closes the
+ * phone menu and puts the focus back on its button. The open area is marked by `aria-current` only.
+ */
+function RailMenu({
+  items,
+  label,
+  numberKeys = true,
+  words,
+}: {
+  items: readonly NavItem[];
+  label: string;
+  numberKeys?: boolean | undefined;
+  words?: Partial<RailWords> | undefined;
+}) {
+  const w = { ...DEFAULT_RAIL_WORDS, ...words };
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => setOpen(false), [pathname]);
+  useNumberKeys(items, numberKeys);
+  useKeyHints(numberKeys ? [{ keys: '1-9', does: w.keyHint }] : []);
+  const here = items.find((i) => isHere(pathname, i.to, i.end));
+
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key === 'Escape' && open) {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      nav.current?.querySelector<HTMLElement>('[data-menu-toggle] button')?.focus();
+      return;
+    }
+    const keys = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'];
+    if (!keys.includes(e.key) || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const links = Array.from(
+      nav.current?.querySelectorAll<HTMLElement>(
+        'a.ds-topmenu__link, a.ds-topmenu__sublink',
+      ) ?? [],
+    );
+    const at = links.indexOf(e.target as HTMLElement);
+    if (at < 0) return;
+    const next =
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? links.length - 1
+          : e.key === 'ArrowDown' || e.key === 'ArrowRight'
+            ? Math.min(links.length - 1, at + 1)
+            : Math.max(0, at - 1);
+    e.preventDefault();
+    // The page-wide arrow movement must not move the focus a second time.
+    e.stopPropagation();
+    links[next]?.focus();
+  };
+
+  return (
+    <nav
+      ref={nav}
+      className="ds-topmenu ds-topmenu--rail"
+      aria-label={label}
+      data-placement="rail"
+      data-open={open || undefined}
+      onKeyDown={onKeyDown}
+    >
+      <TopMenuButton
+        open={open}
+        here={here?.label ?? label}
+        onToggle={() => setOpen((o) => !o)}
+        words={{ open: w.open, close: w.close }}
+      />
+      <ul className="ds-topmenu__list ds-topmenu__rail">
+        {items.map((i, at) => {
+          const current = i === here;
+          return (
+            <li key={i.to} data-current={current || undefined}>
+              <NavLink
+                to={i.to}
+                {...(i.end ? { end: true } : {})}
+                className={() => 'ds-topmenu__link'}
+                {...(numberKeys && at < 9 ? { 'aria-keyshortcuts': String(at + 1) } : {})}
+              >
+                {numberKeys && at < 9 ? (
+                  <span className="ds-topmenu__num" aria-hidden="true">
+                    {at + 1}
+                  </span>
+                ) : null}
+                {i.glyph ? (
+                  <span className="ds-topmenu__glyph" aria-hidden="true">
+                    {i.glyph}
+                  </span>
+                ) : null}
+                {i.label}
+              </NavLink>
+              {current && i.pages && i.pages.length > 0 ? (
+                <ul className="ds-topmenu__pages" aria-label={i.label}>
+                  {i.pages.map((p) => (
+                    <li key={p.to}>
+                      <NavLink
+                        to={p.to}
+                        {...(p.end ? { end: true } : {})}
+                        className={() => 'ds-topmenu__sublink'}
+                      >
+                        {p.label}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
@@ -47,15 +250,22 @@ export function TopMenuButton({
   open,
   here,
   onToggle,
+  words,
 }: {
   open: boolean;
   /** The label of the open area. */
   here: string;
   onToggle: () => void;
+  /** Other words for the two states; `{here}` is the open area. */
+  words?: { open: string; close: string } | undefined;
 }) {
   return (
     <div className="ds-topmenu__toggle ds-band" data-frame-band data-menu-toggle>
-      <Button onPress={onToggle}>{open ? 'Close the menu' : `Menu: ${here}`}</Button>
+      <Button onPress={onToggle}>
+        {open
+          ? (words?.close ?? 'Close the menu')
+          : (words?.open ?? 'Menu: {here}').replace('{here}', here)}
+      </Button>
     </div>
   );
 }
@@ -176,6 +386,7 @@ export function Header({
   product,
   status,
   live,
+  needs,
   paletteHint,
   onPalette,
   menu,
@@ -183,6 +394,8 @@ export function Header({
   product: string;
   status?: ReactNode | undefined;
   live?: ReactNode | undefined;
+  /** The Needs-you count (component 100, `count`), after the live mark. */
+  needs?: ReactNode | undefined;
   paletteHint: string;
   onPalette: () => void;
   menu?: ReactNode | undefined;
@@ -195,6 +408,7 @@ export function Header({
           <span className="ds-header__state">
             <span className="ds-header__status">{status}</span>
             <span className="ds-header__live">{live}</span>
+            {needs ? <span className="ds-header__needs">{needs}</span> : null}
           </span>
         </div>
         <div className="ds-header__group" data-layout-group>
@@ -260,32 +474,103 @@ export interface FrameProps {
   strip?: ReactNode | undefined;
   /** The key-hint bar at the window foot (`KeyHints`). */
   hints?: ReactNode | undefined;
+  /** The status line (component 101, `StatusLine`), at the foot above the key-hint bar. */
+  status?: ReactNode | undefined;
+  /** Where the menu sits: `top` (default) above the page, `rail` in a column at its left. */
+  menuPlacement?: 'top' | 'rail' | undefined;
   children: ReactNode;
 }
 
 /** The Terminal layout's frame (layout `current`); `layouts/registry.ts` registers it. Every layout's Frame takes `FrameProps`. */
-export function Frame({ header, menu, banner, strip, hints, children }: FrameProps) {
+export function Frame({
+  header,
+  menu,
+  banner,
+  strip,
+  hints,
+  status,
+  menuPlacement = 'top',
+  children,
+}: FrameProps) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const host = useMemo(() => ({ slot }), [slot]);
+  const page = (
+    <>
+      {banner}
+      {strip}
+      <main className="ds-main ds-band" id="main" data-frame-band>
+        {children}
+      </main>
+    </>
+  );
   return (
     <KeyHintsProvider>
       <ActionBarSlotContext.Provider value={host}>
-        <div className="ds-frame">
+        <div
+          className="ds-frame"
+          data-menu={menuPlacement === 'rail' ? 'rail' : undefined}
+        >
           {header}
-          {menu}
-          {banner}
-          {strip}
-          <main className="ds-main ds-band" id="main" data-frame-band>
-            {children}
-          </main>
+          {menuPlacement === 'rail' ? (
+            <div className="ds-frame__body">
+              {menu}
+              <div className="ds-frame__page">{page}</div>
+            </div>
+          ) : (
+            <>
+              {menu}
+              {page}
+            </>
+          )}
           {/* The action bar is drawn here, right after the main column and as a child of the frame, so it sticks
               against the whole frame: a tall header, menu or banner above the main column never holds it below
               its place over the key-hint bar at the top of the page (UX-71). */}
           <div className="ds-bar-slot" ref={setSlot} />
+          {status}
           {hints}
         </div>
       </ActionBarSlotContext.Provider>
     </KeyHintsProvider>
+  );
+}
+
+export interface StatusLineProps {
+  /** Where you are, in words. */
+  place?: ReactNode | undefined;
+  /** The live mark (component 99). */
+  live?: ReactNode | undefined;
+  /** When the data is from (`DateTime`). */
+  asOf?: ReactNode | undefined;
+  /** The keys of the page, `<KeyHints variant="inline" />`. */
+  hints?: ReactNode | undefined;
+  /** The command that reads the same thing, `<CommandEcho />`. */
+  cli?: ReactNode | undefined;
+}
+
+/**
+ * Component 101: the line at the foot of the frame. One line in the mono font that wraps on a phone, each slot
+ * optional; a slot with nothing is not drawn, and a line with no slot is not drawn at all. The action bar sits above it.
+ */
+export function StatusLine({ place, live, asOf, hints, cli }: StatusLineProps) {
+  const slots: [string, ReactNode][] = [
+    ['place', place],
+    ['live', live],
+    ['asof', asOf],
+    ['hints', hints],
+    ['cli', cli],
+  ];
+  const drawn = slots.filter(([, v]) => v !== undefined && v !== null && v !== false);
+  if (drawn.length === 0) return null;
+  return (
+    <footer className="ds-statusline" aria-label="Status">
+      <div className="ds-statusline__row ds-band" data-frame-band>
+        {drawn.map(([k, v]) => (
+          <span key={k} className="ds-statusline__slot" data-slot={k}>
+            {v}
+          </span>
+        ))}
+      </div>
+    </footer>
   );
 }
 
