@@ -1,5 +1,6 @@
 // Component 94 (Layout picker, CRSP470): one card per layout in a grid (or one row per layout), the current one
-// marked in words. Each card is one button; arrows move between cards. The picture is the layout's own preview,
+// marked in words. Each card is one button; Left and Right move between cards, Up and Down are the page's arrow walk
+// (UX-57): every card is a stop of its own, so Down from the last card reaches the next control. The picture is the layout's own preview,
 // drawn with the theme in force. The page passes the layouts, their words and the choice.
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 
@@ -39,9 +40,8 @@ export function LayoutPicker({
   const cards = useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, at: number) => {
     let to: number;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown')
-      to = Math.min(layouts.length - 1, at + 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') to = Math.max(0, at - 1);
+    if (e.key === 'ArrowRight') to = Math.min(layouts.length - 1, at + 1);
+    else if (e.key === 'ArrowLeft') to = Math.max(0, at - 1);
     else if (e.key === 'Home') to = 0;
     else if (e.key === 'End') to = layouts.length - 1;
     else return;

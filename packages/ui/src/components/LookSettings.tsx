@@ -64,7 +64,7 @@ export const LAYOUT_WORDS: Readonly<Record<string, { name: string; line: string 
   },
   phosphor: {
     name: 'Phosphor',
-    line: 'An old terminal: one glowing ink, a function-key legend along the bottom.',
+    line: 'An old terminal: one glowing ink, a legend of function keys along the bottom.',
   },
   mission: {
     name: 'Mission Control',
