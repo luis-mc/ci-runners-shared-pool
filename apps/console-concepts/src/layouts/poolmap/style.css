@@ -21,7 +21,7 @@
   font-variant-numeric: tabular-nums;
 }
 .poolmap .pm-muted {
-  color: var(--t-text-2);
+  color: color-mix(in srgb, var(--t-text-2) 80%, var(--t-text));
 }
 
 /* ---- tones: word and glyph carry the meaning, colour backs it up ---- */
@@ -104,7 +104,7 @@
   color: var(--t-on-accent);
 }
 .poolmap .pm-lens__glyph {
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .poolmap .pm-page {
@@ -645,6 +645,10 @@
 .poolmap .pm-cli {
   font-size: 12px;
 }
+.poolmap .pm-tiles dd.pm-tiles__link {
+  font-size: 14px;
+  margin-top: 4px;
+}
 .poolmap .pm-tiles__note {
   font-size: 12px;
   font-weight: 400;
@@ -677,7 +681,8 @@
   margin-bottom: 0;
 }
 .poolmap .pm-board {
-  padding: 12px;
+  padding: 12px 0 0;
+  background: transparent;
 }
 .poolmap .pm-views {
   display: grid;
@@ -899,6 +904,13 @@
   outline-offset: -2px;
 }
 @media (max-width: 759px) {
+  .poolmap .pm-trail a,
+  .poolmap .sb-lane__t a,
+  .poolmap .pm-board a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
   .poolmap .pm-uxrow {
     grid-template-columns: 1fr;
   }
@@ -1173,7 +1185,7 @@
     background: var(--pm-node);
   }
   .poolmap .pm-table tbody tr:nth-child(even) {
-    background: var(--pm-node-hi);
+    background: color-mix(in srgb, var(--t-text) 8%, var(--t-bg-1));
   }
   .poolmap .pm-table th[scope='row'] {
     font-size: 15px;

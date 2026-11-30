@@ -81,7 +81,7 @@ export function TileList({ tiles, href }: { tiles: readonly Tile[]; href: P['hre
           </dd>
           {t.note ? <dd className="pm-muted pm-tiles__note">{t.note}</dd> : null}
           {t.link ? (
-            <dd>
+            <dd className="pm-tiles__link">
               <Link2 item={t.link} href={href} />
             </dd>
           ) : null}
@@ -372,7 +372,9 @@ export function PoolScreen(props: P) {
       <PartsLive env={props}>
         <section aria-labelledby="pm-views" className="pm-views">
           <div className="pm-row">
-            <h2 id="pm-views">{ui.graph.title}</h2>
+            <h2 id="pm-views" className="kit-sr">
+              {ui.graph.title}
+            </h2>
             <div role="group" aria-label={s.view.label} className="pm-seg">
               <button
                 type="button"
