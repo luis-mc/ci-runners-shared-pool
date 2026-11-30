@@ -67,7 +67,7 @@ func TestOriginList(t *testing.T) {
 		"https://192.168.1.169:8460":   true,
 		"https://console.example:9443": true,
 		"https://console.example":      false,
-		"https://other.example:8460":  false,
+		"https://other.example:8460":   false,
 		"https://127.0.0.1:8460/x":     false,
 		"ftp://127.0.0.1:8460":         false,
 		"https://u@127.0.0.1:8460":     false,

@@ -48,7 +48,7 @@ type Config struct {
 	OwnOrigin func(origin string) bool
 	// OSAccount names the OS account of a tray link for the list of links; nil or
 	// an empty answer shows the OS user id.
-	OSAccount func(machineID, osUserID string) string
+	OSAccount      func(machineID, osUserID string) string
 	SaveRegistered func(ctx context.Context, origins []string) error
 	// LoadWebhookAddress and SaveWebhookAddress keep the public address the
 	// owner gave for webhooks (OPS25). Nil keeps none.
