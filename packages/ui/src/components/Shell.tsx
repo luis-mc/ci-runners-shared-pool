@@ -1,12 +1,6 @@
 // The frame of every signed-in screen (web-console spec 4.0): header, top menu (component 2), banner slot,
 // activity strip (component 27) and the page. Landmarks: header, nav, main (UX-17).
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from './Button';
 import { useKeyHints } from './KeyHints';
