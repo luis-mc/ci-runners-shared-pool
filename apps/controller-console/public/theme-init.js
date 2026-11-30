@@ -28,6 +28,13 @@
     var size = window.localStorage.getItem('crsp.text-size');
     if (['80', '90', '110', '120', '130'].indexOf(size) >= 0)
       root.setAttribute('data-text-size', size);
+    // The one id the theme CSS reads: a colour theme, or terminal-<palette> (CRSP465). The name and palette stay set.
+    root.setAttribute(
+      'data-theme-id',
+      shown === 'terminal'
+        ? 'terminal-' + (root.getAttribute('data-pal') || 'green')
+        : shown,
+    );
     var mode = window.localStorage.getItem('crsp.theme-mode');
     // Nothing saved yet: a new install is dark (owner decision D4). Only a saved "system" follows the device.
     if (mode === 'dark' || mode === 'light') root.setAttribute('data-theme', mode);
@@ -36,6 +43,7 @@
     // Storage is blocked: the page keeps the default theme.
     document.documentElement.setAttribute('data-theme-name', 'terminal');
     document.documentElement.setAttribute('data-pal', 'dracula');
+    document.documentElement.setAttribute('data-theme-id', 'terminal-dracula');
     document.documentElement.setAttribute('data-theme', 'dark');
   }
 })();

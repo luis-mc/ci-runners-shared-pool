@@ -12,7 +12,12 @@ const CONFIG = {
   sourceRoots: ['apps/controller-console/src', 'packages/ui/src'], // folders scanned, repo-relative
   extensions: ['.ts', '.tsx', '.js', '.jsx', '.css'],
   skip: /(\.test\.|\.spec\.|\/testing\/|node_modules|\/dist\/)/,
-  tokenFiles: [/tokens?\.css$/, /theme\.css$/], // the only files allowed to hold a raw colour
+  tokenFiles: [
+    /tokens?\.css$/,
+    /theme\.css$/,
+    /themeData\.ts$/,
+    /layouts\/terminal\.css$/,
+  ], // the only files allowed to hold a raw colour: the token CSS, the theme data it is built from, and the Terminal layout's generated shape CSS (CRSP465, CRSP466)
 };
 
 export const section = (text: string, name: string): string => {

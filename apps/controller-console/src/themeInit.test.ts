@@ -8,7 +8,8 @@ const root = document.documentElement;
 
 function boot(saved: Record<string, string> = {}): void {
   window.localStorage.clear();
-  for (const a of ['data-theme-name', 'data-pal', 'data-theme']) root.removeAttribute(a);
+  for (const a of ['data-theme-name', 'data-pal', 'data-theme', 'data-theme-id'])
+    root.removeAttribute(a);
   for (const [k, v] of Object.entries(saved)) window.localStorage.setItem(k, v);
   const el = document.createElement('script');
   el.textContent = SCRIPT;
@@ -24,6 +25,16 @@ describe('theme-init.js', () => {
     expect(root.getAttribute('data-theme-name')).toBe('terminal');
     expect(root.getAttribute('data-pal')).toBe('dracula');
     expect(root.getAttribute('data-theme')).toBe('dark');
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+  });
+
+  it('sets the theme id beside the name and palette (CRSP465)', () => {
+    boot({ 'crsp.theme-name': 'terminal', 'crsp.theme-palette': 'green' });
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-green');
+    boot({ 'crsp.theme-name': 'terminal', 'crsp.theme-palette': 'amber' });
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-amber');
+    boot({ 'crsp.theme-name': 'nord', 'crsp.theme-palette': 'amber' });
+    expect(root.getAttribute('data-theme-id')).toBe('nord');
   });
 
   it('keeps a saved colour theme and mode', () => {

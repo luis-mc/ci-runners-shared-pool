@@ -106,7 +106,7 @@ export function pageHtml(
       : '';
   return [
     '<!doctype html>',
-    '<html lang="en" data-theme-name="terminal" data-pal="dracula" data-theme="dark"><head>',
+    '<html lang="en" class="layout-terminal" data-theme-name="terminal" data-pal="dracula" data-theme="dark"><head>',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<script src="/theme-init.js"></script>',
