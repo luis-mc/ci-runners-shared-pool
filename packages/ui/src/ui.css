@@ -6,3 +6,5 @@
 @import './pickers/time-picker.css';
 @import './pickers/number-keypad.css';
 @import './components.css';
+@import './layouts/classic/classic.tokens.css';
+@import './layouts/classic/classic.css';

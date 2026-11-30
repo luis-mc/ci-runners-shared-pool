@@ -53,15 +53,19 @@ describe('layout slugs', () => {
 });
 
 describe('registry', () => {
-  it('holds only Terminal for now, with its real frame and the other 15 pending', () => {
-    expect(LAYOUTS.map((l) => l.slug)).toEqual(['current']);
-    expect(PENDING_LAYOUT_SLUGS).toHaveLength(15);
+  it('holds the registered layouts, each slug once, and the rest pending', () => {
+    expect(LAYOUTS.map((l) => l.slug)).toEqual(['current', 'classic']);
+    expect(PENDING_LAYOUT_SLUGS).toHaveLength(16 - LAYOUTS.length);
     expect(PENDING_LAYOUT_SLUGS).not.toContain('current');
+    expect(PENDING_LAYOUT_SLUGS).not.toContain('classic');
   });
 
   it('gives each entry a known default theme and a root class', () => {
     for (const l of LAYOUTS) {
-      expect(THEME_CHOICES.map((t) => t.id)).toContain(l.theme);
+      // A layout paints in a THEME_CHOICES id (Terminal) or in its own `<slug>-default` theme (theme.ts of its folder).
+      expect([...THEME_CHOICES.map((t) => t.id), defaultThemeAlias(l.slug)]).toContain(
+        l.theme,
+      );
       expect(l.rootClass).toMatch(/^layout-[a-z]+$/);
     }
     expect(LAYOUTS[0]?.rootClass).toBe('layout-terminal');
@@ -78,6 +82,7 @@ describe('registry', () => {
     expect(layoutOf(undefined).slug).toBe('current');
     expect(layoutOf(42).slug).toBe('current');
     expect(layoutOf('neon').slug).toBe('current');
+    expect(layoutOf('classic').slug).toBe('classic');
   });
 });
 
@@ -96,7 +101,7 @@ describe('resolveLook', () => {
   it('keeps every value of a good record', () => {
     const look = resolveLook(
       { layout: 'classic', theme: 'nord', mode: 'light', textSize: 70, graphs: 'dots' },
-      [...LAYOUTS, TEST_LAYOUT],
+      [TEST_LAYOUT],
     );
     expect(look.layout).toBe(TEST_LAYOUT);
     expect(look).toMatchObject({
