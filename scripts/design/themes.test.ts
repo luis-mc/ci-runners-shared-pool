@@ -18,10 +18,13 @@ import {
 } from './themes.data.ts';
 import { colourTokens, effectTokens, lookTokens, mix, ratio } from './themes.ts';
 
-const css = readFileSync(
-  new URL('../../packages/ui/src/tokens.css', import.meta.url),
-  'utf8',
-).replace(/\/\*[\s\S]*?\*\//g, '');
+const readCss = (rel: string): string =>
+  readFileSync(new URL(`../../packages/ui/src/${rel}`, import.meta.url), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+const css = readCss('tokens.css');
+const shapeCss = readCss('layouts/terminal.css');
 
 interface Rule {
   readonly media: string;
@@ -66,16 +69,23 @@ function parse(source: string): Rule[] {
 }
 
 const rules = parse(css);
+const shapeRules = parse(shapeCss);
 const ds = (s: string): string => s.replace(/'/g, '');
 
-function declared(selector: string, media: string): Map<string, string> {
-  const hit = rules.find(
-    (r) =>
-      r.media === media &&
-      r.selectors.map(ds).includes(selector) &&
-      r.decls.has('--ds-color-page'),
+/** The Terminal layout's scope of a theme selector (layouts/terminal.css): its root class on the page root, or on a sample. */
+const shaped = (sel: string): string =>
+  sel.startsWith(':root')
+    ? `:root.layout-terminal${sel.slice(5)}`
+    : `.layout-terminal${sel}`;
+
+function declared(selector: string, media: string, shape = false): Map<string, string> {
+  const [set, key, sel] = shape
+    ? [shapeRules, '--ds-radius-1', shaped(selector)]
+    : [rules, '--ds-color-page', selector];
+  const hit = set.find(
+    (r) => r.media === media && r.selectors.map(ds).includes(sel) && r.decls.has(key),
   );
-  if (!hit) throw new Error(`no rule ${selector} in ${media || 'the page'}`);
+  if (!hit) throw new Error(`no rule ${sel} in ${media || 'the page'}`);
   return hit.decls;
 }
 
@@ -125,8 +135,10 @@ const REQUIRED_COLOURS = [
     `on-${n}-tint`,
   ]),
 ];
-const ALLOWED =
-  /^--ds-(color-|look-|radius-[123]$|glow-focus$|scanline-focus$|shadow-[23]$)/;
+/** A theme block holds colours only (CRSP466); shape tokens sit in the Terminal layout's CSS. */
+const ALLOWED = /^--ds-color-/;
+const SHAPE_ALLOWED =
+  /^--ds-(look-|radius-[123]$|glow-focus$|scanline-focus$|shadow-[23]$)/;
 
 describe('every theme defines every token', () => {
   it('has the seven themes, Phosphor default', () => {
@@ -144,14 +156,28 @@ describe('every theme defines every token', () => {
 
   for (const t of THEME_DATA)
     for (const mode of MODES)
-      it(`${t.id} ${mode}: all colour tokens, radius, effects; values are the data`, () => {
+      it(`${t.id} ${mode}: all colour tokens, and only colours; values are the data`, () => {
+        const want: Record<string, string> = Object.fromEntries(
+          Object.entries(colourTokens(t[mode], mode)).map(([k, v]) => [
+            `--ds-color-${k}`,
+            v,
+          ]),
+        );
+        for (const k of REQUIRED_COLOURS)
+          expect(want[`--ds-color-${k}`], `${t.id} ${mode} ${k}`).toBeTruthy();
+        for (const [sel, media] of places(t, mode)) {
+          const got = declared(sel, media);
+          for (const [k, v] of Object.entries(want))
+            expect(got.get(k), `${sel} ${k}`).toBe(norm(v));
+          for (const k of got.keys())
+            expect(k, `${sel} is a colour block`).toMatch(ALLOWED);
+        }
+      });
+
+  for (const t of THEME_DATA)
+    for (const mode of MODES)
+      it(`${t.id} ${mode}: radius and effects are the Terminal layout's, under its root class (CRSP466)`, () => {
         const want: Record<string, string> = {
-          ...Object.fromEntries(
-            Object.entries(colourTokens(t[mode], mode)).map(([k, v]) => [
-              `--ds-color-${k}`,
-              v,
-            ]),
-          ),
           ...Object.fromEntries(
             Object.entries(effectTokens(t[mode], mode, t.flat === true)).map(([k, v]) => [
               `--ds-${k}`,
@@ -162,14 +188,12 @@ describe('every theme defines every token', () => {
           '--ds-radius-2': t.radius[1],
           '--ds-radius-3': t.radius[2],
         };
-        for (const k of REQUIRED_COLOURS)
-          expect(want[`--ds-color-${k}`], `${t.id} ${mode} ${k}`).toBeTruthy();
         for (const [sel, media] of places(t, mode)) {
-          const got = declared(sel, media);
+          const got = declared(sel, media, true);
           for (const [k, v] of Object.entries(want))
             expect(got.get(k), `${sel} ${k}`).toBe(norm(v));
           for (const k of got.keys())
-            expect(k, `${sel} sets only tokens`).toMatch(ALLOWED);
+            expect(k, `${sel} is a shape block`).toMatch(SHAPE_ALLOWED);
         }
       });
 
@@ -278,19 +302,27 @@ describe('terminal palettes (data-pal)', () => {
           mode === 'dark'
             ? [`:root${base}`, `:root${base}[data-theme=dark]`]
             : [`:root${base}[data-theme=light]`];
-        const rule = (sel: string, media: string): Rule | undefined =>
-          rules.find((r) => r.media === media && r.selectors.map(ds).includes(sel));
-        const found = sels.map((s) => rule(s, ''));
-        if (mode === 'light')
-          found.push(rule(`:root${base}:not([data-theme=dark])`, LIGHT_MEDIA));
+        const rule = (sel: string, media: string, shape: boolean): Rule | undefined =>
+          (shape ? shapeRules : rules).find(
+            (r) =>
+              r.media === media &&
+              r.selectors.map(ds).includes(shape ? shaped(sel) : sel),
+          );
+        const found = sels.map((s) => [rule(s, '', false), rule(s, '', true)] as const);
+        if (mode === 'light') {
+          const s = `:root${base}:not([data-theme=dark])`;
+          found.push([rule(s, LIGHT_MEDIA, false), rule(s, LIGHT_MEDIA, true)]);
+        }
         const want = colourTokens(palette, mode);
-        for (const r of found) {
+        for (const [r, shape] of found) {
           expect(r, `${pal} ${mode} rule`).toBeTruthy();
+          expect(shape, `${pal} ${mode} shape rule`).toBeTruthy();
           for (const [k, v] of Object.entries(want))
             expect(r?.decls.get(`--ds-color-${k}`), k).toBe(norm(v));
-          for (const [k, v] of Object.entries(lookTokens(palette)))
-            expect(r?.decls.get(`--ds-look-${k}`), k).toBe(norm(v));
           for (const k of r?.decls.keys() ?? []) expect(k).toMatch(ALLOWED);
+          for (const [k, v] of Object.entries(lookTokens(palette)))
+            expect(shape?.decls.get(`--ds-look-${k}`), k).toBe(norm(v));
+          for (const k of shape?.decls.keys() ?? []) expect(k).toMatch(SHAPE_ALLOWED);
         }
         for (const bg of ['page', 'surface', 'selection'])
           for (const fg of ['text', 'text-muted'])
@@ -385,4 +417,30 @@ describe('btop, Dracula and Mocha: a real light form and the look colours (CRSP3
         }
       });
     }
+});
+
+describe('the Terminal layout carries the shape (CRSP466)', () => {
+  const read = (rel: string): string =>
+    readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
+  it('the console page root has the layout class, and ui.css loads the layout CSS after the tokens', () => {
+    expect(read('apps/controller-console/index.html')).toMatch(
+      /<html[^>]*class="layout-terminal"/,
+    );
+    expect(read('apps/web/scripts/build.ts')).toMatch(
+      /<html[^']*class="layout-terminal"/,
+    );
+    const ui = read('packages/ui/src/ui.css');
+    expect(ui.indexOf("'./layouts/terminal.css'")).toBeGreaterThan(
+      ui.indexOf("'./tokens.css'"),
+    );
+  });
+  it('no theme block of tokens.css sets a shape token', () => {
+    expect(css).not.toMatch(
+      /--ds-(radius-[123]|glow-focus|scanline-focus|shadow-[23]|look-)/,
+    );
+  });
+  it('every shape rule sits under the layout root class', () => {
+    for (const r of shapeRules)
+      for (const s of r.selectors) expect(s, s).toMatch(/\.layout-terminal/);
+  });
 });
