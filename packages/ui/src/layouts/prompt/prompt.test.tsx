@@ -9,12 +9,7 @@ import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../re
 import { PROMPT_LAYOUT } from './index';
 import { PromptFrame } from './Frame';
 import { PromptPreview } from './Preview';
-import {
-  PROMPT_THEME_ID,
-  promptTheme,
-  themeDeclarations,
-  type ThemeKeys,
-} from './theme';
+import { PROMPT_THEME_ID, promptTheme, themeDeclarations, type ThemeKeys } from './theme';
 
 const css = readFileSync(join(import.meta.dirname, 'prompt.css'), 'utf8');
 const tokens = readFileSync(join(import.meta.dirname, 'prompt.tokens.css'), 'utf8');
@@ -43,7 +38,9 @@ describe('Prompt registry entry', () => {
   it('is chosen by a record and paints its own theme', () => {
     const list = [TERMINAL_LAYOUT, PROMPT_LAYOUT];
     expect(layoutOf('prompt', list).slug).toBe('prompt');
-    expect(resolveLook({ layout: 'prompt' }, [TERMINAL_LAYOUT, PROMPT_LAYOUT]).themeId).toBe('prompt-default');
+    expect(
+      resolveLook({ layout: 'prompt' }, [TERMINAL_LAYOUT, PROMPT_LAYOUT]).themeId,
+    ).toBe('prompt-default');
   });
 });
 
