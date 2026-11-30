@@ -59,3 +59,4 @@ export function applyLookRoot(
   if (look.graphs === 'dots') root.setAttribute('data-graphs', 'dotted');
   else root.removeAttribute('data-graphs');
 }
+export * from './classic';

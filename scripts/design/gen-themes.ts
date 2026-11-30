@@ -1,4 +1,4 @@
-// Writes the generated parts of packages/ui/src/tokens.css (colours) and packages/ui/src/layouts/terminal.css (shape).
+// Writes the generated parts of packages/ui/src/tokens.css (colours) and packages/ui/src/layouts/current/current.css (shape).
 // Run: node --experimental-strip-types scripts/design/gen-themes.ts
 import { readFileSync, writeFileSync } from 'node:fs';
 import { MARKERS, renderShapeCss, renderThemeCss } from './themes.ts';
@@ -18,7 +18,7 @@ replaceBetween(
   renderThemeCss(),
 );
 replaceBetween(
-  new URL('../../packages/ui/src/layouts/terminal.css', import.meta.url),
+  new URL('../../packages/ui/src/layouts/current/current.css', import.meta.url),
   MARKERS.SHAPE_START,
   MARKERS.SHAPE_END,
   renderShapeCss(),
