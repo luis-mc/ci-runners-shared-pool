@@ -907,7 +907,7 @@ export const ui = {
     designBy: 'Design',
     codeBy: 'Code',
     /** `console` is the design marker of the shipped console: nobody designed it for this review, it is what ships. */
-    models: { fable: 'Fable 5.2', sonnet: 'Sonnet 5.5', console: 'Current console' },
+    models: { fable: 'Fable 5.2', sonnet: 'Sonnet 5.5', console: 'Shipped console' },
     themeLabel: 'Theme',
     modeLabel: 'Mode',
     layouts: 'Layouts',
@@ -2646,7 +2646,7 @@ const base: PagesBase = {
 const layouts: readonly LayoutDef[] = [
   {
     slug: 'current',
-    name: 'Current console',
+    name: 'Terminal',
     description: 'The console as it ships today.',
   },
   {

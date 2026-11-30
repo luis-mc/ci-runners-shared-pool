@@ -1,4 +1,4 @@
-// Current console (LOOK82): the console as it ships today, drawn from the prototype's demo data. The frame, the pages and
+// Terminal (LOOK82, was Current console): the console as it ships today, drawn from the prototype's demo data. The frame, the pages and
 // the parts are the real ones of @crsp/ui (packages/ui) laid out the way apps/controller-console lays them out: the
 // header, the area row, a title with its lead, one row of tabs for Setup and Pool, panes with the title in the border,
 // count tiles, tables, the action bar and the key-hint bar. Every word comes from src/data.ts, every colour from the
