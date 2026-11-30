@@ -140,8 +140,23 @@ describe('the built site', () => {
   it('ships no binary and stays under the JavaScript budget (R5.10, R6.1)', () => {
     const files = walk(out);
     expect(files.filter((f) => /\.(msi|pkg|deb|rpm|zip|gz|exe)$/.test(f))).toEqual([]);
-    const js = files.filter((f) => f.endsWith('.js') && !f.endsWith('theme-init.js'));
+    // Every script file in the output counts, the theme script too.
+    const js = files.filter((f) => f.endsWith('.js'));
     const gz = js.reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0);
     expect(gz).toBeLessThan(50 * 1024);
+  });
+
+  it('loads under 50 kB of gzipped JavaScript on every page (R6.1)', () => {
+    for (const p of pages) {
+      const srcs = [...read(p.file).matchAll(/<script[^>]* src="([^"]+)"/g)].map(
+        (m) => m[1] as string,
+      );
+      expect(srcs.length, `${p.path} loads a script`).toBeGreaterThan(0);
+      const gz = srcs.reduce(
+        (n, src) => n + gzipSync(readFileSync(join(out, src))).length,
+        0,
+      );
+      expect(gz, `${p.path} first-load JavaScript`).toBeLessThan(50 * 1024);
+    }
   });
 });
