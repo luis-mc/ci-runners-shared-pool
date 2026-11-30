@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"strings"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/update"
@@ -167,6 +168,9 @@ func (c *Client) call(ctx context.Context, req Request) (Response, error) {
 		if r.Error == update.ErrNoUpdate.Error() {
 			return r, update.ErrNoUpdate // a plain answer, not a failure: no internal prefix (TRAY8)
 		}
+		if strings.HasPrefix(r.Error, NotAllowedPrefix) {
+			return r, errors.New(r.Error) // a sentence for the person, shown as it is (tray R5.9)
+		}
 		return r, fmt.Errorf("local channel: %s", r.Error)
 	}
 	return r, nil
@@ -279,3 +283,7 @@ func (c *Client) LinkTo(ctx context.Context, target string) (string, error) {
 	}
 	return r.URL, nil
 }
+
+// NotAllowedPrefix starts the sentence the service sends when a call needs a
+// console role that this tray's link does not have; the tray shows it as it is.
+const NotAllowedPrefix = "Not allowed: "

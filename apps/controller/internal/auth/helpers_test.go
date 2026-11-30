@@ -63,6 +63,9 @@ func newEnv(t *testing.T) *env {
 	e.gh = github.New(github.Config{APIBase: f.URL, WebBase: f.URL, Secrets: e.secrets, Now: e.clock})
 	e.svc = New(e.store, Config{GitHub: e.gh, Secrets: e.secrets, WebBase: f.URL, Now: e.clock,
 		ConsoleURLs: func() []string { return e.consoles },
+		OwnOrigin: func(o string) bool {
+			return o == devConsole || o == lanConsole || e.svc.isRegistered(context.Background(), o)
+		},
 		OnApp: func(a AppRecord) {
 			e.apps = append(e.apps, a)
 			e.gh.UseApp(a.ID, a.ClientID)

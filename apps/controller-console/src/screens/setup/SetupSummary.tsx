@@ -171,7 +171,11 @@ export function SetupSummary() {
   const client = useClient();
   const machines = useMachines();
   const rv = useVersion('runners');
-  const runners = useLoad(() => unwrap(client.GET('/api/v1/runners')), [rv]);
+  const runners = useLoad(
+    (signal) => unwrap(client.GET('/api/v1/runners', { signal })),
+    [],
+    [rv],
+  );
   const repos = useLoad(() => allRepositories(client, { pool: 'on' }), []);
   const setup = useLoad(
     () =>

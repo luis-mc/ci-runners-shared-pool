@@ -367,3 +367,19 @@ func TestUpdatedNoticeOncePerVersion(t *testing.T) {
 		t.Fatal("the two notices are independent")
 	}
 }
+
+// tray R5.9: a refusal for a missing console role reaches the person as the sentence the
+// service sent, without the channel's internal prefix.
+func TestClientShowsANotAllowedSentenceAsItIs(t *testing.T) {
+	c := &Client{Timeout: time.Second, Dial: fakeChannel(func(string) string {
+		return `{"ok":false,"error":"Not allowed: link this tray to a console admin first."}`
+	})}
+	_, err := c.Pause(context.Background(), "one_hour")
+	if err == nil || err.Error() != "Not allowed: link this tray to a console admin first." {
+		t.Fatalf("%v", err)
+	}
+	c = &Client{Timeout: time.Second, Dial: fakeChannel(func(string) string { return `{"ok":false,"error":"boom"}` })}
+	if _, err := c.Pause(context.Background(), "one_hour"); err == nil || !strings.HasPrefix(err.Error(), "local channel: ") {
+		t.Fatalf("%v", err)
+	}
+}

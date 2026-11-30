@@ -157,6 +157,12 @@ func cmdRepo() *command {
 					fs.String("set", "", "the whole list, names comma separated; an empty value clears it")
 				},
 				run: func(c *call, args []string) error { return c.repoPackages(args) }},
+			{name: "image-profile", summary: "show or pick the image profile of a repository's pool, with the layers it adds", args: "OWNER/NAME [--set PROFILE | --clear]",
+				flags: func(c *call, fs *flag.FlagSet) {
+					fs.String("set", "", "the profile id to pick, for example rust-cross")
+					fs.Bool("clear", false, "remove the choice; the repository gets the profile of its stack, or the base")
+				},
+				run: func(c *call, args []string) error { return c.repoImageProfile(args) }},
 		},
 	}
 }
@@ -397,6 +403,83 @@ func (c *call) repoPackages(args []string) error {
 		return nil
 	}
 	_, _ = fmt.Fprintf(c.env.Stdout, "%s: %s\n", repo.FullName, strings.Join(list.Packages, ", "))
+	return nil
+}
+
+// repoImageProfile shows the image profile of a repository's pool and the
+// layers it adds, or picks one with --set (registry R5.77, owner decision
+// D197: a repository that needs LLVM picks rust-cross). --clear removes the
+// choice. A profile the repository cannot use is refused and nothing changes.
+func (c *call) repoImageProfile(args []string) error {
+	if len(args) != 1 {
+		return fail(ExitUsage, "Usage: crsp repo image-profile OWNER/NAME [--set PROFILE | --clear]")
+	}
+	set, clear := flagSet(c.fs, "set"), c.fs.Lookup("clear").Value.String() == "true"
+	if set && clear {
+		return fail(ExitUsage, "Use --set or --clear, not both.")
+	}
+	s, err := c.open()
+	if err != nil {
+		return err
+	}
+	repo, err := c.findRepo(s, args[0])
+	if err != nil {
+		return err
+	}
+	var out client.RepositoryImageProfile
+	if set || clear {
+		id := ""
+		if set {
+			if id = strings.TrimSpace(c.fs.Lookup("set").Value.String()); id == "" {
+				return fail(ExitUsage, "--set needs a profile id. Run crsp repo image-profile %s to see the choices.", args[0])
+			}
+		}
+		r, err := s.client.SetRepositoryImageProfileWithResponse(c.env.Context, repo.Id, client.RepositoryImageProfileUpdate{ProfileId: id})
+		if err != nil {
+			return s.transport(err)
+		}
+		if err := apiError(r.StatusCode(), r.Body); err != nil {
+			return err
+		}
+		if r.JSON200 != nil {
+			out = *r.JSON200
+		}
+		defer func() {
+			_, _ = fmt.Fprintln(c.env.Stderr, "Image profile saved. The pool image builds again with its layers.")
+		}()
+	} else {
+		r, err := s.client.GetRepositoryImageProfileWithResponse(c.env.Context, repo.Id)
+		if err != nil {
+			return s.transport(err)
+		}
+		if err := apiError(r.StatusCode(), r.Body); err != nil {
+			return err
+		}
+		if r.JSON200 != nil {
+			out = *r.JSON200
+		}
+	}
+	if c.g.json {
+		return output.JSON(c.env.Stdout, out)
+	}
+	layers := "none"
+	if len(out.Profile.Layers) > 0 {
+		var ids []string
+		for _, l := range out.Profile.Layers {
+			ids = append(ids, l.Id)
+		}
+		layers = strings.Join(ids, ", ")
+	}
+	picked := "none (the stack decides)"
+	if out.Chosen != "" {
+		picked = out.Chosen
+	}
+	var choices []string
+	for _, ch := range out.Choices {
+		choices = append(choices, ch.Id)
+	}
+	_, _ = fmt.Fprintf(c.env.Stdout, "%s\nChosen profile:  %s\nProfile in force: %s (%s)\nLayers added:     %s\nChoices:          %s\n",
+		repo.FullName, picked, out.Profile.Id, out.Profile.Title, layers, strings.Join(choices, ", "))
 	return nil
 }
 

@@ -107,7 +107,14 @@ func (b trayBackend) policy(ctx context.Context) *tray.PolicyInfo {
 	return p
 }
 
-func trayActor(c trayserver.Caller) string { return "tray:" + c.OSUser }
+// trayActor is the audit actor of a tray call: the OS user, and the console user
+// its tray is linked to when the call passed the role check.
+func trayActor(c trayserver.Caller) string {
+	if c.ConsoleUser != "" {
+		return "tray:" + c.OSUser + " as " + c.ConsoleUser
+	}
+	return "tray:" + c.OSUser
+}
 
 // SetMode sets this machine's mode (tray R5.42).
 func (b trayBackend) SetMode(ctx context.Context, c trayserver.Caller, mode string) (tray.Response, error) {
@@ -147,7 +154,7 @@ func (b trayBackend) Status(ctx context.Context) (tray.Response, error) {
 	return b.response(ctx, b.Updates.Status(ctx)), nil
 }
 
-func (b trayBackend) Check(ctx context.Context) (tray.Response, error) {
+func (b trayBackend) Check(ctx context.Context, _ trayserver.Caller) (tray.Response, error) {
 	st, err := b.Updates.Check(ctx)
 	if err != nil {
 		return tray.Response{}, err
@@ -236,7 +243,7 @@ func consoleScheme(host string) string {
 // startTrayChannel serves the local channel until ctx ends. A failure to open
 // it is logged and does not stop the controller: the tray then shows its
 // stopped state and the console works as before.
-func startTrayChannel(ctx context.Context, logger *slog.Logger, b trayBackend) {
+func startTrayChannel(ctx context.Context, logger *slog.Logger, b trayserver.Backend) {
 	ln, err := trayserver.Listen(trayserver.DefaultPath(), logger)
 	if err != nil {
 		logger.Warn("tray channel is off", "err", err)

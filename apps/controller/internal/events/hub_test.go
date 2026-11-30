@@ -218,3 +218,72 @@ func TestSSEFormatAndServe(t *testing.T) {
 		t.Errorf("LiveEventJSON = %s", got)
 	}
 }
+
+func TestRingKeepsNewestAndPublishAllocatesNothing(t *testing.T) {
+	h := NewHub(Options{Snapshotter: snap{}, ReplayEvents: 2000, MaxBehind: 3000})
+	for i := 0; i < 10000; i++ {
+		h.Publish(JobQueued, nil)
+	}
+	// Replay by sequence: ids 9001..10000 in order, no snapshot.
+	s, err := h.Subscribe(context.Background(), 9000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for want := uint64(9001); want <= 10000; want++ {
+		if e := recv(t, s); e.ID != want || e.Type != JobQueued {
+			t.Fatalf("event = %d %s, want %d", e.ID, e.Type, want)
+		}
+	}
+	s.Close()
+	// The oldest kept id still replays whole: 8001..10000, no snapshot.
+	s, err = h.Subscribe(context.Background(), 8000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for want := uint64(8001); want <= 10000; want++ {
+		if e := recv(t, s); e.ID != want {
+			t.Fatalf("event = %d, want %d", e.ID, want)
+		}
+	}
+	s.Close()
+	// One id older is a gap: snapshot only.
+	s, err = h.Subscribe(context.Background(), 7999)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e := recv(t, s); e.Type != Snapshot || !e.ReplayGap {
+		t.Fatalf("first = %+v", e)
+	}
+	s.Close()
+	if n := testing.AllocsPerRun(1000, func() { h.Publish(JobQueued, nil) }); n != 0 {
+		t.Fatalf("allocs per publish = %v, want 0", n)
+	}
+}
+
+func TestRingDropsByAgeAndKeepsOrderAcrossWrap(t *testing.T) {
+	now := time.Unix(1000, 0)
+	h := NewHub(Options{Snapshotter: snap{}, ReplayEvents: 4, ReplayAge: time.Minute, Now: func() time.Time { return now }})
+	for i := 0; i < 6; i++ { // wraps the 4-slot ring
+		h.Publish(JobQueued, nil)
+		now = now.Add(10 * time.Second)
+	}
+	now = now.Add(35 * time.Second) // events 3,4 are 75s,65s old: gone; 5,6 stay
+	gap, err := h.Subscribe(context.Background(), 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e := recv(t, gap); e.Type != Snapshot || !e.ReplayGap {
+		t.Fatalf("first = %+v", e)
+	}
+	gap.Close()
+	s, err := h.Subscribe(context.Background(), 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	for _, want := range []uint64{5, 6} {
+		if e := recv(t, s); e.ID != want || e.Type != JobQueued {
+			t.Fatalf("event = %+v, want id %d", e, want)
+		}
+	}
+}

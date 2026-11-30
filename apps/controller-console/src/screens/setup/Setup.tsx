@@ -24,6 +24,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
+import { setupSteps } from '../../api/setupSteps';
 import { safeAppUrl } from '../../auth/CallbackGuide';
 import { signInUrl, useSession } from '../../auth/session';
 import { withFirstRepository } from '../../shell/Shell';
@@ -61,7 +62,7 @@ async function withPoolOn(
   client: ReturnType<typeof useClient>,
   s: SetupState,
 ): Promise<SetupState> {
-  if (s.steps.first_repository !== 'todo') return s;
+  if (setupSteps(s).first_repository !== 'todo') return s;
   const on = await unwrap(
     client.GET('/api/v1/github/repositories', {
       params: { query: { pool: 'on', limit: 1 } },
@@ -74,10 +75,11 @@ async function withPoolOn(
 
 /** Every first-run step is done. */
 export function allDone(s: SetupState): boolean {
+  const steps = setupSteps(s);
   return (
-    s.steps.connect_github === 'done' &&
-    s.steps.first_machine === 'done' &&
-    s.steps.first_repository === 'done'
+    steps.connect_github === 'done' &&
+    steps.first_machine === 'done' &&
+    steps.first_repository === 'done'
   );
 }
 
@@ -439,7 +441,7 @@ function Checklist({
         </Message>
       </Section>
     );
-  const s = state.steps;
+  const s = setupSteps(state);
   // The pool takes its name once GitHub is connected and before the first machine: crsp-home is prefilled. A pool
   // that has a machine already, or a name chosen, has no such step (runners R5.178).
   const naming = useLoad(

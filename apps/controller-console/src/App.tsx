@@ -86,6 +86,9 @@ const MachineRestartPage = later(
 const ConfigApplyPage = onDemand(() => loadSettings().then((m) => m.ConfigApplyPage), {
   heading: 'Apply a config file',
 });
+const TrayLinkPage = later(() => import('./auth/TrayLink').then((m) => m.TrayLinkPage), {
+  heading: 'Link this tray',
+});
 // Nested in Setup, whose h1 is the page's: the fallback draws no heading of its own (one h1).
 const ChangePoolPage = later(() =>
   import('./screens/repositories/ChangePool').then((m) => m.ChangePoolWizard),
@@ -302,6 +305,7 @@ export function App({
                   <Route path="pool/change" element={<ChangePoolPage />} />
                 </Route>
                 <Route path="config/apply" element={<ConfigApplyPage />} />
+                <Route path="tray/link" element={<TrayLinkPage />} />
                 <Route path="setup/pool/turn-on" element={<TurnOnPoolPage />} />
                 <Route path="setup/pool/rename" element={<PoolRenamePage />} />
                 <Route path="setup/pool/:owner/:name" element={<RepositoryDetail />} />

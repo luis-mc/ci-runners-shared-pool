@@ -2,6 +2,7 @@ package windows
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -52,4 +53,98 @@ func (b *Backend) ensureListRight(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+// The group right above is not enough on its own on a machine where the
+// service token of a runner account does not carry the group yet, so each
+// runner account also gets the same two folders on its own SID: list folder
+// and traverse (RD, X), on those folders only, no inheritance, no read of any
+// file (runners R5.183). The SID is used, never the name.
+
+// accountListRight is the icacls right: list folder / read data (RD) and
+// traverse folder / execute file (X).
+const accountListRight = "(RD,X)"
+
+func accountGrantCmd(dir, sid string) sys.Command {
+	return sys.Command{Name: "icacls", Args: []string{dir, "/grant", "*" + sid + ":" + accountListRight}}
+}
+
+func accountRevokeCmd(dir, sid string) sys.Command {
+	return sys.Command{Name: "icacls", Args: []string{dir, "/remove:g", "*" + sid}}
+}
+
+func accountFindCmd(dir, sid string) sys.Command {
+	return sys.Command{Name: "icacls", Args: []string{dir, "/findsid", "*" + sid}}
+}
+
+// runIcacls runs one icacls call and checks its exit code.
+func (b *Backend) runIcacls(ctx context.Context, c sys.Command) error {
+	res, err := b.d.Cmd.Run(ctx, c)
+	if err == nil && res.ExitCode != 0 {
+		err = fmt.Errorf("%s exited %d: %s", c.Name, res.ExitCode, firstLineOf(b.d, res.Stderr+res.Stdout))
+	}
+	return err
+}
+
+// grantAccountList gives the account (by SID) the list right on the runners
+// folder and the folder above it. Idempotent; the first failure stops.
+func (b *Backend) grantAccountList(ctx context.Context, account, sid string) error {
+	if !strings.HasPrefix(sid, "S-1-") {
+		return fmt.Errorf("let %s list the folders above its runner: no SID", account)
+	}
+	for _, d := range listRightDirs(b.cfg.Root) {
+		if err := b.runIcacls(ctx, accountGrantCmd(d, sid)); err != nil {
+			return fmt.Errorf("let %s list %s: %w", account, d, err)
+		}
+	}
+	return nil
+}
+
+// revokeAccountList takes the grant back from both folders. Both are tried;
+// the errors are joined.
+func (b *Backend) revokeAccountList(ctx context.Context, account, sid string) error {
+	var errs []error
+	for _, d := range listRightDirs(b.cfg.Root) {
+		if err := b.runIcacls(ctx, accountRevokeCmd(d, sid)); err != nil {
+			errs = append(errs, fmt.Errorf("take the list right of %s from %s: %w", account, d, err))
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// hasAccountList is true when the SID has an entry on the folder.
+func (b *Backend) hasAccountList(ctx context.Context, dir, sid string) (bool, error) {
+	res, err := b.d.Cmd.Run(ctx, accountFindCmd(dir, sid))
+	if err != nil {
+		return false, err
+	}
+	return res.ExitCode == 0 && !strings.Contains(res.Stdout+res.Stderr, "No files with a matching SID"), nil
+}
+
+// repairAccountList gives a runner account the list right when a folder lacks
+// it, once: a runner that has it is left alone. It logs one line per runner
+// that was repaired and reports whether it was.
+func (b *Backend) repairAccountList(ctx context.Context, account string) (bool, error) {
+	sid, err := b.accountSID(ctx, account, map[string]string{"CRSP_ACCOUNT": account})
+	if err != nil {
+		return false, err
+	}
+	missing := false
+	for _, d := range listRightDirs(b.cfg.Root) {
+		ok, err := b.hasAccountList(ctx, d, sid)
+		if err != nil {
+			return false, fmt.Errorf("read the access of %s: %w", d, err)
+		}
+		if !ok {
+			missing = true
+		}
+	}
+	if !missing {
+		return false, nil
+	}
+	if err := b.grantAccountList(ctx, account, sid); err != nil {
+		return false, err
+	}
+	b.log("acl", "gave "+account+" the right to list the folders above its runner folder")
+	return true, nil
 }
