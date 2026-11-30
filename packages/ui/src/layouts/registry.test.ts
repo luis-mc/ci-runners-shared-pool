@@ -54,7 +54,7 @@ describe('layout slugs', () => {
 
 describe('registry', () => {
   it('holds the registered layouts, each slug once, and the rest pending', () => {
-    expect(LAYOUTS.map((l) => l.slug)).toEqual(['current', 'classic']);
+    expect(LAYOUTS.map((l) => l.slug)).toEqual([...LAYOUT_SLUGS]);
     expect(PENDING_LAYOUT_SLUGS).toHaveLength(16 - LAYOUTS.length);
     expect(PENDING_LAYOUT_SLUGS).not.toContain('current');
     expect(PENDING_LAYOUT_SLUGS).not.toContain('classic');
@@ -81,7 +81,7 @@ describe('registry', () => {
     expect(layoutOf('nope').slug).toBe('current');
     expect(layoutOf(undefined).slug).toBe('current');
     expect(layoutOf(42).slug).toBe('current');
-    expect(layoutOf('neon').slug).toBe('current');
+    expect(layoutOf('neon').slug).toBe('neon');
     expect(layoutOf('classic').slug).toBe('classic');
   });
 });

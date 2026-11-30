@@ -7,6 +7,20 @@ import type { ComponentType } from 'react';
 import type { FrameProps } from '../components/Shell';
 import { THEME_CHOICES, TEXT_SIZE_DEFAULT, TEXT_SIZE_STEPS } from '../themes';
 import { ClassicFrame, ClassicPreview, CLASSIC_THEME_ID } from './classic';
+import { NEON_LAYOUT } from './neon';
+import { GATES_LAYOUT } from './gates';
+import { PROMPT_LAYOUT } from './prompt';
+import { BULLETIN_LAYOUT } from './bulletin';
+import { PHOSPHOR_LAYOUT } from './phosphor';
+import { MISSION_LAYOUT } from './mission';
+import { PULSE_LAYOUT } from './pulse';
+import { PIXEL_LAYOUT } from './pixel';
+import { SHEET_LAYOUT } from './sheet';
+import { LEDGER_LAYOUT } from './ledger';
+import { GREENHOUSE_LAYOUT } from './greenhouse';
+import { RADAR_LAYOUT } from './radar';
+import { POOLMAP_LAYOUT } from './poolmap';
+import { TreeFrame, TreePreview, TREE_THEME_ID } from './tree';
 import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
 import { CURRENT_DEFAULT_THEME } from './current/theme';
@@ -75,8 +89,34 @@ export const CLASSIC_LAYOUT: LayoutInfo = {
   Preview: ClassicPreview,
 };
 
+/** Tree (`tree`, CRSP480): a thin re-skin of the shared parts. Its CSS is `layouts/tree/tree.css` under `layout-tree`. */
+export const TREE_LAYOUT: LayoutInfo = {
+  slug: 'tree',
+  rootClass: 'layout-tree',
+  theme: TREE_THEME_ID,
+  Frame: TreeFrame,
+  Preview: TreePreview,
+};
+
 /** The registered layouts. The other layouts are filled by the layout tasks (CRSP464 phase C), one entry each. */
-export const LAYOUTS: readonly LayoutInfo[] = [TERMINAL_LAYOUT, CLASSIC_LAYOUT];
+export const LAYOUTS: readonly LayoutInfo[] = [
+  TERMINAL_LAYOUT,
+  CLASSIC_LAYOUT,
+  NEON_LAYOUT,
+  GATES_LAYOUT,
+  PROMPT_LAYOUT,
+  TREE_LAYOUT,
+  BULLETIN_LAYOUT,
+  PHOSPHOR_LAYOUT,
+  MISSION_LAYOUT,
+  PULSE_LAYOUT,
+  PIXEL_LAYOUT,
+  SHEET_LAYOUT,
+  LEDGER_LAYOUT,
+  GREENHOUSE_LAYOUT,
+  RADAR_LAYOUT,
+  POOLMAP_LAYOUT,
+];
 
 /** The slugs with no entry yet: the layout tasks shrink this list to nothing. */
 export const PENDING_LAYOUT_SLUGS: readonly LayoutSlug[] = LAYOUT_SLUGS.filter(
