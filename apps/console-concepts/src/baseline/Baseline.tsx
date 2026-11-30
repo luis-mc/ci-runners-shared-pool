@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import './baseline.css';
-import type { ConceptProps, NavAreaItem, NavSubItem } from '../screens.ts';
+import type { LayoutProps, NavAreaItem, NavSubItem } from '../screens.ts';
 import { SCREEN_BODIES } from './Screens.tsx';
 import { Cli } from './parts.tsx';
 
@@ -28,7 +28,7 @@ function NavEntry({ item }: { item: NavAreaItem | NavSubItem }) {
 }
 
 /** The plain baseline in the real shell. */
-export function Baseline(props: ConceptProps) {
+export function Baseline(props: LayoutProps) {
   const { data, ui, screen, href, wizardHref, wizardState, nav } = props;
   const [open, setOpen] = useState(false);
   const [palette, setPalette] = useState(false);

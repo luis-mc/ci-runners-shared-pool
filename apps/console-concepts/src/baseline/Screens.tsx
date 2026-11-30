@@ -3,6 +3,7 @@
 import { Link } from 'react-router-dom';
 import type { Block, Timeline, TimelineSpan, WizardState } from '../data.ts';
 import type { ConceptProps } from '../screens.ts';
+import { Ux } from './Ux.tsx';
 import { GraphReference } from './GraphReference.tsx';
 import { Bar, Chips, PageLinkItem, Section, Status, Table, Tiles } from './parts.tsx';
 
@@ -199,25 +200,17 @@ function Machines(p: P) {
                 {r.name}
               </Link>,
               r.system,
-              r.pool,
+              <div key="p" className="cn-bl-poolsize">
+                <Bar meter={r.poolCpu} />
+                <Bar meter={r.poolMemory} />
+              </div>,
               r.budget,
               r.state,
+              <PageLinkItem key="a" item={r.action} href={p.href} />,
             ])}
           />
         )}
       </Section>
-      <ul className="cn-bl-cards">
-        {m.poolCards.map((c) => (
-          <li key={c.machineId}>
-            <h3>{c.title}</h3>
-            <Bar meter={c.cpu} />
-            <Bar meter={c.memory} />
-            <p>
-              <PageLinkItem item={c.link} href={p.href} />
-            </p>
-          </li>
-        ))}
-      </ul>
       <p>
         <PageLinkItem item={m.primary} href={p.href} />
       </p>
@@ -353,6 +346,27 @@ function PoolScreen(p: P) {
   return (
     <>
       <Tiles tiles={o.tiles} href={p.href} />
+      <Section head={o.machines} id="bl-machines-now" cliLabel={cli}>
+        {o.machines.rows.length === 0 ? (
+          <p>{o.machines.empty}</p>
+        ) : (
+          <Table
+            caption={o.machines.caption}
+            columns={o.machines.columns}
+            rowKey={(i) => o.machines.rows[i]!.id}
+            rows={o.machines.rows.map((r) => [
+              <Link key="l" to={p.href('machine')}>
+                {r.name}
+              </Link>,
+              r.state,
+              r.slots,
+              <>
+                {r.now} {r.why}
+              </>,
+            ])}
+          />
+        )}
+      </Section>
       <Section head={o.queuePlan} id="bl-queue" cliLabel={cli}>
         <p>
           <PageLinkItem item={o.queuePlan.link} href={p.href} />
@@ -695,4 +709,5 @@ export const SCREEN_BODIES = {
   repositories: RepositoriesScreen,
   suggestions: SuggestionsScreen,
   'add-machine': AddMachine,
+  ux: Ux,
 } as const;

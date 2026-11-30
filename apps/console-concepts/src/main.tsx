@@ -1,5 +1,5 @@
-// The review shell: a gallery of the ten concepts and a small bar to move between them. It is not part of any
-// concept. Keys: [ and ] change concept, G gallery, 1 to 8 screens. Every word here comes from data.ts.
+// The review shell: a gallery of the nine layouts and a small bar to move between them. It is not part of any
+// layout. Keys: [ and ] change layout, G gallery, 1 to 9 screens, M dark or light. Every word comes from data.ts.
 import { StrictMode, Suspense, useCallback, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
@@ -19,14 +19,21 @@ import { data, placeWords, ui } from './data.ts';
 import type { WizardStateId } from './data.ts';
 import { Baseline } from './baseline/Baseline.tsx';
 import { useGraphClock } from './graphClock.ts';
-import { CONCEPTS, conceptComponent } from './concepts/registry.ts';
-import { ThemeSwitch, useMode } from './kit/theme.tsx';
+import { LAYOUTS, layoutBySlug, layoutComponent } from './layouts/registry.ts';
+import {
+  ThemeSelect,
+  ThemeSwitch,
+  useMode,
+  usePrefs,
+  useRouteLayout,
+} from './kit/theme.tsx';
+import { layoutPath } from './routes.ts';
 import {
   SCREENS,
   buildNav,
-  isScreenId,
-  type ConceptProps,
-  type ScreenId,
+  isAppScreenId,
+  type AppScreenId,
+  type LayoutProps,
 } from './screens.ts';
 
 const WIZARD_STATES = Object.keys(data.wizard.states) as WizardStateId[];
@@ -42,37 +49,35 @@ function typing(e: KeyboardEvent): boolean {
   );
 }
 
-const conceptPath = (num: string, screen: ScreenId) => `/c/${num}/${screen}`;
-
-function useReviewKeys(num?: string, screen?: ScreenId): void {
+function useReviewKeys(slug?: string, screen?: AppScreenId): void {
   const go = useNavigate();
   const { toggle } = useMode();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
-      const i = CONCEPTS.findIndex((c) => c.num === num);
+      const i = LAYOUTS.findIndex((c) => c.slug === slug);
       const s = SCREENS.find((x) => x.key === e.key);
       if (e.key === 'g' || e.key === 'G') go('/');
       else if (e.key === ']' && i >= 0)
-        go(conceptPath(CONCEPTS[(i + 1) % CONCEPTS.length]!.num, screen ?? 'overview'));
+        go(layoutPath(LAYOUTS[(i + 1) % LAYOUTS.length]!.slug, screen ?? 'overview'));
       else if (e.key === '[' && i >= 0)
         go(
-          conceptPath(
-            CONCEPTS[(i - 1 + CONCEPTS.length) % CONCEPTS.length]!.num,
+          layoutPath(
+            LAYOUTS[(i - 1 + LAYOUTS.length) % LAYOUTS.length]!.slug,
             screen ?? 'overview',
           ),
         );
-      else if (s && i >= 0) go(conceptPath(num!, s.id));
+      else if (s && i >= 0) go(layoutPath(slug!, s.id));
       else if (e.key === 'm' || e.key === 'M') toggle();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, num, screen, toggle]);
+  }, [go, slug, screen, toggle]);
 }
 
 function Gallery() {
   useReviewKeys();
-  useMode();
+  const { layout } = usePrefs();
   useEffect(() => {
     document.title = ui.review.title;
   }, []);
@@ -85,7 +90,10 @@ function Gallery() {
         <h1>{ui.review.title}</h1>
         <p>{ui.review.lead}</p>
         <p className="shell-gallery__how">{ui.review.keys}</p>
-        <ThemeSwitch />
+        <div className="shell-gallery__tools">
+          <ThemeSelect />
+          <ThemeSwitch />
+        </div>
         <p>
           <Link to="/baseline/overview">{ui.review.baseline}</Link>
         </p>
@@ -104,71 +112,63 @@ function Gallery() {
             ))}
           </ul>
         </section>
-        {(['console', 'map'] as const).map((group) => (
-          <section
-            key={group}
-            aria-labelledby={group === 'map' ? 'group-map-h' : undefined}
-            aria-label={group === 'map' ? undefined : ui.review.title}
-          >
-            {group === 'map' ? <h2 id="group-map-h">{ui.graph.groupTitle}</h2> : null}
-            <ol className="shell-gallery__list">
-              {CONCEPTS.filter((c) => c.group === group).map((c) => (
-                <li key={c.id} className="shell-card">
-                  <div className="shell-card__top">
-                    <kbd>{c.num}</kbd>
-                    <span className="shell-card__range">
-                      {ui.review.rangeLabel}: {ui.review.range[c.range]}
-                    </span>
-                  </div>
-                  <h2>
-                    <Link to={conceptPath(c.num, 'overview')}>{c.name}</Link>
-                  </h2>
-                  <p>{c.bet}</p>
-                  <p>
-                    <Link to={conceptPath(c.num, 'overview')}>{ui.review.open}</Link>
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
+        <section aria-labelledby="layouts-h">
+          <h2 id="layouts-h">{ui.review.layouts}</h2>
+          <ol className="shell-gallery__list">
+            {LAYOUTS.map((c, i) => (
+              <li key={c.slug} className="shell-card">
+                <div className="shell-card__top">
+                  <kbd>{i + 1}</kbd>
+                  {c.slug === layout ? <span>✓ {ui.review.layoutLabel}</span> : null}
+                </div>
+                <h3>
+                  <Link to={layoutPath(c.slug, 'overview')}>{c.name}</Link>
+                </h3>
+                <p>{c.description}</p>
+                <p>
+                  <Link to={layoutPath(c.slug, 'overview')}>{ui.review.open}</Link>
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
       </main>
     </div>
   );
 }
 
-function ConceptPage() {
-  const { num, screen } = useParams();
+function LayoutPage() {
+  const { slug, screen } = useParams();
   const [search] = useSearchParams();
   const go = useNavigate();
   const { mode } = useMode();
-  const concept = CONCEPTS.find((c) => c.num === num);
-  const valid = isScreenId(screen);
-  const screenId: ScreenId = valid ? screen : 'overview';
-  useReviewKeys(concept?.num, screenId);
+  const layout = layoutBySlug(slug);
+  const valid = isAppScreenId(screen);
+  const screenId: AppScreenId = valid ? screen : 'overview';
+  useRouteLayout(layout?.slug);
+  useReviewKeys(layout?.slug, screenId);
   useEffect(() => {
-    if (concept)
-      document.title = `${concept.num} ${concept.name} / ${ui.screens[screenId]}`;
+    if (layout) document.title = `${layout.name} / ${ui.screens[screenId]}`;
     window.scrollTo(0, 0);
-  }, [concept, screenId]);
+  }, [layout, screenId]);
 
-  const href = useCallback((s: ScreenId) => conceptPath(num ?? '', s), [num]);
+  const href = useCallback((s: AppScreenId) => layoutPath(slug ?? '', s), [slug]);
   const wizardHref = useCallback(
-    (state: WizardStateId) => `${conceptPath(num ?? '', 'add-machine')}?state=${state}`,
-    [num],
+    (state: WizardStateId) => `${layoutPath(slug ?? '', 'add-machine')}?state=${state}`,
+    [slug],
   );
 
-  if (!concept) return <Navigate to="/" replace />;
-  if (!valid) return <Navigate to={conceptPath(concept.num, 'overview')} replace />;
-  const i = CONCEPTS.indexOf(concept);
-  const prev = CONCEPTS[(i - 1 + CONCEPTS.length) % CONCEPTS.length]!;
-  const next = CONCEPTS[(i + 1) % CONCEPTS.length]!;
-  const C = conceptComponent(concept);
+  if (!layout) return <Navigate to="/" replace />;
+  if (!valid) return <Navigate to={layoutPath(layout.slug, 'overview')} replace />;
+  const i = LAYOUTS.indexOf(layout);
+  const prev = LAYOUTS[(i - 1 + LAYOUTS.length) % LAYOUTS.length]!;
+  const next = LAYOUTS[(i + 1) % LAYOUTS.length]!;
+  const C = layoutComponent(layout);
   const asked = search.get('state');
   const wizardState: WizardStateId =
     WIZARD_STATES.find((s) => s === asked) ?? 'first-run';
   const nav = buildNav(data, ui, screenId, href);
-  const props: ConceptProps = {
+  const props: LayoutProps = {
     nav,
     data,
     ui,
@@ -182,44 +182,47 @@ function ConceptPage() {
     graph: data.graph,
     useGraphClock,
   };
+  // A carried-over layout draws the eight screens of round two; the plain screen stands in for `ux` until its agent
+  // draws it.
+  const plain = layout.carried && screenId === 'ux';
   return (
     <>
       <a className="kit-skip" href="#screen">
         {ui.review.skip}
       </a>
       <div
-        className={`cn-root ${concept.id}`}
-        data-concept={concept.id}
+        className={`cn-root ${layout.rootClass}`}
+        data-layout={layout.slug}
         data-screen={screenId}
       >
         <Suspense fallback={<p className="shell-loading">{ui.review.loading}</p>}>
-          <C {...props} />
+          {plain ? <Baseline {...props} /> : <C {...props} />}
         </Suspense>
       </div>
       <nav className="shell-bar" aria-label={ui.review.bar}>
         <Link
-          to={conceptPath(prev.num, screenId)}
+          to={layoutPath(prev.slug, screenId)}
           className="shell-bar__link"
           aria-label={`${ui.review.previous}: ${prev.name}`}
         >
           <kbd>[</kbd>
         </Link>
-        <span className="shell-bar__now">{concept.name}</span>
-        <span className="shell-bar__place" title={ui.shell.realPage}>
-          {nav.place.words} <code>{nav.place.realPath}</code>
-        </span>
+        <span className="shell-bar__now">{layout.name}</span>
         <Link
-          to={conceptPath(next.num, screenId)}
+          to={layoutPath(next.slug, screenId)}
           className="shell-bar__link"
           aria-label={`${ui.review.next}: ${next.name}`}
         >
           <kbd>]</kbd>
         </Link>
+        <span className="shell-bar__place" title={ui.shell.realPage}>
+          {nav.place.words} <code>{nav.place.realPath}</code>
+        </span>
         <ul className="shell-bar__screens" aria-label={ui.review.screens}>
           {SCREENS.map((s) => (
             <li key={s.id}>
               <Link
-                to={conceptPath(concept.num, s.id)}
+                to={layoutPath(layout.slug, s.id)}
                 className="shell-bar__link"
                 aria-current={s.id === screenId ? 'page' : undefined}
                 aria-label={ui.screens[s.id]}
@@ -230,9 +233,22 @@ function ConceptPage() {
             </li>
           ))}
         </ul>
-        <Link to="/" className="shell-bar__link">
+        <select
+          className="shell-bar__select shell-bar__screenselect"
+          aria-label={ui.review.screens}
+          value={screenId}
+          onChange={(e) => go(layoutPath(layout.slug, e.target.value as AppScreenId))}
+        >
+          {SCREENS.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.key} {ui.screens[s.id]}
+            </option>
+          ))}
+        </select>
+        <Link to="/" className="shell-bar__link shell-bar__gallery">
           <kbd>G</kbd> {ui.review.gallery}
         </Link>
+        <ThemeSelect className="shell-bar__select" />
         <ThemeSwitch className="shell-bar__theme" />
       </nav>
     </>
@@ -244,8 +260,8 @@ function BaselinePage() {
   const { screen } = useParams();
   const [search] = useSearchParams();
   const { mode } = useMode();
-  const screenId: ScreenId = isScreenId(screen) ? screen : 'overview';
-  const href = (s: ScreenId) => `/baseline/${s}`;
+  const screenId: AppScreenId = isAppScreenId(screen) ? screen : 'overview';
+  const href = (s: AppScreenId) => `/baseline/${s}`;
   const asked = search.get('state');
   const wizardState: WizardStateId =
     WIZARD_STATES.find((s) => s === asked) ?? 'first-run';
@@ -253,7 +269,7 @@ function BaselinePage() {
     document.title = `${ui.review.baseline} / ${ui.screens[screenId]}`;
   }, [screenId]);
   return (
-    <div className="cn-root" data-concept="baseline" data-screen={screenId}>
+    <div className="cn-root" data-layout="baseline" data-screen={screenId}>
       <Baseline
         nav={buildNav(data, ui, screenId, href)}
         data={data}
@@ -278,8 +294,8 @@ createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route path="/" element={<Gallery />} />
         <Route path="/baseline/:screen" element={<BaselinePage />} />
-        <Route path="/c/:num/:screen" element={<ConceptPage />} />
-        <Route path="/c/:num" element={<ConceptPage />} />
+        <Route path="/l/:slug/:screen" element={<LayoutPage />} />
+        <Route path="/l/:slug" element={<LayoutPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

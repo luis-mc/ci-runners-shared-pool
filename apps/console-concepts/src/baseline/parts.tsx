@@ -44,7 +44,7 @@ export function PageLinkItem({ item, href }: { item: PageLink; href: Href }) {
         {item.label}
       </span>
     );
-  return <Link to={href(item.screen satisfies ScreenId)}>{item.label}</Link>;
+  return <Link to={href(item.screen)}>{item.label}</Link>;
 }
 
 /** A section: the title with its count, a hint, the command line. */
