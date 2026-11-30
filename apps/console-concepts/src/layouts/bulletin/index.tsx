@@ -2,7 +2,8 @@
 // a block-letter header, a numbered menu (1 to 7 also work as keys), shaded blocks for meters and dividers,
 // a sysop status row and a Norton-style key bar. Every word comes from data.ts; the rest is glyphs and numbers.
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { TEXT_SIZE_STEPS } from '@crsp/ui';
 import './style.css';
 import type {
   Block,
@@ -18,9 +19,20 @@ import type {
   Tone,
   WizardState,
 } from '../../data.ts';
-import type { ConceptProps, NavAreaItem, NavSubItem, ScreenId } from '../../screens.ts';
+import type {
+  AppScreenId,
+  LayoutProps,
+  NavAreaItem,
+  NavSubItem,
+  ScreenId,
+} from '../../screens.ts';
+import { DEFAULT_THEME, usePrefs } from '../../kit/theme.tsx';
+import { PartsLive, PoolTree, StepBoard, type PartEnv } from '../../parts/index.ts';
+import { layoutPath } from '../../routes.ts';
+import { THEMES, type ThemeVars } from '../../themes.ts';
+import { layoutBySlug } from '../registry.ts';
 
-type P = ConceptProps;
+type P = LayoutProps;
 type BoxTone = 'cyan' | 'yellow' | 'red' | 'green' | 'magenta' | 'grey';
 
 const GLYPH: Record<Tone, string> = {
@@ -279,10 +291,27 @@ const machineTone = (m: Machine | undefined): Tone =>
 
 // ----------------------------------------------------------------------------------------- timeline
 
+/** Spans that overlap in time share a row: each takes the first lane that is free, so no label prints over another. */
+function lanesOf(
+  spans: readonly TimelineSpan[],
+  t: Timeline,
+): { lanes: number; at: number[] } {
+  const ends: number[] = [];
+  const at = spans.map((s) => {
+    const end = s.end ?? (s.kind === 'running' ? t.nowMinute : t.windowMinutes);
+    const to = s.start + Math.max(end - s.start, 3);
+    let lane = ends.findIndex((e) => e <= s.start);
+    if (lane < 0) lane = ends.length;
+    ends[lane] = to;
+    return lane;
+  });
+  return { lanes: Math.max(1, ends.length), at };
+}
+
 const pct = (minute: number, t: Timeline) =>
   `${Math.max(0, Math.min(100, (minute / t.windowMinutes) * 100)).toFixed(2)}%`;
 
-function Span({ s, t }: { s: TimelineSpan; t: Timeline }) {
+function Span({ s, t, lane }: { s: TimelineSpan; t: Timeline; lane: number }) {
   const end = s.end ?? (s.kind === 'running' ? t.nowMinute : t.windowMinutes);
   const wait = s.waitFrom;
   return (
@@ -295,6 +324,7 @@ function Span({ s, t }: { s: TimelineSpan; t: Timeline }) {
             {
               '--from': pct(wait, t),
               '--len': pct(Math.max(s.start - wait, 1), t),
+              '--lane': lane,
             } as React.CSSProperties
           }
         />
@@ -308,6 +338,7 @@ function Span({ s, t }: { s: TimelineSpan; t: Timeline }) {
           {
             '--from': pct(s.start, t),
             '--len': pct(Math.max(end - s.start, 3), t),
+            '--lane': lane,
           } as React.CSSProperties
         }
       >
@@ -342,19 +373,27 @@ function TimelineBox({ t, p }: { t: Timeline; p: P }) {
             <h3>
               <span aria-hidden="true">▌</span> {m.name}
             </h3>
-            {[...m.slots, m.waiting].map((slot) => (
-              <div key={slot.id} className="c05-chart__row">
-                <span className="c05-chart__label">{slot.label}</span>
-                <span
-                  className="c05-chart__track"
-                  style={{ '--now': pct(t.nowMinute, t) } as React.CSSProperties}
-                >
-                  {slot.spans.map((s) => (
-                    <Span key={s.id} s={s} t={t} />
-                  ))}
-                </span>
-              </div>
-            ))}
+            {[...m.slots, m.waiting].map((slot) => {
+              const { lanes, at } = lanesOf(slot.spans, t);
+              return (
+                <div key={slot.id} className="c05-chart__row">
+                  <span className="c05-chart__label">{slot.label}</span>
+                  <span
+                    className="c05-chart__track"
+                    style={
+                      {
+                        '--now': pct(t.nowMinute, t),
+                        '--lanes': lanes,
+                      } as React.CSSProperties
+                    }
+                  >
+                    {slot.spans.map((s, i) => (
+                      <Span key={s.id} s={s} t={t} lane={at[i]!} />
+                    ))}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         ))}
       </div>
@@ -471,6 +510,9 @@ function Overview(p: P) {
         <Tiles tiles={o.countTiles} p={p} big />
         <Tiles tiles={o.savingsTiles} p={p} big />
       </div>
+      <PartFrame tone="cyan">
+        <StepBoard env={envOf(p)} scope="overview" id="c05-board-overview" />
+      </PartFrame>
       <div className="c05-grid">
         <Box head={o.bestNext} id="c05-best" tone="green" p={p}>
           <p className="c05-best">{o.bestNext.line}</p>
@@ -770,6 +812,9 @@ function PoolScreen(p: P) {
   return (
     <>
       <Tiles tiles={o.tiles} p={p} big />
+      <PartFrame tone="magenta">
+        <PoolTree env={envOf(p)} id="c05-tree" />
+      </PartFrame>
       <Box head={o.queuePlan} id="c05-queue" tone="yellow" p={p} wide>
         <p>
           <LinkItem item={o.queuePlan.link} p={p} cls="c05-btn--quiet" />
@@ -1233,7 +1278,273 @@ function AddMachine(p: P) {
   );
 }
 
+// ----------------------------------------------------------------------------------------- shared parts
+
+/** The props a shared part needs, from the layout's own props. */
+const envOf = (p: P): PartEnv => ({
+  data: p.data,
+  ui: p.ui,
+  graph: p.graph,
+  useGraphClock: p.useGraphClock,
+  href: p.href,
+});
+
+/** A double-line frame around a shared part; the part draws its own title, set here like a box title. */
+function PartFrame({ tone, children }: { tone: BoxTone; children: ReactNode }) {
+  return (
+    <div className="c05-box c05-part" data-tone={tone}>
+      {children}
+    </div>
+  );
+}
+
+function RunScreen(p: P) {
+  const [q] = useSearchParams();
+  return (
+    <PartFrame tone="green">
+      <StepBoard
+        env={envOf(p)}
+        scope="run"
+        subject={q.get('run') ?? undefined}
+        id="c05-board-run"
+      />
+    </PartFrame>
+  );
+}
+
+/** A runner: its board, and the board of its machine (one lane per runner of the machine). */
+function RunnerScreen(p: P) {
+  const [q] = useSearchParams();
+  const runner = q.get('runner') ?? undefined;
+  const machine = runner?.replace(/-r\d+$/, '') ?? 'm-linux-1';
+  return (
+    <PartsLive env={envOf(p)}>
+      <PartFrame tone="green">
+        <StepBoard env={envOf(p)} scope="runner" subject={runner} id="c05-board-runner" />
+      </PartFrame>
+      <PartFrame tone="cyan">
+        <StepBoard
+          env={envOf(p)}
+          scope="machine"
+          subject={machine}
+          id="c05-board-machine"
+        />
+      </PartFrame>
+    </PartsLive>
+  );
+}
+
+// ----------------------------------------------------------------------------------------- settings > UX
+
+/** The colours of a swatch: CSS variables that carry data values (the theme's own colours). */
+const swatchVars = (v: ThemeVars): React.CSSProperties =>
+  ({
+    '--sw-0': v['bg-0'],
+    '--sw-1': v['bg-1'],
+    '--sw-2': v.accent,
+    '--sw-3': v.ok,
+    '--sw-4': v.waiting,
+    '--sw-5': v.problem,
+  }) as React.CSSProperties;
+
+function Swatch({ v, word }: { v: ThemeVars; word: string }) {
+  return (
+    <span className="c05-sw" style={swatchVars(v)}>
+      <span className="c05-sw__word">{word}</span>
+      <span className="c05-sw__chips" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
+    </span>
+  );
+}
+
+/** A small live preview of a layout in the theme in force: a bar, a menu, three lit tiles and two rows, in blocks. */
+function Preview() {
+  return (
+    <span className="c05-pv" aria-hidden="true">
+      <span className="c05-pv__bar">▓▓▓▓▓▓▒▒░░</span>
+      <span className="c05-pv__menu">
+        <i>▀▀▀</i>
+        <i>▀▀▀</i>
+        <i>▀▀▀</i>
+      </span>
+      <span className="c05-pv__tiles">
+        <i data-tone="ok">██</i>
+        <i data-tone="waiting">██</i>
+        <i data-tone="problem">██</i>
+      </span>
+      <span className="c05-pv__rows">▒▒▒▒▒▒▒▒▒▒▒▒</span>
+      <span className="c05-pv__rows">░░░░░░░░░░░░</span>
+    </span>
+  );
+}
+
+function UxScreen(p: P) {
+  const { data, ui } = p;
+  const u = data.ux;
+  const prefs = usePrefs();
+  const go = useNavigate();
+  const own = layoutBySlug(prefs.layout);
+  const themes = [
+    {
+      id: DEFAULT_THEME,
+      name: `${own?.name ?? ''} ${ui.review.themeDefaultSuffix}`,
+      set: own!.theme,
+    },
+    ...THEMES,
+  ];
+  return (
+    <>
+      <Box head={u.layout} id="c05-ux-layout" tone="cyan" p={p} wide>
+        <p>{u.layout.help}</p>
+        <ul className="c05-uxlayouts">
+          {data.layouts.map((l, i) => {
+            const current = l.slug === prefs.layout;
+            return (
+              <li key={l.slug}>
+                <button
+                  type="button"
+                  className="c05-uxcard"
+                  aria-pressed={current}
+                  onClick={() => {
+                    prefs.setLayout(l.slug);
+                    go(layoutPath(l.slug, 'ux'));
+                  }}
+                >
+                  <Preview />
+                  <span className="c05-uxcard__name">
+                    <span className="c05-no" aria-hidden="true">
+                      {i + 1}
+                    </span>{' '}
+                    {current ? '✓ ' : ''}
+                    {l.name}
+                    {current ? ` (${u.current})` : ''}
+                  </span>
+                  <span className="c05-dim">{l.description}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Box>
+      <Box head={u.theme} id="c05-ux-theme" tone="magenta" p={p} wide>
+        <fieldset className="c05-uxfield">
+          <legend className="c05-sr">{u.theme.title}</legend>
+          <p>{u.theme.help}</p>
+          <ul className="c05-uxthemes">
+            {themes.map((t) => (
+              <li key={t.id}>
+                <label className="c05-uxtheme">
+                  <input
+                    type="radio"
+                    name="ux-theme"
+                    value={t.id}
+                    checked={prefs.theme === t.id}
+                    onChange={() => prefs.setTheme(t.id)}
+                  />
+                  <span className="c05-uxtheme__name">{t.name}</span>
+                  <Swatch v={t.set.dark} word={u.sides.dark} />
+                  <Swatch v={t.set.light} word={u.sides.light} />
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      </Box>
+      <div className="c05-grid c05-uxrow">
+        <section className="c05-box" data-tone="yellow" aria-labelledby="c05-ux-graphs">
+          <h2 id="c05-ux-graphs">
+            <span aria-hidden="true">╡ </span>
+            {u.graphs.label}
+            <span aria-hidden="true"> ╞</span>
+          </h2>
+          <fieldset className="c05-uxfield">
+            <legend className="c05-sr">{u.graphs.label}</legend>
+            <p>{u.graphs.help}</p>
+            {u.graphs.choices.map((c) => (
+              <label key={c.value} className="c05-uxopt">
+                <input
+                  type="radio"
+                  name="ux-graphs"
+                  value={c.value}
+                  checked={prefs.graphs === c.value}
+                  onChange={() =>
+                    prefs.setGraphs(c.value === 'dotted' ? 'dotted' : 'blocks')
+                  }
+                />
+                {c.label}
+              </label>
+            ))}
+          </fieldset>
+        </section>
+        <section className="c05-box" data-tone="green" aria-labelledby="c05-ux-text">
+          <h2 id="c05-ux-text">
+            <span aria-hidden="true">╡ </span>
+            {u.textSize.label}
+            <span aria-hidden="true"> ╞</span>
+          </h2>
+          <fieldset className="c05-uxfield">
+            <legend className="c05-sr">{u.textSize.label}</legend>
+            <p>{u.textSize.help}</p>
+            {TEXT_SIZE_STEPS.map((n) => (
+              <label key={n} className="c05-uxopt">
+                <input
+                  type="radio"
+                  name="ux-text"
+                  value={n}
+                  checked={prefs.textSize === n}
+                  onChange={() => prefs.setTextSize(n)}
+                />
+                {n}%
+              </label>
+            ))}
+          </fieldset>
+        </section>
+        <section className="c05-box" data-tone="red" aria-labelledby="c05-ux-mode">
+          <h2 id="c05-ux-mode">
+            <span aria-hidden="true">╡ </span>
+            {u.mode.label}
+            <span aria-hidden="true"> ╞</span>
+          </h2>
+          <fieldset className="c05-uxfield">
+            <legend className="c05-sr">{u.mode.label}</legend>
+            <p>{u.mode.help}</p>
+            {u.mode.choices.map((c) => (
+              <label key={c.value} className="c05-uxopt">
+                <input
+                  type="radio"
+                  name="ux-mode"
+                  value={c.value}
+                  checked={prefs.modeChoice === c.value}
+                  onChange={() =>
+                    prefs.setModeChoice(
+                      c.value === 'light'
+                        ? 'light'
+                        : c.value === 'system'
+                          ? 'system'
+                          : 'dark',
+                    )
+                  }
+                />
+                {c.label}
+              </label>
+            ))}
+          </fieldset>
+        </section>
+      </div>
+    </>
+  );
+}
+
 const BODIES = {
+  ux: UxScreen,
+  run: RunScreen,
+  runner: RunnerScreen,
   overview: Overview,
   machines: Machines,
   machine: MachineScreen,
