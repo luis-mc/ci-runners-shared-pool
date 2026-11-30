@@ -46,7 +46,8 @@
   display: grid;
   gap: 0.25rem;
 }
-.c08-rail a {
+.c08-rail a,
+.c08-rail [aria-disabled='true'] {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -825,4 +826,7 @@
     align-items: center;
     min-height: 2.75rem;
   }
+}
+.c08-rail [aria-disabled='true'] {
+  cursor: default;
 }

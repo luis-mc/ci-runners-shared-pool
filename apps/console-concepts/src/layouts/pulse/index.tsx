@@ -1546,13 +1546,25 @@ export default function Pulse(props: LayoutProps): ReactElement {
   const Item = ({
     item,
     className,
+    glyph,
   }: {
     item: { href: string | null; label: string; current: boolean };
     className?: string;
-  }) =>
-    item.href === null ? (
-      <span className={className} aria-disabled="true">
+    glyph?: string;
+  }) => {
+    const inner = (
+      <>
+        {glyph ? (
+          <span aria-hidden="true" className="c08-nav-glyph">
+            {glyph}
+          </span>
+        ) : null}
         {item.label}
+      </>
+    );
+    return item.href === null ? (
+      <span className={className} aria-disabled="true">
+        {inner}
       </span>
     ) : (
       <Link
@@ -1560,9 +1572,10 @@ export default function Pulse(props: LayoutProps): ReactElement {
         to={item.href}
         aria-current={item.current ? 'page' : undefined}
       >
-        {item.label}
+        {inner}
       </Link>
     );
+  };
   return (
     <div className="c08-app">
       <aside className="c08-rail">
@@ -1583,7 +1596,7 @@ export default function Pulse(props: LayoutProps): ReactElement {
           <ul>
             {nav.areas.map((a) => (
               <li key={a.id}>
-                <Item item={a} />
+                <Item item={a} glyph={AREA_GLYPH[a.id] ?? '·'} />
               </li>
             ))}
           </ul>
