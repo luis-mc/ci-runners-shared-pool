@@ -974,6 +974,11 @@ Proof: UX-78 `e2e/tests/design-layout.spec.ts`
 Proof: UX-82 `e2e/tests/web-console/updates-lifecycle.spec.ts`
 Proof: CORE-6 `scripts/design/wizard-behaviour.test.ts`
 Proof: UX-88, UX-89, UX-90 `packages/ui/src/components/LiveProgress.test.tsx`
+Proof: UX-102 `packages/ui/src/components/Shell.test.tsx`
+Proof: UX-104 `packages/ui/src/components/ThemeSwatch.test.tsx`
+Proof: UX-106 `packages/ui/src/layouts/neon/neon.test.tsx`
+Proof: UX-107 `packages/ui/src/components/TextSizeChoice.test.tsx`
+Proof: UX-111 `packages/ui/src/textSize.test.ts`
 
 **R5.171** (CRSP364, CRSP365, CRSP368; design system components 16, 18, UX-29) — **One place for update progress.** While an update runs, the progress bar with its step words (Downloading, Checking the download, Installing, Testing) is drawn only inside the Settings > Updates pane. On every other page the banner slot carries one short line, *An update is running.*, with the link *See the update* to Settings > Updates, and no bar. On the Updates page and its Review page there is no top line. While the service restarts the pane shows one line, *Restarting, back in a moment.*; the pane's own loads add no Note. A progress bar is never inside a Note. The pane shows no history table: it says *Last checked {time}, by {who} (manual).* or *Last checked {time} (automatic).* (the time in the console's own format) with *See all in the Audit log*. Test: `apps/controller-console/src/screens/settings/UpdatesLifecycle.test.tsx`, `packages/ui/src/components/Lifecycle.test.tsx`.
 
