@@ -84,10 +84,28 @@ export function savedThemeName(): string {
   return DEFAULT_THEME_ID;
 }
 
+/**
+ * The theme id of a theme name and a Terminal palette: a colour theme is its own id, Terminal is `terminal-<palette>`
+ * (`terminal-green` without a palette). `data-theme-id` on the page root is this id (CRSP465); `data-theme-name` and
+ * `data-pal` stay set beside it.
+ */
+export function themeIdOf(name: string, palette: string | null | undefined): string {
+  if (name !== TERMINAL_THEME_ID) return name;
+  return TERMINAL_CHOICE_PREFIX + (palette && palette !== 'green' ? palette : 'green');
+}
+
+function syncThemeId(): void {
+  const root = document.documentElement;
+  const name = root.getAttribute('data-theme-name');
+  if (name)
+    root.setAttribute('data-theme-id', themeIdOf(name, root.getAttribute('data-pal')));
+}
+
 /** Applies a theme by name to the page and remembers it for the next first paint. */
 export function applyThemeName(id: string): void {
   if (!isThemeId(id)) return;
   document.documentElement.setAttribute('data-theme-name', id);
+  syncThemeId();
   remember(THEME_NAME_STORAGE, id);
   if (id !== TERMINAL_THEME_ID) remember(LAST_COLOUR_THEME_STORAGE, id);
 }
@@ -113,6 +131,7 @@ export function applyPalette(id: string): void {
   if (!TERMINAL_PALETTE_CHOICES.some((p) => p.id === id)) return;
   if (id === 'green') document.documentElement.removeAttribute('data-pal');
   else document.documentElement.setAttribute('data-pal', id);
+  syncThemeId();
   remember(PALETTE_STORAGE, id);
 }
 

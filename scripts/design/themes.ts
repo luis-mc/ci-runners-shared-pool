@@ -43,10 +43,10 @@ export function ratio(a: string, b: string): number {
 }
 
 const TONES = [
-  ['done', 'done'],
-  ['note', 'note'],
-  ['needs-you', 'needs'],
-  ['problem', 'problem'],
+  ['done', 'done', 'onok'],
+  ['note', 'note', 'onnote'],
+  ['needs-you', 'needs', 'onwaiting'],
+  ['problem', 'problem', 'onproblem'],
 ] as const;
 
 /** Every colour token of one mode of one theme, name (without prefix) to value. */
@@ -66,7 +66,7 @@ export function colourTokens(p: Palette, mode: 'dark' | 'light'): Record<string,
   };
   t.accent = p.accent ?? p.note;
   t.warm = p.warm ?? p.needs;
-  for (const [name, key] of TONES) {
+  for (const [name, key, onKey] of TONES) {
     const tone = p[key];
     // A tint is the tone thinly mixed into the surface; thin enough that the tone still reads as text on it.
     let tint = mix(p.surface, tone, mode === 'dark' ? 0.14 : 0.12);
@@ -74,9 +74,8 @@ export function colourTokens(p: Palette, mode: 'dark' | 'light'): Record<string,
       if (ratio(tone, tint) >= 4.5) break;
       tint = mix(p.surface, tone, k);
     }
-    const on =
-      [p.onprimary, '#ffffff', '#000000'].find((c) => ratio(c, tone) >= 4.5) ??
-      p.onprimary;
+    // The text on the solid fill is a key of the theme (D156), not derived here; themes.test.ts checks 4.5:1.
+    const on = p[onKey];
     t[name] = tone;
     t[`${name}-bg`] = tint;
     t[`on-${name}`] = on;
@@ -172,23 +171,28 @@ export function renderThemeCss(): string {
   );
   out.push(`[data-theme='light'] {\n${themeDeclarations(def, 'light', '  ')}\n}`);
   for (const t of THEME_DATA) {
-    // The attribute may sit on the page root or on any element (a swatch); a mode on an ancestor still applies.
-    const name = `[data-theme-name='${t.id}']`;
-    out.push(`/* ${t.name} */\n${name} {\n${themeDeclarations(t, 'dark', '  ')}\n}`);
+    // The id may sit on the page root or on any element (a swatch); a mode on an ancestor still applies.
+    // `data-theme-name` (with `data-pal`) is the old pair, kept readable and kept working for one release (LOOK84).
+    const id = t.id === 'terminal' ? 'terminal-green' : t.id;
+    const bases = [`[data-theme-id='${id}']`, `[data-theme-name='${t.id}']`];
+    const each = (f: (b: string) => string): string => bases.map(f).join(',\n');
     out.push(
-      `@media (prefers-color-scheme: light) {\n  :root:not([data-theme='dark']) ${name},\n  :root:not([data-theme='dark'])${name} {\n${themeDeclarations(t, 'light', '    ')}\n  }\n}`,
+      `/* ${t.name} */\n${each((b) => b)} {\n${themeDeclarations(t, 'dark', '  ')}\n}`,
     );
     out.push(
-      `[data-theme='light'] ${name},\n[data-theme='light']${name} {\n${themeDeclarations(t, 'light', '  ')}\n}`,
+      `@media (prefers-color-scheme: light) {\n${each((b) => `  :root:not([data-theme='dark']) ${b},\n  :root:not([data-theme='dark'])${b}`)} {\n${themeDeclarations(t, 'light', '    ')}\n  }\n}`,
     );
     out.push(
-      `[data-theme='dark'] ${name},\n[data-theme='dark']${name} {\n${themeDeclarations(t, 'dark', '  ')}\n}`,
+      `${each((b) => `[data-theme='light'] ${b},\n[data-theme='light']${b}`)} {\n${themeDeclarations(t, 'light', '  ')}\n}`,
+    );
+    out.push(
+      `${each((b) => `[data-theme='dark'] ${b},\n[data-theme='dark']${b}`)} {\n${themeDeclarations(t, 'dark', '  ')}\n}`,
     );
     // A sample of a theme (ThemePreview) sits inside a page in any theme and mode, so it pins its own mode with
     // more weight than the page's rules above: the light and the dark sample both win over the page's mode.
     for (const mode of ['light', 'dark'] as const)
       out.push(
-        `:root [data-theme='${mode}']${name} {\n${themeDeclarations(t, mode, '  ')}\n}`,
+        `${each((b) => `:root [data-theme='${mode}']${b}`)} {\n${themeDeclarations(t, mode, '  ')}\n}`,
       );
   }
   out.push(...renderPaletteCss());
@@ -204,28 +208,32 @@ export function renderThemeCss(): string {
 export function renderPaletteCss(): string[] {
   const t = THEME_DATA.find((x) => x.id === 'terminal') as ThemeData;
   return TERMINAL_PALETTES.filter((x) => x !== 'green').map((pal) => {
-    const base = `[data-theme-name='terminal'][data-pal='${pal}']`;
-    const preview = `.ds-theme-preview${base}`;
+    // The id selector, and the old pair `data-theme-name='terminal'` with `data-pal` (still set by the page).
+    const bases = [
+      `[data-theme-id='terminal-${pal}']`,
+      `[data-theme-name='terminal'][data-pal='${pal}']`,
+    ];
+    const each = (f: (b: string) => string): string => bases.map(f).join(',\n');
     const both = { ...t, dark: TERMINAL[pal], light: TERMINAL_LIGHT[pal] };
     const dark = themeDeclarations(both, 'dark', '  ');
     const light = themeDeclarations(both, 'light', '  ');
     const lightIn = themeDeclarations(both, 'light', '    ');
     return [
       `/* Terminal, ${pal} palette: dark, then light under the system setting, then light and dark by choice. */`,
-      `:root${base},
-${preview}[data-theme='dark'] {
+      `${each((b) => `:root${b}`)},
+${each((b) => `.ds-theme-preview${b}[data-theme='dark']`)} {
 ${dark}
 }`,
       `@media (prefers-color-scheme: light) {
-  :root${base}:not([data-theme='dark']) {
+${each((b) => `  :root${b}:not([data-theme='dark'])`)} {
 ${lightIn}
   }
 }`,
-      `:root${base}[data-theme='light'],
-${preview}[data-theme='light'] {
+      `${each((b) => `:root${b}[data-theme='light']`)},
+${each((b) => `.ds-theme-preview${b}[data-theme='light']`)} {
 ${light}
 }`,
-      `:root${base}[data-theme='dark'] {
+      `${each((b) => `:root${b}[data-theme='dark']`)} {
 ${dark}
 }`,
     ].join('\n');

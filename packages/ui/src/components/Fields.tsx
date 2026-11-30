@@ -163,7 +163,12 @@ export interface Choice {
 /** A row of a theme's colours. The theme id scopes the tokens, so the colours are the theme's own. */
 function Swatches({ theme }: { theme: string }) {
   return (
-    <span className="ds-swatches" data-theme-name={theme} aria-hidden="true">
+    <span
+      className="ds-swatches"
+      data-theme-id={theme}
+      data-theme-name={theme}
+      aria-hidden="true"
+    >
       {['surface', 'primary', 'done', 'note', 'needs-you', 'problem'].map((t) => (
         <span className="ds-swatch" data-swatch={t} key={t} />
       ))}

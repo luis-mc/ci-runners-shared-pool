@@ -13,6 +13,7 @@ import {
   TERMINAL,
   TERMINAL_LIGHT,
   TERMINAL_PALETTES,
+  type Palette,
   type ThemeData,
 } from './themes.data.ts';
 import { colourTokens, effectTokens, lookTokens, mix, ratio } from './themes.ts';
@@ -78,13 +79,17 @@ function declared(selector: string, media: string): Map<string, string> {
   return hit.decls;
 }
 
+/** The theme id a rule is keyed on: the theme's id, or `terminal-green` for the Terminal base. */
+const idOf = (t: ThemeData): string => (t.id === 'terminal' ? 'terminal-green' : t.id);
+
 const LIGHT_MEDIA = '@media (prefers-color-scheme: light)';
 type Mode = 'dark' | 'light';
 const MODES: readonly Mode[] = ['dark', 'light'];
 
 /** The three places a theme's mode is written: [selector, media]. */
-function places(t: ThemeData, mode: Mode): [string, string][] {
-  const name = `[data-theme-name=${t.id}]`;
+function places(t: ThemeData, mode: Mode, attr = 'data-theme-id'): [string, string][] {
+  const name =
+    attr === 'data-theme-id' ? `[data-theme-id=${idOf(t)}]` : `[data-theme-name=${t.id}]`;
   if (mode === 'dark')
     return [
       [name, ''],
@@ -171,10 +176,23 @@ describe('every theme defines every token', () => {
   for (const t of THEME_DATA)
     for (const mode of MODES)
       it(`${t.id} ${mode}: a sample inside any page keeps its own mode`, () => {
-        const got = declared(`:root [data-theme=${mode}][data-theme-name=${t.id}]`, '');
+        const got = declared(`:root [data-theme=${mode}][data-theme-id=${idOf(t)}]`, '');
         const want = colourTokens(t[mode], mode);
         for (const [k, v] of Object.entries(want))
           expect(got.get(`--ds-color-${k}`), `${t.id} ${mode} ${k}`).toBe(norm(v));
+      });
+
+  for (const t of THEME_DATA)
+    for (const mode of MODES)
+      it(`${t.id} ${mode}: the old name attribute still selects the same values`, () => {
+        for (const [sel, media] of places(t, mode, 'data-theme-name')) {
+          const got = declared(sel, media);
+          const want = declared(
+            sel.replace(/\[data-theme-name=[\w-]+\]/, `[data-theme-id=${idOf(t)}]`),
+            media,
+          );
+          expect([...got]).toEqual([...want]);
+        }
       });
 
   it('the page without a theme is Phosphor, dark and light', () => {
@@ -221,12 +239,41 @@ describe('contrast in every theme (UX-17)', () => {
       });
 });
 
+describe('the text-on-state keys (D156, UX-104)', () => {
+  const sets: [string, Palette, Mode][] = [];
+  for (const t of THEME_DATA.filter((x) => x.id !== 'terminal'))
+    for (const mode of MODES) sets.push([t.id, t[mode], mode]);
+  for (const pal of TERMINAL_PALETTES) {
+    sets.push([`terminal-${pal}`, TERMINAL[pal], 'dark']);
+    sets.push([`terminal-${pal}`, TERMINAL_LIGHT[pal], 'light']);
+  }
+  it('covers the 12 console themes in both modes', () => {
+    expect(sets).toHaveLength(24);
+  });
+  for (const [id, p, mode] of sets)
+    it(`${id} ${mode}: each text-on-state key is 4.5:1 on its fill, and is the token written`, () => {
+      const c = colourTokens(p, mode);
+      const pairs = [
+        ['on-done', p.onok, 'done'],
+        ['on-needs-you', p.onwaiting, 'needs-you'],
+        ['on-problem', p.onproblem, 'problem'],
+        ['on-note', p.onnote, 'note'],
+      ] as const;
+      for (const [token, key, fill] of pairs) {
+        expect(c[token], `${token} comes from the theme key`).toBe(key);
+        expect(ratio(key, c[fill] as string), `${key} on ${fill}`).toBeGreaterThanOrEqual(
+          4.5,
+        );
+      }
+    });
+});
+
 describe('terminal palettes (data-pal)', () => {
   for (const pal of TERMINAL_PALETTES.filter((x) => x !== 'green'))
     for (const mode of MODES)
       it(`${pal} ${mode}: written after the mode rules, tokens only, contrast holds`, () => {
         const palette = mode === 'dark' ? TERMINAL[pal] : TERMINAL_LIGHT[pal];
-        const base = `[data-theme-name=terminal][data-pal=${pal}]`;
+        const base = `[data-theme-id=terminal-${pal}]`;
         const sels =
           mode === 'dark'
             ? [`:root${base}`, `:root${base}[data-theme=dark]`]
