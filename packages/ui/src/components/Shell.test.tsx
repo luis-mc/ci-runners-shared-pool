@@ -90,9 +90,9 @@ describe('TopMenu placement rail', () => {
     expect(
       screen.getByRole('link', { name: /Overview/ }).getAttribute('aria-current'),
     ).toBeNull();
-    expect(
-      screen.getByRole('link', { name: 'Queue' }).getAttribute('aria-current'),
-    ).toBe('page');
+    expect(screen.getByRole('link', { name: 'Queue' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
     expect(
       screen.getByRole('link', { name: 'Machines' }).getAttribute('aria-current'),
     ).toBeNull();
