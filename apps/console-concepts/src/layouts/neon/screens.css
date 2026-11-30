@@ -325,6 +325,28 @@
 .nn-span[data-kind='forecast'] .nn-span__in > span:first-child {
   color: var(--t-text-2);
 }
+/* The waiting row (last row of a machine) holds forecasts that start together. Two or more of them stack, one line each, so labels never overprint. */
+.nn-chart__row:last-child
+  > .nn-chart__track:has(
+    .nn-span[data-kind='forecast'] ~ .nn-span[data-kind='forecast']
+  ) {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  height: auto;
+  padding: 3px 0;
+}
+.nn-chart__row:last-child
+  > .nn-chart__track:has(.nn-span[data-kind='forecast'] ~ .nn-span[data-kind='forecast'])
+  > .nn-span {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  flex: none;
+  height: 26px;
+  margin-left: var(--from);
+}
 .nn-legend {
   display: flex;
   flex-wrap: wrap;
@@ -1441,6 +1463,13 @@ button.nn-steps__link {
   }
   .nn-span__in > span:not(:first-child) {
     display: none;
+  }
+  .nn-span {
+    min-width: 14px;
+  }
+  .nn-span__in {
+    justify-content: center;
+    padding: 0 1px;
   }
   .nn-cmd {
     min-height: 40px;
