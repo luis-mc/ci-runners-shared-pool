@@ -27,7 +27,7 @@ func TestProfileStore(t *testing.T) {
 	if err != nil || len(node.Toolchains) != 2 || node.Pins["gh"] == "" || !node.BuiltIn {
 		t.Fatalf("get %+v %v", node, err)
 	}
-	custom := profiles.Profile{ID: "acme-api", Kind: registry.KindCustom, Repository: "acme/api", BaseName: "b", Services: []profiles.Service{{Name: "pg", Image: "postgres:16"}}}
+	custom := profiles.Profile{ID: "acme-api", Kind: registry.KindCustom, Repository: "acme/api", BaseName: "b", Services: []profiles.Service{{Name: "pg", Image: "postgres:16", Port: 5432, HostEnv: "PG_HOST"}}}
 	if err := s.Put(ctx, custom); err != nil {
 		t.Fatal(err)
 	}

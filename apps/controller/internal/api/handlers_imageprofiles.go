@@ -26,8 +26,13 @@ func genImageProfile(v profiles.View) gen.ImageProfile {
 		}
 		layers = append(layers, l)
 	}
+	services := make([]gen.ImageProfileService, 0, len(v.Services))
+	for _, sv := range v.Services {
+		r := sv.Resolved()
+		services = append(services, gen.ImageProfileService{Name: r.Name, Image: r.Image})
+	}
 	kind := gen.ImageProfileKind(v.Kind)
-	return gen.ImageProfile{Id: v.ID, Title: v.Title, Kind: kind, Layers: layers, Repositories: nonNil(v.Repositories)}
+	return gen.ImageProfile{Id: v.ID, Title: v.Title, Kind: kind, Layers: layers, Services: services, Repositories: nonNil(v.Repositories)}
 }
 
 // visibleProfiles are the profiles a repository can pick: the standard ones and

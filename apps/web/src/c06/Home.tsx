@@ -1,5 +1,4 @@
 // Home parts: the workflow file view, the places table and the install wizard (the frame is SiteFrame).
-import { useState } from 'react';
 import type { ConceptProps } from './props.ts';
 import type { DiffLine } from '../content.ts';
 import { CodeScroll, type ScrollMode } from '../kit/Scroll.tsx';
@@ -129,8 +128,8 @@ export function Places({ content: c }: ConceptProps) {
 /** "Install in 3 steps" as a small wizard: pick the way (installer and web app, or terminal), then one step at a
  *  time. Step 2 needs one pasted command on each joining computer in both ways, and says so. */
 export function InstallWizard({ content: c }: ConceptProps) {
-  const [way, setWay] = useState<'app' | 'terminal'>('app');
-  const [at, setAt] = useState(0);
+  const way: 'app' | 'terminal' = 'app';
+  const at = 0;
   const steps = c.how.steps;
   const ways = [
     { id: 'app' as const, label: c.ui.wayApp, hint: c.ui.wayAppHint, glyph: '▣' },
@@ -142,17 +141,17 @@ export function InstallWizard({ content: c }: ConceptProps) {
     },
   ];
   return (
-    <section className="c06-sec c06-wiz" id="install" aria-labelledby="c06-install">
+    <section
+      className="c06-sec c06-wiz"
+      id="install"
+      aria-labelledby="c06-install"
+      data-wizard
+    >
       <Head mark="~" id="c06-install" title={c.how.title} line={c.how.line} />
       <div className="c06-wiz__bar">
         <div className="c06-ways kit-js" role="group" aria-label={c.ui.wayLabel}>
           {ways.map((w) => (
-            <button
-              key={w.id}
-              type="button"
-              aria-pressed={way === w.id}
-              onClick={() => setWay(w.id)}
-            >
+            <button key={w.id} type="button" aria-pressed={w.id === way} data-way={w.id}>
               <span className="c06-ways__glyph" aria-hidden="true">
                 {w.glyph}
               </span>
@@ -161,9 +160,11 @@ export function InstallWizard({ content: c }: ConceptProps) {
             </button>
           ))}
         </div>
-        {way === 'terminal' && (
-          <SystemPicker commands={steps[0]!.commands ?? []} label={c.ui.yourSystem} />
-        )}
+        <SystemPicker
+          commands={steps[0]!.commands ?? []}
+          label={c.ui.yourSystem}
+          onlyWay="terminal"
+        />
       </div>
       <div className="c06-wiz__steps kit-js" role="tablist" aria-label={c.ui.stepsLabel}>
         {steps.map((x, n) => (
@@ -176,14 +177,7 @@ export function InstallWizard({ content: c }: ConceptProps) {
             aria-controls={`c06-wiz-panel-${way}-${n}`}
             tabIndex={n === at ? 0 : -1}
             data-done={n < at || undefined}
-            onClick={() => setAt(n)}
-            onKeyDown={(e) => {
-              const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-              if (!d) return;
-              const to = (n + d + steps.length) % steps.length;
-              setAt(to);
-              document.getElementById(`c06-wiz-tab-${to}`)?.focus();
-            }}
+            data-step={n}
           >
             <span className="c06-wiz__n" aria-hidden="true">
               {x.n}
@@ -205,6 +199,7 @@ export function InstallWizard({ content: c }: ConceptProps) {
               role="tabpanel"
               aria-labelledby={`c06-wiz-tab-${n}`}
               data-way={w.id}
+              data-step={n}
               data-off={w.id !== way || n !== at || undefined}
             >
               <div className="c06-wiz__text">

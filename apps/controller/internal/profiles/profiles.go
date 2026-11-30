@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 )
@@ -18,12 +19,11 @@ var (
 	ErrBaseUnresolved = errors.New("profiles: base digest not resolved")
 )
 
-// Service is a sidecar started per job. Services are not part of the image
-// key (R5.23).
-type Service struct {
-	Name  string `json:"name"`
-	Image string `json:"image"`
-}
+// Service is a sidecar started per job (runners R5.183): a built-in by name
+// (postgres, mysql, redis, mongodb) or a generic one with image, port and the
+// names of the variables that carry its host and port. Services are not part
+// of the image key (R5.23).
+type Service = jobsvc.Spec
 
 // Profile is base, toolchains, pins, services and the labels that pick it
 // (R5.77).
@@ -66,6 +66,9 @@ func (p Profile) Validate() error {
 	}
 	if strings.TrimSpace(p.BaseName) == "" {
 		return fmt.Errorf("%w: no base", ErrBadProfile)
+	}
+	if err := jobsvc.ValidateAll(p.Services); err != nil {
+		return fmt.Errorf("%w: %v", ErrBadProfile, err)
 	}
 	for _, l := range NormalLayers(p.Layers) {
 		if _, ok := runners.LayerByName(l); !ok && l != runners.LayerBrowsers {
