@@ -286,7 +286,7 @@
 .zen-sub span {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 40px;
   color: var(--t-text-2);
   text-decoration: none;
 }
@@ -1831,4 +1831,23 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* phone: every link and line is at least 40 px to tap; inline links get it from padding, which does not move the text */
+@media (max-width: 767px) {
+  .zen a:not(.zen-top__brand) {
+    padding-block: 11px;
+  }
+  .zen .zen-menu__areas a,
+  .zen .zen-menu__areas span,
+  .zen .zen-menu__sub a,
+  .zen .zen-menu__sub span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding-block: 0;
+  }
+  .zen .zen-sub a {
+    padding-block: 0;
+  }
 }

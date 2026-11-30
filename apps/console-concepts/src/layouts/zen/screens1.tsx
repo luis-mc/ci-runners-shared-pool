@@ -165,7 +165,7 @@ function Chart({ t, seeAll }: { t: Timeline; seeAll: string }) {
 // ---------------------------------------------------------------------------------------------- overview
 
 export function Overview(p: P) {
-  const { data, ui, href, nav } = p;
+  const { data, ui, href } = p;
   const o = data.overview;
   const [all, toggle] = useSeeAll('overview');
   const [fullMachines, setFullMachines] = useState(false);
@@ -383,7 +383,6 @@ export function Overview(p: P) {
       <Fold id="zen-time" title={o.timeline.section.title}>
         <Chart t={o.timeline} seeAll={ui.actions.seeAll} />
       </Fold>
-      <span hidden>{nav.area.id}</span>
     </SeeAllContext.Provider>
   );
 }
@@ -463,7 +462,6 @@ export function Machines(p: P) {
       ) : (
         <ul className="zblocks">
           {rows.map((r) => {
-            const mk = raw(r.id) ? machineMark(raw(r.id)!, ui) : null;
             const state = raw(r.id)?.state;
             const glyph =
               state === 'offline'
@@ -495,7 +493,6 @@ export function Machines(p: P) {
                   </span>
                   <Go item={r.action} href={href} query="?open=pool-size" />
                 </p>
-                <span hidden>{mk?.word}</span>
               </li>
             );
           })}
@@ -1014,7 +1011,6 @@ export function Jobs(p: P) {
         .includes(q.trim().toLowerCase()),
   );
   const runView = j.view.options.find((o) => o.id === 'runs');
-  const colLabel = (id: string) => j.columns.find((c) => c.id === id)?.label ?? '';
   const needs = (id: string) => byId.get(id)?.waitReason === 'no_runner_with_labels';
   const rowGlyph = (s: JobState) => GROUPS.find((g) => g.states.includes(s))?.glyph ?? '';
   const jobRow = (r: (typeof rows)[number]) => {
@@ -1143,7 +1139,6 @@ export function Jobs(p: P) {
           {j.export}
         </button>
       </div>
-      <span hidden>{colLabel('job')}</span>
     </SeeAllContext.Provider>
   );
 }

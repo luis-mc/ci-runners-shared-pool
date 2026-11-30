@@ -18,7 +18,6 @@ import {
   Facts,
   Fold,
   GLYPH,
-  Go,
   LineMeter,
   PageHead,
   PageIndex,
@@ -144,7 +143,7 @@ export function Repositories(p: P) {
 // ---------------------------------------------------------------------------------------------- analytics > suggestions
 
 export function Suggestions(p: P) {
-  const { data, ui, href } = p;
+  const { data, ui } = p;
   const s = data.suggestions;
   const [project, setProject] = useState('all');
   const [view, setView] = useState(s.views.options.find((o) => o.current)?.id ?? '');
@@ -294,9 +293,6 @@ export function Suggestions(p: P) {
       <Fold id="zen-s-map" title={ui.graph.title}>
         <PoolTree env={p} compact only="pool" id="zen-s-tree" />
       </Fold>
-      <span hidden>
-        <Link to={href('overview')} />
-      </span>
     </>
   );
 }
@@ -614,14 +610,7 @@ export function RunnerScreen(p: P) {
   const facts: (readonly [string, string])[] = node
     ? [
         [ui.columns.kind, ui.persistence[node.persistence]],
-        ...(node.size
-          ? [
-              [
-                ui.columns.system === '' ? '' : g.facts.poolSize,
-                g.size[node.size],
-              ] as const,
-            ]
-          : []),
+        ...(node.size ? [[g.facts.poolSize, g.size[node.size]] as const] : []),
         [g.facts.labels, node.labels.join(', ')],
         [ui.columns.state, g.runnerState[node.state]],
       ]
@@ -897,9 +886,6 @@ export function Ux(p: P) {
         </div>
         <p className="zdim">{u.mode.help}</p>
       </section>
-      <span hidden>
-        <Go item={{ label: '', screen: null }} href={p.href} />
-      </span>
     </>
   );
 }

@@ -349,9 +349,7 @@ export function LineMeter({
     <span className="zm">
       {label === false ? null : <span className="zm__l">{meter.label}</span>}
       <span className="zm__b" data-tint={tone} aria-hidden="true">
-        <span className="zm__f" style={{ '--n': n } as React.CSSProperties}>
-          {full.repeat(n)}
-        </span>
+        <span className="zm__f">{full.repeat(n)}</span>
         {rest.repeat(length - n)}
       </span>
       <span className="zm__t">{meter.text}</span>
