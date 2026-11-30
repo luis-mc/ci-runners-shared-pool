@@ -61,6 +61,7 @@ const (
 
 var githubAreaAuth = map[string]string{
 	"getSetupState": authPublic, "redeemSetupLink": authPublic, "startAppManifest": authPublic,
+	"openLocalSetup": authPublic, "listLocalSetupBackups": authPublic, "restoreLocalSetupBackup": authPublic,
 	"completeAppManifest": authPublic, "startSignIn": authPublic, "completeSignIn": authPublic, "redeemSignInHandoff": authPublic, "checkSignInAddress": authAdmin,
 	"redeemTrayLink": authPublic, "getCliLoginConfig": authPublic, "exchangeCliToken": authPublic,
 	"listCliTokens": authUser, "revokeCliToken": authUser,
@@ -287,6 +288,10 @@ func (s *server) machineJoined(ctx context.Context, a *GitHubArea) bool {
 func (a *GitHubArea) setupState(ctx context.Context, r *http.Request, st auth.SetupState, machineJoined bool) gen.SetupState {
 	out := gen.SetupState{HasApp: st.HasApp, HasOwner: st.HasOwner,
 		SetupLinkRedeemed: a.Auth.CheckSetupCookie(ctx, cookieValue(r, auth.SetupCookieName))}
+	if localFirstRun(st, r) {
+		local := true
+		out.LocalSetup = &local
+	}
 	if st.HasApp {
 		perms := st.App.Permissions
 		out.App = &gen.GitHubApp{HtmlUrl: st.App.HTMLURL, Id: st.App.ID, OwnerLogin: st.App.OwnerLogin, Slug: st.App.Slug,

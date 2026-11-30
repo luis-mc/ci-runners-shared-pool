@@ -10532,6 +10532,9 @@ type SetupState struct {
 	HasApp   bool       `json:"has_app"`
 	HasOwner bool       `json:"has_owner"`
 
+	// LocalSetup True when this request may open the first-run wizard without a setup link (POST /api/v1/setup/local): no GitHub App, no owner, and a direct request from the controller's own PC (CRSP496).
+	LocalSetup *bool `json:"local_setup,omitempty"`
+
 	// SetupLinkRedeemed True when this browser holds a valid setup cookie.
 	SetupLinkRedeemed bool `json:"setup_link_redeemed"`
 	Steps             *struct {
@@ -12092,6 +12095,12 @@ type RestartServiceParams struct {
 	Confirmed *Confirmed `form:"confirmed,omitempty" json:"confirmed,omitempty"`
 }
 
+// RestoreLocalSetupBackupParams defines parameters for RestoreLocalSetupBackup.
+type RestoreLocalSetupBackupParams struct {
+	// Confirm The yes to a question card that named what goes (UX-62).
+	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
+}
+
 // GetTimelineParams defines parameters for GetTimeline.
 type GetTimelineParams struct {
 	// MachineId Only the slots and jobs of this machine.
@@ -13094,6 +13103,15 @@ type ServerInterface interface {
 	// StartAppManifest Start GitHub's App manifest flow
 	// (POST /api/v1/setup/github-app)
 	StartAppManifest(w http.ResponseWriter, r *http.Request)
+	// OpenLocalSetup Open the first-run wizard on the controller's own PC without a setup link
+	// (POST /api/v1/setup/local)
+	OpenLocalSetup(w http.ResponseWriter, r *http.Request)
+	// ListLocalSetupBackups The good backups this controller can restore from during first run
+	// (GET /api/v1/setup/local/backups)
+	ListLocalSetupBackups(w http.ResponseWriter, r *http.Request)
+	// RestoreLocalSetupBackup Restore a backup during first run
+	// (POST /api/v1/setup/local/backups/{backupId}/restore)
+	RestoreLocalSetupBackup(w http.ResponseWriter, r *http.Request, backupId BackupId, params RestoreLocalSetupBackupParams)
 	// RedeemSetupLink Trade a one-time setup code for a setup cookie
 	// (POST /api/v1/setup/redeem)
 	RedeemSetupLink(w http.ResponseWriter, r *http.Request)
@@ -20377,6 +20395,76 @@ func (siw *ServerInterfaceWrapper) StartAppManifest(w http.ResponseWriter, r *ht
 	handler.ServeHTTP(w, r)
 }
 
+// OpenLocalSetup operation middleware
+func (siw *ServerInterfaceWrapper) OpenLocalSetup(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.OpenLocalSetup(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListLocalSetupBackups operation middleware
+func (siw *ServerInterfaceWrapper) ListLocalSetupBackups(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListLocalSetupBackups(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RestoreLocalSetupBackup operation middleware
+func (siw *ServerInterfaceWrapper) RestoreLocalSetupBackup(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "backupId" -------------
+	var backupId BackupId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "backupId", r.PathValue("backupId"), &backupId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "backupId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RestoreLocalSetupBackupParams
+
+	// ------------- Optional query parameter "confirm" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "confirm", r.URL.Query(), &params.Confirm, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "confirm"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "confirm", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RestoreLocalSetupBackup(w, r, backupId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // RedeemSetupLink operation middleware
 func (siw *ServerInterfaceWrapper) RedeemSetupLink(w http.ResponseWriter, r *http.Request) {
 
@@ -21204,6 +21292,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/healthz", wrapper.GetHealth)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/setup", wrapper.GetSetupState)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/redeem", wrapper.RedeemSetupLink)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/local", wrapper.OpenLocalSetup)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/setup/local/backups", wrapper.ListLocalSetupBackups)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/local/backups/{backupId}/restore", wrapper.RestoreLocalSetupBackup)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/github-app", wrapper.StartAppManifest)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/auth/github/app-created", wrapper.CompleteAppManifest)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/auth/github/login", wrapper.StartSignIn)
@@ -31125,6 +31216,132 @@ func (response StartAppManifestdefaultJSONResponse) VisitStartAppManifestRespons
 	return err
 }
 
+type OpenLocalSetupRequestObject struct {
+}
+
+type OpenLocalSetupResponseObject interface {
+	VisitOpenLocalSetupResponse(w http.ResponseWriter) error
+}
+
+type OpenLocalSetup200ResponseHeaders struct {
+	SetCookie *string
+}
+
+type OpenLocalSetup200JSONResponse struct {
+	Body    SetupState
+	Headers OpenLocalSetup200ResponseHeaders
+}
+
+func (response OpenLocalSetup200JSONResponse) VisitOpenLocalSetupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.SetCookie != nil {
+		w.Header().Set("Set-Cookie", fmt.Sprint(*response.Headers.SetCookie))
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenLocalSetupdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response OpenLocalSetupdefaultJSONResponse) VisitOpenLocalSetupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListLocalSetupBackupsRequestObject struct {
+}
+
+type ListLocalSetupBackupsResponseObject interface {
+	VisitListLocalSetupBackupsResponse(w http.ResponseWriter) error
+}
+
+type ListLocalSetupBackups200JSONResponse BackupList
+
+func (response ListLocalSetupBackups200JSONResponse) VisitListLocalSetupBackupsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListLocalSetupBackupsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListLocalSetupBackupsdefaultJSONResponse) VisitListLocalSetupBackupsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RestoreLocalSetupBackupRequestObject struct {
+	BackupId BackupId `json:"backupId"`
+	Params   RestoreLocalSetupBackupParams
+}
+
+type RestoreLocalSetupBackupResponseObject interface {
+	VisitRestoreLocalSetupBackupResponse(w http.ResponseWriter) error
+}
+
+type RestoreLocalSetupBackup202JSONResponse Backup
+
+func (response RestoreLocalSetupBackup202JSONResponse) VisitRestoreLocalSetupBackupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RestoreLocalSetupBackupdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response RestoreLocalSetupBackupdefaultJSONResponse) VisitRestoreLocalSetupBackupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type RedeemSetupLinkRequestObject struct {
 	Body *RedeemSetupLinkJSONRequestBody
 }
@@ -32915,6 +33132,15 @@ type StrictServerInterface interface {
 	// StartAppManifest Start GitHub's App manifest flow
 	// (POST /api/v1/setup/github-app)
 	StartAppManifest(ctx context.Context, request StartAppManifestRequestObject) (StartAppManifestResponseObject, error)
+	// OpenLocalSetup Open the first-run wizard on the controller's own PC without a setup link
+	// (POST /api/v1/setup/local)
+	OpenLocalSetup(ctx context.Context, request OpenLocalSetupRequestObject) (OpenLocalSetupResponseObject, error)
+	// ListLocalSetupBackups The good backups this controller can restore from during first run
+	// (GET /api/v1/setup/local/backups)
+	ListLocalSetupBackups(ctx context.Context, request ListLocalSetupBackupsRequestObject) (ListLocalSetupBackupsResponseObject, error)
+	// RestoreLocalSetupBackup Restore a backup during first run
+	// (POST /api/v1/setup/local/backups/{backupId}/restore)
+	RestoreLocalSetupBackup(ctx context.Context, request RestoreLocalSetupBackupRequestObject) (RestoreLocalSetupBackupResponseObject, error)
 	// RedeemSetupLink Trade a one-time setup code for a setup cookie
 	// (POST /api/v1/setup/redeem)
 	RedeemSetupLink(ctx context.Context, request RedeemSetupLinkRequestObject) (RedeemSetupLinkResponseObject, error)
@@ -39641,6 +39867,81 @@ func (sh *strictHandler) StartAppManifest(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(StartAppManifestResponseObject); ok {
 		if err := validResponse.VisitStartAppManifestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// OpenLocalSetup operation middleware
+func (sh *strictHandler) OpenLocalSetup(w http.ResponseWriter, r *http.Request) {
+	var request OpenLocalSetupRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.OpenLocalSetup(ctx, request.(OpenLocalSetupRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "OpenLocalSetup")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(OpenLocalSetupResponseObject); ok {
+		if err := validResponse.VisitOpenLocalSetupResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListLocalSetupBackups operation middleware
+func (sh *strictHandler) ListLocalSetupBackups(w http.ResponseWriter, r *http.Request) {
+	var request ListLocalSetupBackupsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListLocalSetupBackups(ctx, request.(ListLocalSetupBackupsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListLocalSetupBackups")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListLocalSetupBackupsResponseObject); ok {
+		if err := validResponse.VisitListLocalSetupBackupsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RestoreLocalSetupBackup operation middleware
+func (sh *strictHandler) RestoreLocalSetupBackup(w http.ResponseWriter, r *http.Request, backupId BackupId, params RestoreLocalSetupBackupParams) {
+	var request RestoreLocalSetupBackupRequestObject
+
+	request.BackupId = backupId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RestoreLocalSetupBackup(ctx, request.(RestoreLocalSetupBackupRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RestoreLocalSetupBackup")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RestoreLocalSetupBackupResponseObject); ok {
+		if err := validResponse.VisitRestoreLocalSetupBackupResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

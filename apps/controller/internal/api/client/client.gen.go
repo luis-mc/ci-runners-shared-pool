@@ -10533,6 +10533,9 @@ type SetupState struct {
 	HasApp   bool       `json:"has_app"`
 	HasOwner bool       `json:"has_owner"`
 
+	// LocalSetup True when this request may open the first-run wizard without a setup link (POST /api/v1/setup/local): no GitHub App, no owner, and a direct request from the controller's own PC (CRSP496).
+	LocalSetup *bool `json:"local_setup,omitempty"`
+
 	// SetupLinkRedeemed True when this browser holds a valid setup cookie.
 	SetupLinkRedeemed bool `json:"setup_link_redeemed"`
 	Steps             *struct {
@@ -12091,6 +12094,12 @@ type GetSavingsReportParamsRange string
 type RestartServiceParams struct {
 	// Confirmed The yes to the Review step that named the running jobs (tray R5.16).
 	Confirmed *Confirmed `form:"confirmed,omitempty" json:"confirmed,omitempty"`
+}
+
+// RestoreLocalSetupBackupParams defines parameters for RestoreLocalSetupBackup.
+type RestoreLocalSetupBackupParams struct {
+	// Confirm The yes to a question card that named what goes (UX-62).
+	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
 }
 
 // GetTimelineParams defines parameters for GetTimeline.
@@ -14811,6 +14820,27 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/setup/github-app (the `StartAppManifest` operationId).
 	StartAppManifest(ctx context.Context, body StartAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// OpenLocalSetup Open the first-run wizard on the controller's own PC without a setup link
+	//
+	// CRSP496 first-run recovery. Works only while the controller has no GitHub App and no owner, for a browser on the controller's own PC: the connection comes from 127.0.0.1 or ::1, the address used is a loopback address, and the request carries no forwarding header. The answer sets the same HttpOnly setup cookie a setup link gives. Any other request answers 403 and still needs a setup link.
+	//
+	// Corresponds with POST /api/v1/setup/local (the `OpenLocalSetup` operationId).
+	OpenLocalSetup(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListLocalSetupBackups The good backups this controller can restore from during first run
+	//
+	// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. Lists good backups only, newest first.
+	//
+	// Corresponds with GET /api/v1/setup/local/backups (the `ListLocalSetupBackups` operationId).
+	ListLocalSetupBackups(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RestoreLocalSetupBackup Restore a backup during first run
+	//
+	// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. The same restore as restoreBackup (operations R5.25 and R5.26): without `confirm=true` it answers 409 needs_confirmation naming what it replaces; it backs up the current state first and the controller restarts.
+	//
+	// Corresponds with POST /api/v1/setup/local/backups/{backupId}/restore (the `RestoreLocalSetupBackup` operationId).
+	RestoreLocalSetupBackup(ctx context.Context, backupId BackupId, params *RestoreLocalSetupBackupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RedeemSetupLinkWithBody Trade a one-time setup code for a setup cookie
 	//
@@ -20522,6 +20552,57 @@ func (c *Client) StartAppManifestWithBody(ctx context.Context, contentType strin
 // Corresponds with POST /api/v1/setup/github-app (the `StartAppManifest` operationId).
 func (c *Client) StartAppManifest(ctx context.Context, body StartAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStartAppManifestRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// OpenLocalSetup Open the first-run wizard on the controller's own PC without a setup link
+//
+// CRSP496 first-run recovery. Works only while the controller has no GitHub App and no owner, for a browser on the controller's own PC: the connection comes from 127.0.0.1 or ::1, the address used is a loopback address, and the request carries no forwarding header. The answer sets the same HttpOnly setup cookie a setup link gives. Any other request answers 403 and still needs a setup link.
+//
+// Corresponds with POST /api/v1/setup/local (the `OpenLocalSetup` operationId).
+func (c *Client) OpenLocalSetup(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewOpenLocalSetupRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListLocalSetupBackups The good backups this controller can restore from during first run
+//
+// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. Lists good backups only, newest first.
+//
+// Corresponds with GET /api/v1/setup/local/backups (the `ListLocalSetupBackups` operationId).
+func (c *Client) ListLocalSetupBackups(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListLocalSetupBackupsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RestoreLocalSetupBackup Restore a backup during first run
+//
+// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. The same restore as restoreBackup (operations R5.25 and R5.26): without `confirm=true` it answers 409 needs_confirmation naming what it replaces; it backs up the current state first and the controller restarts.
+//
+// Corresponds with POST /api/v1/setup/local/backups/{backupId}/restore (the `RestoreLocalSetupBackup` operationId).
+func (c *Client) RestoreLocalSetupBackup(ctx context.Context, backupId BackupId, params *RestoreLocalSetupBackupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRestoreLocalSetupBackupRequest(c.Server, backupId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -32211,6 +32292,121 @@ func NewStartAppManifestRequestWithBody(server string, contentType string, body 
 	return req, nil
 }
 
+// NewOpenLocalSetupRequest constructs an http.Request for the OpenLocalSetup method
+func NewOpenLocalSetupRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/local")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListLocalSetupBackupsRequest constructs an http.Request for the ListLocalSetupBackups method
+func NewListLocalSetupBackupsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/local/backups")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRestoreLocalSetupBackupRequest constructs an http.Request for the RestoreLocalSetupBackup method
+func NewRestoreLocalSetupBackupRequest(server string, backupId BackupId, params *RestoreLocalSetupBackupParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "backupId", backupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/local/backups/%s/restore", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Confirm != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "confirm", *params.Confirm, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRedeemSetupLinkRequest calls the generic RedeemSetupLink builder with application/json body
 func NewRedeemSetupLinkRequest(server string, body RedeemSetupLinkJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -36113,6 +36309,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/setup/github-app (the `StartAppManifest` operationId).
 	StartAppManifestWithResponse(ctx context.Context, body StartAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*StartAppManifestResponse, error)
+
+	// OpenLocalSetupWithResponse Open the first-run wizard on the controller's own PC without a setup link
+	//
+	// CRSP496 first-run recovery. Works only while the controller has no GitHub App and no owner, for a browser on the controller's own PC: the connection comes from 127.0.0.1 or ::1, the address used is a loopback address, and the request carries no forwarding header. The answer sets the same HttpOnly setup cookie a setup link gives. Any other request answers 403 and still needs a setup link.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/local (the `OpenLocalSetup` operationId).
+	OpenLocalSetupWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*OpenLocalSetupResponse, error)
+
+	// ListLocalSetupBackupsWithResponse The good backups this controller can restore from during first run
+	//
+	// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. Lists good backups only, newest first.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/setup/local/backups (the `ListLocalSetupBackups` operationId).
+	ListLocalSetupBackupsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListLocalSetupBackupsResponse, error)
+
+	// RestoreLocalSetupBackupWithResponse Restore a backup during first run
+	//
+	// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. The same restore as restoreBackup (operations R5.25 and R5.26): without `confirm=true` it answers 409 needs_confirmation naming what it replaces; it backs up the current state first and the controller restarts.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/local/backups/{backupId}/restore (the `RestoreLocalSetupBackup` operationId).
+	RestoreLocalSetupBackupWithResponse(ctx context.Context, backupId BackupId, params *RestoreLocalSetupBackupParams, reqEditors ...RequestEditorFn) (*RestoreLocalSetupBackupResponse, error)
 
 	// RedeemSetupLinkWithBodyWithResponse Trade a one-time setup code for a setup cookie
 	//
@@ -48009,6 +48232,157 @@ func (r StartAppManifestResponse) ContentType() string {
 	return ""
 }
 
+// OpenLocalSetupResponse200Headers the declared response headers of an HTTP 200 response for OpenLocalSetup
+type OpenLocalSetupResponse200Headers struct {
+	SetCookie *string
+}
+
+type OpenLocalSetupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SetupState
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *OpenLocalSetupResponse200Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r OpenLocalSetupResponse) GetJSON200() *SetupState {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r OpenLocalSetupResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r OpenLocalSetupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r OpenLocalSetupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r OpenLocalSetupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r OpenLocalSetupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListLocalSetupBackupsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BackupList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListLocalSetupBackupsResponse) GetJSON200() *BackupList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListLocalSetupBackupsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListLocalSetupBackupsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListLocalSetupBackupsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListLocalSetupBackupsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListLocalSetupBackupsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RestoreLocalSetupBackupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *Backup
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r RestoreLocalSetupBackupResponse) GetJSON202() *Backup {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RestoreLocalSetupBackupResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RestoreLocalSetupBackupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RestoreLocalSetupBackupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RestoreLocalSetupBackupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RestoreLocalSetupBackupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // RedeemSetupLinkResponse200Headers the declared response headers of an HTTP 200 response for RedeemSetupLink
 type RedeemSetupLinkResponse200Headers struct {
 	SetCookie *string
@@ -53912,6 +54286,51 @@ func (c *ClientWithResponses) StartAppManifestWithResponse(ctx context.Context, 
 		return nil, err
 	}
 	return ParseStartAppManifestResponse(rsp)
+}
+
+// OpenLocalSetupWithResponse Open the first-run wizard on the controller's own PC without a setup link
+//
+// CRSP496 first-run recovery. Works only while the controller has no GitHub App and no owner, for a browser on the controller's own PC: the connection comes from 127.0.0.1 or ::1, the address used is a loopback address, and the request carries no forwarding header. The answer sets the same HttpOnly setup cookie a setup link gives. Any other request answers 403 and still needs a setup link.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/local (the `OpenLocalSetup` operationId).
+func (c *ClientWithResponses) OpenLocalSetupWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*OpenLocalSetupResponse, error) {
+	rsp, err := c.OpenLocalSetup(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseOpenLocalSetupResponse(rsp)
+}
+
+// ListLocalSetupBackupsWithResponse The good backups this controller can restore from during first run
+//
+// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. Lists good backups only, newest first.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/setup/local/backups (the `ListLocalSetupBackups` operationId).
+func (c *ClientWithResponses) ListLocalSetupBackupsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListLocalSetupBackupsResponse, error) {
+	rsp, err := c.ListLocalSetupBackups(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListLocalSetupBackupsResponse(rsp)
+}
+
+// RestoreLocalSetupBackupWithResponse Restore a backup during first run
+//
+// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. The same restore as restoreBackup (operations R5.25 and R5.26): without `confirm=true` it answers 409 needs_confirmation naming what it replaces; it backs up the current state first and the controller restarts.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/local/backups/{backupId}/restore (the `RestoreLocalSetupBackup` operationId).
+func (c *ClientWithResponses) RestoreLocalSetupBackupWithResponse(ctx context.Context, backupId BackupId, params *RestoreLocalSetupBackupParams, reqEditors ...RequestEditorFn) (*RestoreLocalSetupBackupResponse, error) {
+	rsp, err := c.RestoreLocalSetupBackup(ctx, backupId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRestoreLocalSetupBackupResponse(rsp)
 }
 
 // RedeemSetupLinkWithBodyWithResponse Trade a one-time setup code for a setup cookie
@@ -62479,6 +62898,118 @@ func ParseStartAppManifestResponse(rsp *http.Response) (*StartAppManifestRespons
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseOpenLocalSetupResponse parses an HTTP response from a OpenLocalSetupWithResponse call
+func ParseOpenLocalSetupResponse(rsp *http.Response) (*OpenLocalSetupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &OpenLocalSetupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SetupState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers OpenLocalSetupResponse200Headers
+		if values := rsp.Header.Values("Set-Cookie"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Set-Cookie", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.SetCookie = &value
+		}
+		response.Headers200 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseListLocalSetupBackupsResponse parses an HTTP response from a ListLocalSetupBackupsWithResponse call
+func ParseListLocalSetupBackupsResponse(rsp *http.Response) (*ListLocalSetupBackupsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListLocalSetupBackupsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BackupList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRestoreLocalSetupBackupResponse parses an HTTP response from a RestoreLocalSetupBackupWithResponse call
+func ParseRestoreLocalSetupBackupResponse(rsp *http.Response) (*RestoreLocalSetupBackupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RestoreLocalSetupBackupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest Backup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

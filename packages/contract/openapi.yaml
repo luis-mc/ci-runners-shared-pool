@@ -130,6 +130,83 @@ paths:
                 $ref: '#/components/schemas/SetupState'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/setup/local:
+    post:
+      operationId: openLocalSetup
+      x-cli: none
+      x-cli-reason: 'Browser entry point on the controller PC; the CLI signs in with the device flow instead.'
+      tags: [setup]
+      summary: Open the first-run wizard on the controller's own PC without a setup link
+      description: >-
+        CRSP496 first-run recovery. Works only while the controller has no
+        GitHub App and no owner, for a browser on the controller's own PC: the
+        connection comes from 127.0.0.1 or ::1, the address used is a loopback
+        address, and the request carries no forwarding header. The answer sets
+        the same HttpOnly setup cookie a setup link gives. Any other request
+        answers 403 and still needs a setup link.
+      x-auth: public
+      x-rate-limit: 10/minute/ip
+      responses:
+        '200':
+          description: The setup cookie is set.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetupState'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/setup/local/backups:
+    get:
+      operationId: listLocalSetupBackups
+      x-cli: none
+      x-cli-reason: 'Browser entry point on the controller PC; `crsp restore` serves a signed-in owner.'
+      tags: [setup]
+      summary: The good backups this controller can restore from during first run
+      description: >-
+        CRSP496 first-run recovery. Needs the conditions of openLocalSetup and
+        the setup cookie. Lists good backups only, newest first.
+      x-auth: public
+      x-rate-limit: 30/minute/ip
+      responses:
+        '200':
+          description: The good backups, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/setup/local/backups/{backupId}/restore:
+    post:
+      operationId: restoreLocalSetupBackup
+      x-cli: none
+      x-cli-reason: 'Browser entry point on the controller PC; `crsp restore` serves a signed-in owner.'
+      tags: [setup]
+      summary: Restore a backup during first run
+      description: >-
+        CRSP496 first-run recovery. Needs the conditions of openLocalSetup and
+        the setup cookie. The same restore as restoreBackup (operations R5.25
+        and R5.26): without `confirm=true` it answers 409 needs_confirmation
+        naming what it replaces; it backs up the current state first and the
+        controller restarts.
+      x-auth: public
+      x-rate-limit: 2/minute/ip
+      parameters:
+        - $ref: '#/components/parameters/BackupId'
+        - $ref: '#/components/parameters/Confirm'
+      responses:
+        '202':
+          description: Restoring; the controller restarts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Backup'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/setup/github-app:
     post:
       operationId: startAppManifest
@@ -8220,6 +8297,12 @@ components:
         setup_link_redeemed:
           type: boolean
           description: True when this browser holds a valid setup cookie.
+        local_setup:
+          type: boolean
+          description: >-
+            True when this request may open the first-run wizard without a
+            setup link (POST /api/v1/setup/local): no GitHub App, no owner, and
+            a direct request from the controller's own PC (CRSP496).
         app:
           $ref: '#/components/schemas/GitHubApp'
         steps:
