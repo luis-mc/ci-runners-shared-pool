@@ -10,7 +10,7 @@ import (
 
 type apiThisPC struct{ out bool }
 
-func (m *apiThisPC) OutOfPool() bool            { return m.out }
+func (m *apiThisPC) OutOfPool() bool             { return m.out }
 func (m *apiThisPC) SetOutOfPool(out bool) error { m.out = out; return nil }
 
 // CRSP496: GET /api/v1/this-pc says whether Add this PC is offered; POST adds it once.

@@ -19,7 +19,7 @@ import (
 
 type memThisPC struct{ out bool }
 
-func (m *memThisPC) OutOfPool() bool            { return m.out }
+func (m *memThisPC) OutOfPool() bool             { return m.out }
 func (m *memThisPC) SetOutOfPool(out bool) error { m.out = out; return nil }
 
 func joinLocal(t *testing.T, e *env) (machines.JoinResult, error) {
@@ -172,7 +172,7 @@ func TestBuiltInAgentWaitsOutOfThePoolThenJoinsAfterAddThisPC(t *testing.T) {
 	runCtx, cancel := context.WithCancel(ctx)
 	done := make(chan error, 1)
 	go func() { done <- agent.Run(runCtx, cfg) }()
-	t.Cleanup(func() { cancel(); <-done })
+	t.Cleanup(func() { cancel(); _ = <-done })
 	inPool := func() bool { st, _ := e.Svc.ThisPC(ctx); return st.InPool }
 	waitFor(t, "the built-in agent joined", inPool)
 	st, _ := e.Svc.ThisPC(ctx)
