@@ -3338,7 +3338,7 @@ button.ds-jobgraph__node:hover {
   .ds-table[data-one-line] .ds-table__clip {
     white-space: normal;
     overflow-wrap: anywhere;
-    min-inline-size: 36ch;
+    min-inline-size: 20ch;
     flex: 1 1 36ch;
     max-inline-size: none;
   }
@@ -3360,6 +3360,23 @@ button.ds-jobgraph__node:hover {
     overflow-wrap: anywhere;
     white-space: normal;
     line-height: var(--ds-target-min);
+  }
+  /* A link in a fit cell (a runner's name) is as wide as its name, up to 24 characters, and never breaks inside a name
+     that fits; a longer name breaks anywhere (CRSP495). */
+  .ds-table[data-one-line] td[data-kind='fit'] .ds-table__text .ds-link {
+    inline-size: max-content;
+    max-inline-size: 24ch;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* The button that opens a cell's long text sits in the cell as a small text button, not as a second action
+     beside the row action: no border, no fill, an underline (CRSP495). It keeps the 44 px target (UX-16). */
+  .ds-table[data-one-line] .ds-table__value .ds-button {
+    padding-inline: var(--ds-space-2);
+    border-color: transparent;
+    background: transparent;
+    font-weight: var(--ds-weight-regular);
+    text-decoration: underline;
   }
   .ds-table[data-one-line] .ds-cut__head {
     flex: 0 1 auto;
