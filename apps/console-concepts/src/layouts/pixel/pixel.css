@@ -902,6 +902,12 @@ a.px-bay:hover {
   flex-direction: column;
   gap: 0.5rem;
 }
+.px-next > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+}
 .px-next__place {
   display: inline-flex;
   gap: 0.4rem;
