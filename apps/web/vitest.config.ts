@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
+  define: { __CRSP_VERSION__: JSON.stringify('1.2.3') },
   test: {
     name: 'site',
     include: ['src/**/*.test.{ts,tsx}'],

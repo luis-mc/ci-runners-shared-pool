@@ -414,6 +414,10 @@ jobs:
           # 6 archives + 2 MSIs + 6 native installers + 12 agent installers
           count=$(find dist -type f | wc -l)
           [ "$count" -eq 26 ] || { echo "::error::expected 26 assets, found $count"; exit 1; }
+          # CRSP436: the two one-line install scripts, uploaded under these names (the website's install command and
+          # the install guide fetch releases/latest/download/install.sh and install.ps1).
+          cp scripts/install/install.sh dist/install.sh
+          cp scripts/install/install.ps1 dist/install.ps1
 
       # CRSP90: the SBOMs (SPDX JSON), made before SHA256SUMS so the checksums cover them.
       # syft is pinned and sha256-checked in scripts/delivery/tools.json.
@@ -444,16 +448,19 @@ jobs:
       - name: Checksum every asset
         run: |
           set -euo pipefail
-          # 26 installers and archives + 2 SBOMs + the manifest and its signature
+          # 26 installers and archives + 2 install scripts + 2 SBOMs + the manifest and its signature
           count=$(find dist -type f | wc -l)
-          [ "$count" -eq 30 ] || { echo "::error::expected 30 assets, found $count"; exit 1; }
+          [ "$count" -eq 32 ] || { echo "::error::expected 32 assets, found $count"; exit 1; }
+          for f in install.sh install.ps1; do
+            [ -f "dist/$f" ] || { echo "::error::missing release asset $f"; exit 1; }
+          done
           # Every installer and archive is named Crsp-<version>-<os>-<arch>.<ext> (OPS69).
           bad=$(find dist -type f \( -name '*.msi' -o -name '*.pkg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.tar.gz' -o -name '*.zip' \) -printf '%f\n' \
             | grep -Evc "^Crsp(Agent)?-${VERSION//./\\.}-(win|linux|macos)-(x64|arm64)\.(msi|deb|rpm|pkg|tar\.gz|zip)$" || true)
           [ "$bad" -eq 0 ] || { echo "::error::$bad installers or archives are not named Crsp-${VERSION}-<os>-<arch>.<ext> or CrspAgent-${VERSION}-<os>-<arch>.<ext>"; exit 1; }
-          (cd dist && sha256sum Crsp-* CrspAgent-* crsp-sbom-* manifest.json manifest.json.sig > SHA256SUMS)
+          (cd dist && sha256sum Crsp-* CrspAgent-* install.sh install.ps1 crsp-sbom-* manifest.json manifest.json.sig > SHA256SUMS)
           lines=$(wc -l < dist/SHA256SUMS)
-          [ "$lines" -eq 30 ] || { echo "::error::SHA256SUMS has $lines lines, expected 30"; exit 1; }
+          [ "$lines" -eq 32 ] || { echo "::error::SHA256SUMS has $lines lines, expected 32"; exit 1; }
           cat dist/SHA256SUMS
 
       # One attestation for every asset and for SHA256SUMS itself.
@@ -462,6 +469,8 @@ jobs:
           subject-path: |
             dist/Crsp-*
             dist/CrspAgent-*
+            dist/install.sh
+            dist/install.ps1
             dist/crsp-sbom-*
             dist/manifest.json
             dist/manifest.json.sig
