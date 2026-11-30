@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { owner, renderApp, signedIn, viewer } from '../../testing/mock';
 import { section } from './testSection';
 import { showMirroredLook } from '../../shell/lookPreferences';
+import { LAYOUT_SLUGS } from '@crsp/ui';
 
 afterEach(cleanup);
 
@@ -268,7 +269,7 @@ describe('Colour themes (UX-60)', () => {
     renderApp(signedIn(), '/settings/themes');
     const layout = await screen.findByRole('group', { name: 'Layout' });
     const cards = within(layout).getAllByRole('button');
-    expect(cards.map((c) => c.getAttribute('data-slug'))).toEqual(['current']);
+    expect(cards.map((c) => c.getAttribute('data-slug'))).toEqual([...LAYOUT_SLUGS]);
     expect(cards[0]!.getAttribute('aria-pressed')).toBe('true');
     expect(within(layout).getByText('✓ Current')).toBeTruthy();
   });
@@ -320,16 +321,19 @@ describe('Colour themes (UX-60)', () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
     renderApp(a, '/settings/themes');
     fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
-    const card = within(screen.getByRole('group', { name: 'Layout' })).getByRole(
-      'button',
-    );
-    fireEvent.click(card); // the current layout: no change, no call
-    await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
+    const layout = screen.getByRole('group', { name: 'Layout' });
+    fireEvent.click(within(layout).getByRole('button', { name: /^Terminal/ })); // the current layout: no change, no call
+    fireEvent.click(within(layout).getByRole('button', { name: /^Frames/ }));
+    await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(2));
     expect(a.calls.filter((c) => c.method === 'PUT').map((c) => c.body)).toEqual([
       { theme: 'nord' },
+      { layout: 'classic' },
     ]);
     expect(mirror().theme).toBe('nord');
-    expect(mirror().layout).toBe('current');
+    expect(mirror().layout).toBe('classic');
+    expect(document.documentElement.getAttribute('data-layout')).toBe('classic');
+    // The route stays: Settings, Look is still on screen.
+    expect(await screen.findByRole('group', { name: 'Layout' })).toBeTruthy();
   });
 
   it('picks a theme, applies it at once and saves it for the user', async () => {
