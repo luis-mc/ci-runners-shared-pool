@@ -884,12 +884,14 @@
 .cn-root.ledger a.lg-btn {
   color: var(--t-text);
 }
-.cn-root.ledger .lg-btn--primary {
+.cn-root.ledger .lg-btn--primary,
+.cn-root.ledger a.lg-btn--primary {
   background: var(--t-accent);
   color: var(--t-on-accent);
   border-color: var(--t-accent);
 }
-.cn-root.ledger .lg-btn--danger {
+.cn-root.ledger .lg-btn--danger,
+.cn-root.ledger a.lg-btn--danger {
   color: var(--t-problem);
   border-color: var(--t-problem);
   background: transparent;
@@ -1361,9 +1363,9 @@
   margin: 0 auto;
 }
 .lg-wizard__stamp {
-  position: absolute;
-  top: 16px;
-  right: 2ch;
+  display: flex;
+  justify-content: flex-end;
+  margin: 4px 0 8px;
 }
 .lg-steps {
   list-style: none;
@@ -1658,5 +1660,71 @@
   }
   .lg-display__cmd .lg-caret {
     animation: none;
+  }
+}
+
+/* shared tree guides: keep them readable on paper in every theme */
+:root[data-theme] .ledger .pt-guide,
+:root[data-theme] .ledger .pt-map .pt-guide {
+  color: var(--t-text);
+}
+
+/* phone tap targets: every control reaches 40 px */
+@media (max-width: 767px) {
+  .lg-item__t {
+    min-height: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .lg-cli {
+    min-height: 40px;
+    padding: 12px 0;
+    box-sizing: border-box;
+  }
+  .lg-input,
+  .lg-display__cmd input,
+  .lg-btn,
+  .lg-tab {
+    min-height: 40px;
+  }
+  .lg-display__cmd input {
+    height: 40px;
+  }
+  .lg-link,
+  .lg-linkbtn,
+  .lg-trail a,
+  .lg-item a,
+  .lg-table a,
+  .lg-cmd a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .lg-trail a {
+    min-width: 40px;
+  }
+  .lg-check {
+    min-height: 40px;
+    align-items: center;
+  }
+  .lg-check input {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ledger .sb-lane__t a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 767px) {
+  .lg-linkbtn {
+    min-width: 40px;
+    justify-content: center;
   }
 }
