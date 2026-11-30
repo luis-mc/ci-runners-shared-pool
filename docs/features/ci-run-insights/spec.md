@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/insights/**", "apps/controller/internal/jobsdata/reconcile/**", "apps/controller/internal/jobsdata/followup*.go", "apps/controller/internal/store/jobsdata_followups*.go", "apps/controller/internal/agent/jobsample/**", "apps/controller/internal/github/rest_insights*.go", "apps/controller/internal/doctor/checks/workflows*.go", "apps/controller/internal/agentlink/insights*.go", "apps/controller/internal/agent/jobsample*.go", "apps/controller/cmd/crsp/insights*wiring.go", "apps/controller/internal/store/insights*.go", "apps/controller/internal/store/queries/insights_*.sql", "apps/controller/internal/store/migrations/00030_ci_insights.sql", "apps/controller/internal/store/migrations/00031_insight_dismiss.sql", "apps/controller/internal/tray/menu*.go", "apps/controller-console/src/screens/settings/InsightsUpdate*", "apps/controller/internal/api/handlers_insights*.go", "apps/controller-console/src/screens/insights/**"]
 design_system: [UX-4, UX-6, UX-11, UX-14, UX-17, UX-18, UX-19, UX-25, UX-28, UX-29, UX-30, UX-33, UX-38, UX-41, UX-49, UX-52, UX-53, UX-54, UX-58, UX-62, UX-71, UX-72]
-last_verified: 2026-11-28
+last_verified: 2026-11-30
 artifact:
 generator: luismc-docs 2.6.1
 ---

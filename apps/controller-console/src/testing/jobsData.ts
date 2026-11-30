@@ -2,11 +2,18 @@
 // Jobs API, and a mocked API that answers them with the filters the real API takes.
 import type { Schemas } from '../api/api';
 import {
+  MOCK_FINDINGS,
+  mockChecks,
   mockDigests,
   mockFindings,
+  mockGuardrails,
+  mockPlan,
   mockResources,
+  mockSavings,
+  mockSizing,
   mockSummary,
-} from '../screens/insights/mock';
+  mockTests,
+} from './insightsData';
 import { signedIn, type MockApi } from './mock';
 
 export type Job = Schemas['Job'];
@@ -201,6 +208,58 @@ export interface JobsData {
   total?: number;
 }
 
+/** The insights API answering with the screens' sample data. Sample data lives only in the tests, never in a screen. */
+export function withInsights(api: MockApi): MockApi {
+  return api
+    .on('GET', '/api/v1/insights/findings', (c) => {
+      const id = c.query.get('repository_id');
+      return mockFindings({ repository_id: id ? Number(id) : undefined });
+    })
+    .on('GET', '/api/v1/insights/findings/:findingId', (_c, p) => {
+      const f = MOCK_FINDINGS.find((x) => String(x.id) === p.findingId);
+      return f
+        ? f
+        : new Response(
+            JSON.stringify({
+              code: 'not_found',
+              message: 'This finding is not there any more.',
+            }),
+            { status: 404, headers: { 'content-type': 'application/json' } },
+          );
+    })
+    .on('POST', '/api/v1/insights/findings/:findingId/plans', (_c, p) =>
+      mockPlan(Number(p.findingId)),
+    )
+    .on('POST', '/api/v1/insights/findings/:findingId/dismiss', (_c, p) => ({
+      ...(MOCK_FINDINGS.find((x) => String(x.id) === p.findingId) ?? MOCK_FINDINGS[0]),
+      dismissed_until: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
+    }))
+    .on('POST', '/api/v1/insights/plans/:planId/start', () => {
+      const plan = mockPlan(1);
+      return {
+        ...plan,
+        state: 'done',
+        results: plan.changes.map((c) => ({
+          target: c.target,
+          field: c.field,
+          state: 'done',
+        })),
+        finished_at: new Date().toISOString(),
+      };
+    })
+    .on('GET', '/api/v1/insights/pool-sizing', (c) =>
+      mockSizing(Number(c.query.get('days') ?? 7)),
+    )
+    .on('GET', '/api/v1/insights/tests', (c) =>
+      mockTests(c.query.get('view') ?? 'slowest'),
+    )
+    .on('GET', '/api/v1/insights/guardrails', () => mockGuardrails())
+    .on('GET', '/api/v1/runs/:runId/savings', () => mockSavings())
+    .on('GET', '/api/v1/repositories/:repositoryId/workflow-checks', () => mockChecks())
+    .on('GET', '/api/v1/insights/summary', () => mockSummary())
+    .on('GET', '/api/v1/insights/digests', () => mockDigests());
+}
+
 /** A signed-in mock that answers the Jobs API from the given data and honours the filters the screens send. */
 export function jobsApi(data: JobsData = {}): MockApi {
   const jobs = data.jobs ?? [];
@@ -261,13 +320,6 @@ export function jobsApi(data: JobsData = {}): MockApi {
       };
     })
     .on('GET', '/api/v1/jobs/groups', () => ({ items: data.groups ?? [] }))
-    // The insights API answers with the screens' sample data (LOOK65: the hooks call the API, not mock.ts).
-    .on('GET', '/api/v1/insights/findings', (c) => {
-      const id = c.query.get('repository_id');
-      return mockFindings({ repository_id: id ? Number(id) : undefined });
-    })
-    .on('GET', '/api/v1/insights/summary', () => mockSummary())
-    .on('GET', '/api/v1/insights/digests', () => mockDigests())
     .on(
       'GET',
       '/api/v1/jobs/stats',
@@ -283,5 +335,5 @@ export function jobsApi(data: JobsData = {}): MockApi {
       '/api/v1/exports/job-summaries',
       () => new Response('day\n', { status: 200 }),
     );
-  return api;
+  return withInsights(api);
 }

@@ -17,7 +17,7 @@ import {
 } from '@crsp/ui';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { errorText, type Schemas } from '../../api/api';
+import { errorText, useClient, type Schemas } from '../../api/api';
 import { planFor, startPlan, useFinding } from './api';
 import { Load } from '../common';
 
@@ -42,6 +42,7 @@ const changeColumns: Column<Change>[] = [
 
 export function ActionWizard() {
   const { id } = useParams();
+  const client = useClient();
   const finding = useFinding(Number(id));
   const navigate = useNavigate();
   const [plan, setPlan] = useState<Plan | undefined>(undefined);
@@ -50,7 +51,7 @@ export function ActionWizard() {
 
   useEffect(() => {
     let on = true;
-    planFor(Number(id))
+    planFor(client, Number(id))
       .then((p) => {
         if (!on) return;
         setPlan(p);
@@ -64,13 +65,13 @@ export function ActionWizard() {
     return () => {
       on = false;
     };
-  }, [id]);
+  }, [id, client]);
 
   const start = async () => {
     if (!plan) return;
     setPhase('running');
     try {
-      setPlan(await startPlan(plan));
+      setPlan(await startPlan(client, plan));
       setPhase('done');
     } catch (e) {
       setProblem(errorText(e));
