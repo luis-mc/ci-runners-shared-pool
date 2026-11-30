@@ -169,6 +169,25 @@ function LayoutPage() {
   const screenId: AppScreenId = valid ? screen : 'overview';
   useRouteLayout(layout?.slug);
   useReviewKeys(layout?.slug, screenId);
+  // The fixed bar must never hide the end of the page: keep a spacer as tall as the bar (and its gap to the edge).
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>('.shell-bar');
+    if (!bar) return undefined;
+    const root = document.documentElement;
+    const measure = () =>
+      root.style.setProperty(
+        '--shell-bar-room',
+        `${Math.ceil(window.innerHeight - bar.getBoundingClientRect().top)}px`,
+      );
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(bar);
+    window.addEventListener('resize', measure);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [layout, screenId]);
   useEffect(() => {
     if (layout) document.title = `${layout.name} / ${ui.screens[screenId]}`;
     window.scrollTo(0, 0);
@@ -221,6 +240,7 @@ function LayoutPage() {
           {plain ? <Baseline {...props} /> : <C {...props} />}
         </Suspense>
       </div>
+      <div className="shell-bar-room" aria-hidden="true" />
       <nav className="shell-bar" aria-label={ui.review.bar}>
         <Link
           to={layoutPath(prev.slug, screenId)}
