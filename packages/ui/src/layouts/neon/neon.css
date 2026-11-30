@@ -1,0 +1,597 @@
+/*
+ * The Neon layout (slug `neon`, "Neon", CRSP477): a night street of signs. Violet-black, and every live thing is a lit
+ * tube with its own colour and halo; what runs right now breathes; one horizon line under the header is the signature.
+ * The look of the review prototype (design sheet neon.md, recipes G1 to G14, motion M1 to M9) laid over the shared
+ * parts: the arrangement of the page stays the shared parts', the light is this file. Shape and light belong to the
+ * layout, colour to the theme (tokens.md): every colour here is a `--ds-color-*` token or a `color-mix` of one; the
+ * raw values are in `neon.tokens.css`. Every rule sits under the page root class `layout-neon`; sizes are in the type
+ * scale (`--ds-size-*`), so the Text size choice moves them (UX-111). One dial, `--nn-glow`, sets every halo.
+ */
+
+/* 1. the dial, the tube and the field */
+:root.layout-neon {
+  --nn-glow: 0.55;
+  --nn-tube: linear-gradient(
+    100deg,
+    var(--ds-color-primary) 0%,
+    var(--ds-color-accent) 45%,
+    var(--ds-color-note) 100%
+  );
+  --nn-halo:
+    radial-gradient(
+      60rem 28rem at 12% -6%,
+      color-mix(in srgb, var(--ds-color-primary) 16%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      50rem 26rem at 95% 0%,
+      color-mix(in srgb, var(--ds-color-note) 12%, transparent),
+      transparent 60%
+    );
+  --nn-row: color-mix(in srgb, var(--ds-color-page) 50%, var(--ds-color-surface));
+  --ds-radius-1: 8px;
+  --ds-radius-2: 14px;
+  --ds-radius-3: 18px;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: 0 0 0 4px
+    color-mix(in srgb, var(--ds-color-focus) calc(var(--nn-glow) * 50%), transparent);
+  --ds-scanline-focus: none;
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+}
+/* a glow on white is a smudge: a third of it, and softer corners (G: light) */
+:root.layout-neon[data-theme='light'] {
+  --nn-glow: 0.18;
+  --nn-halo:
+    radial-gradient(
+      60rem 28rem at 12% -6%,
+      color-mix(in srgb, var(--ds-color-primary) 8%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      50rem 26rem at 95% 0%,
+      color-mix(in srgb, var(--ds-color-note) 8%, transparent),
+      transparent 60%
+    );
+}
+@media (prefers-color-scheme: light) {
+  :root.layout-neon:not([data-theme='dark']) {
+    --nn-glow: 0.18;
+  }
+}
+.layout-neon body {
+  background:
+    var(--nn-halo) no-repeat,
+    var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* 2. the frame: header with chips, the horizon line, area keys, sub-page pills */
+.layout-neon .ds-header {
+  position: relative;
+  background: transparent;
+  border-block-end: 0;
+  padding-block-end: 2px;
+  overflow-x: clip;
+}
+.layout-neon .ds-header__product {
+  font-weight: var(--ds-weight-bold);
+  background: var(--nn-tube);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.layout-neon .ds-header__status,
+.layout-neon .ds-header__live,
+.layout-neon .ds-header__needs {
+  border: 1.5px solid var(--ds-color-done);
+  border-block-end-width: 3px;
+  border-radius: var(--ds-radius-1);
+  background: color-mix(in srgb, var(--ds-color-done) 12%, transparent);
+  color: var(--ds-color-done);
+  font-weight: var(--ds-weight-semibold);
+  padding-inline: var(--ds-space-2);
+  box-shadow: 0 0 12px
+    color-mix(in srgb, var(--ds-color-done) calc(var(--nn-glow) * 55%), transparent);
+}
+.layout-neon .ds-header__live {
+  border-color: var(--ds-color-note);
+  background: color-mix(in srgb, var(--ds-color-note) 12%, transparent);
+  color: var(--ds-color-note);
+  box-shadow: 0 0 12px
+    color-mix(in srgb, var(--ds-color-note) calc(var(--nn-glow) * 55%), transparent);
+}
+.layout-neon .ds-header__needs {
+  border-color: var(--ds-color-needs-you);
+  background: color-mix(in srgb, var(--ds-color-needs-you) 12%, transparent);
+  color: var(--ds-color-needs-you);
+  box-shadow: 0 0 12px
+    color-mix(in srgb, var(--ds-color-needs-you) calc(var(--nn-glow) * 55%), transparent);
+}
+/* the horizon: a 2 px tube, drawn left to right, with one slow light running along it (G13, M2) */
+.layout-neon .ds-header::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  background: var(--nn-tube);
+  box-shadow: 0 0 12px
+    color-mix(in srgb, var(--ds-color-primary) calc(var(--nn-glow) * 60%), transparent);
+  pointer-events: none;
+}
+.layout-neon .ds-header::before {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  inline-size: 160px;
+  block-size: 2px;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--ds-color-text) 70%, transparent),
+    transparent
+  );
+  transform: translateX(-160px);
+  animation: nn-run 9000ms linear infinite;
+  pointer-events: none;
+}
+
+/* area keys (G4): a keycap with a 4 px bottom edge; the current one is lit */
+.layout-neon .ds-topmenu__list {
+  gap: var(--ds-space-2);
+  flex-wrap: wrap;
+}
+.layout-neon .ds-topmenu__link {
+  min-block-size: var(--ds-target-min);
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--ds-space-4);
+  border: 1.5px solid var(--ds-color-border);
+  border-block-end-width: 4px;
+  border-radius: 12px;
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-semibold);
+  transition:
+    box-shadow 150ms,
+    background-color 150ms,
+    border-color 150ms;
+}
+.layout-neon .ds-topmenu__link:hover {
+  box-shadow: 0 0 16px
+    color-mix(in srgb, var(--ds-color-accent) calc(var(--nn-glow) * 60%), transparent);
+}
+.layout-neon .ds-topmenu__link[aria-current='page'],
+.layout-neon .ds-topmenu__link[aria-current='page']:visited,
+.layout-neon .ds-topmenu__link[aria-current='page']:hover,
+.layout-neon .ds-topmenu__link[aria-current='page']:focus-visible {
+  border-color: var(--ds-color-primary);
+  color: var(--ds-color-primary);
+  background: color-mix(in srgb, var(--ds-color-primary) 14%, var(--ds-color-surface));
+  box-shadow:
+    0 0 24px
+      color-mix(in srgb, var(--ds-color-primary) calc(var(--nn-glow) * 80%), transparent),
+    inset 0 0 14px
+      color-mix(in srgb, var(--ds-color-primary) calc(var(--nn-glow) * 30%), transparent);
+}
+.layout-neon .ds-topmenu__link[aria-disabled='true'] {
+  border-style: dashed;
+  border-block-end-width: 1.5px;
+  color: var(--ds-color-text-muted);
+  background: transparent;
+}
+.layout-neon .ds-topmenu__num {
+  color: var(--ds-color-text-muted);
+}
+/* sub-page pills (G5): the current one is cyan and lit */
+.layout-neon .ds-topmenu__sublink {
+  min-block-size: var(--ds-target-min);
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--ds-space-4);
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  color: var(--ds-color-text-muted);
+}
+.layout-neon .ds-topmenu__sublink:hover {
+  border-color: var(--ds-color-divider);
+  color: var(--ds-color-text);
+}
+.layout-neon .ds-topmenu__sublink[aria-current='page'],
+.layout-neon .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-neon .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-neon .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  border-color: var(--ds-color-note);
+  color: var(--ds-color-note);
+  background: color-mix(in srgb, var(--ds-color-note) 12%, transparent);
+  box-shadow: 0 0 16px
+    color-mix(in srgb, var(--ds-color-note) calc(var(--nn-glow) * 60%), transparent);
+}
+
+/* the page title is tube text and strikes once, like a sign switched on (G2, M4) */
+.layout-neon .ds-page-header h1 {
+  font-size: calc(var(--ds-size-6) * 1.4);
+  font-weight: 800;
+  line-height: 1.1;
+  background: var(--nn-tube);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nn-strike 500ms linear 1 both;
+}
+.layout-neon .ds-page-header__lead {
+  color: var(--ds-color-text-muted);
+  max-inline-size: 60ch;
+}
+
+/* 3. buttons: outlined pills, one tube button (G10), a danger pill (G11) */
+.layout-neon .ds-button {
+  min-block-size: var(--ds-control-height);
+  padding-inline: var(--ds-space-4);
+  border: 1.5px solid var(--ds-color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-semibold);
+  transition:
+    box-shadow 150ms,
+    background-color 150ms,
+    border-color 150ms;
+}
+.layout-neon .ds-button:hover:not(:disabled) {
+  background: var(--ds-color-selection);
+  box-shadow: 0 0 16px
+    color-mix(in srgb, var(--ds-color-accent) calc(var(--nn-glow) * 60%), transparent);
+}
+.layout-neon .ds-button[data-kind='primary'] {
+  background: var(--nn-tube);
+  color: var(--ds-color-on-primary);
+  border-color: transparent;
+  box-shadow: 0 0 22px
+    color-mix(in srgb, var(--ds-color-primary) calc(var(--nn-glow) * 80%), transparent);
+}
+.layout-neon .ds-button[data-kind='primary']:hover:not(:disabled) {
+  background: var(--nn-tube);
+  filter: brightness(1.12);
+}
+.layout-neon .ds-button[data-kind='danger'],
+.layout-neon .ds-button[data-kind='stop'] {
+  background: transparent;
+  border-color: var(--ds-color-problem);
+  color: var(--ds-color-problem);
+}
+.layout-neon .ds-button:disabled,
+.layout-neon .ds-button[aria-busy='true'] {
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text-muted);
+  border-color: var(--ds-color-border);
+  box-shadow: none;
+  opacity: 1;
+  filter: none;
+}
+.layout-neon .ds-kbd {
+  border: 1px solid var(--ds-color-border);
+  border-block-end-width: 2px;
+  border-radius: 6px;
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text);
+}
+
+/* 4. cards: a 5 px bar in the card's colour, the title in that colour (--a), no light at rest */
+.layout-neon .ds-pane {
+  --a: var(--ds-color-primary);
+  background: var(--ds-color-surface);
+  border: 1.5px solid var(--ds-color-divider);
+  border-inline-start: 5px solid var(--a);
+  border-radius: var(--ds-radius-3);
+  box-shadow: none;
+  transition:
+    box-shadow 150ms,
+    border-color 150ms;
+}
+.layout-neon .ds-pane:hover {
+  box-shadow: 0 0 24px
+    color-mix(in srgb, var(--a) calc(var(--nn-glow) * 28%), transparent);
+}
+.layout-neon .ds-pane__title {
+  color: var(--a);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-neon .ds-pane__count {
+  padding-inline: var(--ds-space-2);
+  border-radius: var(--ds-radius-1);
+  background: color-mix(in srgb, var(--a) 22%, transparent);
+  color: var(--a);
+}
+.layout-neon .ds-pane__cli {
+  border: 1px dashed var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+  background: var(--ds-color-page);
+  color: var(--ds-color-done);
+}
+
+/* 5. tiles (G6, G2b): a lit sign with a 4 px top edge in its tone and a big tone numeral */
+.layout-neon .ds-stat {
+  --t: var(--ds-color-text-muted);
+  background: var(--ds-color-surface);
+  border: 1.5px solid color-mix(in srgb, var(--t) 55%, var(--ds-color-divider));
+  border-block-start: 4px solid var(--t);
+  border-radius: var(--ds-radius-2);
+  box-shadow: 0 0 24px
+    color-mix(in srgb, var(--t) calc(var(--nn-glow) * 28%), transparent);
+}
+.layout-neon .ds-stat[data-tone='ok'],
+.layout-neon .ds-stat[data-tone='money'] {
+  --t: var(--ds-color-done);
+}
+.layout-neon .ds-stat[data-tone='info'] {
+  --t: var(--ds-color-note);
+}
+.layout-neon .ds-stat[data-tone='warn'] {
+  --t: var(--ds-color-needs-you);
+}
+.layout-neon .ds-stat[data-tone='problem'] {
+  --t: var(--ds-color-problem);
+}
+.layout-neon .ds-stat[data-tone='time'] {
+  --t: var(--ds-color-accent);
+}
+.layout-neon .ds-stat__label {
+  color: var(--ds-color-text-muted);
+}
+.layout-neon .ds-stat__glyph {
+  color: var(--t);
+}
+.layout-neon .ds-stat__value {
+  font-size: calc(var(--ds-size-6) * 1.6);
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(120deg, var(--t), var(--ds-color-text));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.layout-neon .ds-stat__unit {
+  color: var(--ds-color-text-muted);
+}
+.layout-neon a.ds-stat:hover {
+  background: var(--ds-color-selection);
+}
+/* the tiles light one after another, once, within 700 ms (M5): only the halo's opacity moves */
+.layout-neon .ds-stat-grid > .ds-stat {
+  animation: nn-on 320ms ease-out both;
+}
+.layout-neon .ds-stat-grid > .ds-stat:nth-child(2) {
+  animation-delay: 60ms;
+}
+.layout-neon .ds-stat-grid > .ds-stat:nth-child(3) {
+  animation-delay: 120ms;
+}
+.layout-neon .ds-stat-grid > .ds-stat:nth-child(4) {
+  animation-delay: 180ms;
+}
+.layout-neon .ds-stat-grid > .ds-stat:nth-child(5) {
+  animation-delay: 240ms;
+}
+.layout-neon .ds-stat-grid > .ds-stat:nth-child(n + 6) {
+  animation-delay: 300ms;
+}
+
+/* 6. messages and needs-you rows: edge halo (G8), tone from the state colour */
+.layout-neon .ds-message,
+.layout-neon .ds-needsyou__row {
+  --t: var(--ds-color-border);
+  background: var(--ds-color-page);
+  border: 1.5px solid var(--t);
+  border-radius: var(--ds-radius-2);
+  box-shadow: 0 0 22px
+    color-mix(in srgb, var(--t) calc(var(--nn-glow) * 45%), transparent);
+}
+.layout-neon .ds-message[data-tone='needs-you'],
+.layout-neon .ds-needsyou__row[data-tone='needs-you'] {
+  --t: var(--ds-color-needs-you);
+}
+.layout-neon .ds-message[data-tone='problem'],
+.layout-neon .ds-needsyou__row[data-tone='problem'] {
+  --t: var(--ds-color-problem);
+}
+.layout-neon .ds-message[data-tone='note'],
+.layout-neon .ds-needsyou__row[data-tone='note'] {
+  --t: var(--ds-color-note);
+}
+.layout-neon .ds-message[data-tone='done'] {
+  --t: var(--ds-color-done);
+}
+
+/* 7. tags and state chips (G3): a small lit key */
+.layout-neon .ds-tag,
+.layout-neon .ds-status {
+  border: 1.5px solid currentColor;
+  border-block-end-width: 3px;
+  border-radius: var(--ds-radius-1);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-weight: var(--ds-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+/* 8. segment meters (G9): a 14 px bar cut into segments, glowing in the level colour */
+.layout-neon .ds-segs__cell {
+  border-radius: 2px;
+  filter: drop-shadow(
+    0 0 6px color-mix(in srgb, currentColor calc(var(--nn-glow) * 100%), transparent)
+  );
+}
+.layout-neon .ds-segmeter__text {
+  font-weight: var(--ds-weight-bold);
+}
+
+/* 9. tables: rows are rounded bars on a row fill with a state edge */
+.layout-neon .ds-table {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+.layout-neon .ds-table tbody tr {
+  background: var(--nn-row);
+}
+.layout-neon .ds-table tbody td:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.layout-neon .ds-table tbody td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.layout-neon .ds-table th {
+  font-size: var(--ds-size-1);
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+
+/* 10. the foot: the key hints are a rounded bar in the flow, never over the page */
+.layout-neon .ds-keyhints {
+  background: var(--ds-color-surface);
+  border: 1.5px solid var(--ds-color-divider);
+  border-radius: 16px;
+}
+
+/* 11. fields: a pill for search, 10 px corners elsewhere, a cyan lit edge on focus (G5) */
+.layout-neon .ds-input,
+.layout-neon .ds-field input,
+.layout-neon .ds-field select {
+  min-block-size: var(--ds-control-height);
+  background: var(--ds-color-page);
+  border: 1.5px solid var(--ds-color-border);
+  border-radius: 10px;
+}
+.layout-neon .ds-input:focus-within,
+.layout-neon .ds-field input:focus,
+.layout-neon .ds-field select:focus {
+  border-color: var(--ds-color-note);
+  box-shadow: 0 0 16px
+    color-mix(in srgb, var(--ds-color-note) calc(var(--nn-glow) * 60%), transparent);
+}
+.layout-neon .ds-popover,
+.layout-neon .ds-palette {
+  background: var(--ds-color-surface);
+  border: 1.5px solid var(--ds-color-primary);
+  border-radius: var(--ds-radius-3);
+  box-shadow: 0 0 22px
+    color-mix(in srgb, var(--ds-color-primary) calc(var(--nn-glow) * 45%), transparent);
+}
+
+/* 12. what runs now breathes (M3); every breathing thing shares one phase */
+.layout-neon .ds-live__dot {
+  animation: nn-breathe 2400ms ease-in-out infinite;
+}
+
+/* 13. focus (G12): a ring and a soft halo on every focusable thing */
+.layout-neon :focus-visible {
+  outline: 2px solid var(--ds-color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px
+    color-mix(in srgb, var(--ds-color-focus) calc(var(--nn-glow) * 50%), transparent);
+}
+
+/* motion: only opacity and transform loop (the motion budget of the sheet); nn-strike is 500 ms (D157) */
+@keyframes nn-run {
+  0% {
+    transform: translateX(-160px);
+  }
+  60%,
+  100% {
+    transform: translateX(100vw);
+  }
+}
+@keyframes nn-strike {
+  0% {
+    opacity: 0.35;
+  }
+  18% {
+    opacity: 1;
+  }
+  26% {
+    opacity: 0.6;
+  }
+  40% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 0.8;
+  }
+  64%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes nn-on {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nn-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* a phone: the keys wrap, nothing scrolls sideways, the page margin is 12 px */
+@media (max-width: 599px) {
+  .layout-neon .ds-pane {
+    border-radius: var(--ds-radius-2);
+  }
+  .layout-neon .ds-page-header h1 {
+    font-size: calc(var(--ds-size-6) * 1);
+  }
+}
+
+/* Reduced motion (UX-106): no animation and no transition; the horizon light is not drawn; every light stays on at
+   full strength, so the page still reads as Neon. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-neon *,
+  .layout-neon *::before,
+  .layout-neon *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .layout-neon .ds-header::before {
+    display: none;
+  }
+}
+
+/* Forced colours: tube text becomes plain text, halos and gradients go, edges stay. */
+@media (forced-colors: active) {
+  .layout-neon .ds-header__product,
+  .layout-neon .ds-page-header h1,
+  .layout-neon .ds-stat__value {
+    background: none;
+    color: CanvasText;
+  }
+  .layout-neon *,
+  .layout-neon *::before,
+  .layout-neon *::after {
+    box-shadow: none !important;
+    filter: none !important;
+  }
+  .layout-neon .ds-header::before,
+  .layout-neon .ds-header::after {
+    display: none;
+  }
+  .layout-neon .ds-button[data-kind='primary'] {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+}
