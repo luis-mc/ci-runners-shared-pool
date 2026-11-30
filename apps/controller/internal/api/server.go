@@ -22,6 +22,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/events"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/ownaddr"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/profiles"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/regcreds"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler/slots"
@@ -70,6 +71,8 @@ type Options struct {
 	// GitHub is the GitHub integration area (setup, sign-in, users,
 	// repositories). Nil leaves its operations without a backend.
 	GitHub *GitHubArea
+	// Profiles keeps the image profiles and each repository's choice (registry R5.77); nil answers 501.
+	Profiles profiles.Store
 	// Machines serves the machines routes; nil answers 501 (machines area).
 	Machines MachinesService
 	// Deps serves the dependency setup routes (handlers_dependencies.go, CRSP248). Nil answers 501.

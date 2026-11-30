@@ -1358,6 +1358,24 @@ func (e ImageBuildState) Valid() bool {
 	}
 }
 
+// Defines values for ImageProfileKind.
+const (
+	ImageProfileKindCustom   ImageProfileKind = "custom"
+	ImageProfileKindStandard ImageProfileKind = "standard"
+)
+
+// Valid indicates whether the value is a known member of the ImageProfileKind enum.
+func (e ImageProfileKind) Valid() bool {
+	switch e {
+	case ImageProfileKindCustom:
+		return true
+	case ImageProfileKindStandard:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ImagePushState.
 const (
 	ImagePushStateFailed            ImagePushState = "failed"
@@ -7054,6 +7072,36 @@ type ImageList struct {
 	Items []Image `json:"items"`
 }
 
+// ImageProfile defines model for ImageProfile.
+type ImageProfile struct {
+	Id   string           `json:"id"`
+	Kind ImageProfileKind `json:"kind"`
+
+	// Layers The layers the profile adds to the base image; empty on the base profile.
+	Layers []ImageProfileLayer `json:"layers"`
+
+	// Repositories Full names of the repositories that chose the profile.
+	Repositories []string `json:"repositories"`
+	Title        string   `json:"title"`
+}
+
+// ImageProfileKind defines model for ImageProfile.Kind.
+type ImageProfileKind string
+
+// ImageProfileLayer defines model for ImageProfileLayer.
+type ImageProfileLayer struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+
+	// Purpose One line, completes "Pick it when".
+	Purpose string `json:"purpose"`
+}
+
+// ImageProfileList defines model for ImageProfileList.
+type ImageProfileList struct {
+	Items []ImageProfile `json:"items"`
+}
+
 // ImagePushState defines model for ImagePushState.
 type ImagePushState string
 
@@ -9655,6 +9703,22 @@ type RepositoryPoolOffReason string
 // RepositoryVisibility defines model for Repository.Visibility.
 type RepositoryVisibility string
 
+// RepositoryImageProfile defines model for RepositoryImageProfile.
+type RepositoryImageProfile struct {
+	// Choices The profiles the repository can pick.
+	Choices []ImageProfile `json:"choices"`
+
+	// Chosen The profile id the owner picked; empty when none is picked.
+	Chosen  string       `json:"chosen"`
+	Profile ImageProfile `json:"profile"`
+}
+
+// RepositoryImageProfileUpdate defines model for RepositoryImageProfileUpdate.
+type RepositoryImageProfileUpdate struct {
+	// ProfileId A profile id, or empty to remove the choice.
+	ProfileId string `json:"profile_id"`
+}
+
 // RepositoryPage defines model for RepositoryPage.
 type RepositoryPage struct {
 	Items      []Repository `json:"items"`
@@ -12177,6 +12241,9 @@ type SetRepoDebugAccessJSONRequestBody = DebugRepoAccessInput
 // SetRepositoryExtraPackagesJSONRequestBody defines body for SetRepositoryExtraPackages for application/json ContentType.
 type SetRepositoryExtraPackagesJSONRequestBody = ExtraPackagesUpdate
 
+// SetRepositoryImageProfileJSONRequestBody defines body for SetRepositoryImageProfile for application/json ContentType.
+type SetRepositoryImageProfileJSONRequestBody = RepositoryImageProfileUpdate
+
 // UpdateRepositoryPolicyJSONRequestBody defines body for UpdateRepositoryPolicy for application/json ContentType.
 type UpdateRepositoryPolicyJSONRequestBody = RepositoryPolicyUpdate
 
@@ -12934,6 +13001,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/v1/health-thresholds (the `PutHealthThresholds` operationId).
 	PutHealthThresholds(ctx context.Context, body PutHealthThresholdsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListImageProfiles The image profiles and the layers each one adds
+	//
+	// registry R5.77, runners R5.50 (CRSP457). The standard profiles first, then the custom ones. Each profile names the image layers it adds and the repositories that chose it.
+	//
+	// Corresponds with GET /api/v1/image-profiles (the `ListImageProfiles` operationId).
+	ListImageProfiles(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListImages Images per machine and OS, with layers and sizes
 	//
@@ -14081,6 +14155,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/v1/repositories/{repositoryId}/extra-packages (the `SetRepositoryExtraPackages` operationId).
 	SetRepositoryExtraPackages(ctx context.Context, repositoryId RepositoryId, body SetRepositoryExtraPackagesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetRepositoryImageProfile The image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `chosen` is the profile the owner picked, or empty when none is picked; `profile` is the one the repository gets, with the layers its image adds.
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/image-profile (the `GetRepositoryImageProfile` operationId).
+	GetRepositoryImageProfile(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetRepositoryImageProfileWithBody Pick the image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+	SetRepositoryImageProfileWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetRepositoryImageProfile Pick the image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+	SetRepositoryImageProfile(ctx context.Context, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateRepositoryPolicyWithBody Change a repository's policy
 	//
@@ -16319,6 +16418,23 @@ func (c *Client) PutHealthThresholdsWithBody(ctx context.Context, contentType st
 // Corresponds with PUT /api/v1/health-thresholds (the `PutHealthThresholds` operationId).
 func (c *Client) PutHealthThresholds(ctx context.Context, body PutHealthThresholdsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutHealthThresholdsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListImageProfiles The image profiles and the layers each one adds
+//
+// registry R5.77, runners R5.50 (CRSP457). The standard profiles first, then the custom ones. Each profile names the image layers it adds and the repositories that chose it.
+//
+// Corresponds with GET /api/v1/image-profiles (the `ListImageProfiles` operationId).
+func (c *Client) ListImageProfiles(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListImageProfilesRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -18956,6 +19072,61 @@ func (c *Client) SetRepositoryExtraPackagesWithBody(ctx context.Context, reposit
 // Corresponds with PUT /api/v1/repositories/{repositoryId}/extra-packages (the `SetRepositoryExtraPackages` operationId).
 func (c *Client) SetRepositoryExtraPackages(ctx context.Context, repositoryId RepositoryId, body SetRepositoryExtraPackagesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSetRepositoryExtraPackagesRequest(c.Server, repositoryId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetRepositoryImageProfile The image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `chosen` is the profile the owner picked, or empty when none is picked; `profile` is the one the repository gets, with the layers its image adds.
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/image-profile (the `GetRepositoryImageProfile` operationId).
+func (c *Client) GetRepositoryImageProfile(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRepositoryImageProfileRequest(c.Server, repositoryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetRepositoryImageProfileWithBody Pick the image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+func (c *Client) SetRepositoryImageProfileWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetRepositoryImageProfileRequestWithBody(c.Server, repositoryId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetRepositoryImageProfile Pick the image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+func (c *Client) SetRepositoryImageProfile(ctx context.Context, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetRepositoryImageProfileRequest(c.Server, repositoryId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -23856,6 +24027,33 @@ func NewPutHealthThresholdsRequestWithBody(server string, contentType string, bo
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListImageProfilesRequest constructs an http.Request for the ListImageProfiles method
+func NewListImageProfilesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/image-profiles")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -29372,6 +29570,87 @@ func NewSetRepositoryExtraPackagesRequestWithBody(server string, repositoryId Re
 	return req, nil
 }
 
+// NewGetRepositoryImageProfileRequest constructs an http.Request for the GetRepositoryImageProfile method
+func NewGetRepositoryImageProfileRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/image-profile", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetRepositoryImageProfileRequest calls the generic SetRepositoryImageProfile builder with application/json body
+func NewSetRepositoryImageProfileRequest(server string, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetRepositoryImageProfileRequestWithBody(server, repositoryId, "application/json", bodyReader)
+}
+
+// NewSetRepositoryImageProfileRequestWithBody constructs an http.Request for the SetRepositoryImageProfile method, with any body, and a specified content type
+func NewSetRepositoryImageProfileRequestWithBody(server string, repositoryId RepositoryId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/image-profile", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewUpdateRepositoryPolicyRequest calls the generic UpdateRepositoryPolicy builder with application/json body
 func NewUpdateRepositoryPolicyRequest(server string, repositoryId RepositoryId, body UpdateRepositoryPolicyJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -33671,6 +33950,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /api/v1/health-thresholds (the `PutHealthThresholds` operationId).
 	PutHealthThresholdsWithResponse(ctx context.Context, body PutHealthThresholdsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutHealthThresholdsResponse, error)
 
+	// ListImageProfilesWithResponse The image profiles and the layers each one adds
+	//
+	// registry R5.77, runners R5.50 (CRSP457). The standard profiles first, then the custom ones. Each profile names the image layers it adds and the repositories that chose it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/image-profiles (the `ListImageProfiles` operationId).
+	ListImageProfilesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListImageProfilesResponse, error)
+
 	// ListImagesWithResponse Images per machine and OS, with layers and sizes
 	//
 	// web-console R5.25, runners R5.32 and R5.33.
@@ -34991,6 +35279,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /api/v1/repositories/{repositoryId}/extra-packages (the `SetRepositoryExtraPackages` operationId).
 	SetRepositoryExtraPackagesWithResponse(ctx context.Context, repositoryId RepositoryId, body SetRepositoryExtraPackagesJSONRequestBody, reqEditors ...RequestEditorFn) (*SetRepositoryExtraPackagesResponse, error)
+
+	// GetRepositoryImageProfileWithResponse The image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `chosen` is the profile the owner picked, or empty when none is picked; `profile` is the one the repository gets, with the layers its image adds.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/image-profile (the `GetRepositoryImageProfile` operationId).
+	GetRepositoryImageProfileWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryImageProfileResponse, error)
+
+	// SetRepositoryImageProfileWithBodyWithResponse Pick the image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+	SetRepositoryImageProfileWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetRepositoryImageProfileResponse, error)
+
+	// SetRepositoryImageProfileWithResponse Pick the image profile of a repository's pool
+	//
+	// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+	SetRepositoryImageProfileWithResponse(ctx context.Context, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*SetRepositoryImageProfileResponse, error)
 
 	// UpdateRepositoryPolicyWithBodyWithResponse Change a repository's policy
 	//
@@ -39081,6 +39396,54 @@ func (r PutHealthThresholdsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PutHealthThresholdsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListImageProfilesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ImageProfileList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListImageProfilesResponse) GetJSON200() *ImageProfileList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListImageProfilesResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListImageProfilesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListImageProfilesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListImageProfilesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListImageProfilesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -44700,6 +45063,102 @@ func (r SetRepositoryExtraPackagesResponse) ContentType() string {
 	return ""
 }
 
+type GetRepositoryImageProfileResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryImageProfile
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRepositoryImageProfileResponse) GetJSON200() *RepositoryImageProfile {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetRepositoryImageProfileResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRepositoryImageProfileResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRepositoryImageProfileResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRepositoryImageProfileResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRepositoryImageProfileResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetRepositoryImageProfileResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryImageProfile
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetRepositoryImageProfileResponse) GetJSON200() *RepositoryImageProfile {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetRepositoryImageProfileResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetRepositoryImageProfileResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetRepositoryImageProfileResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetRepositoryImageProfileResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetRepositoryImageProfileResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type UpdateRepositoryPolicyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -49809,6 +50268,21 @@ func (c *ClientWithResponses) PutHealthThresholdsWithResponse(ctx context.Contex
 	return ParsePutHealthThresholdsResponse(rsp)
 }
 
+// ListImageProfilesWithResponse The image profiles and the layers each one adds
+//
+// registry R5.77, runners R5.50 (CRSP457). The standard profiles first, then the custom ones. Each profile names the image layers it adds and the repositories that chose it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/image-profiles (the `ListImageProfiles` operationId).
+func (c *ClientWithResponses) ListImageProfilesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListImageProfilesResponse, error) {
+	rsp, err := c.ListImageProfiles(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListImageProfilesResponse(rsp)
+}
+
 // ListImagesWithResponse Images per machine and OS, with layers and sizes
 //
 // web-console R5.25, runners R5.32 and R5.33.
@@ -52022,6 +52496,51 @@ func (c *ClientWithResponses) SetRepositoryExtraPackagesWithResponse(ctx context
 		return nil, err
 	}
 	return ParseSetRepositoryExtraPackagesResponse(rsp)
+}
+
+// GetRepositoryImageProfileWithResponse The image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `chosen` is the profile the owner picked, or empty when none is picked; `profile` is the one the repository gets, with the layers its image adds.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/image-profile (the `GetRepositoryImageProfile` operationId).
+func (c *ClientWithResponses) GetRepositoryImageProfileWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryImageProfileResponse, error) {
+	rsp, err := c.GetRepositoryImageProfile(ctx, repositoryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRepositoryImageProfileResponse(rsp)
+}
+
+// SetRepositoryImageProfileWithBodyWithResponse Pick the image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+func (c *ClientWithResponses) SetRepositoryImageProfileWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetRepositoryImageProfileResponse, error) {
+	rsp, err := c.SetRepositoryImageProfileWithBody(ctx, repositoryId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetRepositoryImageProfileResponse(rsp)
+}
+
+// SetRepositoryImageProfileWithResponse Pick the image profile of a repository's pool
+//
+// registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
+func (c *ClientWithResponses) SetRepositoryImageProfileWithResponse(ctx context.Context, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*SetRepositoryImageProfileResponse, error) {
+	rsp, err := c.SetRepositoryImageProfile(ctx, repositoryId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetRepositoryImageProfileResponse(rsp)
 }
 
 // UpdateRepositoryPolicyWithBodyWithResponse Change a repository's policy
@@ -55844,6 +56363,39 @@ func ParsePutHealthThresholdsResponse(rsp *http.Response) (*PutHealthThresholdsR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest HealthThresholds
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListImageProfilesResponse parses an HTTP response from a ListImageProfilesWithResponse call
+func ParseListImageProfilesResponse(rsp *http.Response) (*ListImageProfilesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListImageProfilesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ImageProfileList
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -59721,6 +60273,72 @@ func ParseSetRepositoryExtraPackagesResponse(rsp *http.Response) (*SetRepository
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest ExtraPackages
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetRepositoryImageProfileResponse parses an HTTP response from a GetRepositoryImageProfileWithResponse call
+func ParseGetRepositoryImageProfileResponse(rsp *http.Response) (*GetRepositoryImageProfileResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRepositoryImageProfileResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryImageProfile
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetRepositoryImageProfileResponse parses an HTTP response from a SetRepositoryImageProfileWithResponse call
+func ParseSetRepositoryImageProfileResponse(rsp *http.Response) (*SetRepositoryImageProfileResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetRepositoryImageProfileResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryImageProfile
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

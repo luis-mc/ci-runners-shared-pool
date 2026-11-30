@@ -810,6 +810,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/image-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The image profiles and the layers each one adds
+         * @description registry R5.77, runners R5.50 (CRSP457). The standard profiles first, then the custom ones. Each profile names the image layers it adds and the repositories that chose it.
+         */
+        get: operations["listImageProfiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/image-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The image profile of a repository's pool
+         * @description registry R5.77 and R5.78 (CRSP457). `chosen` is the profile the owner picked, or empty when none is picked; `profile` is the one the repository gets, with the layers its image adds.
+         */
+        get: operations["getRepositoryImageProfile"];
+        /**
+         * Pick the image profile of a repository's pool
+         * @description registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+         */
+        put: operations["setRepositoryImageProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/repositories/{repositoryId}/webhook-mode": {
         parameters: {
             query?: never;
@@ -5932,6 +5976,40 @@ export interface components {
             /** @description The names, one per line. */
             text: string;
         };
+        ImageProfileLayer: {
+            /** @example llvm */
+            id: string;
+            /** @example LLVM cross-compiler */
+            name: string;
+            /** @description One line, completes "Pick it when". */
+            purpose: string;
+        };
+        ImageProfile: {
+            /** @example rust-cross */
+            id: string;
+            /** @example Rust and cross builds */
+            title: string;
+            /** @enum {string} */
+            kind: "standard" | "custom";
+            /** @description The layers the profile adds to the base image; empty on the base profile. */
+            layers: components["schemas"]["ImageProfileLayer"][];
+            /** @description Full names of the repositories that chose the profile. */
+            repositories: string[];
+        };
+        ImageProfileList: {
+            items: components["schemas"]["ImageProfile"][];
+        };
+        RepositoryImageProfile: {
+            /** @description The profile id the owner picked; empty when none is picked. */
+            chosen: string;
+            profile: components["schemas"]["ImageProfile"];
+            /** @description The profiles the repository can pick. */
+            choices: components["schemas"]["ImageProfile"][];
+        };
+        RepositoryImageProfileUpdate: {
+            /** @description A profile id, or empty to remove the choice. */
+            profile_id: string;
+        };
         /**
          * @example {
          *       "text": "zlib1g-dev\nlibc++-dev"
@@ -10959,6 +11037,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExtraPackages"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listImageProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The profiles. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageProfileList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRepositoryImageProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The choice and the profile in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryImageProfile"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    setRepositoryImageProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepositoryImageProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description The saved choice. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryImageProfile"];
                 };
             };
             default: components["responses"]["Error"];

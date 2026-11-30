@@ -572,6 +572,26 @@ function signedInBase(user: unknown): Mock {
       machineStats(c.query.get('window') ?? '24h'),
     )
     .on('GET', '/api/v1/repositories/:id', repository())
+    .on('GET', '/api/v1/repositories/:id/image-profile', {
+      chosen: '',
+      profile: {
+        id: 'base',
+        title: 'Base',
+        kind: 'standard',
+        layers: [],
+        repositories: [],
+      },
+      choices: [
+        { id: 'base', title: 'Base', kind: 'standard', layers: [], repositories: [] },
+        {
+          id: 'rust-cross',
+          title: 'Rust and cross builds',
+          kind: 'standard',
+          layers: [{ id: 'llvm', name: 'LLVM cross-compiler', purpose: 'clang-cl' }],
+          repositories: [],
+        },
+      ],
+    })
     .on('GET', '/api/v1/job-sizes', {
       repository: 'octo/app',
       file_error: '',

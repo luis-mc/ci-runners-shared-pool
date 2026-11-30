@@ -1170,6 +1170,79 @@ paths:
                 $ref: '#/components/schemas/ExtraPackages'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/image-profiles:
+    get:
+      operationId: listImageProfiles
+      x-cli: none
+      x-cli-reason: 'The console list of every profile; the CLI shows the choices of one repository with repo image-profile.'
+      tags: [images]
+      summary: The image profiles and the layers each one adds
+      description: >-
+        registry R5.77, runners R5.50 (CRSP457). The standard profiles first,
+        then the custom ones. Each profile names the image layers it adds and
+        the repositories that chose it.
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      responses:
+        '200':
+          description: The profiles.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageProfileList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/repositories/{repositoryId}/image-profile:
+    get:
+      operationId: getRepositoryImageProfile
+      tags: [repositories]
+      summary: The image profile of a repository's pool
+      description: >-
+        registry R5.77 and R5.78 (CRSP457). `chosen` is the profile the owner
+        picked, or empty when none is picked; `profile` is the one the
+        repository gets, with the layers its image adds.
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RepositoryId'
+      responses:
+        '200':
+          description: The choice and the profile in force.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoryImageProfile'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: setRepositoryImageProfile
+      tags: [repositories]
+      summary: Pick the image profile of a repository's pool
+      description: >-
+        registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes
+        the choice, and the repository gets the profile of its stack, or the
+        base profile. An id that is not a profile the repository can use is
+        refused with 422 and nothing changes. The pool image of the repository
+        is built again with the layers of the new profile.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RepositoryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepositoryImageProfileUpdate'
+      responses:
+        '200':
+          description: The saved choice.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoryImageProfile'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/repositories/{repositoryId}/webhook-mode:
     put:
       operationId: setRepositoryWebhookMode
@@ -9226,6 +9299,71 @@ components:
       example:
         packages: [libc++-dev, zlib1g-dev]
         text: "libc++-dev\nzlib1g-dev"
+    ImageProfileLayer:
+      type: object
+      required: [id, name, purpose]
+      properties:
+        id:
+          type: string
+          example: llvm
+        name:
+          type: string
+          example: LLVM cross-compiler
+        purpose:
+          type: string
+          description: One line, completes "Pick it when".
+    ImageProfile:
+      type: object
+      required: [id, title, kind, layers, repositories]
+      properties:
+        id:
+          type: string
+          example: rust-cross
+        title:
+          type: string
+          example: Rust and cross builds
+        kind:
+          type: string
+          enum: [standard, custom]
+        layers:
+          type: array
+          description: The layers the profile adds to the base image; empty on the base profile.
+          items:
+            $ref: '#/components/schemas/ImageProfileLayer'
+        repositories:
+          type: array
+          description: Full names of the repositories that chose the profile.
+          items:
+            type: string
+    ImageProfileList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImageProfile'
+    RepositoryImageProfile:
+      type: object
+      required: [chosen, profile, choices]
+      properties:
+        chosen:
+          type: string
+          description: The profile id the owner picked; empty when none is picked.
+        profile:
+          $ref: '#/components/schemas/ImageProfile'
+        choices:
+          type: array
+          description: The profiles the repository can pick.
+          items:
+            $ref: '#/components/schemas/ImageProfile'
+    RepositoryImageProfileUpdate:
+      type: object
+      required: [profile_id]
+      properties:
+        profile_id:
+          type: string
+          description: A profile id, or empty to remove the choice.
     ExtraPackagesUpdate:
       type: object
       required: [text]

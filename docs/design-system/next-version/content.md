@@ -638,6 +638,23 @@ The words of the section on the repositories screen (github-integration R5.21).
 | Failure | Could not change the pool. {reason} |
 | Refusal | you are not an owner of the {organization} organization in GitHub. |
 
+## Image profile words (CRSP457)
+
+The words of the pane *Image profile* on a repository's page (registry R5.77, R5.78; owner decision D197).
+
+| Where | Word |
+|---|---|
+| Pane title and field | Image profile |
+| Help | The tools the pool image of this repository starts with. |
+| First row | Let crsp decide, with the line: The profile of the stack, or {base profile title}. |
+| Row line, with layers | Adds {layer names, comma separated}. |
+| Row line, none | Adds no layers. |
+| Action | Use this profile; busy: Saving |
+| Off reason, nothing changed | Pick another profile first. |
+| Done | Image profile saved. The pool image builds again with its layers. |
+| Failure | Could not save. {reason} |
+| Load failure | the image profile |
+
 ## Runs-on pull request words
 
 The words of the pane *Switch to crsp runners* on the Repositories list and on a repository's page (github-integration R5.113, web-console R5.123).
