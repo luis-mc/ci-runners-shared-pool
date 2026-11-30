@@ -17,17 +17,19 @@ import {
   Text,
   TextField,
   Wizard,
+  formatDateTime,
   postForm,
   type WizardPhase,
 } from '@crsp/ui';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
-import { useLoad } from '../../api/hooks';
+import { useLoad, useQuestion } from '../../api/hooks';
 import { setupSteps } from '../../api/setupSteps';
 import { safeAppUrl } from '../../auth/CallbackGuide';
 import { signInUrl, useSession } from '../../auth/session';
 import { withFirstRepository } from '../../shell/Shell';
+import { Ask } from '../common';
 import { AddMachineWizard } from '../machines/AddMachine';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import { TurnOnPoolWizard } from '../repositories/TurnOnPool';
@@ -372,7 +374,15 @@ function SetupPage() {
         setRedeemError(e instanceof Error ? e.message : 'The setup link did not work.');
       }
     }
-    return withPoolOn(client, await unwrap(client.GET('/api/v1/setup')));
+    const s = await unwrap(client.GET('/api/v1/setup'));
+    if (!s.has_app && !s.setup_link_redeemed && s.local_setup) {
+      // On the controller's own PC the first run opens without a setup link (CRSP496).
+      const opened = await unwrap(client.POST('/api/v1/setup/local')).catch(
+        () => undefined,
+      );
+      if (opened) return withPoolOn(client, opened);
+    }
+    return withPoolOn(client, s);
   }, [code]);
 
   return (
@@ -469,6 +479,7 @@ function Checklist({
   const current = order.findIndex((o) => !o.done);
   return (
     <Stack>
+      {state.local_setup && !state.has_app ? <RestoreFromBackup /> : null}
       {order.map((o, i) => (
         <Section key={o.id} title={o.title}>
           {o.id === 'connect' && (i === current || (o.done && !signedIn)) ? (
@@ -508,6 +519,76 @@ function Checklist({
         </Section>
       ))}
     </Stack>
+  );
+}
+
+/**
+ * First run on the controller's own PC with a backup in its data folder (CRSP496): restore the newest good backup
+ * with the same restore the owner uses (operations R5.25), or connect GitHub below. It shows nothing when there is
+ * no backup.
+ */
+export function RestoreFromBackup() {
+  const client = useClient();
+  const { result } = useLoad(() => unwrap(client.GET('/api/v1/setup/local/backups')), []);
+  const newest = result.state === 'ready' ? result.data.items[0] : undefined;
+  const [started, setStarted] = useState<string | undefined>(undefined);
+  const restore = useQuestion(
+    async () => {
+      if (!newest) return;
+      await unwrap(
+        client.POST('/api/v1/setup/local/backups/{backupId}/restore', {
+          params: { path: { backupId: newest.id }, query: { confirm: true } },
+        }),
+      );
+      setStarted(newest.file);
+    },
+    () => undefined,
+  );
+  if (!newest) return null;
+  return (
+    <Section title="Restore from a backup">
+      {started ? (
+        <Message tone="done">
+          Restoring {started}. The controller restarts with the backup. Reload this page
+          in a minute, then sign in.
+        </Message>
+      ) : (
+        <Stack>
+          <Text>
+            This controller has a backup. Restore it to bring back the pool as it was, or
+            connect GitHub below to start fresh.
+          </Text>
+          <Facts
+            items={[
+              { name: 'Backup', value: newest.file },
+              { name: 'Made', value: formatDateTime(newest.created_at) },
+            ]}
+          />
+          <Button
+            onPress={() =>
+              restore.ask([
+                `The database of this controller is replaced by ${newest.file}.`,
+                'The config file is replaced when the backup holds one.',
+                'The current state is backed up first.',
+                'The controller restarts.',
+              ])
+            }
+          >
+            Restore from a backup
+          </Button>
+        </Stack>
+      )}
+      <Ask
+        title="Restore from this backup?"
+        action="Restore"
+        busyLabel="Restoring"
+        q={restore.question}
+        busy={restore.busy}
+        error={restore.error}
+        onCancel={restore.cancel}
+        onConfirm={() => void restore.confirm()}
+      />
+    </Section>
   );
 }
 

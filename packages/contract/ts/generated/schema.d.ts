@@ -61,6 +61,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setup/local": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open the first-run wizard on the controller's own PC without a setup link
+         * @description CRSP496 first-run recovery. Works only while the controller has no GitHub App and no owner, for a browser on the controller's own PC: the connection comes from 127.0.0.1 or ::1, the address used is a loopback address, and the request carries no forwarding header. The answer sets the same HttpOnly setup cookie a setup link gives. Any other request answers 403 and still needs a setup link.
+         */
+        post: operations["openLocalSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/local/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The good backups this controller can restore from during first run
+         * @description CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. Lists good backups only, newest first.
+         */
+        get: operations["listLocalSetupBackups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/local/backups/{backupId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore a backup during first run
+         * @description CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. The same restore as restoreBackup (operations R5.25 and R5.26): without `confirm=true` it answers 409 needs_confirmation naming what it replaces; it backs up the current state first and the controller restarts.
+         */
+        post: operations["restoreLocalSetupBackup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setup/github-app": {
         parameters: {
             query?: never;
@@ -5255,6 +5315,8 @@ export interface components {
             has_owner: boolean;
             /** @description True when this browser holds a valid setup cookie. */
             setup_link_redeemed: boolean;
+            /** @description True when this request may open the first-run wizard without a setup link (POST /api/v1/setup/local): no GitHub App, no owner, and a direct request from the controller's own PC (CRSP496). */
+            local_setup?: boolean;
             app?: components["schemas"]["GitHubApp"];
             steps?: {
                 /** @enum {string} */
@@ -10079,6 +10141,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetupState"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    openLocalSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setup cookie is set. */
+            200: {
+                headers: {
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupState"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listLocalSetupBackups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The good backups, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    restoreLocalSetupBackup: {
+        parameters: {
+            query?: {
+                /** @description The yes to a question card that named what goes (UX-62). */
+                confirm?: components["parameters"]["Confirm"];
+            };
+            header?: never;
+            path: {
+                backupId: components["parameters"]["BackupId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Restoring; the controller restarts. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Backup"];
                 };
             };
             default: components["responses"]["Error"];
