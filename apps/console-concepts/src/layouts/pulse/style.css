@@ -830,3 +830,16 @@
 .c08-rail [aria-disabled='true'] {
   cursor: default;
 }
+.pulse .c08-poolsize .c08-meter::after {
+  display: none;
+}
+.pulse .c08-row .c08-muted {
+  color: color-mix(in srgb, var(--t-text-2) 55%, var(--t-text));
+}
+@media (max-width: 48rem) {
+  .pulse .sb-lane__t a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+}
