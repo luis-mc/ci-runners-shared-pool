@@ -16,7 +16,9 @@ const budgets = JSON.parse(
 
 // CRSP442 (R6.14): the first JavaScript is the entry and what it imports at start. Analytics, Insights and Settings are
 // the only chunks fetched later; each stays under this cap (gzip bytes) so one of them cannot grow into the first page.
-const FIRST_JAVASCRIPT_TARGET = 270_000;
+// RELEASE-88 (CRSP464): 273_000, was 270_000. The 16 layouts are chunks of their own; the 6 KB growth over main is shared
+// parts every screen loads (rail menu, text timeline, dots meter, wizard variants, theme swatch, look code). Open decision.
+const FIRST_JAVASCRIPT_TARGET = 273_000;
 const SCREEN_CHUNK_CAP = 40_000;
 const ON_DEMAND = ['AnalyticsScreens', 'InsightsScreens', 'SettingsScreens'];
 // CRSP494: a layout other than Terminal is a chunk of its own, the one its folder's index starts.

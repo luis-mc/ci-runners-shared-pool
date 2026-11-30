@@ -106,8 +106,9 @@ test.describe('Settings > Appearance', () => {
     await expect(root).not.toHaveAttribute('data-graphs', /.*/);
     await graphs.getByRole('radio', { name: /^Dots/ }).check({ force: true });
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
-    // A Terminal palette applies at once and the Graphs choice stays.
-    await page.getByRole('radio', { name: /^Terminal Dracula/ }).check({ force: true });
+    // A Terminal palette applies at once and the Graphs choice stays. Terminal Dracula is the Terminal layout's own
+    // theme, listed first as "Terminal (Default)" (UX-109, CRSP494).
+    await page.getByRole('radio', { name: /^Terminal \(Default\)/ }).check({ force: true });
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
@@ -115,7 +116,7 @@ test.describe('Settings > Appearance', () => {
     await headingShown(page);
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
-    await expect(page.getByRole('radio', { name: /^Terminal Dracula/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /^Terminal \(Default\)/ })).toBeChecked();
     // Back to a colour theme: the dots stay, the palette goes.
     await page
       .locator('label')

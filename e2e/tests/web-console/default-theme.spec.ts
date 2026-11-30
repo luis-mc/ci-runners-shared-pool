@@ -1,4 +1,5 @@
-// CRSP430: a browser with nothing saved opens in Terminal Dracula, dark; a saved choice keeps winning.
+// CRSP430: a browser with nothing saved opens in Terminal Dracula, dark; a saved choice keeps winning. CRSP494: on
+// Settings, Look the Terminal layout's own theme (Terminal Dracula) is listed first as "Terminal (Default)" (UX-109).
 import { expect, test } from '@playwright/test';
 import { signedIn } from './fixtures';
 import { headingShown } from './ux-guards';
@@ -14,7 +15,7 @@ test.describe('default theme', () => {
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-theme', 'dark');
-    await expect(page.getByRole('radio', { name: /^Terminal Dracula/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /^Terminal \(Default\)/ })).toBeChecked();
   });
 
   test('a saved colour theme keeps winning', async ({ page }) => {
