@@ -15,6 +15,7 @@ import { theme as phosphorTheme } from './phosphor/theme.ts';
 import { theme as poolmapTheme } from './poolmap/theme.ts';
 import { theme as pulseTheme } from './pulse/theme.ts';
 import { theme as radarTheme } from './radar/theme.ts';
+import { theme as treeTheme } from './tree/theme.ts';
 
 export interface LayoutInfo {
   slug: string;
@@ -104,6 +105,14 @@ const defs: readonly Def[] = [
     rootClass: 'c12',
     carried: true,
     load: () => carriedLoad(import('./gates/index.tsx')),
+  },
+  {
+    // Round two c11 at commit d36805e3, kept as it was; it draws all eleven screens itself, `ux` included.
+    slug: 'tree',
+    theme: treeTheme,
+    rootClass: 'c11',
+    carried: false,
+    load: () => import('./tree/index.tsx'),
   },
 ];
 

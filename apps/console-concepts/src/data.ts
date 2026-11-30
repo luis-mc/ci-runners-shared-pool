@@ -2658,6 +2658,11 @@ const layouts: readonly LayoutDef[] = [
     name: 'Gate Board',
     description: 'The seven gates as columns: each waiting job sits where it is stopped.',
   },
+  {
+    slug: 'tree',
+    name: 'Tree',
+    description: 'Two outlines side by side: the work that waits and the pool that runs it.',
+  },
 ];
 
 export const data: DemoData = {
