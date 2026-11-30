@@ -13,6 +13,15 @@ export type StatChange = 'better' | 'worse' | 'same';
 export type StatTone = 'ok' | 'info' | 'warn' | 'problem' | 'money' | 'time';
 
 const GLYPH: Record<StatChange, string> = { better: '✓', worse: '◷', same: '' };
+/** The glyph before the label when `glyph` is set: the tone as a shape, so colour is never the only sign (CORE-5). */
+export const STAT_TONE_GLYPH: Record<StatTone, string> = {
+  ok: '✓',
+  info: '▶',
+  warn: '◷',
+  problem: '✕',
+  time: '◔',
+  money: '$',
+};
 
 export function StatTile({
   label,
@@ -26,6 +35,9 @@ export function StatTile({
   linkName,
   loading = false,
   tone,
+  note,
+  glyph = false,
+  big = false,
 }: {
   label: string;
   /** The value as text; leave out for "no data yet". */
@@ -45,13 +57,28 @@ export function StatTile({
   loading?: boolean | undefined;
   /** What the number means (UX-96). */
   tone?: StatTone | undefined;
+  /** One line under the value, in words: `3 waiting for a slot`. */
+  note?: string | undefined;
+  /** Draw the shape of the tone before the label (needs `tone`). */
+  glyph?: boolean | undefined;
+  /** A larger number, for the one tile that leads a page. */
+  big?: boolean | undefined;
 }) {
   const none = value === undefined;
   /** A zero that says only "nothing" is lowlit in the Terminal themes that do so (UX-96). */
   const zero = !loading && !none && /^0([.,]0+)?$/.test(value);
   const body = (
     <>
-      <span className="ds-stat__label">{label}</span>{' '}
+      <span className="ds-stat__label">
+        {glyph && tone ? (
+          <>
+            <span className="ds-stat__glyph" aria-hidden="true">
+              {STAT_TONE_GLYPH[tone]}
+            </span>{' '}
+          </>
+        ) : null}
+        {label}
+      </span>{' '}
       <span className="ds-stat__value">
         {loading ? 'Loading' : none ? '–' : value}
         {!loading && !none && unit ? (
@@ -81,6 +108,7 @@ export function StatTile({
           </span>
         </>
       ) : null}
+      {note ? <span className="ds-stat__note">{note}</span> : null}
       {trend && trend.length > 1 ? (
         <span className="ds-stat__trend" aria-hidden="true">
           <Sparkline label={`${label} trend`} values={trend} unit={trendUnit} />
@@ -96,6 +124,7 @@ export function StatTile({
       data-layout-group
       data-tone={tone}
       data-zero={zero || undefined}
+      data-size={big ? 'big' : undefined}
     >
       {body}
     </Link>
@@ -105,6 +134,7 @@ export function StatTile({
       data-layout-group
       data-tone={tone}
       data-zero={zero || undefined}
+      data-size={big ? 'big' : undefined}
     >
       {body}
     </div>

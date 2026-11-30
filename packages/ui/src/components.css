@@ -5481,3 +5481,154 @@ a.ds-stat:focus-visible {
   .ds-status {
   font-weight: 700;
 }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   CRSP473: Pane, Stat tile, meters, Spark and Action bar extensions (components 8, 58, 79, 80, 85, 48). Every rule
+   needs an attribute or class that only the new props write, so a part without them draws as before.
+   --------------------------------------------------------------------------------------------------------------- */
+/* Pane: the command that reads the pane sits on the top border at the right; the key digit is raised before the title. */
+.ds-pane__cli {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: var(--ds-space-3);
+  max-inline-size: calc(100% - var(--ds-space-5));
+  padding-inline: var(--ds-space-1);
+  transform: translateY(-50%);
+  overflow: hidden;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-2);
+  line-height: var(--ds-line-height-tight);
+  color: var(--ds-color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--ds-color-page);
+}
+.ds-pane__number {
+  margin-inline-end: var(--ds-space-1);
+  color: var(--ds-color-text-muted);
+}
+/* A folded pane: one summary line (the native disclosure: Enter and Space open it, the state is announced). */
+.ds-pane__fold > summary {
+  min-block-size: var(--ds-target-min);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.ds-pane__fold > .ds-pane__body {
+  padding-block-start: var(--ds-space-2);
+}
+/* Pane tone, in every theme: the border and the title take the state colour; focus still wins on the border. */
+.ds-pane[data-tone='ok']:not(:focus-within) {
+  border-color: var(--ds-color-done);
+}
+.ds-pane[data-tone='note']:not(:focus-within) {
+  border-color: var(--ds-color-note);
+}
+.ds-pane[data-tone='needs']:not(:focus-within) {
+  border-color: var(--ds-color-needs-you);
+}
+.ds-pane[data-tone='problem']:not(:focus-within) {
+  border-color: var(--ds-color-problem);
+}
+.ds-pane[data-tone='accent']:not(:focus-within) {
+  border-color: var(--ds-color-accent);
+}
+.ds-pane[data-tone='quiet']:not(:focus-within) {
+  border-color: var(--ds-color-text-muted);
+}
+.ds-pane[data-tone='ok'] > .ds-pane__title {
+  color: var(--ds-color-done);
+}
+.ds-pane[data-tone='note'] > .ds-pane__title {
+  color: var(--ds-color-note);
+}
+.ds-pane[data-tone='needs'] > .ds-pane__title {
+  color: var(--ds-color-needs-you);
+}
+.ds-pane[data-tone='problem'] > .ds-pane__title {
+  color: var(--ds-color-problem);
+}
+.ds-pane[data-tone='accent'] > .ds-pane__title {
+  color: var(--ds-color-accent);
+}
+.ds-pane[data-tone='quiet'] > .ds-pane__title {
+  color: var(--ds-color-text-muted);
+}
+
+/* Stat tile: the note line, the tone glyph and the big number. */
+.ds-stat__note {
+  overflow-wrap: anywhere;
+  color: var(--ds-color-text-muted);
+}
+.ds-stat__glyph {
+  color: var(--ds-color-text);
+}
+.ds-stat[data-size='big'] .ds-stat__value {
+  font-size: calc(var(--ds-size-6) * 1.5);
+}
+
+/* Meters: the budget mark is the right edge of the cell where the budget ends; the dots form follows Graphs. */
+.ds-segs__cell[data-budget='end'] {
+  box-shadow: inset calc(-1 * var(--ds-border-medium)) 0 0 var(--ds-color-text);
+}
+/* The dots form (opt-in `dots`): braille dots drawn beside the blocks, shown instead of them when Graphs is Dots.
+   Without the prop the bar stays blocks in every setting (owner, 27 Nov). */
+.ds-meterform {
+  display: contents;
+}
+.ds-meterform__dots {
+  display: none;
+}
+[data-graphs='dotted'] .ds-meterform__blocks {
+  display: none;
+}
+[data-graphs='dotted'] .ds-meterform__dots {
+  display: contents;
+}
+.ds-dotbar {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ds-color-done);
+  white-space: pre;
+}
+.ds-dotbar__cell[data-fill='empty'] {
+  color: var(--ds-color-divider);
+}
+.ds-dotbar__cell[data-budget='end'] {
+  box-shadow: inset calc(-1 * var(--ds-border-medium)) 0 0 var(--ds-color-text);
+}
+.ds-meter[data-level='warn'] .ds-dotbar,
+.ds-segmeter[data-level='warn'] .ds-dotbar {
+  color: var(--ds-color-needs-you);
+}
+.ds-meter[data-level='bad'] .ds-dotbar,
+.ds-segmeter[data-level='bad'] .ds-dotbar {
+  color: var(--ds-color-problem);
+}
+.ds-meter[data-over] .ds-meter__text,
+.ds-segmeter[data-over] .ds-segmeter__text {
+  color: var(--ds-color-problem);
+}
+
+/* Spark: the last block pulses while the values still arrive. Reduced motion: it stays still. */
+@keyframes ds-spark-live {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ds-spark[data-live] .ds-spark__live {
+    animation: ds-spark-live 1.2s ease-in-out infinite;
+  }
+}
+
+/* Action bar, dock foot: across the whole window, directly above the layout's status line (--ds-foot-height). */
+.ds-action-bar[data-dock='foot'] {
+  inset-block-end: var(--ds-foot-height, var(--ds-keyhints-height, 0px));
+  padding-inline: var(--ds-page-gutter);
+}
+.ds-frame > .ds-bar-slot > .ds-action-bar[data-dock='foot'] {
+  inline-size: 100%;
+  max-inline-size: none;
+  margin-inline: 0;
+}

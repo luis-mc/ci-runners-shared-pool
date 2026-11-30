@@ -69,6 +69,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Source:** `packages/ui/src/components/Pane.tsx` (`Pane`), `Card.tsx`, `layout.tsx` (`Section`)
 - **Rules:** UX-10, UX-1, UX-15, UX-37.
 - **Guard:** none yet.
+- **Extended (CRSP473, LOOK84 B3):** four optional props; a pane without them draws as before. `cli` puts a command in the head at the right of the top border as read-only text `❯ crsp job list` (the Command echo, component 102, replaces the plain text when it lands); `number` (1 to 9) draws a small raised digit before the title, hidden from assistive technology, and sets `data-pane` for a layout's number keys; `fold` (`{summary, open?}`) shows one summary line until the person opens the body, with the native disclosure (Enter and Space, the open state is announced); `tone` (`ok`, `note`, `needs`, `problem`, `accent`, `quiet`) colours the border and the title with the state token in every theme (`--ds-color-done`, `-note`, `-needs-you`, `-problem`, `-accent`, `-text-muted`), the focus ring still wins on the border, and the state is always also in words inside the pane (CORE-5). Contrast: the tone tokens are 4.5:1 as text and 3:1 as a border on the page and the surface in all 12 themes in both modes (`scripts/design/themes.test.ts`). Rules: UX-10, UX-51, UX-17, CORE-5. Guard: `packages/ui/src/components/extend473.test.tsx`.
 
 ## 9. Dialog and sheet
 
@@ -547,6 +548,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 - **Source:** `packages/ui/src/components/ActionBar.tsx` (`ActionBar`, `selectedStatus`, `unsavedStatus`), `packages/ui/src/components/EditBar.tsx` (`EditBar`, `LeaveGuard`), `packages/ui/src/components/Wizard.tsx`, `packages/ui/src/components.css`
 - **Rules:** UX-4, UX-13, UX-38, UX-71.
 - **Guard:** `scripts/design/action-bar.test.ts` (a primary button outside the bar, or two in it, fails; `action-bar.known.json` only shrinks); `e2e/tests/web-console/ux-routes.spec.ts` (`stickyWalk`: the bar never scrolls away and never covers the last row or the key-hint bar).
+- **Extended (CRSP473, LOOK84 B3):** `dock` is `page` (the default: the bar keeps the edges of the main column's content) or `foot` (the bar spans the whole window width, directly above the layout's status line; the layout sets `--ds-foot-height`, and with none the bar sits above the key-hint bar as before). The content, the order (status, secondary, the one primary) and the rules (UX-4, UX-71) are the same in both. `scripts/design/action-bar.test.ts` judges a primary in a `dock="foot"` bar like any other bar.
 
 ## 49. Native update window and installer art
 
@@ -638,6 +640,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 - **Source:** `packages/ui/src/components/StatTile.tsx` (`StatTile`, `StatGrid`), `packages/ui/src/components.css` (built in LOOK41; the Jobs Overview uses it).
 - **Rules:** UX-75, UX-52, UX-58, UX-17, UX-41, UX-16, CORE-2, CORE-7.
 - **Guard:** `packages/ui/src/components/overview-parts.test.tsx`.
+- **Extended (CRSP473, LOOK84 B3):** `note` is one muted line in words under the value; `glyph` draws the shape of the tone before the label (`✓` ok, `▶` info, `◷` warn, `✕` problem, `◔` time, `$` money), hidden from assistive technology and drawn only with a `tone`; `big` sets the number at 1.5 times the value size (`--ds-size-6`, it follows the text-size setting). A tile without them draws as before. The numerals' face (7-segment, bitmap) is the layout's. Rules: UX-75, UX-96, UX-17, CORE-5. Guard: `packages/ui/src/components/extend473.test.tsx`.
 
 ## 59. Ranked findings list
 
@@ -857,6 +860,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 - **Source:** `packages/ui/src/components/Meter.tsx` (`Meter`: `label`, `value`, `max`, `cells`, `warnAt`, `badAt`, `text`), `packages/ui/src/components.css` (`ds-meter`). `LevelBar` (component 16) keeps its API and only restyles.
 - **Rules:** UX-17, UX-41, UX-58, CORE-5.
 - **Guard:** `packages/ui/src/components/terminal.test.tsx`.
+- **Extended (CRSP473, LOOK84 B3):** `budget` (in the unit of `value` and `max`) draws a mark on the right edge of the cell where the budget ends; past it the words add _over budget_ and the meter's `aria-valuetext` says it too, so the mark and the colour never carry the meaning alone (CORE-5, UX-17). The cell count is the `cells` prop. `dots` adds the Dots form: braille dots (`⣿` full, `⣤` part, `⣀` empty) drawn beside the blocks and shown instead of them only when Graphs is set to Dots, as Spark does; without `dots` a bar stays blocks in every setting (the rule of 27 Nov for level bars, segment meters, progress bars and the bar list is unchanged). Guard: `packages/ui/src/components/extend473.test.tsx`.
 
 ## 80. Spark
 
@@ -866,6 +870,8 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 - **Source:** `packages/ui/src/components/Spark.tsx` (`Spark`: `label`, `values`, `tone`, `unit`; `sparkChars`, `sparkDots`), `packages/ui/src/components.css` (`ds-spark`).
 - **Rules:** UX-17, UX-58, CORE-5.
 - **Guard:** `packages/ui/src/components/terminal.test.tsx`.
+- **Extended (CRSP473, LOOK84 B3):** `live` marks a spark whose values still arrive: the last block (or dot) pulses (opacity, 1.2 s, only when the person has not asked for reduced motion; under reduced motion it stays still) and the text alternative says _(live)_. With no `live` nothing changes. Guard: `packages/ui/src/components/extend473.test.tsx`.
+
 ## 81. Summary line
 
 - **Used for:** a set of counts of one thing, said once: the pool on Setup > Runners, the Runners and Machines cards of Setup > Summary, the minutes saved by system on the Overview. It replaces a list of labels on the left and values on the right for counts (UX-86).
@@ -918,6 +924,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 - **Source:** `packages/ui/src/components/SegMeter.tsx` (`SegMeter`: `label`, `value`, `max`, `segments`, `warnAt`, `badAt`, `text`; `segmentFills`), `packages/ui/src/components.css` (`ds-segs`, `ds-segmeter`).
 - **Rules:** UX-17, UX-58, UX-91, CORE-1, CORE-5.
 - **Guard:** `packages/ui/src/components/segmeter.test.tsx`.
+- **Extended (CRSP473, LOOK84 B3):** `budget` and `dots` work as on the Meter (component 79): a mark at the budget, _over budget_ in the words when the level is past it, and the Dots form that follows Graphs. `segments` stays 3 to 20 (UX-91). Guard: `packages/ui/src/components/extend473.test.tsx`.
 
 ## 86. Site frame
 

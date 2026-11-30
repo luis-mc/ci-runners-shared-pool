@@ -263,6 +263,39 @@ describe('contrast in every theme (UX-17)', () => {
       });
 });
 
+describe('the tone of a pane in every theme (CRSP473, component 8)', () => {
+  // A pane with a tone draws its border and its title in the state colour: ok, note, needs and problem are the
+  // done, note, needs-you and problem tokens; quiet is the muted text colour. Title text 4.5:1, border 3:1, on the
+  // page (the title sits cut into the border) and on the surface (the pane fill).
+  const tones: [string, string][] = [
+    ['ok', 'done'],
+    ['note', 'note'],
+    ['needs', 'needs-you'],
+    ['problem', 'problem'],
+    ['accent', 'accent'],
+    ['quiet', 'text-muted'],
+  ];
+  for (const t of THEME_DATA)
+    for (const mode of MODES)
+      it(`${t.id} ${mode}: every tone colour reads as title text and as a border`, () => {
+        const c = colourTokens(t[mode], mode);
+        for (const [tone, token] of tones)
+          for (const bg of ['page', 'surface']) {
+            expect(
+              ratio(c[token] as string, c[bg] as string),
+              `${tone} title on ${bg}`,
+            ).toBeGreaterThanOrEqual(4.5);
+            expect(
+              ratio(c[token] as string, c[bg] as string),
+              `${tone} border on ${bg}`,
+            ).toBeGreaterThanOrEqual(3);
+          }
+      });
+  it('covers the 12 console themes in both modes', () => {
+    expect(THEME_DATA.length * MODES.length).toBeGreaterThanOrEqual(12);
+  });
+});
+
 describe('the text-on-state keys (D156, UX-104)', () => {
   const sets: [string, Palette, Mode][] = [];
   for (const t of THEME_DATA.filter((x) => x.id !== 'terminal'))
