@@ -328,7 +328,7 @@ export interface LayoutDef {
 }
 
 export interface DemoData extends Pages {
-  /** The fourteen layouts of round three, in gallery order. */
+  /** The layouts, in gallery order (the registry in layouts/registry.ts counts them). */
   layouts: readonly LayoutDef[];
   nav: DemoNav;
   summary: PoolSummary;
@@ -888,7 +888,8 @@ export const ui = {
     themeSwitch: 'Theme',
     skip: 'Skip to the screen',
     title: 'Console layouts (review)',
-    lead: 'One data layer, fourteen layouts, twelve themes. Same pool, same words as the real console, nine screens each. Choose a layout, a theme and a mode in Settings, UX.',
+    /** `{count}` is the number of layouts in the registry; the shell writes it in. */
+    lead: 'One data layer, {count} layouts, twelve themes. Same pool, same words as the real console, nine screens each. Choose a layout, a theme and a mode in Settings, UX.',
     keys: 'Keys: [ and ] change layout, G gallery, 1 to 9 screens, M dark or light.',
     open: 'Open',
     range: {
@@ -905,17 +906,19 @@ export const ui = {
     layoutLabel: 'Layout',
     designBy: 'Design',
     codeBy: 'Code',
-    models: { fable: 'Fable 5.2', sonnet: 'Sonnet 5.5' },
+    /** `console` is the design marker of the shipped console: nobody designed it for this review, it is what ships. */
+    models: { fable: 'Fable 5.2', sonnet: 'Sonnet 5.5', console: 'Current console' },
     themeLabel: 'Theme',
     modeLabel: 'Mode',
     layouts: 'Layouts',
     groups: {
-      kept: 'Kept from rounds one and two',
-      redesigned: 'Redesigned in round three',
-      new: 'New in round three',
+      approved: 'Approved: the console today',
+      kept: 'Selected: kept from rounds one and two',
+      redesigned: 'Selected: redesigned in round three',
+      new: 'Selected: new in round three',
     },
     layoutsLead:
-      'Fourteen layouts, each with its own colours and the twelve console themes. Choose a layout, a theme and a mode in Settings, UX.',
+      '{count} layouts, each with its own colours and the twelve console themes. Choose a layout, a theme and a mode in Settings, UX.',
     themeDefaultSuffix: '(Default)',
     menu: 'Review',
     system: 'System',
@@ -2641,6 +2644,11 @@ const base: PagesBase = {
 };
 
 const layouts: readonly LayoutDef[] = [
+  {
+    slug: 'current',
+    name: 'Current console',
+    description: 'The console as it ships today.',
+  },
   {
     slug: 'bulletin',
     name: 'Bulletin',

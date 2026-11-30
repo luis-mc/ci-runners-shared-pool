@@ -1,0 +1,130 @@
+/* The current layout: the console as it ships. The look comes from @crsp/ui (components.css and tokens.css). This file
+   only (a) gives the shared look tokens of the Terminal theme their value from the --t-* variables, so every theme
+   recolours the panes like the shipped console does, and (b) holds the few lines a review page needs that the console
+   gets from its own app code. Every colour is a --t-* variable or a mix of them. */
+.cn-root.current {
+  /* The shipped pane borders cycle through four colours: cyan, purple, pink and red. */
+  --ds-look-box-1: var(--t-note);
+  --ds-look-box-2: var(--t-info);
+  --ds-look-box-3: color-mix(in srgb, var(--t-info) 45%, var(--t-problem));
+  --ds-look-box-4: var(--t-problem);
+  --ds-look-hi: var(--ds-look-box-3);
+  --ds-look-title: var(--t-text);
+  --ds-look-low: var(--t-border);
+  --ds-look-money: var(--t-waiting);
+  --ds-look-grad-start: var(--t-ok);
+  --ds-look-grad-mid: var(--t-waiting);
+  --ds-look-grad-end: var(--t-problem);
+  --ds-look-grad-end-text: var(--t-problem);
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-size-3);
+  line-height: var(--ds-line-height);
+  padding-bottom: 0;
+}
+
+/* The review bar is fixed over the window foot: the key-hint bar and the page end sit above it. */
+.cn-root.current .ds-frame {
+  padding-block-end: var(--shell-bar-room, 4.5rem);
+}
+.cn-root.current .ds-keyhints {
+  inset-block-end: var(--shell-bar-room, 4.5rem);
+}
+
+/* A sentence and a command under a pane title. */
+.cn-root.current .cu-note {
+  color: var(--ds-color-text-muted);
+}
+.cn-root.current .cu-cli {
+  color: var(--ds-color-text-muted);
+}
+
+/* The wizard picker row and a pair of fields side by side. */
+.cn-root.current .cu-gap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  align-items: center;
+}
+
+/* Settings > UX: a layout card holds a small live preview drawn with the theme in force. */
+.cn-root.current .cu-pv {
+  display: grid;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--ds-color-border);
+  background: var(--ds-color-page);
+}
+.cn-root.current .cu-pv i {
+  display: block;
+  height: 5px;
+  background: var(--ds-color-divider);
+}
+.cn-root.current .cu-pv i[data-tone='ok'] {
+  background: var(--ds-color-done);
+}
+.cn-root.current .cu-pv i[data-tone='waiting'] {
+  background: var(--ds-color-needs-you);
+}
+.cn-root.current .cu-pv i[data-tone='problem'] {
+  background: var(--ds-color-problem);
+}
+.cn-root.current .cu-pv__bar {
+  background: var(--ds-color-primary);
+}
+.cn-root.current .cu-swatch {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+.cn-root.current .cu-swatch i {
+  display: inline-block;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 1px solid var(--ds-color-border);
+  background: var(--sw);
+}
+.cn-root.current .cu-swatch b {
+  display: inline-block;
+  min-inline-size: 3.5em;
+  font-weight: 400;
+}
+.cn-root.current .cu-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--ds-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.cn-root.current .cu-grid button {
+  inline-size: 100%;
+  text-align: start;
+  display: grid;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  color: var(--ds-color-text);
+  cursor: pointer;
+}
+.cn-root.current .cu-grid button[aria-pressed='true'] {
+  border-color: var(--ds-color-primary);
+  box-shadow: var(--ds-glow-focus);
+}
+.cn-root.current .cu-themes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--ds-space-2);
+}
+.cn-root.current .cu-themes label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  align-items: center;
+  min-block-size: var(--ds-target-min);
+}
+.cn-root.current .cu-themes label > span:first-of-type {
+  min-inline-size: 12ch;
+}
