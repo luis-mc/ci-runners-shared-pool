@@ -59,4 +59,5 @@ export function applyLookRoot(
   if (look.graphs === 'dots') root.setAttribute('data-graphs', 'dotted');
   else root.removeAttribute('data-graphs');
 }
-export * from './classic';
+// Classic's theme data only: its Frame and Preview load on demand with the layout (CRSP494).
+export { CLASSIC_THEME_ID, classicTheme, themeDeclarations } from './classic/themeData';

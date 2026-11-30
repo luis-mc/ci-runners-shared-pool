@@ -35,10 +35,10 @@ const AREAS: NavItem[] = [
     label: 'Pool',
     pages: [
       { to: '/pool/machines', label: 'Machines' },
-      { to: '/pool/runners', label: 'Runners' },
+      { to: '/pool/queue', label: 'Queue' },
     ],
   },
-  { to: '/jobs', label: 'Jobs' },
+  { to: '/doctor', label: 'Doctor' },
 ];
 
 function Where() {
@@ -77,29 +77,29 @@ describe('TopMenu placement top (unchanged)', () => {
       </MemoryRouter>,
     );
     fireEvent.keyDown(document.body, { key: '3' });
-    expect(screen.getByTestId('where').textContent).toBe('/jobs');
+    expect(screen.getByTestId('where').textContent).toBe('/doctor');
   });
 });
 
 describe('TopMenu placement rail', () => {
   it('marks the open area with aria-current and shows its sub-pages only', () => {
-    rail('/pool/runners');
+    rail('/pool/queue');
     expect(screen.getByRole('link', { name: /Pool/ }).getAttribute('aria-current')).toBe(
       'page',
     );
     expect(
       screen.getByRole('link', { name: /Overview/ }).getAttribute('aria-current'),
     ).toBeNull();
-    expect(
-      screen.getByRole('link', { name: 'Runners' }).getAttribute('aria-current'),
-    ).toBe('page');
+    expect(screen.getByRole('link', { name: 'Queue' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
     expect(
       screen.getByRole('link', { name: 'Machines' }).getAttribute('aria-current'),
     ).toBeNull();
   });
 
   it('hides the sub-pages of an area that is not open', () => {
-    rail('/jobs');
+    rail('/doctor');
     expect(screen.queryByRole('link', { name: 'Machines' })).toBeNull();
   });
 
@@ -154,9 +154,9 @@ describe('TopMenu placement rail', () => {
     fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowDown' });
     expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Machines' }));
     fireEvent.keyDown(document.activeElement as Element, { key: 'End' });
-    expect(document.activeElement).toBe(screen.getByRole('link', { name: /Jobs/ }));
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: /Doctor/ }));
     fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowDown' });
-    expect(document.activeElement).toBe(screen.getByRole('link', { name: /Jobs/ }));
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: /Doctor/ }));
     fireEvent.keyDown(document.activeElement as Element, { key: 'Home' });
     expect(document.activeElement).toBe(overview);
     fireEvent.keyDown(overview, { key: 'ArrowUp' });
@@ -183,7 +183,7 @@ describe('TopMenu placement rail', () => {
   it('closes the phone menu when a link is followed', () => {
     rail('/');
     fireEvent.click(screen.getByRole('button', { name: 'Menu: Overview' }));
-    fireEvent.click(screen.getByRole('link', { name: /Jobs/ }));
+    fireEvent.click(screen.getByRole('link', { name: /Doctor/ }));
     expect(
       screen.getByRole('navigation', { name: 'Areas' }).hasAttribute('data-open'),
     ).toBe(false);
