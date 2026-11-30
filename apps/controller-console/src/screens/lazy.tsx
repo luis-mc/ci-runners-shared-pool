@@ -63,3 +63,34 @@ export function later<P extends object>(
     );
   };
 }
+
+/**
+ * A screen whose code is fetched the first time its route renders (web-console R6.14): Analytics, Insights and Settings.
+ * It shows the same heading and the shared loading part as `later` while the chunk loads. Several routes of one
+ * screen name the same `load` function, so the browser fetches one chunk.
+ */
+export function onDemand<P extends object>(
+  load: () => Promise<ComponentType<P>>,
+  options:
+    | LaterOptions
+    | {
+        /** A part nested in a page that has its heading: the loading part alone. */ loading: string;
+      },
+) {
+  const Screen = lazy(() => load().then((component) => ({ default: component })));
+  return function OnDemand(props: P) {
+    return (
+      <Suspense
+        fallback={
+          'heading' in options ? (
+            <Waiting {...options} />
+          ) : (
+            <Loading what={options.loading} />
+          )
+        }
+      >
+        <Screen {...props} />
+      </Suspense>
+    );
+  };
+}

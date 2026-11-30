@@ -69,6 +69,113 @@ export const insightsApi = (mock: Mock): Mock =>
         },
       ],
     })
+    .on(
+      'GET',
+      '/api/v1/insights/findings/:id',
+      finding(1, { action_kind: 'machine_slots' }),
+    )
+    .on('POST', '/api/v1/insights/findings/:id/plans', {
+      id: 'plan-1',
+      finding_id: 1,
+      action_kind: 'machine_slots',
+      state: 'draft',
+      changes: [
+        {
+          target: 'm1',
+          target_name: 'build-1',
+          field: 'job_slots',
+          from: 4,
+          to: 5,
+          words: 'Raise the job slots of build-1 from 4 to 5.',
+        },
+      ],
+      results: [],
+      estimate: 'p95 wait from about 9 to about 3 min',
+      created_at: at(0),
+    })
+    .on('GET', '/api/v1/insights/pool-sizing', {
+      days: 7,
+      method: 'Allen-Cunneen with Sakasegawa',
+      label_sets: [
+        {
+          labels: ['self-hosted', 'linux'],
+          slots: 4,
+          utilisation: 0.91,
+          jobs_per_hour: 18,
+          p50_wait_seconds: 240,
+          p95_wait_seconds: 540,
+          estimates: [
+            {
+              extra_slots: 1,
+              p95_wait_seconds: 180,
+              mean_wait_seconds: 60,
+              utilisation: 0.73,
+            },
+          ],
+          p95_wait_by_day: [{ day: at(-1440).slice(0, 10), value: 540 }],
+        },
+      ],
+    })
+    .on('GET', '/api/v1/insights/tests', {
+      items: [
+        {
+          test_id: 't1',
+          name: 'handles case 1',
+          repository: 'octo/app',
+          job_idents: ['ci.yml / test'],
+          kind: 'unit',
+          runs: 40,
+          failures: 4,
+          p50_ms: 900,
+          p95_ms: 12_100,
+          over_limit_seconds: 10,
+          last_seen: at(-60),
+        },
+      ],
+      total: 1,
+      reports_found: true,
+    })
+    .on('GET', '/api/v1/insights/guardrails', {
+      items: [
+        {
+          repository_id: 7,
+          repository: 'octo/app',
+          guardrails: ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7'].map((g, i) => ({
+            guardrail: g,
+            state: i === 0 ? 'break' : 'pass',
+            ...(i === 0 ? { count: 3 } : {}),
+            source: 'guard_report',
+            reported_at: at(-1440),
+          })),
+          known_count_by_day: [{ day: at(-1440).slice(0, 10), value: 9 }],
+        },
+      ],
+    })
+    .on('GET', '/api/v1/runs/:id/savings', {
+      savings: [
+        {
+          minutes: 4,
+          words:
+            'The run would end 4 min sooner if build started as soon as it was queued.',
+          job: 'build',
+          change: 'no_wait',
+        },
+      ],
+      waste: [],
+    })
+    .on('GET', '/api/v1/repositories/:id/workflow-checks', {
+      checked_at: at(-60),
+      items: [
+        {
+          workflow: 'ci.yml',
+          check_id: 'workflow.timeout',
+          job: 'test',
+          status: 'fail',
+          line: 12,
+          detail: 'The job has no timeout-minutes.',
+        },
+      ],
+    })
     .on('GET', '/api/v1/machines/:id/load', {
       items: [
         { at: at(-60), cpu_pct: 20, memory_pct: 30 },

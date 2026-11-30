@@ -24,7 +24,7 @@ import { RESERVATION_WORDS, ReservationCharts } from '../jobs/ChartsMachines';
 import { isReserved, type Job } from '../jobs/words';
 import { RunningTable } from './PoolOverview';
 import { WithOverview } from './OverviewState';
-import { placeWords, startsAbout, waitWords } from './poolWords';
+import { needsYou, placeWords, startsAbout, waitWords } from './poolWords';
 import {
   QUEUE_WORDS,
   missingOf,
@@ -57,8 +57,10 @@ export function QueuePlan() {
         const queue = [...(o.queued ?? [])].sort(
           (a, b) => (a.queue_position ?? 1e9) - (b.queue_position ?? 1e9),
         );
-        const count = (r: Reason) => queue.filter((j) => queueReason(j) === r).length;
-        const shown = queue.filter((j) => filter === '' || queueReason(j) === filter);
+        const inGroup = (j: Job, r: Reason) =>
+          r === 'none' ? needsYou(j) : queueReason(j) === r;
+        const count = (r: Reason) => queue.filter((j) => inGroup(j, r)).length;
+        const shown = queue.filter((j) => filter === '' || inGroup(j, filter));
         const groups = queueGroups(queue);
         return (
           <Stack gap="section">
@@ -66,7 +68,7 @@ export function QueuePlan() {
               label="Show"
               options={FILTERS.map((f) => ({
                 ...f,
-                label: `${f.label} ${count(f.value) + (f.value === 'room' ? count('drained') : 0)}`,
+                label: `${f.label} ${count(f.value)}`,
               }))}
               value={filter}
               onChange={setFilter}

@@ -18,6 +18,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/lancache"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
 )
@@ -160,6 +161,9 @@ type PoolSetup struct {
 	// Isolation is the container isolation of the runner definition: empty or
 	// "process" (default) or "hyperv" (runners R5.65).
 	Isolation string
+	// Services are the services of the repository's image profile, started
+	// beside each job (runners R5.183). A built-in postgres turns on Database.
+	Services []jobsvc.Spec
 }
 
 // PoolDatabase is what a repository declares for its Postgres login.

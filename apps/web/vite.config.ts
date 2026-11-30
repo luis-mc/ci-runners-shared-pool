@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-// The client build is one stylesheet and one script that hydrates the page (website R6.2, R6.6). The pages themselves are
+// The client build is one stylesheet and one script that makes the finished page work (website R6.2, R6.6). The pages themselves are
 // rendered to static HTML by scripts/build.ts. `__CRSP_VERSION__` is the version of the latest release, set by the build.
 export default defineConfig({
   plugins: [react()],
@@ -14,6 +14,6 @@ export default defineConfig({
     assetsInlineLimit: 0,
     cssCodeSplit: false,
     modulePreload: false,
-    rollupOptions: { input: 'src/client.tsx' },
+    rollupOptions: { input: 'src/client.ts' },
   },
 });

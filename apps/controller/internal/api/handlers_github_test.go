@@ -975,6 +975,10 @@ func TestRepositoryImageProfileGetSetAndRefuse(t *testing.T) {
 	if err := mem.Put(ctx, profiles.Profile{ID: "theirs", Kind: registry.KindCustom, Repository: "other/repo", Title: "Theirs", BaseName: "ubuntu:24.04"}); err != nil {
 		t.Fatal(err)
 	}
+	if err := mem.Put(ctx, profiles.Profile{ID: "api-db", Kind: registry.KindStandard, Title: "Api with data", BaseName: "ubuntu:24.04",
+		Services: []profiles.Service{{Name: "redis"}, {Name: "q", Image: "rabbitmq:3", Port: 5672, HostEnv: "Q_HOST"}}}); err != nil {
+		t.Fatal(err)
+	}
 	h := newHarnessWith(t, nil, func(_ *repos.Config, o *Options) { o.Profiles = mem })
 	owner, csrf := h.setup(1, "alice")
 	hdr := map[string]string{"X-CSRF-Token": csrf}
@@ -982,7 +986,14 @@ func TestRepositoryImageProfileGetSetAndRefuse(t *testing.T) {
 	h.fake.AddRepo(100, 10, "alice", "comics-organizer", true)
 	_, _ = h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
 
-	res, b := h.do("GET", "/api/v1/repositories/100/image-profile", nil, owner, nil)
+	// CRSP456 (runners R5.183): the profile shows its services, name and image.
+	res, b := h.do("GET", "/api/v1/image-profiles", nil, owner, nil)
+	if res.StatusCode != 200 || !strings.Contains(string(b), `"services":[{"image":"redis:7","name":"redis"},{"image":"rabbitmq:3","name":"q"}]`) ||
+		!strings.Contains(string(b), `"id":"base"`) || !strings.Contains(string(b), `"services":[]`) {
+		t.Fatalf("services of the profiles: %d %s", res.StatusCode, b)
+	}
+
+	res, b = h.do("GET", "/api/v1/repositories/100/image-profile", nil, owner, nil)
 	if res.StatusCode != 200 || !strings.Contains(string(b), `"chosen":""`) || !strings.Contains(string(b), `"id":"base"`) {
 		t.Fatalf("no choice gives the base profile: %d %s", res.StatusCode, b)
 	}
