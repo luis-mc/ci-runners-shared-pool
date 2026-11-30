@@ -7667,9 +7667,17 @@ type JobSizeUnits struct {
 
 // JobStats defines model for JobStats.
 type JobStats struct {
-	Days           []DayStat       `json:"days"`
+	Days []DayStat `json:"days"`
+
+	// ForecastPoints One point per finished job that had a forecast, newest last. At most 300: when more jobs had a forecast, the newest points are whole and each older day is one real job of that day, and forecast_sampled is true.
 	ForecastPoints []ForecastPoint `json:"forecast_points"`
-	Hours          []HourStat      `json:"hours"`
+
+	// ForecastSampled True when forecast_points holds fewer points than forecast_total.
+	ForecastSampled *bool `json:"forecast_sampled,omitempty"`
+
+	// ForecastTotal How many finished jobs of the range had a forecast, before the cap. Absent from an older controller.
+	ForecastTotal *int       `json:"forecast_total,omitempty"`
+	Hours         []HourStat `json:"hours"`
 }
 
 // JobStatsCounts defines model for JobStatsCounts.

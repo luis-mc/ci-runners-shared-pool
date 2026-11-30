@@ -228,6 +228,12 @@ type Machines interface {
 	GetMachine(ctx context.Context, id string) (Machine, error)
 }
 
+// MachineNamer is an optional part of Machines: the names of many machines in
+// one read, so a list does not look machines up one by one.
+type MachineNamer interface {
+	MachineNames(ctx context.Context, ids []string) (map[string]string, error)
+}
+
 // Resolver turns a scope into what GitHub calls need.
 type Resolver interface {
 	Resolve(ctx context.Context, s Scope) (Target, error)

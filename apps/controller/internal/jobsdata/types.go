@@ -320,7 +320,14 @@ type Stats struct {
 	Days           []Day
 	Hours          []HourCount
 	ForecastPoints []ForecastPoint
+	// ForecastTotal is how many finished jobs had a forecast; ForecastSampled says ForecastPoints holds fewer (R-cap:
+	// the newest points whole, the older ones one real job per day).
+	ForecastTotal   int
+	ForecastSampled bool
 }
+
+// MaxForecastPoints caps the forecast points of one stats answer.
+const MaxForecastPoints = 300
 
 // DailySummary is one row kept 400 days: one job type of one repository on one day (D2, D12).
 type DailySummary struct {
