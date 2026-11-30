@@ -26,7 +26,7 @@ export function missingOf(j: Pick<Job, 'wait_text' | 'labels'>): string[] {
   return (j.wait_text ?? '')
     .split(',')
     .map((x) => x.trim())
-    .filter((x) => x !== '' && j.labels.includes(x));
+    .filter((x) => x !== '' && j.labels.some((l) => l.toLowerCase() === x.toLowerCase()));
 }
 
 export interface QueueGroup {

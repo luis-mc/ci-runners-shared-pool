@@ -1,0 +1,100 @@
+// CRSP457 (registry R5.77, R5.78; owner decision D197): the repository page lets the owner pick the image profile and
+// shows the layers it adds, so comics-organizer takes Rust and cross builds and gets LLVM. The button that starts the
+// save is off until a choice changes, says why, and is busy while the save runs.
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { renderApp, repository, signedIn } from '../../testing/mock';
+
+afterEach(cleanup);
+
+const layer = { id: 'llvm', name: 'LLVM cross-compiler', purpose: 'clang-cl' };
+const base = {
+  id: 'base',
+  title: 'Base',
+  kind: 'standard',
+  layers: [],
+  services: [],
+  repositories: [],
+};
+const rust = {
+  id: 'rust-cross',
+  title: 'Rust and cross builds',
+  kind: 'standard',
+  layers: [layer],
+  services: [
+    { name: 'redis', image: 'redis:7' },
+    { name: 'postgres', image: 'postgres:16' },
+  ],
+  repositories: [],
+};
+
+function world(chosen: string) {
+  const r = repository({
+    full_name: 'luis-mc/comics-organizer',
+    owner: 'luis-mc',
+    name: 'comics-organizer',
+  });
+  return signedIn()
+    .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
+    .on('GET', '/api/v1/repositories/:id', r)
+    .on('GET', '/api/v1/repositories/:id/image-profile', {
+      chosen,
+      profile: chosen === 'rust-cross' ? rust : base,
+      choices: [base, rust],
+    });
+}
+const pane = async () =>
+  (await screen.findByRole('heading', { level: 2, name: 'Image profile' })).closest(
+    '.ds-pane',
+  ) as HTMLElement;
+
+describe('Image profile pane', () => {
+  it('shows the layers of each profile and picks rust-cross for the repository', async () => {
+    const a = world('').on('PUT', '/api/v1/repositories/:id/image-profile', {
+      chosen: 'rust-cross',
+      profile: rust,
+      choices: [base, rust],
+    });
+    renderApp(a, '/setup/pool/luis-mc/comics-organizer');
+    const p = await pane();
+    expect(within(p).getAllByText('Adds no layers.').length).toBeGreaterThan(0);
+    expect(within(p).getByText('Adds LLVM cross-compiler.')).toBeTruthy();
+    expect(within(p).getByText('Starts no services.')).toBeTruthy();
+    const use = within(p).getByRole<HTMLButtonElement>('button', {
+      name: 'Use this profile',
+    });
+    expect(use.disabled).toBe(true);
+    fireEvent.click(within(p).getByRole('radio', { name: /Rust and cross builds/ }));
+    expect(
+      within(p).getByText('Starts redis (redis:7), postgres (postgres:16).'),
+    ).toBeTruthy();
+    expect(use.disabled).toBe(false);
+    fireEvent.click(use);
+    await waitFor(() =>
+      expect(a.count('PUT', '/api/v1/repositories/7/image-profile')).toBe(1),
+    );
+    expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({
+      profile_id: 'rust-cross',
+    });
+    expect(
+      await within(p).findByText(
+        'Image profile saved. The pool image builds again with its layers.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('lets crsp decide again by sending an empty profile', async () => {
+    const a = world('rust-cross').on('PUT', '/api/v1/repositories/:id/image-profile', {
+      chosen: '',
+      profile: base,
+      choices: [base, rust],
+    });
+    renderApp(a, '/setup/pool/luis-mc/comics-organizer');
+    const p = await pane();
+    fireEvent.click(within(p).getByRole('radio', { name: /Let crsp decide/ }));
+    fireEvent.click(within(p).getByRole('button', { name: 'Use this profile' }));
+    await waitFor(() =>
+      expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ profile_id: '' }),
+    );
+  });
+});

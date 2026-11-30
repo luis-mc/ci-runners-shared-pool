@@ -12,6 +12,10 @@ export interface ConsoleRoute {
   signedOut: boolean;
 }
 
+// A screen that opens only with a query: /setup is the first-run page only with a first-run parameter (web-console
+// 4.3a); /tray/link asks its question only for a ticket the tray started (tray R5.9; the fixtures answer ticket t1).
+const QUERY: Record<string, string> = { setup: '?wizard=1', 'tray/link': '?ticket=t1' };
+
 const SAMPLE: Record<string, string> = {
   owner: 'octo',
   name: 'app',
@@ -67,7 +71,7 @@ export function parseRoutes(source: string): ConsoleRoute[] {
     const url =
       '/' +
       full.map((p) => (p.startsWith(':') ? (SAMPLE[p.slice(1)] ?? 'x') : p)).join('/') +
-      (full.join('/') === 'setup' ? '?wizard=1' : '');
+      (QUERY[full.join('/')] ?? '');
     out.push({
       pattern: '/' + full.join('/'),
       url,

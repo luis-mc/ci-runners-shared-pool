@@ -266,6 +266,41 @@ func TestRepoPackages(t *testing.T) { // runners R5.51
 	}
 }
 
+// CRSP457 (registry R5.77, D197): `crsp repo image-profile` shows the layers of
+// the profile in force and picks or clears the profile of a repository.
+func TestRepoImageProfile(t *testing.T) {
+	f := newFixture(t)
+	f.repos(repoJSON(10, "luis-mc/comics-organizer", true))
+	var put map[string]any
+	prof := func(id, title string, layers ...string) map[string]any {
+		ls := []map[string]any{}
+		for _, l := range layers {
+			ls = append(ls, map[string]any{"id": l, "name": l, "purpose": ""})
+		}
+		return map[string]any{"id": id, "title": title, "kind": "standard", "layers": ls, "repositories": []string{}}
+	}
+	f.handle("GET /api/v1/repositories/10/image-profile", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]any{"chosen": "", "profile": prof("base", "Base"), "choices": []any{prof("base", "Base"), prof("rust-cross", "Rust and cross builds", "llvm")}})
+	})
+	f.handle("PUT /api/v1/repositories/10/image-profile", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewDecoder(r.Body).Decode(&put)
+		writeJSON(w, 200, map[string]any{"chosen": "rust-cross", "profile": prof("rust-cross", "Rust and cross builds", "llvm"), "choices": []any{prof("rust-cross", "Rust and cross builds", "llvm")}})
+	})
+	if code, out, _ := f.run("repo", "image-profile", "luis-mc/comics-organizer"); code != 0 || !strings.Contains(out, "base") || !strings.Contains(out, "rust-cross") || f.called("PUT") {
+		t.Fatalf("show: %d %q", code, out)
+	}
+	code, out, errOut := f.run("repo", "image-profile", "luis-mc/comics-organizer", "--set", "rust-cross")
+	if code != 0 || put["profile_id"] != "rust-cross" || !strings.Contains(out, "Layers added:     llvm") || !strings.Contains(errOut, "saved") {
+		t.Fatalf("set: %d %v %q %q", code, put, out, errOut)
+	}
+	if code, _, _ = f.run("repo", "image-profile", "luis-mc/comics-organizer", "--clear"); code != 0 || put["profile_id"] != "" {
+		t.Fatalf("clear: %d %v", code, put)
+	}
+	if code, _, _ = f.run("repo", "image-profile", "luis-mc/comics-organizer", "--set", "x", "--clear"); code == 0 {
+		t.Fatal("--set with --clear must be refused")
+	}
+}
+
 func runnerJSON(name, machine string, job map[string]any) map[string]any {
 	r := map[string]any{"id": "r_" + name, "name": name, "machine_id": machine, "os": "linux", "arch": "x64", "kind": "ephemeral", "backend": "docker", "isolation": "container", "labels": []string{"self-hosted"},
 		"scope": map[string]any{"kind": "repository", "repository_id": 10}, "state": "idle", "managed": true, "keeps_state": false, "created_at": "2026-11-14T08:00:00Z"}

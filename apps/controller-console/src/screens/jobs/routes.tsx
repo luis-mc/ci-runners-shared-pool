@@ -2,17 +2,11 @@
 // (/jobs/..., /repositories, /shared-pool/...) are gone: there are no redirects.
 import { ClockProvider } from '@crsp/ui';
 import { Outlet, Route } from 'react-router-dom';
-import { later } from '../lazy';
+import { later, onDemand } from '../lazy';
 import { JobsTab } from './JobsHome';
-import { ElsewhereTab } from './Elsewhere';
 import { JobPage } from './JobPage';
 import { RunPage } from './RunPage';
-import { AnalyticsLayout } from '../analytics/AnalyticsLayout';
-import { Compare } from '../analytics/Compare';
-import { Savings } from '../analytics/Savings';
 import { PoolSection } from '../pool/PoolSection';
-import { DoNext } from '../insights/DoNext';
-import { InsightsLayout } from '../insights/InsightsLayout';
 
 const PoolOverview = later(() =>
   import('../pool/PoolOverview').then((m) => m.PoolOverview),
@@ -26,20 +20,44 @@ const PoolMachineDetail = later(
   { heading: 'Machine' },
 );
 const QueuePlan = later(() => import('../pool/QueuePlan').then((m) => m.QueuePlan));
-const Insights = later(() => import('../analytics/Insights').then((m) => m.Insights));
-const ChartsTab = later(() => import('./Charts').then((m) => m.ChartsTab));
-const Tests = later(() => import('../insights/Tests').then((m) => m.Tests));
-const Guardrails = later(() =>
-  import('../insights/Guardrails').then((m) => m.Guardrails),
-);
-const FindingPage = later(
-  () => import('../insights/Finding').then((m) => m.FindingPage),
-  { heading: 'Finding' },
-);
-const ActionWizard = later(
-  () => import('../insights/ActionWizard').then((m) => m.ActionWizard),
-  { heading: 'Review the change' },
-);
+// Analytics and its Insights views each load on demand, as one chunk apiece (web-console R6.14). The routes of a
+// chunk share one `load`, so the browser fetches it once.
+const loadAnalytics = () => import('../analytics/AnalyticsScreens');
+const loadInsights = () => import('../insights/InsightsScreens');
+const AnalyticsLayout = onDemand(() => loadAnalytics().then((m) => m.AnalyticsLayout), {
+  heading: 'Analytics',
+});
+const Compare = onDemand(() => loadAnalytics().then((m) => m.Compare), {
+  loading: 'Loading',
+});
+const Savings = onDemand(() => loadAnalytics().then((m) => m.Savings), {
+  loading: 'Loading',
+});
+const ChartsTab = onDemand(() => loadAnalytics().then((m) => m.ChartsTab), {
+  loading: 'Loading',
+});
+const ElsewhereTab = onDemand(() => loadAnalytics().then((m) => m.ElsewhereTab), {
+  loading: 'Loading',
+});
+const InsightsLayout = onDemand(() => loadInsights().then((m) => m.InsightsLayout), {
+  loading: 'Loading',
+});
+const DoNext = onDemand(() => loadInsights().then((m) => m.DoNext), {
+  loading: 'Loading',
+});
+const Tests = onDemand(() => loadInsights().then((m) => m.Tests), { loading: 'Loading' });
+const Guardrails = onDemand(() => loadInsights().then((m) => m.Guardrails), {
+  loading: 'Loading',
+});
+const Insights = onDemand(() => loadInsights().then((m) => m.Insights), {
+  loading: 'Loading',
+});
+const FindingPage = onDemand(() => loadInsights().then((m) => m.FindingPage), {
+  heading: 'Finding',
+});
+const ActionWizard = onDemand(() => loadInsights().then((m) => m.ActionWizard), {
+  heading: 'Review the change',
+});
 
 /** The run and job pages count their timers every second (R5.150). */
 function EverySecond() {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/url"
+	"os/user"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 )
@@ -44,7 +45,7 @@ func (l authLinks) LinkFor(ctx context.Context, osUser, target string) (string, 
 		base.Path, base.RawQuery = "/auth/link", url.Values{"code": {code}}.Encode()
 		return base.String(), nil
 	case errors.Is(err, auth.ErrNotFound):
-		q := url.Values{"bind_tray": {l.svc.CreateBindTicket(trayMachineID, osUser)}}
+		q := url.Values{"bind_tray": {l.svc.CreateBindTicketFor(trayMachineID, osUser, osAccountName(trayMachineID, osUser))}}
 		if rt := auth.SafeReturnTo(target); rt != "/" {
 			q.Set("return_to", rt)
 		}
@@ -53,4 +54,17 @@ func (l authLinks) LinkFor(ctx context.Context, osUser, target string) (string, 
 	default:
 		return "", errors.New("could not make a sign-in link; sign in with GitHub in the console")
 	}
+}
+
+// osAccountName is the account name of an OS user id of this machine (a Windows
+// SID or a Unix uid), for the pages that ask to link a tray. It falls back to
+// the id when the OS cannot name it.
+func osAccountName(machineID, osUser string) string {
+	if machineID != trayMachineID {
+		return osUser
+	}
+	if u, err := user.LookupId(osUser); err == nil && u.Username != "" {
+		return u.Username
+	}
+	return osUser
 }

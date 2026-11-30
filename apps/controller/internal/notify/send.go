@@ -204,11 +204,18 @@ func (s *Service) testEmail(ctx context.Context, c store.NotificationChannel) (b
 	where := c.SMTPHost + ":" + strconv.Itoa(c.SMTPPort)
 
 	if err := s.sendMail(ctx, c, password, msg); err != nil {
+		// The person who pressed Test reads one fixed sentence per outcome; the
+		// detail goes to the log.
+		s.cfg.Logger.Warn("notify: test email failed", "channel", c.ID, "host", where, "err", scrub(oneLine(err.Error()), password))
 		var se *smtpStepError
-		if errors.As(err, &se) {
-			return false, se.text(password)
+		var ge *guardError
+		switch {
+		case errors.As(err, &ge):
+			return false, "Nothing was sent. The address " + ge.why
+		case errors.As(err, &se) && se.step != "the greeting":
+			return false, "The mail server did not accept the test. It refused " + se.step + "."
 		}
-		return false, "Could not reach " + where + ". " + scrub(describe(err, c.SMTPHost, smtpTimeout), password)
+		return false, "Could not connect to " + where + ". Check the host, the port and that the mail server is running."
 	}
 	return true, "Sent a test email to " + c.Address + " through " + where + "."
 }

@@ -735,6 +735,7 @@ func (s *JobsStore) stats(ctx context.Context, days int, f jobsdata.JobFilter) (
 		wait, run    []float64
 	}
 	acc := make([]dayAcc, days)
+	var pointDay []int // the day index of each forecast point, in the same order
 
 	df := f
 	df.State = jobsdata.Done
@@ -779,6 +780,7 @@ func (s *JobsStore) stats(ctx context.Context, days int, f jobsdata.JobFilter) (
 			st.ForecastPoints = append(st.ForecastPoints, jobsdata.ForecastPoint{
 				JobID: id, ForecastS: float64(mid) / 1000, ActualS: run, LoS: float64(lo) / 1000, HiS: float64(hi) / 1000, Basis: basis,
 			})
+			pointDay = append(pointDay, i)
 		}
 	}
 	err = rows.Err()
@@ -786,6 +788,8 @@ func (s *JobsStore) stats(ctx context.Context, days int, f jobsdata.JobFilter) (
 	if err != nil {
 		return st, fmt.Errorf("stats days: %w", err)
 	}
+	st.ForecastTotal = len(st.ForecastPoints)
+	st.ForecastPoints, st.ForecastSampled = sampleForecast(st.ForecastPoints, pointDay, days)
 	for i := range acc {
 		d := jobsdata.Day{Day: first.AddDate(0, 0, i).Format("2006-01-02"), Jobs: acc[i].jobs, Failed: acc[i].failed}
 		d.WaitP50, d.WaitP90 = pct(acc[i].wait)
@@ -817,6 +821,27 @@ func (s *JobsStore) stats(ctx context.Context, days int, f jobsdata.JobFilter) (
 		return st, fmt.Errorf("stats hours: %w", err)
 	}
 	return st, nil
+}
+
+// sampleForecast caps the points at MaxForecastPoints. The newest points stay whole; of the older ones one real job
+// is kept for each day (the middle one of the day), so the chart still shows jobs and not averages. days is the most
+// days there are, so the older days never take more than days of the slots. day[i] is the day index of points[i].
+func sampleForecast(points []jobsdata.ForecastPoint, day []int, days int) ([]jobsdata.ForecastPoint, bool) {
+	if len(points) <= jobsdata.MaxForecastPoints {
+		return points, false
+	}
+	keep := jobsdata.MaxForecastPoints - days
+	cut := len(points) - keep
+	out := make([]jobsdata.ForecastPoint, 0, jobsdata.MaxForecastPoints)
+	for lo := 0; lo < cut; {
+		hi := lo
+		for hi < cut && day[hi] == day[lo] {
+			hi++
+		}
+		out = append(out, points[lo+(hi-lo)/2])
+		lo = hi
+	}
+	return append(out, points[cut:]...), true
 }
 
 // Summaries lists the daily summaries of the days from to to (UTC days, both included).

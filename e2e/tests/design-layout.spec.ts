@@ -205,6 +205,7 @@ const SCREENS: {
   { name: 'caches', path: '/setup/images?tab=caches', ready: 'Setup' },
   { name: 'downloads', path: '/setup/images?tab=downloads', ready: 'Setup' },
   { name: 'settings access', path: '/settings/access', ready: 'Settings' },
+  { name: 'link this tray', path: '/tray/link?ticket=t1', ready: 'Link this tray' },
   {
     name: 'settings repositories',
     path: '/settings/repositories',
@@ -337,7 +338,17 @@ for (const screen of SCREENS) {
     await page.waitForLoadState('networkidle');
     if (screen.policy)
       await expect(page.getByRole('heading', { name: 'Policy' })).toBeVisible();
-    await expectDomLayout(page, screen.name, { spaceVar: '--ds-space-' });
+    // After each width change the page gets two frames to lay out again, as a person sees it after a resize.
+    await expectDomLayout(page, screen.name, {
+      spaceVar: '--ds-space-',
+      ready: () =>
+        page.evaluate(
+          () =>
+            new Promise<void>((r) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => r())),
+            ),
+        ),
+    });
   });
 }
 

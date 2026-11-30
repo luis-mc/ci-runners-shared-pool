@@ -11,12 +11,30 @@ export function startsAbout(eta: Eta | undefined, readAt: number): string {
   return `Starts about ${hh}:${mm}`;
 }
 
-/** A waiting job that will not start by itself, or is at risk, is marked "Needs you". */
+/** A waiting job that will not start by itself, or is at risk, is marked "Needs you". The same jobs are the ones "No runner fits". */
 export function needsYou(j: Pick<Job, 'state' | 'wait_reason'>): boolean {
   return (
     j.state === 'queued' &&
     (j.wait_reason === 'no_runner_with_labels' || j.wait_reason === 'machine_drained')
   );
+}
+
+/** The one count of "No runner fits": every screen that shows it counts these jobs (the Overview tile, the Pool tile, Queue Analysis). */
+export function noRunnerFitsCount(queued: readonly Pick<Job, 'wait_reason'>[]): number {
+  return queued.filter(
+    (j) =>
+      j.wait_reason === 'no_runner_with_labels' || j.wait_reason === 'machine_drained',
+  ).length;
+}
+
+/** GitHub matches runner labels without regard to case, so "Linux" and "linux" are one label. */
+export const labelKey = (label: string): string => label.toLowerCase();
+
+/** The labels once each without regard to case; the spelling seen first is kept. */
+export function mergeLabels(labels: readonly string[]): string[] {
+  const seen = new Map<string, string>();
+  for (const l of labels) if (!seen.has(labelKey(l))) seen.set(labelKey(l), l);
+  return [...seen.values()];
 }
 
 /** What the owner does about a job that needs them, in one sentence. */
@@ -43,7 +61,7 @@ export function poolCounts(
     running: o.running.length - starting,
     starting,
     queued: o.queued_count,
-    noRunner: queued.filter((j) => j.wait_reason === 'no_runner_with_labels').length,
+    noRunner: noRunnerFitsCount(queued),
   };
 }
 

@@ -8,15 +8,24 @@ export type Loaded<T> =
   | { state: 'ready'; data: T; loadedAt: number }
   | { state: 'failed'; error: ApiError | Error; data?: T; loadedAt?: number };
 
+/** A refresh waits this long for more events of the same burst before it asks (CRSP440). */
+export const REFRESH_WAIT_MS = 150;
+/** One hook starts at most one request in this time because of refreshes (CRSP440). */
+export const REFRESH_GAP_MS = 500;
+
 /**
- * `deps` name the data: when one changes, the old answer is dropped and a new request starts. `refreshOn` say the same
- * data may have changed (a live event, a poll tick): a request already in flight is left to finish and one more runs
- * after it, however many refreshes came meanwhile, so a burst of events costs at most two requests (CRSP290, F6).
+ * `deps` name the data: when one changes, the old request is aborted, the old answer is dropped and a new request
+ * starts at once. `refreshOn` say the same data may have changed (a live event, a poll tick): a burst of them is one
+ * request (CRSP290, CRSP440). A refresh while a request is in flight marks the data stale and one more request runs
+ * when it ends; a refresh with nothing in flight waits `REFRESH_WAIT_MS` for the rest of the burst. Either way a
+ * hook starts at most one refresh request per `REFRESH_GAP_MS` (`options.gapMs` changes it for data that does not need every event). `load` gets an `AbortSignal` that fires when the
+ * request is superseded or the screen goes away; pass it on to the fetch.
  */
 export function useLoad<T>(
-  load: () => Promise<T>,
+  load: (signal: AbortSignal) => Promise<T>,
   deps: readonly unknown[],
   refreshOn: readonly unknown[] = [],
+  options: { gapMs?: number } = {},
 ): { result: Loaded<T>; reload: () => void } {
   const [result, setResult] = useState<Loaded<T>>({ state: 'loading' });
   const [tick, setTick] = useState(0);
@@ -25,7 +34,20 @@ export function useLoad<T>(
   loadRef.current = load;
   const inFlight = useRef(false);
   const dirty = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const startedAt = useRef(Number.NEGATIVE_INFINITY);
   const seen = useRef<readonly unknown[]>(refreshOn);
+  const schedule = () => {
+    if (timer.current !== undefined) return;
+    const wait = Math.max(
+      REFRESH_WAIT_MS,
+      startedAt.current + (options.gapMs ?? REFRESH_GAP_MS) - Date.now(),
+    );
+    timer.current = setTimeout(() => {
+      timer.current = undefined;
+      setTick((t) => t + 1);
+    }, wait);
+  };
   useEffect(() => {
     const same =
       seen.current.length === refreshOn.length &&
@@ -33,22 +55,28 @@ export function useLoad<T>(
     seen.current = refreshOn;
     if (same) return;
     if (inFlight.current) dirty.current = true;
-    else setTick((t) => t + 1);
+    else schedule();
   }, [...refreshOn]);
   useEffect(() => {
     let live = true;
+    const abort = new AbortController();
     inFlight.current = true;
     dirty.current = false;
+    startedAt.current = Date.now();
+    if (timer.current !== undefined) {
+      clearTimeout(timer.current);
+      timer.current = undefined;
+    }
     const done = () => {
       if (!live) return;
       inFlight.current = false;
       if (dirty.current) {
         dirty.current = false;
-        setTick((t) => t + 1);
+        schedule();
       }
     };
     loadRef
-      .current()
+      .current(abort.signal)
       .then((data) => {
         if (!live) return;
         last.current = { data, loadedAt: Date.now() };
@@ -64,8 +92,15 @@ export function useLoad<T>(
     return () => {
       live = false;
       inFlight.current = false;
+      abort.abort();
     };
   }, [...deps, tick]);
+  useEffect(
+    () => () => {
+      if (timer.current !== undefined) clearTimeout(timer.current);
+    },
+    [],
+  );
   const reload = useCallback(() => setTick((t) => t + 1), []);
   return { result, reload };
 }

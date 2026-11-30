@@ -42,7 +42,9 @@ type MemHub struct {
 
 	mu       sync.Mutex
 	last     uint64
-	ring     []Event
+	ring     []Event // circular buffer, fixed capacity ReplayEvents
+	head     int     // index of the oldest event
+	count    int     // events held
 	subs     map[*sub]struct{}
 	loadSeen map[string]time.Time
 	stopped  bool
@@ -111,7 +113,7 @@ func (h *MemHub) Publish(t Type, data []byte) {
 	}
 	h.last++
 	ev := Event{ID: h.last, Type: t, At: now.UTC(), Data: append([]byte(nil), data...)}
-	h.ring = append(h.ring, ev)
+	h.push(ev)
 	h.prune(now)
 	for s := range h.subs {
 		select {
@@ -131,17 +133,35 @@ func machineKey(data []byte) string {
 	return v.MachineID
 }
 
+// at returns the i-th oldest event of the ring. Caller holds mu.
+func (h *MemHub) at(i int) *Event {
+	return &h.ring[(h.head+i)%len(h.ring)]
+}
+
+// push adds an event, overwriting the oldest one when the ring is full. The
+// buffer is allocated once, so a publish allocates nothing for the ring.
+func (h *MemHub) push(ev Event) {
+	if h.ring == nil {
+		h.ring = make([]Event, h.opt.ReplayEvents)
+	}
+	if h.count == len(h.ring) {
+		*h.at(0) = Event{} // release the payload of the overwritten event
+		h.head = (h.head + 1) % len(h.ring)
+		h.count--
+	}
+	*h.at(h.count) = ev
+	h.count++
+}
+
 // prune drops ring entries past the count or age limits. Caller holds mu.
 func (h *MemHub) prune(now time.Time) {
-	cut := 0
-	if n := len(h.ring) - h.opt.ReplayEvents; n > 0 {
-		cut = n
+	for h.count > 0 && now.Sub(h.at(0).At) > h.opt.ReplayAge {
+		*h.at(0) = Event{}
+		h.head = (h.head + 1) % len(h.ring)
+		h.count--
 	}
-	for cut < len(h.ring) && now.Sub(h.ring[cut].At) > h.opt.ReplayAge {
-		cut++
-	}
-	if cut > 0 {
-		h.ring = append([]Event(nil), h.ring[cut:]...)
+	if h.count == 0 {
+		h.head = 0
 	}
 }
 
@@ -194,7 +214,7 @@ func (h *MemHub) Subscribe(ctx context.Context, lastEventID uint64) (Subscriptio
 	case lastEventID == 0:
 	case lastEventID == h.last:
 		needSnapshot = false
-	case lastEventID < h.last && len(h.ring) > 0 && h.ring[0].ID <= lastEventID+1:
+	case lastEventID < h.last && h.count > 0 && h.at(0).ID <= lastEventID+1:
 		needSnapshot = false
 	default:
 		gap = true // events missed are gone, or the id is from before a restart
@@ -227,8 +247,8 @@ func (h *MemHub) Subscribe(ctx context.Context, lastEventID uint64) (Subscriptio
 	if needSnapshot {
 		initial = append(initial, snap)
 	}
-	for _, e := range h.ring {
-		if e.ID > from {
+	for i := 0; i < h.count; i++ {
+		if e := *h.at(i); e.ID > from {
 			initial = append(initial, e)
 		}
 	}

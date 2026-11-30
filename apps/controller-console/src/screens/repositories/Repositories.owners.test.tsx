@@ -1,6 +1,7 @@
 // LOOK5 (LOOK D15, D16), CRSP340: the cards sit in three groups and only repositories of an active type are listed.
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { withInsights } from '../../testing/jobsData';
 import { renderApp, repository, signedIn, type MockApi } from '../../testing/mock';
 
 afterEach(cleanup);
@@ -26,7 +27,7 @@ const items = [
 ];
 
 function app(enabled = false): MockApi {
-  return signedIn()
+  return withInsights(signedIn())
     .on('GET', '/api/v1/settings/public-repositories', { enabled, public_on_pool: 0 })
     .on('GET', '/api/v1/github/repositories', { items, stale: { stale: false } });
 }

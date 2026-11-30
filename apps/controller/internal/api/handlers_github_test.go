@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -26,6 +27,8 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github/fake"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/profiles"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/webhookhealth"
@@ -140,7 +143,8 @@ func newHarnessWith(t *testing.T, wrap func(*secrets.Memory) secrets.Store, twea
 	opts.GitHub = &GitHubArea{Auth: asvc, Repos: rsvc, Webhook: h.hook, WebBase: f.URL, Health: h.health,
 		Logger: slog.New(slog.NewTextHandler(h.logs, nil))}
 	Register(mux, opts)
-	h.srv = httptest.NewServer(Recover(slog.New(slog.NewTextHandler(io.Discard, nil)), mux))
+	quiet := slog.New(slog.NewTextHandler(io.Discard, nil))
+	h.srv = httptest.NewServer(Recover(quiet, OwnHosts(opts.Own, quiet, mux)))
 	t.Cleanup(h.srv.Close)
 	h.client = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	return h
@@ -957,4 +961,105 @@ func TestAppCreatedFailureLinksHalfMadeApp(t *testing.T) { // R5.3
 	if loc.Query().Get("error") != "unavailable" || loc.Query().Get("app_url") != "https://github.com/apps/crsp-dev-fake" {
 		t.Fatalf("error and app_url: %s", loc.RawQuery)
 	}
+}
+
+// CRSP457 (registry R5.77, R5.78): the owner picks the image profile of a
+// repository and sees the layers it adds; a profile the repository cannot use
+// is refused and changes nothing.
+func TestRepositoryImageProfileGetSetAndRefuse(t *testing.T) {
+	ctx := context.Background()
+	mem := &memProfiles{p: map[string]profiles.Profile{}, chosen: map[string]string{}}
+	if err := profiles.Seed(ctx, mem); err != nil {
+		t.Fatal(err)
+	}
+	if err := mem.Put(ctx, profiles.Profile{ID: "theirs", Kind: registry.KindCustom, Repository: "other/repo", Title: "Theirs", BaseName: "ubuntu:24.04"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := mem.Put(ctx, profiles.Profile{ID: "api-db", Kind: registry.KindStandard, Title: "Api with data", BaseName: "ubuntu:24.04",
+		Services: []profiles.Service{{Name: "redis"}, {Name: "q", Image: "rabbitmq:3", Port: 5672, HostEnv: "Q_HOST"}}}); err != nil {
+		t.Fatal(err)
+	}
+	h := newHarnessWith(t, nil, func(_ *repos.Config, o *Options) { o.Profiles = mem })
+	owner, csrf := h.setup(1, "alice")
+	hdr := map[string]string{"X-CSRF-Token": csrf}
+	h.fake.AddInstall(10, "alice", "User", 1)
+	h.fake.AddRepo(100, 10, "alice", "comics-organizer", true)
+	_, _ = h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
+
+	// CRSP456 (runners R5.183): the profile shows its services, name and image.
+	res, b := h.do("GET", "/api/v1/image-profiles", nil, owner, nil)
+	if res.StatusCode != 200 || !strings.Contains(string(b), `"services":[{"image":"redis:7","name":"redis"},{"image":"rabbitmq:3","name":"q"}]`) ||
+		!strings.Contains(string(b), `"id":"base"`) || !strings.Contains(string(b), `"services":[]`) {
+		t.Fatalf("services of the profiles: %d %s", res.StatusCode, b)
+	}
+
+	res, b = h.do("GET", "/api/v1/repositories/100/image-profile", nil, owner, nil)
+	if res.StatusCode != 200 || !strings.Contains(string(b), `"chosen":""`) || !strings.Contains(string(b), `"id":"base"`) {
+		t.Fatalf("no choice gives the base profile: %d %s", res.StatusCode, b)
+	}
+	res, b = h.do("PUT", "/api/v1/repositories/100/image-profile", map[string]any{"profile_id": "rust-cross"}, owner, hdr)
+	if res.StatusCode != 200 || !strings.Contains(string(b), `"chosen":"rust-cross"`) || !strings.Contains(string(b), `"id":"llvm"`) {
+		t.Fatalf("pick rust-cross: %d %s", res.StatusCode, b)
+	}
+	if id, _ := mem.RepositoryProfile(ctx, "alice/comics-organizer"); id != "rust-cross" {
+		t.Fatalf("stored choice %q", id)
+	}
+	for _, bad := range []string{"nope", "theirs"} {
+		if res, b = h.do("PUT", "/api/v1/repositories/100/image-profile", map[string]any{"profile_id": bad}, owner, hdr); res.StatusCode != 400 && res.StatusCode != 422 {
+			t.Fatalf("%s is refused: %d %s", bad, res.StatusCode, b)
+		}
+	}
+	if id, _ := mem.RepositoryProfile(ctx, "alice/comics-organizer"); id != "rust-cross" {
+		t.Fatalf("a refused pick changed the choice to %q", id)
+	}
+	if res, b = h.do("PUT", "/api/v1/repositories/100/image-profile", map[string]any{"profile_id": ""}, owner, hdr); res.StatusCode != 200 || !strings.Contains(string(b), `"chosen":""`) {
+		t.Fatalf("empty removes the choice: %d %s", res.StatusCode, b)
+	}
+	res, b = h.do("GET", "/api/v1/image-profiles", nil, owner, nil)
+	if res.StatusCode != 200 || !strings.Contains(string(b), `"id":"rust-cross"`) {
+		t.Fatalf("list: %d %s", res.StatusCode, b)
+	}
+}
+
+// memProfiles is profiles.Store in memory, for the API tests.
+type memProfiles struct {
+	p      map[string]profiles.Profile
+	chosen map[string]string
+}
+
+func (m *memProfiles) Get(_ context.Context, id string) (profiles.Profile, error) {
+	if p, ok := m.p[id]; ok {
+		return p, nil
+	}
+	return profiles.Profile{}, profiles.ErrNotFound
+}
+func (m *memProfiles) List(context.Context) ([]profiles.Profile, error) {
+	out := make([]profiles.Profile, 0, len(m.p))
+	for _, p := range m.p {
+		out = append(out, p)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out, nil
+}
+func (m *memProfiles) Put(_ context.Context, p profiles.Profile) error { m.p[p.ID] = p; return nil }
+func (m *memProfiles) SeedIfAbsent(_ context.Context, p profiles.Profile) error {
+	if _, ok := m.p[p.ID]; !ok {
+		m.p[p.ID] = p
+	}
+	return nil
+}
+func (m *memProfiles) Delete(_ context.Context, id string) error { delete(m.p, id); return nil }
+func (m *memProfiles) SetRepositoryProfile(_ context.Context, repo, id string) error {
+	m.chosen[repo] = id
+	return nil
+}
+func (m *memProfiles) RepositoryProfile(_ context.Context, repo string) (string, error) {
+	return m.chosen[repo], nil
+}
+func (m *memProfiles) ClearRepositoryProfile(_ context.Context, repo string) error {
+	delete(m.chosen, repo)
+	return nil
+}
+func (m *memProfiles) RepositoryProfiles(context.Context) (map[string]string, error) {
+	return m.chosen, nil
 }
