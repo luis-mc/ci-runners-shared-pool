@@ -70,3 +70,7 @@ export * from './components/DetailPane';
 export * from './components/StepBoard.model';
 export * from './components/StepBoard';
 export * from './components/PoolTree';
+/* CRSP472 */
+export * from './components/NeedsYou';
+export * from './components/CommandEcho';
+export * from './components/SlotRow';

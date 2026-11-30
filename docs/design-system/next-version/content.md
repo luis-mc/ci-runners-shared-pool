@@ -2426,3 +2426,18 @@ The default words of the parts in components.md 97, 98, 99 and 104. A page may p
 | Live mark | live; paused · {n} held; as of {time} |
 | Pause control | Pause, Resume |
 | Detail pane | Close |
+## Parts words (CRSP472)
+
+The words of the parts built in components.md 2, 41, 100 and 102. A page may pass its own through `words`; these are the default.
+
+| Place | Word |
+|---|---|
+| Needs-you list, title | Needs you |
+| Needs-you strip, link to the whole list | Open all |
+| Needs-you list, rows hidden by the limit | Show {n} more |
+| Needs-you list, tone words | Problem, Needs you, Note |
+| Command echo, press | Copy |
+| Rail menu, key hint | 1-9 Go to an area |
+| Rail menu, phone button | Menu: {area}; Close the menu |
+| Status line, name of the landmark | Status |
+| Key hints, name of the list | Keys |

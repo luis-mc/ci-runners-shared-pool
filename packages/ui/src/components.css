@@ -5485,6 +5485,82 @@ a.ds-stat:focus-visible {
 /* CRSP471: Live mark (99), Step board (97), Pool tree (98) and Detail pane (104). Colours come from --ds-* tokens
    only and every size from the type scale (--ds-size-*), so the Text size choice moves the parts (UX-111). */
 .ds-live {
+/* CRSP472: Needs-you list (100), Status line (101), Command echo (102), Slot row (103), inline and legend key hints
+   (41) and the rail menu (2, placement rail). Tokens only; the top menu and the key-hint bar above are untouched. */
+.ds-needsyou {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin-block: 0;
+}
+.ds-needsyou__title {
+  margin-block: 0;
+  font-size: var(--ds-size-3);
+}
+.ds-needsyou__count {
+  color: var(--ds-color-text-muted);
+}
+.ds-needsyou__list {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin-block: 0;
+  padding-inline: 0;
+  list-style: none;
+}
+.ds-needsyou__row {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  min-block-size: var(--ds-target-min);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.ds-needsyou__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ds-needsyou [data-tone='problem'] .ds-needsyou__status,
+.ds-needsyou[data-tone='problem'] .ds-needsyou__lead {
+  color: var(--ds-color-problem);
+}
+.ds-needsyou [data-tone='needs-you'] .ds-needsyou__status,
+.ds-needsyou[data-tone='needs-you'] .ds-needsyou__lead {
+  color: var(--ds-color-needs-you);
+}
+.ds-needsyou [data-tone='note'] .ds-needsyou__status,
+.ds-needsyou[data-tone='note'] .ds-needsyou__lead {
+  color: var(--ds-color-note);
+}
+.ds-needsyou__word {
+  font-weight: var(--ds-weight-bold);
+}
+.ds-needsyou__text {
+  color: var(--ds-color-text);
+}
+.ds-needsyou--strip {
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  border-block: var(--ds-border-thin) solid var(--ds-color-border);
+  padding-block: var(--ds-space-2);
+}
+.ds-needsyou--count {
+  display: inline-flex;
+  gap: var(--ds-space-1);
+  color: var(--ds-color-needs-you);
+}
+.ds-needsyou--empty {
+  color: var(--ds-color-text-muted);
+}
+@media (max-width: 599px) {
+  .ds-needsyou__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-needsyou--strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ds-cmdecho {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -5517,6 +5593,40 @@ a.ds-stat:focus-visible {
 }
 .ds-stepboard__head,
 .ds-pooltree__head {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+.ds-cmdecho__line {
+  min-inline-size: 0;
+  color: var(--ds-color-text-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-2);
+  overflow-wrap: anywhere;
+}
+
+.ds-slotrow {
+  font-family: var(--ds-font-mono);
+  overflow-wrap: anywhere;
+}
+.ds-slotrow__glyphs [data-slot='busy'] {
+  color: var(--ds-color-primary);
+}
+.ds-slotrow__glyphs [data-slot='free'] {
+  color: var(--ds-color-text-muted);
+}
+.ds-slotrow__glyphs [data-slot='not-ready'] {
+  color: var(--ds-color-needs-you);
+}
+
+.ds-statusline {
+  padding-block: var(--ds-space-2);
+  color: var(--ds-color-text-muted);
+  background: var(--ds-color-page);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-2);
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.ds-statusline__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -5916,5 +6026,164 @@ a.ds-stat:focus-visible {
   .ds-stepboard__card,
   .ds-detail {
     border-color: CanvasText;
+}
+.ds-statusline__slot {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ds-statusline__slot[data-slot='cli'] {
+  margin-inline-start: auto;
+}
+.ds-keyhints-inline,
+.ds-keyhints-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-4);
+  margin-block: 0;
+  padding-inline: 0;
+  list-style: none;
+}
+.ds-keyhints-legend {
+  gap: var(--ds-space-2) var(--ds-space-5);
+}
+@media (pointer: coarse), (hover: none) {
+  .ds-keyhints-inline,
+  .ds-keyhints-legend {
+    display: none;
+  }
+}
+
+/* The rail menu. Wide (1024 px and up): a column at the left. Tablet (768 to 1023 px): one row of tabs. Phone (under
+   768 px): one Menu button that opens the list. The open area is bold primary with the bar, as the top menu marks it. */
+.ds-frame__body {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+}
+.ds-frame__page {
+  min-inline-size: 0;
+}
+.ds-topmenu--rail {
+  display: grid;
+  align-content: start;
+  inline-size: 14.5rem;
+  padding-inline-start: var(--ds-page-gutter);
+}
+.ds-topmenu--rail .ds-topmenu__toggle {
+  display: none;
+}
+.ds-topmenu--rail .ds-topmenu__rail {
+  display: grid;
+  gap: 0;
+  padding-inline: 0;
+}
+.ds-topmenu--rail .ds-topmenu__link {
+  justify-content: flex-start;
+  gap: var(--ds-space-2);
+  inline-size: 100%;
+  box-sizing: border-box;
+  border-block-end-color: transparent;
+  border-inline-start: var(--ds-border-thick) solid transparent;
+  padding-inline-start: var(--ds-space-2);
+}
+.ds-topmenu--rail .ds-topmenu__link[aria-current='page'] {
+  border-block-end-color: transparent;
+  border-inline-start-color: var(--ds-color-primary);
+}
+.ds-topmenu__num {
+  color: var(--ds-color-text-muted);
+  font-family: var(--ds-font-mono);
+}
+.ds-topmenu__glyph {
+  font-family: var(--ds-font-mono);
+}
+.ds-topmenu__pages {
+  display: grid;
+  margin-block: 0;
+  padding-inline: var(--ds-space-5) 0;
+  list-style: none;
+}
+.ds-topmenu__sublink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--ds-target-min);
+  color: var(--ds-color-text-muted);
+  text-decoration: none;
+}
+.ds-topmenu__sublink:visited {
+  color: var(--ds-color-text-muted);
+}
+.ds-topmenu__sublink:hover {
+  color: var(--ds-color-primary);
+}
+.ds-topmenu__sublink:focus-visible {
+  color: var(--ds-color-text);
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-medium);
+}
+.ds-topmenu__sublink[aria-current='page'] {
+  font-weight: var(--ds-weight-bold);
+  color: var(--ds-color-primary);
+}
+.ds-topmenu__sublink[aria-current='page']:visited,
+.ds-topmenu__sublink[aria-current='page']:hover,
+.ds-topmenu__sublink[aria-current='page']:focus-visible {
+  color: var(--ds-color-primary);
+}
+@media (max-width: 1023px) {
+  .ds-frame__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-topmenu--rail {
+    inline-size: auto;
+    padding-inline: 0;
+  }
+  .ds-topmenu--rail .ds-topmenu__rail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ds-space-5);
+    padding-inline: var(--ds-page-gutter);
+  }
+  .ds-topmenu--rail .ds-topmenu__link {
+    inline-size: auto;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+    border-block-end: var(--ds-border-thick) solid transparent;
+  }
+  .ds-topmenu--rail .ds-topmenu__link[aria-current='page'] {
+    border-block-end-color: var(--ds-color-primary);
+  }
+  /* On a tablet the sub-pages are a second row of tabs under the areas. */
+  .ds-topmenu--rail [data-current] {
+    display: contents;
+  }
+  .ds-topmenu--rail .ds-topmenu__pages {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: 0 var(--ds-space-5);
+    padding-inline: 0;
+  }
+}
+@media (max-width: 767px) {
+  .ds-topmenu--rail .ds-topmenu__toggle {
+    display: block;
+  }
+  .ds-topmenu--rail:not([data-open]) .ds-topmenu__rail {
+    display: none;
+  }
+  .ds-topmenu--rail .ds-topmenu__rail {
+    display: grid;
+    gap: 0;
+  }
+  .ds-topmenu--rail .ds-topmenu__link {
+    inline-size: 100%;
+  }
+  .ds-topmenu--rail [data-current] {
+    display: block;
+  }
+  .ds-topmenu--rail .ds-topmenu__pages {
+    display: grid;
+    padding-inline: var(--ds-space-5) 0;
   }
 }
