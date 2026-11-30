@@ -76,3 +76,8 @@ export * from './components/CommandEcho';
 export * from './components/SlotRow';
 /* CRSP474 */
 export * from './components/CommandPalette';
+/* CRSP470: Settings, Look (94, 95, 96, 105) */
+export * from './components/LayoutPicker';
+export * from './components/ThemeSwatch';
+export * from './components/TextSizeChoice';
+export * from './components/LookSettings';
