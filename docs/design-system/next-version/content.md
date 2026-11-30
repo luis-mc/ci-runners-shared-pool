@@ -2461,3 +2461,28 @@ The fixed words of the command palette (component 38). The name of the box and e
 |---|---|
 | command, node | The quiet word after a result: it says what the result is. |
 | Nothing matches. Clear the search to see everything. | Said when nothing matches. |
+## Connect GitHub reuse words (CRSP496)
+
+The words of the Connect GitHub wizard for the App name check and for an App made earlier (github-integration R5.118). The refusals from the controller name what to change on the App's page at GitHub; the page shows them after the failed line.
+
+| Word | Where |
+|---|---|
+| GitHub App names are unique across GitHub. crsp checks the name with GitHub before it sends you there. | Help under the App name field (replaces the old help). |
+| Checking the name with GitHub | Wait line while the name is looked up. |
+| An App named {name} already exists on GitHub. crsp will use {suggestion}. Change it if you like, or choose Use an App I already made. | Note in the Account step when the name is taken and a free name was found. |
+| An App named {name} already exists on GitHub. Choose another name, or choose Use an App I already made. | Note in the Account step when no free name was found. |
+| GitHub App; Make a new App; Use an App I already made | The choice in the Account step. |
+| GitHub never shows an App's key or secrets again. Use the ones you kept, or make new ones on the App's page at GitHub. | Line above the fields of an App made earlier. |
+| App ID; On the App's page at GitHub, under About. | Field and help. |
+| Private key file; The .pem file from the App's page at GitHub, under Private keys. | File field and help. |
+| Or paste the private key | Text box when no file is chosen. |
+| Client secret; On the App's page at GitHub, under Client secrets. | Secret field and help. |
+| Webhook secret; Leave it empty when the App has no webhook. | Secret field (optional) and help. |
+| Write the App ID, a number. / Choose the private key file, or paste the key. / Write the client secret. / Choose the private key file from GitHub. | Field mistakes. |
+| App ID, Private key (the file {name}, pasted), Webhook (on, off) | Review facts. |
+| crsp checks the App with GitHub before it keeps anything. | Review line. |
+| Checking the App | Third step name, and the busy words of the primary. |
+| Check and use the App | Primary on Review. |
+| Checking the App with GitHub. | Line of the work step. |
+| crsp did not use the App. {why} | Failed message; {why} is the controller's answer. |
+| The GitHub App is connected. | Done message for an App made earlier. |
