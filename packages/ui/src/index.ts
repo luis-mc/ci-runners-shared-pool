@@ -63,3 +63,6 @@ export * from './components/Timeline.types';
 export * from './components/Terminal';
 export * from './components/DownloadProgress';
 export * from './components/Marketing';
+
+/* CRSP474 */
+export * from './components/CommandPalette';

@@ -99,6 +99,15 @@ A wizard that changes something ends with three steps (UX-30).
 
 A step that only reads before Review is named by what it reads ("Reading files", "Reading folders"). It changes nothing. It is never called "Checking". The wait for the data of the current step is one line of the same words ("Reading machines"), shown in that step and beside its locked primary; it is not a step in the step row.
 
+## Wizard progress words (CRSP474)
+
+The state words of the progress list of a wizard (component 4). Every other word comes in through props.
+
+| Word | Where |
+|---|---|
+| done, working, waiting, failed | The state word after a progress row, with its glyph (✓, ▍, ○, ✕). |
+| Progress | Name of the progress list. |
+
 ## Wizard state words
 
 Each word is used for one thing in a wizard (UX-30).
@@ -983,6 +992,7 @@ The fixed words of the slot timeline (component 77, LOOK58). Every other word co
 | Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast. | The key hint under the chart (read with the chart). |
 | Slot, Job, State, Start, End or forecast | Table heads under *Show as table*. |
 | now, about {time}, about {time} to {time} | The End or forecast cell of a running job and of a forecast. |
+| {slot}: no jobs, {slot}: {job}, {state} | What a screen reader says for one line of the text form (CRSP474). |
 
 ## Scroller words
 
@@ -2404,3 +2414,12 @@ Layout names and their one line (the Layout picker):
 | Prompt | A shell session: the place is a prompt line, each section the output of a command. |
 
 The layout's own theme takes the layout's name: "Frames (Default)", "Neon (Default)". The words a layout needs beyond these (Pixel's, Sheet's) are added here when that layout is built, never in the layout's code (UX-108).
+
+## Command palette words (CRSP474)
+
+The fixed words of the command palette (component 38). The name of the box and every result come in through props.
+
+| Word | Where |
+|---|---|
+| command, node | The quiet word after a result: it says what the result is. |
+| Nothing matches. Clear the search to see everything. | Said when nothing matches. |
