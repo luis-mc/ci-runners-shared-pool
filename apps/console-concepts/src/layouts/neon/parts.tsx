@@ -1,6 +1,6 @@
 // Neon: the small parts every screen uses. A state is a glyph, a word from the data and a colour role (`data-r`);
-// the colours live in style.css and come only from the --t-* variables. Words come from `ui` and the page data.
-import { useState } from 'react';
+// the colours live in the CSS files and come only from the --t-* variables. Words come from `ui` and the page data.
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type {
@@ -71,25 +71,26 @@ export function machineState(word: string, ui: P['ui']): { role: Role; glyph: st
 export function StateChip({
   role,
   glyph,
-  glow,
+  live,
   children,
 }: {
   role: Role;
   glyph: string;
-  glow?: boolean | undefined;
+  /** The work that runs now: its halo breathes (M3). */
+  live?: boolean | undefined;
   children: ReactNode;
 }) {
   return (
-    <span className="nn-chip" data-r={role}>
-      <span className="nn-glyph" data-glow={glow ? 'true' : undefined} aria-hidden="true">
+    <span className="nn-chip" data-r={role} data-live={live ? 'true' : undefined}>
+      <span className="nn-glyph" aria-hidden="true">
         {glyph}
       </span>
-      {children}
+      <span className="nn-chip__t">{children}</span>
     </span>
   );
 }
 
-/** A job state chip. Only a running job may glow, and `glow` says which ones do (at most three on a screen). */
+/** A job state chip. Only a running job may breathe, and `glow` says which ones do (twelve at most in a list). */
 export function JobChip({
   state,
   word,
@@ -101,7 +102,7 @@ export function JobChip({
 }) {
   const s = JOB_STATE[state];
   return (
-    <StateChip role={s.role} glyph={s.glyph} glow={glow && state === 'running'}>
+    <StateChip role={s.role} glyph={s.glyph} live={glow && state === 'running'}>
       {word}
     </StateChip>
   );
@@ -115,8 +116,29 @@ export function ToneChip({ tone, children }: { tone: Tone; children: ReactNode }
   );
 }
 
-export function Count({ n }: { n: number | string }) {
-  return <span className="nn-count">{n}</span>;
+export function Count({ n, role }: { n: number | string; role?: Role | undefined }) {
+  return (
+    <span className="nn-count" data-r={role}>
+      {n}
+    </span>
+  );
+}
+
+/** A live number: when the value changes it ticks once (M8); on the first draw it is still. */
+export function Tick({ v }: { v: string }) {
+  const prev = useRef(v);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (prev.current !== v) {
+      prev.current = v;
+      setN((x) => x + 1);
+    }
+  }, [v]);
+  return (
+    <span key={n} className={n > 0 ? 'nn-tickn' : undefined}>
+      {v}
+    </span>
+  );
 }
 
 // ---------------------------------------------------------------------------------------------- buttons
@@ -194,45 +216,36 @@ export function Btn({
 
 type Head = Pick<SectionHead, 'title'> & Partial<SectionHead>;
 
+/** The colour of a card: fixed by what the card is about (design/neon.md, 3, card colours). */
+export type CardTone = 'accent' | 'note' | 'ok' | 'info' | 'waiting' | 'problem';
+
 export function Card({
   head,
   id,
   cliLabel,
-  role,
-  span,
+  tone = 'accent',
   controls,
   children,
-  flush,
   className,
   hideHint,
 }: {
   head: Head;
   id: string;
   cliLabel: string;
-  /** A state colour on the left edge and its tint as the fill. */
-  role?: 'waiting' | 'problem';
-  span?: number;
+  tone?: CardTone;
   controls?: ReactNode;
   children: ReactNode;
-  flush?: boolean;
   className?: string;
   hideHint?: boolean;
 }) {
   return (
     <section
       className={`nn-card${className ? ` ${className}` : ''}`}
-      data-state={role}
-      data-span={span}
-      data-flush={flush ? 'true' : undefined}
+      data-a={tone}
       aria-labelledby={id}
     >
       <header className="nn-card__head">
-        <h2 id={id}>
-          <span className="nn-kick" aria-hidden="true">
-            ◆
-          </span>
-          {head.title}
-        </h2>
+        <h2 id={id}>{head.title}</h2>
         {head.count == null ? null : <Count n={head.count} />}
         <span className="nn-card__ctl">
           {controls}
@@ -274,18 +287,25 @@ export function Folded({
   );
 }
 
+/** A lit sign: a tone, a label, a big numeral, a link as an outlined pill. `once` lights the tiles one after another. */
 export function KeyTile({
   tile,
   href,
   role,
-  glow,
-  small,
+  live,
+  index,
+  once,
+  words,
 }: {
   tile: Tile;
   href: P['href'];
   role?: Role | undefined;
-  glow?: boolean | undefined;
-  small?: boolean;
+  /** It counts what runs now: its halo breathes. */
+  live?: boolean | undefined;
+  index?: number | undefined;
+  once?: boolean | undefined;
+  /** The value is words (the repositories page): flat and smaller. */
+  words?: boolean | undefined;
 }) {
   const r = role ?? roleOf(tile.tone);
   const glyph =
@@ -296,37 +316,85 @@ export function KeyTile({
         : tile.id === 'queued'
           ? '◷'
           : glyphOf(tile.tone);
-  const body = (
-    <>
-      <span className="nn-tile__label">
-        <span aria-hidden="true">{glyph}</span> {tile.label}
-      </span>
-      <span className="nn-tile__value" data-glow={glow ? 'true' : undefined}>
-        <strong>{tile.value}</strong>
-        {tile.unit ? <span className="nn-tile__unit"> {tile.unit}</span> : null}
-      </span>
-      {tile.note && !small ? <span className="nn-tile__note">{tile.note}</span> : null}
-    </>
-  );
-  return tile.link && tile.link.screen ? (
-    <Link
+  return (
+    <div
       className="nn-tile"
       data-r={r}
-      data-small={small ? 'true' : undefined}
-      to={href(tile.link.screen)}
+      data-live={live ? 'true' : undefined}
+      data-once={once ? 'true' : undefined}
+      data-words={words ? 'true' : undefined}
+      style={{ '--i': index ?? 0 } as CSSProperties}
     >
-      {body}
-    </Link>
-  ) : (
-    <div className="nn-tile" data-r={r} data-small={small ? 'true' : undefined}>
-      {body}
+      <span className="nn-tile__label">
+        <span className="nn-glyph" aria-hidden="true">
+          {glyph}
+        </span>{' '}
+        {tile.label}
+      </span>
+      <span className="nn-tile__value">
+        <strong>
+          <Tick v={tile.value} />
+        </strong>
+        {tile.unit ? <span className="nn-tile__unit"> {tile.unit}</span> : null}
+      </span>
+      {tile.note ? <span className="nn-tile__note">{tile.note}</span> : null}
+      {tile.link && tile.link.screen ? (
+        <Link className="nn-btn nn-btn--plain nn-tile__link" to={href(tile.link.screen)}>
+          {tile.link.label}
+        </Link>
+      ) : null}
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------------------------- meters
 
-/** A load is a measure: a rounded track and its words. With Graphs set to Dots, a row of eight dots. */
+/** The bar of a segment meter: cut into segments, glowing in its colour, filled from the left once (M6). */
+export function SegBar({
+  percent,
+  label,
+  dotted,
+  thin,
+}: {
+  percent: number;
+  label: string;
+  dotted?: boolean | undefined;
+  thin?: boolean | undefined;
+}) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setOn(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const v = Math.max(0, Math.min(100, percent));
+  if (dotted) {
+    const lit = Math.round((v / 100) * 8);
+    return (
+      <span className="nn-dots" role="img" aria-label={label}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <i key={i} data-on={i < lit ? 'true' : undefined} />
+        ))}
+      </span>
+    );
+  }
+  return (
+    <span
+      className="nn-bar"
+      data-thin={thin ? 'true' : undefined}
+      role="img"
+      aria-label={label}
+    >
+      <span className="nn-bar__seg">
+        <span
+          className="nn-bar__fill"
+          style={{ '--f': on ? v / 100 : 0 } as CSSProperties}
+        />
+      </span>
+    </span>
+  );
+}
+
+/** A load is a measure: a segment bar and its words. With Graphs set to Dots, a row of eight dots. */
 export function Meter({
   meter,
   role,
@@ -334,7 +402,7 @@ export function Meter({
 }: {
   meter: MeterData;
   role: Role;
-  /** The label before the track and the text after it, on one line (the pool size cells). */
+  /** The label before the bar and the text after it, on one line (the pool size cells; a setting, so half light). */
   short?: boolean;
 }) {
   const { graphs } = usePrefs();
@@ -346,24 +414,15 @@ export function Meter({
         <span className="nn-meter__text">{meter.text}</span>
       </span>
     );
-  const lit = Math.round((Math.min(100, p) / 100) * 8);
   return (
     <span className="nn-meter" data-r={role} data-short={short ? 'true' : undefined}>
       <span className="nn-meter__label">{meter.label}</span>
-      {graphs === 'dotted' ? (
-        <span className="nn-dots" role="img" aria-label={`${meter.label} ${meter.text}`}>
-          {Array.from({ length: 8 }, (_, i) => (
-            <i key={i} data-on={i < lit ? 'true' : undefined} />
-          ))}
-        </span>
-      ) : (
-        <span
-          className="nn-track"
-          role="img"
-          aria-label={`${meter.label} ${meter.text}`}
-          style={{ '--v': `${Math.min(100, p)}%` } as CSSProperties}
-        />
-      )}
+      <SegBar
+        percent={p}
+        label={`${meter.label} ${meter.text}`}
+        dotted={graphs === 'dotted'}
+        thin={short}
+      />
       <span className="nn-meter__text">{meter.text}</span>
     </span>
   );
@@ -387,12 +446,12 @@ export function Toggles({
   const [own, setOwn] = useState(chips.find((c) => c.current)?.id ?? chips[0]?.id);
   const cur = value ?? own;
   return (
-    <div role="group" aria-label={label} className="nn-toggles">
+    <div role="group" aria-label={label} className="nn-keys">
       {chips.map((c) => (
         <button
           key={c.id}
           type="button"
-          className="nn-toggle"
+          className="nn-key"
           aria-pressed={cur === c.id}
           title={c.cli ? `${cliLabel}: ${c.cli}` : undefined}
           onClick={() => {
@@ -400,16 +459,15 @@ export function Toggles({
             onPick?.(c.id);
           }}
         >
-          {cur === c.id ? <span aria-hidden="true">✓ </span> : null}
           {c.label}
-          {c.count === null ? null : <span className="nn-toggle__n">{c.count}</span>}
+          {c.count === null ? null : <span className="nn-key__n">{c.count}</span>}
         </button>
       ))}
     </div>
   );
 }
 
-/** A two or three part pill switch. */
+/** A two or three key switch. */
 export function Segment({
   label,
   options,
@@ -422,12 +480,12 @@ export function Segment({
   onPick: (id: string) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="nn-seg">
+    <div role="group" aria-label={label} className="nn-keys">
       {options.map((o) => (
         <button
           key={o.id}
           type="button"
-          className="nn-seg__b"
+          className="nn-key"
           aria-pressed={value === o.id}
           onClick={() => onPick(o.id)}
         >
@@ -477,6 +535,8 @@ export function Rows({
   rows: readonly {
     key: string;
     role?: Role | undefined;
+    /** A row that needs you: its fill takes a tint of the waiting colour. */
+    need?: boolean | undefined;
     cells: readonly ReactNode[];
     /** A line under the cells, across the row (the Why sentence). */
     extra?: ReactNode;
@@ -498,7 +558,12 @@ export function Rows({
         </thead>
         <tbody>
           {rows.flatMap((r) => [
-            <tr key={r.key} data-r={r.role} data-open={r.extra ? 'true' : undefined}>
+            <tr
+              key={r.key}
+              data-r={r.role}
+              data-need={r.need ? 'true' : undefined}
+              data-open={r.extra ? 'true' : undefined}
+            >
               {r.cells.map((cell, j) =>
                 j === 0 ? (
                   <th
@@ -517,7 +582,12 @@ export function Rows({
             </tr>,
             ...(r.extra
               ? [
-                  <tr key={`${r.key}-x`} className="nn-rows__extra" data-r={r.role}>
+                  <tr
+                    key={`${r.key}-x`}
+                    className="nn-rows__extra"
+                    data-r={r.role}
+                    data-need={r.need ? 'true' : undefined}
+                  >
                     <td colSpan={columns.length}>{r.extra}</td>
                   </tr>,
                 ]
