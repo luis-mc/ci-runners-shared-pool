@@ -222,16 +222,23 @@ export function stressData(mock: Mock): Mock {
 export async function openRoute(
   page: Page,
   route: Pick<ConsoleRoute, 'url' | 'signedOut'>,
-  opts: { mode?: Mode; state?: ScreenState; themeName?: string; width?: number } = {},
+  opts: {
+    mode?: Mode;
+    state?: ScreenState;
+    themeName?: string;
+    width?: number;
+    /** CRSP491: the saved look of the user (the preferences record); the default is Terminal at 100 %. */
+    look?: { layout?: string; theme?: string; textSize?: number };
+  } = {},
 ): Promise<Mock> {
   const mode = opts.mode ?? 'dark';
   const state = opts.state ?? 'data';
   const mock = insightsApi(jobsAndDoctor(signedIn()));
   mock.on('GET', '/api/v1/me/preferences', {
-    layout: 'current',
-    theme: 'default',
+    layout: opts.look?.layout ?? 'current',
+    theme: opts.look?.theme ?? 'default',
     mode,
-    textSize: 100,
+    textSize: opts.look?.textSize ?? 100,
     graphs: 'blocks',
   });
   if (state === 'stress') stressData(mock);
