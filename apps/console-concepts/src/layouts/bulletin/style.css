@@ -1834,6 +1834,8 @@
 }
 
 .c05-uxthemes {
+  flex: 1 1 100%;
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
   gap: 8px 14px;
