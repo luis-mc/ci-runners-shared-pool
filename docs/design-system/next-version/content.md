@@ -2351,3 +2351,56 @@ The words of the first-run step that names the pool and of the wizard that renam
 | The pool was not named. {reason} Try again. | Failed before a rename was made. |
 | Reading the pool name | The wait line while the wizard reads the controller. |
 | Pool name, Rename | The facts of the Setup, Summary section. The value of Name is the pool name; Rename holds the button. |
+
+## Layout words (LOOK84, proposed)
+
+> **Proposal (LOOK84), owner decisions D148 to D162 applied (LOOK86).** The words of Settings, Look (UX-109) and of the parts proposed in components.md 94 to 105. Taken from the review app's words (`apps/console-concepts/src/data.ts:2646-2735`, `src/pages.ts:1800-1855` on `LOOK76-console-concepts`, head `0b81634b`; line numbers may have moved); Theme words above keep Graphs, Text size and Mode.
+
+| Place | Word |
+|---|---|
+| Settings tab | Look (owner decision D152; it replaces the tab Themes) |
+| Page title | Look |
+| Page lead | The layout, the colours and the size of the text. Each choice is saved at once. |
+| Layout label | Layout |
+| Layout help | How the console is arranged. The choice is saved at once. |
+| Current mark | Current |
+| Busy while a layout loads | Loading the layout |
+| Theme help | The colours of the console. The choice is saved at once. |
+| A layout's own theme | {layout} (Default) |
+| Swatch sides | Dark, Light |
+| Passing message | Saving the layout. / Saving the theme. |
+| Failure | Could not save the layout. / Could not save the theme. |
+| Needs-you count | Needs you {n} |
+| Needs-you, nothing to do | Nothing needs you. |
+| Live mark | live; paused · {n} held; as of {time} |
+| Pause control | Pause, Resume |
+| Command echo, copy done | Copied |
+| Slot row | {used} of {total} busy; {n} not ready |
+| Detail pane | Close |
+| Text size choices (component 105) | 70%, 80%, 90%, 100%, 110%, 120%, 130% (replaces the six choices of the Theme words when built) |
+| Text size sample line | Sample: {machine} is running 8 jobs, 3 waiting. |
+| Text size help | How big the text is, in percent of the standard size. The choice is saved at once. |
+| A layout's own theme, Radar, Pool Map and Pulse | Radar (Default), Pool Map (Default), Pulse (Default) (D151) |
+
+Layout names and their one line (the Layout picker):
+
+| Layout | One line |
+|---|---|
+| Terminal | The console as it ships today. |
+| Bulletin | A dial-up board: ANSI blocks, a numbered menu, big banner titles. |
+| Mission Control | One status sentence, then a wall of telemetry in simple colours. |
+| Phosphor | An old terminal: one glowing ink, a function-key legend along the bottom. |
+| Radar | The pool as a radar: machines on a ring, waiting jobs falling inward. |
+| Pool Map | The pool as a map of machines and their slots. |
+| Pulse | A live strip of pulses along the top, then the pool. |
+| Frames | Every pane in a titled frame, a Needs-you strip on top and count tiles with coloured edges. |
+| Neon | Deep purple-black with flat fills and a glow on live things only. |
+| Gate Board | The seven gates as columns: each waiting job sits where it is stopped. |
+| Pixel | 8-bit and playful: chunky pixels, game-like badges and bars. |
+| Sheet | A keyboard-first spreadsheet: rows, cells, and a cursor. |
+| Ledger | A thermal receipt roll: a narrow strip of lines, newest at the bottom. |
+| Greenhouse | Machines as planters and runners as plants. |
+| Tree | Two outlines side by side: the work that waits and the pool that runs it. |
+| Prompt | A shell session: the place is a prompt line, each section the output of a command. |
+
+The layout's own theme takes the layout's name: "Frames (Default)", "Neon (Default)". The words a layout needs beyond these (Pixel's, Sheet's) are added here when that layout is built, never in the layout's code (UX-108).

@@ -27,3 +27,4 @@ The changes of this version that the apps still have to build. One line per chan
 - C150: build the runner timeline, cell full-text and the stacked trend chart (components 61 to 63); the stat tile, ranked findings strip and bar list are built (LOOK41).
 - C19: use the shared slot timeline (component 77) for every jobs-over-time chart; the apps pass rows, bars and `nowMs` only (LOOK58).
 - C49: build the Terminal, Download progress and weighted progress bar (components 82, 83, 16) into the shared wizard; every long-running step (install, update, runner add) passes `ProgressEvent` data (UX-88 to UX-90).
+- LOOK84 (proposed, only if approved): build the layout, theme and mode model (UX-102 to UX-111), components 94 to 105, the rail menu and the extensions listed in CHANGES.md, all 16 layouts in one release after the engine (owner decisions D148 to D162, LOOK86); plan in the LOOK84 handover.

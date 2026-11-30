@@ -562,6 +562,56 @@ Light forms:
 
 The outline and gradient look tokens of each palette (`--ds-look-box-1` to `-4`, `-grad-start`, `-grad-mid`, `-grad-end`, `-grad-end-text`) are in `scripts/design/themes.data.ts` (`look`); `scripts/design/themes.test.ts` proves the CSS and the contrast of every pair, light and dark.
 
+## Theme keys and layouts (LOOK84, proposed)
+
+> **Proposal (LOOK84), owner decisions D148 to D162 applied (LOOK86).** Not built. The model is in ux-rules.md "Layout, theme and mode". Review code: `LOOK76-console-concepts`, head `0b81634b`.
+
+**A theme is data.** In the review app a theme is a `ThemeSet {dark, light}` of 20 keys (`apps/console-concepts/src/themes.ts:4-70` on `LOOK76-console-concepts`, head `0b81634b`); the twelve console themes were copied by hand from `packages/ui/src/themes.ts` and `tokens.css` (LOOK78). The console today keeps theme values as generated CSS only (`packages/ui/src/themes.ts:3-6` holds id and name; `scripts/design/gen-themes.ts` writes `tokens.css`). Proposal: the `ThemeSet` data becomes the source in `packages/ui`, the generator writes the CSS from it (so the first paint needs no script), and the swatches of Settings, Look are drawn from the same data. One source, no hand copy.
+
+### Theme keys
+
+The 20 keys a theme gives for dark and for light, and the console token each one fills (the review's bridge `dsCssVars`, `apps/console-concepts/src/themes.ts:694-729`):
+
+| Theme key | Meaning | Fills |
+|---|---|---|
+| `bg-0` | page background | `--ds-color-page` |
+| `bg-1` | surface (pane, card) | `--ds-color-surface` |
+| `bg-2` | raised or selected surface | `--ds-color-selection` |
+| `text` | body text | `--ds-color-text` |
+| `text-2` | muted text | `--ds-color-text-muted` |
+| `text-3` | inactive text | `--ds-color-text-inactive` |
+| `border` | control border, strong line | `--ds-color-border` |
+| `divider` | quiet line | `--ds-color-divider` |
+| `accent` | primary action, link, current place | `--ds-color-primary` |
+| `on-accent` | text on an accent fill | `--ds-color-on-primary` (and, until the theme gives the key below, every `--ds-color-on-<state>`) |
+| `on-ok`, `on-waiting`, `on-problem`, `on-note` | text on a solid state fill (new, D156) | `--ds-color-on-done`, `-on-needs-you`, `-on-problem`, `-on-note` |
+| `ok`, `ok-bg` | done, healthy; its fill | `--ds-color-done`, `-done-bg`, `-done-tint` |
+| `waiting`, `waiting-bg` | waiting, needs you; its fill | `--ds-color-needs-you`, `-needs-you-bg`, `-needs-you-tint`, `--ds-color-warm` |
+| `problem`, `problem-bg` | failed; its fill | `--ds-color-problem`, `-problem-bg`, `-problem-tint` |
+| `note`, `note-bg` | a note; its fill | `--ds-color-note`, `-note-bg`, `-note-tint` |
+| `info` | information, a second accent | `--ds-color-accent` |
+| `focus` | focus ring | `--ds-color-focus` (and `--ds-glow-focus` in dark) |
+
+**Token additions proposed:**
+
+- **Text-on-state keys (owner decision D156).** Four new theme keys, given for dark and for light in every theme, the layout defaults included. The review maps every `--ds-color-on-<state>` to `on-accent` (`themes.ts:694-729`), so a state fill can fail 4.5:1 where the accent passes. A theme may leave a key out only when `on-accent` passes 4.5:1 on that fill; the generator then copies `on-accent`, and the contrast guard checks every pair as drawn (UX-104).
+
+| New theme key | Fills | Text on | The states and parts that need it |
+|---|---|---|---|
+| `on-ok` | `--ds-color-on-done` | the solid `ok` fill | Done and Healthy badges in their filled form (17), the chosen slot of a Done step in the step board (97), a filled Slot row cell when it carries a word (103), the success toast (18) |
+| `on-waiting` | `--ds-color-on-needs-you` | the solid `waiting` fill | Needs you and Waiting badges filled (17), the Needs-you strip and count chip (100), Mission's annunciator, a waiting lane head in the step board (97), the warm tone of a stat tile when filled (58) |
+| `on-problem` | `--ds-color-on-problem` | the solid `problem` fill | Failed badge filled (17), the problem message bar (18), a danger button such as Stop or Remove when drawn filled (7), a failed wizard step (4) |
+| `on-note` | `--ds-color-on-note` | the solid `note` fill | Note and Info badges filled (17), the note message bar (18), the live mark when a layout fills it (99) |
+
+  The tint forms (`--ds-color-on-<state>-tint`) keep the state colour itself as text, as today. The chosen Text size button (105) and the current Layout card (94) use the primary fill with `on-accent`.
+- No new `--ds-color-*` token. A layout derives what it needs (tints, glows, ANSI shades, gradient stops) inside its own CSS from these tokens (UX-103).
+- **Shape belongs to the layout, not the theme.** `--ds-radius-1..3`, `--ds-shadow-*`, `--ds-glow-focus` strength, `--ds-scanline-focus` and the Terminal-only `--ds-look-*` (box colours, gradient) move from the theme blocks into the layout that uses them (the Terminal layout, slug `current`). The review themes carry none of them (`apps/console-concepts/src/themes.ts`) and every layout sets its own shapes.
+- **Attributes on the page root:** `data-layout="<slug>"` (new), `data-theme-id="<theme id>"` (new; replaces the pair `data-theme-name` and `data-pal`, which stays readable for one release), `data-theme` (dark or light, resolved; today absent for system), `data-mode` (new: system, dark or light, the choice), `data-text-size` and `data-graphs` (unchanged).
+- **A layout's default theme** is listed with the id `<slug>-default` and the name "{layout} (Default)" (content.md Layout words). Its values live in the layout's `theme.ts` and pass the same contrast guard. Every layout has its own: Radar, Pool Map and Pulse, which use Terminal Dracula in the review, each get a named default theme of their own that keeps their current look (`radar-default`, `poolmap-default`, `pulse-default`; D151). Terminal's default stays Terminal Dracula, dark (CRSP430), and Terminal is the default layout (D150).
+- **Stored choices (D153 to D155):** one preference record `{layout, theme, mode, graphs, textSize}` per user on the server: `GET` and `PUT /api/v1/me/preferences` (today they carry the mode only, `apps/controller/internal/api/handlers_auth.go:696-720`), stored in the `user_preferences` table (today `github_user_id, theme`, `apps/controller/internal/store/queries/auth.sql:50`), which gains the columns `layout`, `theme_id`, `text_size` and `graphs` by a new migration. The browser mirrors the record in one localStorage key for the first paint; signed out or with no record it falls back to the defaults (Terminal, its default theme, System, 100 %, Blocks). The six `crsp.theme-*` keys and `crsp.text-size` are read once, sent to the server and removed.
+- **Text size steps:** `TEXT_SIZE_STEPS` becomes `[70, 80, 90, 100, 110, 120, 130]` (component 105; today 80 to 130, `packages/ui/src/themes.ts:31`); `--ds-type-scale` times 0.7 is the smallest step.
+- **Fonts:** a layout may name its font family (Pixel and Greenhouse load JetBrains Mono, Pixel adds a bitmap face) through `--ds-font-body` and `--ds-font-mono` under its root class; the review's `--t-mono` is not a theme key.
+
 ## Add a named theme
 
 1. Choose a name, for example `high-contrast`.
