@@ -19,7 +19,7 @@ import {
 import { useEffect, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { machineStatus } from './Overview';
-import { startsAbout } from '../pool/poolWords';
+import { mergeLabels, startsAbout } from '../pool/poolWords';
 
 type Machine = Schemas['Machine'];
 type Job = Schemas['Job'];
@@ -221,7 +221,7 @@ const LABELS_SHOWN = 5;
 
 /** The routing labels that running and waiting jobs ask for, once each, sorted. */
 export function labelsInUse(jobs: readonly Pick<Job, 'labels'>[]): string[] {
-  return [...new Set(jobs.flatMap((j) => j.labels))].sort((a, b) => a.localeCompare(b));
+  return mergeLabels(jobs.flatMap((j) => j.labels)).sort((a, b) => a.localeCompare(b));
 }
 
 /** Routing labels: the first labels in use, as tags, and the way to all of them. */

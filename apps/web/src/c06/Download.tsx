@@ -3,18 +3,17 @@ import { content } from '../content.ts';
 import { pages, type DownloadAsset } from '../site/index.ts';
 import { installersOf, publishedOn } from '../lib/installers.ts';
 import type { ReleaseData } from '../lib/release.ts';
-import { CopyButton, SystemPicker, useOs } from '../kit/parts.tsx';
+import { CopyButton, DEFAULT_OS, SystemPicker } from '../kit/parts.tsx';
 import { NextLinks, Sections } from './parts.tsx';
 
 const osLabel = (os: DownloadAsset['os']) =>
   content.download.systems.find((s) => s.os === os)?.label ?? os;
 const short = (h: string) => (h.length > 16 ? `${h.slice(0, 8)}…${h.slice(-8)}` : h);
 const d = pages.download;
+const OSES: DownloadAsset['os'][] = ['windows', 'macos', 'linux'];
 
 export function Download({ release }: { release: ReleaseData }) {
-  const [os] = useOs();
   const assets = installersOf(release);
-  const mine = assets.filter((a) => a.os === os);
   return (
     <section className="c06-page" aria-labelledby="c06-dl-h">
       <h1 id="c06-dl-h" className="c06-h1">
@@ -32,23 +31,38 @@ export function Download({ release }: { release: ReleaseData }) {
             +
           </span>
           <span>
-            {pages.ui.yourSystem}: {osLabel(os)}
+            {pages.ui.yourSystem}:{' '}
+            {OSES.map((os) => (
+              <span key={os} data-os-only={os} data-off={os !== DEFAULT_OS || undefined}>
+                {osLabel(os)}
+              </span>
+            ))}
           </span>
         </h2>
-        {mine.length > 0 && (
-          <ul className="c06-pick">
-            {mine.map((a) => (
-              <li key={a.file}>
-                <a className="c06-btn c06-btn--primary" href={a.href} download>
-                  {a.file}
-                </a>
-                <span className="c06-fine">
-                  {a.arch} · {a.format} · {a.size}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+        {OSES.map((os) => {
+          const mine = assets.filter((a) => a.os === os);
+          return (
+            mine.length > 0 && (
+              <ul
+                key={os}
+                className="c06-pick"
+                data-os-only={os}
+                data-off={os !== DEFAULT_OS || undefined}
+              >
+                {mine.map((a) => (
+                  <li key={a.file}>
+                    <a className="c06-btn c06-btn--primary" href={a.href} download>
+                      {a.file}
+                    </a>
+                    <span className="c06-fine">
+                      {a.arch} · {a.format} · {a.size}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )
+          );
+        })}
       </section>
 
       <section className="c06-dsec" aria-labelledby="c06-dl-all">
@@ -72,7 +86,11 @@ export function Download({ release }: { release: ReleaseData }) {
             </thead>
             <tbody>
               {assets.map((a) => (
-                <tr key={a.file} data-mine={a.os === os || undefined}>
+                <tr
+                  key={a.file}
+                  data-os={a.os}
+                  data-mine={a.os === DEFAULT_OS || undefined}
+                >
                   <th scope="row">{osLabel(a.os)}</th>
                   <td data-label={pages.ui.cpu}>{a.arch}</td>
                   <td data-label={pages.ui.format}>

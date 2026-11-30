@@ -1,40 +1,11 @@
 // A doc page: sidebar of every page, the article, "On this page" with scroll-spy.
-import { useEffect, useId, useState } from 'react';
+import { useId } from 'react';
 import { content } from '../content.ts';
 import { allDocs, pages, type DocGroup, type DocPage } from '../site/index.ts';
 import { NextLinks, Sections, StatusTag } from './parts.tsx';
 import { SiteLink } from './router.tsx';
 
 const GROUPS: DocGroup[] = ['start', 'guides', 'features', 'reference'];
-
-function useSpy(ids: string[]): string {
-  const [active, setActive] = useState(ids[0] ?? '');
-  const key = ids.join('|');
-  useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      let cur = ids[0] ?? '';
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 140) cur = id;
-      }
-      setActive(cur);
-    };
-    const on = () => {
-      if (!raf) raf = window.requestAnimationFrame(read);
-    };
-    read();
-    window.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
-    return () => {
-      window.removeEventListener('scroll', on);
-      window.removeEventListener('resize', on);
-      if (raf) window.cancelAnimationFrame(raf);
-    };
-  }, [key]);
-  return active;
-}
 
 export function DocSidebar({
   current,
@@ -45,28 +16,22 @@ export function DocSidebar({
   sections?: { id: string; title: string }[];
   active?: string;
 }) {
-  const [open, setOpen] = useState(false);
   const id = useId();
   return (
     <div className="c06-side">
       <button
         type="button"
         className="c06-side__toggle"
-        aria-expanded={open}
+        aria-expanded={false}
         aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
+        data-side-toggle
       >
-        <span aria-hidden="true">{open ? '−' : '+'}</span> {pages.ui.docs}
+        <span aria-hidden="true" data-glyph>
+          +
+        </span>{' '}
+        {pages.ui.docs}
       </button>
-      <nav
-        id={id}
-        className="c06-side__nav"
-        data-open={open || undefined}
-        aria-label={pages.ui.docs}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') setOpen(false);
-        }}
-      >
+      <nav id={id} className="c06-side__nav" aria-label={pages.ui.docs}>
         {GROUPS.map((g) => {
           const list = allDocs.filter((d) => d.group === g);
           if (!list.length) return null;
@@ -109,7 +74,7 @@ export function DocSidebar({
 
 export function DocView({ doc }: { doc: DocPage }) {
   const ids = doc.sections.map((s) => s.id);
-  const active = useSpy(ids);
+  const active = ids[0] ?? '';
   return (
     <div className="c06-doc">
       <DocSidebar current={doc.path} sections={doc.sections} active={active} />

@@ -1,6 +1,6 @@
 // Mocked answers of the insights API (CIX22). The join of CIX21 (the API) deletes this file and points api.ts at
 // the generated client. Every value has the wire shape of packages/contract/openapi.yaml.
-import type { Schemas } from '../../api/api';
+import type { Schemas } from '../api/api';
 
 type S = Schemas;
 
