@@ -663,7 +663,7 @@ func TestAccountSwitchResetsFolderACL(t *testing.T) {
 	}
 	var got []string
 	for i, c := range r.cmd.Calls {
-		if (c.Name == "takeown" || c.Name == "icacls") && !isListRight(c) {
+		if (c.Name == "takeown" || c.Name == "icacls") && !isListRight(c) && !isAccountList(c) {
 			got = append(got, c.String())
 			if i < idx(r, "New-LocalUser") || i > idx(r, "SetAccessRuleProtection") {
 				t.Errorf("%s runs outside account..lock", c.Name)
@@ -743,7 +743,7 @@ func TestSIDReadAfterAccountBeforeICACLS(t *testing.T) {
 	acct, sid := idx(r, "New-LocalUser"), idx(r, "SID.Value")
 	first := -1
 	for i, c := range r.cmd.Calls {
-		if (c.Name == "takeown" || c.Name == "icacls") && !isListRight(c) {
+		if (c.Name == "takeown" || c.Name == "icacls") && !isListRight(c) && !isAccountList(c) {
 			first = i
 			break
 		}
@@ -766,7 +766,7 @@ func TestNoSIDStopsBeforeICACLS(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 	for _, c := range r.cmd.Calls {
-		if (c.Name == "icacls" || c.Name == "takeown") && !isListRight(c) {
+		if (c.Name == "icacls" || c.Name == "takeown") && !isListRight(c) && !isAccountList(c) {
 			t.Errorf("%s ran without a SID", c.Name)
 		}
 	}
@@ -955,4 +955,10 @@ func TestStartScriptsCheckTheServiceStaysUp(t *testing.T) {
 			t.Errorf("%s does not check that the service stays up", name)
 		}
 	}
+}
+
+// isAccountList is an icacls call of the account list right (runners R5.158).
+func isAccountList(c sys.Command) bool {
+	return c.Name == "icacls" && (strings.Contains(c.String(), ":"+accountListRight) ||
+		strings.Contains(c.String(), "/remove:g *") || strings.Contains(c.String(), "/findsid *"))
 }

@@ -261,6 +261,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/tray-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a tray link ticket would link
+         * @description tray R5.9. After a sign-in that started from the tray, the console asks the person to link the tray of a named OS account to their console user. Only the session that signed in with the ticket can read it.
+         */
+        get: operations["getTrayLink"];
+        put?: never;
+        /**
+         * Link the tray of an OS account to the signed-in console user
+         * @description tray R5.9. The binding is written only here, with the session's CSRF token. The ticket is used up.
+         */
+        post: operations["confirmTrayLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/tray-link/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Drop a tray link ticket without linking
+         * @description tray R5.9. The ticket is used up and nothing is linked.
+         */
+        post: operations["cancelTrayLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/tray-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The tray links of the signed-in user (an admin sees all)
+         * @description tray R5.9.
+         */
+        get: operations["listTrayLinks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/tray-links/{linkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a tray link
+         * @description tray R5.9. The user it is linked to, or an admin.
+         */
+        delete: operations["removeTrayLink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -719,6 +803,50 @@ export interface paths {
          * @description runners R5.51. The whole list is replaced. A name has only letters, digits and `+ - .` and does not start with `-`; a bad name refuses the list with its line number and nothing changes. An empty text clears the list.
          */
         put: operations["setRepositoryExtraPackages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/image-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The image profiles and the layers each one adds
+         * @description registry R5.77, runners R5.50 (CRSP457). The standard profiles first, then the custom ones. Each profile names the image layers it adds and the repositories that chose it.
+         */
+        get: operations["listImageProfiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/image-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The image profile of a repository's pool
+         * @description registry R5.77 and R5.78 (CRSP457). `chosen` is the profile the owner picked, or empty when none is picked; `profile` is the one the repository gets, with the layers its image adds.
+         */
+        get: operations["getRepositoryImageProfile"];
+        /**
+         * Pick the image profile of a repository's pool
+         * @description registry R5.77 and R5.78 (CRSP457). `profile_id` empty removes the choice, and the repository gets the profile of its stack, or the base profile. An id that is not a profile the repository can use is refused with 422 and nothing changes. The pool image of the repository is built again with the layers of the new profile.
+         */
+        put: operations["setRepositoryImageProfile"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4577,7 +4705,8 @@ export interface components {
         Health: {
             /** @enum {string} */
             status: "ok";
-            version: string;
+            /** @description The controller version. Present only for a signed-in caller and for a caller on the controller's own computer; the restart check of the updater reads it there. */
+            version?: string;
         };
         EnvVar: {
             name: string;
@@ -5109,6 +5238,7 @@ export interface components {
         /** @enum {string} */
         VariableStatus: "ok" | "missing" | "wrong" | "not_managed";
         /**
+         * @description Once setup is done, a signed-out caller gets `has_app`, `has_owner` and `setup_link_redeemed` only; `app` and `steps` come with a session.
          * @example {
          *       "has_app": false,
          *       "has_owner": false,
@@ -5126,7 +5256,7 @@ export interface components {
             /** @description True when this browser holds a valid setup cookie. */
             setup_link_redeemed: boolean;
             app?: components["schemas"]["GitHubApp"];
-            steps: {
+            steps?: {
                 /** @enum {string} */
                 connect_github: "todo" | "done";
                 /** @enum {string} */
@@ -5290,6 +5420,25 @@ export interface components {
         };
         CliTokenList: {
             items: components["schemas"]["CliToken"][];
+        };
+        TrayLinkPrompt: {
+            /** @description The OS account whose tray asked. */
+            account: string;
+            /** @description The console user it would be linked to. */
+            login: string;
+        };
+        TrayLinkTicket: {
+            ticket: string;
+        };
+        TrayLink: {
+            id: string;
+            account: string;
+            login: string;
+            /** Format: int64 */
+            user_id: number;
+        };
+        TrayLinkList: {
+            items: components["schemas"]["TrayLink"][];
         };
         ConsoleLink: {
             /** @description The one-time console link. Shown once. */
@@ -5826,6 +5975,40 @@ export interface components {
             packages: string[];
             /** @description The names, one per line. */
             text: string;
+        };
+        ImageProfileLayer: {
+            /** @example llvm */
+            id: string;
+            /** @example LLVM cross-compiler */
+            name: string;
+            /** @description One line, completes "Pick it when". */
+            purpose: string;
+        };
+        ImageProfile: {
+            /** @example rust-cross */
+            id: string;
+            /** @example Rust and cross builds */
+            title: string;
+            /** @enum {string} */
+            kind: "standard" | "custom";
+            /** @description The layers the profile adds to the base image; empty on the base profile. */
+            layers: components["schemas"]["ImageProfileLayer"][];
+            /** @description Full names of the repositories that chose the profile. */
+            repositories: string[];
+        };
+        ImageProfileList: {
+            items: components["schemas"]["ImageProfile"][];
+        };
+        RepositoryImageProfile: {
+            /** @description The profile id the owner picked; empty when none is picked. */
+            chosen: string;
+            profile: components["schemas"]["ImageProfile"];
+            /** @description The profiles the repository can pick. */
+            choices: components["schemas"]["ImageProfile"][];
+        };
+        RepositoryImageProfileUpdate: {
+            /** @description A profile id, or empty to remove the choice. */
+            profile_id: string;
         };
         /**
          * @example {
@@ -7306,7 +7489,12 @@ export interface components {
         JobStats: {
             days: components["schemas"]["DayStat"][];
             hours: components["schemas"]["HourStat"][];
+            /** @description One point per finished job that had a forecast, newest last. At most 300: when more jobs had a forecast, the newest points are whole and each older day is one real job of that day, and forecast_sampled is true. */
             forecast_points: components["schemas"]["ForecastPoint"][];
+            /** @description How many finished jobs of the range had a forecast, before the cap. Absent from an older controller. */
+            forecast_total?: number;
+            /** @description True when forecast_points holds fewer points than forecast_total. */
+            forecast_sampled?: boolean;
         };
         /** @description One job type of one repository on one day (OPS34 D2). */
         JobSummary: {
@@ -10052,6 +10240,117 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getTrayLink: {
+        parameters: {
+            query?: {
+                ticket?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The OS account and the console user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrayLinkPrompt"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    confirmTrayLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrayLinkTicket"];
+            };
+        };
+        responses: {
+            /** @description Linked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cancelTrayLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrayLinkTicket"];
+            };
+        };
+        responses: {
+            /** @description Dropped. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listTrayLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The links. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrayLinkList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    removeTrayLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     signOut: {
         parameters: {
             query?: never;
@@ -10738,6 +11037,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExtraPackages"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listImageProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The profiles. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageProfileList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRepositoryImageProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The choice and the profile in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryImageProfile"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    setRepositoryImageProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepositoryImageProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description The saved choice. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryImageProfile"];
                 };
             };
             default: components["responses"]["Error"];

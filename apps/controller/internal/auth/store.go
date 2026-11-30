@@ -51,6 +51,10 @@ type Store interface {
 	UseLinkCode(ctx context.Context, hash string, now time.Time) (LinkCode, error)
 	GetTrayBinding(ctx context.Context, machineID, osUserID string) (TrayBinding, error)
 	UpsertTrayBinding(ctx context.Context, b TrayBinding) error
+	// ListTrayBindings returns every binding, oldest first.
+	ListTrayBindings(ctx context.Context) ([]TrayBinding, error)
+	// DeleteTrayBinding removes one binding; ErrNotFound when there is none.
+	DeleteTrayBinding(ctx context.Context, machineID, osUserID string) error
 
 	GetTheme(ctx context.Context, userID int64) (string, error) // "" when unset
 	SetTheme(ctx context.Context, userID int64, theme string) error

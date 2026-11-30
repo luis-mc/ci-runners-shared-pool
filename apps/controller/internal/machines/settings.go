@@ -50,13 +50,49 @@ func (s *Service) List(ctx context.Context) ([]View, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Two batched reads for all machines, then a map lookup per machine.
+	sets, err := s.o.Repo.ListSettings(ctx)
+	if err != nil {
+		return nil, err
+	}
+	open, err := s.o.Repo.OpenChanges(ctx)
+	if err != nil {
+		return nil, err
+	}
+	newest := map[string]Change{}
+	for _, c := range open {
+		if b, ok := newest[c.MachineID]; !ok || c.StartedAt.After(b.StartedAt) {
+			newest[c.MachineID] = c
+		}
+	}
 	out := make([]View, 0, len(ms))
 	for _, m := range ms {
-		v, err := s.view(ctx, m)
-		if err != nil {
-			return nil, err
+		set, ok := sets[m.ID]
+		if !ok {
+			return nil, ErrNotFound
 		}
-		out = append(out, v)
+		c, hasChange := newest[m.ID]
+		out = append(out, s.buildView(m, set, c, hasChange))
+	}
+	return out, nil
+}
+
+// Names gives the display name of each of the machines with the given ids,
+// from one read. A removed or unknown machine is left out.
+func (s *Service) Names(ctx context.Context, ids []string) (map[string]string, error) {
+	ms, err := s.o.Repo.ListMachines(ctx)
+	if err != nil {
+		return nil, err
+	}
+	want := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		want[id] = true
+	}
+	out := make(map[string]string, len(ids))
+	for _, m := range ms {
+		if want[m.ID] && m.RemovedAt.IsZero() {
+			out[m.ID] = m.Name
+		}
 	}
 	return out, nil
 }
@@ -78,6 +114,15 @@ func (s *Service) view(ctx context.Context, m Machine) (View, error) {
 	if err != nil {
 		return View{}, err
 	}
+	c, hasChange, err := s.o.Repo.OpenChange(ctx, m.ID)
+	if err != nil {
+		return View{}, err
+	}
+	return s.buildView(m, set, c, hasChange), nil
+}
+
+// buildView assembles a machine's View from what the repository holds for it.
+func (s *Service) buildView(m Machine, set Settings, c Change, hasChange bool) View {
 	s.fillPolicy(&m, set)
 	v := View{Machine: m, Settings: set, Policy: capFor(s.Policy(m.ID), set.EffectiveCPUCap()), Engine: s.Engine(m.ID), Compact: s.CompactStatus(m, set)}
 	if m.Online {
@@ -102,12 +147,10 @@ func (s *Service) view(ctx context.Context, m Machine) (View, error) {
 	v.RunningJobs = append([]JobRef(nil), s.running[m.ID]...)
 	v.LoadWarning = s.loadWarningLocked(m.ID)
 	s.mu.Unlock()
-	if c, ok, err := s.o.Repo.OpenChange(ctx, m.ID); err != nil {
-		return View{}, err
-	} else if ok {
+	if hasChange {
 		v.PendingChange = &c
 	}
-	return v, nil
+	return v
 }
 
 // validate checks the ranges of R5.22.

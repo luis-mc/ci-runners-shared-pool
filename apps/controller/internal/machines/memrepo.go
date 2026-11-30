@@ -194,6 +194,20 @@ func (r *MemRepo) GetSettings(_ context.Context, id string) (Settings, error) {
 	return s, nil
 }
 
+// ListSettings implements Repository.
+func (r *MemRepo) ListSettings(_ context.Context) (map[string]Settings, error) {
+	u, err := r.lock()
+	if err != nil {
+		return nil, err
+	}
+	defer u()
+	out := make(map[string]Settings, len(r.settings))
+	for id, s := range r.settings {
+		out[id] = s
+	}
+	return out, nil
+}
+
 // PutSettings implements Repository.
 func (r *MemRepo) PutSettings(_ context.Context, id string, s Settings) error {
 	u, err := r.lockW(false)

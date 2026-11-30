@@ -23,6 +23,13 @@ import (
 type Caller struct {
 	// OSUser is the Windows SID or the Unix uid, as stored in tray bindings.
 	OSUser string
+	// Local says the OS vouches that the caller is the person at this machine: an
+	// interactive logon or an administrator on Windows, any caller the socket's
+	// group admits on Unix. It is the check for the one-time owner setup code.
+	Local bool
+	// ConsoleUser is the login of the console user this caller's tray is linked
+	// to; the service fills it after it has checked the link (tray R5.9).
+	ConsoleUser string
 }
 
 // Backend answers the calls. Errors are sent to the tray as the error text.
@@ -30,7 +37,7 @@ type Backend interface {
 	// Status answers `status`.
 	Status(ctx context.Context) (tray.Response, error)
 	// Check answers `check`: look for a newer stable release now, then like Status.
-	Check(ctx context.Context) (tray.Response, error)
+	Check(ctx context.Context, c Caller) (tray.Response, error)
 	// Install answers `install`: the person said Install now. Drain, then install, then like Status.
 	Install(ctx context.Context, c Caller) (tray.Response, error)
 	// Cancel answers `cancel`: stop an update that downloads or waits for jobs, then like Status.
@@ -126,7 +133,7 @@ func (s *Server) handle(ctx context.Context, conn net.Conn) {
 		r, err := s.Backend.Status(ctx)
 		answer(reply, fail, r, err)
 	case "check":
-		r, err := s.Backend.Check(ctx)
+		r, err := s.Backend.Check(ctx, who)
 		answer(reply, fail, r, err)
 	case "install":
 		r, err := s.Backend.Install(ctx, who)
