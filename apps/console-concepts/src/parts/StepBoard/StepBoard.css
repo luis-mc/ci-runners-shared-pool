@@ -311,9 +311,7 @@
 .sb-card__name {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .sb-tag {
@@ -413,10 +411,8 @@
   border-radius: 2px;
   background: var(--t-bg-1);
   color: var(--t-text);
-  overflow: hidden;
   text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .sb-chip[data-tone='warn'] {
