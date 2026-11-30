@@ -1960,3 +1960,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+.c02 .p-uxcard .p-hint {
+  padding: 0;
+}
