@@ -6,6 +6,7 @@
 import type { ComponentType } from 'react';
 import type { FrameProps } from '../components/Shell';
 import { THEME_CHOICES, TEXT_SIZE_DEFAULT, TEXT_SIZE_STEPS } from '../themes';
+import { ClassicFrame, ClassicPreview, CLASSIC_THEME_ID } from './classic';
 import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
 import { CURRENT_DEFAULT_THEME } from './current/theme';
@@ -65,8 +66,17 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
   Preview,
 };
 
-/** The registered layouts. The other 15 are filled by the layout tasks (CRSP464 phase C), one entry each. */
-export const LAYOUTS: readonly LayoutInfo[] = [TERMINAL_LAYOUT];
+/** Frames (`classic`, CRSP476): the shipped console with the clutter taken out. Its CSS is `layouts/classic/classic.css` under `layout-classic`. */
+export const CLASSIC_LAYOUT: LayoutInfo = {
+  slug: 'classic',
+  rootClass: 'layout-classic',
+  theme: CLASSIC_THEME_ID,
+  Frame: ClassicFrame,
+  Preview: ClassicPreview,
+};
+
+/** The registered layouts. The other layouts are filled by the layout tasks (CRSP464 phase C), one entry each. */
+export const LAYOUTS: readonly LayoutInfo[] = [TERMINAL_LAYOUT, CLASSIC_LAYOUT];
 
 /** The slugs with no entry yet: the layout tasks shrink this list to nothing. */
 export const PENDING_LAYOUT_SLUGS: readonly LayoutSlug[] = LAYOUT_SLUGS.filter(

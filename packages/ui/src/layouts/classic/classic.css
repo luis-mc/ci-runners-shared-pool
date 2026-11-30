@@ -1,0 +1,90 @@
+/*
+ * The Classic layout (slug `classic`, "Frames", CRSP476). The shipped console with the clutter taken out: a black page,
+ * panes with the title set into the border line, the current place underlined in pink, one solid green button at the
+ * bottom right and the key-hint bar along the foot. Shape belongs to the layout, colour to the theme (tokens.md):
+ * corners 0, 1 px lines, no shadow, no gradient. Every rule sits under the page root class `layout-classic`; sizes are
+ * in the type scale (`--ds-size-*`), so the Text size choice moves them (UX-111). Colours: `classic.tokens.css`, from
+ * `themeData.ts`.
+ */
+/* shape (UX-103: no new colour token; a layout derives what it needs from the theme's tokens) */
+:root.layout-classic {
+  --ds-radius-1: 0;
+  --ds-radius-2: 0;
+  --ds-radius-3: 0;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: none;
+  --ds-scanline-focus: none;
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+}
+.layout-classic body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* the frame: the page colour all the way, quiet lines between header, menu and page */
+.layout-classic .ds-header {
+  background: var(--ds-color-page);
+  border-block-end-color: var(--ds-color-divider);
+}
+.layout-classic .ds-header__product {
+  font-weight: var(--ds-weight-bold);
+}
+.layout-classic .ds-topmenu__link {
+  color: var(--ds-color-text-muted);
+}
+.layout-classic .ds-topmenu__link[aria-current='page'],
+.layout-classic .ds-topmenu__link[aria-current='page']:visited,
+.layout-classic .ds-topmenu__link[aria-current='page']:hover,
+.layout-classic .ds-topmenu__link[aria-current='page']:focus-visible {
+  color: var(--ds-color-text);
+  border-block-end-color: var(--ds-color-accent);
+}
+.layout-classic .ds-topmenu__sublink[aria-current='page'],
+.layout-classic .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-classic .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-classic .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  color: var(--ds-color-text);
+}
+
+/* boxed panes: a 1 px border, the title set into the top line */
+.layout-classic .ds-pane {
+  background: var(--ds-color-page);
+  border-color: var(--ds-color-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* the foot: the key-hint bar on the surface, a quiet line above it */
+.layout-classic .ds-keyhints {
+  background: var(--ds-color-surface);
+  border-block-start-color: var(--ds-color-divider);
+}
+.layout-classic .ds-kbd {
+  border-color: var(--ds-color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ds-color-text);
+}
+
+/* focus: a plain 2 px ring, no glow */
+.layout-classic :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* Reduced motion (UX-106): Classic has no motion of its own; the shared parts' transitions go too. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-classic *,
+  .layout-classic *::before,
+  .layout-classic *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
