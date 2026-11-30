@@ -14,7 +14,7 @@ import { useLoad } from '../../api/hooks';
 import { useNow } from '@crsp/ui';
 import { jobStatus, ranSeconds, type Job } from '../jobs/words';
 import { WithOverview } from './OverviewState';
-import { needsYou, placeWords, startsAbout, waitWords } from './poolWords';
+import { labelKey, needsYou, placeWords, startsAbout, waitWords } from './poolWords';
 
 type Runner = Schemas['Runner'];
 
@@ -176,14 +176,17 @@ function RoutingLabels({ jobs }: { jobs: readonly Job[] }) {
 
 /** The labels of the jobs in the pool, the jobs that carry each, and the runners that carry it too. */
 export function labelRows(jobs: readonly Job[], runners: readonly Runner[]): LabelRow[] {
+  // One row for "Linux" and "linux" (GitHub ignores case); the first spelling seen is shown.
   const out = new Map<string, LabelRow>();
   for (const j of jobs)
     for (const label of j.labels) {
-      const row = out.get(label) ?? { label, jobs: [], runners: [] };
-      row.jobs.push(j.job_name);
-      out.set(label, row);
+      const row = out.get(labelKey(label)) ?? { label, jobs: [], runners: [] };
+      if (!row.jobs.includes(j.job_name)) row.jobs.push(j.job_name);
+      out.set(labelKey(label), row);
     }
   for (const row of out.values())
-    row.runners = runners.filter((r) => r.labels.includes(row.label)).map((r) => r.name);
+    row.runners = runners
+      .filter((r) => r.labels.some((l) => labelKey(l) === labelKey(row.label)))
+      .map((r) => r.name);
   return [...out.values()].sort((a, b) => a.label.localeCompare(b.label));
 }

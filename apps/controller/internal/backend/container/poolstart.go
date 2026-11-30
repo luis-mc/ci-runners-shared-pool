@@ -163,6 +163,9 @@ func PlanPool(cfg Config, r backend.RunnerSpec, owner, repo string, kvm KVMFacts
 	if r.Pool.Database != nil {
 		plan.RunnerEnv["CRSP_DB_ENV_FILE"] = jobDir(r.Name) + "/" + DBEnvFileName
 	}
+	if wantsServices(r) {
+		plan.RunnerEnv["CRSP_SERVICES_ENV_FILE"] = jobDir(r.Name) + "/" + ServicesEnvFileName
+	}
 	if cfg.VMImageMirror != "" {
 		plan.RunnerEnv[addresses.EnvVMImageMirror] = cfg.VMImageMirror
 	}

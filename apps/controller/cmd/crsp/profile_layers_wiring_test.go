@@ -8,6 +8,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/profiles"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/store"
@@ -86,5 +87,54 @@ func TestRustCrossProfileAddsLLVM(t *testing.T) {
 	}
 	if len(byID[profiles.BaseProfileID].Layers) != 0 || len(byID["node-web"].Layers) != 0 {
 		t.Fatal("only rust-cross adds a layer")
+	}
+}
+
+// CRSP456 (runners R5.183, owner decision D200): the services of the profile a
+// repository resolves to reach the pool start; a base-profile repository and
+// one that chose nothing get none.
+func TestProfileServicesReachThePoolStart(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.OpenForTests(ctx, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	ps := db.Profiles()
+	if err := profiles.Seed(ctx, ps); err != nil {
+		t.Fatal(err)
+	}
+	with := profiles.Profile{ID: "with-services", Kind: registry.KindStandard, Title: "With services", BaseName: profiles.DefaultBase,
+		Services: []profiles.Service{{Name: "redis"}, {Name: "mysql"}}}
+	if err := ps.Put(ctx, with); err != nil {
+		t.Fatal(err)
+	}
+	if err := ps.SetRepositoryProfile(ctx, "luis-mc/api", "with-services"); err != nil {
+		t.Fatal(err)
+	}
+	if err := ps.SetRepositoryProfile(ctx, "luis-mc/app", profiles.BaseProfileID); err != nil {
+		t.Fatal(err)
+	}
+	pool := profilePoolSettings(&profiles.Resolver{Store: ps}, namesByID{1: "luis-mc/api", 2: "luis-mc/app", 3: "luis-mc/unchosen"})
+
+	got, err := pool(ctx, runners.Scope{Kind: "repository", RepositoryID: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, s := range got.Services {
+		names = append(names, s.Name)
+	}
+	if !reflect.DeepEqual(names, []string{"redis", "mysql"}) {
+		t.Fatalf("services of the repository = %v", names)
+	}
+	for _, id := range []int64{2, 3} {
+		none, err := pool(ctx, runners.Scope{Kind: "repository", RepositoryID: id})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(none.Services) != 0 {
+			t.Fatalf("repository %d services = %v, want none", id, none.Services)
+		}
 	}
 }

@@ -1,5 +1,5 @@
-// The pages of the site as one React tree: the build renders it to HTML (`entry-server.tsx`) and the browser hydrates the
-// same tree (`client.ts`). The frame is the same on every page.
+// The pages of the site as one React tree: the build renders it to HTML (`entry-server.tsx`) and the browser script (`islands.ts`) makes the controls of the
+// finished page work. The frame is the same on every page.
 import type { ReactNode } from 'react';
 import '../kit/kit.css';
 import './style.css';
