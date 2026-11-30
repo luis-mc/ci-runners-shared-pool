@@ -57,7 +57,7 @@ describe('Link this tray', () => {
   });
 
   it('goes only to a path of this console', () => {
-    expect(safeNext('/machines')).toBe('/machines');
+    expect(safeNext('/pool')).toBe('/pool');
     expect(safeNext('//other.example')).toBe('/');
     expect(safeNext('https://other.example')).toBe('/');
     expect(safeNext(null)).toBe('/');
