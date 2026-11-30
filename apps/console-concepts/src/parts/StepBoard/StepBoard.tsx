@@ -25,6 +25,11 @@ type View = 'board' | 'tree' | 'table';
 const VIEWS: readonly View[] = ['board', 'tree', 'table'];
 const STORE = 'parts.stepboard.view';
 
+/** Column widths: a step with nothing in it narrows, so the cards of the others keep their words. */
+const WEIGHT = [0.9, 1.15, 1.35, 1, 1.35, 1];
+const colsOf = (totals: readonly number[]): string =>
+  totals.map((n, i) => `minmax(0, ${n > 0 ? WEIGHT[i]! : 0.4}fr)`).join(' ');
+
 /** Chips drawn in one overview cell before the rest becomes a count. */
 const CHIPS = 4;
 
@@ -254,7 +259,11 @@ export const StepBoard = withLive(function StepBoard({
   };
 
   const board = (
-    <div className="sb-board" data-scope={scope}>
+    <div
+      className="sb-board"
+      data-scope={scope}
+      style={{ '--sb-cols': colsOf(STEP_IDS.map(total)) } as React.CSSProperties}
+    >
       <ol className="sb-heads">
         {STEP_IDS.map((step) => (
           <li key={step} data-step={step} title={s.hints[step]}>

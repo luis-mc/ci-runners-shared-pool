@@ -300,6 +300,7 @@ export function jobViews(
       const machine = nameOf(machineId);
       const reason = jl.reason;
       const long = reason ? graph.gates.reasons[reason].long : null;
+      const short = reason ? graph.gates.reasons[reason].short : null;
       const gate = jl.gate;
       const gateName = gate
         ? (graph.gates.order.find((g) => g.id === gate)?.name ?? null)
@@ -311,12 +312,12 @@ export function jobViews(
         update = s.update.joined;
       } else if (step === 'finding' || step === 'room') {
         tone = gate === 1 ? 'problem' : 'warn';
-        update = s.update.waits(long ?? '', machine, jl.place);
+        update = s.update.waits(short ?? '', machine, jl.place);
       } else if (step === 'starting') {
         tone = 'time';
         update = machine
           ? s.update.starting(machine, slot)
-          : s.update.waits(long ?? '', null, null);
+          : s.update.waits(short ?? '', null, null);
       } else if (step === 'running') {
         tone = 'info';
         update = s.update.running(

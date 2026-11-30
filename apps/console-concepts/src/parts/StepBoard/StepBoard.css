@@ -171,7 +171,6 @@
 /* ---- the board: six fixed columns */
 
 .sb-board {
-  --sb-cols: 0.9fr 1.15fr 1.35fr 1fr 1.35fr 1fr;
   display: grid;
   gap: 0.5rem;
   min-width: 0;
@@ -324,12 +323,14 @@
 }
 
 .sb-card__l2 {
-  display: block;
+  display: -webkit-box;
   min-width: 0;
   overflow: hidden;
   color: var(--t-text-2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
 }
 
 .sb-glyph {
@@ -610,10 +611,6 @@
   .sb-card,
   .sb-chip {
     min-height: 2.75rem;
-  }
-
-  .sb-card__l2 {
-    white-space: normal;
   }
 
   .sb-btn,
