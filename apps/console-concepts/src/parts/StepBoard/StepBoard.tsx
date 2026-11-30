@@ -26,9 +26,9 @@ const VIEWS: readonly View[] = ['board', 'tree', 'table'];
 const STORE = 'parts.stepboard.view';
 
 /** Column widths: a step with nothing in it narrows, so the cards of the others keep their words. */
-const WEIGHT = [0.9, 1.15, 1.35, 1, 1.35, 1];
+const WEIGHT = [0.9, 1.1, 1.6, 1.2, 1.6, 1.3];
 const colsOf = (totals: readonly number[]): string =>
-  totals.map((n, i) => `minmax(0, ${n > 0 ? WEIGHT[i]! : 0.4}fr)`).join(' ');
+  totals.map((n, i) => `minmax(0, ${n > 0 ? WEIGHT[i]! : 0.55}fr)`).join(' ');
 
 /** Chips drawn in one overview cell before the rest becomes a count. */
 const CHIPS = 4;
@@ -281,7 +281,9 @@ export const StepBoard = withLive(function StepBoard({
               ) : (
                 lane.title
               )}{' '}
-              <span className="sb-dim">{s.jobs(lane.jobs.length + lane.finished)}</span>
+              {empty ? null : (
+                <span className="sb-dim">{s.jobs(lane.jobs.length + lane.finished)}</span>
+              )}
             </Lh>
           ) : null;
         return (
