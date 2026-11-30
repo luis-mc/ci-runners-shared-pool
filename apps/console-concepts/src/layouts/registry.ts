@@ -23,6 +23,7 @@ import { theme as phosphorTheme } from './phosphor/theme.ts';
 import { theme as poolmapTheme } from './poolmap/theme.ts';
 import { theme as pulseTheme } from './pulse/theme.ts';
 import { theme as radarTheme } from './radar/theme.ts';
+import { theme as treeTheme } from './tree/theme.ts';
 
 /** Who made a layout: the key of a model name in `ui.review.models`. */
 export type ModelId = 'fable' | 'sonnet';
@@ -211,6 +212,16 @@ const defs: readonly Def[] = [
     rootClass: 'greenhouse',
     carried: false,
     load: () => import('./greenhouse/index.tsx'),
+  },
+  {
+    // Round two c11 at commit d36805e3, kept as it was; it draws all eleven screens itself, `ux` included.
+    slug: 'tree',
+    design: 'sonnet',
+    group: 'kept',
+    theme: treeTheme,
+    rootClass: 'c11',
+    carried: false,
+    load: () => import('./tree/index.tsx'),
   },
 ];
 

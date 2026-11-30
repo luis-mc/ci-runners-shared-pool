@@ -2706,6 +2706,12 @@ const layouts: readonly LayoutDef[] = [
     name: 'Greenhouse',
     description: 'Machines as planters and runners as plants.',
   },
+  {
+    slug: 'tree',
+    name: 'Tree',
+    description:
+      'Two outlines side by side: the work that waits and the pool that runs it.',
+  },
 ];
 
 export const data: DemoData = {
