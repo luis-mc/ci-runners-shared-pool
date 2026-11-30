@@ -1,6 +1,6 @@
 # Classic: design sheet (LOOK78)
 
-Design: Fable 5.2. Code: Sonnet 5.5. The coding agent builds what this sheet says in `src/layouts/classic/`. Where the sheet is silent, pick the plainest option. Every word on screen comes from `src/data.ts` and `src/pages.ts`; this sheet names the field. The sheet invents no word.
+Credits: as the table in `V3-BRIEF.md` ("Who designs and who codes"). The coding agent builds what this sheet says in `src/layouts/classic/`. Where the sheet is silent, pick the plainest option. Every word on screen comes from `src/data.ts` and `src/pages.ts`; this sheet names the field. The sheet invents no word.
 
 ## 1. Name, slug, one line
 
