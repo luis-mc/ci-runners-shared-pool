@@ -583,7 +583,14 @@ function signedInBase(user: unknown): Mock {
         repositories: [],
       },
       choices: [
-        { id: 'base', title: 'Base', kind: 'standard', layers: [], services: [], repositories: [] },
+        {
+          id: 'base',
+          title: 'Base',
+          kind: 'standard',
+          layers: [],
+          services: [],
+          repositories: [],
+        },
         {
           id: 'rust-cross',
           title: 'Rust and cross builds',
