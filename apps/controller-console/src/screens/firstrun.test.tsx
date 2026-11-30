@@ -234,11 +234,13 @@ describe('the machine page (findings 7, 8, 9)', () => {
     expect(box.checked).toBe(true);
   });
 
-  it('keeps Remove in its own section with what it does', async () => {
+  it('keeps Remove from the pool in its own section, and never Remove crsp (CRSP496)', async () => {
     renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/setup/machines/m1');
-    const section = await screen.findByRole('region', { name: 'Remove crsp' });
-    expect(within(section).getByText('Choose what happens to your data.')).toBeTruthy();
-    expect(within(section).getByRole('button', { name: 'Remove crsp' })).toBeTruthy();
+    const section = await screen.findByRole('region', { name: 'Remove from the pool' });
+    expect(
+      within(section).getByRole('button', { name: 'Remove from the pool' }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Remove crsp' })).toBeNull();
   });
 });
 
