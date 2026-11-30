@@ -33,7 +33,11 @@ export interface RouteStripProps {
 export function RouteStrip({ label, chips, idle, clearLabel, onClear }: RouteStripProps) {
   const last = chips.length - 1;
   return (
-    <nav className="gb-strip" aria-label={label} data-on={chips.length > 0 ? 'true' : 'false'}>
+    <nav
+      className="gb-strip"
+      aria-label={label}
+      data-on={chips.length > 0 ? 'true' : 'false'}
+    >
       {chips.length > 0 ? (
         <>
           <ol className="gb-strip__chips">
@@ -107,7 +111,8 @@ export interface RackSlot {
   /** The text of the cell (`▣ machine ■1`), also its name for a screen reader. */
   text: string;
   /** Set when a job holds the slot: the cell is a button. */
-  held?: { id: string; route?: TraceRoute; onChoose?: (() => void) | undefined } | undefined;
+  held?:
+    { id: string; route?: TraceRoute; onChoose?: (() => void) | undefined } | undefined;
 }
 
 export interface RackMachine {
@@ -172,7 +177,12 @@ export function Rack({ title, machines, rest }: RackProps) {
                       <span aria-hidden="true">■</span>
                     </button>
                   ) : (
-                    <span className="gb-cell" title={s.text} role="img" aria-label={s.text}>
+                    <span
+                      className="gb-cell"
+                      title={s.text}
+                      role="img"
+                      aria-label={s.text}
+                    >
                       <span aria-hidden="true">□</span>
                     </span>
                   )}

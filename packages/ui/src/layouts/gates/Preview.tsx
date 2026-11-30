@@ -33,7 +33,14 @@ export function GatesPreview({ mode }: LayoutPreviewProps) {
       <rect x="64" y="24" width="10" height="46" fill="none" stroke={t.divider} />
       <rect x="29.5" y="28" width="7" height="5" fill={t['bg-2']} stroke={t.border} />
       <rect x="41.5" y="36" width="7" height="5" fill={t['bg-2']} stroke={t.accent} />
-      <rect x="53.5" y="30" width="7" height="5" fill={t['waiting-bg']} stroke={t.waiting} />
+      <rect
+        x="53.5"
+        y="30"
+        width="7"
+        height="5"
+        fill={t['waiting-bg']}
+        stroke={t.waiting}
+      />
       <rect x="80" y="24" width="34" height="46" fill={t['bg-1']} stroke={t.divider} />
       <rect x="83" y="28" width="28" height="12" fill={t['bg-0']} stroke={t.border} />
       <rect x="85" y="34" width="4" height="4" fill="none" stroke={t.border} />

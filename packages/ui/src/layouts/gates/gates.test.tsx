@@ -8,7 +8,12 @@ import { describe, expect, it } from 'vitest';
 import { TopMenu } from '../../components/Shell';
 import { defaultThemeAlias, layoutOf, resolveLook, TERMINAL_LAYOUT } from '../registry';
 import { GATES_LAYOUT, GatesFrame, GatesPreview, Rack, RouteStrip, Tag } from './index';
-import { GATES_THEME_ID, gatesTheme, themeDeclarations, type ThemeKeys } from './themeData';
+import {
+  GATES_THEME_ID,
+  gatesTheme,
+  themeDeclarations,
+  type ThemeKeys,
+} from './themeData';
 
 const css = readFileSync(join(import.meta.dirname, 'gates.css'), 'utf8');
 const tokens = readFileSync(join(import.meta.dirname, 'gates.tokens.css'), 'utf8');
@@ -91,7 +96,8 @@ describe('Gate Board CSS', () => {
   it('puts every rule under the layout root class', () => {
     expect(rules.length).toBeGreaterThan(10);
     for (const sel of rules)
-      for (const part of sel.split(',')) expect(part.trim(), part).toMatch(/layout-gates/);
+      for (const part of sel.split(','))
+        expect(part.trim(), part).toMatch(/layout-gates/);
   });
   it('has its own reduced motion block (UX-106)', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
@@ -159,7 +165,12 @@ describe('Gate Board frame', () => {
 describe('Gate Board trace parts', () => {
   it('shows the idle text with no chip and the chips with a Clear button when a job is selected', () => {
     const idle = renderToStaticMarkup(
-      <RouteStrip label="You are here" chips={[]} idle="Select a job" clearLabel="Clear" />,
+      <RouteStrip
+        label="You are here"
+        chips={[]}
+        idle="Select a job"
+        clearLabel="Clear"
+      />,
     );
     expect(idle).toContain('Select a job');
     expect(idle).not.toContain('gb-chip');
