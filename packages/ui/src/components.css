@@ -5481,3 +5481,440 @@ a.ds-stat:focus-visible {
   .ds-status {
   font-weight: 700;
 }
+
+/* CRSP471: Live mark (99), Step board (97), Pool tree (98) and Detail pane (104). Colours come from --ds-* tokens
+   only and every size from the type scale (--ds-size-*), so the Text size choice moves the parts (UX-111). */
+.ds-live {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  font-size: var(--ds-size-2);
+}
+.ds-live__mark {
+  display: inline-flex;
+  gap: var(--ds-space-1);
+  color: var(--ds-color-text);
+}
+.ds-live[data-state='live'] .ds-live__dot {
+  color: var(--ds-color-done);
+  animation: ds-live-pulse 2s ease-in-out infinite;
+}
+.ds-live[data-state='paused'] .ds-live__dot {
+  color: var(--ds-color-needs-you);
+}
+@keyframes ds-live-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.ds-stepboard,
+.ds-pooltree {
+  font-size: var(--ds-size-2);
+  color: var(--ds-color-text);
+  min-width: 0;
+}
+.ds-stepboard__head,
+.ds-pooltree__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  margin-block-end: var(--ds-space-3);
+}
+.ds-stepboard__title,
+.ds-pooltree__title {
+  margin: 0;
+  font-size: var(--ds-size-3);
+}
+.ds-stepboard__body,
+.ds-pooltree__body {
+  display: grid;
+  gap: var(--ds-space-3);
+  min-width: 0;
+}
+
+/* Step board: six lanes of cards. */
+.ds-stepboard__cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(8rem, 1fr));
+  gap: var(--ds-space-2);
+  overflow-x: auto;
+}
+.ds-stepboard__cell {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-2);
+  min-width: 0;
+}
+.ds-stepboard__cellhead {
+  margin: 0;
+  padding-block-end: var(--ds-space-1);
+  border-block-end: var(--ds-border-width) solid var(--ds-color-border);
+  font-size: var(--ds-size-2);
+  font-weight: 700;
+}
+.ds-stepboard__cellhead span {
+  color: var(--ds-color-text-muted);
+  font-weight: 400;
+}
+.ds-stepboard__cell[data-step='finished'] .ds-stepboard__cellhead {
+  border-block-end-color: var(--ds-color-done);
+}
+.ds-stepboard__empty,
+.ds-pooltree__empty {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+.ds-stepboard__more {
+  color: var(--ds-color-text-muted);
+}
+.ds-stepboard__card {
+  display: grid;
+  gap: var(--ds-space-1);
+  min-height: 2.75rem;
+  padding: var(--ds-space-2);
+  border: var(--ds-border-width) solid var(--ds-color-border);
+  border-inline-start-width: var(--ds-border-thick);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 200ms ease;
+}
+.ds-stepboard__card[aria-pressed='true'] {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  background: var(--ds-color-selection);
+}
+.ds-stepboard__card[data-moved='true'] {
+  animation: ds-stepboard-arrive 300ms ease-out;
+}
+@keyframes ds-stepboard-arrive {
+  from {
+    opacity: 0.4;
+    transform: translateY(-0.5rem);
+  }
+}
+.ds-stepboard__l1 {
+  display: flex;
+  gap: var(--ds-space-1);
+  min-width: 0;
+}
+.ds-stepboard__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.ds-stepboard__tag {
+  margin-inline-start: auto;
+  color: var(--ds-color-text-muted);
+}
+.ds-stepboard__l2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ds-color-text-muted);
+}
+.ds-stepboard__tree,
+.ds-stepboard__tree > li > div {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-stepboard__tree > li > div {
+  padding-inline-start: var(--ds-space-4);
+}
+.ds-stepboard__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+.ds-stepboard__table th,
+.ds-stepboard__table td {
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-block-end: var(--ds-border-width) solid var(--ds-color-divider);
+  text-align: start;
+}
+.ds-stepboard__rowbtn,
+.ds-pooltree__pick,
+.ds-pooltree__twist,
+.ds-pooltree__foldbtn {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ds-stepboard__rowbtn[aria-pressed='true'] {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+}
+.ds-stepboard [data-tone='ok'] .ds-stepboard__glyph,
+.ds-stepboard__card[data-tone='ok'] {
+  border-inline-start-color: var(--ds-color-done);
+}
+.ds-stepboard__card[data-tone='info'] {
+  border-inline-start-color: var(--ds-color-note);
+}
+.ds-stepboard__card[data-tone='warn'] {
+  border-inline-start-color: var(--ds-color-needs-you);
+}
+.ds-stepboard__card[data-tone='problem'] {
+  border-inline-start-color: var(--ds-color-problem);
+}
+.ds-stepboard__card[data-tone='off'],
+.ds-stepboard__card[data-tone='time'] {
+  border-inline-start-color: var(--ds-color-text-inactive);
+}
+
+/* Pool tree: two outlines, wires in the gutter. A row is one fixed height in the type scale. */
+.ds-pooltree {
+  --ds-pooltree-row: calc(var(--ds-size-2) * 2.4);
+}
+.ds-pooltree__body {
+  grid-template-columns: minmax(0, 1fr) minmax(3rem, 8rem) minmax(0, 1fr);
+  gap: 0;
+}
+.ds-pooltree[data-only] .ds-pooltree__body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-pooltree__sidehead {
+  margin: 0;
+  height: var(--ds-pooltree-row);
+  font-size: var(--ds-size-2);
+  color: var(--ds-color-text-muted);
+}
+.ds-pooltree__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-pooltree__row {
+  display: flex;
+  align-items: center;
+  height: var(--ds-pooltree-row);
+  min-width: 0;
+  white-space: pre;
+  font-family: var(--ds-font-mono);
+}
+.ds-pooltree__row[data-dim='true'] {
+  opacity: 0.45;
+}
+.ds-pooltree__row[data-lit='true'] .ds-pooltree__label {
+  font-weight: 700;
+}
+.ds-pooltree__guide {
+  color: var(--ds-color-text-inactive);
+}
+.ds-pooltree__pick {
+  display: inline-flex;
+  gap: var(--ds-space-1);
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  padding-inline: var(--ds-space-1);
+  text-align: start;
+}
+.ds-pooltree__pick[aria-pressed='true'] {
+  background: var(--ds-color-selection);
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+}
+.ds-pooltree__twist {
+  height: 100%;
+  padding-inline: var(--ds-space-1);
+}
+.ds-pooltree__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-pooltree__note,
+.ds-pooltree__mark {
+  color: var(--ds-color-text-muted);
+}
+.ds-pooltree__row[data-tone='ok'] .ds-pooltree__glyph {
+  color: var(--ds-color-done);
+}
+.ds-pooltree__row[data-tone='info'] .ds-pooltree__glyph {
+  color: var(--ds-color-note);
+}
+.ds-pooltree__row[data-tone='warn'] .ds-pooltree__glyph {
+  color: var(--ds-color-needs-you);
+}
+.ds-pooltree__row[data-tone='problem'] .ds-pooltree__glyph {
+  color: var(--ds-color-problem);
+}
+.ds-pooltree__gutter {
+  position: relative;
+  margin-block-start: var(--ds-pooltree-row);
+}
+.ds-pooltree__wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--ds-color-focus);
+  stroke-width: 1.5px;
+}
+.ds-pooltree__token {
+  stroke-width: 4px;
+  stroke-dasharray: 1 12;
+  animation: ds-pooltree-token 1.6s ease-in-out infinite;
+}
+@keyframes ds-pooltree-token {
+  50% {
+    opacity: 0.2;
+  }
+}
+.ds-pooltree__chips {
+  display: none;
+}
+.ds-pooltree__fold {
+  display: inline-flex;
+  gap: var(--ds-space-1);
+}
+.ds-pooltree__foldbtn {
+  min-height: 2.75rem;
+  padding-inline: var(--ds-space-2);
+  border: var(--ds-border-width) solid var(--ds-color-border);
+}
+.ds-pooltree__foldbtn[aria-pressed='true'] {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+}
+@media (max-width: 759px) {
+  .ds-pooltree__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-pooltree__gutter {
+    display: none;
+  }
+  .ds-pooltree__chips {
+    display: grid;
+    gap: var(--ds-space-1);
+  }
+  .ds-stepboard__cells {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: visible;
+  }
+  .ds-stepboard__cell[data-n='none'] .ds-stepboard__cellhead {
+    border-block-end-width: 1px;
+    color: var(--ds-color-text-muted);
+    font-weight: 400;
+  }
+  .ds-stepboard__table,
+  .ds-stepboard__table tbody,
+  .ds-stepboard__table tr,
+  .ds-stepboard__table td,
+  .ds-stepboard__table th {
+    display: block;
+  }
+  .ds-stepboard__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ds-stepboard__table td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--ds-color-text-muted);
+  }
+}
+
+/* Detail pane: beside the view from 1100 px, a sheet from the bottom below, the whole screen on a phone. */
+.ds-detail {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3);
+  border: var(--ds-border-width) solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font-size: var(--ds-size-2);
+  overflow-y: auto;
+  position: fixed;
+  inset: auto 0 0 0;
+  max-height: 60vh;
+  z-index: 20;
+}
+.ds-detail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+}
+.ds-detail__title {
+  margin: 0;
+  font-size: var(--ds-size-3);
+}
+.ds-detail__facts {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+}
+.ds-detail__facts > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) 2fr;
+  gap: var(--ds-space-2);
+}
+.ds-detail__facts dt {
+  color: var(--ds-color-text-muted);
+}
+.ds-detail__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 759px) {
+  .ds-detail {
+    inset: 0;
+    max-height: none;
+  }
+  .ds-detail__facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media (min-width: 1100px) {
+  .ds-stepboard__body:has(.ds-detail),
+  .ds-pooltree__body:has(.ds-detail) {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  }
+  .ds-pooltree__body:has(.ds-detail) {
+    grid-template-columns: minmax(0, 1fr) minmax(3rem, 8rem) minmax(0, 1fr) minmax(
+        16rem,
+        22rem
+      );
+  }
+  .ds-detail {
+    position: sticky;
+    inset: auto;
+    top: var(--ds-space-3);
+    align-self: start;
+    max-height: none;
+    z-index: auto;
+  }
+}
+
+/* UX-106: every loop and slide of these parts stops when the user asks for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .ds-live__dot,
+  .ds-stepboard__card,
+  .ds-pooltree__token {
+    animation: none;
+    transition: none;
+  }
+  .ds-pooltree__token {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .ds-stepboard__card,
+  .ds-detail {
+    border-color: CanvasText;
+  }
+}
