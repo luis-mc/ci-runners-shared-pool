@@ -328,7 +328,7 @@ export interface LayoutDef {
 }
 
 export interface DemoData extends Pages {
-  /** The seventeen layouts of round three, in gallery order. */
+  /** The fourteen layouts of round three, in gallery order. */
   layouts: readonly LayoutDef[];
   nav: DemoNav;
   summary: PoolSummary;
@@ -888,7 +888,7 @@ export const ui = {
     themeSwitch: 'Theme',
     skip: 'Skip to the screen',
     title: 'Console layouts (review)',
-    lead: 'One data layer, seventeen layouts, twelve themes. Same pool, same words as the real console, nine screens each. Choose a layout, a theme and a mode in Settings, UX.',
+    lead: 'One data layer, fourteen layouts, twelve themes. Same pool, same words as the real console, nine screens each. Choose a layout, a theme and a mode in Settings, UX.',
     keys: 'Keys: [ and ] change layout, G gallery, 1 to 9 screens, M dark or light.',
     open: 'Open',
     range: {
@@ -915,7 +915,7 @@ export const ui = {
       new: 'New in round three',
     },
     layoutsLead:
-      'Eighteen layouts, each with its own colours and the twelve console themes. Choose a layout, a theme and a mode in Settings, UX.',
+      'Fourteen layouts, each with its own colours and the twelve console themes. Choose a layout, a theme and a mode in Settings, UX.',
     themeDefaultSuffix: '(Default)',
     menu: 'Review',
     system: 'System',
@@ -2687,26 +2687,6 @@ const layouts: readonly LayoutDef[] = [
     slug: 'gates',
     name: 'Gate Board',
     description: 'The seven gates as columns: each waiting job sits where it is stopped.',
-  },
-  {
-    slug: 'blueprint',
-    name: 'Blueprint',
-    description: 'An engineering drawing: thin lines, dimensions, a title block.',
-  },
-  {
-    slug: 'broadsheet',
-    name: 'Broadsheet',
-    description: 'The pool as a newspaper: a front page, columns, headlines.',
-  },
-  {
-    slug: 'bento',
-    name: 'Bento',
-    description: 'A modern tile grid: one rounded tile for each thing that matters.',
-  },
-  {
-    slug: 'zen',
-    name: 'Zen',
-    description: 'Calm and minimal: few words, much space, one thing at a time.',
   },
   {
     slug: 'pixel',
