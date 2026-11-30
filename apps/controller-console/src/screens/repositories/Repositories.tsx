@@ -172,7 +172,7 @@ export function RepositoriesList() {
   const navigate = useNavigate();
   const now = useNow();
   const v = useVersion('plans');
-  const { result, reload } = useLoad(() => allRepositories(client), [v]);
+  const { result, reload } = useLoad(() => allRepositories(client), [], [v]);
   const { enabled } = usePublicRepositories();
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const admin = session.can('admin');
