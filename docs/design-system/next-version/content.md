@@ -2506,3 +2506,19 @@ The words of the Connect GitHub wizard for the App name check and for an App mad
 | Checking the App with GitHub. | Line of the work step. |
 | crsp did not use the App. {why} | Failed message; {why} is the controller's answer. |
 | The GitHub App is connected. | Done message for an App made earlier. |
+
+## First-run recovery words (CRSP496)
+
+On the controller's own PC, with no GitHub App and no owner, the setup page opens the first-run wizard without a setup link. When the controller has a good backup, the page offers to restore it first. Other computers still see the setup-link words of the first run.
+
+| Where | Words |
+|---|---|
+| Restore section, title | Restore from a backup |
+| Restore section, lead | This controller has a backup. Restore it to bring back the pool as it was, or connect GitHub below to start fresh. |
+| Restore section, facts | Backup, Made |
+| Restore section, button | Restore from a backup |
+| Question card, title | Restore from this backup? |
+| Question card, items | The database of this controller is replaced by {file}. The config file is replaced when the backup holds one. The current state is backed up first. The controller restarts. |
+| Question card, action and busy | Restore; Restoring |
+| Restore started | Restoring {file}. The controller restarts with the backup. Reload this page in a minute, then sign in. |
+| API refusal, another computer | open the setup page through a setup link: choose Open in the tray menu of the controller's machine |
