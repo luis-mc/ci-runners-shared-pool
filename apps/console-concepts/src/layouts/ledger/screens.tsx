@@ -1,5 +1,5 @@
 // Overview, Setup > Machines, one machine, Setup > Pool setup and Analytics > Suggestions as slips on the roll.
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Block, Machine, Timeline } from '../../data.ts';
 import { StepBoard } from '../../parts/index.ts';
@@ -85,7 +85,26 @@ function TimelineText({ t }: { t: Timeline }) {
   const { props } = useLedger();
   const [all, setAll] = useState(false);
   const [table, setTable] = useState(false);
-  const cells = 36;
+  const [cells, setCells] = useState(36);
+  const box = useRef<HTMLDivElement>(null);
+  const probe = useRef<HTMLElement>(null);
+  // The strip fills the card: as many text cells as fit beside the slot label, never fewer than 36.
+  useEffect(() => {
+    const el = box.current;
+    const pr = probe.current;
+    if (!el || !pr || typeof ResizeObserver === 'undefined') return;
+    const fit = () => {
+      const cw = pr.getBoundingClientRect().width / 10;
+      const lab = el.querySelector<HTMLElement>('.lg-chart__label');
+      const label = (lab?.offsetWidth ?? 0) + 8;
+      if (cw > 0)
+        setCells(Math.max(36, Math.min(200, Math.floor((el.clientWidth - label) / cw))));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const per = t.windowMinutes / cells;
   const row = (
     spans: readonly Timeline['machines'][number]['waiting']['spans'][number][],
@@ -106,10 +125,15 @@ function TimelineText({ t }: { t: Timeline }) {
   };
   const machines = all ? t.machines : t.machines.slice(0, 2);
   return (
-    <div className="lg-chart">
-      <p className="lg-chart__ticks" aria-hidden="true">
+    <div className="lg-chart" ref={box}>
+      <code ref={probe} className="lg-chart__probe" aria-hidden="true">
+        0000000000
+      </code>
+      <p className="lg-chart__ticks" aria-hidden="true" style={{ width: `${cells}ch` }}>
         {t.ticks.map((x) => (
-          <span key={x.minute}>{x.label}</span>
+          <span key={x.minute} style={{ left: `${(x.minute / t.windowMinutes) * 100}%` }}>
+            {x.label}
+          </span>
         ))}
       </p>
       <div role="img" aria-label={t.label}>
