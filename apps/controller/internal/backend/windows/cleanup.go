@@ -17,6 +17,7 @@ type startState struct {
 	registered bool // the runner configure step was tried
 	account    bool // the account step was tried
 	service    bool // the service step was tried
+	listGrant  bool // the list right of the account was tried
 }
 
 // StartFailure is a failed add together with what the clean-up did. Its text
@@ -61,6 +62,11 @@ func (b *Backend) cleanFailedStart(ctx context.Context, r backend.RunnerSpec, cf
 			return
 		}
 		out.Cleaned = append(out.Cleaned, what)
+	}
+	if st.listGrant {
+		if err := b.revokeListRightOf(ctx, account); err != nil {
+			out.Left = append(out.Left, "list right of "+account+" ("+b.redact(plainError(err.Error(), ""))+")")
+		}
 	}
 	if st.service {
 		done("service "+service, b.psOK(ctx, "delete service", scriptDeleteService, map[string]string{"CRSP_SERVICE": service}, nil))
