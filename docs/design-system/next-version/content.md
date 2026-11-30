@@ -2402,7 +2402,7 @@ Layout names and their one line (the Layout picker):
 | Terminal | The console as it ships today. |
 | Bulletin | A dial-up board: ANSI blocks, a numbered menu, big banner titles. |
 | Mission Control | One status sentence, then a wall of telemetry in simple colours. |
-| Phosphor | An old terminal: one glowing ink, a function-key legend along the bottom. |
+| Phosphor | An old terminal: one glowing ink, a legend of function keys along the bottom. |
 | Radar | The pool as a radar: machines on a ring, waiting jobs falling inward. |
 | Pool Map | The pool as a map of machines and their slots. |
 | Pulse | A live strip of pulses along the top, then the pool. |
