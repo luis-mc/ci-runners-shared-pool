@@ -1357,6 +1357,24 @@ func (e ImageBuildState) Valid() bool {
 	}
 }
 
+// Defines values for ImageProfileKind.
+const (
+	ImageProfileKindCustom   ImageProfileKind = "custom"
+	ImageProfileKindStandard ImageProfileKind = "standard"
+)
+
+// Valid indicates whether the value is a known member of the ImageProfileKind enum.
+func (e ImageProfileKind) Valid() bool {
+	switch e {
+	case ImageProfileKindCustom:
+		return true
+	case ImageProfileKindStandard:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ImagePushState.
 const (
 	ImagePushStateFailed            ImagePushState = "failed"
@@ -7051,6 +7069,36 @@ type ImageList struct {
 	Items []Image `json:"items"`
 }
 
+// ImageProfile defines model for ImageProfile.
+type ImageProfile struct {
+	Id   string           `json:"id"`
+	Kind ImageProfileKind `json:"kind"`
+
+	// Layers The layers the profile adds to the base image; empty on the base profile.
+	Layers []ImageProfileLayer `json:"layers"`
+
+	// Repositories Full names of the repositories that chose the profile.
+	Repositories []string `json:"repositories"`
+	Title        string   `json:"title"`
+}
+
+// ImageProfileKind defines model for ImageProfile.Kind.
+type ImageProfileKind string
+
+// ImageProfileLayer defines model for ImageProfileLayer.
+type ImageProfileLayer struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+
+	// Purpose One line, completes "Pick it when".
+	Purpose string `json:"purpose"`
+}
+
+// ImageProfileList defines model for ImageProfileList.
+type ImageProfileList struct {
+	Items []ImageProfile `json:"items"`
+}
+
 // ImagePushState defines model for ImagePushState.
 type ImagePushState string
 
@@ -9644,6 +9692,22 @@ type RepositoryPoolOffReason string
 // RepositoryVisibility defines model for Repository.Visibility.
 type RepositoryVisibility string
 
+// RepositoryImageProfile defines model for RepositoryImageProfile.
+type RepositoryImageProfile struct {
+	// Choices The profiles the repository can pick.
+	Choices []ImageProfile `json:"choices"`
+
+	// Chosen The profile id the owner picked; empty when none is picked.
+	Chosen  string       `json:"chosen"`
+	Profile ImageProfile `json:"profile"`
+}
+
+// RepositoryImageProfileUpdate defines model for RepositoryImageProfileUpdate.
+type RepositoryImageProfileUpdate struct {
+	// ProfileId A profile id, or empty to remove the choice.
+	ProfileId string `json:"profile_id"`
+}
+
 // RepositoryPage defines model for RepositoryPage.
 type RepositoryPage struct {
 	Items      []Repository `json:"items"`
@@ -12128,6 +12192,9 @@ type SetRepoDebugAccessJSONRequestBody = DebugRepoAccessInput
 // SetRepositoryExtraPackagesJSONRequestBody defines body for SetRepositoryExtraPackages for application/json ContentType.
 type SetRepositoryExtraPackagesJSONRequestBody = ExtraPackagesUpdate
 
+// SetRepositoryImageProfileJSONRequestBody defines body for SetRepositoryImageProfile for application/json ContentType.
+type SetRepositoryImageProfileJSONRequestBody = RepositoryImageProfileUpdate
+
 // UpdateRepositoryPolicyJSONRequestBody defines body for UpdateRepositoryPolicy for application/json ContentType.
 type UpdateRepositoryPolicyJSONRequestBody = RepositoryPolicyUpdate
 
@@ -12391,6 +12458,9 @@ type ServerInterface interface {
 	// PutHealthThresholds Change the limits of the machine health checks
 	// (PUT /api/v1/health-thresholds)
 	PutHealthThresholds(w http.ResponseWriter, r *http.Request)
+	// ListImageProfiles The image profiles and the layers each one adds
+	// (GET /api/v1/image-profiles)
+	ListImageProfiles(w http.ResponseWriter, r *http.Request)
 	// ListImages Images per machine and OS, with layers and sizes
 	// (GET /api/v1/images)
 	ListImages(w http.ResponseWriter, r *http.Request, params ListImagesParams)
@@ -12745,6 +12815,12 @@ type ServerInterface interface {
 	// SetRepositoryExtraPackages Set the extra distribution packages of a repository's pool
 	// (PUT /api/v1/repositories/{repositoryId}/extra-packages)
 	SetRepositoryExtraPackages(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// GetRepositoryImageProfile The image profile of a repository's pool
+	// (GET /api/v1/repositories/{repositoryId}/image-profile)
+	GetRepositoryImageProfile(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// SetRepositoryImageProfile Pick the image profile of a repository's pool
+	// (PUT /api/v1/repositories/{repositoryId}/image-profile)
+	SetRepositoryImageProfile(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
 	// UpdateRepositoryPolicy Change a repository's policy
 	// (PATCH /api/v1/repositories/{repositoryId}/policy)
 	UpdateRepositoryPolicy(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
@@ -14809,6 +14885,20 @@ func (siw *ServerInterfaceWrapper) PutHealthThresholds(w http.ResponseWriter, r 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.PutHealthThresholds(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListImageProfiles operation middleware
+func (siw *ServerInterfaceWrapper) ListImageProfiles(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListImageProfiles(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -18520,6 +18610,58 @@ func (siw *ServerInterfaceWrapper) SetRepositoryExtraPackages(w http.ResponseWri
 	handler.ServeHTTP(w, r)
 }
 
+// GetRepositoryImageProfile operation middleware
+func (siw *ServerInterfaceWrapper) GetRepositoryImageProfile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRepositoryImageProfile(w, r, repositoryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetRepositoryImageProfile operation middleware
+func (siw *ServerInterfaceWrapper) SetRepositoryImageProfile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetRepositoryImageProfile(w, r, repositoryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // UpdateRepositoryPolicy operation middleware
 func (siw *ServerInterfaceWrapper) UpdateRepositoryPolicy(w http.ResponseWriter, r *http.Request) {
 
@@ -20861,6 +21003,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/trial", wrapper.SetRepositoryTrial)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/extra-packages", wrapper.GetRepositoryExtraPackages)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/extra-packages", wrapper.SetRepositoryExtraPackages)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/image-profiles", wrapper.ListImageProfiles)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/image-profile", wrapper.GetRepositoryImageProfile)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/image-profile", wrapper.SetRepositoryImageProfile)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/webhook-mode", wrapper.SetRepositoryWebhookMode)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/runs-on", wrapper.GetRepositoryRunsOn)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs-on-pr", wrapper.PreviewRunsOnPullRequests)
@@ -23637,6 +23782,44 @@ type PutHealthThresholdsdefaultJSONResponse struct {
 }
 
 func (response PutHealthThresholdsdefaultJSONResponse) VisitPutHealthThresholdsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImageProfilesRequestObject struct {
+}
+
+type ListImageProfilesResponseObject interface {
+	VisitListImageProfilesResponse(w http.ResponseWriter) error
+}
+
+type ListImageProfiles200JSONResponse ImageProfileList
+
+func (response ListImageProfiles200JSONResponse) VisitListImageProfilesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImageProfilesdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListImageProfilesdefaultJSONResponse) VisitListImageProfilesResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -28252,6 +28435,85 @@ func (response SetRepositoryExtraPackagesdefaultJSONResponse) VisitSetRepository
 	return err
 }
 
+type GetRepositoryImageProfileRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+}
+
+type GetRepositoryImageProfileResponseObject interface {
+	VisitGetRepositoryImageProfileResponse(w http.ResponseWriter) error
+}
+
+type GetRepositoryImageProfile200JSONResponse RepositoryImageProfile
+
+func (response GetRepositoryImageProfile200JSONResponse) VisitGetRepositoryImageProfileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRepositoryImageProfiledefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetRepositoryImageProfiledefaultJSONResponse) VisitGetRepositoryImageProfileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetRepositoryImageProfileRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+	Body         *SetRepositoryImageProfileJSONRequestBody
+}
+
+type SetRepositoryImageProfileResponseObject interface {
+	VisitSetRepositoryImageProfileResponse(w http.ResponseWriter) error
+}
+
+type SetRepositoryImageProfile200JSONResponse RepositoryImageProfile
+
+func (response SetRepositoryImageProfile200JSONResponse) VisitSetRepositoryImageProfileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetRepositoryImageProfiledefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response SetRepositoryImageProfiledefaultJSONResponse) VisitSetRepositoryImageProfileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateRepositoryPolicyRequestObject struct {
 	RepositoryId RepositoryId `json:"repositoryId"`
 	Body         *UpdateRepositoryPolicyJSONRequestBody
@@ -31608,6 +31870,9 @@ type StrictServerInterface interface {
 	// PutHealthThresholds Change the limits of the machine health checks
 	// (PUT /api/v1/health-thresholds)
 	PutHealthThresholds(ctx context.Context, request PutHealthThresholdsRequestObject) (PutHealthThresholdsResponseObject, error)
+	// ListImageProfiles The image profiles and the layers each one adds
+	// (GET /api/v1/image-profiles)
+	ListImageProfiles(ctx context.Context, request ListImageProfilesRequestObject) (ListImageProfilesResponseObject, error)
 	// ListImages Images per machine and OS, with layers and sizes
 	// (GET /api/v1/images)
 	ListImages(ctx context.Context, request ListImagesRequestObject) (ListImagesResponseObject, error)
@@ -31962,6 +32227,12 @@ type StrictServerInterface interface {
 	// SetRepositoryExtraPackages Set the extra distribution packages of a repository's pool
 	// (PUT /api/v1/repositories/{repositoryId}/extra-packages)
 	SetRepositoryExtraPackages(ctx context.Context, request SetRepositoryExtraPackagesRequestObject) (SetRepositoryExtraPackagesResponseObject, error)
+	// GetRepositoryImageProfile The image profile of a repository's pool
+	// (GET /api/v1/repositories/{repositoryId}/image-profile)
+	GetRepositoryImageProfile(ctx context.Context, request GetRepositoryImageProfileRequestObject) (GetRepositoryImageProfileResponseObject, error)
+	// SetRepositoryImageProfile Pick the image profile of a repository's pool
+	// (PUT /api/v1/repositories/{repositoryId}/image-profile)
+	SetRepositoryImageProfile(ctx context.Context, request SetRepositoryImageProfileRequestObject) (SetRepositoryImageProfileResponseObject, error)
 	// UpdateRepositoryPolicy Change a repository's policy
 	// (PATCH /api/v1/repositories/{repositoryId}/policy)
 	UpdateRepositoryPolicy(ctx context.Context, request UpdateRepositoryPolicyRequestObject) (UpdateRepositoryPolicyResponseObject, error)
@@ -33837,6 +34108,30 @@ func (sh *strictHandler) PutHealthThresholds(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(PutHealthThresholdsResponseObject); ok {
 		if err := validResponse.VisitPutHealthThresholdsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListImageProfiles operation middleware
+func (sh *strictHandler) ListImageProfiles(w http.ResponseWriter, r *http.Request) {
+	var request ListImageProfilesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListImageProfiles(ctx, request.(ListImageProfilesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListImageProfiles")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListImageProfilesResponseObject); ok {
+		if err := validResponse.VisitListImageProfilesResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -37079,6 +37374,65 @@ func (sh *strictHandler) SetRepositoryExtraPackages(w http.ResponseWriter, r *ht
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SetRepositoryExtraPackagesResponseObject); ok {
 		if err := validResponse.VisitSetRepositoryExtraPackagesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRepositoryImageProfile operation middleware
+func (sh *strictHandler) GetRepositoryImageProfile(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+	var request GetRepositoryImageProfileRequestObject
+
+	request.RepositoryId = repositoryId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRepositoryImageProfile(ctx, request.(GetRepositoryImageProfileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRepositoryImageProfile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRepositoryImageProfileResponseObject); ok {
+		if err := validResponse.VisitGetRepositoryImageProfileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetRepositoryImageProfile operation middleware
+func (sh *strictHandler) SetRepositoryImageProfile(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+	var request SetRepositoryImageProfileRequestObject
+
+	request.RepositoryId = repositoryId
+
+	var body SetRepositoryImageProfileJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SetRepositoryImageProfile(ctx, request.(SetRepositoryImageProfileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetRepositoryImageProfile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetRepositoryImageProfileResponseObject); ok {
+		if err := validResponse.VisitSetRepositoryImageProfileResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

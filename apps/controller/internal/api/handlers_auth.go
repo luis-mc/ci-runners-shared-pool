@@ -71,6 +71,7 @@ var githubAreaAuth = map[string]string{
 	"getRepository": authUser, "updateRepositoryPolicy": authAdmin, "getRepositoryRunsOn": authUser,
 	"previewRunsOnPullRequests": authAdmin, "openRunsOnPullRequests": authAdmin,
 	"getRepositoryExtraPackages": authUser, "setRepositoryExtraPackages": authAdmin,
+	"listImageProfiles": authUser, "getRepositoryImageProfile": authUser, "setRepositoryImageProfile": authAdmin,
 	"getRepositoryTrial": authUser, "setRepositoryTrial": authAdmin, "setRepositoryWebhookMode": authAdmin,
 	"getAppWebhook": authAdmin, "setAppWebhook": authOwner, "clearAppWebhook": authOwner,
 	"replaceAppPrivateKey": authOwner, "getPublicRepositories": authUser, "setPublicRepositories": authOwner,

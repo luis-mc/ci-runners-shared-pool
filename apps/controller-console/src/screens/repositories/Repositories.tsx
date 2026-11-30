@@ -33,6 +33,7 @@ import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { RunsOnPrPane } from './RunsOnPr';
+import { ImageProfilePane } from './ImageProfile';
 import { RolloutPane } from './Rollout';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
@@ -781,6 +782,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
           </Pane>
         </Stack>
       </form>
+      <ImageProfilePane repositoryId={r.id} />
       <CiChecksPane repositoryId={r.id} />
       <GuardrailsPane fullName={r.full_name} />
       <JobSlotsPane repositoryId={r.id} />

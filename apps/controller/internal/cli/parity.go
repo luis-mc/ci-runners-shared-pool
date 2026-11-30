@@ -19,6 +19,8 @@ var operationCommands = map[string]string{
 	"openRunsOnPullRequests":     "repos runs-on-pr",
 	"getRepositoryExtraPackages": "repo packages",
 	"setRepositoryExtraPackages": "repo packages --set",
+	"getRepositoryImageProfile":  "repo image-profile",
+	"setRepositoryImageProfile":  "repo image-profile --set|--clear",
 	"listOrgPools":               "org-pool list",
 	"setOrgPool":                 "org-pool on|off",
 	"getPoolName":                "pool name",
