@@ -1,13 +1,12 @@
-// The pages the browser tests visit: every fixed page, a short doc, a long doc with a diagram and a table, and the 404.
+// The pages the browser tests visit: home, download, the docs start, a guide, a feature doc and a reference doc,
+// and the 404. There is no Security page and no Product page (owner, 29 Nov).
 export const PAGES = [
   '/',
-  '/product',
   '/download',
   '/docs',
-  '/security',
   '/docs/guides/install',
-  '/docs/features/website',
-  '/docs/design-system/next-version/tokens',
+  '/docs/features/machines',
+  '/docs/reference/faq',
   '/no-such-page',
 ] as const;
 

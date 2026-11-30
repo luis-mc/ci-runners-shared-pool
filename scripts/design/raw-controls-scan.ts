@@ -7,8 +7,11 @@ import { join, relative } from 'node:path';
  * adjust CONFIG to the project.
  */
 export const CONFIG = {
-  /** App folders, repo-relative. Everything inside is scanned. */
-  appPaths: ['apps/'],
+  /**
+   * App folders, repo-relative. Everything inside is scanned. The console apps only: the public website (`apps/web`) keeps
+   * its approved stylesheets and controls until it has its own design system (owner decision D123, 29 Nov 2026, task CRSP452).
+   */
+  appPaths: ['apps/controller-console'],
   /** Shared UI folders, repo-relative. Never judged: this is where the raw controls belong. */
   sharedPaths: ['packages/ui/'],
   /** File names that are scanned. */
