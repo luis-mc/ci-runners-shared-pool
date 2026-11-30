@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './style.css';
 import type { Tone } from '../../data.ts';
-import type { ConceptProps, NavAreaItem, NavSubItem } from '../../screens.ts';
+import type { LayoutProps, NavAreaItem, NavSubItem } from '../../screens.ts';
 import { Cli, Lamp, Seg } from './parts.tsx';
 import { BODIES } from './screens.tsx';
 
@@ -41,7 +41,7 @@ function NavEntry({ item, index }: { item: NavAreaItem | NavSubItem; index?: num
   );
 }
 
-export default function C10(props: ConceptProps) {
+export default function C10(props: LayoutProps) {
   const { data, ui, screen, href, nav } = props;
   const [menu, setMenu] = useState(false);
   const [palette, setPalette] = useState(false);
@@ -304,6 +304,8 @@ export default function C10(props: ConceptProps) {
             go={props.go}
             wizardHref={props.wizardHref}
             wizardState={props.wizardState}
+            graph={props.graph}
+            useGraphClock={props.useGraphClock}
           />
         </main>
 

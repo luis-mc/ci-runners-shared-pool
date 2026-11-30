@@ -29,10 +29,12 @@ import {
   series,
 } from './parts.tsx';
 import type { Href } from './parts.tsx';
+import { OverviewBoard, PoolTreeView, Run, Runner } from './board.tsx';
+import { Ux } from './ux.tsx';
 
 export type P = Pick<
   ConceptProps,
-  'data' | 'ui' | 'href' | 'wizardHref' | 'wizardState' | 'go'
+  'data' | 'ui' | 'href' | 'wizardHref' | 'wizardState' | 'go' | 'graph' | 'useGraphClock'
 >;
 
 const MACHINE_TONE: Record<MachineState, Tone> = {
@@ -431,6 +433,7 @@ export function Overview(p: P) {
         </Panel>
       </div>
       <TimelineView t={t} p={p} id="c10-flight" compact />
+      <OverviewBoard {...p} />
     </div>
   );
 }
@@ -799,6 +802,7 @@ export function PoolScreen(p: P) {
           )}
         </Panel>
       </div>
+      <PoolTreeView {...p} />
     </div>
   );
 }
@@ -1250,6 +1254,9 @@ export const BODIES = {
   repositories: RepositoriesScreen,
   suggestions: SuggestionsScreen,
   'add-machine': AddMachine,
+  ux: Ux,
+  run: Run,
+  runner: Runner,
 } as const;
 
 export { Cli };
