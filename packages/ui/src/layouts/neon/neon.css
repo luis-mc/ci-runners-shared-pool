@@ -75,7 +75,6 @@
   position: relative;
   background: transparent;
   border-block-end: 0;
-  padding-block-end: 2px;
   overflow-x: clip;
 }
 .layout-neon .ds-header__product {
