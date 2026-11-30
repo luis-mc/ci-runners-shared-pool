@@ -722,7 +722,7 @@ function useAdd(p: SP) {
     const sys = w.systems[system]!.id;
     rows.push(
       blank('b3'),
-      band(p, 'cmd', { title: words.command }),
+      band(p, 'cmd-band', { title: words.command }),
       <Row key="cmd">
         <Cell c={0} s={n} className="sh-code" text={w.joinCommand[sys]}>
           <code>{w.joinCommand[sys]}</code>

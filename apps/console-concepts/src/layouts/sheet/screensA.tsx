@@ -231,7 +231,7 @@ function useOverview(p: SP) {
       {
         id: 'slots',
         label: ui.columns.slots,
-        w: 1,
+        w: 2,
         rank: 5,
         cell: (c) => (
           <SlotsText

@@ -287,7 +287,7 @@ export function totals(
               {t.tone === 'time' || t.tone === 'money' ? '' : `${GLYPH[t.tone]} `}
             </span>
             {t.value}
-            {t.unit ? ` ${t.unit}` : ''}
+            {t.unit ? <span className="sh-unit"> {t.unit}</span> : null}
           </Cell>
         ))}
       </Row>,
