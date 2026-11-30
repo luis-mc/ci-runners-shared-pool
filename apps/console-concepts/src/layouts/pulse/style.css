@@ -843,3 +843,6 @@
     min-height: 2.5rem;
   }
 }
+.c08-rail a[aria-current='page'] .c08-nav-glyph {
+  color: color-mix(in srgb, var(--c08-live) 70%, var(--t-text));
+}
