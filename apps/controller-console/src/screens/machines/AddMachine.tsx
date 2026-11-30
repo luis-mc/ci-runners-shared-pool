@@ -225,7 +225,7 @@ export function AddMachineWizard({ onDone }: Props) {
               created_at: '',
               expires_at: '',
               ...(pc.machine_id ? { machine_id: pc.machine_id } : {}),
-            } as JoinCode,
+            },
             false,
           );
           if (onDone) onDone(undefined);

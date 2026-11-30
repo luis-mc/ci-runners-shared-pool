@@ -2461,3 +2461,22 @@ The fixed words of the command palette (component 38). The name of the box and e
 |---|---|
 | command, node | The quiet word after a result: it says what the result is. |
 | Nothing matches. Clear the search to see everything. | Said when nothing matches. |
+
+## Machine remove and Add this PC words (CRSP496)
+
+| Word | Where |
+|---|---|
+| Which machine | Add a machine, step 1, when the controller's own PC is not in the pool. |
+| Add this PC | Add a machine: the first choice and the step-1 primary. |
+| Adding this PC | Add a machine: busy word of Add this PC. |
+| Another machine | Add a machine: the second choice; it keeps the system and join method. |
+| This PC runs the controller. It joins the pool by itself: no join code, no command and no installer. | Add a machine, step 1 with Add this PC. |
+| This PC joins the pool within a minute. Waiting for it. | Add a machine, Joining with Add this PC. |
+| Waiting for this PC to join | Add a machine: progress line with Add this PC. |
+| {name} is the PC the controller runs on. It stops taking jobs, waits for the running jobs, then its runners go. The controller keeps running with its database, GitHub App and this console. crsp is not uninstalled. Add this PC in Add a machine brings it back. | Machine page, Remove from the pool, the controller's own PC. |
+| Take {name}, the controller's own PC, out of the pool? | Question card title, the controller's own PC. |
+| stays: the controller keeps running, with its database, its GitHub App and this console | Question card item from the controller. |
+| stays: crsp is not uninstalled and no data folder is deleted | Question card item from the controller. |
+| A machine is taken out of the pool in Setup > Machines. crsp is never uninstalled from there. | Refusal of a remove that names a machine. |
+| This PC joins the pool within a minute. No code or installer is needed. | CLI `crsp machine add-this-pc`. |
+| This PC is already in the pool. | CLI `crsp machine add-this-pc`. |
