@@ -1,41 +1,39 @@
-// T8 (R5.19): the static search finds a known doc, filters the list, and says what it found.
+// The docs menu and the Download page with script on (website R5.19, R5.7): one left menu, no search box, and the
+// visitor's system picked from the browser.
 import { expect, test } from '@playwright/test';
 
-test('search finds the install guide and says how many pages match', async ({ page }) => {
-  await page.goto('/docs');
-  const box = page.getByRole('searchbox', { name: 'Search the docs' });
-  await expect(box).toBeVisible();
-  await box.fill('attestation');
-  await expect(page.getByRole('status')).toContainText(/\d+ pages? match/);
-  await expect(
-    page.getByRole('link', { name: 'Install and check a download' }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('link', { name: 'Speed comparison workflow' }),
-  ).toBeHidden();
-});
-
-test('search says when nothing matches, and clearing it shows every page', async ({
+test('/docs opens the quickstart and the left menu lists the groups', async ({
   page,
 }) => {
   await page.goto('/docs');
-  const box = page.getByRole('searchbox', { name: 'Search the docs' });
-  await box.fill('zzzzqqqq');
-  await expect(page.getByRole('status')).toContainText('No page matches');
-  await box.fill('');
-  await expect(
-    page.getByRole('link', { name: 'Speed comparison workflow' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  await expect(page.locator('a[href="/docs/guides/install"]').first()).toBeVisible();
 });
 
-test('the Download page puts the visitor system first', async ({ browser }) => {
+test('the Download page offers the system of the visitor', async ({ browser }) => {
   const context = await browser.newContext({
     userAgent:
       'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36',
   });
   const page = await context.newPage();
   await page.goto('/download');
-  const first = page.locator('main section.ds-pane').first();
-  await expect(first).toHaveAttribute('id', 'os-linux');
+  await expect(page.locator('a[href$="Crsp-1.2.3-linux-x64.deb"]').first()).toBeVisible();
   await context.close();
+});
+
+test('no page links to a Security page', async ({ page }) => {
+  for (const path of ['/', '/download', '/docs', '/docs/guides/install']) {
+    await page.goto(path);
+    const hrefs = await page
+      .locator('a[href]')
+      .evaluateAll((a) => a.map((x) => x.getAttribute('href') ?? ''));
+    expect(
+      hrefs.filter((h) =>
+        /^(\/security|https:\/\/[^/]*ci-runners[^ ]*\/security)(\/|#|$)/.test(h),
+      ),
+    ).toEqual([]);
+  }
+  const res = await page.goto('/security');
+  expect(res?.status()).toBe(404);
 });

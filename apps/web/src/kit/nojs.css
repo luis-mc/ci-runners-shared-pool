@@ -1,0 +1,32 @@
+/* Script is optional (website R6.2). The head script sets `data-js` on the page before the first paint; every rule here
+   applies to a page that has it, or to a page that does not.
+   - `.kit-js`   a control that only works with script (tabs, pickers, theme switch, Copy): hidden without it.
+   - `.kit-nojs` a plain label that stands in for such a control: shown only without script.
+   - `[data-off]` a panel the open tab does not show: hidden with script, read in turn without it. */
+html:not([data-js]) .kit-js {
+  display: none !important;
+}
+.kit-nojs {
+  display: none;
+}
+html:not([data-js]) .kit-nojs {
+  display: block;
+}
+html[data-js] [data-off] {
+  display: none !important;
+}
+html:not([data-js]) .c06 .c06c-panel + .c06c-panel,
+html:not([data-js]) .c06 .c06-wiz__panel + .c06-wiz__panel {
+  margin-top: 2rem;
+}
+html:not([data-js]) .c06 .kit-cmd__which {
+  font-family: var(--wc-mono);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+html:not([data-js]) .c06 .c06-wiz__nojs {
+  font-size: 1rem;
+}
+html:not([data-js]) .c06 .kit-cmd__panel + .kit-cmd__panel {
+  margin-top: 1rem;
+}

@@ -19,6 +19,17 @@ interface VercelConfig {
   headers: { source: string; headers: { key: string; value: string }[] }[];
 }
 
+/** The headers of the rule whose source is `source` in vercel.json. */
+export function headersFor(root: string, source: string): Record<string, string> {
+  const config = JSON.parse(
+    readFileSync(join(root, 'vercel.json'), 'utf8'),
+  ) as VercelConfig;
+  const out: Record<string, string> = {};
+  for (const rule of config.headers)
+    if (rule.source === source) for (const h of rule.headers) out[h.key] = h.value;
+  return out;
+}
+
 export function siteHeaders(root: string): Record<string, string> {
   const config = JSON.parse(
     readFileSync(join(root, 'vercel.json'), 'utf8'),
@@ -39,6 +50,7 @@ const isFile = (p: string): boolean => {
 
 export function startServer(root: string, dist: string, port = 0): Promise<Server> {
   const headers = siteHeaders(root);
+  const assetHeaders = headersFor(root, '/assets/(.*)');
   const server = createServer((req, res) => {
     const path = decodeURIComponent((req.url ?? '/').split('?')[0]!);
     const rel = normalize(path).replace(/^[/\\]+/, '');
@@ -53,6 +65,7 @@ export function startServer(root: string, dist: string, port = 0): Promise<Serve
     const body = readFileSync(file ?? join(dist, '404.html'));
     res.writeHead(status, {
       ...headers,
+      ...(path.startsWith('/assets/') ? assetHeaders : {}),
       'content-type': TYPES[extname(file ?? '404.html')] ?? 'application/octet-stream',
     });
     res.end(body);
