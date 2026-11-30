@@ -155,6 +155,23 @@ func (s *Service) CompleteManifest(ctx context.Context, code, state string) (App
 		s.audit(ctx, "system", "setup.app_failed", "github_app", "", "conversion failed", "failed")
 		return AppRecord{}, err
 	}
+	var consoles []string
+	if l := data["consoles"]; l != "" {
+		consoles = strings.Split(l, ",")
+	}
+	rec, err := s.keepApp(ctx, creds, data["webhook"] == "true", consoles)
+	if err != nil {
+		return AppRecord{}, s.halfMade(ctx, creds.App, err)
+	}
+	s.audit(ctx, "setup", "setup.app_created", "github_app", rec.Slug, "", "done")
+	return rec, nil
+}
+
+// keepApp stores a new App: the secrets in the OS store, the public facts in
+// the database, the console origins it has callback URLs for, and then tells
+// the GitHub client. The manifest path and the path for an App made earlier
+// (CRSP496) both store through here.
+func (s *Service) keepApp(ctx context.Context, creds github.AppCredentials, webhook bool, consoles []string) (AppRecord, error) {
 	id := creds.App.ID
 	// Secrets first. If the store fails nothing is kept and the person starts
 	// again; the database never holds a half-made App. GitHub gives an empty
@@ -172,22 +189,21 @@ func (s *Service) CompleteManifest(ctx context.Context, code, state string) (App
 	}
 	for _, kv := range parts {
 		if err := s.cfg.Secrets.Put(ctx, secretKey(id, kv.name), kv.val); err != nil {
-			return AppRecord{}, s.halfMade(ctx, creds.App, fmt.Errorf("storing the App secrets: %w", err))
+			return AppRecord{}, fmt.Errorf("storing the App secrets: %w", err)
 		}
 	}
 	rec := AppRecord{ID: id, Slug: creds.App.Slug, ClientID: creds.App.ClientID, OwnerLogin: creds.App.OwnerLogin,
-		OwnerType: creds.App.OwnerType, HTMLURL: creds.App.HTMLURL, WebhookActive: data["webhook"] == "true",
+		OwnerType: creds.App.OwnerType, HTMLURL: creds.App.HTMLURL, WebhookActive: webhook,
 		Permissions: creds.App.Permissions}
 	if err := s.store.SaveApp(ctx, rec); err != nil {
-		return AppRecord{}, s.halfMade(ctx, creds.App, err)
+		return AppRecord{}, err
 	}
-	if l := data["consoles"]; l != "" && s.cfg.SaveRegistered != nil {
-		_ = s.cfg.SaveRegistered(ctx, strings.Split(l, ","))
+	if len(consoles) > 0 && s.cfg.SaveRegistered != nil {
+		_ = s.cfg.SaveRegistered(ctx, consoles)
 	}
 	if s.cfg.OnApp != nil {
 		s.cfg.OnApp(rec)
 	}
-	s.audit(ctx, "setup", "setup.app_created", "github_app", rec.Slug, "", "done")
 	return rec, nil
 }
 

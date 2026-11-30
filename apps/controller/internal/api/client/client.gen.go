@@ -4880,6 +4880,24 @@ func (e UptimeWindowWindow) Valid() bool {
 	}
 }
 
+// Defines values for UseExistingAppRequestAccountType.
+const (
+	UseExistingAppRequestAccountTypeOrganization UseExistingAppRequestAccountType = "organization"
+	UseExistingAppRequestAccountTypeUser         UseExistingAppRequestAccountType = "user"
+)
+
+// Valid indicates whether the value is a known member of the UseExistingAppRequestAccountType enum.
+func (e UseExistingAppRequestAccountType) Valid() bool {
+	switch e {
+	case UseExistingAppRequestAccountTypeOrganization:
+		return true
+	case UseExistingAppRequestAccountTypeUser:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for VariableStatus.
 const (
 	VariableStatusMissing    VariableStatus = "missing"
@@ -5590,6 +5608,24 @@ type AppManifestForm struct {
 	Manifest map[string]interface{} `json:"manifest"`
 	PostUrl  string                 `json:"post_url"`
 	State    string                 `json:"state"`
+}
+
+// AppNameCheck defines model for AppNameCheck.
+type AppNameCheck struct {
+	AppName string `json:"app_name"`
+
+	// Checked False when GitHub did not answer; the name is used as written.
+	Checked bool   `json:"checked"`
+	Slug    string `json:"slug"`
+
+	// Suggestion The next free name when the name is taken.
+	Suggestion *string `json:"suggestion,omitempty"`
+	Taken      bool    `json:"taken"`
+}
+
+// AppNameCheckRequest defines model for AppNameCheckRequest.
+type AppNameCheckRequest struct {
+	AppName string `json:"app_name"`
 }
 
 // AppWebhook The webhook of the GitHub App as the console shows it (github-integration R5.51).
@@ -11323,6 +11359,34 @@ type UptimeWindow struct {
 // UptimeWindowWindow defines model for UptimeWindow.Window.
 type UptimeWindowWindow string
 
+// UseExistingAppRequest defines model for UseExistingAppRequest.
+type UseExistingAppRequest struct {
+	AccountType UseExistingAppRequestAccountType `json:"account_type"`
+	AppId       int64                            `json:"app_id"`
+	Client      struct {
+		// Secret The App's client secret. Stored in the OS secret store only.
+		Secret *string `json:"secret,omitempty"`
+	} `json:"client"`
+
+	// ConsoleUrls Console addresses; GitHub must know `/auth/github/callback` of each.
+	ConsoleUrls []string `json:"console_urls"`
+
+	// Organization The organization login when account_type is organization.
+	Organization *string `json:"organization,omitempty"`
+
+	// Pem The App's private key in PEM form. Stored in the OS secret store only.
+	Pem *string `json:"pem,omitempty"`
+
+	// Webhook Left out for an App without a webhook.
+	Webhook *struct {
+		// Secret The App's webhook secret. Stored in the OS secret store only.
+		Secret *string `json:"secret,omitempty"`
+	} `json:"webhook,omitempty"`
+}
+
+// UseExistingAppRequestAccountType defines model for UseExistingAppRequest.AccountType.
+type UseExistingAppRequestAccountType string
+
 // User defines model for User.
 type User struct {
 	AddedAt time.Time `json:"added_at"`
@@ -12351,6 +12415,12 @@ type CheckSignInAddressJSONRequestBody = ListenAddressChoice
 
 // StartAppManifestJSONRequestBody defines body for StartAppManifest for application/json ContentType.
 type StartAppManifestJSONRequestBody = StartAppManifestRequest
+
+// UseExistingAppJSONRequestBody defines body for UseExistingApp for application/json ContentType.
+type UseExistingAppJSONRequestBody = UseExistingAppRequest
+
+// CheckAppNameJSONRequestBody defines body for CheckAppName for application/json ContentType.
+type CheckAppNameJSONRequestBody = AppNameCheckRequest
 
 // RedeemSetupLinkJSONRequestBody defines body for RedeemSetupLink for application/json ContentType.
 type RedeemSetupLinkJSONRequestBody = RedeemSetupLinkRequest
@@ -14820,6 +14890,42 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/setup/github-app (the `StartAppManifest` operationId).
 	StartAppManifest(ctx context.Context, body StartAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UseExistingAppWithBody Use a GitHub App made earlier
+	//
+	// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+	UseExistingAppWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UseExistingApp Use a GitHub App made earlier
+	//
+	// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+	UseExistingApp(ctx context.Context, body UseExistingAppJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CheckAppNameWithBody Check whether a GitHub App name is free
+	//
+	// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+	CheckAppNameWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CheckAppName Check whether a GitHub App name is free
+	//
+	// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+	CheckAppName(ctx context.Context, body CheckAppNameJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// OpenLocalSetup Open the first-run wizard on the controller's own PC without a setup link
 	//
@@ -20552,6 +20658,82 @@ func (c *Client) StartAppManifestWithBody(ctx context.Context, contentType strin
 // Corresponds with POST /api/v1/setup/github-app (the `StartAppManifest` operationId).
 func (c *Client) StartAppManifest(ctx context.Context, body StartAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStartAppManifestRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UseExistingAppWithBody Use a GitHub App made earlier
+//
+// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+func (c *Client) UseExistingAppWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUseExistingAppRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UseExistingApp Use a GitHub App made earlier
+//
+// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+func (c *Client) UseExistingApp(ctx context.Context, body UseExistingAppJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUseExistingAppRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CheckAppNameWithBody Check whether a GitHub App name is free
+//
+// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+func (c *Client) CheckAppNameWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCheckAppNameRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CheckAppName Check whether a GitHub App name is free
+//
+// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+func (c *Client) CheckAppName(ctx context.Context, body CheckAppNameJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCheckAppNameRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -32292,6 +32474,86 @@ func NewStartAppManifestRequestWithBody(server string, contentType string, body 
 	return req, nil
 }
 
+// NewUseExistingAppRequest calls the generic UseExistingApp builder with application/json body
+func NewUseExistingAppRequest(server string, body UseExistingAppJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUseExistingAppRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewUseExistingAppRequestWithBody constructs an http.Request for the UseExistingApp method, with any body, and a specified content type
+func NewUseExistingAppRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/github-app/existing")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCheckAppNameRequest calls the generic CheckAppName builder with application/json body
+func NewCheckAppNameRequest(server string, body CheckAppNameJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCheckAppNameRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCheckAppNameRequestWithBody constructs an http.Request for the CheckAppName method, with any body, and a specified content type
+func NewCheckAppNameRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/github-app/name-check")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewOpenLocalSetupRequest constructs an http.Request for the OpenLocalSetup method
 func NewOpenLocalSetupRequest(server string) (*http.Request, error) {
 	var err error
@@ -36309,6 +36571,42 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/setup/github-app (the `StartAppManifest` operationId).
 	StartAppManifestWithResponse(ctx context.Context, body StartAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*StartAppManifestResponse, error)
+
+	// UseExistingAppWithBodyWithResponse Use a GitHub App made earlier
+	//
+	// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+	UseExistingAppWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UseExistingAppResponse, error)
+
+	// UseExistingAppWithResponse Use a GitHub App made earlier
+	//
+	// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+	UseExistingAppWithResponse(ctx context.Context, body UseExistingAppJSONRequestBody, reqEditors ...RequestEditorFn) (*UseExistingAppResponse, error)
+
+	// CheckAppNameWithBodyWithResponse Check whether a GitHub App name is free
+	//
+	// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+	CheckAppNameWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CheckAppNameResponse, error)
+
+	// CheckAppNameWithResponse Check whether a GitHub App name is free
+	//
+	// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+	CheckAppNameWithResponse(ctx context.Context, body CheckAppNameJSONRequestBody, reqEditors ...RequestEditorFn) (*CheckAppNameResponse, error)
 
 	// OpenLocalSetupWithResponse Open the first-run wizard on the controller's own PC without a setup link
 	//
@@ -48232,6 +48530,102 @@ func (r StartAppManifestResponse) ContentType() string {
 	return ""
 }
 
+type UseExistingAppResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GitHubApp
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UseExistingAppResponse) GetJSON200() *GitHubApp {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UseExistingAppResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UseExistingAppResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UseExistingAppResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UseExistingAppResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UseExistingAppResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CheckAppNameResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AppNameCheck
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CheckAppNameResponse) GetJSON200() *AppNameCheck {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CheckAppNameResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CheckAppNameResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CheckAppNameResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CheckAppNameResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CheckAppNameResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // OpenLocalSetupResponse200Headers the declared response headers of an HTTP 200 response for OpenLocalSetup
 type OpenLocalSetupResponse200Headers struct {
 	SetCookie *string
@@ -54286,6 +54680,66 @@ func (c *ClientWithResponses) StartAppManifestWithResponse(ctx context.Context, 
 		return nil, err
 	}
 	return ParseStartAppManifestResponse(rsp)
+}
+
+// UseExistingAppWithBodyWithResponse Use a GitHub App made earlier
+//
+// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+func (c *ClientWithResponses) UseExistingAppWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UseExistingAppResponse, error) {
+	rsp, err := c.UseExistingAppWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUseExistingAppResponse(rsp)
+}
+
+// UseExistingAppWithResponse Use a GitHub App made earlier
+//
+// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+func (c *ClientWithResponses) UseExistingAppWithResponse(ctx context.Context, body UseExistingAppJSONRequestBody, reqEditors ...RequestEditorFn) (*UseExistingAppResponse, error) {
+	rsp, err := c.UseExistingApp(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUseExistingAppResponse(rsp)
+}
+
+// CheckAppNameWithBodyWithResponse Check whether a GitHub App name is free
+//
+// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+func (c *ClientWithResponses) CheckAppNameWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CheckAppNameResponse, error) {
+	rsp, err := c.CheckAppNameWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCheckAppNameResponse(rsp)
+}
+
+// CheckAppNameWithResponse Check whether a GitHub App name is free
+//
+// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+func (c *ClientWithResponses) CheckAppNameWithResponse(ctx context.Context, body CheckAppNameJSONRequestBody, reqEditors ...RequestEditorFn) (*CheckAppNameResponse, error) {
+	rsp, err := c.CheckAppName(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCheckAppNameResponse(rsp)
 }
 
 // OpenLocalSetupWithResponse Open the first-run wizard on the controller's own PC without a setup link
@@ -62894,6 +63348,72 @@ func ParseStartAppManifestResponse(rsp *http.Response) (*StartAppManifestRespons
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest AppManifestForm
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUseExistingAppResponse parses an HTTP response from a UseExistingAppWithResponse call
+func ParseUseExistingAppResponse(rsp *http.Response) (*UseExistingAppResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UseExistingAppResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GitHubApp
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCheckAppNameResponse parses an HTTP response from a CheckAppNameWithResponse call
+func ParseCheckAppNameResponse(rsp *http.Response) (*CheckAppNameResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CheckAppNameResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AppNameCheck
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

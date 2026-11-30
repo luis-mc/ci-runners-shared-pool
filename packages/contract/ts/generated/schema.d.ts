@@ -141,6 +141,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setup/github-app/name-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check whether a GitHub App name is free
+         * @description CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+         */
+        post: operations["checkAppName"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/github-app/existing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Use a GitHub App made earlier
+         * @description CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+         */
+        post: operations["useExistingApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/github/app-created": {
         parameters: {
             query?: never;
@@ -5370,6 +5410,53 @@ export interface components {
              */
             console_urls: string[];
         };
+        AppNameCheckRequest: {
+            /** @example crsp-home */
+            app_name: string;
+        };
+        AppNameCheck: {
+            /** @example crsp-home */
+            app_name: string;
+            /** @example crsp-home */
+            slug: string;
+            /** @description False when GitHub did not answer; the name is used as written. */
+            checked: boolean;
+            taken: boolean;
+            /**
+             * @description The next free name when the name is taken.
+             * @example crsp-home-2
+             */
+            suggestion?: string;
+        };
+        UseExistingAppRequest: {
+            /** @enum {string} */
+            account_type: "user" | "organization";
+            /** @description The organization login when account_type is organization. */
+            organization?: string;
+            /**
+             * Format: int64
+             * @example 1234567
+             */
+            app_id: number;
+            /** @description The App's private key in PEM form. Stored in the OS secret store only. */
+            pem: string;
+            client: {
+                /** @description The App's client secret. Stored in the OS secret store only. */
+                secret: string;
+            };
+            /** @description Left out for an App without a webhook. */
+            webhook?: {
+                /** @description The App's webhook secret. Stored in the OS secret store only. */
+                secret: string;
+            };
+            /**
+             * @description Console addresses; GitHub must know `/auth/github/callback` of each.
+             * @example [
+             *       "http://127.0.0.1:8460"
+             *     ]
+             */
+            console_urls: string[];
+        };
         AppManifestForm: {
             /** @example https://github.com/settings/apps/new?state=abc */
             post_url: string;
@@ -10269,6 +10356,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppManifestForm"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    checkAppName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppNameCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description What GitHub said about the name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppNameCheck"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    useExistingApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UseExistingAppRequest"];
+            };
+        };
+        responses: {
+            /** @description The App is checked and stored. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubApp"];
                 };
             };
             default: components["responses"]["Error"];
