@@ -74,7 +74,7 @@ const defs: readonly Def[] = [
     group: 'kept',
     theme: missionTheme,
     rootClass: 'c10',
-    carried: true,
+    carried: false,
     load: () => carriedLoad(import('./mission/index.tsx')),
   },
   {
