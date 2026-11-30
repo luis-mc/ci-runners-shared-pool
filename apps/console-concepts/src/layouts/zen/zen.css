@@ -248,6 +248,8 @@
   .zen-areas ul {
     gap: 24px;
   }
+}
+@media (min-width: 1500px) {
   .zen-top__live .zen-w {
     position: static;
     width: auto;
