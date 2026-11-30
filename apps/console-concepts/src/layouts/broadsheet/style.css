@@ -217,7 +217,7 @@
     justify-items: stretch;
   }
   .bs-mast[data-full='true'] .bs-mast__name {
-    font-size: 2rem;
+    font-size: clamp(1.25rem, 2.1vw, 2rem);
     line-height: 2.5rem;
     white-space: nowrap;
   }
