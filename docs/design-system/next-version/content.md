@@ -2365,7 +2365,7 @@ The words of the first-run step that names the pool and of the wizard that renam
 | Reading the pool name | The wait line while the wizard reads the controller. |
 | Pool name, Rename | The facts of the Setup, Summary section. The value of Name is the pool name; Rename holds the button. |
 
-## Layout words (LOOK84, proposed)
+## Layout words (LOOK84, built in CRSP470)
 
 > **Proposal (LOOK84), owner decisions D148 to D162 applied (LOOK86).** The words of Settings, Look (UX-109) and of the parts proposed in components.md 94 to 105. Taken from the review app's words (`apps/console-concepts/src/data.ts:2646-2735`, `src/pages.ts:1800-1855` on `LOOK76-console-concepts`, head `0b81634b`; line numbers may have moved); Theme words above keep Graphs, Text size and Mode.
 
@@ -2390,7 +2390,7 @@ The words of the first-run step that names the pool and of the wizard that renam
 | Command echo, copy done | Copied |
 | Slot row | {used} of {total} busy; {n} not ready |
 | Detail pane | Close |
-| Text size choices (component 105) | 70%, 80%, 90%, 100%, 110%, 120%, 130% (replaces the six choices of the Theme words when built) |
+| Text size choices (component 105) | 70%, 80%, 90%, 100%, 110%, 120%, 130% (built; replaces the drop-down of the Theme words) |
 | Text size sample line | Sample: {machine} is running 8 jobs, 3 waiting. |
 | Text size help | How big the text is, in percent of the standard size. The choice is saved at once. |
 | A layout's own theme, Radar, Pool Map and Pulse | Radar (Default), Pool Map (Default), Pulse (Default) (D151) |

@@ -497,8 +497,9 @@ A `Tag` is the small outlined label that names a kind next to a word, such as `i
 
 - **Used for:** the Theme choice in Settings, Appearance (UX-60): a one-choice list (component 13) of the six themes.
 - **Looks:** each row shows the theme name and, under it, a small row of that theme's colours (surface, primary, Done, Note, Needs you, Problem) in a box in the theme's page colour. The swatches are drawn from the theme's own tokens; the row is decoration and the name carries the meaning. The theme row may show a `ThemePreview` of that theme in dark and one in light (`Choice.preview`) instead of the swatch row; Settings, Appearance does. A choice with previews is drawn as cards at any count (never a drop-down, UX-22) in a grid, 3 per row on a desktop, 2 on a tablet and 1 on a phone; each card holds the radio, the theme name and the dark and light previews side by side (every card, a Terminal one too, holds both, CRSP371), the whole card is the choice, and the selected card has a 2 px primary border. The mode (system, dark, light) is a second one-choice list beside it. `ThemePreview` is a small live sample of a theme in dark or light: a pane with its title in the border, a selected row in reverse video and a primary button, all from that theme's tokens. It is a picture with one label, not a control.
-- **Source:** `packages/ui/src/components/Fields.tsx` (`Choice.swatch`), `packages/ui/src/components/ThemePreview.tsx`, `packages/ui/src/themes.ts`
+- **Source:** `packages/ui/src/components/Fields.tsx` (`Choice.swatch`, `Choice.swatches`), `packages/ui/src/components/ThemeSwatch.tsx`, `packages/ui/src/components/ThemePreview.tsx`, `packages/ui/src/themes.ts`
 - **Rules:** UX-22, UX-55, UX-60.
+- **Look (CRSP470):** in Settings, Look the card shows `Choice.swatches`: a dark and a light Theme swatch (component 95) under the name, and the layout's own theme comes first as `{layout} (Default)` and is not listed twice.
 - **Guard:** `scripts/design/themes.test.ts` (tokens and contrast); `apps/controller-console/src/screens/settings/Settings.test.tsx` (picking and keeping a theme).
 
 ## 43. Field grid
@@ -1077,38 +1078,38 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 
 ## 94. Layout picker
 
-- **Status:** proposed (LOOK84), owner decisions applied (LOOK86), not built.
+- **Status:** built (CRSP470).
 - **Used for:** the Layout choice of Settings, Look (UX-109): one card per layout, the current one marked.
 - **Looks:** a grid of cards, 3 a row on a desktop, 2 on a tablet, 1 on a phone (component 72), or one row per layout (`variant="rows"`). A card holds a small picture of the layout, its name, its one line, and the current mark (`✓ Current`). The picture is the layout's own `LayoutPreview` (boxes, glyphs or a pixel picture), drawn with the theme in force, `aria-hidden`.
 - **Props:** `layouts` (`{slug, name, description, preview}`), `current`, `onPick(slug)`, `variant: cards | rows`.
 - **States:** normal, hover, focus-visible, current (`aria-pressed`, marked in words), busy while the new layout loads (`Loading the layout`).
 - **Layouts:** all 16 hand-roll it today (inventory row "Layout picker card"); Terminal uses `Card` and `Button`.
 - **Keyboard and screen reader:** a group named Layout; each card is one button; arrows move between cards.
-- **Source:** proposed `packages/ui/src/components/LayoutPicker.tsx`; each layout exports its `LayoutPreview`.
+- **Source:** `packages/ui/src/components/LayoutPicker.tsx`; the page passes each registered layout's own `Preview` (`packages/ui/src/layouts/registry.ts`). Only registered layouts are listed.
 - **Rules:** UX-109, UX-22, UX-60, CORE-1, CORE-7.
 - **Guard:** none yet; the DOM layout checks at 360, 393 and 1300 px on Settings, Look.
 
 ## 95. Theme swatch
 
-- **Status:** proposed (LOOK84), owner decisions applied (LOOK86), not built.
+- **Status:** built (CRSP470).
 - **Used for:** a small sample of one theme's colours in one mode, beside its name in the Theme choice (component 42).
 - **Looks:** a box in the theme's page colour holding six chips: surface, accent, done, needs you, problem and text (`Aa`), with the word Dark or Light under it. Drawn from `ThemeSet` data, so it never needs the theme to be applied to the page.
 - **Props:** `set` (`ThemeVars`), `side: dark | light`, `label`.
 - **States:** none; it is a picture with its words beside it (`role="img"`, named by the theme and side).
 - **Layouts:** 15 copies today (inventory row "Theme swatch list").
-- **Source:** proposed `packages/ui/src/components/ThemeSwatch.tsx`; component 42 lists the layout's "(Default)" theme first and shows a dark and a light swatch per row.
+- **Source:** `packages/ui/src/components/ThemeSwatch.tsx`. It takes a theme id and scopes the theme's tokens with `data-theme-id`, `data-theme-name`, `data-pal` and `data-theme` (as `ThemePreview` does), so the colours are the theme's own; component 42 lists the layout's "(Default)" theme first and shows a dark and a light swatch per row (`Choice.swatches`).
 - **Rules:** UX-109, UX-104, UX-58, CORE-3.
 - **Guard:** none yet.
 
 ## 96. Look settings
 
-- **Status:** proposed (LOOK84), owner decisions applied (LOOK86), not built.
+- **Status:** built (CRSP470).
 - **Used for:** the whole of Settings, Look (the tab named Look, D152) in every layout: Layout picker (94), Theme choice (42 with 95), Graphs (component 13, one row, UX-100), Text size (component 105, D159) and Mode (component 13, one row, UX-100), in that order, each saved at once.
 - **Props:** none from a page; it reads and writes the one preference record per user on the server (`/api/v1/me/preferences`, D153, D154; tokens.md "Theme keys and layouts"); `layoutPreviews` comes from the layout registry.
 - **States:** loading, saving (a passing message), save failed (the Failure words), offline (choices kept locally until saved), signed out or no record (the browser uses the defaults: Terminal, its default theme, System, 100 %, Blocks; D155).
 - **Text size row:** component 105 replaces every form the layouts draw today: the radio list (Terminal), minus and plus (Frames), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row (D160).
 - **Layouts:** every layout draws its own today (`baseline/Ux.tsx` is the plain one).
-- **Source:** proposed `packages/ui/src/components/LookSettings.tsx`, replacing `AppearanceSettings` (`apps/controller-console/src/screens/settings/Settings.tsx:494`).
+- **Source:** `packages/ui/src/components/LookSettings.tsx` (the part takes the look and one `onChange` patch; the console page `LookPageSettings` in `apps/controller-console/src/screens/settings/Settings.tsx` reads and saves the record through `lookPreferences`), replacing `AppearanceSettings`.
 - **Rules:** UX-109, UX-102, UX-22, UX-100, CORE-4, CORE-5.
 - **Guard:** none yet; `Settings.test.tsx` (pick and keep each choice) when built.
 
@@ -1205,7 +1206,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 
 ## 105. Text size choice
 
-- **Status:** proposed (LOOK84), owner decisions D159 and D160 applied (LOOK86), not built. The twelfth NEW component of the layout work.
+- **Status:** built (CRSP470).
 - **Used for:** the Text size row of 96 Look settings (Settings, Look) in all 16 layouts. It replaces every text-size form the layouts draw today: the radio list (Terminal), minus and plus (Frames), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row of the others (D160).
 - **Looks:** a row of seven buttons of equal size, 70 %, 80 %, 90 %, 100 %, 110 %, 120 % and 130 %. Each label is drawn at the size the text will become: the label's font size is the base size times 0.7 to 1.3, so the row reads as a ramp from small to large. 100 % is always the middle button, and the row is balanced around it. The chosen button is filled (the primary fill with its on-colour) and marked by `aria-checked`, not by colour alone. Under the row a sample line, `Sample: <machine> is running 8 jobs, 3 waiting.`, takes the chosen size at once.
 - **Layout by width:** one centred row on wide views. On a phone (360 and 393 px) it wraps symmetric 3 + 1 + 3: three centred lines, `70 80 90`, then `100` alone in the middle, then `110 120 130`. The buttons keep their size on every width; the page never scrolls sideways (UX-107).
@@ -1241,6 +1242,6 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Keyboard and screen reader:** a radio group named Text size (`role="radiogroup"`, each button `role="radio"`); one tab stop on the chosen button (roving tabindex); Left and Up move to the smaller size, Right and Down to the larger, Home and End to 70 % and 130 %; Enter or Space chooses. Arrow keys move focus only; the size changes on Enter, Space or a click. Each button's name is its percent. The sample line is `aria-live="polite"` only when the choice changes.
 - **Saved:** at once, in the per-user preference record on the server (`textSize`, D153, D154); applied before the first paint on the next load (`data-text-size`, `--ds-type-scale`). Signed out or with no record, the browser uses 100 % (D155).
 - **Layouts:** all 16, inside 96 Look settings. A layout may restyle the buttons (border, fill shape, font) under its root class; it never changes the seven steps, the order, the 3 + 1 + 3 wrap or the keys (UX-105).
-- **Source:** proposed `packages/ui/src/components/TextSizeChoice.tsx`; `LookSettings.tsx` places it.
+- **Source:** `packages/ui/src/components/TextSizeChoice.tsx`; `LookSettings.tsx` places it. The labels are drawn at the size of the current type scale times 0.7 to 1.3 (`calc(var(--ds-size-2) * n)`, UX-111).
 - **Rules:** UX-109, UX-111, UX-107, UX-17, UX-57, UX-58, CORE-3, CORE-4, CORE-5.
 - **Guard:** none yet; when built, a unit test (seven steps, 100 % in the middle, arrows and Enter, `aria-checked`), and the DOM layout checks at 360, 393 and 1300 px on Settings, Look (one row at 1300 px; three lines, 3 + 1 + 3, centred, at 360 and 393 px; equal button sizes).
