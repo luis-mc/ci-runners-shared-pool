@@ -276,7 +276,20 @@ class AgentInstallers(unittest.TestCase):
             "name: agent-pkg-darwin-${{ matrix.arch }}",
             "-eq 12 ]",
             "-eq 26 ]",
-            "-eq 30 ]",
+            "-eq 32 ]",
+        ):
+            self.assertIn(want, text)
+
+    def test_release_uploads_the_install_scripts(self):
+        # CRSP436: install.sh and install.ps1 are release assets under exactly these names, checksummed and attested.
+        text = open(WORKFLOW).read()
+        for want in (
+            "cp scripts/install/install.sh dist/install.sh",
+            "cp scripts/install/install.ps1 dist/install.ps1",
+            "install.sh install.ps1 crsp-sbom-*",
+            "dist/install.sh",
+            "dist/install.ps1",
+            "missing release asset",
         ):
             self.assertIn(want, text)
 
@@ -315,7 +328,7 @@ class AgentInstallers(unittest.TestCase):
             "bash installer/agent/build.sh",
             "name: agent-${{ matrix.os }}-${{ matrix.arch }}",
             'agent_stable_to_asset "$VERSION" "$f"',
-            "sha256sum Crsp-* CrspAgent-* crsp-sbom-*",
+            "sha256sum Crsp-* CrspAgent-* install.sh install.ps1 crsp-sbom-*",
             "dist/CrspAgent-*",
         ):
             self.assertIn(want, text)
