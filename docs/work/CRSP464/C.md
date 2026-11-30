@@ -6,8 +6,8 @@ Base `origin/CRSP464-integration` at the time you start (it holds the engine, th
 
 ## What you own
 - `packages/ui/src/layouts/<slug>/` : `Frame.tsx` (the layout's frame built from the shared parts), `<slug>.css` (ONE css file, every rule scoped under your root class from the registry entry), `theme.ts` (your `<slug>-default` theme: colours only, text-on-state keys `on-ok`, `on-waiting`, `on-problem`, `on-note` included), `Preview.tsx` (the picker thumbnail), tests.
-- ONE registration line pair in `packages/ui/src/layouts/registry.ts` (your entry in `LAYOUTS`) and ONE export line in `packages/ui/src/layouts/index.ts`. Add them at the END of their lists; do not reorder or reformat.
-- Your change note `docs/features/web-console/changes/<task id>.md` (`docs_fold.py note`), no edit to the spec table.
+- DO NOT edit `packages/ui/src/layouts/registry.ts`, `packages/ui/src/layouts/index.ts`, `docs/features/web-console/spec.md`, `packages/ui/src/ui.css` or any other file the other 15 layout agents also touch: sixteen agents editing one line conflict at every join. Instead create `packages/ui/src/layouts/<slug>/index.ts` that exports your `LayoutInfo` as `<SLUG>_LAYOUT` (shape as `TERMINAL_LAYOUT` and `CLASSIC_LAYOUT` in `registry.ts`; look at `layouts/classic/` and `layouts/current/` merged on the integration branch for the pattern: Frame, Preview, theme data, CSS) plus whatever your folder needs. The orchestrator registers your entry in `registry.ts`, imports your CSS and writes the spec line at the join. Your tests build the list themselves: `layoutOf('<slug>', [TERMINAL_LAYOUT, <SLUG>_LAYOUT])`. If the CSS must be imported by something (`ui.css`), say which line in your PR body; do not edit it.
+- Your change note `docs/features/web-console/changes/<task id>.md` (`docs_fold.py note`), no edit to the spec table or the spec text; put what the spec line should say in the PR body.
 - Nothing else in `apps/`; layout CSS never goes outside `packages/ui/src/layouts/` (no-app-CSS scan).
 
 ## What to build
@@ -21,9 +21,9 @@ Port the layout from the review prototype, read-only: `git fetch origin LOOK76-c
 - `scripts/design/no-app-css.test.ts` green; the registry test counts your slug.
 - DOM layout at 360, 393 and 1300 px on every route, dark and light, at 70 %, 100 % and 130 % text (the layout matrix spec: if `e2e/tests/web-console/layout-matrix.spec.ts` does not exist yet, add your slug to `e2e/tests/web-console/ux-routes.spec.ts` through its existing parameters and run it with the layout chosen via the preferences mock; do not create the matrix, task D1 does).
 - `scripts/design/wizard-behaviour.test.ts` with your layout chosen.
-- Contrast of your default theme (`scripts/design/contrast.test.ts` reads the theme data: register your theme there), the text-on-state keys at 4.5:1.
+- Contrast of your default theme, the text-on-state keys at 4.5:1: add a contrast test inside your own folder (`layouts/<slug>/<slug>.test.ts`) that reads your theme data (do not edit `scripts/design/contrast.test.ts`; the orchestrator adds your theme to the shared test at the join).
 - Your own `@media (prefers-reduced-motion: reduce)` block (UX-106); Neon: `nn-strike` at most 500 ms.
-- The console's e2e smoke (`ux-routes.spec.ts`, `ux-keyboard.spec.ts`) green with your layout chosen; the Terminal look (`ux-look.spec.ts`) unchanged.
+- Your layout is not registered until the join, so the e2e with it chosen runs in task D1 (the matrix); you prove it with unit tests that render your `Frame` for every route's content in jsdom, plus the no-app-css scan and typecheck. The Terminal look (`ux-look.spec.ts`) must stay unchanged.
 - Run locally only what is cheap (unit tests, the no-app-css scan, typecheck); rely on branch CI (`gh workflow run ci.yml --ref <branch>`) for the e2e.
 - Report in the PR body: confirmed, changed (files), tests with results, the list of shared parts used by name, the AGENTS.md design checklist with rule IDs, what is layout-local, not done. Final answer: READY or NOT READY, PR number, head sha.
 
