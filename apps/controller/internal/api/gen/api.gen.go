@@ -4879,6 +4879,24 @@ func (e UptimeWindowWindow) Valid() bool {
 	}
 }
 
+// Defines values for UseExistingAppRequestAccountType.
+const (
+	UseExistingAppRequestAccountTypeOrganization UseExistingAppRequestAccountType = "organization"
+	UseExistingAppRequestAccountTypeUser         UseExistingAppRequestAccountType = "user"
+)
+
+// Valid indicates whether the value is a known member of the UseExistingAppRequestAccountType enum.
+func (e UseExistingAppRequestAccountType) Valid() bool {
+	switch e {
+	case UseExistingAppRequestAccountTypeOrganization:
+		return true
+	case UseExistingAppRequestAccountTypeUser:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for VariableStatus.
 const (
 	VariableStatusMissing    VariableStatus = "missing"
@@ -5589,6 +5607,24 @@ type AppManifestForm struct {
 	Manifest map[string]interface{} `json:"manifest"`
 	PostUrl  string                 `json:"post_url"`
 	State    string                 `json:"state"`
+}
+
+// AppNameCheck defines model for AppNameCheck.
+type AppNameCheck struct {
+	AppName string `json:"app_name"`
+
+	// Checked False when GitHub did not answer; the name is used as written.
+	Checked bool   `json:"checked"`
+	Slug    string `json:"slug"`
+
+	// Suggestion The next free name when the name is taken.
+	Suggestion *string `json:"suggestion,omitempty"`
+	Taken      bool    `json:"taken"`
+}
+
+// AppNameCheckRequest defines model for AppNameCheckRequest.
+type AppNameCheckRequest struct {
+	AppName string `json:"app_name"`
 }
 
 // AppWebhook The webhook of the GitHub App as the console shows it (github-integration R5.51).
@@ -11307,6 +11343,34 @@ type UptimeWindow struct {
 // UptimeWindowWindow defines model for UptimeWindow.Window.
 type UptimeWindowWindow string
 
+// UseExistingAppRequest defines model for UseExistingAppRequest.
+type UseExistingAppRequest struct {
+	AccountType UseExistingAppRequestAccountType `json:"account_type"`
+	AppId       int64                            `json:"app_id"`
+	Client      struct {
+		// Secret The App's client secret. Stored in the OS secret store only.
+		Secret *string `json:"secret,omitempty"`
+	} `json:"client"`
+
+	// ConsoleUrls Console addresses; GitHub must know `/auth/github/callback` of each.
+	ConsoleUrls []string `json:"console_urls"`
+
+	// Organization The organization login when account_type is organization.
+	Organization *string `json:"organization,omitempty"`
+
+	// Pem The App's private key in PEM form. Stored in the OS secret store only.
+	Pem *string `json:"pem,omitempty"`
+
+	// Webhook Left out for an App without a webhook.
+	Webhook *struct {
+		// Secret The App's webhook secret. Stored in the OS secret store only.
+		Secret *string `json:"secret,omitempty"`
+	} `json:"webhook,omitempty"`
+}
+
+// UseExistingAppRequestAccountType defines model for UseExistingAppRequest.AccountType.
+type UseExistingAppRequestAccountType string
+
 // User defines model for User.
 type User struct {
 	AddedAt time.Time `json:"added_at"`
@@ -12330,6 +12394,12 @@ type CheckSignInAddressJSONRequestBody = ListenAddressChoice
 // StartAppManifestJSONRequestBody defines body for StartAppManifest for application/json ContentType.
 type StartAppManifestJSONRequestBody = StartAppManifestRequest
 
+// UseExistingAppJSONRequestBody defines body for UseExistingApp for application/json ContentType.
+type UseExistingAppJSONRequestBody = UseExistingAppRequest
+
+// CheckAppNameJSONRequestBody defines body for CheckAppName for application/json ContentType.
+type CheckAppNameJSONRequestBody = AppNameCheckRequest
+
 // RedeemSetupLinkJSONRequestBody defines body for RedeemSetupLink for application/json ContentType.
 type RedeemSetupLinkJSONRequestBody = RedeemSetupLinkRequest
 
@@ -13082,6 +13152,12 @@ type ServerInterface interface {
 	// StartAppManifest Start GitHub's App manifest flow
 	// (POST /api/v1/setup/github-app)
 	StartAppManifest(w http.ResponseWriter, r *http.Request)
+	// UseExistingApp Use a GitHub App made earlier
+	// (POST /api/v1/setup/github-app/existing)
+	UseExistingApp(w http.ResponseWriter, r *http.Request)
+	// CheckAppName Check whether a GitHub App name is free
+	// (POST /api/v1/setup/github-app/name-check)
+	CheckAppName(w http.ResponseWriter, r *http.Request)
 	// RedeemSetupLink Trade a one-time setup code for a setup cookie
 	// (POST /api/v1/setup/redeem)
 	RedeemSetupLink(w http.ResponseWriter, r *http.Request)
@@ -20359,6 +20435,34 @@ func (siw *ServerInterfaceWrapper) StartAppManifest(w http.ResponseWriter, r *ht
 	handler.ServeHTTP(w, r)
 }
 
+// UseExistingApp operation middleware
+func (siw *ServerInterfaceWrapper) UseExistingApp(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UseExistingApp(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CheckAppName operation middleware
+func (siw *ServerInterfaceWrapper) CheckAppName(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CheckAppName(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // RedeemSetupLink operation middleware
 func (siw *ServerInterfaceWrapper) RedeemSetupLink(w http.ResponseWriter, r *http.Request) {
 
@@ -21159,6 +21263,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/setup", wrapper.GetSetupState)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/redeem", wrapper.RedeemSetupLink)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/github-app", wrapper.StartAppManifest)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/github-app/name-check", wrapper.CheckAppName)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/github-app/existing", wrapper.UseExistingApp)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/auth/github/app-created", wrapper.CompleteAppManifest)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/auth/github/login", wrapper.StartSignIn)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/auth/github/callback", wrapper.CompleteSignIn)
@@ -31077,6 +31183,84 @@ func (response StartAppManifestdefaultJSONResponse) VisitStartAppManifestRespons
 	return err
 }
 
+type UseExistingAppRequestObject struct {
+	Body *UseExistingAppJSONRequestBody
+}
+
+type UseExistingAppResponseObject interface {
+	VisitUseExistingAppResponse(w http.ResponseWriter) error
+}
+
+type UseExistingApp200JSONResponse GitHubApp
+
+func (response UseExistingApp200JSONResponse) VisitUseExistingAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UseExistingAppdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response UseExistingAppdefaultJSONResponse) VisitUseExistingAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckAppNameRequestObject struct {
+	Body *CheckAppNameJSONRequestBody
+}
+
+type CheckAppNameResponseObject interface {
+	VisitCheckAppNameResponse(w http.ResponseWriter) error
+}
+
+type CheckAppName200JSONResponse AppNameCheck
+
+func (response CheckAppName200JSONResponse) VisitCheckAppNameResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckAppNamedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response CheckAppNamedefaultJSONResponse) VisitCheckAppNameResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type RedeemSetupLinkRequestObject struct {
 	Body *RedeemSetupLinkJSONRequestBody
 }
@@ -32791,6 +32975,12 @@ type StrictServerInterface interface {
 	// StartAppManifest Start GitHub's App manifest flow
 	// (POST /api/v1/setup/github-app)
 	StartAppManifest(ctx context.Context, request StartAppManifestRequestObject) (StartAppManifestResponseObject, error)
+	// UseExistingApp Use a GitHub App made earlier
+	// (POST /api/v1/setup/github-app/existing)
+	UseExistingApp(ctx context.Context, request UseExistingAppRequestObject) (UseExistingAppResponseObject, error)
+	// CheckAppName Check whether a GitHub App name is free
+	// (POST /api/v1/setup/github-app/name-check)
+	CheckAppName(ctx context.Context, request CheckAppNameRequestObject) (CheckAppNameResponseObject, error)
 	// RedeemSetupLink Trade a one-time setup code for a setup cookie
 	// (POST /api/v1/setup/redeem)
 	RedeemSetupLink(ctx context.Context, request RedeemSetupLinkRequestObject) (RedeemSetupLinkResponseObject, error)
@@ -39511,6 +39701,68 @@ func (sh *strictHandler) StartAppManifest(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(StartAppManifestResponseObject); ok {
 		if err := validResponse.VisitStartAppManifestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UseExistingApp operation middleware
+func (sh *strictHandler) UseExistingApp(w http.ResponseWriter, r *http.Request) {
+	var request UseExistingAppRequestObject
+
+	var body UseExistingAppJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.UseExistingApp(ctx, request.(UseExistingAppRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UseExistingApp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UseExistingAppResponseObject); ok {
+		if err := validResponse.VisitUseExistingAppResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CheckAppName operation middleware
+func (sh *strictHandler) CheckAppName(w http.ResponseWriter, r *http.Request) {
+	var request CheckAppNameRequestObject
+
+	var body CheckAppNameJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CheckAppName(ctx, request.(CheckAppNameRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CheckAppName")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CheckAppNameResponseObject); ok {
+		if err := validResponse.VisitCheckAppNameResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

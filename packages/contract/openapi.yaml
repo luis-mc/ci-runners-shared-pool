@@ -157,6 +157,68 @@ paths:
                 $ref: '#/components/schemas/AppManifestForm'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/setup/github-app/name-check:
+    post:
+      operationId: checkAppName
+      x-cli: none
+      x-cli-reason: 'Browser or GitHub entry point; the CLI signs in with the device flow instead.'
+      tags: [setup]
+      summary: Check whether a GitHub App name is free
+      description: >-
+        CRSP496. Needs the setup cookie. Asks GitHub's public
+        `GET /apps/{slug}` without credentials whether an App has the name,
+        and when it has, suggests the next free name (`name-2`, `name-3`, ...).
+        When GitHub does not answer, `checked` is false and the setup goes on
+        with the name.
+      x-auth: public
+      x-rate-limit: 10/minute/ip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppNameCheckRequest'
+      responses:
+        '200':
+          description: What GitHub said about the name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppNameCheck'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/setup/github-app/existing:
+    post:
+      operationId: useExistingApp
+      x-cli: none
+      x-cli-reason: 'Browser or GitHub entry point; the CLI signs in with the device flow instead.'
+      tags: [setup]
+      summary: Use a GitHub App made earlier
+      description: >-
+        CRSP496. Needs the setup cookie. The private key signs an App JWT and
+        GitHub's `GET /app` must accept it for the App ID; the owner,
+        permissions and events must be what the manifest makes; GitHub must
+        accept the client secret and the console's callback URL. The
+        credentials are stored the way the manifest flow stores them (OS
+        secret store, never the database). A refusal is a 400 whose message
+        names what to change at GitHub.
+      x-auth: public
+      x-rate-limit: 10/minute/ip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UseExistingAppRequest'
+      responses:
+        '200':
+          description: The App is checked and stored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitHubApp'
+        default:
+          $ref: '#/components/responses/Error'
   /auth/github/app-created:
     get:
       operationId: completeAppManifest
@@ -8230,6 +8292,73 @@ components:
           items:
             type: string
           example: ['http://127.0.0.1:8460', 'https://pool.lan:8460']
+    AppNameCheckRequest:
+      type: object
+      required: [app_name]
+      properties:
+        app_name:
+          type: string
+          example: crsp-home
+    AppNameCheck:
+      type: object
+      required: [app_name, slug, checked, taken]
+      properties:
+        app_name:
+          type: string
+          example: crsp-home
+        slug:
+          type: string
+          example: crsp-home
+        checked:
+          type: boolean
+          description: False when GitHub did not answer; the name is used as written.
+        taken:
+          type: boolean
+        suggestion:
+          type: string
+          description: The next free name when the name is taken.
+          example: crsp-home-2
+    UseExistingAppRequest:
+      type: object
+      required: [account_type, app_id, pem, client, console_urls]
+      properties:
+        account_type:
+          type: string
+          enum: [user, organization]
+        organization:
+          type: string
+          description: The organization login when account_type is organization.
+        app_id:
+          type: integer
+          format: int64
+          example: 1234567
+        pem:
+          type: string
+          writeOnly: true
+          description: The App's private key in PEM form. Stored in the OS secret store only.
+        client:
+          type: object
+          required: [secret]
+          properties:
+            secret:
+              type: string
+              writeOnly: true
+              description: The App's client secret. Stored in the OS secret store only.
+        webhook:
+          type: object
+          description: Left out for an App without a webhook.
+          required: [secret]
+          properties:
+            secret:
+              type: string
+              writeOnly: true
+              description: The App's webhook secret. Stored in the OS secret store only.
+        console_urls:
+          type: array
+          description: Console addresses; GitHub must know `/auth/github/callback` of each.
+          items:
+            type: string
+          example: ['http://127.0.0.1:8460']
     AppManifestForm:
       type: object
       required: [post_url, manifest, state]
