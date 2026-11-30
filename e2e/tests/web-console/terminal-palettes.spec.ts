@@ -94,7 +94,13 @@ test.describe('Settings > Appearance', () => {
     await mock.install(page);
     // CRSP494: the choices are saved per user on the server (D154), so the mock keeps what the page PUTs and
     // gives it back on GET; a reload then shows the saved Graphs choice and palette, as the real controller does.
-    let saved: Record<string, unknown> = { theme: 'dark' };
+    let saved: Record<string, unknown> = {
+      layout: 'current',
+      theme: 'default',
+      mode: 'dark',
+      textSize: 100,
+      graphs: 'blocks',
+    };
     await page.route('**/api/v1/me/preferences', async (route) => {
       if (route.request().method() === 'PUT')
         saved = {
