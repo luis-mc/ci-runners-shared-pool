@@ -328,7 +328,7 @@ export interface LayoutDef {
 }
 
 export interface DemoData extends Pages {
-  /** The fourteen layouts of round three, in gallery order. */
+  /** The fifteen layouts of round three, in gallery order. */
   layouts: readonly LayoutDef[];
   nav: DemoNav;
   summary: PoolSummary;
@@ -888,7 +888,7 @@ export const ui = {
     themeSwitch: 'Theme',
     skip: 'Skip to the screen',
     title: 'Console layouts (review)',
-    lead: 'One data layer, fourteen layouts, twelve themes. Same pool, same words as the real console, nine screens each. Choose a layout, a theme and a mode in Settings, UX.',
+    lead: 'One data layer, fifteen layouts, twelve themes. Same pool, same words as the real console, nine screens each. Choose a layout, a theme and a mode in Settings, UX.',
     keys: 'Keys: [ and ] change layout, G gallery, 1 to 9 screens, M dark or light.',
     open: 'Open',
     range: {
@@ -915,7 +915,7 @@ export const ui = {
       new: 'New in round three',
     },
     layoutsLead:
-      'Fourteen layouts, each with its own colours and the twelve console themes. Choose a layout, a theme and a mode in Settings, UX.',
+      'Fifteen layouts, each with its own colours and the twelve console themes. Choose a layout, a theme and a mode in Settings, UX.',
     themeDefaultSuffix: '(Default)',
     menu: 'Review',
     system: 'System',
@@ -2713,6 +2713,12 @@ const layouts: readonly LayoutDef[] = [
     name: 'Tree',
     description:
       'Two outlines side by side: the work that waits and the pool that runs it.',
+  },
+  {
+    slug: 'prompt',
+    name: 'Prompt',
+    description:
+      'A shell session: the place is a prompt line, each section the output of a command.',
   },
 ];
 
