@@ -1,4 +1,4 @@
-// R6.12: the console's first JavaScript (the entry chunk and everything it imports at start) stays within the gzip
+// R6.12, R6.14: the console's first JavaScript (the entry chunk and everything it imports at start) stays within the gzip
 // budget. It builds the app in memory, so it needs no dist folder. The number is in apps/controller-console/perf-budgets.json.
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -13,7 +13,13 @@ const budgets = JSON.parse(
   readFileSync(resolve(here, '../perf-budgets.json'), 'utf8'),
 ) as { firstJavaScriptGzipBytes: number };
 
-test('the first JavaScript is within the gzip budget', async () => {
+// CRSP442 (R6.14): the first JavaScript is the entry and what it imports at start. Analytics, Insights and Settings are
+// the only chunks fetched later; each stays under this cap (gzip bytes) so one of them cannot grow into the first page.
+const FIRST_JAVASCRIPT_TARGET = 270_000;
+const SCREEN_CHUNK_CAP = 40_000;
+const ON_DEMAND = ['AnalyticsScreens', 'InsightsScreens', 'SettingsScreens'];
+
+test('the first JavaScript is within the gzip budget and the three screens are chunks of their own', async () => {
   // Vitest sets NODE_ENV=test, which makes vite bundle React's development build. Measure what ships.
   const before = process.env.NODE_ENV;
   process.env.NODE_ENV = 'production';
@@ -41,12 +47,16 @@ test('the first JavaScript is within the gzip budget', async () => {
   };
   for (const c of chunks) if (c.isEntry) visit(c.fileName);
   expect(first.size).toBeGreaterThan(0);
-  const total = [...first].reduce(
-    (sum, name) => sum + gzipSync(byName.get(name)?.code ?? '').length,
-    0,
-  );
+  const gzipOf = (name: string) => gzipSync(byName.get(name)?.code ?? '').length;
+  const total = [...first].reduce((sum, name) => sum + gzipOf(name), 0);
+  const later = chunks.filter((c) => !first.has(c.fileName));
+  const sizes = later.map((c) => `${c.name} ${gzipOf(c.fileName)}`).join(', ');
   console.log(
-    `bundle: first JavaScript ${total} bytes gzipped (budget ${budgets.firstJavaScriptGzipBytes})`,
+    `bundle: first JavaScript ${total} bytes gzipped (target ${FIRST_JAVASCRIPT_TARGET}, budget ${budgets.firstJavaScriptGzipBytes}); on demand: ${sizes}`,
   );
   expect(total).toBeLessThanOrEqual(budgets.firstJavaScriptGzipBytes);
-}, 10_000); // measured 2.5 s: the one bundle is minified in one piece
+  expect(total).toBeLessThanOrEqual(FIRST_JAVASCRIPT_TARGET);
+  // Exactly the three screens load later, one chunk each, and none of them is in the first JavaScript.
+  expect(later.map((c) => c.name).sort()).toEqual([...ON_DEMAND].sort());
+  for (const c of later) expect(gzipOf(c.fileName)).toBeLessThanOrEqual(SCREEN_CHUNK_CAP);
+}, 10_000);

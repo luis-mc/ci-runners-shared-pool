@@ -21,7 +21,7 @@ const toController = {
   },
 };
 
-// CRSP296 (web-console R6.14): ship every compressible hashed asset (.js, .css) next to a gzip and a brotli copy, made once at build time.
+// CRSP296, CRSP442 (web-console R6.14): ship every compressible hashed asset (.js, .css) next to a gzip and a brotli copy, made once at build time.
 // The controller serves the copy the browser asks for (apps/controller/internal/webui) and never compresses at request time.
 function precompress(): Plugin {
   let outDir = 'dist';
@@ -55,15 +55,45 @@ function precompress(): Plugin {
   };
 }
 
+// R6.14: the only dynamic imports left in the build. They name one of three `...Screens.ts` files, the one file a screen loads on demand.
+const ON_DEMAND_FILE = /\/(Analytics|Insights|Settings)Screens(\.ts)?$/;
+
+/**
+ * Turns every other `import('./screen')` of the app into a static import, so Analytics, Insights and Settings are the
+ * only screens built as chunks of their own and everything else is in the first JavaScript (web-console R6.14).
+ * The source keeps its `later(() => import(...))` calls, so a screen can be moved to a chunk by naming one of those files.
+ */
+function inlineScreens(): Plugin {
+  return {
+    name: 'crsp-inline-screens',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/\/src\/.*\.tsx?$/.test(id) || /\.test\.tsx?$/.test(id)) return null;
+      const found: string[] = [];
+      const out = code.replace(/\bimport\(\s*'(\.[^']+)'\s*\)/g, (all, spec: string) => {
+        if (ON_DEMAND_FILE.test(spec)) return all;
+        found.push(spec);
+        return `Promise.resolve(__screen${found.length - 1})`;
+      });
+      if (!found.length) return null;
+      const head = found
+        .map((spec, i) => `import * as __screen${i} from '${spec}';`)
+        .join('\n');
+      return { code: `${head}\n${out}`, map: null };
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), precompress()],
+  plugins: [inlineScreens(), react(), precompress()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    // One script and one stylesheet (R6.14): no per-screen chunks, so no modulepreload list and fewer requests.
+    // One first script and one stylesheet (R6.14). Analytics, Insights and Settings are the only screens built as chunks of
+    // their own, fetched when their route first renders, so there is no modulepreload list.
     cssCodeSplit: false,
     modulePreload: false,
-    rollupOptions: { output: { inlineDynamicImports: true } },
   },
   server: {
     proxy: {
