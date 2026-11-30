@@ -66,7 +66,7 @@ const defs: readonly Def[] = [
     group: 'kept',
     theme: bulletinTheme,
     rootClass: 'c05',
-    carried: true,
+    carried: false,
     load: () => carriedLoad(import('./bulletin/index.tsx')),
   },
   {
