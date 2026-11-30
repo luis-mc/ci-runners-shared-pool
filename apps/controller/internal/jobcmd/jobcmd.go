@@ -1,5 +1,5 @@
 // Package jobcmd holds the commands a container job calls inside the base
-// image: `crsp vm` (caches R5.46, vm.go) and `crsp db-env` (runners R5.54).
+// image: `crsp vm` (caches R5.46, vm.go) and `crsp db-env` (runners R5.54) and `crsp services-env` (R5.183).
 // A command that is not built yet fails with NOT YET IMPLEMENTED, so a
 // workflow never believes a step that did nothing.
 package jobcmd
@@ -20,7 +20,9 @@ const ExitNotImplemented = 3
 var later = map[string]string{}
 
 // Handles says whether name is one of the job commands.
-func Handles(name string) bool { return name == "db-env" || name == "vm" || later[name] != "" }
+func Handles(name string) bool {
+	return name == "db-env" || name == "services-env" || name == "vm" || later[name] != ""
+}
 
 // Run runs the job command name with the process environment and returns the
 // exit code.
@@ -33,6 +35,8 @@ func RunEnv(name string, args []string, env Env) int {
 	switch name {
 	case "db-env":
 		return DBEnv(env)
+	case "services-env":
+		return ServicesEnv(env)
 	case "vm":
 		return VM(args, env)
 	}

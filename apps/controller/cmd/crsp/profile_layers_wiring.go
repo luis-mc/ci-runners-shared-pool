@@ -20,7 +20,8 @@ type repositoryNamer interface {
 // R5.77, R5.78; owner decision D197). A repository on the base profile, or one
 // whose scope has no repository, gets no layer and so the default image. The
 // layers reach the image build through backend.PoolSetup.Layers, which the
-// container backend turns into its image key and build arguments.
+// container backend turns into its image key and build arguments. The
+// profile's services reach the job the same way (runners R5.183).
 func profilePoolSettings(r *profiles.Resolver, names repositoryNamer) func(ctx context.Context, sc runners.Scope) (backend.PoolSetup, error) {
 	return func(ctx context.Context, sc runners.Scope) (backend.PoolSetup, error) {
 		if sc.RepositoryID == 0 {
@@ -37,6 +38,6 @@ func profilePoolSettings(r *profiles.Resolver, names repositoryNamer) func(ctx c
 		if err != nil {
 			return backend.PoolSetup{}, err
 		}
-		return backend.PoolSetup{Layers: profiles.NormalLayers(p.Layers)}, nil
+		return backend.PoolSetup{Layers: profiles.NormalLayers(p.Layers), Services: p.Services}, nil
 	}
 }

@@ -83,6 +83,9 @@ export function ActionWizard() {
   const waits = plan?.changes.flatMap((c) => c.jobs_waited_for ?? []) ?? [];
   return (
     <Page>
+      {finding.result.state === 'failed' && finding.result.data === undefined ? (
+        <PageHeader title="Review the change" />
+      ) : null}
       <Load result={finding.result} what="this finding" reload={finding.reload}>
         {(f) => (
           <>

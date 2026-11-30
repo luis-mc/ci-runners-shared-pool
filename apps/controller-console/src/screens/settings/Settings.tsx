@@ -26,8 +26,6 @@ import {
   Tabs,
   TextField,
   TimePicker,
-  applyThemeName,
-  applyPalette,
   applyGraphs,
   applyTextSize,
   savedGraphs,
@@ -35,12 +33,8 @@ import {
   TEXT_SIZE_STEPS,
   applyThemeChoice,
   savedThemeChoice,
-  savedPalette,
-  TERMINAL_THEME_ID,
   formatDateTime,
   formatSize,
-  rememberThemeMode,
-  savedThemeName,
   type Column,
 } from '@crsp/ui';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -49,6 +43,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
+import { applyTheme } from '../../shell/ThemeApplier';
 import { later } from '../lazy';
 import { TabForm, TabSaveContext, useTabPart } from './TabForm';
 import { SECTIONS, settingsPath, tabSaves } from './sections';
@@ -462,33 +457,6 @@ export function UsersSettings() {
       />
     </Stack>
   );
-}
-
-export function applyTheme(theme: Schemas['Theme']): void {
-  const root = document.documentElement;
-  if (theme === 'system') root.removeAttribute('data-theme');
-  else root.setAttribute('data-theme', theme);
-  rememberThemeMode(theme);
-}
-
-/** Loads the user's theme once signed in and applies it (UX-60). */
-export function ThemeApplier() {
-  const client = useClient();
-  useEffect(() => {
-    applyThemeName(savedThemeName());
-    // The palette belongs to the Terminal theme: a saved colour theme gets none (CRSP430).
-    if (savedThemeName() === TERMINAL_THEME_ID) applyPalette(savedPalette());
-    applyGraphs(savedGraphs());
-    applyTextSize(savedTextSize());
-    let on = true;
-    unwrap(client.GET('/api/v1/me/preferences'))
-      .then((p) => on && applyTheme(p.theme))
-      .catch(() => undefined);
-    return () => {
-      on = false;
-    };
-  }, [client]);
-  return null;
 }
 
 export function AppearanceSettings() {

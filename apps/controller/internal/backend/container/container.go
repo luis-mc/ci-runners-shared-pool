@@ -17,6 +17,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/sys"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/config"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry/builds"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
@@ -85,6 +86,8 @@ type Config struct {
 	// database cannot start (ErrNoDatabase).
 	OpenSecrets func(ctx context.Context) (secrets.Store, error)
 	Database    func(ctx context.Context, pool string) (Database, error)
+	// Services replaces the runtime of the job services (tests).
+	Services func(pool string) *jobsvc.Runtime
 	// CPUBudget is how many logical CPUs the pool may pin to containers
 	// (machines R5.54, R5.58). With it a pool container with a CPU limit gets
 	// a cpuset of its own, never shared with another pool container. 0: no
@@ -276,6 +279,7 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 		if db != nil {
 			_ = db.Remove(ctx, r.ID)
 		}
+		_ = b.stopServices(context.WithoutCancel(ctx), pool, r.Name)
 	}
 	for _, s := range steps {
 		if err := b.step(ctx, s.step, s.args, s.in); err != nil {
@@ -286,6 +290,12 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	if db != nil {
 		b.dbRunners[h.Ref] = r.ID
 		if err := b.provisionDB(ctx, db, pool, owner, repo, r); err != nil {
+			rollback()
+			return h, err
+		}
+	}
+	if wantsServices(r) {
+		if err := b.startServices(ctx, pool, r); err != nil {
 			rollback()
 			return h, err
 		}
@@ -448,7 +458,11 @@ func (b *Backend) CleanUp(ctx context.Context, h backend.Handle) error {
 		return err
 	}
 	b.releaseIfGone(ctx, pool)
-	return b.removeDB(ctx, pool, h)
+	svcErr := b.stopServices(ctx, pool, name)
+	if err := b.removeDB(ctx, pool, h); err != nil {
+		return err
+	}
+	return svcErr
 }
 
 // removeDB drops the login and database of a runner that got one (runners

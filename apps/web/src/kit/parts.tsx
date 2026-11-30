@@ -1,78 +1,23 @@
 // Small shared parts of the ten concepts. Behaviour and markup only; each concept styles them inside its own root
 // class (the `kit-*` classes carry only what `kit.css` needs to keep them usable).
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { useId } from 'react';
 import { CodeScroll, type ScrollMode } from './Scroll.tsx';
 import { content, type Command, type DiffLine, type Os } from '../content.ts';
 
-const OS_STORE = 'crsp.site.os';
-/** What the server writes into the page: the first system of the list. The browser swaps in the visitor's own after load. */
-const SERVER_OS: Os = 'windows';
+/** What the server writes into the page: the first system of the list. `islands.ts` swaps in the visitor's own after load. */
+export const DEFAULT_OS: Os = 'windows';
 
-function detectOs(): Os {
-  const ua = navigator.userAgent;
-  if (/Windows/i.test(ua)) return 'windows';
-  if (/Mac OS X|Macintosh/i.test(ua)) return 'macos';
-  return 'linux';
-}
-
-const osListeners = new Set<() => void>();
-let osNow: Os | undefined;
-
-function readOs(): Os {
-  if (!osNow) {
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem(OS_STORE);
-    } catch {
-      // Storage may be blocked.
-    }
-    osNow =
-      saved === 'linux' || saved === 'macos' || saved === 'windows' ? saved : detectOs();
-  }
-  return osNow;
-}
-
-function subscribeOs(listener: () => void): () => void {
-  osListeners.add(listener);
-  return () => {
-    osListeners.delete(listener);
-  };
-}
-
-function chooseOs(os: Os): void {
-  osNow = os;
-  try {
-    window.localStorage.setItem(OS_STORE, os);
-  } catch {
-    // The choice still applies for this visit.
-  }
-  osListeners.forEach((l) => l());
-}
-
-/** The visitor's system, shared by every command block on the page, so one choice changes them all. */
-export function useOs(): [Os, (os: Os) => void] {
-  const os = useSyncExternalStore(subscribeOs, readOs, () => SERVER_OS);
-  return [os, chooseOs];
-}
-
-/** A button that copies text and says so for two seconds (also to a screen reader). */
+/** A button that copies text. `islands.ts` copies `data-copy` and says "Copied" for two seconds (also to a screen reader). */
 export function CopyButton({ text, className }: { text: string; className?: string }) {
-  const [done, setDone] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
   return (
     <button
       type="button"
       className={`kit-copy kit-js ${className ?? ''}`}
-      data-done={done || undefined}
-      onClick={() => {
-        void navigator.clipboard?.writeText(text).catch(() => undefined);
-        setDone(true);
-        window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => setDone(false), 2000);
-      }}
+      data-copy={text}
+      data-copied={content.ui.copied}
+      data-copy-label={content.ui.copy}
     >
-      <span aria-live="polite">{done ? content.ui.copied : content.ui.copy}</span>
+      <span aria-live="polite">{content.ui.copy}</span>
     </button>
   );
 }
@@ -82,18 +27,22 @@ export function SystemPicker({
   commands,
   label,
   className,
+  onlyWay,
 }: {
   commands: Command[];
   label: string;
   className?: string;
+  /** Shown only while the install wizard is on this way. */
+  onlyWay?: string;
 }) {
-  const [os, setOs] = useOs();
   const seen = commands.filter((c, n) => commands.findIndex((x) => x.os === c.os) === n);
   return (
     <div
       className={`kit-cmd__tabs kit-syspick kit-js ${className ?? ''}`}
       role="group"
       aria-label={label}
+      data-only-way={onlyWay}
+      data-off={onlyWay ? true : undefined}
     >
       <span className="kit-syspick__label">{label}</span>
       {seen.map((c) => (
@@ -101,8 +50,8 @@ export function SystemPicker({
           key={c.os}
           type="button"
           className="kit-cmd__tab"
-          aria-pressed={c.os === os}
-          onClick={() => setOs(c.os)}
+          aria-pressed={c.os === DEFAULT_OS}
+          data-os={c.os}
         >
           {c.label}
         </button>
@@ -127,24 +76,11 @@ export function CommandTabs({
   /** False when one `SystemPicker` above stands for several blocks. */
   tabs?: boolean;
 }) {
-  const [os, setOs] = useOs();
   const id = useId();
-  // Two commands may share a system (a .deb and an .rpm): the pressed tab wins, else the visitor's system.
-  const [picked, setPicked] = useState<string | undefined>(undefined);
-  const chosen =
-    commands.find((c) => c.label === picked && c.os === os) ??
-    commands.find((c) => c.os === os) ??
-    commands[0]!;
-  const move = (dir: number) => {
-    const i = commands.indexOf(chosen);
-    const next = commands[(i + dir + commands.length) % commands.length]!;
-    setPicked(next.label);
-    setOs(next.os);
-    document.getElementById(`${id}-${commands.indexOf(next)}`)?.focus();
-  };
+  const chosen = commands.find((c) => c.os === DEFAULT_OS) ?? commands[0]!;
   const many = commands.length > 1;
   return (
-    <div className={`kit-cmd ${className ?? ''}`}>
+    <div className={`kit-cmd ${className ?? ''}`} data-cmd>
       {tabs && many && (
         <div className="kit-cmd__tabs kit-js" role="tablist">
           {commands.map((c, n) => (
@@ -157,14 +93,8 @@ export function CommandTabs({
               aria-selected={c === chosen}
               aria-controls={`${id}-panel-${n}`}
               tabIndex={c === chosen ? 0 : -1}
-              onClick={() => {
-                setPicked(c.label);
-                setOs(c.os);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowRight') move(1);
-                if (e.key === 'ArrowLeft') move(-1);
-              }}
+              data-os={c.os}
+              data-label={c.label}
             >
               {c.label}
             </button>
@@ -180,6 +110,8 @@ export function CommandTabs({
           role={tabs && many ? 'tabpanel' : undefined}
           aria-labelledby={tabs && many ? `${id}-${n}` : undefined}
           data-off={c !== chosen || undefined}
+          data-os={c.os}
+          data-label={c.label}
         >
           {many && <span className="kit-cmd__which kit-nojs">{c.label}</span>}
           {/* No browser scroll bar (console rule UX-97): a long command scrolls inside the shared text-track scroller. */}

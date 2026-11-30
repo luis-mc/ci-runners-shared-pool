@@ -13,6 +13,7 @@ const base = {
   title: 'Base',
   kind: 'standard',
   layers: [],
+  services: [],
   repositories: [],
 };
 const rust = {
@@ -20,6 +21,10 @@ const rust = {
   title: 'Rust and cross builds',
   kind: 'standard',
   layers: [layer],
+  services: [
+    { name: 'redis', image: 'redis:7' },
+    { name: 'postgres', image: 'postgres:16' },
+  ],
   repositories: [],
 };
 
@@ -54,11 +59,15 @@ describe('Image profile pane', () => {
     const p = await pane();
     expect(within(p).getAllByText('Adds no layers.').length).toBeGreaterThan(0);
     expect(within(p).getByText('Adds LLVM cross-compiler.')).toBeTruthy();
+    expect(within(p).getByText('Starts no services.')).toBeTruthy();
     const use = within(p).getByRole<HTMLButtonElement>('button', {
       name: 'Use this profile',
     });
     expect(use.disabled).toBe(true);
     fireEvent.click(within(p).getByRole('radio', { name: /Rust and cross builds/ }));
+    expect(
+      within(p).getByText('Starts redis (redis:7), postgres (postgres:16).'),
+    ).toBeTruthy();
     expect(use.disabled).toBe(false);
     fireEvent.click(use);
     await waitFor(() =>
