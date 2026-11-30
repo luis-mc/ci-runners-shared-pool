@@ -1,0 +1,173 @@
+/*
+ * The Prompt layout (slug `prompt`, "Prompt", CRSP479). The page is a shell session: the place is a row of path
+ * segments (violet, sky, amber, green, pink) with an arrow tip, the current menu place carries a `❯`, menu entries
+ * read `./name`, the product word has a block caret, panes are plain surfaces with a 1 px edge. Shape belongs to the
+ * layout, colour to the theme (tokens.md): every colour is a theme token or derived from one (UX-103), every size is
+ * in the type scale (`--ds-size-*`), so the Text size choice moves it (UX-111). Every rule sits under the page root
+ * class `layout-prompt`. Colours of the default theme: `prompt.tokens.css`, from `theme.ts`.
+ */
+:root.layout-prompt {
+  --ds-radius-1: 4px;
+  --ds-radius-2: 6px;
+  --ds-radius-3: 8px;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+  /* The five path segments: the theme's violet, sky, amber and green, and a pink between the red and the violet. */
+  --prompt-s0: var(--ds-color-accent);
+  --prompt-s1: var(--ds-color-note);
+  --prompt-s2: var(--ds-color-warm);
+  --prompt-s3: var(--ds-color-done);
+  --prompt-s4: oklch(from var(--ds-color-problem) l c calc(h - 28));
+  /* The ink on a coloured segment: black or white by the lightness of the segment. */
+  --prompt-ink: oklch(from var(--ds-color-accent) clamp(0, (0.6 - l) * 1000, 1) 0 0);
+}
+.layout-prompt body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* the header: plain words on the page colour, the product word with a block caret */
+.layout-prompt .ds-header {
+  background: var(--ds-color-page);
+  border-block-end-color: var(--ds-color-divider);
+}
+.layout-prompt .ds-header__product {
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.02em;
+}
+.layout-prompt .ds-header__product::before {
+  content: '▍';
+  color: var(--ds-color-accent);
+  margin-inline-end: 0.35em;
+}
+.layout-prompt .ds-header__live {
+  color: var(--ds-color-done);
+}
+
+/* the menu: `./name` entries, the current place marked with `❯` and a coloured underline */
+.layout-prompt .ds-topmenu__link,
+.layout-prompt .ds-topmenu__sublink {
+  color: var(--ds-color-text-muted);
+}
+.layout-prompt .ds-topmenu__link::before,
+.layout-prompt .ds-topmenu__sublink::before {
+  content: './';
+  color: var(--ds-color-divider);
+  margin-inline-end: 0.15em;
+}
+.layout-prompt .ds-topmenu__link[aria-current='page'],
+.layout-prompt .ds-topmenu__link[aria-current='page']:visited,
+.layout-prompt .ds-topmenu__link[aria-current='page']:hover,
+.layout-prompt .ds-topmenu__link[aria-current='page']:focus-visible {
+  color: var(--ds-color-text);
+  border-block-end-color: var(--prompt-s0);
+}
+.layout-prompt .ds-topmenu__sublink[aria-current='page'],
+.layout-prompt .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-prompt .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-prompt .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  color: var(--ds-color-text);
+  border-block-end-color: var(--prompt-s1);
+}
+.layout-prompt .ds-topmenu__link[aria-current='page']::before,
+.layout-prompt .ds-topmenu__sublink[aria-current='page']::before {
+  content: '❯';
+  color: var(--ds-color-done);
+  margin-inline-end: 0.4em;
+}
+
+/* the prompt line: the breadcrumbs become path segments with an arrow tip */
+.layout-prompt .ds-breadcrumbs__list {
+  gap: 0;
+}
+.layout-prompt .ds-breadcrumbs__list li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9em;
+  padding: 0 1.1em 0 0.8em;
+  margin-inline-end: -0.45em;
+  font-size: var(--ds-size-2);
+  font-weight: var(--ds-weight-bold);
+  text-transform: lowercase;
+  white-space: nowrap;
+  color: var(--prompt-ink);
+  background: var(--prompt-s0);
+  clip-path: polygon(0 0, calc(100% - 0.7em) 0, 100% 50%, calc(100% - 0.7em) 100%, 0 100%);
+}
+.layout-prompt .ds-breadcrumbs__list li::before {
+  content: none;
+}
+.layout-prompt .ds-breadcrumbs__list li:nth-child(1) {
+  border-radius: 6px 0 0 6px;
+}
+.layout-prompt .ds-breadcrumbs__list li:nth-child(2) {
+  background: var(--prompt-s1);
+}
+.layout-prompt .ds-breadcrumbs__list li:nth-child(3) {
+  background: var(--prompt-s2);
+}
+.layout-prompt .ds-breadcrumbs__list li:nth-child(4) {
+  background: var(--prompt-s3);
+}
+.layout-prompt .ds-breadcrumbs__list li:nth-child(n + 5) {
+  background: var(--prompt-s4);
+}
+.layout-prompt .ds-breadcrumbs__list li:last-child {
+  padding-inline-end: 1.4em;
+}
+.layout-prompt .ds-breadcrumbs__list a,
+.layout-prompt .ds-breadcrumbs__list a:visited {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* panes: the output of a command, a surface with a 1 px edge */
+.layout-prompt .ds-pane {
+  background: var(--ds-color-surface);
+  border-color: var(--ds-color-divider);
+  box-shadow: none;
+}
+
+/* the foot: key hints as keycaps on the surface */
+.layout-prompt .ds-keyhints {
+  background: var(--ds-color-surface);
+  border-block-start-color: var(--ds-color-divider);
+}
+.layout-prompt .ds-kbd {
+  border-color: var(--ds-color-border);
+  border-block-end-width: 2px;
+  border-radius: 5px;
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text);
+}
+
+/* focus: a plain 2 px ring in the focus colour */
+.layout-prompt :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* the live mark breathes; reduced motion stops it, and every other motion with it (UX-106) */
+.layout-prompt .ds-header__live {
+  animation: prompt-pulse 2.4s ease-in-out infinite;
+}
+@keyframes prompt-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout-prompt *,
+  .layout-prompt *::before,
+  .layout-prompt *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
