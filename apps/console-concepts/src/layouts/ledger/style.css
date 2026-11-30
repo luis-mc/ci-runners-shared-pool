@@ -1217,6 +1217,9 @@
 }
 
 /* the chart of jobs over time, as text */
+.lg-chart {
+  position: relative;
+}
 .lg-chart code {
   font-size: 13px;
   letter-spacing: 0;
@@ -1240,12 +1243,22 @@
   overflow: hidden;
 }
 .lg-chart__ticks {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 1.4em;
   margin-left: calc(7ch + 8px);
-  max-width: 30ch;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--t-text-3);
+}
+.lg-chart__ticks span {
+  position: absolute;
+  top: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.lg-chart__probe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
 }
 .lg-chart__legend {
   margin-top: 8px;
