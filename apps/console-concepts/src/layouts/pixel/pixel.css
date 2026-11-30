@@ -939,7 +939,13 @@ a.px-bay:hover {
 .px-labels {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.5rem 1.25rem;
+}
+.px-labels > li {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
 }
 
 /* ---- tables ---- */

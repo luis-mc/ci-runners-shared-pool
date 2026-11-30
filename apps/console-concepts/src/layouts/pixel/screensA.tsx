@@ -365,12 +365,12 @@ export function Overview(p: LayoutProps) {
               return (
                 <li key={l} data-role={loose ? 'waiting' : undefined}>
                   {loose ? (
-                    <span aria-hidden="true">◷ </span>
+                    <span aria-hidden="true">◷</span>
                   ) : (
                     <Sprite name="tag" size={16} />
                   )}
                   <code>{l}</code>
-                  {loose ? <span> {ui.graph.looseLabel}</span> : null}
+                  {loose ? <span className="px-muted">{ui.graph.looseLabel}</span> : null}
                 </li>
               );
             })}
