@@ -22,19 +22,19 @@
   /* ANSI decoration: black and white, normal and bright hues, derived from the state colours */
   --bulletin-k: oklch(from var(--ds-color-page) 0 0 0);
   --bulletin-w: oklch(from var(--ds-color-page) 1 0 0);
-  --bulletin-n-red: hsl(from var(--ds-color-problem) h s 33.333%);
-  --bulletin-n-green: hsl(from var(--ds-color-done) h s 33.333%);
-  --bulletin-n-brown: hsl(from var(--ds-color-warm) h s 33.333%);
-  --bulletin-n-magenta: hsl(from var(--ds-color-accent) h s 33.333%);
-  --bulletin-n-cyan: hsl(from var(--ds-color-note) h s 33.333%);
-  --bulletin-n-grey: hsl(from var(--ds-color-text-inactive) h 0 66.667%);
-  --bulletin-b-grey: hsl(from var(--ds-color-text-inactive) h 0 33.333%);
-  --bulletin-b-red: hsl(from var(--ds-color-problem) h s 66.667%);
-  --bulletin-b-green: hsl(from var(--ds-color-done) h s 66.667%);
-  --bulletin-b-yellow: hsl(from var(--ds-color-warm) h s 66.667%);
-  --bulletin-b-blue: hsl(from var(--ds-color-primary) h s 66.667%);
-  --bulletin-b-magenta: hsl(from var(--ds-color-accent) h s 66.667%);
-  --bulletin-b-cyan: hsl(from var(--ds-color-note) h s 66.667%);
+  --bulletin-n-red: oklch(from var(--ds-color-problem) calc(l * 0.6) c h);
+  --bulletin-n-green: oklch(from var(--ds-color-done) calc(l * 0.6) c h);
+  --bulletin-n-brown: oklch(from var(--ds-color-warm) calc(l * 0.6) c h);
+  --bulletin-n-magenta: oklch(from var(--ds-color-accent) calc(l * 0.6) c h);
+  --bulletin-n-cyan: oklch(from var(--ds-color-note) calc(l * 0.6) c h);
+  --bulletin-n-grey: oklch(from var(--ds-color-text-inactive) calc(l * 1) 0 h);
+  --bulletin-b-grey: oklch(from var(--ds-color-text-inactive) calc(l * 0.6) 0 h);
+  --bulletin-b-red: oklch(from var(--ds-color-problem) calc(l * 1) c h);
+  --bulletin-b-green: oklch(from var(--ds-color-done) calc(l * 1) c h);
+  --bulletin-b-yellow: oklch(from var(--ds-color-warm) calc(l * 1) c h);
+  --bulletin-b-blue: oklch(from var(--ds-color-primary) calc(l * 1) c h);
+  --bulletin-b-magenta: oklch(from var(--ds-color-accent) calc(l * 1) c h);
+  --bulletin-b-cyan: oklch(from var(--ds-color-note) calc(l * 1) c h);
   --bulletin-shadow: color-mix(in srgb, var(--ds-color-page) 50%, var(--bulletin-k));
 }
 :root.layout-bulletin[data-theme='light'] {
