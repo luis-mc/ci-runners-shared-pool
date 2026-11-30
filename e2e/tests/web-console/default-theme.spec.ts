@@ -15,7 +15,9 @@ test.describe('default theme', () => {
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-theme', 'dark');
-    await expect(page.getByRole('radio', { name: /^Terminal \(Default\)/ })).toBeChecked();
+    await expect(
+      page.getByRole('radio', { name: /^Terminal \(Default\)/ }),
+    ).toBeChecked();
   });
 
   test('a saved colour theme keeps winning', async ({ page }) => {
