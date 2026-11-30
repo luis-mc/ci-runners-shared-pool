@@ -99,6 +99,15 @@ A wizard that changes something ends with three steps (UX-30).
 
 A step that only reads before Review is named by what it reads ("Reading files", "Reading folders"). It changes nothing. It is never called "Checking". The wait for the data of the current step is one line of the same words ("Reading machines"), shown in that step and beside its locked primary; it is not a step in the step row.
 
+## Wizard progress words (CRSP474)
+
+The state words of the progress list of a wizard (component 4). Every other word comes in through props.
+
+| Word | Where |
+|---|---|
+| done, working, waiting, failed | The state word after a progress row, with its glyph (✓, ▍, ○, ✕). |
+| Progress | Name of the progress list. |
+
 ## Wizard state words
 
 Each word is used for one thing in a wizard (UX-30).
@@ -277,6 +286,7 @@ The words of the machine mode, the battery pause and the CPU cap (machines R5.61
 | It takes no new job while it runs on battery. The jobs that run finish. | Note when the machine is on battery. |
 | Its load is over the budget. A new job waits until the load drops. | Note when the state is Busy. |
 | Could not save. {why} | Problem message when a change was not saved. |
+| Could not save your look. {why} | Problem message when a look choice (layout, theme, mode, text size, graphs) was not saved; the choice stays on screen (CRSP469). |
 | Could not change the mode. Could not pause. Could not resume. | Titles of the tray notice when a menu change failed. |
 | This service cannot change the mode. Open the console and go to Machines. | Tray notice for a service that does not report a policy. |
 | waits because its machine is paused, waits because its machine runs on battery | Job wait reasons on the jobs screen. |
@@ -985,6 +995,7 @@ The fixed words of the slot timeline (component 77, LOOK58). Every other word co
 | Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast. | The key hint under the chart (read with the chart). |
 | Slot, Job, State, Start, End or forecast | Table heads under *Show as table*. |
 | now, about {time}, about {time} to {time} | The End or forecast cell of a running job and of a forecast. |
+| {slot}: no jobs, {slot}: {job}, {state} | What a screen reader says for one line of the text form (CRSP474). |
 
 ## Scroller words
 
@@ -2406,3 +2417,47 @@ Layout names and their one line (the Layout picker):
 | Prompt | A shell session: the place is a prompt line, each section the output of a command. |
 
 The layout's own theme takes the layout's name: "Frames (Default)", "Neon (Default)". The words a layout needs beyond these (Pixel's, Sheet's) are added here when that layout is built, never in the layout's code (UX-108).
+
+## Step board, Pool tree and Live mark words (CRSP471)
+
+The default words of the parts in components.md 97, 98, 99 and 104. A page may pass its own; the parts hold no other copy.
+
+| Place | Word |
+|---|---|
+| Step board title | Steps |
+| Step board view switch | View: Board, Tree, Table |
+| The six steps | Queued, Finding, Room, Starting, Running, Finished |
+| Step board lane with nothing | Nothing here |
+| Step board crowded cell | +{n} |
+| Step board table columns | Job, Step, Update |
+| Pool tree title and sides | Work and pool; Work; Pool |
+| Pool tree fold switch | Group by: System, Size, Repository |
+| Pool tree group row | {n} machines |
+| Pool tree branch twist | Open, Close |
+| Pool tree route (phone) | Route; Select a row to see its route. |
+| Live mark | live; paused · {n} held; as of {time} |
+| Pause control | Pause, Resume |
+| Detail pane | Close |
+## Parts words (CRSP472)
+
+The words of the parts built in components.md 2, 41, 100 and 102. A page may pass its own through `words`; these are the default.
+
+| Place | Word |
+|---|---|
+| Needs-you list, title | Needs you |
+| Needs-you strip, link to the whole list | Open all |
+| Needs-you list, rows hidden by the limit | Show {n} more |
+| Needs-you list, tone words | Problem, Needs you, Note |
+| Command echo, press | Copy |
+| Rail menu, key hint | 1-9 Go to an area |
+| Rail menu, phone button | Menu: {area}; Close the menu |
+| Status line, name of the landmark | Status |
+| Key hints, name of the list | Keys |
+## Command palette words (CRSP474)
+
+The fixed words of the command palette (component 38). The name of the box and every result come in through props.
+
+| Word | Where |
+|---|---|
+| command, node | The quiet word after a result: it says what the result is. |
+| Nothing matches. Clear the search to see everything. | Said when nothing matches. |

@@ -5,7 +5,6 @@ import {
   ClockProvider,
   LayoutProvider,
   applyLayoutRoot,
-  resolveLook,
   Failed,
   Loading,
   Page,
@@ -32,6 +31,7 @@ import { MachineDetail, MachinesList } from './screens/machines/Machines';
 import { Overview } from './screens/overview/Overview';
 import { RunnersList } from './screens/runners/Runners';
 import { ThemeApplier } from './shell/ThemeApplier';
+import { useLook } from './shell/lookPreferences';
 
 // Settings loads on demand as one chunk (web-console R6.14); its flows outside /settings name the same chunk.
 const loadSettings = () => import('./screens/settings/SettingsScreens');
@@ -272,11 +272,11 @@ function CompactGate() {
 
 /**
  * The chosen layout of the console (CRSP467): the app frame mounts its Frame and the page root carries its class and
- * `data-layout`. No record is read here yet (CRSP464 A5 wires the saved look), so every user gets the defaults:
- * layout `current`, Terminal.
+ * `data-layout`. The layout is the one of the saved look (`lookPreferences.ts`, CRSP469); with no record it is
+ * `current`, Terminal.
  */
 function LayoutRoot({ children }: { children: ReactNode }) {
-  const { layout } = resolveLook();
+  const { layout } = useLook();
   useEffect(() => applyLayoutRoot(layout), [layout]);
   return <LayoutProvider layout={layout}>{children}</LayoutProvider>;
 }

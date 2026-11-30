@@ -1,8 +1,9 @@
 // R5.27, R5.28: settings sub-pages. The owner adds a user, changes a role, removes a user; there is one owner.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { owner, renderApp, signedIn, viewer } from '../../testing/mock';
 import { section } from './testSection';
+import { showMirroredLook } from '../../shell/lookPreferences';
 
 afterEach(cleanup);
 
@@ -86,8 +87,16 @@ describe('Users and roles (R5.28)', () => {
   });
 });
 
+// The look on screen is one shared store (CRSP469): every test starts from a browser with nothing mirrored.
+const mirror = () =>
+  JSON.parse(window.localStorage.getItem('crsp.look') ?? '{}') as Record<string, unknown>;
+beforeEach(() => {
+  window.localStorage.clear();
+  showMirroredLook();
+});
+
 describe('Appearance (UX-60)', () => {
-  it('saves the theme at once and applies it', async () => {
+  it('saves the mode at once and applies it', async () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
     renderApp(a, '/settings/appearance');
     const light = await screen.findByRole('radio', { name: 'Light' });
@@ -147,7 +156,7 @@ describe('Colour themes (UX-60)', () => {
     fireEvent.click(await screen.findByRole('radio', { name: /^Terminal Amber/ }));
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('terminal');
     expect(document.documentElement.getAttribute('data-pal')).toBe('amber');
-    expect(window.localStorage.getItem('crsp.theme-palette')).toBe('amber');
+    expect(mirror().theme).toBe('terminal-amber');
     fireEvent.click(screen.getByRole('radio', { name: /^Terminal Green/ }));
     expect(document.documentElement.hasAttribute('data-pal')).toBe(false);
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('terminal');
@@ -155,11 +164,15 @@ describe('Colour themes (UX-60)', () => {
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('gruvbox');
   });
 
-  it('migrates the old Look and Palette: terminal with a palette selects that Terminal card', async () => {
-    window.localStorage.clear();
-    window.localStorage.setItem('crsp.theme-name', 'terminal');
-    window.localStorage.setItem('crsp.theme-palette', 'ice');
-    renderApp(signedIn(), '/settings/appearance');
+  it('shows the saved Terminal palette of the record as its Terminal card', async () => {
+    const a = signedIn().on('GET', '/api/v1/me/preferences', {
+      layout: 'current',
+      theme: 'terminal-ice',
+      mode: 'dark',
+      textSize: 100,
+      graphs: 'blocks',
+    });
+    renderApp(a, '/settings/appearance');
     expect(
       (await screen.findByRole<HTMLInputElement>('radio', { name: /^Terminal Ice/ }))
         .checked,
@@ -168,10 +181,14 @@ describe('Colour themes (UX-60)', () => {
   });
 
   it('keeps a saved colour theme as it was', async () => {
-    window.localStorage.clear();
-    window.localStorage.setItem('crsp.theme-name', 'nord');
-    window.localStorage.setItem('crsp.theme-palette', 'amber');
-    renderApp(signedIn(), '/settings/appearance');
+    const a = signedIn().on('GET', '/api/v1/me/preferences', {
+      layout: 'current',
+      theme: 'nord',
+      mode: 'dark',
+      textSize: 100,
+      graphs: 'blocks',
+    });
+    renderApp(a, '/settings/appearance');
     expect(
       (await screen.findByRole<HTMLInputElement>('radio', { name: /^Nord/ })).checked,
     ).toBe(true);
@@ -190,7 +207,7 @@ describe('Colour themes (UX-60)', () => {
     expect(screen.queryByText(/Terminal themes/)).toBeNull();
     fireEvent.click(within(graphs).getByRole('radio', { name: /^Dots/ }));
     expect(document.documentElement.getAttribute('data-graphs')).toBe('dotted');
-    expect(window.localStorage.getItem('crsp.theme-graphs')).toBe('dotted');
+    expect(mirror().graphs).toBe('dots');
     // The choice stays when the theme changes, to a Terminal theme and to another colour theme.
     fireEvent.click(screen.getByRole('radio', { name: /^Terminal Mocha/ }));
     expect(screen.getByRole('group', { name: 'Graphs' })).toBeTruthy();
@@ -219,13 +236,13 @@ describe('Colour themes (UX-60)', () => {
       );
       expect(document.documentElement.getAttribute('data-theme-name')).toBe('terminal');
       expect(document.documentElement.getAttribute('data-pal')).toBe(pal);
-      expect(window.localStorage.getItem('crsp.theme-palette')).toBe(pal);
+      expect(mirror().theme).toBe(`terminal-${pal}`);
     }
   });
 
   it('puts Graphs, Text size and Mode side by side in one field grid (CRSP412, CORE-7)', async () => {
     renderApp(signedIn(), '/settings/appearance');
-    const size = await screen.findByRole('group', { name: 'Text size' });
+    const size = await screen.findByLabelText('Text size');
     const grid = size.closest('.ds-field-grid');
     expect(grid).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Graphs' }).closest('.ds-field-grid')).toBe(
@@ -236,42 +253,60 @@ describe('Colour themes (UX-60)', () => {
     );
   });
 
-  it('offers the text size in six steps, applies it at once and keeps it in this browser (CRSP399)', async () => {
-    window.localStorage.clear();
+  // Seven steps are a drop-down (UX-22) until the Text size buttons of Settings > Look (component 105, CRSP464 A6).
+  it('offers the text size in seven steps, applies it at once and saves it (CRSP399, CRSP469)', async () => {
     document.documentElement.removeAttribute('data-text-size');
-    renderApp(signedIn(), '/settings/appearance');
-    const size = await screen.findByRole('group', { name: 'Text size' });
-    expect(
-      within(size)
-        .getAllByRole('radio')
-        .map((r) => r.parentElement?.textContent),
-    ).toEqual(['80%', '90%', '100%', '110%', '120%', '130%']);
-    expect(
-      within(size).getByRole<HTMLInputElement>('radio', { name: /^100%/ }).checked,
-    ).toBe(true);
-    fireEvent.click(within(size).getByRole('radio', { name: /^130%/ }));
+    const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
+    renderApp(a, '/settings/appearance');
+    const size = await screen.findByLabelText<HTMLSelectElement>('Text size');
+    expect(Array.from(size.options).map((o) => o.textContent)).toEqual([
+      '70%',
+      '80%',
+      '90%',
+      '100%',
+      '110%',
+      '120%',
+      '130%',
+    ]);
+    expect(size.value).toBe('100');
+    fireEvent.change(size, { target: { value: '130' } });
     expect(document.documentElement.getAttribute('data-text-size')).toBe('130');
-    expect(window.localStorage.getItem('crsp.text-size')).toBe('130');
-    fireEvent.click(within(size).getByRole('radio', { name: /^100%/ }));
+    expect(mirror().textSize).toBe(130);
+    await waitFor(() =>
+      expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ textSize: 130 }),
+    );
+    fireEvent.change(size, { target: { value: '100' } });
     expect(document.documentElement.hasAttribute('data-text-size')).toBe(false);
-    expect(window.localStorage.getItem('crsp.text-size')).toBe('100');
+    expect(mirror().textSize).toBe(100);
+    fireEvent.change(size, { target: { value: '70' } });
+    expect(document.documentElement.getAttribute('data-text-size')).toBe('70');
   });
 
-  it('picks a theme, applies it at once and keeps it in this browser', async () => {
-    window.localStorage.clear();
-    renderApp(signedIn(), '/settings/appearance');
+  it('picks a theme, applies it at once and saves it for the user', async () => {
+    const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
+    renderApp(a, '/settings/appearance');
     fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('nord');
-    expect(window.localStorage.getItem('crsp.theme-name')).toBe('nord');
+    expect(mirror().theme).toBe('nord');
+    await waitFor(() =>
+      expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ theme: 'nord' }),
+    );
+    expect(window.localStorage.getItem('crsp.theme-name')).toBeNull();
     expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Nord/ }).checked).toBe(
       true,
     );
   });
 
   it('applies the saved theme on load, and the mode choice stays separate', async () => {
-    window.localStorage.setItem('crsp.theme-name', 'gruvbox');
     document.documentElement.removeAttribute('data-theme-name');
-    renderApp(signedIn(), '/settings/appearance');
+    const a = signedIn().on('GET', '/api/v1/me/preferences', {
+      layout: 'current',
+      theme: 'gruvbox',
+      mode: 'dark',
+      textSize: 100,
+      graphs: 'blocks',
+    });
+    renderApp(a, '/settings/appearance');
     await screen.findByRole('radio', { name: /^Gruvbox/ });
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('gruvbox');
     expect(screen.getByRole('group', { name: 'Mode' })).toBeTruthy();
