@@ -132,6 +132,8 @@ Every section of every screen is a **detail**:
 
 Words: every visible word comes from `data` and `ui`. This sheet names the source where it matters. Uppercase is CSS only.
 
+Sample values in the wireframes (names, numbers, sentences) only show the shape; the data decides what is written. A word in a wireframe that the data does not hold is never to be typed into the layout.
+
 ### 3.1 overview (Overview `/`, kind overview)
 
 Leads with what needs the person. Order:
@@ -163,7 +165,7 @@ lint, migrations, dbt test, python 3.14            Open in Pool > Machines →
 
 ```
 DESKTOP 1300
-POOL AT A GLANCE (title, lead)
+OVERVIEW / lead
 ①── NEEDS YOU ────────────────────────────────────── 6      ⑤── BEST NEXT CHANGE ── 5
  △1 ✕ Problem   build-linux-02 is over its load…  [Stop new jobs]   ⬡ Jobs wait a median of 4 min…
  △2 ◷ Needs you build-linux-03 is offline since…  [Open]              Saves about 190 min a week
@@ -207,7 +209,7 @@ OVERVIEW / lead
 A schedule of parts: ONE list, nothing live. Order: search box and state chips on one line; the count text; the list; the primary action.
 
 - Columns as the data gives them (`machinesList.columns`): Machine, System, Pool (two small dimension lines, CPU over memory, each with its numbers at the right, and the words `row.pool` under them), Load budget, State (glyph and word), and the action `Change the pool size` as a text button at the row's end.
-- Each row starts with an item mark `(1)`, `(2)`… (decoration) like a parts list. Row height 56 px; hairline `--t-divider` between rows; header row in small uppercase with a 1 px `--t-border` line under it.
+- Each row starts with an item mark `(1)`, `(2)`… (decoration) like a parts list; that column has no head word. Row height 56 px; hairline `--t-divider` between rows; header row in small uppercase with a 1 px `--t-border` line under it.
 - State chips are filter toggles (`aria-pressed`), dashed outline at rest, solid 1 px and `--t-bg-2` fill when on (the only fill allowed for a control state).
 - The primary `Add a machine` sits at the top right of the detail head from 768 px (solid `--t-accent` fill, `--t-on-accent` text: the one filled thing on the sheet), and as a full-width 48 px button after the list on a phone.
 - No job, queue, slot use or load-now appears here (rule 1). No machine cards (rule 2).
@@ -217,7 +219,7 @@ DESKTOP
 SETUP / lead                                              ❯ crsp machine list
 ①── MACHINES ────────────────────────────────────────── 5          [ Add a machine ]
  [/ Search machines      ]  ┆Online 3┆ ┆Finishing jobs 0┆ ┆Not taking jobs 2┆   5 machines
- ITEM MACHINE         SYSTEM          POOL                         LOAD BUDGET     STATE
+ #    MACHINE         SYSTEM          POOL                         LOAD BUDGET     STATE
  (1)  build-linux-01  Linux amd64     CPU |◄━━━━━►───| 5 of 8      CPU 60% Mem 85% ✓ Online           Change the pool size
                                       Mem |◄━━━━━━►──| 14 of 24 GiB
  (2)  build-linux-02  Linux amd64     …                            …               ✕ over budget      Change the pool size
@@ -266,9 +268,9 @@ The longest page of the console; here it is a drawing set with an index.
 ```
 DESKTOP 1300
 Machines ── build-linux-02
-BUILD-LINUX-02                                                   [ Stop taking jobs ]
+BUILD-LINUX-02                                                   [ machinePage.stop ]
 hint sentence
-┌ index ───────┐  ①── FACTS ─────────────────────────────────────────────
+┌──────────────┐  ①── FACTS ─────────────────────────────────────────────
 │▸① Facts      │   System ........ Linux amd64      Agent ........ 1.8.2
 │ ② Uptime     │   CPU ........... 6 cores          Last seen .... 14:31
 │ ③ Service    │  ②── UPTIME ────────────────────────────────────── 50
@@ -289,7 +291,7 @@ PHONE
 Machines ── build-linux-02
 BUILD-LINUX-02
 hint
-[ Stop taking jobs ]
+[ machinePage.stop ]
 ▸ ① Facts  (index, folds open to the nine)
 ①── FACTS ──────────────────────
  System
@@ -308,7 +310,7 @@ hint
 The live sheet. Order:
 
 1. **Dimension strip:** the four count tiles (`pool.tiles`) as callouts.
-2. **The pool, drawn** (one detail, one switch with two choices: `ui.steps.title` and `ui.graph.title`; the choice is remembered): the **Step board** scope `overview`, or the **Pool tree**. Both inside `<PartsLive>` on one clock. The detail head carries the part's Pause control at its right; while paused the head shows the lasting mark the part gives. Full width of the sheet: this is the main drawing. The part's own side pane is used as is (a sheet under 1100 px).
+2. **The pool** (title `ui.sections.pool`; one detail, one switch with two choices: `ui.steps.title` and `ui.graph.title`; the choice is remembered): the **Step board** scope `overview`, or the **Pool tree**. Both inside `<PartsLive>` on one clock. The detail head carries the part's Pause control at its right; while paused the head shows the lasting mark the part gives. Full width of the sheet: this is the main drawing. The part's own side pane is used as is (a sheet under 1100 px).
 3. **Machines, live** (`pool.machines`): table: machine, state, slots as cells with the words, now; the `why` sentence under the name of a machine that takes no job.
 4. **Queue plan:** table (#, Job, Why it waits, Start, Machine and runner). A row with `needsYou` carries `△` and the words in the Why cell and the waiting tint across the row. Job cell links to the run board (`href('run')` with the run).
 5. **Running:** table or its empty sentence.
@@ -322,7 +324,7 @@ Rule 2 note for the coder: the board shows where each job stands; the Queue plan
 DESKTOP
 POOL / lead                                                    ❯ crsp job list
  RUNNING 8    STARTING 1    QUEUED 11    NO RUNNER FITS 5      (callouts)
-①── THE POOL, DRAWN ────── [ Where the jobs are | The pool as a map ] ───── [❚❚ Pause]
+①── THE POOL ────── [ Where the jobs are | The pool as a map ] ───── [❚❚ Pause]
  Queued │ Finding a runner │ Waiting for room │ Starting │ Running │ Finished
  (Step board overview scope, or the Pool tree with its side pane)
 ②── MACHINES ───────────────────── 5     ③── QUEUE PLAN ───────────────────────── 11
@@ -337,7 +339,7 @@ POOL / lead                                                    ❯ crsp job list
 PHONE
 POOL / lead
  2 × 2 callouts
-①── THE POOL, DRAWN ────────────
+①── THE POOL ────────────
  [ Where the jobs are ][ map ]  48 px segmented
  [❚❚ Pause]
  (part in its phone form: stacked steps or stacked trees, route as chips)
@@ -663,24 +665,24 @@ Nothing idles. A waiting job does not move. No line "draws itself in" on load.
 
 ## 9. States
 
-| State            | Glyph            | Word (from the data)                           | Colour role                          | Line and fill treatment                                             |
-| ---------------- | ---------------- | ---------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------- |
-| Running          | `▶`              | the job state word (`Running`)                 | `--t-info`                           | hatch in cells and spans                                            |
-| Starting         | `▸`              | `Starting`                                     | `--t-info`                           | solid outline, no hatch                                             |
-| Waiting          | `◷`              | the wait reason or `Queued`                    | `--t-waiting`                        | dashed outline                                                      |
-| Needs you        | `△`              | `Needs you`                                    | `--t-waiting`, row tint `waiting-bg` | revision triangle with number                                       |
-| Problem          | `✕`              | the data's word (`Problem`, `Failed`, `over…`) | `--t-problem`, row tint `problem-bg` | cross-hatch; 2 px left line on the row                              |
-| Done             | `✓`              | `Succeeded`, `Done`, `Online`                  | `--t-ok`                             | solid, sparse hatch                                                 |
-| Note             | `●`              | `Note`                                         | `--t-note`, tint `note-bg`           | general note mark `⬡`                                               |
-| Offline          | `○`              | `Offline`                                      | `--t-text-3`                         | all line work of the item dashed                                    |
-| Not taking jobs  | `⊘`              | the machine state word                         | `--t-waiting`                        | slots outlined dashed                                               |
-| Paused           | `❚❚`             | the part's paused mark                         | `--t-waiting`                        | the detail head line turns dashed while paused                      |
-| Empty            | none             | the section's `empty` sentence                 | `--t-text-2`                         | sentence at the left under the head; an empty lane is one thin line |
-| Loading          | `▌`              | the busy word from `ui.busy`                   | `--t-text-2`                         | detail head with caret; body shows dashed row outlines (three)      |
-| Error            | `✕`              | the error sentence the shell gives             | `--t-problem`                        | dashed problem outline around the detail body; retry button         |
-| Disabled / inert | none             | its own label; `aria-disabled`                 | `--t-text-3`                         | dashed outline                                                      |
-| Focus            | none             | none                                           | `--t-focus`                          | 2 px solid outline, 2 px offset, square; never removed              |
-| Current place    | `▸` or underline | `aria-current`                                 | `--t-accent`                         | 2 px line, weight 700                                               |
+| State            | Glyph            | Word (from the data)                           | Colour role                          | Line and fill treatment                                                     |
+| ---------------- | ---------------- | ---------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------- |
+| Running          | `▶`              | the job state word (`Running`)                 | `--t-info`                           | hatch in cells and spans                                                    |
+| Starting         | `▸`              | `Starting`                                     | `--t-info`                           | solid outline, no hatch                                                     |
+| Waiting          | `◷`              | the wait reason or `Queued`                    | `--t-waiting`                        | dashed outline                                                              |
+| Needs you        | `△`              | `Needs you`                                    | `--t-waiting`, row tint `waiting-bg` | revision triangle with number                                               |
+| Problem          | `✕`              | the data's word (`Problem`, `Failed`, `over…`) | `--t-problem`, row tint `problem-bg` | cross-hatch; 2 px left line on the row                                      |
+| Done             | `✓`              | `Succeeded`, `Done`, `Online`                  | `--t-ok`                             | solid, sparse hatch                                                         |
+| Note             | `●`              | `Note`                                         | `--t-note`, tint `note-bg`           | general note mark `⬡`                                                       |
+| Offline          | `○`              | `Offline`                                      | `--t-text-3`                         | all line work of the item dashed                                            |
+| Not taking jobs  | `⊘`              | the machine state word                         | `--t-waiting`                        | slots outlined dashed                                                       |
+| Paused           | `❚❚`             | the part's paused mark                         | `--t-waiting`                        | the detail head line turns dashed while paused                              |
+| Empty            | none             | the section's `empty` sentence                 | `--t-text-2`                         | sentence at the left under the head; an empty lane is one thin line         |
+| Loading          | `▌`              | the busy word from `ui.busy`                   | `--t-text-2`                         | detail head with caret; body shows dashed row outlines (three)              |
+| Error            | `✕`              | the error sentence the shell gives             | `--t-problem`                        | dashed problem outline around the detail body; `ui.actions.tryAgain` button |
+| Disabled / inert | none             | its own label; `aria-disabled`                 | `--t-text-3`                         | dashed outline                                                              |
+| Focus            | none             | none                                           | `--t-focus`                          | 2 px solid outline, 2 px offset, square; never removed                      |
+| Current place    | `▸` or underline | `aria-current`                                 | `--t-accent`                         | 2 px line, weight 700                                                       |
 
 Colour is never alone: every row above has a glyph and a word or an ARIA state.
 
