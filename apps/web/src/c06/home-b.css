@@ -1,0 +1,252 @@
+/* Home version B. Every rule starts with .c06 .c06b */
+.c06 .c06b {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4.5rem);
+}
+.c06 .c06b > section {
+  min-width: 0;
+}
+.c06 .c06b p,
+.c06 .c06b dd {
+  max-width: 68ch;
+}
+
+.c06 .c06b .c06b-hero {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  text-align: center;
+}
+.c06 .c06b .c06b-hero .c06-eyebrow {
+  margin-bottom: 0;
+}
+.c06 .c06b .c06b-hero h1 {
+  max-width: 22ch;
+}
+.c06 .c06b .c06b-hero h1 .c06-price {
+  display: block;
+  font-size: 0.55em;
+  letter-spacing: -0.02em;
+  margin-top: 0.5rem;
+}
+.c06 .c06b .c06b-sub {
+  font-size: 1.125rem;
+  color: var(--ds-color-text);
+}
+.c06 .c06b .c06b-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+.c06 .c06b .c06b-visual {
+  width: 100%;
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  text-align: left;
+  min-width: 0;
+}
+.c06 .c06b .c06b-cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  justify-content: center;
+  max-width: none;
+  font-variant-numeric: tabular-nums;
+}
+.c06 .c06b .c06b-cost b {
+  color: var(--ds-color-done);
+}
+
+.c06 .c06b .c06b-proof dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-block: 1px solid var(--ds-color-divider);
+}
+.c06 .c06b .c06b-proof dl > div {
+  padding: 1.25rem 1rem;
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+.c06 .c06b .c06b-proof dl > div:first-child {
+  padding-left: 0;
+}
+.c06 .c06b .c06b-proof dl > div + div {
+  border-left: 1px solid var(--ds-color-divider);
+}
+.c06 .c06b .c06b-proof dt {
+  font-family: var(--wc-mono);
+  font-size: clamp(1.4rem, 1rem + 1.6vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.c06 .c06b .c06b-proof dd {
+  color: var(--ds-color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+@media (max-width: 719px) {
+  .c06 .c06b .c06b-proof dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .c06 .c06b .c06b-proof dl > div {
+    padding-left: 0;
+  }
+  .c06 .c06b .c06b-proof dl > div:nth-child(odd) {
+    border-left: 0;
+  }
+  .c06 .c06b .c06b-proof dl > div:nth-child(even) {
+    padding-left: 1rem;
+  }
+  .c06 .c06b .c06b-proof dl > div:nth-child(n + 3) {
+    border-top: 1px solid var(--ds-color-divider);
+  }
+}
+
+.c06 .c06b .c06b-features {
+  display: grid;
+  gap: clamp(2rem, 5vw, 3.5rem);
+}
+.c06 .c06b .c06b-row {
+  display: grid;
+  gap: 1.5rem 3rem;
+  align-items: center;
+}
+@media (min-width: 800px) {
+  .c06 .c06b .c06b-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .c06 .c06b .c06b-row:nth-child(even) .c06b-row__text {
+    order: 2;
+  }
+}
+.c06 .c06b .c06b-row h2,
+.c06 .c06b .c06b-install h2,
+.c06 .c06b .c06b-faq h2,
+.c06 .c06b .c06b-band h2 {
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.c06 .c06b .c06b-row__text {
+  display: grid;
+  gap: 0.75rem;
+  align-content: center;
+}
+.c06 .c06b .c06b-row__visual {
+  min-width: 0;
+}
+.c06 .c06b .c06b-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ds-color-primary);
+  font-weight: 600;
+}
+.c06 .c06b .c06b-all {
+  display: flex;
+}
+.c06 .c06b .c06b-places,
+.c06 .c06b .c06b-stats {
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-2);
+  background: var(--ds-color-surface);
+}
+.c06 .c06b .c06b-places li,
+.c06 .c06b .c06b-stats > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  min-height: 3.25rem;
+}
+.c06 .c06b .c06b-places li + li,
+.c06 .c06b .c06b-stats > div + div {
+  border-top: 1px solid var(--ds-color-divider);
+}
+.c06 .c06b .c06b-stats dt {
+  color: var(--ds-color-text-muted);
+}
+.c06 .c06b .c06b-stats dd {
+  font-family: var(--wc-mono);
+  font-weight: 700;
+  text-align: right;
+}
+
+.c06 .c06b .c06b-install {
+  display: grid;
+  gap: 1.25rem;
+}
+.c06 .c06b .c06b-steps {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 800px) {
+  .c06 .c06b .c06b-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.c06 .c06b .c06b-steps li {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--ds-color-primary);
+}
+.c06 .c06b .c06b-steps span {
+  color: var(--ds-color-text-muted);
+}
+
+.c06 .c06b .c06b-faq {
+  display: grid;
+  gap: 0;
+}
+.c06 .c06b .c06b-faq h2 {
+  margin-bottom: 0.75rem;
+}
+.c06 .c06b .c06b-faq details {
+  border-top: 1px solid var(--ds-color-divider);
+}
+.c06 .c06b .c06b-faq details:last-of-type {
+  border-bottom: 1px solid var(--ds-color-divider);
+}
+.c06 .c06b .c06b-faq summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+.c06 .c06b .c06b-faq details p {
+  padding-bottom: 1rem;
+  color: var(--ds-color-text-muted);
+}
+
+.c06 .c06b .c06b-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-radius: var(--ds-radius-2);
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+}
+.c06 .c06b .c06b-band .c06-btn {
+  background: var(--ds-color-on-primary);
+  color: var(--ds-color-primary);
+  border-color: var(--ds-color-on-primary);
+}
+/* The old price reads as the removed line of the diff above it: same red, same strike. */
+.c06 .c06b .c06b-cost s {
+  color: var(--ds-color-problem);
+}

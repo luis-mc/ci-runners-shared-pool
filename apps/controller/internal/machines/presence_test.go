@@ -5,6 +5,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 )
 
 type presenceCall struct {
@@ -44,6 +46,8 @@ func TestPresenceObserverSeesOnlineOfflineAndReason(t *testing.T) {
 		t.Fatal(err)
 	}
 	fa.Send(heartbeat())
+	// Wait until the controller has handled the heartbeat, so the clock moves after it is stamped.
+	fa.Next(func(m *agentv1.SessionResponse) bool { return m.GetHeartbeat() != nil })
 	_ = e.Svc.Tick(ctx)
 	if c := log.last(); !c.online || c.reason != "" {
 		t.Fatalf("online and taking: %+v", log.calls)

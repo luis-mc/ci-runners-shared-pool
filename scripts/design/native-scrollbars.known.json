@@ -1,0 +1,4 @@
+{
+  "comment": "The known breaches of the native scroll bar guard (native-scrollbars.ts, CRSP432). A RATCHET: the list only shrinks, and it is empty. Each entry: screen, width (360, 393, 1300 or \"*\"), the path of the element and the task that removes it. Never add an entry: fold the content or use the shared HScroll part instead.",
+  "entries": []
+}
