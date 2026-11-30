@@ -195,10 +195,17 @@
   flex-direction: column;
   gap: 0.6rem;
   height: 100vh;
-  padding: 0.7rem 0;
+  /* the foot stays whole above the review bar (two rows below 1300 px) */
+  padding: 0.7rem 0 7rem;
   border-right: 1px solid var(--t-divider);
   background: var(--t-bg-1);
   overflow-y: auto;
+}
+
+@media (min-width: 1300px) {
+  .gb-nav {
+    padding-bottom: 4.5rem;
+  }
 }
 
 .gb-nav__top {
@@ -631,6 +638,11 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.gb-folded__s,
+.gb-folded__b .gb-panel__n {
+  font-size: 13px;
 }
 
 .gb-folded__s {
