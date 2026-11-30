@@ -3,7 +3,6 @@
 package trayserver
 
 import (
-	"context"
 	"errors"
 	"io"
 	"log/slog"
@@ -17,21 +16,26 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/tray"
 )
 
-// The pipe's access: the service (SYSTEM) and administrators in full, every
-// signed-in local user may read and write. Remote clients are refused by
-// PIPE_REJECT_REMOTE_CLIENTS.
-const pipeSDDL = "D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;AU)"
+// The pipe's access: the service (SYSTEM) and administrators in full, and the
+// interactive user (S-1-5-4, the person at the desktop) may read and write but not create another pipe instance. A
+// service account or a batch logon, such as an account that runs jobs, is not
+// interactive and has no access. Remote clients are refused by
+// PIPE_REJECT_REMOTE_CLIENTS (tray R6.8, R5.9).
+const pipeSDDL = "D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x12019b;;;IU)"
 
 // DefaultPath is unused on Windows: the pipe name is fixed.
 func DefaultPath() string { return "" }
 
 // Listen opens the named pipe `\\.\pipe\crsp-tray`.
-func Listen(_ string, _ *slog.Logger) (net.Listener, error) {
+func Listen(_ string, _ *slog.Logger) (net.Listener, error) { return listenPipe(tray.PipeName) }
+
+// listenPipe opens the pipe under name; a test uses its own name.
+func listenPipe(name string) (net.Listener, error) {
 	sd, err := windows.SecurityDescriptorFromString(pipeSDDL)
 	if err != nil {
 		return nil, err
 	}
-	l := &pipeListener{sd: sd, done: make(chan struct{})}
+	l := &pipeListener{name: name, sd: sd, done: make(chan struct{})}
 	// Make the first instance now so a bad name or a taken pipe fails here.
 	h, err := l.create(true)
 	if err != nil {
@@ -42,6 +46,7 @@ func Listen(_ string, _ *slog.Logger) (net.Listener, error) {
 }
 
 type pipeListener struct {
+	name  string
 	sd    *windows.SECURITY_DESCRIPTOR
 	mu    sync.Mutex
 	first windows.Handle
@@ -50,7 +55,7 @@ type pipeListener struct {
 }
 
 func (l *pipeListener) create(first bool) (windows.Handle, error) {
-	name, err := windows.UTF16PtrFromString(tray.PipeName)
+	name, err := windows.UTF16PtrFromString(l.name)
 	if err != nil {
 		return 0, err
 	}
@@ -91,10 +96,18 @@ func (l *pipeListener) Accept() (net.Conn, error) {
 func (l *pipeListener) Close() error {
 	l.once.Do(func() { close(l.done) })
 	// Wake a blocked Accept with a throw-away client.
-	if c, err := tray.DefaultDialer()(context.Background()); err == nil {
-		_ = c.Close()
+	if h, err := openPipe(l.name); err == nil {
+		_ = windows.CloseHandle(h)
 	}
 	return nil
+}
+
+func openPipe(name string) (windows.Handle, error) {
+	p, err := windows.UTF16PtrFromString(name)
+	if err != nil {
+		return 0, err
+	}
+	return windows.CreateFile(p, windows.GENERIC_READ|windows.GENERIC_WRITE, 0, nil, windows.OPEN_EXISTING, 0, 0)
 }
 
 func (l *pipeListener) Addr() net.Addr { return pipeAddr{} }
@@ -155,5 +168,21 @@ func PeerOf(c net.Conn) (Caller, error) {
 	if err != nil {
 		return Caller{}, err
 	}
-	return Caller{OSUser: u.User.Sid.String()}, nil
+	return Caller{OSUser: u.User.Sid.String(), Local: localToken(tok)}, nil
+}
+
+// localToken says whether the token belongs to the interactive user (S-1-5-4)
+// or to an administrator account (group Administrators, even when it is only
+// for deny in a filtered token).
+func localToken(tok windows.Token) bool {
+	g, err := tok.GetTokenGroups()
+	if err != nil {
+		return false
+	}
+	for _, a := range g.AllGroups() {
+		if a.Sid.IsWellKnown(windows.WinInteractiveSid) || a.Sid.IsWellKnown(windows.WinBuiltinAdministratorsSid) {
+			return true
+		}
+	}
+	return false
 }

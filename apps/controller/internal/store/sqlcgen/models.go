@@ -372,6 +372,7 @@ type ImageProfile struct {
 	BuiltIn    int64
 	CreatedAt  string
 	UpdatedAt  string
+	Layers     string
 }
 
 type InsightAnalyserRun struct {

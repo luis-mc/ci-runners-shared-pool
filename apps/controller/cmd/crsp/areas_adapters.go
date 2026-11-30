@@ -154,6 +154,11 @@ func archLabel(arch string) string {
 // machineLookup gives the runners service the machine facts.
 type machineLookup struct{ svc *machines.Service }
 
+// MachineNames gives the names of many machines from one read.
+func (l machineLookup) MachineNames(ctx context.Context, ids []string) (map[string]string, error) {
+	return l.svc.Names(ctx, ids)
+}
+
 func (l machineLookup) GetMachine(ctx context.Context, id string) (runners.Machine, error) {
 	v, err := l.svc.Get(ctx, id)
 	if err != nil {

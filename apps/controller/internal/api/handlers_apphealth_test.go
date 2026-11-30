@@ -86,8 +86,12 @@ func TestAppHealthAndLoginConfigNameTheDeviceFlowSetting(t *testing.T) {
 		!strings.Contains(string(b), "/settings/apps/") {
 		t.Fatalf("Device Flow off: %d %s", res.StatusCode, b)
 	}
-	res, b = h.do("GET", "/api/v1/auth/cli/config", nil, nil, nil)
+	res, b = h.do("GET", "/api/v1/auth/cli/config", nil, owner, nil)
 	if res.StatusCode != 200 || !strings.Contains(string(b), `"settings_url"`) || !strings.Contains(string(b), "/settings/apps/") {
-		t.Fatalf("login config: %d %s", res.StatusCode, b)
+		t.Fatalf("login config for a signed-in caller: %d %s", res.StatusCode, b)
+	}
+	res, b = h.do("GET", "/api/v1/auth/cli/config", nil, nil, nil)
+	if res.StatusCode != 200 || strings.Contains(string(b), "settings_url") || !strings.Contains(string(b), `"client_id"`) {
+		t.Fatalf("login config without a session keeps the client id and nothing about the account: %d %s", res.StatusCode, b)
 	}
 }

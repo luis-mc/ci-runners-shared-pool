@@ -63,7 +63,8 @@ var githubAreaAuth = map[string]string{
 	"getSetupState": authPublic, "redeemSetupLink": authPublic, "startAppManifest": authPublic,
 	"completeAppManifest": authPublic, "startSignIn": authPublic, "completeSignIn": authPublic, "redeemSignInHandoff": authPublic, "checkSignInAddress": authAdmin,
 	"redeemTrayLink": authPublic, "getCliLoginConfig": authPublic, "exchangeCliToken": authPublic,
-	"listCliTokens": authUser, "revokeCliToken": authUser, "signOut": authUser, "getSession": authUser,
+	"listCliTokens": authUser, "revokeCliToken": authUser,
+	"getTrayLink": authUser, "confirmTrayLink": authUser, "cancelTrayLink": authUser, "listTrayLinks": authUser, "removeTrayLink": authUser, "signOut": authUser, "getSession": authUser,
 	"getPreferences": authUser, "updatePreferences": authUser,
 	"listUsers": authOwner, "addUser": authOwner, "updateUserRole": authOwner, "removeUser": authOwner,
 	"listInstallations": authUser, "listOrgPools": authUser, "setOrgPool": authAdmin, "getAppInstallUrl": authAdmin, "getAppHealth": authUser, "listRepositories": authUser,
@@ -71,6 +72,7 @@ var githubAreaAuth = map[string]string{
 	"getRepository": authUser, "updateRepositoryPolicy": authAdmin, "getRepositoryRunsOn": authUser,
 	"previewRunsOnPullRequests": authAdmin, "openRunsOnPullRequests": authAdmin,
 	"getRepositoryExtraPackages": authUser, "setRepositoryExtraPackages": authAdmin,
+	"listImageProfiles": authUser, "getRepositoryImageProfile": authUser, "setRepositoryImageProfile": authAdmin,
 	"getRepositoryTrial": authUser, "setRepositoryTrial": authAdmin, "setRepositoryWebhookMode": authAdmin,
 	"getAppWebhook": authAdmin, "setAppWebhook": authOwner, "clearAppWebhook": authOwner,
 	"replaceAppPrivateKey": authOwner, "getPublicRepositories": authUser, "setPublicRepositories": authOwner,
@@ -189,7 +191,7 @@ func errorFor(err error) (int, string, string) {
 	case errors.Is(err, auth.ErrConflict), errors.Is(err, repos.ErrPlanStale), errors.Is(err, repos.ErrPlanNotPlanned), errors.Is(err, repos.ErrPlanNotApplying),
 		errors.Is(err, repos.ErrNothingToChange), errors.Is(err, auth.ErrSetupDone):
 		return http.StatusConflict, CodeConflict, err.Error()
-	case errors.Is(err, auth.ErrBadState), errors.Is(err, auth.ErrBadCode), errors.Is(err, auth.ErrInsecure), errors.As(err, &inv):
+	case errors.Is(err, auth.ErrBadState), errors.Is(err, auth.ErrBadCode), errors.Is(err, auth.ErrInsecure), errors.Is(err, auth.ErrNotOwnAddress), errors.As(err, &inv):
 		return http.StatusBadRequest, CodeBadRequest, err.Error()
 	case errors.As(err, &not):
 		return http.StatusConflict, CodeConflict, not.Error()
@@ -252,7 +254,19 @@ func (s *server) GetSetupState(ctx context.Context, _ gen.GetSetupStateRequestOb
 		code, body := failure(err)
 		return gen.GetSetupStatedefaultJSONResponse{StatusCode: code, Body: body}, nil
 	}
-	return gen.GetSetupState200JSONResponse(a.setupState(ctx, requestFrom(ctx), st, s.machineJoined(ctx, a))), nil
+	out := a.setupState(ctx, requestFrom(ctx), st, s.machineJoined(ctx, a))
+	if st.HasApp && st.HasOwner && !signedIn(ctx) {
+		// Setup is done and nobody is signed in: the sign-in page needs to know
+		// only that, so the App, its account and the step list stay behind a session.
+		out = gen.SetupState{HasApp: out.HasApp, HasOwner: out.HasOwner, SetupLinkRedeemed: out.SetupLinkRedeemed}
+	}
+	return gen.GetSetupState200JSONResponse(out), nil
+}
+
+// signedIn is true when the request carries a valid session or CLI token.
+func signedIn(ctx context.Context) bool {
+	_, ok := PrincipalFrom(ctx)
+	return ok
 }
 
 // machineJoined is true when at least one machine has joined, in any state.
@@ -278,12 +292,12 @@ func (a *GitHubArea) setupState(ctx context.Context, r *http.Request, st auth.Se
 		out.App = &gen.GitHubApp{HtmlUrl: st.App.HTMLURL, Id: st.App.ID, OwnerLogin: st.App.OwnerLogin, Slug: st.App.Slug,
 			WebhookActive: st.App.WebhookActive, Permissions: &perms}
 	}
-	out.Steps.ConnectGithub, out.Steps.FirstMachine, out.Steps.FirstRepository = "todo", "todo", "todo"
+	connect, machine, repo := gen.SetupStateStepsConnectGithub("todo"), gen.SetupStateStepsFirstMachine("todo"), gen.SetupStateStepsFirstRepository("todo")
 	if st.HasApp && st.HasOwner {
-		out.Steps.ConnectGithub = "done"
+		connect = "done"
 	}
 	if machineJoined || (a.HasMachine != nil && a.HasMachine(ctx)) {
-		out.Steps.FirstMachine = "done"
+		machine = "done"
 	}
 	if a.Repos != nil {
 		hasPool, err := a.Repos.AnyPoolOn(ctx)
@@ -291,9 +305,14 @@ func (a *GitHubArea) setupState(ctx context.Context, r *http.Request, st auth.Se
 			a.log().Warn("setup state: listing pool-on repositories failed", "err", err)
 		}
 		if hasPool {
-			out.Steps.FirstRepository = "done"
+			repo = "done"
 		}
 	}
+	out.Steps = &struct {
+		ConnectGithub   gen.SetupStateStepsConnectGithub   `json:"connect_github"`
+		FirstMachine    gen.SetupStateStepsFirstMachine    `json:"first_machine"`
+		FirstRepository gen.SetupStateStepsFirstRepository `json:"first_repository"`
+	}{connect, machine, repo}
 	return out
 }
 
@@ -391,7 +410,7 @@ func signInCode(err error) string {
 		return "not_allowed"
 	case errors.Is(err, auth.ErrNoApp):
 		return "no_app"
-	case errors.Is(err, auth.ErrInsecure):
+	case errors.Is(err, auth.ErrInsecure), errors.Is(err, auth.ErrNotOwnAddress):
 		return auth.SignInAddressRefused
 	case errors.Is(err, auth.ErrBadCode):
 		return "handoff_failed"
@@ -425,6 +444,12 @@ func (s *server) StartSignIn(ctx context.Context, req gen.StartSignInRequestObje
 				q.Set("app_url", nr.AppURL)
 			}
 			return a.redirectWithError("/sign-in", "callback_not_registered", q), nil
+		}
+		if errors.Is(err, auth.ErrNotOwnAddress) {
+			// No state, no cookie and no redirect to GitHub.
+			a.log().Warn("sign-in failed", "stage", "start", "code", auth.SignInAddressRefused)
+			code, body := failure(err)
+			return gen.StartSignIndefaultJSONResponse{StatusCode: code, Body: body}, nil
 		}
 		return a.signInFailure("start", err, nil), nil
 	}
@@ -563,7 +588,8 @@ func (s *server) GetCliLoginConfig(ctx context.Context, _ gen.GetCliLoginConfigR
 	}
 	out := gen.GetCliLoginConfig200JSONResponse{ClientId: st.App.ClientID,
 		DeviceCodeUrl: base + "/login/device/code", VerificationUrl: base + "/login/device"}
-	if u := github.AppSettingsURL(base, st.App.Slug, st.App.OwnerType, st.App.OwnerLogin); u != "" {
+	// The App's settings page names its account, so only a signed-in caller gets it.
+	if u := github.AppSettingsURL(base, st.App.Slug, st.App.OwnerType, st.App.OwnerLogin); u != "" && signedIn(ctx) {
 		out.SettingsUrl = &u
 	}
 	return out, nil
@@ -754,4 +780,63 @@ func (s *server) RemoveUser(ctx context.Context, req gen.RemoveUserRequestObject
 func (s *server) ReceiveGithubWebhook(_ context.Context, _ gen.ReceiveGithubWebhookRequestObject) (gen.ReceiveGithubWebhookResponseObject, error) {
 	return gen.ReceiveGithubWebhookdefaultJSONResponse{StatusCode: http.StatusNotFound,
 		Body: gen.ErrorEnvelope{Error: gen.ErrorBody{Code: CodeNotFound, Message: "webhooks are off for this controller"}}}, nil
+}
+
+// GetTrayLink implements GET /api/v1/auth/tray-link: what the ticket would link (tray R5.9).
+func (s *server) GetTrayLink(ctx context.Context, req gen.GetTrayLinkRequestObject) (gen.GetTrayLinkResponseObject, error) {
+	pr, err := s.ghArea().Auth.TrayBindPrompt(ctx, s.principal(ctx), deref(req.Params.Ticket))
+	if err != nil {
+		code, body := failure(err)
+		return gen.GetTrayLinkdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.GetTrayLink200JSONResponse{Account: pr.Account, Login: pr.Login}, nil
+}
+
+// ConfirmTrayLink implements POST /api/v1/auth/tray-link: the one place a tray link is written.
+func (s *server) ConfirmTrayLink(ctx context.Context, req gen.ConfirmTrayLinkRequestObject) (gen.ConfirmTrayLinkResponseObject, error) {
+	ticket := ""
+	if req.Body != nil {
+		ticket = req.Body.Ticket
+	}
+	if err := s.ghArea().Auth.ConfirmTrayBind(ctx, s.principal(ctx), ticket); err != nil {
+		code, body := failure(err)
+		return gen.ConfirmTrayLinkdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.ConfirmTrayLink204Response{}, nil
+}
+
+// CancelTrayLink implements POST /api/v1/auth/tray-link/cancel.
+func (s *server) CancelTrayLink(ctx context.Context, req gen.CancelTrayLinkRequestObject) (gen.CancelTrayLinkResponseObject, error) {
+	ticket := ""
+	if req.Body != nil {
+		ticket = req.Body.Ticket
+	}
+	if err := s.ghArea().Auth.CancelTrayBind(ctx, s.principal(ctx), ticket); err != nil {
+		code, body := failure(err)
+		return gen.CancelTrayLinkdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.CancelTrayLink204Response{}, nil
+}
+
+// ListTrayLinks implements GET /api/v1/auth/tray-links.
+func (s *server) ListTrayLinks(ctx context.Context, _ gen.ListTrayLinksRequestObject) (gen.ListTrayLinksResponseObject, error) {
+	vs, err := s.ghArea().Auth.ListTrayBindings(ctx, s.principal(ctx))
+	if err != nil {
+		code, body := failure(err)
+		return gen.ListTrayLinksdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	items := make([]gen.TrayLink, 0, len(vs))
+	for _, v := range vs {
+		items = append(items, gen.TrayLink{Id: v.ID, Account: v.Account, Login: v.Login, UserId: v.UserID})
+	}
+	return gen.ListTrayLinks200JSONResponse{Items: items}, nil
+}
+
+// RemoveTrayLink implements DELETE /api/v1/auth/tray-links/{linkId}.
+func (s *server) RemoveTrayLink(ctx context.Context, req gen.RemoveTrayLinkRequestObject) (gen.RemoveTrayLinkResponseObject, error) {
+	if err := s.ghArea().Auth.RemoveTrayBinding(ctx, s.principal(ctx), req.LinkId); err != nil {
+		code, body := failure(err)
+		return gen.RemoveTrayLinkdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.RemoveTrayLink204Response{}, nil
 }
