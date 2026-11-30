@@ -915,7 +915,7 @@ export const ui = {
       new: 'New in round three',
     },
     layoutsLead:
-      'Seventeen layouts, each with its own colours and the twelve console themes. Choose a layout, a theme and a mode in Settings, UX.',
+      'Eighteen layouts, each with its own colours and the twelve console themes. Choose a layout, a theme and a mode in Settings, UX.',
     themeDefaultSuffix: '(Default)',
     menu: 'Review',
     system: 'System',
@@ -933,6 +933,14 @@ export const ui = {
       later: 'Waiting',
       failed: 'Failed',
     },
+  },
+  /** Words of the Broadsheet layout (LOOK79) that no shared key holds. */
+  broadsheet: {
+    saving: 'Saving',
+    smaller: 'Smaller text',
+    larger: 'Larger text',
+    contents: 'Contents',
+    pages: 'Pages',
   },
 };
 
