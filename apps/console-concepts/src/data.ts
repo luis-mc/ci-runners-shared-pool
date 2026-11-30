@@ -241,7 +241,9 @@ export type NavScreen =
   | 'repositories'
   | 'suggestions'
   | 'add-machine'
-  | 'ux';
+  | 'ux'
+  | 'run'
+  | 'runner';
 
 /** A sub-page of an area, as the real second menu row lists it (Setup and Pool only). */
 export interface NavSub {
@@ -423,6 +425,8 @@ export const ui = {
     suggestions: 'Suggestions',
     'add-machine': 'Add a machine',
     ux: 'UX',
+    run: 'Run',
+    runner: 'Runner',
   } satisfies Record<NavScreen, string>,
   sections: {
     pool: 'The pool',
@@ -809,6 +813,69 @@ export const ui = {
       overBudget: 'over budget',
     },
     wire: { jobsTo: 'jobs to' },
+  },
+  /**
+   * The Step board (LOOK78, `src/parts/StepBoard`): six steps in plain words, the one-line update of a job and the
+   * status line of a board. A function here composes a sentence from numbers and names the code gives it.
+   */
+  steps: {
+    title: 'Where the jobs are',
+    view: { label: 'View', board: 'Board', tree: 'Tree', table: 'Table' },
+    names: {
+      queued: 'Queued',
+      finding: 'Finding a runner',
+      room: 'Waiting for room',
+      starting: 'Starting',
+      running: 'Running',
+      finished: 'Finished',
+    },
+    /** What each step stands for, for a title or a tooltip. */
+    hints: {
+      queued: 'The job has just arrived.',
+      finding: 'crsp looks for a runner with the labels, on a machine that takes jobs.',
+      room: 'The job waits for room on the machine, for its turn and for a free slot.',
+      starting: 'The runner is coming up.',
+      running: 'The job is running.',
+      finished: 'The job is over.',
+    },
+    columns: { run: 'Run', step: 'Step', update: 'Latest update', job: 'Job' },
+    lane: { unassigned: 'Not on a runner yet' },
+    /** A tag for a run number: `#4118`. */
+    runTag: (n: number) => `#${n}`,
+    openRun: 'Open the run board',
+    openRunner: 'Open the runner board',
+    pane: { step: 'Step', gate: 'Gate', reason: 'Why', where: 'Where', run: 'Run' },
+    more: (n: number) => `+${n}`,
+    jobs: (n: number) => `${n} ${n === 1 ? 'job' : 'jobs'}`,
+    update: {
+      joined: 'joined the queue',
+      waits: (reason: string, machine: string | null, place: number | null) =>
+        `${reason}${machine ? ` on ${machine}` : ''}${place ? `, place ${place}` : ''}`,
+      starting: (machine: string, slot: number | null) =>
+        `starting on ${machine}${slot ? ` slot ${slot}` : ''}`,
+      running: (time: string, machine: string, slot: number | null) =>
+        `running ${time} on ${machine}${slot ? ` slot ${slot}` : ''}`,
+      finished: {
+        success: (time: string) => `succeeded after ${time}`,
+        failure: (time: string) => `failed after ${time}`,
+        cancelled: (time: string) => `cancelled after ${time}`,
+        timed_out: (time: string) => `timed out after ${time}`,
+        lost: (time: string) => `lost after ${time}`,
+      },
+    },
+    status: {
+      run: (
+        n: number,
+        repo: string,
+        done: number,
+        total: number,
+        running: number,
+        waiting: number,
+      ) =>
+        `Run ${n} on ${repo}: ${done} of ${total} jobs finished, ${running} running, ${waiting} waiting`,
+      lane: (name: string, running: number, waiting: number, done: number) =>
+        `${name}: ${running} running, ${waiting} waiting, ${done} finished`,
+    },
   },
   review: {
     bar: 'Review bar',
@@ -2060,6 +2127,24 @@ const nav: DemoNav = {
       ],
     },
     ux: { area: 'settings', sub: 'ux', realPath: '/settings/ux', trail: [] },
+    run: {
+      area: 'pool',
+      sub: 'jobs',
+      realPath: '/pool/jobs/:run',
+      trail: [
+        { label: 'Jobs', path: '/pool/jobs' },
+        { label: 'Run', path: null },
+      ],
+    },
+    runner: {
+      area: 'pool',
+      sub: 'machines',
+      realPath: '/pool/machines/:machine/:runner',
+      trail: [
+        { label: 'Machines', path: '/pool/machines' },
+        { label: 'Runner', path: null },
+      ],
+    },
   },
   user: { login: 'demo-admin', role: 'admin' },
 };

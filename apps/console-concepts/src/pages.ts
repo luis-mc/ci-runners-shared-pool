@@ -493,6 +493,8 @@ export const PAGE_KINDS: Readonly<Record<NavScreen, PageKind>> = {
   suggestions: 'analytics',
   'add-machine': 'setup',
   ux: 'settings',
+  run: 'pool',
+  runner: 'pool',
 };
 
 export interface Pages {
@@ -1785,6 +1787,16 @@ export function buildPages(base: PagesBase, h: PagesHelpers): Pages {
       cli: null,
     },
     'add-machine': { title: ui.actions.addMachine, lead: null, cli: null },
+    run: {
+      title: 'Run',
+      lead: 'Every job of one run, each in its step. Nothing to configure here.',
+      cli: null,
+    },
+    runner: {
+      title: 'Runner',
+      lead: 'The jobs of one runner, each in its step. Nothing to configure here.',
+      cli: null,
+    },
     ux: {
       title: 'UX',
       lead: 'The layout, the colours and the size of the text. Each choice is saved at once.',

@@ -20,7 +20,7 @@ export type ScreenId = (typeof SCREEN_IDS)[number];
 
 /** Round three adds Settings > UX. The six carried-over layouts only know the eight above; the shell hands them
  *  `ScreenId` and draws the plain `ux` screen itself until their agent does. */
-export const APP_SCREEN_IDS = [...SCREEN_IDS, 'ux'] as const;
+export const APP_SCREEN_IDS = [...SCREEN_IDS, 'ux', 'run', 'runner'] as const;
 export type AppScreenId = (typeof APP_SCREEN_IDS)[number];
 
 export interface ScreenInfo {
@@ -31,7 +31,7 @@ export interface ScreenInfo {
   key: string;
 }
 
-/** The nine screens, in order, for the review bar and the gallery. */
+/** The eleven screens, in order, for the review bar and the gallery. */
 export const SCREENS: readonly ScreenInfo[] = APP_SCREEN_IDS.map((id, i) => ({
   id,
   path: id,
