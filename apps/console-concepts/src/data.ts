@@ -2682,9 +2682,9 @@ const layouts: readonly LayoutDef[] = [
   },
   {
     slug: 'classic',
-    name: 'Classic',
+    name: 'Frames',
     description:
-      'The current layout of the console: the top menu, boxed panes and count tiles.',
+      'Every pane in a titled frame, a Needs-you strip on top and count tiles with coloured edges.',
   },
   {
     slug: 'neon',
