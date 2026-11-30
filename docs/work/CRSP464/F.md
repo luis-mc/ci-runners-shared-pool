@@ -1,0 +1,12 @@
+# CRSP495: Runners table UX (owner screenshot, /setup/runners)
+
+Branch `CRSP495-runners-table` from `origin/CRSP464-integration`. Draft PR base `CRSP464-integration`. Follow `common.md` and the AGENTS.md design checklist (name the rule IDs). Owner verdict: "ux not ok, see buttons".
+
+What the owner saw at 1840 px wide, tab Setup > Runners (5 runners on machine GameRoomPC): the table is wider than its pane; the row actions column (Start, Register again) is cut off at the right edge of the pane and a horizontal scroll appears; the Name column wraps `gameroompc-` / `pool-1` onto two lines at the hyphen; the "Full error" buttons in the State column are as big as primary buttons and uneven with the state text; row height is large because of those wraps; the action buttons have different widths. Fix with the shared parts, no hand-made table, button, bar or scroll box:
+- Table fits its pane at 360, 393 and 1300 px and wider (no horizontal scroll inside the pane at 1300+; on a phone the shared Table's own stack form applies); Name never breaks inside a name (nowrap with ellipsis plus full name on hover/title is NOT allowed to hide the pool number: use the width the column needs).
+- One row action column of a fixed token width, same button width, a single compact action per row (use the shared Table row-action pattern and the shared row-menu if it exists); "Full error" becomes a link-style or small shared button in the State detail, not a large button; the state text and error sit on one line when there is room.
+- Look at the other Setup tabs (Machines, Images and caches, Size and backends, Pool setup, Summary) and the Pool and Doctor tables for the same overflow and fix the same way in the shared part, not per screen.
+- Add an e2e/unit check so this cannot return: for every table in the routes of `ux-routes.spec.ts` at 1300 and 1800 px, no table or pane has scrollWidth > clientWidth (data state, with 5+ runners and long names) and no action button is clipped by its pane; fixture with the real names `gameroompc-pool-1`, `gameroompc-win-1`, state texts "registration lost, registered again" and "a container starts for each job of the pool". Do not add to a known-list.
+- Do not change layouts or the Terminal look beyond this table.
+
+Run locally unit tests, typecheck, lint; run the e2e by CI: `gh workflow run ci.yml --ref CRSP495-runners-table`. Report in the PR body, with before/after screenshots at 1300 px described by measurements. Final answer: READY or NOT READY, PR number, head sha.
