@@ -453,7 +453,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	if d.Lifecycle != nil {
 		c.Options.Lifecycle = d.Lifecycle
 		c.Options.Fleet = fleetView{svc: d.Machines, state: func(ctx context.Context) string { return d.Lifecycle.Status(ctx).State }}
-		c.Options.Remove = newRemoveService(d.Ops.Audit, d.Machines, func(err error) { logger.Warn("audit the remove", "err", err) })
+		c.Options.Remove = newRemoveService(d.Ops.Audit, func(err error) { logger.Warn("audit the remove", "err", err) })
 	}
 	if d.Health != nil {
 		c.Options.Health = d.Health

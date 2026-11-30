@@ -28,6 +28,8 @@ type Authenticator interface {
 // R6.5). An operation that is in neither table is refused: the check fails
 // closed.
 var otherAreaAuth = map[string]string{
+	// The controller's own PC in the pool (CRSP496).
+	"getThisPc": authUser, "addThisPc": authAdmin,
 	// CI run insights (CIX8 contract, docs/features/ci-run-insights R5.42).
 	"listInsightFindings": authUser, "getInsightFinding": authUser, "getInsightPlan": authUser, "getInsightSummary": authUser,
 	"getWaitSplit": authUser, "getPoolTimeline": authUser, "getPoolSizing": authUser, "listTestInsights": authUser,

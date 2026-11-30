@@ -10792,6 +10792,18 @@ type TestInsightList struct {
 // Theme defines model for Theme.
 type Theme string
 
+// ThisPc The controller's own PC in the pool (CRSP496).
+type ThisPc struct {
+	// Adding Add this PC was pressed; the built-in agent joins within a minute.
+	Adding    bool    `json:"adding"`
+	CanAdd    bool    `json:"can_add"`
+	InPool    bool    `json:"in_pool"`
+	MachineId *string `json:"machine_id,omitempty"`
+
+	// Reason Why Add this PC is not offered.
+	Reason *string `json:"reason,omitempty"`
+}
+
 // Ticket defines model for Ticket.
 type Ticket struct {
 	BeatAt     *time.Time `json:"beat_at,omitempty"`
@@ -14824,6 +14836,20 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/size-labels (the `ListSizeLabels` operationId).
 	ListSizeLabels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetThisPc Whether the controller's own PC is in the pool
+	//
+	// CRSP496. Says whether the PC the controller runs on is a machine of the pool, and whether Add this PC can put it there.
+	//
+	// Corresponds with GET /api/v1/this-pc (the `GetThisPc` operationId).
+	GetThisPc(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddThisPc Put the controller's own PC in the pool
+	//
+	// CRSP496. The controller's built-in agent joins on its next try, with no join code and no installer. 409 when this PC is in the pool already or cannot be added.
+	//
+	// Corresponds with POST /api/v1/this-pc (the `AddThisPc` operationId).
+	AddThisPc(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTimeline Jobs on machine runner slots over time, past, running and forecast
 	//
@@ -20551,6 +20577,40 @@ func (c *Client) RedeemSetupLink(ctx context.Context, body RedeemSetupLinkJSONRe
 // Corresponds with GET /api/v1/size-labels (the `ListSizeLabels` operationId).
 func (c *Client) ListSizeLabels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListSizeLabelsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetThisPc Whether the controller's own PC is in the pool
+//
+// CRSP496. Says whether the PC the controller runs on is a machine of the pool, and whether Add this PC can put it there.
+//
+// Corresponds with GET /api/v1/this-pc (the `GetThisPc` operationId).
+func (c *Client) GetThisPc(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetThisPcRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddThisPc Put the controller's own PC in the pool
+//
+// CRSP496. The controller's built-in agent joins on its next try, with no join code and no installer. 409 when this PC is in the pool already or cannot be added.
+//
+// Corresponds with POST /api/v1/this-pc (the `AddThisPc` operationId).
+func (c *Client) AddThisPc(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddThisPcRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -32218,6 +32278,60 @@ func NewListSizeLabelsRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetThisPcRequest constructs an http.Request for the GetThisPc method
+func NewGetThisPcRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/this-pc")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAddThisPcRequest constructs an http.Request for the AddThisPc method
+func NewAddThisPcRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/this-pc")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetTimelineRequest constructs an http.Request for the GetTimeline method
 func NewGetTimelineRequest(server string, params *GetTimelineParams) (*http.Request, error) {
 	var err error
@@ -36026,6 +36140,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/size-labels (the `ListSizeLabels` operationId).
 	ListSizeLabelsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListSizeLabelsResponse, error)
+
+	// GetThisPcWithResponse Whether the controller's own PC is in the pool
+	//
+	// CRSP496. Says whether the PC the controller runs on is a machine of the pool, and whether Add this PC can put it there.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/this-pc (the `GetThisPc` operationId).
+	GetThisPcWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetThisPcResponse, error)
+
+	// AddThisPcWithResponse Put the controller's own PC in the pool
+	//
+	// CRSP496. The controller's built-in agent joins on its next try, with no join code and no installer. 409 when this PC is in the pool already or cannot be added.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/this-pc (the `AddThisPc` operationId).
+	AddThisPcWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*AddThisPcResponse, error)
 
 	// GetTimelineWithResponse Jobs on machine runner slots over time, past, running and forecast
 	//
@@ -47980,6 +48112,102 @@ func (r ListSizeLabelsResponse) ContentType() string {
 	return ""
 }
 
+type GetThisPcResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ThisPc
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetThisPcResponse) GetJSON200() *ThisPc {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetThisPcResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetThisPcResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetThisPcResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetThisPcResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetThisPcResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AddThisPcResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *ThisPc
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r AddThisPcResponse) GetJSON202() *ThisPc {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r AddThisPcResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r AddThisPcResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AddThisPcResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddThisPcResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddThisPcResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetTimelineResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -53729,6 +53957,36 @@ func (c *ClientWithResponses) ListSizeLabelsWithResponse(ctx context.Context, re
 		return nil, err
 	}
 	return ParseListSizeLabelsResponse(rsp)
+}
+
+// GetThisPcWithResponse Whether the controller's own PC is in the pool
+//
+// CRSP496. Says whether the PC the controller runs on is a machine of the pool, and whether Add this PC can put it there.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/this-pc (the `GetThisPc` operationId).
+func (c *ClientWithResponses) GetThisPcWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetThisPcResponse, error) {
+	rsp, err := c.GetThisPc(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetThisPcResponse(rsp)
+}
+
+// AddThisPcWithResponse Put the controller's own PC in the pool
+//
+// CRSP496. The controller's built-in agent joins on its next try, with no join code and no installer. 409 when this PC is in the pool already or cannot be added.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/this-pc (the `AddThisPc` operationId).
+func (c *ClientWithResponses) AddThisPcWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*AddThisPcResponse, error) {
+	rsp, err := c.AddThisPc(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddThisPcResponse(rsp)
 }
 
 // GetTimelineWithResponse Jobs on machine runner slots over time, past, running and forecast
@@ -62300,6 +62558,72 @@ func ParseListSizeLabelsResponse(rsp *http.Response) (*ListSizeLabelsResponse, e
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetThisPcResponse parses an HTTP response from a GetThisPcWithResponse call
+func ParseGetThisPcResponse(rsp *http.Response) (*GetThisPcResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetThisPcResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ThisPc
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAddThisPcResponse parses an HTTP response from a AddThisPcWithResponse call
+func ParseAddThisPcResponse(rsp *http.Response) (*AddThisPcResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddThisPcResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest ThisPc
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

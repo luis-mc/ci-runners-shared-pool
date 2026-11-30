@@ -10791,6 +10791,18 @@ type TestInsightList struct {
 // Theme defines model for Theme.
 type Theme string
 
+// ThisPc The controller's own PC in the pool (CRSP496).
+type ThisPc struct {
+	// Adding Add this PC was pressed; the built-in agent joins within a minute.
+	Adding    bool    `json:"adding"`
+	CanAdd    bool    `json:"can_add"`
+	InPool    bool    `json:"in_pool"`
+	MachineId *string `json:"machine_id,omitempty"`
+
+	// Reason Why Add this PC is not offered.
+	Reason *string `json:"reason,omitempty"`
+}
+
 // Ticket defines model for Ticket.
 type Ticket struct {
 	BeatAt     *time.Time `json:"beat_at,omitempty"`
@@ -13088,6 +13100,12 @@ type ServerInterface interface {
 	// ListSizeLabels The size labels the pool understands, with a copy-paste example and the room of each machine
 	// (GET /api/v1/size-labels)
 	ListSizeLabels(w http.ResponseWriter, r *http.Request)
+	// GetThisPc Whether the controller's own PC is in the pool
+	// (GET /api/v1/this-pc)
+	GetThisPc(w http.ResponseWriter, r *http.Request)
+	// AddThisPc Put the controller's own PC in the pool
+	// (POST /api/v1/this-pc)
+	AddThisPc(w http.ResponseWriter, r *http.Request)
 	// GetTimeline Jobs on machine runner slots over time, past, running and forecast
 	// (GET /api/v1/timeline)
 	GetTimeline(w http.ResponseWriter, r *http.Request, params GetTimelineParams)
@@ -20387,6 +20405,34 @@ func (siw *ServerInterfaceWrapper) ListSizeLabels(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// GetThisPc operation middleware
+func (siw *ServerInterfaceWrapper) GetThisPc(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetThisPc(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddThisPc operation middleware
+func (siw *ServerInterfaceWrapper) AddThisPc(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddThisPc(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetTimeline operation middleware
 func (siw *ServerInterfaceWrapper) GetTimeline(w http.ResponseWriter, r *http.Request) {
 
@@ -21212,6 +21258,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/queue", wrapper.GetQueueSettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/queue", wrapper.UpdateQueueSettings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines", wrapper.ListMachines)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/this-pc", wrapper.GetThisPc)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/this-pc", wrapper.AddThisPc)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/machines/{machineId}", wrapper.RemoveMachine)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines/{machineId}", wrapper.GetMachine)
 	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/machines/{machineId}", wrapper.UpdateMachine)
@@ -31164,6 +31212,82 @@ func (response ListSizeLabelsdefaultJSONResponse) VisitListSizeLabelsResponse(w 
 	return err
 }
 
+type GetThisPcRequestObject struct {
+}
+
+type GetThisPcResponseObject interface {
+	VisitGetThisPcResponse(w http.ResponseWriter) error
+}
+
+type GetThisPc200JSONResponse ThisPc
+
+func (response GetThisPc200JSONResponse) VisitGetThisPcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetThisPcdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetThisPcdefaultJSONResponse) VisitGetThisPcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddThisPcRequestObject struct {
+}
+
+type AddThisPcResponseObject interface {
+	VisitAddThisPcResponse(w http.ResponseWriter) error
+}
+
+type AddThisPc202JSONResponse ThisPc
+
+func (response AddThisPc202JSONResponse) VisitAddThisPcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddThisPcdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response AddThisPcdefaultJSONResponse) VisitAddThisPcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetTimelineRequestObject struct {
 	Params GetTimelineParams
 }
@@ -32797,6 +32921,12 @@ type StrictServerInterface interface {
 	// ListSizeLabels The size labels the pool understands, with a copy-paste example and the room of each machine
 	// (GET /api/v1/size-labels)
 	ListSizeLabels(ctx context.Context, request ListSizeLabelsRequestObject) (ListSizeLabelsResponseObject, error)
+	// GetThisPc Whether the controller's own PC is in the pool
+	// (GET /api/v1/this-pc)
+	GetThisPc(ctx context.Context, request GetThisPcRequestObject) (GetThisPcResponseObject, error)
+	// AddThisPc Put the controller's own PC in the pool
+	// (POST /api/v1/this-pc)
+	AddThisPc(ctx context.Context, request AddThisPcRequestObject) (AddThisPcResponseObject, error)
 	// GetTimeline Jobs on machine runner slots over time, past, running and forecast
 	// (GET /api/v1/timeline)
 	GetTimeline(ctx context.Context, request GetTimelineRequestObject) (GetTimelineResponseObject, error)
@@ -39566,6 +39696,54 @@ func (sh *strictHandler) ListSizeLabels(w http.ResponseWriter, r *http.Request) 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListSizeLabelsResponseObject); ok {
 		if err := validResponse.VisitListSizeLabelsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetThisPc operation middleware
+func (sh *strictHandler) GetThisPc(w http.ResponseWriter, r *http.Request) {
+	var request GetThisPcRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetThisPc(ctx, request.(GetThisPcRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetThisPc")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetThisPcResponseObject); ok {
+		if err := validResponse.VisitGetThisPcResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AddThisPc operation middleware
+func (sh *strictHandler) AddThisPc(w http.ResponseWriter, r *http.Request) {
+	var request AddThisPcRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.AddThisPc(ctx, request.(AddThisPcRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddThisPc")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AddThisPcResponseObject); ok {
+		if err := validResponse.VisitAddThisPcResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

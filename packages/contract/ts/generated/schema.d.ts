@@ -959,6 +959,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/this-pc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether the controller's own PC is in the pool
+         * @description CRSP496. Says whether the PC the controller runs on is a machine of the pool, and whether Add this PC can put it there.
+         */
+        get: operations["getThisPc"];
+        put?: never;
+        /**
+         * Put the controller's own PC in the pool
+         * @description CRSP496. The controller's built-in agent joins on its next try, with no join code and no installer. 409 when this PC is in the pool already or cannot be added.
+         */
+        post: operations["addThisPc"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/machines/{machineId}": {
         parameters: {
             query?: never;
@@ -6863,6 +6887,16 @@ export interface components {
             output: string;
             message?: string;
         };
+        /** @description The controller's own PC in the pool (CRSP496). */
+        ThisPc: {
+            in_pool: boolean;
+            machine_id?: string;
+            can_add: boolean;
+            /** @description Add this PC was pressed; the built-in agent joins within a minute. */
+            adding: boolean;
+            /** @description Why Add this PC is not offered. */
+            reason?: string;
+        };
         /** @description A change that waits for a drain (machines R5.30 to R5.33). */
         MachineChange: {
             id: string;
@@ -11314,6 +11348,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getThisPc: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The state of this PC. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThisPc"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    addThisPc: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description This PC joins within a minute. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThisPc"];
                 };
             };
             default: components["responses"]["Error"];

@@ -1409,6 +1409,44 @@ paths:
                 $ref: '#/components/schemas/MachineList'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/this-pc:
+    get:
+      operationId: getThisPc
+      tags: [machines]
+      summary: Whether the controller's own PC is in the pool
+      description: >-
+        CRSP496. Says whether the PC the controller runs on is a machine of the
+        pool, and whether Add this PC can put it there.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The state of this PC.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThisPc'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addThisPc
+      tags: [machines]
+      summary: Put the controller's own PC in the pool
+      description: >-
+        CRSP496. The controller's built-in agent joins on its next try, with no
+        join code and no installer. 409 when this PC is in the pool already or
+        cannot be added.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      responses:
+        '202':
+          description: This PC joins within a minute.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThisPc'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/machines/{machineId}:
     get:
       operationId: getMachine
@@ -10827,6 +10865,23 @@ components:
           description: The last 64 KiB of the combined output, redacted.
         message:
           type: string
+    ThisPc:
+      type: object
+      description: The controller's own PC in the pool (CRSP496).
+      required: [in_pool, can_add, adding]
+      properties:
+        in_pool:
+          type: boolean
+        machine_id:
+          type: string
+        can_add:
+          type: boolean
+        adding:
+          type: boolean
+          description: Add this PC was pressed; the built-in agent joins within a minute.
+        reason:
+          type: string
+          description: Why Add this PC is not offered.
     MachineChange:
       type: object
       description: A change that waits for a drain (machines R5.30 to R5.33).

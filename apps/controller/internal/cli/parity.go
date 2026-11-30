@@ -39,6 +39,8 @@ var operationCommands = map[string]string{
 	"getMachineChange":           "machine drain|remove",
 	"decideMachineChange":        "machine drain|remove (a stop-jobs decision does not exist; crsp never cuts a job)",
 	"removeMachine":              "machine remove",
+	"getThisPc":                  "machine add-this-pc",
+	"addThisPc":                  "machine add-this-pc",
 	"resumeMachine":              "machine resume, machine maintain",
 	"runMachineCommand":          "machine maintain",
 	"removeRunnerLeftovers":      "machine leftovers remove",
