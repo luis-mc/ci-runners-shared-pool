@@ -462,12 +462,11 @@
   min-width: 0;
 }
 
-/* The dock: key hints as a floating pill, above the review bar. */
+/* The dock: key hints as a pill in flow at the end of the page; on a phone it floats above the review bar. */
 .nn-dock {
-  position: fixed;
-  left: 50%;
-  bottom: calc(var(--nn-bar) + 8px);
-  transform: translateX(-50%);
+  position: static;
+  width: fit-content;
+  margin: 24px auto 0;
   z-index: 40;
   display: flex;
   align-items: center;
@@ -2622,8 +2621,12 @@ button.nn-steps__link {
     width: auto;
   }
   .nn-dock {
+    position: fixed;
+    bottom: calc(var(--nn-bar) + 8px);
     left: 8px;
     right: 8px;
+    margin: 0;
+    width: auto;
     transform: none;
     min-height: var(--nn-dock);
     max-width: none;
