@@ -1,5 +1,4 @@
 // The "See it" tabs of the home page. Words live in src/site/homeC.ts, styles in home-c.css.
-import { useState, type KeyboardEvent } from 'react';
 import type { ConceptProps } from './props.ts';
 import { homeC } from '../site/homeC.ts';
 import { ConsolePreview } from '../kit/ConsolePreview.tsx';
@@ -63,28 +62,15 @@ function Visual({ id, c }: { id: string; c: Content }) {
 }
 
 export function Explorer({ c, skip = [] }: { c: Content; skip?: string[] }) {
-  const [cur, setCur] = useState(0);
+  const cur = 0;
   const tabs = homeC.see.tabs.filter((t) => !skip.includes(t.id));
-  const go = (n: number) => {
-    setCur(n);
-    window.requestAnimationFrame(() =>
-      document.getElementById(`c06c-tab-${tabs[n]!.id}`)?.focus(),
-    );
-  };
-  const onKey = (e: KeyboardEvent) => {
-    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    const edge = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
-    if (!step && edge < 0) return;
-    e.preventDefault();
-    go(edge >= 0 ? edge : (cur + step + tabs.length) % tabs.length);
-  };
   return (
     <div className="c06c-explorer">
       <div
         className="c06c-tabs kit-js"
         role="tablist"
         aria-label={homeC.see.tabsLabel}
-        onKeyDown={onKey}
+        data-tabs
       >
         {tabs.map((x, n) => (
           <button
@@ -95,7 +81,6 @@ export function Explorer({ c, skip = [] }: { c: Content; skip?: string[] }) {
             aria-selected={n === cur}
             aria-controls={`c06c-panel-${x.id}`}
             tabIndex={n === cur ? 0 : -1}
-            onClick={() => setCur(n)}
           >
             {x.tab}
           </button>
