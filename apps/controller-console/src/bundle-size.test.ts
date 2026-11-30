@@ -59,4 +59,4 @@ test('the first JavaScript is within the gzip budget and the three screens are c
   // Exactly the three screens load later, one chunk each, and none of them is in the first JavaScript.
   expect(later.map((c) => c.name).sort()).toEqual([...ON_DEMAND].sort());
   for (const c of later) expect(gzipOf(c.fileName)).toBeLessThanOrEqual(SCREEN_CHUNK_CAP);
-}, 20_000);
+}, 10_000);
