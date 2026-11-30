@@ -131,3 +131,34 @@ It offers map, tree and table views (remembered), fold and unfold, the tree view
 | `bare`         | `boolean`                                      | hide the title and the view switch                                                                            |
 
 Choosing a chip or a lane heading goes to `href('run')?run=<key>` or `href('runner')?runner=<id>`; a layout's `run` and `runner` screens read those parameters (the baseline does it in `src/baseline/PartsBaseline.tsx`, which is also the example of every placement). Shared layer: `stepModel`, `jobViews`, `lanesFor`, `statusLine`, `stepOfGate` in `src/steps.ts`.
+
+## Who designs and who codes (owner, 30 Nov 01:26)
+
+The owner wants the UX design done by **Fable** agents and the coding by **Sonnet** agents. Every layout shows its credits in the gallery card and in the review bar: `Design: <model> · Code: <model>`.
+
+| Layout                                                      | Design                                                             | Code       |
+| ----------------------------------------------------------- | ------------------------------------------------------------------ | ---------- |
+| Bulletin, Mission Control, Phosphor, Radar, Pool Map, Pulse | Sonnet 5.5 (rounds one and two; kept because the owner liked them) | Sonnet 5.5 |
+| Classic, Neon, Gate Board                                   | Fable 5.2 (design sheet in round three)                            | Sonnet 5.5 |
+| Eight new layouts                                           | Fable 5.2                                                          | Sonnet 5.5 |
+| Settings > UX, Pool tree, Step board placement              | Fable 5.2, inside each layout's design sheet                       | Sonnet 5.5 |
+
+### Design sheets
+
+A design agent writes, and does not code. Its output is one file per layout: `apps/console-concepts/design/<slug>.md`, plus optional small images it renders itself under `design/<slug>/`. The coding agent builds exactly what the sheet says; where the sheet is silent, the coding agent asks nothing and picks the plainest option.
+
+A design sheet holds, in this order:
+
+1. **Name, slug, one line**: what the person feels and why it is unmistakable at a glance. Where it sits on the owner's range: serious to fun, vintage to modern-cool. Never a copy of a known product.
+2. **The frame**: header, menu, key hints, command line, status line; how each changes at 360, 768, 1024, 1300 and 1920 px. ASCII wireframes for phone and desktop.
+3. **Every screen**: overview, machines, machine, pool, jobs, repositories, suggestions, add-machine (every wizard state), run, runner, ux. For each: what leads, the order of sections, which shared part sits where (Pool tree on Pool > Overview; Step board scopes on Overview, run, machine, runner), and an ASCII wireframe at desktop and phone. Obey "Rules for every layout": Setup configures and shows no live jobs, Pool monitors, nothing twice on a screen.
+4. **Settings > UX in this layout**: how the layout cards, theme swatches and the three choices look.
+5. **Type**: font stacks (monospace for data; a second face only if the sheet argues for it), sizes and weights as a scale, line heights, letter case rules.
+6. **Space and shape**: spacing scale, borders and corners, box-drawing use, density, the measure on wide screens.
+7. **Decoration and terminal feeling**: prompt, caret, key hints, block meters, scan lines, glow, ANSI bars, sounds of the eye; what is allowed and how much.
+8. **Motion**: which events move what, durations, reduced-motion swaps.
+9. **States**: running, waiting, problem, done, offline, paused, empty, loading, error; glyph, word and colour role for each (colour never alone).
+10. **Default theme**: values for every `--t-*` variable (see the shell's pull request #566 or `src/themes.ts`) for dark and light, with contrast ratios of text on its background (at least 4.5 to 1). Decorations derive from the variables.
+11. **What the coding agent must check by eye** before it calls the layout ready.
+
+Design agents read: this file, `CONCEPT-BRIEF.md`, `REAL-CONSOLE.md`, `POOL-GRAPH.md`, `src/data.ts`, `src/screens.ts`, `src/themes.ts`, and they look at the running prototypes (`pnpm dev`, Playwright screenshots) of rounds one to three to stay distinct from them. Round one is in git history before commit 99e86d5c; round two at commit d36805e3.
