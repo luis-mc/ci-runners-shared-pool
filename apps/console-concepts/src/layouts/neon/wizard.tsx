@@ -36,7 +36,7 @@ function Track({
               className="nn-disc"
               data-p={phase}
               data-failed={failed && phase === 'now' ? 'true' : undefined}
-              data-glow={working && phase === 'now' ? 'true' : undefined}
+              data-live={working && phase === 'now' ? 'true' : undefined}
               aria-hidden="true"
             >
               {phase === 'past' ? '✓' : failed && phase === 'now' ? '✕' : i + 1}
@@ -231,7 +231,7 @@ export function AddMachine(p: P) {
               <li key={q.name} data-s={q.status}>
                 <span
                   className="nn-progress__g"
-                  data-glow={q.status === 'active' && running ? 'true' : undefined}
+                  data-live={q.status === 'active' && running ? 'true' : undefined}
                   aria-hidden="true"
                 >
                   {q.status === 'done'
@@ -269,7 +269,7 @@ export function AddMachine(p: P) {
               disabled
               aria-busy="true"
             >
-              <span className="nn-busy" data-glow="true" aria-hidden="true">
+              <span className="nn-busy" data-live="true" aria-hidden="true">
                 ●
               </span>{' '}
               {st.primary}

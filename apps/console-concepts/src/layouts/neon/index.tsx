@@ -1,12 +1,15 @@
-// Neon (LOOK78, design/neon.md): a night-city terminal. Deep violet-black, soft rounded cards, flat pink buttons, and
-// light that glows only where something is alive right now. One horizon line under the header is the signature.
+// Neon (round three b, LOOK80, design/neon.md): a night street of signs. Violet-black, and every live thing is a lit
+// tube with its own colour and halo; what runs right now breathes. One horizon line under the header is the signature.
 // Every word comes from `ui` and the page data (src/data.ts, src/pages.ts); every colour from the --t-* variables.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './style.css';
+import './screens.css';
+import './end.css';
 import type { AppScreenId, NavAreaItem, NavSubItem } from '../../screens.ts';
-import { Btn, type P } from './parts.tsx';
+import { usePrefs } from '../../kit/theme.tsx';
+import { Btn, CmdChip, StateChip, type P } from './parts.tsx';
 import { Run, Runner } from './boards.tsx';
 import {
   JobsScreen,
@@ -21,7 +24,7 @@ import {
 import { Ux } from './ux.tsx';
 import { AddMachine } from './wizard.tsx';
 
-const BODIES: Record<AppScreenId, (p: P) => ReactNode> = {
+const BODIES: Record<AppScreenId, (p: P & { once: boolean }) => ReactNode> = {
   overview: Overview,
   machines: Machines,
   machine: MachineScreen,
@@ -35,8 +38,33 @@ const BODIES: Record<AppScreenId, (p: P) => ReactNode> = {
   runner: Runner,
 };
 
-/** Screens whose primary button acts on the page and sits at the right of the title line. */
-const FIXED_PRIMARY: readonly AppScreenId[] = ['machines', 'suggestions'];
+/** Screens whose one tube button acts on the page: at the right of the title line, in flow above the key hints on a phone. */
+const TUBE_PRIMARY: readonly AppScreenId[] = ['machines', 'suggestions'];
+
+// The tube text needs each of its three stops at 4.5 to 1 on the surface under it; a theme that fails falls back to
+// flat text (design/neon.md, section 7). The three variables are read once at start and again when the theme changes.
+const lum = (hex: string): number | null => {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m || !m[1]) return null;
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1];
+  const ch = [0, 2, 4].map((i) => {
+    const v = parseInt(h.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * (ch[0] ?? 0) + 0.7152 * (ch[1] ?? 0) + 0.0722 * (ch[2] ?? 0);
+};
+const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+function tubeReads(el: HTMLElement): boolean {
+  const cs = getComputedStyle(el);
+  const v = (k: string) => lum(cs.getPropertyValue(`--t-${k}`));
+  const stops = [v('accent'), v('info'), v('note')];
+  const grounds = [v('bg-0'), v('bg-1')];
+  if (stops.some((x) => x === null) || grounds.some((x) => x === null)) return true;
+  return stops.every((s) => grounds.every((g) => ratio(s ?? 0, g ?? 0) >= 4.5));
+}
+
+// The sentence strikes and the tiles light up once per page load, not each time a person comes back to the screen.
+let struck = false;
 
 function NavEntry({
   item,
@@ -101,7 +129,7 @@ function Palette({ p, onClose }: { p: P; onClose: () => void }) {
               const body = (
                 <>
                   <span className="nn-pal__l">{c.label}</span>
-                  <span className="nn-chip nn-chip--quiet">{c.hint}</span>
+                  <kbd>{c.hint}</kbd>
                   {c.href ? null : <small className="nn-faint">{sh.notBuilt}</small>}
                 </>
               );
@@ -129,9 +157,11 @@ function Palette({ p, onClose }: { p: P; onClose: () => void }) {
 export default function Neon(p: P) {
   const { data, ui, nav, screen } = p;
   const go = useNavigate();
+  const prefs = usePrefs();
   const [menu, setMenu] = useState(false);
   const [pal, setPal] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const Body = BODIES[screen];
   const head = data.pages[screen];
   const h = nav.header;
@@ -140,11 +170,27 @@ export default function Neon(p: P) {
   const allOn = summary.machinesOnline === summary.machinesTotal;
   const cmd = head.cli;
   const areaHrefs = useMemo(() => nav.areas.map((a) => a.href), [nav.areas]);
+  // The first draw of this page load strikes; later visits to a screen come up lit.
+  const [once] = useState(() => {
+    const first = !struck;
+    struck = true;
+    return first;
+  });
 
   useEffect(() => {
     setMenu(false);
     setPal(false);
   }, [screen]);
+
+  useEffect(() => {
+    const root = frame.current?.closest<HTMLElement>('.c06');
+    if (!root || !frame.current) return;
+    const id = requestAnimationFrame(() => {
+      if (frame.current)
+        root.dataset['tube'] = tubeReads(frame.current) ? 'tube' : 'flat';
+    });
+    return () => cancelAnimationFrame(id);
+  }, [prefs.theme, p.mode]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -195,47 +241,38 @@ export default function Neon(p: P) {
   }, [areaHrefs, go]);
 
   const primary = primaryOf(p);
-  const status = (
-    <span className="nn-chip" data-r={allOn ? 'ok' : 'waiting'} data-id="status">
-      <span aria-hidden="true">{allOn ? '✓' : '◷'}</span>
-      {h.status}
-    </span>
-  );
-  const live = (
-    <span className="nn-chip" data-r="note" data-id="live">
-      <span className="nn-glyph" data-glow="true" aria-hidden="true">
-        ●
-      </span>
-      {h.live}
-    </span>
-  );
+  const tube = TUBE_PRIMARY.includes(screen);
+  const onOverview = screen === 'overview';
+  const crumbs = nav.trail.slice(0, -1);
+  const title =
+    nav.trail.length > 0 ? nav.trail[nav.trail.length - 1]?.label : head.title;
 
   return (
-    <div className="nn-frame" data-screen={screen}>
+    <div
+      ref={frame}
+      className="nn-frame"
+      data-screen={screen}
+      data-once={once ? 'true' : undefined}
+      data-pal={pal ? 'true' : undefined}
+    >
       <header className="nn-header">
         <span className="nn-logo">
-          <span className="nn-logo__mark" aria-hidden="true">
+          <span className="nn-tubeglyph" aria-hidden="true">
             ◆
           </span>
-          <span className="nn-logo__long">{h.product}</span>
-          <span className="nn-logo__short">{ui.product}</span>
+          <span className="nn-logo__name nn-tube">{h.product}</span>
         </span>
-        <button
-          type="button"
-          className="nn-menubtn"
-          aria-expanded={menu}
-          aria-controls="nn-sheet"
-          onClick={() => setMenu((o) => !o)}
-        >
-          {menu ? sh.menuClose : `${sh.menuHere}: ${ui.screens[screen]}`}
-          <span aria-hidden="true"> ▾</span>
-        </button>
-        <span
-          className="nn-chips"
-          data-hide-status={screen === 'overview' ? 'true' : undefined}
-        >
-          {screen === 'overview' ? null : status}
-          {live}
+        <span className="nn-chips">
+          {onOverview ? null : (
+            <StateChip role={allOn ? 'ok' : 'waiting'} glyph={allOn ? '✓' : '◷'}>
+              {h.status}
+            </StateChip>
+          )}
+          {onOverview ? null : (
+            <StateChip role="note" glyph="●" live>
+              {h.live}
+            </StateChip>
+          )}
         </span>
         <span className="nn-header__r">
           <button
@@ -246,22 +283,34 @@ export default function Neon(p: P) {
             aria-label={sh.commands}
             onClick={() => setPal(true)}
           >
-            <span className="nn-pill__long">{sh.commands}</span>
-            <span className="nn-pill__short" aria-hidden="true">
-              ❯
-            </span>
+            <span>{sh.commands}</span>
             <kbd>{sh.paletteHint}</kbd>
           </button>
           <button type="button" className="nn-pill nn-pill--user" aria-label={h.login}>
             <span aria-hidden="true">◍</span>
-            <span className="nn-pill__long">{h.login}</span>
+            <span>{h.login}</span>
           </button>
         </span>
       </header>
       <div className="nn-horizon" aria-hidden="true" />
 
+      <div className="nn-menubar">
+        <button
+          type="button"
+          className="nn-key nn-menubtn"
+          aria-expanded={menu}
+          aria-controls="nn-sheet"
+          onClick={() => setMenu((o) => !o)}
+        >
+          <span>
+            <span aria-hidden="true">☰ </span>
+            {menu ? sh.menuClose : `${sh.menuHere}: ${ui.screens[screen]}`}
+          </span>
+          <span aria-hidden="true">{menu ? '▴' : '▾'}</span>
+        </button>
+      </div>
       {menu ? (
-        <div id="nn-sheet" className="nn-sheet" role="dialog" aria-label={sh.areas}>
+        <div id="nn-sheet" className="nn-sheet" role="group" aria-label={sh.areas}>
           <ul>
             {nav.areas.map((a) => (
               <li key={a.id}>
@@ -280,7 +329,6 @@ export default function Neon(p: P) {
               </li>
             ))}
           </ul>
-          <Btn onClick={() => setMenu(false)}>{sh.menuClose}</Btn>
         </div>
       ) : null}
 
@@ -300,37 +348,35 @@ export default function Neon(p: P) {
 
       <main id="screen" tabIndex={-1} className="nn-main">
         <div className="nn-titleline">
-          {nav.trail.length > 0 ? (
-            <nav aria-label={sh.youAreHere} className="nn-title">
+          {crumbs.length > 0 ? (
+            <nav aria-label={sh.youAreHere} className="nn-trail">
               <ol>
-                {nav.trail.map((c, i) => {
-                  const last = i === nav.trail.length - 1;
-                  return (
-                    <li key={`${c.label}-${i}`}>
-                      {c.href && !last ? (
-                        <Link to={c.href}>{c.label}</Link>
-                      ) : last ? (
-                        <h1 aria-current="page">{c.label}</h1>
-                      ) : (
-                        <span>{c.label}</span>
-                      )}
-                    </li>
-                  );
-                })}
+                {crumbs.map((c, i) => (
+                  <li key={`${c.label}-${i}`}>
+                    {c.href ? <Link to={c.href}>{c.label}</Link> : <span>{c.label}</span>}
+                  </li>
+                ))}
               </ol>
             </nav>
-          ) : (
-            <h1 className="nn-title">{head.title}</h1>
-          )}
-          {head.lead ? <p className="nn-lead">{head.lead}</p> : null}
-          {primary ? (
-            <div
-              className="nn-titleline__primary"
-              data-fixed={FIXED_PRIMARY.includes(screen) ? 'true' : undefined}
-            >
-              {primary}
-            </div>
           ) : null}
+          <div className="nn-titleline__row">
+            <h1 className="nn-title nn-tube">{title}</h1>
+            <CmdChip cli={cmd} label={sh.cli} />
+            {screen === 'add-machine' ? (
+              <span className="nn-titleline__side">
+                <Link className="nn-btn nn-btn--text" to={p.href('machines')}>
+                  <span aria-hidden="true">‹</span> {ui.actions.back}
+                </Link>
+              </span>
+            ) : null}
+            {primary && !tube ? (
+              <span className="nn-titleline__side">{primary}</span>
+            ) : null}
+            {primary && tube ? (
+              <div className="nn-titleline__primary">{primary}</div>
+            ) : null}
+          </div>
+          {head.lead ? <p className="nn-lead">{head.lead}</p> : null}
         </div>
         {nav.sub.length > 0 ? (
           <nav className="nn-subs" aria-label={nav.subLabel}>
@@ -344,7 +390,7 @@ export default function Neon(p: P) {
           </nav>
         ) : null}
         <div className="nn-body">
-          <Body {...p} />
+          <Body {...p} once={once} />
         </div>
       </main>
 

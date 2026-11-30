@@ -18,6 +18,7 @@ import {
   SearchPill,
   Segment,
   StateChip,
+  Tick,
   ToneChip,
   Toggles,
   jobRole,
@@ -54,13 +55,33 @@ const keep = (key: string, v: string) => {
 const pct = (minute: number, t: Timeline) =>
   `${Math.max(0, Math.min(100, (minute / t.windowMinutes) * 100)).toFixed(2)}%`;
 
-function Span({ s, t }: { s: TimelineSpan; t: Timeline }) {
+/** The colour of a span and of its legend chip. A running job is lit green here (G14); a forecast has no fill. */
+function spanRole(state: TimelineSpan['state']): Role {
+  switch (state) {
+    case 'running':
+      return 'ok';
+    case 'done':
+      return 'info';
+    case 'failed':
+    case 'timer_ran_out':
+    case 'no_runner_fits':
+      return 'problem';
+    case 'forecast':
+      return 'off';
+    default:
+      return 'waiting';
+  }
+}
+
+function Span({ s, t, live }: { s: TimelineSpan; t: Timeline; live: boolean }) {
   const end = s.end ?? (s.kind === 'running' ? t.nowMinute : t.windowMinutes);
   return (
     <span
       className="nn-span"
       data-kind={s.kind}
-      data-state={s.state}
+      data-r={spanRole(s.state)}
+      data-running={s.kind === 'running' && live ? 'true' : undefined}
+      data-live={s.kind === 'running' && live ? 'true' : undefined}
       title={`${s.glyph} ${s.label}`}
       style={
         {
@@ -69,88 +90,129 @@ function Span({ s, t }: { s: TimelineSpan; t: Timeline }) {
         } as CSSProperties
       }
     >
-      <span aria-hidden="true">{s.glyph}</span>
-      <span className="nn-span__t"> {s.label}</span>
+      <span className="nn-span__in">
+        <span aria-hidden="true">{s.glyph}</span>
+        <span>{s.label}</span>
+      </span>
     </span>
   );
 }
 
 function Chart({ t }: { t: Timeline }) {
+  const [table, setTable] = useState(false);
+  const vp = useRef<HTMLDivElement>(null);
+  const nowAt = () => {
+    const el = vp.current;
+    if (!el) return;
+    const frac = t.nowMinute / t.windowMinutes;
+    el.scrollTo({ left: Math.max(0, el.scrollWidth * frac - el.clientWidth / 2) });
+  };
+  const by = (dir: 1 | -1) => {
+    const el = vp.current;
+    if (el) el.scrollBy({ left: dir * (el.clientWidth / 2) });
+  };
+  let breathing = 0;
   return (
     <>
-      <div className="nn-chart" role="img" aria-label={t.label}>
-        <div className="nn-chart__axis">
-          {t.ticks.map((x) => (
-            <span key={x.minute} style={{ '--at': pct(x.minute, t) } as CSSProperties}>
-              {x.label}
+      <div className="nn-chart__ctl">
+        <p className="nn-legend">
+          <span className="nn-dim">{t.legendTitle}</span>
+          {t.legend.map((l) => (
+            <span
+              key={l.state}
+              className="nn-chip"
+              data-r={spanRole(l.state)}
+              data-kind={l.state === 'forecast' ? 'forecast' : undefined}
+            >
+              <span className="nn-glyph" aria-hidden="true">
+                {l.glyph}
+              </span>
+              <span className="nn-chip__t">{l.word}</span>
             </span>
           ))}
-          <span
-            className="nn-chart__now"
-            style={{ '--at': pct(t.nowMinute, t) } as CSSProperties}
-          >
-            {t.nowLabel}
+        </p>
+        {table ? null : (
+          <span className="nn-card__ctl">
+            <Btn onClick={() => by(-1)}>{t.scroll.left}</Btn>
+            <Btn onClick={() => by(1)}>{t.scroll.right}</Btn>
+            <Btn onClick={nowAt}>{t.scroll.auto}</Btn>
           </span>
-        </div>
-        <div className="nn-chart__body">
-          <span
-            className="nn-chart__line"
-            aria-hidden="true"
-            style={{ '--at': pct(t.nowMinute, t) } as CSSProperties}
-          />
-          {t.machines.map((m) => (
-            <div key={m.machineId} className="nn-chart__machine">
-              <h3>{m.name}</h3>
-              {[...m.slots, m.waiting].map((slot) => (
-                <div key={slot.id} className="nn-chart__row">
-                  <span className="nn-chart__label">{slot.label}</span>
-                  <span className="nn-chart__track">
-                    {slot.spans.map((s) => (
-                      <Span key={s.id} s={s} t={t} />
-                    ))}
-                  </span>
+        )}
+        <Btn aria-pressed={table} onClick={() => setTable((o) => !o)}>
+          {t.showAsTable}
+        </Btn>
+      </div>
+      {table ? (
+        <Rows
+          caption={t.label}
+          columns={t.columns}
+          rows={t.rows.map((r) => ({
+            key: r.id,
+            cells: [r.slot, r.job, r.state, r.start, r.end],
+          }))}
+        />
+      ) : (
+        <div className="nn-chart__vp" ref={vp} role="img" aria-label={t.label}>
+          <div className="nn-chart__in">
+            <div className="nn-chart__axis">
+              {t.ticks.map((x) => (
+                <span
+                  key={x.minute}
+                  style={{ '--at': pct(x.minute, t) } as CSSProperties}
+                >
+                  {x.label}
+                </span>
+              ))}
+              <span
+                className="nn-chart__now"
+                style={{ '--at': pct(t.nowMinute, t) } as CSSProperties}
+              >
+                {t.nowLabel}
+              </span>
+            </div>
+            <div className="nn-chart__body">
+              <span className="nn-chart__marks" aria-hidden="true">
+                {t.ticks.map((x) => (
+                  <i
+                    key={x.minute}
+                    className="nn-chart__mark"
+                    style={{ '--at': pct(x.minute, t) } as CSSProperties}
+                  />
+                ))}
+                <i
+                  className="nn-chart__line"
+                  style={{ '--at': pct(t.nowMinute, t) } as CSSProperties}
+                />
+              </span>
+              {t.machines.map((m) => (
+                <div key={m.machineId} className="nn-chart__machine">
+                  <h3>{m.name}</h3>
+                  {[...m.slots, m.waiting].map((slot) => (
+                    <div key={slot.id} className="nn-chart__row">
+                      <span className="nn-chart__label">{slot.label}</span>
+                      <span className="nn-chart__track">
+                        {slot.spans.map((s) => (
+                          <Span
+                            key={s.id}
+                            s={s}
+                            t={t}
+                            live={s.kind === 'running' && breathing++ < 12}
+                          />
+                        ))}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
-          ))}
+          </div>
         </div>
-      </div>
-      <p className="nn-legend">
-        <span className="nn-dim">{t.legendTitle}</span>
-        {t.legend.map((l) => (
-          <span key={l.state} className="nn-legend__i" data-state={l.state}>
-            <span aria-hidden="true">{l.glyph}</span> {l.word}
-          </span>
-        ))}
-      </p>
-      <Rows
-        className="nn-chart__table"
-        caption={t.label}
-        columns={t.columns}
-        rows={t.rows.map((r) => ({
-          key: r.id,
-          cells: [r.slot, r.job, r.state, r.start, r.end],
-        }))}
-      />
+      )}
     </>
   );
 }
 
 // ---------------------------------------------------------------------------------------------- overview
-
-/** The first number of the pool sentence in one flat colour: ok when every machine is online, else waiting. */
-function Sentence({ text, ok }: { text: string; ok: boolean }) {
-  const m = /^(\d+)(.*)$/.exec(text);
-  if (!m) return <>{text}</>;
-  return (
-    <>
-      <span data-r={ok ? 'ok' : 'waiting'} className="nn-num">
-        {m[1]}
-      </span>
-      {m[2]}
-    </>
-  );
-}
 
 function meterRole(percent: number | null, budget: number | undefined): Role {
   if (percent === null || budget === undefined) return 'ok';
@@ -159,13 +221,12 @@ function meterRole(percent: number | null, budget: number | undefined): Role {
   return 'ok';
 }
 
-export function Overview(p: P) {
+export function Overview(p: P & { once: boolean }) {
   const { data, ui } = p;
   const o = data.overview;
   const cli = ui.shell.cli;
-  const s = data.summary;
-  const sentenceOk = s.machinesOnline === s.machinesTotal;
   const n = data.needsYou.length;
+  const tiles = [...o.countTiles, ...o.savingsTiles];
   return (
     <>
       <section className="nn-hero" aria-labelledby="nn-hero-h">
@@ -173,24 +234,34 @@ export function Overview(p: P) {
           <p className="nn-kicker">
             <span aria-hidden="true">◆</span> {ui.sections.pool}
           </p>
-          <h2 id="nn-hero-h" className="nn-hero__h">
-            <Sentence text={p.nav.header.status} ok={sentenceOk} />
+          <h2
+            id="nn-hero-h"
+            className="nn-hero__h nn-tube nn-tube--halo"
+            data-once={p.once ? 'true' : undefined}
+          >
+            {p.nav.header.status}
           </h2>
           <p className="nn-hero__sub">
+            <StateChip role="note" glyph="●" live>
+              {p.nav.header.live}
+            </StateChip>
             <span className="nn-faint">
-              {ui.asOfLabel} {data.asOf}
+              {ui.asOfLabel} {data.asOf}{' '}
+              <span className="nn-caret" aria-hidden="true">
+                ▍
+              </span>
             </span>
           </p>
         </div>
         <div className="nn-hero__need">
           <h3 className="nn-need__h">
-            {ui.sections.needsYou}{' '}
-            <span className="nn-count" data-r="waiting">
-              {n}
+            <span className="nn-count nn-count--fill" data-r="waiting">
+              <Tick v={String(n)} />
             </span>
+            {ui.sections.needsYou}
           </h3>
           {n === 0 ? (
-            <p className="nn-dim">
+            <p className="nn-hero__empty">
               <span aria-hidden="true">✓</span> {ui.empty.needsYou}
             </p>
           ) : (
@@ -214,33 +285,38 @@ export function Overview(p: P) {
       </section>
 
       <div className="nn-strip">
-        {o.countTiles.map((t) => (
+        {tiles.map((t, i) => (
           <KeyTile
             key={t.id}
             tile={t}
             href={p.href}
-            role={t.id === 'running' ? 'note' : t.id === 'starting' ? 'info' : undefined}
-            glow={t.id === 'running'}
+            role={t.id === 'running' ? 'ok' : t.id === 'starting' ? 'note' : undefined}
+            live={t.id === 'running'}
+            index={i}
+            once={p.once}
           />
-        ))}
-        {o.savingsTiles.map((t) => (
-          <KeyTile key={t.id} tile={t} href={p.href} />
         ))}
       </div>
 
       <div className="nn-split">
-        <section className="nn-card nn-card--board" aria-label={ui.steps.title}>
+        <section
+          className="nn-card nn-card--board"
+          data-a="note"
+          aria-label={ui.steps.title}
+        >
           <PartsLive env={envOf(p)}>
             <StepBoard env={envOf(p)} scope="overview" id="nn-board-overview" />
           </PartsLive>
         </section>
         <div className="nn-stack">
-          <Card head={o.bestNext} id="nn-best" cliLabel={cli}>
-            <p className="nn-strong">{o.bestNext.line}</p>
+          <Card head={o.bestNext} id="nn-best" cliLabel={cli} tone="accent">
+            <p className="nn-best__line">{o.bestNext.line}</p>
             <p className="nn-saves">{o.bestNext.saves}</p>
-            <GoLink item={o.bestNext.link} href={p.href} />
+            <div>
+              <GoLink item={o.bestNext.link} href={p.href} kind="plain" />
+            </div>
           </Card>
-          <Card head={o.nextToStart} id="nn-next" cliLabel={cli}>
+          <Card head={o.nextToStart} id="nn-next" cliLabel={cli} tone="note">
             {o.nextToStart.rows.length === 0 ? (
               <p className="nn-dim">{o.nextToStart.empty}</p>
             ) : (
@@ -254,9 +330,11 @@ export function Overview(p: P) {
                 ))}
               </ul>
             )}
-            <GoLink item={o.nextToStart.link} href={p.href} />
+            <div>
+              <GoLink item={o.nextToStart.link} href={p.href} kind="plain" />
+            </div>
           </Card>
-          <Card head={o.routing} id="nn-routing" cliLabel={cli}>
+          <Card head={o.routing} id="nn-routing" cliLabel={cli} tone="ok">
             {o.routing.labels.length === 0 ? (
               <p className="nn-dim">{o.routing.empty}</p>
             ) : (
@@ -268,12 +346,14 @@ export function Overview(p: P) {
                 ))}
               </ul>
             )}
-            <GoLink item={o.routing.link} href={p.href} />
+            <div>
+              <GoLink item={o.routing.link} href={p.href} kind="plain" />
+            </div>
           </Card>
         </div>
       </div>
 
-      <Card head={o.machines} id="nn-machines" cliLabel={cli}>
+      <Card head={o.machines} id="nn-machines" cliLabel={cli} tone="accent">
         {o.machines.cards.length === 0 ? (
           <p className="nn-dim">
             {o.machines.empty} <GoLink item={o.machines.addLink} href={p.href} />
@@ -282,20 +362,46 @@ export function Overview(p: P) {
           <ul className="nn-machines">
             {o.machines.cards.map((c) => {
               const m = data.machines.find((x) => x.id === c.machineId);
+              const st = m ? machineState(ui.machineState[m.state], ui) : null;
+              const over =
+                (c.cpu.percent !== null &&
+                  m?.loadBudget !== undefined &&
+                  c.cpu.percent > m.loadBudget) ||
+                (c.memory.percent !== null &&
+                  m?.memoryBudget !== undefined &&
+                  c.memory.percent > m.memoryBudget);
+              // The block takes its colour from what it needs: offline or not taking jobs needs you, over budget is a problem.
+              const tone: Role =
+                st && (st.role === 'offline' || st.role === 'waiting')
+                  ? 'waiting'
+                  : over
+                    ? 'problem'
+                    : 'ok';
               return (
-                <li key={c.machineId} className="nn-mach">
+                <li key={c.machineId} className="nn-mach" data-r={tone}>
                   <p className="nn-mach__h">
-                    <strong>{c.title}</strong>
-                    {c.status && m ? (
-                      <StateChip {...machineState(ui.machineState[m.state], ui)}>
+                    <strong className="nn-mach__n">{c.title}</strong>
+                    {c.status && st ? (
+                      <StateChip role={st.role} glyph={st.glyph}>
                         {c.status}
                       </StateChip>
                     ) : null}
                   </p>
-                  <Meter meter={c.cpu} role={meterRole(c.cpu.percent, m?.loadBudget)} />
+                  <Meter
+                    meter={c.cpu}
+                    role={
+                      tone === 'waiting'
+                        ? 'waiting'
+                        : meterRole(c.cpu.percent, m?.loadBudget)
+                    }
+                  />
                   <Meter
                     meter={c.memory}
-                    role={meterRole(c.memory.percent, m?.memoryBudget)}
+                    role={
+                      tone === 'waiting'
+                        ? 'waiting'
+                        : meterRole(c.memory.percent, m?.memoryBudget)
+                    }
                   />
                 </li>
               );
@@ -304,17 +410,9 @@ export function Overview(p: P) {
         )}
       </Card>
 
-      <Folded
-        head={{ title: o.timeline.section.title }}
-        id="nn-chart"
-        summary={
-          <>
-            {o.timeline.label} · {o.timeline.nowLabel}
-          </>
-        }
-      >
+      <Card head={o.timeline.section} id="nn-chart" cliLabel={cli} tone="info">
         <Chart t={o.timeline} />
-      </Folded>
+      </Card>
     </>
   );
 }
@@ -342,7 +440,7 @@ export function Machines(p: P) {
         />
         <span className="nn-dim nn-tools__count">{m.countText}</span>
       </div>
-      <Card head={m.section} id="nn-list" cliLabel={cli}>
+      <Card head={m.section} id="nn-list" cliLabel={cli} tone="accent">
         {rows.length === 0 ? (
           <p className="nn-dim">{m.empty}</p>
         ) : (
@@ -417,7 +515,7 @@ function BlockView({ b, p, group }: { b: Block; p: P; group: string }) {
       return (
         <div className="nn-strip nn-strip--three">
           {b.tiles.map((t) => (
-            <KeyTile key={t.id} tile={t} href={p.href} role="ok" />
+            <KeyTile key={t.id} tile={t} href={p.href} role="ok" index={0} />
           ))}
         </div>
       );
@@ -644,8 +742,9 @@ export function PoolScreen(p: P) {
             key={t.id}
             tile={t}
             href={p.href}
-            small
-            role={t.id === 'running' ? 'note' : t.id === 'starting' ? 'info' : undefined}
+            role={t.id === 'running' ? 'ok' : t.id === 'starting' ? 'note' : undefined}
+            live={t.id === 'running'}
+            index={0}
           />
         ))}
       </div>
@@ -766,7 +865,7 @@ export function PoolScreen(p: P) {
         />
       </Folded>
 
-      <Card head={o.routing} id="nn-labels" cliLabel={cli}>
+      <Card head={o.routing} id="nn-labels" cliLabel={cli} tone="ok">
         {o.routing.rows.length === 0 ? (
           <p className="nn-dim">{o.routing.empty}</p>
         ) : (
@@ -1025,7 +1124,7 @@ export function RepositoriesScreen(p: P) {
             <p className="nn-dim">{needs.empty}</p>
           </Folded>
         ) : (
-          <Card head={needs.section} id="nn-needs" cliLabel={cli} role="waiting">
+          <Card head={needs.section} id="nn-needs" cliLabel={cli} tone="waiting">
             <ul className="nn-ticks">
               {needs.rows.map((row) => (
                 <TickRow
@@ -1090,7 +1189,7 @@ export function RepositoriesScreen(p: P) {
         })}
       </div>
       <div className="nn-two">
-        <Card head={r.githubApp} id="nn-app" cliLabel={cli}>
+        <Card head={r.githubApp} id="nn-app" cliLabel={cli} tone="info">
           <dl className="nn-facts">
             {r.githubApp.facts.map(([k, v]) => (
               <div key={k}>
@@ -1100,7 +1199,7 @@ export function RepositoriesScreen(p: P) {
             ))}
           </dl>
         </Card>
-        <Card head={r.switchPane} id="nn-switch" cliLabel={cli}>
+        <Card head={r.switchPane} id="nn-switch" cliLabel={cli} tone="note">
           <p>{r.switchPane.text}</p>
           <div>
             <Btn>{r.switchPane.button}</Btn>
@@ -1180,7 +1279,7 @@ export function SuggestionsScreen(p: P) {
               <span className="nn-dim">{first.who}</span>
             </div>
           </section>
-          <Card head={s.section} id="nn-sugg" cliLabel={cli}>
+          <Card head={s.section} id="nn-sugg" cliLabel={cli} tone="accent">
             <Rows
               caption={s.caption}
               columns={s.columns}

@@ -65,7 +65,7 @@ export function Ux(p: P) {
   const next = steps[Math.min(steps.length - 1, at + 1)] ?? prefs.textSize;
   return (
     <>
-      <Card head={u.layout} id="nn-ux-layout" cliLabel={cli} hideHint>
+      <Card head={u.layout} id="nn-ux-layout" cliLabel={cli} tone="accent" hideHint>
         <p className="nn-hint">{u.layout.help}</p>
         <ul className="nn-gallery">
           {data.layouts.map((l) => {
@@ -94,7 +94,7 @@ export function Ux(p: P) {
         </ul>
       </Card>
 
-      <Card head={u.theme} id="nn-ux-theme" cliLabel={cli} hideHint>
+      <Card head={u.theme} id="nn-ux-theme" cliLabel={cli} tone="info" hideHint>
         <p className="nn-hint">{u.theme.help}</p>
         <ul className="nn-themes">
           {themes.map((t) => (
@@ -137,7 +137,13 @@ export function Ux(p: P) {
       </Card>
 
       <div className="nn-three">
-        <Card head={{ title: u.graphs.label }} id="nn-ux-graphs" cliLabel={cli} hideHint>
+        <Card
+          head={{ title: u.graphs.label }}
+          id="nn-ux-graphs"
+          cliLabel={cli}
+          tone="ok"
+          hideHint
+        >
           <p className="nn-hint">{u.graphs.help}</p>
           <div className="nn-ux-row">
             <Segment
@@ -162,7 +168,13 @@ export function Ux(p: P) {
             )}
           </div>
         </Card>
-        <Card head={{ title: u.textSize.label }} id="nn-ux-size" cliLabel={cli} hideHint>
+        <Card
+          head={{ title: u.textSize.label }}
+          id="nn-ux-size"
+          cliLabel={cli}
+          tone="note"
+          hideHint
+        >
           <p className="nn-hint">{u.textSize.help}</p>
           <div className="nn-ux-row">
             <div className="nn-step" role="group" aria-label={u.textSize.label}>
@@ -191,7 +203,13 @@ export function Ux(p: P) {
             </span>
           </div>
         </Card>
-        <Card head={{ title: u.mode.label }} id="nn-ux-mode" cliLabel={cli} hideHint>
+        <Card
+          head={{ title: u.mode.label }}
+          id="nn-ux-mode"
+          cliLabel={cli}
+          tone="waiting"
+          hideHint
+        >
           <p className="nn-hint">{u.mode.help}</p>
           <Segment
             label={u.mode.label}
