@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "image",
+  "key": "5323a1da4bda473e2c93b8b9a01d05805ff1993051482bd29a129ef313df6579",
+  "state": "success",
+  "sha": "3f03d2d9f32e4c08a4b09c4ede932c34d9432f5b",
+  "branch": "CRSP464-integration",
+  "seconds": 0.0,
+  "at": "2026-11-30T21:36:36Z"
+}
