@@ -110,7 +110,7 @@ describe('Appearance (UX-60)', () => {
 });
 
 describe('Colour themes (UX-60)', () => {
-  it('has one Theme group of nine cards, with no Look and no Palette, and Terminal Dracula by default', async () => {
+  it('has one Theme group of twelve cards, with no Look and no Palette, and Terminal Dracula by default', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-theme-name');
     renderApp(signedIn(), '/settings/appearance');
@@ -120,7 +120,9 @@ describe('Colour themes (UX-60)', () => {
     const names = within(group)
       .getAllByRole('radio')
       .map((r) => (r as HTMLInputElement).value);
+    // The layout's own theme comes first as "Terminal (Default)" (Terminal Dracula); it is not listed twice (CRSP470).
     expect(names).toEqual([
+      'terminal-dracula',
       'phosphor',
       'tokyo-night',
       'catppuccin',
@@ -131,21 +133,22 @@ describe('Colour themes (UX-60)', () => {
       'terminal-amber',
       'terminal-ice',
       'terminal-btop',
-      'terminal-dracula',
       'terminal-mocha',
     ]);
-    // Every card, the six Terminal ones too, shows a dark and a light sample (CRSP371).
-    expect(group.querySelectorAll('.ds-theme-preview')).toHaveLength(24);
-    expect(within(group).getByRole('img', { name: 'Nord, light' })).toBeTruthy();
-    const amberLight = within(group).getByRole('img', { name: 'Terminal Amber, light' });
+    // Every card shows a dark and a light swatch (component 95).
+    expect(group.querySelectorAll('.ds-theme-swatch')).toHaveLength(24);
+    expect(group.querySelectorAll('.ds-theme-preview')).toHaveLength(0);
+    expect(within(group).getByRole('img', { name: 'Nord, Light' })).toBeTruthy();
+    const amberLight = within(group).getByRole('img', { name: 'Terminal Amber, Light' });
     expect(amberLight.getAttribute('data-pal')).toBe('amber');
     expect(amberLight.getAttribute('data-theme')).toBe('light');
-    const amber = within(group).getByRole('img', { name: 'Terminal Amber, dark' });
+    const amber = within(group).getByRole('img', { name: 'Terminal Amber, Dark' });
     expect(amber.getAttribute('data-theme-name')).toBe('terminal');
     expect(amber.getAttribute('data-pal')).toBe('amber');
     expect(
-      within(group).getByRole<HTMLInputElement>('radio', { name: /^Terminal Dracula/ })
-        .checked,
+      within(group).getByRole<HTMLInputElement>('radio', {
+        name: /^Terminal \(Default\)/,
+      }).checked,
     ).toBe(true);
   });
 
@@ -228,11 +231,13 @@ describe('Colour themes (UX-60)', () => {
     renderApp(signedIn(), '/settings/appearance');
     for (const [name, pal] of [
       ['btop', 'btop'],
-      ['Dracula', 'dracula'],
+      ['(Default)', 'dracula'],
       ['Mocha', 'mocha'],
     ] as const) {
       fireEvent.click(
-        await screen.findByRole('radio', { name: new RegExp(`^Terminal ${name}`) }),
+        await screen.findByRole('radio', {
+          name: new RegExp(`^Terminal ${name.replace(/[()]/g, '\\$&')}`),
+        }),
       );
       expect(document.documentElement.getAttribute('data-theme-name')).toBe('terminal');
       expect(document.documentElement.getAttribute('data-pal')).toBe(pal);
@@ -240,26 +245,54 @@ describe('Colour themes (UX-60)', () => {
     }
   });
 
-  it('puts Graphs, Text size and Mode side by side in one field grid (CRSP412, CORE-7)', async () => {
-    renderApp(signedIn(), '/settings/appearance');
-    const size = await screen.findByLabelText('Text size');
-    const grid = size.closest('.ds-field-grid');
-    expect(grid).toBeTruthy();
-    expect(screen.getByRole('group', { name: 'Graphs' }).closest('.ds-field-grid')).toBe(
-      grid,
+  it('shows Layout, Theme, Graphs, Text size and Mode in that order, Graphs and Mode one row each (UX-100)', async () => {
+    renderApp(signedIn(), '/settings/themes');
+    await screen.findByRole('group', { name: 'Layout' });
+    const order = ['Layout', 'Theme', 'Graphs', 'Text size', 'Mode'].map((n) =>
+      n === 'Text size'
+        ? screen.getByRole('radiogroup', { name: n })
+        : screen.getByRole('group', { name: n }),
     );
-    expect(screen.getByRole('group', { name: 'Mode' }).closest('.ds-field-grid')).toBe(
-      grid,
-    );
+    for (let i = 1; i < order.length; i++)
+      expect(
+        order[i - 1]!.compareDocumentPosition(order[i]!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    for (const n of ['Graphs', 'Mode'])
+      expect(screen.getByRole('group', { name: n }).hasAttribute('data-short')).toBe(
+        true,
+      );
   });
 
-  // Seven steps are a drop-down (UX-22) until the Text size buttons of Settings > Look (component 105, CRSP464 A6).
-  it('offers the text size in seven steps, applies it at once and saves it (CRSP399, CRSP469)', async () => {
+  it('offers only the registered layouts, Terminal marked current', async () => {
+    renderApp(signedIn(), '/settings/themes');
+    const layout = await screen.findByRole('group', { name: 'Layout' });
+    const cards = within(layout).getAllByRole('button');
+    expect(cards.map((c) => c.getAttribute('data-slug'))).toEqual(['current']);
+    expect(cards[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(within(layout).getByText('✓ Current')).toBeTruthy();
+  });
+
+  it('keeps the screen value when a save fails, and the route stays', async () => {
+    const a = signedIn().on('PUT', '/api/v1/me/preferences', () => {
+      throw new Error('no');
+    });
+    renderApp(a, '/settings/themes');
+    fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
+    await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Nord/ }).checked).toBe(
+      true,
+    );
+    expect(document.documentElement.getAttribute('data-theme-name')).toBe('nord');
+  });
+
+  it('offers the text size as seven equal buttons, applies it at once and saves it (CRSP399, CRSP469, component 105)', async () => {
     document.documentElement.removeAttribute('data-text-size');
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/appearance');
-    const size = await screen.findByLabelText<HTMLSelectElement>('Text size');
-    expect(Array.from(size.options).map((o) => o.textContent)).toEqual([
+    renderApp(a, '/settings/themes');
+    const group = await screen.findByRole('radiogroup', { name: 'Text size' });
+    const buttons = within(group).getAllByRole('radio');
+    expect(buttons.map((b) => b.textContent)).toEqual([
       '70%',
       '80%',
       '90%',
@@ -268,18 +301,35 @@ describe('Colour themes (UX-60)', () => {
       '120%',
       '130%',
     ]);
-    expect(size.value).toBe('100');
-    fireEvent.change(size, { target: { value: '130' } });
+    expect(buttons[3]!.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(within(group).getByRole('radio', { name: '130%' }));
     expect(document.documentElement.getAttribute('data-text-size')).toBe('130');
     expect(mirror().textSize).toBe(130);
     await waitFor(() =>
       expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ textSize: 130 }),
     );
-    fireEvent.change(size, { target: { value: '100' } });
+    fireEvent.click(within(group).getByRole('radio', { name: '100%' }));
     expect(document.documentElement.hasAttribute('data-text-size')).toBe(false);
     expect(mirror().textSize).toBe(100);
-    fireEvent.change(size, { target: { value: '70' } });
+    fireEvent.click(within(group).getByRole('radio', { name: '70%' }));
     expect(document.documentElement.getAttribute('data-text-size')).toBe('70');
+    expect(screen.queryByLabelText('Text size', { selector: 'select' })).toBeNull();
+  });
+
+  it('changing the layout keeps the route and the theme', async () => {
+    const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
+    renderApp(a, '/settings/themes');
+    fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
+    const card = within(screen.getByRole('group', { name: 'Layout' })).getByRole(
+      'button',
+    );
+    fireEvent.click(card); // the current layout: no change, no call
+    await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
+    expect(a.calls.filter((c) => c.method === 'PUT').map((c) => c.body)).toEqual([
+      { theme: 'nord' },
+    ]);
+    expect(mirror().theme).toBe('nord');
+    expect(mirror().layout).toBe('current');
   });
 
   it('picks a theme, applies it at once and saves it for the user', async () => {
