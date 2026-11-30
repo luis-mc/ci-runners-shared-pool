@@ -138,7 +138,7 @@ const defs: readonly Def[] = [
     group: 'redesigned',
     theme: gatesTheme,
     rootClass: 'c12',
-    carried: true,
+    carried: false,
     load: () => carriedLoad(import('./gates/index.tsx')),
   },
   {
