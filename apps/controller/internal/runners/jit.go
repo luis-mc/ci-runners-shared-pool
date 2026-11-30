@@ -10,6 +10,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
 )
 
 // JobRunner is the request for one runner for one job (runners R5.25).
@@ -146,7 +147,12 @@ func (s *Service) StartJobRunner(ctx context.Context, j JobRunner, actor string)
 		if err != nil {
 			return failStart(fmt.Errorf("pool settings: %w", err))
 		}
-		spec.Pool.Layers, spec.Pool.Database = ps.Layers, ps.Database
+		spec.Pool.Layers, spec.Pool.Database, spec.Pool.Services = ps.Layers, ps.Database, ps.Services
+		// A profile that lists postgres turns the pool's database on, with the
+		// repository's own settings when it declares any (R5.183).
+		if spec.Pool.Database == nil && jobsvc.HasPostgres(ps.Services) {
+			spec.Pool.Database = &backend.PoolDatabase{}
+		}
 	}
 	h, err := s.Agent.AddRunner(ctx, j.MachineID, spec, backend.StartConfig{JITConfig: jit.Encoded()})
 	if err != nil {

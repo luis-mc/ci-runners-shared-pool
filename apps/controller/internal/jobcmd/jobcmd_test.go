@@ -6,7 +6,7 @@ import (
 )
 
 func TestVMAndDBEnvAreHandledAndOthersAreNot(t *testing.T) {
-	for _, n := range []string{"vm", "db-env"} {
+	for _, n := range []string{"vm", "db-env", "services-env"} {
 		if !Handles(n) {
 			t.Errorf("%s not handled", n)
 		}
