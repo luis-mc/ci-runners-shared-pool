@@ -123,8 +123,8 @@ export interface Look {
   graphs: GraphStyle;
 }
 
-/** The sizes a record may hold: the steps of `themes.ts` and 70 (CRSP464 A5 adds 70 there). */
-const TEXT_SIZES: readonly number[] = [70, ...TEXT_SIZE_STEPS];
+/** The sizes a record may hold: the steps of `themes.ts` (70 to 130). */
+const TEXT_SIZES: readonly number[] = TEXT_SIZE_STEPS;
 
 /**
  * The look a record asks for, with the contract defaults (CRSP468): layout `current`, the layout's default theme,

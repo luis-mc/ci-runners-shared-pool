@@ -277,6 +277,7 @@ The words of the machine mode, the battery pause and the CPU cap (machines R5.61
 | It takes no new job while it runs on battery. The jobs that run finish. | Note when the machine is on battery. |
 | Its load is over the budget. A new job waits until the load drops. | Note when the state is Busy. |
 | Could not save. {why} | Problem message when a change was not saved. |
+| Could not save your look. {why} | Problem message when a look choice (layout, theme, mode, text size, graphs) was not saved; the choice stays on screen (CRSP469). |
 | Could not change the mode. Could not pause. Could not resume. | Titles of the tray notice when a menu change failed. |
 | This service cannot change the mode. Open the console and go to Machines. | Tray notice for a service that does not report a policy. |
 | waits because its machine is paused, waits because its machine runs on battery | Job wait reasons on the jobs screen. |

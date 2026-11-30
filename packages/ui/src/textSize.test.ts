@@ -11,8 +11,8 @@ afterEach(() => {
 const css = readFileSync(join(import.meta.dirname, 'tokens.css'), 'utf8');
 
 describe('text size', () => {
-  it('has six steps around the base', () => {
-    expect([...TEXT_SIZE_STEPS]).toEqual([80, 90, 100, 110, 120, 130]);
+  it('has seven steps around the base', () => {
+    expect([...TEXT_SIZE_STEPS]).toEqual([70, 80, 90, 100, 110, 120, 130]);
   });
   it('applies a step, keeps it, and clears the attribute at 100', () => {
     applyTextSize(120);
@@ -30,6 +30,7 @@ describe('text size', () => {
   });
   it('maps each step to the base factor 0.85 times the percent', () => {
     for (const [pct, v] of [
+      [70, 0.595],
       [80, 0.68],
       [90, 0.765],
       [110, 0.935],
