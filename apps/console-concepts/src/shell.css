@@ -59,8 +59,10 @@
 .shell-bar {
   position: fixed;
   bottom: 0.5rem;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin-inline: auto;
   z-index: 2147483000;
   display: flex;
   flex-wrap: wrap;
@@ -75,6 +77,12 @@
   font-family: var(--cn-mono);
   font-size: 0.8125rem;
   line-height: 1;
+}
+
+.shell-bar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .shell-bar__screens {
@@ -151,9 +159,8 @@
 @media (max-width: 700px) {
   .shell-bar {
     bottom: 0;
-    left: 0;
-    right: 0;
-    transform: none;
+    width: auto;
+    margin-inline: 0;
     max-width: none;
     flex-wrap: nowrap;
     gap: 0.25rem;
@@ -161,9 +168,9 @@
     border-width: 1px 0 0;
     justify-content: stretch;
   }
-  .shell-bar__screens,
-  .shell-bar__place,
-  .shell-bar__gallery {
+  .shell-bar .shell-bar__screens,
+  .shell-bar .shell-bar__place,
+  .shell-bar .shell-bar__gallery {
     display: none;
   }
   .shell-bar__screenselect {
@@ -181,7 +188,7 @@
     padding: 0;
   }
   .shell-bar__select {
-    flex: 0 1 5.5rem;
+    flex: 0 1 4.25rem;
     min-width: 0;
     padding: 0 0.25rem;
   }
