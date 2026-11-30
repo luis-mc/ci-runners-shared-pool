@@ -172,7 +172,17 @@ function JobsOverTime({ t, cli }: { t: Timeline; cli: string | null }) {
           <span className="px-tl__label" />
           <span className="px-tl__track px-tl__track--axis">
             {ticks.map((x) => (
-              <span key={x.minute} style={{ left: at(x.minute) } as never}>
+              <span
+                key={x.minute}
+                data-edge={
+                  (x.minute - from) / view < 0.04
+                    ? 'start'
+                    : (x.minute - from) / view > 0.96
+                      ? 'end'
+                      : undefined
+                }
+                style={{ left: at(x.minute) } as never}
+              >
                 {x.label}
               </span>
             ))}

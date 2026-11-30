@@ -1051,6 +1051,20 @@ a.px-bay:hover {
   border: 0;
   background: none;
 }
+.px-tl__track--axis > span:not(.px-tl__now) {
+  position: absolute;
+  top: 0;
+  font-size: 0.8rem;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.px-tl__track--axis > span[data-edge='end'] {
+  transform: translateX(-100%);
+}
+.px-tl__track--axis > span[data-edge='start'] {
+  transform: none;
+}
 .px-tl__bar {
   position: absolute;
   top: 2px;
@@ -1063,6 +1077,8 @@ a.px-bay:hover {
   background-size: 4px 4px;
 }
 .px-tl__now {
+  white-space: nowrap;
+  padding-left: 0.25rem;
   position: absolute;
   top: -2px;
   bottom: -2px;
@@ -1547,6 +1563,14 @@ button.px-path__name {
   .px-tl__axis,
   .px-tl__row {
     grid-template-columns: 4rem minmax(0, 1fr);
+  }
+  .px-tl__track--axis {
+    height: 34px;
+  }
+  .px-tl__track--axis > .px-tl__now {
+    top: 16px;
+    bottom: auto;
+    line-height: 16px;
   }
   .px-input {
     max-width: none;
