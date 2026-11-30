@@ -149,7 +149,7 @@ export function themeDeclarations(
     .join('\n');
 }
 
-/** The shape declarations of one mode of one theme: radius, shadows, glow, scanline and the look tokens. They live in layouts/terminal.css. */
+/** The shape declarations of one mode of one theme: radius, shadows, glow, scanline and the look tokens. They live in layouts/current/current.css. */
 export function shapeDeclarations(
   t: ThemeData,
   mode: 'dark' | 'light',
@@ -169,7 +169,7 @@ type Declarations = typeof themeDeclarations;
 type Scope = (selector: string) => string[];
 const asIs: Scope = (s) => [s];
 
-/** The root class of the Terminal layout (the shape CSS in layouts/terminal.css sits under it). */
+/** The root class of the Terminal layout (the shape CSS in layouts/current/current.css sits under it). */
 export const TERMINAL_ROOT_CLASS = 'layout-terminal';
 /** Terminal's scope: on the page root (which carries the class), and on a sample inside it (a theme preview, a swatch row). */
 export const terminalScope: Scope = (s) =>
@@ -254,7 +254,7 @@ export function renderThemeCss(): string {
   return [START, ...renderBlocks(themeDeclarations, asIs), END].join('\n');
 }
 
-/** The part of layouts/terminal.css between the markers: the Terminal layout's shape, under its root class. */
+/** The part of layouts/current/current.css between the markers: the Terminal layout's shape, under its root class. */
 export function renderShapeCss(): string {
   return [SHAPE_START, ...renderBlocks(shapeDeclarations, terminalScope), SHAPE_END].join(
     '\n',

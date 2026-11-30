@@ -24,7 +24,7 @@ const readCss = (rel: string): string =>
     '',
   );
 const css = readCss('tokens.css');
-const shapeCss = readCss('layouts/terminal.css');
+const shapeCss = readCss('layouts/current/current.css');
 
 interface Rule {
   readonly media: string;
@@ -72,7 +72,7 @@ const rules = parse(css);
 const shapeRules = parse(shapeCss);
 const ds = (s: string): string => s.replace(/'/g, '');
 
-/** The Terminal layout's scope of a theme selector (layouts/terminal.css): its root class on the page root, or on a sample. */
+/** The Terminal layout's scope of a theme selector (layouts/current/current.css): its root class on the page root, or on a sample. */
 const shaped = (sel: string): string =>
   sel.startsWith(':root')
     ? `:root.layout-terminal${sel.slice(5)}`
@@ -463,7 +463,7 @@ describe('the Terminal layout carries the shape (CRSP466)', () => {
       /<html[^']*class="layout-terminal"/,
     );
     const ui = read('packages/ui/src/ui.css');
-    expect(ui.indexOf("'./layouts/terminal.css'")).toBeGreaterThan(
+    expect(ui.indexOf("'./layouts/current/current.css'")).toBeGreaterThan(
       ui.indexOf("'./tokens.css'"),
     );
   });
