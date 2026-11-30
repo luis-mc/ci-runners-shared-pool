@@ -341,6 +341,7 @@
 }
 
 .gb-pulse {
+  display: inline-block;
   color: var(--t-ok);
   animation: gb-pulse 2s ease-in-out infinite;
 }
@@ -352,13 +353,13 @@
 
 @keyframes gb-pulse {
   50% {
-    opacity: 0.35;
+    transform: scale(0.7);
   }
 }
 
 @keyframes gb-blink {
   50% {
-    opacity: 0.3;
+    transform: scale(0.8);
   }
 }
 
@@ -2116,5 +2117,29 @@ button.gb-cell {
   .gb *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ---- part tints follow the theme's own state backgrounds; phone tap size for links inside the part */
+
+.gb-board,
+.gb-board .sb {
+  --sb-warn-tint: var(--t-waiting-bg);
+  --sb-bad-tint: var(--t-problem-bg);
+  --sb-info-tint: var(--t-note-bg);
+}
+
+@media (max-width: 767px) {
+  .gb-bar__title a,
+  .gb-m__h a,
+  .gb-link:not(.gb-link--off),
+  .gb-board .sb-lane__t a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .gb-board .sb-lane__t a {
+    padding-inline: 0.2rem;
   }
 }
