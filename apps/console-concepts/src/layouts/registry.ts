@@ -93,7 +93,7 @@ const defs: readonly Def[] = [
     group: 'kept',
     theme: radarTheme,
     rootClass: 'c14',
-    carried: true,
+    carried: false,
     load: () => carriedLoad(import('./radar/index.tsx')),
   },
   {
