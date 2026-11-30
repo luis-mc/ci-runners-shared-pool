@@ -6,6 +6,14 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import { data } from '../data.ts';
 import type { ConceptProps, LayoutProps } from '../screens.ts';
 import type { ThemeSet } from '../themes.ts';
+import { theme as blueprintTheme } from './blueprint/theme.ts';
+import { theme as broadsheetTheme } from './broadsheet/theme.ts';
+import { theme as bentoTheme } from './bento/theme.ts';
+import { theme as zenTheme } from './zen/theme.ts';
+import { theme as pixelTheme } from './pixel/theme.ts';
+import { theme as sheetTheme } from './sheet/theme.ts';
+import { theme as ledgerTheme } from './ledger/theme.ts';
+import { theme as greenhouseTheme } from './greenhouse/theme.ts';
 import { theme as bulletinTheme } from './bulletin/theme.ts';
 import { theme as classicTheme } from './classic/theme.ts';
 import { theme as gatesTheme } from './gates/theme.ts';
@@ -131,6 +139,78 @@ const defs: readonly Def[] = [
     rootClass: 'c12',
     carried: true,
     load: () => carriedLoad(import('./gates/index.tsx')),
+  },
+  {
+    slug: 'blueprint',
+    design: 'fable',
+    group: 'new',
+    theme: blueprintTheme,
+    rootClass: 'blueprint',
+    carried: false,
+    load: () => import('./blueprint/index.tsx'),
+  },
+  {
+    slug: 'broadsheet',
+    design: 'fable',
+    group: 'new',
+    theme: broadsheetTheme,
+    rootClass: 'broadsheet',
+    carried: false,
+    load: () => import('./broadsheet/index.tsx'),
+  },
+  {
+    slug: 'bento',
+    design: 'fable',
+    group: 'new',
+    theme: bentoTheme,
+    rootClass: 'bento',
+    carried: false,
+    load: () => import('./bento/index.tsx'),
+  },
+  {
+    slug: 'zen',
+    design: 'fable',
+    group: 'new',
+    theme: zenTheme,
+    rootClass: 'zen',
+    carried: false,
+    load: () => import('./zen/index.tsx'),
+  },
+  {
+    slug: 'pixel',
+    design: 'fable',
+    group: 'new',
+    theme: pixelTheme,
+    rootClass: 'pixel',
+    carried: false,
+    load: () => import('./pixel/index.tsx'),
+  },
+  {
+    slug: 'sheet',
+    design: 'fable',
+    group: 'new',
+    theme: sheetTheme,
+    rootClass: 'sheet',
+    carried: false,
+    load: () => import('./sheet/index.tsx'),
+  },
+  {
+    slug: 'ledger',
+    design: 'fable',
+    group: 'new',
+    theme: ledgerTheme,
+    rootClass: 'ledger',
+    carried: false,
+    load: () => import('./ledger/index.tsx'),
+  },
+  {
+    slug: 'greenhouse',
+    design: 'fable',
+    group: 'new',
+    theme: greenhouseTheme,
+    rootClass: 'greenhouse',
+    carried: false,
+    load: () => import('./greenhouse/index.tsx'),
   },
 ];
 

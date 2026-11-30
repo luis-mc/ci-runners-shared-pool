@@ -1,4 +1,4 @@
-// The review shell: a gallery of the nine layouts and a small bar to move between them. It is not part of any
+// The review shell: a gallery of the seventeen layouts and a small bar to move between them. It is not part of any
 // layout. Keys: [ and ] change layout, G gallery, 1 to 9 screens, M dark or light. Every word comes from data.ts.
 import { StrictMode, Suspense, useCallback, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -86,6 +86,8 @@ function creditLine(l: LayoutInfo): string {
   return `${designBy}: ${models[l.design]} · ${codeBy}: ${models[l.code]}`;
 }
 
+const GROUPS = ['kept', 'redesigned', 'new'] as const;
+
 function Gallery() {
   useReviewKeys();
   const { layout } = usePrefs();
@@ -123,27 +125,34 @@ function Gallery() {
             ))}
           </ul>
         </section>
-        <section aria-labelledby="layouts-h">
-          <h2 id="layouts-h">{ui.review.layouts}</h2>
-          <ol className="shell-gallery__list">
-            {LAYOUTS.map((c, i) => (
-              <li key={c.slug} className="shell-card">
-                <div className="shell-card__top">
-                  <kbd>{i + 1}</kbd>
-                  {c.slug === layout ? <span>✓ {ui.review.layoutLabel}</span> : null}
-                </div>
-                <h3>
-                  <Link to={layoutPath(c.slug, 'overview')}>{c.name}</Link>
-                </h3>
-                <p>{c.description}</p>
-                <p className="shell-credit">{creditLine(c)}</p>
-                <p>
-                  <Link to={layoutPath(c.slug, 'overview')}>{ui.review.open}</Link>
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {GROUPS.map((g) => {
+          const items = LAYOUTS.map((c, i) => [c, i] as const).filter(
+            ([c]) => c.group === g,
+          );
+          return (
+            <section key={g} aria-labelledby={`layouts-${g}-h`}>
+              <h2 id={`layouts-${g}-h`}>{ui.review.groups[g]}</h2>
+              <ol className="shell-gallery__list">
+                {items.map(([c, i]) => (
+                  <li key={c.slug} className="shell-card">
+                    <div className="shell-card__top">
+                      <kbd>{i + 1}</kbd>
+                      {c.slug === layout ? <span>✓ {ui.review.layoutLabel}</span> : null}
+                    </div>
+                    <h3>
+                      <Link to={layoutPath(c.slug, 'overview')}>{c.name}</Link>
+                    </h3>
+                    <p>{c.description}</p>
+                    <p className="shell-credit">{creditLine(c)}</p>
+                    <p>
+                      <Link to={layoutPath(c.slug, 'overview')}>{ui.review.open}</Link>
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          );
+        })}
       </main>
     </div>
   );
