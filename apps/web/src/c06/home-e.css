@@ -1,0 +1,135 @@
+/* Home version E "Mix": parts of B, C and D on one grid, with one heading size. */
+.c06 .c06e.c06-page {
+  max-width: var(--c06-max);
+}
+.c06 .c06e .c06e-part,
+.c06 .c06e .c06e-part .c06d-in {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.c06 .c06e .c06e-part {
+  display: grid;
+  gap: 1.25rem;
+}
+.c06 .c06e .c06e-part h2 {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  margin: 0;
+}
+.c06 .c06e .c06e-part .c06d-line {
+  font-size: 1.0625rem;
+}
+.c06 .c06e .c06e-part p {
+  max-width: none;
+}
+
+/* The places table of version A sits on this page's grid, without its own band. */
+.c06 .c06e .c06e-places .c06-sec {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.c06 .c06e .c06e-places p {
+  max-width: none;
+}
+
+/* Its heading lines up with the other headings of this page: no diff mark column. */
+.c06 .c06e .c06e-places .c06-head {
+  display: block;
+  margin-bottom: 1.25rem;
+}
+.c06 .c06e .c06e-places .c06-mark {
+  display: none;
+}
+.c06 .c06e .c06e-places .c06-head h2 {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  letter-spacing: -0.02em;
+}
+
+/* The three install steps of version A, compact: tighter rows, no long text. */
+.c06 .c06e .c06e-install .c06-steps li {
+  padding-bottom: 1.25rem;
+}
+.c06 .c06e .c06e-install .c06-steps__body {
+  gap: 0.5rem;
+}
+.c06 .c06e .c06e-install .c06-done {
+  margin-top: 0.5rem;
+}
+
+.c06 .c06e .c06e-install .c06-syspick {
+  margin-bottom: 1.25rem;
+}
+.c06 .c06e .c06e-install .c06-or {
+  margin: 0;
+}
+
+/* Each part of the page starts the same way: a thin rule with a short accent at its left end, then the same gap. */
+.c06 .c06-page.c06e > * + * {
+  position: relative;
+  margin-top: 3.5rem;
+  padding-top: 3.5rem;
+  border-top: 1px solid var(--ds-color-divider);
+}
+.c06 .c06e > * + *::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 2.5rem;
+  height: 3px;
+  background: var(--ds-color-done);
+}
+.c06 .c06-page.c06e > * + * > .c06-sec,
+.c06 .c06-page.c06e > * + * .c06-head,
+.c06 .c06-page.c06e > * + *.c06-sec {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.c06 .c06e > * + * h2 {
+  margin-top: 0;
+}
+
+/* The same space above and below each rule: the part before ends flush, the rule sits in the middle of 5rem. */
+.c06 .c06-page.c06e > *,
+.c06 .c06-page.c06e > * > .c06-sec,
+.c06 .c06-page.c06e > * > .c06-sec > *:last-child,
+.c06 .c06-page.c06e > * > *:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+.c06 .c06-page.c06e > * + * {
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+}
+.c06 .c06-page.c06e {
+  gap: 0;
+}
+
+/* The hero example in E: the width it has in B, and smaller type, so the diff reads as an example, not as the page. */
+.c06 .c06-page.c06e .c06b-visual {
+  max-width: 56rem;
+  justify-self: center;
+}
+.c06 .c06-page.c06e .c06b-visual code,
+.c06 .c06-page.c06e .c06b-visual pre {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+.c06 .c06-page.c06e .c06b-visual .c06b-cost {
+  font-size: 0.9375rem;
+}
+/* A little more air above each rule than below it. */
+.c06 .c06-page.c06e > * + * {
+  margin-top: 3.5rem;
+}
+
+.c06 .c06-page.c06e .c06e-diff {
+  max-width: none;
+  margin-top: 1.5rem;
+}

@@ -26,6 +26,7 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../api/api';
+import { setupSteps } from '../api/setupSteps';
 import { signInUrl, useSession } from '../auth/session';
 import { useMachines, useRefreshTick } from '../api/machines';
 import { useUpdateBanner } from './UpdateBannerHost';
@@ -37,9 +38,10 @@ import { KEY_HINTS, SHORTCUTS, handleKey, isMac } from './shortcuts';
 
 /** The first first-run step that is still to do, in the words of the setup page; none when all are done. */
 export function firstOpenStep(setup: Schemas['SetupState']): string | undefined {
-  if (setup.steps.connect_github === 'todo') return 'connect GitHub';
-  if (setup.steps.first_machine === 'todo') return 'add the first machine';
-  if (setup.steps.first_repository === 'todo') return 'turn on the first repository';
+  const steps = setupSteps(setup);
+  if (steps.connect_github === 'todo') return 'connect GitHub';
+  if (steps.first_machine === 'todo') return 'add the first machine';
+  if (steps.first_repository === 'todo') return 'turn on the first repository';
   return undefined;
 }
 
@@ -48,8 +50,9 @@ export function withFirstRepository(
   setup: Schemas['SetupState'],
   anyPoolOn: boolean,
 ): Schemas['SetupState'] {
-  if (!anyPoolOn || setup.steps.first_repository === 'done') return setup;
-  return { ...setup, steps: { ...setup.steps, first_repository: 'done' } };
+  const steps = setupSteps(setup);
+  if (!anyPoolOn || steps.first_repository === 'done') return setup;
+  return { ...setup, steps: { ...steps, first_repository: 'done' } };
 }
 
 /** The areas: a row on a wide screen; on a phone one Menu button that opens the list (UX-15, UX-16). */
@@ -277,7 +280,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
     let on = true;
     unwrap(client.GET('/api/v1/setup'))
       .then(async (s) => {
-        if (s.steps.first_repository !== 'todo') return s;
+        if (setupSteps(s).first_repository !== 'todo') return s;
         // Ask the repository list too: a repository with the pool on is the first repository.
         const on = await unwrap(
           client.GET('/api/v1/github/repositories', {

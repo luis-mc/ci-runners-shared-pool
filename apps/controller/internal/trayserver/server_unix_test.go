@@ -60,7 +60,7 @@ func (f *fakeBackend) Status(context.Context) (tray.Response, error) {
 	on := true
 	return tray.Response{State: tray.StateHealthy, Running: 2, Version: "1.4.0", AutoUpdate: &on, LatestVersion: "1.5.0", UpdateAvailable: true, UpdateState: "idle"}, nil
 }
-func (f *fakeBackend) Check(ctx context.Context) (tray.Response, error) {
+func (f *fakeBackend) Check(ctx context.Context, _ Caller) (tray.Response, error) {
 	f.checks++
 	return f.Status(ctx)
 }

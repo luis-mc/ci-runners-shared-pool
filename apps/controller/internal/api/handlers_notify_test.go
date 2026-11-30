@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backup"
@@ -76,7 +77,7 @@ func newNotifyEnv(t *testing.T, trust *x509.CertPool) *notifyEnv {
 	t.Cleanup(func() { _ = db.Close() })
 	e.audit = audit.New(db)
 	logger := slog.New(slog.NewTextHandler(e.logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
-	svc := notify.New(notify.Config{DB: db, Secrets: e.secrets, Logger: logger, AllowLoopback: true, Trust: trust})
+	svc := notify.New(notify.Config{DB: db, Secrets: e.secrets, Logger: logger, AllowLoopback: true, Trust: trust, Wait: func(context.Context, time.Duration) {}})
 	mux := http.NewServeMux()
 	Register(mux, Options{Version: "test", DB: okPinger{}, Logger: logger, Notify: svc,
 		GitHub: &GitHubArea{Auth: h.auth, Repos: h.repos, WebBase: h.fake.URL}})

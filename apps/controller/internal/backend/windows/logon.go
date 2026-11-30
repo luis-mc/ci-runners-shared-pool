@@ -139,6 +139,10 @@ func (b *Backend) HealServices(ctx context.Context) ([]backend.ServiceHealth, er
 				b.log("logon", "gave "+h.Account+" the right to log on as a service again")
 			}
 		}
+		// A runner whose account lacks the list right of R5.183 gets it, once.
+		if _, rerr := b.repairAccountList(ctx, acct); rerr != nil {
+			b.log("acl", "could not repair the list right of "+h.Account+": "+b.redact(rerr.Error()))
+		}
 		if !f.Running {
 			// A listener that cannot list the folders above its own stops at once
 			// (R5.156): give the group the right before the start, once a pass.

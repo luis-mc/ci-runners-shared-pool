@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 )
 
 // Errors.
@@ -38,7 +39,10 @@ type Profile struct {
 	Services   []Service
 	Labels     []string // runs-on labels that pick it
 	Stacks     []string // stack names (DetectStacks) that map to it
-	BuiltIn    bool
+	// Layers are the image layers the profile adds on top of the base image
+	// (runners R5.50), such as "llvm". Sorted, no repeats.
+	Layers  []string
+	BuiltIn bool
 }
 
 var idRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,39}$`)
@@ -63,14 +67,45 @@ func (p Profile) Validate() error {
 	if strings.TrimSpace(p.BaseName) == "" {
 		return fmt.Errorf("%w: no base", ErrBadProfile)
 	}
+	for _, l := range NormalLayers(p.Layers) {
+		if _, ok := runners.LayerByName(l); !ok && l != runners.LayerBrowsers {
+			return fmt.Errorf("%w: layer %q is not one this release builds", ErrBadProfile, l)
+		}
+	}
 	return nil
 }
+
+// NormalLayers returns the layer names sorted, without repeats or blanks.
+func NormalLayers(in []string) []string {
+	seen := map[string]bool{}
+	out := []string{}
+	for _, l := range in {
+		l = strings.TrimSpace(l)
+		if l != "" && !seen[l] {
+			seen[l] = true
+			out = append(out, l)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// LayerPinPrefix starts the key of a layer pin: a profile that adds a layer
+// carries one pin per layer, so the layer is part of the image key (R5.23).
+const LayerPinPrefix = "layer."
 
 // Ref is what the key needs from the profile (R5.78).
 func (p Profile) Ref() registry.ProfileRef {
 	pins := make(map[string]string, len(p.Pins))
 	for k, v := range p.Pins {
 		pins[k] = v
+	}
+	for _, l := range NormalLayers(p.Layers) {
+		pin := "on"
+		if ly, ok := runners.LayerByName(l); ok && ly.Release != "" {
+			pin = ly.Release
+		}
+		pins[LayerPinPrefix+l] = pin
 	}
 	tc := append([]registry.Toolchain(nil), p.Toolchains...)
 	sort.Slice(tc, func(i, j int) bool {

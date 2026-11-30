@@ -76,6 +76,7 @@ var (
 	ErrNotFound        = errors.New("not found")
 	ErrNeedsConfirm    = errors.New("needs confirmation")
 	ErrLoopbackOnly    = errors.New("this is allowed from this computer only")
+	ErrNotOwnAddress   = errors.New("sign-in returns only to the controller's own addresses")
 	ErrInsecure        = errors.New("plain http is allowed on a loopback address only")
 	ErrSetupDone       = errors.New("setup is already done")
 	ErrNoApp           = errors.New("the GitHub App is not set up")

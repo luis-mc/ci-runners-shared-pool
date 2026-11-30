@@ -447,6 +447,12 @@ func (b *Backend) start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	if err != nil {
 		return h, err
 	}
+	// The account may list the two folders above the runner folder (R5.183);
+	// a failure stops the add before the runner starts.
+	st.listGrant = true
+	if err := b.grantAccountList(ctx, account, sid); err != nil {
+		return h, err
+	}
 	if err := ResetFolderACL(ctx, b.d, folder, account, sid); err != nil {
 		return h, err
 	}
@@ -709,6 +715,10 @@ func (b *Backend) CleanUp(ctx context.Context, h backend.Handle) error {
 	if ok {
 		account := strings.TrimPrefix(f.Account, `.\`)
 		if strings.HasPrefix(account, runners.AccountPrefix) {
+			// The grant goes while the account still has a SID to name.
+			if err := b.revokeListRightOf(ctx, account); err != nil {
+				errs = append(errs, err)
+			}
 			if err := b.psOK(ctx, "remove account", scriptRemoveAccount, map[string]string{"CRSP_ACCOUNT": account}, nil); err != nil {
 				errs = append(errs, err)
 			}
@@ -776,4 +786,16 @@ func (b *Backend) learn(values ...string) {
 			b.d.Secret(v)
 		}
 	}
+}
+
+// revokeListRightOf takes the list right of R5.183 from the folders above the
+// runners, by the SID of the account. An account that is already gone has no
+// SID to read; that is logged and is not an error, so a second clean-up passes.
+func (b *Backend) revokeListRightOf(ctx context.Context, account string) error {
+	sid, err := b.accountSID(ctx, account, map[string]string{"CRSP_ACCOUNT": account})
+	if err != nil {
+		b.log("acl", "no SID for "+account+", so its list right is not taken back: "+b.redact(err.Error()))
+		return nil
+	}
+	return b.revokeAccountList(ctx, account, sid)
 }
