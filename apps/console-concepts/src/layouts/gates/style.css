@@ -2143,3 +2143,53 @@ button.gb-cell {
     padding-inline: 0.2rem;
   }
 }
+
+/* ---- machine section list: buttons in an ordered list */
+
+.gb-secnav ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gb-secnav button {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--t-text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gb-secnav button:hover {
+  background: var(--t-bg-2);
+}
+
+.gb-secnav button[aria-current='true'] {
+  border-left-color: var(--t-accent);
+  background: var(--t-bg-2);
+  color: var(--t-text);
+  font-weight: 700;
+}
+
+@media (max-width: 767px) {
+  .gb-page a:not(.gb-btn),
+  .gb-linkbtn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .gb input[type='checkbox'],
+  .gb input[type='radio'] {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
