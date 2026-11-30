@@ -19,7 +19,12 @@ import { data, placeWords, ui } from './data.ts';
 import type { WizardStateId } from './data.ts';
 import { Baseline } from './baseline/Baseline.tsx';
 import { useGraphClock } from './graphClock.ts';
-import { LAYOUTS, layoutBySlug, layoutComponent } from './layouts/registry.ts';
+import {
+  LAYOUTS,
+  layoutBySlug,
+  layoutComponent,
+  type LayoutInfo,
+} from './layouts/registry.ts';
 import {
   ThemeSelect,
   ThemeSwitch,
@@ -75,6 +80,12 @@ function useReviewKeys(slug?: string, screen?: AppScreenId): void {
   }, [go, slug, screen, toggle]);
 }
 
+/** `Design: <model> · Code: <model>`, one line. */
+function creditLine(l: LayoutInfo): string {
+  const { designBy, codeBy, models } = ui.review;
+  return `${designBy}: ${models[l.design]} · ${codeBy}: ${models[l.code]}`;
+}
+
 function Gallery() {
   useReviewKeys();
   const { layout } = usePrefs();
@@ -125,6 +136,7 @@ function Gallery() {
                   <Link to={layoutPath(c.slug, 'overview')}>{c.name}</Link>
                 </h3>
                 <p>{c.description}</p>
+                <p className="shell-credit">{creditLine(c)}</p>
                 <p>
                   <Link to={layoutPath(c.slug, 'overview')}>{ui.review.open}</Link>
                 </p>
@@ -208,6 +220,7 @@ function LayoutPage() {
           <kbd>[</kbd>
         </Link>
         <span className="shell-bar__now">{layout.name}</span>
+        <span className="shell-bar__credit">{creditLine(layout)}</span>
         <Link
           to={layoutPath(next.slug, screenId)}
           className="shell-bar__link"

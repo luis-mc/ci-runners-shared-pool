@@ -95,6 +95,17 @@
   font-weight: 700;
 }
 
+.shell-bar__credit,
+.shell-credit {
+  color: var(--t-text-2, var(--ds-color-text-muted));
+  white-space: nowrap;
+}
+
+.shell-credit {
+  color: var(--ds-color-text-muted);
+  font-size: 0.8125rem;
+}
+
 .shell-bar__link,
 .shell-bar__theme,
 .shell-bar__select {
@@ -162,7 +173,7 @@
     width: auto;
     margin-inline: 0;
     max-width: none;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 0.25rem;
     padding: 0.25rem;
     border-width: 1px 0 0;
@@ -186,6 +197,15 @@
   .shell-bar__link {
     min-width: 2.5rem;
     padding: 0;
+  }
+  .shell-bar__credit {
+    order: 9;
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.6875rem;
+    text-align: center;
   }
   .shell-bar__select {
     flex: 0 1 4.25rem;

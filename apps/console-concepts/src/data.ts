@@ -836,6 +836,9 @@ export const ui = {
     notFound: 'There is no such layout.',
     loading: 'Loading the layout',
     layoutLabel: 'Layout',
+    designBy: 'Design',
+    codeBy: 'Code',
+    models: { fable: 'Fable 5.2', sonnet: 'Sonnet 5.5' },
     themeLabel: 'Theme',
     modeLabel: 'Mode',
     layouts: 'Layouts',
@@ -2527,12 +2530,6 @@ const base: PagesBase = {
 
 const layouts: readonly LayoutDef[] = [
   {
-    slug: 'classic',
-    name: 'Classic',
-    description:
-      'The current layout of the console: the top menu, boxed panes and count tiles.',
-  },
-  {
     slug: 'bulletin',
     name: 'Bulletin',
     description: 'A dial-up board: ANSI blocks, a numbered menu, big banner titles.',
@@ -2562,6 +2559,12 @@ const layouts: readonly LayoutDef[] = [
     slug: 'pulse',
     name: 'Pulse',
     description: 'A live strip of pulses along the top, then the pool.',
+  },
+  {
+    slug: 'classic',
+    name: 'Classic',
+    description:
+      'The current layout of the console: the top menu, boxed panes and count tiles.',
   },
   {
     slug: 'neon',
