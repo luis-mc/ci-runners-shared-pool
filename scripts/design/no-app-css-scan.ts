@@ -14,8 +14,11 @@ import { join, relative } from 'node:path';
  *  - `class-name`: a `className` (or `class=`) with a class the shared UI package does not define.
  */
 export const CONFIG = {
-  /** App folders, repo-relative. Everything inside is scanned. */
-  appRoots: ['apps/controller-console', 'apps/web'],
+  /**
+   * App folders, repo-relative. Everything inside is scanned. The console only: the public website (`apps/web`) keeps its
+   * approved stylesheets until it has its own design system (owner decision D123, 29 Nov 2026, task CRSP452).
+   */
+  appRoots: ['apps/controller-console'],
   /** The shared UI package, repo-relative. Its stylesheets and class maps define the classes apps may use. */
   uiRoot: 'packages/ui/src',
   /** File names of class maps inside the shared UI package; their string values count as shared classes. */
