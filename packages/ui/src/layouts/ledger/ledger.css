@@ -1,0 +1,236 @@
+/*
+ * The Ledger layout (slug `ledger`, CRSP487): the pool printed on a thermal receipt roll. Two materials: the counter
+ * (the page colour) and the paper (the surface colour). Chrome sits on the counter, content is always on paper. A
+ * pane is a slip: torn at top and foot, its title centred in capitals, a stamp when its tone is a problem or a
+ * needs-you. The areas of the menu are till keys, the key-hint bar is the till display. Shape belongs to the layout,
+ * colour to the theme (tokens.md): corners 2 px or 0, no gradient but the tear. Every rule sits under the page root
+ * class `layout-ledger`; sizes are in the type scale (`--ds-size-*`), so the Text size choice moves them (UX-111).
+ * Colours: `ledger.tokens.css`, from `themeData.ts`.
+ */
+/* shape (UX-103: no new colour token; a layout derives what it needs from the theme's tokens) */
+:root.layout-ledger {
+  --ds-radius-1: 2px;
+  --ds-radius-2: 0;
+  --ds-radius-3: 2px;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: none;
+  --ds-scanline-focus: none;
+  --ds-font-body:
+    ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas,
+    'DejaVu Sans Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+}
+.layout-ledger body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* the print head: a bar on the counter; its lower edge is the paper slot */
+.layout-ledger .ds-header {
+  background: var(--ds-color-selection);
+  border-block-end: 2px solid var(--ds-color-border);
+  box-shadow: 0 6px 6px -4px color-mix(in srgb, var(--ds-color-page) 60%, transparent);
+}
+.layout-ledger .ds-header__product {
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.06em;
+}
+
+/* the key row: the areas as till keys; the current key is pressed (filled), the digit small and dim */
+.layout-ledger .ds-topmenu__list {
+  gap: var(--ds-space-2);
+}
+.layout-ledger .ds-topmenu__link {
+  gap: var(--ds-space-2);
+  padding-inline: var(--ds-space-3);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-ledger .ds-topmenu__link:visited {
+  color: var(--ds-color-text);
+}
+.layout-ledger .ds-topmenu__num {
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+.layout-ledger .ds-topmenu__link[aria-current='page'],
+.layout-ledger .ds-topmenu__link[aria-current='page']:visited,
+.layout-ledger .ds-topmenu__link[aria-current='page']:hover,
+.layout-ledger .ds-topmenu__link[aria-current='page']:focus-visible {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border-color: var(--ds-color-primary);
+}
+.layout-ledger .ds-topmenu__link[aria-current='page'] .ds-topmenu__num {
+  color: var(--ds-color-on-primary);
+}
+.layout-ledger .ds-topmenu__link[aria-disabled='true'] {
+  border-style: dashed;
+  background: transparent;
+  color: var(--ds-color-text-inactive);
+}
+
+/* the tab row: the sub-pages as paper index tabs, the current one joined to the roll below it */
+.layout-ledger .ds-topmenu__sublink {
+  color: var(--ds-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: var(--ds-size-1);
+}
+.layout-ledger .ds-topmenu__sublink[aria-current='page'],
+.layout-ledger .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-ledger .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-ledger .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-bold);
+  box-shadow: inset 0 2px 0 var(--ds-color-primary);
+}
+
+/* the roll: the page area is a strip of paper on the counter */
+.layout-ledger .ds-main {
+  box-sizing: border-box;
+  max-inline-size: min(100%, 52ch);
+  padding-block: var(--ds-space-4);
+  background: var(--ds-color-surface);
+  border-inline: 1px solid var(--ds-color-divider);
+}
+@media (min-width: 768px) {
+  .layout-ledger .ds-main {
+    max-inline-size: min(100%, 72ch);
+  }
+}
+@media (min-width: 1300px) {
+  .layout-ledger .ds-main {
+    max-inline-size: min(100%, 96ch);
+  }
+}
+.layout-ledger .ds-main > h1,
+.layout-ledger .ds-main .ds-page-header__title {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  overflow-wrap: anywhere;
+}
+
+/* a slip: a pane on paper, torn at its top and its foot (teeth of 8 px), a dotted rule under its title */
+.layout-ledger .ds-pane {
+  margin-block: var(--ds-space-3);
+  background: var(--ds-color-surface);
+  border: 0;
+  border-block-start: 1px dotted var(--ds-color-border);
+  border-radius: 0;
+  box-shadow: 0 1px 0 var(--ds-color-divider);
+}
+.layout-ledger .ds-pane::before,
+.layout-ledger .ds-pane::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  block-size: 6px;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, var(--ds-color-surface) 50%, transparent 0) 0 0 / 8px 6px,
+    linear-gradient(225deg, var(--ds-color-surface) 50%, transparent 0) 0 0 / 8px 6px;
+}
+.layout-ledger .ds-pane::before {
+  inset-block-start: -6px;
+  transform: scaleY(-1);
+}
+.layout-ledger .ds-pane::after {
+  inset-block-end: -6px;
+}
+.layout-ledger .ds-pane__title {
+  position: static;
+  inset: auto;
+  inline-size: auto;
+  max-inline-size: none;
+  justify-content: center;
+  text-align: center;
+  transform: none;
+  background: transparent;
+  color: var(--ds-color-text);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.layout-ledger .ds-pane__title::before,
+.layout-ledger .ds-pane__title::after {
+  content: none;
+}
+.layout-ledger .ds-pane:has(> .ds-pane__title) > .ds-pane__body {
+  padding-block-start: var(--ds-space-2);
+  border-block-start: 1px solid var(--ds-color-divider);
+}
+
+/* a stamp is the worst state: a tilted ring in the tone colour on a slip that needs a hand (the word is in the pane) */
+.layout-ledger .ds-pane[data-tone='problem'],
+.layout-ledger .ds-pane[data-tone='needs'] {
+  border-block-start: 4px solid var(--ds-color-problem);
+}
+.layout-ledger .ds-pane[data-tone='needs'] {
+  border-block-start-color: var(--ds-color-needs-you);
+}
+.layout-ledger .ds-pane[data-tone='problem'] > .ds-pane__title::after,
+.layout-ledger .ds-pane[data-tone='needs'] > .ds-pane__title::after {
+  content: '';
+  display: inline-block;
+  inline-size: var(--ds-space-4);
+  block-size: var(--ds-space-4);
+  margin-inline-start: var(--ds-space-2);
+  border: 2px solid var(--ds-color-problem);
+  transform: rotate(-4deg);
+  opacity: 0.92;
+  animation: ledger-press 150ms ease-out;
+}
+.layout-ledger .ds-pane[data-tone='needs'] > .ds-pane__title::after {
+  border-color: var(--ds-color-needs-you);
+}
+@keyframes ledger-press {
+  from {
+    transform: scale(1.15) rotate(-4deg);
+    opacity: 0;
+  }
+}
+
+/* the primary action of a slip: one filled key; the others stay outlined */
+.layout-ledger .ds-button {
+  border-radius: var(--ds-radius-1);
+  font-weight: var(--ds-weight-bold);
+}
+
+/* the display: the key-hint bar is the till display at the foot, on the counter */
+.layout-ledger .ds-keyhints {
+  background: var(--ds-color-selection);
+  border-block-start: 2px solid var(--ds-color-border);
+  color: var(--ds-color-text-muted);
+}
+.layout-ledger .ds-kbd {
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  border-color: var(--ds-color-border);
+  border-radius: 2px;
+}
+
+/* focus: a plain 2 px ring, no glow */
+.layout-ledger :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* Reduced motion (UX-106): the stamp does not press; the shared parts' transitions go too. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-ledger *,
+  .layout-ledger *::before,
+  .layout-ledger *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
