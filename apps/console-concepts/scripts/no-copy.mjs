@@ -1,12 +1,12 @@
 // Fails when a concept holds visible words of its own. Every word a person reads comes from src/data.ts, so the
-// ten concepts cannot drift apart. It reads JSX text nodes and the common text attributes in src/concepts and
+// nine layouts cannot drift apart. It reads JSX text nodes and the common text attributes in src/layouts, src/kit and
 // in the shared baseline.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const src = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'src');
-const roots = [join(src, 'concepts'), join(src, 'baseline')];
+const roots = [join(src, 'layouts'), join(src, 'baseline'), join(src, 'kit')];
 const files = [];
 const walk = (dir) => {
   for (const name of readdirSync(dir)) {
@@ -45,7 +45,7 @@ for (const file of files) {
 }
 if (problems.length > 0) {
   console.error(
-    `Copy found in a concept (move it to src/data.ts):\n- ${problems.join('\n- ')}`,
+    `Copy found in a layout (move it to src/data.ts):\n- ${problems.join('\n- ')}`,
   );
   process.exit(1);
 }

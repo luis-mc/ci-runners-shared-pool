@@ -18,15 +18,21 @@ export const SCREEN_IDS = [
 
 export type ScreenId = (typeof SCREEN_IDS)[number];
 
+/** Round three adds Settings > UX. The six carried-over layouts only know the eight above; the shell hands them
+ *  `ScreenId` and draws the plain `ux` screen itself until their agent does. */
+export const APP_SCREEN_IDS = [...SCREEN_IDS, 'ux'] as const;
+export type AppScreenId = (typeof APP_SCREEN_IDS)[number];
+
 export interface ScreenInfo {
-  id: ScreenId;
+  id: AppScreenId;
   /** The last segment of the route: `/c/NN/<path>`. */
   path: string;
   /** The key that opens it in the review shell (1 to 8). */
   key: string;
 }
 
-export const SCREENS: readonly ScreenInfo[] = SCREEN_IDS.map((id, i) => ({
+/** The nine screens, in order, for the review bar and the gallery. */
+export const SCREENS: readonly ScreenInfo[] = APP_SCREEN_IDS.map((id, i) => ({
   id,
   path: id,
   key: String(i + 1),
@@ -34,6 +40,9 @@ export const SCREENS: readonly ScreenInfo[] = SCREEN_IDS.map((id, i) => ({
 
 export const isScreenId = (v: string | undefined): v is ScreenId =>
   SCREEN_IDS.some((id) => id === v);
+
+export const isAppScreenId = (v: string | undefined): v is AppScreenId =>
+  APP_SCREEN_IDS.some((id) => id === v);
 
 export type Mode = 'dark' | 'light';
 
@@ -110,18 +119,18 @@ export interface ConceptNav {
   header: { product: string; status: string; live: string; login: string; role: string };
 }
 
-/** What a concept receives. It renders `screen` from `data` and `ui`; it holds no words of its own. */
+/** What a carried-over layout receives. It renders `screen` from `data` and `ui`; it holds no words of its own. */
 export interface ConceptProps {
   data: DemoData;
   ui: Ui;
   /** The screen to render now. */
   screen: ScreenId;
-  /** The eight screens, in order. */
+  /** The screens, in order (the eight of round two for a carried-over layout; `ux` comes with round three). */
   screens: readonly ScreenInfo[];
-  /** Go to a screen of this concept. */
-  go: (screen: ScreenId) => void;
-  /** The address of a screen of this concept, for a real link: `<Link to={href('jobs')}>`. */
-  href: (screen: ScreenId) => string;
+  /** Go to a screen of this layout. */
+  go: (screen: AppScreenId) => void;
+  /** The address of a screen of this layout, for a real link: `<Link to={href('jobs')}>`. */
+  href: (screen: AppScreenId) => string;
   /** The real navigation: areas, sub-pages, breadcrumb, header words. Every concept renders it (CONCEPT-BRIEF.md). */
   nav: ConceptNav;
   /** The state of the Add a machine wizard to show (`?state=` in the address). Other screens ignore it. */
@@ -144,12 +153,12 @@ export interface ConceptProps {
 export function buildNav(
   data: DemoData,
   ui: Ui,
-  screen: ScreenId,
-  href: (s: ScreenId) => string,
+  screen: AppScreenId,
+  href: (s: AppScreenId) => string,
 ): ConceptNav {
   const n = data.nav;
   const place = n.places[screen];
-  const link = (s: ScreenId | null) => (s ? href(s) : null);
+  const link = (s: AppScreenId | null) => (s ? href(s) : null);
   const areas: NavAreaItem[] = n.areas.map((a) => {
     const firstSub = a.sub.find((x) => x.screen);
     return {
@@ -199,3 +208,6 @@ export function buildNav(
     },
   };
 }
+
+/** What a layout of round three receives: the same as `ConceptProps`, with the ninth screen, `ux`. */
+export type LayoutProps = Omit<ConceptProps, 'screen'> & { screen: AppScreenId };

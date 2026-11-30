@@ -214,13 +214,20 @@ export interface OverviewPage {
 
 // ---------------------------------------------------------------------------------------------- machines
 
+/** One row of Setup > Machines: the machine, its system, its pool size as two small meters, the budget, the state. */
 export interface MachineRow {
   id: string;
   name: string;
   system: string;
+  /** The pool size in words: `14 GiB and 3 CPUs`. */
   pool: string;
+  /** The pool size as meters (CPU and memory of the machine put into the pool). */
+  poolCpu: Meter;
+  poolMemory: Meter;
   budget: string;
   state: string;
+  /** `Change the pool size`: opens the machine page. */
+  action: PageLink;
 }
 
 export interface MachinesPage {
@@ -232,13 +239,6 @@ export interface MachinesPage {
   columns: readonly Column[];
   rows: readonly MachineRow[];
   empty: string;
-  poolCards: readonly {
-    machineId: string;
-    title: string;
-    cpu: Meter;
-    memory: Meter;
-    link: PageLink;
-  }[];
   primary: PageLink;
 }
 
@@ -312,8 +312,26 @@ export interface RoutingRow {
   runners: string;
 }
 
+/** One machine as the Pool screens show it live: its state now and its slots in use (never on a Setup screen). */
+export interface PoolMachineRow {
+  id: string;
+  name: string;
+  state: string;
+  slots: string;
+  now: string;
+  /** The one sentence that says why a machine takes no job now; null when it takes jobs. */
+  why: string | null;
+}
+
 export interface PoolPage {
   tiles: readonly Tile[];
+  /** The machines live: state now and slots in use. Moved here from the Setup screens (LOOK78). */
+  machines: SectionHead & {
+    caption: string;
+    columns: readonly Column[];
+    rows: readonly PoolMachineRow[];
+    empty: string;
+  };
   queuePlan: SectionHead & {
     caption: string;
     link: PageLink;
@@ -439,7 +457,43 @@ export interface SuggestionsPage {
   empty: string;
 }
 
+// ---------------------------------------------------------------------------------------------- ux
+
+export interface UxChoice {
+  value: string;
+  label: string;
+}
+
+/** Settings > UX: the layout, the theme, the graphs, the text size and the mode. */
+export interface UxPage {
+  layout: SectionHead & { help: string };
+  theme: SectionHead & { help: string };
+  graphs: { label: string; help: string; choices: readonly UxChoice[] };
+  textSize: { label: string; help: string };
+  mode: { label: string; help: string; choices: readonly UxChoice[] };
+  /** The mark of the choice in force: a word next to a glyph. */
+  current: string;
+  /** The words of the two sides of a theme swatch pair. */
+  sides: { dark: string; light: string };
+}
+
 // ---------------------------------------------------------------------------------------------- all pages
+
+/** What a screen is for (LOOK78 rule 1): Setup configures, Pool watches, Overview summarises both. */
+export type PageKind = 'overview' | 'setup' | 'pool' | 'analytics' | 'settings';
+
+/** Every screen marked by what it is for. A `setup` screen holds no live job data. */
+export const PAGE_KINDS: Readonly<Record<NavScreen, PageKind>> = {
+  overview: 'overview',
+  machines: 'setup',
+  machine: 'setup',
+  pool: 'pool',
+  jobs: 'pool',
+  repositories: 'setup',
+  suggestions: 'analytics',
+  'add-machine': 'setup',
+  ux: 'settings',
+};
 
 export interface Pages {
   /** The title and lead of each screen as the real page writes them. */
@@ -451,6 +505,7 @@ export interface Pages {
   jobsList: JobsPage;
   repoSetup: RepoSetupPage;
   suggestions: SuggestionsPage;
+  ux: UxPage;
 }
 
 // ---------------------------------------------------------------------------------------------- builder
@@ -1000,6 +1055,7 @@ export function buildPages(base: PagesBase, h: PagesHelpers): Pages {
       { id: 'pool', label: 'Pool' },
       { id: 'budget', label: 'Load budget' },
       { id: 'state', label: 'State' },
+      { id: 'action', label: 'Action' },
     ],
     rows: machines.map((m) => ({
       id: m.id,
@@ -1008,27 +1064,21 @@ export function buildPages(base: PagesBase, h: PagesHelpers): Pages {
         ? `${ui.os[m.os]}, runs ${ui.os[m.engine]} containers`
         : `${m.os} ${m.arch}`,
       pool: poolSize(m),
+      poolCpu: {
+        label: 'CPU in the pool',
+        text: m.pool ? `${m.pool.cpus} of ${m.cores} CPU` : 'not set',
+        percent: m.pool ? Math.round((m.pool.cpus / m.cores) * 100) : null,
+      },
+      poolMemory: {
+        label: 'Memory in the pool',
+        text: m.pool ? `${m.pool.memoryGib} of ${m.memoryGb} GiB` : 'not set',
+        percent: m.pool ? Math.round((m.pool.memoryGib / m.memoryGb) * 100) : null,
+      },
       budget: `${m.memoryBudget}% memory, ${m.loadBudget}% CPU`,
       state: ui.machineState[m.state],
+      action: link('Change the pool size', 'machine'),
     })),
     empty: 'No machines yet. Use Add a machine above to start.',
-    poolCards: machines.map((m) => {
-      return {
-        machineId: m.id,
-        title: `${m.name}: pool size`,
-        cpu: {
-          label: 'CPU in the pool',
-          text: m.pool ? `${m.pool.cpus} of ${m.cores} CPU` : 'not set',
-          percent: m.pool ? Math.round((m.pool.cpus / m.cores) * 100) : null,
-        },
-        memory: {
-          label: 'Memory in the pool',
-          text: m.pool ? `${m.pool.memoryGib} of ${m.memoryGb} GiB` : 'not set',
-          percent: m.pool ? Math.round((m.pool.memoryGib / m.memoryGb) * 100) : null,
-        },
-        link: link('Change the pool size', 'machine'),
-      };
-    }),
     primary: link(ui.actions.addMachine, 'add-machine'),
   };
 
@@ -1080,7 +1130,6 @@ export function buildPages(base: PagesBase, h: PagesHelpers): Pages {
           rows: [
             ['State', ui.machineState[one.state]],
             ['Last seen', one.lastSeen],
-            ['Slots in use', `${one.slotsUsed} of ${one.slotsTotal}`],
             ['Load budget', `memory ${one.memoryBudget}%, CPU ${one.loadBudget}%`],
             ['CPU', `${one.cpu}, ${one.cores} cores`],
             ['Memory', `${one.memoryGb} GiB`],
@@ -1125,15 +1174,7 @@ export function buildPages(base: PagesBase, h: PagesHelpers): Pages {
       sec('when', 'When it works', [
         {
           kind: 'facts',
-          rows: [
-            ['Now', 'Busy'],
-            ['Power', 'On mains'],
-          ],
-        },
-        {
-          kind: 'text',
-          text: 'Its load is over the budget. A new job waits until the load drops.',
-          muted: true,
+          rows: [['Power', 'On mains']],
         },
         {
           kind: 'choice',
@@ -1289,6 +1330,17 @@ export function buildPages(base: PagesBase, h: PagesHelpers): Pages {
   };
 
   // ---- Pool > Overview
+  const liveMachines: PoolMachineRow[] = machines.map((m) => ({
+    id: m.id,
+    name: m.name,
+    state: ui.machineState[m.state],
+    slots: `${m.slotsUsed} of ${m.slotsTotal}`,
+    now: m.state === 'busy' ? 'Busy' : ui.machineState[m.state],
+    why:
+      m.state === 'busy'
+        ? 'Its load is over the budget. A new job waits until the load drops.'
+        : null,
+  }));
   const routingRows: RoutingRow[] = labelsInUse.map((label) => {
     const names = jobs
       .filter(
@@ -1311,6 +1363,22 @@ export function buildPages(base: PagesBase, h: PagesHelpers): Pages {
   });
   const pool: PoolPage = {
     tiles: countTiles,
+    machines: {
+      id: 'machines-now',
+      title: 'Machines',
+      count: machines.length,
+      hint: null,
+      cli: 'crsp machine list',
+      caption: 'Machines now',
+      columns: [
+        { id: 'machine', label: 'Machine' },
+        { id: 'state', label: 'State' },
+        { id: 'slots', label: 'Slots in use' },
+        { id: 'now', label: 'Now' },
+      ],
+      rows: liveMachines,
+      empty: 'No machines yet.',
+    },
     queuePlan: {
       id: 'queue-plan',
       title: 'Queue plan',
@@ -1717,6 +1785,52 @@ export function buildPages(base: PagesBase, h: PagesHelpers): Pages {
       cli: null,
     },
     'add-machine': { title: ui.actions.addMachine, lead: null, cli: null },
+    ux: {
+      title: 'UX',
+      lead: 'The layout, the colours and the size of the text. Each choice is saved at once.',
+      cli: null,
+    },
+  };
+  const ux: UxPage = {
+    layout: {
+      id: 'ux-layout',
+      title: 'Layout',
+      count: null,
+      hint: null,
+      cli: null,
+      help: 'How the console is arranged. The choice is saved at once.',
+    },
+    theme: {
+      id: 'ux-theme',
+      title: 'Theme',
+      count: null,
+      hint: null,
+      cli: null,
+      help: 'The colours of the console. The choice is saved at once.',
+    },
+    graphs: {
+      label: 'Graphs',
+      help: 'How charts are drawn in every theme; bars keep their blocks. The choice is saved at once.',
+      choices: [
+        { value: 'blocks', label: 'Blocks' },
+        { value: 'dotted', label: 'Dots' },
+      ],
+    },
+    textSize: {
+      label: 'Text size',
+      help: 'How big the text is, in percent of the standard size. The choice is saved at once.',
+    },
+    mode: {
+      label: 'Mode',
+      help: 'System follows your device. The choice is saved at once.',
+      choices: [
+        { value: 'system', label: 'System' },
+        { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
+      ],
+    },
+    current: 'Current',
+    sides: { dark: 'Dark', light: 'Light' },
   };
 
   return {
@@ -1728,5 +1842,6 @@ export function buildPages(base: PagesBase, h: PagesHelpers): Pages {
     jobsList,
     repoSetup,
     suggestions,
+    ux,
   };
 }

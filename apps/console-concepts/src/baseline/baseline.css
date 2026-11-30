@@ -307,3 +307,188 @@
   padding-left: 1.5rem;
   list-style: square;
 }
+
+/* Setup > Machines: the pool size of a row, two small meters in one cell. */
+.cn-bl-poolsize {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 14rem;
+}
+
+/* Settings > UX: layout cards with a live preview, theme swatch pairs, the short choice lists. */
+.cn-bl-uxlayouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cn-bl-uxcard {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  min-height: 2.75rem;
+  padding: 0.75rem;
+  text-align: left;
+  background: var(--t-bg-1);
+  color: var(--t-text);
+  border: 1px solid var(--t-border);
+  cursor: pointer;
+  align-content: start;
+}
+.cn-bl-uxcard[aria-pressed='true'] {
+  border-color: var(--t-accent);
+  outline: 2px solid var(--t-accent);
+  outline-offset: -2px;
+}
+.cn-bl-uxcard__name {
+  font-weight: 700;
+}
+.cn-bl-pv {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  background: var(--t-bg-0);
+  border: 1px solid var(--t-divider);
+}
+.cn-bl-pv__bar {
+  height: 6px;
+  background: var(--t-accent);
+}
+.cn-bl-pv__menu,
+.cn-bl-pv__tiles,
+.cn-bl-pv__rows {
+  display: flex;
+  gap: 4px;
+}
+.cn-bl-pv i {
+  display: block;
+  flex: 1;
+  height: 6px;
+  background: var(--t-bg-2);
+}
+.cn-bl-pv__tiles i {
+  height: 14px;
+  background: var(--t-bg-1);
+  border: 1px solid var(--t-border);
+  border-top: 3px solid var(--t-info);
+}
+.cn-bl-pv__tiles i[data-tone='ok'] {
+  border-top-color: var(--t-ok);
+}
+.cn-bl-pv__tiles i[data-tone='waiting'] {
+  border-top-color: var(--t-waiting);
+}
+.cn-bl-pv__tiles i[data-tone='problem'] {
+  border-top-color: var(--t-problem);
+}
+.cn-bl-pv__rows {
+  flex-direction: column;
+}
+.cn-bl-pv[data-layout='bulletin'] {
+  border-style: double;
+  border-width: 3px;
+}
+.cn-bl-pv[data-layout='mission'] .cn-bl-pv__bar {
+  height: 14px;
+}
+.cn-bl-pv[data-layout='phosphor'] i,
+.cn-bl-pv[data-layout='phosphor'] .cn-bl-pv__bar {
+  background: var(--t-text-2);
+}
+.cn-bl-pv[data-layout='neon'] .cn-bl-pv__bar {
+  box-shadow: 0 0 6px var(--t-accent);
+}
+.cn-bl-pv[data-layout='radar'] .cn-bl-pv__tiles i,
+.cn-bl-pv[data-layout='poolmap'] .cn-bl-pv__tiles i {
+  border-radius: 50%;
+}
+.cn-bl-pv[data-layout='gates'] .cn-bl-pv__tiles {
+  gap: 10px;
+}
+.cn-bl-uxfield {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--t-divider);
+}
+.cn-bl-uxthemes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cn-bl-uxtheme {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--t-divider);
+  cursor: pointer;
+}
+.cn-bl-uxtheme:has(input:checked) {
+  border-color: var(--t-accent);
+  outline: 2px solid var(--t-accent);
+  outline-offset: -2px;
+}
+.cn-bl-uxtheme__name {
+  font-weight: 700;
+}
+.cn-bl-swatch {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 0.5rem;
+  align-items: center;
+}
+.cn-bl-swatch__chips {
+  display: flex;
+  border: 1px solid var(--t-border);
+}
+.cn-bl-swatch__chips i {
+  flex: 1;
+  height: 1.25rem;
+}
+.cn-bl-swatch__chips i:nth-child(1) {
+  background: var(--sw-0);
+}
+.cn-bl-swatch__chips i:nth-child(2) {
+  background: var(--sw-1);
+}
+.cn-bl-swatch__chips i:nth-child(3) {
+  background: var(--sw-2);
+}
+.cn-bl-swatch__chips i:nth-child(4) {
+  background: var(--sw-3);
+}
+.cn-bl-swatch__chips i:nth-child(5) {
+  background: var(--sw-4);
+}
+.cn-bl-swatch__chips i:nth-child(6) {
+  background: var(--sw-5);
+}
+.cn-bl-uxrow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+.cn-bl-uxopt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+}
+.cn-bl-uxopt input,
+.cn-bl-uxtheme input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--t-accent);
+}

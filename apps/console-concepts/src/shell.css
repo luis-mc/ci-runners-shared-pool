@@ -1,4 +1,4 @@
-/* The review shell: the gallery and the bar. Not part of any concept. */
+/* The review shell: the gallery and the bar. Not part of any layout. */
 .shell-gallery {
   padding: clamp(1rem, 4vw, 3rem);
 }
@@ -55,12 +55,14 @@
   padding: 1rem;
 }
 
-/* The review bar: fixed, bottom centre, clearly not part of a concept. */
+/* The review bar: fixed, bottom centre, clearly not part of a layout. On a phone it is one short row. */
 .shell-bar {
   position: fixed;
   bottom: 0.5rem;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin-inline: auto;
   z-index: 2147483000;
   display: flex;
   flex-wrap: wrap;
@@ -69,13 +71,18 @@
   gap: 0.25rem 0.5rem;
   max-width: calc(100vw - 1rem);
   padding: 0.25rem 0.5rem;
-  background: var(--ds-color-surface);
-  color: var(--ds-color-text);
-  border: 1px solid var(--ds-color-border);
-  border-radius: var(--ds-radius-1);
+  background: var(--t-bg-1);
+  color: var(--t-text);
+  border: 1px solid var(--t-border);
   font-family: var(--cn-mono);
   font-size: 0.8125rem;
   line-height: 1;
+}
+
+.shell-bar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .shell-bar__screens {
@@ -84,33 +91,46 @@
 }
 
 .shell-bar__now {
-  color: var(--ds-color-text-muted);
+  color: var(--t-text);
+  font-weight: 700;
 }
 
 .shell-bar__link,
-.shell-bar__theme {
+.shell-bar__theme,
+.shell-bar__select {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  min-width: 2.25rem;
-  min-height: 2.25rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
   justify-content: center;
   padding: 0 0.4rem;
-  color: var(--ds-color-text);
+  color: var(--t-text);
   background: transparent;
   border: 1px solid transparent;
   text-decoration: none;
   cursor: pointer;
 }
 
-.shell-bar__theme {
-  border-color: var(--ds-color-border);
+.shell-bar__theme,
+.shell-bar__select {
+  border-color: var(--t-border);
   font: inherit;
+  background: var(--t-bg-1);
+}
+
+.shell-bar__select {
+  max-width: 11rem;
+  min-width: 0;
+}
+
+.shell-bar__screenselect {
+  display: none;
 }
 
 .shell-bar__link[aria-current='page'] {
-  border-color: var(--ds-color-primary);
-  background: var(--ds-color-selection);
+  border-color: var(--t-accent);
+  background: var(--t-bg-2);
 }
 
 .shell-bar kbd,
@@ -118,20 +138,63 @@
   font-family: var(--cn-mono);
 }
 
-.kit-theme {
-  min-height: 2.25rem;
+.kit-theme,
+.kit-theme-select {
+  min-height: 2.5rem;
   padding: 0.25rem 0.75rem;
-  background: var(--ds-color-surface);
-  color: var(--ds-color-text);
-  border: 1px solid var(--ds-color-border);
+  background: var(--t-bg-1);
+  color: var(--t-text);
+  border: 1px solid var(--t-border);
   cursor: pointer;
   font: inherit;
 }
 
-@media (max-width: 480px) {
+.shell-gallery__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Phone: one short row, name and arrows, a screen list, a theme list, the mode. */
+@media (max-width: 700px) {
   .shell-bar {
     bottom: 0;
-    border-radius: 0;
+    width: auto;
+    margin-inline: 0;
+    max-width: none;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-width: 1px 0 0;
+    justify-content: stretch;
+  }
+  .shell-bar .shell-bar__screens,
+  .shell-bar .shell-bar__place,
+  .shell-bar .shell-bar__gallery {
+    display: none;
+  }
+  .shell-bar__screenselect {
+    display: inline-flex;
+  }
+  .shell-bar__now {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .shell-bar__link {
+    min-width: 2.5rem;
+    padding: 0;
+  }
+  .shell-bar__select {
+    flex: 0 1 4.25rem;
+    min-width: 0;
+    padding: 0 0.25rem;
+  }
+  .shell-bar__theme {
+    padding: 0 0.4rem;
+    min-width: 0;
   }
 }
 
@@ -183,4 +246,8 @@
 }
 .shell-gallery > main > section + section > h2 {
   margin-bottom: 1rem;
+}
+
+.shell-gallery__list h3 {
+  font-size: 1.125rem;
 }

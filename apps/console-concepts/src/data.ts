@@ -240,7 +240,8 @@ export type NavScreen =
   | 'jobs'
   | 'repositories'
   | 'suggestions'
-  | 'add-machine';
+  | 'add-machine'
+  | 'ux';
 
 /** A sub-page of an area, as the real second menu row lists it (Setup and Pool only). */
 export interface NavSub {
@@ -317,7 +318,16 @@ export interface DemoNav {
   user: { login: string; role: string };
 }
 
+/** A layout of round three: a slug, a name, a one-line description. Its default theme lives in `layouts/<slug>/theme.ts`. */
+export interface LayoutDef {
+  slug: string;
+  name: string;
+  description: string;
+}
+
 export interface DemoData extends Pages {
+  /** The nine layouts of round three, in gallery order. */
+  layouts: readonly LayoutDef[];
   nav: DemoNav;
   summary: PoolSummary;
   machines: readonly Machine[];
@@ -412,6 +422,7 @@ export const ui = {
     repositories: 'Pool setup',
     suggestions: 'Suggestions',
     'add-machine': 'Add a machine',
+    ux: 'UX',
   } satisfies Record<NavScreen, string>,
   sections: {
     pool: 'The pool',
@@ -802,16 +813,16 @@ export const ui = {
   review: {
     bar: 'Review bar',
     gallery: 'Gallery',
-    previous: 'Previous concept',
-    next: 'Next concept',
+    previous: 'Previous layout',
+    next: 'Next layout',
     screens: 'Screens',
     dark: 'Dark',
     light: 'Light',
     themeSwitch: 'Theme',
     skip: 'Skip to the screen',
-    title: 'Console concepts (review)',
-    lead: 'One data layer, ten designs. Same pool, same words as the real console, eight screens each. Pick the direction, not the copy.',
-    keys: 'Keys: [ and ] change concept, G gallery, 1 to 8 screens.',
+    title: 'Console layouts (review)',
+    lead: 'One data layer, nine layouts, twelve themes. Same pool, same words as the real console, nine screens each. Choose a layout, a theme and a mode in Settings, UX.',
+    keys: 'Keys: [ and ] change layout, G gallery, 1 to 9 screens, M dark or light.',
     open: 'Open',
     range: {
       'look only': 'Look only',
@@ -819,11 +830,20 @@ export const ui = {
       free: 'Free',
     },
     baseline: 'Plain baseline with the real menu',
-    placesTitle: 'The eight screens and their real pages',
+    placesTitle: 'The nine screens and their real pages',
     bet: 'The bet',
     rangeLabel: 'Range',
-    notFound: 'There is no such concept.',
-    loading: 'Loading the concept',
+    notFound: 'There is no such layout.',
+    loading: 'Loading the layout',
+    layoutLabel: 'Layout',
+    themeLabel: 'Theme',
+    modeLabel: 'Mode',
+    layouts: 'Layouts',
+    layoutsLead:
+      'Nine layouts, each with its own colours and the twelve console themes. Choose a layout, a theme and a mode in Settings, UX.',
+    themeDefaultSuffix: '(Default)',
+    menu: 'Review',
+    system: 'System',
   },
 };
 
@@ -1922,7 +1942,7 @@ const nav: DemoNav = {
       sub: [
         sub('access', 'Access', '/settings/access', null),
         sub('repositories', 'Repositories', '/settings/repositories', null),
-        sub('themes', 'Themes', '/settings/themes', null),
+        sub('ux', 'UX', '/settings/ux', 'ux'),
         sub('networking', 'Networking', '/settings/networking', null),
         sub('updates', 'Updates', '/settings/updates', null),
         sub('data', 'Data', '/settings/data', null),
@@ -2039,6 +2059,7 @@ const nav: DemoNav = {
         { label: 'Add a machine', path: null },
       ],
     },
+    ux: { area: 'settings', sub: 'ux', realPath: '/settings/ux', trail: [] },
   },
   user: { login: 'demo-admin', role: 'admin' },
 };
@@ -2504,7 +2525,58 @@ const base: PagesBase = {
   asOf: '2026-11-29 14:32',
 };
 
+const layouts: readonly LayoutDef[] = [
+  {
+    slug: 'classic',
+    name: 'Classic',
+    description:
+      'The current layout of the console: the top menu, boxed panes and count tiles.',
+  },
+  {
+    slug: 'bulletin',
+    name: 'Bulletin',
+    description: 'A dial-up board: ANSI blocks, a numbered menu, big banner titles.',
+  },
+  {
+    slug: 'mission',
+    name: 'Mission Control',
+    description: 'One status sentence, then a wall of telemetry in simple colours.',
+  },
+  {
+    slug: 'phosphor',
+    name: 'Phosphor',
+    description:
+      'An old terminal: one glowing ink, a function-key legend along the bottom.',
+  },
+  {
+    slug: 'radar',
+    name: 'Radar',
+    description: 'The pool as a radar: machines on a ring, waiting jobs falling inward.',
+  },
+  {
+    slug: 'poolmap',
+    name: 'Pool Map',
+    description: 'The pool as a map of machines and their slots.',
+  },
+  {
+    slug: 'pulse',
+    name: 'Pulse',
+    description: 'A live strip of pulses along the top, then the pool.',
+  },
+  {
+    slug: 'neon',
+    name: 'Neon',
+    description: 'Deep purple-black with flat fills and a glow on live things only.',
+  },
+  {
+    slug: 'gates',
+    name: 'Gate Board',
+    description: 'The seven gates as columns: each waiting job sits where it is stopped.',
+  },
+];
+
 export const data: DemoData = {
+  layouts,
   ...base,
   ...buildPages(base, { ui, fmt, minuteOf, clockOf }),
   graph,

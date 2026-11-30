@@ -1,5 +1,7 @@
 # LOOK76: brief for a concept agent
 
+Round three (LOOK78) overrides this file where they differ: read `V3-BRIEF.md` first (nine layouts, themes, Settings > UX).
+
 You build ONE of ten console design concepts. Your prompt names your slot (`cNN`) and your direction. Ten agents run at once, each in its own folder.
 
 ## Why

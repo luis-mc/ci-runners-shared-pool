@@ -11,8 +11,9 @@ pnpm --filter console-concepts typecheck
 pnpm --filter console-concepts build      # tsc, the no-copy lint, then vite build
 ```
 
-- `/` is the gallery: ten cards with name, bet and range.
-- `/c/NN/<screen>` is a concept on a screen. Screens: `overview`, `machines`, `machine`, `pool`, `jobs`, `repositories`, `suggestions`, `add-machine`. The wizard shows a state with `?state=first-run|running|done|failed`.
+- Round three (LOOK78, see `V3-BRIEF.md`): `/` is the gallery of nine layouts; `/l/<layout>/<screen>` is a layout on a screen. Layouts: `classic`, `bulletin`, `mission`, `phosphor`, `radar`, `poolmap`, `pulse`, `neon`, `gates`, each in `src/layouts/<slug>/` with `index.tsx` and `theme.ts` (its default theme). Screens: the eight below and `ux` (Settings > UX, key 9), where layout, theme (the layout's own and the twelve console themes, `src/themes.ts`), mode, graphs and text size are chosen and saved at once. The shell sets the theme as the `--t-*` variables (and the console's `--ds-color-*` tokens, derived from them) on the page root. The older text below describes round two and is kept for the data layer.
+- `/` (round two): ten cards with name, bet and range.
+- `/c/NN/<screen>` (round two, gone) was a concept on a screen. Screens: `overview`, `machines`, `machine`, `pool`, `jobs`, `repositories`, `suggestions`, `add-machine`. The wizard shows a state with `?state=first-run|running|done|failed`.
 - A fixed review bar (bottom centre) holds previous and next concept (same screen), the eight screens, the gallery and a Dark / Light switch. Keys: `[` and `]` change concept, `g` gallery, `1` to `8` screens, `m` dark or light.
 - The theme is Terminal Dracula, dark by default, with its own light mode. The tokens come from `@crsp/ui` (`ui.css`, `applyThemeChoice`); the choice survives a reload.
 
