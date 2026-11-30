@@ -2509,3 +2509,22 @@ a.bs-lead,
 .bs-lead__v code {
   overflow-wrap: anywhere;
 }
+
+/* ---- phone and tablet: link targets at least 40px, tinted rows keep their contrast */
+@media (max-width: 768px) {
+  .bs-ear a,
+  .bs-steps a,
+  .bs-steps span,
+  a.bs-s2,
+  a.bs-name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  a.bs-s2 {
+    display: flex;
+  }
+}
+.bs-table tr[data-tone='warn'] .bs-muted {
+  color: var(--t-text);
+}

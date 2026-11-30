@@ -549,11 +549,11 @@ export function SuggestionsScreen(p: P) {
         <div className="bs-sugg">
           <Story
             id="bs-lead-s"
-            className="bs-rank bs-rank--lead"
+
             kicker={kickerTitle(s.section)}
             cli={s.section.cli}
             headline={
-              <div className="bs-rank bs-rank--lead">
+              <div>
                 <span className="bs-rank__n" aria-hidden="true">
                   {lead.rank}
                 </span>
