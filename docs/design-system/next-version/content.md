@@ -622,6 +622,8 @@ The words of the pane *Image profile* on a repository's page (registry R5.77, R5
 | First row | Let crsp decide, with the line: The profile of the stack, or {base profile title}. |
 | Row line, with layers | Adds {layer names, comma separated}. |
 | Row line, none | Adds no layers. |
+| Services line (note under the choice) | Starts {service name} ({image}), comma separated. |
+| Services line, none | Starts no services. |
 | Action | Use this profile; busy: Saving |
 | Off reason, nothing changed | Pick another profile first. |
 | Done | Image profile saved. The pool image builds again with its layers. |

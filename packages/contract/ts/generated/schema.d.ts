@@ -5879,6 +5879,15 @@ export interface components {
             /** @description One line, completes "Pick it when". */
             purpose: string;
         };
+        ImageProfileService: {
+            /** @example postgres */
+            name: string;
+            /**
+             * @description The container image the service runs from.
+             * @example postgres:16
+             */
+            image: string;
+        };
         ImageProfile: {
             /** @example rust-cross */
             id: string;
@@ -5888,6 +5897,8 @@ export interface components {
             kind: "standard" | "custom";
             /** @description The layers the profile adds to the base image; empty on the base profile. */
             layers: components["schemas"]["ImageProfileLayer"][];
+            /** @description The services started beside each job of a repository on the profile; empty when it lists none. */
+            services: components["schemas"]["ImageProfileService"][];
             /** @description Full names of the repositories that chose the profile. */
             repositories: string[];
         };

@@ -1,5 +1,5 @@
 // The image profile of a repository's pool (registry R5.77, R5.78; CRSP457). The owner picks the profile and sees the
-// layers it adds, so a repository that needs LLVM (cargo-xwin) picks Rust and cross builds. Words: content.md,
+// layers and services it adds, so a repository that needs LLVM (cargo-xwin) picks Rust and cross builds. Words: content.md,
 // Image profile words.
 import { Button, ChoiceField, Message, Pane, Stack, type Choice } from '@crsp/ui';
 import { useEffect, useState } from 'react';
@@ -18,6 +18,12 @@ export const DECIDE = '';
 export function layersLine(p: Pick<Profile, 'layers'>): string {
   if (p.layers.length === 0) return 'Adds no layers.';
   return `Adds ${p.layers.map((l) => l.name).join(', ')}.`;
+}
+
+/** The services a profile starts beside each job, in words: "Starts redis (redis:7).". */
+export function servicesLine(p: Pick<Profile, 'services'>): string {
+  if (p.services.length === 0) return 'Starts no services.';
+  return `Starts ${p.services.map((v) => `${v.name} (${v.image})`).join(', ')}.`;
 }
 
 /** The rows of the choice: crsp decides, then every profile with the layers it adds. */
@@ -97,6 +103,9 @@ function ImageProfileForm({
           choices={profileChoices(c)}
         />
         <Message tone="note">{layersLine(value === DECIDE ? c.profile : shown)}</Message>
+        <Message tone="note">
+          {servicesLine(value === DECIDE ? c.profile : shown)}
+        </Message>
         <Button
           onPress={() => void save.run()}
           busy={save.busy}

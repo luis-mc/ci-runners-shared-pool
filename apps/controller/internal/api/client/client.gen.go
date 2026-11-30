@@ -7080,7 +7080,10 @@ type ImageProfile struct {
 
 	// Repositories Full names of the repositories that chose the profile.
 	Repositories []string `json:"repositories"`
-	Title        string   `json:"title"`
+
+	// Services The services started beside each job of a repository on the profile; empty when it lists none.
+	Services []ImageProfileService `json:"services"`
+	Title    string                `json:"title"`
 }
 
 // ImageProfileKind defines model for ImageProfile.Kind.
@@ -7098,6 +7101,13 @@ type ImageProfileLayer struct {
 // ImageProfileList defines model for ImageProfileList.
 type ImageProfileList struct {
 	Items []ImageProfile `json:"items"`
+}
+
+// ImageProfileService defines model for ImageProfileService.
+type ImageProfileService struct {
+	// Image The container image the service runs from.
+	Image string `json:"image"`
+	Name  string `json:"name"`
 }
 
 // ImagePushState defines model for ImagePushState.

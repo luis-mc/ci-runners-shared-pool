@@ -579,15 +579,20 @@ function signedInBase(user: unknown): Mock {
         title: 'Base',
         kind: 'standard',
         layers: [],
+        services: [],
         repositories: [],
       },
       choices: [
-        { id: 'base', title: 'Base', kind: 'standard', layers: [], repositories: [] },
+        { id: 'base', title: 'Base', kind: 'standard', layers: [], services: [], repositories: [] },
         {
           id: 'rust-cross',
           title: 'Rust and cross builds',
           kind: 'standard',
           layers: [{ id: 'llvm', name: 'LLVM cross-compiler', purpose: 'clang-cl' }],
+          services: [
+            { name: 'postgres', image: 'postgres:16' },
+            { name: 'redis', image: 'redis:7' },
+          ],
           repositories: [],
         },
       ],
