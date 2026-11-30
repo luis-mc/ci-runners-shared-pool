@@ -3,7 +3,9 @@
 // area: `◂ ······[========]·········· ▸   17:00–21:00 of 24 h`. Dots are the track, [====] is the part you see. The
 // arrows and the track are pressable, the thumb is draggable, Left, Right, Home, End, PageUp and PageDown move it, and
 // the wheel, trackpad and touch still scroll the area itself. The track is a scrollbar for a screen reader. It draws
-// nothing when the content fits. Words and symbols are theme tokens and text only: no colour is set here.
+// nothing when the content fits. The track is stretched to the full width of the block with an arrow at each end, and
+// has as many cells as fit between the arrows (LOOK75, D111). Words and symbols are theme tokens and text only: no
+// colour is set here.
 import {
   useCallback,
   useEffect,
@@ -17,8 +19,11 @@ import {
   type Ref,
 } from 'react';
 
-/** How many cells the text track has. */
+/** How many cells the text track has before its width is known (and where nothing can be measured). */
 export const HSCROLL_CELLS = 24;
+/** The fewest and the most cells a track has once it is stretched to the block. */
+export const HSCROLL_CELLS_MIN = 8;
+export const HSCROLL_CELLS_MAX = 400;
 /** One press of an arrow scrolls this share of the visible width. */
 export const HSCROLL_STEP = 0.25;
 
@@ -38,6 +43,15 @@ export interface HScrollState {
   left: number;
   width: number;
   view: number;
+}
+
+/** How many cells fit in a track `trackPx` wide when one cell is `cellPx` wide. Unknown sizes give the default. */
+export function hscrollCells(trackPx: number, cellPx: number): number {
+  if (!(trackPx > 0) || !(cellPx > 0)) return HSCROLL_CELLS;
+  return Math.min(
+    HSCROLL_CELLS_MAX,
+    Math.max(HSCROLL_CELLS_MIN, Math.floor(trackPx / cellPx)),
+  );
 }
 
 /** The thumb of the bracket track: its size and place in cells, from the three scroll numbers. */
@@ -105,7 +119,9 @@ export function HScroll({
   const box = useRef<HTMLDivElement | null>(null);
   const track = useRef<HTMLSpanElement | null>(null);
   const drag = useRef<{ x: number; left: number } | null>(null);
+  const probe = useRef<HTMLSpanElement | null>(null);
   const [s, setS] = useState<HScrollState>({ left: 0, width: 0, view: 0 });
+  const [cells, setCells] = useState(HSCROLL_CELLS);
 
   const read = useCallback(() => {
     const el = box.current;
@@ -117,17 +133,36 @@ export function HScroll({
     );
   }, []);
 
+  // The track is drawn only while the content is wider than the area; the watcher below follows it in and out.
+  const scrolls = s.width - s.view > 1;
+
+  /** The track takes the width the bar gives it; its cell count is that width over the width of one character. */
+  const fit = useCallback(() => {
+    const t = track.current;
+    const p = probe.current;
+    if (!t || !p) return;
+    const cell =
+      p.getBoundingClientRect().width / Math.max(1, (p.textContent ?? '').length);
+    const next = hscrollCells(t.getBoundingClientRect().width, cell);
+    setCells((c) => (c === next ? c : next));
+  }, []);
+
   useLayoutEffect(() => {
     read();
+    fit();
   });
   useEffect(() => {
     const el = box.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    const watch = new ResizeObserver(read);
+    const watch = new ResizeObserver(() => {
+      read();
+      fit();
+    });
     watch.observe(el);
     if (el.firstElementChild) watch.observe(el.firstElementChild);
+    if (track.current) watch.observe(track.current);
     return () => watch.disconnect();
-  }, [read]);
+  }, [read, fit, scrolls]);
 
   const setBox = (el: HTMLDivElement | null) => {
     box.current = el;
@@ -136,7 +171,6 @@ export function HScroll({
   };
 
   const max = Math.max(0, s.width - s.view);
-  const scrolls = max > 1;
   const go = (left: number) => {
     const el = box.current;
     if (!el) return;
@@ -168,10 +202,10 @@ export function HScroll({
     if (!t) return;
     const r = t.getBoundingClientRect();
     if (r.width <= 0) return;
-    const th = hscrollThumb(s);
-    const cell = r.width / HSCROLL_CELLS;
+    const th = hscrollThumb(s, cells);
+    const cell = r.width / cells;
     const mid = (clientX - r.left) / cell - th.size / 2;
-    const span = HSCROLL_CELLS - th.size;
+    const span = cells - th.size;
     go(span <= 0 ? 0 : (Math.min(Math.max(mid, 0), span) / span) * max);
   };
 
@@ -179,8 +213,8 @@ export function HScroll({
     const t = track.current;
     if (!t) return;
     const r = t.getBoundingClientRect();
-    const th = hscrollThumb(s);
-    const cell = r.width > 0 ? r.width / HSCROLL_CELLS : 0;
+    const th = hscrollThumb(s, cells);
+    const cell = r.width > 0 ? r.width / cells : 0;
     const x = e.clientX - r.left;
     const onThumb = cell > 0 && x >= th.start * cell && x <= (th.start + th.size) * cell;
     if (onThumb) {
@@ -197,11 +231,11 @@ export function HScroll({
     const t = track.current;
     if (!d || !t) return;
     const r = t.getBoundingClientRect();
-    const th = hscrollThumb(s);
-    const span = HSCROLL_CELLS - th.size;
+    const th = hscrollThumb(s, cells);
+    const span = cells - th.size;
     if (r.width <= 0 || span <= 0) return;
-    const cells = (e.clientX - d.x) / (r.width / HSCROLL_CELLS);
-    go(d.left + (cells / span) * max);
+    const moved = (e.clientX - d.x) / (r.width / cells);
+    go(d.left + (moved / span) * max);
   };
   const onUp = () => {
     drag.current = null;
@@ -274,7 +308,7 @@ export function HScroll({
                 }}
               >
                 <span className="ds-hscroll__cells" aria-hidden="true">
-                  {hscrollText(s)}
+                  {hscrollText(s, cells)}
                 </span>
               </span>
               <button
@@ -288,6 +322,9 @@ export function HScroll({
                 {HSCROLL_WORDS.arrowRight}
               </button>
               {range ? <span className="ds-hscroll__range">{range}</span> : null}
+              <span ref={probe} className="ds-hscroll__probe" aria-hidden="true">
+                0000000000
+              </span>
             </>
           ) : null}
         </div>

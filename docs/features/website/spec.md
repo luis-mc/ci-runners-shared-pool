@@ -140,7 +140,7 @@ All requirements are built (CRSP303, CRSP332) except those section 10 lists as n
 - **R6.6** Static files only. Response headers: a strict Content-Security-Policy with no inline script, HSTS, `Referrer-Policy`, `X-Content-Type-Options`. No form, so no data collected.
 - **R6.7** The build runs on Windows, macOS and Linux and is deterministic from a clean checkout. Tests run on Windows and Linux; macOS builds only.
 - **R6.8** Content holds no secret, real machine name or private repository name (R5.4).
-- **R6.9** Each page has one `h1`, a title, a description and a canonical URL. `sitemap.xml` and `robots.txt` exist. Home and Download carry `SoftwareApplication` data (price 0, licence MIT).
+- **R6.9** Each page has one `h1`, a title, a description and a canonical URL. `sitemap.xml` and `robots.txt` exist. Home and Download carry `SoftwareApplication` data (price 0, licence Apache-2.0).
 
 ## 7. Design
 
