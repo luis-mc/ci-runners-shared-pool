@@ -101,6 +101,9 @@ export const apiMachines = proto.machines.map((m: any) =>
   }),
 );
 
+const runningJobs = apiJobs.filter((j: any) => j.state === 'running');
+const queuedJobs = apiJobs.filter((j: any) => j.state === 'queued');
+
 /** Answers the jobs, runs, machines and user with the prototype's data. */
 export function protoApi(mock: Mock): Mock {
   const page = (items: unknown[]) => ({ items, total: items.length, stale: { stale: false } });
@@ -126,8 +129,9 @@ export function protoApi(mock: Mock): Mock {
     .on('GET', '/api/v1/machines', { items: apiMachines })
     .on('GET', '/api/v1/overview', {
       machines: apiMachines,
-      queued_count: 11,
-      running: [],
+      queued_count: queuedJobs.length,
+      queued: queuedJobs,
+      running: runningJobs,
       last_event_id: '1',
     });
 }
@@ -135,7 +139,7 @@ export function protoApi(mock: Mock): Mock {
 /** The live stream: one snapshot of the prototype's pool, then it stays open (test-only stand-in for EventSource),
  * so the console shows live updates as the prototype does. */
 export async function liveEvents(page: Page): Promise<void> {
-  const snap = { id: '1', type: 'snapshot', at: iso(NOW), snapshot: { machines: apiMachines, queued_count: 11, running: [], last_event_id: '1' } };
+  const snap = { id: '1', type: 'snapshot', at: iso(NOW), snapshot: { machines: apiMachines, queued_count: queuedJobs.length, queued: queuedJobs, running: runningJobs, last_event_id: '1' } };
   await page.addInitScript((data: string) => {
     class FakeSource {
       onopen: ((e: unknown) => void) | null = null;
