@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "docspec": "1.14.0",
+  "apps": [
+    "controller",
+    "agent",
+    "web-console",
+    "cli",
+    "tray",
+    "website"
+  ],
+  "topics": [
+    "github",
+    "machines",
+    "runners",
+    "isolation",
+    "scheduling",
+    "caching",
+    "security",
+    "observability",
+    "operations",
+    "ui",
+    "install"
+  ],
+  "record_dir": "docs/project",
+  "default_branch": "main",
+  "stale_days": 90
+}

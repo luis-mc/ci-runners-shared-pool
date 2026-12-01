@@ -1,0 +1,95 @@
+{
+  "spec": "ARTIFACTSPEC 1.0.0",
+  "project": "CI Runners Shared Pool",
+  "timezone": "Europe/Lisbon",
+  "timezone_label": "Lisbon",
+  "windows_timezone": "GMT Standard Time",
+  "design": "default",
+  "default_branch": "main",
+  "merged_status": "Live",
+  "full_progress_artifact": {
+    "key": "full-progress",
+    "title": "Full Progress: CI Runners Shared Pool",
+    "file": "full-progress-ci-runners-shared-pool.html",
+    "url": "https://claude.ai/artifact/XQbWU86Mtt6zmDpHaHVeC7",
+    "published_sha256": "b8292d63bb5e7daff18e6de2352213a9e83cbae6c89d3496dced60f084a1bd9e",
+    "published_at": "2026-11-28T03:14+00:00",
+    "published_fingerprint": "0a37c0082fafbb9deb6078bcc7d9fd5019c482803d31fc0033f1a8dedb601ba6"
+  },
+  "feature_artifacts": [
+    {
+      "key": "operations",
+      "title": "Feature: Install, update and operations",
+      "file": "feature-install-update-and-operations.html",
+      "prefix": "OPS",
+      "apps": [
+        "crsp"
+      ],
+      "updated": "2026-11-27T22:34+00:00"
+    },
+    {
+      "key": "tray",
+      "title": "Feature: Tray",
+      "file": "feature-tray.html",
+      "prefix": "TRAY",
+      "apps": [
+        "crsp"
+      ],
+      "updated": "2026-11-27T22:34+00:00"
+    },
+    {
+      "key": "look",
+      "title": "Feature: Console look",
+      "file": "feature-console-look.html",
+      "prefix": "LOOK",
+      "apps": [
+        "crsp"
+      ],
+      "updated": "2026-11-27T22:34+00:00"
+    },
+    {
+      "key": "research",
+      "title": "Feature: CRSP Features Research",
+      "file": "feature-crsp-features-research.html",
+      "prefix": "RES",
+      "apps": [
+        "crsp"
+      ],
+      "updated": "2026-11-27T15:40+00:00"
+    },
+    {
+      "key": "handover",
+      "title": "Feature: Runner Pool Handover",
+      "file": "feature-runner-pool-handover.html",
+      "prefix": "HND",
+      "apps": [
+        "crsp"
+      ],
+      "updated": "2026-11-27T22:34+00:00"
+    },
+    {
+      "key": "ci-run-insights",
+      "title": "Feature: CI run insights",
+      "file": "feature-ci-run-insights.html",
+      "prefix": "CIX",
+      "apps": [
+        "controller",
+        "console",
+        "agent",
+        "dev-standards"
+      ],
+      "updated": "2026-11-27T22:34+00:00"
+    }
+  ],
+  "project_prefixes": [
+    "CRSP",
+    "DOC",
+    "IMG",
+    "REG"
+  ],
+  "updated": "2026-11-28T03:14+00:00",
+  "pr_links": {
+    "provider": "github",
+    "repo": "luis-mc/ci-runners-shared-pool"
+  }
+}
