@@ -45,7 +45,7 @@ test('the machine page has Gate maximum wait, saved by the one Save', async ({
   const mock = signedIn().on('PATCH', '/api/v1/machines/:id', machine());
   await mock.install(page);
   await page.goto('/setup/machines/m1#gate-max-wait');
-  const field = page.getByRole('button', { name: /Gate maximum wait/ });
+  const field = page.getByRole('button', { name: /Longest wait for a slot/ });
   await expect(field).toBeVisible();
   await expect(field).toBeInViewport();
   await field.click();
