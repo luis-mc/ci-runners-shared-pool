@@ -54,6 +54,7 @@ import { PublicRepositoriesSettings } from './PublicRepositoriesSettings';
 import { NetworkSettings } from './ListenAddress';
 import { MetricsSettings } from './MetricsSettings';
 import { TrayLinksSettings } from './TrayLinks';
+import { useFrameDrawsPages } from '../../shell/areaPages';
 const UpdatesSettings = later(
   () => import('./UpdatesLifecycle').then((m) => m.UpdatesSettings),
   { loading: 'Loading the update status' },
@@ -86,6 +87,7 @@ function At({ id, children }: { id: string; children: ReactNode }) {
 
 export function SettingsLayout() {
   const navigate = useNavigate();
+  const framed = useFrameDrawsPages();
   const { pathname, hash } = useLocation();
   // An old address shows its new tab at once, before the redirect has run.
   const segment = pathname.split('/')[2] ?? '';
@@ -102,12 +104,14 @@ export function SettingsLayout() {
   return (
     <Page>
       <PageHeader title="Settings" lead="Configuration only." />
-      <Tabs
-        label="Settings"
-        tabs={TABS}
-        current={current}
-        onChange={(id) => void navigate(`/settings/${id}`)}
-      />
+      {framed ? null : (
+        <Tabs
+          label="Settings"
+          tabs={TABS}
+          current={current}
+          onChange={(id) => void navigate(`/settings/${id}`)}
+        />
+      )}
       <TabSaveContext.Provider value={tabSaves(current)}>
         <Outlet />
       </TabSaveContext.Provider>

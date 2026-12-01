@@ -1,7 +1,7 @@
 // The sub-pages of each area, for a layout that draws the second menu row itself (Radar, CRSP508). They are the tabs
 // the area's own pages show (`SETUP_TABS`, `POOL_TABS`, `ANALYTICS_TABS` and the Settings tabs); the screens load on
 // demand, so the lists are written here and `areaPages.test.ts` fails when one drifts from its screen.
-import type { NavItem } from '@crsp/ui';
+import { useLayout, type NavItem } from '@crsp/ui';
 
 interface Page {
   to: string;
@@ -59,4 +59,9 @@ export function areasWithPages(areas: readonly NavItem[]): NavItem[] {
     const pages = AREA_PAGES[a.to];
     return pages ? { ...a, pages } : a;
   });
+}
+
+/** True when the layout in use draws the sub-pages of the area in its own frame (Radar), so the page leaves its tab row out. */
+export function useFrameDrawsPages(): boolean {
+  return useLayout().slug === 'radar';
 }

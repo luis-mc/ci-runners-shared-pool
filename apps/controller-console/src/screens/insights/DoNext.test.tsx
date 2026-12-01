@@ -64,4 +64,18 @@ describe('Do next in the Radar layout (CRSP508)', () => {
     expect(container.querySelector('.rdr-split__list table')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Review the first change' })).toBeTruthy();
   });
+
+  it('leaves the tab row to the frame, which draws the sub-menu itself', async () => {
+    const api = jobsApi().on('GET', '/api/v1/me/preferences', {
+      layout: 'radar',
+      theme: 'radar-default',
+      mode: 'dark',
+      textSize: 100,
+      graphs: 'blocks',
+    });
+    renderApp(api, '/analytics');
+    await screen.findByRole('region', { name: 'Suggestions, best first' });
+    await waitFor(() => expect(document.querySelector('.rdr-split')).not.toBeNull());
+    expect(screen.queryByRole('tab', { name: 'Insights' })).toBeNull();
+  });
 });

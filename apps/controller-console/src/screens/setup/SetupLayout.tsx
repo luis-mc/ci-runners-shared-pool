@@ -2,6 +2,7 @@
 // page, like Pool; the list pages carry no h1 of their own. Add and detail pages sit
 // under /setup too but show no tabs: they have a breadcrumb back. Nothing that runs is shown here (see Pool).
 import { Page, PageHeader, Tabs } from '@crsp/ui';
+import { useFrameDrawsPages } from '../../shell/areaPages';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 export const SETUP_TABS = [
@@ -15,6 +16,7 @@ export const SETUP_TABS = [
 
 export function SetupLayout() {
   const navigate = useNavigate();
+  const framed = useFrameDrawsPages();
   const { pathname } = useLocation();
   const segment = pathname.split('/')[2] ?? '';
   const current = SETUP_TABS.find((t) => t.id === segment)?.id ?? 'summary';
@@ -25,14 +27,16 @@ export function SetupLayout() {
           title="Setup"
           lead="Machines, runners and sizes. Change things here."
         />
-        <Tabs
-          label="Setup sections"
-          tabs={SETUP_TABS}
-          current={current}
-          onChange={(id) =>
-            void navigate(SETUP_TABS.find((t) => t.id === id)?.to ?? '/setup/summary')
-          }
-        />
+        {framed ? null : (
+          <Tabs
+            label="Setup sections"
+            tabs={SETUP_TABS}
+            current={current}
+            onChange={(id) =>
+              void navigate(SETUP_TABS.find((t) => t.id === id)?.to ?? '/setup/summary')
+            }
+          />
+        )}
       </Page>
       <Outlet />
     </>

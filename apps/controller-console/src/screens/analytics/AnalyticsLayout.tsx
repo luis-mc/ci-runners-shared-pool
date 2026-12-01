@@ -1,6 +1,7 @@
 // Analytics (LOOK56): what could be better. Tabs: Suggestions, Insights, Charts, Run elsewhere. Something that is wrong
 // now is in Doctor, not here.
 import { Page, PageHeader, Tabs } from '@crsp/ui';
+import { useFrameDrawsPages } from '../../shell/areaPages';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 export const ANALYTICS_TABS = [
@@ -39,20 +40,23 @@ export const ANALYTICS_TABS = [
 
 export function AnalyticsLayout() {
   const navigate = useNavigate();
+  const framed = useFrameDrawsPages();
   const { pathname } = useLocation();
   const segment = pathname.split('/')[2] ?? '';
   const tab = ANALYTICS_TABS.find((t) => t.id === segment) ?? ANALYTICS_TABS[0];
   return (
     <Page>
       <PageHeader title="Analytics" lead={tab.lead} />
-      <Tabs
-        label="Analytics sections"
-        tabs={ANALYTICS_TABS}
-        current={tab.id}
-        onChange={(id) =>
-          void navigate(ANALYTICS_TABS.find((t) => t.id === id)?.to ?? '/analytics')
-        }
-      />
+      {framed ? null : (
+        <Tabs
+          label="Analytics sections"
+          tabs={ANALYTICS_TABS}
+          current={tab.id}
+          onChange={(id) =>
+            void navigate(ANALYTICS_TABS.find((t) => t.id === id)?.to ?? '/analytics')
+          }
+        />
+      )}
       <Outlet />
     </Page>
   );
