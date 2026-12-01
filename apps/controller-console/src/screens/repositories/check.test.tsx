@@ -276,6 +276,7 @@ describe('the Needs step', () => {
     );
     renderApp(api, '/setup/pool/turn-on?plan=p1&check=1');
     await screen.findByRole('heading', { name: 'octo/app' });
+    await screen.findByText('Every job of this repository has a runner.');
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByText(/The pool is on for /)).toBeTruthy();
     const what = (await screen.findByRole('heading', { name: 'What now?' })).closest(

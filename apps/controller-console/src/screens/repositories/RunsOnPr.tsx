@@ -86,8 +86,9 @@ export function RunsOnPrPane({
       <Stack>
         {needed ? (
           <Message tone="needs-you">
-            The workflows of this repository name runner labels in runs-on, so the pool cannot send
-            their jobs to your runners. Switch to crsp runners to change those lines.
+            The workflows of this repository name runner labels in runs-on, so the pool
+            cannot send their jobs to your runners. Switch to crsp runners to change those
+            lines.
           </Message>
         ) : null}
         <Text>

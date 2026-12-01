@@ -79,8 +79,17 @@ describe('Change pool wizard', () => {
         items: [live],
         stale: { stale: false },
       })
-      .on('POST', '/api/v1/repository-plans', done);
+      .on('POST', '/api/v1/repository-plans', done)
+      .on('GET', '/api/v1/repositories/:id/needs', {
+        repository_id: 9,
+        full_name: 'octo/live',
+        status: 'ready',
+        items: [],
+      });
     renderApp(mock, '/setup/pool/change?to=repair&repo=9');
+    // The Needs step comes first; with nothing left Next goes on to Done (CRSP512 B).
+    await screen.findByText('No job in the workflow files asks for a runner.');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(
       await screen.findByText('Nothing to repair: the variables are already right.'),
     ).toBeTruthy();

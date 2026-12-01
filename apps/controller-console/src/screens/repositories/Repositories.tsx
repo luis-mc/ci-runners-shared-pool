@@ -612,7 +612,8 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
   const managed = new Set<string>(r.variables.map((x) => x.name));
   const named = needVariables(needs?.needs).filter((x) => !managed.has(x.name));
   // The Switch to crsp runners pane moves up, under the needs, when a need asks for it (CRSP512 G).
-  const switchUp = needs?.needs.items.some((n) => n.action === 'change_workflow') ?? false;
+  const switchUp =
+    needs?.needs?.items.some((n) => n.action === 'change_workflow') ?? false;
   useHashScroll(true);
   return (
     <>

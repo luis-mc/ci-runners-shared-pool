@@ -106,7 +106,9 @@ export function fixWords(r: NeedFixResult): string {
 }
 
 /** What is left before the jobs of these repositories can start, in one sentence; undefined when nothing is. */
-export function leftWords(open: readonly { fullName: string; need: RepositoryNeed }[]): string | undefined {
+export function leftWords(
+  open: readonly { fullName: string; need: RepositoryNeed }[],
+): string | undefined {
   if (open.length === 0) return undefined;
   const first = open[0]!;
   const step = NEXT_STEP[first.need.action](first.need);
@@ -175,9 +177,7 @@ export function NextAction({
         <Button
           disabled={!admin}
           reason={session.whyNot('admin')}
-          onPress={() =>
-void navigate(repairPath(r.id, r.fullName, back))
-          }
+          onPress={() => void navigate(repairPath(r.id, r.fullName, back))}
         >
           {word}
         </Button>
@@ -195,7 +195,9 @@ void navigate(repairPath(r.id, r.fullName, back))
         </Button>
       );
     case 'hosted_fallback':
-      return <LinkButton to={`/setup/pool/${r.fullName}#hosted-fallback`}>{word}</LinkButton>;
+      return (
+        <LinkButton to={`/setup/pool/${r.fullName}#hosted-fallback`}>{word}</LinkButton>
+      );
     case 'none':
       return (
         <Button
@@ -215,7 +217,8 @@ void navigate(repairPath(r.id, r.fullName, back))
 export interface NeedsReport {
   repositoryId: number;
   fullName: string;
-  needs: RepositoryNeeds;
+  /** Absent when the needs could not be read: nothing is known to wait, and the part says why. */
+  needs?: RepositoryNeeds | undefined;
   open: RepositoryNeed[];
 }
 
@@ -287,11 +290,18 @@ export function NeedsCheck({
   });
   const loaded = result.state === 'ready' ? result.data : undefined;
   const data = fresh ?? loaded;
+  const unread = !data && result.state === 'failed';
   useEffect(() => {
     if (data)
-      onNeeds?.({ repositoryId, fullName, needs: data, open: data.items.filter(openFix) });
+      onNeeds?.({
+        repositoryId,
+        fullName,
+        needs: data,
+        open: data.items.filter(openFix),
+      });
+    else if (unread) onNeeds?.({ repositoryId, fullName, open: [] });
     // The page's callback may change on every render; the needs are what matter.
-  }, [data]);
+  }, [data, unread]);
 
   const admin = session.can('admin');
   const backTo = back ?? needsPath(fullName);
@@ -398,11 +408,15 @@ export function NeedsCheck({
                 ) : null}
                 {!page && data.status === 'not_scanned' ? (
                   <Message tone="note">
-                    {"Can't tell yet: this repository has not been scanned. Press Check again."}
+                    {
+                      "Can't tell yet: this repository has not been scanned. Press Check again."
+                    }
                   </Message>
                 ) : null}
                 {allReady ? (
-                  <Message tone="done">Every job of this repository has a runner.</Message>
+                  <Message tone="done">
+                    Every job of this repository has a runner.
+                  </Message>
                 ) : null}
                 {open.length > 0 ? (
                   <Message tone="needs-you">
@@ -469,7 +483,9 @@ export function NeedsCheck({
           }}
         </Load>
       </Pane>
-      {switchApplies ? <RunsOnPrPane repositoryId={repositoryId} id={switchId} needed /> : null}
+      {switchApplies ? (
+        <RunsOnPrPane repositoryId={repositoryId} id={switchId} needed />
+      ) : null}
     </>
   );
 }

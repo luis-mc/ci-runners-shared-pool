@@ -345,7 +345,9 @@ export function ChangePoolWizard() {
     asked && /^\/setup\/[A-Za-z0-9_./#-]*$/.test(asked) ? asked : undefined;
   const back = () => void navigate(returnTo ?? '/setup/pool');
   // Needs: what is left before Done, over every repository the work turned on or repaired.
-  const doneList = list.filter((r) => repoState(plan, r).word === 'done' || plan?.steps.length === 0);
+  const doneList = list.filter(
+    (r) => repoState(plan, r).word === 'done' || plan?.steps.length === 0,
+  );
   const read = doneList.filter((r) => reports[r.id] !== undefined);
   const open = doneList.flatMap((r) =>
     (reports[r.id]?.open ?? []).map((need) => ({ fullName: r.full_name, need })),
@@ -389,7 +391,9 @@ export function ChangePoolWizard() {
   else if (step === 2 && withNeeds)
     body = (
       <Stack>
-        {left ? <Message tone="needs-you">{`${left} Done comes once the jobs can start.`}</Message> : null}
+        {left ? (
+          <Message tone="needs-you">{`${left} Done comes once the jobs can start.`}</Message>
+        ) : null}
         {doneList.map((r) => (
           <RepositoryCheck
             key={r.id}
@@ -460,7 +464,11 @@ export function ChangePoolWizard() {
     <Page>
       <Wizard
         name={word.name}
-        steps={withNeeds ? ['Review', word.work, 'Needs', 'Done'] : ['Review', word.work, 'Done']}
+        steps={
+          withNeeds
+            ? ['Review', word.work, 'Needs', 'Done']
+            : ['Review', word.work, 'Done']
+        }
         current={step}
         firstStep={withNeeds && step === 2 ? 2 : 0}
         phase={phase}
@@ -488,16 +496,19 @@ export function ChangePoolWizard() {
                 reason: left ?? 'Reading what the jobs need.',
               }
             : {
-          label: `${word.button} ${repos(list.length)}`,
-          busyLabel:
-            dir === 'repair'
-              ? `Repairing ${repositoriesWord(list.length)}`
-              : `${word.work} ${repositoriesWord(list.length)}`,
-          onPress: () => void apply(),
-          // CRSP412 (UX-4, UX-38): with nothing chosen the primary is off and says what to do.
-          ...(list.length === 0
-            ? { disabled: true, reason: 'Tick the repositories in Pool setup first.' }
-            : {}),
+                label: `${word.button} ${repos(list.length)}`,
+                busyLabel:
+                  dir === 'repair'
+                    ? `Repairing ${repositoriesWord(list.length)}`
+                    : `${word.work} ${repositoriesWord(list.length)}`,
+                onPress: () => void apply(),
+                // CRSP412 (UX-4, UX-38): with nothing chosen the primary is off and says what to do.
+                ...(list.length === 0
+                  ? {
+                      disabled: true,
+                      reason: 'Tick the repositories in Pool setup first.',
+                    }
+                  : {}),
               }
         }
         review={step === 0 && phase === 'ready-to-review'}

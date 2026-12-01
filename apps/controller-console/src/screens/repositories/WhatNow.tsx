@@ -72,8 +72,8 @@ export function WhatNow({ ids, back }: { ids: readonly number[]; back?: string }
       <Stack>
         {data.repos.some((r) => (open[r.id] ?? data.waiting.get(r.id) ?? 0) === 0) ? (
           <Text>
-            Push a commit, or re-run a job, in a repository below. Its jobs that ask for the
-            pool run on your machines. You can watch them in Pool, Queue.
+            Push a commit, or re-run a job, in a repository below. Its jobs that ask for
+            the pool run on your machines. You can watch them in Pool, Queue.
           </Text>
         ) : null}
         {data.repos.map((r) => {
@@ -89,7 +89,9 @@ export function WhatNow({ ids, back }: { ids: readonly number[]; back?: string }
                   repositoryId={r.id}
                   fullName={r.full_name}
                   back={back ?? `/setup/pool/${r.full_name}#needs`}
-                  onNeeds={(x) => setOpen((m) => ({ ...m, [x.repositoryId]: x.open.length }))}
+                  onNeeds={(x) =>
+                    setOpen((m) => ({ ...m, [x.repositoryId]: x.open.length }))
+                  }
                 />
               </Stack>
             );
