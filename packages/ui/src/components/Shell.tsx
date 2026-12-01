@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from './Button';
+import { useFrameExtras } from './FrameExtras';
 import { useKeyHints } from './KeyHints';
 import { isTextEntry } from './Navigation';
 import { formatTime } from './format';
@@ -382,6 +383,8 @@ export function Header({
   paletteHint,
   onPalette,
   menu,
+  asOf,
+  role,
 }: {
   product: string;
   status?: ReactNode | undefined;
@@ -391,7 +394,12 @@ export function Header({
   paletteHint: string;
   onPalette: () => void;
   menu?: ReactNode | undefined;
+  /** When the data on screen is from ("Data as of 2026-11-29 14:32"); shown where the frame asks (`FrameExtras`). */
+  asOf?: ReactNode | undefined;
+  /** The signed-in user's role, beside the login; shown where the frame asks (`FrameExtras`). */
+  role?: string | undefined;
 }) {
+  const { headerFacts } = useFrameExtras();
   return (
     <header className="ds-header">
       <div className="ds-header__frame ds-band" data-frame-band>
@@ -401,6 +409,7 @@ export function Header({
             <span className="ds-header__status">{status}</span>
             <span className="ds-header__live">{live}</span>
             {needs ? <span className="ds-header__needs">{needs}</span> : null}
+            {headerFacts && asOf ? <span className="ds-header__asof">{asOf}</span> : null}
           </span>
         </div>
         <div className="ds-header__group" data-layout-group>
@@ -412,7 +421,10 @@ export function Header({
           >
             Commands <kbd className="ds-kbd">{paletteHint}</kbd>
           </button>
-          <span className="ds-header__login">{menu}</span>
+          <span className="ds-header__login">
+            {menu}
+            {headerFacts && role ? <span className="ds-header__role">{role}</span> : null}
+          </span>
         </div>
       </div>
     </header>

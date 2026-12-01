@@ -47,6 +47,7 @@ export function AnalyticsLayout() {
       <PageHeader title="Analytics" lead={tab.lead} />
       <Tabs
         label="Analytics sections"
+        section
         tabs={ANALYTICS_TABS}
         current={tab.id}
         onChange={(id) =>

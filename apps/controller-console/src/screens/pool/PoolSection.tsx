@@ -23,6 +23,12 @@ export const POOL_TABS = [
   { id: 'machines', label: 'Machines', to: '/pool/machines' },
 ] as const;
 
+/** The `crsp` command of a section, under the title where the layout shows command lines (CRSP511). */
+const POOL_CLI: Partial<Record<(typeof POOL_TABS)[number]['id'], string>> = {
+  jobs: 'crsp job list',
+  machines: 'crsp machine list',
+};
+
 const WITH_COUNTS = new Set(['overview', 'live']);
 
 /** The four counts of the pool: Running, Starting, Queued, No runner fits. */
@@ -82,9 +88,11 @@ export function PoolSection() {
         <PageHeader
           title="Pool"
           lead="What runs, what waits and why. Nothing to configure here."
+          cli={POOL_CLI[current]}
         />
         <Tabs
           label="Pool sections"
+          section
           tabs={POOL_TABS}
           current={current}
           onChange={(id) =>

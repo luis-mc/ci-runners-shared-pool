@@ -103,6 +103,7 @@ export function SettingsLayout() {
       <PageHeader title="Settings" lead="Configuration only." />
       <Tabs
         label="Settings"
+        section
         tabs={TABS}
         current={current}
         onChange={(id) => void navigate(`/settings/${id}`)}

@@ -19,6 +19,14 @@
     'Liberation Mono', monospace;
   --ds-font-mono: var(--ds-font-body);
   font-variant-ligatures: none;
+  /* The prototype's type steps (12, 14, 16, 18, 20 and 28 px at 100 %); the Text size choice moves them (UX-111). */
+  --bulletin-scale: calc(var(--ds-type-scale) / 0.85);
+  --ds-size-1: max(0.6875rem, calc(0.75rem * var(--bulletin-scale)));
+  --ds-size-2: max(0.6875rem, calc(0.875rem * var(--bulletin-scale)));
+  --ds-size-3: max(0.75rem, calc(1rem * var(--bulletin-scale)));
+  --ds-size-4: calc(1.125rem * var(--bulletin-scale));
+  --ds-size-5: calc(1.25rem * var(--bulletin-scale));
+  --ds-size-6: calc(1.75rem * var(--bulletin-scale));
   /* ANSI decoration: black and white, normal and bright hues, derived from the state colours */
   --bulletin-k: oklch(from var(--ds-color-page) 0 0 0);
   --bulletin-w: oklch(from var(--ds-color-page) 1 0 0);
@@ -168,7 +176,7 @@
   color: var(--ds-color-warm);
 }
 .layout-bulletin .bulletin-top .ds-header {
-  justify-self: start;
+  justify-self: stretch;
   max-inline-size: 62rem;
   padding: var(--ds-space-2) var(--ds-space-3);
   background: var(--ds-color-surface);
@@ -519,6 +527,306 @@
 .layout-bulletin :focus-visible {
   outline-color: var(--ds-color-focus);
   box-shadow: none;
+}
+
+/* ------------------------------------------------------------------------------- CRSP511 wave 2 */
+
+/* the sysop box, three lines as in the prototype: the product; the state, live mark and data time; the user and role,
+   then the Commands button */
+.layout-bulletin .bulletin-top .ds-header__group + .ds-header__group {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-5);
+}
+.layout-bulletin .ds-header__login {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ds-space-2);
+}
+.layout-bulletin .ds-header__login .ds-usermenu > .ds-button {
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-weight: var(--ds-weight-regular);
+}
+.layout-bulletin .ds-header__login .ds-usermenu > .ds-button::before {
+  content: '☻ ' / '';
+}
+.layout-bulletin .ds-header__role,
+.layout-bulletin .ds-header__asof {
+  color: var(--ds-color-text-muted);
+}
+.layout-bulletin .ds-header__commands {
+  border-color: var(--ds-color-divider);
+  font-weight: var(--ds-weight-regular);
+}
+.layout-bulletin .ds-header__commands .ds-kbd {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* the area's sections: boxed under the main menu, before the place bar */
+.layout-bulletin .bulletin-sections:empty {
+  display: none;
+}
+.layout-bulletin .bulletin-sections {
+  margin-block-start: var(--ds-space-2);
+}
+.layout-bulletin .bulletin-sections .ds-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.layout-bulletin .bulletin-sections .ds-tab {
+  min-block-size: 32px;
+  padding: 0 var(--ds-space-3);
+  font-weight: var(--ds-weight-regular);
+}
+
+/* a command line: the green prompt, the command in cyan */
+.layout-bulletin .ds-cmdline {
+  margin: 0;
+  color: var(--ds-color-note);
+  font-size: calc(var(--ds-size-1) + 1px);
+}
+.layout-bulletin .ds-cmdline > span {
+  color: var(--ds-color-done);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-bulletin .ds-cmdline code {
+  font-family: var(--ds-font-mono);
+}
+
+/* a list as a board: one pane holds the choices, the search, the filters, the table and its foot */
+.layout-bulletin .ds-search-table[data-board] .ds-pane__body {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+.layout-bulletin .ds-search-table__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+}
+.layout-bulletin .ds-search-table__tools > .ds-segmented[data-board] {
+  flex-basis: 100%;
+}
+.layout-bulletin .ds-search-table__tools > .ds-search {
+  flex: 1 1 22rem;
+}
+.layout-bulletin .ds-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+  border: 0;
+  background: transparent;
+}
+.layout-bulletin .ds-segmented__item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-2);
+}
+.layout-bulletin .ds-segmented__option {
+  min-block-size: 36px;
+  padding: 0 var(--ds-space-3);
+  background: transparent;
+  color: var(--ds-color-text);
+  border: 2px solid var(--ds-color-border);
+  border-radius: 0;
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-bulletin .ds-segmented__option[aria-pressed='true'] {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border-color: var(--ds-color-warm);
+}
+.layout-bulletin .ds-segmented__option[aria-pressed='true']::before {
+  content: '■ ' / '';
+  color: var(--bulletin-hot-bar);
+}
+.layout-bulletin .ds-segmented__cli {
+  color: var(--ds-color-text-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+}
+.layout-bulletin .ds-search-table[data-board] .ds-search .ds-input {
+  inline-size: 100%;
+}
+.layout-bulletin .ds-filter-fold {
+  display: grid;
+  gap: var(--ds-space-2);
+  border: 0;
+  padding: 0;
+}
+.layout-bulletin .ds-filter-fold > summary {
+  color: var(--bulletin-link);
+  font-weight: var(--ds-weight-semibold);
+  cursor: pointer;
+}
+.layout-bulletin .ds-filter-fold .ds-filter-pane__grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+}
+.layout-bulletin .ds-filter-fold .ds-field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-2);
+  inline-size: auto;
+}
+.layout-bulletin .ds-filter-fold .ds-field__head {
+  margin: 0;
+}
+.layout-bulletin .ds-filter-fold .ds-field__label {
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-regular);
+}
+.layout-bulletin .ds-filter-fold select.ds-input {
+  inline-size: auto;
+  min-block-size: 36px;
+}
+
+/* the table: the head on the blue bar in capitals, rows split by a dotted rule */
+.layout-bulletin .ds-table thead th {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 0;
+}
+.layout-bulletin .ds-table thead .ds-table__sort {
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+.layout-bulletin .ds-table tbody td,
+.layout-bulletin .ds-table tbody th {
+  border-bottom: 1px dotted var(--ds-color-divider);
+}
+
+/* the page's buttons sit under the page, right-aligned, not over the last pane (the prototype's action row) */
+.layout-bulletin .bulletin-frame .ds-bar-slot {
+  position: static;
+}
+.layout-bulletin .bulletin-frame .ds-action-bar {
+  position: static;
+  margin-block-start: 0;
+  padding-block: 0 var(--ds-space-4);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.layout-bulletin .bulletin-frame .ds-action-bar .ds-button[data-kind='primary'] {
+  background: transparent;
+  color: var(--ds-color-text);
+  border-color: var(--ds-color-border);
+  box-shadow: none;
+}
+
+/* a board list's table shares its width by what the cells hold, as the prototype's plain table does */
+.layout-bulletin .ds-search-table[data-board] .ds-table th:not(.ds-table__action),
+.layout-bulletin .ds-search-table[data-board] .ds-table td:not(.ds-table__action) {
+  inline-size: auto;
+  min-inline-size: 0;
+}
+.layout-bulletin .ds-search-table[data-board] .ds-search {
+  max-inline-size: none;
+}
+/* a row's Why: a quiet link with an arrow, as in the prototype */
+.layout-bulletin .ds-table td.ds-table__action .ds-button {
+  justify-content: flex-start;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bulletin-link);
+  font-weight: var(--ds-weight-regular);
+  box-shadow: none;
+}
+.layout-bulletin .ds-table td.ds-table__action .ds-button::before {
+  content: '▶ ' / '';
+}
+
+/* the table's density: the prototype's 9 by 12 px cells and a one-line head bar (the sort button keeps a 24 px
+   target, WCAG 2.5.8) */
+.layout-bulletin .ds-search-table[data-board] .ds-table th,
+.layout-bulletin .ds-search-table[data-board] .ds-table td {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  vertical-align: top;
+}
+.layout-bulletin .ds-search-table[data-board] .ds-table thead th {
+  padding-block: var(--ds-space-1);
+  vertical-align: middle;
+}
+.layout-bulletin .ds-table thead .ds-table__sort {
+  min-block-size: 24px;
+  padding: 0;
+}
+.layout-bulletin .ds-search-table[data-board] .ds-table tbody td:first-child .ds-code {
+  font-weight: var(--ds-weight-bold);
+}
+/* the shaded rules stop at the page's edges, as the prototype's do */
+.layout-bulletin .bulletin-shade {
+  clip-path: inset(0 var(--ds-page-gutter));
+}
+.layout-bulletin .ds-pane__title {
+  gap: var(--ds-space-2);
+}
+
+/* the phone: the sysop box keeps the prototype's three lines (name; state and data time; user, role and Commands);
+   the menu is one full-width toggle, and the area's sections show inside the open menu only */
+@media (max-width: 599px) {
+  .layout-bulletin .bulletin-top .ds-header__frame {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'product product'
+      'state state'
+      'login commands';
+  }
+  .layout-bulletin .bulletin-top .ds-header__group,
+  .layout-bulletin .bulletin-top .ds-header__group:first-child,
+  .layout-bulletin .bulletin-top .ds-header__group + .ds-header__group {
+    display: contents;
+  }
+  .layout-bulletin .bulletin-top .ds-header__login {
+    justify-self: start;
+  }
+  .layout-bulletin .bulletin-top .ds-header__state {
+    flex-wrap: wrap;
+    gap: var(--ds-space-1) var(--ds-space-3);
+  }
+  .layout-bulletin .bulletin-top .ds-header__commands {
+    justify-self: start;
+  }
+  .layout-bulletin .ds-topmenu__toggle,
+  .layout-bulletin .ds-topmenu__toggle .ds-button-wrap,
+  .layout-bulletin .ds-topmenu__toggle .ds-button {
+    display: flex;
+    inline-size: 100%;
+    justify-content: flex-start;
+  }
+  .layout-bulletin .ds-topmenu__toggle .ds-button::before {
+    content: '► ' / '';
+  }
+  .layout-bulletin .bulletin-menu:not(:has(.ds-topmenu__list)) .bulletin-sections {
+    display: none;
+  }
 }
 
 /* the phone: the banner shrinks and sits over the sysop box */

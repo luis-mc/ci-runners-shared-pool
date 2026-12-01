@@ -19,6 +19,7 @@ import {
   UserMenu,
   useLayout,
   formatAgo,
+  formatDateTime,
   useNow,
   type ActivityJob,
   type FramePlace,
@@ -155,6 +156,14 @@ function LiveState() {
       word={`updates paused${live.lastEventAt ? `, data from ${formatAgo(live.lastEventAt, now)}` : ''}`}
     />
   );
+}
+
+/** "Data as of 2026-11-29 14:32": when the data on screen arrived (the last live event, else the page's own load). The
+ * header shows it where the layout asks for it (`FrameExtras.headerFacts`, Bulletin). */
+function DataAsOf() {
+  const lastEventAt = useLiveSelect((s) => s.lastEventAt);
+  const [loaded] = useState(() => Date.now());
+  return <>{`Data as of ${formatDateTime(lastEventAt ?? loaded)}`}</>;
 }
 
 function Palette({ onClose }: { onClose: () => void }) {
@@ -424,6 +433,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
               product="CI Runners Shared Pool"
               status={<PoolStatus />}
               live={<LiveState />}
+              asOf={<DataAsOf />}
+              role={user.role}
               paletteHint={isMac() ? 'Cmd+K' : 'Ctrl+K'}
               onPalette={() => setPalette(true)}
               menu={

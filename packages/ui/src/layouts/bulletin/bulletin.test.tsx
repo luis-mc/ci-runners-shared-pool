@@ -171,7 +171,7 @@ describe('Bulletin frame (the prototype arrangement, CRSP511)', () => {
     expect(bar).toBeGreaterThan(html.indexOf('data-s="menu"'));
     expect(bar).toBeLessThan(html.indexOf('data-s="banner"'));
     expect(html).toContain(
-      '<span>Pool / Machines / m1</span><code>/pool/machines/m1</code>',
+      '<span>Pool &gt; Machines &gt; m1</span><code>/pool/machines/m1</code>',
     );
   });
   it('draws the shared breadcrumb trail at the top of the page: links up, the page itself as current', () => {

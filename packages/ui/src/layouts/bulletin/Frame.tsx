@@ -7,7 +7,8 @@
 // technology. The look is `bulletin.css` under `layout-bulletin`.
 import { useMemo, useState } from 'react';
 import { ActionBarSlotContext } from '../../components/ActionBar';
-import { KeyHintsProvider } from '../../components/KeyHints';
+import { FrameExtrasContext, type FrameExtras } from '../../components/FrameExtras';
+import { KeyHintsProvider, useKeyHints } from '../../components/KeyHints';
 import { Breadcrumbs, type FramePlace, type FrameProps } from '../../components/Shell';
 
 /** The block letters of the product initials (C R S P), five rows high, as the prototype draws them. */
@@ -63,17 +64,18 @@ function PlaceBar({ place }: { place: FramePlace }) {
     <div className="ds-band">
       <div className="bulletin-place" data-layout-group>
         <span aria-hidden="true">▌</span>
-        <span>{place.trail.map((s) => s.label).join(' / ')}</span>
+        <span>{place.trail.map((s) => s.label).join(' > ')}</span>
         <code>{place.path}</code>
       </div>
     </div>
   );
 }
 
-/** The breadcrumb trail over the page (the shared `Breadcrumbs`), shown once the page is below its area. A page that
- * draws its own trail keeps it, and this one is not drawn (`bulletin.css`). */
+/** The breadcrumb trail over the page (the shared `Breadcrumbs`), shown once the page is below a section of its area
+ * (a machine, a job, Add a machine), as in the prototype; an area or one of its sections has the place bar only. A page
+ * that draws its own trail keeps it, and this one is not drawn (`bulletin.css`). */
 function Trail({ place }: { place: FramePlace }) {
-  if (place.trail.length < 2) return null;
+  if (place.trail.length < 3) return null;
   return (
     <div className="bulletin-trail">
       <Breadcrumbs
@@ -83,6 +85,16 @@ function Trail({ place }: { place: FramePlace }) {
       />
     </div>
   );
+}
+
+/** The palette key, last in the numbered key strip (`Ctrl+K Commands`, `Cmd+K` on a Mac), as in the prototype. */
+function PaletteHint() {
+  const keys =
+    typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+      ? 'Cmd+K'
+      : 'Ctrl+K';
+  useKeyHints(useMemo(() => [{ keys, does: 'Commands', last: true }], [keys]));
+  return null;
 }
 
 export function BulletinFrame({
@@ -96,32 +108,49 @@ export function BulletinFrame({
   children,
 }: FrameProps) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [sections, setSections] = useState<HTMLElement | null>(null);
   const host = useMemo(() => ({ slot }), [slot]);
+  const extras = useMemo<FrameExtras>(
+    () => ({
+      sectionSlot: sections,
+      headerFacts: true,
+      commandLines: true,
+      listBoard: true,
+    }),
+    [sections],
+  );
   return (
     <KeyHintsProvider>
-      <ActionBarSlotContext.Provider value={host}>
-        <div className="ds-frame bulletin-frame">
-          <Ansi />
-          <div className="bulletin-top ds-band" data-layout-group>
-            <Banner />
-            {header}
+      <FrameExtrasContext.Provider value={extras}>
+        <ActionBarSlotContext.Provider value={host}>
+          <div className="ds-frame bulletin-frame">
+            <Ansi />
+            <div className="bulletin-top ds-band" data-layout-group>
+              <Banner />
+              {header}
+            </div>
+            <Shade />
+            <div className="bulletin-menu">
+              {menu}
+              {/* The area's sections (`Tabs section`), boxed under the main menu as in the prototype. */}
+              <div className="bulletin-sections ds-band" ref={setSections} />
+            </div>
+            {place ? <PlaceBar place={place} /> : null}
+            {banner}
+            {strip}
+            <main className="ds-main ds-band" id="main" data-frame-band>
+              {place ? <Trail place={place} /> : null}
+              {children}
+            </main>
+            {/* As in every frame: the action bar sticks against the whole frame, over the foot (UX-71). */}
+            <div className="ds-bar-slot" ref={setSlot} />
+            {status}
+            <Shade />
+            {hints}
+            <PaletteHint />
           </div>
-          <Shade />
-          <div className="bulletin-menu">{menu}</div>
-          {place ? <PlaceBar place={place} /> : null}
-          {banner}
-          {strip}
-          <main className="ds-main ds-band" id="main" data-frame-band>
-            {place ? <Trail place={place} /> : null}
-            {children}
-          </main>
-          {/* As in every frame: the action bar sticks against the whole frame, over the foot (UX-71). */}
-          <div className="ds-bar-slot" ref={setSlot} />
-          {status}
-          <Shade />
-          {hints}
-        </div>
-      </ActionBarSlotContext.Provider>
+        </ActionBarSlotContext.Provider>
+      </FrameExtrasContext.Provider>
     </KeyHintsProvider>
   );
 }
