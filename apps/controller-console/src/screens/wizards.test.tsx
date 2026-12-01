@@ -864,7 +864,9 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
       api,
       `/setup/runners/add?plan=rp1&return=${encodeURIComponent('/setup/pool/turn-on?plan=p1&check=1')}`,
     );
-    expect(await screen.findByRole('button', { name: 'Back to Turn on the pool' })).toBeTruthy();
+    expect(
+      await screen.findByRole('button', { name: 'Back to Turn on the pool' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Open Runners' })).toBeNull();
   });
 
