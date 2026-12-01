@@ -175,6 +175,10 @@ func toRepository(v repos.RepositoryView) gen.Repository {
 		out.Problem = &pr
 	}
 	out.EphemeralCapacity = v.EphemeralCapacity
+	if v.NeedsStatus != "" {
+		st := gen.RepositoryNeedsStatus(v.NeedsStatus)
+		out.NeedsStatus = &st
+	}
 	if v.LeftInstallation() {
 		why := gen.LeftInstallation
 		out.PoolOffReason = &why

@@ -37,6 +37,13 @@ import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import { chooseKind, KIND_HELP, KIND_NAMES, sentence, type Kind } from './kinds';
 
 const STEPS = ['Runners', 'Review', 'Registering', 'Done'] as const;
+
+/** What each step does and what it does not touch (CRSP497 A; content.md Setup guidance words). */
+export const ADD_RUNNERS_GUIDE = [
+  'Choose the machine, the system and how many runners. Nothing changes yet.',
+  'Check the runners that will be added, then say yes.',
+  'crsp starts the runners on the machine and registers them with GitHub. Your code and workflows are not touched.',
+] as const;
 type OS = Schemas['OS'];
 
 /** A machine takes runners of its own system, and Linux runners too when its
@@ -168,8 +175,15 @@ export function AddRunnersWizard() {
         setRepos(r.items);
         // Coming back from "Get this machine ready" keeps the machine, system, type and count (DEP13).
         const kept = m.items.find((x) => x.id === params.get('machine'));
+        // A need that names a system and no machine takes the first machine that runs that system (CRSP498).
+        const askedOs = ['linux', 'windows', 'macos'].find((x) => x === params.get('os'));
         const first =
-          kept ?? m.items.find((x) => machineSupports(x, 'linux')) ?? m.items[0];
+          kept ??
+          (askedOs
+            ? m.items.find((x) => machineSupports(x, askedOs as OS))
+            : undefined) ??
+          m.items.find((x) => machineSupports(x, 'linux')) ??
+          m.items[0];
         if (first) {
           const keptOs = ['linux', 'windows', 'macos'].find(
             (x) => x === params.get('os'),
@@ -177,11 +191,20 @@ export function AddRunnersWizard() {
           setOs(
             kept && keptOs
               ? (keptOs as OS)
-              : machineSupports(first, 'linux')
-                ? 'linux'
-                : first.os,
+              : !kept && keptOs && machineSupports(first, keptOs as OS)
+                ? (keptOs as OS)
+                : machineSupports(first, 'linux')
+                  ? 'linux'
+                  : first.os,
           );
           setMachineId(first.id);
+          // A need from the repository page opens this wizard with its system, machine, count and labels as first
+          // values; the user changes any of them (CRSP498).
+          const askedLabels = params.get('labels')?.trim();
+          if (askedLabels) {
+            setLabelsText(askedLabels);
+            setLabelsEdited(true);
+          }
           const keptKind = params.get('kind');
           if (kept && (keptKind === 'persistent' || keptKind === 'ephemeral'))
             setKindPick(keptKind);
@@ -572,6 +595,7 @@ export function AddRunnersWizard() {
       name="Add runners"
       steps={STEPS}
       current={step - 1}
+      guide={ADD_RUNNERS_GUIDE[step - 1]}
       firstStep={0}
       phase={phase}
       reading="Reading machines"

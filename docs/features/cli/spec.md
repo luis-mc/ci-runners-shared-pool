@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: [apps/controller/cmd/crsp/**, apps/controller/internal/cli/**]
 design_system: [content action-vocabulary, content message-wording, content dates-times-numbers]
-last_verified: 2026-11-30
+last_verified: 2026-12-01
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -249,6 +249,8 @@ A command that Ctrl-C cut off may still run on the machine until its own timeout
 
 **R5.65** (built, CRSP347; operations R5.132) — `machine agent-installers list` MUST show the agent installers of the controller's release (name, system, CPU, `stored` or `missing`) and, with `--json`, the answer of `GET /api/v1/agent-installers`. `machine agent-installers import FILE|FOLDER...` MUST send `SHA256SUMS` first and then each `CrspAgent-*` file (a folder gives its `SHA256SUMS` and `CrspAgent-*` files) to `PUT /api/v1/agent-installers/{name}` as `application/octet-stream`, say for each file that it was stored, or name it and the reason it was refused, and print the list at the end. It exits 1 when a file was not stored and 2 with no argument; it needs the admin role. Without `SHA256SUMS` on the controller, `list` says which files to download.
 
+**R5.66** (CRSP498, built) — `repo needs <owner/name>` MUST print what the jobs of a repository need and whether the pool serves each need (ready, needs a runner, needs a fix, not served). `--scan` reads the workflow files again first; `--json` prints the API answer. It changes nothing in the pool.
+
 ## 6. Non-functional requirements
 
 **R6.1** — The CLI MUST NOT print, log or write to its config file any secret: controller tokens, GitHub tokens, the App private key, the webhook secret, registration or remove tokens. The one-time join code (`machine add`) and the one-time console link (`open`) are the only short-lived codes it prints, and only on those commands.
@@ -348,7 +350,8 @@ Tests are planned unless marked built. Planned paths are written in plain text u
 | R5.62 | planned in the OPS28 code branches (names reconciled when they land): `apps/controller/internal/cli` tests for `runner add --ephemeral`, the dependency flags, `runner update`, `runner clear-cache` and `repo policy --runner-kind` |
 | R5.63 | built: apps/controller/internal/cli/cmd_machine_leftovers_test.go TestMachineLeftoversLists, TestMachineLeftoversListEmpty, TestMachineLeftoversRemove, TestMachineLeftoversRemoveNeedsConfirmation, TestMachineLeftoversRemoveRefusedAndUnknown |
 | R5.64 | built: apps/controller/internal/cli/cmd_uninstall_test.go TestUninstallSilentKeepsDataAndUnregistersRunners, TestUninstallDeleteDataFlagAndPurge, TestUninstallWindowAnswers, TestUninstallWithoutWindowAsksInTheTerminalWithNoDefault |
-| R5.65 | built: apps/controller/internal/cli/cmd_agent_installers_test.go TestAgentInstallersImportSendsSumsFirstAndNamesRefusals, TestAgentInstallersListAndUsage |
+| R5.65 | built: apps/controller/internal/cli/cmd_agent_installers_test.go TestAgentInstallersImportSendsSumsFirstAndNamesRefusals, TestAgentInstallersListAndUsage |
+| R5.66 | built: apps/controller/internal/cli/cmd_repo_needs_test.go; apps/controller/cmd/crsp/needs_pool_test.go |
 
 ## 10. Decisions
 

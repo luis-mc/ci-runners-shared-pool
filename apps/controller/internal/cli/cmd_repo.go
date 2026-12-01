@@ -152,6 +152,11 @@ func cmdRepo() *command {
 					yesFlag(fs)
 				},
 				run: func(c *call, args []string) error { return c.repoPolicy(args) }},
+			{name: "needs", summary: "show what a repository's workflows need and which runner serves each need", args: "OWNER/NAME [--scan]",
+				flags: func(c *call, fs *flag.FlagSet) {
+					fs.Bool("scan", false, "read the workflow files again first")
+				},
+				run: func(c *call, args []string) error { return c.repoNeeds(args) }},
 			{name: "packages", summary: "show or set the extra distribution packages of a repository's pool", args: "OWNER/NAME [--set A,B]",
 				flags: func(c *call, fs *flag.FlagSet) {
 					fs.String("set", "", "the whole list, names comma separated; an empty value clears it")

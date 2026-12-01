@@ -24,6 +24,17 @@ type GitHub interface {
 	// CheckRedirectURI is a dry sign-in: does GitHub know this callback URL
 	// for the App (OPS16)?
 	CheckRedirectURI(ctx context.Context, redirectURI string) (bool, error)
+	// CheckRedirectURIFor is the dry sign-in for an App the controller does
+	// not use yet (an App made earlier, CRSP496).
+	CheckRedirectURIFor(ctx context.Context, clientID, redirectURI string) (bool, error)
+	// AppNameTaken asks GitHub's public GET /apps/{slug} (CRSP496).
+	AppNameTaken(ctx context.Context, slug string) (bool, error)
+	// ReadAppWithKey reads GET /app with a JWT signed by a candidate key
+	// (CRSP496); ErrBadKey or ErrKeyRefused when the key does not fit.
+	ReadAppWithKey(ctx context.Context, appID int64, pemBytes []byte) (github.App, error)
+	// CheckClientSecret returns ErrClientSecretRefused when GitHub does not
+	// accept the client secret for the client id (CRSP496).
+	CheckClientSecret(ctx context.Context, clientID, secret string) error
 }
 
 // Config builds a Service.

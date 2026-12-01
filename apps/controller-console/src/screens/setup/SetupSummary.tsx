@@ -21,6 +21,7 @@ import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { Load } from '../common';
 import { allRepositories } from '../repositories/plans';
+import { canRunJobs } from '../repositories/needs';
 
 type Machine = Schemas['Machine'];
 type Runner = Schemas['Runner'];
@@ -33,13 +34,17 @@ export interface PoolFigures {
   failed: number;
   slots: number;
   slotsUsed: number;
+  /** Repositories with the pool on. */
   repositories: number;
+  /** Of those, the ones whose jobs can really run in the pool (CRSP498). */
+  ready: number;
 }
 
 export function poolFigures(
   machines: readonly Machine[],
   runners: readonly Runner[],
   repositories: number,
+  ready: number = repositories,
 ): PoolFigures {
   return {
     machines: machines.length,
@@ -50,6 +55,7 @@ export function poolFigures(
     slots: machines.reduce((n, m) => n + m.settings.job_slots, 0),
     slotsUsed: machines.reduce((n, m) => n + m.slots_used, 0),
     repositories,
+    ready,
   };
 }
 
@@ -194,7 +200,12 @@ export function SetupSummary() {
           const rs =
             runners.result.state === 'ready' ? runners.result.data.items : undefined;
           const rp = repos.result.state === 'ready' ? repos.result.data.items : undefined;
-          const f = poolFigures(m.items, rs ?? [], rp?.length ?? 0);
+          const f = poolFigures(
+            m.items,
+            rs ?? [],
+            rp?.length ?? 0,
+            rp?.filter(canRunJobs).length ?? 0,
+          );
           const app = setup.result.state === 'ready' ? setup.result.data : undefined;
           const loading = <Text tone="muted">Loading the pool figures.</Text>;
           return (
@@ -212,13 +223,15 @@ export function SetupSummary() {
                     <TextLink to="/setup/runners">Open Runners</TextLink>
                   </Stack>
                 </Card>
-                <Card title="Repositories" {...(rp ? { count: f.repositories } : {})}>
+                <Card title="Repositories" {...(rp ? { count: f.ready } : {})}>
                   <Stack>
                     {rp ? (
                       <Text>
                         {f.repositories === 0
                           ? 'No repository uses the pool yet.'
-                          : `${f.repositories} ${f.repositories === 1 ? 'repository uses' : 'repositories use'} the pool.`}
+                          : f.ready === f.repositories
+                            ? `${f.repositories} ${f.repositories === 1 ? 'repository uses' : 'repositories use'} the pool.`
+                            : `${f.ready} of ${f.repositories} ${f.repositories === 1 ? 'repository' : 'repositories'} can run jobs. Open Pool setup to see what the others need.`}
                       </Text>
                     ) : (
                       loading

@@ -57,6 +57,8 @@ export type WizardStepsVariant = 'bar' | 'list' | 'rail';
 export interface WizardProgressRow {
   name: string;
   status: 'done' | 'active' | 'later' | 'failed';
+  /** One more line of words: the reason of a failed row, or what an active row is doing (CRSP497). */
+  detail?: string | undefined;
 }
 
 /** The glyph and the word of each status of the progress list. A status is never colour alone (UX-58). */
@@ -121,6 +123,8 @@ export interface WizardProps {
   failedAt?: number | undefined;
   /** Show "Nothing has changed yet." (on the Review step). */
   review?: boolean | undefined;
+  /** What the current step does and what it does not touch, one plain sentence under the step names (CRSP497). */
+  guide?: string | undefined;
   /** The words for the state a stored run is in, said once above the content. */
   stateNote?: string | undefined;
   /** Where the step names sit: `bar` (a row, the default), `list` (one per line) or `rail` (a side column). A layout picks it; the locks, Stop and busy are the same. */
@@ -314,6 +318,11 @@ export function Wizard(p: WizardProps) {
         })}
       </ol>
       <div className="ds-wizard__body" data-layout-group>
+        {p.guide && p.phase !== 'loading' ? (
+          <p className="ds-text ds-wizard__guide" data-wizard-guide>
+            {p.guide}
+          </p>
+        ) : null}
         {p.stateNote ? <p className="ds-text">{p.stateNote}</p> : null}
         {p.phase === 'loading' ? <Progress label={p.reading ?? 'Reading'} /> : null}
         {p.phase === 'running' && !hasLive ? (
@@ -351,6 +360,9 @@ export function Wizard(p: WizardProps) {
                 <span className="ds-wizard__progress-word">
                   {WIZARD_PROGRESS[row.status].word}
                 </span>
+                {row.detail ? (
+                  <span className="ds-wizard__progress-detail">{row.detail}</span>
+                ) : null}
               </li>
             ))}
           </ol>

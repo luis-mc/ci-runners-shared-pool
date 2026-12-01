@@ -1,0 +1,230 @@
+package repos
+
+import (
+	"context"
+	"errors"
+	"sync"
+	"time"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/needs"
+)
+
+// NeedsPool gives the machines and runners the needs of a repository are
+// matched against (github-integration R5.119). ForRepo of each runner is set
+// for the repository r. The wiring implements it over the machines and
+// runners services.
+type NeedsPool interface {
+	NeedsPool(ctx context.Context, r Repository) (needs.Pool, error)
+}
+
+// NeedsReport is the needs of one repository matched now.
+type NeedsReport struct {
+	Repository Repository
+	Status     string
+	ScannedAt  time.Time
+	Error      string
+	Results    []needs.Result
+}
+
+// needsStore is kept beside the Store interface so a Store without it (an
+// older test fake) still works: the scan then keeps its records in memory.
+type needsStore interface {
+	ReplaceNeeds(ctx context.Context, repoID int64, rec needs.Record) error
+	GetNeeds(ctx context.Context, repoID int64) (needs.Record, bool, error)
+}
+
+type memNeeds struct {
+	mu sync.Mutex
+	m  map[int64]needs.Record
+}
+
+func (m *memNeeds) ReplaceNeeds(_ context.Context, id int64, rec needs.Record) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.m == nil {
+		m.m = map[int64]needs.Record{}
+	}
+	m.m[id] = rec
+	return nil
+}
+
+func (m *memNeeds) GetNeeds(_ context.Context, id int64) (needs.Record, bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	rec, ok := m.m[id]
+	return rec, ok, nil
+}
+
+func (s *Service) needsStore() needsStore {
+	if ns, ok := s.cfg.Store.(needsStore); ok {
+		return ns
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.needsMem == nil {
+		s.needsMem = &memNeeds{}
+	}
+	return s.needsMem
+}
+
+// SetNeedsPool sets what the needs are matched against; nil matches against
+// an empty pool.
+func (s *Service) SetNeedsPool(p NeedsPool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.cfg.NeedsPool = p
+}
+
+// errNoContents is the plain message for a scan the App's permissions refuse.
+const errNoContents = "crsp could not read the workflow files. The GitHub App needs read access to the repository's contents: " +
+	"open the App's settings on GitHub, give Repository permissions > Contents the Read access, and accept the new permission on the installation."
+
+// scanError turns a read error into the words the console shows.
+func scanError(err error) string {
+	switch {
+	case errors.Is(err, github.ErrForbidden):
+		return errNoContents
+	case errors.Is(err, github.ErrRateLimited):
+		return "GitHub's rate limit stopped the scan. crsp scans again when the limit resets."
+	}
+	return "crsp could not read the workflow files: " + err.Error()
+}
+
+// ScanNeeds reads the workflow files and the variables of a repository and
+// stores what its jobs need (R5.118). It reads files only: nothing runs and
+// nothing is installed. An unchanged file costs no download (ETag). A read
+// error is stored with the record, keeping the needs of the last good scan.
+func (s *Service) ScanNeeds(ctx context.Context, repoID int64) error {
+	r, err := s.cfg.Store.GetRepository(ctx, repoID)
+	if err != nil {
+		return err
+	}
+	files, err := s.workflowFiles(ctx, r)
+	if err != nil {
+		return s.storeScanError(ctx, repoID, err)
+	}
+	list, err := s.cfg.GitHub.ListVariables(github.Background(ctx), r.InstallationID, r.Owner, r.Name)
+	if err != nil {
+		return s.storeScanError(ctx, repoID, err)
+	}
+	vars := make(map[string]string, len(list))
+	for _, v := range list {
+		vars[v.Name] = v.Value
+	}
+	return s.storeNeeds(ctx, repoID, files, vars)
+}
+
+func (s *Service) storeNeeds(ctx context.Context, repoID int64, files map[string][]byte, vars map[string]string) error {
+	rec := needs.Scan(files, vars)
+	rec.ScannedAt = s.cfg.Now()
+	return s.needsStore().ReplaceNeeds(ctx, repoID, rec)
+}
+
+func (s *Service) storeScanError(ctx context.Context, repoID int64, err error) error {
+	ns := s.needsStore()
+	rec, _, gerr := ns.GetNeeds(ctx, repoID)
+	if gerr != nil {
+		return errors.Join(err, gerr)
+	}
+	rec.Error = scanError(err)
+	rec.ScannedAt = s.cfg.Now()
+	if serr := ns.ReplaceNeeds(ctx, repoID, rec); serr != nil {
+		return errors.Join(err, serr)
+	}
+	return err
+}
+
+// ScanNeedsOfPool scans every repository whose pool is on that was never
+// scanned (the App's repository list changed). On a rate limit it stops.
+func (s *Service) ScanNeedsOfPool(ctx context.Context) error {
+	on := true
+	rs, err := s.cfg.Store.ListRepositories(ctx, ListFilter{Pool: &on})
+	if err != nil {
+		return err
+	}
+	var errs []error
+	for _, r := range rs {
+		if _, ok, err := s.needsStore().GetNeeds(ctx, r.ID); err != nil || ok {
+			continue
+		}
+		if err := s.ScanNeeds(ctx, r.ID); err != nil {
+			if errors.Is(err, github.ErrRateLimited) {
+				return err
+			}
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// Needs matches the stored needs of a repository against the pool now
+// (R5.119). It never calls GitHub: the variables are those the last scan
+// read, and the expected values are what the product writes.
+func (s *Service) Needs(ctx context.Context, repoID int64) (NeedsReport, error) {
+	r, err := s.cfg.Store.GetRepository(ctx, repoID)
+	if err != nil {
+		return NeedsReport{}, err
+	}
+	rec, ok, err := s.needsStore().GetNeeds(ctx, repoID)
+	if err != nil {
+		return NeedsReport{}, err
+	}
+	rep := NeedsReport{Repository: r, ScannedAt: rec.ScannedAt, Error: rec.Error, Results: []needs.Result{}}
+	if !ok {
+		rep.Status = needs.NotScanned
+		return rep, nil
+	}
+	repo, err := s.needsRepo(ctx, r, rec.Vars)
+	if err != nil {
+		return NeedsReport{}, err
+	}
+	pool, err := s.needsPool(ctx, r)
+	if err != nil {
+		return NeedsReport{}, err
+	}
+	rep.Results = needs.Match(rec, pool, repo)
+	rep.Status = needs.Status(true, rep.Results)
+	return rep, nil
+}
+
+// NeedsStatus is the status alone, for the repository list.
+func (s *Service) NeedsStatus(ctx context.Context, r Repository) string {
+	rep, err := s.Needs(ctx, r.ID)
+	if err != nil {
+		return needs.NotScanned
+	}
+	return rep.Status
+}
+
+func (s *Service) needsPool(ctx context.Context, r Repository) (needs.Pool, error) {
+	s.mu.Lock()
+	p := s.cfg.NeedsPool
+	s.mu.Unlock()
+	if p == nil {
+		return needs.Pool{}, nil
+	}
+	return p.NeedsPool(ctx, r)
+}
+
+// needsRepo: the policy, the repository's CRSP_* variables as the last scan
+// read them, and the values the product writes (the managed variables).
+func (s *Service) needsRepo(ctx context.Context, r Repository, vars map[string]string) (needs.Repo, error) {
+	pol, err := s.policyOrDefault(ctx, r.ID)
+	if err != nil {
+		return needs.Repo{}, err
+	}
+	repo := needs.Repo{PoolOn: r.PoolOn, EphemeralOnly: pol.EphemeralOnly(r.Visibility), HostedFallback: pol.HostedFallback,
+		Vars: map[string]string{}, Expected: map[string]string{}}
+	mvs, err := s.cfg.Store.ListManagedVariables(ctx, r.ID)
+	if err != nil {
+		return needs.Repo{}, err
+	}
+	for _, mv := range mvs {
+		repo.Expected[mv.Name] = mv.Value
+	}
+	for k, v := range vars {
+		repo.Vars[k] = v
+	}
+	return repo, nil
+}

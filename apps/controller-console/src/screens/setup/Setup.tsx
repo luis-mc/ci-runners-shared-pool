@@ -7,6 +7,7 @@ import {
   ChoiceField,
   ExternalButton,
   Facts,
+  FileField,
   Loading,
   Failed,
   Message,
@@ -15,19 +16,22 @@ import {
   Section,
   Stack,
   Text,
+  TextAreaField,
   TextField,
   Wizard,
+  formatDateTime,
   postForm,
   type WizardPhase,
 } from '@crsp/ui';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
-import { useLoad } from '../../api/hooks';
+import { useLoad, useQuestion } from '../../api/hooks';
 import { setupSteps } from '../../api/setupSteps';
 import { safeAppUrl } from '../../auth/CallbackGuide';
 import { signInUrl, useSession } from '../../auth/session';
 import { withFirstRepository } from '../../shell/Shell';
+import { Ask } from '../common';
 import { AddMachineWizard } from '../machines/AddMachine';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import { TurnOnPoolWizard } from '../repositories/TurnOnPool';
@@ -36,6 +40,15 @@ import { PoolNameWizard } from './PoolName';
 type SetupState = Schemas['SetupState'];
 
 const CONNECT_STEPS = ['Account', 'Review', 'Creating the App', 'Done'] as const;
+// An App made earlier: crsp checks it with GitHub instead of making one (CRSP496).
+const REUSE_STEPS = ['Account', 'Review', 'Checking the App', 'Done'] as const;
+
+/** What each step does and what it does not touch (CRSP497 A; content.md Setup guidance words). */
+export const CONNECT_GUIDE = [
+  'Choose the GitHub account that will own the crsp App. Nothing is made yet.',
+  'Check the account, then go to GitHub.',
+  'GitHub makes the App and sends you back here. crsp keeps its key in this computer’s secret store.',
+] as const;
 
 // The words for the error code GitHub's redirect brings back (content: Connect GitHub words).
 const HALF_MADE =
@@ -73,6 +86,42 @@ async function withPoolOn(
   return withFirstRepository(s, on);
 }
 
+/** The first-run steps, as the page lists them. */
+export type FirstRunStep = {
+  id: 'connect' | 'name' | 'machine' | 'repo';
+  title: string;
+  done: boolean;
+};
+
+/** About how long each first-run step takes, said in the header line (CRSP497 D). */
+const MINUTES: Record<FirstRunStep['id'], number> = {
+  connect: 2,
+  name: 1,
+  machine: 5,
+  repo: 2,
+};
+
+/**
+ * The header line of the first run (CRSP497 D): where the person is in the whole setup, what comes next and about
+ * how long this step takes. One line, the same words on every visit.
+ */
+export function journeyLine(order: readonly FirstRunStep[]): string {
+  const at = order.findIndex((o) => !o.done);
+  if (at === -1) return `All ${order.length} steps are done. Your pool is ready.`;
+  const now = order[at]!;
+  const next = order[at + 1];
+  const mins = MINUTES[now.id];
+  return `Step ${at + 1} of ${order.length}: ${now.title}. It takes about ${mins} ${mins === 1 ? 'minute' : 'minutes'}.${next ? ` Next: ${next.title}.` : ' This is the last step.'}`;
+}
+
+/** What a finished step left, in one line (CRSP497 D): never "<step> is done". */
+export const DONE_LINE: Record<FirstRunStep['id'], string> = {
+  connect: 'GitHub is connected.',
+  name: 'The pool has its name.',
+  machine: 'A machine is in the pool.',
+  repo: 'The pool is on for a repository.',
+};
+
 /** Every first-run step is done. */
 export function allDone(s: SetupState): boolean {
   const steps = setupSteps(s);
@@ -82,6 +131,15 @@ export function allDone(s: SetupState): boolean {
     steps.first_repository === 'done'
   );
 }
+
+/** The words of the name check (content: Connect GitHub reuse words). */
+export function nameNoteFor(name: string, suggestion: string | undefined): string {
+  return suggestion
+    ? `An App named ${name} already exists on GitHub. crsp will use ${suggestion}. Change it if you like, or choose Use an App I already made.`
+    : `An App named ${name} already exists on GitHub. Choose another name, or choose Use an App I already made.`;
+}
+
+const MAX_KEY_FILE = 16384;
 
 export function ConnectGithubWizard({
   state,
@@ -97,7 +155,18 @@ export function ConnectGithubWizard({
   const [step, setStep] = useState(1);
   const [type, setType] = useState<'user' | 'organization'>('user');
   const [org, setOrg] = useState('');
+  const [how, setHow] = useState<'new' | 'existing'>('new');
   const [name, setName] = useState('crsp-home');
+  // The name GitHub said is free (or the suggestion it gave): Next does not ask again for it.
+  const [freeName, setFreeName] = useState<string | undefined>(undefined);
+  const [nameNote, setNameNote] = useState<string | undefined>(undefined);
+  const [reading, setReading] = useState('Reading the controller');
+  const [appId, setAppId] = useState('');
+  const [keyFile, setKeyFile] = useState<File | null>(null);
+  const [keyText, setKeyText] = useState('');
+  const [clientSecret, setClientSecret] = useState('');
+  const [hookSecret, setHookSecret] = useState('');
+  const [made, setMade] = useState<Schemas['GitHubApp'] | undefined>(undefined);
   const [problem, setProblem] = useState<string | undefined>(undefined);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const seen = useRef(false);
@@ -147,15 +216,48 @@ export function ConnectGithubWizard({
     }
   }, [state, flow, params, setParams, back]);
 
+  /** Asks GitHub whether the name is free. True goes on; false stays on Account with the note. A lookup that fails goes on. */
+  const nameIsFree = async (wanted: string): Promise<boolean> => {
+    if (wanted === freeName) return true;
+    setReading('Checking the name with GitHub');
+    const check = await unwrap(
+      client.POST('/api/v1/setup/github-app/name-check', { body: { app_name: wanted } }),
+    ).catch(() => undefined);
+    setReading('Reading the controller');
+    if (!check || !check.checked || !check.taken) {
+      if (check?.checked) setFreeName(wanted);
+      return true;
+    }
+    setNameNote(nameNoteFor(wanted, check.suggestion));
+    if (check.suggestion) {
+      setName(check.suggestion);
+      setFreeName(check.suggestion);
+    }
+    setStep(1);
+    setPhase('first-run');
+    return false;
+  };
+
   const toReview = async () => {
     const e: Record<string, string> = {};
-    if (!name.trim()) e.name = 'Write a name for the App.';
     if (type === 'organization' && !org.trim()) e.org = 'Write the organization.';
+    if (how === 'new') {
+      if (!name.trim()) e.name = 'Write a name for the App.';
+    } else {
+      if (!/^[1-9][0-9]*$/.test(appId.trim())) e.appId = 'Write the App ID, a number.';
+      if (!keyFile && !keyText.trim())
+        e.key = 'Choose the private key file, or paste the key.';
+      if (!clientSecret.trim()) e.clientSecret = 'Write the client secret.';
+    }
     setErrors(e);
     if (Object.keys(e).length) return;
     setStep(2);
     setPhase('planning');
     try {
+      if (how === 'new') {
+        setNameNote(undefined);
+        if (!(await nameIsFree(name.trim()))) return;
+      }
       // Read the controller once more: an App that exists already must not be made twice.
       const now = await unwrap(client.GET('/api/v1/setup'));
       if (now.has_app) {
@@ -203,14 +305,54 @@ export function ConnectGithubWizard({
     }
   };
 
+  /** Drops the key and the secrets: a write-only field is never filled in again (components 14). */
+  const forgetSecrets = () => {
+    setKeyFile(null);
+    setKeyText('');
+    setClientSecret('');
+    setHookSecret('');
+  };
+
+  const connectExisting = async () => {
+    setStep(3);
+    setPhase('running');
+    try {
+      const pem = keyFile ? await keyFile.text() : keyText.trim();
+      const app = await unwrap(
+        client.POST('/api/v1/setup/github-app/existing', {
+          body: {
+            account_type: type,
+            ...(type === 'organization' ? { organization: org.trim() } : {}),
+            app_id: Number(appId.trim()),
+            pem,
+            client: { secret: clientSecret.trim() },
+            ...(hookSecret.trim() ? { webhook: { secret: hookSecret.trim() } } : {}),
+            console_urls: [window.location.origin],
+          },
+        }),
+      );
+      forgetSecrets();
+      setMade(app);
+      setStep(4);
+      setPhase('done');
+    } catch (e) {
+      forgetSecrets();
+      setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
+      setStep(4);
+      setPhase('failed');
+    }
+  };
+
   const startAgain = () => {
     setParams(new URLSearchParams({ wizard: '1' }), { replace: true });
     setProblem(undefined);
+    forgetSecrets();
     setStep(1);
     setPhase('first-run');
   };
 
-  const app = state?.app;
+  const app = made ?? state?.app;
+  const existing = how === 'existing';
   let body;
   if (step <= 1)
     body = (
@@ -233,17 +375,104 @@ export function ConnectGithubWizard({
             onChange={setOrg}
           />
         ) : null}
-        <TextField
-          label="App name"
-          help="GitHub App names are unique across GitHub. If GitHub says the name is taken, delete the old App or choose another name."
-          value={name}
-          error={errors.name}
-          onChange={setName}
+        <ChoiceField
+          label="GitHub App"
+          value={how}
+          onChange={(v) => {
+            setHow(v as 'new' | 'existing');
+            setErrors({});
+          }}
+          choices={[
+            { value: 'new', label: 'Make a new App' },
+            { value: 'existing', label: 'Use an App I already made' },
+          ]}
         />
+        {existing ? (
+          <>
+            <Text tone="muted">
+              GitHub never shows an App's key or secrets again. Use the ones you kept, or
+              make new ones on the App's page at GitHub.
+            </Text>
+            <TextField
+              label="App ID"
+              help="On the App's page at GitHub, under About."
+              value={appId}
+              error={errors.appId}
+              onChange={setAppId}
+              width="short"
+            />
+            <FileField
+              label="Private key file"
+              help="The .pem file from the App's page at GitHub, under Private keys."
+              accept=".pem"
+              error={errors.key}
+              validate={(f) =>
+                f.size === 0 || f.size > MAX_KEY_FILE
+                  ? 'Choose the private key file from GitHub.'
+                  : undefined
+              }
+              onChange={setKeyFile}
+            />
+            {keyFile ? null : (
+              <TextAreaField
+                label="Or paste the private key"
+                optional
+                mono
+                rows={4}
+                value={keyText}
+                onChange={setKeyText}
+              />
+            )}
+            <TextField
+              label="Client secret"
+              help="On the App's page at GitHub, under Client secrets."
+              secret
+              value={clientSecret}
+              error={errors.clientSecret}
+              onChange={setClientSecret}
+            />
+            <TextField
+              label="Webhook secret"
+              help="Leave it empty when the App has no webhook."
+              optional
+              secret
+              value={hookSecret}
+              onChange={setHookSecret}
+            />
+          </>
+        ) : (
+          <>
+            <TextField
+              label="App name"
+              help="GitHub App names are unique across GitHub. crsp checks the name with GitHub before it sends you there."
+              value={name}
+              error={errors.name}
+              onChange={setName}
+            />
+            {nameNote ? <Message tone="note">{nameNote}</Message> : null}
+          </>
+        )}
       </Stack>
     );
   else if (step === 2)
-    body = (
+    body = existing ? (
+      <Stack>
+        <Facts
+          items={[
+            { name: 'App ID', value: appId.trim() },
+            { name: 'Account', value: type === 'user' ? 'your personal account' : org },
+            {
+              name: 'Private key',
+              value: keyFile ? `the file ${keyFile.name}` : 'pasted',
+            },
+            { name: 'Webhook', value: hookSecret.trim() ? 'on' : 'off' },
+          ]}
+        />
+        <Text tone="muted">
+          crsp checks the App with GitHub before it keeps anything.
+        </Text>
+      </Stack>
+    ) : (
       <Stack>
         <Facts
           items={[
@@ -257,7 +486,9 @@ export function ConnectGithubWizard({
       </Stack>
     );
   else if (step === 3)
-    body = (
+    body = existing ? (
+      <Text>Checking the App with GitHub.</Text>
+    ) : (
       <Stack>
         {phase === 'paused' ? (
           <Message tone="needs-you">
@@ -279,7 +510,9 @@ export function ConnectGithubWizard({
           <Message tone="problem">
             {back.code
               ? (problem ?? '')
-              : `The App was not created. ${problem ?? ''} Try again.`}
+              : existing
+                ? `crsp did not use the App. ${problem ?? ''}`
+                : `The App was not created. ${problem ?? ''} Try again.`}
           </Message>
           {back.appUrl ? (
             <ExternalButton href={back.appUrl}>Open the App on GitHub</ExternalButton>
@@ -291,7 +524,9 @@ export function ConnectGithubWizard({
         </Message>
       ) : (
         <Stack>
-          <Message tone="done">The GitHub App is created.</Message>
+          <Message tone="done">
+            {made ? 'The GitHub App is connected.' : 'The GitHub App is created.'}
+          </Message>
           <Facts
             items={[
               { name: 'App', value: app?.slug ?? 'created' },
@@ -310,11 +545,12 @@ export function ConnectGithubWizard({
   return (
     <Wizard
       name="Connect GitHub"
-      steps={CONNECT_STEPS}
+      steps={existing ? REUSE_STEPS : CONNECT_STEPS}
       current={step - 1}
+      guide={CONNECT_GUIDE[step - 1]}
       firstStep={0}
       phase={phase}
-      reading="Reading the controller"
+      reading={reading}
       onBack={() => {
         setStep(1);
         setPhase('first-run');
@@ -328,11 +564,17 @@ export function ConnectGithubWizard({
       primary={
         step <= 1
           ? { label: 'Next', onPress: () => void toReview() }
-          : {
-              label: 'Create the App',
-              busyLabel: 'Creating the App',
-              onPress: () => void create(),
-            }
+          : existing
+            ? {
+                label: 'Check and use the App',
+                busyLabel: 'Checking the App',
+                onPress: () => void connectExisting(),
+              }
+            : {
+                label: 'Create the App',
+                busyLabel: 'Creating the App',
+                onPress: () => void create(),
+              }
       }
       review={step === 2}
       onStartAgain={startAgain}
@@ -372,7 +614,15 @@ function SetupPage() {
         setRedeemError(e instanceof Error ? e.message : 'The setup link did not work.');
       }
     }
-    return withPoolOn(client, await unwrap(client.GET('/api/v1/setup')));
+    const s = await unwrap(client.GET('/api/v1/setup'));
+    if (!s.has_app && !s.setup_link_redeemed && s.local_setup) {
+      // On the controller's own PC the first run opens without a setup link (CRSP496).
+      const opened = await unwrap(client.POST('/api/v1/setup/local')).catch(
+        () => undefined,
+      );
+      if (opened) return withPoolOn(client, opened);
+    }
+    return withPoolOn(client, s);
   }, [code]);
 
   return (
@@ -454,10 +704,10 @@ function Checklist({
     naming.result.state !== 'ready' ||
     naming.result.data === undefined ||
     naming.result.data.source !== 'default';
-  const order = [
+  const order: FirstRunStep[] = [
     { id: 'connect', title: 'Connect GitHub', done: s.connect_github === 'done' },
     ...(s.connect_github === 'done' && signedIn && !named
-      ? [{ id: 'name', title: 'Name the pool', done: false }]
+      ? [{ id: 'name' as const, title: 'Name the pool', done: false }]
       : []),
     { id: 'machine', title: 'Add the first machine', done: s.first_machine === 'done' },
     {
@@ -469,14 +719,16 @@ function Checklist({
   const current = order.findIndex((o) => !o.done);
   return (
     <Stack>
+      {state.local_setup && !state.has_app ? <RestoreFromBackup /> : null}
+      <Text>{journeyLine(order)}</Text>
       {order.map((o, i) => (
         <Section key={o.id} title={o.title}>
           {o.id === 'connect' && (i === current || (o.done && !signedIn)) ? (
             <ConnectGithubWizard state={state} onDone={reload} />
           ) : o.id === 'machine' && o.done && signedIn ? (
-            <FirstMachineDone onDone={reload} />
+            <FirstMachineDone />
           ) : o.done && i !== current ? (
-            <Message tone="done">{o.title} is done.</Message>
+            <Message tone="done">{DONE_LINE[o.id]}</Message>
           ) : i > current && current !== -1 ? (
             <Text tone="muted">
               This waits for {order[i - 1]?.title ?? 'the step before'}.
@@ -512,14 +764,83 @@ function Checklist({
 }
 
 /**
- * The first-machine step when a machine is in the pool. The controller runs its own agent, so on a
- * fresh install this PC is that machine (machines R5.1): it shows as done by name, and the command
- * path stays behind "Add another machine" for other computers.
+ * First run on the controller's own PC with a backup in its data folder (CRSP496): restore the newest good backup
+ * with the same restore the owner uses (operations R5.25), or connect GitHub below. It shows nothing when there is
+ * no backup.
  */
-export function FirstMachineDone({ onDone }: { onDone: () => void }) {
+export function RestoreFromBackup() {
+  const client = useClient();
+  const { result } = useLoad(() => unwrap(client.GET('/api/v1/setup/local/backups')), []);
+  const newest = result.state === 'ready' ? result.data.items[0] : undefined;
+  const [started, setStarted] = useState<string | undefined>(undefined);
+  const restore = useQuestion(
+    async () => {
+      if (!newest) return;
+      await unwrap(
+        client.POST('/api/v1/setup/local/backups/{backupId}/restore', {
+          params: { path: { backupId: newest.id }, query: { confirm: true } },
+        }),
+      );
+      setStarted(newest.file);
+    },
+    () => undefined,
+  );
+  if (!newest) return null;
+  return (
+    <Section title="Restore from a backup">
+      {started ? (
+        <Message tone="done">
+          Restoring {started}. The controller restarts with the backup. Reload this page
+          in a minute, then sign in.
+        </Message>
+      ) : (
+        <Stack>
+          <Text>
+            This controller has a backup. Restore it to bring back the pool as it was, or
+            connect GitHub below to start fresh.
+          </Text>
+          <Facts
+            items={[
+              { name: 'Backup', value: newest.file },
+              { name: 'Made', value: formatDateTime(newest.created_at) },
+            ]}
+          />
+          <Button
+            onPress={() =>
+              restore.ask([
+                `The database of this controller is replaced by ${newest.file}.`,
+                'The config file is replaced when the backup holds one.',
+                'The current state is backed up first.',
+                'The controller restarts.',
+              ])
+            }
+          >
+            Restore from a backup
+          </Button>
+        </Stack>
+      )}
+      <Ask
+        title="Restore from this backup?"
+        action="Restore"
+        busyLabel="Restoring"
+        q={restore.question}
+        busy={restore.busy}
+        error={restore.error}
+        onCancel={restore.cancel}
+        onConfirm={() => void restore.confirm()}
+      />
+    </Section>
+  );
+}
+
+/**
+ * The first-machine step when a machine is in the pool. The controller runs its own agent, so on a
+ * fresh install this PC is that machine (machines R5.1): it shows as done by name. Other computers are added on
+ * the machines screen (CRSP497 D), so the next first-run step stays the one in view.
+ */
+export function FirstMachineDone() {
   const client = useClient();
   const { result } = useLoad(() => unwrap(client.GET('/api/v1/machines')), []);
-  const [adding, setAdding] = useState(false);
   const own =
     result.state === 'ready' ? result.data.items.find((m) => m.is_controller) : undefined;
   const host = own ? (own.facts?.host_name ?? own.name) : undefined;
@@ -533,7 +854,7 @@ export function FirstMachineDone({ onDone }: { onDone: () => void }) {
   return (
     <Stack>
       <Message tone="done">
-        {host ? `This PC, ${host}, is in the pool.` : 'Add the first machine is done.'}
+        {host ? `This PC, ${host}, is in the pool.` : DONE_LINE.machine}
       </Message>
       {noEngine.map((m) => (
         <ReadyDoor
@@ -545,11 +866,8 @@ export function FirstMachineDone({ onDone }: { onDone: () => void }) {
           words={`No container engine answers on ${m.name}. Linux runners need one.`}
         />
       ))}
-      {adding ? (
-        <AddMachineWizard onDone={onDone} />
-      ) : (
-        <Button onPress={() => setAdding(true)}>Add another machine</Button>
-      )}
+      {/* CRSP497 D: more machines are added on the machines screen, never between the first-run steps. */}
+      <Text tone="muted">You can add more machines later, in Setup, Machines.</Text>
     </Stack>
   );
 }

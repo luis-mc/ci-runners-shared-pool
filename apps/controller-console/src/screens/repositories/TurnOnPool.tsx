@@ -6,6 +6,7 @@ import {
   Breadcrumbs,
   Cluster,
   Button,
+  Disclosure,
   LinkButton,
   Facts,
   Message,
@@ -14,6 +15,7 @@ import {
   Pane,
   Stack,
   Table,
+  Status,
   Text,
   Wizard,
   type Column,
@@ -33,16 +35,46 @@ import {
 } from './publicRepositories';
 import { MissingPermissionsGuide } from '../GrantGuide';
 import { InstallAppButton } from './InstallApp';
+import { NeedsResult } from './needs';
+import { allRepositories, needsYes, type Plan, type Repository } from './plans';
+import { planNotes, useLiveLog } from '../liveLog';
 import {
-  allRepositories,
-  needsYes,
-  planProgress,
-  type Plan,
-  type Repository,
-} from './plans';
-import { planNotes, planPhases, useLiveLog } from '../liveLog';
+  REVIEW_GUIDE,
+  SAVE_GUIDE,
+  idsOf,
+  planRepositories,
+  planSummary,
+  repositoryState,
+  stepsOfRepository,
+  repositoriesWord,
+  repositoryCounter,
+  repositoryGrouping,
+  repositoryPhases,
+  repositoryRows,
+  stepsByRepository,
+} from './planSummary';
+import { useGitHubRefresh } from './useGitHubRefresh';
+import { WhatNow } from './WhatNow';
 
 const STEPS = ['Repositories', 'Review', 'Turning on', 'Done'] as const;
+
+/** The state word of one technical step, in the fold. */
+const STEP_STATE: Record<Plan['steps'][number]['state'], string> = {
+  planned: 'waiting',
+  waiting: 'waiting',
+  running: 'working',
+  done: 'done',
+  skipped: 'skipped',
+  failed: 'failed',
+};
+
+/** What each step does and what it does not touch (CRSP497 A; content.md Setup guidance words). */
+export const TURN_ON_GUIDE = {
+  pick: 'Choose the repositories whose jobs should run on your machines. Nothing changes yet.',
+  review: REVIEW_GUIDE,
+  work: SAVE_GUIDE,
+  done: 'Below: what changed, and how to see a job run on your pool.',
+} as const;
 
 export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
   const client = useClient();
@@ -62,9 +94,14 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
   const running = useRef(false);
   // The live run (UX-88): the terminal shows each plan step as a command and its result.
   const seenSteps = useRef(new Map<string, string>());
-  const log = useLiveLog(planPhases(plan));
+  const reposRef = useRef<Repository[]>([]);
+  const log = useLiveLog(
+    repositoryPhases(planRepositories(plan, reposRef.current), 'Turning on'),
+  );
   const record = (p: Plan) => {
-    for (const n of planNotes(p, seenSteps.current)) log.say(n, planPhases(p));
+    const list = planRepositories(p, reposRef.current);
+    for (const n of planNotes(p, seenSteps.current, undefined, repositoryGrouping(list)))
+      log.say(n, repositoryPhases(list, 'Turning on'));
   };
 
   const settle = useCallback((p: Plan, afterReload: boolean) => {
@@ -91,6 +128,7 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
         const all = await allRepositories(client, { pool: 'off' });
         if (!on) return;
         setRepos(all.items);
+        reposRef.current = all.items;
         // One repository that can be turned on is already chosen (nothing else could be).
         const open = all.items.filter(mayTry);
         if (preselected.length === 0 && open.length === 1 && !storedPlan)
@@ -123,17 +161,19 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
     };
   }, [client, storedPlan, settle]);
 
-  // Back from GitHub's install page: read the repositories again and keep what is ticked.
-  const readAgain = useCallback(async () => {
-    try {
-      const all = await allRepositories(client, { pool: 'off' });
-      setRepos(all.items);
-      const open = all.items.filter(mayTry);
-      setPicked((p) => (p.size === 0 && open.length === 1 ? new Set([open[0]!.id]) : p));
-    } catch {
-      // The old list stays; the user can press the button again.
-    }
+  // Back from GitHub: read the repositories again and keep what is ticked (CRSP497 C). The signature is the ids.
+  const readAgain = useCallback(async (): Promise<string> => {
+    const all = await allRepositories(client, { pool: 'off' });
+    setRepos(all.items);
+    reposRef.current = all.items;
+    const open = all.items.filter(mayTry);
+    setPicked((p) => (p.size === 0 && open.length === 1 ? new Set([open[0]!.id]) : p));
+    return idsOf(all.items);
   }, [client]);
+  const github = useGitHubRefresh(readAgain, {
+    enabled: phase === 'first-run',
+    current: phase === 'first-run' ? idsOf(repos) : undefined,
+  });
 
   const { enabled } = usePublicRepositories();
   // A public repository cannot take the pool while the setting is off (github-integration R5.55).
@@ -200,6 +240,8 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
       }
       running.current = false;
       settle(p, false);
+      // Done: the lists of the page are read again, so nothing needs a reload (CRSP497 C).
+      void readAgain().catch(() => undefined);
       onDone?.();
     } catch (e) {
       running.current = false;
@@ -245,7 +287,11 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
   // A live plan event keeps the work step current between polls (UX-19: one source of truth).
   const liveEvent = plan ? live.progress[`plan:${plan.id}`] : undefined;
   const shown = liveEvent?.plan ?? plan;
-  const prog = shown ? planProgress(shown) : { done: 0, total: 0 };
+  // The repositories of the plan: the ones ticked, or after a reload the ones the plan names.
+  const chosenOrPlanned = chosen.length > 0 ? chosen : repos;
+  const counter = repositoryCounter(shown, chosenOrPlanned, 'Turning on');
+  const rows = repositoryRows(shown, chosenOrPlanned);
+  const planned = plan ? counter.total : chosen.length;
 
   const cols: Column<Repository>[] = [
     {
@@ -265,7 +311,18 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
         <MissingPermissionsGuide />
         <Pane title="Repositories to turn on" count={eligible.length}>
           <Stack>
-            <Text>Choose the repositories that should use the pool.</Text>
+            {github.checking ? (
+              <Text tone="muted">Checking GitHub for your repositories...</Text>
+            ) : null}
+            {github.gaveUp ? (
+              <Message
+                tone="note"
+                action={<Button onPress={github.check}>Try again</Button>}
+              >
+                No new repository showed up in 5 minutes. If you added one on GitHub,
+                press Try again.
+              </Message>
+            ) : null}
             {eligible.length === 0 ? (
               <Message
                 tone="needs-you"
@@ -274,10 +331,7 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
                     {onlyPublicLeft ? (
                       <LinkButton to={PUBLIC_SETTING_PATH}>Open the setting</LinkButton>
                     ) : (
-                      <InstallAppButton
-                        label="Add a repository"
-                        onReturn={() => void readAgain()}
-                      />
+                      <InstallAppButton label="Add a repository" onOpen={github.watch} />
                     )}
                     <LinkButton to="/setup/pool">Open Repositories</LinkButton>
                   </Cluster>
@@ -344,18 +398,23 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
       </Stack>
     );
   } else if (step === 2) {
+    const summary = planSummary(plan, chosen, 'on');
+    const groups = stepsByRepository(plan, chosen);
     body = (
       <Pane title="Review">
         <Stack>
-          <Text>
-            {chosen.length} {chosen.length === 1 ? 'repository' : 'repositories'} will use
-            the pool. These steps run:
-          </Text>
+          <Text>{summary.join(' ')}</Text>
           <BulletList
-            items={(plan?.steps ?? []).map(
-              (s) => `${s.text}${s.needs_yes ? ' (needs your yes)' : ''}`,
-            )}
+            label="Repositories to turn on"
+            items={chosen.map((r) => r.full_name)}
           />
+          <Disclosure summary="Show the details">
+            <Stack>
+              {groups.map((g) => (
+                <BulletList key={g.repository} label={g.repository} items={g.steps} />
+              ))}
+            </Stack>
+          </Disclosure>
         </Stack>
       </Pane>
     );
@@ -372,58 +431,98 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
           {stopError ? (
             <Message tone="problem">Could not stop. {stopError}</Message>
           ) : null}
-          <Facts
-            items={(shown?.steps ?? []).map((s) => ({
-              name: s.text,
-              value: s.state,
-            }))}
-          />
+          {/* Before the first live event the wizard's own line says the counter; after it, this line does. */}
+          {log.events.length > 0 ? <Text>{counter.short}</Text> : null}
+          <Disclosure summary="Show the steps">
+            <Stack>
+              {planRepositories(shown, chosenOrPlanned).map((r) => (
+                <Facts
+                  key={r.id}
+                  items={stepsOfRepository(shown, r).map((st) => ({
+                    name: st.text,
+                    value: STEP_STATE[st.state],
+                  }))}
+                />
+              ))}
+            </Stack>
+          </Disclosure>
         </Stack>
       </Pane>
     );
   } else {
-    const done = plan?.steps.filter((s) => s.state === 'done') ?? [];
-    const failed = plan?.steps.filter((s) => s.state === 'failed') ?? [];
-    const left =
-      plan?.steps.filter((s) => s.state !== 'done' && s.state !== 'failed') ?? [];
+    const list = planRepositories(plan, chosenOrPlanned);
+    const states = list.map((r) => ({ r, s: repositoryState(plan, r) }));
+    const doneRepos = states.filter((x) => x.s.state === 'done');
+    const failedRepos = states.filter((x) => x.s.state === 'failed');
+    const leftN = list.length - doneRepos.length - failedRepos.length;
+    // The scan ran as a step of the plan: the repositories it names are the ones turned on, also after a reload.
+    const turnedOn = [
+      ...new Set(
+        (plan?.steps ?? [])
+          .map((s) => s.repository_id)
+          .filter((id): id is number => typeof id === 'number'),
+      ),
+    ];
     body = (
-      <Pane title="Result">
-        <Stack>
-          {phase === 'failed' && !plan ? (
-            <Message tone="problem">
-              The pool was not turned on. {problem ?? ''} Try again.
-            </Message>
-          ) : null}
-          {phase === 'stopped' ? (
-            <Message tone="note">
-              Stopped. {done.length} steps were done and {left.length} are left.
-            </Message>
-          ) : null}
-          {phase === 'failed' && plan ? (
-            <Message tone="problem">
-              {failed.length} {failed.length === 1 ? 'step' : 'steps'} failed.{' '}
-              {problem ?? ''} {done.length} done, {left.length} left. Try again to repeat
-              the failed steps.
-            </Message>
-          ) : null}
-          {phase === 'done' || phase === 'done-after-reload' ? (
-            <Message tone="done">
-              The pool is on. {done.length} {done.length === 1 ? 'step' : 'steps'} done.
-            </Message>
-          ) : null}
-          <Facts
-            items={[
-              ...done.map((s) => ({ name: s.text, value: 'done' })),
-              ...failed.map((s) => ({
-                name: s.text,
-                value: `failed: ${s.error ?? 'no reason given'}`,
-              })),
-              ...left.map((s) => ({ name: s.text, value: 'left' })),
-              ...(plan ? [] : [{ name: 'Repositories turned on', value: '0' }]),
-            ]}
-          />
-        </Stack>
-      </Pane>
+      <Stack>
+        <Pane title="Result">
+          <Stack>
+            {phase === 'failed' && !plan ? (
+              <Message tone="problem">
+                The pool was not turned on. {problem ?? ''} Try again.
+              </Message>
+            ) : null}
+            {phase === 'stopped' ? (
+              <Message tone="note">
+                {`Stopped. ${doneRepos.length} of ${repositoriesWord(list.length)} done, ${leftN} left.`}
+              </Message>
+            ) : null}
+            {phase === 'failed' && plan ? (
+              <Message tone="problem">
+                {`${repositoriesWord(failedRepos.length)} failed. ${problem ?? ''} ${doneRepos.length} done, ${leftN} left. Try again to repeat what failed.`}
+              </Message>
+            ) : null}
+            {phase === 'done' || phase === 'done-after-reload' ? (
+              <Message tone="done">
+                {`The pool is on for ${repositoriesWord(doneRepos.length)}.`}
+              </Message>
+            ) : null}
+            {list.length > 0 ? (
+              <Facts
+                items={states.map(({ r, s: st }) => ({
+                  name: r.full_name,
+                  value: (
+                    <Status
+                      kind={
+                        st.state === 'done'
+                          ? 'ok'
+                          : st.state === 'failed'
+                            ? 'failed'
+                            : 'waiting'
+                      }
+                      word={
+                        st.state === 'done'
+                          ? 'using the pool'
+                          : st.state === 'failed'
+                            ? `failed: ${st.reason ?? 'no reason given'}`
+                            : 'left'
+                      }
+                    />
+                  ),
+                }))}
+              />
+            ) : (
+              <Facts items={[{ name: 'Repositories turned on', value: '0' }]} />
+            )}
+          </Stack>
+        </Pane>
+        {(phase === 'done' || phase === 'done-after-reload') && doneRepos.length > 0 ? (
+          <WhatNow ids={doneRepos.map((x) => x.r.id)} />
+        ) : null}
+        {phase === 'done' || phase === 'done-after-reload' ? (
+          <NeedsResult ids={turnedOn} />
+        ) : null}
+      </Stack>
     );
   }
 
@@ -437,15 +536,23 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
       phase={phase}
       reading="Reading repositories"
       live={log.events}
+      guide={
+        step <= 1
+          ? TURN_ON_GUIDE.pick
+          : step === 2
+            ? TURN_ON_GUIDE.review
+            : step === 3
+              ? TURN_ON_GUIDE.work
+              : phase === 'done' || phase === 'done-after-reload'
+                ? TURN_ON_GUIDE.done
+                : undefined
+      }
       progress={
         phase === 'running'
-          ? {
-              text: `Turning on ${Math.min(prog.done + 1, Math.max(prog.total, 1))} of ${prog.total}${prog.current ? `: ${prog.current}` : ''}`,
-              value: prog.done,
-              max: Math.max(prog.total, 1),
-            }
+          ? { text: counter.text, value: counter.done, max: Math.max(counter.total, 1) }
           : undefined
       }
+      progressList={step >= 3 && plan ? rows : undefined}
       canStop={phase === 'running' && Boolean(plan)}
       stopping={stopping}
       onStop={() => void stop()}
@@ -470,8 +577,8 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
               reason: 'Tick the repositories to turn on.',
             }
           : {
-              label: `Turn on ${chosen.length} ${chosen.length === 1 ? 'repository' : 'repositories'}`,
-              busyLabel: 'Turning on',
+              label: `Turn on ${repositoriesWord(chosen.length)}`,
+              busyLabel: `Turning on ${repositoriesWord(planned)}`,
               onPress: () => void apply(),
             }
       }

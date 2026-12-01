@@ -114,6 +114,10 @@ func (s *Service) CheckRunsOn(ctx context.Context, repoID int64) error {
 		paths = append(paths, p)
 	}
 	sort.Strings(paths)
+	// The same read gives the repository's needs (R5.118): no second download.
+	if err := s.storeNeeds(ctx, repoID, files, vm); err != nil {
+		return err
+	}
 	var all []Finding
 	for _, p := range paths {
 		for _, f := range Check(p, ParseRunsOn(files[p]), vm, pool) {

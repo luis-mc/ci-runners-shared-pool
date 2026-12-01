@@ -2698,40 +2698,40 @@ func (e PlanRepositoryChangesRequestChangesPool) Valid() bool {
 
 // Defines values for PlanStepAction.
 const (
-	AddRunner       PlanStepAction = "add_runner"
-	CheckRunsOn     PlanStepAction = "check_runs_on"
-	DeleteOldFolder PlanStepAction = "delete_old_folder"
-	DeleteVariable  PlanStepAction = "delete_variable"
-	PoolOff         PlanStepAction = "pool_off"
-	PoolOn          PlanStepAction = "pool_on"
-	RemoveOldRunner PlanStepAction = "remove_old_runner"
-	StopOldService  PlanStepAction = "stop_old_service"
-	SyncRunners     PlanStepAction = "sync_runners"
-	WriteVariable   PlanStepAction = "write_variable"
+	PlanStepActionAddRunner       PlanStepAction = "add_runner"
+	PlanStepActionCheckRunsOn     PlanStepAction = "check_runs_on"
+	PlanStepActionDeleteOldFolder PlanStepAction = "delete_old_folder"
+	PlanStepActionDeleteVariable  PlanStepAction = "delete_variable"
+	PlanStepActionPoolOff         PlanStepAction = "pool_off"
+	PlanStepActionPoolOn          PlanStepAction = "pool_on"
+	PlanStepActionRemoveOldRunner PlanStepAction = "remove_old_runner"
+	PlanStepActionStopOldService  PlanStepAction = "stop_old_service"
+	PlanStepActionSyncRunners     PlanStepAction = "sync_runners"
+	PlanStepActionWriteVariable   PlanStepAction = "write_variable"
 )
 
 // Valid indicates whether the value is a known member of the PlanStepAction enum.
 func (e PlanStepAction) Valid() bool {
 	switch e {
-	case AddRunner:
+	case PlanStepActionAddRunner:
 		return true
-	case CheckRunsOn:
+	case PlanStepActionCheckRunsOn:
 		return true
-	case DeleteOldFolder:
+	case PlanStepActionDeleteOldFolder:
 		return true
-	case DeleteVariable:
+	case PlanStepActionDeleteVariable:
 		return true
-	case PoolOff:
+	case PlanStepActionPoolOff:
 		return true
-	case PoolOn:
+	case PlanStepActionPoolOn:
 		return true
-	case RemoveOldRunner:
+	case PlanStepActionRemoveOldRunner:
 		return true
-	case StopOldService:
+	case PlanStepActionStopOldService:
 		return true
-	case SyncRunners:
+	case PlanStepActionSyncRunners:
 		return true
-	case WriteVariable:
+	case PlanStepActionWriteVariable:
 		return true
 	default:
 		return false
@@ -3401,6 +3401,189 @@ func (e RepositoryVisibility) Valid() bool {
 	case Private:
 		return true
 	case Public:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedAction.
+const (
+	RepositoryNeedActionAddMachine     RepositoryNeedAction = "add_machine"
+	RepositoryNeedActionAddRunner      RepositoryNeedAction = "add_runner"
+	RepositoryNeedActionChangeWorkflow RepositoryNeedAction = "change_workflow"
+	RepositoryNeedActionFixRunner      RepositoryNeedAction = "fix_runner"
+	RepositoryNeedActionFixVariables   RepositoryNeedAction = "fix_variables"
+	RepositoryNeedActionHostedFallback RepositoryNeedAction = "hosted_fallback"
+	RepositoryNeedActionNone           RepositoryNeedAction = "none"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedAction enum.
+func (e RepositoryNeedAction) Valid() bool {
+	switch e {
+	case RepositoryNeedActionAddMachine:
+		return true
+	case RepositoryNeedActionAddRunner:
+		return true
+	case RepositoryNeedActionChangeWorkflow:
+		return true
+	case RepositoryNeedActionFixRunner:
+		return true
+	case RepositoryNeedActionFixVariables:
+		return true
+	case RepositoryNeedActionHostedFallback:
+		return true
+	case RepositoryNeedActionNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedArch.
+const (
+	RepositoryNeedArchArm64 RepositoryNeedArch = "arm64"
+	RepositoryNeedArchX64   RepositoryNeedArch = "x64"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedArch enum.
+func (e RepositoryNeedArch) Valid() bool {
+	switch e {
+	case RepositoryNeedArchArm64:
+		return true
+	case RepositoryNeedArchX64:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedOs.
+const (
+	RepositoryNeedOsLinux   RepositoryNeedOs = "linux"
+	RepositoryNeedOsMacos   RepositoryNeedOs = "macos"
+	RepositoryNeedOsWindows RepositoryNeedOs = "windows"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedOs enum.
+func (e RepositoryNeedOs) Valid() bool {
+	switch e {
+	case RepositoryNeedOsLinux:
+		return true
+	case RepositoryNeedOsMacos:
+		return true
+	case RepositoryNeedOsWindows:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedSize.
+const (
+	RepositoryNeedSizeLarge  RepositoryNeedSize = "large"
+	RepositoryNeedSizeMedium RepositoryNeedSize = "medium"
+	RepositoryNeedSizeSmall  RepositoryNeedSize = "small"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedSize enum.
+func (e RepositoryNeedSize) Valid() bool {
+	switch e {
+	case RepositoryNeedSizeLarge:
+		return true
+	case RepositoryNeedSizeMedium:
+		return true
+	case RepositoryNeedSizeSmall:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedStatus.
+const (
+	RepositoryNeedStatusNeedsFix    RepositoryNeedStatus = "needs_fix"
+	RepositoryNeedStatusNeedsRunner RepositoryNeedStatus = "needs_runner"
+	RepositoryNeedStatusNotServed   RepositoryNeedStatus = "not_served"
+	RepositoryNeedStatusReady       RepositoryNeedStatus = "ready"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedStatus enum.
+func (e RepositoryNeedStatus) Valid() bool {
+	switch e {
+	case RepositoryNeedStatusNeedsFix:
+		return true
+	case RepositoryNeedStatusNeedsRunner:
+		return true
+	case RepositoryNeedStatusNotServed:
+		return true
+	case RepositoryNeedStatusReady:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedRunnerKind.
+const (
+	RepositoryNeedRunnerKindEphemeral  RepositoryNeedRunnerKind = "ephemeral"
+	RepositoryNeedRunnerKindPersistent RepositoryNeedRunnerKind = "persistent"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedRunnerKind enum.
+func (e RepositoryNeedRunnerKind) Valid() bool {
+	switch e {
+	case RepositoryNeedRunnerKindEphemeral:
+		return true
+	case RepositoryNeedRunnerKindPersistent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedRunnerOs.
+const (
+	RepositoryNeedRunnerOsLinux   RepositoryNeedRunnerOs = "linux"
+	RepositoryNeedRunnerOsMacos   RepositoryNeedRunnerOs = "macos"
+	RepositoryNeedRunnerOsWindows RepositoryNeedRunnerOs = "windows"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedRunnerOs enum.
+func (e RepositoryNeedRunnerOs) Valid() bool {
+	switch e {
+	case RepositoryNeedRunnerOsLinux:
+		return true
+	case RepositoryNeedRunnerOsMacos:
+		return true
+	case RepositoryNeedRunnerOsWindows:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedsStatus.
+const (
+	RepositoryNeedsStatusNeedsFix    RepositoryNeedsStatus = "needs_fix"
+	RepositoryNeedsStatusNeedsRunner RepositoryNeedsStatus = "needs_runner"
+	RepositoryNeedsStatusNotScanned  RepositoryNeedsStatus = "not_scanned"
+	RepositoryNeedsStatusNotServed   RepositoryNeedsStatus = "not_served"
+	RepositoryNeedsStatusReady       RepositoryNeedsStatus = "ready"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedsStatus enum.
+func (e RepositoryNeedsStatus) Valid() bool {
+	switch e {
+	case RepositoryNeedsStatusNeedsFix:
+		return true
+	case RepositoryNeedsStatusNeedsRunner:
+		return true
+	case RepositoryNeedsStatusNotScanned:
+		return true
+	case RepositoryNeedsStatusNotServed:
+		return true
+	case RepositoryNeedsStatusReady:
 		return true
 	default:
 		return false
@@ -4880,6 +5063,24 @@ func (e UptimeWindowWindow) Valid() bool {
 	}
 }
 
+// Defines values for UseExistingAppRequestAccountType.
+const (
+	UseExistingAppRequestAccountTypeOrganization UseExistingAppRequestAccountType = "organization"
+	UseExistingAppRequestAccountTypeUser         UseExistingAppRequestAccountType = "user"
+)
+
+// Valid indicates whether the value is a known member of the UseExistingAppRequestAccountType enum.
+func (e UseExistingAppRequestAccountType) Valid() bool {
+	switch e {
+	case UseExistingAppRequestAccountTypeOrganization:
+		return true
+	case UseExistingAppRequestAccountTypeUser:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for VariableStatus.
 const (
 	VariableStatusMissing    VariableStatus = "missing"
@@ -5590,6 +5791,24 @@ type AppManifestForm struct {
 	Manifest map[string]interface{} `json:"manifest"`
 	PostUrl  string                 `json:"post_url"`
 	State    string                 `json:"state"`
+}
+
+// AppNameCheck defines model for AppNameCheck.
+type AppNameCheck struct {
+	AppName string `json:"app_name"`
+
+	// Checked False when GitHub did not answer; the name is used as written.
+	Checked bool   `json:"checked"`
+	Slug    string `json:"slug"`
+
+	// Suggestion The next free name when the name is taken.
+	Suggestion *string `json:"suggestion,omitempty"`
+	Taken      bool    `json:"taken"`
+}
+
+// AppNameCheckRequest defines model for AppNameCheckRequest.
+type AppNameCheckRequest struct {
+	AppName string `json:"app_name"`
 }
 
 // AppWebhook The webhook of the GitHub App as the console shows it (github-integration R5.51).
@@ -9697,13 +9916,16 @@ type Repository struct {
 	DefaultBranch *string `json:"default_branch,omitempty"`
 
 	// EphemeralCapacity False when the repository's jobs go to ephemeral runners only and the pool has no machine that can make an ephemeral runner, so its jobs would wait (github-integration R5.60). Absent while the pool is off for the repository.
-	EphemeralCapacity *bool            `json:"ephemeral_capacity,omitempty"`
-	FullName          string           `json:"full_name"`
-	Id                int64            `json:"id"`
-	InstallationId    int64            `json:"installation_id"`
-	Name              string           `json:"name"`
-	Owner             string           `json:"owner"`
-	Policy            RepositoryPolicy `json:"policy"`
+	EphemeralCapacity *bool  `json:"ephemeral_capacity,omitempty"`
+	FullName          string `json:"full_name"`
+	Id                int64  `json:"id"`
+	InstallationId    int64  `json:"installation_id"`
+	Name              string `json:"name"`
+
+	// NeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
+	NeedsStatus *RepositoryNeedsStatus `json:"needs_status,omitempty"`
+	Owner       string                 `json:"owner"`
+	Policy      RepositoryPolicy       `json:"policy"`
 
 	// PoolOffReason Why the pool is off when the controller turned it off (github-integration R5.22). Absent otherwise.
 	PoolOffReason *RepositoryPoolOffReason `json:"pool_off_reason,omitempty"`
@@ -9748,6 +9970,106 @@ type RepositoryImageProfileUpdate struct {
 	// ProfileId A profile id, or empty to remove the choice.
 	ProfileId string `json:"profile_id"`
 }
+
+// RepositoryNeed defines model for RepositoryNeed.
+type RepositoryNeed struct {
+	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes.
+	Action RepositoryNeedAction `json:"action"`
+
+	// AddRunner The runner to add for a need, to prefill the Add runners wizard.
+	AddRunner *RepositoryNeedRunner `json:"add_runner,omitempty"`
+	Arch      *RepositoryNeedArch   `json:"arch,omitempty"`
+
+	// Container A job uses container, services or docker commands, so it needs a container backend.
+	Container bool `json:"container"`
+
+	// Hosted The labels are GitHub-hosted ones, such as ubuntu-latest.
+	Hosted bool `json:"hosted"`
+
+	// Id Stable key of the need within the repository.
+	Id   string              `json:"id"`
+	Jobs []RepositoryNeedJob `json:"jobs"`
+
+	// Labels The labels the jobs ask for, resolved against the repository's variables.
+	Labels []string `json:"labels"`
+
+	// Os Absent when the workflow does not say.
+	Os *RepositoryNeedOs `json:"os,omitempty"`
+
+	// Problem One plain sentence on what keeps the jobs from a runner; absent when ready.
+	Problem *string `json:"problem,omitempty"`
+
+	// ServedBy Names of the runners that can take these jobs now; empty means nobody.
+	ServedBy []string             `json:"served_by"`
+	Size     *RepositoryNeedSize  `json:"size,omitempty"`
+	Status   RepositoryNeedStatus `json:"status"`
+
+	// Unresolved A runs-on expression the scan could not resolve; the need is then only what it could tell.
+	Unresolved *string `json:"unresolved,omitempty"`
+
+	// Variable The CRSP_RUNS_ON_* variable the jobs read, when they read one.
+	Variable *string `json:"variable,omitempty"`
+}
+
+// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes.
+type RepositoryNeedAction string
+
+// RepositoryNeedArch defines model for RepositoryNeed.Arch.
+type RepositoryNeedArch string
+
+// RepositoryNeedOs Absent when the workflow does not say.
+type RepositoryNeedOs string
+
+// RepositoryNeedSize defines model for RepositoryNeed.Size.
+type RepositoryNeedSize string
+
+// RepositoryNeedStatus defines model for RepositoryNeed.Status.
+type RepositoryNeedStatus string
+
+// RepositoryNeedJob defines model for RepositoryNeedJob.
+type RepositoryNeedJob struct {
+	Job string `json:"job"`
+
+	// Line The line of runs-on, 1-based.
+	Line int `json:"line"`
+
+	// Workflow The workflow file path, such as .github/workflows/ci.yml.
+	Workflow string `json:"workflow"`
+}
+
+// RepositoryNeedRunner The runner to add for a need, to prefill the Add runners wizard.
+type RepositoryNeedRunner struct {
+	Count  int                       `json:"count"`
+	Kind   *RepositoryNeedRunnerKind `json:"kind,omitempty"`
+	Labels []string                  `json:"labels"`
+
+	// MachineId A machine the runner fits on; absent when no machine can take it.
+	MachineId   *string                `json:"machine_id,omitempty"`
+	MachineName *string                `json:"machine_name,omitempty"`
+	Os          RepositoryNeedRunnerOs `json:"os"`
+}
+
+// RepositoryNeedRunnerKind defines model for RepositoryNeedRunner.Kind.
+type RepositoryNeedRunnerKind string
+
+// RepositoryNeedRunnerOs defines model for RepositoryNeedRunner.Os.
+type RepositoryNeedRunnerOs string
+
+// RepositoryNeeds defines model for RepositoryNeeds.
+type RepositoryNeeds struct {
+	// Error Why the last scan could not read the workflow files, in plain words with the fix; absent when it could.
+	Error        *string          `json:"error,omitempty"`
+	FullName     string           `json:"full_name"`
+	Items        []RepositoryNeed `json:"items"`
+	RepositoryId int64            `json:"repository_id"`
+	ScannedAt    *time.Time       `json:"scanned_at,omitempty"`
+
+	// Status github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
+	Status RepositoryNeedsStatus `json:"status"`
+}
+
+// RepositoryNeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
+type RepositoryNeedsStatus string
 
 // RepositoryPage defines model for RepositoryPage.
 type RepositoryPage struct {
@@ -10533,6 +10855,9 @@ type SetupState struct {
 	HasApp   bool       `json:"has_app"`
 	HasOwner bool       `json:"has_owner"`
 
+	// LocalSetup True when this request may open the first-run wizard without a setup link (POST /api/v1/setup/local): no GitHub App, no owner, and a direct request from the controller's own PC (CRSP496).
+	LocalSetup *bool `json:"local_setup,omitempty"`
+
 	// SetupLinkRedeemed True when this browser holds a valid setup cookie.
 	SetupLinkRedeemed bool `json:"setup_link_redeemed"`
 	Steps             *struct {
@@ -10791,6 +11116,18 @@ type TestInsightList struct {
 
 // Theme defines model for Theme.
 type Theme string
+
+// ThisPc The controller's own PC in the pool (CRSP496).
+type ThisPc struct {
+	// Adding Add this PC was pressed; the built-in agent joins within a minute.
+	Adding    bool    `json:"adding"`
+	CanAdd    bool    `json:"can_add"`
+	InPool    bool    `json:"in_pool"`
+	MachineId *string `json:"machine_id,omitempty"`
+
+	// Reason Why Add this PC is not offered.
+	Reason *string `json:"reason,omitempty"`
+}
 
 // Ticket defines model for Ticket.
 type Ticket struct {
@@ -11307,6 +11644,34 @@ type UptimeWindow struct {
 
 // UptimeWindowWindow defines model for UptimeWindow.Window.
 type UptimeWindowWindow string
+
+// UseExistingAppRequest defines model for UseExistingAppRequest.
+type UseExistingAppRequest struct {
+	AccountType UseExistingAppRequestAccountType `json:"account_type"`
+	AppId       int64                            `json:"app_id"`
+	Client      struct {
+		// Secret The App's client secret. Stored in the OS secret store only.
+		Secret *string `json:"secret,omitempty"`
+	} `json:"client"`
+
+	// ConsoleUrls Console addresses; GitHub must know `/auth/github/callback` of each.
+	ConsoleUrls []string `json:"console_urls"`
+
+	// Organization The organization login when account_type is organization.
+	Organization *string `json:"organization,omitempty"`
+
+	// Pem The App's private key in PEM form. Stored in the OS secret store only.
+	Pem *string `json:"pem,omitempty"`
+
+	// Webhook Left out for an App without a webhook.
+	Webhook *struct {
+		// Secret The App's webhook secret. Stored in the OS secret store only.
+		Secret *string `json:"secret,omitempty"`
+	} `json:"webhook,omitempty"`
+}
+
+// UseExistingAppRequestAccountType defines model for UseExistingAppRequest.AccountType.
+type UseExistingAppRequestAccountType string
 
 // User defines model for User.
 type User struct {
@@ -12081,6 +12446,12 @@ type RestartServiceParams struct {
 	Confirmed *Confirmed `form:"confirmed,omitempty" json:"confirmed,omitempty"`
 }
 
+// RestoreLocalSetupBackupParams defines parameters for RestoreLocalSetupBackup.
+type RestoreLocalSetupBackupParams struct {
+	// Confirm The yes to a question card that named what goes (UX-62).
+	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
+}
+
 // GetTimelineParams defines parameters for GetTimeline.
 type GetTimelineParams struct {
 	// MachineId Only the slots and jobs of this machine.
@@ -12330,6 +12701,12 @@ type CheckSignInAddressJSONRequestBody = ListenAddressChoice
 
 // StartAppManifestJSONRequestBody defines body for StartAppManifest for application/json ContentType.
 type StartAppManifestJSONRequestBody = StartAppManifestRequest
+
+// UseExistingAppJSONRequestBody defines body for UseExistingApp for application/json ContentType.
+type UseExistingAppJSONRequestBody = UseExistingAppRequest
+
+// CheckAppNameJSONRequestBody defines body for CheckAppName for application/json ContentType.
+type CheckAppNameJSONRequestBody = AppNameCheckRequest
 
 // RedeemSetupLinkJSONRequestBody defines body for RedeemSetupLink for application/json ContentType.
 type RedeemSetupLinkJSONRequestBody = RedeemSetupLinkRequest
@@ -14211,6 +14588,20 @@ type ClientInterface interface {
 	// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
 	SetRepositoryImageProfile(ctx context.Context, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetRepositoryNeeds What a repository's workflows need, and who in the pool serves each need
+	//
+	// github-integration R5.118, R5.119. The last scan of the repository's workflow files, matched now against the machines, the runners and the repository's variables. A repository never scanned answers status not_scanned and no items. Reading this never calls GitHub.
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/needs (the `GetRepositoryNeeds` operationId).
+	GetRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ScanRepositoryNeeds Scan the repository's workflow files again
+	//
+	// github-integration R5.118. Reads the workflow files and the variables through the GitHub App (an unchanged file costs no download), stores the needs and answers them matched. Installs nothing and runs no repository code.
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
+	ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// UpdateRepositoryPolicyWithBody Change a repository's policy
 	//
 	// github-integration R5.25 to R5.27, scheduling R5.4, R5.8 to R5.10. Turning fork jobs on needs `confirm_fork_risk`.
@@ -14800,6 +15191,63 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/setup/github-app (the `StartAppManifest` operationId).
 	StartAppManifest(ctx context.Context, body StartAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// UseExistingAppWithBody Use a GitHub App made earlier
+	//
+	// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+	UseExistingAppWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UseExistingApp Use a GitHub App made earlier
+	//
+	// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+	UseExistingApp(ctx context.Context, body UseExistingAppJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CheckAppNameWithBody Check whether a GitHub App name is free
+	//
+	// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+	CheckAppNameWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CheckAppName Check whether a GitHub App name is free
+	//
+	// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+	CheckAppName(ctx context.Context, body CheckAppNameJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// OpenLocalSetup Open the first-run wizard on the controller's own PC without a setup link
+	//
+	// CRSP496 first-run recovery. Works only while the controller has no GitHub App and no owner, for a browser on the controller's own PC: the connection comes from 127.0.0.1 or ::1, the address used is a loopback address, and the request carries no forwarding header. The answer sets the same HttpOnly setup cookie a setup link gives. Any other request answers 403 and still needs a setup link.
+	//
+	// Corresponds with POST /api/v1/setup/local (the `OpenLocalSetup` operationId).
+	OpenLocalSetup(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListLocalSetupBackups The good backups this controller can restore from during first run
+	//
+	// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. Lists good backups only, newest first.
+	//
+	// Corresponds with GET /api/v1/setup/local/backups (the `ListLocalSetupBackups` operationId).
+	ListLocalSetupBackups(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RestoreLocalSetupBackup Restore a backup during first run
+	//
+	// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. The same restore as restoreBackup (operations R5.25 and R5.26): without `confirm=true` it answers 409 needs_confirmation naming what it replaces; it backs up the current state first and the controller restarts.
+	//
+	// Corresponds with POST /api/v1/setup/local/backups/{backupId}/restore (the `RestoreLocalSetupBackup` operationId).
+	RestoreLocalSetupBackup(ctx context.Context, backupId BackupId, params *RestoreLocalSetupBackupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RedeemSetupLinkWithBody Trade a one-time setup code for a setup cookie
 	//
 	// github-integration R5.1, web-console R5.14. The code works once and expires. The answer sets an HttpOnly setup cookie.
@@ -14824,6 +15272,20 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/size-labels (the `ListSizeLabels` operationId).
 	ListSizeLabels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetThisPc Whether the controller's own PC is in the pool
+	//
+	// CRSP496. Says whether the PC the controller runs on is a machine of the pool, and whether Add this PC can put it there.
+	//
+	// Corresponds with GET /api/v1/this-pc (the `GetThisPc` operationId).
+	GetThisPc(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddThisPc Put the controller's own PC in the pool
+	//
+	// CRSP496. The controller's built-in agent joins on its next try, with no join code and no installer. 409 when this PC is in the pool already or cannot be added.
+	//
+	// Corresponds with POST /api/v1/this-pc (the `AddThisPc` operationId).
+	AddThisPc(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTimeline Jobs on machine runner slots over time, past, running and forecast
 	//
@@ -19167,6 +19629,40 @@ func (c *Client) SetRepositoryImageProfile(ctx context.Context, repositoryId Rep
 	return c.Client.Do(req)
 }
 
+// GetRepositoryNeeds What a repository's workflows need, and who in the pool serves each need
+//
+// github-integration R5.118, R5.119. The last scan of the repository's workflow files, matched now against the machines, the runners and the repository's variables. A repository never scanned answers status not_scanned and no items. Reading this never calls GitHub.
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/needs (the `GetRepositoryNeeds` operationId).
+func (c *Client) GetRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRepositoryNeedsRequest(c.Server, repositoryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ScanRepositoryNeeds Scan the repository's workflow files again
+//
+// github-integration R5.118. Reads the workflow files and the variables through the GitHub App (an unchanged file costs no download), stores the needs and answers them matched. Installs nothing and runs no repository code.
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
+func (c *Client) ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewScanRepositoryNeedsRequest(c.Server, repositoryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // UpdateRepositoryPolicyWithBody Change a repository's policy
 //
 // github-integration R5.25 to R5.27, scheduling R5.4, R5.8 to R5.10. Turning fork jobs on needs `confirm_fork_risk`.
@@ -20506,6 +21002,133 @@ func (c *Client) StartAppManifest(ctx context.Context, body StartAppManifestJSON
 	return c.Client.Do(req)
 }
 
+// UseExistingAppWithBody Use a GitHub App made earlier
+//
+// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+func (c *Client) UseExistingAppWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUseExistingAppRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UseExistingApp Use a GitHub App made earlier
+//
+// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+func (c *Client) UseExistingApp(ctx context.Context, body UseExistingAppJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUseExistingAppRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CheckAppNameWithBody Check whether a GitHub App name is free
+//
+// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+func (c *Client) CheckAppNameWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCheckAppNameRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CheckAppName Check whether a GitHub App name is free
+//
+// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+func (c *Client) CheckAppName(ctx context.Context, body CheckAppNameJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCheckAppNameRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// OpenLocalSetup Open the first-run wizard on the controller's own PC without a setup link
+//
+// CRSP496 first-run recovery. Works only while the controller has no GitHub App and no owner, for a browser on the controller's own PC: the connection comes from 127.0.0.1 or ::1, the address used is a loopback address, and the request carries no forwarding header. The answer sets the same HttpOnly setup cookie a setup link gives. Any other request answers 403 and still needs a setup link.
+//
+// Corresponds with POST /api/v1/setup/local (the `OpenLocalSetup` operationId).
+func (c *Client) OpenLocalSetup(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewOpenLocalSetupRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListLocalSetupBackups The good backups this controller can restore from during first run
+//
+// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. Lists good backups only, newest first.
+//
+// Corresponds with GET /api/v1/setup/local/backups (the `ListLocalSetupBackups` operationId).
+func (c *Client) ListLocalSetupBackups(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListLocalSetupBackupsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RestoreLocalSetupBackup Restore a backup during first run
+//
+// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. The same restore as restoreBackup (operations R5.25 and R5.26): without `confirm=true` it answers 409 needs_confirmation naming what it replaces; it backs up the current state first and the controller restarts.
+//
+// Corresponds with POST /api/v1/setup/local/backups/{backupId}/restore (the `RestoreLocalSetupBackup` operationId).
+func (c *Client) RestoreLocalSetupBackup(ctx context.Context, backupId BackupId, params *RestoreLocalSetupBackupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRestoreLocalSetupBackupRequest(c.Server, backupId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // RedeemSetupLinkWithBody Trade a one-time setup code for a setup cookie
 //
 // github-integration R5.1, web-console R5.14. The code works once and expires. The answer sets an HttpOnly setup cookie.
@@ -20551,6 +21174,40 @@ func (c *Client) RedeemSetupLink(ctx context.Context, body RedeemSetupLinkJSONRe
 // Corresponds with GET /api/v1/size-labels (the `ListSizeLabels` operationId).
 func (c *Client) ListSizeLabels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListSizeLabelsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetThisPc Whether the controller's own PC is in the pool
+//
+// CRSP496. Says whether the PC the controller runs on is a machine of the pool, and whether Add this PC can put it there.
+//
+// Corresponds with GET /api/v1/this-pc (the `GetThisPc` operationId).
+func (c *Client) GetThisPc(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetThisPcRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddThisPc Put the controller's own PC in the pool
+//
+// CRSP496. The controller's built-in agent joins on its next try, with no join code and no installer. 409 when this PC is in the pool already or cannot be added.
+//
+// Corresponds with POST /api/v1/this-pc (the `AddThisPc` operationId).
+func (c *Client) AddThisPc(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddThisPcRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -29681,6 +30338,74 @@ func NewSetRepositoryImageProfileRequestWithBody(server string, repositoryId Rep
 	return req, nil
 }
 
+// NewGetRepositoryNeedsRequest constructs an http.Request for the GetRepositoryNeeds method
+func NewGetRepositoryNeedsRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/needs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewScanRepositoryNeedsRequest constructs an http.Request for the ScanRepositoryNeeds method
+func NewScanRepositoryNeedsRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/needs/scan", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewUpdateRepositoryPolicyRequest calls the generic UpdateRepositoryPolicy builder with application/json body
 func NewUpdateRepositoryPolicyRequest(server string, repositoryId RepositoryId, body UpdateRepositoryPolicyJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -32151,6 +32876,201 @@ func NewStartAppManifestRequestWithBody(server string, contentType string, body 
 	return req, nil
 }
 
+// NewUseExistingAppRequest calls the generic UseExistingApp builder with application/json body
+func NewUseExistingAppRequest(server string, body UseExistingAppJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUseExistingAppRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewUseExistingAppRequestWithBody constructs an http.Request for the UseExistingApp method, with any body, and a specified content type
+func NewUseExistingAppRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/github-app/existing")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCheckAppNameRequest calls the generic CheckAppName builder with application/json body
+func NewCheckAppNameRequest(server string, body CheckAppNameJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCheckAppNameRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCheckAppNameRequestWithBody constructs an http.Request for the CheckAppName method, with any body, and a specified content type
+func NewCheckAppNameRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/github-app/name-check")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewOpenLocalSetupRequest constructs an http.Request for the OpenLocalSetup method
+func NewOpenLocalSetupRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/local")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListLocalSetupBackupsRequest constructs an http.Request for the ListLocalSetupBackups method
+func NewListLocalSetupBackupsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/local/backups")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRestoreLocalSetupBackupRequest constructs an http.Request for the RestoreLocalSetupBackup method
+func NewRestoreLocalSetupBackupRequest(server string, backupId BackupId, params *RestoreLocalSetupBackupParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "backupId", backupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/setup/local/backups/%s/restore", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Confirm != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "confirm", *params.Confirm, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRedeemSetupLinkRequest calls the generic RedeemSetupLink builder with application/json body
 func NewRedeemSetupLinkRequest(server string, body RedeemSetupLinkJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -32211,6 +33131,60 @@ func NewListSizeLabelsRequest(server string) (*http.Request, error) {
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetThisPcRequest constructs an http.Request for the GetThisPc method
+func NewGetThisPcRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/this-pc")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAddThisPcRequest constructs an http.Request for the AddThisPc method
+func NewAddThisPcRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/this-pc")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -35337,6 +36311,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /api/v1/repositories/{repositoryId}/image-profile (the `SetRepositoryImageProfile` operationId).
 	SetRepositoryImageProfileWithResponse(ctx context.Context, repositoryId RepositoryId, body SetRepositoryImageProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*SetRepositoryImageProfileResponse, error)
 
+	// GetRepositoryNeedsWithResponse What a repository's workflows need, and who in the pool serves each need
+	//
+	// github-integration R5.118, R5.119. The last scan of the repository's workflow files, matched now against the machines, the runners and the repository's variables. A repository never scanned answers status not_scanned and no items. Reading this never calls GitHub.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/needs (the `GetRepositoryNeeds` operationId).
+	GetRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryNeedsResponse, error)
+
+	// ScanRepositoryNeedsWithResponse Scan the repository's workflow files again
+	//
+	// github-integration R5.118. Reads the workflow files and the variables through the GitHub App (an unchanged file costs no download), stores the needs and answers them matched. Installs nothing and runs no repository code.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
+	ScanRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ScanRepositoryNeedsResponse, error)
+
 	// UpdateRepositoryPolicyWithBodyWithResponse Change a repository's policy
 	//
 	// github-integration R5.25 to R5.27, scheduling R5.4, R5.8 to R5.10. Turning fork jobs on needs `confirm_fork_risk`.
@@ -36000,6 +36992,69 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/setup/github-app (the `StartAppManifest` operationId).
 	StartAppManifestWithResponse(ctx context.Context, body StartAppManifestJSONRequestBody, reqEditors ...RequestEditorFn) (*StartAppManifestResponse, error)
 
+	// UseExistingAppWithBodyWithResponse Use a GitHub App made earlier
+	//
+	// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+	UseExistingAppWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UseExistingAppResponse, error)
+
+	// UseExistingAppWithResponse Use a GitHub App made earlier
+	//
+	// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+	UseExistingAppWithResponse(ctx context.Context, body UseExistingAppJSONRequestBody, reqEditors ...RequestEditorFn) (*UseExistingAppResponse, error)
+
+	// CheckAppNameWithBodyWithResponse Check whether a GitHub App name is free
+	//
+	// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+	CheckAppNameWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CheckAppNameResponse, error)
+
+	// CheckAppNameWithResponse Check whether a GitHub App name is free
+	//
+	// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+	CheckAppNameWithResponse(ctx context.Context, body CheckAppNameJSONRequestBody, reqEditors ...RequestEditorFn) (*CheckAppNameResponse, error)
+
+	// OpenLocalSetupWithResponse Open the first-run wizard on the controller's own PC without a setup link
+	//
+	// CRSP496 first-run recovery. Works only while the controller has no GitHub App and no owner, for a browser on the controller's own PC: the connection comes from 127.0.0.1 or ::1, the address used is a loopback address, and the request carries no forwarding header. The answer sets the same HttpOnly setup cookie a setup link gives. Any other request answers 403 and still needs a setup link.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/local (the `OpenLocalSetup` operationId).
+	OpenLocalSetupWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*OpenLocalSetupResponse, error)
+
+	// ListLocalSetupBackupsWithResponse The good backups this controller can restore from during first run
+	//
+	// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. Lists good backups only, newest first.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/setup/local/backups (the `ListLocalSetupBackups` operationId).
+	ListLocalSetupBackupsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListLocalSetupBackupsResponse, error)
+
+	// RestoreLocalSetupBackupWithResponse Restore a backup during first run
+	//
+	// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. The same restore as restoreBackup (operations R5.25 and R5.26): without `confirm=true` it answers 409 needs_confirmation naming what it replaces; it backs up the current state first and the controller restarts.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/setup/local/backups/{backupId}/restore (the `RestoreLocalSetupBackup` operationId).
+	RestoreLocalSetupBackupWithResponse(ctx context.Context, backupId BackupId, params *RestoreLocalSetupBackupParams, reqEditors ...RequestEditorFn) (*RestoreLocalSetupBackupResponse, error)
+
 	// RedeemSetupLinkWithBodyWithResponse Trade a one-time setup code for a setup cookie
 	//
 	// github-integration R5.1, web-console R5.14. The code works once and expires. The answer sets an HttpOnly setup cookie.
@@ -36026,6 +37081,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/size-labels (the `ListSizeLabels` operationId).
 	ListSizeLabelsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListSizeLabelsResponse, error)
+
+	// GetThisPcWithResponse Whether the controller's own PC is in the pool
+	//
+	// CRSP496. Says whether the PC the controller runs on is a machine of the pool, and whether Add this PC can put it there.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/this-pc (the `GetThisPc` operationId).
+	GetThisPcWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetThisPcResponse, error)
+
+	// AddThisPcWithResponse Put the controller's own PC in the pool
+	//
+	// CRSP496. The controller's built-in agent joins on its next try, with no join code and no installer. 409 when this PC is in the pool already or cannot be added.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/this-pc (the `AddThisPc` operationId).
+	AddThisPcWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*AddThisPcResponse, error)
 
 	// GetTimelineWithResponse Jobs on machine runner slots over time, past, running and forecast
 	//
@@ -45189,6 +46262,102 @@ func (r SetRepositoryImageProfileResponse) ContentType() string {
 	return ""
 }
 
+type GetRepositoryNeedsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryNeeds
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRepositoryNeedsResponse) GetJSON200() *RepositoryNeeds {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetRepositoryNeedsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRepositoryNeedsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRepositoryNeedsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRepositoryNeedsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRepositoryNeedsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ScanRepositoryNeedsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryNeeds
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ScanRepositoryNeedsResponse) GetJSON200() *RepositoryNeeds {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ScanRepositoryNeedsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ScanRepositoryNeedsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ScanRepositoryNeedsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ScanRepositoryNeedsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ScanRepositoryNeedsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type UpdateRepositoryPolicyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -47877,6 +49046,253 @@ func (r StartAppManifestResponse) ContentType() string {
 	return ""
 }
 
+type UseExistingAppResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GitHubApp
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UseExistingAppResponse) GetJSON200() *GitHubApp {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UseExistingAppResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UseExistingAppResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UseExistingAppResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UseExistingAppResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UseExistingAppResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CheckAppNameResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AppNameCheck
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CheckAppNameResponse) GetJSON200() *AppNameCheck {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CheckAppNameResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CheckAppNameResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CheckAppNameResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CheckAppNameResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CheckAppNameResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// OpenLocalSetupResponse200Headers the declared response headers of an HTTP 200 response for OpenLocalSetup
+type OpenLocalSetupResponse200Headers struct {
+	SetCookie *string
+}
+
+type OpenLocalSetupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SetupState
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *OpenLocalSetupResponse200Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r OpenLocalSetupResponse) GetJSON200() *SetupState {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r OpenLocalSetupResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r OpenLocalSetupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r OpenLocalSetupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r OpenLocalSetupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r OpenLocalSetupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListLocalSetupBackupsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BackupList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListLocalSetupBackupsResponse) GetJSON200() *BackupList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListLocalSetupBackupsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListLocalSetupBackupsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListLocalSetupBackupsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListLocalSetupBackupsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListLocalSetupBackupsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RestoreLocalSetupBackupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *Backup
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r RestoreLocalSetupBackupResponse) GetJSON202() *Backup {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RestoreLocalSetupBackupResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RestoreLocalSetupBackupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RestoreLocalSetupBackupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RestoreLocalSetupBackupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RestoreLocalSetupBackupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // RedeemSetupLinkResponse200Headers the declared response headers of an HTTP 200 response for RedeemSetupLink
 type RedeemSetupLinkResponse200Headers struct {
 	SetCookie *string
@@ -47974,6 +49390,102 @@ func (r ListSizeLabelsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListSizeLabelsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetThisPcResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ThisPc
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetThisPcResponse) GetJSON200() *ThisPc {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetThisPcResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetThisPcResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetThisPcResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetThisPcResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetThisPcResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AddThisPcResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *ThisPc
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r AddThisPcResponse) GetJSON202() *ThisPc {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r AddThisPcResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r AddThisPcResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AddThisPcResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddThisPcResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddThisPcResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -52573,6 +54085,36 @@ func (c *ClientWithResponses) SetRepositoryImageProfileWithResponse(ctx context.
 	return ParseSetRepositoryImageProfileResponse(rsp)
 }
 
+// GetRepositoryNeedsWithResponse What a repository's workflows need, and who in the pool serves each need
+//
+// github-integration R5.118, R5.119. The last scan of the repository's workflow files, matched now against the machines, the runners and the repository's variables. A repository never scanned answers status not_scanned and no items. Reading this never calls GitHub.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/needs (the `GetRepositoryNeeds` operationId).
+func (c *ClientWithResponses) GetRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryNeedsResponse, error) {
+	rsp, err := c.GetRepositoryNeeds(ctx, repositoryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRepositoryNeedsResponse(rsp)
+}
+
+// ScanRepositoryNeedsWithResponse Scan the repository's workflow files again
+//
+// github-integration R5.118. Reads the workflow files and the variables through the GitHub App (an unchanged file costs no download), stores the needs and answers them matched. Installs nothing and runs no repository code.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
+func (c *ClientWithResponses) ScanRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ScanRepositoryNeedsResponse, error) {
+	rsp, err := c.ScanRepositoryNeeds(ctx, repositoryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseScanRepositoryNeedsResponse(rsp)
+}
+
 // UpdateRepositoryPolicyWithBodyWithResponse Change a repository's policy
 //
 // github-integration R5.25 to R5.27, scheduling R5.4, R5.8 to R5.10. Turning fork jobs on needs `confirm_fork_risk`.
@@ -53686,6 +55228,111 @@ func (c *ClientWithResponses) StartAppManifestWithResponse(ctx context.Context, 
 	return ParseStartAppManifestResponse(rsp)
 }
 
+// UseExistingAppWithBodyWithResponse Use a GitHub App made earlier
+//
+// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+func (c *ClientWithResponses) UseExistingAppWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UseExistingAppResponse, error) {
+	rsp, err := c.UseExistingAppWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUseExistingAppResponse(rsp)
+}
+
+// UseExistingAppWithResponse Use a GitHub App made earlier
+//
+// CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/github-app/existing (the `UseExistingApp` operationId).
+func (c *ClientWithResponses) UseExistingAppWithResponse(ctx context.Context, body UseExistingAppJSONRequestBody, reqEditors ...RequestEditorFn) (*UseExistingAppResponse, error) {
+	rsp, err := c.UseExistingApp(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUseExistingAppResponse(rsp)
+}
+
+// CheckAppNameWithBodyWithResponse Check whether a GitHub App name is free
+//
+// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+func (c *ClientWithResponses) CheckAppNameWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CheckAppNameResponse, error) {
+	rsp, err := c.CheckAppNameWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCheckAppNameResponse(rsp)
+}
+
+// CheckAppNameWithResponse Check whether a GitHub App name is free
+//
+// CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/github-app/name-check (the `CheckAppName` operationId).
+func (c *ClientWithResponses) CheckAppNameWithResponse(ctx context.Context, body CheckAppNameJSONRequestBody, reqEditors ...RequestEditorFn) (*CheckAppNameResponse, error) {
+	rsp, err := c.CheckAppName(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCheckAppNameResponse(rsp)
+}
+
+// OpenLocalSetupWithResponse Open the first-run wizard on the controller's own PC without a setup link
+//
+// CRSP496 first-run recovery. Works only while the controller has no GitHub App and no owner, for a browser on the controller's own PC: the connection comes from 127.0.0.1 or ::1, the address used is a loopback address, and the request carries no forwarding header. The answer sets the same HttpOnly setup cookie a setup link gives. Any other request answers 403 and still needs a setup link.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/local (the `OpenLocalSetup` operationId).
+func (c *ClientWithResponses) OpenLocalSetupWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*OpenLocalSetupResponse, error) {
+	rsp, err := c.OpenLocalSetup(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseOpenLocalSetupResponse(rsp)
+}
+
+// ListLocalSetupBackupsWithResponse The good backups this controller can restore from during first run
+//
+// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. Lists good backups only, newest first.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/setup/local/backups (the `ListLocalSetupBackups` operationId).
+func (c *ClientWithResponses) ListLocalSetupBackupsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListLocalSetupBackupsResponse, error) {
+	rsp, err := c.ListLocalSetupBackups(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListLocalSetupBackupsResponse(rsp)
+}
+
+// RestoreLocalSetupBackupWithResponse Restore a backup during first run
+//
+// CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. The same restore as restoreBackup (operations R5.25 and R5.26): without `confirm=true` it answers 409 needs_confirmation naming what it replaces; it backs up the current state first and the controller restarts.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/setup/local/backups/{backupId}/restore (the `RestoreLocalSetupBackup` operationId).
+func (c *ClientWithResponses) RestoreLocalSetupBackupWithResponse(ctx context.Context, backupId BackupId, params *RestoreLocalSetupBackupParams, reqEditors ...RequestEditorFn) (*RestoreLocalSetupBackupResponse, error) {
+	rsp, err := c.RestoreLocalSetupBackup(ctx, backupId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRestoreLocalSetupBackupResponse(rsp)
+}
+
 // RedeemSetupLinkWithBodyWithResponse Trade a one-time setup code for a setup cookie
 //
 // github-integration R5.1, web-console R5.14. The code works once and expires. The answer sets an HttpOnly setup cookie.
@@ -53729,6 +55376,36 @@ func (c *ClientWithResponses) ListSizeLabelsWithResponse(ctx context.Context, re
 		return nil, err
 	}
 	return ParseListSizeLabelsResponse(rsp)
+}
+
+// GetThisPcWithResponse Whether the controller's own PC is in the pool
+//
+// CRSP496. Says whether the PC the controller runs on is a machine of the pool, and whether Add this PC can put it there.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/this-pc (the `GetThisPc` operationId).
+func (c *ClientWithResponses) GetThisPcWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetThisPcResponse, error) {
+	rsp, err := c.GetThisPc(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetThisPcResponse(rsp)
+}
+
+// AddThisPcWithResponse Put the controller's own PC in the pool
+//
+// CRSP496. The controller's built-in agent joins on its next try, with no join code and no installer. 409 when this PC is in the pool already or cannot be added.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/this-pc (the `AddThisPc` operationId).
+func (c *ClientWithResponses) AddThisPcWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*AddThisPcResponse, error) {
+	rsp, err := c.AddThisPc(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddThisPcResponse(rsp)
 }
 
 // GetTimelineWithResponse Jobs on machine runner slots over time, past, running and forecast
@@ -60386,6 +62063,72 @@ func ParseSetRepositoryImageProfileResponse(rsp *http.Response) (*SetRepositoryI
 	return response, nil
 }
 
+// ParseGetRepositoryNeedsResponse parses an HTTP response from a GetRepositoryNeedsWithResponse call
+func ParseGetRepositoryNeedsResponse(rsp *http.Response) (*GetRepositoryNeedsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRepositoryNeedsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryNeeds
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseScanRepositoryNeedsResponse parses an HTTP response from a ScanRepositoryNeedsWithResponse call
+func ParseScanRepositoryNeedsResponse(rsp *http.Response) (*ScanRepositoryNeedsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ScanRepositoryNeedsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryNeeds
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseUpdateRepositoryPolicyResponse parses an HTTP response from a UpdateRepositoryPolicyWithResponse call
 func ParseUpdateRepositoryPolicyResponse(rsp *http.Response) (*UpdateRepositoryPolicyResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -62234,6 +63977,184 @@ func ParseStartAppManifestResponse(rsp *http.Response) (*StartAppManifestRespons
 	return response, nil
 }
 
+// ParseUseExistingAppResponse parses an HTTP response from a UseExistingAppWithResponse call
+func ParseUseExistingAppResponse(rsp *http.Response) (*UseExistingAppResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UseExistingAppResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GitHubApp
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCheckAppNameResponse parses an HTTP response from a CheckAppNameWithResponse call
+func ParseCheckAppNameResponse(rsp *http.Response) (*CheckAppNameResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CheckAppNameResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AppNameCheck
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseOpenLocalSetupResponse parses an HTTP response from a OpenLocalSetupWithResponse call
+func ParseOpenLocalSetupResponse(rsp *http.Response) (*OpenLocalSetupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &OpenLocalSetupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SetupState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers OpenLocalSetupResponse200Headers
+		if values := rsp.Header.Values("Set-Cookie"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Set-Cookie", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.SetCookie = &value
+		}
+		response.Headers200 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseListLocalSetupBackupsResponse parses an HTTP response from a ListLocalSetupBackupsWithResponse call
+func ParseListLocalSetupBackupsResponse(rsp *http.Response) (*ListLocalSetupBackupsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListLocalSetupBackupsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BackupList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRestoreLocalSetupBackupResponse parses an HTTP response from a RestoreLocalSetupBackupWithResponse call
+func ParseRestoreLocalSetupBackupResponse(rsp *http.Response) (*RestoreLocalSetupBackupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RestoreLocalSetupBackupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest Backup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseRedeemSetupLinkResponse parses an HTTP response from a RedeemSetupLinkWithResponse call
 func ParseRedeemSetupLinkResponse(rsp *http.Response) (*RedeemSetupLinkResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -62300,6 +64221,72 @@ func ParseListSizeLabelsResponse(rsp *http.Response) (*ListSizeLabelsResponse, e
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetThisPcResponse parses an HTTP response from a GetThisPcWithResponse call
+func ParseGetThisPcResponse(rsp *http.Response) (*GetThisPcResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetThisPcResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ThisPc
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAddThisPcResponse parses an HTTP response from a AddThisPcWithResponse call
+func ParseAddThisPcResponse(rsp *http.Response) (*AddThisPcResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddThisPcResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest ThisPc
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error
