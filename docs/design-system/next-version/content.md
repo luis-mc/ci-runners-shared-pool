@@ -2453,6 +2453,7 @@ The words of the parts built in components.md 2, 41, 100 and 102. A page may pas
 | Rail menu, phone button | Menu: {area}; Close the menu |
 | Status line, name of the landmark | Status |
 | Key hints, name of the list | Keys |
+| Breadcrumb trail of a layout (Bulletin), name of the landmark | You are here |
 ## Command palette words (CRSP474)
 
 The fixed words of the command palette (component 38). The name of the box and every result come in through props.

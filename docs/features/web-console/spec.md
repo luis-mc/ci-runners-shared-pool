@@ -15,7 +15,7 @@ design_system:
   - v1 components 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 24 26 27 28 29 31 33 34 36 37
   - v1 content action vocabulary, wizard step names, wizard state words, message wording, empty failed and waiting states, dates times and numbers
   - v1 tokens themes, breakpoints, motion, focus
-last_verified: 2026-11-30
+last_verified: 2026-12-01
 artifact:
 generator: luismc-docs 2.6.0
 ---
@@ -325,7 +325,7 @@ States: loading, saving (a passing message), save failed (the problem notice; th
 | Gate Board | `gates` | A rail beside the page and a route strip; machines as racks of slot cells. |
 | Prompt | `prompt` | The console as a shell session: a prompt path, `❯` marks, a block caret. |
 | Tree | `tree` | A thin re-skin in ink green and bone, paper and ink in light. |
-| Bulletin | `bulletin` | A bulletin board with ANSI colour and double-line boxes. |
+| Bulletin | `bulletin` | A bulletin board with ANSI colour and double-line boxes: the ANSI strip, the block-letter banner beside the header, a numbered menu (keys 1 to 7 open the areas), a blue place bar (where you are, then the address), a breadcrumb trail over the page, a striped title, panels and tiles framed in double lines, and a numbered key strip at the page foot. |
 | Phosphor | `phosphor` | A single-colour CRT. |
 | Mission Control | `mission` | A control room: a rail of numbered keys and one status sentence. |
 | Pulse | `pulse` | A rail menu and a breathing live mark. |
