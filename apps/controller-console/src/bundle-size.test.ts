@@ -19,16 +19,24 @@ const budgets = JSON.parse(
 // RELEASE-88 (CRSP464): 273_000, was 270_000. The 16 layouts are chunks of their own; the 6 KB growth over main is shared
 // parts every screen loads (rail menu, text timeline, dots meter, wizard variants, theme swatch, look code). Open decision.
 // RELEASE-89 (CRSP499): 279_000, was 273_000 (measured 278 045). The setup guidance words, the plain plan summary, the needs pane
-// and the wizard progress rows load with every screen. Open decision: lazy-load the setup wizards to win it back.
-const FIRST_JAVASCRIPT_TARGET = 279_000;
+// and the wizard progress rows loaded with every screen.
+// CRSP501: back to 273_000. The setup wizards are one chunk of their own (WizardScreens), fetched when a wizard route renders.
+const FIRST_JAVASCRIPT_TARGET = 273_000;
 const SCREEN_CHUNK_CAP = 40_000;
-const ON_DEMAND = ['AnalyticsScreens', 'InsightsScreens', 'SettingsScreens'];
+// liveLog is the module Settings and the wizards share; the bundler makes it a chunk of its own, off the first page.
+const ON_DEMAND = [
+  'AnalyticsScreens',
+  'InsightsScreens',
+  'SettingsScreens',
+  'WizardScreens',
+  'liveLog',
+];
 // CRSP494: a layout other than Terminal is a chunk of its own, the one its folder's index starts.
 const LAYOUT_CHUNK = /\/packages\/ui\/src\/layouts\/([a-z]+)\/index\.ts$/;
 const LAYOUT_MODULE = /\/packages\/ui\/src\/layouts\/[a-z]+\//;
 const TERMINAL_MODULE = /\/packages\/ui\/src\/layouts\/current\//;
 
-test('the first JavaScript is within the gzip budget; the three screens and each layout but Terminal are chunks of their own', async () => {
+test('the first JavaScript is within the gzip budget; the four on-demand chunks and each layout but Terminal are chunks of their own', async () => {
   // Vitest sets NODE_ENV=test, which makes vite bundle React's development build. Measure what ships.
   const before = process.env.NODE_ENV;
   process.env.NODE_ENV = 'production';
@@ -72,7 +80,7 @@ test('the first JavaScript is within the gzip budget; the three screens and each
   expect(
     firstModules.filter((id) => LAYOUT_MODULE.test(id) && !TERMINAL_MODULE.test(id)),
   ).toEqual([]);
-  // Exactly the three screens load later, one chunk each, plus one chunk per layout other than Terminal (the layout
+  // Exactly the four on-demand chunks load later, one chunk each, plus one chunk per layout other than Terminal (the layout
   // folder's index), and none of them is in the first JavaScript.
   const screens = later.filter((c) => !LAYOUT_CHUNK.test(c.facadeModuleId ?? ''));
   const layouts = later
