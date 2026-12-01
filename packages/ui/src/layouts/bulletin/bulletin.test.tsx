@@ -174,7 +174,7 @@ describe('Bulletin frame (the prototype arrangement, CRSP511)', () => {
       '<span>Pool / Machines / m1</span><code>/pool/machines/m1</code>',
     );
   });
-  it('draws the breadcrumb trail at the top of the page: links up, the page itself as current', () => {
+  it('draws the shared breadcrumb trail at the top of the page: links up, the page itself as current', () => {
     const html = draw();
     const trail = html.indexOf('bulletin-trail');
     expect(trail).toBeGreaterThan(html.indexOf('id="main"'));
@@ -182,6 +182,11 @@ describe('Bulletin frame (the prototype arrangement, CRSP511)', () => {
     expect(html).toContain('href="/pool"');
     expect(html).toContain('href="/pool/machines"');
     expect(html).toContain('<span aria-current="page">m1</span>');
+    expect(html).toContain('class="ds-breadcrumbs" aria-label="You are here"');
+    // A page with its own trail keeps only its own.
+    expect(css).toMatch(
+      /\.ds-main:has\(\.ds-page \.ds-breadcrumbs\) \.bulletin-trail \{\s*display: none;/,
+    );
   });
   it('draws neither bar nor trail without a place', () => {
     const html = draw(false);

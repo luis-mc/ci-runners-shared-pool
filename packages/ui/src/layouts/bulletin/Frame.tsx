@@ -6,10 +6,9 @@
 // the place comes as data (`FrameProps.place`). The decoration is glyphs and colour, hidden from assistive
 // technology. The look is `bulletin.css` under `layout-bulletin`.
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ActionBarSlotContext } from '../../components/ActionBar';
 import { KeyHintsProvider } from '../../components/KeyHints';
-import type { FramePlace, FrameProps } from '../../components/Shell';
+import { Breadcrumbs, type FramePlace, type FrameProps } from '../../components/Shell';
 
 /** The block letters of the product initials (C R S P), five rows high, as the prototype draws them. */
 const FONT: Readonly<Record<string, readonly string[]>> = {
@@ -71,25 +70,18 @@ function PlaceBar({ place }: { place: FramePlace }) {
   );
 }
 
-/** The breadcrumb trail over the page, shown once the page is below its area. */
+/** The breadcrumb trail over the page (the shared `Breadcrumbs`), shown once the page is below its area. A page that
+ * draws its own trail keeps it, and this one is not drawn (`bulletin.css`). */
 function Trail({ place }: { place: FramePlace }) {
   if (place.trail.length < 2) return null;
   return (
-    <nav aria-label="You are here" className="bulletin-trail">
-      <ol>
-        {place.trail.map((s, i) => (
-          <li key={`${s.label}-${i}`}>
-            {s.to ? (
-              <Link className="ds-link" to={s.to}>
-                {s.label}
-              </Link>
-            ) : (
-              <span aria-current="page">{s.label}</span>
-            )}
-          </li>
-        ))}
-      </ol>
-    </nav>
+    <div className="bulletin-trail">
+      <Breadcrumbs
+        trail={place.trail.map((s) =>
+          s.to ? { label: s.label, to: s.to } : { label: s.label },
+        )}
+      />
+    </div>
   );
 }
 
