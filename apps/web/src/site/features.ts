@@ -438,7 +438,7 @@ export const featurePages: DocPage[] = [
               { name: 'Light slots', value: '1' },
               { name: 'Heavy slots', value: '1 (0 means no heavy limit)' },
               { name: 'Slot maximum age', value: '120 minutes' },
-              { name: 'Gate maximum wait', value: '2 minutes, never more' },
+              { name: 'Longest wait for a slot', value: '2 minutes, never more' },
               { name: 'Gate poll', value: 'Every 15 seconds' },
               { name: 'On timeout', value: '`fail` (or `run`)' },
               {
