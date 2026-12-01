@@ -25,6 +25,8 @@ type NeedsReport struct {
 	ScannedAt  time.Time
 	Error      string
 	Results    []needs.Result
+	// ActionsURL is the repository's GitHub Actions page (CRSP502).
+	ActionsURL string
 }
 
 // needsStore is kept beside the Store interface so a Store without it (an
@@ -170,7 +172,8 @@ func (s *Service) Needs(ctx context.Context, repoID int64) (NeedsReport, error) 
 	if err != nil {
 		return NeedsReport{}, err
 	}
-	rep := NeedsReport{Repository: r, ScannedAt: rec.ScannedAt, Error: rec.Error, Results: []needs.Result{}}
+	rep := NeedsReport{Repository: r, ScannedAt: rec.ScannedAt, Error: rec.Error, Results: []needs.Result{},
+		ActionsURL: s.cfg.Addresses.RepoPage(r.FullName + "/actions")}
 	if !ok {
 		rep.Status = needs.NotScanned
 		return rep, nil

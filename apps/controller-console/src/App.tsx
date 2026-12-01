@@ -35,6 +35,8 @@ import { useLook } from './shell/lookPreferences';
 
 // Settings loads on demand as one chunk (web-console R6.14); its flows outside /settings name the same chunk.
 const loadSettings = () => import('./screens/settings/SettingsScreens');
+// The setup wizards load on demand as one chunk (web-console R6.14, CRSP501); a wizard opened by a deep link fetches it on arrival.
+const loadWizards = () => import('./screens/wizards/WizardScreens');
 
 // Screens that are not the first page load on their own, so the first JavaScript stays within its budget (R6.12).
 const NoticesScreen = later(
@@ -74,16 +76,14 @@ const RepositoryDetail = later(
   () => import('./screens/repositories/Repositories').then((m) => m.RepositoryDetail),
   { heading: 'Repository' },
 );
-const AddMachinePage = later(
-  () => import('./screens/machines/AddMachine').then((m) => m.AddMachinePage),
-  { heading: 'Add a machine' },
-);
-const GetReadyPage = later(
-  () => import('./screens/dependencies/GetReady').then((m) => m.GetReadyPage),
-  { heading: 'Get this machine ready' },
-);
-const MachineRestartPage = later(
-  () => import('./screens/machines/MachineRestart').then((m) => m.MachineRestartPage),
+const AddMachinePage = onDemand(() => loadWizards().then((m) => m.AddMachinePage), {
+  heading: 'Add a machine',
+});
+const GetReadyPage = onDemand(() => loadWizards().then((m) => m.GetReadyPage), {
+  heading: 'Get this machine ready',
+});
+const MachineRestartPage = onDemand(
+  () => loadWizards().then((m) => m.MachineRestartPage),
   { heading: 'Restart the service' },
 );
 const TrayLinkPage = later(() => import('./auth/TrayLink').then((m) => m.TrayLinkPage), {
@@ -93,31 +93,25 @@ const ConfigApplyPage = onDemand(() => loadSettings().then((m) => m.ConfigApplyP
   heading: 'Apply a config file',
 });
 // Nested in Setup, whose h1 is the page's: the fallback draws no heading of its own (one h1).
-const ChangePoolPage = later(() =>
-  import('./screens/repositories/ChangePool').then((m) => m.ChangePoolWizard),
-);
-const PoolRenamePage = later(
-  () => import('./screens/setup/PoolName').then((m) => m.PoolRenamePage),
-  { heading: 'Rename the pool' },
-);
-const TurnOnPoolPage = later(
-  () => import('./screens/repositories/TurnOnPool').then((m) => m.TurnOnPoolPage),
-  { heading: 'Turn on the pool' },
-);
-const AddRunnersPage = later(
-  () => import('./screens/runners/AddRunners').then((m) => m.AddRunnersPage),
-  { heading: 'Add runners' },
-);
+const ChangePoolPage = onDemand(() => loadWizards().then((m) => m.ChangePoolWizard), {
+  loading: 'Loading',
+});
+const PoolRenamePage = onDemand(() => loadWizards().then((m) => m.PoolRenamePage), {
+  heading: 'Rename the pool',
+});
+const TurnOnPoolPage = onDemand(() => loadWizards().then((m) => m.TurnOnPoolPage), {
+  heading: 'Turn on the pool',
+});
+const AddRunnersPage = onDemand(() => loadWizards().then((m) => m.AddRunnersPage), {
+  heading: 'Add runners',
+});
 const RunnerPage = later(
   () => import('./screens/runners/RunnerPage').then((m) => m.RunnerPage),
   { heading: 'Runner' },
 );
-const SetupEntry = later(
-  () => import('./screens/setup/Setup').then((m) => m.SetupEntry),
-  {
-    loading: 'Loading the page',
-  },
-);
+const SetupEntry = onDemand(() => loadWizards().then((m) => m.SetupEntry), {
+  loading: 'Loading the page',
+});
 const UpdateCompactPage = onDemand(
   () => loadSettings().then((m) => m.UpdateCompactPage),
   { heading: 'Update', compact: true },

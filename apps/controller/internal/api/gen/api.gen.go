@@ -3415,6 +3415,7 @@ const (
 	RepositoryNeedActionFixVariables   RepositoryNeedAction = "fix_variables"
 	RepositoryNeedActionHostedFallback RepositoryNeedAction = "hosted_fallback"
 	RepositoryNeedActionNone           RepositoryNeedAction = "none"
+	RepositoryNeedActionSetVariable    RepositoryNeedAction = "set_variable"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedAction enum.
@@ -3433,6 +3434,8 @@ func (e RepositoryNeedAction) Valid() bool {
 	case RepositoryNeedActionHostedFallback:
 		return true
 	case RepositoryNeedActionNone:
+		return true
+	case RepositoryNeedActionSetVariable:
 		return true
 	default:
 		return false
@@ -3517,6 +3520,42 @@ func (e RepositoryNeedStatus) Valid() bool {
 	case RepositoryNeedStatusNotServed:
 		return true
 	case RepositoryNeedStatusReady:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedFixResultOutcome.
+const (
+	Fixed           RepositoryNeedFixResultOutcome = "fixed"
+	NeedsPermission RepositoryNeedFixResultOutcome = "needs_permission"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedFixResultOutcome enum.
+func (e RepositoryNeedFixResultOutcome) Valid() bool {
+	switch e {
+	case Fixed:
+		return true
+	case NeedsPermission:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedFixResultPermission.
+const (
+	Actions          RepositoryNeedFixResultPermission = "actions"
+	ActionsVariables RepositoryNeedFixResultPermission = "actions_variables"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedFixResultPermission enum.
+func (e RepositoryNeedFixResultPermission) Valid() bool {
+	switch e {
+	case Actions:
+		return true
+	case ActionsVariables:
 		return true
 	default:
 		return false
@@ -9972,7 +10011,7 @@ type RepositoryImageProfileUpdate struct {
 
 // RepositoryNeed defines model for RepositoryNeed.
 type RepositoryNeed struct {
-	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes.
+	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
 	Action RepositoryNeedAction `json:"action"`
 
 	// AddRunner The runner to add for a need, to prefill the Add runners wizard.
@@ -9981,6 +10020,9 @@ type RepositoryNeed struct {
 
 	// Container A job uses container, services or docker commands, so it needs a container backend.
 	Container bool `json:"container"`
+
+	// Fix CRSP505. The value one press writes: the jobs read `variable`, whose labels no runner has; `value` is the JSON label list of the healthy runners in `runners`.
+	Fix *RepositoryNeedVariableFix `json:"fix,omitempty"`
 
 	// Hosted The labels are GitHub-hosted ones, such as ubuntu-latest.
 	Hosted bool `json:"hosted"`
@@ -10010,7 +10052,7 @@ type RepositoryNeed struct {
 	Variable *string `json:"variable,omitempty"`
 }
 
-// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes.
+// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
 type RepositoryNeedAction string
 
 // RepositoryNeedArch defines model for RepositoryNeed.Arch.
@@ -10024,6 +10066,30 @@ type RepositoryNeedSize string
 
 // RepositoryNeedStatus defines model for RepositoryNeed.Status.
 type RepositoryNeedStatus string
+
+// RepositoryNeedFixResult defines model for RepositoryNeedFixResult.
+type RepositoryNeedFixResult struct {
+	// Left Runs that waited to start and were not restarted.
+	Left  int             `json:"left"`
+	Needs RepositoryNeeds `json:"needs"`
+
+	// Outcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
+	Outcome RepositoryNeedFixResultOutcome `json:"outcome"`
+
+	// Permission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+	Permission *RepositoryNeedFixResultPermission `json:"permission,omitempty"`
+
+	// Restarted Runs that waited to start and were started again.
+	Restarted int    `json:"restarted"`
+	Value     string `json:"value"`
+	Variable  string `json:"variable"`
+}
+
+// RepositoryNeedFixResultOutcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
+type RepositoryNeedFixResultOutcome string
+
+// RepositoryNeedFixResultPermission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+type RepositoryNeedFixResultPermission string
 
 // RepositoryNeedJob defines model for RepositoryNeedJob.
 type RepositoryNeedJob struct {
@@ -10054,8 +10120,18 @@ type RepositoryNeedRunnerKind string
 // RepositoryNeedRunnerOs defines model for RepositoryNeedRunner.Os.
 type RepositoryNeedRunnerOs string
 
+// RepositoryNeedVariableFix CRSP505. The value one press writes: the jobs read `variable`, whose labels no runner has; `value` is the JSON label list of the healthy runners in `runners`.
+type RepositoryNeedVariableFix struct {
+	Runners  []string `json:"runners"`
+	Value    string   `json:"value"`
+	Variable string   `json:"variable"`
+}
+
 // RepositoryNeeds defines model for RepositoryNeeds.
 type RepositoryNeeds struct {
+	// ActionsUrl The repository's GitHub Actions page, built by the controller (CRSP502).
+	ActionsUrl *string `json:"actions_url,omitempty"`
+
 	// Error Why the last scan could not read the workflow files, in plain words with the fix; absent when it could.
 	Error        *string          `json:"error,omitempty"`
 	FullName     string           `json:"full_name"`
@@ -13297,6 +13373,9 @@ type ServerInterface interface {
 	// ScanRepositoryNeeds Scan the repository's workflow files again
 	// (POST /api/v1/repositories/{repositoryId}/needs/scan)
 	ScanRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+	// (POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix)
+	FixRepositoryNeed(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, needId string)
 	// UpdateRepositoryPolicy Change a repository's policy
 	// (PATCH /api/v1/repositories/{repositoryId}/policy)
 	UpdateRepositoryPolicy(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
@@ -19312,6 +19391,41 @@ func (siw *ServerInterfaceWrapper) ScanRepositoryNeeds(w http.ResponseWriter, r 
 	handler.ServeHTTP(w, r)
 }
 
+// FixRepositoryNeed operation middleware
+func (siw *ServerInterfaceWrapper) FixRepositoryNeed(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "needId" -------------
+	var needId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "needId", r.PathValue("needId"), &needId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "needId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FixRepositoryNeed(w, r, repositoryId, needId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // UpdateRepositoryPolicy operation middleware
 func (siw *ServerInterfaceWrapper) UpdateRepositoryPolicy(w http.ResponseWriter, r *http.Request) {
 
@@ -21796,6 +21910,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/runs-on", wrapper.GetRepositoryRunsOn)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs", wrapper.GetRepositoryNeeds)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs/scan", wrapper.ScanRepositoryNeeds)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs/{needId}/fix", wrapper.FixRepositoryNeed)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs-on-pr", wrapper.PreviewRunsOnPullRequests)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runs-on-pr", wrapper.OpenRunsOnPullRequests)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/queue", wrapper.GetQueueSettings)
@@ -29558,6 +29673,46 @@ func (response ScanRepositoryNeedsdefaultJSONResponse) VisitScanRepositoryNeedsR
 	return err
 }
 
+type FixRepositoryNeedRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+	NeedId       string       `json:"needId"`
+}
+
+type FixRepositoryNeedResponseObject interface {
+	VisitFixRepositoryNeedResponse(w http.ResponseWriter) error
+}
+
+type FixRepositoryNeed200JSONResponse RepositoryNeedFixResult
+
+func (response FixRepositoryNeed200JSONResponse) VisitFixRepositoryNeedResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FixRepositoryNeeddefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response FixRepositoryNeeddefaultJSONResponse) VisitFixRepositoryNeedResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateRepositoryPolicyRequestObject struct {
 	RepositoryId RepositoryId `json:"repositoryId"`
 	Body         *UpdateRepositoryPolicyJSONRequestBody
@@ -33578,6 +33733,9 @@ type StrictServerInterface interface {
 	// ScanRepositoryNeeds Scan the repository's workflow files again
 	// (POST /api/v1/repositories/{repositoryId}/needs/scan)
 	ScanRepositoryNeeds(ctx context.Context, request ScanRepositoryNeedsRequestObject) (ScanRepositoryNeedsResponseObject, error)
+	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+	// (POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix)
+	FixRepositoryNeed(ctx context.Context, request FixRepositoryNeedRequestObject) (FixRepositoryNeedResponseObject, error)
 	// UpdateRepositoryPolicy Change a repository's policy
 	// (PATCH /api/v1/repositories/{repositoryId}/policy)
 	UpdateRepositoryPolicy(ctx context.Context, request UpdateRepositoryPolicyRequestObject) (UpdateRepositoryPolicyResponseObject, error)
@@ -38989,6 +39147,33 @@ func (sh *strictHandler) ScanRepositoryNeeds(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ScanRepositoryNeedsResponseObject); ok {
 		if err := validResponse.VisitScanRepositoryNeedsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// FixRepositoryNeed operation middleware
+func (sh *strictHandler) FixRepositoryNeed(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, needId string) {
+	var request FixRepositoryNeedRequestObject
+
+	request.RepositoryId = repositoryId
+	request.NeedId = needId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.FixRepositoryNeed(ctx, request.(FixRepositoryNeedRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "FixRepositoryNeed")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(FixRepositoryNeedResponseObject); ok {
+		if err := validResponse.VisitFixRepositoryNeedResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
