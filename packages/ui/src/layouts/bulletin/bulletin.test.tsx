@@ -6,9 +6,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { defaultThemeAlias, layoutOf, resolveLook } from '../registry';
-import { TERMINAL_LAYOUT } from '../registry';
+import { LAYOUTS, TERMINAL_LAYOUT } from '../registry';
 import { BULLETIN_LAYOUT } from './index';
-import { BulletinFrame } from './Frame';
+import { BANNER, BulletinFrame } from './Frame';
 import { BulletinPreview } from './Preview';
 import {
   BULLETIN_THEME_ID,
@@ -104,31 +104,105 @@ describe('Bulletin CSS', () => {
   });
 });
 
-describe('Bulletin frame', () => {
-  it('renders the slots of the shared window in order', () => {
-    const html = renderToStaticMarkup(
+describe('Bulletin frame (the prototype arrangement, CRSP511)', () => {
+  const place = {
+    trail: [
+      { label: 'Pool', to: '/pool' },
+      { label: 'Machines', to: '/pool/machines' },
+      { label: 'm1' },
+    ],
+    path: '/pool/machines/m1',
+  };
+  const draw = (withPlace = true) =>
+    renderToStaticMarkup(
       <MemoryRouter>
         <BulletinFrame
           header={<header data-s="header" />}
           menu={<nav data-s="menu" />}
           banner={<div data-s="banner" />}
           hints={<footer data-s="hints" />}
+          place={withPlace ? place : undefined}
         >
           <p data-s="page" />
         </BulletinFrame>
       </MemoryRouter>,
     );
+  it('renders the slots of the shared window in order', () => {
+    const html = draw();
     const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
     expect(order).toEqual(['header', 'menu', 'banner', 'page', 'hints']);
     expect(html).toContain('id="main"');
-    expect(html).toContain('bulletin-ansi');
-    expect(html).toContain('bulletin-shade');
-    expect(html.indexOf('bulletin-deco')).toBeLessThan(html.indexOf('data-s="header"'));
-    expect(html.indexOf('bulletin-shade')).toBeLessThan(html.indexOf('data-s="hints"'));
-    for (const m of html.matchAll(
-      /class="(bulletin-(?:deco|shade))"[^>]*aria-hidden="true"/g,
-    ))
-      expect(m[1]).toBeTruthy();
+  });
+  it('puts the ANSI strip first, then the header frame: the banner at the left of the sysop box', () => {
+    const html = draw();
+    const ansi = html.indexOf('bulletin-ansi');
+    const top = html.indexOf('bulletin-top');
+    const banner = html.indexOf('bulletin-banner');
+    const header = html.indexOf('data-s="header"');
+    expect(ansi).toBeGreaterThan(-1);
+    expect(ansi).toBeLessThan(top);
+    expect(top).toBeLessThan(banner);
+    expect(banner).toBeLessThan(header);
+    expect(css).toMatch(
+      /\.bulletin-top \{[^}]*grid-template-columns: auto minmax\(0, 1fr\)/,
+    );
+  });
+  it('draws the CRSP block letters of the prototype, five rows', () => {
+    expect(BANNER).toEqual([
+      ' █████  ██████   █████  ██████',
+      '██      ██  ██  ██      ██  ██',
+      '██      ██████   ████   ██████',
+      '██      ██ ██       ██  ██    ',
+      ' █████  ██  ██  █████   ██    ',
+    ]);
+  });
+  it('shades a rule under the header and over the key strip, hidden from assistive technology', () => {
+    const html = draw();
+    const shades = [...html.matchAll(/class="bulletin-shade[^"]*" aria-hidden="true"/g)];
+    expect(shades).toHaveLength(2);
+    expect(html.indexOf('bulletin-shade')).toBeLessThan(html.indexOf('data-s="menu"'));
+    expect(html.lastIndexOf('bulletin-shade')).toBeLessThan(
+      html.indexOf('data-s="hints"'),
+    );
+  });
+  it('draws the place bar under the menu: the trail in words, then the address', () => {
+    const html = draw();
+    const bar = html.indexOf('bulletin-place');
+    expect(bar).toBeGreaterThan(html.indexOf('data-s="menu"'));
+    expect(bar).toBeLessThan(html.indexOf('data-s="banner"'));
+    expect(html).toContain(
+      '<span>Pool / Machines / m1</span><code>/pool/machines/m1</code>',
+    );
+  });
+  it('draws the breadcrumb trail at the top of the page: links up, the page itself as current', () => {
+    const html = draw();
+    const trail = html.indexOf('bulletin-trail');
+    expect(trail).toBeGreaterThan(html.indexOf('id="main"'));
+    expect(trail).toBeLessThan(html.indexOf('data-s="page"'));
+    expect(html).toContain('href="/pool"');
+    expect(html).toContain('href="/pool/machines"');
+    expect(html).toContain('<span aria-current="page">m1</span>');
+  });
+  it('draws neither bar nor trail without a place', () => {
+    const html = draw(false);
+    expect(html).not.toContain('bulletin-place');
+    expect(html).not.toContain('bulletin-trail');
+  });
+  it('numbers the menu as [1] to [n] (the 1 to 9 keys open them) and the key strip as 1 to n', () => {
+    expect(BULLETIN_LAYOUT.numberKeys).toBe(true);
+    expect(LAYOUTS.find((l) => l.slug === 'bulletin')?.numberKeys).toBe(true);
+    expect(TERMINAL_LAYOUT.numberKeys).toBeUndefined();
+    expect(css).toMatch(/\.ds-topmenu__num::before \{\s*content: '\[';/);
+    expect(css).toContain("content: counter(bulletin-key) / '';");
+    expect(css).toMatch(/\.bulletin-frame \.ds-keyhints \{[^}]*position: static/);
+  });
+  it('frames a panel in a double line with its title set into the top line', () => {
+    expect(css).toMatch(/\.ds-pane \{[^}]*border: 4px double/);
+    expect(css).toContain("content: '╡ ' / '';");
+    expect(css).toContain("content: ' ╞' / '';");
+  });
+  it('puts a green prompt before a command line', () => {
+    expect(css).toContain("content: '❯ ' / '';");
   });
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)

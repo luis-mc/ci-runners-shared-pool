@@ -15,4 +15,5 @@ export const BULLETIN_LAYOUT: LayoutInfo = {
   theme: BULLETIN_THEME_ID,
   Frame: BulletinFrame,
   Preview: BulletinPreview,
+  numberKeys: true,
 };

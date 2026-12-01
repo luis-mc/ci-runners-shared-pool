@@ -33,6 +33,7 @@ function PreviewBox() {
 export function lazyLayout(
   slug: LayoutSlug,
   load: () => Promise<LayoutParts>,
+  options: { readonly numberKeys?: boolean } = {},
 ): LayoutInfo & { readonly load: () => Promise<LayoutParts> } {
   let parts: Promise<LayoutParts> | undefined;
   const once = () => (parts ??= load());
@@ -59,6 +60,7 @@ export function lazyLayout(
     theme: `${slug}-default`,
     Frame,
     Preview,
+    ...(options.numberKeys ? { numberKeys: true } : {}),
     load: once,
   };
 }

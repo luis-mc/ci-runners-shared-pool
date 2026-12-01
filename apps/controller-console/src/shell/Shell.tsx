@@ -21,6 +21,8 @@ import {
   formatAgo,
   useNow,
   type ActivityJob,
+  type FramePlace,
+  type FrameTrailStep,
   type NavItem,
 } from '@crsp/ui';
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
@@ -56,12 +58,12 @@ export function withFirstRepository(
 }
 
 /** The areas: a row on a wide screen; on a phone one Menu button that opens the list (UX-15, UX-16). */
-function AreaMenu() {
+function AreaMenu({ numberKeys = false }: { numberKeys?: boolean }) {
   const narrow = useNarrow();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
-  if (!narrow) return <TopMenu items={AREAS} />;
+  if (!narrow) return <TopMenu items={AREAS} numberKeys={numberKeys} />;
   const here = AREAS.find((a) => (a.end ? pathname === a.to : pathname.startsWith(a.to)));
   return (
     <>
@@ -70,7 +72,7 @@ function AreaMenu() {
         here={here?.label ?? 'Areas'}
         onToggle={() => setOpen((o) => !o)}
       />
-      {open ? <TopMenu items={AREAS} /> : null}
+      {open ? <TopMenu items={AREAS} numberKeys={numberKeys} /> : null}
     </>
   );
 }
@@ -84,6 +86,32 @@ export const AREAS: readonly NavItem[] = [
   { to: '/settings', label: 'Settings' },
   { to: '/help', label: 'Help' },
 ];
+
+/** A segment of an address as words: `add-machine` reads "Add machine" (CRSP511, the place bar of a layout). */
+function segmentWords(segment: string): string {
+  const words = decodeURIComponent(segment).replace(/-/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Where a page is (`FramePlace`): its area, then each further part of the address, the last one the page itself. */
+export function placeOf(pathname: string): FramePlace {
+  const area = AREAS.find((a) => (a.end ? pathname === a.to : pathname.startsWith(a.to)));
+  if (!area) return { trail: [], path: pathname };
+  const rest = pathname
+    .slice(area.to.length)
+    .split('/')
+    .filter((s) => s !== '');
+  const trail: FrameTrailStep[] = [{ label: area.label, to: area.to }];
+  let at = area.to === '/' ? '' : area.to;
+  // The first part under the area is a tab of it (Machines, Jobs); a deeper part is a name or an id and stays as it is.
+  rest.forEach((s, i) => {
+    at += `/${s}`;
+    trail.push({ label: i === 0 ? segmentWords(s) : decodeURIComponent(s), to: at });
+  });
+  const last = trail[trail.length - 1];
+  if (last) trail[trail.length - 1] = { label: last.label };
+  return { trail, path: pathname };
+}
 
 interface Command {
   id: string;
@@ -240,7 +268,7 @@ function Palette({ onClose }: { onClose: () => void }) {
 
 export function AppShell({ children }: { children?: ReactNode }) {
   // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
-  const { Frame } = useLayout();
+  const { Frame, numberKeys } = useLayout();
   const session = useSession();
   const live = useLiveSelect((s) => ({ progress: s.progress, status: s.status }));
   const navigate = useNavigate();
@@ -431,10 +459,11 @@ export function AppShell({ children }: { children?: ReactNode }) {
               }
             />
           }
-          menu={<AreaMenu />}
+          menu={<AreaMenu numberKeys={numberKeys === true} />}
           banner={<BannerSlot>{banners.length ? banners : undefined}</BannerSlot>}
           strip={<ActivityStrip jobs={jobs} />}
           hints={<KeyHints items={KEY_HINTS} />}
+          place={placeOf(location.pathname)}
         >
           {children ?? <Outlet />}
         </Frame>

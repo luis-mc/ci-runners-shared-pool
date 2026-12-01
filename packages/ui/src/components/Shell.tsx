@@ -470,7 +470,24 @@ export interface FrameProps {
   status?: ReactNode | undefined;
   /** Where the menu sits: `top` (default) above the page, `rail` in a column at its left. */
   menuPlacement?: 'top' | 'rail' | undefined;
+  /**
+   * Where the page is, as data (CRSP511): the trail of places from the area down and the address. A layout that
+   * draws its own place bar or breadcrumb reads it (Bulletin); the others leave it unused, so it changes nothing.
+   */
+  place?: FramePlace | undefined;
   children: ReactNode;
+}
+
+/** One step of the trail: its words, and its address when it is not the page itself. */
+export interface FrameTrailStep {
+  label: string;
+  to?: string | undefined;
+}
+
+/** Where the page is: the trail (area first) and the address of the page. */
+export interface FramePlace {
+  trail: readonly FrameTrailStep[];
+  path: string;
 }
 
 // The Terminal layout's frame (layout `current`) lives in `layouts/current/Frame.tsx`; this re-export keeps the old import path.

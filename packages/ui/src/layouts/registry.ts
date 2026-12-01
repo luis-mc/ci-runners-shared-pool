@@ -50,6 +50,8 @@ export interface LayoutInfo {
   readonly Frame: ComponentType<FrameProps>;
   /** A small picture of the layout, for the picker. */
   readonly Preview: ComponentType<LayoutPreviewProps>;
+  /** The top menu numbers its areas and the digits 1 to 9 open them (`TopMenu numberKeys`; Bulletin, CRSP511). */
+  readonly numberKeys?: boolean;
 }
 
 /** The id of a layout's own default theme: `<slug>-default` (the id the server accepts; `auth.ThemeIDs`). */
@@ -92,7 +94,13 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT)),
   lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT)),
   TREE_LAYOUT,
-  lazyLayout('bulletin', () => import('./bulletin/index').then((m) => m.BULLETIN_LAYOUT)),
+  lazyLayout(
+    'bulletin',
+    () => import('./bulletin/index').then((m) => m.BULLETIN_LAYOUT),
+    {
+      numberKeys: true,
+    },
+  ),
   lazyLayout('phosphor', () => import('./phosphor/index').then((m) => m.PHOSPHOR_LAYOUT)),
   lazyLayout('mission', () => import('./mission/index').then((m) => m.MISSION_LAYOUT)),
   lazyLayout('pulse', () => import('./pulse/index').then((m) => m.PULSE_LAYOUT)),
