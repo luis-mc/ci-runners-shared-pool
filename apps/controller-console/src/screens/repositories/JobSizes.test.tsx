@@ -172,7 +172,7 @@ describe('Job sizes', () => {
     expect(screen.queryByRole('table', { name: 'Cost table' })).toBeNull();
     expect(screen.queryByText('playwright')).toBeNull();
     const link = screen.getByRole('button', {
-      name: 'Open the cost table in Size and backends',
+      name: 'Open the cost table',
     });
     expect(link.getAttribute('href')).toBe('/setup/size#cost-table');
   });

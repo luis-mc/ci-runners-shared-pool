@@ -183,7 +183,7 @@ export function JobSizesPane({ fullName }: { fullName: string }) {
           </Pane>
           <Pane title="Cost table">
             <LinkButton to="/setup/size#cost-table">
-              Open the cost table in Size and backends
+              Open the cost table
             </LinkButton>
           </Pane>
         </>
