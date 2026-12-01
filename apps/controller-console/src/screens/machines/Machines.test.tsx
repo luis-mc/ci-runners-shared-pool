@@ -227,22 +227,13 @@ describe('Machine detail', () => {
     expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
   });
 
-  it('removes crsp from a machine only after Keep my data or Delete my data too is chosen', async () => {
-    const api = base()
-      .on('POST', '/api/v1/remove', {})
-      .on('GET', '/api/v1/machines', { items: [] });
+  it('never offers Remove crsp on a machine page (CRSP496)', async () => {
+    const api = base().on('POST', '/api/v1/remove', {});
     renderApp(api, '/setup/machines/m1');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove crsp' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Remove crsp' });
-    const confirm = within(dialog).getByRole('button', { name: 'Remove crsp' });
-    expect(confirm.hasAttribute('disabled')).toBe(true);
-    fireEvent.click(within(dialog).getByRole('radio', { name: /Delete my data too/ }));
-    fireEvent.click(confirm);
-    await waitFor(() => expect(api.count('POST', '/api/v1/remove')).toBe(1));
-    expect(api.calls.find((c) => c.path === '/api/v1/remove')?.body).toEqual({
-      machine_id: 'm1',
-      delete_data: true,
-    });
+    await screen.findByRole('heading', { level: 1, name: 'build-1' });
+    expect(screen.queryByRole('button', { name: 'Remove crsp' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Remove crsp' })).toBeNull();
+    expect(api.count('POST', '/api/v1/remove')).toBe(0);
   });
 
   it('shows Resume for a drained machine and resumes without a question', async () => {
@@ -314,8 +305,10 @@ describe('Machine detail, one page', () => {
     expect(primaries).toEqual(['Save']);
     expect(screen.getAllByRole('button', { name: 'Save' }).length).toBe(1);
     expect(screen.getAllByRole('button', { name: 'Cancel' }).length).toBe(1);
-    const remove = screen.getByRole('region', { name: 'Remove crsp' });
-    expect(within(remove).getByRole('button', { name: 'Remove crsp' })).toBeTruthy();
+    const remove = screen.getByRole('region', { name: 'Remove from the pool' });
+    expect(
+      within(remove).getByRole('button', { name: 'Remove from the pool' }),
+    ).toBeTruthy();
   });
 
   it('keeps the h1 when the machine could not load', async () => {

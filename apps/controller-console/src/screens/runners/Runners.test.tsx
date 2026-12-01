@@ -342,6 +342,20 @@ describe('Runners list', () => {
     }
   });
 
+  it('draws the Name column as a fit column, so a name never breaks at its hyphen (CRSP495)', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/runners', {
+        items: [runner({ id: 'f1', name: 'gameroompc-pool-1' })],
+      }),
+      '/setup/runners',
+    );
+    const table = await screen.findByRole('table', { name: 'Runners on box' });
+    const cell = within(table)
+      .getByRole('link', { name: 'gameroompc-pool-1' })
+      .closest('td');
+    expect(cell?.getAttribute('data-kind')).toBe('fit');
+  });
+
   it('deletes after a question that names each runner and the job it runs (UX-62)', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/runners', {

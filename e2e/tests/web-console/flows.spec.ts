@@ -147,7 +147,7 @@ test('Turn on the pool: choose, Review, Turning on, Done with what was really do
   await next.click();
   await expect(page.getByText('Nothing has changed yet.')).toBeVisible();
   await page.getByRole('button', { name: 'Turn on 1 repository' }).click();
-  await expect(page.getByText(/The pool is on\. 2 steps done/)).toBeVisible({
+  await expect(page.getByText(/The pool is on for 1 repository/)).toBeVisible({
     timeout: 10_000,
   });
   await expect(page.getByRole('button', { name: 'Open Repositories' })).toBeVisible();
@@ -204,14 +204,22 @@ test('Agent recovery: the state is shown, Recover is locked while it runs, then 
 });
 
 test('Escape closes the question and nothing changes (UX-46)', async ({ page }) => {
-  const mock = signedIn();
+  const mock = signedIn().on('DELETE', '/api/v1/machines/:id', (call: Call) => {
+    if (!call.query.get('confirm'))
+      return failure(409, 'needs_confirmation', 'Needs a yes.', [
+        { kind: 'runner', id: 'r1', text: 'Runner build-1-1' },
+      ]);
+    return {};
+  });
   await mock.install(page);
   await page.goto('/setup/machines/m1');
-  await page.getByRole('button', { name: 'Remove crsp' }).click();
-  await expect(page.getByRole('dialog', { name: 'Remove crsp' })).toBeVisible();
+  await page.getByRole('button', { name: 'Remove from the pool' }).click();
+  await expect(
+    page.getByRole('dialog', { name: /^Remove .* from the pool\?$/ }),
+  ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  expect(mock.count('POST', '/api/v1/remove')).toBe(0);
+  expect(mock.count('DELETE', '/api/v1/machines/m1')).toBe(1);
 });
 
 test('Delete runners names each runner and its job, then deletes with the yes', async ({

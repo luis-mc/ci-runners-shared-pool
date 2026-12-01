@@ -390,6 +390,10 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		return out, nil
 	})
 	rsvc.SetFleet(runnerSvc)
+	// What each repository's workflows need is matched against these (github-integration R5.119).
+	rsvc.SetNeedsPool(needsPool{machines: d.Machines, runners: rstore, cache: &poolCache{}})
+	// The doctor's label check says what the needs pane says (R5.119).
+	checks.SetNeedsSource(repoNeedsSource{svc: rsvc})
 
 	// CRSP_RUNS_ON variables: put back to the policy every 10 minutes, and once now.
 	loopCtx, stopLoop := context.WithCancel(ctx)
@@ -453,7 +457,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	if d.Lifecycle != nil {
 		c.Options.Lifecycle = d.Lifecycle
 		c.Options.Fleet = fleetView{svc: d.Machines, state: func(ctx context.Context) string { return d.Lifecycle.Status(ctx).State }}
-		c.Options.Remove = newRemoveService(d.Ops.Audit, d.Machines, func(err error) { logger.Warn("audit the remove", "err", err) })
+		c.Options.Remove = newRemoveService(d.Ops.Audit, func(err error) { logger.Warn("audit the remove", "err", err) })
 	}
 	if d.Health != nil {
 		c.Options.Health = d.Health

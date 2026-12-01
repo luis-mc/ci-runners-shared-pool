@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"regexp"
+	"strings"
 	"time"
 )
 
@@ -87,6 +89,15 @@ func (c *REST) CheckRedirectURI(ctx context.Context, redirectURI string) (bool, 
 	if clientID == "" {
 		return false, errNoApp
 	}
+	return c.CheckRedirectURIFor(ctx, clientID, redirectURI)
+}
+
+// CheckRedirectURIFor is CheckRedirectURI for the App with this client id,
+// before the controller uses that App (an App made earlier, CRSP496).
+func (c *REST) CheckRedirectURIFor(ctx context.Context, clientID, redirectURI string) (bool, error) {
+	if clientID == "" {
+		return false, errNoApp
+	}
 	ctx, cancel := context.WithTimeout(ctx, CallDeadline)
 	defer cancel()
 	q := url.Values{}
@@ -113,6 +124,31 @@ func (c *REST) CheckRedirectURI(ctx context.Context, redirectURI string) (bool, 
 	default:
 		return false, fmt.Errorf("%w: GitHub answered %d to the sign-in check", ErrUnavailable, res.StatusCode)
 	}
+}
+
+// ErrClientSecretRefused: GitHub does not accept the client secret for the
+// App's client id (CRSP496).
+var ErrClientSecretRefused = errors.New("github: the client secret is not for this App")
+
+// CheckClientSecret asks GitHub's token endpoint whether the client secret
+// belongs to the client id, with a code that cannot be good: GitHub answers
+// incorrect_client_credentials for a wrong secret and a code error otherwise.
+// Only that one answer fails the check; any other answer is not a verdict on
+// the secret. The secret goes in the request body only.
+func (c *REST) CheckClientSecret(ctx context.Context, clientID, secret string) error {
+	var out struct {
+		Error string `json:"error"`
+	}
+	_, err := c.do(ctx, req{method: "POST", path: c.cfg.WebBase + "/login/oauth/access_token", abs: true, body: map[string]string{
+		"client_id": clientID, "client_secret": secret, "code": "crsp-secret-check",
+	}}, &out)
+	if err != nil {
+		return err
+	}
+	if out.Error == "incorrect_client_credentials" {
+		return ErrClientSecretRefused
+	}
+	return nil
 }
 
 // ExchangeCode implements OAuth.
@@ -321,25 +357,64 @@ func (c *REST) ListHookDeliveries(ctx context.Context) ([]HookDelivery, error) {
 // an App JWT with the key, reads GET /app and requires the same App id
 // (R5.7). The key is held only for this call; nothing is stored or logged.
 func (c *REST) CheckAppKey(ctx context.Context, appID int64, pemBytes []byte) error {
+	_, err := c.ReadAppWithKey(ctx, appID, pemBytes)
+	return err
+}
+
+// ReadAppWithKey signs an App JWT with a candidate private key and returns
+// what GET /app says about the App, which must be the App appID (CRSP496). It
+// returns ErrBadKey for a key that is not a PEM RSA key and ErrKeyRefused when
+// GitHub does not accept it for that App. The key is held only for this call.
+func (c *REST) ReadAppWithKey(ctx context.Context, appID int64, pemBytes []byte) (App, error) {
 	key, err := ParsePrivateKey(pemBytes)
 	if err != nil {
-		return ErrBadKey
+		return App{}, ErrBadKey
 	}
 	jwt, err := SignAppJWT(key, appID, c.cfg.Now())
 	if err != nil {
-		return ErrBadKey
+		return App{}, ErrBadKey
 	}
 	var out apiApp
 	if _, err := c.do(ctx, req{method: "GET", path: "/app", bearer: jwt}, &out); err != nil {
 		if errors.Is(err, ErrForbidden) || errors.Is(err, ErrNotFound) {
-			return ErrKeyRefused
+			return App{}, ErrKeyRefused
 		}
-		return err
+		return App{}, err
 	}
 	if out.ID != appID {
-		return ErrKeyRefused
+		return App{}, ErrKeyRefused
 	}
-	return nil
+	return out.app(), nil
+}
+
+// AppNameTaken asks GitHub's public GET /apps/{slug}, with no credentials,
+// whether an App has this slug (CRSP496): 200 is taken, 404 is free. Any other
+// answer is an error and says nothing about the name.
+func (c *REST) AppNameTaken(ctx context.Context, slug string) (bool, error) {
+	if slug == "" {
+		return false, errors.New("github: empty app slug")
+	}
+	_, err := c.do(ctx, req{method: "GET", path: "/apps/" + url.PathEscape(slug)}, nil)
+	switch {
+	case err == nil:
+		return true, nil
+	case errors.Is(err, ErrNotFound):
+		return false, nil
+	}
+	return false, err
+}
+
+var (
+	slugOther = regexp.MustCompile(`[^a-z0-9_-]+`)
+	slugDash  = regexp.MustCompile(`-{2,}`)
+)
+
+// AppSlug is the slug GitHub gives an App name: lower case, each run of
+// characters other than letters, digits, dashes and underscores one dash, and
+// no dash at either end ("CRSP Home" is crsp-home).
+func AppSlug(name string) string {
+	s := slugOther.ReplaceAllString(strings.ToLower(strings.TrimSpace(name)), "-")
+	return strings.Trim(slugDash.ReplaceAllString(s, "-"), "-")
 }
 
 // SetAppHook implements AppClient (OPS25): PATCH /app/hook/config.

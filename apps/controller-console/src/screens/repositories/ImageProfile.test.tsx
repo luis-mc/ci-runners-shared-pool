@@ -66,9 +66,9 @@ describe('Image profile pane', () => {
     expect(use.disabled).toBe(true);
     fireEvent.click(within(p).getByRole('radio', { name: /Rust and cross builds/ }));
     expect(
-      within(p).getByText('Starts redis (redis:7), postgres (postgres:16).'),
+      await within(p).findByText('Starts redis (redis:7), postgres (postgres:16).'),
     ).toBeTruthy();
-    expect(use.disabled).toBe(false);
+    await waitFor(() => expect(use.disabled).toBe(false));
     fireEvent.click(use);
     await waitFor(() =>
       expect(a.count('PUT', '/api/v1/repositories/7/image-profile')).toBe(1),

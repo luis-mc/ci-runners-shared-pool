@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/needs"
 )
 
 // MemStore is an in-memory Store for tests and other packages' tests.
@@ -23,6 +24,7 @@ type MemStore struct {
 	plans    map[string]Plan
 	fallback map[string]int64
 	orgPools map[int64]OrgPool
+	needs    map[int64]needs.Record
 
 	// persist, when set, writes the whole state after a change (CRSP148): the
 	// controller restarts on every upgrade and must not lose the pool state.
@@ -197,6 +199,26 @@ func (m *MemStore) ListFindings(_ context.Context, id int64) ([]Finding, time.Ti
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return append([]Finding(nil), m.findings[id]...), m.checked[id], nil
+}
+
+// ReplaceNeeds stores the needs scan of a repository (R5.118).
+func (m *MemStore) ReplaceNeeds(_ context.Context, id int64, rec needs.Record) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.needs == nil {
+		m.needs = map[int64]needs.Record{}
+	}
+	m.needs[id] = rec
+	m.saveLater()
+	return nil
+}
+
+// GetNeeds returns the needs scan of a repository; false when never scanned.
+func (m *MemStore) GetNeeds(_ context.Context, id int64) (needs.Record, bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	rec, ok := m.needs[id]
+	return rec, ok, nil
 }
 
 func (m *MemStore) InsertPlan(_ context.Context, p Plan) error {

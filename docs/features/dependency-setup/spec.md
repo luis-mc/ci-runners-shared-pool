@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/agent/backends.go", "apps/controller/internal/agent/engine.go", "apps/controller/internal/doctor/checks/engine.go", "apps/controller/internal/backend/container/**", "apps/controller/internal/machines/**", "apps/controller-console/src/screens/runners/**", "apps/controller-console/src/screens/setup/**", "apps/controller-console/src/screens/dependencies/**", "apps/controller/internal/depstore/**", "apps/controller/internal/depsetup/**"]
 design_system: [CORE-1, CORE-3, CORE-4, CORE-5, CORE-6, UX-5, UX-6, UX-9, UX-13, UX-26, UX-29, UX-30, UX-38, UX-42, UX-54, UX-62, "components 4, 16, 18, 19, 26, 39, 48"]
-last_verified: 2026-11-30
+last_verified: 2026-12-01
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -156,6 +156,8 @@ IDs `DEP1` and up. Milestone is a proposal.
 **DEP15** (M3) — **Offline machines.** A machine with no internet installs from the controller first. The controller (which has internet) fetches each file it can pin, checks its SHA-256 against the pinned list of this release, keeps it in its data folder and serves it to its machines over the agent link (`/dep-files/<id>`, the pinned certificate applies). A machine asks the controller first and goes to the vendor only when the controller has no copy or the copy does not match the pinned SHA-256; the machine checks the SHA-256 again from its own pinned list, so the controller is a cache and never a source of trust. What the controller keeps: the pinned installers of the list (Docker Desktop on Windows), the GitHub runner packages (SHA-256 from the runner pins) and the agent packages (SHA256SUMS of the release). When the controller has no internet either, the console and the CLI import a file; it is kept only when its SHA-256 matches, and never otherwise. A dependency this release pins no SHA-256 for cannot be checked, so it is never kept: it shows "Cannot be checked in this release" and the wizard keeps "Do it myself". If a machine cannot reach the vendor and the controller has no copy, the job fails and says to open Downloads in the console (or run `crsp dependencies`).
 
 **DEP16** (M1) — **No install without need.** crsp never installs a dependency that no runner choice asks for, never upgrades an engine the user installed, and never changes Docker Desktop's settings.
+
+**DEP17** (CRSP498, built) — **A prefilled start.** The Add runners wizard takes its first values (os, machine, count, kind, labels) from the address, so the repository needs pane can open it ready. It starts nothing until the user presses Add.
 
 ## 6. Non-functional requirements
 
