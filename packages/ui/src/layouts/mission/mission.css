@@ -247,8 +247,27 @@
 
 /* a phone: the areas behind one Menu button */
 @media (max-width: 719px) {
+  /* the Menu button stands at the right of the product, the list opens under the band's last line */
+  .layout-mission .mission-rail .ds-topmenu--rail {
+    display: contents;
+  }
+  .layout-mission .mission-rail .mission-brand {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-inline-end: 9.5rem;
+  }
   .layout-mission .mission-rail .ds-topmenu__toggle {
     display: block;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: end;
+    inline-size: auto;
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+  }
+  .layout-mission .mission-rail .ds-topmenu__rail {
+    grid-column: 1 / -1;
   }
   .layout-mission .mission-rail .ds-topmenu--rail:not([data-open]) .ds-topmenu__rail {
     display: none;
