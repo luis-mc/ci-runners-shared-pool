@@ -61,6 +61,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setup/local": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open the first-run wizard on the controller's own PC without a setup link
+         * @description CRSP496 first-run recovery. Works only while the controller has no GitHub App and no owner, for a browser on the controller's own PC: the connection comes from 127.0.0.1 or ::1, the address used is a loopback address, and the request carries no forwarding header. The answer sets the same HttpOnly setup cookie a setup link gives. Any other request answers 403 and still needs a setup link.
+         */
+        post: operations["openLocalSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/local/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The good backups this controller can restore from during first run
+         * @description CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. Lists good backups only, newest first.
+         */
+        get: operations["listLocalSetupBackups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/local/backups/{backupId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore a backup during first run
+         * @description CRSP496 first-run recovery. Needs the conditions of openLocalSetup and the setup cookie. The same restore as restoreBackup (operations R5.25 and R5.26): without `confirm=true` it answers 409 needs_confirmation naming what it replaces; it backs up the current state first and the controller restarts.
+         */
+        post: operations["restoreLocalSetupBackup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setup/github-app": {
         parameters: {
             query?: never;
@@ -75,6 +135,46 @@ export interface paths {
          * @description github-integration R5.2 and R5.4. Needs the setup cookie. Returns the manifest and the GitHub URL the browser posts it to.
          */
         post: operations["startAppManifest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/github-app/name-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check whether a GitHub App name is free
+         * @description CRSP496. Needs the setup cookie. Asks GitHub's public `GET /apps/{slug}` without credentials whether an App has the name, and when it has, suggests the next free name (`name-2`, `name-3`, ...). When GitHub does not answer, `checked` is false and the setup goes on with the name.
+         */
+        post: operations["checkAppName"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/github-app/existing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Use a GitHub App made earlier
+         * @description CRSP496. Needs the setup cookie. The private key signs an App JWT and GitHub's `GET /app` must accept it for the App ID; the owner, permissions and events must be what the manifest makes; GitHub must accept the client secret and the console's callback URL. The credentials are stored the way the manifest flow stores them (OS secret store, never the database). A refusal is a 400 whose message names what to change at GitHub.
+         */
+        post: operations["useExistingApp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -894,6 +994,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/repositories/{repositoryId}/needs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a repository's workflows need, and who in the pool serves each need
+         * @description github-integration R5.118, R5.119. The last scan of the repository's workflow files, matched now against the machines, the runners and the repository's variables. A repository never scanned answers status not_scanned and no items. Reading this never calls GitHub.
+         */
+        get: operations["getRepositoryNeeds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/needs/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Scan the repository's workflow files again
+         * @description github-integration R5.118. Reads the workflow files and the variables through the GitHub App (an unchanged file costs no download), stores the needs and answers them matched. Installs nothing and runs no repository code.
+         */
+        post: operations["scanRepositoryNeeds"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs-on-pr": {
         parameters: {
             query?: never;
@@ -953,6 +1093,30 @@ export interface paths {
         get: operations["listMachines"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/this-pc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether the controller's own PC is in the pool
+         * @description CRSP496. Says whether the PC the controller runs on is a machine of the pool, and whether Add this PC can put it there.
+         */
+        get: operations["getThisPc"];
+        put?: never;
+        /**
+         * Put the controller's own PC in the pool
+         * @description CRSP496. The controller's built-in agent joins on its next try, with no join code and no installer. 409 when this PC is in the pool already or cannot be added.
+         */
+        post: operations["addThisPc"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5255,6 +5419,8 @@ export interface components {
             has_owner: boolean;
             /** @description True when this browser holds a valid setup cookie. */
             setup_link_redeemed: boolean;
+            /** @description True when this request may open the first-run wizard without a setup link (POST /api/v1/setup/local): no GitHub App, no owner, and a direct request from the controller's own PC (CRSP496). */
+            local_setup?: boolean;
             app?: components["schemas"]["GitHubApp"];
             steps?: {
                 /** @enum {string} */
@@ -5280,6 +5446,53 @@ export interface components {
              * @example [
              *       "http://127.0.0.1:8460",
              *       "https://pool.lan:8460"
+             *     ]
+             */
+            console_urls: string[];
+        };
+        AppNameCheckRequest: {
+            /** @example crsp-home */
+            app_name: string;
+        };
+        AppNameCheck: {
+            /** @example crsp-home */
+            app_name: string;
+            /** @example crsp-home */
+            slug: string;
+            /** @description False when GitHub did not answer; the name is used as written. */
+            checked: boolean;
+            taken: boolean;
+            /**
+             * @description The next free name when the name is taken.
+             * @example crsp-home-2
+             */
+            suggestion?: string;
+        };
+        UseExistingAppRequest: {
+            /** @enum {string} */
+            account_type: "user" | "organization";
+            /** @description The organization login when account_type is organization. */
+            organization?: string;
+            /**
+             * Format: int64
+             * @example 1234567
+             */
+            app_id: number;
+            /** @description The App's private key in PEM form. Stored in the OS secret store only. */
+            pem: string;
+            client: {
+                /** @description The App's client secret. Stored in the OS secret store only. */
+                secret: string;
+            };
+            /** @description Left out for an App without a webhook. */
+            webhook?: {
+                /** @description The App's webhook secret. Stored in the OS secret store only. */
+                secret: string;
+            };
+            /**
+             * @description Console addresses; GitHub must know `/auth/github/callback` of each.
+             * @example [
+             *       "http://127.0.0.1:8460"
              *     ]
              */
             console_urls: string[];
@@ -5478,12 +5691,38 @@ export interface components {
             expires_at?: string;
         };
         /**
+         * @description The user's own look settings (web-console 4.9). A user reads and writes only their own record.
          * @example {
-         *       "theme": "dark"
+         *       "layout": "current",
+         *       "theme": "default",
+         *       "mode": "dark",
+         *       "textSize": 100,
+         *       "graphs": "blocks"
          *     }
          */
         Preferences: {
-            theme: components["schemas"]["Theme"];
+            /** @description A console layout slug. */
+            layout: string;
+            /** @description A console theme id. */
+            theme: string;
+            mode: components["schemas"]["Theme"];
+            /** @description Text size in percent (70, 80, 90, 100, 110, 120 or 130). */
+            textSize: number;
+            /** @description Graph style, blocks or dots. */
+            graphs: string;
+        };
+        /**
+         * @description The fields to change; a field left out keeps its value. An older client may send the mode as `theme` with one of system, dark or light and no `mode`; it is read as the mode.
+         * @example {
+         *       "mode": "dark"
+         *     }
+         */
+        PreferencesUpdate: {
+            layout?: string;
+            theme?: string;
+            mode?: components["schemas"]["Theme"];
+            textSize?: number;
+            graphs?: string;
         };
         /**
          * @example {
@@ -5734,6 +5973,7 @@ export interface components {
             variables: components["schemas"]["RepositoryVariable"][];
             policy: components["schemas"]["RepositoryPolicy"];
             routing?: components["schemas"]["RepositoryRouting"];
+            needs_status?: components["schemas"]["RepositoryNeedsStatus"];
             /** @description False when the repository's jobs go to ephemeral runners only and the pool has no machine that can make an ephemeral runner, so its jobs would wait (github-integration R5.60). Absent while the pool is off for the repository. */
             ephemeral_capacity?: boolean;
             webhook?: components["schemas"]["WebhookHealth"];
@@ -6103,6 +6343,77 @@ export interface components {
             items: components["schemas"]["RunsOnFinding"][];
             /** Format: date-time */
             checked_at?: string;
+        };
+        /**
+         * @description github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
+         * @enum {string}
+         */
+        RepositoryNeedsStatus: "ready" | "needs_runner" | "needs_fix" | "not_served" | "not_scanned";
+        RepositoryNeedJob: {
+            /** @description The workflow file path, such as .github/workflows/ci.yml. */
+            workflow: string;
+            job: string;
+            /** @description The line of runs-on, 1-based. */
+            line: number;
+        };
+        /** @description The runner to add for a need, to prefill the Add runners wizard. */
+        RepositoryNeedRunner: {
+            /** @enum {string} */
+            os: "linux" | "windows" | "macos";
+            /** @description A machine the runner fits on; absent when no machine can take it. */
+            machine_id?: string;
+            machine_name?: string;
+            count: number;
+            labels: string[];
+            /** @enum {string} */
+            kind?: "persistent" | "ephemeral";
+        };
+        RepositoryNeed: {
+            /** @description Stable key of the need within the repository. */
+            id: string;
+            /** @enum {string} */
+            status: "ready" | "needs_runner" | "needs_fix" | "not_served";
+            /**
+             * @description Absent when the workflow does not say.
+             * @enum {string}
+             */
+            os?: "linux" | "windows" | "macos";
+            /** @enum {string} */
+            arch?: "x64" | "arm64";
+            /** @enum {string} */
+            size?: "small" | "medium" | "large";
+            /** @description A job uses container, services or docker commands, so it needs a container backend. */
+            container: boolean;
+            /** @description The labels are GitHub-hosted ones, such as ubuntu-latest. */
+            hosted: boolean;
+            /** @description The labels the jobs ask for, resolved against the repository's variables. */
+            labels: string[];
+            /** @description The CRSP_RUNS_ON_* variable the jobs read, when they read one. */
+            variable?: string;
+            /** @description A runs-on expression the scan could not resolve; the need is then only what it could tell. */
+            unresolved?: string;
+            /** @description Names of the runners that can take these jobs now; empty means nobody. */
+            served_by: string[];
+            /** @description One plain sentence on what keeps the jobs from a runner; absent when ready. */
+            problem?: string;
+            /**
+             * @description The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes.
+             * @enum {string}
+             */
+            action: "none" | "add_runner" | "add_machine" | "fix_variables" | "fix_runner" | "change_workflow" | "hosted_fallback";
+            add_runner?: components["schemas"]["RepositoryNeedRunner"];
+            jobs: components["schemas"]["RepositoryNeedJob"][];
+        };
+        RepositoryNeeds: {
+            /** Format: int64 */
+            repository_id: number;
+            full_name: string;
+            status: components["schemas"]["RepositoryNeedsStatus"];
+            /** Format: date-time */
+            scanned_at?: string;
+            /** @description Why the last scan could not read the workflow files, in plain words with the fix; absent when it could. */
+            error?: string;
+            items: components["schemas"]["RepositoryNeed"][];
         };
         RunsOnPullRequestFile: {
             path: string;
@@ -6836,6 +7147,16 @@ export interface components {
             /** @description The last 64 KiB of the combined output, redacted. */
             output: string;
             message?: string;
+        };
+        /** @description The controller's own PC in the pool (CRSP496). */
+        ThisPc: {
+            in_pool: boolean;
+            machine_id?: string;
+            can_add: boolean;
+            /** @description Add this PC was pressed; the built-in agent joins within a minute. */
+            adding: boolean;
+            /** @description Why Add this PC is not offered. */
+            reason?: string;
         };
         /** @description A change that waits for a drain (machines R5.30 to R5.33). */
         MachineChange: {
@@ -10058,6 +10379,75 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    openLocalSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setup cookie is set. */
+            200: {
+                headers: {
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupState"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listLocalSetupBackups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The good backups, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    restoreLocalSetupBackup: {
+        parameters: {
+            query?: {
+                /** @description The yes to a question card that named what goes (UX-62). */
+                confirm?: components["parameters"]["Confirm"];
+            };
+            header?: never;
+            path: {
+                backupId: components["parameters"]["BackupId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Restoring; the controller restarts. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Backup"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     startAppManifest: {
         parameters: {
             query?: never;
@@ -10078,6 +10468,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppManifestForm"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    checkAppName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppNameCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description What GitHub said about the name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppNameCheck"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    useExistingApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UseExistingAppRequest"];
+            };
+        };
+        responses: {
+            /** @description The App is checked and stored. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubApp"];
                 };
             };
             default: components["responses"]["Error"];
@@ -10453,7 +10893,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Preferences"];
+                "application/json": components["schemas"]["PreferencesUpdate"];
             };
         };
         responses: {
@@ -11178,6 +11618,54 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getRepositoryNeeds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The needs. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryNeeds"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    scanRepositoryNeeds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The needs after the scan. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryNeeds"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     previewRunsOnPullRequests: {
         parameters: {
             query?: {
@@ -11288,6 +11776,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getThisPc: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The state of this PC. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThisPc"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    addThisPc: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description This PC joins within a minute. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThisPc"];
                 };
             };
             default: components["responses"]["Error"];

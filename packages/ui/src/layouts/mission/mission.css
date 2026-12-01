@@ -1,0 +1,162 @@
+/*
+ * The Mission Control layout (slug `mission`, CRSP483). A control room: the areas in a rail of numbered key caps at the
+ * left with the sub-pages under the open one, one status sentence across the top of the page with a bar in the colour
+ * of its state, panels as thin console frames with corner marks, the legend of keys at the foot. Shape belongs to the
+ * layout, colour to the theme (tokens.md): corners 2 px, 1 px lines, no shadow, no gradient. Every rule sits under the
+ * page root class `layout-mission`; sizes are in the type scale (`--ds-size-*`), so the Text size choice moves them
+ * (UX-111). Colours come from `mission.tokens.css`, from `themeData.ts`; a state tint is derived with `color-mix` from
+ * the theme's tokens (UX-103: no new colour token).
+ */
+:root.layout-mission {
+  --ds-radius-1: 2px;
+  --ds-radius-2: 2px;
+  --ds-radius-3: 2px;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: none;
+  --ds-scanline-focus: none;
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+}
+.layout-mission body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* the header: the brand in the accent, a thin line under it */
+.layout-mission .ds-header {
+  background: var(--ds-color-surface);
+  border-block-end-color: var(--ds-color-border);
+}
+.layout-mission .ds-header__product {
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.02em;
+}
+
+/* the rail: a console strip of numbered key caps, the open area filled with the accent, its sub-pages under it */
+.layout-mission .ds-topmenu--rail {
+  background: var(--ds-color-surface);
+  border-inline-end: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.layout-mission .ds-topmenu--rail .ds-topmenu__link {
+  border-radius: var(--ds-radius-1);
+  border-inline-start-width: 0;
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-mission .ds-topmenu--rail .ds-topmenu__link:hover {
+  background: var(--ds-color-selection);
+}
+.layout-mission .ds-topmenu--rail .ds-topmenu__link[aria-current='page'],
+.layout-mission .ds-topmenu--rail .ds-topmenu__link[aria-current='page']:visited,
+.layout-mission .ds-topmenu--rail .ds-topmenu__link[aria-current='page']:hover,
+.layout-mission .ds-topmenu--rail .ds-topmenu__link[aria-current='page']:focus-visible {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+}
+.layout-mission .ds-topmenu__num {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.4em;
+  min-block-size: 1.4em;
+  border: var(--ds-border-thin) solid currentColor;
+  border-radius: var(--ds-radius-1);
+  color: inherit;
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-mission .ds-topmenu--rail .ds-topmenu__pages {
+  margin-inline-start: var(--ds-space-3);
+  padding-inline-start: var(--ds-space-2);
+  border-inline-start: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.layout-mission .ds-topmenu__sublink {
+  border-radius: var(--ds-radius-1);
+  padding-inline: var(--ds-space-2);
+}
+.layout-mission .ds-topmenu__sublink[aria-current='page'],
+.layout-mission .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-mission .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-mission .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text);
+  box-shadow: inset 0 0 0 var(--ds-border-thin) var(--ds-color-primary);
+}
+
+/* the status sentence: the banner slot, a bar in the colour of the state, the state's tint behind it */
+.layout-mission .ds-needsyou {
+  border: var(--ds-border-thin) solid var(--ds-color-needs-you);
+  border-inline-start-width: var(--ds-border-thick);
+  border-radius: var(--ds-radius-1);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  background: color-mix(in srgb, var(--ds-color-needs-you) 12%, var(--ds-color-surface));
+}
+.layout-mission .ds-needsyou[data-tone='problem'] {
+  border-color: var(--ds-color-problem);
+  background: color-mix(in srgb, var(--ds-color-problem) 12%, var(--ds-color-surface));
+}
+
+/* panels: a thin console frame, the corner marks at two corners */
+.layout-mission .ds-pane {
+  position: relative;
+  background: var(--ds-color-surface);
+  border-color: var(--ds-color-divider);
+  border-radius: var(--ds-radius-1);
+  box-shadow: none;
+}
+.layout-mission .ds-pane::before,
+.layout-mission .ds-pane::after {
+  content: '';
+  position: absolute;
+  inline-size: var(--ds-space-3);
+  block-size: var(--ds-space-3);
+  border: 0 solid var(--ds-color-border);
+  pointer-events: none;
+}
+.layout-mission .ds-pane::before {
+  inset-block-start: calc(var(--ds-border-thin) * -1);
+  inset-inline-start: calc(var(--ds-border-thin) * -1);
+  border-block-start-width: var(--ds-border-medium);
+  border-inline-start-width: var(--ds-border-medium);
+}
+.layout-mission .ds-pane::after {
+  inset-block-end: calc(var(--ds-border-thin) * -1);
+  inset-inline-end: calc(var(--ds-border-thin) * -1);
+  border-block-end-width: var(--ds-border-medium);
+  border-inline-end-width: var(--ds-border-medium);
+}
+
+/* the foot: the legend of keys on the surface, a line above it */
+.layout-mission .ds-keyhints,
+.layout-mission .ds-statusline {
+  background: var(--ds-color-surface);
+  border-block-start-color: var(--ds-color-border);
+}
+.layout-mission .ds-kbd {
+  border-color: var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+  background: transparent;
+  color: var(--ds-color-text);
+}
+
+/* focus: a plain ring, no glow */
+.layout-mission :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* Reduced motion (UX-106): Mission Control has no motion of its own; the shared parts' transitions go too. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-mission *,
+  .layout-mission *::before,
+  .layout-mission *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

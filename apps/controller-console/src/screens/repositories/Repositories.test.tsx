@@ -74,7 +74,13 @@ describe('Repositories list', () => {
   it('opens the change wizard with the ticked repositories (Turn on, Turn off, Repair)', async () => {
     const api = withRepos(signedIn(), [
       repository(),
-      repository({ id: 9, full_name: 'octo/live', name: 'live', pool_on: true }),
+      repository({
+        id: 9,
+        full_name: 'octo/live',
+        name: 'live',
+        pool_on: true,
+        needs_status: 'ready',
+      }),
     ]).on('POST', '/api/v1/repository-plans', {
       id: 'p1',
       area: 'repositories',
@@ -94,7 +100,7 @@ describe('Repositories list', () => {
     });
     renderApp(api, '/setup/pool');
     const using = await screen.findByRole('region', { name: /^Using the pool/ });
-    fireEvent.click(within(using).getByRole('checkbox', { name: 'octo/live' }));
+    fireEvent.click(within(using).getByRole('checkbox', { name: /^octo\/live/ }));
     fireEvent.click(within(using).getByRole('button', { name: 'Turn off 1' }));
     expect(await screen.findByText('These will stop using the pool')).toBeTruthy();
     // The wizard sits under the Setup tabs, with Pool setup the current tab.

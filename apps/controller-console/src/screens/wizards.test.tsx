@@ -845,8 +845,11 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
 
   it('a failed run offers Try again and says what failed (UX-30)', async () => {
     await poolDriver.open('failed');
-    expect(screen.getByText(/1 step failed/)).toBeTruthy();
-    expect(screen.getByText('failed: GitHub refused the variable.')).toBeTruthy();
+    // CRSP497 B: the result counts repositories and gives the reason on the repository's row.
+    expect(screen.getByText(/1 repository failed/)).toBeTruthy();
+    expect(
+      screen.getAllByText('failed: GitHub refused the variable.').length,
+    ).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
@@ -910,10 +913,16 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
       await screen.findByText(/Nothing has changed yet/);
       await press(repo ? 'Turn on 1 repository' : 'Add 1 runner');
       fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
-      await screen.findByText(/Stopped\. 1 steps were done and 1 are left/);
+      await screen.findByText(
+        repo
+          ? /Stopped\. 0 of 1 repository done, 1 left/
+          : /Stopped\. 1 steps were done and 1 are left/,
+      );
       expect(api.count('POST', `${prefix}/${repo ? 'p1' : 'rp1'}/stop`)).toBe(1);
       expect(screen.getByRole('button', { name: 'Start again' })).toBeTruthy();
-      expect(screen.getByText('First step')).toBeTruthy();
+      // A repository plan says where each repository stands; a runner plan names its steps.
+      if (repo) expect(screen.getByText('left')).toBeTruthy();
+      else expect(screen.getByText('First step')).toBeTruthy();
     });
   }
 
@@ -947,6 +956,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
     const primary = run.buttons.find((b) => b.primary);
     expect(primary?.disabled).toBe(true);
     expect(primary?.requestOpen).toBe(true);
-    expect(primary?.label).toBe('Turning on');
+    // CRSP497 B: the busy button says what it does, in repositories.
+    expect(primary?.label).toBe('Turning on 1 repository');
   });
 });

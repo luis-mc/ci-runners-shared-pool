@@ -16,9 +16,10 @@ One numbered section per shared component. A part that nearly fits is extended w
 
 - **Used for:** moving between the main areas, and showing the path back up. The console has exactly seven areas: Overview, Shared Pool, Repositories, Jobs, Doctor, Settings, Help (LOOK44). An area with parts (Shared Pool, Jobs, Settings) shows them as one tab row (component 3) under the menu, never as more menu items.
 - **Looks:** a row of the main areas, starting on the frame edge, with the current one marked as a tab is marked: bold primary text and a 3 px underline, never a box (UX-69). A quiet trail of links shows the path back up. The top bar above it holds the product name and status on the left and Commands and the login on the right inside the same frame; at phone width it is two lines, name and login, then status and Commands. On a phone the areas are one Menu button (`TopMenuButton`), its box on the same frame edge as the title and the tab row; it opens the list under it (UX-15, UX-69). LOOK36.
-- **Source:** `packages/ui/src/components/Shell.tsx` (`Header`, `TopMenu`, `TopMenuButton`)
+- **Rail menu (CRSP472, D161):** `TopMenu placement="rail"`. Wide (1024 px and up) it is a column at the left (`Frame menuPlacement="rail"`), each area a number, an optional glyph and its label, with the sub-pages (`NavItem.pages`) listed under the current area only. On a tablet (768 to 1023 px) it is one row of tabs and the sub-pages a second row. On a phone (under 768 px) it is one Menu button that opens the list; Esc closes it and the focus goes back to the button, and following a link closes it. The open area is marked by `aria-current` only. Keys: Up and Down (Left and Right on a row) move along it, Home and End jump, and the digits 1 to 9 open that area unless the user is typing; `numberKeys` turns the digits off, and they are off by default for `placement="top"`. `NavItem.glyph` and `numberKeys` also work in the top row. The top row without them is as before. A layout restyles the rail with its own CSS.
+- **Source:** `packages/ui/src/components/Shell.tsx` (`Header`, `TopMenu`, `TopMenuButton`, `Frame`)
 - **Rules:** UX-1, UX-3, UX-16, UX-17, UX-69.
-- **Guard:** none yet.
+- **Guard:** `packages/ui/src/components/Shell.test.tsx` (the top row as before; the rail's keys, `aria-current`, phone menu); `packages/ui/src/components/link-frame.test.tsx` (link states).
 
 ## 3. Tabs
 
@@ -34,6 +35,10 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Looks:** a step bar on top, one step in the middle, and Back and the primary action at the bottom. From 601 px up the step bar is one row with every step the same width (UX-15); on a phone the steps wrap. A wizard in the tray's small window (`Page frame="compact"`) keeps the wrapped bar at every width. The left button says Back, or the words the page gives it: `Not now` on a Review that only asks, `Close` after a failure, `Open Updates` on Done. A wizard whose work goes on without its window (an update the service runs) has `Hide` beside the busy primary while it works; Hide stops nothing, so it is not Stop.
 - **Failed step:** with the phase `failed` a page may give `failedAt`, the index of the step that failed. That step is marked failed (✕), is the current one and is not ticked; later steps stay locked. Without it a failure shows as before.
 - **Paused and stopped primary (CRSP248):** a page may give `endPrimary` ({label, onPress}) for the primary of the paused and stopped phases when it is not Start again ("Restart this PC now", "Continue"). Step, lock, Stop and busy stay in the part.
+- **Steps variants (CRSP474, D148):** `stepsVariant: bar | list | rail`. `bar` is the row above; `list` puts one step on each line; `rail` puts the steps in a side column beside the work from 601 px up and as the list on a phone. The step, lock, Stop and busy state are the same in all three and stay in the part: a later step cannot be pressed, a finished step can only until the work runs, Stop shows while the job can stop, a button that started work is disabled and says so. A layout picks the variant; it never draws its own step row.
+- **Progress list (CRSP474):** `progressList` is a list of rows `{name, status}` (`done`, `active`, `later`, `failed`) that the wizard draws under the live line: a glyph, the name and the state word (`✓ done`, `▍ working`, `○ waiting`, `✕ failed`). A state is never colour alone (UX-58). The existing `progress` prop stays the one live line.
+- **Guide line and row detail (CRSP497):** `guide` is one plain sentence the wizard draws under its steps, in every phase but loading: what the current step does and what it does not touch (content.md, Setup guidance words). A progress-list row may carry `detail`, one more line under it: the reason of a failed row. The step, lock, Stop and busy state stay in the part.
+- **Picture slot (CRSP474):** `picture` is a decorative picture (Greenhouse's pot) drawn after the step content once the wizard is done (`done`, `done-after-reload`). It is hidden from screen readers; the words of Done carry the result.
 - **Source:** `src/ui/wizard`
 - **Rules:** UX-5, UX-4, UX-24, UX-30, UX-35.
 - **Guard:** none yet.
@@ -69,6 +74,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Source:** `packages/ui/src/components/Pane.tsx` (`Pane`), `Card.tsx`, `layout.tsx` (`Section`)
 - **Rules:** UX-10, UX-1, UX-15, UX-37.
 - **Guard:** none yet.
+- **Extended (CRSP473, LOOK84 B3):** four optional props; a pane without them draws as before. `cli` puts a command in the head at the right of the top border as read-only text `❯ crsp job list` (the Command echo, component 102, replaces the plain text when it lands); `number` (1 to 9) draws a small raised digit before the title, hidden from assistive technology, and sets `data-pane` for a layout's number keys; `fold` (`{summary, open?}`) shows one summary line until the person opens the body, with the native disclosure (Enter and Space, the open state is announced); `tone` (`ok`, `note`, `needs`, `problem`, `accent`, `quiet`) colours the border and the title with the state token in every theme (`--ds-color-done`, `-note`, `-needs-you`, `-problem`, `-accent`, `-text-muted`), the focus ring still wins on the border, and the state is always also in words inside the pane (CORE-5). Contrast: the tone tokens are 4.5:1 as text and 3:1 as a border on the page and the surface in all 12 themes in both modes (`scripts/design/themes.test.ts`). Rules: UX-10, UX-51, UX-17, CORE-5. Guard: `packages/ui/src/components/extend473.test.tsx`.
 
 ## 9. Dialog and sheet
 
@@ -187,7 +193,7 @@ The body scrolls when the content is taller than the space. The overlay never gr
 ## 15. Tables and list rows
 
 - **Used for:** a table to compare three or more facts; rows for everything else. Rows become a stack of name and value lines on a phone. Column heads sort.
-- **Looks:** a plain grid with light lines and a bold head row. Heads stay on one line and are bottom-aligned; inside a pane the first column starts on the pane's inner edge, with no extra inset (UX-69). On a phone (under 600 px) each row is a stack of `name  value` lines, the first column as the bold title line; a column marked `secondary` is left out of the stack. Given a `title` the table is drawn inside a pane with the title and the row count. The head of a sortable column is a button at least 44 px wide and high (UX-16); the row under the cursor stays in reverse video (component 41). A row that cannot be used now is shown in grey (`inactive`, UX-70): its text and links use `--ds-color-text-inactive` and links stay underlined; the reason and the link that fixes it sit in the row itself, with a `Tag`, never only in the grey. **Long text in a cell (LOOK19):** a column's `long` text is one line with an ellipsis (`ds-table__clip`, at most 40 characters wide, the full cell width at phone width) plus a button (`expandLabel`: _Full error_ for a failed runner, _Details_ elsewhere) with `aria-expanded` and `aria-controls`. The button opens the full text in a full-width row under the row (`expandedRow`, `role="region"`, named by the button's word and the row), pressed again it closes; no dialog, focus stays on the button, the row is not a list row for `j` and `k`. The one line is the server's short reason when the record has one, else the part before the first " (" or ": ", cut at 60 characters (`summarize`); text of 40 characters or less shows whole, with no button. `CappedList` shows at most two items and a count (_self-hosted, windows +2_) with the full list in visually hidden text. A page passes the text as data, it never draws the clip, the button or the row (UX-49: nothing scrolls sideways). **A row that opens to more than text (RES16):** a table given `detail` (`label`, `render`) ends every row with a button (_Jobs_ for a run) with `aria-expanded` and `aria-controls`; it opens the page's own content, for example the waterfall of a run's jobs, in a full-width row under the row (`role="region"`, named by the button's word and the row) and closes again. A cell shows one number, not a range, and a long name is cut with component 56. **One line a row (RES17, UX-72):** a table given `oneLine` keeps every cell on one line, with a value made for one line (see column kinds below) and the full text as hover text (`title`, from the column's `title` or its text); the style never cuts a cell (CRSP210): a value that does not fit wraps at a word or anywhere, so the row grows, a row of one list has one height (a button's height plus the cell padding), the long-text button sits inline at the right of its cell, and the last column is the row action. **Column kinds (RES18, UX-72):** each column of a one-line table is `fit` or `grow` (`kind`; without one, grow for a column with `long` text, else fit). A fit column is as wide as its widest value or head, on one line, never cut: dates, times, counts (_7 of 7_), the result, a short id, the row action. A grow column takes the width its values need from what is left, at least `--ds-cell-grow-min` times its weight, and wraps its text, the full text on hover (repository, workflow, job, reason). The weight sets the narrowest the column gets (CRSP210); it was the share (`grow`, a number, default 1, D102): a column with `grow: 2` takes twice the width of one with 1. Repository, Workflow and the group name have weight 2, Branch and the other grow columns 1, so a long repository name is not cut hard at 1220 to 1300 px. The weight changes only the split of the free width; a fit column is never cut. A branch is cut in the middle (`middle`: the start and the last six characters stay). `Cut` keeps a fixed end next to a cut name: the run number after a workflow (_Docs #8133_), the time after a job (_docs-check, 39 s_). The page declares the kind and passes data; at phone width the kinds do not apply. At 1300 px a table whose fit columns do not fit moves its least useful column into the detail. A table given `action` (`label`, `to`, `name`) ends every row with component 57 in a column of `--ds-row-action-width`; at phone width it is the last line of the card, full width, in the same place in every card. The page passes data only.
+- **Looks:** a plain grid with light lines and a bold head row. Heads stay on one line and are bottom-aligned; inside a pane the first column starts on the pane's inner edge, with no extra inset (UX-69). On a phone (under 600 px) each row is a stack of `name  value` lines, the first column as the bold title line; a column marked `secondary` is left out of the stack. Given a `title` the table is drawn inside a pane with the title and the row count. The head of a sortable column is a button at least 44 px wide and high (UX-16); the row under the cursor stays in reverse video (component 41). A row that cannot be used now is shown in grey (`inactive`, UX-70): its text and links use `--ds-color-text-inactive` and links stay underlined; the reason and the link that fixes it sit in the row itself, with a `Tag`, never only in the grey. **Long text in a cell (LOOK19):** a column's `long` text is one line with an ellipsis (`ds-table__clip`, at most 40 characters wide, the full cell width at phone width) plus a button (`expandLabel`: _Full error_ for a failed runner, _Details_ elsewhere) with `aria-expanded` and `aria-controls`. The button opens the full text in a full-width row under the row (`expandedRow`, `role="region"`, named by the button's word and the row), pressed again it closes; no dialog, focus stays on the button, the row is not a list row for `j` and `k`. The one line is the server's short reason when the record has one, else the part before the first " (" or ": ", cut at 60 characters (`summarize`); text of 40 characters or less shows whole, with no button. `CappedList` shows at most two items and a count (_self-hosted, windows +2_) with the full list in visually hidden text. A page passes the text as data, it never draws the clip, the button or the row (UX-49: nothing scrolls sideways). **A row that opens to more than text (RES16):** a table given `detail` (`label`, `render`) ends every row with a button (_Jobs_ for a run) with `aria-expanded` and `aria-controls`; it opens the page's own content, for example the waterfall of a run's jobs, in a full-width row under the row (`role="region"`, named by the button's word and the row) and closes again. A cell shows one number, not a range, and a long name is cut with component 56. **One line a row (RES17, UX-72):** a table given `oneLine` keeps every cell on one line, with a value made for one line (see column kinds below) and the full text as hover text (`title`, from the column's `title` or its text); the style never cuts a cell (CRSP210): a value that does not fit wraps at a word or anywhere, so the row grows, a row of one list has one height (a button's height plus the cell padding), the long-text button sits inline at the right of its cell, and the last column is the row action. **Fits its pane (CRSP495, UX-49):** a one-line table is never wider than its pane at 1300 px and wider, and no row button is cut by it; the reason of a long text keeps a line of at least 20 characters (`min-inline-size: 20ch`, it asks for 36 and takes what is left), the button of a cell's long text (_Full error_, _Details_) is a small text button (no border, no fill, underlined, still a 44 px target) so it does not read as a second row action, a name in a fit cell is as wide as the name up to 24 characters and never breaks at a hyphen, and the wide row-action column is `12rem` for every button. The check is `tableFit` in `e2e/tests/web-console/ux-guards.ts`, run for every route at 1300 and 1800 px. **Column kinds (RES18, UX-72):** each column of a one-line table is `fit` or `grow` (`kind`; without one, grow for a column with `long` text, else fit). A fit column is as wide as its widest value or head, on one line, never cut: dates, times, counts (_7 of 7_), the result, a short id, the row action. A grow column takes the width its values need from what is left, at least `--ds-cell-grow-min` times its weight, and wraps its text, the full text on hover (repository, workflow, job, reason). The weight sets the narrowest the column gets (CRSP210); it was the share (`grow`, a number, default 1, D102): a column with `grow: 2` takes twice the width of one with 1. Repository, Workflow and the group name have weight 2, Branch and the other grow columns 1, so a long repository name is not cut hard at 1220 to 1300 px. The weight changes only the split of the free width; a fit column is never cut. A branch is cut in the middle (`middle`: the start and the last six characters stay). `Cut` keeps a fixed end next to a cut name: the run number after a workflow (_Docs #8133_), the time after a job (_docs-check, 39 s_). The page declares the kind and passes data; at phone width the kinds do not apply. At 1300 px a table whose fit columns do not fit moves its least useful column into the detail. A table given `action` (`label`, `to`, `name`) ends every row with component 57 in a column of `--ds-row-action-width`; at phone width it is the last line of the card, full width, in the same place in every card. The page passes data only.
 - **A dense list (CRSP391):** three opt-in `Table` props, none changes another table's default. `detail.rowOpen`: the row itself opens its details with a click or Enter (a link or button inside the row keeps its own action), the row has `aria-expanded` and `aria-controls`, and there is no button column; for a list of short rows. `compact` (with `oneLine`): a row is one line of text high, not a button high; a value that does not fit wraps and the row grows. `fold="lines"` with a column `line` of 1 or 2: at phone width a row is two lines, the line 1 cells side by side (the name, the status), the line 2 cells muted under them; a `secondary` column is still left out. Used by Pool > Queue Analysis. Guard: `packages/ui/src/components/TableRowOpen.test.tsx`.
 - **Row under the cursor (OPS87):** a focused or active row is reverse video. A `Status` in it, and the opened full text of its row (`expandLabel`), take a text colour that reads at WCAG AA on the fill: the status word keeps its meaning in its word and sign, never in a colour that fails on the fill.
 - **Source:** `packages/ui/src/components/Table.tsx`, `packages/ui/src/components.css`
@@ -458,7 +464,8 @@ A `Tag` is the small outlined label that names a kind next to a word, such as `i
 - **Used for:** the keyboard-first entry of UX-57. `Ctrl+K` (`Cmd+K` on macOS) opens a search over the areas, the items found by name and the commands the user's role allows. Focus starts in the search box. Typing filters; Down and Up (and `j` and `k` outside the box) move through the results, `Enter` opens one, `Escape` closes. `?` opens the list of every shortcut. Both sit in the one overlay of component 9 and use the search bar of component 21. A command opens the one place where it lives (UX-52).
 - **Looks:** a dialog with a search bar over a list of results. A result names the thing and says its kind in a quiet word (area, machine, command). The chosen result has a weight and a tint, never colour alone. The shortcut list is a facts list of key and action.
 - **Parts:** `SearchList` (`packages/ui/src/components/SearchList.tsx`) is the search box, the filtered list, the arrow movement and `Enter`; the palette uses it and a list page may too. `ArrowNavigation` (`packages/ui/src/components/Navigation.tsx`) is mounted once in the shell and gives every page Down, Up, `j` and `k` (UX-57), and with `handleRowKey` (`RowKeys.ts`) Left, Right, Home and End along every horizontal row. A page and the `Tabs` part never wire their own arrow keys.
-- **Source:** `packages/ui/src/components/Shell.tsx` (`ResultList`, `ShortcutTable`), `packages/ui/src/components/SearchList.tsx`, `packages/ui/src/components/Navigation.tsx`, `apps/controller-console/src/shell/Shell.tsx`
+- **Placement and nodes (CRSP474):** `CommandPalette` (`packages/ui/src/components/CommandPalette.tsx`) takes `commands` and `nodes`. `placement: dialog` (default) is the list inside the shell's overlay. `placement: inline` is a command line in the frame: a combobox with the results open under it. It opens on focus, filters as the user types, Down and Up move the chosen result (named by `aria-activedescendant`), `Enter` chooses it (the first one when none was moved to), `Escape` closes the list and keeps the text. A node is a thing of the pool (a machine, a runner, a slot, a job): it is found by its name and by its hint, and each result says its kind in a quiet word (command, node). The page gets `onPick(id, kind)`.
+- **Source:** `packages/ui/src/components/Shell.tsx` (`ResultList`, `ShortcutTable`), `packages/ui/src/components/SearchList.tsx`, `packages/ui/src/components/CommandPalette.tsx`, `packages/ui/src/components/Navigation.tsx`, `apps/controller-console/src/shell/Shell.tsx`
 - **Rules:** UX-17, UX-43, UX-44, UX-46, UX-47, UX-57.
 - **Guard:** none yet.
 
@@ -481,7 +488,7 @@ A `Tag` is the small outlined label that names a kind next to a word, such as `i
 ## 41. Selected row and key-hint bar
 
 - **Used for:** showing which list row is selected, and which keys work (UX-57).
-- **Looks:** the selected row of a table or a result list, the row under the cursor (`j` and `k`, or a click or Tab), is in reverse video: `--ds-color-primary` fill with `--ds-color-on-primary` text. A row the user has ticked (a choice list) takes the `--ds-color-selection` fill and keeps its text colour. The key-hint bar is fixed at the window foot, with a thin top border; its keys sit inside the page frame (UX-69). Each key is listed once, whatever the spelling (`j / k` and `j k` are one key). It lists only the keys that work on the page: a page registers its keys (`useKeyHints`) and a part that adds keys registers them too, so `j / k` and `Enter` show only where a list exists. Each key is in the key style of component 38. The hints are text, never buttons (UX-8). The bar is not drawn on a touch or coarse pointer, where there are no keys. The page reserves the bar's real height, which is read from the bar itself (it wraps onto two lines on a phone), not a fixed 44 px.
+- **Looks:** the selected row of a table or a result list, the row under the cursor (`j` and `k`, or a click or Tab), is in reverse video: `--ds-color-primary` fill with `--ds-color-on-primary` text. A row the user has ticked (a choice list) takes the `--ds-color-selection` fill and keeps its text colour. The key-hint bar is fixed at the window foot, with a thin top border; its keys sit inside the page frame (UX-69). Each key is listed once, whatever the spelling (`j / k` and `j k` are one key). It lists only the keys that work on the page: a page registers its keys (`useKeyHints`) and a part that adds keys registers them too, so `j / k` and `Enter` show only where a list exists. Each key is in the key style of component 38. The hints are text, never buttons (UX-8). The bar is not drawn on a touch or coarse pointer, where there are no keys. The page reserves the bar's real height, which is read from the bar itself (it wraps onto two lines on a phone), not a fixed 44 px. `variant` (CRSP472): `bar` (the default, as above), `inline` (the same list inside the status line, component 101, with no bar and no fixed place) and `legend` (the list as a numbered or function-key legend, one key and its word each); both are text, never buttons, and are not drawn on a coarse pointer.
 - **Source:** `packages/ui/src/components/Table.tsx`, `packages/ui/src/components/KeyHints.tsx` (`KeyHints`, `useKeyHints`), the `hints` slot of `Frame`, `packages/ui/src/components.css`
 - **Terminal theme:** the selected row is the `--ds-color-selection` tint with a 2 px `--ds-color-primary` inset on its left edge (CRSP300), and the key-hint bar shows each key in the main text colour over dim words.
 - **Rules:** UX-8, UX-50, UX-57, UX-60.
@@ -491,8 +498,9 @@ A `Tag` is the small outlined label that names a kind next to a word, such as `i
 
 - **Used for:** the Theme choice in Settings, Appearance (UX-60): a one-choice list (component 13) of the six themes.
 - **Looks:** each row shows the theme name and, under it, a small row of that theme's colours (surface, primary, Done, Note, Needs you, Problem) in a box in the theme's page colour. The swatches are drawn from the theme's own tokens; the row is decoration and the name carries the meaning. The theme row may show a `ThemePreview` of that theme in dark and one in light (`Choice.preview`) instead of the swatch row; Settings, Appearance does. A choice with previews is drawn as cards at any count (never a drop-down, UX-22) in a grid, 3 per row on a desktop, 2 on a tablet and 1 on a phone; each card holds the radio, the theme name and the dark and light previews side by side (every card, a Terminal one too, holds both, CRSP371), the whole card is the choice, and the selected card has a 2 px primary border. The mode (system, dark, light) is a second one-choice list beside it. `ThemePreview` is a small live sample of a theme in dark or light: a pane with its title in the border, a selected row in reverse video and a primary button, all from that theme's tokens. It is a picture with one label, not a control.
-- **Source:** `packages/ui/src/components/Fields.tsx` (`Choice.swatch`), `packages/ui/src/components/ThemePreview.tsx`, `packages/ui/src/themes.ts`
+- **Source:** `packages/ui/src/components/Fields.tsx` (`Choice.swatch`, `Choice.swatches`), `packages/ui/src/components/ThemeSwatch.tsx`, `packages/ui/src/components/ThemePreview.tsx`, `packages/ui/src/themes.ts`
 - **Rules:** UX-22, UX-55, UX-60.
+- **Look (CRSP470):** in Settings, Look the card shows `Choice.swatches`: a dark and a light Theme swatch (component 95) under the name, and the layout's own theme comes first as `{layout} (Default)` and is not listed twice.
 - **Guard:** `scripts/design/themes.test.ts` (tokens and contrast); `apps/controller-console/src/screens/settings/Settings.test.tsx` (picking and keeping a theme).
 
 ## 43. Field grid
@@ -547,6 +555,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 - **Source:** `packages/ui/src/components/ActionBar.tsx` (`ActionBar`, `selectedStatus`, `unsavedStatus`), `packages/ui/src/components/EditBar.tsx` (`EditBar`, `LeaveGuard`), `packages/ui/src/components/Wizard.tsx`, `packages/ui/src/components.css`
 - **Rules:** UX-4, UX-13, UX-38, UX-71.
 - **Guard:** `scripts/design/action-bar.test.ts` (a primary button outside the bar, or two in it, fails; `action-bar.known.json` only shrinks); `e2e/tests/web-console/ux-routes.spec.ts` (`stickyWalk`: the bar never scrolls away and never covers the last row or the key-hint bar).
+- **Extended (CRSP473, LOOK84 B3):** `dock` is `page` (the default: the bar keeps the edges of the main column's content) or `foot` (the bar spans the whole window width, directly above the layout's status line; the layout sets `--ds-foot-height`, and with none the bar sits above the key-hint bar as before). The content, the order (status, secondary, the one primary) and the rules (UX-4, UX-71) are the same in both. `scripts/design/action-bar.test.ts` judges a primary in a `dock="foot"` bar like any other bar.
 
 ## 49. Native update window and installer art
 
@@ -638,6 +647,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 - **Source:** `packages/ui/src/components/StatTile.tsx` (`StatTile`, `StatGrid`), `packages/ui/src/components.css` (built in LOOK41; the Jobs Overview uses it).
 - **Rules:** UX-75, UX-52, UX-58, UX-17, UX-41, UX-16, CORE-2, CORE-7.
 - **Guard:** `packages/ui/src/components/overview-parts.test.tsx`.
+- **Extended (CRSP473, LOOK84 B3):** `note` is one muted line in words under the value; `glyph` draws the shape of the tone before the label (`✓` ok, `▶` info, `◷` warn, `✕` problem, `◔` time, `$` money), hidden from assistive technology and drawn only with a `tone`; `big` sets the number at 1.5 times the value size (`--ds-size-6`, it follows the text-size setting). A tile without them draws as before. The numerals' face (7-segment, bitmap) is the layout's. Rules: UX-75, UX-96, UX-17, CORE-5. Guard: `packages/ui/src/components/extend473.test.tsx`.
 
 ## 59. Ranked findings list
 
@@ -836,6 +846,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 - **Paging:** at the left edge, with `moreBefore`, the part calls `onLoadBefore` once per load (not while `loadingBefore`); when older time is added the view stays on what it showed. With nothing older the note says so.
 - **Keyboard and screen reader:** the scroll box is a region named by the label, takes Tab (`tabindex="0"`), and says its keys: Left and Right scroll one hour, PageUp and PageDown a page, Home follows now (Auto), End goes to the end of the forecast. A bar with `onOpen` is a real button, a list row for `j` and `k` (UX-57). Every bar says its label, state words and `detail` as text. _Show as table_ lists every bar: slot, job, state, start, end or forecast (UX-17).
 - **Phone (360, 393 px) and wide (1300, 1920 px):** only the chart box scrolls sideways, with no browser bar (UX-97); the page never does (UX-49). The row labels stay in view while the bars scroll under them; the legend wraps. The box fills the pane at every width.
+- **Text form (CRSP474):** `form: text` draws one line of cells for each slot instead of the chart, for narrow and text layouts. The time from `fromMs` to `toMs` is cut into `cells` cells (4 to 96, default 48); a cell is lit when a job holds the slot then. Blocks `■ □` follow Graphs Blocks and dots `● ○` follow Graphs Dots (`data-graphs=dotted`, like Spark). The cell of now is bold and underlined. It has no scroll box. The slot names, the job and state words (read by a screen reader), the legend and _Show as table_ stay, so the words and the table carry what the cells show (UX-17, UX-58). The chart form is unchanged.
 - **Tokens:** `--ds-color-primary`, `--ds-color-done`, `--ds-color-problem`, `--ds-color-problem-bg`, `--ds-color-needs-you`, `--ds-color-needs-you-bg`, `--ds-color-note`, `--ds-color-note-bg`, `--ds-color-text`, `--ds-color-text-muted`, `--ds-color-divider`, `--ds-color-surface`, the `--ds-color-on-*` pairs, `--ds-space-1` to `--ds-space-7`, `--ds-border-*`, `--ds-size-1`. No new token.
 - **Source:** `packages/ui/src/components/Timeline.tsx` (`Timeline`), `packages/ui/src/components/Timeline.types.ts`, `packages/ui/src/components/VizAlt.tsx`, `packages/ui/src/components.css` (`ds-timeline`). A page passes data only.
 - **Rules:** UX-41, UX-17, UX-18, UX-49, UX-57, UX-58, UX-16, UX-77, UX-97, UX-98, UX-99, CORE-1, CORE-2, CORE-3.
@@ -857,6 +868,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 - **Source:** `packages/ui/src/components/Meter.tsx` (`Meter`: `label`, `value`, `max`, `cells`, `warnAt`, `badAt`, `text`), `packages/ui/src/components.css` (`ds-meter`). `LevelBar` (component 16) keeps its API and only restyles.
 - **Rules:** UX-17, UX-41, UX-58, CORE-5.
 - **Guard:** `packages/ui/src/components/terminal.test.tsx`.
+- **Extended (CRSP473, LOOK84 B3):** `budget` (in the unit of `value` and `max`) draws a mark on the right edge of the cell where the budget ends; past it the words add _over budget_ and the meter's `aria-valuetext` says it too, so the mark and the colour never carry the meaning alone (CORE-5, UX-17). The cell count is the `cells` prop. `dots` adds the Dots form: braille dots (`⣿` full, `⣤` part, `⣀` empty) drawn beside the blocks and shown instead of them only when Graphs is set to Dots, as Spark does; without `dots` a bar stays blocks in every setting (the rule of 27 Nov for level bars, segment meters, progress bars and the bar list is unchanged). Guard: `packages/ui/src/components/extend473.test.tsx`.
 
 ## 80. Spark
 
@@ -866,6 +878,8 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 - **Source:** `packages/ui/src/components/Spark.tsx` (`Spark`: `label`, `values`, `tone`, `unit`; `sparkChars`, `sparkDots`), `packages/ui/src/components.css` (`ds-spark`).
 - **Rules:** UX-17, UX-58, CORE-5.
 - **Guard:** `packages/ui/src/components/terminal.test.tsx`.
+- **Extended (CRSP473, LOOK84 B3):** `live` marks a spark whose values still arrive: the last block (or dot) pulses (opacity, 1.2 s, only when the person has not asked for reduced motion; under reduced motion it stays still) and the text alternative says _(live)_. With no `live` nothing changes. Guard: `packages/ui/src/components/extend473.test.tsx`.
+
 ## 81. Summary line
 
 - **Used for:** a set of counts of one thing, said once: the pool on Setup > Runners, the Runners and Machines cards of Setup > Summary, the minutes saved by system on the Overview. It replaces a list of labels on the left and values on the right for counts (UX-86).
@@ -918,6 +932,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 - **Source:** `packages/ui/src/components/SegMeter.tsx` (`SegMeter`: `label`, `value`, `max`, `segments`, `warnAt`, `badAt`, `text`; `segmentFills`), `packages/ui/src/components.css` (`ds-segs`, `ds-segmeter`).
 - **Rules:** UX-17, UX-58, UX-91, CORE-1, CORE-5.
 - **Guard:** `packages/ui/src/components/segmeter.test.tsx`.
+- **Extended (CRSP473, LOOK84 B3):** `budget` and `dots` work as on the Meter (component 79): a mark at the budget, _over budget_ in the words when the level is past it, and the Dots form that follows Graphs. `segments` stays 3 to 20 (UX-91). Guard: `packages/ui/src/components/extend473.test.tsx`.
 
 ## 86. Site frame
 
@@ -1013,3 +1028,221 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 - **Source:** `packages/ui/src/components/HScroll.tsx` (`HScroll`, `hscrollText`, `hscrollThumb`, `hscrollCells`), `packages/ui/src/components.css` (`ds-hscroll`). A page passes data only.
 - **Rules:** UX-97, UX-98, UX-49, UX-16, UX-58, CORE-1, CORE-3, CORE-6.
 - **Guard:** `packages/ui/src/components/HScroll.test.tsx`, `e2e/tests/web-console/terminal-scroll.spec.ts`.
+
+## Console layouts: part inventory (LOOK84, proposed)
+
+> **Proposal (LOOK84), owner decisions D148 to D162 applied (LOOK86).** Not built. All 16 layouts ship in one release after the engine (D148, D149). Every row comes from code read in the review app `apps/console-concepts` on branch `LOOK76-console-concepts`, head `0b81634b` (paths below are relative to its `src/`; `L/` is `src/layouts/`) and in `packages/ui/src`. The model is in ux-rules.md "Layout, theme and mode"; the rules are UX-102 to UX-111.
+
+**Marks.** **EXISTING**: the `@crsp/ui` component already does it; the layout restyles it under its root class. **EXTEND**: the `@crsp/ui` component needs the change named. **NEW**: a proposed shared component (sections 94 to 105 below); used by two or more layouts, or by every layout's shared screens. **LAYOUT-LOCAL**: one layout's decoration; it stays in that layout and is not a design-system component.
+
+What the code shows, in short: only Terminal (`current`, `L/current/screens.tsx`) is built from `@crsp/ui`. The other 15 layouts import from `@crsp/ui` only `TEXT_SIZE_STEPS` and hand-roll about 20 parts each in their own CSS; they share only `parts/` (StepBoard, PoolTree, PartsLive). No layout has a colour literal outside `theme.ts`.
+
+| Part | Mark | Component | Layouts and code (hand-rolled copies) | One component with variants |
+|---|---|---|---|---|
+| Layout picker card | NEW | 94 Layout picker | all 16: `baseline/Ux.tsx:92-113` (plain), `L/bulletin/index.tsx:1367-1435`, `L/mission/ux.tsx:43-110`, `L/phosphor/index.tsx:1697-1750`, `L/radar/Ux.tsx:44-111`, `L/poolmap/ux.tsx:39-98`, `L/pulse/index.tsx:1287-1315`, `L/classic/ux.tsx:15-33`, `L/neon/ux.tsx:32`, `L/gates/ux.tsx:26`, `L/pixel/ux.tsx:80-108`, `L/sheet/screensB.tsx:925-940`, `L/ledger/ux.tsx:17-73`, `L/greenhouse/ux.tsx:53-90`, `L/tree/Ux.tsx:41-60`, `L/prompt/index.tsx:1572-1618`; Terminal uses `Card` + `Button` (`L/current/screens.tsx:974-990`) | cards with a picture (most), rows (Gates, Sheet, Tree): one part, `variant: cards | rows`; the picture is the layout's own `LayoutPreview` |
+| Theme swatch list | EXTEND + NEW | 42 Theme choice + 95 Theme swatch | 15 copies of the dark-and-light swatch pair: `baseline/Ux.tsx:25-40` (6 chips), `L/classic/ux.tsx:65-175` (`Aa` + 4 chips, two buttons that also set the mode), `L/pixel/ux.tsx:22-46`, `L/sheet/screensB.tsx:850-870`, `L/tree/Ux.tsx:24-39`, `L/poolmap/ux.tsx:22-37`, `L/radar/Ux.tsx:28-42`, `L/pulse/index.tsx:1244-1262`, `L/mission/ux.tsx:27-40`, `L/ledger/ux.tsx:12-20`, `L/greenhouse/ux.tsx:100-135`, `L/neon/ux.tsx:100-135`, `L/gates/ux.tsx:89-140` (a table), `L/bulletin/index.tsx:1350`, `L/phosphor/index.tsx:1669`, `L/prompt/index.tsx:1555`; Terminal uses `ChoiceField` with `preview` (`ThemePreview`) | Theme choice lists "{layout} (Default)" first; each row shows a `ThemeSwatch` for dark and light drawn from `ThemeSet` data; `ThemePreview` stays the large form |
+| Mode and Graphs choices | EXISTING | 13 One-choice list (UX-100 short choices) | 16 copies: radios, segmented buttons (`L/tree/Ux.tsx:77-105`); Terminal uses `ChoiceField` in a `FieldGrid` (`L/current/screens.tsx:1001-1030`) | one `ChoiceField` each, in one row (UX-100) |
+| Text size choice | NEW | 105 Text size choice (D159, D160) | 16 copies, each retired: the radio list (Terminal, `ChoiceField`, `L/current/screens.tsx:1001-1030`), minus and plus (Frames, `L/classic/ux.tsx:205-225`), steppers and sliders (Gate Board `L/gates/ux.tsx:143-200`, Neon `L/neon/ux.tsx:180-195`, Pixel `L/pixel/ux.tsx:178-195`), the plain row of the other 11 | one row of seven equal buttons, 70 % to 130 %, each label drawn at its size; 3 + 1 + 3 on a phone; used in the Text size row of 96 Look settings by all 16 layouts |
+| Settings, Look screen | NEW | 96 Look settings | every layout draws it itself (`ux` screen of all 16; plain reference `baseline/Ux.tsx`) | one shared section, layout frames it |
+| StepBoard | NEW | 97 Step board | all 16 through `parts/StepBoard/StepBoard.tsx` (445 lines, CSS 675); frames: `L/bulletin/index.tsx:1293`, `L/mission/board.tsx:15-75`, `L/phosphor/index.tsx:1525`, `L/radar/Boards.tsx:20-95`, `L/pixel/boards.tsx:37`, `L/gates/trace.tsx:581` (BoardHost), `L/pulse/index.tsx:1402` (BoardStrip), `L/tree/screens.tsx:96-124` | move into `@crsp/ui` as is; variants board, tree, table already in the part |
+| PoolTree | NEW | 98 Pool tree | all 16 through `parts/PoolTree/PoolTree.tsx` (642 lines + model, cells, tree, CSS 1097); folded big pool hand-rolled twice: `L/radar/Folded.tsx:85-292`, `L/tree/Fold.tsx:117-209` | move into `@crsp/ui`; add `fold` (group a big pool by system, size or repository) |
+| Live clock, live mark and Pause | NEW | 99 Live mark | all 16 through `parts/live.tsx` (`PartsLive`, `useLive`); live dots in every header (e.g. `L/prompt/style.css:116`, `L/tree/style.css:480`, `L/pulse/index.tsx:1605`); pause in StepBoard, PoolTree, `L/radar/Workspace.tsx:30-74`, `L/ledger/Tape.tsx:50`, `L/pixel/index.tsx:90` | one live mark: `● live`, `‖ paused · N held`, as-of time |
+| Needs-you list | NEW | 100 Needs-you list | 15 copies: `L/mission/index.tsx:259-295` (annunciator), `L/bulletin/index.tsx:444-475`, `L/phosphor/index.tsx:760-790`, `L/pixel/screensA.tsx:260-285`, `L/sheet/screensA.tsx:119-135`, `L/ledger/common.tsx:58-85` (stamp), `L/greenhouse/common.tsx:162`, `L/prompt/index.tsx:711`, `L/classic/overview.tsx:258-274`, `L/neon/screens.tsx:185-215`, `L/gates/screens.tsx:90-110`, `L/poolmap/map.tsx:20-46`, `L/pulse/index.tsx:459-480`, `L/tree/screens.tsx:17-48`; Terminal uses `Section` + `Message` (`L/current/screens.tsx:181-186`); Radar has a header chip only (`L/radar/index.tsx:208-212`) | `variant: list | strip | count` (the annunciator and the header chip are `strip` and `count`) |
+| Status line (foot) | NEW | 101 Status line | 13 copies: `L/bulletin/index.tsx:1815-1866`, `L/mission/index.tsx:312-330`, `L/phosphor/index.tsx:611-630` (function-key legend), `L/pixel/index.tsx:405-425`, `L/sheet/frame.tsx:464-500`, `L/ledger/index.tsx:305-340`, `L/greenhouse/index.tsx:333-375`, `L/classic/index.tsx:346-375`, `L/neon/index.tsx:352-390`, `L/gates/index.tsx:238-262`, `L/radar/index.tsx:366-379`, `L/poolmap/index.tsx:161-171`, `L/tree/index.tsx:370-387`, `L/prompt/index.tsx:608` | slots: place, live mark, as-of, key hints, command echo |
+| Key-hint bar | EXTEND | 41 Selected row and key-hint bar (`KeyHints`) | Terminal uses `KeyHints` (`L/current/index.tsx:131-135`); 14 hand-roll a kbd list (rows above); Pulse has none | add `inline` (inside the status line) and `legend` (numbered or function-key) forms; hidden on a coarse pointer as today |
+| Command line (inline palette) | EXTEND | 38 Command palette | Terminal: `Dialog` + `SearchList` (`L/current/index.tsx:67-92`); inline combobox in `L/radar/index.tsx:296-352`, `L/tree/index.tsx:183-290`, `L/prompt/index.tsx:293`, `L/phosphor/index.tsx:508-527`, `L/greenhouse/index.tsx:243-320`, `L/ledger/index.tsx:305-340`, `L/sheet/frame.tsx:257-448` (formula bar); dialogs in `L/classic/index.tsx:33`, `L/neon/index.tsx:65`, `L/gates/index.tsx:46`, `L/bulletin/index.tsx:1597-1667`, `L/mission/index.tsx:222-250`, `L/pixel/index.tsx:330-410` | `placement: dialog | inline`; finds nodes (machine, repository, job) and commands; a `jump` call so the pool tree can select the node (Tree clicks the tree row today) |
+| Command echo (`❯ crsp …` with Copy) | NEW | 102 Command echo | 12 copies: `L/pixel/kit.tsx:421`, `L/ledger/paper.tsx:244`, `L/mission/parts.tsx:79`, `L/radar/parts.tsx:35`, `L/bulletin/index.tsx:110`, `L/neon/parts.tsx:125`, `L/classic/kit.tsx:114`, `L/gates/ui.tsx:207`, `L/greenhouse/parts.tsx:338`, `L/poolmap/screens.tsx:49-52`, `L/tree/index.tsx:355-365`, `L/prompt/index.tsx:93` | one inline chip; the block form stays component 39 |
+| Framed pane title | EXTEND | 8 Pane, 78 Panel | Terminal uses `Pane`; hand-rolled: `L/bulletin/index.tsx:120-148` (double line `╡ Title ╞`), `L/phosphor/index.tsx:132-178` (inverse title bar), `L/mission/parts.tsx:195-232`, `L/classic/kit.tsx:131` (numbered, fold, tone), `L/neon/parts.tsx:197` (card with edge), `L/gates/ui.tsx:192`, `L/pixel/kit.tsx:462-543`, `L/greenhouse/parts.tsx:302-345` (tray), `L/ledger/paper.tsx:262-312` (slip), `L/sheet/kit.tsx:184-225` (band row), `L/radar/parts.tsx:46-73`, `L/poolmap/screens.tsx:32-56`, `L/prompt/index.tsx:93` (command output), `L/tree/` (box-drawing prefix), `L/pulse/index.tsx:174-190` (no frame) | `Pane` gains `cli` (Command echo in the head), `number` (Frames' pane keys 1 to 9), `fold`, and `tone` in every theme; the frame look (border title, title bar, slip, band) is the layout's CSS |
+| Count tiles | EXTEND | 58 Stat tile | Terminal uses `StatGrid`/`StatTile` (`L/current/screens.tsx:96-116`); hand-rolled: `L/bulletin/index.tsx:178-204`, `L/mission/screens.tsx:242-273` (7-segment), `L/phosphor/index.tsx:179-208`, `L/radar/parts.tsx:97-123`, `L/poolmap/screens.tsx:72-92`, `L/pulse/index.tsx:138-173` (value + spark + delta), `L/classic/kit.tsx:280`, `L/neon/parts.tsx:277`, `L/gates/ui.tsx:285`, `L/pixel/kit.tsx:609`, `L/sheet/kit.tsx:251-312`, `L/ledger/paper.tsx:113-140`, `L/greenhouse/screens.tsx:23-62`, `L/prompt/index.tsx:165`, Tree via `baseline/parts.tsx:75` | add `note` (one line under the value), the state glyph before the label, `size: big`; the numerals' face (7-segment, bitmap) is the layout's |
+| Meter and bar | EXTEND | 79 Meter, 85 Segment meter | Terminal uses `SegMeter`/`Meter`; hand-rolled: `L/bulletin/index.tsx:150-176` (16 cells), `L/phosphor/index.tsx:106-130` (24 cells), `L/mission/parts.tsx:89-122` (budget tick), `L/poolmap/parts.tsx:88-103` (budget, over-budget tag), `L/pulse/index.tsx:191-222`, `L/radar/parts.tsx:177-188`, `L/classic/kit.tsx:232` (Blocks or Dots), `L/neon/parts.tsx:330` (Blocks or Dots), `L/gates/trace.tsx:417`, `L/pixel/kit.tsx:563`, `L/sheet/kit.tsx:314`, `L/ledger/paper.tsx:430-455`, `L/greenhouse/parts.tsx:275`, `L/prompt/index.tsx:141` | add `budget` (a mark at the budget and an over-budget word); cell count is a prop (3 to 20, UX-91); Dots form follows `data-graphs` as Spark does |
+| Slot row (`■■□□ 2 of 4`) | NEW | 103 Slot row | `L/ledger/paper.tsx:456`, `L/mission/parts.tsx:125`, `L/poolmap/parts.tsx:105-116`, `L/sheet/screensA.tsx:71`, `L/greenhouse/common.tsx:75-158` (planter holes) | one part; the planter is Greenhouse's decoration of it |
+| Sparkline | EXISTING | 80 Spark | `L/mission/parts.tsx:172-193`, `L/pulse/index.tsx:90-115` (last block pulses when live) | `Spark` already has blocks and dots; the live pulse is a small EXTEND (`live`) |
+| Jobs over time | EXTEND | 77 Slot timeline | Terminal uses `Timeline` (`L/current/screens.tsx:127-175`); 11 hand-rolled charts: `L/bulletin/index.tsx:351-427`, `L/mission/screens.tsx:122-240`, `L/phosphor/index.tsx:656-750`, `L/radar/screens.tsx:80-152`, `L/classic/overview.tsx:79-160` (180-minute window, Show as table), `L/neon/screens.tsx:57-141`, `L/prompt/index.tsx:629-700`, `L/pixel/screensA.tsx:128-250`, `L/sheet/screensA.tsx:424-540`, `L/ledger/screens.tsx:84` (text lines), `L/greenhouse/screens.tsx:63-177` (60 block cells); Tree uses `baseline/Screens.tsx:20-99`; Gates a table only (`L/gates/screens.tsx:163-180`); Poolmap and Pulse none | add a `text` form (block or dot cells per slot, for the narrow and text layouts: Ledger, Greenhouse, Sheet) that follows Graphs; the chart form stays as is |
+| Wizard step list, lock, Stop and busy | EXTEND | 4 Wizard | Terminal uses `Wizard` (`L/current/screens.tsx:830-915`); 14 hand-roll it: `L/bulletin/index.tsx:1143-1250`, `L/mission/screens.tsx:1091-1225`, `L/phosphor/index.tsx:1357-1520`, `L/radar/screens.tsx:760-915`, `L/poolmap/wizard.tsx`, `L/pulse/index.tsx:930-1090`, `L/classic/wizard.tsx`, `L/neon/wizard.tsx`, `L/gates/wizard.tsx`, `L/pixel/wizard.tsx:43-182`, `L/sheet/screensB.tsx:575-799`, `L/ledger/wizard.tsx`, `L/greenhouse/wizard.tsx`, `L/prompt/index.tsx:1351-1480`; Tree uses `baseline/Screens.tsx:632-705` | the shared part keeps the state, lock, Stop and busy; it gains `stepsVariant: bar | list | rail` and a `picture` slot for a result picture (Greenhouse's pot), so a layout restyles without re-implementing |
+| Wizard progress list | EXTEND | 4 Wizard (with 82 Terminal) | `L/classic/wizard.tsx:11`, `L/phosphor/index.tsx:1502-1520`, `L/bulletin/index.tsx:1207-1222`, `L/prompt/index.tsx:1455`, `L/poolmap/wizard.tsx:152-166`, `L/neon/wizard.tsx:230`, `L/gates/wizard.tsx:139` | a `progress` prop of rows (glyph, name, state word) drawn by the wizard |
+| Command block in the wizard | EXISTING | 39 Copyable command block | `L/classic/wizard.tsx:131`, `L/neon/wizard.tsx:86`, `L/gates/wizard.tsx:16`, `L/mission/screens.tsx:1197-1225`, `L/prompt/index.tsx:1441`, `L/phosphor/index.tsx:1483-1496`, `L/pulse/index.tsx:1030`; Terminal uses `CodeBlock` | none |
+| Review or save bar | EXTEND | 48 Action bar, `EditBar` | Terminal uses `ActionBar`; hand-rolled: `L/classic/kit.tsx:80` (portal), `L/gates/ui.tsx:18-60` (portal to foot), `L/pixel/kit.tsx:717` (pinned), `L/sheet/kit.tsx:396` (dock), `L/prompt/index.tsx:1038`, `L/poolmap/screens.tsx:348-358` | `dock: page | foot` so a layout puts it above its status line; content and rules unchanged |
+| Detail pane (side on wide, sheet on phone) | NEW | 104 Detail pane | inside StepBoard (`parts/StepBoard/StepBoard.tsx:91-137`) and PoolTree; `L/radar/views.tsx:364-579`, `L/greenhouse/detail.tsx:35-81`, `L/ledger/index.tsx:286-306` (pinned slip) | one part used by both shared parts and by layouts |
+| Status glyph and word | EXISTING | 17 Badges (`Status`, `Tag`) | every layout's glyph map, e.g. `L/bulletin/index.tsx:38-80`, `L/pixel/kit.tsx:299`, `L/greenhouse/parts.tsx:57-80`, `L/ledger/paper.tsx:77-112`, `L/sheet/kit.tsx:17-31`, `L/pulse/index.tsx:40-45` | the glyph set may be a layout choice (a `glyphs` map in the layout), the word never changes |
+| Area menu (top, numbered) | EXTEND | 2 Top menu | Terminal uses `TopMenu`; numbered menus in `L/bulletin/index.tsx:1781-1813`, `L/ledger/index.tsx:151-175`; others hand-roll a top row | optional number keys and area glyphs; phone toggle as today |
+| Rail menu | EXTEND | 2 Top menu, `placement: rail` (D161) | rails in code at `0b81634b`: Mission Control (`L/mission/index.tsx:126`, `.c10-rail`, 14.5rem), Pulse (`L/pulse/index.tsx:1581`, `.c08-rail`), Gate Board (`L/gates/index.tsx:149`, `.gb-nav`, a 13rem rail; tabs from 768 to 1023 px, a sheet under 768). Sheet (owner's list) draws a numbered menu row today (`L/sheet/frame.tsx:228-240`, full-screen list on a phone `:174-220`) and moves onto the rail menu when it is ported | a rail at the left on wide views with number keys, the current area's sub-pages under it, area glyphs; tabs on a tablet; the phone menu toggle as today; one part in `@crsp/ui` (`TopMenu placement="rail"`), the layout restyles it |
+| Top bar | EXTEND | `Header` (`Shell.tsx`) | Terminal uses `Header`; every other layout hand-rolls it | slots for the live mark (99) and the needs-you count (100) |
+| Data table | EXISTING | 15 Tables | Terminal uses `Table`; 15 hand-rolled tables that stack on a phone by `data-label` (e.g. `L/pixel/kit.tsx:652`, `L/ledger/paper.tsx:381`, `L/prompt/index.tsx:224`, `L/radar/parts.tsx:125-175`) | `Table` already folds; Sheet's column planner (`L/sheet/grid.tsx:273-461`) is LAYOUT-LOCAL |
+| Filter chips, segmented switch | EXISTING | 12 Segmented choices and filter chips | hand-rolled in every layout but Terminal (e.g. `L/mission/parts.tsx:284-319`, `L/neon/parts.tsx:374-413`, `L/gates/ui.tsx:317-344`, `L/classic/screens.tsx:129`) | none |
+| Folded block | EXISTING | 47 Folded section | `L/neon/parts.tsx:249`, `L/gates/ui.tsx:245`, `L/classic/kit.tsx:131` (fold) | none |
+| Empty line | EXISTING | 19 Empty states | every layout (`L/ledger/paper.tsx:233`, `L/greenhouse/parts.tsx:260`, `L/pulse/index.tsx:205`) | the picture beside it (an idle bot, an empty pot) is LAYOUT-LOCAL |
+| Setting blocks (facts, field, switch, check, button) | EXISTING | 8 Facts, 14 Form fields, 7 Buttons | 13 copies of `BlockView` (`L/classic/screens.tsx:164`, `L/gates/setup.tsx:114`, `L/neon/screens.tsx:400`, `L/mission/screens.tsx:508`, `L/pixel/screensA.tsx:528`, ...) | prototype only: the real screens already use the shared fields |
+| Wizard state picker (first run, running, done, failed) | LAYOUT-LOCAL | none | every hand-rolled wizard | review tool only; the real wizard takes its state from the job |
+| Decoration | LAYOUT-LOCAL | none | Pixel sprites and Greenhouse plants stay as they are (D162); Pixel sprites and bitmap face (`L/pixel/kit.tsx:128-197`, `bitmaps.ts`); Greenhouse plants (`L/greenhouse/parts.tsx:81-258`); Phosphor CRT glass (`L/phosphor/style.css:90-110`); Bulletin banner font and shade strip (`L/bulletin/index.tsx:50-88`); Neon horizon line (in the new Neon code, `L/neon/`, D157); Mission 7-segment numerals and lamps (`L/mission/parts.tsx:22-44`); Ledger stamps, perforation and print tape (`L/ledger/paper.tsx`, `Tape.tsx`); Sheet cell grid, cursor and ruler (`L/sheet/grid.tsx`, `frame.tsx:449`); Radar orbit map and scope (`L/radar/OrbitMap.tsx`, `Scope.tsx`); Gates route strip, rack and elbow (`L/gates/trace.tsx`); Poolmap rail map (`L/poolmap/map.tsx:96-190`); Frames pane keys (`L/classic/kit.tsx:322`) | stays in the layout; built from tokens and glyphs; never carries meaning alone |
+
+Where several layouts hand-roll the same part, the NEW or EXTEND row names the one component and its variants; the copies are deleted when the layout moves onto it (handover in `docs/work/LOOK84/`).
+
+## 94. Layout picker
+
+- **Status:** built (CRSP470).
+- **Used for:** the Layout choice of Settings, Look (UX-109): one card per layout, the current one marked.
+- **Looks:** a grid of cards, 3 a row on a desktop, 2 on a tablet, 1 on a phone (component 72), or one row per layout (`variant="rows"`). A card holds a small picture of the layout, its name, its one line, and the current mark (`✓ Current`). The picture is the layout's own `LayoutPreview` (boxes, glyphs or a pixel picture), drawn with the theme in force, `aria-hidden`.
+- **Props:** `layouts` (`{slug, name, description, preview}`), `current`, `onPick(slug)`, `variant: cards | rows`.
+- **States:** normal, hover, focus-visible, current (`aria-pressed`, marked in words), busy while the new layout loads (`Loading the layout`).
+- **Layouts:** all 16 hand-roll it today (inventory row "Layout picker card"); Terminal uses `Card` and `Button`.
+- **Keyboard and screen reader:** a group named Layout; each card is one button and one stop of the page's arrow walk (UX-57): Down and Up move to the next and previous card in reading order and, from the last or first card, on to the control after or before the picker; Left and Right move between cards and stop at the ends; Home and End go to the first and last card.
+- **Source:** `packages/ui/src/components/LayoutPicker.tsx`; the page passes each registered layout's own `Preview` (`packages/ui/src/layouts/registry.ts`). Only registered layouts are listed.
+- **Rules:** UX-109, UX-22, UX-60, CORE-1, CORE-7.
+- **Guard:** none yet; the DOM layout checks at 360, 393 and 1300 px on Settings, Look.
+
+## 95. Theme swatch
+
+- **Status:** built (CRSP470).
+- **Used for:** a small sample of one theme's colours in one mode, beside its name in the Theme choice (component 42).
+- **Looks:** a box in the theme's page colour holding six chips: surface, accent, done, needs you, problem and text (`Aa`), with the word Dark or Light under it. Drawn from `ThemeSet` data, so it never needs the theme to be applied to the page.
+- **Props:** `set` (`ThemeVars`), `side: dark | light`, `label`.
+- **States:** none; it is a picture with its words beside it (`role="img"`, named by the theme and side).
+- **Layouts:** 15 copies today (inventory row "Theme swatch list").
+- **Source:** `packages/ui/src/components/ThemeSwatch.tsx`. It takes a theme id and scopes the theme's tokens with `data-theme-id`, `data-theme-name`, `data-pal` and `data-theme` (as `ThemePreview` does), so the colours are the theme's own; component 42 lists the layout's "(Default)" theme first and shows a dark and a light swatch per row (`Choice.swatches`).
+- **Rules:** UX-109, UX-104, UX-58, CORE-3.
+- **Guard:** none yet.
+
+## 96. Look settings
+
+- **Status:** built (CRSP470).
+- **Used for:** the whole of Settings, Look (the tab named Look, D152) in every layout: Layout picker (94), Theme choice (42 with 95), Graphs (component 13, one row, UX-100), Text size (component 105, D159) and Mode (component 13, one row, UX-100), in that order, each saved at once.
+- **Props:** none from a page; it reads and writes the one preference record per user on the server (`/api/v1/me/preferences`, D153, D154; tokens.md "Theme keys and layouts"); `layoutPreviews` comes from the layout registry.
+- **States:** loading, saving (a passing message), save failed (the Failure words), offline (choices kept locally until saved), signed out or no record (the browser uses the defaults: Terminal, its default theme, System, 100 %, Blocks; D155).
+- **Text size row:** component 105 replaces every form the layouts draw today: the radio list (Terminal), minus and plus (Frames), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row (D160).
+- **Layouts:** every layout draws its own today (`baseline/Ux.tsx` is the plain one).
+- **Source:** `packages/ui/src/components/LookSettings.tsx` (the part takes the look and one `onChange` patch; the console page `LookPageSettings` in `apps/controller-console/src/screens/settings/Settings.tsx` reads and saves the record through `lookPreferences`), replacing `AppearanceSettings`.
+- **Rules:** UX-109, UX-102, UX-22, UX-100, CORE-4, CORE-5.
+- **Guard:** none yet; `Settings.test.tsx` (pick and keep each choice) when built.
+
+## 97. Step board
+
+- **Status:** built (CRSP471), not on a screen yet: the layout tasks place it.
+- **Used for:** where every job is in its six steps (queued, finding, room, starting, running, finished), for the overview, a machine, a runner or one run.
+- **Looks:** six columns of job cards (board), or the same as a tree or a table; a card says the glyph, the job name, its run and one line of what it is doing; a selected card opens the detail pane (104). Columns fold on a phone; the table stacks.
+- **Props:** `scope: overview | machine | runner | run`, `subject`, `headingLevel`, `bare` (no title or view switch), `view` (remembered per user).
+- **States:** live, paused (`‖ paused · N held`), empty lane (a thin line), selected card (`aria-pressed`), reduced motion (cards do not slide).
+- **Layouts:** all 16 (inventory row "StepBoard"); each frames it.
+- **Change when it moves:** read `--ds-*` tokens and the type scale (UX-111: it fixes 13 px today, `parts/StepBoard/StepBoard.css:12`); words from content.md (`ui.steps`).
+- **Source:** `packages/ui/src/components/StepBoard.tsx` and `StepBoard.model.ts` (the six steps, the step machine, lanes), from `apps/console-concepts/src/parts/StepBoard/` and `src/steps.ts`. The part takes its jobs and words as props; it holds no app copy.
+- **Rules:** UX-110, UX-111, UX-58, UX-57, UX-17, CORE-1, CORE-3.
+- **Guard:** none yet.
+
+## 98. Pool tree
+
+- **Status:** built (CRSP471), not on a screen yet: the layout tasks place it.
+- **Used for:** the work that waits (repository, job) beside the pool that runs it (pool, system, machine, slot), with the route between them lit.
+- **Looks:** two trees with wires in the gutter; a selected row lights its route and dims the rest; views map, tree and table; the route as chips on a phone; a side pane, a sheet under 1100 px. `fold` groups a big pool (120 machines) by system, size or repository with the worst state of each group (from Radar `L/radar/Folded.tsx` and Tree `L/tree/Fold.tsx`).
+- **Props:** `scope` (all or one machine), `only: work | pool`, `compact`, `marks` (rank marks on rows), `fold`, and a `select(nodeId)` call for the command line (38).
+- **States:** live, paused, selected route, folded and open groups, reduced motion (no travelling token).
+- **Layouts:** all 16.
+- **Source:** `packages/ui/src/components/PoolTree/` (`PoolTree.tsx`, `model.ts`: rows, route, fold, `select`), from `apps/console-concepts/src/parts/PoolTree/`, `L/radar/Folded.tsx` and `L/tree/Fold.tsx`. `fold` and `machines` group the pool; the `handleRef.select(nodeId)` call and the `selected` prop pick a node.
+- **Rules:** UX-110, UX-111, UX-57, UX-58, UX-17, CORE-1, CORE-3.
+- **Guard:** none yet.
+
+## 99. Live mark
+
+- **Status:** built (CRSP471), not on a screen yet: the layout tasks place it.
+- **Used for:** saying a view is live, paused or how old it is, and the one Pause control of live views.
+- **Looks:** `● live` (the dot pulses at most once every 2 s; still under reduced motion), `‖ paused · 3 held` and the as-of time; Pause is a toggle (`aria-pressed`).
+- **Props:** `clock` (from the live provider that StepBoard and PoolTree share), `asOf`.
+- **Layouts:** all 16 use the live provider (`parts/live.tsx`); live dots are hand-rolled in every header.
+- **Source:** `packages/ui/src/components/Live.tsx` (`LiveProvider`, `LiveMark`, `useLive`, `useReducedMotion`). The provider holds the pause and takes `held` and `asOf` from the page.
+- **Rules:** UX-106, UX-58, UX-17, CORE-5.
+- **Guard:** none yet.
+
+## 100. Needs-you list
+
+- **Status:** built as a shared part (CRSP472); no screen uses it yet.
+- **Used for:** the things that need a person, first on the overview, and their count in the header.
+- **Looks:** `list`: a titled list, worst first, each row a state glyph and word, one sentence and its one action; `strip`: one line with the worst item, the count and Open all (Mission's annunciator); `count`: `◷ Needs you 3` as a link in the header or status line. With nothing to do: `✓` and the empty words.
+- **Props:** `items` (`{id, tone, text, action}`; `action` is `{label, to}` or `{label, onPress}`), `variant: list | strip | count`, `max` (rows before More), `to` (where Open all and the count go), `words`. The tones are Needs you, Problem and Note, worst first. The count form draws nothing when nothing waits; the other two say the empty words.
+- **Layouts:** 15 hand-roll it (inventory row "Needs-you list"); Terminal uses `Section` and `Message`.
+- **Source:** `packages/ui/src/components/NeedsYou.tsx` (`NeedsYou`; `sortNeedsYou`), built on the tones of `Message` (component 18). Not wired into a screen yet.
+- **Rules:** UX-4, UX-58, CORE-3, CORE-5.
+- **Guard:** `packages/ui/src/components/NeedsYou.test.tsx`.
+
+## 101. Status line
+
+- **Status:** built as a shared part (CRSP472); no screen uses it yet.
+- **Used for:** the line at the foot of the frame: where you are in words, the live mark (99), the as-of time, the key hints (41, `inline`) and the command echo (102) of the place.
+- **Looks:** one line in the mono font that wraps on a phone, each slot optional; the action bar (48, `dock="foot"`) sits above it.
+- **Props:** `place`, `live`, `asOf`, `hints`, `cli`: each a node, each optional; an empty slot is not drawn and a line with no slot is not drawn. `Header` also takes a `needs` slot (the count form of 100) after the live mark.
+- **Layouts:** 13 copies today (inventory row "Status line").
+- **Source:** `packages/ui/src/components/Shell.tsx` (`StatusLine`, and the `status` slot of `Frame`). The keys come from `KeyHints variant="inline"` (41), the command from `CommandEcho` (102). Not wired into a screen yet.
+- **Rules:** UX-57, UX-107, CORE-3.
+- **Guard:** `packages/ui/src/components/Shell.test.tsx`.
+
+## 102. Command echo
+
+- **Status:** built as a shared part (CRSP472); no screen uses it yet.
+- **Used for:** the command line that does what a pane shows (`❯ crsp pool status`), so a user can copy it.
+- **Looks:** one muted mono line or chip with `❯`, the command and Copy; a press copies and says `Copied`. Long commands wrap.
+- **Props:** `cli`, `label` (what it does, for the screen reader), `words`. The press copies the command and the button says `Copied` until the command changes.
+- **Layouts:** 12 copies (inventory row "Command echo").
+- **Source:** `packages/ui/src/components/CommandEcho.tsx` (`CommandEcho`). `Pane` taking it as `cli` is task B3.
+- **Rules:** UX-108, UX-72, CORE-3.
+- **Guard:** `packages/ui/src/components/CommandEcho.test.tsx`.
+
+## 103. Slot row
+
+- **Status:** built as a shared part (CRSP472); no screen uses it yet.
+- **Used for:** the slots of one machine: busy and free, with the words.
+- **Looks:** `■■□□ 2 of 4 busy`: one glyph per slot (busy, free, not ready), `aria-hidden`, then the words; a layout may draw the glyphs as bulbs, holes or cells.
+- **Props:** `used`, `total`, `notReady`, `words`. Busy slots come first, then free, then not ready; a count is held between 0 and the total. Each glyph carries `data-slot` (`busy`, `free`, `not-ready`) for a layout to draw.
+- **Layouts:** Ledger, Mission, Pool Map, Sheet, Greenhouse (inventory row "Slot row").
+- **Source:** `packages/ui/src/components/SlotRow.tsx` (`SlotRow`, `slotStates`). Not wired into a screen yet.
+- **Rules:** UX-58, UX-86, CORE-3.
+- **Guard:** `packages/ui/src/components/SlotRow.test.tsx`.
+
+## 104. Detail pane
+
+- **Status:** built (CRSP471), not on a screen yet: the layout tasks place it.
+- **Used for:** the facts and the one action of a selected job, machine or node, beside the view that selected it.
+- **Looks:** a pane at the side from 1100 px, a sheet from the bottom below, full screen on a phone; Close and Escape close it; the view keeps its scroll.
+- **Props:** `title`, `facts`, `action`, `onClose`, `always` (open beside at 1600 px and up, Greenhouse).
+- **Layouts:** inside StepBoard and PoolTree; Radar, Greenhouse, Ledger draw their own.
+- **Source:** `packages/ui/src/components/DetailPane.tsx` (title, facts, action, content slot, Close and Escape), shared by 97 and 98.
+- **Rules:** UX-49, UX-57, UX-107, CORE-4.
+- **Guard:** none yet.
+
+## 105. Text size choice
+
+- **Status:** built (CRSP470).
+- **Used for:** the Text size row of 96 Look settings (Settings, Look) in all 16 layouts. It replaces every text-size form the layouts draw today: the radio list (Terminal), minus and plus (Frames), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row of the others (D160).
+- **Looks:** a row of seven buttons of equal size, 70 %, 80 %, 90 %, 100 %, 110 %, 120 % and 130 %. Each label is drawn at the size the text will become: the label's font size is the base size times 0.7 to 1.3, so the row reads as a ramp from small to large. 100 % is always the middle button, and the row is balanced around it. The chosen button is filled (the primary fill with its on-colour) and marked by `aria-checked`, not by colour alone. Under the row a sample line, `Sample: <machine> is running 8 jobs, 3 waiting.`, takes the chosen size at once.
+- **Layout by width:** one centred row on wide views. On a phone (360 and 393 px) it wraps symmetric 3 + 1 + 3: three centred lines, `70 80 90`, then `100` alone in the middle, then `110 120 130`. The buttons keep their size on every width; the page never scrolls sideways (UX-107).
+- **Reference markup and CSS** (the owner-approved prototype `textsize-d2.html`; the shared part uses tokens, not these pixel values, and the layout restyles it under its root class):
+
+```html
+<div class="row" role="radiogroup" aria-label="Text size">
+  <button role="radio" aria-checked="false" style="--b:.7">70%</button>
+  <button role="radio" aria-checked="false" style="--b:.8">80%</button>
+  <button role="radio" aria-checked="false" style="--b:.9">90%</button>
+  <button role="radio" aria-checked="true"  style="--b:1">100%</button>
+  <button role="radio" aria-checked="false" style="--b:1.1">110%</button>
+  <button role="radio" aria-checked="false" style="--b:1.2">120%</button>
+  <button role="radio" aria-checked="false" style="--b:1.3">130%</button>
+</div>
+<p class="sample">Sample: <machine> is running 8 jobs, 3 waiting.</p>
+```
+
+```css
+.row { display: flex; gap: 8px; justify-content: center; }
+button {
+  width: 78px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: calc(14px * var(--b));
+}
+button[aria-checked="true"] { /* pressed = filled */ }
+/* phone (360 and 393 px): three stacked .line rows, each centred like .row:
+   .line [70, 80, 90]   .line [100]   .line [110, 120, 130] */
+```
+
+- **Props:** `value` (one of 70, 80, 90, 100, 110, 120, 130), `onChange(value)`, `label` (content words), `sample` (the sample line, with the machine name filled in). The steps come from `TEXT_SIZE_STEPS` in `@crsp/ui`, which grows from six steps (80 to 130) to seven (70 to 130).
+- **States:** normal, hover, focus-visible (the focus ring, UX-17), chosen (filled, `aria-checked="true"`), saving (the choice applies at once and is saved at once; a failed save shows the Failure words and keeps the choice in the browser until it can be saved).
+- **Keyboard and screen reader:** a radio group named Text size (`role="radiogroup"`, each button `role="radio"`); one tab stop on the chosen button (roving tabindex); Left and Up move to the smaller size, Right and Down to the larger, Home and End to 70 % and 130 %; Enter or Space chooses. Arrow keys move focus only; the size changes on Enter, Space or a click. Each button's name is its percent. The sample line is `aria-live="polite"` only when the choice changes.
+- **Saved:** at once, in the per-user preference record on the server (`textSize`, D153, D154); applied before the first paint on the next load (`data-text-size`, `--ds-type-scale`). Signed out or with no record, the browser uses 100 % (D155).
+- **Layouts:** all 16, inside 96 Look settings. A layout may restyle the buttons (border, fill shape, font) under its root class; it never changes the seven steps, the order, the 3 + 1 + 3 wrap or the keys (UX-105).
+- **Source:** `packages/ui/src/components/TextSizeChoice.tsx`; `LookSettings.tsx` places it. The labels are drawn at the size of the current type scale times 0.7 to 1.3 (`calc(var(--ds-size-2) * n)`, UX-111).
+- **Rules:** UX-109, UX-111, UX-107, UX-17, UX-57, UX-58, CORE-3, CORE-4, CORE-5.
+- **Guard:** none yet; when built, a unit test (seven steps, 100 % in the middle, arrows and Enter, `aria-checked`), and the DOM layout checks at 360, 393 and 1300 px on Settings, Look (one row at 1300 px; three lines, 3 + 1 + 3, centred, at 360 and 393 px; equal button sizes).

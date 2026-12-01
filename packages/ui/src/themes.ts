@@ -26,9 +26,8 @@ export const TERMINAL_PALETTE_CHOICES: readonly ThemeInfo[] = [
 export const PALETTE_STORAGE = 'crsp.theme-palette';
 /** How every theme draws charts: blocks, or dots (`data-graphs=dotted` on the page root; blocks sets none). */
 export const GRAPHS_STORAGE = 'crsp.theme-graphs';
-/** The text size choice (CRSP399): a percent of the base type scale, kept in this browser. 100 is the base (`--ds-type-scale`). */
-export const TEXT_SIZE_STORAGE = 'crsp.text-size';
-export const TEXT_SIZE_STEPS = [80, 90, 100, 110, 120, 130] as const;
+/** The text size choice (CRSP399): a percent of the base type scale, saved per user (`lookPreferences`). 100 is the base (`--ds-type-scale`). */
+export const TEXT_SIZE_STEPS = [70, 80, 90, 100, 110, 120, 130] as const;
 export const TEXT_SIZE_DEFAULT = 100;
 
 /** The theme of a new install, and of a page where none is set: Terminal Dracula, dark (owner decision 29 Nov 2026, CRSP430; was Phosphor, LOOK D11). */
@@ -84,10 +83,28 @@ export function savedThemeName(): string {
   return DEFAULT_THEME_ID;
 }
 
+/**
+ * The theme id of a theme name and a Terminal palette: a colour theme is its own id, Terminal is `terminal-<palette>`
+ * (`terminal-green` without a palette). `data-theme-id` on the page root is this id (CRSP465); `data-theme-name` and
+ * `data-pal` stay set beside it.
+ */
+export function themeIdOf(name: string, palette: string | null | undefined): string {
+  if (name !== TERMINAL_THEME_ID) return name;
+  return TERMINAL_CHOICE_PREFIX + (palette && palette !== 'green' ? palette : 'green');
+}
+
+function syncThemeId(): void {
+  const root = document.documentElement;
+  const name = root.getAttribute('data-theme-name');
+  if (name)
+    root.setAttribute('data-theme-id', themeIdOf(name, root.getAttribute('data-pal')));
+}
+
 /** Applies a theme by name to the page and remembers it for the next first paint. */
 export function applyThemeName(id: string): void {
   if (!isThemeId(id)) return;
   document.documentElement.setAttribute('data-theme-name', id);
+  syncThemeId();
   remember(THEME_NAME_STORAGE, id);
   if (id !== TERMINAL_THEME_ID) remember(LAST_COLOUR_THEME_STORAGE, id);
 }
@@ -113,6 +130,7 @@ export function applyPalette(id: string): void {
   if (!TERMINAL_PALETTE_CHOICES.some((p) => p.id === id)) return;
   if (id === 'green') document.documentElement.removeAttribute('data-pal');
   else document.documentElement.setAttribute('data-pal', id);
+  syncThemeId();
   remember(PALETTE_STORAGE, id);
 }
 
@@ -142,28 +160,6 @@ export function applyGraphs(style: 'blocks' | 'dotted'): void {
   if (style === 'dotted') document.documentElement.setAttribute('data-graphs', 'dotted');
   else document.documentElement.removeAttribute('data-graphs');
   remember(GRAPHS_STORAGE, style);
-}
-
-/** The saved text size of this browser in percent: one of the steps, or 100. */
-export function savedTextSize(): number {
-  try {
-    const n = Number(window.localStorage.getItem(TEXT_SIZE_STORAGE));
-    if ((TEXT_SIZE_STEPS as readonly number[]).includes(n)) return n;
-  } catch {
-    // Storage may be blocked.
-  }
-  return TEXT_SIZE_DEFAULT;
-}
-
-/** Applies a text size to the page (`data-text-size` on the root moves `--ds-type-scale`) and remembers it for the next first paint. */
-export function applyTextSize(pct: number): void {
-  const step = (TEXT_SIZE_STEPS as readonly number[]).includes(pct)
-    ? pct
-    : TEXT_SIZE_DEFAULT;
-  if (step === TEXT_SIZE_DEFAULT)
-    document.documentElement.removeAttribute('data-text-size');
-  else document.documentElement.setAttribute('data-text-size', String(step));
-  remember(TEXT_SIZE_STORAGE, String(step));
 }
 
 /** True for every Terminal palette. */

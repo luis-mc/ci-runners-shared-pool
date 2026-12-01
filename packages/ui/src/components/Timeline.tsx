@@ -21,6 +21,7 @@ import {
 import { Button } from './Button';
 import { HScroll, type HScrollState } from './HScroll';
 import { formatDate, formatShortDateTime, formatTime } from './format';
+import { useDotted } from './dots';
 import { Empty } from './State';
 import type {
   TimelineBarData,
@@ -135,7 +136,10 @@ export function Timeline({
   loadingBefore = false,
   compact = false,
   emptyText,
+  form = 'chart',
+  cells = 48,
 }: TimelineProps) {
+  const dotted = useDotted();
   const hintId = useId();
   const box = useRef<HTMLDivElement | null>(null);
   const autoKey = `ds-timeline-auto:${label}`;
@@ -240,6 +244,113 @@ export function Timeline({
 
   const rowKeys = new Set(rows.map((r) => r.key));
   const barsOf = (key: string) => bars.filter((b) => b.rowKey === key);
+  const alt = (
+    <VizAlt
+      caption={label}
+      head={[
+        TIMELINE_WORDS.slot,
+        TIMELINE_WORDS.job,
+        TIMELINE_WORDS.state,
+        TIMELINE_WORDS.start,
+        TIMELINE_WORDS.end,
+      ]}
+      rows={bars
+        .filter((b) => rowKeys.has(b.rowKey))
+        .map((b) => [
+          slotName(rows.find((r) => r.key === b.rowKey)) ?? b.rowKey,
+          b.label,
+          `${TIMELINE_STATES[b.state].word}, ${b.detail}`,
+          formatShortDateTime(b.startMs),
+          endText(b),
+        ])}
+    />
+  );
+  if (form === 'text') {
+    const n = Math.max(4, Math.min(96, Math.round(cells)));
+    const span = Math.max(1, toMs - fromMs);
+    const cellOf = (ms: number): number =>
+      Math.max(0, Math.min(n - 1, Math.floor(((ms - fromMs) / span) * n)));
+    const on = dotted ? '●' : '■';
+    const off = dotted ? '○' : '□';
+    return (
+      <div
+        className="ds-timeline"
+        data-form="text"
+        data-graphs={dotted ? 'dotted' : 'blocks'}
+        data-compact={compact || undefined}
+        data-layout-group
+      >
+        <p className="ds-timeline__text-axis">
+          <span>{formatTime(fromMs)}</span>
+          <span>
+            {TIMELINE_WORDS.now} {formatTime(nowMs)}
+          </span>
+          <span>{formatTime(toMs)}</span>
+        </p>
+        <ul className="ds-timeline__text" aria-label={label}>
+          {rows.map((row, i) => {
+            const mine = barsOf(row.key);
+            const lit: (TimelineState | undefined)[] = Array<TimelineState | undefined>(
+              n,
+            ).fill(undefined);
+            for (const b of mine) {
+              const a = cellOf(b.startMs);
+              const z = cellOf(Math.max(b.startMs, endOf(b, nowMs)));
+              for (let c = a; c <= z; c++) lit[c] = lit[c] ?? b.state;
+            }
+            const showGroup = row.group !== undefined && row.group !== rows[i - 1]?.group;
+            return (
+              <Fragment key={row.key}>
+                {showGroup ? (
+                  <li className="ds-timeline__group">
+                    <span className="ds-timeline__group-name">{row.group}</span>
+                  </li>
+                ) : null}
+                <li className="ds-timeline__text-row" data-row={row.key}>
+                  <span className="ds-timeline__label">{row.label}</span>
+                  <span className="ds-timeline__cells" aria-hidden="true">
+                    {lit.map((st, c) => (
+                      <span
+                        key={c}
+                        className="ds-timeline__cell"
+                        data-state={st}
+                        data-now={c === cellOf(nowMs) || undefined}
+                      >
+                        {st ? on : off}
+                      </span>
+                    ))}
+                  </span>
+                  <span className="ds-visually-hidden">
+                    {mine.length === 0
+                      ? `${slotName(row)}: no jobs`
+                      : `${slotName(row)}: ${mine.map((b) => `${b.label}, ${TIMELINE_STATES[b.state].word}`).join('; ')}`}
+                  </span>
+                </li>
+              </Fragment>
+            );
+          })}
+        </ul>
+        {compact ? null : (
+          <ul className="ds-timeline__legend" aria-label={TIMELINE_WORDS.legend}>
+            {STATE_ORDER.map((st) => (
+              <li key={st} className="ds-timeline__legend-item" data-legend={st}>
+                <span
+                  className="ds-timeline__swatch"
+                  data-state={st}
+                  aria-hidden="true"
+                />
+                <span className="ds-timeline__glyph" aria-hidden="true">
+                  {TIMELINE_STATES[st].glyph}
+                </span>
+                <span>{TIMELINE_STATES[st].word}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {alt}
+      </div>
+    );
+  }
   const ticks = hourTicks(fromMs, toMs);
   const nowX = x(nowMs);
 
@@ -420,25 +531,7 @@ export function Timeline({
           ))}
         </ul>
       )}
-      <VizAlt
-        caption={label}
-        head={[
-          TIMELINE_WORDS.slot,
-          TIMELINE_WORDS.job,
-          TIMELINE_WORDS.state,
-          TIMELINE_WORDS.start,
-          TIMELINE_WORDS.end,
-        ]}
-        rows={bars
-          .filter((b) => rowKeys.has(b.rowKey))
-          .map((b) => [
-            slotName(rows.find((r) => r.key === b.rowKey)) ?? b.rowKey,
-            b.label,
-            `${TIMELINE_STATES[b.state].word}, ${b.detail}`,
-            formatShortDateTime(b.startMs),
-            endText(b),
-          ])}
-      />
+      {alt}
     </div>
   );
 }

@@ -25,7 +25,11 @@ const repos = (items: unknown[]) => ({ items, stale: { stale: false } });
 const ready = () =>
   signedIn()
     .on('GET', '/api/v1/runners', { items: [runner()] })
-    .on('GET', '/api/v1/github/repositories', repos([repository({ pool_on: true })]));
+    .on(
+      'GET',
+      '/api/v1/github/repositories',
+      repos([repository({ pool_on: true, needs_status: 'ready' })]),
+    );
 const empty = () =>
   signedIn()
     .on('GET', '/api/v1/machines', { items: [] })
@@ -38,7 +42,11 @@ describe('Setup > Summary loads each card on its own (CRSP389)', () => {
     const held = new Promise((r) => (release = r));
     const api = signedIn()
       .on('GET', '/api/v1/runners', () => held)
-      .on('GET', '/api/v1/github/repositories', repos([repository({ pool_on: true })]));
+      .on(
+        'GET',
+        '/api/v1/github/repositories',
+        repos([repository({ pool_on: true, needs_status: 'ready' })]),
+      );
     renderApp(api, '/setup');
     expect(await screen.findByText('1 repository uses the pool.')).toBeTruthy();
     // The Runners card alone says it is loading, with no count yet.
@@ -153,7 +161,7 @@ describe('Shared Pool summary and first-run guide (D33)', () => {
     expect(
       screen.getByRole('link', { name: 'Open Pool setup' }).getAttribute('href'),
     ).toBe('/setup/pool');
-    expect(screen.getByText('1 repository uses the pool.')).toBeTruthy();
+    expect(await screen.findByText('1 repository uses the pool.')).toBeTruthy();
     expect(await summary('1 runner — 1 persistent · 0 ephemeral')).toBeTruthy();
   });
 
