@@ -1,0 +1,17 @@
+{
+  "asOf": "2026-11-29T14:32:00Z",
+  "widths": [1300, 393],
+  "routes": [
+    { "name": "overview", "proto": "overview", "app": "/" },
+    { "name": "machines", "proto": "machines", "app": "/setup/machines" },
+    { "name": "machine", "proto": "machine", "app": "/setup/machines/{machine}" },
+    { "name": "pool", "proto": "pool", "app": "/pool" },
+    { "name": "jobs", "proto": "jobs", "app": "/pool/jobs" },
+    { "name": "repositories", "proto": "repositories", "app": "/setup/pool" },
+    { "name": "suggestions", "proto": "suggestions", "app": "/analytics" },
+    { "name": "add-machine", "proto": "add-machine", "app": "/setup/machines/add" },
+    { "name": "ux", "proto": "ux", "app": "/settings/console" },
+    { "name": "run", "proto": "run", "app": "/pool/runs/{run}" },
+    { "name": "runner", "proto": "runner", "app": "/pool/machines/{runnerMachine}" }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+ "1300": {
+  "skeleton_other_pairs_under": 1,
+  "skeleton": 0.3042,
+  "skeleton_self_max": 0.2765,
+  "skeleton_other_min": 0.2787,
+  "skeleton_other_median": 0.7823,
+  "skeleton_separable": true,
+  "colour_other_pairs_under": 35,
+  "colour": 0.0237,
+  "colour_self_max": 0.0215,
+  "colour_other_min": 0.009,
+  "colour_other_median": 0.0215,
+  "colour_separable": false,
+  "off_other_pairs_under": 45,
+  "off": 0.059,
+  "off_self_max": 0.0536,
+  "off_other_min": 0.012,
+  "off_other_median": 0.0348,
+  "off_separable": false,
+  "height": 0.9,
+  "pairs_self": 22,
+  "pairs_other": 55,
+  "closest_other": [
+   [
+    0.279,
+    "machines",
+    "suggestions"
+   ],
+   [
+    0.512,
+    "add-machine",
+    "suggestions"
+   ],
+   [
+    0.553,
+    "add-machine",
+    "machines"
+   ]
+  ]
+ },
+ "393": {
+  "skeleton_other_pairs_under": 3,
+  "skeleton": 0.6344,
+  "skeleton_self_max": 0.5767,
+  "skeleton_other_min": 0.4578,
+  "skeleton_other_median": 0.8106,
+  "skeleton_separable": false,
+  "colour_other_pairs_under": 40,
+  "colour": 0.059,
+  "colour_self_max": 0.0536,
+  "colour_other_min": 0.026,
+  "colour_other_median": 0.0422,
+  "colour_separable": false,
+  "off_other_pairs_under": 55,
+  "off": 0.2377,
+  "off_self_max": 0.2161,
+  "off_other_min": 0.0797,
+  "off_other_median": 0.1532,
+  "off_separable": false,
+  "height": 0.9066,
+  "pairs_self": 22,
+  "pairs_other": 55,
+  "closest_other": [
+   [
+    0.458,
+    "machines",
+    "suggestions"
+   ],
+   [
+    0.586,
+    "jobs",
+    "pool"
+   ],
+   [
+    0.606,
+    "runner",
+    "ux"
+   ]
+  ]
+ }
+}
