@@ -1482,6 +1482,8 @@ paths:
   /api/v1/repositories/{repositoryId}/needs/{needId}/fix:
     post:
       operationId: fixRepositoryNeed
+      x-cli: none
+      x-cli-reason: 'One press in the console Needs step; the CLI shows the same problem in repo needs and a person fixes the variable in GitHub.'
       tags: [repositories]
       summary: Set a stale runs-on variable to the pool's labels and restart waiting runs
       description: >-
