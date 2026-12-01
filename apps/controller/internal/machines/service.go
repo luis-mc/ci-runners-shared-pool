@@ -158,6 +158,8 @@ type Service struct {
 	stuckSent map[string]bool
 	// lo holds the runner leftovers sources and the latest scan per machine.
 	lo leftoverState
+	// thisPC remembers whether the owner took the controller's own PC out of the pool (CRSP496).
+	thisPC thisPCBox
 }
 
 // New returns a Service.
@@ -417,6 +419,12 @@ func (s *Service) Join(ctx context.Context, in JoinInput) (JoinResult, error) {
 	}
 	if jc.Kind != wantKind {
 		return fail("this code is not known")
+	}
+	if in.Local && s.thisPCOut() {
+		// The owner took this PC out of the pool: the built-in agent waits until
+		// Add this PC (CRSP496). Checked before the code's state: the
+		// file may still hold the credential it joined with. The credential is not used up.
+		return JoinResult{}, &JoinError{Reason: LocalOutOfPoolMarker}
 	}
 	switch jc.State(now) {
 	case CodeJoined:

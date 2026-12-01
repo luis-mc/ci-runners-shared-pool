@@ -3,7 +3,14 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, describe, expect, it } from 'vitest';
 import { defaultLabels } from './runners/AddRunners';
 import { firstOpenStep } from '../shell/Shell';
-import { machine, renderApp, repository, runner, signedIn } from '../testing/mock';
+import {
+  apiError,
+  machine,
+  renderApp,
+  repository,
+  runner,
+  signedIn,
+} from '../testing/mock';
 
 afterEach(cleanup);
 
@@ -227,10 +234,103 @@ describe('the machine page (findings 7, 8, 9)', () => {
     expect(box.checked).toBe(true);
   });
 
-  it('keeps Remove in its own section with what it does', async () => {
+  it('keeps Remove from the pool in its own section, and never Remove crsp (CRSP496)', async () => {
     renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/setup/machines/m1');
-    const section = await screen.findByRole('region', { name: 'Remove crsp' });
-    expect(within(section).getByText('Choose what happens to your data.')).toBeTruthy();
-    expect(within(section).getByRole('button', { name: 'Remove crsp' })).toBeTruthy();
+    const section = await screen.findByRole('region', { name: 'Remove from the pool' });
+    expect(
+      within(section).getByRole('button', { name: 'Remove from the pool' }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Remove crsp' })).toBeNull();
+  });
+});
+
+describe('first run on the controller PC without a setup link (CRSP496)', () => {
+  const firstRun = (over: object = {}) => ({
+    has_app: false,
+    has_owner: false,
+    setup_link_redeemed: false,
+    steps: { connect_github: 'todo', first_machine: 'todo', first_repository: 'todo' },
+    ...over,
+  });
+  const backup = {
+    id: 'crsp-backup-2026-11-14-0300',
+    file: 'crsp-backup-2026-11-14-0300.tar.gz',
+    created_at: '2026-11-14T03:00:00Z',
+    state: 'good',
+  };
+  const TRAY = /choose Open in the tray menu of the controller.s machine/;
+
+  it('goes straight into the wizard when the server reports local first-run access', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/setup', firstRun({ local_setup: true }))
+      .on(
+        'POST',
+        '/api/v1/setup/local',
+        firstRun({ local_setup: true, setup_link_redeemed: true }),
+      )
+      .on('GET', '/api/v1/setup/local/backups', { items: [] });
+    renderApp(api, '/setup?wizard=1');
+    expect(await screen.findByRole('group', { name: 'Connect GitHub' })).toBeTruthy();
+    expect(api.count('POST', '/api/v1/setup/local')).toBe(1);
+    expect(screen.queryByText(TRAY)).toBeNull();
+    // No backup: nothing to restore is offered.
+    await waitFor(() => expect(api.count('GET', '/api/v1/setup/local/backups')).toBe(1));
+    expect(screen.queryByRole('button', { name: 'Restore from a backup' })).toBeNull();
+  });
+
+  it('still asks for the setup link when the server does not report local access', async () => {
+    const api = signedIn().on('GET', '/api/v1/setup', firstRun());
+    renderApp(api, '/setup?wizard=1');
+    expect(await screen.findByText(TRAY)).toBeTruthy();
+    expect(api.count('POST', '/api/v1/setup/local')).toBe(0);
+    expect(api.count('GET', '/api/v1/setup/local/backups')).toBe(0);
+    expect(screen.queryByRole('group', { name: 'Connect GitHub' })).toBeNull();
+  });
+
+  it('asks for the setup link when the server refuses local access', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/setup', firstRun({ local_setup: true }))
+      .on('POST', '/api/v1/setup/local', () =>
+        apiError(403, 'forbidden', 'open the setup page through a setup link'),
+      );
+    renderApp(api, '/setup?wizard=1');
+    expect(await screen.findByText(TRAY)).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Connect GitHub' })).toBeNull();
+  });
+
+  it('offers to restore the newest backup and restores it after the question', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/setup', firstRun({ local_setup: true }))
+      .on(
+        'POST',
+        '/api/v1/setup/local',
+        firstRun({ local_setup: true, setup_link_redeemed: true }),
+      )
+      .on('GET', '/api/v1/setup/local/backups', { items: [backup] })
+      .on('POST', '/api/v1/setup/local/backups/:id/restore', backup);
+    renderApp(api, '/setup?wizard=1');
+    fireEvent.click(await screen.findByRole('button', { name: 'Restore from a backup' }));
+    const card = await screen.findByRole('dialog', { name: 'Restore from this backup?' });
+    expect(within(card).getByText(/The current state is backed up first\./)).toBeTruthy();
+    expect(api.count('POST', `/api/v1/setup/local/backups/${backup.id}/restore`)).toBe(0);
+    fireEvent.click(within(card).getByRole('button', { name: 'Restore' }));
+    expect(
+      await screen.findByText(
+        /Restoring crsp-backup-2026-11-14-0300\.tar\.gz\. The controller restarts/,
+      ),
+    ).toBeTruthy();
+    const call = api.calls.find((c) => c.path.endsWith('/restore'));
+    expect(call?.path).toBe(`/api/v1/setup/local/backups/${backup.id}/restore`);
+    expect(call?.query.get('confirm')).toBe('true');
+  });
+
+  it('offers no restore through a setup link from the tray', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/setup', firstRun({ setup_link_redeemed: true }))
+      .on('GET', '/api/v1/setup/local/backups', { items: [backup] });
+    renderApp(api, '/setup?wizard=1');
+    expect(await screen.findByRole('group', { name: 'Connect GitHub' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Restore from a backup' })).toBeNull();
+    expect(api.count('GET', '/api/v1/setup/local/backups')).toBe(0);
   });
 });

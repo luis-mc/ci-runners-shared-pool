@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, machine, renderApp, signedIn, viewer } from '../../testing/mock';
+import { BUDGET_WORDS } from '../budgetWords';
 import { currentChoice } from './PoolSize';
 
 afterEach(cleanup);
@@ -164,10 +165,12 @@ describe('Machine detail', () => {
   });
 
   // CRSP235, scheduling R5.75: Gate maximum wait is on the page, 1 or 2 minutes, saved by the page's Save bar.
-  it('has the Gate maximum wait field and saves a change with the one Save', async () => {
+  it('has the Longest wait for a slot field and saves a change with the one Save', async () => {
     const api = base().on('PATCH', '/api/v1/machines/:id', machine());
     renderApp(api, '/setup/machines/m1');
-    fireEvent.click(await screen.findByRole('button', { name: /Gate maximum wait/ }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Longest wait for a slot/ }),
+    );
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: '1' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
@@ -178,6 +181,29 @@ describe('Machine detail', () => {
       gate_max_wait_minutes?: number;
     };
     expect(body.gate_max_wait_minutes).toBe(1);
+  });
+
+  // CRSP500: the wait field is a child of the grid (its box shares a line with the others) and keeps the deep link.
+  it('keeps #gate-max-wait on the field in the grid, and the five boxes share one row', async () => {
+    renderApp(base(), '/setup/machines/m1');
+    await screen.findByRole('button', { name: /Longest wait for a slot/ });
+    const anchor = document.getElementById('gate-max-wait');
+    expect(anchor?.classList.contains('ds-field')).toBe(true);
+    expect(anchor?.parentElement?.classList.contains('ds-field-grid')).toBe(true);
+    expect(anchor?.parentElement?.querySelectorAll(':scope > .ds-field').length).toBe(5);
+    expect(anchor?.querySelector('.ds-field__help')?.textContent).toBe(
+      BUDGET_WORDS.gate.help,
+    );
+  });
+
+  it('gives each budget field one plain help line, the words Settings, Budgets uses', async () => {
+    renderApp(base(), '/setup/machines/m1');
+    for (const w of [BUDGET_WORDS.memory, BUDGET_WORDS.cpu, BUDGET_WORDS.slots]) {
+      const field = (
+        await screen.findByRole('button', { name: new RegExp(w.label) })
+      ).closest('.ds-field');
+      expect(field?.querySelector('.ds-field__help')?.textContent).toBe(w.help);
+    }
   });
 
   it('says a saved wait above the cap is cut, and does not send it again unchanged', async () => {
@@ -227,22 +253,13 @@ describe('Machine detail', () => {
     expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
   });
 
-  it('removes crsp from a machine only after Keep my data or Delete my data too is chosen', async () => {
-    const api = base()
-      .on('POST', '/api/v1/remove', {})
-      .on('GET', '/api/v1/machines', { items: [] });
+  it('never offers Remove crsp on a machine page (CRSP496)', async () => {
+    const api = base().on('POST', '/api/v1/remove', {});
     renderApp(api, '/setup/machines/m1');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove crsp' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Remove crsp' });
-    const confirm = within(dialog).getByRole('button', { name: 'Remove crsp' });
-    expect(confirm.hasAttribute('disabled')).toBe(true);
-    fireEvent.click(within(dialog).getByRole('radio', { name: /Delete my data too/ }));
-    fireEvent.click(confirm);
-    await waitFor(() => expect(api.count('POST', '/api/v1/remove')).toBe(1));
-    expect(api.calls.find((c) => c.path === '/api/v1/remove')?.body).toEqual({
-      machine_id: 'm1',
-      delete_data: true,
-    });
+    await screen.findByRole('heading', { level: 1, name: 'build-1' });
+    expect(screen.queryByRole('button', { name: 'Remove crsp' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Remove crsp' })).toBeNull();
+    expect(api.count('POST', '/api/v1/remove')).toBe(0);
   });
 
   it('shows Resume for a drained machine and resumes without a question', async () => {
@@ -314,8 +331,10 @@ describe('Machine detail, one page', () => {
     expect(primaries).toEqual(['Save']);
     expect(screen.getAllByRole('button', { name: 'Save' }).length).toBe(1);
     expect(screen.getAllByRole('button', { name: 'Cancel' }).length).toBe(1);
-    const remove = screen.getByRole('region', { name: 'Remove crsp' });
-    expect(within(remove).getByRole('button', { name: 'Remove crsp' })).toBeTruthy();
+    const remove = screen.getByRole('region', { name: 'Remove from the pool' });
+    expect(
+      within(remove).getByRole('button', { name: 'Remove from the pool' }),
+    ).toBeTruthy();
   });
 
   it('keeps the h1 when the machine could not load', async () => {
@@ -627,6 +646,70 @@ describe('Machine detail, the pool size', () => {
       pool_cpus: 4,
       confirm_shrink: true,
     });
+  });
+
+  // CRSP500: the owner chose "Recommended: half of the free room" (a lowering) and Save looked dead.
+  it('lowering by the recommended half: the tick is in the action bar, ticking it enables Save and saves', async () => {
+    const m = machine({
+      settings: { ...machine().settings, pool_memory_gib: 16, pool_cpus: 4 },
+    });
+    const a = api(
+      {
+        ...fits,
+        needs_shrink_confirm: true,
+        current_memory_gib: 16,
+        current_cpus: 4,
+        recommended_half: { memory_gib: 8, cpus: 2 },
+      },
+      m,
+    );
+    renderApp(a, '/setup/machines/m1');
+    await choose(/Recommended: half/);
+    const tick = await screen.findByRole('checkbox', {
+      name: 'Yes, lower the pool size',
+    });
+    const bar = tick.closest('.ds-action-bar');
+    expect(bar).not.toBeNull();
+    expect(bar?.contains(saveButton())).toBe(true);
+    expect(saveButton().disabled).toBe(true);
+    fireEvent.click(tick);
+    await waitFor(() => expect(saveButton().disabled).toBe(false));
+    fireEvent.click(saveButton());
+    await screen.findByText('Settings saved.');
+    expect(a.calls.find((c) => c.method === 'PATCH')?.body).toMatchObject({
+      pool_memory_gib: 8,
+      pool_cpus: 2,
+      confirm_shrink: true,
+    });
+  });
+
+  it('selects no pool size option until the owner picks one, and shows nothing changed', async () => {
+    const m = machine({
+      settings: { ...machine().settings, pool_memory_gib: 16, pool_cpus: 4 },
+    });
+    const a = api(
+      { ...fits, current_memory_gib: 16, current_cpus: 4, needs_shrink_confirm: true },
+      m,
+    );
+    renderApp(a, '/setup/machines/m1');
+    await waitFor(() =>
+      expect(
+        screen.getByRole<HTMLInputElement>('radio', { name: /Recommended: half/ })
+          .disabled,
+      ).toBe(false),
+    );
+    const radios = within(
+      screen.getByRole('region', { name: 'Pool size' }),
+    ).getAllByRole<HTMLInputElement>('radio');
+    // Only the saved size (here Custom, 16 GiB and 4 CPUs) is selected; no lowering option is.
+    expect(
+      radios.filter((r) => r.checked).map((r) => r.closest('label')?.textContent),
+    ).toEqual([expect.stringContaining('Custom')]);
+    expect(saveButton().disabled).toBe(true);
+    expect(screen.queryByText(/Unsaved changes/)).toBeNull();
+    expect(
+      screen.queryByRole('checkbox', { name: 'Yes, lower the pool size' }),
+    ).toBeNull();
   });
 
   it('stops without saving when the size changed while it was edited', async () => {

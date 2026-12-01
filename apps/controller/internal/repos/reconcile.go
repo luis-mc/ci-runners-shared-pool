@@ -64,6 +64,11 @@ func (s *Service) ReconcileInstallations(ctx context.Context) error {
 		}
 	}
 	s.adoptPools(ctx, fresh)
+	// The App's repository list changed: scan the pool repositories never
+	// scanned (R5.118). A failure is tried again at the next reconcile.
+	if len(fresh) > 0 {
+		_ = s.ScanNeedsOfPool(ctx)
+	}
 	for _, k := range known {
 		if !liveIDs[k.ID] {
 			if err := s.cfg.Store.MarkInstallationRemoved(ctx, k.ID); err != nil {

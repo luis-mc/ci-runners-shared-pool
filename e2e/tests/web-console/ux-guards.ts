@@ -321,6 +321,35 @@ export async function settle(page: Page, mode: Mode, loading = false): Promise<v
 const MEASURES = {
   ...TEXT_MEASURES,
   rowActionWords: rowActionWordsMeasure(rowActionWords()),
+  /**
+   * UX-49, UX-72 (CRSP495): a table fits its pane and nothing in it is clipped. No table, table frame or pane is wider
+   * inside than it shows (scrollWidth over clientWidth), no cell holds more than it shows, and no button or link of a
+   * row is cut by the right or left edge of its pane.
+   */
+  tableFit: `${VISIBLE}
+    const bad = [];
+    for (const t of document.querySelectorAll('main table')) {
+      if (!visible(t)) continue;
+      const name = (t.querySelector('caption')?.textContent || 'table').trim();
+      const boxes = [t, t.closest('.ds-table-frame'), t.closest('.ds-pane')].filter(Boolean);
+      for (const b of boxes)
+        if (b.scrollWidth > b.clientWidth + 1) bad.push(name + ': ' + (b === t ? 'table' : b.className.split(' ')[0]) + ' is wider than it shows (' + b.scrollWidth + ' px in ' + b.clientWidth + ' px)');
+      const pane = t.closest('.ds-pane') || t.closest('.ds-table-frame') || t;
+      const pr = pane.getBoundingClientRect();
+      const ps = getComputedStyle(pane);
+      const left = pr.left + parseFloat(ps.paddingLeft) - 1;
+      const right = pr.right - parseFloat(ps.paddingRight) + 1;
+      for (const c of t.querySelectorAll('tbody td')) {
+        if (!visible(c)) continue;
+        if (c.scrollWidth > c.clientWidth + 1) bad.push(name + ': a ' + (c.getAttribute('data-label') || 'cell') + ' cell holds more than it shows (' + c.scrollWidth + ' px in ' + c.clientWidth + ' px)');
+      }
+      for (const a of t.querySelectorAll('tbody button, tbody a[role=button]')) {
+        if (!visible(a)) continue;
+        const r = a.getBoundingClientRect();
+        if (r.right > right || r.left < left) bad.push(name + ': the button ' + (a.textContent || '').trim() + ' is cut by its pane (' + Math.round(r.left) + ' to ' + Math.round(r.right) + ' px in ' + Math.round(left) + ' to ' + Math.round(right) + ' px)');
+      }
+    }
+    return bad;`,
   /** UX-16: every control has a hit area of at least 44 by 44 px. */
   touch: `${VISIBLE}
     const sel = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=menuitem], [role=checkbox], [role=switch], [role=radio], [role=option]';

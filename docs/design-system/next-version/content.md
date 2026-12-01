@@ -19,7 +19,7 @@ Each action has one word. The Never use column lists words that must not stand i
 | Clear | Empty a selection or a filter. | Reset, Deselect |
 | Select all N | Select every item in the list. N is the count. | Check all, Pick all |
 | Stop | End work that is running. | Cancel, Abort, Kill |
-| Try again | Repeat something that failed. Also asks once more for a state. | Retry, Redo, Check again, Check now, Recheck |
+| Try again | Repeat something that failed. Also asks once more for a state. | Retry, Redo, Try again, Check now, Recheck |
 | Refresh | Load the shown data again. | Reload, Update |
 | Review | Open what waits for a decision, to look it over. Also the name of every looking-over step, and of the first of the last three steps of a wizard that changes something. | Check, Confirm, Summary |
 | Hide | Stop showing something. It is kept. Also the x on a note. | Dismiss, Close |
@@ -78,7 +78,7 @@ A retired word is not drawn as a label, button or message. The guard scans the s
 | Abort | Stop |
 | Dismiss | Hide |
 | Check | Review (to look over, or to open what waits), or Try again (to ask once more for a state) |
-| Check again | Try again |
+| Try again | Try again |
 | Check now | Try again |
 | Recheck | Try again |
 | Erase | Delete |
@@ -1568,12 +1568,29 @@ The Service section of the machine page, the Restart the service wizard of an ag
 | Done | The service of {machine} restarted. |
 | Done, facts | Version; Jobs stopped: 0 |
 | Done, next action | Open the machine |
-| Field label | Gate maximum wait |
+| Field label | Longest wait for a slot (was Gate maximum wait, CRSP500) |
 | Field unit | min |
-| Field help | How long a job may wait for a free slot before it starts. Never more than 2 minutes. |
-| Field mistake, on Save | Gate maximum wait must be from 1 to 2 minutes. |
+| Field help | The longest a job waits for a free slot, in minutes. Never more than 2. |
+| Field mistake, on Save | Longest wait for a slot must be from 1 to 2 minutes. |
 | Field note, a saved value above 2 | Saved as {n} minutes. The hook cuts the wait to 2. Set 2 or less and press Save. |
-| Doctor fix | On the machine page set Gate maximum wait to 2 minutes or less. (The Open button goes to the field.) |
+| Doctor fix | On the machine page set Longest wait for a slot to 2 minutes or less. (The Open button goes to the field.) |
+
+## Budget and slot words (CRSP500)
+
+The fields Memory budget, CPU budget, Job slots and Longest wait for a slot, on the machine page (section Budget and slots) and, for the first three, on Settings, Budgets. One source in the code (`apps/controller-console/src/screens/budgetWords.ts`), so both screens say the same. Each field has one plain help line: what it limits and what happens at the limit. Built from the shared NumberField part (its `anchorId` keeps the Doctor deep link `#gate-max-wait` on the field's own box, so the field stays in the grid).
+
+| Where | Words |
+|---|---|
+| Memory budget, help | The share of memory that jobs may use. At the limit, new jobs wait. |
+| CPU budget, help | The share of processor time that jobs may use. At the limit, new jobs wait. |
+| Job slots, help | How many jobs run at once. When every slot is busy, new jobs wait. |
+| Longest wait for a slot, label | Longest wait for a slot (the unit shows as "2 min") |
+| Longest wait for a slot, help | The longest a job waits for a free slot, in minutes. Never more than 2. |
+| Mistakes on Save | Memory budget must be from 1% to 100%. CPU budget must be from 1% to 100%. Job slots must be at least 1. Longest wait for a slot must be from 1 to 2 minutes. |
+
+## Pool size, the tick beside Save (CRSP500)
+
+When lowering the pool size needs a tick, the tick sits in the action bar beside Save (shared EditBar part, `confirm`), not up the page. Words unchanged: the tick is "Yes, lower the pool size"; the reason of the held Save is "Tick the box to confirm lowering the pool size." (UX-22, UX-38, UX-62).
 
 ## Disk floor words (OPS86, runners R5.83)
 
@@ -2461,3 +2478,125 @@ The fixed words of the command palette (component 38). The name of the box and e
 |---|---|
 | command, node | The quiet word after a result: it says what the result is. |
 | Nothing matches. Clear the search to see everything. | Said when nothing matches. |
+
+## Machine remove and Add this PC words (CRSP496)
+
+| Word | Where |
+|---|---|
+| Which machine | Add a machine, step 1, when the controller's own PC is not in the pool. |
+| Add this PC | Add a machine: the first choice and the step-1 primary. |
+| Adding this PC | Add a machine: busy word of Add this PC. |
+| Another machine | Add a machine: the second choice; it keeps the system and join method. |
+| This PC runs the controller. It joins the pool by itself: no join code, no command and no installer. | Add a machine, step 1 with Add this PC. |
+| This PC joins the pool within a minute. Waiting for it. | Add a machine, Joining with Add this PC. |
+| Waiting for this PC to join | Add a machine: progress line with Add this PC. |
+| {name} is the PC the controller runs on. It stops taking jobs, waits for the running jobs, then its runners go. The controller keeps running with its database, GitHub App and this console. crsp is not uninstalled. Add this PC in Add a machine brings it back. | Machine page, Remove from the pool, the controller's own PC. |
+| Take {name}, the controller's own PC, out of the pool? | Question card title, the controller's own PC. |
+| stays: the controller keeps running, with its database, its GitHub App and this console | Question card item from the controller. |
+| stays: crsp is not uninstalled and no data folder is deleted | Question card item from the controller. |
+| A machine is taken out of the pool in Setup > Machines. crsp is never uninstalled from there. | Refusal of a remove that names a machine. |
+| This PC joins the pool within a minute. No code or installer is needed. | CLI `crsp machine add-this-pc`. |
+| This PC is already in the pool. | CLI `crsp machine add-this-pc`. |
+
+## Connect GitHub reuse words (CRSP496)
+
+The words of the Connect GitHub wizard for the App name check and for an App made earlier (github-integration R5.118). The refusals from the controller name what to change on the App's page at GitHub; the page shows them after the failed line.
+
+| Word | Where |
+|---|---|
+| GitHub App names are unique across GitHub. crsp checks the name with GitHub before it sends you there. | Help under the App name field (replaces the old help). |
+| Checking the name with GitHub | Wait line while the name is looked up. |
+| An App named {name} already exists on GitHub. crsp will use {suggestion}. Change it if you like, or choose Use an App I already made. | Note in the Account step when the name is taken and a free name was found. |
+| An App named {name} already exists on GitHub. Choose another name, or choose Use an App I already made. | Note in the Account step when no free name was found. |
+| GitHub App; Make a new App; Use an App I already made | The choice in the Account step. |
+| GitHub never shows an App's key or secrets again. Use the ones you kept, or make new ones on the App's page at GitHub. | Line above the fields of an App made earlier. |
+| App ID; On the App's page at GitHub, under About. | Field and help. |
+| Private key file; The .pem file from the App's page at GitHub, under Private keys. | File field and help. |
+| Or paste the private key | Text box when no file is chosen. |
+| Client secret; On the App's page at GitHub, under Client secrets. | Secret field and help. |
+| Webhook secret; Leave it empty when the App has no webhook. | Secret field (optional) and help. |
+| Write the App ID, a number. / Choose the private key file, or paste the key. / Write the client secret. / Choose the private key file from GitHub. | Field mistakes. |
+| App ID, Private key (the file {name}, pasted), Webhook (on, off) | Review facts. |
+| crsp checks the App with GitHub before it keeps anything. | Review line. |
+| Checking the App | Third step name, and the busy words of the primary. |
+| Check and use the App | Primary on Review. |
+| Checking the App with GitHub. | Line of the work step. |
+| crsp did not use the App. {why} | Failed message; {why} is the controller's answer. |
+| The GitHub App is connected. | Done message for an App made earlier. |
+
+## First-run recovery words (CRSP496)
+
+On the controller's own PC, with no GitHub App and no owner, the setup page opens the first-run wizard without a setup link. When the controller has a good backup, the page offers to restore it first. Other computers still see the setup-link words of the first run.
+
+| Where | Words |
+|---|---|
+| Restore section, title | Restore from a backup |
+| Restore section, lead | This controller has a backup. Restore it to bring back the pool as it was, or connect GitHub below to start fresh. |
+| Restore section, facts | Backup, Made |
+| Restore section, button | Restore from a backup |
+| Question card, title | Restore from this backup? |
+| Question card, items | The database of this controller is replaced by {file}. The config file is replaced when the backup holds one. The current state is backed up first. The controller restarts. |
+| Question card, action and busy | Restore; Restoring |
+| Restore started | Restoring {file}. The controller restarts with the backup. Reload this page in a minute, then sign in. |
+| API refusal, another computer | open the setup page through a setup link: choose Open in the tray menu of the controller's machine |
+## Repository needs words (CRSP498)
+
+The words of what a repository needs: the status of each repository in Pool setup and on its page, the pane *What this repository needs* and the result at Done of Turn on the pool. The server gives the problem sentence of a need; the page adds no other copy.
+
+| Place | Word |
+|---|---|
+| Status of a repository's needs | ready; needs a runner; needs a fix; runs on GitHub only; not scanned |
+| Fact on the repository page | Jobs can run |
+| Pane title | What this repository needs |
+| Scan line | Scanned {time ago}.; Not scanned yet. |
+| Scan button, busy word | Scan again; Scanning |
+| Scan failed | Could not scan. {why} |
+| Scan error from the server | The last scan could not read the workflow files. {error} |
+| Not scanned, empty state | This repository has not been scanned yet. Scan it to read its workflow files and see what its jobs need. |
+| No need in the files | No job in the workflow files asks for a runner. |
+| Table caption | What {repository} needs |
+| Table columns | Needs, Jobs, Served by, Status, Why, Next step |
+| Need, one line | {System}, {architecture}, {size}, container backend, labels {labels}; any runner (no system named); GitHub-hosted runner: {the line} (hosted labels); Could not tell: {expression} |
+| Job, one line | {workflow}:{line} {job} |
+| Served by, nobody | Nobody |
+| Next step, add_runner | Add this runner |
+| Next step, add_machine | Add a machine |
+| Next step, fix_variables | Fix the labels and variables |
+| Next step, fix_runner | Open Runners |
+| Next step, change_workflow | Open Switch to crsp runners |
+| Next step, hosted_fallback | Open Hosted fallback |
+| Repair coming from the pane, Done button | Back to the repository |
+| Health tile, repositories | {n} of {m}; can run jobs; {n} not ready; all well (only when every repository that uses the pool is ready) |
+| Setup summary card | {n} of {m} repositories can run jobs. Open Pool setup to see what the others need. |
+| Done of Turn on the pool, pane title | What the pool can run now |
+| Done, every repository ready | This repository can run its jobs.; These repositories can run their jobs. |
+| Done, some not ready | {n} of {m} cannot run all their jobs yet. Open one to see the next step. |
+| Done, link | See what it needs |
+| Done, needs not read | Could not read what one repository needs. Open it in Pool setup to scan again.; Could not read what {n} repositories need. Open it in Pool setup to scan again. |
+## Setup guidance words (CRSP497)
+
+The words that tell a person where they are in setup, what a step does and what changed. Plain words; a technical word comes with its one-line meaning the first time (settings = repository variables). `{n}` and `{N}` are counts; the noun follows the count (1 repository, 2 repositories).
+
+| Place | Word |
+|---|---|
+| First run, header line | Step {n} of {N}: {step}. It takes about {m} minutes. Next: {next step}. |
+| First run, header line, last step | Step {n} of {N}: {step}. It takes about {m} minutes. This is the last step. |
+| First run, every step done | All {N} steps are done. Your pool is ready. |
+| First run, a finished step | GitHub is connected.; The pool has its name.; A machine is in the pool.; This PC, {host}, is in the pool.; The pool is on for a repository. |
+| First run, under the machine step | You can add more machines later, in Setup, Machines. |
+| Connect GitHub, guide | Choose the GitHub account that will own the crsp App. Nothing is made yet.; Check the account, then go to GitHub.; GitHub makes the App and sends you back here. crsp keeps its key in this computer’s secret store. |
+| Add a machine, guide | Choose the computer to add and how it joins. Nothing is installed yet.; Check the machine and how it joins, then go on.; crsp makes a one-time join code and waits for the machine to connect. The code works once and runs out. |
+| Add runners, guide | Choose the machine, the system and how many runners. Nothing changes yet.; Check the runners that will be added, then say yes.; crsp starts the runners on the machine and registers them with GitHub. Your code and workflows are not touched. |
+| Turn on the pool, guide | Choose the repositories whose jobs should run on your machines. Nothing changes yet.; Read what will change in each repository, then say yes.; crsp saves the settings in each repository on GitHub, one repository at a time. Your code and workflows are not touched.; Below: what changed, and how to see a job run on your pool. |
+| Turn off the pool, guide (work) | crsp turns the pool off in each repository, one at a time. Jobs that run now finish first. |
+| Review, plain summary (on) | crsp will turn the pool on for {n} repositories. In each repository it saves {k} settings (repository variables) that tell its jobs to run on your pool. It does not change your code or workflows. You can turn the pool off again from Pool setup. |
+| Review, plain summary (on, no runner yet) | It saves no setting yet: a setting is saved once the pool has a runner for the system. |
+| Review, plain summary (off) | crsp will turn the pool off for {n} repositories. Their runners are removed after the jobs that run now end. It removes the settings (repository variables) that sent their jobs to the pool. A workflow that still reads them will not start until you change it. It does not change your code or workflows. |
+| Review, plain summary (repair) | crsp will repair {n} repositories. It saves {w} settings again and removes {d} settings (repository variables) that differ from what the pool needs. It does not change your code or workflows.; Nothing differs: the settings (repository variables) are already right. |
+| Review and work, folds | Show the details; Show the steps |
+| Work, counter | Turning on: {done} of {N} repositories done. Now: {repository} |
+| Work, busy button | Turning on {N} repositories; Turning off {N} repositories; Repairing {N} repositories |
+| Done, result | The pool is on for {n} repositories.; Stopped. {done} of {N} repositories done, {left} left.; {n} repositories failed. {reason} {done} done, {left} left. Try again to repeat what failed. |
+| Done, What now? | What now?; Push a commit, or re-run a job, in a repository below. Its jobs that ask for the pool run on your machines. You can watch them in Pool, Queue.; Settings: saved / not saved yet; Runner: online / none online yet; Labels: match / no runner has them yet; Open {name} Actions on GitHub; Open the pool queue |
+| Repository list, refresh | Checking GitHub for your repositories...; No new repository showed up in 5 minutes. If you added one on GitHub, press Try again.; Try again |
+| Add a repository, before and after | GitHub opens in a new tab. Come back here when you are done: the list updates on its own.; GitHub is open in a new tab. Pick the account and the repositories there, then come back to this tab. The list updates on its own. |

@@ -1,4 +1,5 @@
 // Machines (web-console 4.4, R5.22): list, detail, budget, slots, drain, resume, remove.
+import { BUDGET_WORDS } from '../budgetWords';
 import { HelpTerm } from '../help/HelpTerm';
 import {
   Button,
@@ -35,7 +36,7 @@ import {
   ActionBar,
   EditBar,
 } from '@crsp/ui';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Navigate,
   useLocation,
@@ -56,8 +57,6 @@ import { MachineUptimeSection } from './MachineUptime';
 import { MachinePolicySection, PolicyStatus, takingState } from './MachinePolicy';
 import { usePoolSize } from './PoolSize';
 import { RecoverySection } from './Recovery';
-
-const MachineRemove = lazy(() => import('./MachineRemove'));
 
 type Machine = Schemas['Machine'];
 
@@ -361,11 +360,15 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
   );
   const save = useCommand(async () => {
     const problems: string[] = [];
-    if (mem < 1 || mem > 100) problems.push('Memory budget must be from 1% to 100%.');
-    if (cpu < 1 || cpu > 100) problems.push('CPU budget must be from 1% to 100%.');
-    if (slots < 1) problems.push('Job slots must be at least 1.');
+    if (mem < 1 || mem > 100)
+      problems.push(`${BUDGET_WORDS.memory.label} must be from 1% to 100%.`);
+    if (cpu < 1 || cpu > 100)
+      problems.push(`${BUDGET_WORDS.cpu.label} must be from 1% to 100%.`);
+    if (slots < 1) problems.push(`${BUDGET_WORDS.slots.label} must be at least 1.`);
     if (gate !== gateSaved && (gate < 1 || gate > GATE_WAIT_MAX))
-      problems.push(`Gate maximum wait must be from 1 to ${GATE_WAIT_MAX} minutes.`);
+      problems.push(
+        `${BUDGET_WORDS.gate.label} must be from 1 to ${GATE_WAIT_MAX} minutes.`,
+      );
     if (!floorOff && (floor < 1 || floor > 2000))
       problems.push('Free disk to keep must be from 1 GB to 2000 GB.');
     setErrors(problems);
@@ -587,7 +590,8 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           <Section title="Budget and slots">
             <FieldGrid>
               <NumberField
-                label="Memory budget"
+                label={BUDGET_WORDS.memory.label}
+                help={BUDGET_WORDS.memory.help}
                 value={mem}
                 unit="%"
                 min={1}
@@ -596,7 +600,8 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
                 onChange={setMem}
               />
               <NumberField
-                label="CPU budget"
+                label={BUDGET_WORDS.cpu.label}
+                help={BUDGET_WORDS.cpu.help}
                 value={cpu}
                 unit="%"
                 min={1}
@@ -605,7 +610,8 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
                 onChange={setCpu}
               />
               <NumberField
-                label="Job slots"
+                label={BUDGET_WORDS.slots.label}
+                help={BUDGET_WORDS.slots.help}
                 value={slots}
                 min={1}
                 max={64}
@@ -622,23 +628,22 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
                 changed={drain !== m.settings.drain_timeout_minutes}
                 onChange={setDrain}
               />
-              <div id={GATE_WAIT_ANCHOR}>
-                <NumberField
-                  label="Gate maximum wait"
-                  help="How long a job may wait for a free slot before it starts. Never more than 2 minutes."
-                  value={gate}
-                  unit=" min"
-                  min={1}
-                  max={GATE_WAIT_MAX}
-                  changed={gate !== gateSaved}
-                  error={
-                    gateSaved > GATE_WAIT_MAX && gate === gateSaved
-                      ? `Saved as ${gateSaved} minutes. The hook cuts the wait to ${GATE_WAIT_MAX}. Set ${GATE_WAIT_MAX} or less and press Save.`
-                      : undefined
-                  }
-                  onChange={setGate}
-                />
-              </div>
+              <NumberField
+                anchorId={GATE_WAIT_ANCHOR}
+                label={BUDGET_WORDS.gate.label}
+                help={BUDGET_WORDS.gate.help}
+                value={gate}
+                unit={BUDGET_WORDS.gate.unit}
+                min={1}
+                max={GATE_WAIT_MAX}
+                changed={gate !== gateSaved}
+                error={
+                  gateSaved > GATE_WAIT_MAX && gate === gateSaved
+                    ? `Saved as ${gateSaved} minutes. The hook cuts the wait to ${GATE_WAIT_MAX}. Set ${GATE_WAIT_MAX} or less and press Save.`
+                    : undefined
+                }
+                onChange={setGate}
+              />
             </FieldGrid>
           </Section>
           <Section title="Disk">
@@ -678,22 +683,15 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           {poolSize.section}
         </Stack>
       </form>
-      {m.is_controller ? null : (
-        <MachineLeavePool
-          machineId={m.id}
-          name={m.name}
-          online={m.online}
-          disabled={!admin}
-          onRemoved={() => void navigate('/setup/machines')}
-        />
-      )}
-      <Suspense fallback={null}>
-        <MachineRemove
-          machineId={m.id}
-          disabled={!admin}
-          onRemoved={() => void navigate('/setup/machines')}
-        />
-      </Suspense>
+      {/* A machine leaves the pool here; crsp is never uninstalled from this page (CRSP496). */}
+      <MachineLeavePool
+        machineId={m.id}
+        name={m.name}
+        online={m.online}
+        isController={m.is_controller}
+        disabled={!admin}
+        onRemoved={() => void navigate('/setup/machines')}
+      />
       {saved ? <Message tone="done">Settings saved.</Message> : null}
       {save.error ? (
         <Message tone="problem">Could not save. {save.error} Try again.</Message>
@@ -717,6 +715,7 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
         blocked={!admin}
         why={why}
         holdReason={poolSize.hold}
+        confirm={poolSize.confirm}
       />
       <Ask
         title={`Stop new jobs on ${m.name}?`}

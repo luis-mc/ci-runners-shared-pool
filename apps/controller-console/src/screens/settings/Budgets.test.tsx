@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Schemas } from '../../api/api';
 import { owner, renderApp, signedIn, viewer } from '../../testing/mock';
+import { BUDGET_WORDS } from '../budgetWords';
 import { budgetProblems } from './Budgets';
 
 afterEach(cleanup);
@@ -42,6 +43,17 @@ describe('Budgets (R5.27)', () => {
     ).toContain('60');
     expect(rowNames()).toEqual(KEYS);
     expect(screen.getByText(/no running job is waited/)).toBeTruthy();
+  });
+
+  // CRSP500: Machines and Settings, Budgets use the same names and help for the same fields.
+  it('uses the same names and help as the machine page for memory, CPU and slots', async () => {
+    renderApp(api(), '/settings/budgets');
+    for (const w of [BUDGET_WORDS.memory, BUDGET_WORDS.cpu, BUDGET_WORDS.slots]) {
+      const field = (
+        await screen.findByRole('button', { name: new RegExp(w.label) })
+      ).closest('.ds-field');
+      expect(field?.querySelector('.ds-field__help')?.textContent).toBe(w.help);
+    }
   });
 
   it('saves both, in the order the page shows them, with Cancel and Save', async () => {

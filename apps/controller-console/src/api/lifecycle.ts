@@ -191,7 +191,11 @@ export interface LifecycleApi {
   install: (version: string, machineId?: string) => Promise<void>;
   /** Cancel the update while it waits for jobs or downloads (CRSP409). */
   cancel: () => Promise<void>;
-  remove: (deleteData: boolean, machineId?: string) => Promise<void>;
+  /**
+   * Remove crsp from this computer (Settings). It never names a machine: a machine leaves the pool in Setup >
+   * Machines, which never uninstalls crsp (CRSP496).
+   */
+  remove: (deleteData: boolean) => Promise<void>;
 }
 
 export function makeLifecycleApi(raw: Raw): LifecycleApi {
@@ -227,13 +231,7 @@ export function makeLifecycleApi(raw: Raw): LifecycleApi {
         machineId === undefined ? { version } : { version, machine_id: machineId },
       ),
     // delete_data is required: the caller always says which, never a default.
-    remove: (deleteData, machineId) =>
-      post(
-        '/api/v1/remove',
-        machineId === undefined
-          ? { delete_data: deleteData }
-          : { machine_id: machineId, delete_data: deleteData },
-      ),
+    remove: (deleteData) => post('/api/v1/remove', { delete_data: deleteData }),
   };
 }
 
