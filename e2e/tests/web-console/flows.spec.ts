@@ -147,6 +147,8 @@ test('Turn on the pool: choose, Review, Turning on, Done with what was really do
   await next.click();
   await expect(page.getByText('Nothing has changed yet.')).toBeVisible();
   await page.getByRole('button', { name: 'Turn on 1 repository' }).click();
+  // CRSP506: after the work, the Needs step shows what the repository's jobs need; Next goes to Done.
+  await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText(/The pool is on for 1 repository/)).toBeVisible({
     timeout: 10_000,
   });

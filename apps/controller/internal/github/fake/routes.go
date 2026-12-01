@@ -414,10 +414,14 @@ func (s *Server) repoRoutes(w http.ResponseWriter, r *http.Request) {
 		s.runs(w, r, full)
 	case strings.HasPrefix(rest, "actions/runs/") && strings.HasSuffix(rest, "/jobs"):
 		s.runJobs(w, r, full, rest)
+	case strings.HasPrefix(rest, "actions/runs/") && r.Method == "POST" &&
+		(strings.HasSuffix(rest, "/cancel") || strings.HasSuffix(rest, "/rerun")):
+		s.restartRun(w, full, strings.TrimPrefix(rest, "actions/runs/"))
 	case strings.HasPrefix(rest, "actions/runs/") && !strings.Contains(strings.TrimPrefix(rest, "actions/runs/"), "/"):
-		// One run: its workflow file is the one the fake serves first (ci.yml), at the branch.
+		// One run: its workflow file is the one the fake serves first (ci.yml), at the branch,
+		// and its status: the status its jobs share, completed when they have none open.
 		id, _ := strconv.ParseInt(strings.TrimPrefix(rest, "actions/runs/"), 10, 64)
-		writeJSON(w, 200, map[string]any{"id": id, "path": ".github/workflows/ci.yml@refs/heads/main"})
+		writeJSON(w, 200, map[string]any{"id": id, "path": ".github/workflows/ci.yml@refs/heads/main", "status": s.runStatus(full, id)})
 	case strings.HasPrefix(rest, "actions/jobs/"):
 		id, _ := strconv.ParseInt(strings.TrimPrefix(rest, "actions/jobs/"), 10, 64)
 		for _, j := range s.Jobs {
@@ -878,4 +882,59 @@ func (s *Server) JITRequests() []JITRequest {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return append([]JITRequest(nil), s.jitReqs...)
+}
+
+// runStatus is the status of a run of the fake: the status of its first open
+// job, or completed. The caller holds the lock.
+func (s *Server) runStatus(full string, id int64) string {
+	for _, j := range s.Jobs {
+		if j.Repo == full && j.RunID == id && j.Status != "completed" {
+			return j.Status
+		}
+	}
+	return "completed"
+}
+
+// restartRun is POST actions/runs/{id}/cancel (the run's jobs complete at
+// once) and POST actions/runs/{id}/rerun (only a completed run; its jobs
+// queue again). The caller holds the lock.
+func (s *Server) restartRun(w http.ResponseWriter, full, rest string) {
+	idText, verb, _ := strings.Cut(rest, "/")
+	id, err := strconv.ParseInt(idText, 10, 64)
+	if err != nil {
+		notFound(w)
+		return
+	}
+	var jobs []*Job
+	for _, j := range s.Jobs {
+		if j.Repo == full && j.RunID == id {
+			jobs = append(jobs, j)
+		}
+	}
+	if len(jobs) == 0 {
+		notFound(w)
+		return
+	}
+	switch verb {
+	case "cancel":
+		if s.runStatus(full, id) == "completed" {
+			writeJSON(w, 409, map[string]string{"message": "Cannot cancel a workflow run that is completed."})
+			return
+		}
+		for _, j := range jobs {
+			j.Status = "completed"
+		}
+		s.Cancelled = append(s.Cancelled, id)
+		w.WriteHeader(202)
+	default:
+		if s.runStatus(full, id) != "completed" {
+			writeJSON(w, 403, map[string]string{"message": "This workflow is already running"})
+			return
+		}
+		for _, j := range jobs {
+			j.Status = "queued"
+		}
+		s.Reran = append(s.Reran, id)
+		w.WriteHeader(201)
+	}
 }

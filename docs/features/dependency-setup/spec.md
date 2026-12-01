@@ -159,6 +159,8 @@ IDs `DEP1` and up. Milestone is a proposal.
 
 **DEP17** (CRSP498, built) — **A prefilled start.** The Add runners wizard takes its first values (os, machine, count, kind, labels) from the address, so the repository needs pane can open it ready. It starts nothing until the user presses Add.
 
+**DEP18** (CRSP506, built) — **Back to where it started.** Opened with `return` (an address under `/setup/`), the Add runners wizard's Done button is *Back to Turn on the pool* and goes there, so the Needs step of Turn on the pool reads the needs again and shows the new runner. Without `return`, Done opens Runners as before.
+
 ## 6. Non-functional requirements
 
 - **Safety.** Pinned sources, hash check before run, no shell string built from user input, no engine socket given to a job (R5.81 stays).
@@ -231,6 +233,7 @@ Tests of M1 (go and vitest, with fakes for Windows and WSL so CI on Linux runs t
 | DEP10, DEP11 | test: second run changes nothing; undo removes only the recorded items |
 | DEP12 | machines test: offline machine is not offered an install |
 | DEP15 | `apps/controller/internal/depstore` tests (fetch keeps only a match, import refuses a wrong file, tampered file dropped, not-pinned never stored, only stored files served); `apps/controller/internal/machines/depfiles_test.go` (served over the pinned TLS); `apps/controller/internal/agent/install/install_controller_test.go` (controller first, no copy falls back, wrong copy never run, offline names the console); API and CLI tests; `Downloads.test.tsx`; e2e layout of the tab |
+| DEP18 | `apps/controller-console/src/screens/wizards.test.tsx` (Add runners opened from the Needs step goes back there at Done) |
 | Screens | `e2e` wizard harness (UX-54) for every state of section 4 at 360, 393, 1300 px |
 | Real PCs | `docs/guides/real-machine-test.md` gets a clean-Windows, clean-macOS and clean-Linux run |
 
