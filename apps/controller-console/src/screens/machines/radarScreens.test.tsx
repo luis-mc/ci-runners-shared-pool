@@ -14,6 +14,38 @@ const radar = {
   graphs: 'blocks',
 };
 
+describe('Machine under Radar', () => {
+  it('puts the sections beside the machine orbit and keeps the action and the edit bar', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/me/preferences', radar)
+      .on('GET', '/api/v1/machines/:id', machine());
+    const { container } = renderApp(api, '/setup/machines/m1');
+    await waitFor(() =>
+      expect(container.querySelector('.rdr-split--machine')).not.toBeNull(),
+    );
+    const split = container.querySelector('.rdr-split--machine') as HTMLElement;
+    const sections = split.querySelector('.rdr-sections') as HTMLElement;
+    expect(within(sections).getByRole('heading', { name: 'Facts' })).toBeTruthy();
+    expect(
+      within(sections).getByRole('heading', { name: 'Budget and slots' }),
+    ).toBeTruthy();
+    expect(container.querySelector('.rdr-stopbar')?.textContent).toContain(
+      'Stop new jobs',
+    );
+    await waitFor(() =>
+      expect(split.querySelectorAll('.rdr-jump li').length).toBeGreaterThanOrEqual(6),
+    );
+    expect(screen.getByText('Nothing has changed yet.')).toBeTruthy();
+  });
+
+  it('draws the plain page in Terminal', async () => {
+    const api = signedIn().on('GET', '/api/v1/machines/:id', machine());
+    const { container } = renderApp(api, '/setup/machines/m1');
+    await screen.findByRole('button', { name: 'Stop new jobs' });
+    expect(container.querySelector('.rdr-split--machine')).toBeNull();
+  });
+});
+
 describe('Machines under Radar', () => {
   it('puts the list beside the map and keeps the console parts', async () => {
     const api = signedIn()

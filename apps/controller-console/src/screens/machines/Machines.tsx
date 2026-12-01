@@ -313,6 +313,9 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           word: `Finishing ${finishing} ${finishing === 1 ? 'job' : 'jobs'} (up to ${m.settings.drain_timeout_minutes} min)`,
         }
       : { kind: t.kind, word: t.word };
+  // CRSP508: a layout may arrange the machine its own way, over the same parts.
+  const Template = useLayout().screens?.machine;
+  const pool = usePoolMap();
   const jobs = (m.running_jobs ?? []).map((j) => `${j.repository} ${j.job_name}`);
 
   // Doctor fixes open this page at a field (#gate-max-wait): scroll to it once the page is drawn.
@@ -444,47 +447,39 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
   });
   const untickedUsable = m.backends.filter((b) => b.usable && !allowed.includes(b.name));
   const f = m.facts;
-  return (
+  const hint = stopped
+    ? 'New jobs are stopped. Resume takes jobs again.'
+    : 'Running jobs finish first. Resume takes jobs again.';
+  const action = stopped ? (
+    <Button
+      onPress={() => void resume.run()}
+      busy={resume.busy}
+      busyLabel="Resuming"
+      disabled={!admin}
+      reason={why}
+    >
+      Resume
+    </Button>
+  ) : (
+    <Button
+      onPress={() =>
+        drainQ.ask(
+          [
+            'Running jobs finish first, for up to ' +
+              `${m.settings.drain_timeout_minutes} min.`,
+            'Nothing is removed. Resume undoes it.',
+          ],
+          jobs,
+        )
+      }
+      disabled={!admin}
+      reason={why}
+    >
+      Stop new jobs
+    </Button>
+  );
+  const notices = (
     <>
-      <PageHeader
-        title={m.name}
-        lead={`${m.os} ${m.arch}`}
-        hint={
-          stopped
-            ? 'New jobs are stopped. Resume takes jobs again.'
-            : 'Running jobs finish first. Resume takes jobs again.'
-        }
-        action={
-          stopped ? (
-            <Button
-              onPress={() => void resume.run()}
-              busy={resume.busy}
-              busyLabel="Resuming"
-              disabled={!admin}
-              reason={why}
-            >
-              Resume
-            </Button>
-          ) : (
-            <Button
-              onPress={() =>
-                drainQ.ask(
-                  [
-                    'Running jobs finish first, for up to ' +
-                      `${m.settings.drain_timeout_minutes} min.`,
-                    'Nothing is removed. Resume undoes it.',
-                  ],
-                  jobs,
-                )
-              }
-              disabled={!admin}
-              reason={why}
-            >
-              Stop new jobs
-            </Button>
-          )
-        }
-      />
       {resume.error ? (
         <Message tone="problem">Could not resume. {resume.error}</Message>
       ) : null}
@@ -498,6 +493,10 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           onChanged={onChanged}
         />
       ) : null}
+    </>
+  );
+  const sections = (
+    <>
       <Section title="Facts">
         <Facts
           items={[
@@ -714,27 +713,33 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
       {save.error ? (
         <Message tone="problem">Could not save. {save.error} Try again.</Message>
       ) : null}
-      <EditBar
-        changes={changeCount}
-        onSave={() => void save.run()}
-        onCancel={() => {
-          setMem(m.settings.budget_memory_pct);
-          setCpu(m.settings.budget_cpu_pct);
-          setSlots(m.settings.job_slots);
-          setDrain(m.settings.drain_timeout_minutes);
-          setGate(gateSaved);
-          setFloor(floorSaved);
-          setAllowed(m.settings.allowed_backends);
-          setErrors([]);
-          poolSize.reset();
-        }}
-        submit={false}
-        busy={save.busy}
-        blocked={!admin}
-        why={why}
-        holdReason={poolSize.hold}
-        confirm={poolSize.confirm}
-      />
+    </>
+  );
+  const edit = (
+    <EditBar
+      changes={changeCount}
+      onSave={() => void save.run()}
+      onCancel={() => {
+        setMem(m.settings.budget_memory_pct);
+        setCpu(m.settings.budget_cpu_pct);
+        setSlots(m.settings.job_slots);
+        setDrain(m.settings.drain_timeout_minutes);
+        setGate(gateSaved);
+        setFloor(floorSaved);
+        setAllowed(m.settings.allowed_backends);
+        setErrors([]);
+        poolSize.reset();
+      }}
+      submit={false}
+      busy={save.busy}
+      blocked={!admin}
+      why={why}
+      holdReason={poolSize.hold}
+      confirm={poolSize.confirm}
+    />
+  );
+  const dialogs = (
+    <>
       <Ask
         title={`Stop new jobs on ${m.name}?`}
         action="Stop new jobs"
@@ -756,6 +761,26 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
         onConfirm={() => void saveAsk.confirm()}
       />
     </>
+  );
+  const page = (
+    <>
+      <PageHeader title={m.name} lead={`${m.os} ${m.arch}`} hint={hint} action={action} />
+      {notices}
+      {sections}
+      {edit}
+      {dialogs}
+    </>
+  );
+  if (!Template) return page;
+  return (
+    <Template
+      title={m.name}
+      lead={`${m.os} ${m.arch}`}
+      data={{ machineId: m.id, name: m.name, hint, pool }}
+      slots={{ action, notices, sections, edit, dialogs }}
+    >
+      {page}
+    </Template>
   );
 }
 

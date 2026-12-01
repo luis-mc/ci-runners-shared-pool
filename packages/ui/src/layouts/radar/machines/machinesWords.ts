@@ -2,4 +2,8 @@
 export const WORDS = {
   /** The name of the map beside a page: where this page sits in the pool. */
   here: 'You are here',
+  /** The position of a waiting job in the queue of a machine, as the console's wait text says it. */
+  place: 'place',
+  /** The name of the list that jumps to the sections of the page. */
+  sections: 'Sections',
 } as const;
