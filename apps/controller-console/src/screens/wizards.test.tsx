@@ -280,6 +280,12 @@ const poolDriver: WizardDriver = {
     }
     // CRSP506: the work ends at Needs, which the user leaves with Next.
     await screen.findByRole('heading', { name: 'octo/app' });
+    // CRSP512: Next turns on once the needs are read and nothing waits for a fix.
+    await waitFor(() =>
+      expect(
+        screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled,
+      ).toBe(false),
+    );
     await press('Next');
     await screen.findByText(/The pool is on/);
     return snap();
