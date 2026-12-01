@@ -1,1 +1,97 @@
 /* CRSP508: Radar setup screens. Every rule under .layout-radar, --ds-* tokens only. */
+
+/* Settings, Look: the layout cards five to a row, the themes three, the three small choices in one row */
+.layout-radar .rdr-look .ds-layout-picker[data-variant='cards'] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.layout-radar .rdr-look .ds-pane__body > .ds-stack {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+.layout-radar .rdr-look .ds-pane__body > .ds-stack > * {
+  grid-column: 1 / -1;
+}
+.layout-radar .rdr-look .ds-pane__body > .ds-stack > .ds-field:nth-of-type(n + 3) {
+  grid-column: auto;
+}
+@media (max-width: 62rem) {
+  .layout-radar .rdr-look .ds-layout-picker[data-variant='cards'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 40rem) {
+  .layout-radar .rdr-look .ds-layout-picker[data-variant='cards'],
+  .layout-radar .rdr-look .ds-pane__body > .ds-stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.layout-radar .rdr-look .ds-textsize__row {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0;
+  inline-size: 100%;
+}
+.layout-radar .rdr-look .ds-textsize__line {
+  display: contents;
+}
+.layout-radar .rdr-look .ds-textsize__button {
+  flex: 1 1 0;
+  inline-size: auto;
+  min-inline-size: 0;
+  block-size: var(--ds-target-min);
+}
+
+/* Pool setup: Repository, Label, Runner; the three groups in a row; the two panes in a row */
+.layout-radar .rdr-route {
+  display: grid;
+  gap: var(--ds-space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-radar .rdr-route > li {
+  display: grid;
+  gap: calc(var(--ds-space-1) * 0.5);
+  align-content: start;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-color-divider);
+  background: color-mix(in srgb, var(--ds-color-page) 55%, var(--ds-color-surface));
+}
+.layout-radar .rdr-route > li[data-off='true'] {
+  border-style: dashed;
+  color: var(--ds-color-text-muted);
+}
+.layout-radar .rdr-route__repo {
+  font-weight: var(--ds-weight-bold);
+}
+.layout-radar .rdr-route__labels {
+  display: grid;
+  gap: calc(var(--ds-space-1) * 0.5);
+  margin: 0;
+  padding: var(--ds-space-1) 0 0;
+  list-style: none;
+}
+.layout-radar .rdr-route__labels li {
+  overflow-wrap: anywhere;
+}
+.layout-radar .rdr-route__labels [data-tone='ok'] {
+  --t: var(--ds-color-done);
+}
+.layout-radar .rdr-route__labels [data-tone='problem'] {
+  --t: var(--ds-color-problem);
+  color: var(--ds-color-problem);
+}
+.layout-radar .rdr-wire {
+  color: var(--t, var(--ds-color-text-muted));
+}
+.layout-radar .rdr-groups,
+.layout-radar .rdr-pair {
+  display: grid;
+  gap: var(--ds-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: stretch;
+}
+.layout-radar .rdr-pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+}

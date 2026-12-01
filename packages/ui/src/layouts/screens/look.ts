@@ -1,14 +1,19 @@
-// CRSP508: the look route as a layout template reads it. Filled in by the agent that ports the route.
+// CRSP508: the look route (Settings, Look) as a layout template reads it.
 import type { ReactNode } from 'react';
 import type { RouteTemplateProps } from './template';
 
-/** What the console's look screen reads, when it has arrived. */
+/** What the console's look screen reads. */
 export interface LookScreenData {
-  readonly asOf?: number | undefined;
+  readonly layout: string;
+  readonly theme: string;
+  readonly mode: 'system' | 'dark' | 'light';
+  readonly textSize: number;
+  readonly graphs: 'blocks' | 'dots';
 }
 
 /** The console's own look parts, drawn by the console with its data. */
 export interface LookSlots {
+  /** The shared Look part: layout cards, themes, graphs, text size and mode, each saved at once. */
   readonly page?: ReactNode;
 }
 
