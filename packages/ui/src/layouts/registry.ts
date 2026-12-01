@@ -3,13 +3,23 @@
 // slugs live here and nowhere else in the console; the server keeps its own list (`auth/preferences.go`) and a test
 // compares the two. At this task only Terminal (`current`, the first and default layout, D150) is registered; the
 // later layout tasks add their entry to `LAYOUTS` and take their slug off `PENDING_LAYOUT_SLUGS` by registering it.
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { FrameProps } from '../components/Shell';
 import { THEME_CHOICES, TEXT_SIZE_DEFAULT, TEXT_SIZE_STEPS } from '../themes';
 import { lazyLayout } from './lazy';
 import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
+import type { PoolTemplateProps } from './screens/pool';
+import type { JobsTemplateProps } from './screens/jobs';
+import type { RunTemplateProps } from './screens/run';
+import type { MachinesTemplateProps } from './screens/machines';
+import type { MachineTemplateProps } from './screens/machine';
+import type { AddMachineTemplateProps } from './screens/addMachine';
+import type { RunnerTemplateProps } from './screens/runner';
+import type { RepositoriesTemplateProps } from './screens/repositories';
+import type { SuggestionsTemplateProps } from './screens/suggestions';
+import type { LookTemplateProps } from './screens/look';
 
 /** The 16 console layouts, in the order the picker shows them: Terminal first (D150). */
 export const LAYOUT_SLUGS = [
@@ -52,7 +62,109 @@ export interface LayoutInfo {
   readonly Preview: ComponentType<LayoutPreviewProps>;
   /** The top menu numbers its areas and the digits 1 to 9 open them (`TopMenu numberKeys`; Bulletin, CRSP511). */
   readonly numberKeys?: boolean;
+  /**
+   * Screens the layout arranges its own way (CRSP508), by route. Optional and additive: a layout without an entry for
+   * a route shows the console's own page there. A template takes the same data the console's screen reads and the
+   * console's own parts as slots, and its `children` is the console's own page (drawn while a chunk loads).
+   */
+  readonly screens?: ScreenTemplates | undefined;
 }
+
+/** A job as a screen template reads it: the fields of the controller's `Job` it may draw (structural, no contract import). */
+export interface ScreenJob {
+  readonly id: number;
+  readonly repository: string;
+  readonly job_name: string;
+  readonly workflow?: string | undefined;
+  readonly labels: readonly string[];
+  readonly state: 'queued' | 'running' | 'done';
+  readonly wait_reason?: string | undefined;
+  readonly wait_text?: string | undefined;
+  readonly machine_id?: string | undefined;
+  readonly runner_name?: string | undefined;
+  readonly queued_at?: string | undefined;
+  readonly started_at?: string | undefined;
+}
+
+/** A machine as a screen template reads it: the fields of the controller's `Machine` it may draw. */
+export interface ScreenMachine {
+  readonly id: string;
+  readonly name: string;
+  readonly os: string;
+  readonly arch: string;
+  readonly state: string;
+  readonly online: boolean;
+  readonly slots_used: number;
+  readonly settings: {
+    readonly job_slots: number;
+    readonly budget_cpu_pct?: number | undefined;
+    readonly budget_memory_pct?: number | undefined;
+  };
+  readonly load?: { readonly cpu_pct?: number; readonly memory_pct?: number } | undefined;
+}
+
+/** What the Overview reads (the live overview and the machine list), when it has arrived. */
+export interface OverviewScreenData {
+  readonly machines: readonly ScreenMachine[];
+  readonly running: readonly ScreenJob[];
+  readonly queued: readonly ScreenJob[];
+  readonly queuedCount: number;
+  /** When the data is from, in ms since the epoch. */
+  readonly asOf: number;
+}
+
+/** The console's own Overview parts, drawn by the console with its data; a template places them. */
+export interface OverviewSlots {
+  readonly notices: ReactNode;
+  readonly tiles: ReactNode;
+  readonly savings: ReactNode;
+  readonly alert: ReactNode;
+  readonly bestNext: ReactNode;
+  readonly machines: ReactNode;
+  readonly nextToStart: ReactNode;
+  readonly labels: ReactNode;
+  readonly timeline: ReactNode;
+}
+
+export interface OverviewTemplateProps {
+  readonly title: string;
+  readonly lead: string;
+  /** Undefined while the overview loads or when it failed; the slots then hold the loading or failed state. */
+  readonly data: OverviewScreenData | undefined;
+  readonly slots: OverviewSlots;
+  /** The console's own Overview page. */
+  readonly children: ReactNode;
+}
+
+/** The routes a layout may arrange its own way. */
+export type { RouteTemplateProps } from './screens/template';
+export type * from './screens/pool';
+export type * from './screens/jobs';
+export type * from './screens/run';
+export type * from './screens/machines';
+export type * from './screens/machine';
+export type * from './screens/addMachine';
+export type * from './screens/runner';
+export type * from './screens/repositories';
+export type * from './screens/suggestions';
+export type * from './screens/look';
+
+export interface ScreenTemplates {
+  readonly overview?: ComponentType<OverviewTemplateProps> | undefined;
+  readonly pool?: ComponentType<PoolTemplateProps> | undefined;
+  readonly jobs?: ComponentType<JobsTemplateProps> | undefined;
+  readonly run?: ComponentType<RunTemplateProps> | undefined;
+  readonly machines?: ComponentType<MachinesTemplateProps> | undefined;
+  readonly machine?: ComponentType<MachineTemplateProps> | undefined;
+  readonly addMachine?: ComponentType<AddMachineTemplateProps> | undefined;
+  readonly runner?: ComponentType<RunnerTemplateProps> | undefined;
+  readonly repositories?: ComponentType<RepositoriesTemplateProps> | undefined;
+  readonly suggestions?: ComponentType<SuggestionsTemplateProps> | undefined;
+  readonly look?: ComponentType<LookTemplateProps> | undefined;
+}
+
+/** The keys of `ScreenTemplates`, for a lazy layout that says which ones its chunk brings. */
+export type ScreenKey = keyof ScreenTemplates;
 
 /** The id of a layout's own default theme: `<slug>-default` (the id the server accepts; `auth.ThemeIDs`). */
 export function defaultThemeAlias(slug: LayoutSlug): string {
@@ -86,6 +198,18 @@ export const TREE_LAYOUT = lazyLayout('tree', () =>
   import('./tree/index').then((m) => ({ Frame: m.TreeFrame, Preview: m.TreePreview })),
 );
 
+/** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
+const BULLETIN_SCREENS: readonly ScreenKey[] = [
+  'overview',
+  'pool',
+  'machines',
+  'machine',
+  'addMachine',
+  'repositories',
+  'suggestions',
+  'look',
+];
+
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
@@ -97,9 +221,7 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout(
     'bulletin',
     () => import('./bulletin/index').then((m) => m.BULLETIN_LAYOUT),
-    {
-      numberKeys: true,
-    },
+    { numberKeys: true, screens: BULLETIN_SCREENS },
   ),
   lazyLayout('phosphor', () => import('./phosphor/index').then((m) => m.PHOSPHOR_LAYOUT)),
   lazyLayout('mission', () => import('./mission/index').then((m) => m.MISSION_LAYOUT)),
