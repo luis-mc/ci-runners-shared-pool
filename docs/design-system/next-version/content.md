@@ -1568,12 +1568,29 @@ The Service section of the machine page, the Restart the service wizard of an ag
 | Done | The service of {machine} restarted. |
 | Done, facts | Version; Jobs stopped: 0 |
 | Done, next action | Open the machine |
-| Field label | Gate maximum wait |
+| Field label | Longest wait for a slot (was Gate maximum wait, CRSP500) |
 | Field unit | min |
-| Field help | How long a job may wait for a free slot before it starts. Never more than 2 minutes. |
-| Field mistake, on Save | Gate maximum wait must be from 1 to 2 minutes. |
+| Field help | The longest a job waits for a free slot, in minutes. Never more than 2. |
+| Field mistake, on Save | Longest wait for a slot must be from 1 to 2 minutes. |
 | Field note, a saved value above 2 | Saved as {n} minutes. The hook cuts the wait to 2. Set 2 or less and press Save. |
-| Doctor fix | On the machine page set Gate maximum wait to 2 minutes or less. (The Open button goes to the field.) |
+| Doctor fix | On the machine page set Longest wait for a slot to 2 minutes or less. (The Open button goes to the field.) |
+
+## Budget and slot words (CRSP500)
+
+The fields Memory budget, CPU budget, Job slots and Longest wait for a slot, on the machine page (section Budget and slots) and, for the first three, on Settings, Budgets. One source in the code (`apps/controller-console/src/screens/budgetWords.ts`), so both screens say the same. Each field has one plain help line: what it limits and what happens at the limit. Built from the shared NumberField part (its `anchorId` keeps the Doctor deep link `#gate-max-wait` on the field's own box, so the field stays in the grid).
+
+| Where | Words |
+|---|---|
+| Memory budget, help | The share of memory that jobs may use. At the limit, new jobs wait. |
+| CPU budget, help | The share of processor time that jobs may use. At the limit, new jobs wait. |
+| Job slots, help | How many jobs run at once. When every slot is busy, new jobs wait. |
+| Longest wait for a slot, label | Longest wait for a slot (the unit shows as "2 min") |
+| Longest wait for a slot, help | The longest a job waits for a free slot, in minutes. Never more than 2. |
+| Mistakes on Save | Memory budget must be from 1% to 100%. CPU budget must be from 1% to 100%. Job slots must be at least 1. Longest wait for a slot must be from 1 to 2 minutes. |
+
+## Pool size, the tick beside Save (CRSP500)
+
+When lowering the pool size needs a tick, the tick sits in the action bar beside Save (shared EditBar part, `confirm`), not up the page. Words unchanged: the tick is "Yes, lower the pool size"; the reason of the held Save is "Tick the box to confirm lowering the pool size." (UX-22, UX-38, UX-62).
 
 ## Disk floor words (OPS86, runners R5.83)
 
