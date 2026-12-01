@@ -27,6 +27,7 @@ import {
   Status,
   Table,
   Breadcrumbs,
+  useLayout,
   Text,
   TextLink,
   formatPast,
@@ -55,6 +56,7 @@ import { MachineDockerDiskSection } from './MachineDockerDisk';
 import MachineLeavePool from './MachineLeavePool';
 import { MachineUptimeSection } from './MachineUptime';
 import { MachinePolicySection, PolicyStatus, takingState } from './MachinePolicy';
+import { usePoolMap } from './poolMap';
 import { usePoolSize } from './PoolSize';
 import { RecoverySection } from './Recovery';
 
@@ -129,6 +131,13 @@ export function MachinesList() {
   const { result, reload } = useMachines();
   const [q, setQ] = useState('');
   const [state, setState] = useState<'' | 'active' | 'draining' | 'drained'>('');
+  // CRSP508: a layout may arrange the list its own way, over the same parts.
+  const Template = useLayout().screens?.machines;
+  const pool = usePoolMap(
+    result.state === 'ready' || (result.state === 'failed' && result.data)
+      ? result.data?.items
+      : undefined,
+  );
 
   const columns: Column<Machine>[] = [
     {
@@ -161,81 +170,90 @@ export function MachinesList() {
     },
   ];
 
-  return (
-    <Page>
-      <Load result={result} what="machines" reload={reload}>
-        {(data) => {
-          const rows = data.items.filter(
-            (m) =>
-              (!state || m.state === state) &&
-              m.name.toLowerCase().includes(q.trim().toLowerCase()),
-          );
-          if (data.items.length === 0)
-            return <Empty title="No machines yet. Use Add a machine above to start." />;
-          return (
-            <Pane title="Machines" count={data.items.length}>
-              <ListToolbar
-                label="Machines"
-                search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
-                filters={
-                  <Chips
-                    label="State"
-                    options={STATES}
-                    value={state}
-                    onChange={setState}
-                  />
+  const list = (
+    <Load result={result} what="machines" reload={reload}>
+      {(data) => {
+        const rows = data.items.filter(
+          (m) =>
+            (!state || m.state === state) &&
+            m.name.toLowerCase().includes(q.trim().toLowerCase()),
+        );
+        if (data.items.length === 0)
+          return <Empty title="No machines yet. Use Add a machine above to start." />;
+        return (
+          <Pane title="Machines" count={data.items.length}>
+            <ListToolbar
+              label="Machines"
+              search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
+              filters={
+                <Chips label="State" options={STATES} value={state} onChange={setState} />
+              }
+              count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
+            />
+            {rows.length === 0 ? (
+              <Message
+                tone="note"
+                action={
+                  <Button
+                    onPress={() => {
+                      setQ('');
+                      setState('');
+                    }}
+                  >
+                    Clear search and filter
+                  </Button>
                 }
-                count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
+              >
+                {data.items.length} machines are hidden by the search and the filter.
+                Clear them to see all.
+              </Message>
+            ) : (
+              <Table
+                caption="Machines"
+                columns={columns}
+                rows={rows}
+                rowKey={(m) => m.id}
               />
-              {rows.length === 0 ? (
-                <Message
-                  tone="note"
-                  action={
-                    <Button
-                      onPress={() => {
-                        setQ('');
-                        setState('');
-                      }}
-                    >
-                      Clear search and filter
-                    </Button>
-                  }
-                >
-                  {data.items.length} machines are hidden by the search and the filter.
-                  Clear them to see all.
-                </Message>
-              ) : (
-                <Table
-                  caption="Machines"
-                  columns={columns}
-                  rows={rows}
-                  rowKey={(m) => m.id}
-                />
-              )}
-            </Pane>
-          );
-        }}
-      </Load>
-      {result.state === 'ready' && result.data.items.length > 0 ? (
-        <CardGrid>
-          {result.data.items.map((m) => (
-            <PoolSizeCard key={m.id} m={m} />
-          ))}
-        </CardGrid>
-      ) : null}
-      <ActionBar
-        primary={
-          <Button
-            kind="primary"
-            disabled={!session.can('admin')}
-            reason={session.can('admin') ? undefined : session.whyNot('admin')}
-            onPress={() => void navigate('/setup/machines/add')}
-          >
-            Add a machine
-          </Button>
-        }
-      />
+            )}
+          </Pane>
+        );
+      }}
+    </Load>
+  );
+  const sizes =
+    result.state === 'ready' && result.data.items.length > 0 ? (
+      <CardGrid>
+        {result.data.items.map((m) => (
+          <PoolSizeCard key={m.id} m={m} />
+        ))}
+      </CardGrid>
+    ) : null;
+  const actions = (
+    <ActionBar
+      primary={
+        <Button
+          kind="primary"
+          disabled={!session.can('admin')}
+          reason={session.can('admin') ? undefined : session.whyNot('admin')}
+          onPress={() => void navigate('/setup/machines/add')}
+        >
+          Add a machine
+        </Button>
+      }
+    />
+  );
+  const page = (
+    <Page>
+      {list}
+      {sizes}
+      {actions}
     </Page>
+  );
+  if (!Template) return page;
+  return (
+    <Template title="Machines" lead="" data={{ pool }} slots={{ list, sizes, actions }}>
+      {page}
+    </Template>
   );
 }
 
