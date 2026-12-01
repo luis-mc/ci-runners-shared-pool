@@ -11,7 +11,7 @@ import (
 // toRepositoryNeeds is the wire form of a needs report (R5.118, R5.119).
 func toRepositoryNeeds(rep repos.NeedsReport) gen.RepositoryNeeds {
 	out := gen.RepositoryNeeds{RepositoryId: rep.Repository.ID, FullName: rep.Repository.FullName,
-		Status: gen.RepositoryNeedsStatus(rep.Status), Error: optStr(rep.Error), Items: make([]gen.RepositoryNeed, 0, len(rep.Results))}
+		Status: gen.RepositoryNeedsStatus(rep.Status), Error: optStr(rep.Error), Items: make([]gen.RepositoryNeed, 0, len(rep.Results)), ActionsUrl: optStr(rep.ActionsURL)}
 	if !rep.ScannedAt.IsZero() {
 		at := rep.ScannedAt
 		out.ScannedAt = &at
@@ -50,6 +50,9 @@ func toRepositoryNeed(r needs.Result) gen.RepositoryNeed {
 			ar.Kind = &k
 		}
 		n.AddRunner = &ar
+	}
+	if f := r.Fix; f != nil {
+		n.Fix = &gen.RepositoryNeedVariableFix{Variable: f.Variable, Value: f.Value, Runners: nonNil(f.Runners)}
 	}
 	return n
 }
@@ -91,4 +94,30 @@ func (s *server) ScanRepositoryNeeds(ctx context.Context, req gen.ScanRepository
 		return fail(err)
 	}
 	return gen.ScanRepositoryNeeds200JSONResponse(toRepositoryNeeds(rep)), nil
+}
+
+// FixRepositoryNeed implements POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix
+// (CRSP505): set a stale runs-on variable to the pool's labels and restart the
+// waiting runs. A missing permission is part of the answer, not a failure.
+func (s *server) FixRepositoryNeed(ctx context.Context, req gen.FixRepositoryNeedRequestObject) (gen.FixRepositoryNeedResponseObject, error) {
+	fail := func(err error) (gen.FixRepositoryNeedResponseObject, error) {
+		code, body := failure(err)
+		return gen.FixRepositoryNeeddefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	a := s.ghArea()
+	p := s.principal(ctx)
+	if _, err := a.Repos.Get(ctx, p, req.RepositoryId); err != nil {
+		return fail(err)
+	}
+	out, err := a.Repos.FixNeed(ctx, p, req.RepositoryId, req.NeedId)
+	if err != nil {
+		return fail(err)
+	}
+	res := gen.RepositoryNeedFixResult{Outcome: gen.RepositoryNeedFixResultOutcome(out.Outcome), Variable: out.Variable,
+		Value: out.Value, Restarted: out.Restarted, Left: out.Left, Needs: toRepositoryNeeds(out.Report)}
+	if out.Permission != "" {
+		perm := gen.RepositoryNeedFixResultPermission(out.Permission)
+		res.Permission = &perm
+	}
+	return gen.FixRepositoryNeed200JSONResponse(res), nil
 }

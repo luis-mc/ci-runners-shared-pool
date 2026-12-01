@@ -1034,6 +1034,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/repositories/{repositoryId}/needs/{needId}/fix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a stale runs-on variable to the pool's labels and restart waiting runs
+         * @description github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+         */
+        post: operations["fixRepositoryNeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs-on-pr": {
         parameters: {
             query?: never;
@@ -6397,11 +6417,12 @@ export interface components {
             /** @description One plain sentence on what keeps the jobs from a runner; absent when ready. */
             problem?: string;
             /**
-             * @description The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes.
+             * @description The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
              * @enum {string}
              */
-            action: "none" | "add_runner" | "add_machine" | "fix_variables" | "fix_runner" | "change_workflow" | "hosted_fallback";
+            action: "none" | "add_runner" | "add_machine" | "fix_variables" | "fix_runner" | "change_workflow" | "hosted_fallback" | "set_variable";
             add_runner?: components["schemas"]["RepositoryNeedRunner"];
+            fix?: components["schemas"]["RepositoryNeedVariableFix"];
             jobs: components["schemas"]["RepositoryNeedJob"][];
         };
         RepositoryNeeds: {
@@ -6414,6 +6435,33 @@ export interface components {
             /** @description Why the last scan could not read the workflow files, in plain words with the fix; absent when it could. */
             error?: string;
             items: components["schemas"]["RepositoryNeed"][];
+            /** @description The repository's GitHub Actions page, built by the controller (CRSP502). */
+            actions_url?: string;
+        };
+        /** @description CRSP505. The value one press writes: the jobs read `variable`, whose labels no runner has; `value` is the JSON label list of the healthy runners in `runners`. */
+        RepositoryNeedVariableFix: {
+            variable: string;
+            value: string;
+            runners: string[];
+        };
+        RepositoryNeedFixResult: {
+            /**
+             * @description fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
+             * @enum {string}
+             */
+            outcome: "fixed" | "needs_permission";
+            variable: string;
+            value: string;
+            /**
+             * @description The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+             * @enum {string}
+             */
+            permission?: "actions_variables" | "actions";
+            /** @description Runs that waited to start and were started again. */
+            restarted: number;
+            /** @description Runs that waited to start and were not restarted. */
+            left: number;
+            needs: components["schemas"]["RepositoryNeeds"];
         };
         RunsOnPullRequestFile: {
             path: string;
@@ -11661,6 +11709,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RepositoryNeeds"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fixRepositoryNeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+                needId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What the fix did, and the needs after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryNeedFixResult"];
                 };
             };
             default: components["responses"]["Error"];
