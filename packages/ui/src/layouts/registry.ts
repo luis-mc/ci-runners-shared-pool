@@ -10,6 +10,16 @@ import { lazyLayout } from './lazy';
 import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
+import type { PoolTemplateProps } from './screens/pool';
+import type { JobsTemplateProps } from './screens/jobs';
+import type { RunTemplateProps } from './screens/run';
+import type { MachinesTemplateProps } from './screens/machines';
+import type { MachineTemplateProps } from './screens/machine';
+import type { AddMachineTemplateProps } from './screens/addMachine';
+import type { RunnerTemplateProps } from './screens/runner';
+import type { RepositoriesTemplateProps } from './screens/repositories';
+import type { SuggestionsTemplateProps } from './screens/suggestions';
+import type { LookTemplateProps } from './screens/look';
 
 /** The 16 console layouts, in the order the picker shows them: Terminal first (D150). */
 export const LAYOUT_SLUGS = [
@@ -125,8 +135,30 @@ export interface OverviewTemplateProps {
 }
 
 /** The routes a layout may arrange its own way. */
+export type { RouteTemplateProps } from './screens/template';
+export type * from './screens/pool';
+export type * from './screens/jobs';
+export type * from './screens/run';
+export type * from './screens/machines';
+export type * from './screens/machine';
+export type * from './screens/addMachine';
+export type * from './screens/runner';
+export type * from './screens/repositories';
+export type * from './screens/suggestions';
+export type * from './screens/look';
+
 export interface ScreenTemplates {
   readonly overview?: ComponentType<OverviewTemplateProps> | undefined;
+  readonly pool?: ComponentType<PoolTemplateProps> | undefined;
+  readonly jobs?: ComponentType<JobsTemplateProps> | undefined;
+  readonly run?: ComponentType<RunTemplateProps> | undefined;
+  readonly machines?: ComponentType<MachinesTemplateProps> | undefined;
+  readonly machine?: ComponentType<MachineTemplateProps> | undefined;
+  readonly addMachine?: ComponentType<AddMachineTemplateProps> | undefined;
+  readonly runner?: ComponentType<RunnerTemplateProps> | undefined;
+  readonly repositories?: ComponentType<RepositoriesTemplateProps> | undefined;
+  readonly suggestions?: ComponentType<SuggestionsTemplateProps> | undefined;
+  readonly look?: ComponentType<LookTemplateProps> | undefined;
 }
 
 /** The keys of `ScreenTemplates`, for a lazy layout that says which ones its chunk brings. */
@@ -164,6 +196,21 @@ export const TREE_LAYOUT = lazyLayout('tree', () =>
   import('./tree/index').then((m) => ({ Frame: m.TreeFrame, Preview: m.TreePreview })),
 );
 
+/** The routes Radar arranges its own way (CRSP508). */
+const RADAR_SCREENS: readonly ScreenKey[] = [
+  'overview',
+  'pool',
+  'jobs',
+  'run',
+  'machines',
+  'machine',
+  'addMachine',
+  'runner',
+  'repositories',
+  'suggestions',
+  'look',
+];
+
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
@@ -182,9 +229,11 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('greenhouse', () =>
     import('./greenhouse/index').then((m) => m.GREENHOUSE_LAYOUT),
   ),
-  lazyLayout('radar', () => import('./radar/index').then((m) => m.RADAR_LAYOUT), [
-    'overview',
-  ]),
+  lazyLayout(
+    'radar',
+    () => import('./radar/index').then((m) => m.RADAR_LAYOUT),
+    RADAR_SCREENS,
+  ),
   lazyLayout('poolmap', () => import('./poolmap/index').then((m) => m.POOLMAP_LAYOUT)),
 ];
 

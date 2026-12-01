@@ -2,14 +2,13 @@
 // their own (the layout folder's index), fetched the first time the layout is drawn, so the first JavaScript carries
 // Terminal only. While the chunk loads, the Frame draws Terminal's frame around the same page, so the screen is
 // usable and never blank; the Preview keeps the picture's 120 by 80 box, so the picker does not jump.
-import { lazy, Suspense, type ComponentType } from 'react';
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import type { FrameProps } from '../components/Shell';
 import { Frame as TerminalFrame } from './current/Frame';
 import type {
   LayoutInfo,
   LayoutPreviewProps,
   LayoutSlug,
-  OverviewTemplateProps,
   ScreenKey,
   ScreenTemplates,
 } from './registry';
@@ -62,23 +61,25 @@ export function lazyLayout(
       </Suspense>
     );
   }
-  // CRSP508: a screen the chunk arranges its own way. Until the chunk arrives the console's own page shows (`children`).
+  // CRSP508: a screen the chunk arranges its own way. Until the chunk arrives the console's own page shows (`children`);
+  // a chunk without an entry for a key it named also shows the console's own page.
   let screens: ScreenTemplates | undefined;
-  if (screenKeys.includes('overview')) {
-    const LazyOverview = lazy(() =>
+  for (const key of screenKeys) {
+    type P = { readonly children?: ReactNode };
+    const Lazy = lazy(() =>
       once().then((p) => ({
-        default: p.screens?.overview ?? ((q: OverviewTemplateProps) => q.children),
+        default:
+          (p.screens?.[key] as ComponentType<P> | undefined) ?? ((q: P) => q.children),
       })),
     );
-    screens = {
-      overview: function Overview(props: OverviewTemplateProps) {
-        return (
-          <Suspense fallback={props.children}>
-            <LazyOverview {...props} />
-          </Suspense>
-        );
-      },
+    const Screen = function LayoutScreen(props: P) {
+      return (
+        <Suspense fallback={props.children}>
+          <Lazy {...props} />
+        </Suspense>
+      );
     };
+    screens = { ...screens, [key]: Screen };
   }
   return {
     slug,
