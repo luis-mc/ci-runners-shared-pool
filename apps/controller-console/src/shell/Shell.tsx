@@ -20,19 +20,33 @@ import {
   useLayout,
   formatAgo,
   useNow,
+  formatTime,
   type ActivityJob,
   type NavItem,
 } from '@crsp/ui';
-import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../api/api';
 import { setupSteps } from '../api/setupSteps';
 import { signInUrl, useSession } from '../auth/session';
 import { useMachines, useRefreshTick } from '../api/machines';
 import { useUpdateBanner } from './UpdateBannerHost';
-import { useLiveSelect, useLiveState, useVersion } from '../live/LiveProvider';
+import {
+  useLiveSelect,
+  useLiveState,
+  useLiveStore,
+  useVersion,
+} from '../live/LiveProvider';
 import { wipingLabel } from '../screens/images/labels';
 import { allRepositories } from '../screens/repositories/plans';
+import { areasWithPages } from './areaPages';
 import { RunnerProblemBanner, runnerProblems } from './RunnerProblems';
 import { KEY_HINTS, SHORTCUTS, handleKey, isMac } from './shortcuts';
 
@@ -85,6 +99,9 @@ export const AREAS: readonly NavItem[] = [
   { to: '/help', label: 'Help' },
 ];
 
+/** The same areas with their sub-pages, for a layout that draws the second menu row (Radar). */
+const AREAS_WITH_PAGES = areasWithPages(AREAS);
+
 interface Command {
   id: string;
   label: string;
@@ -129,6 +146,89 @@ function LiveState() {
   );
 }
 
+type Client = ReturnType<typeof useClient>;
+type Session = ReturnType<typeof useSession>;
+
+/** The runners and repositories the palette finds by name; a list that fails to load is left out. */
+async function findNamed(client: Client): Promise<Command[]> {
+  const [runners, repos] = await Promise.allSettled([
+    unwrap(client.GET('/api/v1/runners')),
+    unwrap(
+      client.GET('/api/v1/github/repositories', { params: { query: { limit: 100 } } }),
+    ),
+  ]);
+  const out: Command[] = [];
+  if (runners.status === 'fulfilled')
+    for (const r of runners.value.items)
+      out.push({
+        id: `runner:${r.id}`,
+        label: r.name,
+        hint: 'runner',
+        to: '/setup/runners',
+      });
+  if (repos.status === 'fulfilled')
+    for (const r of repos.value.items)
+      out.push({
+        id: `repo:${r.id}`,
+        label: r.full_name,
+        hint: 'repository',
+        to: `/setup/pool/${r.owner}/${r.name}`,
+      });
+  return out;
+}
+
+/** What the palette and a layout's command line list: the areas, the machines, what was found by name, then the commands the role may run. */
+function paletteItems(
+  machines: readonly { id: string; name: string }[],
+  found: readonly Command[],
+  session: Session,
+): Command[] {
+  const items: Command[] = AREAS.map((a) => ({
+    id: `area:${a.to}`,
+    label: a.label,
+    hint: 'area',
+    to: a.to,
+  }));
+  for (const m of machines)
+    items.push({
+      id: `machine:${m.id}`,
+      label: m.name,
+      hint: 'machine',
+      to: `/setup/machines/${m.id}`,
+    });
+  items.push(...found);
+  if (session.can('admin')) {
+    items.push(
+      {
+        id: 'cmd:add-machine',
+        label: 'Add a machine',
+        hint: 'command',
+        to: '/setup/machines/add',
+      },
+      {
+        id: 'cmd:add-runners',
+        label: 'Add runners',
+        hint: 'command',
+        to: '/setup/runners/add',
+      },
+      {
+        id: 'cmd:pool-on',
+        label: 'Turn on the pool',
+        hint: 'command',
+        to: '/setup/pool',
+      },
+    );
+  }
+  if (session.can('owner'))
+    items.push({
+      id: 'cmd:users',
+      label: 'Add a user',
+      hint: 'command',
+      to: '/settings/access#users',
+    });
+  return items;
+}
+
 function Palette({ onClose }: { onClose: () => void }) {
   const session = useSession();
   const client = useClient();
@@ -138,83 +238,16 @@ function Palette({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     let on = true;
-    void Promise.allSettled([
-      unwrap(client.GET('/api/v1/runners')),
-      unwrap(
-        client.GET('/api/v1/github/repositories', { params: { query: { limit: 100 } } }),
-      ),
-    ]).then(([runners, repos]) => {
-      if (!on) return;
-      const out: Command[] = [];
-      if (runners.status === 'fulfilled')
-        for (const r of runners.value.items)
-          out.push({
-            id: `runner:${r.id}`,
-            label: r.name,
-            hint: 'runner',
-            to: '/setup/runners',
-          });
-      if (repos.status === 'fulfilled')
-        for (const r of repos.value.items)
-          out.push({
-            id: `repo:${r.id}`,
-            label: r.full_name,
-            hint: 'repository',
-            to: `/setup/pool/${r.owner}/${r.name}`,
-          });
-      setFound(out);
-    });
+    void findNamed(client).then((out) => on && setFound(out));
     return () => {
       on = false;
     };
   }, [client]);
 
-  const all = useMemo(() => {
-    const items: Command[] = AREAS.map((a) => ({
-      id: `area:${a.to}`,
-      label: a.label,
-      hint: 'area',
-      to: a.to,
-    }));
-    for (const m of live.overview?.machines ?? [])
-      items.push({
-        id: `machine:${m.id}`,
-        label: m.name,
-        hint: 'machine',
-        to: `/setup/machines/${m.id}`,
-      });
-    items.push(...found);
-    if (session.can('admin')) {
-      items.push(
-        {
-          id: 'cmd:add-machine',
-          label: 'Add a machine',
-          hint: 'command',
-          to: '/setup/machines/add',
-        },
-        {
-          id: 'cmd:add-runners',
-          label: 'Add runners',
-          hint: 'command',
-          to: '/setup/runners/add',
-        },
-        {
-          id: 'cmd:pool-on',
-          label: 'Turn on the pool',
-          hint: 'command',
-          to: '/setup/pool',
-        },
-      );
-    }
-    if (session.can('owner'))
-      items.push({
-        id: 'cmd:users',
-        label: 'Add a user',
-        hint: 'command',
-        to: '/settings/access#users',
-      });
-    return items;
-  }, [live.overview, found, session]);
+  const all = useMemo(
+    () => paletteItems(live.overview?.machines ?? [], found, session),
+    [live.overview, found, session],
+  );
 
   const go = (id: string) => {
     const hit = all.find((i) => i.id === id);
@@ -235,6 +268,17 @@ function Palette({ onClose }: { onClose: () => void }) {
         autoFocus
       />
     </Dialog>
+  );
+}
+
+/** When the data on screen is from: the last event of the live stream. Only this part draws again when one arrives. */
+function DataAsOf() {
+  const at = useLiveSelect((s) => s.lastEventAt);
+  if (at === undefined) return null;
+  return (
+    <>
+      Data as of <b>{formatTime(at)}</b>
+    </>
   );
 }
 
@@ -312,6 +356,18 @@ export function AppShell({ children }: { children?: ReactNode }) {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
+
+  // A layout with a command line asks for its entries when the field is focused (not for every layout, not on every render).
+  const store = useLiveStore();
+  const findCommands = useCallback(
+    async () =>
+      paletteItems(
+        store.getState().overview?.machines ?? [],
+        await findNamed(client),
+        session,
+      ),
+    [store, client, session],
+  );
 
   if (session.state.status !== 'ready') return null;
   const user = session.state.session.user;
@@ -435,6 +491,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
           banner={<BannerSlot>{banners.length ? banners : undefined}</BannerSlot>}
           strip={<ActivityStrip jobs={jobs} />}
           hints={<KeyHints items={KEY_HINTS} />}
+          areas={AREAS_WITH_PAGES}
+          asOf={<DataAsOf />}
+          commands={findCommands}
         >
           {children ?? <Outlet />}
         </Frame>

@@ -35,31 +35,6 @@
   );
 }
 
-/* header and menu: the page colour, quiet lines, the current place in violet */
-.layout-radar .ds-header {
-  background: var(--ds-color-surface);
-  border-block-end-color: var(--ds-color-border);
-}
-.layout-radar .ds-header__product {
-  font-weight: var(--ds-weight-bold);
-}
-.layout-radar .ds-topmenu__link {
-  color: var(--ds-color-text-muted);
-}
-.layout-radar .ds-topmenu__link[aria-current='page'],
-.layout-radar .ds-topmenu__link[aria-current='page']:visited,
-.layout-radar .ds-topmenu__link[aria-current='page']:hover,
-.layout-radar .ds-topmenu__link[aria-current='page']:focus-visible {
-  color: var(--ds-color-text);
-  border-block-end-color: var(--ds-color-accent);
-}
-.layout-radar .ds-topmenu__sublink[aria-current='page'],
-.layout-radar .ds-topmenu__sublink[aria-current='page']:visited,
-.layout-radar .ds-topmenu__sublink[aria-current='page']:hover,
-.layout-radar .ds-topmenu__sublink[aria-current='page']:focus-visible {
-  color: var(--ds-color-text);
-}
-
 /* tiles: square cells on the surface, ring-coloured line */
 .layout-radar .ds-pane {
   background: var(--ds-color-surface);
@@ -68,11 +43,7 @@
   box-shadow: none;
 }
 
-/* the foot: key hints on the surface, a ring line above */
-.layout-radar .ds-keyhints {
-  background: var(--ds-color-surface);
-  border-block-start-color: var(--ds-color-border);
-}
+/* key caps: square, quiet */
 .layout-radar .ds-kbd {
   border-color: var(--ds-color-border);
   border-radius: var(--ds-radius-2);

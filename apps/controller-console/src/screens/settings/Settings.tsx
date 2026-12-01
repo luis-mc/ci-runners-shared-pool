@@ -64,7 +64,7 @@ type User = Schemas['User'];
 
 // Seven tabs (owner decision D8; Updates after Networking, LOOK43; Console split into Themes and Networking, CRSP365). Each old section is a pane inside its tab, in this order; `SECTIONS` says where
 // an old address now lives, so a link or bookmark to /settings/<old> lands on the right tab and section.
-const TABS = [
+export const TABS = [
   { id: 'access', label: 'Access' },
   { id: 'repositories', label: 'Repositories' },
   { id: 'themes', label: 'Look' },
