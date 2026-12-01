@@ -18,6 +18,7 @@ import {
 
 const css = readFileSync(join(import.meta.dirname, 'radar.css'), 'utf8');
 const tokens = readFileSync(join(import.meta.dirname, 'radar.tokens.css'), 'utf8');
+const overviewCss = readFileSync(join(import.meta.dirname, 'overview.css'), 'utf8');
 
 function luminance(hex: string): number {
   const c = [1, 3, 5].map((i) => {
@@ -101,6 +102,35 @@ describe('Radar CSS', () => {
   });
   it('sets no layout or colour by style attribute and no raw colour in radar.css', () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+  });
+});
+
+describe('Radar Overview CSS', () => {
+  const rules = overviewCss
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('{')
+    .map((s) => s.split('}').pop()?.trim() ?? '')
+    .filter((s) => s && !s.startsWith('@') && !/^\d+%|^(from|to)$/.test(s));
+  it('puts every rule under the layout root class', () => {
+    expect(rules.length).toBeGreaterThan(50);
+    for (const sel of rules)
+      for (const part of sel.split(','))
+        expect(part.trim(), part).toMatch(/layout-radar/);
+  });
+  it('has its own reduced motion block (UX-106)', () => {
+    expect(overviewCss).toContain('@media (prefers-reduced-motion: reduce)');
+  });
+  it('holds no raw colour and sizes its text from the type scale', () => {
+    expect(overviewCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(overviewCss).not.toMatch(/\b(rgb|rgba|hsl)\(/);
+    expect(overviewCss).not.toMatch(/font-size:\s*\d+px/);
+  });
+  it('is imported by ui.css right after radar.css', () => {
+    const ui = readFileSync(join(import.meta.dirname, '../../ui.css'), 'utf8');
+    expect(ui.indexOf('./layouts/radar/overview.css')).toBe(
+      ui.indexOf('./layouts/radar/radar.css') +
+        "./layouts/radar/radar.css';\n@import '".length,
+    );
   });
 });
 

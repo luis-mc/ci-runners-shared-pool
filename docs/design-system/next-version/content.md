@@ -2600,3 +2600,25 @@ The words that tell a person where they are in setup, what a step does and what 
 | Done, What now? | What now?; Push a commit, or re-run a job, in a repository below. Its jobs that ask for the pool run on your machines. You can watch them in Pool, Queue.; Settings: saved / not saved yet; Runner: online / none online yet; Labels: match / no runner has them yet; Open {name} Actions on GitHub; Open the pool queue |
 | Repository list, refresh | Checking GitHub for your repositories...; No new repository showed up in 5 minutes. If you added one on GitHub, press Try again.; Try again |
 | Add a repository, before and after | GitHub opens in a new tab. Come back here when you are done: the list updates on its own.; GitHub is open in a new tab. Pick the account and the repositories there, then come back to this tab. The list updates on its own. |
+
+## Radar overview words (CRSP508)
+
+The words the Radar layout adds to the Overview (the pool as a map, its gates and "Where the jobs are"). The console's own words are used as they are: the one-line wait reasons (One-line row words), Queued, Running, Open, Close, Machines and the tile and panel words. A job with no known reason reads *Queued* and sits on gate 7.
+
+| Place | Word |
+|---|---|
+| Workspace, name of the map | The pool as a map |
+| View switch | View; Map; Tree; Table |
+| Gates strip | Gates: where a job waits; Gate; none |
+| Gate names | Labels; Machine; Room; Reservation; Queue order; Slot; Runner |
+| Gate meaning (hover text) | one runner carries every label of the job; the machine is online, taking jobs and of the job’s system; the job fits the pool size, under the load budget; no bigger job holds the room; its turn by priority and fair share, under the parallel limit; a free slot of the job’s kind; the smallest runner that holds the job starts it |
+| Tree and table | Supply tree: what you own; Demand tree: what asks for work; columns Kind, State, Why |
+| Node kinds | System; Machine; Slot; Repository; Job |
+| Machine states | Taking jobs; Busy; Not taking jobs; Offline; Paused |
+| Job and slot states | waiting; running; free; held by {job} |
+| Detail pane | Details; Pick a node; facts Load, Slots, Labels, Machine, Repository, Machines, Jobs, Waiting, Running |
+| Detail pane, load | {load}% / {budget}% ▲ over budget |
+| Where the jobs are | Where the jobs are; View: Board, Tree, Table; crsp: {n} running, {m} waiting; {n} job / {n} jobs; +{n}; Nothing here |
+| Where the jobs are, steps | Queued; Finding a runner; Waiting for room; Starting; Running; Finished |
+| Where the jobs are, hovers | The job has just arrived.; crsp looks for a runner with the labels, on a machine that takes jobs.; The job waits for room on the machine, for its turn and for a free slot.; The runner is coming up.; The job is running.; The job is over. |
+| Where the jobs are, latest update | joined the queue; running {time} on {machine} |

@@ -83,7 +83,11 @@ export interface ScreenMachine {
   readonly state: string;
   readonly online: boolean;
   readonly slots_used: number;
-  readonly settings: { readonly job_slots: number };
+  readonly settings: {
+    readonly job_slots: number;
+    readonly budget_cpu_pct?: number | undefined;
+    readonly budget_memory_pct?: number | undefined;
+  };
   readonly load?: { readonly cpu_pct?: number; readonly memory_pct?: number } | undefined;
 }
 

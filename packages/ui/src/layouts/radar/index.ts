@@ -3,10 +3,12 @@
 import type { LayoutInfo } from '../registry';
 import { RadarFrame } from './Frame';
 import { RadarPreview } from './Preview';
+import { RadarOverview } from './RadarOverview';
 import { RADAR_THEME_ID } from './themeData';
 
 export { RadarFrame } from './Frame';
 export { RadarPreview } from './Preview';
+export { RadarOverview } from './RadarOverview';
 export { RADAR_THEME_ID, radarTheme, themeDeclarations } from './themeData';
 
 /** Radar (`radar`): the pool as a radar scope. Its CSS is `layouts/radar/radar.css` under `layout-radar`. */
@@ -16,4 +18,5 @@ export const RADAR_LAYOUT: LayoutInfo = {
   theme: RADAR_THEME_ID,
   Frame: RadarFrame,
   Preview: RadarPreview,
+  screens: { overview: RadarOverview },
 };
