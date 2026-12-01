@@ -1,15 +1,27 @@
-// CRSP508: the pool route as a layout template reads it. Filled in by the agent that ports the route.
+// CRSP508: the pool route as a layout template reads it. The Pool section holds five tabs; the template draws the
+// head, the tabs and the four counts, and the map on the Overview tab; the open tab is the `outlet`.
 import type { ReactNode } from 'react';
+import type { OverviewScreenData } from '../registry';
 import type { RouteTemplateProps } from './template';
 
-/** What the console's pool screen reads, when it has arrived. */
+export type PoolTab = 'overview' | 'live' | 'queue' | 'jobs' | 'machines';
+
+/** What the console's pool section reads, when it has arrived. */
 export interface PoolScreenData {
-  readonly asOf?: number | undefined;
+  /** The tab that is open. */
+  readonly tab: PoolTab;
+  /** The live pool (the same data as the Overview), for the map; undefined until it has arrived. */
+  readonly overview?: OverviewScreenData | undefined;
 }
 
 /** The console's own pool parts, drawn by the console with its data. */
 export interface PoolSlots {
-  readonly page?: ReactNode;
+  /** The row of tabs. */
+  readonly tabs?: ReactNode;
+  /** The four counts (Running, Starting, Queued, No runner fits); null on the tabs that do not show them. */
+  readonly tiles?: ReactNode;
+  /** The open tab. */
+  readonly outlet?: ReactNode;
 }
 
 export type PoolTemplateProps = RouteTemplateProps<PoolScreenData, PoolSlots>;

@@ -27,6 +27,7 @@ import {
   formatShortDateTime,
   formatTime,
   formatDuration,
+  useLayout,
   type Choice,
   type Column,
 } from '@crsp/ui';
@@ -56,6 +57,7 @@ import {
   type RunRow,
 } from './runList';
 import { GroupTab, type GroupBy } from './Groups';
+import { JobsTemplated } from './JobsTemplated';
 import {
   BranchWords,
   followUpRunning,
@@ -705,6 +707,8 @@ const RUNNER_TYPES: Choice[] = [
 type Tab = 'jobs' | 'elsewhere';
 
 function JobsListTab({ tab }: { tab: Tab }) {
+  const own = useLayout().screens?.jobs;
+  const Template = tab === 'jobs' ? own : undefined;
   const f = useFilters();
   const client = useClient();
   const { view: chosen, set } = useView();
@@ -1169,31 +1173,40 @@ function JobsListTab({ tab }: { tab: Tab }) {
     );
   };
 
-  return (
+  const list = (
+    <Stack>
+      <FilterNote note={f.note} to={f.clearTo} />
+      {doneBar}
+      {body()}
+    </Stack>
+  );
+  const actions = (
+    <ActionBar
+      primary={
+        tab === 'jobs' ? (
+          <ExportButton
+            what={`done ${unit}`}
+            run={exportRows}
+            label="Export CSV"
+            primary
+          />
+        ) : (
+          <LinkButton to="/setup/runners/add" kind="primary">
+            Add runners
+          </LinkButton>
+        )
+      }
+    />
+  );
+  const page = (
     <>
-      <Stack>
-        <FilterNote note={f.note} to={f.clearTo} />
-        {doneBar}
-        {body()}
-      </Stack>
-      <ActionBar
-        primary={
-          tab === 'jobs' ? (
-            <ExportButton
-              what={`done ${unit}`}
-              run={exportRows}
-              label="Export CSV"
-              primary
-            />
-          ) : (
-            <LinkButton to="/setup/runners/add" kind="primary">
-              Add runners
-            </LinkButton>
-          )
-        }
-      />
+      {list}
+      {actions}
     </>
   );
+  // CRSP508: a layout may arrange the list its own way, over the same list and export.
+  if (!Template) return page;
+  return <JobsTemplated Template={Template} list={list} actions={actions} page={page} />;
 }
 
 /** Run elsewhere names the runner and its labels where a crsp list names the runner and machine. */
