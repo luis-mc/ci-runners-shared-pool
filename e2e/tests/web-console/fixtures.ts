@@ -578,6 +578,13 @@ function signedInBase(user: unknown): Mock {
       machineStats(c.query.get('window') ?? '24h'),
     )
     .on('GET', '/api/v1/repositories/:id', repository())
+    .on('GET', '/api/v1/repositories/:id/needs', {
+      repository_id: 7,
+      full_name: 'octo/app',
+      status: 'ready',
+      scanned_at: '2026-11-14T09:00:00Z',
+      items: [],
+    })
     .on('GET', '/api/v1/repositories/:id/image-profile', {
       chosen: '',
       profile: {

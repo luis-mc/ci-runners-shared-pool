@@ -6,6 +6,7 @@ import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { deliveryStatus } from './webhookHealth';
 import type { Repository } from './plans';
+import { canRunJobs } from './needs';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -41,6 +42,9 @@ export function PoolHealth({
   const ready = rs?.filter((r) => r.state === 'idle' || r.state === 'busy') ?? [];
   const idle = ready.filter((r) => r.state === 'idle').length;
   const using = listed.filter((r) => r.pool_on);
+  // A repository counts when its jobs can really run in the pool, not when the pool is only switched on (CRSP498).
+  const canRun = using.filter(canRunJobs).length;
+  const notReady = using.length - canRun;
   const missed = all.filter(
     (r) => r.pool_on && deliveryStatus(r).kind === 'failed',
   ).length;
@@ -87,11 +91,17 @@ export function PoolHealth({
       />
       <StatTile
         label="Repositories"
-        tone={needsYou > 0 ? 'warn' : 'info'}
-        value={`${using.length} of ${listed.length}`}
-        unit="use the pool"
-        change={needsYou > 0 ? 'worse' : 'same'}
-        changeText={needsYou > 0 ? `${needsYou} needs you` : 'all well'}
+        tone={needsYou > 0 || notReady > 0 ? 'warn' : 'info'}
+        value={`${canRun} of ${listed.length}`}
+        unit="can run jobs"
+        change={needsYou > 0 || notReady > 0 ? 'worse' : 'same'}
+        changeText={
+          notReady > 0
+            ? `${notReady} not ready`
+            : needsYou > 0
+              ? `${needsYou} needs you`
+              : 'all well'
+        }
       />
     </StatGrid>
   );

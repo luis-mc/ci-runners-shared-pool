@@ -54,7 +54,24 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request) {
 		if s.AppEvents != nil {
 			app["events"] = s.AppEvents
 		}
+		if s.AppOwner.Login != "" {
+			app["owner"] = map[string]any{"login": s.AppOwner.Login, "type": s.AppOwner.Type}
+		}
+		app["id"] = s.AppID
 		writeJSON(w, 200, app)
+	case r.Method == "GET" && strings.HasPrefix(p, "/apps/"):
+		if !s.TakenSlugs[strings.TrimPrefix(p, "/apps/")] {
+			notFound(w)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"slug": strings.TrimPrefix(p, "/apps/")})
+	case r.Method == "GET" && p == "/login/oauth/authorize" && s.CallbackURLs != nil:
+		if !s.CallbackURLs[r.URL.Query().Get("redirect_uri")] {
+			notFound(w)
+			return
+		}
+		w.Header().Set("Location", "/login")
+		w.WriteHeader(http.StatusFound)
 	case r.Method == "PATCH" && p == "/app/hook/config":
 		if !s.checkJWT(bearer(r)) {
 			unauthorized(w)
@@ -182,8 +199,13 @@ func (s *Server) oauthToken(w http.ResponseWriter, r *http.Request) {
 		s.deviceToken(w, dc)
 		return
 	}
+	if in["client_secret"] != s.ClientSecret {
+		// GitHub names wrong client credentials before it looks at the code.
+		writeJSON(w, 200, map[string]string{"error": "incorrect_client_credentials"})
+		return
+	}
 	uid, ok := s.OAuthCodes[in["code"]]
-	if !ok || in["client_secret"] != s.ClientSecret {
+	if !ok {
 		writeJSON(w, 200, map[string]string{"error": "bad_verification_code"})
 		return
 	}

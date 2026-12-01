@@ -39,9 +39,22 @@ func TestRemoveStartsTheUninstallForThisMachine(t *testing.T) {
 
 func TestRemoveRefusesAnotherMachine(t *testing.T) {
 	var got [][]string
-	r := fakeRemove(&got, nil) // no machines service: no other ID is this machine
-	if err := r.Remove(context.Background(), audit.Actor{}, "m2", true); !errors.Is(err, errRemoteRemove) || len(got) != 0 {
+	r := fakeRemove(&got, nil)
+	if err := r.Remove(context.Background(), audit.Actor{}, "m2", true); !errors.Is(err, errMachineRemove) || len(got) != 0 {
 		t.Fatalf("err %v, started %v", err, got)
+	}
+}
+
+// CRSP496: a remove that names the controller's own machine never starts the uninstall,
+// with or without Delete my data too. It once removed the controller with its data.
+func TestRemoveNeverUninstallsTheControllersOwnMachine(t *testing.T) {
+	for _, deleteData := range []bool{false, true} {
+		var got [][]string
+		r := fakeRemove(&got, nil)
+		err := r.Remove(context.Background(), audit.Actor{Login: "ana"}, "m_controller", deleteData)
+		if !errors.Is(err, errMachineRemove) || len(got) != 0 {
+			t.Fatalf("delete_data=%v: err %v, started %v", deleteData, err, got)
+		}
 	}
 }
 

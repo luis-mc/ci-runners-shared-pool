@@ -217,3 +217,25 @@ describe('Wizard picture slot', () => {
     }
   });
 });
+
+// CRSP497: a failed row says why, and every step can carry one plain sentence of guidance.
+describe('Wizard guidance and row detail', () => {
+  it('draws the reason of a failed row after its state word', () => {
+    draw('running', 'bar', {
+      progressList: [{ name: 'me/app', status: 'failed', detail: 'GitHub said no.' }],
+    });
+    const li = screen.getByRole('list', { name: 'Progress' }).querySelector('li');
+    expect(li?.textContent).toBe('✕me/appfailedGitHub said no.');
+  });
+  it('draws the guide sentence under the steps in every phase but loading', () => {
+    draw('first-run', 'bar', { guide: 'Choose the repositories. Nothing changes yet.' });
+    expect(
+      screen.getByText('Choose the repositories. Nothing changes yet.'),
+    ).toBeTruthy();
+    cleanup();
+    draw('loading', 'bar', { guide: 'Choose the repositories. Nothing changes yet.' });
+    expect(
+      screen.queryByText('Choose the repositories. Nothing changes yet.'),
+    ).toBeNull();
+  });
+});

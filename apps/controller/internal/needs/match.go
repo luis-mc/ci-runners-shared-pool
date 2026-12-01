@@ -1,0 +1,352 @@
+package needs
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/runson"
+)
+
+// Statuses of a need and of a repository (R5.119).
+const (
+	Ready       = "ready"
+	NeedsRunner = "needs_runner"
+	NeedsFix    = "needs_fix"
+	NotServed   = "not_served"
+	NotScanned  = "not_scanned"
+)
+
+// Actions: the one next step of a need.
+const (
+	ActNone           = "none"
+	ActAddRunner      = "add_runner"
+	ActAddMachine     = "add_machine"
+	ActFixVariables   = "fix_variables"
+	ActFixRunner      = "fix_runner"
+	ActChangeWorkflow = "change_workflow"
+	ActHostedFallback = "hosted_fallback"
+)
+
+// Machine is one pool machine as the matcher sees it.
+type Machine struct {
+	ID, Name string
+	OS       string // linux, windows, macos
+	Arch     string // x64, arm64
+	// ContainerOS is the OS of the containers the machine can run with an
+	// allowed, usable container backend; "" when it has none.
+	ContainerOS string
+	// Ephemeral says the machine has an allowed, usable ephemeral backend.
+	Ephemeral bool
+	Online    bool // online and accepting jobs
+	FreeSlots int
+}
+
+// Runner is one runner as the matcher sees it.
+type Runner struct {
+	Name, MachineID string
+	OS, Arch        string
+	Kind            string // persistent or ephemeral
+	State           string // runners.State
+	Labels          []string
+	// ForRepo says the runner's scope lets the repository use it.
+	ForRepo bool
+	// Container says the runner can start containers (its machine has a
+	// usable container backend for the runner's OS).
+	Container bool
+	Unclean   bool
+}
+
+// Pool is the machines and runners at the time of the match.
+type Pool struct {
+	Machines []Machine
+	Runners  []Runner
+}
+
+// Repo is what the matcher needs to know of the repository.
+type Repo struct {
+	PoolOn         bool
+	EphemeralOnly  bool
+	HostedFallback bool
+	// Vars are the repository's variables; Expected are the CRSP_RUNS_ON_*
+	// values the product writes for it.
+	Vars     map[string]string
+	Expected map[string]string
+}
+
+// AddRunner prefills the Add runners wizard.
+type AddRunner struct {
+	OS          string
+	MachineID   string
+	MachineName string
+	Count       int
+	Labels      []string
+	Kind        string
+}
+
+// Result is one need with its match.
+type Result struct {
+	Need
+	Status    string
+	Problem   string
+	Action    string
+	ServedBy  []string
+	AddRunner *AddRunner
+}
+
+// takes says whether a runner state can take a job now or soon.
+func takes(state string) bool {
+	switch state {
+	case "idle", "busy", "creating", "updating":
+		return true
+	}
+	return false
+}
+
+// generic labels every crsp runner of an OS carries; they are not prefilled.
+func generic(l string) bool {
+	switch strings.ToLower(l) {
+	case "self-hosted", "linux", "windows", "macos", "x64", "arm64":
+		return true
+	}
+	return false
+}
+
+// Match matches every need against the pool.
+func Match(rec Record, pool Pool, repo Repo) []Result {
+	out := make([]Result, 0, len(rec.Needs))
+	for _, n := range rec.Needs {
+		out = append(out, matchOne(n, pool, repo))
+	}
+	return out
+}
+
+// Status is the status of the whole repository: needs_runner over needs_fix
+// over ready; a repository whose jobs all ask GitHub-hosted runners is
+// not_served.
+func Status(scanned bool, rs []Result) string {
+	if !scanned {
+		return NotScanned
+	}
+	has := map[string]bool{}
+	for _, r := range rs {
+		has[r.Status] = true
+	}
+	switch {
+	case has[NeedsRunner]:
+		return NeedsRunner
+	case has[NeedsFix]:
+		return NeedsFix
+	case has[Ready]:
+		return Ready
+	case has[NotServed]:
+		return NotServed
+	}
+	return Ready // no job asks for a runner at all
+}
+
+func osTitle(os string) string {
+	switch os {
+	case "linux":
+		return "Linux"
+	case "windows":
+		return "Windows"
+	case "macos":
+		return "macOS"
+	}
+	return "this system"
+}
+
+func matchOne(n Need, pool Pool, repo Repo) Result {
+	r := Result{Need: n, ServedBy: []string{}, Action: ActNone}
+	// A CRSP_RUNS_ON_* variable that is missing or differs from what the
+	// product writes: the fix is the repair plan.
+	if want, managed := repo.Expected[n.Variable]; managed && repo.PoolOn {
+		got, set := repo.Vars[n.Variable]
+		if !set || !sameJSONLabels(got, want) {
+			r.Status, r.Action = NeedsFix, ActFixVariables
+			if !set {
+				r.Problem = n.Variable + " is not set, so these jobs do not reach the pool."
+			} else {
+				r.Problem = n.Variable + " is " + got + " but the pool expects " + want + "."
+			}
+			return r
+		}
+	}
+	if n.Unresolved != "" && len(n.Labels) == 0 {
+		r.Status, r.Action = NeedsFix, ActChangeWorkflow
+		if n.Variable != "" {
+			r.Problem = "These jobs read " + n.Variable + ", which is not set on the repository."
+			if strings.HasPrefix(n.Variable, "CRSP_") && repo.PoolOn {
+				r.Action = ActFixVariables
+			}
+		} else {
+			r.Problem = "crsp could not tell which runner these jobs ask for (runs-on " + n.Unresolved + ")."
+		}
+		return r
+	}
+	if n.Hosted {
+		r.Status, r.Action = NotServed, ActHostedFallback
+		r.Problem = "These jobs ask for GitHub's own runners (" + strings.Join(n.Labels, ", ") + "). crsp does not serve them, so they run on GitHub."
+		return r
+	}
+	var candidates []Runner // right system for the need
+	for _, ru := range pool.Runners {
+		if !ru.ForRepo || ru.State == "removing" {
+			continue
+		}
+		if n.OS != "" && ru.OS != n.OS {
+			continue
+		}
+		if n.Arch != "" && ru.Arch != "" && ru.Arch != n.Arch {
+			continue
+		}
+		candidates = append(candidates, ru)
+	}
+	var carry []Runner // candidates that carry every label
+	for _, ru := range candidates {
+		if runson.Carries(append(append([]string{"self-hosted"}, ru.Labels...), implied(ru)...), n.Labels) {
+			carry = append(carry, ru)
+		}
+	}
+	var blocked []string
+	for _, ru := range carry {
+		switch {
+		case !takes(ru.State):
+			blocked = append(blocked, ru.Name+" is "+strings.ReplaceAll(ru.State, "_", " "))
+		case ru.Unclean:
+			blocked = append(blocked, ru.Name+" is not clean")
+		case repo.EphemeralOnly && ru.Kind != "ephemeral":
+			blocked = append(blocked, ru.Name+" keeps state between jobs, and this repository takes fresh runners only")
+		case n.Container && !ru.Container:
+			blocked = append(blocked, ru.Name+" cannot start containers")
+		default:
+			r.ServedBy = append(r.ServedBy, ru.Name)
+		}
+	}
+	sort.Strings(r.ServedBy)
+	if len(r.ServedBy) > 0 {
+		r.Status = Ready
+		return r
+	}
+	if len(blocked) > 0 {
+		r.Status, r.Action = NeedsFix, ActFixRunner
+		r.Problem = "A runner has the labels but cannot take these jobs: " + strings.Join(blocked, "; ") + "."
+		return r
+	}
+	if len(candidates) > 0 {
+		missing := missingLabels(candidates, n.Labels)
+		r.Status, r.Action = NeedsFix, ActChangeWorkflow
+		r.Problem = fmt.Sprintf("%s runners exist, but none carries %s, which these jobs ask for.", osTitle(n.OS), strings.Join(missing, ", "))
+		return r
+	}
+	// Nobody serves it: which runner to add, and where it fits.
+	r.Status = NeedsRunner
+	os := n.OS
+	if os == "" {
+		os = "linux"
+	}
+	add := &AddRunner{OS: os, Count: 1, Labels: []string{}, Kind: "persistent"}
+	if repo.EphemeralOnly {
+		add.Kind = "ephemeral"
+	}
+	for _, l := range n.Labels {
+		if !generic(l) {
+			add.Labels = append(add.Labels, l)
+		}
+	}
+	r.AddRunner = add
+	if m, ok := bestMachine(pool.Machines, os, n.Arch, n.Container, add.Kind == "ephemeral"); ok {
+		add.MachineID, add.MachineName = m.ID, m.Name
+		r.Action = ActAddRunner
+		r.Problem = "No " + osTitle(os) + " runner can take these jobs. Add one on " + m.Name + "."
+		return r
+	}
+	r.Action = ActAddMachine
+	what := osTitle(os)
+	if n.Arch != "" {
+		what += " " + n.Arch
+	}
+	r.Problem = "No machine in the pool runs " + what + " jobs"
+	if n.Container {
+		r.Problem += " with containers"
+	}
+	r.Problem += ". Add a " + osTitle(os) + " machine first, then a runner on it."
+	return r
+}
+
+// implied labels GitHub gives every self-hosted runner: its OS and arch.
+func implied(ru Runner) []string {
+	var out []string
+	if ru.OS != "" {
+		out = append(out, ru.OS)
+	}
+	if ru.Arch != "" {
+		out = append(out, ru.Arch)
+	}
+	return out
+}
+
+func missingLabels(rs []Runner, want []string) []string {
+	have := map[string]bool{"self-hosted": true}
+	for _, ru := range rs {
+		for _, l := range append(ru.Labels, implied(ru)...) {
+			have[strings.ToLower(l)] = true
+		}
+	}
+	var out []string
+	for _, l := range want {
+		if !have[strings.ToLower(l)] {
+			out = append(out, l)
+		}
+	}
+	if len(out) == 0 {
+		return want
+	}
+	return out
+}
+
+// bestMachine: an online machine of the OS (or one that runs its containers
+// when the need is Linux with containers) with the most free slots; an
+// offline one only when no online one fits.
+func bestMachine(ms []Machine, os, arch string, container, ephemeral bool) (Machine, bool) {
+	var fit []Machine
+	for _, m := range ms {
+		ok := m.OS == os || m.ContainerOS == os
+		if !ok || (arch != "" && m.Arch != "" && m.Arch != arch) {
+			continue
+		}
+		if container && m.ContainerOS != os {
+			continue
+		}
+		if ephemeral && !m.Ephemeral {
+			continue
+		}
+		fit = append(fit, m)
+	}
+	if len(fit) == 0 {
+		return Machine{}, false
+	}
+	sort.SliceStable(fit, func(i, j int) bool {
+		if fit[i].Online != fit[j].Online {
+			return fit[i].Online
+		}
+		if fit[i].FreeSlots != fit[j].FreeSlots {
+			return fit[i].FreeSlots > fit[j].FreeSlots
+		}
+		return fit[i].Name < fit[j].Name
+	})
+	return fit[0], true
+}
+
+func sameJSONLabels(a, b string) bool {
+	la, oka := runson.ParseLabelList(a)
+	lb, okb := runson.ParseLabelList(b)
+	if !oka || !okb {
+		return strings.TrimSpace(a) == strings.TrimSpace(b)
+	}
+	if len(la) != len(lb) {
+		return false
+	}
+	return runson.Carries(la, lb) && runson.Carries(lb, la)
+}

@@ -279,6 +279,13 @@ func Run(ctx context.Context, cfg Config) error {
 		key, id, pin, err := cfg.loadIdentity(ctx)
 		if errors.Is(err, secrets.ErrNotFound) {
 			if jerr := joinFirst(ctx, cfg); jerr != nil {
+				if cfg.LocalCredentialFile != "" && strings.Contains(jerr.Error(), machines.LocalOutOfPoolMarker) {
+					// The owner took this PC out of the pool: wait for Add this PC (CRSP496).
+					if serr := cfg.Sleep(ctx, cfg.Backoff.Next()); serr != nil {
+						return nil
+					}
+					continue
+				}
 				return jerr
 			}
 			continue
