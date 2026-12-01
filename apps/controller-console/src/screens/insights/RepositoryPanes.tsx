@@ -24,6 +24,11 @@ import type { Schemas } from '../../api/api';
 type Check = Schemas['WorkflowCheck'];
 type Demand = Schemas['LabelSetDemand'];
 
+// What a pane says when this controller has no service behind it (HTTP 501): no retry, a retry cannot help.
+const CI_CHECKS_NOT_BUILT = 'CI checks are not collected by this controller yet.';
+const GUARDRAILS_NOT_BUILT = 'Guardrails are not collected by this controller yet.';
+const JOB_SLOTS_NOT_BUILT = 'Job slot advice is not made by this controller yet.';
+
 const STATUS_WORDS: Record<Check['status'], string> = {
   ok: '✓ pass',
   fail: '✕ fix',
@@ -68,7 +73,16 @@ const checkColumns: Column<Check>[] = [
 export function CiChecksPane({ repositoryId }: { repositoryId: number }) {
   const { result, reload } = useWorkflowChecks(repositoryId);
   return (
-    <Load result={result} what="the CI checks" reload={reload}>
+    <Load
+      result={result}
+      what="the CI checks"
+      reload={reload}
+      notBuilt={
+        <Pane title="CI checks">
+          <Text>{CI_CHECKS_NOT_BUILT}</Text>
+        </Pane>
+      }
+    >
       {(l) => (
         <Pane title="CI checks" count={l.items.length}>
           {l.items.length === 0 ? (
@@ -95,7 +109,16 @@ export function CiChecksPane({ repositoryId }: { repositoryId: number }) {
 export function GuardrailsPane({ fullName }: { fullName: string }) {
   const { result, reload } = useGuardrails();
   return (
-    <Load result={result} what="the guardrails" reload={reload}>
+    <Load
+      result={result}
+      what="the guardrails"
+      reload={reload}
+      notBuilt={
+        <Pane title="Guardrails">
+          <Text>{GUARDRAILS_NOT_BUILT}</Text>
+        </Pane>
+      }
+    >
       {(l) => {
         const row = l.items.find((r) => r.repository === fullName);
         return (
@@ -132,7 +155,16 @@ export function GuardrailsPane({ fullName }: { fullName: string }) {
 export function JobSlotsPane({ repositoryId }: { repositoryId: number }) {
   const { result, reload } = useFindings(repositoryId);
   return (
-    <Load result={result} what="the job slots advice" reload={reload}>
+    <Load
+      result={result}
+      what="the job slots advice"
+      reload={reload}
+      notBuilt={
+        <Pane title="Job slots">
+          <Text>{JOB_SLOTS_NOT_BUILT}</Text>
+        </Pane>
+      }
+    >
       {(l) => {
         const advice = l.items.find((f) => f.kind === 'repo.slots');
         return (
