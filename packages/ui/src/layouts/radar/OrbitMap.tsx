@@ -37,6 +37,10 @@ export interface OrbitMapProps {
   /** The name at the centre, under the product name. */
   centre: string;
   product: string;
+  /** A small number on a repository (the rank of a suggestion that acts on it), by repository node id. */
+  marks?: ReadonlyMap<string, string> | undefined;
+  /** The repository drawn lit (the row the pointer is on), by node id. */
+  lit?: string | null | undefined;
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
@@ -49,6 +53,8 @@ function OrbitMapView({
   gate,
   centre,
   product,
+  marks,
+  lit,
 }: OrbitMapProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -217,6 +223,7 @@ function OrbitMapView({
             key={r.repo.id}
             className="rdr-n rdr-repo"
             data-tone={d?.tone}
+            data-lit={lit === r.repo.id ? 'true' : undefined}
             {...nodeProps(r.repo.id)}
           >
             <rect x={r.at.x - 19} y={r.at.y - 19} width="38" height="38" />
@@ -226,6 +233,14 @@ function OrbitMapView({
             <text x={tx} y={ty} textAnchor={side} className="rdr-name">
               {r.repo.name}
             </text>
+            {marks?.get(r.repo.id) ? (
+              <g className="rdr-mark">
+                <rect x={r.at.x + 12} y={r.at.y - 36} width="26" height="22" />
+                <text x={r.at.x + 25} y={r.at.y - 20} textAnchor="middle">
+                  {marks.get(r.repo.id)}
+                </text>
+              </g>
+            ) : null}
           </g>
         );
       })}

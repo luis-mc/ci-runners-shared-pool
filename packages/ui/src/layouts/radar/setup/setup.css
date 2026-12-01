@@ -95,3 +95,68 @@
 .layout-radar .rdr-pair {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
 }
+
+/* Suggestions: the list and, beside it, the local piece of the pool map */
+.layout-radar .rdr-split {
+  display: grid;
+  gap: var(--ds-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.layout-radar .rdr-split__list {
+  min-width: 0;
+}
+.layout-radar .rdr-local {
+  min-width: 0;
+  background-color: var(--rdr-scope);
+  background-image:
+    linear-gradient(var(--rdr-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rdr-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  border: 1px solid var(--ds-color-border);
+}
+.layout-radar .rdr-local .rdr-svg {
+  min-height: 0;
+}
+.layout-radar .rdr-local [data-tone='ok'] {
+  --t: var(--ds-color-done);
+}
+.layout-radar .rdr-local [data-tone='warn'] {
+  --t: var(--ds-color-needs-you);
+}
+.layout-radar .rdr-local [data-tone='problem'] {
+  --t: var(--ds-color-problem);
+}
+.layout-radar .rdr-local [data-tone='info'] {
+  --t: var(--ds-color-note);
+}
+.layout-radar .rdr-local [data-tone='off'] {
+  --t: var(--ds-color-text-muted);
+}
+.layout-radar .rdr-repo[data-lit='true'] rect {
+  stroke: var(--ds-color-accent);
+  stroke-width: 4;
+}
+.layout-radar .rdr-mark rect {
+  fill: var(--ds-color-accent);
+  stroke: none;
+}
+.layout-radar .rdr-svg .rdr-mark text {
+  fill: var(--ds-color-on-primary);
+  font-size: calc(var(--rdr-u) * 0.82);
+  font-weight: var(--ds-weight-bold);
+}
+@media (min-width: 62rem) {
+  .layout-radar .rdr-split {
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 44%);
+  }
+  .layout-radar .rdr-local {
+    position: sticky;
+    top: var(--ds-space-2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout-radar .rdr-local * {
+    transition: none;
+  }
+}

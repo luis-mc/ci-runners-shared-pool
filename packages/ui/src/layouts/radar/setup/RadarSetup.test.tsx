@@ -1,12 +1,14 @@
 // The Radar setup routes (CRSP508): Pool setup, Suggestions and Look, each the arrangement of the review prototype over
 // the slots the console hands over.
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { RepositoriesScreenData } from '../../registry';
 import { RADAR_LAYOUT } from '../index';
 import { RadarLook } from './RadarLook';
+import { fixtureData } from '../overviewFixture';
 import { RadarRepositories } from './RadarRepositories';
+import { RadarSuggestions } from './RadarSuggestions';
 
 afterEach(cleanup);
 
@@ -137,5 +139,77 @@ describe('RadarLook', () => {
       </RadarLook>,
     );
     expect(screen.getByText('console page')).toBeTruthy();
+  });
+});
+
+describe('RadarSuggestions', () => {
+  const rows = [
+    { rank: 1, repository: 'octo/app' },
+    { rank: 2, repository: 'octo/api' },
+    { rank: 3, repository: 'octo/app' },
+  ];
+  const table = (
+    <table>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.rank} tabIndex={0}>
+            <th scope="row">{r.rank}</th>
+            <td>{r.repository}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+  const show = (pool = fixtureData()) =>
+    render(
+      <MemoryRouter>
+        <RadarSuggestions
+          title="Suggestions"
+          lead=""
+          data={{ rows, pool }}
+          slots={{ page: table }}
+        >
+          <p>console page</p>
+        </RadarSuggestions>
+      </MemoryRouter>,
+    );
+  it('is the suggestions screen of the radar entry', () => {
+    expect(RADAR_LAYOUT.screens?.suggestions).toBe(RadarSuggestions);
+  });
+  it('puts the list beside the map and the rank of each suggestion on its repository', () => {
+    const { container } = show();
+    expect(container.querySelector('.rdr-split__list table')).not.toBeNull();
+    expect(container.querySelector('.rdr-local svg.rdr-svg')).not.toBeNull();
+    const marks = [...container.querySelectorAll('.rdr-mark text')].map(
+      (t) => t.textContent,
+    );
+    // octo/app has suggestions 1 and 3, octo/api has 2.
+    expect(marks.sort()).toEqual(['1·3', '2']);
+  });
+  it('lights the repository of the row under the pointer and clears it on leaving', () => {
+    const { container } = show();
+    const row = container.querySelector('tbody tr') as HTMLElement;
+    fireEvent.mouseOver(row);
+    const lit = container.querySelectorAll('.rdr-repo[data-lit="true"]');
+    expect(lit).toHaveLength(1);
+    expect(lit[0]?.textContent).toContain('octo/app');
+    fireEvent.mouseLeave(container.querySelector('.rdr-split__list') as HTMLElement);
+    expect(container.querySelectorAll('.rdr-repo[data-lit="true"]')).toHaveLength(0);
+  });
+  it('shows only the console list while the pool is not read yet', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <RadarSuggestions
+          title="Suggestions"
+          lead=""
+          data={{ rows, pool: undefined }}
+          slots={{ page: table }}
+        >
+          <p>console page</p>
+        </RadarSuggestions>
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelector('table')).not.toBeNull();
   });
 });
