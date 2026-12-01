@@ -19,7 +19,7 @@ Each action has one word. The Never use column lists words that must not stand i
 | Clear | Empty a selection or a filter. | Reset, Deselect |
 | Select all N | Select every item in the list. N is the count. | Check all, Pick all |
 | Stop | End work that is running. | Cancel, Abort, Kill |
-| Try again | Repeat something that failed. Also asks once more for a state. | Retry, Redo, Check again, Check now, Recheck |
+| Try again | Repeat something that failed. Also asks once more for a state. | Retry, Redo, Try again, Check now, Recheck |
 | Refresh | Load the shown data again. | Reload, Update |
 | Review | Open what waits for a decision, to look it over. Also the name of every looking-over step, and of the first of the last three steps of a wizard that changes something. | Check, Confirm, Summary |
 | Hide | Stop showing something. It is kept. Also the x on a note. | Dismiss, Close |
@@ -78,7 +78,7 @@ A retired word is not drawn as a label, button or message. The guard scans the s
 | Abort | Stop |
 | Dismiss | Hide |
 | Check | Review (to look over, or to open what waits), or Try again (to ask once more for a state) |
-| Check again | Try again |
+| Try again | Try again |
 | Check now | Try again |
 | Recheck | Try again |
 | Erase | Delete |
@@ -98,6 +98,15 @@ A wizard that changes something ends with three steps (UX-30).
 | Third | Done | What really happened, what was left, and what failed. |
 
 A step that only reads before Review is named by what it reads ("Reading files", "Reading folders"). It changes nothing. It is never called "Checking". The wait for the data of the current step is one line of the same words ("Reading machines"), shown in that step and beside its locked primary; it is not a step in the step row.
+
+## Wizard progress words (CRSP474)
+
+The state words of the progress list of a wizard (component 4). Every other word comes in through props.
+
+| Word | Where |
+|---|---|
+| done, working, waiting, failed | The state word after a progress row, with its glyph (✓, ▍, ○, ✕). |
+| Progress | Name of the progress list. |
 
 ## Wizard state words
 
@@ -277,6 +286,7 @@ The words of the machine mode, the battery pause and the CPU cap (machines R5.61
 | It takes no new job while it runs on battery. The jobs that run finish. | Note when the machine is on battery. |
 | Its load is over the budget. A new job waits until the load drops. | Note when the state is Busy. |
 | Could not save. {why} | Problem message when a change was not saved. |
+| Could not save your look. {why} | Problem message when a look choice (layout, theme, mode, text size, graphs) was not saved; the choice stays on screen (CRSP469). |
 | Could not change the mode. Could not pause. Could not resume. | Titles of the tray notice when a menu change failed. |
 | This service cannot change the mode. Open the console and go to Machines. | Tray notice for a service that does not report a policy. |
 | waits because its machine is paused, waits because its machine runs on battery | Job wait reasons on the jobs screen. |
@@ -382,6 +392,8 @@ The words of the shared components (`design_system.py components`). A project ch
 | Previous month | Date picker |
 | Next month | Date picker |
 | Month | Date picker |
+| over budget | Meter, Segment meter (after the level words when the level is past its `budget`: `70%, over budget`) |
+| (live) | Spark (after the label in the text alternative when `live` is set) |
 | Year | Date picker |
 | Or type the date | Date picker |
 | Type the date as {pattern}. | Date picker |
@@ -983,6 +995,7 @@ The fixed words of the slot timeline (component 77, LOOK58). Every other word co
 | Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast. | The key hint under the chart (read with the chart). |
 | Slot, Job, State, Start, End or forecast | Table heads under *Show as table*. |
 | now, about {time}, about {time} to {time} | The End or forecast cell of a running job and of a forecast. |
+| {slot}: no jobs, {slot}: {job}, {state} | What a screen reader says for one line of the text form (CRSP474). |
 
 ## Scroller words
 
@@ -2351,3 +2364,222 @@ The words of the first-run step that names the pool and of the wizard that renam
 | The pool was not named. {reason} Try again. | Failed before a rename was made. |
 | Reading the pool name | The wait line while the wizard reads the controller. |
 | Pool name, Rename | The facts of the Setup, Summary section. The value of Name is the pool name; Rename holds the button. |
+
+## Layout words (LOOK84, built in CRSP470)
+
+> **Proposal (LOOK84), owner decisions D148 to D162 applied (LOOK86).** The words of Settings, Look (UX-109) and of the parts proposed in components.md 94 to 105. Taken from the review app's words (`apps/console-concepts/src/data.ts:2646-2735`, `src/pages.ts:1800-1855` on `LOOK76-console-concepts`, head `0b81634b`; line numbers may have moved); Theme words above keep Graphs, Text size and Mode.
+
+| Place | Word |
+|---|---|
+| Settings tab | Look (owner decision D152; it replaces the tab Themes) |
+| Page title | Look |
+| Page lead | The layout, the colours and the size of the text. Each choice is saved at once. |
+| Layout label | Layout |
+| Layout help | How the console is arranged. The choice is saved at once. |
+| Current mark | Current |
+| Busy while a layout loads | Loading the layout |
+| Theme help | The colours of the console. The choice is saved at once. |
+| A layout's own theme | {layout} (Default) |
+| Swatch sides | Dark, Light |
+| Passing message | Saving the layout. / Saving the theme. |
+| Failure | Could not save the layout. / Could not save the theme. |
+| Needs-you count | Needs you {n} |
+| Needs-you, nothing to do | Nothing needs you. |
+| Live mark | live; paused · {n} held; as of {time} |
+| Pause control | Pause, Resume |
+| Command echo, copy done | Copied |
+| Slot row | {used} of {total} busy; {n} not ready |
+| Detail pane | Close |
+| Text size choices (component 105) | 70%, 80%, 90%, 100%, 110%, 120%, 130% (built; replaces the drop-down of the Theme words) |
+| Text size sample line | Sample: {machine} is running 8 jobs, 3 waiting. |
+| Text size help | How big the text is, in percent of the standard size. The choice is saved at once. |
+| A layout's own theme, Radar, Pool Map and Pulse | Radar (Default), Pool Map (Default), Pulse (Default) (D151) |
+
+Layout names and their one line (the Layout picker):
+
+| Layout | One line |
+|---|---|
+| Terminal | The console as it ships today. |
+| Bulletin | A dial-up board: ANSI blocks, a numbered menu, big banner titles. |
+| Mission Control | One status sentence, then a wall of telemetry in simple colours. |
+| Phosphor | An old terminal: one glowing ink, a legend of function keys along the bottom. |
+| Radar | The pool as a radar: machines on a ring, waiting jobs falling inward. |
+| Pool Map | The pool as a map of machines and their slots. |
+| Pulse | A live strip of pulses along the top, then the pool. |
+| Frames | Every pane in a titled frame, a Needs-you strip on top and count tiles with coloured edges. |
+| Neon | Deep purple-black with flat fills and a glow on live things only. |
+| Gate Board | The seven gates as columns: each waiting job sits where it is stopped. |
+| Pixel | 8-bit and playful: chunky pixels, game-like badges and bars. |
+| Sheet | A keyboard-first spreadsheet: rows, cells, and a cursor. |
+| Ledger | A thermal receipt roll: a narrow strip of lines, newest at the bottom. |
+| Greenhouse | Machines as planters and runners as plants. |
+| Tree | Two outlines side by side: the work that waits and the pool that runs it. |
+| Prompt | A shell session: the place is a prompt line, each section the output of a command. |
+
+The layout's own theme takes the layout's name: "Frames (Default)", "Neon (Default)". The words a layout needs beyond these (Pixel's, Sheet's) are added here when that layout is built, never in the layout's code (UX-108).
+
+## Step board, Pool tree and Live mark words (CRSP471)
+
+The default words of the parts in components.md 97, 98, 99 and 104. A page may pass its own; the parts hold no other copy.
+
+| Place | Word |
+|---|---|
+| Step board title | Steps |
+| Step board view switch | View: Board, Tree, Table |
+| The six steps | Queued, Finding, Room, Starting, Running, Finished |
+| Step board lane with nothing | Nothing here |
+| Step board crowded cell | +{n} |
+| Step board table columns | Job, Step, Update |
+| Pool tree title and sides | Work and pool; Work; Pool |
+| Pool tree fold switch | Group by: System, Size, Repository |
+| Pool tree group row | {n} machines |
+| Pool tree branch twist | Open, Close |
+| Pool tree route (phone) | Route; Select a row to see its route. |
+| Live mark | live; paused · {n} held; as of {time} |
+| Pause control | Pause, Resume |
+| Detail pane | Close |
+## Parts words (CRSP472)
+
+The words of the parts built in components.md 2, 41, 100 and 102. A page may pass its own through `words`; these are the default.
+
+| Place | Word |
+|---|---|
+| Needs-you list, title | Needs you |
+| Needs-you strip, link to the whole list | Open all |
+| Needs-you list, rows hidden by the limit | Show {n} more |
+| Needs-you list, tone words | Problem, Needs you, Note |
+| Command echo, press | Copy |
+| Rail menu, key hint | 1-9 Go to an area |
+| Rail menu, phone button | Menu: {area}; Close the menu |
+| Status line, name of the landmark | Status |
+| Key hints, name of the list | Keys |
+## Command palette words (CRSP474)
+
+The fixed words of the command palette (component 38). The name of the box and every result come in through props.
+
+| Word | Where |
+|---|---|
+| command, node | The quiet word after a result: it says what the result is. |
+| Nothing matches. Clear the search to see everything. | Said when nothing matches. |
+
+## Machine remove and Add this PC words (CRSP496)
+
+| Word | Where |
+|---|---|
+| Which machine | Add a machine, step 1, when the controller's own PC is not in the pool. |
+| Add this PC | Add a machine: the first choice and the step-1 primary. |
+| Adding this PC | Add a machine: busy word of Add this PC. |
+| Another machine | Add a machine: the second choice; it keeps the system and join method. |
+| This PC runs the controller. It joins the pool by itself: no join code, no command and no installer. | Add a machine, step 1 with Add this PC. |
+| This PC joins the pool within a minute. Waiting for it. | Add a machine, Joining with Add this PC. |
+| Waiting for this PC to join | Add a machine: progress line with Add this PC. |
+| {name} is the PC the controller runs on. It stops taking jobs, waits for the running jobs, then its runners go. The controller keeps running with its database, GitHub App and this console. crsp is not uninstalled. Add this PC in Add a machine brings it back. | Machine page, Remove from the pool, the controller's own PC. |
+| Take {name}, the controller's own PC, out of the pool? | Question card title, the controller's own PC. |
+| stays: the controller keeps running, with its database, its GitHub App and this console | Question card item from the controller. |
+| stays: crsp is not uninstalled and no data folder is deleted | Question card item from the controller. |
+| A machine is taken out of the pool in Setup > Machines. crsp is never uninstalled from there. | Refusal of a remove that names a machine. |
+| This PC joins the pool within a minute. No code or installer is needed. | CLI `crsp machine add-this-pc`. |
+| This PC is already in the pool. | CLI `crsp machine add-this-pc`. |
+
+## Connect GitHub reuse words (CRSP496)
+
+The words of the Connect GitHub wizard for the App name check and for an App made earlier (github-integration R5.118). The refusals from the controller name what to change on the App's page at GitHub; the page shows them after the failed line.
+
+| Word | Where |
+|---|---|
+| GitHub App names are unique across GitHub. crsp checks the name with GitHub before it sends you there. | Help under the App name field (replaces the old help). |
+| Checking the name with GitHub | Wait line while the name is looked up. |
+| An App named {name} already exists on GitHub. crsp will use {suggestion}. Change it if you like, or choose Use an App I already made. | Note in the Account step when the name is taken and a free name was found. |
+| An App named {name} already exists on GitHub. Choose another name, or choose Use an App I already made. | Note in the Account step when no free name was found. |
+| GitHub App; Make a new App; Use an App I already made | The choice in the Account step. |
+| GitHub never shows an App's key or secrets again. Use the ones you kept, or make new ones on the App's page at GitHub. | Line above the fields of an App made earlier. |
+| App ID; On the App's page at GitHub, under About. | Field and help. |
+| Private key file; The .pem file from the App's page at GitHub, under Private keys. | File field and help. |
+| Or paste the private key | Text box when no file is chosen. |
+| Client secret; On the App's page at GitHub, under Client secrets. | Secret field and help. |
+| Webhook secret; Leave it empty when the App has no webhook. | Secret field (optional) and help. |
+| Write the App ID, a number. / Choose the private key file, or paste the key. / Write the client secret. / Choose the private key file from GitHub. | Field mistakes. |
+| App ID, Private key (the file {name}, pasted), Webhook (on, off) | Review facts. |
+| crsp checks the App with GitHub before it keeps anything. | Review line. |
+| Checking the App | Third step name, and the busy words of the primary. |
+| Check and use the App | Primary on Review. |
+| Checking the App with GitHub. | Line of the work step. |
+| crsp did not use the App. {why} | Failed message; {why} is the controller's answer. |
+| The GitHub App is connected. | Done message for an App made earlier. |
+
+## First-run recovery words (CRSP496)
+
+On the controller's own PC, with no GitHub App and no owner, the setup page opens the first-run wizard without a setup link. When the controller has a good backup, the page offers to restore it first. Other computers still see the setup-link words of the first run.
+
+| Where | Words |
+|---|---|
+| Restore section, title | Restore from a backup |
+| Restore section, lead | This controller has a backup. Restore it to bring back the pool as it was, or connect GitHub below to start fresh. |
+| Restore section, facts | Backup, Made |
+| Restore section, button | Restore from a backup |
+| Question card, title | Restore from this backup? |
+| Question card, items | The database of this controller is replaced by {file}. The config file is replaced when the backup holds one. The current state is backed up first. The controller restarts. |
+| Question card, action and busy | Restore; Restoring |
+| Restore started | Restoring {file}. The controller restarts with the backup. Reload this page in a minute, then sign in. |
+| API refusal, another computer | open the setup page through a setup link: choose Open in the tray menu of the controller's machine |
+## Repository needs words (CRSP498)
+
+The words of what a repository needs: the status of each repository in Pool setup and on its page, the pane *What this repository needs* and the result at Done of Turn on the pool. The server gives the problem sentence of a need; the page adds no other copy.
+
+| Place | Word |
+|---|---|
+| Status of a repository's needs | ready; needs a runner; needs a fix; runs on GitHub only; not scanned |
+| Fact on the repository page | Jobs can run |
+| Pane title | What this repository needs |
+| Scan line | Scanned {time ago}.; Not scanned yet. |
+| Scan button, busy word | Scan again; Scanning |
+| Scan failed | Could not scan. {why} |
+| Scan error from the server | The last scan could not read the workflow files. {error} |
+| Not scanned, empty state | This repository has not been scanned yet. Scan it to read its workflow files and see what its jobs need. |
+| No need in the files | No job in the workflow files asks for a runner. |
+| Table caption | What {repository} needs |
+| Table columns | Needs, Jobs, Served by, Status, Why, Next step |
+| Need, one line | {System}, {architecture}, {size}, container backend, labels {labels}; any runner (no system named); GitHub-hosted runner: {the line} (hosted labels); Could not tell: {expression} |
+| Job, one line | {workflow}:{line} {job} |
+| Served by, nobody | Nobody |
+| Next step, add_runner | Add this runner |
+| Next step, add_machine | Add a machine |
+| Next step, fix_variables | Fix the labels and variables |
+| Next step, fix_runner | Open Runners |
+| Next step, change_workflow | Open Switch to crsp runners |
+| Next step, hosted_fallback | Open Hosted fallback |
+| Repair coming from the pane, Done button | Back to the repository |
+| Health tile, repositories | {n} of {m}; can run jobs; {n} not ready; all well (only when every repository that uses the pool is ready) |
+| Setup summary card | {n} of {m} repositories can run jobs. Open Pool setup to see what the others need. |
+| Done of Turn on the pool, pane title | What the pool can run now |
+| Done, every repository ready | This repository can run its jobs.; These repositories can run their jobs. |
+| Done, some not ready | {n} of {m} cannot run all their jobs yet. Open one to see the next step. |
+| Done, link | See what it needs |
+| Done, needs not read | Could not read what one repository needs. Open it in Pool setup to scan again.; Could not read what {n} repositories need. Open it in Pool setup to scan again. |
+## Setup guidance words (CRSP497)
+
+The words that tell a person where they are in setup, what a step does and what changed. Plain words; a technical word comes with its one-line meaning the first time (settings = repository variables). `{n}` and `{N}` are counts; the noun follows the count (1 repository, 2 repositories).
+
+| Place | Word |
+|---|---|
+| First run, header line | Step {n} of {N}: {step}. It takes about {m} minutes. Next: {next step}. |
+| First run, header line, last step | Step {n} of {N}: {step}. It takes about {m} minutes. This is the last step. |
+| First run, every step done | All {N} steps are done. Your pool is ready. |
+| First run, a finished step | GitHub is connected.; The pool has its name.; A machine is in the pool.; This PC, {host}, is in the pool.; The pool is on for a repository. |
+| First run, under the machine step | You can add more machines later, in Setup, Machines. |
+| Connect GitHub, guide | Choose the GitHub account that will own the crsp App. Nothing is made yet.; Check the account, then go to GitHub.; GitHub makes the App and sends you back here. crsp keeps its key in this computer’s secret store. |
+| Add a machine, guide | Choose the computer to add and how it joins. Nothing is installed yet.; Check the machine and how it joins, then go on.; crsp makes a one-time join code and waits for the machine to connect. The code works once and runs out. |
+| Add runners, guide | Choose the machine, the system and how many runners. Nothing changes yet.; Check the runners that will be added, then say yes.; crsp starts the runners on the machine and registers them with GitHub. Your code and workflows are not touched. |
+| Turn on the pool, guide | Choose the repositories whose jobs should run on your machines. Nothing changes yet.; Read what will change in each repository, then say yes.; crsp saves the settings in each repository on GitHub, one repository at a time. Your code and workflows are not touched.; Below: what changed, and how to see a job run on your pool. |
+| Turn off the pool, guide (work) | crsp turns the pool off in each repository, one at a time. Jobs that run now finish first. |
+| Review, plain summary (on) | crsp will turn the pool on for {n} repositories. In each repository it saves {k} settings (repository variables) that tell its jobs to run on your pool. It does not change your code or workflows. You can turn the pool off again from Pool setup. |
+| Review, plain summary (on, no runner yet) | It saves no setting yet: a setting is saved once the pool has a runner for the system. |
+| Review, plain summary (off) | crsp will turn the pool off for {n} repositories. Their runners are removed after the jobs that run now end. It removes the settings (repository variables) that sent their jobs to the pool. A workflow that still reads them will not start until you change it. It does not change your code or workflows. |
+| Review, plain summary (repair) | crsp will repair {n} repositories. It saves {w} settings again and removes {d} settings (repository variables) that differ from what the pool needs. It does not change your code or workflows.; Nothing differs: the settings (repository variables) are already right. |
+| Review and work, folds | Show the details; Show the steps |
+| Work, counter | Turning on: {done} of {N} repositories done. Now: {repository} |
+| Work, busy button | Turning on {N} repositories; Turning off {N} repositories; Repairing {N} repositories |
+| Done, result | The pool is on for {n} repositories.; Stopped. {done} of {N} repositories done, {left} left.; {n} repositories failed. {reason} {done} done, {left} left. Try again to repeat what failed. |
+| Done, What now? | What now?; Push a commit, or re-run a job, in a repository below. Its jobs that ask for the pool run on your machines. You can watch them in Pool, Queue.; Settings: saved / not saved yet; Runner: online / none online yet; Labels: match / no runner has them yet; Open {name} Actions on GitHub; Open the pool queue |
+| Repository list, refresh | Checking GitHub for your repositories...; No new repository showed up in 5 minutes. If you added one on GitHub, press Try again.; Try again |
+| Add a repository, before and after | GitHub opens in a new tab. Come back here when you are done: the list updates on its own.; GitHub is open in a new tab. Pick the account and the repositories there, then come back to this tab. The list updates on its own. |

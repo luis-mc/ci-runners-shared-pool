@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { apiError, machine, renderApp, signedIn } from '../../testing/mock';
-import { messageFor } from './Setup';
+import { journeyLine, messageFor } from './Setup';
 
 afterEach(cleanup);
 
@@ -119,7 +119,14 @@ describe('Setup page', () => {
       .on('GET', '/api/v1/machines', { items: [] });
     renderApp(api, '/setup?wizard=1');
     expect(await screen.findByRole('group', { name: 'Add a machine' })).toBeTruthy();
-    expect(screen.getByText('Connect GitHub is done.')).toBeTruthy();
+    // CRSP497 D: a finished step is one line with its result, and the header says where the person is.
+    expect(screen.getByText('GitHub is connected.')).toBeTruthy();
+    expect(screen.queryByText(/is done\./)).toBeNull();
+    expect(
+      screen.getByText(
+        'Step 2 of 3: Add the first machine. It takes about 5 minutes. Next: Turn on the first repository.',
+      ),
+    ).toBeTruthy();
     expect(screen.getByText('This waits for Add the first machine.')).toBeTruthy();
   });
 
@@ -294,7 +301,7 @@ describe('First run banner (R5.15)', () => {
         },
       });
 
-    it('shows the controller PC as done and keeps the command path behind Add another machine', async () => {
+    it('shows the controller PC as done and sends more machines to the machines screen (CRSP497 D)', async () => {
       const api = signedIn()
         .on('GET', '/api/v1/setup', done())
         .on('GET', '/api/v1/machines', {
@@ -310,8 +317,12 @@ describe('First run banner (R5.15)', () => {
       renderApp(api, '/setup?wizard=1');
       expect(await screen.findByText('This PC, OFFICE-PC, is in the pool.')).toBeTruthy();
       expect(screen.queryByRole('group', { name: 'Add a machine' })).toBeNull();
-      fireEvent.click(screen.getByRole('button', { name: 'Add another machine' }));
-      expect(await screen.findByRole('group', { name: 'Add a machine' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Add another machine' })).toBeNull();
+      expect(
+        screen.getByText('You can add more machines later, in Setup, Machines.'),
+      ).toBeTruthy();
+      // The next step is the one in view: Turn on the first repository.
+      expect(await screen.findByRole('group', { name: 'Turn on the pool' })).toBeTruthy();
     });
 
     it('shows the Get this machine ready door for another online machine with no engine (DEP13)', async () => {
@@ -340,8 +351,29 @@ describe('First run banner (R5.15)', () => {
         .on('GET', '/api/v1/setup', done())
         .on('GET', '/api/v1/machines', { items: [machine()] });
       renderApp(api, '/setup?wizard=1');
-      expect(await screen.findByText('Add the first machine is done.')).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'Add another machine' })).toBeTruthy();
+      expect(await screen.findByText('A machine is in the pool.')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Add another machine' })).toBeNull();
     });
+  });
+});
+
+// CRSP497 D: the header line of the first run.
+describe('journeyLine', () => {
+  const steps = (done: number) =>
+    (
+      [
+        ['connect', 'Connect GitHub'],
+        ['machine', 'Add the first machine'],
+        ['repo', 'Turn on the first repository'],
+      ] as const
+    ).map(([id, title], i) => ({ id, title, done: i < done }));
+  it('says the step, the whole count, the time and what comes next', () => {
+    expect(journeyLine(steps(0))).toBe(
+      'Step 1 of 3: Connect GitHub. It takes about 2 minutes. Next: Add the first machine.',
+    );
+    expect(journeyLine(steps(2))).toBe(
+      'Step 3 of 3: Turn on the first repository. It takes about 2 minutes. This is the last step.',
+    );
+    expect(journeyLine(steps(3))).toBe('All 3 steps are done. Your pool is ready.');
   });
 });

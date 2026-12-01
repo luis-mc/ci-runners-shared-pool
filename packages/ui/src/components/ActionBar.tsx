@@ -41,6 +41,12 @@ export interface ActionBarProps {
   label?: string | undefined;
   /** False for a bar inside a screen that already has its own bar (an embedded wizard): it then sits in the flow. */
   sticky?: boolean | undefined;
+  /**
+   * Where the bar sits. `page` (the default) keeps the bar at the edges of the main column's content. `foot` draws it
+   * across the whole window width, directly above the layout's status line (the layout sets `--ds-foot-height`).
+   * Content, order and rules are the same in both (UX-71).
+   */
+  dock?: 'page' | 'foot' | undefined;
 }
 
 export function ActionBar({
@@ -49,6 +55,7 @@ export function ActionBar({
   primary,
   label = 'Actions',
   sticky = true,
+  dock = 'page',
 }: ActionBarProps) {
   const host = useContext(ActionBarSlotContext);
   const anchor = useRef<HTMLSpanElement>(null);
@@ -66,6 +73,7 @@ export function ActionBar({
       role="region"
       aria-label={label}
       data-sticky={sticky}
+      data-dock={dock === 'foot' ? 'foot' : undefined}
       data-layout-group
     >
       {status ? (

@@ -74,6 +74,9 @@ type Config struct {
 	// OnProgress, when set, is called with the plan after each step and when
 	// the plan ends or is stopped (the plan.progress event).
 	OnProgress func(Plan)
+	// NeedsPool gives the machines and runners the needs of a repository are
+	// matched against (R5.119); nil matches against an empty pool.
+	NeedsPool NeedsPool
 	// RunsOnPR builds and opens the runs-on pull request (R5.113); nil means
 	// the feature is off.
 	RunsOnPR RunsOnPullRequests
@@ -98,6 +101,8 @@ type Service struct {
 	cache   map[int64]map[string][]byte // repository id -> workflow path -> content
 
 	fb fallbackState
+
+	needsMem *memNeeds // needs records when the Store keeps none
 
 	started time.Time
 	absent  map[string]absence // repository/variable -> when its OS capacity was first and last seen absent
@@ -432,6 +437,9 @@ type RepositoryView struct {
 	EphemeralCapacity *bool
 	// Problem is a fault the owner can fix, or nil (R5.56).
 	Problem *Problem
+	// NeedsStatus is whether the repository's jobs have runners: the status
+	// of its needs (R5.119).
+	NeedsStatus string
 }
 
 func (s *Service) view(ctx context.Context, p auth.Principal, r Repository) (RepositoryView, error) {
@@ -471,6 +479,7 @@ func (s *Service) view(ctx context.Context, p auth.Principal, r Repository) (Rep
 		}
 	}
 	v.Problem = s.problemOf(ctx, r)
+	v.NeedsStatus = s.NeedsStatus(ctx, r)
 	s.mu.Lock()
 	v.UserIsAdmin, v.AdminKnown = s.admin[p.UserID][r.ID]
 	s.mu.Unlock()

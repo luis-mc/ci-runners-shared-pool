@@ -222,12 +222,25 @@ export function stressData(mock: Mock): Mock {
 export async function openRoute(
   page: Page,
   route: Pick<ConsoleRoute, 'url' | 'signedOut'>,
-  opts: { mode?: Mode; state?: ScreenState; themeName?: string; width?: number } = {},
+  opts: {
+    mode?: Mode;
+    state?: ScreenState;
+    themeName?: string;
+    width?: number;
+    /** CRSP491: the saved look of the user (the preferences record); the default is Terminal at 100 %. */
+    look?: { layout?: string; theme?: string; textSize?: number };
+  } = {},
 ): Promise<Mock> {
   const mode = opts.mode ?? 'dark';
   const state = opts.state ?? 'data';
   const mock = insightsApi(jobsAndDoctor(signedIn()));
-  mock.on('GET', '/api/v1/me/preferences', { theme: mode });
+  mock.on('GET', '/api/v1/me/preferences', {
+    layout: opts.look?.layout ?? 'current',
+    theme: opts.look?.theme ?? 'default',
+    mode,
+    textSize: opts.look?.textSize ?? 100,
+    graphs: 'blocks',
+  });
   if (state === 'stress') stressData(mock);
   if (route.signedOut)
     mock.on('GET', '/api/v1/me', failure(401, 'unauthenticated', 'Sign in.'));
@@ -308,6 +321,35 @@ export async function settle(page: Page, mode: Mode, loading = false): Promise<v
 const MEASURES = {
   ...TEXT_MEASURES,
   rowActionWords: rowActionWordsMeasure(rowActionWords()),
+  /**
+   * UX-49, UX-72 (CRSP495): a table fits its pane and nothing in it is clipped. No table, table frame or pane is wider
+   * inside than it shows (scrollWidth over clientWidth), no cell holds more than it shows, and no button or link of a
+   * row is cut by the right or left edge of its pane.
+   */
+  tableFit: `${VISIBLE}
+    const bad = [];
+    for (const t of document.querySelectorAll('main table')) {
+      if (!visible(t)) continue;
+      const name = (t.querySelector('caption')?.textContent || 'table').trim();
+      const boxes = [t, t.closest('.ds-table-frame'), t.closest('.ds-pane')].filter(Boolean);
+      for (const b of boxes)
+        if (b.scrollWidth > b.clientWidth + 1) bad.push(name + ': ' + (b === t ? 'table' : b.className.split(' ')[0]) + ' is wider than it shows (' + b.scrollWidth + ' px in ' + b.clientWidth + ' px)');
+      const pane = t.closest('.ds-pane') || t.closest('.ds-table-frame') || t;
+      const pr = pane.getBoundingClientRect();
+      const ps = getComputedStyle(pane);
+      const left = pr.left + parseFloat(ps.paddingLeft) - 1;
+      const right = pr.right - parseFloat(ps.paddingRight) + 1;
+      for (const c of t.querySelectorAll('tbody td')) {
+        if (!visible(c)) continue;
+        if (c.scrollWidth > c.clientWidth + 1) bad.push(name + ': a ' + (c.getAttribute('data-label') || 'cell') + ' cell holds more than it shows (' + c.scrollWidth + ' px in ' + c.clientWidth + ' px)');
+      }
+      for (const a of t.querySelectorAll('tbody button, tbody a[role=button]')) {
+        if (!visible(a)) continue;
+        const r = a.getBoundingClientRect();
+        if (r.right > right || r.left < left) bad.push(name + ': the button ' + (a.textContent || '').trim() + ' is cut by its pane (' + Math.round(r.left) + ' to ' + Math.round(r.right) + ' px in ' + Math.round(left) + ' to ' + Math.round(right) + ' px)');
+      }
+    }
+    return bad;`,
   /** UX-16: every control has a hit area of at least 44 by 44 px. */
   touch: `${VISIBLE}
     const sel = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=menuitem], [role=checkbox], [role=switch], [role=radio], [role=option]';
@@ -327,11 +369,11 @@ const MEASURES = {
     }
     return bad;`,
   /** UX-4: one primary button on the screen (a screen that offers an action has exactly one). The tabs and
-   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) are not the screen's actions. */
+   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) and the choices of a choice group that saves at once (radio groups, the Layout picker cards of component 94; UX-71: no action bar, so no primary) are not the screen's actions. */
   primary: `${VISIBLE}
     const all = Array.from(document.querySelectorAll('[data-primary], button[data-kind=primary], a[data-button][data-kind=primary]')).filter(visible);
     const names = all.map(label);
-    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !e.closest('[role=tablist], .ds-segmented, .ds-chips, .ds-jobpath, .ds-timeline, table, [role=table], [role=row]') && !e.hasAttribute('data-term-help'));
+    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !e.closest('[role=tablist], .ds-segmented, .ds-chips, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row]') && !e.hasAttribute('data-term-help'));
     if (names.length > 1) return ['more than one primary: ' + names.join(' | ')];
     if (names.length === 0 && hasActions) return ['no primary button although the screen has actions'];
     return [];`,

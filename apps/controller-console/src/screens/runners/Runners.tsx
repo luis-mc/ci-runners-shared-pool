@@ -267,7 +267,8 @@ export function RunnersList() {
       header: 'Name',
       cell: (r) => <TextLink to={`/setup/runners/${r.id}`}>{r.name}</TextLink>,
       title: (r) => r.name,
-      grow: 2,
+      // The name is as wide as the longest name and never breaks inside it (CRSP495, UX-72).
+      kind: 'fit',
       sort: (r) => r.name,
     },
     {

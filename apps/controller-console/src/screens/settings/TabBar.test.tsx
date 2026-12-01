@@ -20,9 +20,9 @@ describe('Settings tabs: which ones have the bar (CRSP427)', () => {
     expect(tabSaves('later')).toBe('form');
   });
 
-  it('Themes saves at once: no bar, no "Nothing has changed yet."', async () => {
+  it('Look saves at once: no bar, no "Nothing has changed yet."', async () => {
     renderApp(signedIn(owner), '/settings/themes');
-    await screen.findByRole('tab', { name: 'Themes', selected: true });
+    await screen.findByRole('tab', { name: 'Look', selected: true });
     expect(screen.queryByRole('region', { name: 'Actions' })).toBeNull();
     expect(screen.queryByText(/Nothing has changed/)).toBeNull();
   });

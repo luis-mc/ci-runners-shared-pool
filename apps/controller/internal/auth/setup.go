@@ -103,3 +103,23 @@ func (s *Service) CheckSetupCookie(ctx context.Context, cookie string) bool {
 	st, err := s.State(ctx)
 	return err == nil && !st.HasOwner
 }
+
+// NewLocalSetupCookie makes a setup cookie value without a setup code, for a
+// browser on the controller's own PC during first run (CRSP496). The caller
+// decides that the request is local; this refuses once an App or an owner
+// exists, so it opens nothing after first run.
+func (s *Service) NewLocalSetupCookie(ctx context.Context) (string, error) {
+	st, err := s.State(ctx)
+	if err != nil {
+		return "", err
+	}
+	if st.HasApp || st.HasOwner {
+		return "", ErrSetupDone
+	}
+	cookie := RandomToken(32)
+	s.mu.Lock()
+	s.setupCookies[Hash(cookie)] = s.cfg.Now().Add(SetupCookieTTL)
+	s.mu.Unlock()
+	s.audit(ctx, "setup", "setup.local_opened", "setup", "", "first-run wizard opened on the controller's own PC", "done")
+	return cookie, nil
+}

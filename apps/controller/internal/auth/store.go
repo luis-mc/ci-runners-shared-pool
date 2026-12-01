@@ -56,8 +56,9 @@ type Store interface {
 	// DeleteTrayBinding removes one binding; ErrNotFound when there is none.
 	DeleteTrayBinding(ctx context.Context, machineID, osUserID string) error
 
-	GetTheme(ctx context.Context, userID int64) (string, error) // "" when unset
-	SetTheme(ctx context.Context, userID int64, theme string) error
+	// GetPreferences returns the user's own record; ok is false when none was saved.
+	GetPreferences(ctx context.Context, userID int64) (p Preferences, ok bool, err error)
+	SetPreferences(ctx context.Context, userID int64, p Preferences) error
 
 	// Audit appends an event (R5.16).
 	Audit(ctx context.Context, e AuditEvent) error

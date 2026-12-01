@@ -261,7 +261,13 @@ export function signedIn(user: Schemas['User'] = owner): MockApi {
       csrf: 'tok',
       github_signin: { state: 'active', expires_at: '2026-11-17T18:30:00Z' },
     })
-    .on('GET', '/api/v1/me/preferences', { theme: 'dark' })
+    .on('GET', '/api/v1/me/preferences', {
+      layout: 'current',
+      theme: 'default',
+      mode: 'dark',
+      textSize: 100,
+      graphs: 'blocks',
+    })
     .on('GET', '/api/v1/app/webhook', { state: 'off' })
     .on('GET', '/api/v1/settings/public-repositories', {
       enabled: false,

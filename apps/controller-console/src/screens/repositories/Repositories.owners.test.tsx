@@ -7,7 +7,14 @@ import { renderApp, repository, signedIn, type MockApi } from '../../testing/moc
 afterEach(cleanup);
 
 const items = [
-  repository({ id: 1, full_name: 'acme/api', owner: 'acme', name: 'api', pool_on: true }),
+  repository({
+    id: 1,
+    full_name: 'acme/api',
+    owner: 'acme',
+    name: 'api',
+    pool_on: true,
+    needs_status: 'ready',
+  }),
   repository({ id: 2, full_name: 'acme/web', owner: 'acme', name: 'web' }),
   repository({ id: 3, full_name: 'octo/app', owner: 'octo', name: 'app' }),
   repository({
@@ -36,7 +43,7 @@ describe('Repositories in three groups (CRSP359)', () => {
   it('puts each repository in its group with one tick row each and the count in the title', async () => {
     renderApp(app(), '/setup/pool');
     const using = await screen.findByRole('region', { name: /^Using the pool/ });
-    expect(within(using).getByRole('checkbox', { name: 'acme/api' })).toBeTruthy();
+    expect(within(using).getByRole('checkbox', { name: /^acme\/api/ })).toBeTruthy();
     const not = screen.getByRole('region', { name: /^Not using the pool/ });
     expect(within(not).getByRole('checkbox', { name: 'acme/web' })).toBeTruthy();
     expect(within(not).getByRole('checkbox', { name: 'octo/app' })).toBeTruthy();

@@ -342,3 +342,54 @@ describe('Download an installer', () => {
     expect(downloadWords('linux', 'f.sh')).toMatch(/run it with sh\. It asks for sudo/);
   });
 });
+
+// CRSP496: when the controller's own PC is not in the pool, step 1 offers Add this PC first. One press, no
+// system, method, code or installer question; the built-in agent joins by itself.
+describe('Add this PC', () => {
+  it('is offered first and adds the PC with one press, without a join code or installer', async () => {
+    let inPool = false;
+    const a = api(() => code())
+      .on('GET', '/api/v1/this-pc', () =>
+        inPool
+          ? { in_pool: true, machine_id: 'm1', can_add: false, adding: false }
+          : { in_pool: false, can_add: true, adding: false },
+      )
+      .on('POST', '/api/v1/this-pc', () => {
+        inPool = true;
+        return { in_pool: false, can_add: false, adding: true };
+      });
+    renderApp(a, '/setup/machines/add');
+    await press('Add this PC');
+    expect(screen.queryByText('Operating system of the machine')).toBeNull();
+    expect(screen.queryByText('How the machine joins')).toBeNull();
+    expect(await screen.findByText('The machine joined the pool.')).toBeTruthy();
+    expect(a.count('POST', '/api/v1/this-pc')).toBe(1);
+    expect(a.count('POST', '/api/v1/join-codes')).toBe(0);
+    expect(a.count('POST', '/api/v1/join-files')).toBe(0);
+  });
+
+  it('keeps the system and join method for another machine', async () => {
+    const a = api(() => code()).on('GET', '/api/v1/this-pc', {
+      in_pool: false,
+      can_add: true,
+      adding: false,
+    });
+    renderApp(a, '/setup/machines/add');
+    const which = await screen.findByRole('radio', { name: 'Another machine' });
+    fireEvent.click(which);
+    expect(await screen.findByText('Operating system of the machine')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Download an installer' })).toBeTruthy();
+  });
+
+  it('is not offered while the controller PC is in the pool', async () => {
+    const a = api(() => code()).on('GET', '/api/v1/this-pc', {
+      in_pool: true,
+      machine_id: 'm1',
+      can_add: false,
+      adding: false,
+    });
+    renderApp(a, '/setup/machines/add');
+    expect(await screen.findByText('Operating system of the machine')).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'Add this PC' })).toBeNull();
+  });
+});

@@ -5,7 +5,6 @@ import {
   ActivityStrip,
   BannerSlot,
   Dialog,
-  Frame,
   Header,
   Message,
   ArrowNavigation,
@@ -18,6 +17,7 @@ import {
   TopMenu,
   TopMenuButton,
   UserMenu,
+  useLayout,
   formatAgo,
   useNow,
   type ActivityJob,
@@ -239,6 +239,8 @@ function Palette({ onClose }: { onClose: () => void }) {
 }
 
 export function AppShell({ children }: { children?: ReactNode }) {
+  // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
+  const { Frame } = useLayout();
   const session = useSession();
   const live = useLiveSelect((s) => ({ progress: s.progress, status: s.status }));
   const navigate = useNavigate();

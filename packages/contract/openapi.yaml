@@ -130,6 +130,83 @@ paths:
                 $ref: '#/components/schemas/SetupState'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/setup/local:
+    post:
+      operationId: openLocalSetup
+      x-cli: none
+      x-cli-reason: 'Browser entry point on the controller PC; the CLI signs in with the device flow instead.'
+      tags: [setup]
+      summary: Open the first-run wizard on the controller's own PC without a setup link
+      description: >-
+        CRSP496 first-run recovery. Works only while the controller has no
+        GitHub App and no owner, for a browser on the controller's own PC: the
+        connection comes from 127.0.0.1 or ::1, the address used is a loopback
+        address, and the request carries no forwarding header. The answer sets
+        the same HttpOnly setup cookie a setup link gives. Any other request
+        answers 403 and still needs a setup link.
+      x-auth: public
+      x-rate-limit: 10/minute/ip
+      responses:
+        '200':
+          description: The setup cookie is set.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetupState'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/setup/local/backups:
+    get:
+      operationId: listLocalSetupBackups
+      x-cli: none
+      x-cli-reason: 'Browser entry point on the controller PC; `crsp restore` serves a signed-in owner.'
+      tags: [setup]
+      summary: The good backups this controller can restore from during first run
+      description: >-
+        CRSP496 first-run recovery. Needs the conditions of openLocalSetup and
+        the setup cookie. Lists good backups only, newest first.
+      x-auth: public
+      x-rate-limit: 30/minute/ip
+      responses:
+        '200':
+          description: The good backups, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/setup/local/backups/{backupId}/restore:
+    post:
+      operationId: restoreLocalSetupBackup
+      x-cli: none
+      x-cli-reason: 'Browser entry point on the controller PC; `crsp restore` serves a signed-in owner.'
+      tags: [setup]
+      summary: Restore a backup during first run
+      description: >-
+        CRSP496 first-run recovery. Needs the conditions of openLocalSetup and
+        the setup cookie. The same restore as restoreBackup (operations R5.25
+        and R5.26): without `confirm=true` it answers 409 needs_confirmation
+        naming what it replaces; it backs up the current state first and the
+        controller restarts.
+      x-auth: public
+      x-rate-limit: 2/minute/ip
+      parameters:
+        - $ref: '#/components/parameters/BackupId'
+        - $ref: '#/components/parameters/Confirm'
+      responses:
+        '202':
+          description: Restoring; the controller restarts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Backup'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/setup/github-app:
     post:
       operationId: startAppManifest
@@ -155,6 +232,68 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AppManifestForm'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/setup/github-app/name-check:
+    post:
+      operationId: checkAppName
+      x-cli: none
+      x-cli-reason: 'Browser or GitHub entry point; the CLI signs in with the device flow instead.'
+      tags: [setup]
+      summary: Check whether a GitHub App name is free
+      description: >-
+        CRSP496. Needs the setup cookie. Asks GitHub's public
+        `GET /apps/{slug}` without credentials whether an App has the name,
+        and when it has, suggests the next free name (`name-2`, `name-3`, ...).
+        When GitHub does not answer, `checked` is false and the setup goes on
+        with the name.
+      x-auth: public
+      x-rate-limit: 10/minute/ip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppNameCheckRequest'
+      responses:
+        '200':
+          description: What GitHub said about the name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppNameCheck'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/setup/github-app/existing:
+    post:
+      operationId: useExistingApp
+      x-cli: none
+      x-cli-reason: 'Browser or GitHub entry point; the CLI signs in with the device flow instead.'
+      tags: [setup]
+      summary: Use a GitHub App made earlier
+      description: >-
+        CRSP496. Needs the setup cookie. The private key signs an App JWT and
+        GitHub's `GET /app` must accept it for the App ID; the owner,
+        permissions and events must be what the manifest makes; GitHub must
+        accept the client secret and the console's callback URL. The
+        credentials are stored the way the manifest flow stores them (OS
+        secret store, never the database). A refusal is a 400 whose message
+        names what to change at GitHub.
+      x-auth: public
+      x-rate-limit: 10/minute/ip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UseExistingAppRequest'
+      responses:
+        '200':
+          description: The App is checked and stored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitHubApp'
         default:
           $ref: '#/components/responses/Error'
   /auth/github/app-created:
@@ -557,7 +696,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Preferences'
+              $ref: '#/components/schemas/PreferencesUpdate'
       responses:
         '200':
           description: Saved.
@@ -1294,6 +1433,52 @@ paths:
                 $ref: '#/components/schemas/RunsOnFindingList'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/repositories/{repositoryId}/needs:
+    get:
+      operationId: getRepositoryNeeds
+      tags: [repositories]
+      summary: What a repository's workflows need, and who in the pool serves each need
+      description: >-
+        github-integration R5.118, R5.119. The last scan of the repository's
+        workflow files, matched now against the machines, the runners and the
+        repository's variables. A repository never scanned answers status
+        not_scanned and no items. Reading this never calls GitHub.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RepositoryId'
+      responses:
+        '200':
+          description: The needs.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoryNeeds'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/repositories/{repositoryId}/needs/scan:
+    post:
+      operationId: scanRepositoryNeeds
+      tags: [repositories]
+      summary: Scan the repository's workflow files again
+      description: >-
+        github-integration R5.118. Reads the workflow files and the variables
+        through the GitHub App (an unchanged file costs no download), stores
+        the needs and answers them matched. Installs nothing and runs no
+        repository code.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RepositoryId'
+      responses:
+        '200':
+          description: The needs after the scan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoryNeeds'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/runs-on-pr:
     get:
       operationId: previewRunsOnPullRequests
@@ -1407,6 +1592,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MachineList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/this-pc:
+    get:
+      operationId: getThisPc
+      tags: [machines]
+      summary: Whether the controller's own PC is in the pool
+      description: >-
+        CRSP496. Says whether the PC the controller runs on is a machine of the
+        pool, and whether Add this PC can put it there.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The state of this PC.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThisPc'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addThisPc
+      tags: [machines]
+      summary: Put the controller's own PC in the pool
+      description: >-
+        CRSP496. The controller's built-in agent joins on its next try, with no
+        join code and no installer. 409 when this PC is in the pool already or
+        cannot be added.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      responses:
+        '202':
+          description: This PC joins within a minute.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThisPc'
         default:
           $ref: '#/components/responses/Error'
   /api/v1/machines/{machineId}:
@@ -8182,6 +8405,12 @@ components:
         setup_link_redeemed:
           type: boolean
           description: True when this browser holds a valid setup cookie.
+        local_setup:
+          type: boolean
+          description: >-
+            True when this request may open the first-run wizard without a
+            setup link (POST /api/v1/setup/local): no GitHub App, no owner, and
+            a direct request from the controller's own PC (CRSP496).
         app:
           $ref: '#/components/schemas/GitHubApp'
         steps:
@@ -8230,6 +8459,73 @@ components:
           items:
             type: string
           example: ['http://127.0.0.1:8460', 'https://pool.lan:8460']
+    AppNameCheckRequest:
+      type: object
+      required: [app_name]
+      properties:
+        app_name:
+          type: string
+          example: crsp-home
+    AppNameCheck:
+      type: object
+      required: [app_name, slug, checked, taken]
+      properties:
+        app_name:
+          type: string
+          example: crsp-home
+        slug:
+          type: string
+          example: crsp-home
+        checked:
+          type: boolean
+          description: False when GitHub did not answer; the name is used as written.
+        taken:
+          type: boolean
+        suggestion:
+          type: string
+          description: The next free name when the name is taken.
+          example: crsp-home-2
+    UseExistingAppRequest:
+      type: object
+      required: [account_type, app_id, pem, client, console_urls]
+      properties:
+        account_type:
+          type: string
+          enum: [user, organization]
+        organization:
+          type: string
+          description: The organization login when account_type is organization.
+        app_id:
+          type: integer
+          format: int64
+          example: 1234567
+        pem:
+          type: string
+          writeOnly: true
+          description: The App's private key in PEM form. Stored in the OS secret store only.
+        client:
+          type: object
+          required: [secret]
+          properties:
+            secret:
+              type: string
+              writeOnly: true
+              description: The App's client secret. Stored in the OS secret store only.
+        webhook:
+          type: object
+          description: Left out for an App without a webhook.
+          required: [secret]
+          properties:
+            secret:
+              type: string
+              writeOnly: true
+              description: The App's webhook secret. Stored in the OS secret store only.
+        console_urls:
+          type: array
+          description: Console addresses; GitHub must know `/auth/github/callback` of each.
+          items:
+            type: string
+          example: ['http://127.0.0.1:8460']
     AppManifestForm:
       type: object
       required: [post_url, manifest, state]
@@ -8535,12 +8831,47 @@ components:
           description: When the sign-in ends. Present when state is active and GitHub gave a limit.
     Preferences:
       type: object
-      required: [theme]
+      description: The user's own look settings (web-console 4.9). A user reads and writes only their own record.
+      required: [layout, theme, mode, textSize, graphs]
       properties:
+        layout:
+          type: string
+          description: A console layout slug.
         theme:
+          type: string
+          description: A console theme id.
+        mode:
           $ref: '#/components/schemas/Theme'
+        textSize:
+          type: integer
+          description: Text size in percent (70, 80, 90, 100, 110, 120 or 130).
+        graphs:
+          type: string
+          description: Graph style, blocks or dots.
       example:
-        theme: dark
+        layout: current
+        theme: default
+        mode: dark
+        textSize: 100
+        graphs: blocks
+    PreferencesUpdate:
+      type: object
+      description: >-
+        The fields to change; a field left out keeps its value. An older client may send the mode as `theme` with
+        one of system, dark or light and no `mode`; it is read as the mode.
+      properties:
+        layout:
+          type: string
+        theme:
+          type: string
+        mode:
+          $ref: '#/components/schemas/Theme'
+        textSize:
+          type: integer
+        graphs:
+          type: string
+      example:
+        mode: dark
 
     # ---------- users
     User:
@@ -8891,6 +9222,8 @@ components:
           $ref: '#/components/schemas/RepositoryPolicy'
         routing:
           $ref: '#/components/schemas/RepositoryRouting'
+        needs_status:
+          $ref: '#/components/schemas/RepositoryNeedsStatus'
         ephemeral_capacity:
           type: boolean
           description: >-
@@ -9529,6 +9862,137 @@ components:
         checked_at:
           type: string
           format: date-time
+    RepositoryNeedsStatus:
+      type: string
+      description: >-
+        github-integration R5.119. ready: a runner can take every job that
+        should run in the pool. needs_runner: some job has no compatible
+        runner. needs_fix: a compatible runner exists but labels, variables,
+        state or policy keep it from the jobs. not_served: every job asks for
+        GitHub-hosted runners only. not_scanned: no scan yet.
+      enum: [ready, needs_runner, needs_fix, not_served, not_scanned]
+    RepositoryNeedJob:
+      type: object
+      required: [workflow, job, line]
+      properties:
+        workflow:
+          type: string
+          description: The workflow file path, such as .github/workflows/ci.yml.
+        job:
+          type: string
+        line:
+          type: integer
+          description: The line of runs-on, 1-based.
+    RepositoryNeedRunner:
+      type: object
+      description: The runner to add for a need, to prefill the Add runners wizard.
+      required: [os, count, labels]
+      properties:
+        os:
+          type: string
+          enum: [linux, windows, macos]
+        machine_id:
+          type: string
+          description: A machine the runner fits on; absent when no machine can take it.
+        machine_name:
+          type: string
+        count:
+          type: integer
+        labels:
+          type: array
+          items: { type: string }
+        kind:
+          type: string
+          enum: [persistent, ephemeral]
+    RepositoryNeed:
+      type: object
+      required: [id, status, labels, container, hosted, served_by, jobs, action]
+      properties:
+        id:
+          type: string
+          description: Stable key of the need within the repository.
+        status:
+          type: string
+          enum: [ready, needs_runner, needs_fix, not_served]
+        os:
+          type: string
+          enum: [linux, windows, macos]
+          description: Absent when the workflow does not say.
+        arch:
+          type: string
+          enum: [x64, arm64]
+        size:
+          type: string
+          enum: [small, medium, large]
+        container:
+          type: boolean
+          description: A job uses container, services or docker commands, so it needs a container backend.
+        hosted:
+          type: boolean
+          description: The labels are GitHub-hosted ones, such as ubuntu-latest.
+        labels:
+          type: array
+          items: { type: string }
+          description: The labels the jobs ask for, resolved against the repository's variables.
+        variable:
+          type: string
+          description: The CRSP_RUNS_ON_* variable the jobs read, when they read one.
+        unresolved:
+          type: string
+          description: A runs-on expression the scan could not resolve; the need is then only what it could tell.
+        served_by:
+          type: array
+          items: { type: string }
+          description: Names of the runners that can take these jobs now; empty means nobody.
+        problem:
+          type: string
+          description: One plain sentence on what keeps the jobs from a runner; absent when ready.
+        action:
+          type: string
+          enum:
+            [
+              none,
+              add_runner,
+              add_machine,
+              fix_variables,
+              fix_runner,
+              change_workflow,
+              hosted_fallback,
+            ]
+          description: >-
+            The one next step. add_runner opens the Add runners wizard with
+            add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the
+            runner; change_workflow and hosted_fallback name a choice the
+            owner makes.
+        add_runner:
+          $ref: '#/components/schemas/RepositoryNeedRunner'
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepositoryNeedJob'
+    RepositoryNeeds:
+      type: object
+      required: [repository_id, full_name, status, items]
+      properties:
+        repository_id:
+          type: integer
+          format: int64
+        full_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/RepositoryNeedsStatus'
+        scanned_at:
+          type: string
+          format: date-time
+        error:
+          type: string
+          description: >-
+            Why the last scan could not read the workflow files, in plain
+            words with the fix; absent when it could.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepositoryNeed'
     RunsOnPullRequestFile:
       type: object
       required: [path, changes, diff]
@@ -10792,6 +11256,23 @@ components:
           description: The last 64 KiB of the combined output, redacted.
         message:
           type: string
+    ThisPc:
+      type: object
+      description: The controller's own PC in the pool (CRSP496).
+      required: [in_pool, can_add, adding]
+      properties:
+        in_pool:
+          type: boolean
+        machine_id:
+          type: string
+        can_add:
+          type: boolean
+        adding:
+          type: boolean
+          description: Add this PC was pressed; the built-in agent joins within a minute.
+        reason:
+          type: string
+          description: Why Add this PC is not offered.
     MachineChange:
       type: object
       description: A change that waits for a drain (machines R5.30 to R5.33).

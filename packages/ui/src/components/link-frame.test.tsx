@@ -38,15 +38,18 @@ describe('links use theme tokens (UX-85)', () => {
     expect(css).not.toMatch(/^a(:visited)?\s*[,{]/m);
   });
 
-  it.each(['.ds-link', '.ds-topmenu__link', '.ds-boxbadge', '.ds-sidemenu__link'])(
-    '%s sets a token colour for normal, visited, hover and focus-visible',
-    (cls) => {
-      expect(blocks(cls)).toMatch(colour);
-      expect(blocks(`${cls}:visited`)).toMatch(colour);
-      expect(blocks(`${cls}:hover`)).toMatch(colour);
-      expect(blocks(`${cls}:focus-visible`)).toMatch(colour);
-    },
-  );
+  it.each([
+    '.ds-link',
+    '.ds-topmenu__link',
+    '.ds-topmenu__sublink',
+    '.ds-boxbadge',
+    '.ds-sidemenu__link',
+  ])('%s sets a token colour for normal, visited, hover and focus-visible', (cls) => {
+    expect(blocks(cls)).toMatch(colour);
+    expect(blocks(`${cls}:visited`)).toMatch(colour);
+    expect(blocks(`${cls}:hover`)).toMatch(colour);
+    expect(blocks(`${cls}:focus-visible`)).toMatch(colour);
+  });
 
   it.each(['.ds-link', '.ds-boxbadge'])('%s sets a token colour when current', (cls) => {
     expect(blocks(`${cls}[aria-current]`)).toMatch(colour);
@@ -65,6 +68,12 @@ describe('links use theme tokens (UX-85)', () => {
       for (const s of [':visited', ':hover', ':focus-visible']) {
         expect(blocks(`${cls}${s}`), `${cls}${s}`).toMatch(colour);
       }
+    }
+  });
+
+  it('marks the current rail sub-page with a token colour in every state', () => {
+    for (const s of ['', ':visited', ':hover', ':focus-visible']) {
+      expect(blocks(`.ds-topmenu__sublink[aria-current='page']${s}`)).toMatch(colour);
     }
   });
 

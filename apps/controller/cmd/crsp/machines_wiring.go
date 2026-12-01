@@ -234,7 +234,11 @@ func startMachines(ctx context.Context, cfg config.Config, logger *slog.Logger, 
 		_ = link.Close()
 		return nil, err
 	}
+	// Whether the owner took this PC out of the pool survives a restart (CRSP496).
 	credFile := filepath.Join(agentDir, "local-join")
+	svc.SetThisPC(thisPCFile{path: filepath.Join(agentDir, "out-of-pool"), renew: func() error {
+		return writeLocalCredential(context.WithoutCancel(ctx), svc, credFile)
+	}}, host)
 	if err := writeLocalCredential(ctx, svc, credFile); err != nil {
 		cancel()
 		_ = link.Close()
@@ -428,4 +432,30 @@ type depsAudit struct{ rec audit.Recorder }
 
 func (a depsAudit) Audit(ctx context.Context, actor, action, machineID string, details map[string]any) error {
 	return a.rec.Record(ctx, audit.Actor{Login: actor, Source: audit.SourceWeb}, action, audit.Target{Type: "machine", ID: machineID}, details)
+}
+
+// thisPCFile keeps "this PC is out of the pool" as a marker file next to the
+// built-in agent's files (CRSP496). It holds no secret. Taking it back in writes a
+// fresh local credential, so the waiting agent joins on its next try.
+type thisPCFile struct {
+	path  string
+	renew func() error
+}
+
+func (f thisPCFile) OutOfPool() bool {
+	_, err := os.Stat(f.path)
+	return err == nil
+}
+
+func (f thisPCFile) SetOutOfPool(out bool) error {
+	if !out {
+		if err := os.Remove(f.path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		if f.renew != nil {
+			return f.renew()
+		}
+		return nil
+	}
+	return os.WriteFile(f.path, []byte("out of the pool\n"), 0o600)
 }

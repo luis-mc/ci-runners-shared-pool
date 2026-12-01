@@ -205,6 +205,39 @@ func cmdMachine() *command {
 					_, _ = fmt.Fprintf(c.env.Stderr, "Machine %s takes jobs again.\n", m.Name)
 					return nil
 				}},
+			{name: "add-this-pc", summary: "put the PC the controller runs on back in the pool", args: "",
+				run: func(c *call, args []string) error {
+					if len(args) != 0 {
+						return fail(ExitUsage, "Usage: crsp machine add-this-pc")
+					}
+					s, err := c.open()
+					if err != nil {
+						return err
+					}
+					st, err := s.client.GetThisPcWithResponse(c.env.Context)
+					if err != nil {
+						return s.transport(err)
+					}
+					if err := apiError(st.StatusCode(), st.Body); err != nil {
+						return err
+					}
+					if st.JSON200 != nil && st.JSON200.InPool {
+						_, _ = fmt.Fprintln(c.env.Stderr, "This PC is already in the pool.")
+						return nil
+					}
+					r, err := s.client.AddThisPcWithResponse(c.env.Context)
+					if err != nil {
+						return s.transport(err)
+					}
+					if err := apiError(r.StatusCode(), r.Body); err != nil {
+						return err
+					}
+					if c.g.json {
+						return output.JSON(c.env.Stdout, r.JSON202)
+					}
+					_, _ = fmt.Fprintln(c.env.Stderr, "This PC joins the pool within a minute. No code or installer is needed.")
+					return nil
+				}},
 			maintainCommand(),
 			machineSettingsCommand(),
 			machineLeftoversCommand(),

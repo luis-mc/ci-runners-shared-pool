@@ -1462,6 +1462,10 @@ type UserPreference struct {
 	GithubUserID int64
 	Theme        string
 	UpdatedAt    string
+	Layout       string
+	ThemeID      string
+	TextSize     int64
+	Graphs       string
 }
 
 type WebhookDelivery struct {

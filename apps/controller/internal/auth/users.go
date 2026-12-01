@@ -127,36 +127,3 @@ func (s *Service) RemoveUser(ctx context.Context, p Principal, id int64) error {
 func (s *Service) Me(ctx context.Context, p Principal) (User, error) {
 	return s.store.GetUser(ctx, p.UserID)
 }
-
-// Themes the console offers (web-console 4.9).
-var Themes = []string{"system", "dark", "light"}
-
-// Theme reads the user's theme; "dark" when never set (owner decision D4: a new install is dark).
-func (s *Service) Theme(ctx context.Context, p Principal) (string, error) {
-	if err := Require(p, RoleViewer); err != nil {
-		return "", err
-	}
-	t, err := s.store.GetTheme(ctx, p.UserID)
-	if err != nil {
-		return "", err
-	}
-	if t == "" {
-		t = "dark"
-	}
-	return t, nil
-}
-
-// SetTheme saves the user's own theme.
-func (s *Service) SetTheme(ctx context.Context, p Principal, theme string) error {
-	if err := Require(p, RoleViewer); err != nil {
-		return err
-	}
-	ok := false
-	for _, t := range Themes {
-		ok = ok || t == theme
-	}
-	if !ok {
-		return Invalid("theme must be system, dark or light")
-	}
-	return s.store.SetTheme(ctx, p.UserID, theme)
-}
