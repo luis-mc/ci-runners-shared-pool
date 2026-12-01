@@ -2644,3 +2644,19 @@ The words the Radar layout adds to the Overview (the pool as a map, its gates an
 | Where the jobs are, steps | Queued; Finding a runner; Waiting for room; Starting; Running; Finished |
 | Where the jobs are, hovers | The job has just arrived.; crsp looks for a runner with the labels, on a machine that takes jobs.; The job waits for room on the machine, for its turn and for a free slot.; The runner is coming up.; The job is running.; The job is over. |
 | Where the jobs are, latest update | joined the queue; running {time} on {machine} |
+
+## Radar frame and route words (CRSP508)
+
+The words the Radar layout adds to its frame and to the routes it arranges (D162, from the approved review prototype). The console's own words are used as they are.
+
+| Place | Word |
+|---|---|
+| Frame, mark and prompt | ◎; crsp; Data as of {time} |
+| Frame, command field | machine build-linux-01 (placeholder); Search areas, items and commands; Commands; Nothing matches. Clear the search to see every area. |
+| Frame, sub-menu | {Area} sections |
+| Pool sections, commands | crsp job list --state queued; crsp job list --state running |
+| Run board | Run {n} on {repository}: {k} of {m} jobs finished, {r} running, {w} waiting; Run {n} on {repository}: no jobs |
+| Machine pages | You are here; place {n} · waits for a slot; Sections |
+| Pool setup | Repository → Label → Runner; {n} Runner / {n} Runners; none; no runner carries it |
+| Suggestions | The pool, with the repositories the suggestions act on |
+
