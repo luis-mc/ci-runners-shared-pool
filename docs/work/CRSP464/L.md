@@ -1,0 +1,7 @@
+# CRSP501: load the setup wizards on demand (JavaScript size back to 273,000 bytes)
+
+Base `origin/main`. Branch `CRSP501-lazy-wizards`. Draft PR base `main`. Follow `common.md`. Public repo: no security detail.
+
+The console's main JavaScript is about 279,000 bytes; the budget was 273,000 (find the check: search the repo for `273000` or `279000` in `scripts/` and the web-console spec). Owner chose: win the size back by loading the setup wizards (Add runners, Turn on, Change pool and the other wizard screens under `apps/controller-console/src/screens/`) only when opened, using the same lazy pattern the console already uses for other screens (see CRSP442 `lazy` screens and `packages/ui/src/layouts/lazy.tsx`). Do not change what any screen looks like or says; a wizard opened by a deep link must still work and keep its state after reload. Put the budget back to 273,000 (do not raise it). Do not touch `CRSP506` files beyond what lazy loading needs: another agent builds the turn-on check inside `TurnOnPool`; keep your change to the import boundary (route table / lazy wrapper) so it merges cleanly.
+
+Done when: bundle check passes at 273,000; unit tests green; `wizard-behaviour.test.ts` green; DOM layout unchanged at 360, 393 and 1300 px; spec and change note updated (`docs_fold.py note`); `docs_check.py --strict` clean. No e2e file pushes from the cloud: if you need an e2e change, put it in the PR body as a patch. Report as in `common.md`. Final answer READY or NOT READY, PR number, head sha.
