@@ -2,8 +2,6 @@ package api
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/needs"
@@ -25,8 +23,7 @@ func toRepositoryNeeds(rep repos.NeedsReport) gen.RepositoryNeeds {
 }
 
 func toRepositoryNeed(r needs.Result) gen.RepositoryNeed {
-	sum := sha256.Sum256([]byte(r.Key))
-	n := gen.RepositoryNeed{Id: hex.EncodeToString(sum[:6]), Status: gen.RepositoryNeedStatus(r.Status),
+	n := gen.RepositoryNeed{Id: needs.ID(r.Key), Status: gen.RepositoryNeedStatus(r.Status),
 		Action: gen.RepositoryNeedAction(r.Action), Container: r.Container, Hosted: r.Hosted,
 		Labels: nonNil(r.Labels), ServedBy: nonNil(r.ServedBy), Problem: optStr(r.Problem),
 		Variable: optStr(r.Variable), Unresolved: optStr(r.Unresolved), Jobs: make([]gen.RepositoryNeedJob, 0, len(r.Jobs))}

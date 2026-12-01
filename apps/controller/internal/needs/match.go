@@ -1,6 +1,8 @@
 package needs
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"sort"
 	"strings"
@@ -26,7 +28,20 @@ const (
 	ActFixRunner      = "fix_runner"
 	ActChangeWorkflow = "change_workflow"
 	ActHostedFallback = "hosted_fallback"
+	// ActSetVariable: the jobs read a repository variable whose labels no
+	// runner has, while a healthy runner of the right system exists. One
+	// press sets the variable to that runner's labels (CRSP505).
+	ActSetVariable = "set_variable"
 )
+
+// Fix is the value one press writes for a set_variable need.
+type Fix struct {
+	Variable string
+	// Value is the JSON label list the pool's runners really carry.
+	Value string
+	// Runners are the healthy runners that carry Value's labels.
+	Runners []string
+}
 
 // Machine is one pool machine as the matcher sees it.
 type Machine struct {
@@ -92,6 +107,7 @@ type Result struct {
 	Action    string
 	ServedBy  []string
 	AddRunner *AddRunner
+	Fix       *Fix
 }
 
 // takes says whether a runner state can take a job now or soon.
@@ -234,6 +250,15 @@ func matchOne(n Need, pool Pool, repo Repo) Result {
 		r.Problem = "A runner has the labels but cannot take these jobs: " + strings.Join(blocked, "; ") + "."
 		return r
 	}
+	if n.Variable != "" && n.VariableSet {
+		if fix, ok := variableFix(n, candidates, repo); ok {
+			r.Status, r.Action, r.Fix = NeedsFix, ActSetVariable, &fix
+			missing := missingLabels(candidates, n.Labels)
+			r.Problem = fmt.Sprintf("%s asks for %s, which no runner has. Set it to %s, the labels of %s.",
+				n.Variable, strings.Join(missing, ", "), fix.Value, strings.Join(fix.Runners, ", "))
+			return r
+		}
+	}
 	if len(candidates) > 0 {
 		missing := missingLabels(candidates, n.Labels)
 		r.Status, r.Action = NeedsFix, ActChangeWorkflow
@@ -250,8 +275,11 @@ func matchOne(n Need, pool Pool, repo Repo) Result {
 	if repo.EphemeralOnly {
 		add.Kind = "ephemeral"
 	}
+	// Labels read from a repository variable may be stale (an old pool's): the
+	// runner is added with crsp's own labels and the variable is set after.
+	fromVar := n.Variable != "" && n.VariableSet && !strings.HasPrefix(n.Variable, "CRSP_")
 	for _, l := range n.Labels {
-		if !generic(l) {
+		if !generic(l) && !fromVar {
 			add.Labels = append(add.Labels, l)
 		}
 	}
@@ -349,4 +377,59 @@ func sameJSONLabels(a, b string) bool {
 		return false
 	}
 	return runson.Carries(la, lb) && runson.Carries(lb, la)
+}
+
+// variableFix picks the labels to write into a variable whose labels no runner
+// carries: the custom label most healthy runners of the need's system share
+// (ties by name), after self-hosted, the system and the architecture the need
+// asks for. No healthy runner, no fix.
+func variableFix(n Need, candidates []Runner, repo Repo) (Fix, bool) {
+	count := map[string]int{}
+	carriers := map[string][]string{}
+	healthy := 0
+	var names []string
+	for _, ru := range candidates {
+		if !takes(ru.State) || ru.Unclean || (repo.EphemeralOnly && ru.Kind != "ephemeral") || (n.Container && !ru.Container) {
+			continue
+		}
+		healthy++
+		names = append(names, ru.Name)
+		for _, l := range ru.Labels {
+			if !generic(l) {
+				lo := strings.ToLower(l)
+				count[lo]++
+				carriers[lo] = append(carriers[lo], ru.Name)
+			}
+		}
+	}
+	if healthy == 0 || n.OS == "" {
+		return Fix{}, false
+	}
+	best := ""
+	for l, c := range count {
+		if best == "" || c > count[best] || (c == count[best] && l < best) {
+			best = l
+		}
+	}
+	labels := []string{"self-hosted", n.OS}
+	if n.Arch != "" {
+		labels = append(labels, n.Arch)
+	}
+	by := names
+	if best != "" {
+		labels = append(labels, best)
+		by = carriers[best]
+	}
+	sort.Strings(by)
+	q := make([]string, len(labels))
+	for i, l := range labels {
+		q[i] = `"` + l + `"`
+	}
+	return Fix{Variable: n.Variable, Value: "[" + strings.Join(q, ",") + "]", Runners: by}, true
+}
+
+// ID is the stable id of a need within its repository, as the API sends it.
+func ID(key string) string {
+	sum := sha256.Sum256([]byte(key))
+	return hex.EncodeToString(sum[:6])
 }
