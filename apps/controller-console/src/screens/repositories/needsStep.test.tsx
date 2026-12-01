@@ -269,7 +269,7 @@ describe('Change pool: the Needs step before Done', () => {
 });
 
 describe('"What now?" with an open fix', () => {
-  it('shows no runner and label ticks, says the repository waits, and offers the same button and Check again', async () => {
+  it('shows no runner and label ticks, says the repository waits, and offers the same button and Scan again', async () => {
     let current = needsOf([stale]);
     const api = signedIn()
       .on('GET', '/api/v1/github/repositories', {
@@ -297,7 +297,7 @@ describe('"What now?" with an open fix', () => {
     expect(within(what).queryByText('Labels')).toBeNull();
     expect(within(what).queryByText(/^Push a commit/)).toBeNull();
     expect(within(what).getByRole('button', { name: 'Set CI_RUNS_ON' })).toBeTruthy();
-    fireEvent.click(within(what).getByRole('button', { name: 'Check again' }));
+    fireEvent.click(within(what).getByRole('button', { name: 'Scan again' }));
     expect(await within(what).findByText('Labels')).toBeTruthy();
     expect(within(what).getByText(/^Push a commit/)).toBeTruthy();
   });

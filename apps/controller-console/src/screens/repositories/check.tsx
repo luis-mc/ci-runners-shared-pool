@@ -1,6 +1,6 @@
 // The shared Needs part (CRSP512; CRSP506, web-console 4.1): one repository's needs as rows (Ready, Fixable, Missing
 // a runner, Not served, Can't tell), with a visible next step on every row that is not ready, one press to set a
-// stale runs-on variable (CRSP505), the Add runners wizard prefilled and coming back, Check again, and the Switch to
+// stale runs-on variable (CRSP505), the Add runners wizard prefilled and coming back, Scan again, and the Switch to
 // crsp runners pane when the workflows name runner labels themselves. Turn on the pool, Change pool and the
 // repository page all draw it; the page passes data only (CORE-1 to CORE-7, UX-4, UX-6, UX-13, UX-30, UX-38). The
 // server does every GitHub call. The words are in content.md, "Repository check words".
@@ -76,7 +76,7 @@ export const openFix = (n: RepositoryNeed): boolean =>
 
 /** The words of the next step of each action kind. A Record over the contract enum: a new kind cannot be forgotten. */
 export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
-  none: () => 'Check again',
+  none: () => 'Scan again',
   add_runner: () => 'Add this runner',
   add_machine: () => 'Add a machine',
   fix_variables: () => 'Fix the labels and variables',
@@ -203,7 +203,7 @@ export function NextAction({
         <Button
           onPress={onCheck}
           busy={checking}
-          busyLabel="Checking"
+          busyLabel="Scanning"
           disabled={!admin}
           reason={session.whyNot('admin')}
         >
@@ -226,7 +226,7 @@ export interface NeedsReport {
  * The shared Needs part: one Pane with the rows of one repository's needs and the next step of each, then the Switch
  * to crsp runners pane when a row asks to change the workflow. `page` draws it on the repository page (the pane
  * "What this repository needs", with when it was scanned and Scan again); otherwise it is a wizard step (the pane
- * named after the repository, with Check again).
+ * named after the repository, with Scan again).
  */
 export function NeedsCheck({
   repositoryId,
@@ -310,11 +310,11 @@ export function NeedsCheck({
     <Button
       onPress={() => void scan.run()}
       busy={scan.busy}
-      busyLabel={page ? 'Scanning' : 'Checking'}
+      busyLabel="Scanning"
       disabled={!admin}
       reason={session.whyNot('admin')}
     >
-      {page ? 'Scan again' : 'Check again'}
+      Scan again
     </Button>
   );
   const who = { id: repositoryId, fullName };
@@ -409,7 +409,7 @@ export function NeedsCheck({
                 {!page && data.status === 'not_scanned' ? (
                   <Message tone="note">
                     {
-                      "Can't tell yet: this repository has not been scanned. Press Check again."
+                      "Can't tell yet: this repository has not been scanned. Press Scan again."
                     }
                   </Message>
                 ) : null}

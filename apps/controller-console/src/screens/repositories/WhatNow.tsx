@@ -3,7 +3,7 @@
 // to do: push a commit or re-run a job, then watch it in Pool > Queue. Each repository links to its GitHub Actions
 // page, an address the controller builds (CRSP502, CRSP506); the page passes it on. A repository whose needs wait
 // for a fix shows no runner and label ticks: it says the repository waits for the fix and draws the shared Needs
-// part, with the same button and Check again (CRSP512 C).
+// part, with the same button and Scan again (CRSP512 C).
 import {
   Cluster,
   ExternalButton,

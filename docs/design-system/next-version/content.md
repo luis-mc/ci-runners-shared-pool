@@ -2596,12 +2596,12 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | Add runners opened from Needs, Done button | Back to Turn on the pool |
 | Link to GitHub (Needs and What now?) | Open its Actions page on GitHub |
 | Needs step of Change pool (CRSP512) | Steps: Review, Turning on or Repairing, Needs, Done; the guide and the rows as above |
-| Not scanned yet, at a Needs step (CRSP512) | Can't tell yet: this repository has not been scanned. Press Check again. |
-| Read the needs again (CRSP512) | Check again; busy word Checking. On the repository page: Scan again; busy word Scanning |
+| Not scanned yet, at a Needs step (CRSP512) | Can't tell yet: this repository has not been scanned. Press Scan again. |
+| Read the needs again (CRSP512) | Scan again; busy word Scanning (the same words on the page and at a Needs step) |
 | A row that waits, on every pane of the part (CRSP512) | The jobs of this repository wait for 1 fix. Its next step is in the row.; The jobs of this repository wait for {n} fixes. Each next step is in its row. |
 | What is left before Done (Needs you, and the reason of the disabled Next) (CRSP512) | 1 fix is left: {next step} in {repository}.; {n} fixes are left. Next: {next step} in {repository}. Then: Done comes once the jobs can start. |
 | Next disabled while the needs are read (CRSP512) | Reading what the jobs need. |
-| Next step of a row whose action is none but which is not ready (CRSP512) | Check again |
+| Next step of a row whose action is none but which is not ready (CRSP512) | Scan again |
 | What now?, a repository that waits for a fix (CRSP512) | {repository} waits for a fix before its jobs can start. A push now gives a run that never starts.; {repository} waits for {n} fixes before ... |
 | State pane, a variable a need names (CRSP512) | {variable}: wrong; ok. Variables: wrong variable when one of them is wrong |
 | Switch to crsp runners, when a need asks for it (Needs you) (CRSP512) | The workflows of this repository name runner labels in runs-on, so the pool cannot send their jobs to your runners. Switch to crsp runners to change those lines. |
