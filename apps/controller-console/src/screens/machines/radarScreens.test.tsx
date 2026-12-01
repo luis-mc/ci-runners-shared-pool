@@ -46,6 +46,41 @@ describe('Machine under Radar', () => {
   });
 });
 
+describe('Add a machine under Radar', () => {
+  const addApi = () =>
+    signedIn()
+      .on('GET', '/api/v1/machines', { items: [] })
+      .on('GET', '/api/v1/install-command', {
+        controller_address: 'c',
+        agent_port: 8461,
+        cert_sha256: 'ab',
+        items: [
+          { os: 'linux', command: 'sudo crsp agent install --join-code <join code>' },
+        ],
+      });
+
+  it('puts the wizard in the left column and keeps its own steps', async () => {
+    const { container } = renderApp(
+      addApi().on('GET', '/api/v1/me/preferences', radar),
+      '/setup/machines/add',
+    );
+    await waitFor(() => expect(container.querySelector('.rdr-split')).not.toBeNull());
+    const split = container.querySelector('.rdr-split') as HTMLElement;
+    expect(await within(split).findByRole('radio', { name: 'Linux' })).toBeTruthy();
+    expect(
+      split.querySelector(
+        '.rdr-split__main .ds-wizard, .rdr-split__main [role="radiogroup"]',
+      ),
+    ).not.toBeNull();
+  });
+
+  it('draws the plain page in Terminal', async () => {
+    const { container } = renderApp(addApi(), '/setup/machines/add');
+    await screen.findByRole('radio', { name: 'Linux' });
+    expect(container.querySelector('.rdr-split')).toBeNull();
+  });
+});
+
 describe('Machines under Radar', () => {
   it('puts the list beside the map and keeps the console parts', async () => {
     const api = signedIn()
