@@ -22,6 +22,7 @@ import {
   formatNumber,
   formatPercent,
   formatSize,
+  useLayout,
   useNow,
   type Column,
 } from '@crsp/ui';
@@ -30,6 +31,7 @@ import { useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
+import { usePoolMap } from '../machines/poolMap';
 import { MachineLoadBars, machineStatus } from '../overview/Overview';
 import {
   HealthBadges,
@@ -641,6 +643,9 @@ function MachineBody({ m }: { m: Machine }) {
 
 export function PoolMachineDetail() {
   const { machineId = '' } = useParams();
+  // CRSP508: a layout may arrange the page its own way, over the same sections.
+  const Template = useLayout().screens?.runner;
+  const pool = usePoolMap();
   const client = useClient();
   const { result, reload } = useLoad(
     () =>
@@ -652,11 +657,11 @@ export function PoolMachineDetail() {
   const loaded =
     result.state === 'ready' || (result.state === 'failed' && result.data !== undefined);
   const name = result.state === 'ready' ? result.data.name : 'Machine';
-  return (
-    <Page>
-      <Breadcrumbs
-        trail={[{ to: '/pool/machines', label: 'Machines' }, { label: name }]}
-      />
+  const crumbs = (
+    <Breadcrumbs trail={[{ to: '/pool/machines', label: 'Machines' }, { label: name }]} />
+  );
+  const content = (
+    <>
       {loaded ? null : <PageHeader title="Machine" />}
       <Load result={result} what="the machine" reload={reload}>
         {(m) => (
@@ -669,6 +674,18 @@ export function PoolMachineDetail() {
           </>
         )}
       </Load>
+    </>
+  );
+  const page = (
+    <Page>
+      {crumbs}
+      {content}
     </Page>
+  );
+  if (!Template) return page;
+  return (
+    <Template title={name} lead="" data={{ machineId, pool }} slots={{ crumbs, content }}>
+      {page}
+    </Template>
   );
 }

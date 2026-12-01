@@ -216,3 +216,18 @@
     transition: none;
   }
 }
+.layout-radar .rdr-runner-board {
+  display: block;
+  min-width: 0;
+}
+@media (min-width: 1000px) {
+  .layout-radar .rdr-split.rdr-split--runner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 58%);
+    align-items: start;
+  }
+  .layout-radar .rdr-runner-board {
+    order: 2;
+    position: sticky;
+    top: var(--ds-size-3);
+  }
+}

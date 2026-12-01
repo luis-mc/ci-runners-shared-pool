@@ -102,3 +102,26 @@ describe('Machines under Radar', () => {
     expect(container.querySelector('.rdr-split')).toBeNull();
   });
 });
+
+describe('Runner under Radar', () => {
+  it('puts the board of the machine beside the health sections', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/me/preferences', radar)
+      .on('GET', '/api/v1/machines/:id', machine());
+    const { container } = renderApp(api, '/pool/machines/m1');
+    await waitFor(() =>
+      expect(container.querySelector('.rdr-split--runner')).not.toBeNull(),
+    );
+    const split = container.querySelector('.rdr-split--runner') as HTMLElement;
+    expect(
+      await within(split).findByRole('heading', { level: 1, name: 'build-1' }),
+    ).toBeTruthy();
+  });
+
+  it('draws the plain page in Terminal', async () => {
+    const api = signedIn().on('GET', '/api/v1/machines/:id', machine());
+    const { container } = renderApp(api, '/pool/machines/m1');
+    await screen.findByRole('heading', { level: 1, name: 'build-1' });
+    expect(container.querySelector('.rdr-split--runner')).toBeNull();
+  });
+});
