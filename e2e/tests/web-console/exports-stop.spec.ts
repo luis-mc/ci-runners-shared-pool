@@ -168,7 +168,9 @@ test('Add runners: Stop ends the plan stopped and Done says what is left', async
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Add 1 runner' }).click();
   await page.getByRole('button', { name: 'Stop' }).click();
-  await expect(page.getByText(/Stopped\. 1 steps were done and 1 are left\./)).toBeVisible({
+  await expect(
+    page.getByText(/Stopped\. 1 steps were done and 1 are left\./),
+  ).toBeVisible({
     timeout: 10_000,
   });
   expect(mock.count('POST', '/api/v1/runner-plans/rp1/stop')).toBe(1);
