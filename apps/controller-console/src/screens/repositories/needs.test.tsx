@@ -15,6 +15,17 @@ import type { Schemas } from '../../api/api';
 import { addRunnerPath, needText, needsWord, repairPath } from './needs';
 
 afterEach(cleanup);
+
+/** Next of the Needs step turns on once every repository's needs are read (CRSP512 B). */
+async function pressNext() {
+  await waitFor(() =>
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
+      false,
+    ),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+}
+
 TIMING.planPollMs = 5;
 
 type Need = Schemas['RepositoryNeed'];
@@ -240,7 +251,7 @@ describe('the needs pane of a repository', () => {
     expect(
       await screen.findByText('Every job of this repository has a runner.'),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await pressNext();
     expect(await screen.findByText('1 repository repaired.')).toBeTruthy();
     // Done goes back to the repository's needs pane.
     fireEvent.click(screen.getByRole('button', { name: 'Back to the repository' }));
@@ -564,7 +575,7 @@ describe('Done of Turn on the pool shows what the pool can run now', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Turn on 1 repository/ }));
     await screen.findByRole('heading', { name: 'octo/app' });
     await screen.findByText('No job in the workflow files asks for a runner.');
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await pressNext();
     expect(await screen.findByText('This repository can run its jobs.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'See what it needs' })).toBeNull();
   });

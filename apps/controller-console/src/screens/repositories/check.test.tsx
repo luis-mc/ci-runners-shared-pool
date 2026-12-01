@@ -2,7 +2,7 @@
 // Ready, Fixable, Missing a runner, Not served or Can't tell. A stale runs-on variable is set with one press; a
 // missing permission says what to grant and changes nothing; a missing runner opens Add runners prefilled and comes
 // back here; What now links to the repository's Actions page.
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { TIMING } from '../../timing';
 import { renderApp, repository, signedIn, type MockApi } from '../../testing/mock';
@@ -10,6 +10,17 @@ import type { Schemas } from '../../api/api';
 import { addRunnerAndBack, checkRow, fixWords, CHECK_WORDS } from './check';
 
 afterEach(cleanup);
+
+/** Next of the Needs step turns on once every repository's needs are read (CRSP512 B). */
+async function pressNext() {
+  await waitFor(() =>
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
+      false,
+    ),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+}
+
 TIMING.planPollMs = 5;
 
 type Need = Schemas['RepositoryNeed'];
@@ -277,7 +288,7 @@ describe('the Needs step', () => {
     renderApp(api, '/setup/pool/turn-on?plan=p1&check=1');
     await screen.findByRole('heading', { name: 'octo/app' });
     await screen.findByText('Every job of this repository has a runner.');
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await pressNext();
     expect(await screen.findByText(/The pool is on for /)).toBeTruthy();
     const what = (await screen.findByRole('heading', { name: 'What now?' })).closest(
       '.ds-pane',
