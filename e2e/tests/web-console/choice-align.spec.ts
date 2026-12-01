@@ -84,7 +84,13 @@ for (const layout of LAYOUTS)
         for (const n of names) {
           const box = page.getByRole('button', { name: new RegExp(n) });
           await box.waitFor();
-          tops[n] = Math.round((await box.boundingBox())!.y);
+          await expect
+            .poll(async () => {
+              const b = await box.boundingBox();
+              if (b) tops[n] = Math.round(b.y);
+              return Boolean(b);
+            })
+            .toBe(true);
         }
         // At 1300 px the five sit on one row; on a phone they wrap, so each pair on one row shares a top.
         const field = (n: string) =>

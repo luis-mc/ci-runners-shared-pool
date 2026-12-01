@@ -514,6 +514,8 @@ describe('Done of Turn on the pool shows what the pool can run now', () => {
     await screen.findByRole('table', { name: 'Repositories to turn on' });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Turn on 1 repository/ }));
+    await screen.findByRole('heading', { name: 'octo/app' });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByText('What the pool can run now')).toBeTruthy();
     expect(await screen.findByText(/1 of 1 cannot run all their jobs yet/)).toBeTruthy();
     expect(
@@ -530,6 +532,8 @@ describe('Done of Turn on the pool shows what the pool can run now', () => {
     await screen.findByRole('table', { name: 'Repositories to turn on' });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Turn on 1 repository/ }));
+    await screen.findByRole('heading', { name: 'octo/app' });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByText('This repository can run its jobs.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'See what it needs' })).toBeNull();
   });
@@ -539,6 +543,8 @@ describe('Done of Turn on the pool shows what the pool can run now', () => {
     await screen.findByRole('table', { name: 'Repositories to turn on' });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Turn on 1 repository/ }));
+    await screen.findByRole('heading', { name: 'octo/app' });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(
       await screen.findByText(/Could not read what one repository needs/),
     ).toBeTruthy();

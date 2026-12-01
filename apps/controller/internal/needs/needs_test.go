@@ -261,3 +261,39 @@ func TestHosted(t *testing.T) {
 		}
 	}
 }
+
+// CRSP505: a variable from an old pool names a label no runner has, while a
+// healthy runner of the system exists: one press sets it to the pool's labels.
+func TestMatchStaleVariableIsFixable(t *testing.T) {
+	vars := map[string]string{"CI_RUNS_ON": `["self-hosted","linux","pool-main"]`}
+	p := linuxPool()
+	p.Runners[0].Labels = []string{"crsp-home"}
+	p.Runners = append(p.Runners, Runner{Name: "box-2", MachineID: "m1", OS: "linux", Arch: "x64", Kind: "persistent",
+		State: "busy", Labels: []string{"crsp-home"}, ForRepo: true, Container: true})
+	r := one(t, "jobs:\n  t:\n    runs-on: ${{ fromJSON(vars.CI_RUNS_ON) }}\n", vars, p, Repo{PoolOn: true})
+	if r.Status != NeedsFix || r.Action != ActSetVariable || r.Fix == nil {
+		t.Fatalf("got %+v, want needs_fix with set_variable", r)
+	}
+	if r.Fix.Variable != "CI_RUNS_ON" || r.Fix.Value != `["self-hosted","linux","crsp-home"]` || strings.Join(r.Fix.Runners, ",") != "box-1,box-2" {
+		t.Errorf("fix = %+v", r.Fix)
+	}
+	if !strings.Contains(r.Problem, "pool-main") || !strings.Contains(r.Problem, "crsp-home") {
+		t.Errorf("problem = %q", r.Problem)
+	}
+	t.Run("no healthy runner is not fixable", func(t *testing.T) {
+		p := linuxPool()
+		p.Runners[0].State = "offline"
+		r := one(t, "jobs:\n  t:\n    runs-on: ${{ fromJSON(vars.CI_RUNS_ON) }}\n", vars, p, Repo{PoolOn: true})
+		if r.Action == ActSetVariable || r.Fix != nil {
+			t.Errorf("got %+v, want no set_variable", r)
+		}
+	})
+	t.Run("no runner of the system prefills no stale label", func(t *testing.T) {
+		p := linuxPool()
+		p.Runners = nil
+		r := one(t, "jobs:\n  t:\n    runs-on: ${{ fromJSON(vars.CI_RUNS_ON) }}\n", vars, p, Repo{PoolOn: true})
+		if r.Status != NeedsRunner || r.AddRunner == nil || len(r.AddRunner.Labels) != 0 {
+			t.Errorf("got %+v / %+v, want needs_runner with no prefilled labels", r, r.AddRunner)
+		}
+	})
+}
