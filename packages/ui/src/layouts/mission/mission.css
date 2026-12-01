@@ -254,7 +254,7 @@
   .layout-mission .mission-rail .mission-brand {
     grid-column: 1 / -1;
     grid-row: 1;
-    padding-inline-end: 9.5rem;
+    padding-inline-end: calc(var(--ds-space-7) * 3);
   }
   .layout-mission .mission-rail .ds-topmenu__toggle {
     display: block;
@@ -307,7 +307,7 @@
   .layout-mission .mission-rail .ds-topmenu__rail {
     flex-direction: column;
     flex-wrap: nowrap;
-    gap: 2px;
+    gap: var(--ds-space-0);
   }
   .layout-mission .mission-rail [data-current] {
     display: block;
