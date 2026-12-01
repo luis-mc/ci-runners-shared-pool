@@ -61,6 +61,8 @@ const (
 
 var githubAreaAuth = map[string]string{
 	"getSetupState": authPublic, "redeemSetupLink": authPublic, "startAppManifest": authPublic,
+	"openLocalSetup": authPublic, "listLocalSetupBackups": authPublic, "restoreLocalSetupBackup": authPublic,
+	"checkAppName": authPublic, "useExistingApp": authPublic,
 	"completeAppManifest": authPublic, "startSignIn": authPublic, "completeSignIn": authPublic, "redeemSignInHandoff": authPublic, "checkSignInAddress": authAdmin,
 	"redeemTrayLink": authPublic, "getCliLoginConfig": authPublic, "exchangeCliToken": authPublic,
 	"listCliTokens": authUser, "revokeCliToken": authUser,
@@ -70,6 +72,7 @@ var githubAreaAuth = map[string]string{
 	"listInstallations": authUser, "listOrgPools": authUser, "setOrgPool": authAdmin, "getAppInstallUrl": authAdmin, "getAppHealth": authUser, "listRepositories": authUser,
 	"planRepositoryChanges": authAdmin, "stopRepositoryPlan": authAdmin, "getRepositoryPlan": authUser, "applyRepositoryChanges": authAdmin,
 	"getRepository": authUser, "updateRepositoryPolicy": authAdmin, "getRepositoryRunsOn": authUser,
+	"getRepositoryNeeds": authUser, "scanRepositoryNeeds": authAdmin,
 	"previewRunsOnPullRequests": authAdmin, "openRunsOnPullRequests": authAdmin,
 	"getRepositoryExtraPackages": authUser, "setRepositoryExtraPackages": authAdmin,
 	"listImageProfiles": authUser, "getRepositoryImageProfile": authUser, "setRepositoryImageProfile": authAdmin,
@@ -287,6 +290,10 @@ func (s *server) machineJoined(ctx context.Context, a *GitHubArea) bool {
 func (a *GitHubArea) setupState(ctx context.Context, r *http.Request, st auth.SetupState, machineJoined bool) gen.SetupState {
 	out := gen.SetupState{HasApp: st.HasApp, HasOwner: st.HasOwner,
 		SetupLinkRedeemed: a.Auth.CheckSetupCookie(ctx, cookieValue(r, auth.SetupCookieName))}
+	if localFirstRun(st, r) {
+		local := true
+		out.LocalSetup = &local
+	}
 	if st.HasApp {
 		perms := st.App.Permissions
 		out.App = &gen.GitHubApp{HtmlUrl: st.App.HTMLURL, Id: st.App.ID, OwnerLogin: st.App.OwnerLogin, Slug: st.App.Slug,
@@ -369,6 +376,74 @@ func (s *server) StartAppManifest(ctx context.Context, req gen.StartAppManifestR
 	var m map[string]any
 	_ = json.Unmarshal(form.Manifest.JSON(), &m)
 	return gen.StartAppManifest200JSONResponse{Manifest: m, PostUrl: form.PostURL, State: form.State}, nil
+}
+
+// CheckAppName implements POST /api/v1/setup/github-app/name-check (CRSP496).
+// It needs the setup cookie, like StartAppManifest.
+func (s *server) CheckAppName(ctx context.Context, req gen.CheckAppNameRequestObject) (gen.CheckAppNameResponseObject, error) {
+	a := s.ghArea()
+	r := requestFrom(ctx)
+	fail := func(err error) (gen.CheckAppNameResponseObject, error) {
+		code, body := failure(err)
+		return gen.CheckAppNamedefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	if !a.Auth.CheckSetupCookie(ctx, cookieValue(r, auth.SetupCookieName)) {
+		return fail(auth.ErrUnauthenticated)
+	}
+	if req.Body == nil {
+		return fail(auth.Invalid("the request is empty"))
+	}
+	c, err := a.Auth.CheckAppName(ctx, req.Body.AppName)
+	if err != nil {
+		return fail(err)
+	}
+	out := gen.CheckAppName200JSONResponse{AppName: c.Name, Slug: c.Slug, Checked: c.Checked, Taken: c.Taken}
+	if c.Suggestion != "" {
+		out.Suggestion = &c.Suggestion
+	}
+	return out, nil
+}
+
+// UseExistingApp implements POST /api/v1/setup/github-app/existing (CRSP496).
+// It needs the setup cookie, like StartAppManifest.
+func (s *server) UseExistingApp(ctx context.Context, req gen.UseExistingAppRequestObject) (gen.UseExistingAppResponseObject, error) {
+	a := s.ghArea()
+	r := requestFrom(ctx)
+	fail := func(err error) (gen.UseExistingAppResponseObject, error) {
+		code, body := failure(err)
+		return gen.UseExistingAppdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	if !a.Auth.CheckSetupCookie(ctx, cookieValue(r, auth.SetupCookieName)) {
+		return fail(auth.ErrUnauthenticated)
+	}
+	if req.Body == nil {
+		return fail(auth.Invalid("the request is empty"))
+	}
+	b := req.Body
+	o := auth.ExistingApp{AppID: b.AppId, ConsoleURLs: b.ConsoleUrls}
+	if b.Pem != nil {
+		o.PrivateKeyPEM = []byte(*b.Pem)
+	}
+	if b.Client.Secret != nil {
+		o.ClientSecret = *b.Client.Secret
+	}
+	if b.Webhook != nil && b.Webhook.Secret != nil {
+		o.WebhookSecret = *b.Webhook.Secret
+	}
+	if b.AccountType == gen.UseExistingAppRequestAccountTypeOrganization {
+		if b.Organization == nil || strings.TrimSpace(*b.Organization) == "" {
+			return fail(auth.Invalid("an organization login is needed"))
+		}
+		o.Organization = strings.TrimSpace(*b.Organization)
+	}
+	rec, err := a.Auth.UseExistingApp(ctx, o)
+	if err != nil {
+		return fail(err)
+	}
+	a.Auth.SetConsoleURLs(b.ConsoleUrls)
+	perms := rec.Permissions
+	return gen.UseExistingApp200JSONResponse{HtmlUrl: rec.HTMLURL, Id: rec.ID, OwnerLogin: rec.OwnerLogin, Slug: rec.Slug,
+		WebhookActive: rec.WebhookActive, Permissions: &perms}, nil
 }
 
 // CompleteAppManifest implements GET /auth/github/app-created (R5.3).

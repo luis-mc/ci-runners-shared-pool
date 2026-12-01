@@ -2697,40 +2697,40 @@ func (e PlanRepositoryChangesRequestChangesPool) Valid() bool {
 
 // Defines values for PlanStepAction.
 const (
-	AddRunner       PlanStepAction = "add_runner"
-	CheckRunsOn     PlanStepAction = "check_runs_on"
-	DeleteOldFolder PlanStepAction = "delete_old_folder"
-	DeleteVariable  PlanStepAction = "delete_variable"
-	PoolOff         PlanStepAction = "pool_off"
-	PoolOn          PlanStepAction = "pool_on"
-	RemoveOldRunner PlanStepAction = "remove_old_runner"
-	StopOldService  PlanStepAction = "stop_old_service"
-	SyncRunners     PlanStepAction = "sync_runners"
-	WriteVariable   PlanStepAction = "write_variable"
+	PlanStepActionAddRunner       PlanStepAction = "add_runner"
+	PlanStepActionCheckRunsOn     PlanStepAction = "check_runs_on"
+	PlanStepActionDeleteOldFolder PlanStepAction = "delete_old_folder"
+	PlanStepActionDeleteVariable  PlanStepAction = "delete_variable"
+	PlanStepActionPoolOff         PlanStepAction = "pool_off"
+	PlanStepActionPoolOn          PlanStepAction = "pool_on"
+	PlanStepActionRemoveOldRunner PlanStepAction = "remove_old_runner"
+	PlanStepActionStopOldService  PlanStepAction = "stop_old_service"
+	PlanStepActionSyncRunners     PlanStepAction = "sync_runners"
+	PlanStepActionWriteVariable   PlanStepAction = "write_variable"
 )
 
 // Valid indicates whether the value is a known member of the PlanStepAction enum.
 func (e PlanStepAction) Valid() bool {
 	switch e {
-	case AddRunner:
+	case PlanStepActionAddRunner:
 		return true
-	case CheckRunsOn:
+	case PlanStepActionCheckRunsOn:
 		return true
-	case DeleteOldFolder:
+	case PlanStepActionDeleteOldFolder:
 		return true
-	case DeleteVariable:
+	case PlanStepActionDeleteVariable:
 		return true
-	case PoolOff:
+	case PlanStepActionPoolOff:
 		return true
-	case PoolOn:
+	case PlanStepActionPoolOn:
 		return true
-	case RemoveOldRunner:
+	case PlanStepActionRemoveOldRunner:
 		return true
-	case StopOldService:
+	case PlanStepActionStopOldService:
 		return true
-	case SyncRunners:
+	case PlanStepActionSyncRunners:
 		return true
-	case WriteVariable:
+	case PlanStepActionWriteVariable:
 		return true
 	default:
 		return false
@@ -3400,6 +3400,189 @@ func (e RepositoryVisibility) Valid() bool {
 	case Private:
 		return true
 	case Public:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedAction.
+const (
+	RepositoryNeedActionAddMachine     RepositoryNeedAction = "add_machine"
+	RepositoryNeedActionAddRunner      RepositoryNeedAction = "add_runner"
+	RepositoryNeedActionChangeWorkflow RepositoryNeedAction = "change_workflow"
+	RepositoryNeedActionFixRunner      RepositoryNeedAction = "fix_runner"
+	RepositoryNeedActionFixVariables   RepositoryNeedAction = "fix_variables"
+	RepositoryNeedActionHostedFallback RepositoryNeedAction = "hosted_fallback"
+	RepositoryNeedActionNone           RepositoryNeedAction = "none"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedAction enum.
+func (e RepositoryNeedAction) Valid() bool {
+	switch e {
+	case RepositoryNeedActionAddMachine:
+		return true
+	case RepositoryNeedActionAddRunner:
+		return true
+	case RepositoryNeedActionChangeWorkflow:
+		return true
+	case RepositoryNeedActionFixRunner:
+		return true
+	case RepositoryNeedActionFixVariables:
+		return true
+	case RepositoryNeedActionHostedFallback:
+		return true
+	case RepositoryNeedActionNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedArch.
+const (
+	RepositoryNeedArchArm64 RepositoryNeedArch = "arm64"
+	RepositoryNeedArchX64   RepositoryNeedArch = "x64"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedArch enum.
+func (e RepositoryNeedArch) Valid() bool {
+	switch e {
+	case RepositoryNeedArchArm64:
+		return true
+	case RepositoryNeedArchX64:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedOs.
+const (
+	RepositoryNeedOsLinux   RepositoryNeedOs = "linux"
+	RepositoryNeedOsMacos   RepositoryNeedOs = "macos"
+	RepositoryNeedOsWindows RepositoryNeedOs = "windows"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedOs enum.
+func (e RepositoryNeedOs) Valid() bool {
+	switch e {
+	case RepositoryNeedOsLinux:
+		return true
+	case RepositoryNeedOsMacos:
+		return true
+	case RepositoryNeedOsWindows:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedSize.
+const (
+	RepositoryNeedSizeLarge  RepositoryNeedSize = "large"
+	RepositoryNeedSizeMedium RepositoryNeedSize = "medium"
+	RepositoryNeedSizeSmall  RepositoryNeedSize = "small"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedSize enum.
+func (e RepositoryNeedSize) Valid() bool {
+	switch e {
+	case RepositoryNeedSizeLarge:
+		return true
+	case RepositoryNeedSizeMedium:
+		return true
+	case RepositoryNeedSizeSmall:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedStatus.
+const (
+	RepositoryNeedStatusNeedsFix    RepositoryNeedStatus = "needs_fix"
+	RepositoryNeedStatusNeedsRunner RepositoryNeedStatus = "needs_runner"
+	RepositoryNeedStatusNotServed   RepositoryNeedStatus = "not_served"
+	RepositoryNeedStatusReady       RepositoryNeedStatus = "ready"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedStatus enum.
+func (e RepositoryNeedStatus) Valid() bool {
+	switch e {
+	case RepositoryNeedStatusNeedsFix:
+		return true
+	case RepositoryNeedStatusNeedsRunner:
+		return true
+	case RepositoryNeedStatusNotServed:
+		return true
+	case RepositoryNeedStatusReady:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedRunnerKind.
+const (
+	RepositoryNeedRunnerKindEphemeral  RepositoryNeedRunnerKind = "ephemeral"
+	RepositoryNeedRunnerKindPersistent RepositoryNeedRunnerKind = "persistent"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedRunnerKind enum.
+func (e RepositoryNeedRunnerKind) Valid() bool {
+	switch e {
+	case RepositoryNeedRunnerKindEphemeral:
+		return true
+	case RepositoryNeedRunnerKindPersistent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedRunnerOs.
+const (
+	RepositoryNeedRunnerOsLinux   RepositoryNeedRunnerOs = "linux"
+	RepositoryNeedRunnerOsMacos   RepositoryNeedRunnerOs = "macos"
+	RepositoryNeedRunnerOsWindows RepositoryNeedRunnerOs = "windows"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedRunnerOs enum.
+func (e RepositoryNeedRunnerOs) Valid() bool {
+	switch e {
+	case RepositoryNeedRunnerOsLinux:
+		return true
+	case RepositoryNeedRunnerOsMacos:
+		return true
+	case RepositoryNeedRunnerOsWindows:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedsStatus.
+const (
+	RepositoryNeedsStatusNeedsFix    RepositoryNeedsStatus = "needs_fix"
+	RepositoryNeedsStatusNeedsRunner RepositoryNeedsStatus = "needs_runner"
+	RepositoryNeedsStatusNotScanned  RepositoryNeedsStatus = "not_scanned"
+	RepositoryNeedsStatusNotServed   RepositoryNeedsStatus = "not_served"
+	RepositoryNeedsStatusReady       RepositoryNeedsStatus = "ready"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedsStatus enum.
+func (e RepositoryNeedsStatus) Valid() bool {
+	switch e {
+	case RepositoryNeedsStatusNeedsFix:
+		return true
+	case RepositoryNeedsStatusNeedsRunner:
+		return true
+	case RepositoryNeedsStatusNotScanned:
+		return true
+	case RepositoryNeedsStatusNotServed:
+		return true
+	case RepositoryNeedsStatusReady:
 		return true
 	default:
 		return false
@@ -4879,6 +5062,24 @@ func (e UptimeWindowWindow) Valid() bool {
 	}
 }
 
+// Defines values for UseExistingAppRequestAccountType.
+const (
+	UseExistingAppRequestAccountTypeOrganization UseExistingAppRequestAccountType = "organization"
+	UseExistingAppRequestAccountTypeUser         UseExistingAppRequestAccountType = "user"
+)
+
+// Valid indicates whether the value is a known member of the UseExistingAppRequestAccountType enum.
+func (e UseExistingAppRequestAccountType) Valid() bool {
+	switch e {
+	case UseExistingAppRequestAccountTypeOrganization:
+		return true
+	case UseExistingAppRequestAccountTypeUser:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for VariableStatus.
 const (
 	VariableStatusMissing    VariableStatus = "missing"
@@ -5589,6 +5790,24 @@ type AppManifestForm struct {
 	Manifest map[string]interface{} `json:"manifest"`
 	PostUrl  string                 `json:"post_url"`
 	State    string                 `json:"state"`
+}
+
+// AppNameCheck defines model for AppNameCheck.
+type AppNameCheck struct {
+	AppName string `json:"app_name"`
+
+	// Checked False when GitHub did not answer; the name is used as written.
+	Checked bool   `json:"checked"`
+	Slug    string `json:"slug"`
+
+	// Suggestion The next free name when the name is taken.
+	Suggestion *string `json:"suggestion,omitempty"`
+	Taken      bool    `json:"taken"`
+}
+
+// AppNameCheckRequest defines model for AppNameCheckRequest.
+type AppNameCheckRequest struct {
+	AppName string `json:"app_name"`
 }
 
 // AppWebhook The webhook of the GitHub App as the console shows it (github-integration R5.51).
@@ -9696,13 +9915,16 @@ type Repository struct {
 	DefaultBranch *string `json:"default_branch,omitempty"`
 
 	// EphemeralCapacity False when the repository's jobs go to ephemeral runners only and the pool has no machine that can make an ephemeral runner, so its jobs would wait (github-integration R5.60). Absent while the pool is off for the repository.
-	EphemeralCapacity *bool            `json:"ephemeral_capacity,omitempty"`
-	FullName          string           `json:"full_name"`
-	Id                int64            `json:"id"`
-	InstallationId    int64            `json:"installation_id"`
-	Name              string           `json:"name"`
-	Owner             string           `json:"owner"`
-	Policy            RepositoryPolicy `json:"policy"`
+	EphemeralCapacity *bool  `json:"ephemeral_capacity,omitempty"`
+	FullName          string `json:"full_name"`
+	Id                int64  `json:"id"`
+	InstallationId    int64  `json:"installation_id"`
+	Name              string `json:"name"`
+
+	// NeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
+	NeedsStatus *RepositoryNeedsStatus `json:"needs_status,omitempty"`
+	Owner       string                 `json:"owner"`
+	Policy      RepositoryPolicy       `json:"policy"`
 
 	// PoolOffReason Why the pool is off when the controller turned it off (github-integration R5.22). Absent otherwise.
 	PoolOffReason *RepositoryPoolOffReason `json:"pool_off_reason,omitempty"`
@@ -9747,6 +9969,106 @@ type RepositoryImageProfileUpdate struct {
 	// ProfileId A profile id, or empty to remove the choice.
 	ProfileId string `json:"profile_id"`
 }
+
+// RepositoryNeed defines model for RepositoryNeed.
+type RepositoryNeed struct {
+	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes.
+	Action RepositoryNeedAction `json:"action"`
+
+	// AddRunner The runner to add for a need, to prefill the Add runners wizard.
+	AddRunner *RepositoryNeedRunner `json:"add_runner,omitempty"`
+	Arch      *RepositoryNeedArch   `json:"arch,omitempty"`
+
+	// Container A job uses container, services or docker commands, so it needs a container backend.
+	Container bool `json:"container"`
+
+	// Hosted The labels are GitHub-hosted ones, such as ubuntu-latest.
+	Hosted bool `json:"hosted"`
+
+	// Id Stable key of the need within the repository.
+	Id   string              `json:"id"`
+	Jobs []RepositoryNeedJob `json:"jobs"`
+
+	// Labels The labels the jobs ask for, resolved against the repository's variables.
+	Labels []string `json:"labels"`
+
+	// Os Absent when the workflow does not say.
+	Os *RepositoryNeedOs `json:"os,omitempty"`
+
+	// Problem One plain sentence on what keeps the jobs from a runner; absent when ready.
+	Problem *string `json:"problem,omitempty"`
+
+	// ServedBy Names of the runners that can take these jobs now; empty means nobody.
+	ServedBy []string             `json:"served_by"`
+	Size     *RepositoryNeedSize  `json:"size,omitempty"`
+	Status   RepositoryNeedStatus `json:"status"`
+
+	// Unresolved A runs-on expression the scan could not resolve; the need is then only what it could tell.
+	Unresolved *string `json:"unresolved,omitempty"`
+
+	// Variable The CRSP_RUNS_ON_* variable the jobs read, when they read one.
+	Variable *string `json:"variable,omitempty"`
+}
+
+// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes.
+type RepositoryNeedAction string
+
+// RepositoryNeedArch defines model for RepositoryNeed.Arch.
+type RepositoryNeedArch string
+
+// RepositoryNeedOs Absent when the workflow does not say.
+type RepositoryNeedOs string
+
+// RepositoryNeedSize defines model for RepositoryNeed.Size.
+type RepositoryNeedSize string
+
+// RepositoryNeedStatus defines model for RepositoryNeed.Status.
+type RepositoryNeedStatus string
+
+// RepositoryNeedJob defines model for RepositoryNeedJob.
+type RepositoryNeedJob struct {
+	Job string `json:"job"`
+
+	// Line The line of runs-on, 1-based.
+	Line int `json:"line"`
+
+	// Workflow The workflow file path, such as .github/workflows/ci.yml.
+	Workflow string `json:"workflow"`
+}
+
+// RepositoryNeedRunner The runner to add for a need, to prefill the Add runners wizard.
+type RepositoryNeedRunner struct {
+	Count  int                       `json:"count"`
+	Kind   *RepositoryNeedRunnerKind `json:"kind,omitempty"`
+	Labels []string                  `json:"labels"`
+
+	// MachineId A machine the runner fits on; absent when no machine can take it.
+	MachineId   *string                `json:"machine_id,omitempty"`
+	MachineName *string                `json:"machine_name,omitempty"`
+	Os          RepositoryNeedRunnerOs `json:"os"`
+}
+
+// RepositoryNeedRunnerKind defines model for RepositoryNeedRunner.Kind.
+type RepositoryNeedRunnerKind string
+
+// RepositoryNeedRunnerOs defines model for RepositoryNeedRunner.Os.
+type RepositoryNeedRunnerOs string
+
+// RepositoryNeeds defines model for RepositoryNeeds.
+type RepositoryNeeds struct {
+	// Error Why the last scan could not read the workflow files, in plain words with the fix; absent when it could.
+	Error        *string          `json:"error,omitempty"`
+	FullName     string           `json:"full_name"`
+	Items        []RepositoryNeed `json:"items"`
+	RepositoryId int64            `json:"repository_id"`
+	ScannedAt    *time.Time       `json:"scanned_at,omitempty"`
+
+	// Status github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
+	Status RepositoryNeedsStatus `json:"status"`
+}
+
+// RepositoryNeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
+type RepositoryNeedsStatus string
 
 // RepositoryPage defines model for RepositoryPage.
 type RepositoryPage struct {
@@ -10532,6 +10854,9 @@ type SetupState struct {
 	HasApp   bool       `json:"has_app"`
 	HasOwner bool       `json:"has_owner"`
 
+	// LocalSetup True when this request may open the first-run wizard without a setup link (POST /api/v1/setup/local): no GitHub App, no owner, and a direct request from the controller's own PC (CRSP496).
+	LocalSetup *bool `json:"local_setup,omitempty"`
+
 	// SetupLinkRedeemed True when this browser holds a valid setup cookie.
 	SetupLinkRedeemed bool `json:"setup_link_redeemed"`
 	Steps             *struct {
@@ -10790,6 +11115,18 @@ type TestInsightList struct {
 
 // Theme defines model for Theme.
 type Theme string
+
+// ThisPc The controller's own PC in the pool (CRSP496).
+type ThisPc struct {
+	// Adding Add this PC was pressed; the built-in agent joins within a minute.
+	Adding    bool    `json:"adding"`
+	CanAdd    bool    `json:"can_add"`
+	InPool    bool    `json:"in_pool"`
+	MachineId *string `json:"machine_id,omitempty"`
+
+	// Reason Why Add this PC is not offered.
+	Reason *string `json:"reason,omitempty"`
+}
 
 // Ticket defines model for Ticket.
 type Ticket struct {
@@ -11306,6 +11643,34 @@ type UptimeWindow struct {
 
 // UptimeWindowWindow defines model for UptimeWindow.Window.
 type UptimeWindowWindow string
+
+// UseExistingAppRequest defines model for UseExistingAppRequest.
+type UseExistingAppRequest struct {
+	AccountType UseExistingAppRequestAccountType `json:"account_type"`
+	AppId       int64                            `json:"app_id"`
+	Client      struct {
+		// Secret The App's client secret. Stored in the OS secret store only.
+		Secret *string `json:"secret,omitempty"`
+	} `json:"client"`
+
+	// ConsoleUrls Console addresses; GitHub must know `/auth/github/callback` of each.
+	ConsoleUrls []string `json:"console_urls"`
+
+	// Organization The organization login when account_type is organization.
+	Organization *string `json:"organization,omitempty"`
+
+	// Pem The App's private key in PEM form. Stored in the OS secret store only.
+	Pem *string `json:"pem,omitempty"`
+
+	// Webhook Left out for an App without a webhook.
+	Webhook *struct {
+		// Secret The App's webhook secret. Stored in the OS secret store only.
+		Secret *string `json:"secret,omitempty"`
+	} `json:"webhook,omitempty"`
+}
+
+// UseExistingAppRequestAccountType defines model for UseExistingAppRequest.AccountType.
+type UseExistingAppRequestAccountType string
 
 // User defines model for User.
 type User struct {
@@ -12080,6 +12445,12 @@ type RestartServiceParams struct {
 	Confirmed *Confirmed `form:"confirmed,omitempty" json:"confirmed,omitempty"`
 }
 
+// RestoreLocalSetupBackupParams defines parameters for RestoreLocalSetupBackup.
+type RestoreLocalSetupBackupParams struct {
+	// Confirm The yes to a question card that named what goes (UX-62).
+	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
+}
+
 // GetTimelineParams defines parameters for GetTimeline.
 type GetTimelineParams struct {
 	// MachineId Only the slots and jobs of this machine.
@@ -12329,6 +12700,12 @@ type CheckSignInAddressJSONRequestBody = ListenAddressChoice
 
 // StartAppManifestJSONRequestBody defines body for StartAppManifest for application/json ContentType.
 type StartAppManifestJSONRequestBody = StartAppManifestRequest
+
+// UseExistingAppJSONRequestBody defines body for UseExistingApp for application/json ContentType.
+type UseExistingAppJSONRequestBody = UseExistingAppRequest
+
+// CheckAppNameJSONRequestBody defines body for CheckAppName for application/json ContentType.
+type CheckAppNameJSONRequestBody = AppNameCheckRequest
 
 // RedeemSetupLinkJSONRequestBody defines body for RedeemSetupLink for application/json ContentType.
 type RedeemSetupLinkJSONRequestBody = RedeemSetupLinkRequest
@@ -12914,6 +13291,12 @@ type ServerInterface interface {
 	// SetRepositoryImageProfile Pick the image profile of a repository's pool
 	// (PUT /api/v1/repositories/{repositoryId}/image-profile)
 	SetRepositoryImageProfile(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// GetRepositoryNeeds What a repository's workflows need, and who in the pool serves each need
+	// (GET /api/v1/repositories/{repositoryId}/needs)
+	GetRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// ScanRepositoryNeeds Scan the repository's workflow files again
+	// (POST /api/v1/repositories/{repositoryId}/needs/scan)
+	ScanRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
 	// UpdateRepositoryPolicy Change a repository's policy
 	// (PATCH /api/v1/repositories/{repositoryId}/policy)
 	UpdateRepositoryPolicy(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
@@ -13082,12 +13465,33 @@ type ServerInterface interface {
 	// StartAppManifest Start GitHub's App manifest flow
 	// (POST /api/v1/setup/github-app)
 	StartAppManifest(w http.ResponseWriter, r *http.Request)
+	// UseExistingApp Use a GitHub App made earlier
+	// (POST /api/v1/setup/github-app/existing)
+	UseExistingApp(w http.ResponseWriter, r *http.Request)
+	// CheckAppName Check whether a GitHub App name is free
+	// (POST /api/v1/setup/github-app/name-check)
+	CheckAppName(w http.ResponseWriter, r *http.Request)
+	// OpenLocalSetup Open the first-run wizard on the controller's own PC without a setup link
+	// (POST /api/v1/setup/local)
+	OpenLocalSetup(w http.ResponseWriter, r *http.Request)
+	// ListLocalSetupBackups The good backups this controller can restore from during first run
+	// (GET /api/v1/setup/local/backups)
+	ListLocalSetupBackups(w http.ResponseWriter, r *http.Request)
+	// RestoreLocalSetupBackup Restore a backup during first run
+	// (POST /api/v1/setup/local/backups/{backupId}/restore)
+	RestoreLocalSetupBackup(w http.ResponseWriter, r *http.Request, backupId BackupId, params RestoreLocalSetupBackupParams)
 	// RedeemSetupLink Trade a one-time setup code for a setup cookie
 	// (POST /api/v1/setup/redeem)
 	RedeemSetupLink(w http.ResponseWriter, r *http.Request)
 	// ListSizeLabels The size labels the pool understands, with a copy-paste example and the room of each machine
 	// (GET /api/v1/size-labels)
 	ListSizeLabels(w http.ResponseWriter, r *http.Request)
+	// GetThisPc Whether the controller's own PC is in the pool
+	// (GET /api/v1/this-pc)
+	GetThisPc(w http.ResponseWriter, r *http.Request)
+	// AddThisPc Put the controller's own PC in the pool
+	// (POST /api/v1/this-pc)
+	AddThisPc(w http.ResponseWriter, r *http.Request)
 	// GetTimeline Jobs on machine runner slots over time, past, running and forecast
 	// (GET /api/v1/timeline)
 	GetTimeline(w http.ResponseWriter, r *http.Request, params GetTimelineParams)
@@ -18856,6 +19260,58 @@ func (siw *ServerInterfaceWrapper) SetRepositoryImageProfile(w http.ResponseWrit
 	handler.ServeHTTP(w, r)
 }
 
+// GetRepositoryNeeds operation middleware
+func (siw *ServerInterfaceWrapper) GetRepositoryNeeds(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRepositoryNeeds(w, r, repositoryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ScanRepositoryNeeds operation middleware
+func (siw *ServerInterfaceWrapper) ScanRepositoryNeeds(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ScanRepositoryNeeds(w, r, repositoryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // UpdateRepositoryPolicy operation middleware
 func (siw *ServerInterfaceWrapper) UpdateRepositoryPolicy(w http.ResponseWriter, r *http.Request) {
 
@@ -20359,6 +20815,104 @@ func (siw *ServerInterfaceWrapper) StartAppManifest(w http.ResponseWriter, r *ht
 	handler.ServeHTTP(w, r)
 }
 
+// UseExistingApp operation middleware
+func (siw *ServerInterfaceWrapper) UseExistingApp(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UseExistingApp(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CheckAppName operation middleware
+func (siw *ServerInterfaceWrapper) CheckAppName(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CheckAppName(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// OpenLocalSetup operation middleware
+func (siw *ServerInterfaceWrapper) OpenLocalSetup(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.OpenLocalSetup(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListLocalSetupBackups operation middleware
+func (siw *ServerInterfaceWrapper) ListLocalSetupBackups(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListLocalSetupBackups(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RestoreLocalSetupBackup operation middleware
+func (siw *ServerInterfaceWrapper) RestoreLocalSetupBackup(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "backupId" -------------
+	var backupId BackupId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "backupId", r.PathValue("backupId"), &backupId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "backupId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RestoreLocalSetupBackupParams
+
+	// ------------- Optional query parameter "confirm" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "confirm", r.URL.Query(), &params.Confirm, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "confirm"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "confirm", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RestoreLocalSetupBackup(w, r, backupId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // RedeemSetupLink operation middleware
 func (siw *ServerInterfaceWrapper) RedeemSetupLink(w http.ResponseWriter, r *http.Request) {
 
@@ -20378,6 +20932,34 @@ func (siw *ServerInterfaceWrapper) ListSizeLabels(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListSizeLabels(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetThisPc operation middleware
+func (siw *ServerInterfaceWrapper) GetThisPc(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetThisPc(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddThisPc operation middleware
+func (siw *ServerInterfaceWrapper) AddThisPc(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddThisPc(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -21158,7 +21740,12 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/healthz", wrapper.GetHealth)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/setup", wrapper.GetSetupState)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/redeem", wrapper.RedeemSetupLink)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/local", wrapper.OpenLocalSetup)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/setup/local/backups", wrapper.ListLocalSetupBackups)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/local/backups/{backupId}/restore", wrapper.RestoreLocalSetupBackup)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/github-app", wrapper.StartAppManifest)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/github-app/name-check", wrapper.CheckAppName)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/setup/github-app/existing", wrapper.UseExistingApp)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/auth/github/app-created", wrapper.CompleteAppManifest)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/auth/github/login", wrapper.StartSignIn)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/auth/github/callback", wrapper.CompleteSignIn)
@@ -21207,11 +21794,15 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/image-profile", wrapper.SetRepositoryImageProfile)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/webhook-mode", wrapper.SetRepositoryWebhookMode)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/runs-on", wrapper.GetRepositoryRunsOn)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs", wrapper.GetRepositoryNeeds)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs/scan", wrapper.ScanRepositoryNeeds)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs-on-pr", wrapper.PreviewRunsOnPullRequests)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runs-on-pr", wrapper.OpenRunsOnPullRequests)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/queue", wrapper.GetQueueSettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/queue", wrapper.UpdateQueueSettings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines", wrapper.ListMachines)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/this-pc", wrapper.GetThisPc)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/this-pc", wrapper.AddThisPc)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/machines/{machineId}", wrapper.RemoveMachine)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/machines/{machineId}", wrapper.GetMachine)
 	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/machines/{machineId}", wrapper.UpdateMachine)
@@ -28889,6 +29480,84 @@ func (response SetRepositoryImageProfiledefaultJSONResponse) VisitSetRepositoryI
 	return err
 }
 
+type GetRepositoryNeedsRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+}
+
+type GetRepositoryNeedsResponseObject interface {
+	VisitGetRepositoryNeedsResponse(w http.ResponseWriter) error
+}
+
+type GetRepositoryNeeds200JSONResponse RepositoryNeeds
+
+func (response GetRepositoryNeeds200JSONResponse) VisitGetRepositoryNeedsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRepositoryNeedsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetRepositoryNeedsdefaultJSONResponse) VisitGetRepositoryNeedsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ScanRepositoryNeedsRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+}
+
+type ScanRepositoryNeedsResponseObject interface {
+	VisitScanRepositoryNeedsResponse(w http.ResponseWriter) error
+}
+
+type ScanRepositoryNeeds200JSONResponse RepositoryNeeds
+
+func (response ScanRepositoryNeeds200JSONResponse) VisitScanRepositoryNeedsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ScanRepositoryNeedsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ScanRepositoryNeedsdefaultJSONResponse) VisitScanRepositoryNeedsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateRepositoryPolicyRequestObject struct {
 	RepositoryId RepositoryId `json:"repositoryId"`
 	Body         *UpdateRepositoryPolicyJSONRequestBody
@@ -31077,6 +31746,210 @@ func (response StartAppManifestdefaultJSONResponse) VisitStartAppManifestRespons
 	return err
 }
 
+type UseExistingAppRequestObject struct {
+	Body *UseExistingAppJSONRequestBody
+}
+
+type UseExistingAppResponseObject interface {
+	VisitUseExistingAppResponse(w http.ResponseWriter) error
+}
+
+type UseExistingApp200JSONResponse GitHubApp
+
+func (response UseExistingApp200JSONResponse) VisitUseExistingAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UseExistingAppdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response UseExistingAppdefaultJSONResponse) VisitUseExistingAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckAppNameRequestObject struct {
+	Body *CheckAppNameJSONRequestBody
+}
+
+type CheckAppNameResponseObject interface {
+	VisitCheckAppNameResponse(w http.ResponseWriter) error
+}
+
+type CheckAppName200JSONResponse AppNameCheck
+
+func (response CheckAppName200JSONResponse) VisitCheckAppNameResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckAppNamedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response CheckAppNamedefaultJSONResponse) VisitCheckAppNameResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenLocalSetupRequestObject struct {
+}
+
+type OpenLocalSetupResponseObject interface {
+	VisitOpenLocalSetupResponse(w http.ResponseWriter) error
+}
+
+type OpenLocalSetup200ResponseHeaders struct {
+	SetCookie *string
+}
+
+type OpenLocalSetup200JSONResponse struct {
+	Body    SetupState
+	Headers OpenLocalSetup200ResponseHeaders
+}
+
+func (response OpenLocalSetup200JSONResponse) VisitOpenLocalSetupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.SetCookie != nil {
+		w.Header().Set("Set-Cookie", fmt.Sprint(*response.Headers.SetCookie))
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenLocalSetupdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response OpenLocalSetupdefaultJSONResponse) VisitOpenLocalSetupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListLocalSetupBackupsRequestObject struct {
+}
+
+type ListLocalSetupBackupsResponseObject interface {
+	VisitListLocalSetupBackupsResponse(w http.ResponseWriter) error
+}
+
+type ListLocalSetupBackups200JSONResponse BackupList
+
+func (response ListLocalSetupBackups200JSONResponse) VisitListLocalSetupBackupsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListLocalSetupBackupsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListLocalSetupBackupsdefaultJSONResponse) VisitListLocalSetupBackupsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RestoreLocalSetupBackupRequestObject struct {
+	BackupId BackupId `json:"backupId"`
+	Params   RestoreLocalSetupBackupParams
+}
+
+type RestoreLocalSetupBackupResponseObject interface {
+	VisitRestoreLocalSetupBackupResponse(w http.ResponseWriter) error
+}
+
+type RestoreLocalSetupBackup202JSONResponse Backup
+
+func (response RestoreLocalSetupBackup202JSONResponse) VisitRestoreLocalSetupBackupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RestoreLocalSetupBackupdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response RestoreLocalSetupBackupdefaultJSONResponse) VisitRestoreLocalSetupBackupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type RedeemSetupLinkRequestObject struct {
 	Body *RedeemSetupLinkJSONRequestBody
 }
@@ -31153,6 +32026,82 @@ type ListSizeLabelsdefaultJSONResponse struct {
 }
 
 func (response ListSizeLabelsdefaultJSONResponse) VisitListSizeLabelsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetThisPcRequestObject struct {
+}
+
+type GetThisPcResponseObject interface {
+	VisitGetThisPcResponse(w http.ResponseWriter) error
+}
+
+type GetThisPc200JSONResponse ThisPc
+
+func (response GetThisPc200JSONResponse) VisitGetThisPcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetThisPcdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetThisPcdefaultJSONResponse) VisitGetThisPcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddThisPcRequestObject struct {
+}
+
+type AddThisPcResponseObject interface {
+	VisitAddThisPcResponse(w http.ResponseWriter) error
+}
+
+type AddThisPc202JSONResponse ThisPc
+
+func (response AddThisPc202JSONResponse) VisitAddThisPcResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddThisPcdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response AddThisPcdefaultJSONResponse) VisitAddThisPcResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -32623,6 +33572,12 @@ type StrictServerInterface interface {
 	// SetRepositoryImageProfile Pick the image profile of a repository's pool
 	// (PUT /api/v1/repositories/{repositoryId}/image-profile)
 	SetRepositoryImageProfile(ctx context.Context, request SetRepositoryImageProfileRequestObject) (SetRepositoryImageProfileResponseObject, error)
+	// GetRepositoryNeeds What a repository's workflows need, and who in the pool serves each need
+	// (GET /api/v1/repositories/{repositoryId}/needs)
+	GetRepositoryNeeds(ctx context.Context, request GetRepositoryNeedsRequestObject) (GetRepositoryNeedsResponseObject, error)
+	// ScanRepositoryNeeds Scan the repository's workflow files again
+	// (POST /api/v1/repositories/{repositoryId}/needs/scan)
+	ScanRepositoryNeeds(ctx context.Context, request ScanRepositoryNeedsRequestObject) (ScanRepositoryNeedsResponseObject, error)
 	// UpdateRepositoryPolicy Change a repository's policy
 	// (PATCH /api/v1/repositories/{repositoryId}/policy)
 	UpdateRepositoryPolicy(ctx context.Context, request UpdateRepositoryPolicyRequestObject) (UpdateRepositoryPolicyResponseObject, error)
@@ -32791,12 +33746,33 @@ type StrictServerInterface interface {
 	// StartAppManifest Start GitHub's App manifest flow
 	// (POST /api/v1/setup/github-app)
 	StartAppManifest(ctx context.Context, request StartAppManifestRequestObject) (StartAppManifestResponseObject, error)
+	// UseExistingApp Use a GitHub App made earlier
+	// (POST /api/v1/setup/github-app/existing)
+	UseExistingApp(ctx context.Context, request UseExistingAppRequestObject) (UseExistingAppResponseObject, error)
+	// CheckAppName Check whether a GitHub App name is free
+	// (POST /api/v1/setup/github-app/name-check)
+	CheckAppName(ctx context.Context, request CheckAppNameRequestObject) (CheckAppNameResponseObject, error)
+	// OpenLocalSetup Open the first-run wizard on the controller's own PC without a setup link
+	// (POST /api/v1/setup/local)
+	OpenLocalSetup(ctx context.Context, request OpenLocalSetupRequestObject) (OpenLocalSetupResponseObject, error)
+	// ListLocalSetupBackups The good backups this controller can restore from during first run
+	// (GET /api/v1/setup/local/backups)
+	ListLocalSetupBackups(ctx context.Context, request ListLocalSetupBackupsRequestObject) (ListLocalSetupBackupsResponseObject, error)
+	// RestoreLocalSetupBackup Restore a backup during first run
+	// (POST /api/v1/setup/local/backups/{backupId}/restore)
+	RestoreLocalSetupBackup(ctx context.Context, request RestoreLocalSetupBackupRequestObject) (RestoreLocalSetupBackupResponseObject, error)
 	// RedeemSetupLink Trade a one-time setup code for a setup cookie
 	// (POST /api/v1/setup/redeem)
 	RedeemSetupLink(ctx context.Context, request RedeemSetupLinkRequestObject) (RedeemSetupLinkResponseObject, error)
 	// ListSizeLabels The size labels the pool understands, with a copy-paste example and the room of each machine
 	// (GET /api/v1/size-labels)
 	ListSizeLabels(ctx context.Context, request ListSizeLabelsRequestObject) (ListSizeLabelsResponseObject, error)
+	// GetThisPc Whether the controller's own PC is in the pool
+	// (GET /api/v1/this-pc)
+	GetThisPc(ctx context.Context, request GetThisPcRequestObject) (GetThisPcResponseObject, error)
+	// AddThisPc Put the controller's own PC in the pool
+	// (POST /api/v1/this-pc)
+	AddThisPc(ctx context.Context, request AddThisPcRequestObject) (AddThisPcResponseObject, error)
 	// GetTimeline Jobs on machine runner slots over time, past, running and forecast
 	// (GET /api/v1/timeline)
 	GetTimeline(ctx context.Context, request GetTimelineRequestObject) (GetTimelineResponseObject, error)
@@ -37968,6 +38944,58 @@ func (sh *strictHandler) SetRepositoryImageProfile(w http.ResponseWriter, r *htt
 	}
 }
 
+// GetRepositoryNeeds operation middleware
+func (sh *strictHandler) GetRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+	var request GetRepositoryNeedsRequestObject
+
+	request.RepositoryId = repositoryId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRepositoryNeeds(ctx, request.(GetRepositoryNeedsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRepositoryNeeds")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRepositoryNeedsResponseObject); ok {
+		if err := validResponse.VisitGetRepositoryNeedsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ScanRepositoryNeeds operation middleware
+func (sh *strictHandler) ScanRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+	var request ScanRepositoryNeedsRequestObject
+
+	request.RepositoryId = repositoryId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ScanRepositoryNeeds(ctx, request.(ScanRepositoryNeedsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ScanRepositoryNeeds")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ScanRepositoryNeedsResponseObject); ok {
+		if err := validResponse.VisitScanRepositoryNeedsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // UpdateRepositoryPolicy operation middleware
 func (sh *strictHandler) UpdateRepositoryPolicy(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
 	var request UpdateRepositoryPolicyRequestObject
@@ -39518,6 +40546,143 @@ func (sh *strictHandler) StartAppManifest(w http.ResponseWriter, r *http.Request
 	}
 }
 
+// UseExistingApp operation middleware
+func (sh *strictHandler) UseExistingApp(w http.ResponseWriter, r *http.Request) {
+	var request UseExistingAppRequestObject
+
+	var body UseExistingAppJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.UseExistingApp(ctx, request.(UseExistingAppRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UseExistingApp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UseExistingAppResponseObject); ok {
+		if err := validResponse.VisitUseExistingAppResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CheckAppName operation middleware
+func (sh *strictHandler) CheckAppName(w http.ResponseWriter, r *http.Request) {
+	var request CheckAppNameRequestObject
+
+	var body CheckAppNameJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CheckAppName(ctx, request.(CheckAppNameRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CheckAppName")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CheckAppNameResponseObject); ok {
+		if err := validResponse.VisitCheckAppNameResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// OpenLocalSetup operation middleware
+func (sh *strictHandler) OpenLocalSetup(w http.ResponseWriter, r *http.Request) {
+	var request OpenLocalSetupRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.OpenLocalSetup(ctx, request.(OpenLocalSetupRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "OpenLocalSetup")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(OpenLocalSetupResponseObject); ok {
+		if err := validResponse.VisitOpenLocalSetupResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListLocalSetupBackups operation middleware
+func (sh *strictHandler) ListLocalSetupBackups(w http.ResponseWriter, r *http.Request) {
+	var request ListLocalSetupBackupsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListLocalSetupBackups(ctx, request.(ListLocalSetupBackupsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListLocalSetupBackups")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListLocalSetupBackupsResponseObject); ok {
+		if err := validResponse.VisitListLocalSetupBackupsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RestoreLocalSetupBackup operation middleware
+func (sh *strictHandler) RestoreLocalSetupBackup(w http.ResponseWriter, r *http.Request, backupId BackupId, params RestoreLocalSetupBackupParams) {
+	var request RestoreLocalSetupBackupRequestObject
+
+	request.BackupId = backupId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RestoreLocalSetupBackup(ctx, request.(RestoreLocalSetupBackupRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RestoreLocalSetupBackup")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RestoreLocalSetupBackupResponseObject); ok {
+		if err := validResponse.VisitRestoreLocalSetupBackupResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // RedeemSetupLink operation middleware
 func (sh *strictHandler) RedeemSetupLink(w http.ResponseWriter, r *http.Request) {
 	var request RedeemSetupLinkRequestObject
@@ -39566,6 +40731,54 @@ func (sh *strictHandler) ListSizeLabels(w http.ResponseWriter, r *http.Request) 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListSizeLabelsResponseObject); ok {
 		if err := validResponse.VisitListSizeLabelsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetThisPc operation middleware
+func (sh *strictHandler) GetThisPc(w http.ResponseWriter, r *http.Request) {
+	var request GetThisPcRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetThisPc(ctx, request.(GetThisPcRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetThisPc")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetThisPcResponseObject); ok {
+		if err := validResponse.VisitGetThisPcResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AddThisPc operation middleware
+func (sh *strictHandler) AddThisPc(w http.ResponseWriter, r *http.Request) {
+	var request AddThisPcRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.AddThisPc(ctx, request.(AddThisPcRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddThisPc")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AddThisPcResponseObject); ok {
+		if err := validResponse.VisitAddThisPcResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -1,0 +1,40 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm run lint
+  test:
+    runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX || '"ubuntu-latest"') }}
+    services:
+      postgres:
+        image: postgres:17
+    steps:
+      - uses: actions/checkout@v4
+      - run: go test ./...
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+        include:
+          - os: [self-hosted, macOS, ARM64]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: make
+  e2e:
+    runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX_LARGE || vars.CRSP_RUNS_ON_LINUX || '"ubuntu-latest"') }}
+    steps:
+      - run: docker compose up -d
+  package:
+    runs-on: [self-hosted, windows, x64, gpu]
+    steps:
+      - run: ./package.ps1
+  deploy:
+    runs-on: ${{ vars.DEPLOY_RUNNER }}
+    container: node:24
+    steps:
+      - run: ./deploy.sh
+  call:
+    uses: ./.github/workflows/reusable.yml

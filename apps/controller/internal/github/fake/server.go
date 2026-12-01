@@ -142,7 +142,15 @@ type Server struct {
 	// HookPatches counts the PATCH /app/hook/config calls.
 	HookPatches int
 	// AppEvents, when not nil, replaces the events GET /app reports.
-	AppEvents      []string
+	AppEvents []string
+	// AppOwner, when its login is set, replaces the owner GET /app reports.
+	AppOwner struct{ Login, Type string }
+	// TakenSlugs are the App slugs GET /apps/{slug} knows (CRSP496); any
+	// other slug answers 404.
+	TakenSlugs map[string]bool
+	// CallbackURLs, when not nil, are the redirect URIs the authorize page
+	// accepts for the App: one listed answers 302, any other 404 (OPS16).
+	CallbackURLs   map[string]bool
 	OAuthCodes     map[string]int64
 	OAuthVerifiers map[string]string // code -> expected PKCE challenge
 	// DeviceCodes: device code -> approving user id (0 pending, -1 denied).

@@ -18,6 +18,7 @@ import {
   Pane,
   Stack,
   Status,
+  Text,
   TextAreaField,
   TextField,
   TextLink,
@@ -59,10 +60,13 @@ import {
   type HostedState,
 } from './fallback';
 import { InstallAppButton } from './InstallApp';
+import { idsOf } from './planSummary';
+import { useGitHubRefresh } from './useGitHubRefresh';
 import { CiChecksPane, GuardrailsPane, JobSlotsPane } from '../insights/RepositoryPanes';
 import { MissingPermissionsGuide } from '../GrantGuide';
 import { OrgPools } from './OrgPools';
 import { PoolGroup, PoolHealth, groupsOf } from './PoolGroups';
+import { NeedsPane, needsWord, useHashScroll } from './needs';
 
 // Job sizes is below the fold: it loads with the page, so the first JavaScript stays within its budget (R6.12).
 const JobSizesPane = later(() => import('./JobSizes').then((m) => m.JobSizesPane), {
@@ -173,7 +177,21 @@ export function RepositoriesList() {
   const navigate = useNavigate();
   const now = useNow();
   const v = useVersion('plans');
-  const { result, reload } = useLoad(() => allRepositories(client), [], [v]);
+  const { result: loaded, reload } = useLoad(() => allRepositories(client), [], [v]);
+  // CRSP497 C: the list reads itself again when the person comes back from GitHub; the newest read wins.
+  const [fresh, setFresh] = useState<
+    { data: Awaited<ReturnType<typeof allRepositories>>; loadedAt: number } | undefined
+  >(undefined);
+  useEffect(() => setFresh(undefined), [loaded]);
+  const result: typeof loaded = fresh ? { state: 'ready', ...fresh } : loaded;
+  const github = useGitHubRefresh(
+    async () => {
+      const data = await allRepositories(client);
+      setFresh({ data, loadedAt: Date.now() });
+      return idsOf(data.items);
+    },
+    { current: result.state === 'ready' ? idsOf(result.data.items) : undefined },
+  );
   const { enabled } = usePublicRepositories();
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const admin = session.can('admin');
@@ -235,6 +253,15 @@ export function RepositoriesList() {
             : 'GitHub saved the App installation. The list below is read again. Tick the repositories you want and press Turn on.'}
         </Message>
       ) : null}
+      {github.checking ? (
+        <Text tone="muted">Checking GitHub for your repositories...</Text>
+      ) : null}
+      {github.gaveUp ? (
+        <Message tone="note" action={<Button onPress={github.check}>Try again</Button>}>
+          No new repository showed up in 5 minutes. If you added one on GitHub, press Try
+          again.
+        </Message>
+      ) : null}
       <Load result={result} what="repositories" reload={reload}>
         {(data) => {
           // Only repositories of an active type are listed (LOOK D16); the rest are counted in a note.
@@ -250,7 +277,9 @@ export function RepositoriesList() {
               <Pane title="Repositories">
                 <Empty
                   title="No repositories yet. Install the App on a repository to start."
-                  action={<InstallAppButton label="Add a repository" onReturn={reload} />}
+                  action={
+                    <InstallAppButton label="Add a repository" onOpen={github.watch} />
+                  }
                 />
               </Pane>
             );
@@ -310,6 +339,10 @@ export function RepositoriesList() {
                 action={(n) => (n === 0 ? 'Turn off' : `Turn off ${n}`)}
                 blocked={blocked}
                 why={why}
+                aside={(r) => ({
+                  word: needsWord(r.needs_status).word,
+                  needsYou: r.needs_status !== 'ready',
+                })}
                 onAct={(rows) => go('off', rows)}
               />
               <PoolGroup
@@ -333,7 +366,7 @@ export function RepositoriesList() {
               <ActionBar
                 status={`${mainPicked.length} selected`}
                 secondary={
-                  <InstallAppButton label="Add a repository" onReturn={reload} />
+                  <InstallAppButton label="Add a repository" onOpen={github.watch} />
                 }
                 primary={
                   <Button
@@ -550,6 +583,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
   });
   const publicOff = publicWhileOff(r, enabled);
   const vs = variableStatus(r);
+  useHashScroll(true);
   return (
     <>
       <PageHeader
@@ -652,6 +686,14 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
             },
             ...(poolOffWhy(r) ? [{ name: 'Why it is off', value: poolOffWhy(r) }] : []),
             { name: 'Variables', value: <Status kind={vs.kind} word={vs.word} /> },
+            ...(r.pool_on
+              ? [
+                  {
+                    name: 'Jobs can run',
+                    value: <Status {...needsWord(r.needs_status)} />,
+                  },
+                ]
+              : []),
             { name: 'Jobs go to', value: <WhereJobsGo r={r} /> },
             { name: 'Runner type', value: runnerKindText(r.policy) },
             { name: 'Why', value: routingWhy(r) },
@@ -679,6 +721,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
           ]}
         />
       </Pane>
+      <NeedsPane repositoryId={r.id} fullName={r.full_name} onScanned={onChanged} />
       {r.pool_on ? <PollingNotice r={r} onChanged={onChanged} /> : null}
       <form
         onSubmit={(e) => {
@@ -757,7 +800,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
               ) : null}
             </Stack>
           </Pane>
-          <Pane title="Hosted fallback">
+          <Pane title="Hosted fallback" id="hosted-fallback">
             <HostedFields r={r} value={hosted} onChange={setHosted} />
           </Pane>
           <Pane title="Extra packages">

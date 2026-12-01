@@ -72,7 +72,7 @@ export function RunsOnPrPane({ repositoryId }: { repositoryId?: number }) {
   const action = all ? 'Switch all to crsp runners' : 'Switch to crsp runners';
 
   return (
-    <Pane title="Switch to crsp runners">
+    <Pane title="Switch to crsp runners" {...(all ? {} : { id: 'runs-on-pr' })}>
       <Stack>
         <Text>
           {all

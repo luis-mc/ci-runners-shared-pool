@@ -1,0 +1,14 @@
+on: workflow_dispatch
+jobs:
+  sign:
+    runs-on:
+      group: signing
+      labels: [self-hosted, linux, x64]
+    steps:
+      - run: ./sign.sh
+  dyn:
+    strategy:
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    runs-on: ${{ matrix.target }}
+    steps:
+      - run: echo

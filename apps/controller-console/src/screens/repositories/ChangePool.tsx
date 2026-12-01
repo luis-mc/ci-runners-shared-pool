@@ -24,73 +24,59 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TIMING } from '../../timing';
 import { ApiError, errorText, unwrap, useClient } from '../../api/api';
 import { useMounted } from '../../api/mounted';
-import { planNotes, useLiveLog, type Phase, type StepGrouping } from '../liveLog';
+import { planNotes, useLiveLog } from '../liveLog';
 import { allRepositories, needsYes, type Plan, type Repository } from './plans';
+import { NeedsResult } from './needs';
+import {
+  REVIEW_GUIDE,
+  SAVE_GUIDE,
+  planSummary,
+  repositoriesWord,
+  repositoryCounter,
+  repositoryGrouping,
+  repositoryPhases,
+  repositoryState,
+  stepsByRepository,
+  stepsOfRepository,
+  type RepositoryState,
+} from './planSummary';
+import { WhatNow } from './WhatNow';
+
+/** What each step does and what it does not touch (CRSP497 A; content.md Setup guidance words). */
+export const CHANGE_GUIDE: Record<Dir, { review: string; work: string }> = {
+  on: { review: REVIEW_GUIDE, work: SAVE_GUIDE },
+  off: {
+    review: REVIEW_GUIDE,
+    work: 'crsp turns the pool off in each repository, one at a time. Jobs that run now finish first.',
+  },
+  repair: { review: REVIEW_GUIDE, work: SAVE_GUIDE },
+};
 
 export type Dir = 'on' | 'off' | 'repair';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const repos = (n: number) => count(n, 'repository', 'repositories');
 
-/** The steps of one repository: a variable step names the variable, so the repository is read from the step. */
-const stepsOf = (plan: Plan | undefined, r: Pick<Repository, 'id' | 'full_name'>) =>
-  (plan?.steps ?? []).filter((s) => s.repository_id === r.id || s.target === r.full_name);
-
 /** Throw what a failed request left, as an Error. */
 const raise = (e: unknown): never => {
   throw e instanceof Error ? e : new Error(errorText(e));
 };
 
-const finished = (st: { state: string }) => st.state === 'done' || st.state === 'skipped';
+const KIND: Record<RepositoryState, StatusKind> = {
+  waiting: 'waiting',
+  working: 'running',
+  done: 'ok',
+  failed: 'failed',
+};
 
-/** What the repository's card says about the step in hand: the running one, else the one that failed, else the next. */
-export function stepText(
-  plan: Plan | undefined,
-  r: Pick<Repository, 'id' | 'full_name'>,
-) {
-  const st = stepsOf(plan, r);
-  return (
-    st.find((s) => s.state === 'running') ??
-    st.find((s) => s.state === 'failed') ??
-    st.find((s) => !finished(s))
-  )?.text;
-}
-
-/** One repository's state in the work: waiting, working, done or failed. */
+/** One repository's state in the work: waiting, working, done or failed (the shared plan words, CRSP497). */
 export function repoState(
   plan: Plan | undefined,
   r: Pick<Repository, 'id' | 'full_name'>,
 ): { kind: StatusKind; word: string } {
-  const st = stepsOf(plan, r);
-  // A repair that found nothing to change has no step for the repository: when the plan is done
-  // it shows the end state, never "waiting".
-  if (st.length === 0 && plan?.state === 'done') return { kind: 'ok', word: 'done' };
-  if (st.length > 0 && st.every((s) => s.state === 'done' || s.state === 'skipped'))
-    return { kind: 'ok', word: 'done' };
-  if (st.some((s) => s.state === 'failed')) return { kind: 'failed', word: 'failed' };
-  if (st.some((s) => s.state === 'running' || s.state === 'done'))
-    return { kind: 'running', word: 'working' };
-  return { kind: 'waiting', word: 'waiting' };
+  const s = repositoryState(plan, r).state;
+  return { kind: KIND[s], word: s };
 }
-
-/** One phase of the live bar per repository: the bar counts the repositories finished and the part of the one in hand. */
-const repoPhases = (list: Repository[], verb: string): Phase[] =>
-  list.map((r) => ({ name: `${verb} ${r.full_name}` }));
-
-const grouping = (list: Repository[]): StepGrouping => ({
-  phaseOf: (s) =>
-    Math.max(
-      0,
-      list.findIndex((r) => r.id === s.repository_id || r.full_name === s.target),
-    ),
-  pctOf: (plan, at) => {
-    const r = list[at];
-    const st = r ? stepsOf(plan, r) : [];
-    return st.length === 0
-      ? 0
-      : Math.round((100 * st.filter(finished).length) / st.length);
-  },
-});
 
 const WORDS: Record<Dir, { work: string; name: string; button: string }> = {
   on: { work: 'Turning on', name: 'Turn on the pool', button: 'Turn on' },
@@ -105,26 +91,19 @@ function Review({ dir, list, plan }: { dir: Dir; list: Repository[]; plan?: Plan
       : dir === 'off'
         ? 'These will stop using the pool'
         : 'These will be repaired';
+  // CRSP497 A: the plain summary first, the technical steps folded and grouped by repository.
   return (
     <Stack>
+      <Text>{planSummary(plan, list, dir).join(' ')}</Text>
       <Pane title={title} count={list.length}>
-        <Stack>
-          <BulletList items={list.map((r) => r.full_name)} label={title} />
-          {dir === 'off' ? (
-            <Text tone="muted">
-              Their runners are removed and their settings are kept.
-            </Text>
-          ) : null}
-          {dir === 'repair' ? (
-            <Text tone="muted">The missing variable is written again.</Text>
-          ) : null}
-        </Stack>
+        <BulletList items={list.map((r) => r.full_name)} label={title} />
       </Pane>
-      <Disclosure summary={`Technical steps (${plan?.steps.length ?? 0})`}>
-        <BulletList
-          items={(plan?.steps ?? []).map((s) => s.text)}
-          label="Technical steps"
-        />
+      <Disclosure summary="Show the details">
+        <Stack>
+          {stepsByRepository(plan, list).map((g) => (
+            <BulletList key={g.repository} items={g.steps} label={g.repository} />
+          ))}
+        </Stack>
       </Disclosure>
     </Stack>
   );
@@ -143,10 +122,10 @@ function Work({
   return (
     <CardGrid columns={1}>
       {list.map((r) => {
-        const st = stepsOf(plan, r);
-        const done = st.filter(finished).length;
+        const st = stepsOfRepository(plan, r);
+        const done = st.filter((x) => x.state === 'done' || x.state === 'skipped').length;
         const s = repoState(plan, r);
-        const now = stepText(plan, r);
+        const now = repositoryState(plan, r).now;
         return (
           <Card key={r.id} title={r.full_name}>
             <Stack gap="tight">
@@ -183,10 +162,10 @@ export function ChangePoolWizard() {
   const [problem, setProblem] = useState<string | undefined>(undefined);
   const [stopping, setStopping] = useState(false);
   const seen = useRef(new Map<string, string>());
-  const log = useLiveLog(repoPhases(list, word.work));
+  const log = useLiveLog(repositoryPhases(list, word.work));
   const record = (p: Plan, repos: Repository[] = list) => {
-    for (const n of planNotes(p, seen.current, undefined, grouping(repos)))
-      log.say(n, repoPhases(repos, word.work));
+    for (const n of planNotes(p, seen.current, undefined, repositoryGrouping(repos)))
+      log.say(n, repositoryPhases(repos, word.work));
   };
 
   const settle = (p: Plan, afterReload: boolean, repos: Repository[] = list) => {
@@ -346,14 +325,22 @@ export function ChangePoolWizard() {
     }
   };
 
-  const back = () => void navigate('/setup/pool');
+  // A repair that started on a repository's needs pane comes back to it, where the needs are read again (CRSP498).
+  const asked = params.get('return');
+  const returnTo =
+    asked && /^\/setup\/[A-Za-z0-9_./#-]*$/.test(asked) ? asked : undefined;
+  const back = () => void navigate(returnTo ?? '/setup/pool');
   const reposDone = list.filter((r) => repoState(plan, r).word === 'done').length;
   const current = list.find((r) => repoState(plan, r).word === 'working');
+  // The same counter, in repositories, as Turn on the pool of the first run (CRSP497 B).
+  const counter = repositoryCounter(plan, list, word.work);
   // The line before the first event: whole repositories finished, and the part of the one in hand.
   const partial = (() => {
     if (!current) return undefined;
-    const st = stepsOf(plan, current);
-    return st.length === 0 ? 0 : (100 * st.filter(finished).length) / st.length;
+    return repositoryGrouping([current]).pctOf(
+      plan ?? ({ steps: [] } as unknown as Plan),
+      0,
+    );
   })();
 
   let body: ReactNode;
@@ -365,7 +352,14 @@ export function ChangePoolWizard() {
     );
   else if (step === 0)
     body = <Review dir={dir} list={list} {...(plan ? { plan } : {})} />;
-  else if (step === 1) body = <Work list={list} plan={plan} verb={word.work} />;
+  else if (step === 1)
+    body = (
+      <Stack>
+        {/* Before the first live event the wizard's own line says the counter; after it, this line does. */}
+        {log.events.length > 0 ? <Text>{counter.short}</Text> : null}
+        <Work list={list} plan={plan} verb={word.work} />
+      </Stack>
+    );
   else {
     const done =
       dir === 'on'
@@ -401,9 +395,19 @@ export function ChangePoolWizard() {
               };
             })}
           />
+          {dir !== 'off' && (phase === 'done' || phase === 'done-after-reload') ? (
+            <NeedsResult ids={list.map((r) => r.id)} />
+          ) : null}
         </Stack>
       </Pane>
     );
+    if (dir === 'on' && (phase === 'done' || phase === 'done-after-reload'))
+      body = (
+        <Stack>
+          {body}
+          <WhatNow ids={list.map((r) => r.id)} />
+        </Stack>
+      );
   }
 
   return (
@@ -419,7 +423,7 @@ export function ChangePoolWizard() {
         progress={
           phase === 'running'
             ? {
-                text: `${word.work} ${Math.min(reposDone + 1, Math.max(list.length, 1))} of ${list.length}${current ? `: ${current.full_name}` : ''}`,
+                text: counter.text,
                 value: reposDone * 100 + (partial ?? 0),
                 max: Math.max(list.length, 1) * 100,
               }
@@ -431,7 +435,10 @@ export function ChangePoolWizard() {
         onBack={back}
         primary={{
           label: `${word.button} ${repos(list.length)}`,
-          busyLabel: word.work,
+          busyLabel:
+            dir === 'repair'
+              ? `Repairing ${repositoriesWord(list.length)}`
+              : `${word.work} the pool for ${repositoriesWord(list.length)}`,
           onPress: () => void apply(),
           // CRSP412 (UX-4, UX-38): with nothing chosen the primary is off and says what to do.
           ...(list.length === 0
@@ -439,9 +446,21 @@ export function ChangePoolWizard() {
             : {}),
         }}
         review={step === 0 && phase === 'ready-to-review'}
+        guide={
+          phase === 'first-run' || phase === 'loading'
+            ? undefined
+            : step === 0
+              ? CHANGE_GUIDE[dir].review
+              : step === 1
+                ? CHANGE_GUIDE[dir].work
+                : undefined
+        }
         onStartAgain={back}
         onTryAgain={back}
-        donePrimary={{ label: 'Back to the repositories', onPress: back }}
+        donePrimary={{
+          label: returnTo ? 'Back to the repository' : 'Back to the repositories',
+          onPress: back,
+        }}
       >
         {body}
       </Wizard>

@@ -216,6 +216,11 @@ func (s *Service) Remove(ctx context.Context, actor, id string, confirm bool) (C
 		}
 		names = append(names, "its images and caches", "its settings", "its key (revoked at once)")
 		names = append(names, jobNames(s.runningJobs(id))...)
+		if m.IsController {
+			// The controller's own PC: only its place in the pool goes (CRSP496).
+			names = append(names, thisPCStays...)
+			return Change{}, &NeedsConfirmationError{Message: "removing " + m.Name + " (this PC, where the controller runs) drains it first; it stops taking jobs and the controller keeps running", Names: names}
+		}
 		return Change{}, &NeedsConfirmationError{Message: "removing " + m.Name + " drains it first, then removes everything below", Names: names}
 	}
 	if _, open, err := s.o.Repo.OpenChange(ctx, id); err != nil {
@@ -300,6 +305,10 @@ func (s *Service) finishRemove(ctx context.Context, actor string, m Machine) {
 
 // revokeAndClose revokes the machine's keys, marks it removed and closes its link.
 func (s *Service) revokeAndClose(ctx context.Context, actor string, m Machine) {
+	if m.IsController {
+		// Before the agent hears it was removed: its own rejoin is refused until Add this PC (CRSP496).
+		s.markThisPCOut(ctx, actor)
+	}
 	_ = s.o.Repo.RevokeKeys(ctx, m.ID)
 	_ = s.o.Repo.MarkRemoved(ctx, m.ID, s.now())
 	_ = s.o.Repo.Audit(ctx, actor, "machine.key.revoke", m.ID, "")

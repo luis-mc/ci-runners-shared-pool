@@ -35,7 +35,7 @@ import {
   ActionBar,
   EditBar,
 } from '@crsp/ui';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Navigate,
   useLocation,
@@ -56,8 +56,6 @@ import { MachineUptimeSection } from './MachineUptime';
 import { MachinePolicySection, PolicyStatus, takingState } from './MachinePolicy';
 import { usePoolSize } from './PoolSize';
 import { RecoverySection } from './Recovery';
-
-const MachineRemove = lazy(() => import('./MachineRemove'));
 
 type Machine = Schemas['Machine'];
 
@@ -678,22 +676,15 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           {poolSize.section}
         </Stack>
       </form>
-      {m.is_controller ? null : (
-        <MachineLeavePool
-          machineId={m.id}
-          name={m.name}
-          online={m.online}
-          disabled={!admin}
-          onRemoved={() => void navigate('/setup/machines')}
-        />
-      )}
-      <Suspense fallback={null}>
-        <MachineRemove
-          machineId={m.id}
-          disabled={!admin}
-          onRemoved={() => void navigate('/setup/machines')}
-        />
-      </Suspense>
+      {/* A machine leaves the pool here; crsp is never uninstalled from this page (CRSP496). */}
+      <MachineLeavePool
+        machineId={m.id}
+        name={m.name}
+        online={m.online}
+        isController={m.is_controller}
+        disabled={!admin}
+        onRemoved={() => void navigate('/setup/machines')}
+      />
       {saved ? <Message tone="done">Settings saved.</Message> : null}
       {save.error ? (
         <Message tone="problem">Could not save. {save.error} Try again.</Message>

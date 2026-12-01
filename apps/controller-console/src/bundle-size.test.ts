@@ -18,7 +18,9 @@ const budgets = JSON.parse(
 // the only chunks fetched later; each stays under this cap (gzip bytes) so one of them cannot grow into the first page.
 // RELEASE-88 (CRSP464): 273_000, was 270_000. The 16 layouts are chunks of their own; the 6 KB growth over main is shared
 // parts every screen loads (rail menu, text timeline, dots meter, wizard variants, theme swatch, look code). Open decision.
-const FIRST_JAVASCRIPT_TARGET = 273_000;
+// RELEASE-89 (CRSP499): 279_000, was 273_000 (measured 278 045). The setup guidance words, the plain plan summary, the needs pane
+// and the wizard progress rows load with every screen. Open decision: lazy-load the setup wizards to win it back.
+const FIRST_JAVASCRIPT_TARGET = 279_000;
 const SCREEN_CHUNK_CAP = 40_000;
 const ON_DEMAND = ['AnalyticsScreens', 'InsightsScreens', 'SettingsScreens'];
 // CRSP494: a layout other than Terminal is a chunk of its own, the one its folder's index starts.

@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/doctor/**"]
 design_system: [UX-4, UX-6, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-31, UX-52, UX-53, UX-58, UX-61, "components 1, 10, 11, 12, 15, 16, 17, 18, 19, 21"]
-last_verified: 2026-11-29
+last_verified: 2026-11-30
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -381,7 +381,7 @@ Repositories and workflows:
 | `repo.waiting` | A pool repository's jobs wait because no crsp machine is up and its hosted fallback is off | info | Start or resume a machine, or turn the fallback on | no | 1 |
 | `repo.fallback` | A repository with the hosted fallback on runs on GitHub-hosted runners now (GitHub may bill the minutes) | warn (ok while on crsp machines) | Start or resume a machine | no | 1 |
 | `repo.forks` | A public repository lets fork pull requests reach the pool | warn | Turn fork jobs off unless meant | no | 2 |
-| `workflow.labels` | A self-hosted `runs-on` label set no online runner carries, with file and line | fail | Add a runner with the labels, or change the workflow to `fromJSON(vars.CRSP_<JOB> || vars.CRSP_RUNS_ON_<OS> || '"ubuntu-latest"')` | no | 1 |
+| `workflow.labels` | A self-hosted `runs-on` label set no online runner carries, with file and line. A repository the needs scan has read (github-integration R5.118, R5.119) uses that result, so the doctor and the needs pane say the same | fail | Add a runner with the labels, or change the workflow to `fromJSON(vars.CRSP_<JOB> || vars.CRSP_RUNS_ON_<OS> || '"ubuntu-latest"')`; the link opens the repository's needs pane | no | 1 |
 | `workflow.generic` | A self-hosted job with literal labels | warn | Use `${{ fromJSON(vars.CRSP_<JOB> || vars.CRSP_RUNS_ON_<OS> || '"ubuntu-latest"') }}` | no | 1 |
 | `workflow.perjob` | A routed `runs-on` that still reads only `CRSP_RUNS_ON_<OS>`, or the old `RUNS_ON_<OS>` (the patch writes the new name, CRSP229), instead of the per-job form `fromJSON(vars.CRSP_<JOB> || vars.CRSP_RUNS_ON_<OS> || '"ubuntu-latest"')` (github-integration R5.107, R5.108) | info (ok when every routed job has it) | On the owner's repositories crsp opens one pull request; elsewhere copy or download the patch in the finding | no | 1 |
 | `workflow.unresolved` | A `runs-on` expression the doctor cannot resolve | info | None needed; it says it was not checked | no | 1 |

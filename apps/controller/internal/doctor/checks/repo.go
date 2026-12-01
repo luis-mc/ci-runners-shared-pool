@@ -6,10 +6,12 @@ import (
 	"path"
 	"sort"
 	"strings"
+	"sync/atomic"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/runson"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/needs"
 )
 
 func repoSubject(r doctor.Repository) doctor.Subject {
@@ -325,13 +327,82 @@ func workflowRepos(ctx context.Context, env doctor.Env, check string) ([]workflo
 	return res, out
 }
 
+// NeedsSource gives the matched needs of a repository (github-integration
+// R5.119): the same result the console's "What this repository needs" pane
+// shows. scanned is false when the repository was never scanned.
+type NeedsSource interface {
+	RepositoryNeeds(ctx context.Context, repoID int64) (scanned bool, results []needs.Result, err error)
+}
+
+var needsSource atomic.Pointer[NeedsSource]
+
+// SetNeedsSource sets where workflow.labels reads the needs from (called once
+// at wiring). With none set, or for a repository never scanned, the check
+// reads the workflows itself.
+func SetNeedsSource(s NeedsSource) {
+	if s == nil {
+		needsSource.Store(nil)
+		return
+	}
+	needsSource.Store(&s)
+}
+
+// needsLink is the repository's needs pane in the console.
+func needsLink(r doctor.Repository) string { return "/setup/pool/" + r.FullName + "#needs" }
+
+// labelsFromNeeds is workflow.labels from the needs result: every need that
+// should run in the pool and has no runner fails, with its jobs and what to do.
+func labelsFromNeeds(r doctor.Repository, results []needs.Result) doctor.Finding {
+	s := repoSubject(r)
+	var lines []string
+	checked := 0
+	for _, n := range results {
+		if n.Status == needs.NotServed {
+			continue
+		}
+		checked += len(n.Jobs)
+		if n.Status != needs.NeedsRunner && n.Status != needs.NeedsFix {
+			continue
+		}
+		for _, j := range n.Jobs {
+			lines = append(lines, fmt.Sprintf("%s:%d (job %s) needs %s: %s", j.Workflow, j.Line, j.Job, quote(n.Labels), n.Problem))
+		}
+	}
+	if len(lines) > 0 {
+		return doctor.Finding{Check: "workflow.labels", Subject: s, Severity: doctor.Fail,
+			Title:  "No online runner carries the labels some workflows ask for in " + r.FullName,
+			Detail: strings.Join(lines, "\n"),
+			Fix:    doctor.Fix{Text: "Open what the repository needs: each row says which runner to add or what to fix.", Link: needsLink(r)}}
+	}
+	return doctor.Finding{Check: "workflow.labels", Subject: s, Severity: doctor.OK,
+		Title: fmt.Sprintf("Every self-hosted job in %s has a runner (%d checked)", r.FullName, checked)}
+}
+
 // workflowLabels: a self-hosted runs-on that no online runner carries in full
 // fails, with file and line. GitHub-hosted label sets are skipped (R5.18).
-// Ported from delivery_doctor.py workflow_jobs and workflow_items and
-// runner_health.py check; tests TestWorkflowLabels.
+// A repository the needs scan has read uses its result, so the doctor and the
+// console say the same (R5.119). Ported from delivery_doctor.py workflow_jobs
+// and workflow_items and runner_health.py check; tests TestWorkflowLabels.
 func workflowLabels(ctx context.Context, env doctor.Env) []doctor.Finding {
+	var fromNeeds map[int64]doctor.Finding
+	if src := needsSource.Load(); src != nil {
+		repos, out := poolRepos(ctx, env, "workflow.labels")
+		if len(out) > 0 {
+			return out
+		}
+		fromNeeds = map[int64]doctor.Finding{}
+		for _, r := range repos {
+			if scanned, results, err := (*src).RepositoryNeeds(ctx, r.ID); err == nil && scanned {
+				fromNeeds[r.ID] = labelsFromNeeds(r, results)
+			}
+		}
+	}
 	wrs, out := workflowRepos(ctx, env, "workflow.labels")
 	for _, w := range wrs {
+		if f, ok := fromNeeds[w.r.ID]; ok {
+			out = append(out, f)
+			continue
+		}
 		s := repoSubject(w.r)
 		var lines []string
 		checked := 0
@@ -359,7 +430,7 @@ func workflowLabels(ctx context.Context, env doctor.Env) []doctor.Finding {
 				Title:  "No online runner carries the labels some workflows ask for in " + w.r.FullName,
 				Detail: strings.Join(lines, "\n"),
 				Fix: doctor.Fix{Text: "Add a runner with the labels, or change the workflow to `runs-on: ${{ fromJSON(vars.CRSP_<JOB> || vars.CRSP_RUNS_ON_<OS> || '\"ubuntu-latest\"') }}`.",
-					Link: "/runners"}})
+					Link: needsLink(w.r)}})
 		default:
 			out = append(out, doctor.Finding{Check: "workflow.labels", Subject: s, Severity: doctor.OK,
 				Title: fmt.Sprintf("Every self-hosted job in %s has a runner (%d checked)", w.r.FullName, checked)})
