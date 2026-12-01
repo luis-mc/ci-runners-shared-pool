@@ -12,6 +12,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ActionBarSlotContext } from '../../components/ActionBar';
 import { KeyHintsProvider } from '../../components/KeyHints';
 import { Header, type FrameProps } from '../../components/Shell';
@@ -19,6 +20,13 @@ import { MenuPlacementContext } from '../menuPlacement';
 import { MissionClock } from './parts';
 
 type HeaderProps = ComponentProps<typeof Header>;
+
+/** The screen of a path, as the prototype names it (`data-screen` on its frame): the page bodies in `mission.css` that
+ * differ per screen key on it. Every other path is `page`. */
+export function missionScreenOf(path: string): string {
+  if (path === '/' || path === '') return 'overview';
+  return 'page';
+}
 
 /** The words and nodes of the shared `Header`, when the page passes one; the rail and the bar place them apart. */
 function headerParts(header: ReactNode): HeaderProps | undefined {
@@ -39,11 +47,12 @@ export function MissionFrame({
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const host = useMemo(() => ({ slot }), [slot]);
   const h = headerParts(header);
+  const screen = missionScreenOf(useLocation().pathname);
   return (
     <KeyHintsProvider>
       <ActionBarSlotContext.Provider value={host}>
         <MenuPlacementContext.Provider value="rail">
-          <div className="mission-shell" data-menu="rail">
+          <div className="mission-shell" data-menu="rail" data-screen={screen}>
             <div className="mission-rail" data-mission-rail>
               {h ? (
                 <>

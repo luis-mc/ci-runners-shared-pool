@@ -439,6 +439,185 @@
   box-shadow: none;
 }
 
+/* ------------------------------------------------------------------------------------------ page bodies (CRSP509)
+   The page bodies of the approved prototype (LOOK76 `layouts/mission/style.css`, "the wall"), drawn over the shared
+   parts the console screens already use. Every page: the content column's padding and the title line (the title, the
+   lead beside it on its baseline). */
+.layout-mission .mission-col > .ds-main {
+  padding: var(--ds-space-3) var(--ds-space-4);
+}
+.layout-mission .mission-col .ds-page {
+  gap: var(--ds-space-3);
+}
+.layout-mission .ds-page-header__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-4);
+}
+.layout-mission .ds-page-header .ds-h1 {
+  margin: 0;
+  font-size: var(--ds-size-6);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.layout-mission .ds-page-header__lead {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+
+/* a pane head: the title in small capitals, its count in a box */
+.layout-mission .ds-pane > h2.ds-pane__title,
+.layout-mission [data-screen='overview'] .ds-card-grid:last-of-type .ds-pane__title {
+  font-size: var(--ds-size-1);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+.layout-mission .ds-pane__count {
+  min-inline-size: 1.5rem;
+  padding: 0 var(--ds-space-1);
+  text-align: center;
+  color: var(--ds-color-text);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  letter-spacing: 0;
+}
+
+/* Overview: the title as a small label, the six counters in one row, the units of the machines, the panes. */
+.layout-mission [data-screen='overview'] .ds-page-header .ds-h1 {
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+.layout-mission [data-screen='overview'] .ds-page {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.layout-mission [data-screen='overview'] .ds-page > * {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+.layout-mission [data-screen='overview'] .ds-page > .ds-stat-grid {
+  display: contents;
+}
+/* the prototype's order: counters, machines, the queue and the labels, the best next change, the timeline */
+.layout-mission [data-screen='overview'] .ds-page > .ds-card-grid {
+  order: 1;
+}
+.layout-mission [data-screen='overview'] .ds-page > .ds-card-grid ~ .ds-card-grid {
+  order: 2;
+}
+.layout-mission [data-screen='overview'] .ds-page > .ds-pane:not(:has(.ds-timeline)) {
+  order: 3;
+}
+.layout-mission [data-screen='overview'] .ds-page > .ds-pane:has(.ds-timeline) {
+  order: 4;
+}
+.layout-mission [data-screen='overview'] .ds-page > .ds-stat-grid > .ds-stat {
+  grid-column: span 1;
+}
+
+/* a counter: the bar of its state on top, the label in small capitals, the value large */
+.layout-mission .ds-stat {
+  --mission-tone: var(--ds-color-text-muted);
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  background: var(--ds-color-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-divider);
+  border-block-start: var(--ds-border-thick) solid var(--mission-tone);
+  border-radius: var(--ds-radius-1);
+}
+.layout-mission .ds-stat[data-tone='ok'] {
+  --mission-tone: var(--ds-color-done);
+}
+.layout-mission .ds-stat[data-tone='info'] {
+  --mission-tone: var(--ds-color-note);
+}
+.layout-mission .ds-stat[data-tone='warn'] {
+  --mission-tone: var(--ds-color-needs-you);
+}
+.layout-mission .ds-stat[data-tone='problem'] {
+  --mission-tone: var(--ds-color-problem);
+}
+.layout-mission .ds-stat[data-tone='time'],
+.layout-mission .ds-stat[data-tone='money'] {
+  --mission-tone: var(--ds-color-accent);
+}
+.layout-mission .ds-stat__label {
+  font-size: var(--ds-size-1);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-color-text);
+}
+.layout-mission .ds-stat__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-2);
+  font-size: clamp(2.2rem, 1vw + 1.6rem, 3.1rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--ds-color-text);
+}
+.layout-mission .ds-stat__unit,
+.layout-mission .ds-stat__change,
+.layout-mission .ds-stat__note {
+  font-size: var(--ds-size-1);
+  font-weight: 400;
+  color: var(--ds-color-text-muted);
+}
+
+/* a machine as a unit: a bar in the colour of its state at its left */
+.layout-mission [data-screen='overview'] .ds-card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: var(--ds-space-3);
+  row-gap: var(--ds-space-3);
+}
+.layout-mission [data-screen='overview'] .ds-card-grid > .ds-pane:has(.ds-level) {
+  border-inline-start: var(--ds-border-thick) solid var(--ds-color-note);
+  background: var(--ds-color-page);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-card-grid
+  > .ds-pane:has(.ds-level):has(.ds-status[data-status='ok']) {
+  border-inline-start-color: var(--ds-color-done);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-card-grid
+  > .ds-pane:has(.ds-level):has(.ds-status[data-status='waiting']) {
+  border-inline-start-color: var(--ds-color-needs-you);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-card-grid
+  > .ds-pane:has(.ds-level):has(.ds-status[data-status='failed']) {
+  border-inline-start-color: var(--ds-color-problem);
+  background: color-mix(in srgb, var(--ds-color-problem) 10%, var(--ds-color-page));
+}
+
+@media (min-width: 720px) {
+  .layout-mission [data-screen='overview'] .ds-page {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .layout-mission [data-screen='overview'] .ds-page > .ds-stat-grid > .ds-stat {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1100px) {
+  .layout-mission .mission-col > .ds-main {
+    padding: var(--ds-space-3) var(--ds-space-5);
+  }
+  .layout-mission [data-screen='overview'] .ds-page {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
 /* Reduced motion (UX-106): Mission Control has no motion of its own; the shared parts' transitions go too. */
 @media (prefers-reduced-motion: reduce) {
   .layout-mission *,

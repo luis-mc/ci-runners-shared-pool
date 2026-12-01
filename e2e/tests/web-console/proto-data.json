@@ -1,0 +1,1808 @@
+{
+ "asOf": "2026-11-29 14:32",
+ "summary": {
+  "machinesOnline": 4,
+  "machinesTotal": 5,
+  "slotsBusy": 9,
+  "slotsTotal": 15,
+  "queueLength": 11,
+  "jobsToday": 172,
+  "minutesSaved": 1384,
+  "savedCents": 1107
+ },
+ "machines": [
+  {
+   "id": "m-linux-1",
+   "name": "build-linux-01",
+   "os": "linux",
+   "arch": "amd64",
+   "engine": null,
+   "cpu": "AMD Ryzen 9 7950X",
+   "cores": 16,
+   "memoryGb": 64,
+   "pool": {
+    "cpus": 8,
+    "memoryGib": 24
+   },
+   "memoryBudget": 80,
+   "load": 62,
+   "loadBudget": 80,
+   "overBudget": false,
+   "slotsUsed": 4,
+   "slotsTotal": 6,
+   "state": "busy",
+   "lastSeen": "2026-11-29 14:31:55"
+  },
+  {
+   "id": "m-linux-2",
+   "name": "build-linux-02",
+   "os": "linux",
+   "arch": "amd64",
+   "engine": null,
+   "cpu": "Intel Xeon E-2388G",
+   "cores": 8,
+   "memoryGb": 32,
+   "pool": {
+    "cpus": 6,
+    "memoryGib": 20
+   },
+   "memoryBudget": 75,
+   "load": 91,
+   "loadBudget": 75,
+   "overBudget": true,
+   "slotsUsed": 4,
+   "slotsTotal": 4,
+   "state": "busy",
+   "lastSeen": "2026-11-29 14:31:58"
+  },
+  {
+   "id": "m-win-1",
+   "name": "win-build-01",
+   "os": "windows",
+   "arch": "amd64",
+   "engine": "linux",
+   "cpu": "Intel Core i7-13700",
+   "cores": 16,
+   "memoryGb": 32,
+   "pool": {
+    "cpus": 6,
+    "memoryGib": 16
+   },
+   "memoryBudget": 80,
+   "load": 35,
+   "loadBudget": 80,
+   "overBudget": false,
+   "slotsUsed": 1,
+   "slotsTotal": 3,
+   "state": "online",
+   "lastSeen": "2026-11-29 14:31:57"
+  },
+  {
+   "id": "m-mac-1",
+   "name": "mac-mini-01",
+   "os": "macos",
+   "arch": "arm64",
+   "engine": null,
+   "cpu": "Apple M2 Pro",
+   "cores": 10,
+   "memoryGb": 16,
+   "pool": null,
+   "memoryBudget": 70,
+   "load": 12,
+   "loadBudget": 70,
+   "overBudget": false,
+   "slotsUsed": 0,
+   "slotsTotal": 2,
+   "state": "drained",
+   "lastSeen": "2026-11-29 14:31:50"
+  },
+  {
+   "id": "m-linux-3",
+   "name": "build-linux-03",
+   "os": "linux",
+   "arch": "amd64",
+   "engine": null,
+   "cpu": "AMD Ryzen 7 5800X",
+   "cores": 8,
+   "memoryGb": 32,
+   "pool": {
+    "cpus": 4,
+    "memoryGib": 12
+   },
+   "memoryBudget": 80,
+   "load": 0,
+   "loadBudget": 80,
+   "overBudget": false,
+   "slotsUsed": 0,
+   "slotsTotal": 4,
+   "state": "offline",
+   "lastSeen": "2026-11-28 22:14:06"
+  }
+ ],
+ "jobs": [
+  {
+   "id": "j-4120",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "e2e (chromium)",
+   "branch": "feat/billing-page",
+   "state": "queued",
+   "machine": null,
+   "runId": 28400,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": 1,
+   "plan": {
+    "machine": "build-linux-01",
+    "runner": "build-linux-01-5"
+   },
+   "startsAt": "14:36",
+   "waited": 94,
+   "ran": null,
+   "progress": null,
+   "waitReason": "free_slot",
+   "queuedAt": "29 Nov 14:30"
+  },
+  {
+   "id": "j-4119",
+   "repository": "octo/infra",
+   "workflow": "Plan",
+   "name": "terraform plan",
+   "branch": "chore/vpc",
+   "state": "queued",
+   "machine": null,
+   "runId": 28407,
+   "labels": [
+    "pool-infra"
+   ],
+   "queuePosition": 2,
+   "plan": null,
+   "startsAt": null,
+   "waited": 71,
+   "ran": null,
+   "progress": null,
+   "waitReason": "no_runner_with_labels",
+   "queuedAt": "29 Nov 14:31"
+  },
+  {
+   "id": "j-4118",
+   "repository": "octo/api",
+   "workflow": "CI",
+   "name": "deploy check",
+   "branch": "main",
+   "state": "reserved",
+   "machine": null,
+   "runId": 28414,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": 3,
+   "plan": {
+    "machine": "build-linux-01",
+    "runner": "build-linux-01-6"
+   },
+   "startsAt": "14:39",
+   "waited": 66,
+   "ran": null,
+   "progress": null,
+   "waitReason": "reserved",
+   "queuedAt": "29 Nov 14:31"
+  },
+  {
+   "id": "j-4117",
+   "repository": "octo/api",
+   "workflow": "CI",
+   "name": "integration",
+   "branch": "main",
+   "state": "queued",
+   "machine": null,
+   "runId": 28421,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": 4,
+   "plan": null,
+   "startsAt": "14:41",
+   "waited": 61,
+   "ran": null,
+   "progress": null,
+   "waitReason": "load_over_budget",
+   "queuedAt": "29 Nov 14:31"
+  },
+  {
+   "id": "j-4116",
+   "repository": "octo/data",
+   "workflow": "Nightly",
+   "name": "backfill",
+   "branch": "main",
+   "state": "queued",
+   "machine": null,
+   "runId": 28428,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": 5,
+   "plan": {
+    "machine": "build-linux-01",
+    "runner": "build-linux-01-6"
+   },
+   "startsAt": "14:47",
+   "waited": 44,
+   "ran": null,
+   "progress": null,
+   "waitReason": "repository_parallel_limit",
+   "queuedAt": "29 Nov 14:31"
+  },
+  {
+   "id": "j-4115",
+   "repository": "octo/mobile",
+   "workflow": "Release",
+   "name": "archive",
+   "branch": "release/3.2",
+   "state": "queued",
+   "machine": null,
+   "runId": 28435,
+   "labels": [
+    "pool-main",
+    "macos"
+   ],
+   "queuePosition": 6,
+   "plan": {
+    "machine": "mac-mini-01",
+    "runner": "mac-mini-01-1"
+   },
+   "startsAt": null,
+   "waited": 58,
+   "ran": null,
+   "progress": null,
+   "waitReason": "machine_drained",
+   "queuedAt": "29 Nov 14:31"
+  },
+  {
+   "id": "j-4114",
+   "repository": "octo/infra",
+   "workflow": "Plan",
+   "name": "tflint",
+   "branch": "chore/vpc",
+   "state": "queued",
+   "machine": null,
+   "runId": 28442,
+   "labels": [
+    "pool-infra"
+   ],
+   "queuePosition": 7,
+   "plan": null,
+   "startsAt": null,
+   "waited": 31,
+   "ran": null,
+   "progress": null,
+   "waitReason": "no_runner_with_labels",
+   "queuedAt": "29 Nov 14:31"
+  },
+  {
+   "id": "j-4113",
+   "repository": "octo/infra",
+   "workflow": "Plan",
+   "name": "terraform apply (dry run)",
+   "branch": "chore/vpc",
+   "state": "queued",
+   "machine": null,
+   "runId": 28449,
+   "labels": [
+    "pool-infra"
+   ],
+   "queuePosition": 8,
+   "plan": null,
+   "startsAt": null,
+   "waited": 30,
+   "ran": null,
+   "progress": null,
+   "waitReason": "no_runner_with_labels",
+   "queuedAt": "29 Nov 14:32"
+  },
+  {
+   "id": "j-4112",
+   "repository": "octo/data",
+   "workflow": "CI",
+   "name": "train (gpu)",
+   "branch": "feat/embeddings",
+   "state": "queued",
+   "machine": null,
+   "runId": 28456,
+   "labels": [
+    "gpu",
+    "linux"
+   ],
+   "queuePosition": 9,
+   "plan": null,
+   "startsAt": null,
+   "waited": 24,
+   "ran": null,
+   "progress": null,
+   "waitReason": "no_runner_with_labels",
+   "queuedAt": "29 Nov 14:32"
+  },
+  {
+   "id": "j-4111",
+   "repository": "octo/data",
+   "workflow": "CI",
+   "name": "eval (gpu)",
+   "branch": "feat/embeddings",
+   "state": "queued",
+   "machine": null,
+   "runId": 28463,
+   "labels": [
+    "gpu",
+    "linux"
+   ],
+   "queuePosition": 10,
+   "plan": null,
+   "startsAt": null,
+   "waited": 22,
+   "ran": null,
+   "progress": null,
+   "waitReason": "no_runner_with_labels",
+   "queuedAt": "29 Nov 14:32"
+  },
+  {
+   "id": "j-4110",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "lint",
+   "branch": "feat/billing-page",
+   "state": "queued",
+   "machine": null,
+   "runId": 28470,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": 11,
+   "plan": {
+    "machine": "build-linux-01",
+    "runner": "build-linux-01-5"
+   },
+   "startsAt": "14:52",
+   "waited": 12,
+   "ran": null,
+   "progress": null,
+   "waitReason": "free_slot",
+   "queuedAt": "29 Nov 14:32"
+  },
+  {
+   "id": "j-4109",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "typecheck",
+   "branch": "feat/billing-page",
+   "state": "starting",
+   "machine": "build-linux-01",
+   "runId": 28477,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 4,
+   "ran": null,
+   "progress": null,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:32"
+  },
+  {
+   "id": "j-4108",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "unit (node 24)",
+   "branch": "feat/billing-page",
+   "state": "running",
+   "machine": "build-linux-01",
+   "runId": 28484,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 8,
+   "ran": 161,
+   "progress": 72,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:28"
+  },
+  {
+   "id": "j-4107",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "build",
+   "branch": "feat/billing-page",
+   "state": "running",
+   "machine": "build-linux-01",
+   "runId": 28491,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 5,
+   "ran": 204,
+   "progress": 88,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:27"
+  },
+  {
+   "id": "j-4106",
+   "repository": "octo/api",
+   "workflow": "CI",
+   "name": "unit",
+   "branch": "main",
+   "state": "running",
+   "machine": "build-linux-01",
+   "runId": 28498,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 3,
+   "ran": 97,
+   "progress": 41,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:29"
+  },
+  {
+   "id": "j-4105",
+   "repository": "octo/api",
+   "workflow": "CI",
+   "name": "lint",
+   "branch": "main",
+   "state": "running",
+   "machine": "build-linux-02",
+   "runId": 28505,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 2,
+   "ran": 133,
+   "progress": 64,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:28"
+  },
+  {
+   "id": "j-4104",
+   "repository": "octo/api",
+   "workflow": "CI",
+   "name": "migrations",
+   "branch": "main",
+   "state": "running",
+   "machine": "build-linux-02",
+   "runId": 28512,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 14,
+   "ran": 182,
+   "progress": 77,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:27"
+  },
+  {
+   "id": "j-4103",
+   "repository": "octo/data",
+   "workflow": "CI",
+   "name": "dbt test",
+   "branch": "fix/late-orders",
+   "state": "running",
+   "machine": "build-linux-02",
+   "runId": 28519,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 22,
+   "ran": 249,
+   "progress": 53,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:26"
+  },
+  {
+   "id": "j-4102",
+   "repository": "octo/data",
+   "workflow": "CI",
+   "name": "python 3.14",
+   "branch": "fix/late-orders",
+   "state": "running",
+   "machine": "build-linux-02",
+   "runId": 28526,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 19,
+   "ran": 88,
+   "progress": 30,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:29"
+  },
+  {
+   "id": "j-4101",
+   "repository": "octo/mobile",
+   "workflow": "CI",
+   "name": "build (Windows helper)",
+   "branch": "release/3.2",
+   "state": "running",
+   "machine": "win-build-01",
+   "runId": 28533,
+   "labels": [
+    "pool-main",
+    "windows"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 37,
+   "ran": 140,
+   "progress": 46,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:27"
+  },
+  {
+   "id": "j-4100",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "unit (node 24)",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "build-linux-01",
+   "runId": 28540,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 6,
+   "ran": 152,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:12"
+  },
+  {
+   "id": "j-4099",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "build",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "build-linux-01",
+   "runId": 28547,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 4,
+   "ran": 198,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:12"
+  },
+  {
+   "id": "j-4098",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "lint",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "build-linux-01",
+   "runId": 28554,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 3,
+   "ran": 41,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:12"
+  },
+  {
+   "id": "j-4097",
+   "repository": "octo/api",
+   "workflow": "CI",
+   "name": "unit",
+   "branch": "feat/invoices",
+   "state": "succeeded",
+   "machine": "build-linux-02",
+   "runId": 28561,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 9,
+   "ran": 118,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:05"
+  },
+  {
+   "id": "j-4096",
+   "repository": "octo/api",
+   "workflow": "CI",
+   "name": "integration",
+   "branch": "feat/invoices",
+   "state": "succeeded",
+   "machine": "build-linux-02",
+   "runId": 28568,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 15,
+   "ran": 412,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:05"
+  },
+  {
+   "id": "j-4095",
+   "repository": "octo/api",
+   "workflow": "CI",
+   "name": "lint",
+   "branch": "feat/invoices",
+   "state": "succeeded",
+   "machine": "build-linux-01",
+   "runId": 28575,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 2,
+   "ran": 38,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 14:05"
+  },
+  {
+   "id": "j-4094",
+   "repository": "octo/mobile",
+   "workflow": "CI",
+   "name": "unit tests",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "mac-mini-01",
+   "runId": 28582,
+   "labels": [
+    "pool-main",
+    "macos"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 20,
+   "ran": 305,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 13:48"
+  },
+  {
+   "id": "j-4093",
+   "repository": "octo/mobile",
+   "workflow": "CI",
+   "name": "lint",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "mac-mini-01",
+   "runId": 28589,
+   "labels": [
+    "pool-main",
+    "macos"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 11,
+   "ran": 52,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 13:48"
+  },
+  {
+   "id": "j-4092",
+   "repository": "octo/infra",
+   "workflow": "Plan",
+   "name": "terraform plan",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "build-linux-01",
+   "runId": 28596,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 7,
+   "ran": 64,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 13:40"
+  },
+  {
+   "id": "j-4091",
+   "repository": "octo/infra",
+   "workflow": "Plan",
+   "name": "tflint",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "build-linux-01",
+   "runId": 28603,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 5,
+   "ran": 23,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 13:40"
+  },
+  {
+   "id": "j-4090",
+   "repository": "octo/data",
+   "workflow": "Nightly",
+   "name": "extract",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "build-linux-02",
+   "runId": 28610,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 13,
+   "ran": 1318,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 03:00"
+  },
+  {
+   "id": "j-4089",
+   "repository": "octo/data",
+   "workflow": "Nightly",
+   "name": "transform",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "build-linux-02",
+   "runId": 28617,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 4,
+   "ran": 2204,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 03:22"
+  },
+  {
+   "id": "j-4088",
+   "repository": "octo/data",
+   "workflow": "Nightly",
+   "name": "load",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "build-linux-01",
+   "runId": 28624,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 2,
+   "ran": 877,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 03:59"
+  },
+  {
+   "id": "j-4087",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "e2e (chromium)",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "build-linux-01",
+   "runId": 28631,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 10,
+   "ran": 536,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 13:20"
+  },
+  {
+   "id": "j-4086",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "e2e (firefox)",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "build-linux-01",
+   "runId": 28638,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 12,
+   "ran": 601,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 13:20"
+  },
+  {
+   "id": "j-4085",
+   "repository": "octo/api",
+   "workflow": "CI",
+   "name": "build",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "build-linux-02",
+   "runId": 28645,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 3,
+   "ran": 171,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 13:02"
+  },
+  {
+   "id": "j-4084",
+   "repository": "octo/app",
+   "workflow": "Deploy",
+   "name": "preview",
+   "branch": "feat/billing-page",
+   "state": "succeeded",
+   "machine": "build-linux-01",
+   "runId": 28652,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 5,
+   "ran": 93,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 12:41"
+  },
+  {
+   "id": "j-4083",
+   "repository": "octo/mobile",
+   "workflow": "CI",
+   "name": "build (Windows helper)",
+   "branch": "main",
+   "state": "succeeded",
+   "machine": "win-build-01",
+   "runId": 28659,
+   "labels": [
+    "pool-main",
+    "windows"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 26,
+   "ran": 288,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 12:30"
+  },
+  {
+   "id": "j-4082",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "unit (node 24)",
+   "branch": "fix/cart-total",
+   "state": "failed",
+   "machine": "build-linux-01",
+   "runId": 28666,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 7,
+   "ran": 88,
+   "progress": 61,
+   "waitReason": null,
+   "queuedAt": "29 Nov 12:55"
+  },
+  {
+   "id": "j-4081",
+   "repository": "octo/api",
+   "workflow": "CI",
+   "name": "integration",
+   "branch": "fix/rate-limit",
+   "state": "failed",
+   "machine": "build-linux-02",
+   "runId": 28673,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 18,
+   "ran": 244,
+   "progress": 80,
+   "waitReason": null,
+   "queuedAt": "29 Nov 12:20"
+  },
+  {
+   "id": "j-4080",
+   "repository": "octo/mobile",
+   "workflow": "Release",
+   "name": "archive",
+   "branch": "release/3.1",
+   "state": "failed",
+   "machine": "mac-mini-01",
+   "runId": 28680,
+   "labels": [
+    "pool-main",
+    "macos"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 33,
+   "ran": 412,
+   "progress": 90,
+   "waitReason": null,
+   "queuedAt": "28 Nov 17:40"
+  },
+  {
+   "id": "j-4079",
+   "repository": "octo/infra",
+   "workflow": "Plan",
+   "name": "terraform plan",
+   "branch": "chore/vpc",
+   "state": "failed",
+   "machine": "build-linux-01",
+   "runId": 28687,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 6,
+   "ran": 29,
+   "progress": 20,
+   "waitReason": null,
+   "queuedAt": "28 Nov 16:12"
+  },
+  {
+   "id": "j-4078",
+   "repository": "octo/data",
+   "workflow": "CI",
+   "name": "dbt test",
+   "branch": "main",
+   "state": "failed",
+   "machine": "build-linux-02",
+   "runId": 28694,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 21,
+   "ran": 301,
+   "progress": 70,
+   "waitReason": null,
+   "queuedAt": "28 Nov 15:03"
+  },
+  {
+   "id": "j-4077",
+   "repository": "octo/app",
+   "workflow": "CI",
+   "name": "build",
+   "branch": "feat/billing-page",
+   "state": "cancelled",
+   "machine": "build-linux-01",
+   "runId": 28701,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 5,
+   "ran": 47,
+   "progress": 25,
+   "waitReason": null,
+   "queuedAt": "29 Nov 12:10"
+  },
+  {
+   "id": "j-4076",
+   "repository": "octo/api",
+   "workflow": "CI",
+   "name": "unit",
+   "branch": "feat/invoices",
+   "state": "cancelled",
+   "machine": "build-linux-02",
+   "runId": 28708,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 4,
+   "ran": 33,
+   "progress": 18,
+   "waitReason": null,
+   "queuedAt": "29 Nov 11:58"
+  },
+  {
+   "id": "j-4075",
+   "repository": "octo/docs",
+   "workflow": "Docs",
+   "name": "build site",
+   "branch": "main",
+   "state": "cancelled",
+   "machine": "build-linux-01",
+   "runId": 28715,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 9,
+   "ran": 12,
+   "progress": 8,
+   "waitReason": null,
+   "queuedAt": "28 Nov 11:25"
+  },
+  {
+   "id": "j-4074",
+   "repository": "octo/data",
+   "workflow": "CI",
+   "name": "dbt run",
+   "branch": "fix/late-orders",
+   "state": "timed_out",
+   "machine": "build-linux-02",
+   "runId": 28722,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 12,
+   "ran": 1800,
+   "progress": 100,
+   "waitReason": null,
+   "queuedAt": "29 Nov 13:35"
+  },
+  {
+   "id": "j-4073",
+   "repository": "octo/mobile",
+   "workflow": "CI",
+   "name": "ui tests",
+   "branch": "release/3.2",
+   "state": "lost",
+   "machine": "mac-mini-01",
+   "runId": 28729,
+   "labels": [
+    "pool-main",
+    "macos"
+   ],
+   "queuePosition": null,
+   "plan": null,
+   "startsAt": null,
+   "waited": 18,
+   "ran": 220,
+   "progress": 55,
+   "waitReason": null,
+   "queuedAt": "29 Nov 13:55"
+  }
+ ],
+ "runners": [
+  {
+   "id": "m-linux-1-r1",
+   "name": "build-linux-01-1",
+   "machineId": "m-linux-1",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": "j-4109",
+   "ageSeconds": 13200,
+   "online": true
+  },
+  {
+   "id": "m-linux-1-r2",
+   "name": "build-linux-01-2",
+   "machineId": "m-linux-1",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": "j-4108",
+   "ageSeconds": 13620,
+   "online": true
+  },
+  {
+   "id": "m-linux-1-r3",
+   "name": "build-linux-01-3",
+   "machineId": "m-linux-1",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": "j-4107",
+   "ageSeconds": 14040,
+   "online": true
+  },
+  {
+   "id": "m-linux-1-r4",
+   "name": "build-linux-01-4",
+   "machineId": "m-linux-1",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": "j-4106",
+   "ageSeconds": 14460,
+   "online": true
+  },
+  {
+   "id": "m-linux-1-r5",
+   "name": "build-linux-01-5",
+   "machineId": "m-linux-1",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": null,
+   "ageSeconds": 14880,
+   "online": true
+  },
+  {
+   "id": "m-linux-1-r6",
+   "name": "build-linux-01-6",
+   "machineId": "m-linux-1",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": null,
+   "ageSeconds": 15300,
+   "online": true
+  },
+  {
+   "id": "m-linux-2-r1",
+   "name": "build-linux-02-1",
+   "machineId": "m-linux-2",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": "j-4105",
+   "ageSeconds": 93600,
+   "online": true
+  },
+  {
+   "id": "m-linux-2-r2",
+   "name": "build-linux-02-2",
+   "machineId": "m-linux-2",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": "j-4104",
+   "ageSeconds": 94020,
+   "online": true
+  },
+  {
+   "id": "m-linux-2-r3",
+   "name": "build-linux-02-3",
+   "machineId": "m-linux-2",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": "j-4103",
+   "ageSeconds": 94440,
+   "online": true
+  },
+  {
+   "id": "m-linux-2-r4",
+   "name": "build-linux-02-4",
+   "machineId": "m-linux-2",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": "j-4102",
+   "ageSeconds": 94860,
+   "online": true
+  },
+  {
+   "id": "m-win-1-r1",
+   "name": "win-build-01-1",
+   "machineId": "m-win-1",
+   "os": "windows",
+   "backend": "native",
+   "labels": [
+    "self-hosted",
+    "windows",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "persistent",
+   "jobId": "j-4101",
+   "ageSeconds": 777600,
+   "online": true
+  },
+  {
+   "id": "m-win-1-r2",
+   "name": "win-build-01-2",
+   "machineId": "m-win-1",
+   "os": "windows",
+   "backend": "native",
+   "labels": [
+    "self-hosted",
+    "windows",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "persistent",
+   "jobId": null,
+   "ageSeconds": 778020,
+   "online": true
+  },
+  {
+   "id": "m-win-1-r3",
+   "name": "win-build-01-3",
+   "machineId": "m-win-1",
+   "os": "windows",
+   "backend": "native",
+   "labels": [
+    "self-hosted",
+    "windows",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "persistent",
+   "jobId": null,
+   "ageSeconds": 778440,
+   "online": true
+  },
+  {
+   "id": "m-mac-1-r1",
+   "name": "mac-mini-01-1",
+   "machineId": "m-mac-1",
+   "os": "macos",
+   "backend": "native",
+   "labels": [
+    "self-hosted",
+    "macos",
+    "arm64",
+    "pool-main"
+   ],
+   "persistence": "persistent",
+   "jobId": null,
+   "ageSeconds": 1209600,
+   "online": true
+  },
+  {
+   "id": "m-mac-1-r2",
+   "name": "mac-mini-01-2",
+   "machineId": "m-mac-1",
+   "os": "macos",
+   "backend": "native",
+   "labels": [
+    "self-hosted",
+    "macos",
+    "arm64",
+    "pool-main"
+   ],
+   "persistence": "persistent",
+   "jobId": null,
+   "ageSeconds": 1210020,
+   "online": true
+  },
+  {
+   "id": "m-linux-3-r1",
+   "name": "build-linux-03-1",
+   "machineId": "m-linux-3",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": null,
+   "ageSeconds": 144000,
+   "online": false
+  },
+  {
+   "id": "m-linux-3-r2",
+   "name": "build-linux-03-2",
+   "machineId": "m-linux-3",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": null,
+   "ageSeconds": 144420,
+   "online": false
+  },
+  {
+   "id": "m-linux-3-r3",
+   "name": "build-linux-03-3",
+   "machineId": "m-linux-3",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": null,
+   "ageSeconds": 144840,
+   "online": false
+  },
+  {
+   "id": "m-linux-3-r4",
+   "name": "build-linux-03-4",
+   "machineId": "m-linux-3",
+   "os": "linux",
+   "backend": "docker",
+   "labels": [
+    "self-hosted",
+    "linux",
+    "x64",
+    "pool-main"
+   ],
+   "persistence": "ephemeral",
+   "jobId": null,
+   "ageSeconds": 145260,
+   "online": false
+  }
+ ],
+ "repositories": [
+  {
+   "id": "r-web",
+   "fullName": "octo/app",
+   "poolOn": true,
+   "leftInstallation": false,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "parallelLimit": null,
+   "priority": "high",
+   "variables": "set",
+   "jobsToday": 47,
+   "medianWait": 6,
+   "medianRun": 161
+  },
+  {
+   "id": "r-api",
+   "fullName": "octo/api",
+   "poolOn": true,
+   "leftInstallation": false,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "parallelLimit": 4,
+   "priority": "high",
+   "variables": "set",
+   "jobsToday": 52,
+   "medianWait": 9,
+   "medianRun": 133
+  },
+  {
+   "id": "r-ios",
+   "fullName": "octo/mobile",
+   "poolOn": true,
+   "leftInstallation": false,
+   "labels": [
+    "pool-main",
+    "macos"
+   ],
+   "parallelLimit": 2,
+   "priority": "normal",
+   "variables": "set",
+   "jobsToday": 19,
+   "medianWait": 26,
+   "medianRun": 288
+  },
+  {
+   "id": "r-infra",
+   "fullName": "octo/infra",
+   "poolOn": true,
+   "leftInstallation": false,
+   "labels": [
+    "pool-infra"
+   ],
+   "parallelLimit": 1,
+   "priority": "low",
+   "variables": "missing",
+   "jobsToday": 15,
+   "medianWait": 30,
+   "medianRun": 29
+  },
+  {
+   "id": "r-docs",
+   "fullName": "octo/docs",
+   "poolOn": false,
+   "leftInstallation": false,
+   "labels": [],
+   "parallelLimit": null,
+   "priority": "low",
+   "variables": "missing",
+   "jobsToday": 1,
+   "medianWait": 9,
+   "medianRun": 12
+  },
+  {
+   "id": "r-data",
+   "fullName": "octo/data",
+   "poolOn": true,
+   "leftInstallation": false,
+   "labels": [
+    "pool-main",
+    "linux"
+   ],
+   "parallelLimit": 2,
+   "priority": "normal",
+   "variables": "differs",
+   "jobsToday": 38,
+   "medianWait": 21,
+   "medianRun": 877
+  },
+  {
+   "id": "r-site",
+   "fullName": "octo/site",
+   "poolOn": false,
+   "leftInstallation": true,
+   "labels": [],
+   "parallelLimit": null,
+   "priority": "low",
+   "variables": "missing",
+   "jobsToday": 0,
+   "medianWait": 0,
+   "medianRun": 0
+  }
+ ],
+ "findings": [
+  {
+   "id": "f-load",
+   "severity": "problem",
+   "title": "build-linux-02 is over its load budget",
+   "text": "Its load is 91%, its budget is 75%. It takes no new job until the load falls.",
+   "fix": "Stop new jobs",
+   "scope": "m-linux-2"
+  },
+  {
+   "id": "f-offline",
+   "severity": "needs-you",
+   "title": "build-linux-03 is offline",
+   "text": "The controller last heard from its agent at 2026-11-28 22:14. Its 4 slots are not counted.",
+   "fix": "Open",
+   "scope": "m-linux-3"
+  },
+  {
+   "id": "f-label",
+   "severity": "needs-you",
+   "title": "No runner has the label pool-infra",
+   "text": "octo/infra waits for a runner with its label. Check the repository's runs-on variable.",
+   "fix": "Open",
+   "scope": "r-infra"
+  },
+  {
+   "id": "f-disk",
+   "severity": "note",
+   "title": "The Rust build cache of build-linux-02 is near its cap",
+   "text": "46.8 GB of 50 GB (94%). Wipe it when its running jobs end.",
+   "fix": "Wipe",
+   "scope": "m-linux-2"
+  }
+ ],
+ "needsYou": [
+  {
+   "id": "n-offline",
+   "text": "build-linux-03 is offline since 2026-11-28 22:14. Open it to bring it back.",
+   "action": "Open",
+   "screen": "machines"
+  },
+  {
+   "id": "n-labels",
+   "text": "octo/infra waits for a runner with the label pool-infra. Open the repository to fix its runs-on variable.",
+   "action": "Open",
+   "screen": "repositories"
+  }
+ ],
+ "cards": [
+  {
+   "machineId": "m-linux-1",
+   "title": "build-linux-01 8 CPU / 24 GiB",
+   "status": null,
+   "cpu": {
+    "label": "CPU",
+    "text": "5 of 8",
+    "percent": 62
+   },
+   "memory": {
+    "label": "Memory",
+    "text": "14.9 of 24 GiB",
+    "percent": 62
+   },
+   "running": "typecheck, unit (node 24), build, unit",
+   "link": {
+    "label": "Open in Pool > Machines",
+    "screen": null
+   }
+  },
+  {
+   "machineId": "m-linux-2",
+   "title": "build-linux-02 6 CPU / 20 GiB",
+   "status": null,
+   "cpu": {
+    "label": "CPU",
+    "text": "5.5 of 6",
+    "percent": 91
+   },
+   "memory": {
+    "label": "Memory",
+    "text": "18.2 of 20 GiB",
+    "percent": 91
+   },
+   "running": "lint, migrations, dbt test, python 3.14",
+   "link": {
+    "label": "Open in Pool > Machines",
+    "screen": null
+   }
+  },
+  {
+   "machineId": "m-win-1",
+   "title": "win-build-01 6 CPU / 16 GiB",
+   "status": null,
+   "cpu": {
+    "label": "CPU",
+    "text": "2.1 of 6",
+    "percent": 35
+   },
+   "memory": {
+    "label": "Memory",
+    "text": "5.6 of 16 GiB",
+    "percent": 35
+   },
+   "running": "build (Windows helper)",
+   "link": {
+    "label": "Open in Pool > Machines",
+    "screen": null
+   }
+  },
+  {
+   "machineId": "m-mac-1",
+   "title": "mac-mini-01",
+   "status": "not taking jobs",
+   "cpu": {
+    "label": "CPU",
+    "text": "not known",
+    "percent": null
+   },
+   "memory": {
+    "label": "Memory",
+    "text": "not known",
+    "percent": null
+   },
+   "running": "",
+   "link": {
+    "label": "Open in Pool > Machines",
+    "screen": null
+   }
+  },
+  {
+   "machineId": "m-linux-3",
+   "title": "build-linux-03 4 CPU / 12 GiB",
+   "status": "offline",
+   "cpu": {
+    "label": "CPU",
+    "text": "0 of 4",
+    "percent": 0
+   },
+   "memory": {
+    "label": "Memory",
+    "text": "0 of 12 GiB",
+    "percent": 0
+   },
+   "running": "",
+   "link": {
+    "label": "Open in Pool > Machines",
+    "screen": null
+   }
+  }
+ ],
+ "nextToStart": [
+  {
+   "id": "j-4120",
+   "job": "e2e (chromium)",
+   "status": "Waiting for room",
+   "tone": "warn",
+   "when": "starts about 14:36"
+  },
+  {
+   "id": "j-4119",
+   "job": "terraform plan",
+   "status": "No runner fits",
+   "tone": "problem",
+   "when": "start not known"
+  },
+  {
+   "id": "j-4118",
+   "job": "deploy check",
+   "status": "Waiting",
+   "tone": "warn",
+   "when": "starts about 14:39"
+  }
+ ],
+ "routing": [
+  "gpu",
+  "linux",
+  "macos",
+  "pool-infra",
+  "pool-main"
+ ],
+ "bestNext": {
+  "line": "Jobs wait a median of 4 min for a slot on the linux pool (octo/app)",
+  "saves": "Saves about 190 min a week (estimate)."
+ }
+}

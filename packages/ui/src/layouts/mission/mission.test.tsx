@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { Header, TopMenu } from '../../components/Shell';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { MISSION_LAYOUT } from './index';
-import { MissionFrame } from './Frame';
+import { MissionFrame, missionScreenOf } from './Frame';
 import { MissionPreview } from './Preview';
 import {
   MISSION_THEME_ID,
@@ -212,10 +212,71 @@ describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
     expect(d.querySelector('.mission-col > [data-s="own"]')).not.toBeNull();
     expect(d.querySelector('.mission-brand')).toBeNull();
   });
+  it('names the screen on the shell, as the prototype frame does: overview at /, page elsewhere', () => {
+    expect(
+      dom(render(<AreaMenu />, '/'))
+        .querySelector('.mission-shell')
+        ?.getAttribute('data-screen'),
+    ).toBe('overview');
+    expect(
+      dom(render(<AreaMenu />, '/setup/machines'))
+        .querySelector('.mission-shell')
+        ?.getAttribute('data-screen'),
+    ).toBe('page');
+    expect(missionScreenOf('/pool/jobs')).toBe('page');
+  });
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
       expect(renderToStaticMarkup(<MissionPreview mode={mode} />)).toContain(
         `Mission Control, ${mode}`,
       );
+  });
+});
+
+describe('Mission Control page bodies (CRSP509, the prototype wall)', () => {
+  const rule = (sel: string) => {
+    const i = css.indexOf(`${sel} {`);
+    return i < 0 ? '' : css.slice(i, css.indexOf('}', i));
+  };
+  it('lays the Overview counters in one row of six at 1100 px and wider, three at 720 px, two on a phone', () => {
+    expect(
+      rule(".layout-mission [data-screen='overview'] .ds-page > .ds-stat-grid"),
+    ).toContain('display: contents');
+    expect(css).toMatch(
+      /@media \(min-width: 1100px\)[\s\S]*\[data-screen='overview'\] \.ds-page \{\s*grid-template-columns: repeat\(12/,
+    );
+    expect(css).toMatch(
+      /@media \(min-width: 720px\)[\s\S]*\.ds-stat-grid > \.ds-stat \{\s*grid-column: span 2/,
+    );
+    expect(rule(".layout-mission [data-screen='overview'] .ds-page")).toContain(
+      'repeat(2, minmax(0, 1fr))',
+    );
+  });
+  it('draws a counter with the bar of its state on top and the value large', () => {
+    expect(rule('.layout-mission .ds-stat')).toContain(
+      'border-block-start: var(--ds-border-thick) solid var(--mission-tone)',
+    );
+    for (const tone of ['ok', 'info', 'warn', 'problem'])
+      expect(css).toContain(`.layout-mission .ds-stat[data-tone='${tone}']`);
+  });
+  it('puts the Overview sections in the prototype order: counters, machines, queue and labels, best next change, timeline', () => {
+    expect(
+      rule(".layout-mission [data-screen='overview'] .ds-page > .ds-card-grid"),
+    ).toContain('order: 1');
+    expect(
+      rule(
+        ".layout-mission [data-screen='overview'] .ds-page > .ds-card-grid ~ .ds-card-grid",
+      ),
+    ).toContain('order: 2');
+    expect(
+      rule(
+        ".layout-mission [data-screen='overview'] .ds-page > .ds-pane:has(.ds-timeline)",
+      ),
+    ).toContain('order: 4');
+  });
+  it('sets the title line of every page: the lead beside the title on its baseline', () => {
+    expect(rule('.layout-mission .ds-page-header__text')).toContain(
+      'align-items: baseline',
+    );
   });
 });
