@@ -130,6 +130,9 @@ type Server struct {
 	WorkflowFiles map[string]map[string]string // full repo name -> path -> content
 	TreeTruncated bool                         // the git tree answer says it was cut short
 	Jobs          []*Job
+	// Cancelled and Reran are the run ids the App cancelled and re-ran, in order (CRSP505).
+	Cancelled []int64
+	Reran     []int64
 	// Deliveries are the App webhook deliveries, newest first.
 	Deliveries    []Delivery
 	ManifestCodes map[string]bool // unused codes

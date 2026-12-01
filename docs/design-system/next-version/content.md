@@ -2573,6 +2573,28 @@ The words of what a repository needs: the status of each repository in Pool setu
 | Done, some not ready | {n} of {m} cannot run all their jobs yet. Open one to see the next step. |
 | Done, link | See what it needs |
 | Done, needs not read | Could not read what one repository needs. Open it in Pool setup to scan again.; Could not read what {n} repositories need. Open it in Pool setup to scan again. |
+## Repository check words (CRSP506)
+
+The words of the Needs step of Turn on the pool (between Turning on and Done), of the one-press variable fix and of the way back from Add runners. The server gives the problem sentence of a need (*Why*); the page adds no other copy.
+
+| Place | Word |
+|---|---|
+| Step name | Needs |
+| Guide under the steps | What the jobs of each repository need, and whether your runners serve them. Fix what is not ready here. |
+| Pane title | {repository} |
+| Row status | Ready; Fixable; Missing a runner; Not served; Can't tell |
+| Table columns | Needs, Jobs, Status, Why, Next step |
+| Every need ready | Every job of this repository has a runner. |
+| Not scanned yet | Can't tell yet: this repository has not been scanned. Open it in Pool setup and press Scan again. |
+| Fix button, busy word | Set {variable}; Setting {variable} |
+| Fix button disabled, reason | Another fix is running. |
+| Fix done | {variable} is now {value}. 1 waiting run started again.; {n} waiting runs started again.; No run was waiting. |
+| Fix failed | Could not set the variable. {why} |
+| Variables permission missing (Needs you) | crsp may not change this repository's variables. Give the GitHub App the Variables permission, Read and write, and accept it on the installation. Then press Set {variable} again. |
+| Actions permission missing (Needs you) | 1 run still waits with the old labels: crsp may not restart runs. Re-run them on GitHub, or give the GitHub App the Actions permission, Read and write.; {n} runs still wait ... |
+| Missing a runner, next step | Add this runner |
+| Add runners opened from Needs, Done button | Back to Turn on the pool |
+| Link to GitHub (Needs and What now?) | Open its Actions page on GitHub |
 ## Setup guidance words (CRSP497)
 
 The words that tell a person where they are in setup, what a step does and what changed. Plain words; a technical word comes with its one-line meaning the first time (settings = repository variables). `{n}` and `{N}` are counts; the noun follows the count (1 repository, 2 repositories).

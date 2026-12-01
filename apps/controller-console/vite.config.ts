@@ -55,8 +55,8 @@ function precompress(): Plugin {
   };
 }
 
-// R6.14: the only dynamic imports left in the build. They name one of three `...Screens.ts` files, the one file a screen loads on demand.
-const ON_DEMAND_FILE = /\/(Analytics|Insights|Settings)Screens(\.ts)?$/;
+// R6.14: the only dynamic imports left in the build. They name one of four `...Screens.ts` files, the one file a screen (or the setup wizards, CRSP501) loads on demand.
+const ON_DEMAND_FILE = /\/(Analytics|Insights|Settings|Wizard)Screens(\.ts)?$/;
 
 // CRSP494 (R6.14): a layout other than Terminal is a chunk of its own, loaded by the layout registry from the layout's
 // folder (`import('./<slug>/index')` in `packages/ui/src/layouts/registry.ts`); every other dynamic import is inlined.
@@ -65,7 +65,7 @@ const LAYOUT_CHUNK = /^\.\/[a-z]+\/index$/;
 
 /**
  * Turns every other `import('./screen')` of the app into a static import, so Analytics, Insights and Settings are the
- * only screens built as chunks of their own and everything else is in the first JavaScript (web-console R6.14).
+ * only screens (and the setup wizards) built as chunks of their own and everything else is in the first JavaScript (web-console R6.14).
  * The source keeps its `later(() => import(...))` calls, so a screen can be moved to a chunk by naming one of those files.
  */
 function inlineScreens(): Plugin {
