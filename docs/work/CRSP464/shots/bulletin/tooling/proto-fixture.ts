@@ -1,0 +1,158 @@
+// The prototype's demo data (LOOK76 data.ts, dumped to proto-data.json) served by the e2e mocked controller, so the
+// app and the prototype show the same jobs, machines and user in every screenshot pair.
+import { readFileSync } from 'node:fs';
+
+import type { Page } from '@playwright/test';
+import type { Call, Mock } from '../e2e/tests/web-console/fixtures';
+import { machine as baseMachine } from '../e2e/tests/web-console/fixtures';
+
+export const proto = JSON.parse(readFileSync(new URL('./proto-data.json', import.meta.url), 'utf8'));
+/** The prototype's "Data as of 2026-11-29 14:32", as the browser clock (UTC). */
+export const NOW = Date.parse('2026-11-29T14:32:00Z');
+const iso = (ms: number) => new Date(ms).toISOString();
+const MON: Record<string, string> = { Nov: '11', Dec: '12' };
+const at = (s: string) => {
+  const [d, m, hm] = s.split(' ');
+  return Date.parse(`2026-${MON[m!]}-${d!.padStart(2, '0')}T${hm}:00Z`);
+};
+const RESULT: Record<string, string> = {
+  succeeded: 'success',
+  failed: 'failure',
+  timed_out: 'timed_out',
+  lost: 'lost',
+  cancelled: 'cancelled',
+};
+const WHY: Record<string, string> = Object.fromEntries(
+  proto.jobsList.rows.map((r: { id: string; why: string | null }) => [r.id, r.why ?? '']),
+);
+
+const machineId = (name: string | null) =>
+  proto.machines.find((m: { name: string }) => m.name === name)?.id ?? null;
+
+const ORDER: string[] = proto.jobsList.rows.map((r: { id: string }) => r.id);
+export const apiJobs = proto.jobs.map((j: any, i: number) => {
+  const queued = at(j.queuedAt);
+  const id = 4120 - i;
+  const waiting = j.state === 'queued' || j.state === 'reserved';
+  const base = {
+    id,
+    repository: j.repository,
+    repository_id: 1,
+    run_id: j.runId,
+    run_attempt: 1,
+    github_job_id: id,
+    workflow: j.workflow,
+    job_name: j.name,
+    labels: j.labels,
+    branch: j.branch,
+    head_sha: 'a1b2c3d4e5f6',
+    trigger: 'push',
+    node_id: j.name,
+    created_at: iso(queued),
+    queued_at: iso(queued),
+  };
+  if (waiting) {
+    const eta = j.startsAt ? Date.parse(`2026-11-29T${j.startsAt}:00Z`) - NOW : null;
+    return {
+      ...base,
+      state: 'queued',
+      wait_reason: j.state === 'reserved' ? 'reserved' : (j.waitReason ?? 'free_slot'),
+      wait_text: WHY[`j-${id}`] ?? '',
+      queue_position: j.queuePosition,
+      ...(eta === null ? {} : { queue_eta: { p50: eta / 1000, lo: eta / 1000, hi: eta / 1000 } }),
+    };
+  }
+  const runner = j.machine
+    ? { runner: { name: `${j.machine}-1`, machine_id: machineId(j.machine), machine_name: j.machine }, machine_id: machineId(j.machine), runner_name: `${j.machine}-1` }
+    : {};
+  const started = queued + j.waited * 1000;
+  if (j.state === 'running' || j.state === 'starting')
+    return {
+      ...base,
+      ...runner,
+      state: 'running',
+      ...(j.state === 'starting' ? {} : { started_at: iso(NOW - (j.ran ?? 0) * 1000) }),
+    };
+  return {
+    ...base,
+    ...runner,
+    state: 'done',
+    result: RESULT[j.state] ?? 'success',
+    backend: 'docker',
+    started_at: iso(started),
+    completed_at: iso(started + (j.ran ?? 0) * 1000),
+    github_wait_seconds: j.waited,
+  };
+}).sort((a: any, b: any) => ORDER.indexOf(`j-${a.id}`) - ORDER.indexOf(`j-${b.id}`));
+
+export const apiMachines = proto.machines.map((m: any) =>
+  baseMachine({
+    id: m.id,
+    name: m.name,
+    os: m.os === 'mac' ? 'darwin' : m.os,
+    arch: m.arch === 'amd64' ? 'x64' : m.arch,
+    online: m.state !== 'offline',
+    state: m.state === 'offline' ? 'active' : 'active',
+    slots_used: m.slotsUsed,
+    load: { memory_pct: m.load, cpu_pct: m.load, memory_known: true, cpu_known: true, sampled_at: iso(NOW), stale: false },
+    settings: { ...baseMachine().settings, job_slots: m.slotsTotal, budget_memory_pct: m.memoryBudget, budget_cpu_pct: m.loadBudget },
+    last_seen_at: iso(NOW - 5000),
+    running_jobs: [],
+  }),
+);
+
+/** Answers the jobs, runs, machines and user with the prototype's data. */
+export function protoApi(mock: Mock): Mock {
+  const page = (items: unknown[]) => ({ items, total: items.length, stale: { stale: false } });
+  const pick = (call: Call) => {
+    const s = call.query.get('state');
+    return apiJobs.filter((j: any) => !s || j.state === s);
+  };
+  return mock
+    .on('GET', '/api/v1/me', {
+      user: { id: 1, login: proto.nav.user.login, role: proto.nav.user.role, added_at: '2026-11-01T10:00:00Z' },
+      csrf: 'tok',
+      github_signin: { state: 'active', expires_at: '2026-12-17T18:30:00Z' },
+    })
+    .on('GET', '/api/v1/me/preferences', {
+      layout: 'bulletin',
+      theme: 'bulletin-default',
+      mode: 'dark',
+      textSize: 100,
+      graphs: 'blocks',
+    })
+    .on('GET', '/api/v1/jobs', (call: Call) => page(pick(call)))
+    .on('GET', '/api/v1/runs', () => page([]))
+    .on('GET', '/api/v1/machines', { items: apiMachines })
+    .on('GET', '/api/v1/overview', {
+      machines: apiMachines,
+      queued_count: 11,
+      running: [],
+      last_event_id: '1',
+    });
+}
+
+/** The live stream: one snapshot of the prototype's pool, then it stays open (test-only stand-in for EventSource),
+ * so the console shows live updates as the prototype does. */
+export async function liveEvents(page: Page): Promise<void> {
+  const snap = { id: '1', type: 'snapshot', at: iso(NOW), snapshot: { machines: apiMachines, queued_count: 11, running: [], last_event_id: '1' } };
+  await page.addInitScript((data: string) => {
+    class FakeSource {
+      onopen: ((e: unknown) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      onmessage: ((e: unknown) => void) | null = null;
+      private fns: Record<string, ((e: unknown) => void)[]> = {};
+      constructor() {
+        setTimeout(() => {
+          this.onopen?.({});
+          for (const f of this.fns.snapshot ?? []) f({ data, lastEventId: '1' });
+        }, 0);
+      }
+      addEventListener(t: string, f: (e: unknown) => void) {
+        (this.fns[t] ??= []).push(f);
+      }
+      close() {}
+    }
+    (window as unknown as { EventSource: unknown }).EventSource = FakeSource;
+  }, JSON.stringify(snap));
+}
