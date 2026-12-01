@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "kind": "branch-gate",
+  "branch": "CRSP500-choice-align",
+  "head": "83661fc60b41cd483ae766620658f3582f04e208",
+  "base": "e55de67cf30ef49b448f11454bb01d51c43855fd",
+  "base_ref": "origin/main",
+  "base_fetched": true,
+  "widened": false,
+  "changed_dirs": [
+    "."
+  ],
+  "steps": [
+    {
+      "name": "setup",
+      "outcome": "pass",
+      "seconds": 18.8,
+      "command": "go mod download && go mod verify && go list -mod=readonly -m all && go list -mod=readonly -deps -test ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/setup.log"
+    },
+    {
+      "name": "secret-scan",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "change-notes",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "guards",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "typecheck",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-windows",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-web",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "unit",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "e2e",
+      "outcome": "pass",
+      "seconds": 61.9,
+      "command": "{ [ -n \"${E2E_CHROMIUM_PATH:-}\" ] && [ -x \"$E2E_CHROMIUM_PATH\" ]; } || pnpm exec playwright install chromium && pnpm exec playwright test e2e/tests/design-layout.spec.ts e2e/tests/web-console/choice-align.spec.ts e2e/tests/web-console/machine-restart-gate.spec.ts e2e/tests/web-console/machines-panes.spec.ts e2e/tests/web-console/pool-machines.spec.ts",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/e2e.log",
+      "selection": "full",
+      "specs": []
+    }
+  ],
+  "required_steps": [
+    "typecheck",
+    "lint"
+  ],
+  "pass": true,
+  "timed_out": false,
+  "partial": true,
+  "e2e_only": true,
+  "ui_changed": true,
+  "e2e": {
+    "required": true,
+    "step": "e2e",
+    "outcome": "pass",
+    "selection": "full",
+    "specs": [],
+    "changed_specs": [
+      "e2e/tests/design-layout.spec.ts",
+      "e2e/tests/web-console/choice-align.spec.ts",
+      "e2e/tests/web-console/machine-restart-gate.spec.ts"
+    ]
+  },
+  "started_at": "2026-12-01T10:11:13Z",
+  "finished_at": "2026-12-01T10:12:33Z",
+  "tool": "branch_gate.py 2"
+}
