@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LayoutPicker } from './LayoutPicker';
+import { ArrowNavigation } from './Navigation';
 import { LookSettings, type LookValue } from './LookSettings';
 
 afterEach(cleanup);
@@ -64,6 +65,32 @@ describe('Layout picker', () => {
     fireEvent.keyDown(b[0]!, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(b[1]);
     fireEvent.keyDown(b[1]!, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(b[0]);
+  });
+  it('leaves Up and Down to the page walk, so Down from the last card reaches the next control (UX-57)', () => {
+    render(
+      <ArrowNavigation>
+        <LayoutPicker
+          layouts={cards}
+          current="current"
+          onPick={() => {}}
+          label="Layout"
+          currentLabel="Current"
+        />
+        <button type="button">After</button>
+      </ArrowNavigation>,
+    );
+    const b = within(screen.getByRole('group', { name: 'Layout' })).getAllByRole(
+      'button',
+    );
+    const last = b[b.length - 1]!;
+    last.focus();
+    fireEvent.keyDown(last, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'After' }));
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(last);
+    b[1]!.focus();
+    fireEvent.keyDown(b[1]!, { key: 'ArrowUp' });
     expect(document.activeElement).toBe(b[0]);
   });
   it('draws the picture aria-hidden and says it is busy while a layout loads', () => {

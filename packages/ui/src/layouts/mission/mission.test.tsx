@@ -108,12 +108,12 @@ describe('Mission Control frame', () => {
   const items = [
     { to: '/', label: 'Overview', end: true },
     {
-      to: '/machines',
+      to: '/setup/machines',
       label: 'Machines',
-      pages: [{ to: '/machines/add', label: 'Add a machine' }],
+      pages: [{ to: '/setup/machines/add', label: 'Add a machine' }],
     },
   ];
-  const render = (menu: React.ReactNode, at = '/machines') =>
+  const render = (menu: React.ReactNode, at = '/setup/machines') =>
     renderToStaticMarkup(
       <MemoryRouter initialEntries={[at]}>
         <MissionFrame

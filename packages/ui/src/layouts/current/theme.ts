@@ -3,6 +3,7 @@
 // the layout and the theme list never drift. `onok`, `onwaiting`, `onproblem` and `onnote` are the text on a solid
 // state fill (4.5:1, UX-104).
 import { TERMINAL, TERMINAL_LIGHT, type Palette } from '../../themeData';
+import { CURRENT_THEME_ID } from './themeId';
 
 export interface LayoutTheme {
   /** `<slug>-default`: the id the server accepts. */
@@ -18,7 +19,7 @@ export interface LayoutTheme {
 export const CURRENT_DEFAULT_THEME: LayoutTheme = {
   id: 'current-default',
   name: 'Terminal (Default)',
-  themeId: 'terminal-dracula',
+  themeId: CURRENT_THEME_ID,
   dark: TERMINAL.dracula,
   light: TERMINAL_LIGHT.dracula,
 };
