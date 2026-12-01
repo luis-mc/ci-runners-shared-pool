@@ -78,6 +78,11 @@ export interface EditBarProps {
   busyLabel?: string | undefined;
   /** Another reason Save is held (a check is running); the bar keeps Save disabled with this reason. */
   holdReason?: string | undefined;
+  /**
+   * A tick the person must give before Save works (CRSP500, UX-22, UX-38). It sits in the bar beside Save, never
+   * up the page, so the way out of a held Save is always in sight.
+   */
+  confirm?: ReactNode | undefined;
 }
 
 export const EDIT_WORDS = {
@@ -97,14 +102,25 @@ export function EditBar({
   saveLabel = 'Save',
   busyLabel = 'Saving',
   holdReason,
+  confirm,
 }: EditBarProps) {
   const clean = changes === 0;
+  const shownStatus = status ?? unsavedStatus(changes);
   const reason = blocked ? why : (holdReason ?? EDIT_WORDS.saveReason);
   return (
     <>
       <LeaveGuard when={changes > 0 && !busy} />
       <ActionBar
-        status={status ?? unsavedStatus(changes)}
+        status={
+          confirm ? (
+            <>
+              {shownStatus ? <span>{shownStatus}</span> : null}
+              {confirm}
+            </>
+          ) : (
+            shownStatus
+          )
+        }
         secondary={
           <Button
             onPress={onCancel}

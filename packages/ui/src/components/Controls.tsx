@@ -283,6 +283,7 @@ export function NumberField({
   help,
   error,
   changed,
+  anchorId,
 }: {
   label: string;
   value: number;
@@ -296,6 +297,8 @@ export function NumberField({
   error?: string | undefined;
   /** The value differs from what is saved: the field is marked "Changed" (LOOK21). */
   changed?: boolean | undefined;
+  /** The `id` of the field's own box, for a deep link (`#gate-max-wait`); the field stays a child of its grid. */
+  anchorId?: string | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const [buffer, setBuffer] = useState(String(value));
@@ -307,6 +310,7 @@ export function NumberField({
   return (
     <div
       className="ds-field"
+      id={anchorId}
       data-width="short"
       data-invalid={Boolean(error) || undefined}
       data-changed={changed || undefined}
