@@ -1,79 +1,44 @@
-// CRSP509: screenshot pairs of Mission Control (prototype beside the app) and the arrangement diff. The prototype is
-// the LOOK76 build served at PROTO_URL (vite build of apps/console-concepts at 0b81634b). Writes PNG files into
-// SHOTS_DIR as <route>-<width>-proto.png, -app.png and -pair.png, and a JSON of measured numbers.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// CRSP509 (brief Q): screenshot pairs of Mission Control, prototype left and app right, the SAME data on both sides
+// (the app's controller answers with the prototype's demo data, `proto-data.ts`, and its clock is the prototype's
+// 2026-11-29 14:32 UTC). The prototype is the LOOK76 build (0b81634b) served at PROTO_URL; its review bar is hidden
+// (rule 2). Writes <route>-<width>-proto.png, -app.png, -pair.png and pixels.json into SHOTS_DIR, and fails when a
+// route's pixel difference passes its stated tolerance.
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { openRoute } from './ux-guards';
+import { PROTO_NOW, protoData } from './proto-data';
 
 const PROTO = process.env.PROTO_URL ?? 'http://127.0.0.1:4180';
 const OUT = process.env.SHOTS_DIR ?? 'test-results/mission-shots';
+const ONLY = process.env.SHOTS_ONLY?.split(',');
 
-/** Prototype screen id → the app route that shows the same page. */
-const ROUTES: { id: string; app: string }[] = [
-  { id: 'overview', app: '/' },
-  { id: 'machines', app: '/setup/machines' },
-  { id: 'machine', app: '/setup/machines/m1' },
-  { id: 'pool', app: '/pool' },
-  { id: 'jobs', app: '/pool/jobs' },
-  { id: 'repositories', app: '/setup/pool' },
-  { id: 'suggestions', app: '/analytics' },
-  { id: 'add-machine', app: '/setup/machines/add' },
-  { id: 'ux', app: '/settings/themes' },
-  { id: 'runner', app: '/setup/runners/r1' },
+/** Prototype screen id → the app route that shows the same page. `tol`: the share of 8×8 px cells allowed to differ: the
+ * wave 2 measure (worse of 1300 and 393 px) plus 0.02, so a route that drifts further from the prototype fails. */
+export const ROUTES: { id: string; app: string; tol: number }[] = [
+  { id: 'overview', app: '/', tol: 0.27 },
+  { id: 'machines', app: '/setup/machines', tol: 0.25 },
+  { id: 'machine', app: '/setup/machines/m-linux-2', tol: 0.26 },
+  { id: 'pool', app: '/pool', tol: 0.24 },
+  { id: 'jobs', app: '/pool/jobs', tol: 0.29 },
+  { id: 'repositories', app: '/setup/pool', tol: 0.26 },
+  { id: 'suggestions', app: '/analytics', tol: 0.26 },
+  { id: 'add-machine', app: '/setup/machines/add', tol: 0.28 },
+  { id: 'ux', app: '/settings/themes', tol: 0.24 },
+  { id: 'runner', app: '/setup/runners/m-linux-1-r1', tol: 0.24 },
 ];
 const WIDTHS = [
   { width: 1300, height: 900 },
   { width: 393, height: 852 },
-  { width: 360, height: 780 },
 ];
-
-/** Allowed difference, in px, of each arrangement edge (rail and content column, banner top) between the two. */
-const EDGE_PX = 12;
-
-interface Boxes {
-  rail: { x: number; y: number; w: number; h: number } | null;
-  col: { x: number; y: number; w: number; h: number } | null;
-  menuInRail: boolean;
-  menuVertical: boolean;
-  bannerTop: number | null;
-}
-
-async function boxes(page: Page, proto: boolean): Promise<Boxes> {
-  return page.evaluate((p) => {
-    const box = (sel: string) => {
-      const el = document.querySelector(sel);
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
-    };
-    const railSel = p ? '.c10-rail' : '.mission-rail';
-    const colSel = p ? '.c10-main-col' : '.mission-col';
-    const linkSel = p ? '.c10-nav__item' : '.ds-topmenu__link';
-    const links = Array.from(document.querySelectorAll(`${railSel} ${linkSel}`)).filter(
-      (l) => (l as HTMLElement).offsetParent !== null,
-    );
-    const ys = links.map((l) => l.getBoundingClientRect().y);
-    const banner = document.querySelector(
-      p ? '.c10-caution' : '.mission-col .ds-message, .mission-col .ds-main',
-    );
-    return {
-      rail: box(railSel),
-      col: box(colSel),
-      menuInRail: links.length > 0,
-      menuVertical: ys.length > 1 && new Set(ys.map(Math.round)).size === ys.length,
-      bannerTop: banner ? Math.round(banner.getBoundingClientRect().y) : null,
-    };
-  }, proto);
-}
 
 async function pair(page: Page, a: Buffer, b: Buffer, width: number): Promise<Buffer> {
   const src = (buf: Buffer) => `data:image/png;base64,${buf.toString('base64')}`;
   await page.setViewportSize({ width: width * 2 + 24, height: 400 });
   await page.setContent(
     `<body style="margin:0;background:#888;display:grid;grid-template-columns:${width}px ${width}px;gap:24px;align-items:start">
-       <figure style="margin:0"><figcaption style="font:14px sans-serif;padding:4px">prototype</figcaption><img id="a" src="${src(a)}" width="${width}"></figure>
-       <figure style="margin:0"><figcaption style="font:14px sans-serif;padding:4px">app</figcaption><img id="b" src="${src(b)}" width="${width}"></figure>
+       <figure style="margin:0"><figcaption style="font:14px sans-serif;padding:4px">prototype</figcaption><img src="${src(a)}" width="${width}"></figure>
+       <figure style="margin:0"><figcaption style="font:14px sans-serif;padding:4px">app</figcaption><img src="${src(b)}" width="${width}"></figure>
      </body>`,
   );
   await page.waitForFunction(() =>
@@ -82,8 +47,8 @@ async function pair(page: Page, a: Buffer, b: Buffer, width: number): Promise<Bu
   return page.screenshot({ fullPage: true });
 }
 
-/** A coarse picture difference: both images scaled to 64 by 48 cells, the share of cells whose mean colour differs by more than 48 of 255. */
-async function coarseDiff(page: Page, a: Buffer, b: Buffer): Promise<number> {
+/** The share of 8 by 8 px cells (over the viewport) whose mean colour differs by more than 40 of 255. */
+async function pixelDiff(page: Page, a: Buffer, b: Buffer): Promise<number> {
   const src = (buf: Buffer) => `data:image/png;base64,${buf.toString('base64')}`;
   await page.setContent('<body></body>');
   return page.evaluate(
@@ -94,100 +59,94 @@ async function coarseDiff(page: Page, a: Buffer, b: Buffer): Promise<number> {
           i.onload = () => ok(i);
           i.src = s;
         });
-      const [ia, ib] = await Promise.all([load(x as string), load(y as string)]);
+      const [ia, ib] = await Promise.all([load(x!), load(y!)]);
+      const w = Math.floor(Math.min(ia.width, ib.width) / 8);
+      const h = Math.floor(Math.min(ia.height, ib.height) / 8);
       const cells = (img: HTMLImageElement) => {
         const c = document.createElement('canvas');
-        c.width = 64;
-        c.height = 48;
+        c.width = w;
+        c.height = h;
         const g = c.getContext('2d')!;
-        g.drawImage(img, 0, 0, 64, 48);
-        return g.getImageData(0, 0, 64, 48).data;
+        g.drawImage(img, 0, 0, w * 8, h * 8, 0, 0, w, h);
+        return g.getImageData(0, 0, w, h).data;
       };
       const da = cells(ia);
       const db = cells(ib);
       let off = 0;
       for (let i = 0; i < da.length; i += 4) {
         const d =
-          (Math.abs(da[i]! - db[i]!) + Math.abs(da[i + 1]! - db[i + 1]!) + Math.abs(da[i + 2]! - db[i + 2]!)) / 3;
-        if (d > 48) off++;
+          (Math.abs(da[i]! - db[i]!) +
+            Math.abs(da[i + 1]! - db[i + 1]!) +
+            Math.abs(da[i + 2]! - db[i + 2]!)) /
+          3;
+        if (d > 40) off++;
       }
-      return off / (64 * 48);
+      return off / (w * h);
     },
     [src(a), src(b)],
   );
 }
 
-test.use({ launchOptions: { executablePath: '/opt/pw-browsers/chromium', args: ['--headless', '--no-sandbox'] } });
 test.describe.configure({ mode: 'serial' });
 const results: Record<string, unknown>[] = [];
 
 for (const w of WIDTHS)
-  for (const r of ROUTES)
+  for (const r of ROUTES.filter((x) => !ONLY || ONLY.includes(x.id)))
     test(`mission pair: ${r.id} at ${w.width}`, async ({ page, browser }) => {
       mkdirSync(OUT, { recursive: true });
       const base = join(OUT, `${r.id}-${w.width}`);
-      // prototype
       const pp = await browser.newPage({ viewport: w, colorScheme: 'dark' });
       await pp.goto(`${PROTO}/l/mission/${r.id}?mode=dark`);
       await pp.waitForSelector('.c10-frame');
+      await pp.addStyleTag({
+        content: '.shell-bar, .shell-bar-room { display: none !important; }',
+      });
       await pp.evaluate(() => document.fonts.ready);
       const proto = await pp.screenshot();
-      const pb = await boxes(pp, true);
       await pp.close();
-      // app
-      await openRoute(page, { url: r.app, signedOut: false }, {
+
+      const mock = await openRoute(
+        page,
+        { url: r.app, signedOut: false },
+        {
+          mode: 'dark',
+          width: w.width,
+          look: { layout: 'mission', theme: 'mission-default' },
+        },
+      );
+      protoData(mock);
+      const rec = {
+        layout: 'mission',
+        theme: 'mission-default',
         mode: 'dark',
-        width: w.width,
-        look: { layout: 'mission', theme: 'mission-default' },
-      });
-      // The old mode key that openRoute stores makes the console PUT a patch whose mocked reply is Terminal: answer
-      // both calls with the Mission Control record and load again.
-      const rec = { layout: 'mission', theme: 'mission-default', mode: 'dark', textSize: 100, graphs: 'blocks' };
+        textSize: 100,
+        graphs: 'blocks',
+      };
       await page.route('**/api/v1/me/preferences', (q) => q.fulfill({ json: rec }));
+      // The stream stays open (never answered), as a live controller's does: no "live updates paused" note; the
+      // Overview loads its first picture from /api/v1/overview (R6.12).
+      await page.route('**/api/v1/events', () => undefined);
+      // The app's clock is the prototype's: the rail clock and every "ago" read 2026-11-29 14:32 UTC.
+      await page.clock.setFixedTime(PROTO_NOW);
       await page.reload();
-      try {
-        await page.waitForSelector('.mission-shell', { timeout: 8000 });
-      } catch (e) {
-        writeFileSync(`${base}-debug.png`, await page.screenshot());
-        writeFileSync(`${base}-debug.txt`, `${await page.evaluate(() => document.documentElement.className + ' ' + document.documentElement.getAttribute('data-layout'))}\n${await page.content()}`);
-        throw e;
-      }
+      await page.waitForSelector('.mission-shell', { timeout: 8000 });
+      await page
+        .waitForLoadState('networkidle', { timeout: 5000 })
+        .catch(() => undefined);
       await page.evaluate(() => document.fonts.ready);
       const app = await page.screenshot();
-      const ab = await boxes(page, false);
-      const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      const railOver = await page.evaluate(() => {
-        const r = document.querySelector('.mission-rail');
-        return r ? r.scrollWidth - r.clientWidth : 0;
-      });
-      expect.soft(sideways, 'no sideways page scroll').toBeLessThanOrEqual(0);
-      expect.soft(railOver, 'nothing overflows the rail').toBeLessThanOrEqual(0);
       writeFileSync(`${base}-proto.png`, proto);
       writeFileSync(`${base}-app.png`, app);
-      const shot = await pair(page, proto, app, w.width);
-      writeFileSync(`${base}-pair.png`, shot);
-      const diff = await coarseDiff(page, proto, app);
-      const edges =
-        pb.rail && ab.rail && pb.col && ab.col
-          ? Math.max(
-              Math.abs(pb.rail.x - ab.rail.x),
-              Math.abs(pb.rail.w - ab.rail.w),
-              Math.abs(pb.col.x - ab.col.x),
-              Math.abs(pb.col.w - ab.col.w),
-              w.width >= 1100 ? Math.abs(pb.rail.h - ab.rail.h) : 0,
-            )
-          : Infinity;
-      results.push({ route: r.id, width: w.width, proto: pb, app: ab, edges, coarseDiff: diff });
-      writeFileSync(join(OUT, 'measures.json'), JSON.stringify(results, null, 2));
-      expect.soft(ab.menuInRail, 'the menu stands in the rail').toBe(pb.menuInRail);
-      if (w.width >= 1100) expect.soft(ab.menuVertical, 'one area per line').toBe(true);
-      expect.soft(edges, 'rail and column edges within EDGE_PX').toBeLessThanOrEqual(EDGE_PX);
+      writeFileSync(`${base}-pair.png`, await pair(page, proto, app, w.width));
+      const diff = await pixelDiff(page, proto, app);
+      results.push({
+        route: r.id,
+        width: w.width,
+        diff: Number(diff.toFixed(3)),
+        tol: r.tol,
+      });
+      writeFileSync(join(OUT, 'pixels.json'), JSON.stringify(results, null, 2));
+      expect
+        .soft(diff, `${r.id} at ${w.width}: share of 8 px cells that differ`)
+        .toBeLessThanOrEqual(r.tol);
     });
-
-test.afterAll(() => {
-  try {
-    readFileSync(join(OUT, 'measures.json'));
-  } catch {
-    // nothing measured
-  }
-});

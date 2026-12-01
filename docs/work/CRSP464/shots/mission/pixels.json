@@ -1,0 +1,122 @@
+[
+  {
+    "route": "overview",
+    "width": 1300,
+    "diff": 0.14,
+    "tol": 0.35
+  },
+  {
+    "route": "machines",
+    "width": 1300,
+    "diff": 0.105,
+    "tol": 0.35
+  },
+  {
+    "route": "machine",
+    "width": 1300,
+    "diff": 0.114,
+    "tol": 0.35
+  },
+  {
+    "route": "pool",
+    "width": 1300,
+    "diff": 0.129,
+    "tol": 0.35
+  },
+  {
+    "route": "jobs",
+    "width": 1300,
+    "diff": 0.123,
+    "tol": 0.35
+  },
+  {
+    "route": "repositories",
+    "width": 1300,
+    "diff": 0.117,
+    "tol": 0.35
+  },
+  {
+    "route": "suggestions",
+    "width": 1300,
+    "diff": 0.126,
+    "tol": 0.35
+  },
+  {
+    "route": "add-machine",
+    "width": 1300,
+    "diff": 0.118,
+    "tol": 0.35
+  },
+  {
+    "route": "ux",
+    "width": 1300,
+    "diff": 0.184,
+    "tol": 0.35
+  },
+  {
+    "route": "runner",
+    "width": 1300,
+    "diff": 0.116,
+    "tol": 0.35
+  },
+  {
+    "route": "overview",
+    "width": 393,
+    "diff": 0.247,
+    "tol": 0.35
+  },
+  {
+    "route": "machines",
+    "width": 393,
+    "diff": 0.23,
+    "tol": 0.35
+  },
+  {
+    "route": "machine",
+    "width": 393,
+    "diff": 0.235,
+    "tol": 0.35
+  },
+  {
+    "route": "pool",
+    "width": 393,
+    "diff": 0.215,
+    "tol": 0.35
+  },
+  {
+    "route": "jobs",
+    "width": 393,
+    "diff": 0.266,
+    "tol": 0.35
+  },
+  {
+    "route": "repositories",
+    "width": 393,
+    "diff": 0.237,
+    "tol": 0.35
+  },
+  {
+    "route": "suggestions",
+    "width": 393,
+    "diff": 0.24,
+    "tol": 0.35
+  },
+  {
+    "route": "add-machine",
+    "width": 393,
+    "diff": 0.256,
+    "tol": 0.35
+  },
+  {
+    "route": "ux",
+    "width": 393,
+    "diff": 0.214,
+    "tol": 0.35
+  },
+  {
+    "route": "runner",
+    "width": 393,
+    "diff": 0.213,
+    "tol": 0.35
+  }
+]
