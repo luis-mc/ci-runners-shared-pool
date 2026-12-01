@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
+import { BUDGET_WORDS } from '../budgetWords';
 import { Load } from '../common';
 import { useTabPart } from './TabForm';
 
@@ -46,9 +47,9 @@ export function budgetProblems(pool: Pool, queue: Queue): string[] {
     if (!Number.isInteger(v) || v < min || v > max)
       out.push(`${name} must be from ${min}${unit} to ${max}${unit}.`);
   };
-  within('Memory budget', pool.budget_memory_pct, 10, 95, '%');
-  within('CPU budget', pool.budget_cpu_pct, 10, 95, '%');
-  within('Job slots', pool.default_job_slots, 0, 64, '');
+  within(BUDGET_WORDS.memory.label, pool.budget_memory_pct, 10, 95, '%');
+  within(BUDGET_WORDS.cpu.label, pool.budget_cpu_pct, 10, 95, '%');
+  within(BUDGET_WORDS.slots.label, pool.default_job_slots, 0, 64, '');
   within('Time to finish running jobs', pool.drain_timeout_minutes, 5, 1440, ' min');
   within('Wait before "no runner"', queue.no_runner_wait_minutes, 1, 60, ' min');
   if (new Set(queue.order).size !== KEYS.length)
@@ -139,7 +140,8 @@ function BudgetsForm({
             </Text>
             <FieldGrid>
               <NumberField
-                label="Memory budget"
+                label={BUDGET_WORDS.memory.label}
+                help={BUDGET_WORDS.memory.help}
                 value={p.budget_memory_pct}
                 changed={poolChanged('budget_memory_pct')}
                 unit="%"
@@ -148,7 +150,8 @@ function BudgetsForm({
                 onChange={(v) => setP({ ...p, budget_memory_pct: v })}
               />
               <NumberField
-                label="CPU budget"
+                label={BUDGET_WORDS.cpu.label}
+                help={BUDGET_WORDS.cpu.help}
                 value={p.budget_cpu_pct}
                 changed={poolChanged('budget_cpu_pct')}
                 unit="%"
@@ -157,7 +160,8 @@ function BudgetsForm({
                 onChange={(v) => setP({ ...p, budget_cpu_pct: v })}
               />
               <NumberField
-                label="Job slots"
+                label={BUDGET_WORDS.slots.label}
+                help={BUDGET_WORDS.slots.help}
                 value={p.default_job_slots}
                 changed={poolChanged('default_job_slots')}
                 min={0}
