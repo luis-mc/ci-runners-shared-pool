@@ -106,7 +106,7 @@ function CostTable() {
     <Load result={result} what="the cost table" reload={reload}>
       {(l) => (
         <Pane title="Cost table" count={l.cost_table.length} id="cost-table">
-          <Message tone="note">
+          <Message tone="note" dismissible={false}>
             Every row is an assumption until measured sizes replace it.
           </Message>
           {l.cost_table.length === 0 ? (
