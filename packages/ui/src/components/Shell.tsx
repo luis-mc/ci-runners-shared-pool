@@ -2,6 +2,7 @@
 // activity strip (component 27) and the page. Landmarks: header, nav, main (UX-17).
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useMenuPlacement } from '../layouts/menuPlacement';
 import { Button } from './Button';
 import { useKeyHints } from './KeyHints';
 import { isTextEntry } from './Navigation';
@@ -70,11 +71,13 @@ function useNumberKeys(items: readonly NavItem[], on: boolean): void {
 export function TopMenu({
   items,
   label = 'Areas',
-  placement = 'top',
+  placement,
   numberKeys,
   words,
 }: TopMenuProps) {
-  if (placement === 'rail')
+  // A layout may ask for the rail (CRSP509, `MenuPlacementContext`); the page's own choice wins when it makes one.
+  const asked = useMenuPlacement();
+  if ((placement ?? asked ?? 'top') === 'rail')
     return <RailMenu items={items} label={label} numberKeys={numberKeys} words={words} />;
   return <FlatMenu items={items} label={label} numberKeys={numberKeys === true} />;
 }

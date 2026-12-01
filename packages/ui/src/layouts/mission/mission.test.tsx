@@ -1,12 +1,12 @@
 // The Mission Control layout (CRSP483): the registry entry, the default theme (data, CSS and contrast), the scope of the
-// CSS, the rail the frame asks of the menu, and the preview. The entry is not registered until the join, so the lists
+// CSS, the arrangement of the frame (the prototype's rail beside the content column, CRSP509), and the preview. The entry is not registered until the join, so the lists
 // here are built by the test.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { TopMenu } from '../../components/Shell';
+import { Header, TopMenu } from '../../components/Shell';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { MISSION_LAYOUT } from './index';
 import { MissionFrame } from './Frame';
@@ -89,7 +89,9 @@ describe('Mission Control CSS', () => {
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .split('{')
     .map((s) => s.split('}').pop()?.trim() ?? '')
-    .filter((s) => s && !s.startsWith('@'));
+    .filter((s) => s && !s.startsWith('@'))
+    // the steps of a @keyframes block are not selectors
+    .filter((s) => !/^(\d+%|from|to)(\s*,\s*(\d+%|from|to))*$/.test(s));
   it('puts every rule under the layout root class', () => {
     expect(rules.length).toBeGreaterThan(10);
     for (const sel of rules)
@@ -104,20 +106,45 @@ describe('Mission Control CSS', () => {
   });
 });
 
-describe('Mission Control frame', () => {
+describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
   const items = [
     { to: '/', label: 'Overview', end: true },
     {
-      to: '/setup/machines',
-      label: 'Machines',
-      pages: [{ to: '/setup/machines/add', label: 'Add a machine' }],
+      to: '/setup',
+      label: 'Setup',
+      pages: [
+        { to: '/setup/machines', label: 'Machines' },
+        { to: '/setup/runners', label: 'Runners' },
+      ],
     },
   ];
-  const render = (menu: React.ReactNode, at = '/setup/machines') =>
+  // The console's area menu is its own component around TopMenu, with no placement of its own.
+  function AreaMenu() {
+    return <TopMenu items={items} />;
+  }
+  const header = (
+    <Header
+      product="CI Runners Shared Pool"
+      status={<span data-s="status">2 of 2 machines online</span>}
+      live={<span data-s="live">live updates</span>}
+      paletteHint="Ctrl+K"
+      onPalette={() => undefined}
+      menu={
+        <button type="button" data-s="user">
+          octo
+        </button>
+      }
+    />
+  );
+  const render = (
+    menu: React.ReactNode,
+    at = '/setup/machines',
+    head: React.ReactNode = header,
+  ) =>
     renderToStaticMarkup(
       <MemoryRouter initialEntries={[at]}>
         <MissionFrame
-          header={<header data-s="header" />}
+          header={head}
           menu={menu}
           banner={<div data-s="banner" />}
           hints={<footer data-s="hints" />}
@@ -126,23 +153,64 @@ describe('Mission Control frame', () => {
         </MissionFrame>
       </MemoryRouter>,
     );
-  it('stands the areas in a rail of numbered keys, even when the page asks for the top row', () => {
-    const html = render(<TopMenu items={items} />);
-    expect(html).toContain('ds-topmenu--rail');
-    expect(html).toContain('data-menu="rail"');
-    expect(html).toContain('aria-keyshortcuts="2"');
-    expect(html).toContain('Add a machine');
+  const dom = (html: string) => {
+    const d = document.createElement('div');
+    d.innerHTML = html;
+    return d;
+  };
+
+  it('stands the rail beside the content column: two columns of one shell, nothing between them', () => {
+    const d = dom(render(<AreaMenu />));
+    const shell = d.querySelector('.mission-shell');
+    expect(shell).not.toBeNull();
+    const kids = Array.from(shell?.children ?? []).map((k) => k.className);
+    expect(kids).toEqual(['mission-rail', 'ds-frame mission-col']);
   });
-  it('renders the slots in order: header, rail, banner, page, hints', () => {
-    const html = render(<TopMenu items={items} />);
-    const order = [...html.matchAll(/data-s="(\w+)"|ds-topmenu--rail/g)].map(
-      (m) => m[1] ?? 'menu',
+  it('puts the product, the clock, the status lines and the menu in the rail, in that order', () => {
+    const rail = dom(render(<AreaMenu />)).querySelector('.mission-rail');
+    const order = Array.from(rail?.children ?? []).map(
+      (k) => k.className.split(' ')[0] ?? '',
     );
-    expect(order).toEqual(['header', 'menu', 'banner', 'page', 'hints']);
-    expect(html).toContain('id="main"');
+    expect(order).toEqual([
+      'mission-brand',
+      'mission-clock',
+      'mission-rail__state',
+      'ds-topmenu',
+    ]);
+    expect(rail?.querySelector('[data-s="status"]')).not.toBeNull();
+    expect(rail?.querySelector('[data-s="live"]')).not.toBeNull();
   });
-  it('leaves a menu that is not a TopMenu as it is', () => {
-    expect(render(<nav data-s="menu" />)).toContain('data-s="menu"');
+  it('asks the console area menu for the rail: numbered keys and the sub-pages of the open area', () => {
+    const rail = dom(render(<AreaMenu />)).querySelector('.mission-rail');
+    expect(rail?.querySelector('.ds-topmenu--rail')).not.toBeNull();
+    expect(rail?.querySelector('[aria-keyshortcuts="2"]')?.textContent).toContain(
+      'Setup',
+    );
+    const subs = Array.from(rail?.querySelectorAll('.ds-topmenu__sublink') ?? []).map(
+      (a) => a.textContent,
+    );
+    expect(subs).toEqual(['Machines', 'Runners']);
+  });
+  it('keeps the page own placement when it asks for one', () => {
+    const d = dom(render(<TopMenu items={items} placement="top" />));
+    expect(d.querySelector('.ds-topmenu--rail')).toBeNull();
+  });
+  it('fills the content column: bar, problem banner on top of the page, page, action bar slot, key hints', () => {
+    const col = dom(render(<AreaMenu />)).querySelector('.mission-col');
+    const order = Array.from(col?.children ?? []).map(
+      (k) =>
+        k.getAttribute('data-s') ??
+        (k.id === 'main' ? 'main' : (k.className.split(' ').pop() ?? '')),
+    );
+    expect(order).toEqual(['mission-bar', 'banner', 'main', 'ds-bar-slot', 'hints']);
+    expect(col?.querySelector('main [data-s="page"]')).not.toBeNull();
+    expect(col?.querySelector('.ds-header__commands')?.textContent).toContain('Commands');
+    expect(col?.querySelector('[data-s="user"]')).not.toBeNull();
+  });
+  it('puts a header that is not the shared Header at the top of the content column', () => {
+    const d = dom(render(<AreaMenu />, '/', <header data-s="own" />));
+    expect(d.querySelector('.mission-col > [data-s="own"]')).not.toBeNull();
+    expect(d.querySelector('.mission-brand')).toBeNull();
   });
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
