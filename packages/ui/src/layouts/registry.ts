@@ -3,7 +3,7 @@
 // slugs live here and nowhere else in the console; the server keeps its own list (`auth/preferences.go`) and a test
 // compares the two. At this task only Terminal (`current`, the first and default layout, D150) is registered; the
 // later layout tasks add their entry to `LAYOUTS` and take their slug off `PENDING_LAYOUT_SLUGS` by registering it.
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { FrameProps } from '../components/Shell';
 import { THEME_CHOICES, TEXT_SIZE_DEFAULT, TEXT_SIZE_STEPS } from '../themes';
 import { lazyLayout } from './lazy';
@@ -50,7 +50,83 @@ export interface LayoutInfo {
   readonly Frame: ComponentType<FrameProps>;
   /** A small picture of the layout, for the picker. */
   readonly Preview: ComponentType<LayoutPreviewProps>;
+  /**
+   * Screens the layout arranges its own way (CRSP508), by route. Optional and additive: a layout without an entry for
+   * a route shows the console's own page there. A template takes the same data the console's screen reads and the
+   * console's own parts as slots, and its `children` is the console's own page (drawn while a chunk loads).
+   */
+  readonly screens?: ScreenTemplates | undefined;
 }
+
+/** A job as a screen template reads it: the fields of the controller's `Job` it may draw (structural, no contract import). */
+export interface ScreenJob {
+  readonly id: number;
+  readonly repository: string;
+  readonly job_name: string;
+  readonly workflow?: string | undefined;
+  readonly labels: readonly string[];
+  readonly state: 'queued' | 'running' | 'done';
+  readonly wait_reason?: string | undefined;
+  readonly wait_text?: string | undefined;
+  readonly machine_id?: string | undefined;
+  readonly runner_name?: string | undefined;
+  readonly queued_at?: string | undefined;
+  readonly started_at?: string | undefined;
+}
+
+/** A machine as a screen template reads it: the fields of the controller's `Machine` it may draw. */
+export interface ScreenMachine {
+  readonly id: string;
+  readonly name: string;
+  readonly os: string;
+  readonly arch: string;
+  readonly state: string;
+  readonly online: boolean;
+  readonly slots_used: number;
+  readonly settings: { readonly job_slots: number };
+  readonly load?: { readonly cpu_pct?: number; readonly memory_pct?: number } | undefined;
+}
+
+/** What the Overview reads (the live overview and the machine list), when it has arrived. */
+export interface OverviewScreenData {
+  readonly machines: readonly ScreenMachine[];
+  readonly running: readonly ScreenJob[];
+  readonly queued: readonly ScreenJob[];
+  readonly queuedCount: number;
+  /** When the data is from, in ms since the epoch. */
+  readonly asOf: number;
+}
+
+/** The console's own Overview parts, drawn by the console with its data; a template places them. */
+export interface OverviewSlots {
+  readonly notices: ReactNode;
+  readonly tiles: ReactNode;
+  readonly savings: ReactNode;
+  readonly alert: ReactNode;
+  readonly bestNext: ReactNode;
+  readonly machines: ReactNode;
+  readonly nextToStart: ReactNode;
+  readonly labels: ReactNode;
+  readonly timeline: ReactNode;
+}
+
+export interface OverviewTemplateProps {
+  readonly title: string;
+  readonly lead: string;
+  /** Undefined while the overview loads or when it failed; the slots then hold the loading or failed state. */
+  readonly data: OverviewScreenData | undefined;
+  readonly slots: OverviewSlots;
+  /** The console's own Overview page. */
+  readonly children: ReactNode;
+}
+
+/** The routes a layout may arrange its own way. */
+export interface ScreenTemplates {
+  readonly overview?: ComponentType<OverviewTemplateProps> | undefined;
+}
+
+/** The keys of `ScreenTemplates`, for a lazy layout that says which ones its chunk brings. */
+export type ScreenKey = keyof ScreenTemplates;
 
 /** The id of a layout's own default theme: `<slug>-default` (the id the server accepts; `auth.ThemeIDs`). */
 export function defaultThemeAlias(slug: LayoutSlug): string {
@@ -102,7 +178,9 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('greenhouse', () =>
     import('./greenhouse/index').then((m) => m.GREENHOUSE_LAYOUT),
   ),
-  lazyLayout('radar', () => import('./radar/index').then((m) => m.RADAR_LAYOUT)),
+  lazyLayout('radar', () => import('./radar/index').then((m) => m.RADAR_LAYOUT), [
+    'overview',
+  ]),
   lazyLayout('poolmap', () => import('./poolmap/index').then((m) => m.POOLMAP_LAYOUT)),
 ];
 

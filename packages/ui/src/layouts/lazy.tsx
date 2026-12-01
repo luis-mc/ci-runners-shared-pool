@@ -5,12 +5,21 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import type { FrameProps } from '../components/Shell';
 import { Frame as TerminalFrame } from './current/Frame';
-import type { LayoutInfo, LayoutPreviewProps, LayoutSlug } from './registry';
+import type {
+  LayoutInfo,
+  LayoutPreviewProps,
+  LayoutSlug,
+  OverviewTemplateProps,
+  ScreenKey,
+  ScreenTemplates,
+} from './registry';
 
 /** What a layout chunk gives: its window and its picture. */
 export interface LayoutParts {
   readonly Frame: ComponentType<FrameProps>;
   readonly Preview: ComponentType<LayoutPreviewProps>;
+  /** The screens the layout arranges its own way (CRSP508); see `LayoutInfo.screens`. */
+  readonly screens?: ScreenTemplates | undefined;
 }
 
 /** The empty picture box of a Preview whose chunk is still on its way. */
@@ -33,6 +42,7 @@ function PreviewBox() {
 export function lazyLayout(
   slug: LayoutSlug,
   load: () => Promise<LayoutParts>,
+  screenKeys: readonly ScreenKey[] = [],
 ): LayoutInfo & { readonly load: () => Promise<LayoutParts> } {
   let parts: Promise<LayoutParts> | undefined;
   const once = () => (parts ??= load());
@@ -52,6 +62,24 @@ export function lazyLayout(
       </Suspense>
     );
   }
+  // CRSP508: a screen the chunk arranges its own way. Until the chunk arrives the console's own page shows (`children`).
+  let screens: ScreenTemplates | undefined;
+  if (screenKeys.includes('overview')) {
+    const LazyOverview = lazy(() =>
+      once().then((p) => ({
+        default: p.screens?.overview ?? ((q: OverviewTemplateProps) => q.children),
+      })),
+    );
+    screens = {
+      overview: function Overview(props: OverviewTemplateProps) {
+        return (
+          <Suspense fallback={props.children}>
+            <LazyOverview {...props} />
+          </Suspense>
+        );
+      },
+    };
+  }
   return {
     slug,
     rootClass: `layout-${slug}`,
@@ -59,6 +87,7 @@ export function lazyLayout(
     theme: `${slug}-default`,
     Frame,
     Preview,
+    ...(screens ? { screens } : {}),
     load: once,
   };
 }

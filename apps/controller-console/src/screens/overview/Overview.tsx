@@ -15,6 +15,9 @@ import {
   Status,
   TextLink,
   formatPercent,
+  useLayout,
+  type OverviewScreenData,
+  type OverviewSlots,
 } from '@crsp/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
@@ -185,68 +188,119 @@ export function Overview() {
   const o = store;
   // The machines come from the one machine list the header and the Machines page read (UX-19).
   const machines = useMachines();
-  return (
-    <Page>
-      <PageHeader
-        title="Overview"
-        lead="The pool at a glance. Open a card for the detail."
+  // CRSP508: a layout may arrange the Overview its own way, over the same data and the same parts.
+  const Template = useLayout().screens?.overview;
+  const title = 'Overview';
+  const lead = 'The pool at a glance. Open a card for the detail.';
+  const loadState =
+    !o && firstPaint !== 'failed' ? (
+      <Section title="The pool">
+        <Loading what="Loading the overview" />
+      </Section>
+    ) : !o && firstPaint === 'failed' ? (
+      <Section title="The pool">
+        <Message tone="problem">
+          Could not load the overview. {why} The console keeps trying.
+        </Message>
+      </Section>
+    ) : null;
+  const slots: OverviewSlots = {
+    notices: (
+      <>
+        <AppGoneBanner />
+        <HowCrspWorks />
+        {loadState}
+      </>
+    ),
+    tiles: o ? <PoolCountTiles counts={poolCounts(o)} /> : null,
+    savings: o ? <SavingsTiles /> : null,
+    alert: o ? <TimerAlert running={o.running} /> : null,
+    bestNext: o ? <BestNextChange /> : null,
+    machines: o ? (
+      <Load result={machines.result} what="machines" reload={machines.reload}>
+        {(data) =>
+          data.items.length === 0 ? (
+            <Empty
+              title="No machine is in the pool yet. Add a machine so jobs have somewhere to run."
+              action={<TextLink to="/setup/machines/add">Add a machine</TextLink>}
+            />
+          ) : (
+            <CardGrid>
+              {data.items.map((m) => (
+                <OverviewMachineCard
+                  key={m.id}
+                  m={withLiveLoad(m, store)}
+                  running={o.running}
+                />
+              ))}
+            </CardGrid>
+          )
+        }
+      </Load>
+    ) : null,
+    nextToStart: o ? (
+      <NextToStart
+        queued={o.queued ?? []}
+        count={o.queued_count}
+        readAt={live.lastEventAt ?? Date.now()}
       />
-      <AppGoneBanner />
-      <HowCrspWorks />
-      {!o && firstPaint !== 'failed' ? (
-        <Section title="The pool">
-          <Loading what="Loading the overview" />
-        </Section>
-      ) : null}
-      {!o && firstPaint === 'failed' ? (
-        <Section title="The pool">
-          <Message tone="problem">
-            Could not load the overview. {why} The console keeps trying.
-          </Message>
-        </Section>
-      ) : null}
+    ) : null,
+    labels: o ? <RoutingLabelsPane jobs={[...o.running, ...(o.queued ?? [])]} /> : null,
+    timeline: o ? (
+      <Section
+        title="Jobs over time"
+        hint="Each row is a slot of a machine. Scroll left for the past, right for the forecast."
+      >
+        <SlotTimeline compact />
+      </Section>
+    ) : null,
+  };
+  const page = (
+    <Page>
+      <PageHeader title={title} lead={lead} />
+      {slots.notices}
       {o ? (
         <>
-          <PoolCountTiles counts={poolCounts(o)} />
-          <SavingsTiles />
-          <TimerAlert running={o.running} />
-          <BestNextChange />
-          <Load result={machines.result} what="machines" reload={machines.reload}>
-            {(data) =>
-              data.items.length === 0 ? (
-                <Empty
-                  title="No machine is in the pool yet. Add a machine so jobs have somewhere to run."
-                  action={<TextLink to="/setup/machines/add">Add a machine</TextLink>}
-                />
-              ) : (
-                <CardGrid>
-                  {data.items.map((m) => (
-                    <OverviewMachineCard
-                      key={m.id}
-                      m={withLiveLoad(m, store)}
-                      running={o.running}
-                    />
-                  ))}
-                </CardGrid>
-              )
-            }
-          </Load>
+          {slots.tiles}
+          {slots.savings}
+          {slots.alert}
+          {slots.bestNext}
+          {slots.machines}
           <CardGrid>
-            <NextToStart
-              queued={o.queued ?? []}
-              count={o.queued_count}
-              readAt={live.lastEventAt ?? Date.now()}
-            />
-            <RoutingLabelsPane jobs={[...o.running, ...(o.queued ?? [])]} />
+            {slots.nextToStart}
+            {slots.labels}
           </CardGrid>
-          <Section
-            title="Jobs over time"
-            hint="Each row is a slot of a machine. Scroll left for the past, right for the forecast."
-          >
-            <SlotTimeline compact />
-          </Section>
+          {slots.timeline}
         </>
       ) : null}
     </Page>
   );
+  if (!Template) return page;
+  return (
+    <Template
+      title={title}
+      lead={lead}
+      data={overviewData(o, machines.result, live.lastEventAt)}
+      slots={slots}
+    >
+      {page}
+    </Template>
+  );
+}
+
+/** The data a layout's Overview reads: the live overview with each machine's live load, or undefined while it loads. */
+export function overviewData(
+  o: Schemas['Overview'] | undefined,
+  list: ReturnType<typeof useMachines>['result'],
+  lastEventAt: number | undefined,
+): OverviewScreenData | undefined {
+  if (!o) return undefined;
+  const items = list.state === 'ready' ? list.data.items : o.machines;
+  return {
+    machines: items.map((m) => withLiveLoad(m, o)),
+    running: o.running,
+    queued: o.queued ?? [],
+    queuedCount: o.queued_count,
+    asOf: lastEventAt ?? Date.now(),
+  };
 }
