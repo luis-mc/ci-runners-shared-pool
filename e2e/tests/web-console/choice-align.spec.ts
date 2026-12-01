@@ -91,10 +91,17 @@ for (const layout of LAYOUTS)
           page
             .getByRole('button', { name: new RegExp(n) })
             .locator('xpath=ancestor::*[contains(@class,"ds-field")][1]');
+        // a field is measured in one step, and tried again while the page is still drawing its boxes
         for (const n of names) {
-          const f = await field(n).boundingBox();
-          const b = await page.getByRole('button', { name: new RegExp(n) }).boundingBox();
-          expect(f && b && b.y >= f.y).toBe(true);
+          await expect
+            .poll(async () => {
+              const f = await field(n).boundingBox();
+              const b = await page
+                .getByRole('button', { name: new RegExp(n) })
+                .boundingBox();
+              return Boolean(f && b && b.y >= f.y);
+            })
+            .toBe(true);
         }
         if (width === 1300) {
           const ys = Object.values(tops);
