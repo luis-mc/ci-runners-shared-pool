@@ -2,6 +2,8 @@
 // Review names the repositories in plain groups; the work shows one card per repository and the Terminal with each
 // step as a command and its result (UX-88). The raw steps stay in a fold. The route is
 // /setup/pool/change?to=on|off|repair&repo=<id>; the plan id is kept in the address (?plan=) so a reload reads the outcome.
+// Turn on and Repair end with the shared Needs step before Done (CRSP512 B): Done is not reached while a need of a
+// repository waits for a fix, and the step says what is left (&at=done in the address once Done is reached).
 import {
   BulletList,
   Card,
@@ -26,7 +28,7 @@ import { ApiError, errorText, unwrap, useClient } from '../../api/api';
 import { useMounted } from '../../api/mounted';
 import { planNotes, useLiveLog } from '../liveLog';
 import { allRepositories, needsYes, type Plan, type Repository } from './plans';
-import { NeedsResult } from './needs';
+import { RepositoryCheck, leftWords, type NeedsReport } from './check';
 import {
   REVIEW_GUIDE,
   SAVE_GUIDE,
@@ -77,6 +79,10 @@ export function repoState(
   const s = repositoryState(plan, r).state;
   return { kind: KIND[s], word: s };
 }
+
+/** The guide under the steps at Needs (content.md, Repository check words). */
+export const NEEDS_GUIDE =
+  'What the jobs of each repository need, and whether your runners serve them. Fix what is not ready here.';
 
 const WORDS: Record<Dir, { work: string; name: string; button: string }> = {
   on: { work: 'Turning on', name: 'Turn on the pool', button: 'Turn on' },
@@ -154,6 +160,11 @@ export function ChangePoolWizard() {
   const storedPlan = useRef(params.get('plan')).current;
   const { mounted, sleep } = useMounted();
   const word = WORDS[dir];
+  // Turn on and Repair check what the jobs need before Done (CRSP512 B).
+  const withNeeds = dir !== 'off';
+  const DONE = withNeeds ? 3 : 2;
+  const storedDone = useRef(params.get('at') === 'done').current;
+  const [reports, setReports] = useState<Record<number, NeedsReport>>({});
 
   const [phase, setPhase] = useState<WizardPhase>('loading');
   const [step, setStep] = useState(0);
@@ -172,8 +183,12 @@ export function ChangePoolWizard() {
     setPlan(p);
     record(p, repos);
     setStopping(false);
-    setStep(2);
-    if (p.state === 'done') setPhase(afterReload ? 'done-after-reload' : 'done');
+    setStep(DONE);
+    if (p.state === 'done' && withNeeds && !(afterReload && storedDone)) {
+      // The work is done; Needs is a step the user acts on, and Done waits for its fixes.
+      setStep(2);
+      setPhase('ready-to-review');
+    } else if (p.state === 'done') setPhase(afterReload ? 'done-after-reload' : 'done');
     else if (p.state === 'stopped') setPhase('stopped');
     else {
       setProblem(p.steps.find((s) => s.state === 'failed')?.error ?? 'A step failed.');
@@ -203,12 +218,11 @@ export function ChangePoolWizard() {
       setPlan(p);
       if (p.state === 'done') {
         // Nothing differs: the plan is already done, so there is nothing to review or apply.
-        setStep(2);
-        setPhase('done');
+        settle(p, false, chosen);
       } else setPhase('ready-to-review');
     } catch (e) {
       setProblem(errorText(e));
-      setStep(2);
+      setStep(DONE);
       setPhase('failed');
     }
   };
@@ -247,7 +261,7 @@ export function ChangePoolWizard() {
       } catch (e) {
         if (!on) return;
         setProblem(errorText(e));
-        setStep(2);
+        setStep(DONE);
         setPhase('failed');
       }
     })();
@@ -286,7 +300,7 @@ export function ChangePoolWizard() {
       settle(sent?.plan && sent.plan.state !== 'applying' ? sent.plan : p, false, repos);
     } catch (e) {
       setProblem(errorText(e));
-      setStep(2);
+      setStep(DONE);
       setPhase('failed');
     }
   };
@@ -330,6 +344,26 @@ export function ChangePoolWizard() {
   const returnTo =
     asked && /^\/setup\/[A-Za-z0-9_./#-]*$/.test(asked) ? asked : undefined;
   const back = () => void navigate(returnTo ?? '/setup/pool');
+  // Needs: what is left before Done, over every repository the work turned on or repaired.
+  const doneList = list.filter((r) => repoState(plan, r).word === 'done' || plan?.steps.length === 0);
+  const read = doneList.filter((r) => reports[r.id] !== undefined);
+  const open = doneList.flatMap((r) =>
+    (reports[r.id]?.open ?? []).map((need) => ({ fullName: r.full_name, need })),
+  );
+  const left = leftWords(open);
+  const toDone = () => {
+    const next = new URLSearchParams(params);
+    next.set('at', 'done');
+    setParams(next, { replace: true });
+    setStep(DONE);
+    setPhase('done');
+  };
+  // Add runners and Repair come back here, to the Needs step of this run.
+  const needsBack = (() => {
+    const q = new URLSearchParams(params);
+    q.delete('at');
+    return `/setup/pool/change?${q.toString()}`;
+  })();
   const reposDone = list.filter((r) => repoState(plan, r).word === 'done').length;
   const current = list.find((r) => repoState(plan, r).word === 'working');
   // The same counter, in repositories, as Turn on the pool of the first run (CRSP497 B).
@@ -352,6 +386,21 @@ export function ChangePoolWizard() {
     );
   else if (step === 0)
     body = <Review dir={dir} list={list} {...(plan ? { plan } : {})} />;
+  else if (step === 2 && withNeeds)
+    body = (
+      <Stack>
+        {left ? <Message tone="needs-you">{`${left} Done comes once the jobs can start.`}</Message> : null}
+        {doneList.map((r) => (
+          <RepositoryCheck
+            key={r.id}
+            repositoryId={r.id}
+            fullName={r.full_name}
+            back={needsBack}
+            onNeeds={(x) => setReports((m) => ({ ...m, [x.repositoryId]: x }))}
+          />
+        ))}
+      </Stack>
+    );
   else if (step === 1)
     body = (
       <Stack>
@@ -395,9 +444,6 @@ export function ChangePoolWizard() {
               };
             })}
           />
-          {dir !== 'off' && (phase === 'done' || phase === 'done-after-reload') ? (
-            <NeedsResult ids={list.map((r) => r.id)} />
-          ) : null}
         </Stack>
       </Pane>
     );
@@ -414,9 +460,9 @@ export function ChangePoolWizard() {
     <Page>
       <Wizard
         name={word.name}
-        steps={['Review', word.work, 'Done']}
+        steps={withNeeds ? ['Review', word.work, 'Needs', 'Done'] : ['Review', word.work, 'Done']}
         current={step}
-        firstStep={0}
+        firstStep={withNeeds && step === 2 ? 2 : 0}
         phase={phase}
         reading="Reading the repositories"
         live={log.events}
@@ -433,7 +479,15 @@ export function ChangePoolWizard() {
         stopping={stopping}
         onStop={() => void stop()}
         onBack={back}
-        primary={{
+        primary={
+          withNeeds && step === 2
+            ? {
+                label: 'Next',
+                onPress: toDone,
+                disabled: open.length > 0 || read.length < doneList.length,
+                reason: left ?? 'Reading what the jobs need.',
+              }
+            : {
           label: `${word.button} ${repos(list.length)}`,
           busyLabel:
             dir === 'repair'
@@ -444,7 +498,8 @@ export function ChangePoolWizard() {
           ...(list.length === 0
             ? { disabled: true, reason: 'Tick the repositories in Pool setup first.' }
             : {}),
-        }}
+              }
+        }
         review={step === 0 && phase === 'ready-to-review'}
         guide={
           phase === 'first-run' || phase === 'loading'
@@ -453,7 +508,9 @@ export function ChangePoolWizard() {
               ? CHANGE_GUIDE[dir].review
               : step === 1
                 ? CHANGE_GUIDE[dir].work
-                : undefined
+                : withNeeds && step === 2
+                  ? NEEDS_GUIDE
+                  : undefined
         }
         onStartAgain={back}
         onTryAgain={back}

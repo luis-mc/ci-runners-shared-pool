@@ -66,7 +66,8 @@ import { CiChecksPane, GuardrailsPane, JobSlotsPane } from '../insights/Reposito
 import { MissingPermissionsGuide } from '../GrantGuide';
 import { OrgPools } from './OrgPools';
 import { PoolGroup, PoolHealth, groupsOf } from './PoolGroups';
-import { NeedsPane, needsWord, useHashScroll } from './needs';
+import { needsWord, useHashScroll, type RepositoryNeeds } from './needs';
+import { NeedsPane, type NeedsReport } from './check';
 
 // Job sizes is below the fold: it loads with the page, so the first JavaScript stays within its budget (R6.12).
 const JobSizesPane = later(() => import('./JobSizes').then((m) => m.JobSizesPane), {
@@ -110,7 +111,29 @@ export function poolOffWhy(r: Repository): string | undefined {
     : undefined;
 }
 
-export function variableStatus(r: Repository): { kind: StatusKind; word: string } {
+/**
+ * Every variable a need of the repository names (CI_RUNS_ON and the like, CRSP512 D), and whether its labels are
+ * wrong: a need that reads it waits for the variable to be set or repaired.
+ */
+export function needVariables(
+  needs: Pick<RepositoryNeeds, 'items'> | undefined,
+): { name: string; wrong: boolean }[] {
+  const out = new Map<string, boolean>();
+  for (const n of needs?.items ?? []) {
+    const name = n.fix?.variable ?? n.variable;
+    if (!name) continue;
+    const wrong =
+      n.status === 'needs_fix' &&
+      (n.action === 'set_variable' || n.action === 'fix_variables');
+    out.set(name, (out.get(name) ?? false) || wrong);
+  }
+  return [...out].map(([name, wrong]) => ({ name, wrong }));
+}
+
+export function variableStatus(
+  r: Repository,
+  needs?: Pick<RepositoryNeeds, 'items'>,
+): { kind: StatusKind; word: string } {
   if (!r.pool_on) return { kind: 'off', word: 'not used' };
   const bad = r.variables.find((v) => v.status === 'missing' || v.status === 'wrong');
   if (bad)
@@ -118,6 +141,8 @@ export function variableStatus(r: Repository): { kind: StatusKind; word: string 
       kind: 'failed',
       word: `${bad.status === 'missing' ? 'missing' : 'wrong'} variable`,
     };
+  if (needVariables(needs).some((v) => v.wrong))
+    return { kind: 'failed', word: 'wrong variable' };
   if (r.variables.some((v) => v.status === 'not_managed'))
     return { kind: 'info', word: 'not managed' };
   return { kind: 'ok', word: 'variables ok' };
@@ -582,7 +607,12 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
     onChanged();
   });
   const publicOff = publicWhileOff(r, enabled);
-  const vs = variableStatus(r);
+  const [needs, setNeeds] = useState<NeedsReport | undefined>(undefined);
+  const vs = variableStatus(r, needs?.needs);
+  const managed = new Set<string>(r.variables.map((x) => x.name));
+  const named = needVariables(needs?.needs).filter((x) => !managed.has(x.name));
+  // The Switch to crsp runners pane moves up, under the needs, when a need asks for it (CRSP512 G).
+  const switchUp = needs?.needs.items.some((n) => n.action === 'change_workflow') ?? false;
   useHashScroll(true);
   return (
     <>
@@ -718,10 +748,19 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
               name: x.name,
               value: x.status.replace('_', ' '),
             })),
+            ...named.map((x) => ({
+              name: x.name,
+              value: x.wrong ? 'wrong' : 'ok',
+            })),
           ]}
         />
       </Pane>
-      <NeedsPane repositoryId={r.id} fullName={r.full_name} onScanned={onChanged} />
+      <NeedsPane
+        repositoryId={r.id}
+        fullName={r.full_name}
+        onScanned={onChanged}
+        onNeeds={setNeeds}
+      />
       {r.pool_on ? <PollingNotice r={r} onChanged={onChanged} /> : null}
       <form
         onSubmit={(e) => {
@@ -832,7 +871,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
       {r.pool_on ? (
         <RolloutPane repositoryId={r.id} fullName={r.full_name} poolOn={r.pool_on} />
       ) : null}
-      {r.pool_on ? <RunsOnPrPane repositoryId={r.id} /> : null}
+      {r.pool_on && !switchUp ? <RunsOnPrPane repositoryId={r.id} /> : null}
       <JobSizesPane fullName={r.full_name} />
       {saved ? <Message tone="done">{saved}</Message> : null}
       {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}

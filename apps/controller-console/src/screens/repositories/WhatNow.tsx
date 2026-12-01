@@ -1,29 +1,36 @@
 // "What now?" on Done of Turn on the pool (CRSP497 E): for each repository turned on, the check for the pool
 // (settings saved, a runner online, the labels match), the way to the pool queue, and the next thing
 // to do: push a commit or re-run a job, then watch it in Pool > Queue. Each repository links to its GitHub Actions
-// page, an address the controller builds (CRSP502, CRSP506); the page passes it on.
+// page, an address the controller builds (CRSP502, CRSP506); the page passes it on. A repository whose needs wait
+// for a fix shows no runner and label ticks: it says the repository waits for the fix and draws the shared Needs
+// part, with the same button and Check again (CRSP512 C).
 import {
   Cluster,
   ExternalButton,
   Facts,
   LinkButton,
   Loading,
+  Message,
   Pane,
   Stack,
   Status,
   Text,
 } from '@crsp/ui';
+import { useState } from 'react';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { allRepositories } from './plans';
 import { poolCheck } from './planSummary';
+import { RepositoryCheck, openFix } from './check';
 
 const yes = (ok: boolean, good: string, bad: string) => (
   <Status kind={ok ? 'ok' : 'waiting'} word={ok ? good : bad} />
 );
 
-export function WhatNow({ ids }: { ids: readonly number[] }) {
+export function WhatNow({ ids, back }: { ids: readonly number[]; back?: string }) {
   const client = useClient();
+  // Open fixes per repository as the Needs part last read them; it starts from the needs read here.
+  const [open, setOpen] = useState<Record<number, number>>({});
   const { result } = useLoad(async () => {
     const [repos, runners, needs] = await Promise.all([
       allRepositories(client, { pool: 'on' }),
@@ -39,12 +46,16 @@ export function WhatNow({ ids }: { ids: readonly number[] }) {
       ),
     ]);
     const actions = new Map<number, string>();
-    for (const n of needs)
+    const waiting = new Map<number, number>();
+    for (const n of needs) {
       if (n?.actions_url) actions.set(n.repository_id, n.actions_url);
+      if (n) waiting.set(n.repository_id, n.items.filter(openFix).length);
+    }
     return {
       repos: repos.items.filter((r) => ids.includes(r.id)),
       runners: runners.items,
       actions,
+      waiting,
     };
   }, [client, ids.join(',')]);
   if (result.state === 'loading') return <Loading what="Checking the repositories" />;
@@ -59,12 +70,29 @@ export function WhatNow({ ids }: { ids: readonly number[] }) {
   return (
     <Pane title="What now?">
       <Stack>
-        <Text>
-          Push a commit, or re-run a job, in a repository below. Its jobs that ask for the
-          pool run on your machines. You can watch them in Pool, Queue.
-        </Text>
+        {data.repos.some((r) => (open[r.id] ?? data.waiting.get(r.id) ?? 0) === 0) ? (
+          <Text>
+            Push a commit, or re-run a job, in a repository below. Its jobs that ask for the
+            pool run on your machines. You can watch them in Pool, Queue.
+          </Text>
+        ) : null}
         {data.repos.map((r) => {
           const c = poolCheck(r, data.runners);
+          const fixes = open[r.id] ?? data.waiting.get(r.id) ?? 0;
+          if (fixes > 0)
+            return (
+              <Stack key={r.id} gap="tight">
+                <Message tone="needs-you">
+                  {`${r.full_name} waits for ${fixes === 1 ? 'a fix' : `${fixes} fixes`} before its jobs can start. A push now gives a run that never starts.`}
+                </Message>
+                <RepositoryCheck
+                  repositoryId={r.id}
+                  fullName={r.full_name}
+                  back={back ?? `/setup/pool/${r.full_name}#needs`}
+                  onNeeds={(x) => setOpen((m) => ({ ...m, [x.repositoryId]: x.open.length }))}
+                />
+              </Stack>
+            );
           return (
             <Stack key={r.id} gap="tight">
               <Facts
