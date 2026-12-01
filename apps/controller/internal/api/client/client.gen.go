@@ -3416,6 +3416,7 @@ const (
 	RepositoryNeedActionFixVariables   RepositoryNeedAction = "fix_variables"
 	RepositoryNeedActionHostedFallback RepositoryNeedAction = "hosted_fallback"
 	RepositoryNeedActionNone           RepositoryNeedAction = "none"
+	RepositoryNeedActionSetVariable    RepositoryNeedAction = "set_variable"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedAction enum.
@@ -3434,6 +3435,8 @@ func (e RepositoryNeedAction) Valid() bool {
 	case RepositoryNeedActionHostedFallback:
 		return true
 	case RepositoryNeedActionNone:
+		return true
+	case RepositoryNeedActionSetVariable:
 		return true
 	default:
 		return false
@@ -3518,6 +3521,42 @@ func (e RepositoryNeedStatus) Valid() bool {
 	case RepositoryNeedStatusNotServed:
 		return true
 	case RepositoryNeedStatusReady:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedFixResultOutcome.
+const (
+	Fixed           RepositoryNeedFixResultOutcome = "fixed"
+	NeedsPermission RepositoryNeedFixResultOutcome = "needs_permission"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedFixResultOutcome enum.
+func (e RepositoryNeedFixResultOutcome) Valid() bool {
+	switch e {
+	case Fixed:
+		return true
+	case NeedsPermission:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedFixResultPermission.
+const (
+	Actions          RepositoryNeedFixResultPermission = "actions"
+	ActionsVariables RepositoryNeedFixResultPermission = "actions_variables"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedFixResultPermission enum.
+func (e RepositoryNeedFixResultPermission) Valid() bool {
+	switch e {
+	case Actions:
+		return true
+	case ActionsVariables:
 		return true
 	default:
 		return false
@@ -9973,7 +10012,7 @@ type RepositoryImageProfileUpdate struct {
 
 // RepositoryNeed defines model for RepositoryNeed.
 type RepositoryNeed struct {
-	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes.
+	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
 	Action RepositoryNeedAction `json:"action"`
 
 	// AddRunner The runner to add for a need, to prefill the Add runners wizard.
@@ -9982,6 +10021,9 @@ type RepositoryNeed struct {
 
 	// Container A job uses container, services or docker commands, so it needs a container backend.
 	Container bool `json:"container"`
+
+	// Fix CRSP505. The value one press writes: the jobs read `variable`, whose labels no runner has; `value` is the JSON label list of the healthy runners in `runners`.
+	Fix *RepositoryNeedVariableFix `json:"fix,omitempty"`
 
 	// Hosted The labels are GitHub-hosted ones, such as ubuntu-latest.
 	Hosted bool `json:"hosted"`
@@ -10011,7 +10053,7 @@ type RepositoryNeed struct {
 	Variable *string `json:"variable,omitempty"`
 }
 
-// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes.
+// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
 type RepositoryNeedAction string
 
 // RepositoryNeedArch defines model for RepositoryNeed.Arch.
@@ -10025,6 +10067,30 @@ type RepositoryNeedSize string
 
 // RepositoryNeedStatus defines model for RepositoryNeed.Status.
 type RepositoryNeedStatus string
+
+// RepositoryNeedFixResult defines model for RepositoryNeedFixResult.
+type RepositoryNeedFixResult struct {
+	// Left Runs that waited to start and were not restarted.
+	Left  int             `json:"left"`
+	Needs RepositoryNeeds `json:"needs"`
+
+	// Outcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
+	Outcome RepositoryNeedFixResultOutcome `json:"outcome"`
+
+	// Permission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+	Permission *RepositoryNeedFixResultPermission `json:"permission,omitempty"`
+
+	// Restarted Runs that waited to start and were started again.
+	Restarted int    `json:"restarted"`
+	Value     string `json:"value"`
+	Variable  string `json:"variable"`
+}
+
+// RepositoryNeedFixResultOutcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
+type RepositoryNeedFixResultOutcome string
+
+// RepositoryNeedFixResultPermission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+type RepositoryNeedFixResultPermission string
 
 // RepositoryNeedJob defines model for RepositoryNeedJob.
 type RepositoryNeedJob struct {
@@ -10055,8 +10121,18 @@ type RepositoryNeedRunnerKind string
 // RepositoryNeedRunnerOs defines model for RepositoryNeedRunner.Os.
 type RepositoryNeedRunnerOs string
 
+// RepositoryNeedVariableFix CRSP505. The value one press writes: the jobs read `variable`, whose labels no runner has; `value` is the JSON label list of the healthy runners in `runners`.
+type RepositoryNeedVariableFix struct {
+	Runners  []string `json:"runners"`
+	Value    string   `json:"value"`
+	Variable string   `json:"variable"`
+}
+
 // RepositoryNeeds defines model for RepositoryNeeds.
 type RepositoryNeeds struct {
+	// ActionsUrl The repository's GitHub Actions page, built by the controller (CRSP502).
+	ActionsUrl *string `json:"actions_url,omitempty"`
+
 	// Error Why the last scan could not read the workflow files, in plain words with the fix; absent when it could.
 	Error        *string          `json:"error,omitempty"`
 	FullName     string           `json:"full_name"`
@@ -14601,6 +14677,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
 	ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+	//
+	// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix (the `FixRepositoryNeed` operationId).
+	FixRepositoryNeed(ctx context.Context, repositoryId RepositoryId, needId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateRepositoryPolicyWithBody Change a repository's policy
 	//
@@ -19653,6 +19736,23 @@ func (c *Client) GetRepositoryNeeds(ctx context.Context, repositoryId Repository
 // Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
 func (c *Client) ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewScanRepositoryNeedsRequest(c.Server, repositoryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+//
+// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix (the `FixRepositoryNeed` operationId).
+func (c *Client) FixRepositoryNeed(ctx context.Context, repositoryId RepositoryId, needId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFixRepositoryNeedRequest(c.Server, repositoryId, needId)
 	if err != nil {
 		return nil, err
 	}
@@ -30406,6 +30506,47 @@ func NewScanRepositoryNeedsRequest(server string, repositoryId RepositoryId) (*h
 	return req, nil
 }
 
+// NewFixRepositoryNeedRequest constructs an http.Request for the FixRepositoryNeed method
+func NewFixRepositoryNeedRequest(server string, repositoryId RepositoryId, needId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "needId", needId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/needs/%s/fix", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewUpdateRepositoryPolicyRequest calls the generic UpdateRepositoryPolicy builder with application/json body
 func NewUpdateRepositoryPolicyRequest(server string, repositoryId RepositoryId, body UpdateRepositoryPolicyJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -36328,6 +36469,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
 	ScanRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ScanRepositoryNeedsResponse, error)
+
+	// FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels and restart waiting runs
+	//
+	// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix (the `FixRepositoryNeed` operationId).
+	FixRepositoryNeedWithResponse(ctx context.Context, repositoryId RepositoryId, needId string, reqEditors ...RequestEditorFn) (*FixRepositoryNeedResponse, error)
 
 	// UpdateRepositoryPolicyWithBodyWithResponse Change a repository's policy
 	//
@@ -46358,6 +46508,54 @@ func (r ScanRepositoryNeedsResponse) ContentType() string {
 	return ""
 }
 
+type FixRepositoryNeedResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryNeedFixResult
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r FixRepositoryNeedResponse) GetJSON200() *RepositoryNeedFixResult {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r FixRepositoryNeedResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r FixRepositoryNeedResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r FixRepositoryNeedResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FixRepositoryNeedResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r FixRepositoryNeedResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type UpdateRepositoryPolicyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -54113,6 +54311,21 @@ func (c *ClientWithResponses) ScanRepositoryNeedsWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseScanRepositoryNeedsResponse(rsp)
+}
+
+// FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels and restart waiting runs
+//
+// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix (the `FixRepositoryNeed` operationId).
+func (c *ClientWithResponses) FixRepositoryNeedWithResponse(ctx context.Context, repositoryId RepositoryId, needId string, reqEditors ...RequestEditorFn) (*FixRepositoryNeedResponse, error) {
+	rsp, err := c.FixRepositoryNeed(ctx, repositoryId, needId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFixRepositoryNeedResponse(rsp)
 }
 
 // UpdateRepositoryPolicyWithBodyWithResponse Change a repository's policy
@@ -62112,6 +62325,39 @@ func ParseScanRepositoryNeedsResponse(rsp *http.Response) (*ScanRepositoryNeedsR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest RepositoryNeeds
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFixRepositoryNeedResponse parses an HTTP response from a FixRepositoryNeedWithResponse call
+func ParseFixRepositoryNeedResponse(rsp *http.Response) (*FixRepositoryNeedResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FixRepositoryNeedResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryNeedFixResult
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
