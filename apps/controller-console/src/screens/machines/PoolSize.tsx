@@ -204,6 +204,8 @@ export interface PoolSizeForm {
   changes: number;
   /** Why the page's Save must wait, or undefined. */
   hold: string | undefined;
+  /** The tick that lowering needs: the page puts it in its action bar beside Save (CRSP500). */
+  confirm: React.ReactNode;
   /** Sends the size. True when saved or nothing to save; false when it did not save (the section says why). */
   save: () => Promise<boolean>;
   reset: () => void;
@@ -525,9 +527,6 @@ export function usePoolSize(m: Machine, onChanged: () => void): PoolSizeForm {
             ))}
           </Stack>
         ) : null}
-        {needsYes ? (
-          <CheckRow label="Yes, lower the pool size" checked={yes} onChange={setYes} />
-        ) : null}
         {problem ? <Message tone="problem">{problem}</Message> : null}
         {room?.known && roomHow(room) ? <Text tone="muted">{roomHow(room)}</Text> : null}
         {wsl ? (
@@ -551,5 +550,9 @@ export function usePoolSize(m: Machine, onChanged: () => void): PoolSizeForm {
     </Section>
   );
 
-  return { changes: changed ? 1 : 0, hold, save, reset, section };
+  const confirm = needsYes ? (
+    <CheckRow label="Yes, lower the pool size" checked={yes} onChange={setYes} />
+  ) : undefined;
+
+  return { changes: changed ? 1 : 0, hold, confirm, save, reset, section };
 }
