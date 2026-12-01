@@ -152,7 +152,7 @@ describe('Job sizes', () => {
     ).toBeTruthy();
   });
 
-  it('shows the cost table with its assumption note', async () => {
+  it('links to the cost table on Size and backends instead of drawing it', async () => {
     renderApp(
       sizes([row()], {
         cost_table: [
@@ -168,12 +168,13 @@ describe('Job sizes', () => {
       }),
       '/setup/pool/octo/app',
     );
-    const t = await screen.findByRole('table', { name: 'Cost table' });
-    expect(within(t).getByText('playwright')).toBeTruthy();
-    expect(within(t).getByText('Assumption')).toBeTruthy();
-    expect(
-      screen.getByText(/Every row is an assumption until measured sizes replace it/),
-    ).toBeTruthy();
+    await screen.findByRole('table', { name: 'Job sizes' });
+    expect(screen.queryByRole('table', { name: 'Cost table' })).toBeNull();
+    expect(screen.queryByText('playwright')).toBeNull();
+    const link = screen.getByRole('button', {
+      name: 'Open the cost table in Size and backends',
+    });
+    expect(link.getAttribute('href')).toBe('/setup/size#cost-table');
   });
 
   it('shows loading first', () => {
