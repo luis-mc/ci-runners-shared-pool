@@ -2578,7 +2578,7 @@ The words that tell a person where they are in setup, what a step does and what 
 | Review, plain summary (repair) | crsp will repair {n} repositories. It saves {w} settings again and removes {d} settings (repository variables) that differ from what the pool needs. It does not change your code or workflows.; Nothing differs: the settings (repository variables) are already right. |
 | Review and work, folds | Show the details; Show the steps |
 | Work, counter | Turning on: {done} of {N} repositories done. Now: {repository} |
-| Work, busy button | Turning on the pool for {N} repositories; Turning off the pool for {N} repositories; Repairing {N} repositories |
+| Work, busy button | Turning on {N} repositories; Turning off {N} repositories; Repairing {N} repositories |
 | Done, result | The pool is on for {n} repositories.; Stopped. {done} of {N} repositories done, {left} left.; {n} repositories failed. {reason} {done} done, {left} left. Try again to repeat what failed. |
 | Done, What now? | What now?; Push a commit, or re-run a job, in a repository below. Its jobs that ask for the pool run on your machines. You can watch them in Pool, Queue.; Settings: saved / not saved yet; Runner: online / none online yet; Labels: match / no runner has them yet; Open {name} Actions on GitHub; Open the pool queue |
 | Repository list, refresh | Checking GitHub for your repositories...; No new repository showed up in 5 minutes. If you added one on GitHub, press Try again.; Try again |

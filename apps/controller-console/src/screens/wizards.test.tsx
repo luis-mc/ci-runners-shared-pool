@@ -957,6 +957,6 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
     expect(primary?.disabled).toBe(true);
     expect(primary?.requestOpen).toBe(true);
     // CRSP497 B: the busy button says what it does, in repositories.
-    expect(primary?.label).toBe('Turning on the pool for 1 repository');
+    expect(primary?.label).toBe('Turning on 1 repository');
   });
 });

@@ -438,7 +438,7 @@ export function ChangePoolWizard() {
           busyLabel:
             dir === 'repair'
               ? `Repairing ${repositoriesWord(list.length)}`
-              : `${word.work} the pool for ${repositoriesWord(list.length)}`,
+              : `${word.work} ${repositoriesWord(list.length)}`,
           onPress: () => void apply(),
           // CRSP412 (UX-4, UX-38): with nothing chosen the primary is off and says what to do.
           ...(list.length === 0

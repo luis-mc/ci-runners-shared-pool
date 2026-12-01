@@ -578,7 +578,7 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
             }
           : {
               label: `Turn on ${repositoriesWord(chosen.length)}`,
-              busyLabel: `Turning on the pool for ${repositoriesWord(planned)}`,
+              busyLabel: `Turning on ${repositoriesWord(planned)}`,
               onPress: () => void apply(),
             }
       }

@@ -3370,8 +3370,11 @@ button.ds-jobgraph__node:hover {
     overflow-wrap: anywhere;
   }
   /* The button that opens a cell's long text sits in the cell as a small text button, not as a second action
-     beside the row action: no border, no fill, an underline (CRSP495). It keeps the 44 px target (UX-16). */
-  .ds-table[data-one-line] .ds-table__value .ds-button {
+     beside the row action: no border, no fill, an underline (CRSP495). A danger or primary button keeps its own fill and
+     text colour: a transparent fill left its dark label on the dark page (contrast 1.06, found in RELEASE-89 CI). It keeps the 44 px target (UX-16). */
+  .ds-table[data-one-line]
+    .ds-table__value
+    .ds-button:not([data-kind='danger']):not([data-kind='primary']) {
     padding-inline: var(--ds-space-2);
     border-color: transparent;
     background: transparent;
@@ -6679,4 +6682,13 @@ a.ds-stat:focus-visible {
   .ds-layout-picker[data-variant='cards'] {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* RELEASE-89 (CRSP499): the progress words of a wizard carry a repository name; a long one breaks instead of
+   making the page scroll sideways at 360 px (UX-12). */
+.ds-wizard .ds-text,
+.ds-wizard [role='status'],
+.ds-wizard .ds-progress {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
