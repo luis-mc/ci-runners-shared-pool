@@ -4,7 +4,9 @@ import {
   ClampText,
   Empty,
   LinkButton,
+  Message,
   Page,
+  Pane,
   Section,
   Status,
   Table,
@@ -17,8 +19,10 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { DemandSection } from '../insights/RepositoryPanes';
 import { Load } from '../common';
+import { sizeWord } from '../repositories/JobSizes';
 
 type Machine = Schemas['Machine'];
+type Cost = Schemas['JobSizeCostRow'];
 type ClassSize = Schemas['RunnerClassSize'];
 
 export interface BackendRow {
@@ -72,6 +76,52 @@ function SizeClasses() {
         rowKey={(c) => c.class}
       />
     </Section>
+  );
+}
+
+const costColumns: Column<Cost>[] = [
+  {
+    id: 'kind',
+    header: 'Kind',
+    cell: (c) => (c.kind === 'framework' ? 'Test framework' : 'Service'),
+    sort: (c) => c.kind,
+  },
+  { id: 'key', header: 'Name', cell: (c) => c.key, sort: (c) => c.key, kind: 'grow' },
+  { id: 'class', header: 'Size', cell: (c) => sizeWord(c.class), sort: (c) => c.class },
+  { id: 'cpu', header: 'CPU units', cell: (c) => String(c.cpu), sort: (c) => c.cpu },
+  { id: 'gib', header: 'Memory (GiB)', cell: (c) => String(c.gib), sort: (c) => c.gib },
+  {
+    id: 'assumed',
+    header: 'Basis',
+    cell: (c) => (c.assumption ? 'Assumption' : 'Measured'),
+    sort: (c) => String(c.assumption),
+  },
+];
+
+/** The pool-wide cost table the job size guesses use (read-only). A link on a repository page ends in #cost-table. */
+function CostTable() {
+  const client = useClient();
+  const { result, reload } = useLoad(() => unwrap(client.GET('/api/v1/job-sizes')), []);
+  return (
+    <Load result={result} what="the cost table" reload={reload}>
+      {(l) => (
+        <Pane title="Cost table" count={l.cost_table.length} id="cost-table">
+          <Message tone="note">
+            Every row is an assumption until measured sizes replace it.
+          </Message>
+          {l.cost_table.length === 0 ? (
+            <Empty title="The cost table is empty." />
+          ) : (
+            <Table
+              caption="Cost table"
+              columns={costColumns}
+              rows={l.cost_table}
+              rowKey={(c) => `${c.kind}-${c.key}`}
+            />
+          )}
+        </Pane>
+      )}
+    </Load>
   );
 }
 
@@ -164,6 +214,7 @@ export function SizePage() {
           )
         }
       </Load>
+      <CostTable />
       <DemandSection />
     </Page>
   );

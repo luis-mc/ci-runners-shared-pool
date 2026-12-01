@@ -87,8 +87,8 @@ func TestJobSizeRoutesContract(t *testing.T) {
 		t.Fatalf("cost table = %+v", out.CostTable)
 	}
 
-	if rec = do(mux, http.MethodGet, "/api/v1/job-sizes", ""); rec.Code != 400 {
-		t.Fatalf("no repository: %d", rec.Code)
+	if rec = do(mux, http.MethodGet, "/api/v1/job-sizes", ""); rec.Code != 200 || !strings.Contains(rec.Body.String(), `"items":[]`) {
+		t.Fatalf("no repository: %d %s", rec.Code, rec.Body)
 	}
 	if rec = do(mux, http.MethodGet, "/api/v1/job-sizes?repository=nope", ""); rec.Code != 400 {
 		t.Fatalf("bad repository: %d", rec.Code)
