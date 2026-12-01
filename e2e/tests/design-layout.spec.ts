@@ -659,7 +659,8 @@ for (const width of [1300, 393, 360]) {
         box: Math.round(f.querySelector('.ds-number')?.getBoundingClientRect().top ?? -1),
       }));
     });
-    expect(rows.length).toBe(4);
+    // CRSP500: five fields, the Gate wait is in the grid now (it was wrapped in a div and left it)
+    expect(rows.length).toBe(5);
     const byTop = new Map<number, number[]>();
     for (const r of rows) byTop.set(r.top, [...(byTop.get(r.top) ?? []), r.box]);
     for (const boxes of byTop.values()) expect(new Set(boxes).size).toBe(1);
