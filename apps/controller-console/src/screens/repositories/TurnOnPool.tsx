@@ -1,7 +1,7 @@
 // The "Turn on the pool" wizard (web-console 4.1 and 4.3, R5.18). Steps: Reading repositories, Repositories,
-// Review, Turning on, Check, Done. The plan is shown at Review, applied, Check shows what each repository's jobs
+// Review, Turning on, Needs, Done. The plan is shown at Review, applied, Needs shows what each repository's jobs
 // need from the scan and guides the fix (CRSP506), and Done shows what was really done. The stored plan id is in
-// the address (?plan=, with &check=1 at Check), so a reload or the way back from Add runners reads the outcome
+// the address (?plan=, with &check=1 at Needs), so a reload or the way back from Add runners reads the outcome
 // from the server.
 import {
   BulletList,
@@ -59,7 +59,7 @@ import { useGitHubRefresh } from './useGitHubRefresh';
 import { RepositoryCheck } from './check';
 import { WhatNow } from './WhatNow';
 
-const STEPS = ['Repositories', 'Review', 'Turning on', 'Check', 'Done'] as const;
+const STEPS = ['Repositories', 'Review', 'Turning on', 'Needs', 'Done'] as const;
 const CHECK = 4;
 const DONE = 5;
 
@@ -118,7 +118,7 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
     setStopping(false);
     setStep(DONE);
     if (p.state === 'done' && atCheck) {
-      // The work is done; Check is a step the user acts on (CRSP506).
+      // The work is done; Needs is a step the user acts on (CRSP506).
       setStep(CHECK);
       setPhase('ready-to-review');
     } else if (p.state === 'done') setPhase(afterReload ? 'done-after-reload' : 'done');

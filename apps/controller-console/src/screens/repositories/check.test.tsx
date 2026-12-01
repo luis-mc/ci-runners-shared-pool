@@ -1,4 +1,4 @@
-// CRSP506 (CRSP505, CRSP502): the Check step of Turn on the pool. Each need of each repository turned on is a row:
+// CRSP506 (CRSP505, CRSP502): the Needs step of Turn on the pool. Each need of each repository turned on is a row:
 // Ready, Fixable, Missing a runner, Not served or Can't tell. A stale runs-on variable is set with one press; a
 // missing permission says what to grant and changes nothing; a missing runner opens Add runners prefilled and comes
 // back here; What now links to the repository's Actions page.
@@ -123,7 +123,7 @@ async function toCheck(api: MockApi) {
   await screen.findByRole('table', { name: 'Repositories to turn on' });
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   fireEvent.click(await screen.findByRole('button', { name: /^Turn on 1 repository/ }));
-  const pane = (await screen.findByRole('heading', { name: 'Check octo/app' })).closest(
+  const pane = (await screen.findByRole('heading', { name: 'octo/app' })).closest(
     '.ds-pane',
   ) as HTMLElement;
   await within(pane).findByRole('table', { name: 'What octo/app needs' });
@@ -144,7 +144,7 @@ describe('the words of a row', () => {
     expect(CHECK_WORDS[checkRow(unread)].word).toBe("Can't tell");
   });
 
-  it('opens Add runners prefilled and comes back to the check', () => {
+  it('opens Add runners prefilled and comes back to the Needs step', () => {
     expect(
       addRunnerAndBack(missing.add_runner!, '/setup/pool/turn-on?plan=p1&check=1'),
     ).toBe(
@@ -168,7 +168,7 @@ describe('the words of a row', () => {
   });
 });
 
-describe('the Check step', () => {
+describe('the Needs step', () => {
   it('shows one row per need with its status and next step, after the work', async () => {
     const pane = await toCheck(world(needsOf([need(), stale, missing, hosted, unread])));
     expect(
@@ -185,7 +185,7 @@ describe('the Check step', () => {
     expect(within(rowOf(pane, /macos-14/)).getByText('Not served')).toBeTruthy();
     const cant = rowOf(pane, /Could not tell/);
     expect(within(cant).getByText("Can't tell")).toBeTruthy();
-    // Done cannot be pressed from Check; the step after it is later.
+    // Done cannot be pressed from Needs; the step after it is later.
     const steps = screen.getByRole('list', { name: 'Steps' });
     expect(
       within(steps).getByRole<HTMLButtonElement>('button', { name: /Done/ }).disabled,
@@ -268,14 +268,14 @@ describe('the Check step', () => {
     expect(api.count('GET', '/api/v1/github/grant')).toBeGreaterThan(0);
   });
 
-  it('comes back to Check after a reload or from Add runners, and Next goes to Done with the Actions link', async () => {
+  it('comes back to Needs after a reload or from Add runners, and Next goes to Done with the Actions link', async () => {
     const api = world(needsOf([need()], { status: 'ready' })).on(
       'GET',
       '/api/v1/github/repositories',
       { items: [repository({ pool_on: true })], stale: { stale: false } },
     );
     renderApp(api, '/setup/pool/turn-on?plan=p1&check=1');
-    await screen.findByRole('heading', { name: 'Check octo/app' });
+    await screen.findByRole('heading', { name: 'octo/app' });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByText(/The pool is on for /)).toBeTruthy();
     const what = (await screen.findByRole('heading', { name: 'What now?' })).closest(

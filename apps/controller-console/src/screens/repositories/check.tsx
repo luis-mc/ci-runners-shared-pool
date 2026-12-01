@@ -1,4 +1,4 @@
-// The Check step of Turn on the pool (CRSP506, web-console 4.1): for each repository turned on, the scan answer
+// The Needs step of Turn on the pool (CRSP506, web-console 4.1): for each repository turned on, the scan answer
 // as rows (Ready, Fixable, Missing a runner, Not served, Can't tell), one press to set a stale runs-on variable
 // (CRSP505), and the Add runners wizard prefilled for a missing runner, coming back here. The server does every
 // GitHub call; the page passes data and the shared parts draw (CORE-1 to CORE-7, UX-4, UX-6, UX-13, UX-30, UX-38).
@@ -33,7 +33,7 @@ import {
 
 export type NeedFixResult = Schemas['RepositoryNeedFixResult'];
 
-/** The row of one need at the Check step: its word, and the kind of its status mark. */
+/** The row of one need at the Needs step: its word, and the kind of its status mark. */
 export type CheckRow = 'ready' | 'fixable' | 'missing' | 'not-served' | 'cant-tell';
 
 export const CHECK_WORDS: Record<CheckRow, { kind: StatusKind; word: string }> = {
@@ -104,7 +104,7 @@ function FixButton({
   );
 }
 
-/** The Check of one repository: the rows of its needs and the next step of each. */
+/** The Needs step for one repository: the rows of its needs and the next step of each. */
 export function RepositoryCheck({
   repositoryId,
   fullName,
@@ -199,7 +199,7 @@ export function RepositoryCheck({
     },
   ];
   return (
-    <Pane title={`Check ${fullName}`}>
+    <Pane title={fullName}>
       <Load result={result} what="what the repository needs" reload={reload}>
         {(loaded) => {
           const data = fresh ?? loaded;

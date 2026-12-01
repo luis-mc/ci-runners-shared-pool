@@ -104,7 +104,7 @@ export function AddRunnersWizard() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const storedPlan = useRef(params.get('plan')).current;
-  // Opened from the Check step of Turn on the pool (CRSP506): Done goes back there, where the needs are read again.
+  // Opened from the Needs step of Turn on the pool (CRSP506): Done goes back there, where the needs are read again.
   const askedReturn = params.get('return');
   const returnTo =
     askedReturn && /^\/setup\/[A-Za-z0-9_./#?=&-]*$/.test(askedReturn)
@@ -650,7 +650,7 @@ export function AddRunnersWizard() {
       failedAt={failedAt}
       donePrimary={
         returnTo
-          ? { label: 'Back to the check', onPress: () => void navigate(returnTo) }
+          ? { label: 'Back to Turn on the pool', onPress: () => void navigate(returnTo) }
           : { label: 'Open Runners', onPress: () => void navigate('/setup/runners') }
       }
     >
