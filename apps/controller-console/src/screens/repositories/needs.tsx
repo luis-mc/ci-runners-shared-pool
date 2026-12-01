@@ -84,7 +84,13 @@ export function addRunnerPath(a: NonNullable<RepositoryNeed['add_runner']>): str
 export const repairPath = (repositoryId: number, fullName: string) =>
   `/setup/pool/change?to=repair&repo=${repositoryId}&return=${encodeURIComponent(needsPath(fullName))}`;
 
-function NextStep({ n, r }: { n: RepositoryNeed; r: { id: number; fullName: string } }) {
+export function NextStep({
+  n,
+  r,
+}: {
+  n: RepositoryNeed;
+  r: { id: number; fullName: string };
+}) {
   const navigate = useNavigate();
   const session = useSession();
   const admin = session.can('admin');

@@ -104,6 +104,12 @@ export function AddRunnersWizard() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const storedPlan = useRef(params.get('plan')).current;
+  // Opened from the Check step of Turn on the pool (CRSP506): Done goes back there, where the needs are read again.
+  const askedReturn = params.get('return');
+  const returnTo =
+    askedReturn && /^\/setup\/[A-Za-z0-9_./#?=&-]*$/.test(askedReturn)
+      ? askedReturn
+      : undefined;
 
   const [phase, setPhase] = useState<WizardPhase>('loading');
   const [step, setStep] = useState(1);
@@ -642,10 +648,11 @@ export function AddRunnersWizard() {
       onStartAgain={startAgain}
       onTryAgain={tryAgain}
       failedAt={failedAt}
-      donePrimary={{
-        label: 'Open Runners',
-        onPress: () => void navigate('/setup/runners'),
-      }}
+      donePrimary={
+        returnTo
+          ? { label: 'Back to the check', onPress: () => void navigate(returnTo) }
+          : { label: 'Open Runners', onPress: () => void navigate('/setup/runners') }
+      }
     >
       <Section
         title={

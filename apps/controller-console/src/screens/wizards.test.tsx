@@ -133,7 +133,7 @@ async function tickOnce(name: string): Promise<void> {
 }
 
 const STORED =
-  /Start again|Try again|Open Runners|Open Repositories|Open Machines|Sign in with GitHub/;
+  /Start again|Try again|Open Runners|Back to the check|Open Repositories|Open Machines|Sign in with GitHub/;
 
 const machineDriver: WizardDriver = {
   id: 'add-machine',
@@ -235,7 +235,13 @@ const poolDriver: WizardDriver = {
       })
       .on('POST', '/api/v1/repository-plans', plan('planned'))
       .on('POST', '/api/v1/repository-plans/:id/apply', plan('applying'))
-      .on('GET', '/api/v1/repository-plans/:id', plan('done'));
+      .on('GET', '/api/v1/repository-plans/:id', plan('done'))
+      .on('GET', '/api/v1/repositories/:id/needs', {
+        repository_id: 7,
+        full_name: 'octo/app',
+        status: 'ready',
+        items: [],
+      });
     let path = '/setup/pool/turn-on';
     if (state === 'loading') api.on('GET', '/api/v1/github/repositories', never);
     if (state === 'planning') api.on('POST', '/api/v1/repository-plans', never);
@@ -272,6 +278,9 @@ const poolDriver: WizardDriver = {
       await screen.findByText(/Turning on/, { selector: 'p' });
       return snap();
     }
+    // CRSP506: the work ends at Check, which the user leaves with Next.
+    await screen.findByRole('heading', { name: /^Check / });
+    await press('Next');
     await screen.findByText(/The pool is on/);
     return snap();
   },
@@ -842,6 +851,22 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
       expect(problems.join('\n')).toBe('');
     }, 5_000); // measured: slowest wizard 0.7 s
   }
+
+  it('Add runners opened from the Check step goes back there at Done (CRSP506)', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/machines', { items: [machine()] })
+      .on('GET', '/api/v1/github/repositories', {
+        items: [repository({ pool_on: true })],
+        stale: { stale: false },
+      })
+      .on('GET', '/api/v1/runner-plans/:id', rplan('done'));
+    renderApp(
+      api,
+      `/setup/runners/add?plan=rp1&return=${encodeURIComponent('/setup/pool/turn-on?plan=p1&check=1')}`,
+    );
+    expect(await screen.findByRole('button', { name: 'Back to the check' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Open Runners' })).toBeNull();
+  });
 
   it('a failed run offers Try again and says what failed (UX-30)', async () => {
     await poolDriver.open('failed');
