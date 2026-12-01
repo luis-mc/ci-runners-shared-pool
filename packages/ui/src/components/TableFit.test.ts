@@ -34,7 +34,7 @@ describe('a one-line table fits its pane', () => {
   });
 
   it("draws the button of a cell's long text as a small text button", () => {
-    const r = rule('.ds-table[data-one-line] .ds-table__value .ds-button {');
+    const r = rule(".ds-button:not([data-kind='danger']):not([data-kind='primary']) {");
     expect(r).toMatch(/border-color: transparent/);
     expect(r).toMatch(/text-decoration: underline/);
   });
