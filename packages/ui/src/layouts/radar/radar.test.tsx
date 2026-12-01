@@ -125,6 +125,11 @@ describe('Radar Overview CSS', () => {
     expect(overviewCss).not.toMatch(/\b(rgb|rgba|hsl)\(/);
     expect(overviewCss).not.toMatch(/font-size:\s*\d+px/);
   });
+  it('draws the gate strip as cells with no list numbers beside them (the numbers are in the cells)', () => {
+    const rule = /\.layout-radar \.rdr-gates \{([^}]*)\}/.exec(overviewCss)?.[1] ?? '';
+    expect(rule).toMatch(/list-style:\s*none/);
+    expect(rule).toMatch(/padding:\s*0/);
+  });
   it('is imported by ui.css right after radar.css', () => {
     const ui = readFileSync(join(import.meta.dirname, '../../ui.css'), 'utf8');
     expect(ui.indexOf('./layouts/radar/overview.css')).toBe(
