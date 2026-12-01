@@ -214,12 +214,12 @@
   margin-block-start: var(--ds-space-2);
 }
 .layout-bulletin .ds-topmenu__list {
-  gap: var(--ds-space-1) 6px;
+  gap: var(--ds-space-1) var(--ds-space-2);
 }
 .layout-bulletin .ds-topmenu__link,
 .layout-bulletin .ds-topmenu__sublink {
-  gap: 6px;
-  padding: 2px var(--ds-space-3);
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-1) var(--ds-space-3);
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
   border: 2px solid transparent;
@@ -266,9 +266,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ds-space-1) 14px;
+  gap: var(--ds-space-1) var(--ds-space-3);
   margin-block-start: var(--ds-space-2);
-  padding: 3px var(--ds-space-3);
+  padding: var(--ds-space-1) var(--ds-space-3);
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
   font-weight: var(--ds-weight-semibold);
@@ -285,7 +285,7 @@
 
 /* the page: a breadcrumb trail, then a title with the striped ANSI bar at its left */
 .layout-bulletin .ds-main {
-  padding-block: 22px 28px;
+  padding-block: var(--ds-space-5) var(--ds-space-6);
 }
 .layout-bulletin .bulletin-trail {
   margin-block-end: var(--ds-space-4);
@@ -294,15 +294,15 @@
   display: none;
 }
 .layout-bulletin .ds-breadcrumbs__list {
-  gap: var(--ds-space-1) 10px;
+  gap: var(--ds-space-1) var(--ds-space-3);
 }
 .layout-bulletin .ds-breadcrumbs__list li + li::before {
   content: '»' / '';
-  margin-inline-end: 10px;
+  margin-inline-end: var(--ds-space-3);
   color: var(--ds-color-accent);
 }
 .layout-bulletin .ds-page-header {
-  padding-inline-start: 18px;
+  padding-inline-start: var(--ds-space-4);
   border-inline-start: 12px solid;
   border-image: repeating-linear-gradient(
       180deg,
@@ -345,7 +345,7 @@
 /* framed panels: a double line in the box colour, the title set into the top line, a hard shadow */
 .layout-bulletin .ds-pane {
   --bulletin-tone: var(--ds-color-note);
-  padding: 26px 18px 18px;
+  padding: var(--ds-space-5) var(--ds-space-4) var(--ds-space-4);
   background: var(--ds-color-surface);
   border: 4px double var(--bulletin-tone);
   border-radius: 0;
@@ -381,7 +381,7 @@
 /* count tiles: a double line in the tile colour, the label in capitals, the number large */
 .layout-bulletin .ds-stat {
   --bulletin-tone: var(--ds-color-note);
-  gap: 6px;
+  gap: var(--ds-space-2);
   padding: var(--ds-space-3) var(--ds-space-3) var(--ds-space-3);
   border: 4px double var(--bulletin-tone);
   border-radius: 0;
@@ -476,13 +476,13 @@
 }
 .layout-bulletin .bulletin-frame .ds-keyhints {
   position: static;
-  padding-block: 10px 0;
+  padding-block: var(--ds-space-3) 0;
   background: none;
   border: 0;
   min-block-size: 0;
 }
 .layout-bulletin .ds-keyhints__list {
-  gap: var(--ds-space-1) 6px;
+  gap: var(--ds-space-1) var(--ds-space-2);
   counter-reset: bulletin-key;
 }
 .layout-bulletin .ds-keyhints__list > li {
@@ -491,7 +491,7 @@
   align-items: center;
   gap: 0;
   min-block-size: 30px;
-  padding-inline-end: 10px;
+  padding-inline-end: var(--ds-space-3);
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
 }
@@ -506,7 +506,7 @@
   font-weight: var(--ds-weight-bold);
 }
 .layout-bulletin .ds-keyhints .ds-kbd {
-  padding: 4px 6px 4px 10px;
+  padding: var(--ds-space-1) var(--ds-space-2) var(--ds-space-1) var(--ds-space-3);
   border: 0;
   border-radius: 0;
   background: transparent;
