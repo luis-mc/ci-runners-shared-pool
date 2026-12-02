@@ -235,12 +235,15 @@ export function NeedsCheck({
   page = false,
   onNeeds,
   onChanged,
+  scanOnOpen = false,
 }: {
   repositoryId: number;
   fullName: string;
   /** Where a wizard opened from a row comes back to. */
   back?: string | undefined;
   page?: boolean | undefined;
+  /** Read the workflow files first (the Check step of Turn on, CRSP514): the needs are told once the scan ends. */
+  scanOnOpen?: boolean | undefined;
   /** The needs were read or changed. */
   onNeeds?: ((r: NeedsReport) => void) | undefined;
   /** A scan or a fix ran: the page may read the repository again. */
@@ -288,10 +291,17 @@ export function NeedsCheck({
     setFresh(out);
     onChanged?.();
   });
+  const [scanned, setScanned] = useState(!scanOnOpen);
+  useEffect(() => {
+    if (!scanOnOpen) return;
+    void scan.run().finally(() => setScanned(true));
+    // One scan when the step opens; Scan again runs the next one.
+  }, [repositoryId]);
   const loaded = result.state === 'ready' ? result.data : undefined;
   const data = fresh ?? loaded;
   const unread = !data && result.state === 'failed';
   useEffect(() => {
+    if (!scanned) return;
     if (data)
       onNeeds?.({
         repositoryId,
@@ -301,7 +311,7 @@ export function NeedsCheck({
       });
     else if (unread) onNeeds?.({ repositoryId, fullName, open: [] });
     // The page's callback may change on every render; the needs are what matter.
-  }, [data, unread]);
+  }, [data, unread, scanned]);
 
   const admin = session.can('admin');
   const backTo = back ?? needsPath(fullName);
@@ -388,6 +398,9 @@ export function NeedsCheck({
             const open = data.items.filter(openFix);
             return (
               <Stack>
+                {!scanned ? (
+                  <Text tone="muted">{`Reading the workflow files of ${fullName}`}</Text>
+                ) : null}
                 {page ? (
                   <Cluster>
                     <Status {...needsWord(data.status)} />
@@ -406,7 +419,7 @@ export function NeedsCheck({
                 {scan.error ? (
                   <Message tone="problem">{`Could not scan. ${scan.error}`}</Message>
                 ) : null}
-                {!page && data.status === 'not_scanned' ? (
+                {!page && scanned && data.status === 'not_scanned' ? (
                   <Message tone="note">
                     {
                       "Can't tell yet: this repository has not been scanned. Press Scan again."
@@ -496,6 +509,7 @@ export function RepositoryCheck(props: {
   fullName: string;
   back: string;
   onNeeds?: ((r: NeedsReport) => void) | undefined;
+  scanOnOpen?: boolean | undefined;
 }) {
   return <NeedsCheck {...props} />;
 }

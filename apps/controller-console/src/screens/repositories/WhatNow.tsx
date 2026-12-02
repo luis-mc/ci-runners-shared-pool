@@ -16,7 +16,7 @@ import {
   Status,
   Text,
 } from '@crsp/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { allRepositories } from './plans';
@@ -27,7 +27,22 @@ const yes = (ok: boolean, good: string, bad: string) => (
   <Status kind={ok ? 'ok' : 'waiting'} word={ok ? good : bad} />
 );
 
-export function WhatNow({ ids, back }: { ids: readonly number[]; back?: string }) {
+/** What waits before the jobs can start: open fixes per repository, and the repositories whose needs were not read. */
+export interface Waiting {
+  open: Record<number, number>;
+  unread: number[];
+}
+
+export function WhatNow({
+  ids,
+  back,
+  onWaiting,
+}: {
+  ids: readonly number[];
+  back?: string;
+  /** Told each time the open fixes change, so Done says one true sentence (CRSP514). */
+  onWaiting?: ((w: Waiting) => void) | undefined;
+}) {
   const client = useClient();
   // Open fixes per repository as the Needs part last read them; it starts from the needs read here.
   const [open, setOpen] = useState<Record<number, number>>({});
@@ -58,6 +73,21 @@ export function WhatNow({ ids, back }: { ids: readonly number[]; back?: string }
       waiting,
     };
   }, [client, ids.join(',')]);
+  const ready = result.state === 'ready' ? result.data : undefined;
+  const failed = result.state === 'failed' && !ready;
+  useEffect(() => {
+    if (failed) onWaiting?.({ open: {}, unread: [...ids] });
+    if (!ready) return;
+    const all: Record<number, number> = {};
+    const unread: number[] = [];
+    for (const id of ids) {
+      const n = open[id] ?? ready.waiting.get(id);
+      if (n === undefined) unread.push(id);
+      else all[id] = n;
+    }
+    onWaiting?.({ open: all, unread });
+    // The page's callback may change on every render; the counts are what matter.
+  }, [ready, open, failed]);
   if (result.state === 'loading') return <Loading what="Checking the repositories" />;
   if (result.state === 'failed' && !('data' in result))
     return (
