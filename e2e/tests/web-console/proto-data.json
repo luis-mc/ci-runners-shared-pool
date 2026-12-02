@@ -1548,5 +1548,528 @@
   "bestNext": {
     "line": "Jobs wait a median of 4 min for a slot on the linux pool (octo/app)",
     "saves": "Saves about 190 min a week (estimate)."
+  },
+  "timeline": {
+    "windowStart": "11:32",
+    "windowMinutes": 360,
+    "nowMinute": 180,
+    "machines": [
+      {
+        "machineId": "m-linux-1",
+        "name": "build-linux-01",
+        "slots": [
+          [
+            {
+              "jobId": "j-4077",
+              "label": "build",
+              "repository": "octo/app",
+              "state": "done",
+              "start": 38,
+              "end": 39,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4084",
+              "label": "preview",
+              "repository": "octo/app",
+              "state": "done",
+              "start": 69,
+              "end": 71,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4082",
+              "label": "unit (node 24)",
+              "repository": "octo/app",
+              "state": "failed",
+              "start": 83,
+              "end": 84,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4087",
+              "label": "e2e (chromium)",
+              "repository": "octo/app",
+              "state": "done",
+              "start": 108,
+              "end": 117,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4092",
+              "label": "terraform plan",
+              "repository": "octo/infra",
+              "state": "done",
+              "start": 128,
+              "end": 129,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4095",
+              "label": "lint",
+              "repository": "octo/api",
+              "state": "done",
+              "start": 153,
+              "end": 154,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4100",
+              "label": "unit (node 24)",
+              "repository": "octo/app",
+              "state": "done",
+              "start": 160,
+              "end": 163,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4107",
+              "label": "build",
+              "repository": "octo/app",
+              "state": "running",
+              "start": 175,
+              "end": null,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            }
+          ],
+          [
+            {
+              "jobId": "j-4086",
+              "label": "e2e (firefox)",
+              "repository": "octo/app",
+              "state": "done",
+              "start": 108,
+              "end": 118,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4091",
+              "label": "tflint",
+              "repository": "octo/infra",
+              "state": "done",
+              "start": 128,
+              "end": 128,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4099",
+              "label": "build",
+              "repository": "octo/app",
+              "state": "done",
+              "start": 160,
+              "end": 163,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4108",
+              "label": "unit (node 24)",
+              "repository": "octo/app",
+              "state": "running",
+              "start": 176,
+              "end": null,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            }
+          ],
+          [
+            {
+              "jobId": "j-4098",
+              "label": "lint",
+              "repository": "octo/app",
+              "state": "done",
+              "start": 160,
+              "end": 161,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4106",
+              "label": "unit",
+              "repository": "octo/api",
+              "state": "running",
+              "start": 177,
+              "end": null,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            }
+          ],
+          [
+            {
+              "jobId": "j-4109",
+              "label": "typecheck",
+              "repository": "octo/app",
+              "state": "running",
+              "start": 179,
+              "end": null,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            }
+          ],
+          [
+            {
+              "jobId": "j-4120",
+              "label": "e2e (chromium)",
+              "repository": "octo/app",
+              "state": "forecast",
+              "start": 184,
+              "end": 192,
+              "endLo": 190,
+              "endHi": 195,
+              "waitFrom": 180
+            },
+            {
+              "jobId": "j-4110",
+              "label": "lint",
+              "repository": "octo/app",
+              "state": "forecast",
+              "start": 200,
+              "end": 208,
+              "endLo": 206,
+              "endHi": 211,
+              "waitFrom": 180
+            }
+          ],
+          [
+            {
+              "jobId": "j-4118",
+              "label": "deploy check",
+              "repository": "octo/api",
+              "state": "reserved",
+              "start": 187,
+              "end": 193,
+              "endLo": 191,
+              "endHi": 196,
+              "waitFrom": 180
+            },
+            {
+              "jobId": "j-4116",
+              "label": "backfill",
+              "repository": "octo/data",
+              "state": "forecast",
+              "start": 195,
+              "end": 203,
+              "endLo": 201,
+              "endHi": 206,
+              "waitFrom": 180
+            }
+          ]
+        ],
+        "waiting": [
+          {
+            "jobId": "j-4119",
+            "label": "terraform plan",
+            "repository": "octo/infra",
+            "state": "no_runner_fits",
+            "start": 180,
+            "end": null,
+            "endLo": null,
+            "endHi": null,
+            "waitFrom": null
+          },
+          {
+            "jobId": "j-4114",
+            "label": "tflint",
+            "repository": "octo/infra",
+            "state": "no_runner_fits",
+            "start": 180,
+            "end": null,
+            "endLo": null,
+            "endHi": null,
+            "waitFrom": null
+          },
+          {
+            "jobId": "j-4113",
+            "label": "terraform apply (dry run)",
+            "repository": "octo/infra",
+            "state": "no_runner_fits",
+            "start": 180,
+            "end": null,
+            "endLo": null,
+            "endHi": null,
+            "waitFrom": null
+          },
+          {
+            "jobId": "j-4112",
+            "label": "train (gpu)",
+            "repository": "octo/data",
+            "state": "no_runner_fits",
+            "start": 180,
+            "end": null,
+            "endLo": null,
+            "endHi": null,
+            "waitFrom": null
+          },
+          {
+            "jobId": "j-4111",
+            "label": "eval (gpu)",
+            "repository": "octo/data",
+            "state": "no_runner_fits",
+            "start": 180,
+            "end": null,
+            "endLo": null,
+            "endHi": null,
+            "waitFrom": null
+          }
+        ]
+      },
+      {
+        "machineId": "m-linux-2",
+        "name": "build-linux-02",
+        "slots": [
+          [
+            {
+              "jobId": "j-4076",
+              "label": "unit",
+              "repository": "octo/api",
+              "state": "done",
+              "start": 26,
+              "end": 27,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4081",
+              "label": "integration",
+              "repository": "octo/api",
+              "state": "failed",
+              "start": 48,
+              "end": 52,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4085",
+              "label": "build",
+              "repository": "octo/api",
+              "state": "done",
+              "start": 90,
+              "end": 93,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4074",
+              "label": "dbt run",
+              "repository": "octo/data",
+              "state": "timer_ran_out",
+              "start": 123,
+              "end": 153,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4097",
+              "label": "unit",
+              "repository": "octo/api",
+              "state": "done",
+              "start": 153,
+              "end": 155,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4103",
+              "label": "dbt test",
+              "repository": "octo/data",
+              "state": "running",
+              "start": 174,
+              "end": null,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            }
+          ],
+          [
+            {
+              "jobId": "j-4096",
+              "label": "integration",
+              "repository": "octo/api",
+              "state": "done",
+              "start": 153,
+              "end": 160,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4104",
+              "label": "migrations",
+              "repository": "octo/api",
+              "state": "running",
+              "start": 175,
+              "end": null,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            }
+          ],
+          [
+            {
+              "jobId": "j-4105",
+              "label": "lint",
+              "repository": "octo/api",
+              "state": "running",
+              "start": 176,
+              "end": null,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            }
+          ],
+          [
+            {
+              "jobId": "j-4102",
+              "label": "python 3.14",
+              "repository": "octo/data",
+              "state": "running",
+              "start": 177,
+              "end": null,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            }
+          ]
+        ],
+        "waiting": [
+          {
+            "jobId": "j-4117",
+            "label": "integration",
+            "repository": "octo/api",
+            "state": "waiting_room",
+            "start": 189,
+            "end": null,
+            "endLo": null,
+            "endHi": null,
+            "waitFrom": null
+          }
+        ]
+      },
+      {
+        "machineId": "m-win-1",
+        "name": "win-build-01",
+        "slots": [
+          [
+            {
+              "jobId": "j-4083",
+              "label": "build (Windows helper)",
+              "repository": "octo/mobile",
+              "state": "done",
+              "start": 58,
+              "end": 63,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4101",
+              "label": "build (Windows helper)",
+              "repository": "octo/mobile",
+              "state": "running",
+              "start": 176,
+              "end": null,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            }
+          ],
+          [],
+          []
+        ],
+        "waiting": []
+      },
+      {
+        "machineId": "m-mac-1",
+        "name": "mac-mini-01",
+        "slots": [
+          [
+            {
+              "jobId": "j-4094",
+              "label": "unit tests",
+              "repository": "octo/mobile",
+              "state": "done",
+              "start": 136,
+              "end": 141,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            },
+            {
+              "jobId": "j-4073",
+              "label": "ui tests",
+              "repository": "octo/mobile",
+              "state": "failed",
+              "start": 143,
+              "end": 147,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            }
+          ],
+          [
+            {
+              "jobId": "j-4093",
+              "label": "lint",
+              "repository": "octo/mobile",
+              "state": "done",
+              "start": 136,
+              "end": 137,
+              "endLo": null,
+              "endHi": null,
+              "waitFrom": null
+            }
+          ]
+        ],
+        "waiting": [
+          {
+            "jobId": "j-4115",
+            "label": "archive",
+            "repository": "octo/mobile",
+            "state": "waiting_runner",
+            "start": 180,
+            "end": null,
+            "endLo": null,
+            "endHi": null,
+            "waitFrom": null
+          }
+        ]
+      },
+      {
+        "machineId": "m-linux-3",
+        "name": "build-linux-03",
+        "slots": [[], [], [], []],
+        "waiting": []
+      }
+    ]
   }
 }

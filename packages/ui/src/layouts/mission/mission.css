@@ -619,6 +619,81 @@
 }
 
 /* Reduced motion (UX-106): Mission Control has no motion of its own; the shared parts' transitions go too. */
+/* Jobs over time (CRSP509, the prototype's flight plan): the shared Timeline in its `lanes` form, thin slot lines.
+   The legend stands in the pane's head line at the right, as in the prototype. Bars: running solid, done a dark fill
+   with its line, failed and timer ran out solid problem, the waiting states a needs-you tint with its line. The
+   "Scroll left ... right" line is not shown: in this form nothing scrolls (a deliberate difference listed in the pull request). */
+.layout-mission .ds-timeline[data-form='lanes'] {
+  --tl-lane: 0.8rem;
+  gap: var(--ds-space-2);
+}
+.layout-mission .ds-pane:has(.ds-timeline[data-form='lanes']) {
+  position: relative;
+}
+.layout-mission
+  .ds-pane__body:has(.ds-timeline[data-form='lanes'])
+  > .ds-text[data-tone='muted'] {
+  display: none;
+}
+@media (min-width: 720px) {
+  .layout-mission .ds-timeline[data-form='lanes'] > .ds-timeline__legend {
+    position: absolute;
+    inset-block-start: var(--ds-space-3);
+    inset-inline-end: var(--ds-space-4);
+    max-inline-size: 75%;
+    justify-content: flex-end;
+  }
+}
+.layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='running'] {
+  --tl-fill: var(--ds-color-done);
+  --tl-line: var(--ds-color-done);
+  --tl-ink: var(--ds-color-on-primary);
+}
+.layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='done'] {
+  --tl-fill: var(--ds-color-done-bg);
+  --tl-line: var(--ds-color-done);
+  --tl-ink: var(--ds-color-done);
+  background: var(--tl-fill);
+}
+.layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='failed'],
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='timer_ran_out'] {
+  --tl-fill: var(--ds-color-problem);
+  --tl-line: var(--ds-color-problem);
+  --tl-ink: var(--ds-color-on-problem);
+  background: var(--tl-fill);
+}
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='waiting_runner'],
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='waiting_room'],
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='reserved'] {
+  --tl-fill: var(--ds-color-needs-you-bg);
+  --tl-line: var(--ds-color-needs-you);
+  --tl-ink: var(--ds-color-needs-you);
+  background: var(--tl-fill);
+}
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='forecast'] {
+  --tl-line: var(--ds-color-border);
+  --tl-ink: var(--ds-color-text-muted);
+  background: transparent;
+}
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='no_runner_fits'] {
+  --tl-fill: var(--ds-color-problem-bg);
+  --tl-line: var(--ds-color-problem);
+  --tl-ink: var(--ds-color-problem);
+  background: var(--tl-fill);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .layout-mission *,
   .layout-mission *::before,

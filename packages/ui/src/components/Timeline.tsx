@@ -30,6 +30,8 @@ import type {
   TimelineState,
 } from './Timeline.types';
 import { VizAlt } from './VizAlt';
+import { TimelineLanes } from './TimelineLanes';
+import { useTimelineForm } from '../layouts/timelineForm';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -136,10 +138,13 @@ export function Timeline({
   loadingBefore = false,
   compact = false,
   emptyText,
-  form = 'chart',
+  form: pageForm,
   cells = 48,
 }: TimelineProps) {
   const dotted = useDotted();
+  // The page's own form wins; otherwise the layout's (CRSP509, `TimelineFormContext`); otherwise the scrolling chart.
+  const layoutForm = useTimelineForm();
+  const form = pageForm ?? layoutForm ?? 'chart';
   const hintId = useId();
   const box = useRef<HTMLDivElement | null>(null);
   const autoKey = `ds-timeline-auto:${label}`;
@@ -265,6 +270,21 @@ export function Timeline({
         ])}
     />
   );
+  if (form === 'lanes')
+    return (
+      <TimelineLanes
+        label={label}
+        rows={rows}
+        bars={bars}
+        nowMs={nowMs}
+        fromMs={fromMs}
+        toMs={toMs}
+        states={TIMELINE_STATES}
+        order={STATE_ORDER}
+        words={{ now: TIMELINE_WORDS.now, legend: TIMELINE_WORDS.legend }}
+        alt={alt}
+      />
+    );
   if (form === 'text') {
     const n = Math.max(4, Math.min(96, Math.round(cells)));
     const span = Math.max(1, toMs - fromMs);

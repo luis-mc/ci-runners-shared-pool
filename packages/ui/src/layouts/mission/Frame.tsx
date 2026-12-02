@@ -17,6 +17,7 @@ import { ActionBarSlotContext } from '../../components/ActionBar';
 import { KeyHintsProvider } from '../../components/KeyHints';
 import { Header, type FrameProps } from '../../components/Shell';
 import { MenuPlacementContext } from '../menuPlacement';
+import { TimelineFormContext } from '../timelineForm';
 import { MissionClock } from './parts';
 
 type HeaderProps = ComponentProps<typeof Header>;
@@ -52,60 +53,63 @@ export function MissionFrame({
     <KeyHintsProvider>
       <ActionBarSlotContext.Provider value={host}>
         <MenuPlacementContext.Provider value="rail">
-          <div className="mission-shell" data-menu="rail" data-screen={screen}>
-            <div className="mission-rail" data-mission-rail>
-              {h ? (
-                <>
-                  <p className="mission-brand">
-                    <span aria-hidden="true">◈</span> {h.product}
-                  </p>
-                  <MissionClock />
-                  <p className="mission-rail__state">
-                    {h.status ? <span className="mission-lamp">{h.status}</span> : null}
-                    {h.live ? (
-                      <span className="mission-lamp" data-pulse>
-                        {h.live}
-                      </span>
-                    ) : null}
-                    {h.needs ? <span className="mission-lamp">{h.needs}</span> : null}
-                  </p>
-                </>
-              ) : null}
-              {menu}
-            </div>
-            <div className="ds-frame mission-col" data-menu="rail">
-              {h ? (
-                <header className="ds-header mission-bar">
-                  <div className="ds-header__frame ds-band" data-frame-band>
-                    <span className="mission-bar__trail" />
-                    <div className="ds-header__group" data-layout-group>
-                      <button
-                        type="button"
-                        className="ds-button ds-header__commands"
-                        onClick={h.onPalette}
-                        aria-keyshortcuts="Control+K Meta+K"
-                      >
-                        Commands <kbd className="ds-kbd">{h.paletteHint}</kbd>
-                      </button>
-                      <span className="ds-header__login">{h.menu}</span>
+          {/* "Jobs over time" as the prototype draws it: the whole window, thin slot lines per machine. */}
+          <TimelineFormContext.Provider value="lanes">
+            <div className="mission-shell" data-menu="rail" data-screen={screen}>
+              <div className="mission-rail" data-mission-rail>
+                {h ? (
+                  <>
+                    <p className="mission-brand">
+                      <span aria-hidden="true">◈</span> {h.product}
+                    </p>
+                    <MissionClock />
+                    <p className="mission-rail__state">
+                      {h.status ? <span className="mission-lamp">{h.status}</span> : null}
+                      {h.live ? (
+                        <span className="mission-lamp" data-pulse>
+                          {h.live}
+                        </span>
+                      ) : null}
+                      {h.needs ? <span className="mission-lamp">{h.needs}</span> : null}
+                    </p>
+                  </>
+                ) : null}
+                {menu}
+              </div>
+              <div className="ds-frame mission-col" data-menu="rail">
+                {h ? (
+                  <header className="ds-header mission-bar">
+                    <div className="ds-header__frame ds-band" data-frame-band>
+                      <span className="mission-bar__trail" />
+                      <div className="ds-header__group" data-layout-group>
+                        <button
+                          type="button"
+                          className="ds-button ds-header__commands"
+                          onClick={h.onPalette}
+                          aria-keyshortcuts="Control+K Meta+K"
+                        >
+                          Commands <kbd className="ds-kbd">{h.paletteHint}</kbd>
+                        </button>
+                        <span className="ds-header__login">{h.menu}</span>
+                      </div>
                     </div>
-                  </div>
-                </header>
-              ) : (
-                header
-              )}
-              {banner}
-              {strip}
-              <main className="ds-main ds-band" id="main" data-frame-band>
-                {children}
-              </main>
-              {/* The action bar is drawn right after the main column, as a child of the frame, so it sticks against
+                  </header>
+                ) : (
+                  header
+                )}
+                {banner}
+                {strip}
+                <main className="ds-main ds-band" id="main" data-frame-band>
+                  {children}
+                </main>
+                {/* The action bar is drawn right after the main column, as a child of the frame, so it sticks against
                   the content column above the legend of keys (UX-71), as in the Terminal frame. */}
-              <div className="ds-bar-slot" ref={setSlot} />
-              {status}
-              {hints}
+                <div className="ds-bar-slot" ref={setSlot} />
+                {status}
+                {hints}
+              </div>
             </div>
-          </div>
+          </TimelineFormContext.Provider>
         </MenuPlacementContext.Provider>
       </ActionBarSlotContext.Provider>
     </KeyHintsProvider>

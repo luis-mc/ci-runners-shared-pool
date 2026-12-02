@@ -76,6 +76,31 @@ interface ProtoData {
   runners: PRunner[];
   repositories: PRepo[];
   cards: PCard[];
+  timeline: PTimeline;
+}
+interface PSpan {
+  jobId: string;
+  label: string;
+  repository: string;
+  state: string;
+  start: number;
+  end: number | null;
+  endLo: number | null;
+  endHi: number | null;
+  waitFrom: number | null;
+}
+/** The prototype's "Jobs over time" (its `buildTimeline` output, dumped once): the window in minutes from
+ * `windowStart`, and per machine its slot lines and its waiting row with the job bars placed by minute. */
+interface PTimeline {
+  windowStart: string;
+  windowMinutes: number;
+  nowMinute: number;
+  machines: {
+    machineId: string;
+    name: string;
+    slots: PSpan[][];
+    waiting: PSpan[];
+  }[];
 }
 
 export const PROTO: ProtoData = JSON.parse(
@@ -249,6 +274,62 @@ export function protoOverview() {
   };
 }
 
+/** The prototype's job history as the controller's `Timeline`: the same window (11:32 to 17:32 with now at 14:32), the
+ * same slot lines per machine plus a waiting row, every bar at its start and end. */
+export function protoTimeline() {
+  const t = PROTO.timeline;
+  const day = PROTO.asOf.split(' ')[0];
+  const zero = new Date(`${day}T${t.windowStart}:00Z`).getTime();
+  const at = (minute: number) => new Date(zero + minute * 60_000).toISOString();
+  const rows: Record<string, unknown>[] = [];
+  const bars: Record<string, unknown>[] = [];
+  const bar = (rowId: string, s: PSpan) => {
+    bars.push({
+      id: `t-${s.jobId}`,
+      job_id: jobId(s.jobId),
+      row_id: rowId,
+      state: s.state,
+      label: s.label,
+      repository: s.repository,
+      start: at(s.start),
+      ...(s.end === null ? {} : { end: at(s.end) }),
+      ...(s.endLo === null ? {} : { end_lo: at(s.endLo) }),
+      ...(s.endHi === null ? {} : { end_hi: at(s.endHi) }),
+      ...(s.waitFrom === null ? {} : { wait_from: at(s.waitFrom) }),
+      detail: s.state.replace(/_/g, ' '),
+    });
+  };
+  for (const m of t.machines) {
+    m.slots.forEach((spans, i) => {
+      const key = `${m.machineId}:${i + 1}`;
+      rows.push({
+        key,
+        machine_id: m.machineId,
+        machine_name: m.name,
+        slot: i + 1,
+        label: `${m.name} slot ${i + 1}`,
+      });
+      for (const s of spans) bar(key, s);
+    });
+    const wait = `${m.machineId}:waiting`;
+    rows.push({
+      key: wait,
+      machine_id: m.machineId,
+      machine_name: m.name,
+      label: `${m.name} waiting`,
+    });
+    for (const s of m.waiting) bar(wait, s);
+  }
+  return {
+    now: PROTO_NOW.toISOString(),
+    from: at(0),
+    to: at(t.windowMinutes),
+    rows,
+    bars,
+    more_before: false,
+  };
+}
+
 /** Answers every call the console's screens make with the prototype's pool. Call after `openRoute` built the mock
  * and before the page loads (or reload after). */
 export function protoData(mock: Mock): Mock {
@@ -396,6 +477,7 @@ export function protoData(mock: Mock): Mock {
     copied_on: '2026-11-01',
     rates_changed: false,
   });
+  mock.on('GET', '/api/v1/timeline', protoTimeline());
   return mock;
 }
 

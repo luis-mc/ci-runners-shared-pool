@@ -9,6 +9,7 @@ export {
   useMenuPlacement,
   type MenuPlacement,
 } from './menuPlacement';
+export { TimelineFormContext, useTimelineForm, type TimelineForm } from './timelineForm';
 
 /** The layout the app frame mounts. Without a provider it is Terminal, the default (D150). */
 const LayoutContext = createContext<LayoutInfo>(TERMINAL_LAYOUT);

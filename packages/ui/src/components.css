@@ -2854,6 +2854,140 @@ button.ds-timeline__item {
   block-size: var(--ds-space-3);
 }
 
+/* component 77, form `lanes` (CRSP509): the whole window fits the width; one block per machine with its own axis,
+   a thin line per slot and the waiting line, bars placed by share of the window (`--from`, `--len`). Nothing scrolls,
+   so no HScroll is drawn (UX-97). A layout sizes and colours it; these are the parts' places. */
+.ds-timeline[data-form='lanes'] {
+  --tl-lane: calc(var(--ds-space-3) + var(--ds-space-1));
+  --tl-lane-label: 6.6rem;
+}
+.ds-timeline__plot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-3) var(--ds-space-5);
+}
+@media (min-width: 1100px) {
+  .ds-timeline__plot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ds-timeline__lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.ds-timeline__lanes-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-timeline__lanes-head,
+.ds-timeline__lane {
+  display: grid;
+  grid-template-columns: var(--tl-lane-label) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+.ds-timeline__lanes-head .ds-timeline__group-name {
+  position: static;
+  margin: 0;
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+  overflow-wrap: anywhere;
+}
+.ds-timeline__lanes-axis {
+  position: relative;
+  block-size: 1rem;
+  font-size: calc(0.625rem * var(--ds-type-scale, 1));
+  color: var(--ds-color-text-muted);
+}
+.ds-timeline__lanes-axis > span {
+  position: absolute;
+  inset-block: 0 auto;
+  inset-inline-start: var(--at);
+  transform: translateX(-50%);
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+.ds-timeline__lanes-axis > .ds-timeline__tick {
+  display: none;
+}
+@media (min-width: 720px) {
+  .ds-timeline__lanes-axis > .ds-timeline__tick {
+    display: block;
+  }
+}
+.ds-timeline__lanes-axis > .ds-timeline__now-label {
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+  padding: 0 0.2rem;
+  background: var(--ds-color-surface);
+}
+.ds-timeline__lane > .ds-timeline__label {
+  position: static;
+  font-weight: var(--ds-weight-regular, 400);
+  padding: 0;
+  text-align: end;
+  font-size: calc(0.625rem * var(--ds-type-scale, 1));
+  color: var(--ds-color-text-muted);
+  background: none;
+  border: 0;
+}
+.ds-timeline__lane-track {
+  position: relative;
+  block-size: var(--tl-lane);
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ds-color-divider) 0 1px,
+    transparent 1px var(--tl-hour)
+  );
+}
+.ds-timeline__lane-track::after {
+  content: '';
+  position: absolute;
+  inset-block: -1px;
+  inset-inline-start: var(--tl-now);
+  inline-size: 2px;
+  background: var(--ds-color-primary);
+  z-index: 2;
+}
+.ds-timeline[data-form='lanes'] .ds-timeline__item {
+  inset-block: 1px;
+  inset-inline-start: var(--from);
+  inline-size: var(--len);
+  min-inline-size: 4px;
+  padding: 0;
+  gap: 0.2rem;
+  font-size: calc(0.5625rem * var(--ds-type-scale, 1));
+  line-height: 1;
+  border: 0;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px var(--tl-line);
+}
+.ds-timeline[data-form='lanes'] .ds-timeline__wait {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--from);
+  inline-size: var(--len);
+  block-size: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ds-color-needs-you) 0 2px,
+    transparent 2px 5px
+  );
+  opacity: 0.55;
+}
+.ds-timeline[data-form='lanes'] .ds-timeline__legend {
+  gap: 0.15rem 0.9rem;
+  color: var(--ds-color-text-muted);
+}
+
 .ds-jobgraph {
   display: grid;
   gap: var(--ds-space-2);
