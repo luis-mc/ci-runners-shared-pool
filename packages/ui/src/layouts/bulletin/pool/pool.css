@@ -247,3 +247,202 @@
   font-size: var(--ds-size-1);
   color: var(--ds-color-text-muted);
 }
+
+/* Pool > Overview: the pool as a map (part 1 of the prototype's PoolTree), in a magenta double box */
+.layout-bulletin .bulletin-map {
+  display: grid;
+  gap: var(--ds-space-3);
+  min-inline-size: 0;
+  padding: calc(var(--ds-space-1) * 6.5) calc(var(--ds-space-1) * 4.5)
+    calc(var(--ds-space-1) * 4.5);
+  background: var(--ds-color-surface);
+  border: 4px double var(--ds-color-accent);
+  box-shadow: 7px 7px 0 var(--bulletin-shadow);
+}
+.layout-bulletin .bulletin-map__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  padding-block-end: var(--ds-space-3);
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+.layout-bulletin .bulletin-map__head h2 {
+  margin: 0;
+  color: var(--ds-color-accent);
+  font-size: var(--ds-size-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.layout-bulletin .bulletin-map__gates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-bulletin .bulletin-map__gates > li {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ds-space-1) * 1.5);
+  min-block-size: 32px;
+  padding: 0 var(--ds-space-3);
+  border: 2px solid var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-map__gates > li strong {
+  color: var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-map__gates > li[data-zero='true'] {
+  border-color: var(--ds-color-divider);
+  color: var(--ds-color-text-muted);
+}
+.layout-bulletin .bulletin-map__gates > li[data-zero='true'] strong {
+  color: inherit;
+  font-weight: var(--ds-weight-regular);
+}
+.layout-bulletin .bulletin-map__no {
+  display: inline-block;
+  min-inline-size: 1.4em;
+  padding: 0 calc(var(--ds-space-1) / 1);
+  border: 1px solid currentcolor;
+  font-size: 0.85em;
+  line-height: 1.35;
+  text-align: center;
+}
+.layout-bulletin .bulletin-map__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem);
+  align-items: start;
+  gap: var(--ds-space-4);
+}
+.layout-bulletin .bulletin-map__trees {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.2fr);
+  align-items: start;
+  min-inline-size: 0;
+  font-size: calc(var(--ds-size-2) * 0.965);
+}
+.layout-bulletin .bulletin-map__colh {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(11rem, 0.8fr);
+  margin: 0;
+  padding: 0 var(--ds-space-2);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-bulletin .bulletin-map__supply .bulletin-map__colh {
+  grid-template-columns: minmax(0, 1fr);
+}
+.layout-bulletin .bulletin-map__tree,
+.layout-bulletin .bulletin-map__tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-bulletin .bulletin-map__row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  block-size: 28px;
+  margin: 0;
+  padding: 0 var(--ds-space-2);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.layout-bulletin .bulletin-map__demand .bulletin-map__row[data-kind='job'] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(11rem, 0.8fr);
+}
+.layout-bulletin .bulletin-map__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--ds-weight-bold);
+}
+.layout-bulletin .bulletin-map__row[data-kind='repository'],
+.layout-bulletin .bulletin-map__row[data-kind='pool'],
+.layout-bulletin .bulletin-map__row[data-kind='system'],
+.layout-bulletin .bulletin-map__row[data-kind='machine'] {
+  font-weight: var(--ds-weight-bold);
+}
+.layout-bulletin .bulletin-map__guide {
+  flex: none;
+  color: var(--ds-color-divider);
+  white-space: pre;
+  font-weight: var(--ds-weight-regular);
+}
+.layout-bulletin .bulletin-map__row[data-kind='repository'] .bulletin-map__glyph,
+.layout-bulletin .bulletin-map__crsp {
+  color: var(--ds-color-done);
+}
+.layout-bulletin .bulletin-map__row[data-tone='warn'] .bulletin-map__glyph {
+  color: var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-map__row[data-tone='time'] .bulletin-map__glyph,
+.layout-bulletin .bulletin-map__row[data-tone='info'] .bulletin-map__glyph,
+.layout-bulletin
+  .bulletin-map__row[data-kind='slot'][data-busy='true']
+  .bulletin-map__glyph,
+.layout-bulletin .bulletin-map__job {
+  color: var(--ds-color-accent);
+}
+.layout-bulletin .bulletin-map__row[data-kind='machine'] .bulletin-map__glyph {
+  color: var(--ds-color-accent);
+}
+.layout-bulletin
+  .bulletin-map__row[data-kind='machine'][data-online='false']
+  .bulletin-map__glyph {
+  color: var(--ds-color-problem);
+}
+.layout-bulletin .bulletin-map__gate {
+  justify-self: start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 var(--ds-space-1);
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-accent);
+}
+.layout-bulletin .bulletin-map__gate[data-tone='warn'] {
+  background: var(--bulletin-k);
+  color: var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-map__dim {
+  color: var(--ds-color-text-muted);
+  font-weight: var(--ds-weight-regular);
+}
+.layout-bulletin .bulletin-map__pane {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-color-divider);
+  background: var(--ds-color-page);
+}
+.layout-bulletin .bulletin-map__pane h3 {
+  margin: 0;
+  font-size: var(--ds-size-4);
+}
+.layout-bulletin .bulletin-map__legend {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 1100px) {
+  .layout-bulletin .bulletin-map__body,
+  .layout-bulletin .bulletin-map__trees {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .layout-bulletin .bulletin-map {
+    padding: var(--ds-space-5) var(--ds-space-3) calc(var(--ds-space-1) * 3.5);
+  }
+  .layout-bulletin .bulletin-map__colh,
+  .layout-bulletin .bulletin-map__demand .bulletin-map__row[data-kind='job'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+}

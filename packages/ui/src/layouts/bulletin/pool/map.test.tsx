@@ -1,0 +1,107 @@
+// CRSP511 wave 4: the Bulletin pool map, part 1 (gates, demand tree, supply tree, legend).
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { OverviewScreenData, ScreenJob, ScreenMachine } from '../../registry';
+import { BulletinPool } from './BulletinPool';
+import { poolMap } from './mapModel';
+
+afterEach(cleanup);
+
+const machine = (id: string, os: string, online = true, slots = 2): ScreenMachine => ({
+  id,
+  name: id,
+  os,
+  arch: 'x64',
+  state: 'active',
+  online,
+  slots_used: 0,
+  settings: { job_slots: slots },
+});
+const job = (id: number, repo: string, extra: Partial<ScreenJob>): ScreenJob => ({
+  id,
+  repository: repo,
+  job_name: `job-${id}`,
+  labels: [],
+  state: 'queued',
+  ...extra,
+});
+const DATA: OverviewScreenData = {
+  machines: [
+    machine('lin-1', 'linux'),
+    machine('lin-2', 'linux', false),
+    machine('mac-1', 'macos'),
+  ],
+  running: [
+    job(1, 'octo/api', { state: 'running', machine_id: 'lin-1', started_at: 't' }),
+  ],
+  queued: [
+    job(2, 'octo/api', { wait_reason: 'free_slot' }),
+    job(3, 'octo/web', { wait_reason: 'no_runner_with_labels' }),
+    job(4, 'octo/api', { wait_reason: 'free_slot' }),
+  ],
+  queuedCount: 3,
+  asOf: 0,
+};
+
+describe('poolMap', () => {
+  it('counts the waiting jobs at the gate their wait reason stops them', () => {
+    const counts = Object.fromEntries(poolMap(DATA).gates.map((g) => [g.key, g.count]));
+    expect(counts).toEqual({
+      labels: 1,
+      machine: 0,
+      room: 0,
+      reservation: 0,
+      queue_order: 0,
+      slot: 2,
+      runner: 0,
+    });
+  });
+  it('lists repositories by job count and each machine with its slots and their jobs', () => {
+    const m = poolMap(DATA);
+    expect(m.demand.map((r) => r.name)).toEqual(['octo/api', 'octo/web']);
+    expect(m.demand[0]?.jobs.find((j) => j.id === 2)).toMatchObject({
+      gate: 6,
+      tone: 'warn',
+    });
+    expect(m.supply.map((s) => s.os)).toEqual(['linux', 'macos']);
+    const lin1 = m.supply[0]?.machines[0];
+    expect(lin1).toMatchObject({ used: 1, total: 2 });
+    expect(lin1?.slots).toEqual([
+      { n: 1, job: 'job-1' },
+      { n: 2, job: undefined },
+    ]);
+    expect(m.supply[0]?.machines[1]?.slots).toEqual([]);
+  });
+});
+
+describe('BulletinPool map', () => {
+  const show = (tab: 'overview' | 'jobs') =>
+    render(
+      <BulletinPool
+        title="Pool"
+        lead=""
+        data={{ tab, cli: undefined, overview: DATA }}
+        slots={{ tabs: null, tiles: <p>the counts</p>, outlet: <p>the tab</p> }}
+      >
+        <p>console page</p>
+      </BulletinPool>,
+    );
+  it('draws the map on the Overview tab, after the counts and before the tab', () => {
+    const { container } = show('overview');
+    expect(
+      screen.getByRole('heading', { level: 2, name: /The pool as a map/ }),
+    ).toBeTruthy();
+    expect(container.textContent).toMatch(/the counts.*The pool as a map.*the tab/);
+    expect(screen.getByRole('list', { name: /Gates/ }).textContent).toMatch(/Slot 2/);
+    expect(screen.getByRole('list', { name: /Supply tree/ }).textContent).toMatch(
+      /slot 1 ◂ job-1.*slot 2 free.*lin-2 offline/,
+    );
+    expect(screen.getByRole('list', { name: /Demand tree/ }).textContent).toMatch(
+      /job-3.*1 no runner with its labels/,
+    );
+  });
+  it('leaves the map out on the other tabs', () => {
+    show('jobs');
+    expect(screen.queryByText(/The pool as a map/)).toBeNull();
+  });
+});
