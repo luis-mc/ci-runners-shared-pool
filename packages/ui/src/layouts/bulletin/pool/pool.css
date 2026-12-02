@@ -234,10 +234,8 @@
 .layout-bulletin .bulletin-grid--machine .ds-field[data-width='short'] > .ds-field__head {
   order: 0;
 }
-.layout-bulletin
-  .bulletin-grid--machine
-  .ds-field[data-width='short']
-  > :is(.ds-number, .ds-input) {
+.layout-bulletin .bulletin-grid--machine .ds-field[data-width='short'] > .ds-number,
+.layout-bulletin .bulletin-grid--machine .ds-field[data-width='short'] > .ds-input {
   order: 1;
   inline-size: auto;
   min-inline-size: 8ch;

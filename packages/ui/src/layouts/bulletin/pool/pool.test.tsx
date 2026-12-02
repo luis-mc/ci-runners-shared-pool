@@ -163,7 +163,10 @@ describe('pool.css', () => {
 });
 
 describe('Machine fields (V.md: one-line form fields)', () => {
-  const css = readFileSync(join(import.meta.dirname, 'pool.css'), 'utf8');
+  const css = readFileSync(join(import.meta.dirname, 'pool.css'), 'utf8').replace(
+    /\s+/g,
+    ' ',
+  );
   it('draws a short field on one line: name, box, then its help', () => {
     const rule = (sel: string) => css.split(`${sel} {`)[1]?.split('}')[0] ?? '';
     const field =
@@ -172,7 +175,7 @@ describe('Machine fields (V.md: one-line form fields)', () => {
       /display: flex;[\s\S]*flex-wrap: wrap;[\s\S]*align-items: center;/,
     );
     expect(rule(`${field} > .ds-field__head`)).toContain('order: 0');
-    expect(rule(`${field} > :is(.ds-number, .ds-input)`)).toContain('order: 1');
+    expect(rule(`${field} > .ds-input`)).toContain('order: 1');
     expect(rule(`${field} > .ds-field__help`)).toContain('order: 2');
   });
 });
