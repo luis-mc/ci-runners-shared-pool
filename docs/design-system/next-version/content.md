@@ -2693,3 +2693,23 @@ The words of the Doctor check `container.browsers` (runners R5.44).
 - Attempt: `attempt {n}`. Run page job table: columns `Result`, `Runner and machine`, `Waited`, `Ran`.
 - Job result `skipped` (status kind off).
 
+## Sign-in length words (CRSP449)
+
+How long a console sign-in lasts (D163) and the sentence the sign-in page shows when it ended by time. `{n}` is a count; the noun follows it (1 hour, 12 hours). The section sits in Settings, Access, saved by the tab's one Save; Sign out everywhere is a normal button inside it.
+
+| Place | Word |
+|---|---|
+| Section title | Sign-in |
+| Section help | A sign-in ends after a time without use or at its maximum age, whichever comes first. Clicks, typing and saving count as use; a page that only refreshes itself does not. |
+| Field | Sign out after no use; help: From 0.25 hours (15 minutes) to 720 hours (30 days). Default 12. |
+| Field | Maximum sign-in age; help: From 1 hour to 2160 hours (90 days). Default 168 (7 days). |
+| Field unit | hours |
+| Saved | Sign-in length saved. It applies to every sign-in from its next request. |
+| Not owner | Only the owner can change this. |
+| Button | Sign out everywhere; busy: Signing out |
+| Button help | Ends every other sign-in of yours, on any browser or tray. This one stays. |
+| Result | Signed out {n} other sessions.; No other session was signed in. |
+| Sign-in page, ended by no use | You were signed out after {n} hours without use. |
+| Sign-in page, ended by no use, under an hour | You were signed out after {n} minutes without use. |
+| Sign-in page, maximum age | Your sign-in reached its maximum age. |
+| Release note | Console sign-ins now end after 12 hours without use or 7 days after sign-in, whichever comes first; the owner can change both in Settings, Access, Sign-in. A sign-in made before this update counts its 7 days from when it was made (or from the update, if that is unknown), so it may end soon after the update. |
