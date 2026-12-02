@@ -2672,3 +2672,14 @@ What the GitHub App pane and the GitHub App tile of Setup say about how jobs rea
 | GitHub App pane and tile, no webhook is set up | Jobs are found by checking GitHub every 15 seconds. No webhook is set up, and none is needed. |
 | GitHub App pane and tile, a webhook exists, all deliveries work | delivering |
 | GitHub App pane and tile, a webhook exists, a delivery was missed | {n} repositories missed a delivery |
+## Browser start words
+
+The words of the Doctor check `container.browsers` (runners R5.44).
+
+| Where | Words |
+|---|---|
+| Title, fine | Browsers can start in {pool} |
+| Title, no browser yet | No browser is in {pool} yet, so there is nothing to start |
+| Title, failed | Browsers cannot start in {pool} |
+| Detail, failed | A browser in the pool needs libraries the image does not have: {libraries}. Every browser test fails at launch until they are there. |
+| Fix | Rebuild the pool image from the console (Machines, the pool, Rebuild image). |
