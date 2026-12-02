@@ -203,7 +203,7 @@ function BudgetsForm({
             />
           </Stack>
         </Section>
-        <Section title="Layers from job needs">
+        <Section title="Pool layers">
           <ChoiceField
             label="Layers from job needs"
             help="crsp reads the workflows of each repository to find the layers its jobs need. It never turns a layer on from a scan alone."
