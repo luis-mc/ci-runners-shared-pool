@@ -17,7 +17,13 @@ const OS: ChipChoice[] = [
   { value: 'macos', label: 'macOS' },
 ];
 
-function Harness({ choices = OS, start = 'linux' }: { choices?: ChipChoice[]; start?: string }) {
+function Harness({
+  choices = OS,
+  start = 'linux',
+}: {
+  choices?: ChipChoice[];
+  start?: string;
+}) {
   const [v, setV] = useState(start);
   return (
     <ChoiceChips
@@ -46,7 +52,9 @@ describe('ChoiceChips (component 106)', () => {
     const { container } = render(<Harness start="windows" />);
     const chosen = container.querySelector('.ds-chip[data-selected]');
     expect(chosen?.textContent).toBe('Windows');
-    expect((screen.getByRole('radio', { name: 'Windows' }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Windows' }).checked).toBe(
+      true,
+    );
     expect(container.querySelectorAll('.ds-chip[data-selected]')).toHaveLength(1);
     const rule = /\.ds-chip\[data-selected\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(rule).toMatch(/border:[^;]*--ds-color-primary/);
@@ -66,7 +74,9 @@ describe('ChoiceChips (component 106)', () => {
     expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Linux' }));
     await user.keyboard('{ArrowRight}');
     expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Windows' }));
-    expect(container.querySelector('.ds-chip[data-selected]')?.textContent).toBe('Windows');
+    expect(container.querySelector('.ds-chip[data-selected]')?.textContent).toBe(
+      'Windows',
+    );
     await user.keyboard('{ArrowLeft}');
     expect(container.querySelector('.ds-chip[data-selected]')?.textContent).toBe('Linux');
     screen.getByRole('radio', { name: 'macOS' }).focus();
@@ -75,9 +85,12 @@ describe('ChoiceChips (component 106)', () => {
   });
 
   it('a disabled chip cannot be chosen and says why', () => {
-    const choices = [...OS.slice(0, 2), { ...OS[2]!, disabledReason: 'Not offered yet.' }];
+    const choices = [
+      ...OS.slice(0, 2),
+      { ...OS[2]!, disabledReason: 'Not offered yet.' },
+    ];
     const { container } = render(<Harness choices={choices} />);
-    const mac = screen.getByRole('radio', { name: 'macOS' }) as HTMLInputElement;
+    const mac = screen.getByRole<HTMLInputElement>('radio', { name: 'macOS' });
     expect(mac.disabled).toBe(true);
     fireEvent.click(screen.getByText('macOS'));
     expect(container.querySelector('.ds-chip[data-selected]')?.textContent).toBe('Linux');
@@ -87,7 +100,13 @@ describe('ChoiceChips (component 106)', () => {
 
   it('an error marks the group invalid and is said under the row', () => {
     render(
-      <ChoiceChips label="System" value="" choices={OS} onChange={() => {}} error="Pick one." />,
+      <ChoiceChips
+        label="System"
+        value=""
+        choices={OS}
+        onChange={() => {}}
+        error="Pick one."
+      />,
     );
     const group = screen.getByRole('group', { name: 'System' });
     expect(group.getAttribute('aria-invalid')).toBe('true');

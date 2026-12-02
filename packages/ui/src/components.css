@@ -6738,7 +6738,9 @@ a.ds-stat:focus-visible {
 }
 .ds-chip[data-selected] {
   border: var(--ds-border-medium) solid var(--ds-color-primary);
-  padding-inline: calc(var(--ds-space-3) - var(--ds-border-medium) + var(--ds-border-thin));
+  padding-inline: calc(
+    var(--ds-space-3) - var(--ds-border-medium) + var(--ds-border-thin)
+  );
   font-weight: var(--ds-weight-bold);
 }
 .ds-chip[data-disabled] {

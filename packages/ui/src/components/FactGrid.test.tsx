@@ -32,23 +32,41 @@ describe('FactGrid (component 107)', () => {
       expect(i.firstElementChild?.tagName).toBe('DT');
       expect(i.lastElementChild?.tagName).toBe('DD');
     }
-    expect(screen.getByRole('link', { name: '2 of 4' }).getAttribute('href')).toBe('/pool');
+    expect(screen.getByRole('link', { name: '2 of 4' }).getAttribute('href')).toBe(
+      '/pool',
+    );
     expect(screen.getByText('15.6 GiB').tagName).toBe('DD');
   });
 
   it('a term help takes the place of the plain label', () => {
-    render(<FactGrid items={[{ name: 'Load budget', value: '80%', help: <button>Load budget</button> }]} />);
-    expect(screen.getByRole('button', { name: 'Load budget' }).closest('dt')).toBeTruthy();
+    render(
+      <FactGrid
+        items={[
+          { name: 'Load budget', value: '80%', help: <button>Load budget</button> },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Load budget' }).closest('dt'),
+    ).toBeTruthy();
   });
 
   it('two columns, one under 30rem of pane width, and an accent bar on each fact', () => {
-    expect(/\.ds-fact-grid__frame\s*\{[^}]*container-type:\s*inline-size/.test(css)).toBe(true);
-    expect(/\.ds-fact-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,/.test(css)).toBe(true);
+    expect(/\.ds-fact-grid__frame\s*\{[^}]*container-type:\s*inline-size/.test(css)).toBe(
+      true,
+    );
+    expect(/\.ds-fact-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,/.test(css)).toBe(
+      true,
+    );
     expect(
-      /@container \(max-width: 30rem\)\s*\{\s*\.ds-fact-grid\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/.test(css),
+      /@container \(max-width: 30rem\)\s*\{\s*\.ds-fact-grid\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/.test(
+        css,
+      ),
     ).toBe(true);
     expect(
-      /\.ds-fact-grid__item\s*\{[^}]*border-inline-start:[^;]*--ds-color-primary/.test(css),
+      /\.ds-fact-grid__item\s*\{[^}]*border-inline-start:[^;]*--ds-color-primary/.test(
+        css,
+      ),
     ).toBe(true);
   });
 });
