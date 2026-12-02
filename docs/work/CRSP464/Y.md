@@ -29,6 +29,10 @@ The owner finds the relation between a Run and its Jobs unclear: the list is job
 6. A run that GitHub no longer lists, or whose jobs the controller never saw, shows "jobs not known" with the reason, never zero jobs and never "not yet".
 7. Tests and the e2e spec cover: one run with two attempts shows one row; a failed run; a run with mixed job results; the Result filter; the run page's job table and the Details link keeping filters on return; 393 px collapses to a two-line row. Use the shared list, filter and details parts only.
 
+## Added 02 Dec 14:05 (owner): Jobs over time is empty
+
+Overview and Pool Machines show the "Jobs over time" timeline (`SlotTimeline.tsx`, data from `/api/v1/timeline`) with "No job ran, runs or waits in the last 24 hours" although moobable's jobs ran on pool-1, -2 and -4 between 13:27 and 13:31 UTC today. Same root cause as the Jobs list ("Start: not known", "Machine: -", "Runner: not placed yet"): the controller keeps no start, finish or runner for jobs it learns about from GitHub. Fix the intake once, so the list, the run page and the timeline all read the same stored times and runner. Check `/api/v1/timeline` returns a bar for a job with a runner, a start and a finish (the slot of its machine), and for a job whose runner is known only by name (match the runner name to the machine and slot). Test: a finished job from the last hour appears as a bar on its slot row; a job with no runner match appears in a "not placed" row with the reason, never dropped silently. Say in the pull request body what the timeline query filtered out before.
+
 ## Acceptance
 
 Tests: a finished passed job, a failed job, a cancelled job, a job without times (backfilled), a running job, a waiting job, each in list and card; sorting stays "waiting first, then running, then latest finished". e2e spec in the pull request body: open Pool > Jobs with seeded finished jobs, see Result and Started and Took, open Details, see real Waited and Ran. Report in the pull request body: finding, changed files, tests with results, shared parts by name, checklist with rule IDs, not done. Final answer: READY or NOT READY, pull request number, head sha.
