@@ -1,0 +1,5 @@
+CRSP508 wave 3, pair scores (pair.py: skeleton difference, lower is closer). App 51760bb, prototype LOOK76 0b81634b.
+route-width     wave 2   wave 3
+overview-1300   59.1%    33.0%
+overview-393    70.7%    67.0%
+Other routes: not re-shot in wave 3 yet (scores.txt holds the wave 2 numbers).

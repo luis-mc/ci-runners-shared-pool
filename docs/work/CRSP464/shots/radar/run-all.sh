@@ -33,12 +33,12 @@ if [ -z "${SKIP_BUILD:-}" ]; then
   git -C "$REPO" archive "$APP_REF" | tar -x -C "$WORK/app"
   git -C "$REPO" archive "$PROTO_REF" | tar -x -C "$WORK/proto"
   echo "app $APP_REF $(git -C "$REPO" rev-parse --short "$APP_REF"), prototype $PROTO_REF $(git -C "$REPO" rev-parse --short "$PROTO_REF")" > "$OUT/refs.txt"
-  (cd "$WORK/proto" && pnpm install --frozen-lockfile >/dev/null)
+  (cd "$WORK/proto" && pnpm install --frozen-lockfile >>"$OUT/install.log" 2>&1)
   # The prototype must use its own @crsp/ui (a shared store can link another checkout's).
   ln -sfn ../../../../packages/ui "$WORK/proto/apps/console-concepts/node_modules/@crsp/ui"
-  (cd "$WORK/proto/apps/console-concepts" && npx vite build >/dev/null)
-  (cd "$WORK/app" && pnpm install --frozen-lockfile >/dev/null)
-  (cd "$WORK/app/apps/controller-console" && npx vite build >/dev/null)
+  (cd "$WORK/proto/apps/console-concepts" && npx vite build >>"$OUT/build.log" 2>&1)
+  (cd "$WORK/app" && pnpm install --frozen-lockfile >>"$OUT/install.log" 2>&1)
+  (cd "$WORK/app/apps/controller-console" && npx vite build >>"$OUT/build.log" 2>&1)
 fi
 
 node "$TOOLS/dump-proto-data.mjs" "$WORK/proto/apps/console-concepts" "$WORK/proto-data.json"

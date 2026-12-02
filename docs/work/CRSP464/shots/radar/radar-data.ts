@@ -137,10 +137,130 @@ function apiMachine(m: any, runningJobs: any[]): any {
   };
 }
 
-const jobs: any[] = P.jobs.map(apiJob);
+// The jobs are the pool graph's, in the state the prototype's map and board show (graph.ts REDUCED_AT, dumped as
+// `graphLive`): 10 running (one of them starting), 12 waiting and 33 finished. A job the demo list also has keeps its
+// times and wait words from that list; the others get times placed in the same way.
+const G = P.graph;
+const GL = P.graphLive;
+const node = new Map<string, any>(G.nodes.map((n: any) => [n.id, n]));
+const repoOfJob = (n: any) => node.get(node.get(node.get(n.parent).parent).parent);
+const demo = new Map<string, any>(P.jobs.map((j: any) => [j.id, j]));
+const graphJobs = G.nodes.filter((n: any) => n.kind === 'job' && GL.jobs[n.id] && GL.jobs[n.id].state !== 'absent');
+const RESULT_OF = { success: 'success', failure: 'failure', cancelled: 'cancelled', timed_out: 'timed_out', lost: 'lost' } as Record<string, string>;
+
+function graphJob(n: any, k: number): any {
+  const l = GL.jobs[n.id];
+  const d = demo.get(n.id);
+  const repo = repoOfJob(n);
+  const wf = node.get(node.get(n.parent).parent);
+  const run = node.get(n.parent);
+  const st = l.state === 'queued' ? 'queued' : l.state === 'done' ? 'done' : 'running';
+  const q = d ? queuedStamp(d.queuedAt) : asOfMs - (20 + k * 7) * 60_000;
+  const base: any = {
+    id: jobNum(n.id),
+    repository: repo.name,
+    repository_id: 1000 + P.repositories.findIndex((r: any) => r.fullName === repo.name),
+    run_id: run.runId,
+    run_attempt: run.attempt ?? 1,
+    github_job_id: jobNum(n.id),
+    workflow: wf.name,
+    job_name: n.name,
+    node_id: n.name,
+    labels: ['self-hosted', ...n.labels],
+    state: st,
+    branch: n.branch,
+    trigger: 'push',
+    head_sha: 'a1b2c3d4e5f6',
+    queued_at: iso(q),
+    created_at: iso(q),
+    html_url: `https://example.test/${repo.name}/actions/runs/${run.runId}`,
+  };
+  if (st === 'queued') {
+    base.wait_reason = l.reason ?? 'free_slot';
+    base.queue_position = l.order ?? undefined;
+    if (d?.startsAt) {
+      const [h, mi] = d.startsAt.split(':').map(Number);
+      base.queue_eta = { p50: Math.max(0, (Date.UTC(2026, 10, 29, h, mi) - asOfMs) / 1000), lo: 60, hi: 600 };
+    }
+    return base;
+  }
+  const m = P.machines.find((x: any) => x.id === l.machine) ?? (d?.machine ? machineByName(d.machine) : null);
+  const slotN = l.slot ? node.get(l.slot)?.n : undefined;
+  if (m) {
+    base.machine_id = m.id;
+    base.runner_name = l.runner ? node.get(l.runner)?.name : `${m.name}-${slotN ?? 1 + (jobNum(n.id) % m.slotsTotal)}`;
+  }
+  if (st === 'running') {
+    // A starting job has a runner but no start yet (the app's Starting step).
+    if (l.state !== 'starting') {
+      const ran = d && (d.state === 'running') ? (d.ran ?? 60) : 60 + k * 11;
+      base.started_at = iso(asOfMs - ran * 1000);
+      base.queued_at = iso(asOfMs - ran * 1000 - (d?.waited ?? 30) * 1000);
+    }
+    return base;
+  }
+  const ran = d?.ran ?? 120 + k * 13;
+  const waited = d?.waited ?? 20;
+  const started = d && d.state !== 'queued' && d.state !== 'running' ? q + waited * 1000 : asOfMs - (ran + 600 + k * 90) * 1000;
+  base.queued_at = iso(started - waited * 1000);
+  base.started_at = iso(started);
+  base.github_wait_seconds = waited;
+  base.result = RESULT_OF[l.result ?? 'success'] ?? 'success';
+  base.completed_at = iso(started + ran * 1000);
+  base.run_seconds = ran;
+  base.backend = 'docker';
+  return base;
+}
+
+const jobs: any[] = graphJobs.map(graphJob);
 const live = jobs.filter((j) => j.state === 'running');
 const queued = jobs.filter((j) => j.state === 'queued');
-const machines = P.machines.map((m: any) => apiMachine(m, live));
+const done = jobs.filter((j) => j.state === 'done');
+const machines = P.machines.map((m: any) => {
+  const a = apiMachine(m, live);
+  const lm = GL.machines[m.id];
+  if (lm) {
+    a.slots_used = lm.slotsUsed;
+    if (a.load.cpu_known) {
+      a.load.cpu_pct = lm.load;
+      a.load.memory_pct = lm.load;
+    }
+  }
+  return a;
+});
+
+// Jobs over time: the prototype's own chart data (pages.ts buildTimeline), minutes from its window start as times.
+const TL = P.overview.timeline;
+const winStart = Date.UTC(2026, 10, 29, ...(TL.windowStart.split(':').map(Number) as [number, number]));
+const at = (minute: number) => iso(winStart + minute * 60_000);
+const timeline = {
+  now: at(TL.nowMinute),
+  from: at(0),
+  to: at(TL.windowMinutes),
+  more_before: false,
+  rows: TL.machines.flatMap((m: any) => [
+    ...m.slots.map((s: any, i: number) => ({ key: s.id, machine_id: m.machineId, machine_name: m.name, slot: i + 1, label: `${m.name} ${s.label}` })),
+    { key: m.waiting.id, machine_id: m.machineId, machine_name: m.name, label: `${m.name} waiting` },
+  ]),
+  bars: TL.machines.flatMap((m: any) =>
+    [...m.slots, m.waiting].flatMap((s: any) =>
+      s.spans.map((b: any) => ({
+        id: b.id,
+        job_id: jobNum(b.jobId),
+        row_id: s.id,
+        state: b.state,
+        label: b.label,
+        repository: b.repository,
+        start: at(b.start),
+        ...(b.end !== null ? { end: at(b.end) } : {}),
+        ...(b.endLo !== null ? { end_lo: at(b.endLo) } : {}),
+        ...(b.endHi !== null ? { end_hi: at(b.endHi) } : {}),
+        ...(b.waitFrom !== null ? { wait_from: at(b.waitFrom) } : {}),
+        detail: b.label,
+      })),
+    ),
+  ),
+};
 
 const runners = P.runners.map((r: any) => {
   const m = P.machines.find((x: any) => x.id === r.machineId);
@@ -231,7 +351,7 @@ const day = (back: number, n: number, failed: number) => ({
 export function radarApi(mock: Mock): Mock {
   const page = (items: unknown[]) => ({ items, total: items.length, stale: { stale: false } });
   const byState = (s: string | null) =>
-    s === 'queued' ? queued : s === 'running' ? live : s === 'done' ? jobs.filter((j) => j.state === 'done') : jobs;
+    s === 'queued' ? queued : s === 'running' ? live : s === 'done' ? done : jobs;
   const runOf = (id: number) => {
     const js = jobs.filter((j) => j.run_id === id);
     const first = js[0] ?? jobs[0];
@@ -314,25 +434,7 @@ export function radarApi(mock: Mock): Mock {
       rates_changed: false,
     })
     .on('GET', '/api/v1/pool/name', { name: 'pool-main' })
-    .on('GET', '/api/v1/timeline', {
-      now: AS_OF,
-      from: iso(asOfMs - 3 * 3600_000),
-      to: iso(asOfMs + 3 * 3600_000),
-      more_before: false,
-      rows: machines.flatMap((m: any) =>
-        Array.from({ length: m.settings.job_slots }, (_, i) => ({ key: `${m.id}:${i + 1}`, machine_id: m.id, machine_name: m.name, slot: i + 1, label: `${m.name} slot ${i + 1}` })),
-      ),
-      bars: live.map((j: any, i: number) => ({
-        id: `b${i}`,
-        job_id: j.id,
-        row_id: `${j.machine_id}:1`,
-        state: 'running',
-        label: j.job_name,
-        repository: j.repository,
-        start: j.started_at,
-        detail: 'running',
-      })),
-    });
+    .on('GET', '/api/v1/timeline', timeline);
 }
 
 export const PROTO = P;
