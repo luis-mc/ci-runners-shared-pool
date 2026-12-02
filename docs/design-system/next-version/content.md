@@ -2608,6 +2608,50 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | Cost table link on a repository's page (CRSP512) | Open the cost table (it opens Size and backends) |
 | Cost table on Size and backends, load failure noun (CRSP512) | the cost table |
 | Repository insight panes without a service (CRSP512; no Try again) | CI checks are not collected by this controller yet.; Guardrails are not collected by this controller yet.; Job slot advice is not made by this controller yet. |
+## Turn on and Turn off words (CRSP514)
+
+The words of the one Turn on wizard (also Repair) and the one Turn off wizard, both drawn by the shared wizard part and the shared Needs part (CORE-3, CORE-4, CORE-5, CORE-6, UX-30). `{repository}` is a full name, `{n}` a count; the noun follows the count. A plan is fresh for 10 minutes.
+
+| Place | Word |
+|---|---|
+| Steps, Turn on and Repair | Pick, Check, Apply, Done |
+| Steps, Turn off | Pick, Review, Apply, Done |
+| Guide, Check | crsp reads the workflow files of each repository and says what the pool will do. Nothing is written yet. |
+| Guide, Review (off) | Read what is removed and what stays, then say yes. Nothing is changed yet. |
+| Guide, Apply (on) | crsp turns the pool on in each repository, one step at a time. Your code and workflows are not touched. |
+| Guide, Apply (repair) | crsp saves the settings again in each repository, one step at a time. Your code and workflows are not touched. |
+| Guide, Apply (off) | crsp turns the pool off in each repository, one step at a time. Jobs that run now finish first. |
+| Guide, Done | What changed, and whether the jobs can run now. |
+| Check, pane title | What the pool will do |
+| Check, nothing to fix | Every job of {repository} has a runner. |
+| Check, fixes left (Needs you) | 1 fix is left: {next step} in {repository}. Fix it here before you turn the pool on, or after: the jobs wait for it either way.; {n} fixes are left. Next: {next step} in {repository}. Fix them here ... |
+| Check, reading | Reading the workflow files of {repository} |
+| Details fold, one line per step | Turn the pool on; Turn the pool off; Save {variable}; Remove {variable}; Adjust the pool runners; Read the settings back; Add a runner; Stop the old service; Remove the old runner; Delete the old folder |
+| Details fold, a step that needs a yes | {line} (needs your yes) |
+| Apply, the step in hand | Turning the pool on for {repository}, about 1 s; Saving {variable} in {repository}, about 2 s; Removing {variable} from {repository}, about 2 s; Adjusting the pool runners for {repository}, about 25 s; Reading the settings of {repository} back, about 3 s |
+| Apply, log button | Show the commands (closed at first) |
+| Review (off), pane titles | What is removed; What stays; Where the jobs go |
+| Review (off), removed | The pool switch of {repository}. Its pool runners are removed after the jobs that run now end.; The settings (repository variables) {variables}: crsp wrote them to send the jobs to the pool. They are removed so no job asks for a runner that is gone. |
+| Review (off), removed, a variable a workflow still reads | {variable}: read by {workflows}. Those workflows will not start until you change them. |
+| Review (off), nothing to remove | No setting of {repository} is removed: crsp wrote none there. |
+| Review (off), stays | Your code and workflows. Variables crsp did not write. The policy of each repository, used again if you turn the pool on later. |
+| Review (off), where the jobs go | A job that asks for GitHub-hosted labels (ubuntu-latest, windows-latest) runs on GitHub. A job that reads a removed setting or names a pool label waits until a runner with its labels is set. |
+| Done (on), every job can run (Done) | The jobs of {repository} run on the pool now.; The jobs of these {n} repositories run on the pool now. |
+| Done (on), a fix is left (Needs you, never green) | The pool is on for {repository}, but its jobs cannot run yet. {what is left}; The pool is on for {n} repositories, but some jobs cannot run yet. {what is left} |
+| Done (on), needs not read | The pool is on for {repository}. Could not read what its jobs need: open it in Pool setup and scan again. |
+| Done (off) | The pool is off for {repository}.; The pool is off for {n} repositories. |
+| Done (off), where the jobs go | Jobs that ask for GitHub-hosted labels run on GitHub from now on. A job that asks for a pool label waits, queued, until a runner with that label is set. |
+| Done (off), a running job | A job that runs now finishes on its pool runner; crsp stops nothing. The runner is removed after it. |
+| Done (off), open pull requests | Open pull request checks that wait to start follow the same rule on their next run: re-run them on GitHub to send them to GitHub-hosted runners. |
+| Stale plan, refreshed in place (Note) | The plan was over 10 minutes old, so crsp read the repositories again. Your choice stays. |
+| Stale plan, refused (Needs you) | Nothing was changed. The plan is {n} minutes old and the repositories changed since it was made. Press Check again for a new plan; your choice stays. |
+| Stale plan, button | Check again |
+| Pool list, action bar | Nothing selected; {n} selected |
+| Pool list, primary disabled while only Using the pool rows are ticked | The ticked repositories use the pool already. Turn them off in Using the pool. |
+| Repository page, breadcrumb | Repositories > Repository (the name is the page title, once) |
+| Repository page, State, variables while a need waits | saved (the jobs still wait: see What this repository needs) |
+| Rollout, first step | No trial (Jobs go where the repository sends them.) |
+
 ## Setup guidance words (CRSP497)
 
 The words that tell a person where they are in setup, what a step does and what changed. Plain words; a technical word comes with its one-line meaning the first time (settings = repository variables). `{n}` and `{N}` are counts; the noun follows the count (1 repository, 2 repositories).
