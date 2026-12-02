@@ -1511,6 +1511,51 @@ paths:
                 $ref: '#/components/schemas/RepositoryNeedFixResult'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer:
+    post:
+      operationId: addRepositoryNeedLayer
+      x-cli: none
+      x-cli-reason: 'One press in the console Needs row or on a waiting run; the CLI turns layers on in the Images settings.'
+      tags: [repositories]
+      summary: Add the pool layer a need asks for, and optionally always do so
+      description: >-
+        CRSP522, runners R5.32, R5.44. For a need with action add_layer: the
+        layer's files go into the pool's dependency volume of every Linux
+        pool that serves the repository, then only the runners that need the
+        new environment restart, one at a time, each after its job (never the
+        whole container, never a job in flight); the need turns ready once
+        the layer is on and its launch check passed. For rebuild_for_layer:
+        the layer is turned on for the image and the image rebuild with drain
+        starts (R5.35). `always` also sets Layers from job needs to automatic.
+        Never lowers a pinned Playwright version. A need with neither action
+        answers 409 conflict.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RepositoryId'
+        - name: needId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                always:
+                  type: boolean
+                  description: Also set Layers from job needs to automatic.
+      responses:
+        '200':
+          description: What the press started, and the needs after it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoryNeedLayerResult'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/runs-on-pr:
     get:
       operationId: previewRunsOnPullRequests
@@ -8401,6 +8446,8 @@ components:
       description: >-
         observability R5.5. `reserved` (LOOK65): the job is its machine's reserved
         job; the machine keeps room free for it and other jobs start only as backfill.
+        `missing_layer` (CRSP522): a job of the run needs a pool layer the pool
+        lacks; `wait_layer` names it.
       enum:
         [
           free_slot,
@@ -8413,8 +8460,31 @@ components:
           paused,
           on_battery,
           over_memory,
+          missing_layer,
           unknown,
         ]
+    WaitLayer:
+      type: object
+      description: >-
+        CRSP522. With wait_reason missing_layer: the pool layer a job of the
+        run needs and the pool lacks, and the Needs row whose button adds it.
+      required: [layer, title, repository_id, need_id, route, state]
+      properties:
+        layer:
+          type: string
+        title:
+          type: string
+        repository_id:
+          type: integer
+          format: int64
+        need_id:
+          type: string
+        route:
+          type: string
+          enum: [files, image]
+        state:
+          type: string
+          enum: [off, adding, checking, on, check_failed, waits_idle]
     Severity:
       type: string
       enum: [ok, info, skip, warn, fail]
@@ -9991,17 +10061,25 @@ components:
               change_workflow,
               hosted_fallback,
               set_variable,
+              add_layer,
+              rebuild_for_layer,
             ]
           description: >-
             The one next step. add_runner opens the Add runners wizard with
             add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the
             runner; change_workflow and hosted_fallback name a choice the
             owner makes; set_variable sets the variable in `fix` with one
-            press (fixRepositoryNeed).
+            press (fixRepositoryNeed). CRSP522: add_layer adds the pool layer
+            in `layer` with no image rebuild (route files); rebuild_for_layer
+            turns the layer on and starts the image rebuild with drain
+            (route image, runners R5.35). Both are one press of
+            addRepositoryNeedLayer.
         add_runner:
           $ref: '#/components/schemas/RepositoryNeedRunner'
         fix:
           $ref: '#/components/schemas/RepositoryNeedVariableFix'
+        layer:
+          $ref: '#/components/schemas/RepositoryNeedLayer'
         jobs:
           type: array
           items:
@@ -10047,6 +10125,86 @@ components:
         runners:
           type: array
           items: { type: string }
+    RepositoryNeedLayer:
+      type: object
+      description: >-
+        CRSP522, runners R5.32. A pool layer the jobs need (a need whose
+        jobs drive a browser needs `browsers`). Present only on a layer need.
+      required: [id, title, route, state, detected_by]
+      properties:
+        id:
+          type: string
+          description: The layer id (runners R5.50), such as browsers.
+        title:
+          type: string
+        route:
+          type: string
+          enum: [files, image]
+          description: >-
+            files: the layer is files in the pool's dependency volume and is
+            added to a running pool, restarting only the runners that need
+            the new environment, one at a time after their job. image: the
+            layer needs the pool image rebuilt with drain (runners R5.35).
+        state:
+          type: string
+          enum: [off, adding, checking, on, check_failed, waits_idle]
+          description: >-
+            off: the pool lacks it. adding: files are being installed or
+            runners restarted. checking: the launch check runs. on: the layer
+            is on and its launch check passed (the need is then ready).
+            check_failed: the layer is in place but the launch check failed;
+            `reason` says why. waits_idle: Automatic mode waits for an idle
+            pool before an image rebuild.
+        reason:
+          type: string
+          description: One plain sentence on a failed check or a refused add.
+        detected_by:
+          type: array
+          items: { type: string }
+          description: >-
+            What the scan found, such as `@playwright/test in package.json`
+            or `npx playwright install in .github/workflows/ci.yml`.
+        installs_itself:
+          type: boolean
+          description: >-
+            The jobs download the browsers themselves; they still need the
+            layer's system libraries.
+        playwright_version:
+          type: string
+          description: The Playwright version the pool's layer carries or will carry; never lowered (R5.44).
+        runners_restarted:
+          type: integer
+          description: Runners restarted with the new environment so far (route files).
+        runners_total:
+          type: integer
+          description: Runners that need the new environment (route files).
+    RepositoryNeedLayerResult:
+      type: object
+      required: [outcome, mode, needs]
+      properties:
+        outcome:
+          type: string
+          enum: [adding, on, rebuild_started, waits_idle, refused]
+          description: >-
+            adding: the files are being installed and runners restart one at
+            a time (poll the needs). on: the layer was already on and the
+            check passed. rebuild_started: the layer is on for the image and
+            the rebuild with drain started. waits_idle: not used by a press
+            (Automatic only). refused: nothing changed; `reason` says why.
+        reason:
+          type: string
+        mode:
+          $ref: '#/components/schemas/LayerNeedsMode'
+        needs:
+          $ref: '#/components/schemas/RepositoryNeeds'
+    LayerNeedsMode:
+      type: string
+      enum: [offer, automatic]
+      description: >-
+        CRSP522. Layers from job needs. offer (the default): a needed layer
+        is a Needs row with a button. automatic: the controller adds it
+        itself and records it in the pool's history; an image rebuild only
+        while the pool is idle; never lowers a pinned Playwright version.
     RepositoryNeedFixResult:
       type: object
       required: [outcome, variable, value, restarted, left, needs]
@@ -11568,6 +11726,8 @@ components:
           type: integer
           minimum: 5
           maximum: 1440
+        layers_from_job_needs:
+          $ref: '#/components/schemas/LayerNeedsMode'
       example:
         budget_memory_pct: 85
         budget_cpu_pct: 60
@@ -11815,6 +11975,8 @@ components:
         wait_text:
           type: string
           description: The reason with its machine, numbers or labels.
+        wait_layer:
+          $ref: '#/components/schemas/WaitLayer'
         reserved_since:
           type: string
           format: date-time

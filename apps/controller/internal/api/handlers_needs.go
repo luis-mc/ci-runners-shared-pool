@@ -1,6 +1,8 @@
 package api
 
 import (
+	"net/http"
+
 	"context"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
@@ -120,4 +122,11 @@ func (s *server) FixRepositoryNeed(ctx context.Context, req gen.FixRepositoryNee
 		res.Permission = &perm
 	}
 	return gen.FixRepositoryNeed200JSONResponse(res), nil
+}
+
+// AddRepositoryNeedLayer implements POST
+// /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (CRSP522).
+// Contract first: the layer routes land in the same branch.
+func (s *server) AddRepositoryNeedLayer(ctx context.Context, req gen.AddRepositoryNeedLayerRequestObject) (gen.AddRepositoryNeedLayerResponseObject, error) {
+	return gen.AddRepositoryNeedLayerdefaultJSONResponse{StatusCode: http.StatusNotImplemented, Body: notImplemented()}, nil
 }

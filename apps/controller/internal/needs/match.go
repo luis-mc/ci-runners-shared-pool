@@ -32,7 +32,47 @@ const (
 	// runner has, while a healthy runner of the right system exists. One
 	// press sets the variable to that runner's labels (CRSP505).
 	ActSetVariable = "set_variable"
+	// ActAddLayer: the jobs need a pool layer the pool lacks, and the layer is
+	// files in the dependency volume, so one press adds it to the running
+	// pool with no image rebuild (CRSP522, route files).
+	ActAddLayer = "add_layer"
+	// ActRebuildForLayer: the jobs need a pool layer that needs root-level
+	// system changes, so one press turns it on and starts the image rebuild
+	// with drain (CRSP522, route image, runners R5.35).
+	ActRebuildForLayer = "rebuild_for_layer"
 )
+
+// Layer routes (CRSP522): how a layer reaches a pool.
+const (
+	RouteFiles = "files"
+	RouteImage = "image"
+)
+
+// Layer states of a pool (CRSP522).
+const (
+	LayerOff         = "off"
+	LayerAdding      = "adding"
+	LayerChecking    = "checking"
+	LayerOn          = "on"
+	LayerCheckFailed = "check_failed"
+	LayerWaitsIdle   = "waits_idle"
+)
+
+// LayerNeed is a pool layer a need's jobs ask for (CRSP522).
+type LayerNeed struct {
+	ID, Title string
+	Route     string
+	State     string
+	Reason    string
+	// DetectedBy says what the scan found, in plain words.
+	DetectedBy []string
+	// InstallsItself: the jobs download the browsers themselves; they still
+	// need the layer's system libraries.
+	InstallsItself    bool
+	PlaywrightVersion string
+	RunnersRestarted  int
+	RunnersTotal      int
+}
 
 // Fix is the value one press writes for a set_variable need.
 type Fix struct {
@@ -108,6 +148,7 @@ type Result struct {
 	ServedBy  []string
 	AddRunner *AddRunner
 	Fix       *Fix
+	Layer     *LayerNeed
 }
 
 // takes says whether a runner state can take a job now or soon.
