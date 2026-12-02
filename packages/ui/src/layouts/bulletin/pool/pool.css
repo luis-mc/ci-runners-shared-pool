@@ -341,11 +341,11 @@
   padding: 0;
   list-style: none;
 }
+/* A row is a block, not a flex box: a flex box drops the spaces between its words (octo/api crsp). */
 .layout-bulletin .bulletin-map__row {
-  display: flex;
-  align-items: center;
-  gap: 0;
+  display: block;
   block-size: 28px;
+  line-height: 28px;
   margin: 0;
   padding: 0 var(--ds-space-2);
   overflow: hidden;
@@ -353,6 +353,7 @@
 }
 .layout-bulletin .bulletin-map__demand .bulletin-map__row[data-kind='job'] {
   display: grid;
+  align-items: center;
   grid-template-columns: minmax(0, 0.85fr) minmax(11rem, 0.8fr);
 }
 .layout-bulletin .bulletin-map__name {

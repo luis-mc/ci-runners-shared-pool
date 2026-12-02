@@ -1,5 +1,7 @@
 // CRSP511 wave 4: the Bulletin pool map, part 1 (gates, demand tree, supply tree, legend).
 import { cleanup, render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { OverviewScreenData, ScreenJob, ScreenMachine } from '../../registry';
 import { BulletinPool } from './BulletinPool';
@@ -103,5 +105,13 @@ describe('BulletinPool map', () => {
   it('leaves the map out on the other tabs', () => {
     show('jobs');
     expect(screen.queryByText(/The pool as a map/)).toBeNull();
+  });
+});
+
+describe('pool map css', () => {
+  it('draws a tree row as a block, so the spaces between its words stay', () => {
+    const css = readFileSync(join(__dirname, 'pool.css'), 'utf8');
+    const rule = /\.layout-bulletin \.bulletin-map__row \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/display: block/);
   });
 });
