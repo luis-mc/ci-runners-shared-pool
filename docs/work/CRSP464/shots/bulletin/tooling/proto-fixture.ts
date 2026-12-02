@@ -59,7 +59,7 @@ export const apiJobs = proto.jobs.map((j: any, i: number) => {
       ...base,
       state: 'queued',
       wait_reason: j.state === 'reserved' ? 'reserved' : (j.waitReason ?? 'free_slot'),
-      wait_text: WHY[`j-${id}`] ?? '',
+      wait_text: (WHY[`j-${id}`] ?? '').replace(/^No runner has the labels? (.*?)\. Check.*$/, '$1'),
       queue_position: j.queuePosition,
       ...(eta === null ? {} : { queue_eta: { p50: eta / 1000, lo: eta / 1000, hi: eta / 1000 } }),
     };
@@ -94,11 +94,19 @@ export const apiMachines = proto.machines.map((m: any) =>
     os: m.os === 'mac' ? 'darwin' : m.os,
     arch: m.arch === 'amd64' ? 'x64' : m.arch,
     online: m.state !== 'offline',
-    state: m.state === 'offline' ? 'active' : 'active',
+    state: m.state === 'drained' ? 'drained' : 'active',
     slots_used: m.slotsUsed,
-    load: { memory_pct: m.load, cpu_pct: m.load, memory_known: true, cpu_known: true, sampled_at: iso(NOW), stale: false },
+    // The machine's own size (what the agent reported): the pool size the prototype shows in the card title.
+    facts: m.pool
+      ? { threads: m.pool.cpus, cores: m.pool.cpus, memory_bytes: m.pool.memoryGib * 1024 ** 3 }
+      : undefined,
+    // A machine that takes no jobs has no sample ("not known"), as the prototype shows.
+    load:
+      m.state === 'drained'
+        ? undefined
+        : { memory_pct: m.load, cpu_pct: m.load, memory_known: true, cpu_known: true, sampled_at: iso(NOW), stale: false },
     settings: { ...baseMachine().settings, job_slots: m.slotsTotal, budget_memory_pct: m.memoryBudget, budget_cpu_pct: m.loadBudget },
-    last_seen_at: iso(NOW - 5000),
+    last_seen_at: iso(Date.parse(`${m.lastSeen.replace(' ', 'T')}Z`)),
     running_jobs: [],
   }),
 );
@@ -134,6 +142,58 @@ function baseApi(mock: Mock): Mock {
     .on('GET', '/api/v1/jobs', (call: Call) => page(pick(call)))
     .on('GET', '/api/v1/runs', () => page([]))
     .on('GET', '/api/v1/machines', { items: apiMachines })
+    .on('GET', '/api/v1/savings', {
+      range: 'today',
+      from: '2026-11-29T00:00:00Z',
+      to: iso(NOW),
+      total: { key: 'total', jobs: 48, minutes: 1384, money: 11.07, public_minutes: 0 },
+      by_repository: [],
+      by_os: [],
+      by_machine: [],
+      not_priced: 0,
+      note: '',
+      source_url: '',
+      copied_on: '2026-11-01',
+      rates_changed: false,
+    })
+    .on('GET', '/api/v1/github/repositories', {
+      items: proto.repositories.map((r: any, i: number) => ({
+        id: i + 1,
+        full_name: r.fullName,
+        owner: r.fullName.split('/')[0],
+        name: r.fullName.split('/')[1],
+        installation_id: 1,
+        visibility: 'private',
+        pool_on: r.poolOn,
+        user_is_github_admin: true,
+        user_admin_known: true,
+        variables: [],
+        policy: {},
+      })),
+      stale: { stale: false },
+    })
+    .on('GET', '/api/v1/timeline', (call: Call) => timelinePage(call))
+    .on('GET', '/api/v1/doctor/findings', {
+      items: proto.findings.map((f: any) => doctorFinding(f)),
+      last_run_at: iso(NOW - 60_000),
+    })
+    .on('GET', '/api/v1/insights/findings', {
+      items: proto.suggestions.rows.map((r: any) => ({
+        id: Number(String(r.id).slice(2)),
+        kind: 'wait.hold',
+        scope: 'repo',
+        repository_id: 1,
+        repository: r.repository,
+        area: 'speed',
+        title: r.title,
+        fix: r.fix,
+        evidence: {},
+        minutes_saved_week: r.minutes,
+        first_seen: iso(NOW - 86_400_000 * 3),
+        last_seen: iso(NOW),
+      })),
+      total: proto.suggestions.rows.length,
+    })
     .on('GET', '/api/v1/overview', {
       machines: apiMachines,
       queued_count: queuedJobs.length,
@@ -166,4 +226,62 @@ export async function liveEvents(page: Page): Promise<void> {
     }
     (window as unknown as { EventSource: unknown }).EventSource = FakeSource;
   }, JSON.stringify(snap));
+}
+
+// ---- Overview answers (CRSP511, the overview port) ------------------------------------------------------------
+
+const sev: Record<string, string> = { problem: 'fail', 'needs-you': 'warn', note: 'info' };
+/** A prototype finding as the controller's doctor finding: title, detail, the one fix button. */
+function doctorFinding(f: any) {
+  const machine = String(f.scope ?? '').startsWith('m-');
+  return {
+    check: machine ? 'machine.online' : 'workflow.labels',
+    subject: { kind: machine ? 'machine' : 'repository', id: f.scope ?? '', name: f.title },
+    severity: sev[f.severity],
+    title: f.title,
+    detail: f.text,
+    fix: { text: f.fix, link: machine ? `/pool/machines/${f.scope}` : '/setup/pool' },
+    needs_admin: false,
+    milestone: 1,
+    checked_at: iso(NOW - 60_000),
+  };
+}
+
+/** The prototype's "Jobs over time": its spans (minutes from 11:32) as the controller's timeline bars. The window runs
+ * 3 h before now to 3 h after (the prototype's 12:00 to 17:00 ticks). */
+const TL = proto.overview.timeline;
+const TL_START = NOW - TL.nowMinute * 60_000;
+function timelinePage(_call: Call) {
+  const rows: any[] = [];
+  const bars: any[] = [];
+  const t = (minute: number) => iso(TL_START + minute * 60_000);
+  for (const m of TL.machines) {
+    for (const slot of [...m.slots, m.waiting]) {
+      const waiting = String(slot.id).endsWith(':waiting');
+      rows.push({
+        key: slot.id,
+        machine_id: m.machineId,
+        machine_name: m.name,
+        ...(waiting ? {} : { slot: Number(String(slot.id).split(':')[1]) }),
+        label: waiting ? `${m.name} waiting` : `${m.name} ${slot.label}`,
+      });
+      for (const s of slot.spans) {
+        bars.push({
+          id: s.id,
+          job_id: Number(String(s.jobId).slice(2)),
+          row_id: slot.id,
+          state: s.state,
+          label: s.label,
+          repository: s.repository,
+          start: t(s.start),
+          ...(s.end === null ? {} : { end: t(s.end) }),
+          ...(s.endLo === null ? {} : { end_lo: t(s.endLo) }),
+          ...(s.endHi === null ? {} : { end_hi: t(s.endHi) }),
+          ...(s.waitFrom === null ? {} : { wait_from: t(s.waitFrom) }),
+          detail: `${s.glyph} ${s.label}`,
+        });
+      }
+    }
+  }
+  return { now: iso(NOW), from: t(0), to: t(TL.windowMinutes), rows, bars, more_before: false };
 }
