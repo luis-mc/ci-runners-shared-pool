@@ -13,7 +13,7 @@ import (
 func lifetimeEnv(t *testing.T, l SessionLifetime) *env {
 	t.Helper()
 	e := newEnv(t)
-	e.svc.cfg.SessionLifetime = func(context.Context) (SessionLifetime, error) { return l, nil }
+	e.svc.cfg.LoadSessionLifetime = func(context.Context) (SessionLifetime, error) { return l, nil }
 	return e
 }
 
@@ -212,11 +212,44 @@ func TestBadStoredLifetimeUsesTheDefault(t *testing.T) { // D163: a bad value ne
 	_, err := e.svc.Authenticate(ctx, si.Cookie)
 	wantEnded(t, err, EndedIdle)
 	e2 := newEnv(t)
-	e2.svc.cfg.SessionLifetime = func(context.Context) (SessionLifetime, error) { return SessionLifetime{}, errors.New("db") }
+	e2.svc.cfg.LoadSessionLifetime = func(context.Context) (SessionLifetime, error) { return SessionLifetime{}, errors.New("db") }
 	si2 := e2.ownerSignIn(1, "alice")
 	e2.advance(7 * 24 * time.Hour)
 	_, err = e2.svc.AuthenticateSession(ctx, si2.Cookie, true)
 	if !errors.Is(err, ErrUnauthenticated) {
 		t.Fatalf("a read error uses the default limits: %v", err)
 	}
+}
+
+func TestSetSessionLifetimeIsOwnerOnlyAndInForceAtOnce(t *testing.T) { // D163
+	e := newEnv(t)
+	ctx := context.Background()
+	stored := DefaultSessionLifetime()
+	reads := 0
+	e.svc.cfg.LoadSessionLifetime = func(context.Context) (SessionLifetime, error) { reads++; return stored, nil }
+	e.svc.cfg.SaveSessionLifetime = func(_ context.Context, _ Principal, l SessionLifetime) error { stored = l; return nil }
+	si := e.ownerSignIn(1, "alice")
+	for range 10 {
+		_ = e.svc.SessionLifetime(ctx)
+	}
+	if reads != 1 {
+		t.Fatalf("the setting is read once per %v, not per request: %d reads", lifetimeEvery, reads)
+	}
+	short := SessionLifetime{Idle: 15 * time.Minute, MaxAge: time.Hour}
+	if err := e.svc.SetSessionLifetime(ctx, Principal{UserID: 2, Role: RoleAdmin}, short); !errors.Is(err, ErrForbidden) {
+		t.Fatalf("an admin may not change it: %v", err)
+	}
+	var inv *InvalidError
+	if err := e.svc.SetSessionLifetime(ctx, si.Principal, SessionLifetime{}); !errors.As(err, &inv) {
+		t.Fatalf("out of range: %v", err)
+	}
+	if err := e.svc.SetSessionLifetime(ctx, si.Principal, short); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.svc.SessionLifetime(ctx); got != short {
+		t.Fatalf("in force at once: %+v", got)
+	}
+	e.advance(15 * time.Minute)
+	_, err := e.svc.Authenticate(ctx, si.Cookie)
+	wantEnded(t, err, EndedIdle)
 }

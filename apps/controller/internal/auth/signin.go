@@ -349,7 +349,7 @@ func (s *Service) AuthenticateSession(ctx context.Context, cookie string, active
 		return Principal{}, err
 	}
 	now := s.cfg.Now()
-	if err := ended(sess, s.lifetime(ctx), now); err != nil {
+	if err := ended(sess, s.SessionLifetime(ctx), now); err != nil {
 		_ = s.store.EndSession(ctx, sess.IDHash)
 		s.dropToken(u.GitHubID)
 		e, _ := SessionEnded(err)

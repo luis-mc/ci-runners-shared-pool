@@ -456,9 +456,29 @@ export interface paths {
         put?: never;
         /**
          * End this session
-         * @description web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+         * @description web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
          */
         post: operations["signOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sign-out-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End every other session of the signed-in user
+         * @description web-console R6.1, github-integration R5.13 (D163). Ends every console session of the caller except this one and says how many ended. Needs a console session; a CLI token is refused.
+         */
+        post: operations["signOutOthers"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1972,6 +1992,30 @@ export interface paths {
         get: operations["getPoolSettings"];
         /** Change the defaults for new machines */
         put: operations["updatePoolSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How long a console sign-in lasts
+         * @description web-console R6.1, github-integration R5.13 (D163). A session ends after the idle time without use or the maximum age from sign-in, whichever comes first. The answer carries the allowed ranges and the defaults.
+         */
+        get: operations["getSignInSettings"];
+        /**
+         * Change how long a console sign-in lasts
+         * @description web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+         */
+        put: operations["putSignInSettings"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5612,6 +5656,26 @@ export interface components {
             /** @description Why the controller did not listen on the stored address at start. */
             problem?: string;
             candidates: components["schemas"]["ListenAddressCandidate"][];
+        };
+        SignInLifetime: {
+            /** @description Minutes without use after which a session ends. */
+            idle_minutes: number;
+            /** @description Minutes from sign-in after which a session ends, used or not. */
+            max_age_minutes: number;
+        };
+        SignInSettings: {
+            idle_minutes: number;
+            max_age_minutes: number;
+            idle_min_minutes: number;
+            idle_max_minutes: number;
+            max_age_min_minutes: number;
+            max_age_max_minutes: number;
+            default_idle_minutes: number;
+            default_max_age_minutes: number;
+        };
+        SignedOutOthers: {
+            /** @description How many other sessions ended. */
+            ended: number;
         };
         ListenAddressChoice: {
             /** @description host:port of this PC. */
@@ -10869,6 +10933,27 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    signOutOthers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The other sessions ended. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignedOutOthers"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     createConsoleLink: {
         parameters: {
             query?: never;
@@ -13087,6 +13172,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PoolSettings"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getSignInSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setting in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInSettings"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putSignInSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInLifetime"];
+            };
+        };
+        responses: {
+            /** @description Kept. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInSettings"];
                 };
             };
             default: components["responses"]["Error"];

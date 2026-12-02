@@ -102,16 +102,55 @@ func (e *SessionEndedError) Error() string { return "the sign-in ended: " + e.Re
 // Is makes errors.Is(err, ErrUnauthenticated) true.
 func (e *SessionEndedError) Is(target error) bool { return target == ErrUnauthenticated }
 
-// lifetime is the setting in force; nil config or a failed read is the default.
-func (s *Service) lifetime(ctx context.Context) SessionLifetime {
-	if s.cfg.SessionLifetime == nil {
+// lifetimeEvery is how long the lifetime read from the settings is reused: every
+// signed-in request needs it, and a read per request would be a query each time.
+// A change made through SetSessionLifetime is in force at once.
+const lifetimeEvery = 30 * time.Second
+
+// SessionLifetime is the setting in force; no loader or a failed read is the
+// default, and a value out of range is replaced by its default.
+func (s *Service) SessionLifetime(ctx context.Context) SessionLifetime {
+	if s.cfg.LoadSessionLifetime == nil {
 		return DefaultSessionLifetime()
 	}
-	l, err := s.cfg.SessionLifetime(ctx)
+	now := s.cfg.Now()
+	s.mu.Lock()
+	if !s.lifeAt.IsZero() && now.Sub(s.lifeAt) < lifetimeEvery && now.After(s.lifeAt.Add(-time.Second)) {
+		l := s.life
+		s.mu.Unlock()
+		return l
+	}
+	s.mu.Unlock()
+	l, err := s.cfg.LoadSessionLifetime(ctx)
 	if err != nil {
 		return DefaultSessionLifetime()
 	}
-	return l.orDefault()
+	l = l.orDefault()
+	s.mu.Lock()
+	s.life, s.lifeAt = l, now
+	s.mu.Unlock()
+	return l
+}
+
+// SetSessionLifetime keeps a new lifetime (owner only); open sessions follow
+// it from their next request.
+func (s *Service) SetSessionLifetime(ctx context.Context, p Principal, l SessionLifetime) error {
+	if p.Role != RoleOwner {
+		return ErrForbidden
+	}
+	if problems := l.Check(); len(problems) > 0 {
+		return &InvalidError{Msg: problems[0]}
+	}
+	if s.cfg.SaveSessionLifetime == nil {
+		return Invalid("this controller cannot keep the sign-in setting")
+	}
+	if err := s.cfg.SaveSessionLifetime(ctx, p, l); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	s.lifeAt = time.Time{}
+	s.mu.Unlock()
+	return nil
 }
 
 // ended says whether a session is over by time at now, and why.

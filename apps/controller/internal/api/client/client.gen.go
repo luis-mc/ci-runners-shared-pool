@@ -10970,6 +10970,33 @@ type SignInAddress struct {
 	Registered bool `json:"registered"`
 }
 
+// SignInLifetime defines model for SignInLifetime.
+type SignInLifetime struct {
+	// IdleMinutes Minutes without use after which a session ends.
+	IdleMinutes int `json:"idle_minutes"`
+
+	// MaxAgeMinutes Minutes from sign-in after which a session ends, used or not.
+	MaxAgeMinutes int `json:"max_age_minutes"`
+}
+
+// SignInSettings defines model for SignInSettings.
+type SignInSettings struct {
+	DefaultIdleMinutes   int `json:"default_idle_minutes"`
+	DefaultMaxAgeMinutes int `json:"default_max_age_minutes"`
+	IdleMaxMinutes       int `json:"idle_max_minutes"`
+	IdleMinMinutes       int `json:"idle_min_minutes"`
+	IdleMinutes          int `json:"idle_minutes"`
+	MaxAgeMaxMinutes     int `json:"max_age_max_minutes"`
+	MaxAgeMinMinutes     int `json:"max_age_min_minutes"`
+	MaxAgeMinutes        int `json:"max_age_minutes"`
+}
+
+// SignedOutOthers defines model for SignedOutOthers.
+type SignedOutOthers struct {
+	// Ended How many other sessions ended.
+	Ended int `json:"ended"`
+}
+
 // SizeLabelList defines model for SizeLabelList.
 type SizeLabelList struct {
 	Example  string             `json:"example"`
@@ -12772,6 +12799,9 @@ type SetPublicRepositoriesJSONRequestBody = PublicRepositoriesSet
 // UpdateQueueSettingsJSONRequestBody defines body for UpdateQueueSettings for application/json ContentType.
 type UpdateQueueSettingsJSONRequestBody = QueueSettings
 
+// PutSignInSettingsJSONRequestBody defines body for PutSignInSettings for application/json ContentType.
+type PutSignInSettingsJSONRequestBody = SignInLifetime
+
 // CheckSignInAddressJSONRequestBody defines body for CheckSignInAddress for application/json ContentType.
 type CheckSignInAddressJSONRequestBody = ListenAddressChoice
 
@@ -13010,10 +13040,17 @@ type ClientInterface interface {
 
 	// SignOut End this session
 	//
-	// web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+	// web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
 	//
 	// Corresponds with POST /api/v1/auth/logout (the `SignOut` operationId).
 	SignOut(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SignOutOthers End every other session of the signed-in user
+	//
+	// web-console R6.1, github-integration R5.13 (D163). Ends every console session of the caller except this one and says how many ended. Needs a console session; a CLI token is refused.
+	//
+	// Corresponds with POST /api/v1/auth/sign-out-others (the `SignOutOthers` operationId).
+	SignOutOthers(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTrayLink What a tray link ticket would link
 	//
@@ -15231,6 +15268,31 @@ type ClientInterface interface {
 	// Corresponds with PUT /api/v1/settings/queue (the `UpdateQueueSettings` operationId).
 	UpdateQueueSettings(ctx context.Context, body UpdateQueueSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetSignInSettings How long a console sign-in lasts
+	//
+	// web-console R6.1, github-integration R5.13 (D163). A session ends after the idle time without use or the maximum age from sign-in, whichever comes first. The answer carries the allowed ranges and the defaults.
+	//
+	// Corresponds with GET /api/v1/settings/sign-in (the `GetSignInSettings` operationId).
+	GetSignInSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutSignInSettingsWithBody Change how long a console sign-in lasts
+	//
+	// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+	PutSignInSettingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutSignInSettings Change how long a console sign-in lasts
+	//
+	// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+	PutSignInSettings(ctx context.Context, body PutSignInSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CheckSignInAddressWithBody Can GitHub sign in on this controller address?
 	//
 	// github-integration R5.8 (OPS16). Says whether the GitHub App has a callback URL for the address (`registered`), and gives the exact URL to add and the App's settings page. Does a dry sign-in against GitHub when the controller does not know the address yet, and keeps an address GitHub accepted. Never signs anyone in.
@@ -15898,11 +15960,28 @@ func (c *Client) CreateConsoleLink(ctx context.Context, reqEditors ...RequestEdi
 
 // SignOut End this session
 //
-// web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+// web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
 //
 // Corresponds with POST /api/v1/auth/logout (the `SignOut` operationId).
 func (c *Client) SignOut(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSignOutRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SignOutOthers End every other session of the signed-in user
+//
+// web-console R6.1, github-integration R5.13 (D163). Ends every console session of the caller except this one and says how many ended. Needs a console session; a CLI token is refused.
+//
+// Corresponds with POST /api/v1/auth/sign-out-others (the `SignOutOthers` operationId).
+func (c *Client) SignOutOthers(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSignOutOthersRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -21009,6 +21088,61 @@ func (c *Client) UpdateQueueSettings(ctx context.Context, body UpdateQueueSettin
 	return c.Client.Do(req)
 }
 
+// GetSignInSettings How long a console sign-in lasts
+//
+// web-console R6.1, github-integration R5.13 (D163). A session ends after the idle time without use or the maximum age from sign-in, whichever comes first. The answer carries the allowed ranges and the defaults.
+//
+// Corresponds with GET /api/v1/settings/sign-in (the `GetSignInSettings` operationId).
+func (c *Client) GetSignInSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSignInSettingsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutSignInSettingsWithBody Change how long a console sign-in lasts
+//
+// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+func (c *Client) PutSignInSettingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutSignInSettingsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutSignInSettings Change how long a console sign-in lasts
+//
+// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+func (c *Client) PutSignInSettings(ctx context.Context, body PutSignInSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutSignInSettingsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // CheckSignInAddressWithBody Can GitHub sign in on this controller address?
 //
 // github-integration R5.8 (OPS16). Says whether the GitHub App has a callback URL for the address (`registered`), and gives the exact URL to add and the App's settings page. Does a dry sign-in against GitHub when the controller does not know the address yet, and keeps an address GitHub accepted. Never signs anyone in.
@@ -22421,6 +22555,33 @@ func NewSignOutRequest(server string) (*http.Request, error) {
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/auth/logout")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSignOutOthersRequest constructs an http.Request for the SignOutOthers method
+func NewSignOutOthersRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/sign-out-others")
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -32910,6 +33071,73 @@ func NewUpdateQueueSettingsRequestWithBody(server string, contentType string, bo
 	return req, nil
 }
 
+// NewGetSignInSettingsRequest constructs an http.Request for the GetSignInSettings method
+func NewGetSignInSettingsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/settings/sign-in")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPutSignInSettingsRequest calls the generic PutSignInSettings builder with application/json body
+func NewPutSignInSettingsRequest(server string, body PutSignInSettingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutSignInSettingsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPutSignInSettingsRequestWithBody constructs an http.Request for the PutSignInSettings method, with any body, and a specified content type
+func NewPutSignInSettingsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/settings/sign-in")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewCheckSignInAddressRequest calls the generic CheckSignInAddress builder with application/json body
 func NewCheckSignInAddressRequest(server string, body CheckSignInAddressJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -34540,12 +34768,21 @@ type ClientWithResponsesInterface interface {
 
 	// SignOutWithResponse End this session
 	//
-	// web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+	// web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/auth/logout (the `SignOut` operationId).
 	SignOutWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SignOutResponse, error)
+
+	// SignOutOthersWithResponse End every other session of the signed-in user
+	//
+	// web-console R6.1, github-integration R5.13 (D163). Ends every console session of the caller except this one and says how many ended. Needs a console session; a CLI token is refused.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/auth/sign-out-others (the `SignOutOthers` operationId).
+	SignOutOthersWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SignOutOthersResponse, error)
 
 	// GetTrayLinkWithResponse What a tray link ticket would link
 	//
@@ -37097,6 +37334,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /api/v1/settings/queue (the `UpdateQueueSettings` operationId).
 	UpdateQueueSettingsWithResponse(ctx context.Context, body UpdateQueueSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateQueueSettingsResponse, error)
 
+	// GetSignInSettingsWithResponse How long a console sign-in lasts
+	//
+	// web-console R6.1, github-integration R5.13 (D163). A session ends after the idle time without use or the maximum age from sign-in, whichever comes first. The answer carries the allowed ranges and the defaults.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/settings/sign-in (the `GetSignInSettings` operationId).
+	GetSignInSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSignInSettingsResponse, error)
+
+	// PutSignInSettingsWithBodyWithResponse Change how long a console sign-in lasts
+	//
+	// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+	PutSignInSettingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutSignInSettingsResponse, error)
+
+	// PutSignInSettingsWithResponse Change how long a console sign-in lasts
+	//
+	// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+	PutSignInSettingsWithResponse(ctx context.Context, body PutSignInSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutSignInSettingsResponse, error)
+
 	// CheckSignInAddressWithBodyWithResponse Can GitHub sign in on this controller address?
 	//
 	// github-integration R5.8 (OPS16). Says whether the GitHub App has a callback URL for the address (`registered`), and gives the exact URL to add and the App's settings page. Does a dry sign-in against GitHub when the controller does not know the address yet, and keeps an address GitHub accepted. Never signs anyone in.
@@ -38169,6 +38433,54 @@ func (r SignOutResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SignOutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SignOutOthersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SignedOutOthers
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SignOutOthersResponse) GetJSON200() *SignedOutOthers {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SignOutOthersResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SignOutOthersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SignOutOthersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SignOutOthersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SignOutOthersResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -49100,6 +49412,102 @@ func (r UpdateQueueSettingsResponse) ContentType() string {
 	return ""
 }
 
+type GetSignInSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SignInSettings
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSignInSettingsResponse) GetJSON200() *SignInSettings {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetSignInSettingsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSignInSettingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSignInSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSignInSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSignInSettingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PutSignInSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SignInSettings
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PutSignInSettingsResponse) GetJSON200() *SignInSettings {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PutSignInSettingsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r PutSignInSettingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PutSignInSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutSignInSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PutSignInSettingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type CheckSignInAddressResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -51075,7 +51483,7 @@ func (c *ClientWithResponses) CreateConsoleLinkWithResponse(ctx context.Context,
 
 // SignOutWithResponse End this session
 //
-// web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+// web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -51086,6 +51494,21 @@ func (c *ClientWithResponses) SignOutWithResponse(ctx context.Context, reqEditor
 		return nil, err
 	}
 	return ParseSignOutResponse(rsp)
+}
+
+// SignOutOthersWithResponse End every other session of the signed-in user
+//
+// web-console R6.1, github-integration R5.13 (D163). Ends every console session of the caller except this one and says how many ended. Needs a console session; a CLI token is refused.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/auth/sign-out-others (the `SignOutOthers` operationId).
+func (c *ClientWithResponses) SignOutOthersWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SignOutOthersResponse, error) {
+	rsp, err := c.SignOutOthers(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSignOutOthersResponse(rsp)
 }
 
 // GetTrayLinkWithResponse What a tray link ticket would link
@@ -55366,6 +55789,51 @@ func (c *ClientWithResponses) UpdateQueueSettingsWithResponse(ctx context.Contex
 	return ParseUpdateQueueSettingsResponse(rsp)
 }
 
+// GetSignInSettingsWithResponse How long a console sign-in lasts
+//
+// web-console R6.1, github-integration R5.13 (D163). A session ends after the idle time without use or the maximum age from sign-in, whichever comes first. The answer carries the allowed ranges and the defaults.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/settings/sign-in (the `GetSignInSettings` operationId).
+func (c *ClientWithResponses) GetSignInSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSignInSettingsResponse, error) {
+	rsp, err := c.GetSignInSettings(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSignInSettingsResponse(rsp)
+}
+
+// PutSignInSettingsWithBodyWithResponse Change how long a console sign-in lasts
+//
+// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+func (c *ClientWithResponses) PutSignInSettingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutSignInSettingsResponse, error) {
+	rsp, err := c.PutSignInSettingsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutSignInSettingsResponse(rsp)
+}
+
+// PutSignInSettingsWithResponse Change how long a console sign-in lasts
+//
+// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+func (c *ClientWithResponses) PutSignInSettingsWithResponse(ctx context.Context, body PutSignInSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutSignInSettingsResponse, error) {
+	rsp, err := c.PutSignInSettings(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutSignInSettingsResponse(rsp)
+}
+
 // CheckSignInAddressWithBodyWithResponse Can GitHub sign in on this controller address?
 //
 // github-integration R5.8 (OPS16). Says whether the GitHub App has a callback URL for the address (`registered`), and gives the exact URL to add and the App's settings page. Does a dry sign-in against GitHub when the controller does not know the address yet, and keeps an address GitHub accepted. Never signs anyone in.
@@ -56517,6 +56985,39 @@ func ParseSignOutResponse(rsp *http.Response) (*SignOutResponse, error) {
 	switch {
 	case rsp.StatusCode == 204:
 		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSignOutOthersResponse parses an HTTP response from a SignOutOthersWithResponse call
+func ParseSignOutOthersResponse(rsp *http.Response) (*SignOutOthersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SignOutOthersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SignedOutOthers
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error
@@ -64107,6 +64608,72 @@ func ParseUpdateQueueSettingsResponse(rsp *http.Response) (*UpdateQueueSettingsR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest QueueSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetSignInSettingsResponse parses an HTTP response from a GetSignInSettingsWithResponse call
+func ParseGetSignInSettingsResponse(rsp *http.Response) (*GetSignInSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSignInSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SignInSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePutSignInSettingsResponse parses an HTTP response from a PutSignInSettingsWithResponse call
+func ParsePutSignInSettingsResponse(rsp *http.Response) (*PutSignInSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutSignInSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SignInSettings
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
