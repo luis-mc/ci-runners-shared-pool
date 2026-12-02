@@ -1,17 +1,10 @@
-// CRSP511: the Bulletin Pool, Machines and Machine bodies, in the approved prototype's arrangement. Stubs until their
-// port lands: the console's own pages.
-import type {
-  MachineTemplateProps,
-  MachinesTemplateProps,
-  PoolTemplateProps,
-} from '../../registry';
+// CRSP511: the Bulletin Pool, Machines and Machine bodies, in the approved prototype's arrangement. The Pool is a stub
+// until its port lands: the console's own page.
+import type { PoolTemplateProps } from '../../registry';
+
+export { BulletinMachine } from './BulletinMachine';
+export { BulletinMachines } from './BulletinMachines';
 
 export function BulletinPool({ children }: PoolTemplateProps) {
-  return <>{children}</>;
-}
-export function BulletinMachines({ children }: MachinesTemplateProps) {
-  return <>{children}</>;
-}
-export function BulletinMachine({ children }: MachineTemplateProps) {
   return <>{children}</>;
 }

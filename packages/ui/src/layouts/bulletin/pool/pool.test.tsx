@@ -1,0 +1,123 @@
+// CRSP511: the Bulletin Machines and Machine bodies, and the rules of the pool css.
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { BULLETIN_LAYOUT } from '../index';
+import { BulletinMachine } from './BulletinMachine';
+import { BulletinMachines } from './BulletinMachines';
+
+afterEach(cleanup);
+
+describe('BulletinMachines', () => {
+  it('is the machines screen of the Bulletin entry', () => {
+    expect(BULLETIN_LAYOUT.screens?.machines).toBe(BulletinMachines);
+  });
+  it('draws the list with the Action column, then the action, and leaves the pool size cards out', () => {
+    const { container } = render(
+      <BulletinMachines
+        title="Machines"
+        lead=""
+        data={{ pool: undefined }}
+        slots={{
+          list: <p>plain list</p>,
+          listWithActions: <p>list with actions</p>,
+          sizes: <p>cards</p>,
+          actions: <button type="button">Add a machine</button>,
+        }}
+      >
+        <p>console page</p>
+      </BulletinMachines>,
+    );
+    expect(screen.getByText('list with actions')).toBeTruthy();
+    expect(screen.queryByText('plain list')).toBeNull();
+    expect(screen.queryByText('cards')).toBeNull();
+    expect(screen.queryByText('console page')).toBeNull();
+    expect(container.querySelector('.bulletin-page--machines')?.textContent).toMatch(
+      /list with actions.*Add a machine/,
+    );
+  });
+  it('falls back to the plain list when the console gives no list with actions', () => {
+    render(
+      <BulletinMachines
+        title="Machines"
+        lead=""
+        data={{ pool: undefined }}
+        slots={{ list: <p>plain list</p>, sizes: null, actions: null }}
+      >
+        <p>console page</p>
+      </BulletinMachines>,
+    );
+    expect(screen.getByText('plain list')).toBeTruthy();
+  });
+});
+
+describe('BulletinMachine', () => {
+  const show = () =>
+    render(
+      <BulletinMachine
+        title="build-1"
+        lead="linux x64"
+        data={{
+          machineId: 'm1',
+          name: 'build-1',
+          hint: 'Running jobs finish first.',
+          pool: undefined,
+        }}
+        slots={{
+          action: <button type="button">Stop new jobs</button>,
+          notices: <p>a notice</p>,
+          sections: (
+            <>
+              <section>
+                <h2>Facts</h2>
+              </section>
+              <section>
+                <h2>Service</h2>
+              </section>
+            </>
+          ),
+          edit: <p>the edit bar</p>,
+          dialogs: <p>the dialogs</p>,
+        }}
+      >
+        <p>console page</p>
+      </BulletinMachine>,
+    );
+  it('is the machine screen of the Bulletin entry', () => {
+    expect(BULLETIN_LAYOUT.screens?.machine).toBe(BulletinMachine);
+  });
+  it('writes the name, the lettered row of sections, the action with its line, the grid and the edit bar', async () => {
+    const { container } = show();
+    expect(screen.getByRole('heading', { level: 1, name: 'build-1' })).toBeTruthy();
+    await waitFor(() =>
+      expect(container.querySelectorAll('.bulletin-jump button').length).toBe(2),
+    );
+    expect(container.querySelector('.bulletin-jump')?.textContent).toBe(
+      '[a] Facts[b] Service',
+    );
+    expect(container.querySelector('.bulletin-actions')?.textContent).toBe(
+      'Stop new jobsRunning jobs finish first.',
+    );
+    expect(container.querySelectorAll('.bulletin-grid--machine h2').length).toBe(2);
+    expect(screen.getByText('the edit bar')).toBeTruthy();
+    expect(screen.getByText('the dialogs')).toBeTruthy();
+    expect(screen.queryByText('console page')).toBeNull();
+  });
+});
+
+describe('pool.css', () => {
+  const css = readFileSync(join(import.meta.dirname, 'pool.css'), 'utf8');
+  it('puts every rule under the layout root class, with no raw hex colour', () => {
+    const rules = css
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('{')
+      .map((s) => s.split('}').pop()?.trim() ?? '')
+      .filter((s) => s && !s.startsWith('@'));
+    expect(rules.length).toBeGreaterThan(10);
+    for (const sel of rules)
+      for (const part of sel.replace(/:has\([^)]*\)/g, ':has()').split(','))
+        expect(part.trim(), part).toMatch(/layout-bulletin/);
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  });
+});
