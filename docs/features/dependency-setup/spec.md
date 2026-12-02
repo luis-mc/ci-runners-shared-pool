@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/agent/backends.go", "apps/controller/internal/agent/engine.go", "apps/controller/internal/doctor/checks/engine.go", "apps/controller/internal/backend/container/**", "apps/controller/internal/machines/**", "apps/controller-console/src/screens/runners/**", "apps/controller-console/src/screens/setup/**", "apps/controller-console/src/screens/dependencies/**", "apps/controller/internal/depstore/**", "apps/controller/internal/depsetup/**"]
 design_system: [CORE-1, CORE-3, CORE-4, CORE-5, CORE-6, UX-5, UX-6, UX-9, UX-13, UX-26, UX-29, UX-30, UX-38, UX-42, UX-54, UX-62, "components 4, 16, 18, 19, 26, 39, 48"]
-last_verified: 2026-12-01
+last_verified: 2026-12-02
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -118,6 +118,8 @@ One wizard, "Get this machine ready", opened from the place that found the gap. 
 | Done after reload | Same Done, read from the audit record. | UX-30, UX-54 |
 | Machine offline | "crsp cannot reach <machine>." No install is offered. Primary "Try again". | UX-6 |
 | Downloads (Setup, Images and caches, tab Downloads) | One card per dependency under Installers, Runner packages and Agent packages. Each card says its state in words: "Ready on the controller", "Ready, imported by you", "Not downloaded yet", "Not kept" (with the reason) or "Cannot be checked in this release". An admin has "Download now" (locks and says "Downloading") and "Import a file" (a file field and "Import", locked until a file is chosen). A viewer sees the facts and no button. The controller keeps a file only when its SHA-256 matches. | UX-13, UX-38, UX-58, components 14, 15, 18 |
+
+The Setup page hands the layout two extras that only some layouts draw (CRSP511): its section tabs are marked as the section row, and each section names its `crsp` command (Machines `crsp machine list`, Runners `crsp runner list`, Pool setup `crsp repo list`), which a layout that shows command lines, such as Bulletin, draws under the title. Other layouts show the Setup page as before.
 
 Words go into `content` before build (words such as "Get this machine ready", "Install 2 items", "Restart needed to finish").
 
