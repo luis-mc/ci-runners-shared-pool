@@ -1,6 +1,12 @@
 // The jobs of one runner, each in its step (the shared Step board, component 97). It reads the jobs the console already
 // lists for a runner and passes data only (UX-110): the part holds the words and the look.
-import { LiveProvider, StepBoard, type StepId, type StepJob, type StepTone } from '@crsp/ui';
+import {
+  LiveProvider,
+  StepBoard,
+  type StepId,
+  type StepJob,
+  type StepTone,
+} from '@crsp/ui';
 import { useJobList } from '../jobs/api';
 import { jobStatus, waitShort, type Job } from '../jobs/words';
 
