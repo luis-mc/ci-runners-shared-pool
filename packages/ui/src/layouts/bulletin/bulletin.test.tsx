@@ -228,3 +228,21 @@ describe('Bulletin frame (the prototype arrangement, CRSP511)', () => {
       );
   });
 });
+
+describe('Bulletin page bodies (CRSP511 wave 3)', () => {
+  it('brings a template for every route the registry says it arranges', () => {
+    const entry = LAYOUTS.find((l) => l.slug === 'bulletin');
+    const named = Object.keys(entry?.screens ?? {}).sort();
+    expect(named).toEqual([
+      'addMachine',
+      'look',
+      'machine',
+      'machines',
+      'overview',
+      'pool',
+      'repositories',
+      'suggestions',
+    ]);
+    expect(Object.keys(BULLETIN_LAYOUT.screens ?? {}).sort()).toEqual(named);
+  });
+});
