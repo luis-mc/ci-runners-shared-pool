@@ -6,4 +6,6 @@ export const WORDS = {
   place: 'place',
   /** The name of the list that jumps to the sections of the page. */
   sections: 'Sections',
+  /** The last lane of a machine's board: its jobs that have no runner yet. */
+  notOnRunner: 'Not on a runner yet',
 } as const;

@@ -2678,4 +2678,6 @@ The words the Radar layout adds to its frame and to the routes it arranges (D162
 | Machine pages | You are here; place {n} · waits for a slot; Sections |
 | Pool setup | Repository → Label → Runner; {n} Runner / {n} Runners; none; no runner carries it |
 | Suggestions | The pool, with the repositories the suggestions act on |
+| Run (wave 4) | The run: facts, job graph, savings, timeline and jobs (the fold under the board) |
+| Runner board (wave 4) | Not on a runner yet (the last lane of a machine's board; a lane for each runner) |
 

@@ -186,6 +186,15 @@ describe('RadarRun', () => {
       board.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+  it('keeps the console details one fold away, closed at the start (wave 4)', () => {
+    const { container } = show(run);
+    const fold = container.querySelector('details.ds-disclosure') as HTMLDetailsElement;
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector('summary')?.textContent).toBe(
+      'The run: facts, job graph, savings, timeline and jobs',
+    );
+    expect(fold.querySelector('[data-s="details"]')).not.toBeNull();
+  });
   it('shows the same jobs as a table', () => {
     show(run);
     fireEvent.click(screen.getByRole('button', { name: 'Table' }));

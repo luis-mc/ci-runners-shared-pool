@@ -15,6 +15,8 @@ export const POOL_WORDS = {
     waiting: (n: number) => `${n} waiting`,
     open: 'Open',
     joined: 'joined the queue',
+    /** The fold under the board that holds the console's own run sections. */
+    details: 'The run: facts, job graph, savings, timeline and jobs',
   },
 } as const;
 

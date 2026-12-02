@@ -1,9 +1,11 @@
 // The Radar arrangement of a run (CRSP508, D162: ported from the approved review prototype, not redesigned). The head
 // of the run, then "Where the jobs are" for this run alone (the six steps as columns, a card for each job; Tree and
-// Table are the same jobs), then the console's own facts, graph, timeline and jobs table.
+// Table are the same jobs). The prototype shows the board only; the console's own facts, graph, timeline and jobs table
+// stay one fold away under it (wave 4, a deliberate difference the owner decides).
 import { useId, useMemo, useState } from 'react';
 import { LinkButton } from '../../../components/Button';
 import { Segmented } from '../../../components/Controls';
+import { Disclosure } from '../../../components/Rows';
 import { LiveMark, useLiveOptional } from '../../../components/Live';
 import { StepBoard } from '../../../components/StepBoard';
 import {
@@ -98,7 +100,9 @@ export function RadarRun({ data, slots }: RunTemplateProps) {
           />
         </div>
       ) : null}
-      {slots.details}
+      {slots.details ? (
+        <Disclosure summary={POOL_WORDS.run.details}>{slots.details}</Disclosure>
+      ) : null}
     </>
   );
 }

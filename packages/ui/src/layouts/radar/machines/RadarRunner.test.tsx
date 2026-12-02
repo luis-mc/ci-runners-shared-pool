@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { RADAR_LAYOUT } from '../index';
 import { buildOrbit } from '../orbitData';
 import { fixtureData } from '../overviewFixture';
-import { RadarRunner, machineJobs } from './RadarRunner';
+import { RadarRunner, machineJobs, runnerLanes } from './RadarRunner';
 
 afterEach(cleanup);
 
@@ -39,6 +39,22 @@ describe('RadarRunner', () => {
     expect(own.jobs.every((j) => j.machineId === 'machine:build-1')).toBe(true);
     expect(own.repos.length).toBeLessThanOrEqual(model.repos.length);
     expect(own.repos.every((r) => own.jobs.some((j) => j.repoId === r.id))).toBe(true);
+  });
+  it('puts the jobs in a lane for each runner, then those not on a runner yet (wave 4)', () => {
+    const own = machineJobs(buildOrbit(fixtureData()), 'build-1');
+    const lanes = runnerLanes(own, 'Not on a runner yet');
+    const names = [...new Set(own.jobs.map((j) => j.runnerName).filter(Boolean))];
+    expect(lanes.repos.filter((r) => r.id !== 'runner:').map((r) => r.name)).toEqual(
+      [...names].sort(),
+    );
+    expect(lanes.jobs.every((j) => lanes.repos.some((r) => r.id === j.repoId))).toBe(
+      true,
+    );
+    const bare = runnerLanes(
+      { ...own, jobs: own.jobs.map((j) => ({ ...j, runnerName: undefined })) },
+      'Not on a runner yet',
+    );
+    expect(bare.repos.map((r) => r.name)).toEqual(['Not on a runner yet']);
   });
   it('puts the sections on the left and the board on the right', () => {
     const { container } = show('build-1');
