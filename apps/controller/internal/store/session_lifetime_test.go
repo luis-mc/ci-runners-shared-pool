@@ -63,10 +63,16 @@ func TestIntegrationSessionLifetimeMigrationCountsFromCreation(t *testing.T) {
 	if _, err := p.Up(ctx); err != nil {
 		t.Fatalf("up again: %v", err)
 	}
+	// The same database (one migrated store keeps the slow store package inside its time limit)
+	// then proves the new queries: use moves the idle clock only, and sign out everywhere ends the others.
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM sessions`); err != nil {
+		t.Fatal(err)
+	}
+	sessionActivityAndSignOutOthers(t, a)
 }
 
-func TestSessionActivityAndSignOutOthersRoundTrip(t *testing.T) { // D163
-	_, a := authDB(t)
+func sessionActivityAndSignOutOthers(t *testing.T, a *AuthStore) { // D163
+	t.Helper()
 	ctx := context.Background()
 	at := time.Date(2026, 12, 2, 10, 0, 0, 0, time.UTC)
 	for _, h := range []string{"a", "b", "c"} {
