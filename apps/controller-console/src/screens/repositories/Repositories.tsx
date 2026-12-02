@@ -67,7 +67,7 @@ import { MissingPermissionsGuide } from '../GrantGuide';
 import { OrgPools } from './OrgPools';
 import { PoolGroup, PoolHealth, groupsOf } from './PoolGroups';
 import { needsWord, useHashScroll, type RepositoryNeeds } from './needs';
-import { NeedsPane, type NeedsReport } from './check';
+import { NeedsPane, openFix, type NeedsReport } from './check';
 
 // Job sizes is below the fold: it loads with the page, so the first JavaScript stays within its budget (R6.12).
 const JobSizesPane = later(() => import('./JobSizes').then((m) => m.JobSizesPane), {
@@ -145,6 +145,11 @@ export function variableStatus(
     return { kind: 'failed', word: 'wrong variable' };
   if (r.variables.some((v) => v.status === 'not_managed'))
     return { kind: 'info', word: 'not managed' };
+  // One meaning per word (CRSP514): never "variables ok" next to a need that waits for a fix.
+  const waits = needs
+    ? needs.items.some(openFix)
+    : r.needs_status === 'needs_fix' || r.needs_status === 'needs_runner';
+  if (waits) return { kind: 'info', word: 'saved' };
   return { kind: 'ok', word: 'variables ok' };
 }
 
@@ -296,6 +301,8 @@ export function RepositoriesList() {
           const mainBad = g.bad.length > 0;
           const mainRows = mainBad ? g.bad : g.not;
           const mainPicked = mainRows.filter((r) => picked.has(r.id));
+          // The bar counts every ticked row, a row of Using the pool too (CRSP514, P finding 8).
+          const allPicked = listed.filter((r) => picked.has(r.id)).length;
           const mainWord = mainBad ? 'Repair' : 'Turn on';
           if (data.items.length === 0)
             return (
@@ -389,7 +396,7 @@ export function RepositoriesList() {
                 onAct={(rows) => go('on', rows)}
               />
               <ActionBar
-                status={`${mainPicked.length} selected`}
+                status={allPicked === 0 ? 'Nothing selected' : `${allPicked} selected`}
                 secondary={
                   <InstallAppButton label="Add a repository" onOpen={github.watch} />
                 }
@@ -397,7 +404,12 @@ export function RepositoriesList() {
                   <Button
                     kind="primary"
                     disabled={mainPicked.length === 0 || blocked !== undefined}
-                    reason={blocked ?? 'Tick at least one repository.'}
+                    reason={
+                      blocked ??
+                      (allPicked > 0
+                        ? 'The ticked repositories use the pool already. Turn them off in Using the pool.'
+                        : 'Tick at least one repository.')
+                    }
                     onPress={() => go(mainBad ? 'repair' : 'on', mainPicked)}
                   >
                     {mainPicked.length === 0
@@ -446,7 +458,8 @@ export function RepositoryDetail() {
       <Breadcrumbs
         trail={[
           { to: '/setup/pool', label: 'Repositories' },
-          { label: `${owner}/${name}` },
+          // The name is the page title; the trail says where the page is, once (CRSP514).
+          { label: 'Repository' },
         ]}
       />
       {result.state === 'loading' ||
@@ -703,6 +716,13 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
           <TextLink to={PUBLIC_SETTING_PATH}>Turn on public repositories</TextLink>
         </Message>
       ) : null}
+      {/* What the repository needs comes first: it holds the next step (CRSP514, P finding 7). */}
+      <NeedsPane
+        repositoryId={r.id}
+        fullName={r.full_name}
+        onScanned={onChanged}
+        onNeeds={setNeeds}
+      />
       <Pane title="State">
         <Facts
           items={[
@@ -756,12 +776,6 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
           ]}
         />
       </Pane>
-      <NeedsPane
-        repositoryId={r.id}
-        fullName={r.full_name}
-        onScanned={onChanged}
-        onNeeds={setNeeds}
-      />
       {r.pool_on ? <PollingNotice r={r} onChanged={onChanged} /> : null}
       <form
         onSubmit={(e) => {
