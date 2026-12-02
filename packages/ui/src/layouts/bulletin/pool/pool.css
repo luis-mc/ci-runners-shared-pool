@@ -91,6 +91,34 @@
   min-block-size: 36px;
 }
 
+/* the four counts of the pool: large tiles, a thick bar on top in the tile colour, a shaded bar under the number */
+.layout-bulletin .bulletin-counts .ds-stat {
+  align-content: start;
+  min-block-size: 8.5rem;
+  padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-3);
+  border-block-start: 8px solid var(--bulletin-tone);
+}
+.layout-bulletin .bulletin-counts .ds-stat__value {
+  font-size: var(--ds-size-6);
+  line-height: 1;
+}
+.layout-bulletin .bulletin-counts .ds-stat__value::after {
+  content: '░▒▓' / '';
+  display: block;
+  margin-block-start: var(--ds-space-2);
+  color: var(--bulletin-tone);
+  font-size: var(--ds-size-2);
+  letter-spacing: 0;
+}
+
+/* the boxes of the open tab, in the colours of the prototype: the queue yellow, the running jobs green */
+.layout-bulletin .bulletin-pool .ds-pane[aria-label^='Queue plan'] {
+  --bulletin-tone: var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-pool .ds-pane[aria-label^='Running'] {
+  --bulletin-tone: var(--ds-color-done);
+}
+
 /* a page body that a template wraps: the boxes keep the page's own spacing */
 .layout-bulletin .bulletin-page {
   display: grid;

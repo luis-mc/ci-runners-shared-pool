@@ -2,13 +2,17 @@
 // and links (UX-52).
 import {
   Empty,
+  Pane,
   Section,
   Status,
   Table,
+  Text,
   TextLink,
   formatDuration,
+  useLayout,
   type Column,
 } from '@crsp/ui';
+import type { ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useNow } from '@crsp/ui';
@@ -17,6 +21,41 @@ import { WithOverview } from './OverviewState';
 import { labelKey, needsYou, placeWords, startsAbout, waitWords } from './poolWords';
 
 type Runner = Schemas['Runner'];
+
+/**
+ * A section of the pool. The command that reads what it shows is the layout's to draw (CRSP508): a layout with its
+ * own Pool arrangement shows it in the head of the section, as the pane's own `cli`; every other layout draws the
+ * plain section.
+ */
+function PoolBox({
+  title,
+  count,
+  hint,
+  actions,
+  cli,
+  children,
+}: {
+  title: string;
+  count?: number | undefined;
+  hint?: string | undefined;
+  actions?: ReactNode | undefined;
+  cli?: string | undefined;
+  children: ReactNode;
+}) {
+  const own = useLayout().screens?.pool !== undefined;
+  if (!own || cli === undefined)
+    return (
+      <Section title={title} count={count} hint={hint} actions={actions}>
+        {children}
+      </Section>
+    );
+  return (
+    <Pane title={title} count={count} actions={actions} cli={cli}>
+      {hint ? <Text tone="muted">{hint}</Text> : null}
+      {children}
+    </Pane>
+  );
+}
 
 export function PoolOverview() {
   return (
@@ -62,11 +101,12 @@ function QueuePlanTable({ queued, readAt }: { queued: readonly Job[]; readAt: nu
     { id: 'where', header: 'Machine and runner', cell: (j) => placeWords(j) },
   ];
   return (
-    <Section
+    <PoolBox
       title="Queue plan"
       count={rows.length}
       hint="In the order crsp will start them."
       actions={<TextLink to="/pool/queue">Open Queue Analysis</TextLink>}
+      cli="crsp job list --state queued"
     >
       {rows.length === 0 ? (
         <Empty title="Nothing is waiting. Every job has a slot." />
@@ -78,7 +118,7 @@ function QueuePlanTable({ queued, readAt }: { queued: readonly Job[]; readAt: nu
           rowKey={(j) => String(j.id)}
         />
       )}
-    </Section>
+    </PoolBox>
   );
 }
 
@@ -115,7 +155,7 @@ export function RunningTable({
     },
   ];
   return (
-    <Section title={title} count={running.length}>
+    <PoolBox title={title} count={running.length} cli="crsp job list --state running">
       {running.length === 0 ? (
         <Empty title="No jobs running. Jobs show here when a workflow runs on the pool." />
       ) : (
@@ -126,7 +166,7 @@ export function RunningTable({
           rowKey={(j) => String(j.id)}
         />
       )}
-    </Section>
+    </PoolBox>
   );
 }
 

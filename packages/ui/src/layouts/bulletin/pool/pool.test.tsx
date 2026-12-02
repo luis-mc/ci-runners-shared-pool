@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BULLETIN_LAYOUT } from '../index';
 import { BulletinMachine } from './BulletinMachine';
 import { BulletinMachines } from './BulletinMachines';
+import { BulletinPool } from './BulletinPool';
 
 afterEach(cleanup);
 
@@ -103,6 +104,45 @@ describe('BulletinMachine', () => {
     expect(screen.getByText('the edit bar')).toBeTruthy();
     expect(screen.getByText('the dialogs')).toBeTruthy();
     expect(screen.queryByText('console page')).toBeNull();
+  });
+});
+
+describe('BulletinPool', () => {
+  it('is the pool screen of the Bulletin entry', () => {
+    expect(BULLETIN_LAYOUT.screens?.pool).toBe(BulletinPool);
+  });
+  it('writes the title, the tabs, the counts, then the open tab', () => {
+    const { container } = render(
+      <BulletinPool
+        title="Pool"
+        lead="What runs."
+        data={{ tab: 'jobs', cli: 'crsp job list', overview: undefined }}
+        slots={{
+          tabs: <p>the tabs</p>,
+          tiles: <p>the counts</p>,
+          outlet: <p>the tab</p>,
+        }}
+      >
+        <p>console page</p>
+      </BulletinPool>,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'Pool' })).toBeTruthy();
+    expect(container.querySelector('.bulletin-counts')?.textContent).toBe('the counts');
+    expect(container.querySelector('.bulletin-pool')?.textContent).toBe('the tab');
+    expect(screen.queryByText('console page')).toBeNull();
+  });
+  it('leaves the counts out on a tab that has none', () => {
+    const { container } = render(
+      <BulletinPool
+        title="Pool"
+        lead=""
+        data={{ tab: 'queue' }}
+        slots={{ tiles: null, outlet: null }}
+      >
+        <p>console page</p>
+      </BulletinPool>,
+    );
+    expect(container.querySelector('.bulletin-counts')).toBeNull();
   });
 });
 
