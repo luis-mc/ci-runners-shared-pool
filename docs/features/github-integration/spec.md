@@ -21,7 +21,7 @@ code:
   - apps/controller-console/src/features/repositories/**
   - apps/controller-console/src/features/users/**
 design_system: [CORE-3, CORE-5, components 4, components 9, components 15, components 18, components 19, rules UX-5, rules UX-6, rules UX-9, rules UX-22, rules UX-26, rules UX-28, rules UX-29, rules UX-30, rules UX-38, rules UX-58, rules UX-62]
-last_verified: 2026-12-01
+last_verified: 2026-12-02
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -163,7 +163,7 @@ Each requirement names its milestone and its source when it is ported. "runner-p
 
 **R5.12** (M1, built) — **Roles.** A viewer can read every screen and change nothing. An admin can change pool, policy, machines and runners, but not users. The owner can do everything. Every API operation declares its role in `x-auth`, and the route-coverage test checks it.
 
-**R5.13** (M1, built) — **Sessions.** A web session is a random id in a cookie (`HttpOnly`, `SameSite=Lax`, and `Secure` on every address except `127.0.0.1` and `::1`, where the console is plain HTTP: web-console R5.1, R6.1). The database keeps only a hash of the id. A session never expires by time, idle or absolute (owner decisions for M1 and D39, 14 Nov). It ends at sign-out, when the user is removed, and when their role changes.
+**R5.13** (M1, built) — **Sessions.** A web session is a random id in a cookie (`HttpOnly`, `SameSite=Lax`, and `Secure` on every address except `127.0.0.1` and `::1`, where the console is plain HTTP: web-console R5.1, R6.1). The database keeps only a hash of the id. A session ends after the idle time or at the maximum age the owner set, whichever comes first (D163, CRSP449, reopens D39; web-console R6.1), at sign-out, at Sign out everywhere (`signOutOthers` ends the user's other sessions and returns how many), when the user is removed, and when their role changes. The controller checks this on every request, the live stream and tray sessions.
 
 **R5.14** (M1, built) — **CLI device flow.** `crsp login` runs GitHub's device flow with the App's client id. It shows the code and the URL, and waits at the interval GitHub gives. It sends the GitHub user token once to the controller, which checks it with `POST /applications/{client_id}/token` and that the user is allowed. The controller returns its own CLI token. The CLI keeps that token in the OS secret store and drops the GitHub token.
 
@@ -393,7 +393,7 @@ Back end only. Admission (OPS74) and runner creation before assignment (wave 2) 
 
 **R6.9** (M1, built) — **Tests use a fake GitHub.** No test calls github.com. Tests run against a fake GitHub API server in `apps/controller/internal/github/githubfake` that serves recorded real responses as fixtures. Fixtures are recorded from the dev App with a recorder that scrubs every token, key and secret before writing. A guard test fails when a fixture holds a token pattern or a PEM block.
 
-**R6.10** (M1, built) — **Data kept.** The database keeps per user: GitHub id, login, role, who added them, and dates. Sessions keep a hashed id and end as R5.13 says. The data inventory (stack profile section 7) lists these fields before the first release.
+**R6.10** (M1, built) — **Data kept.** The database keeps per user: GitHub id, login, role, who added them, and dates. Sessions keep a hashed id, when they were made, last seen and last used, and end as R5.13 says. The data inventory (stack profile section 7) lists these fields before the first release.
 
 **R6.11** (M1, built) — **Limits.** The repository list handles at least 1,000 repositories per installation, 100 per page from GitHub and the console's pager on screen. The first page shows within 3 seconds on a normal home connection.
 
@@ -434,7 +434,7 @@ flowchart LR
 - `apps/controller/internal/repos`: pool switch, policy, variable reconcile and the `runs-on` parser.
 - `apps/controller/internal/cli/auth`: the `login` and `logout` commands.
 
-**Data (planned tables).** `github_app` (id, slug, client id, owner, HTML URL; no secrets), `users` (GitHub id, login, role, added by, dates), `sessions` (id hash, user, created, last seen), `cli_tokens` (id hash, user, created, expires, revoked), `installations`, `repositories` (id, full name, installation, visibility, pool on), `repo_policies`, `managed_variables` (repository, name, value written, written at), `webhook_deliveries` (delivery id, received at), `runs_on_findings`.
+**Data (planned tables).** `github_app` (id, slug, client id, owner, HTML URL; no secrets), `users` (GitHub id, login, role, added by, dates), `sessions` (id hash, user, created, last seen, last use), `cli_tokens` (id hash, user, created, expires, revoked), `installations`, `repositories` (id, full name, installation, visibility, pool on), `repo_policies`, `managed_variables` (repository, name, value written, written at), `webhook_deliveries` (delivery id, received at), `runs_on_findings`.
 
 **API (planned; added to `packages/contract/openapi.yaml` when built).**
 
@@ -494,7 +494,7 @@ Rows marked planned are not built yet; the others name the test files. The fake 
 | R5.10 | apps/controller/internal/auth/oauth_test.go; apps/controller/internal/auth/users_test.go |
 | R5.11 | apps/controller/internal/auth/users_test.go; apps/controller/internal/api/handlers_github_test.go |
 | R5.12 | apps/controller/internal/api/handlers_github_test.go (roles per operation; table equals openapi x-auth) |
-| R5.13 | apps/controller/internal/auth/session_test.go (no time or idle expiry, restart, cookie flags by address); apps/controller/internal/api/handlers_github_test.go, apps/controller/internal/api/session_cookie_test.go (cookie flags, sign-out) |
+| R5.13 | apps/controller/internal/auth/session_test.go (restart, cookie flags by address); apps/controller/internal/auth/lifetime_test.go, apps/controller/internal/api/signin_lifetime_test.go, apps/controller/internal/store/session_lifetime_test.go (idle, maximum age, use against polling, settings ranges, sign out everywhere, tray); apps/controller/internal/api/handlers_github_test.go, apps/controller/internal/api/session_cookie_test.go (cookie flags, sign-out) |
 | R5.14 | apps/controller/internal/auth/cli_test.go; apps/controller/internal/api/handlers_github_test.go |
 | R5.15 | apps/controller/internal/auth/cli_test.go; apps/controller/internal/api/handlers_github_test.go |
 | R5.16 | apps/controller/internal/auth/audit_test.go |

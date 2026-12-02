@@ -15,6 +15,10 @@ info:
     rate_limited, needs_confirmation, github_unavailable, not_implemented,
     internal, unavailable, misdirected. A request whose Host is not one of the
     controller's own addresses answers 421 `misdirected` before any operation runs.
+    A console session that ended by time (D163) answers 401 `unauthenticated`
+    with one detail: kind `idle` (id is the idle setting in minutes) or
+    `max_age`. A GET the person caused carries `X-CRSP-Activity: 1`; only such
+    a request or a change moves the session's idle clock.
 servers:
   - url: /
 tags:
@@ -615,12 +619,34 @@ paths:
       x-cli-reason: 'Later: remaining console screens get commands in their own task (cli open question 7).'
       tags: [auth]
       summary: End this session
-      description: web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+      description: web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
       x-auth: user
       x-rate-limit: 60/minute/user
       responses:
         '204':
           description: The session ended; the cookie is cleared.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/auth/sign-out-others:
+    post:
+      operationId: signOutOthers
+      x-cli: none
+      x-cli-reason: 'A console action: Settings, Access, Sign-in (owner rule: everything from the web console).'
+      tags: [auth]
+      summary: End every other session of the signed-in user
+      description: >-
+        web-console R6.1, github-integration R5.13 (D163). Ends every console
+        session of the caller except this one and says how many ended. Needs a
+        console session; a CLI token is refused.
+      x-auth: user
+      x-rate-limit: 10/minute/user
+      responses:
+        '200':
+          description: The other sessions ended.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedOutOthers'
         default:
           $ref: '#/components/responses/Error'
   /api/v1/auth/console-links:
@@ -2916,6 +2942,56 @@ paths:
         default:
           $ref: '#/components/responses/Error'
 
+  /api/v1/settings/sign-in:
+    get:
+      operationId: getSignInSettings
+      x-cli: none
+      x-cli-reason: 'A console setting: the owner sets it in Settings, Access, Sign-in (owner rule: everything from the web console).'
+      tags: [settings]
+      summary: How long a console sign-in lasts
+      description: >-
+        web-console R6.1, github-integration R5.13 (D163). A session ends after
+        the idle time without use or the maximum age from sign-in, whichever
+        comes first. The answer carries the allowed ranges and the defaults.
+      x-auth: user
+      x-rate-limit: 60/minute/user
+      responses:
+        '200':
+          description: The setting in force.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInSettings'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: putSignInSettings
+      x-cli: none
+      x-cli-reason: 'A console setting: the owner sets it in Settings, Access, Sign-in (owner rule: everything from the web console).'
+      tags: [settings]
+      summary: Change how long a console sign-in lasts
+      description: >-
+        web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to
+        90 days; there is no "never". A value out of range answers 400 with one
+        detail per field. Writes one audit row. Sessions already open follow
+        the new values from their next request.
+      x-auth: owner
+      x-rate-limit: 10/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignInLifetime'
+      responses:
+        '200':
+          description: Kept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInSettings'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/settings/listen-address:
     get:
       operationId: getListenAddress
@@ -8705,6 +8781,53 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ListenAddressCandidate'
+    SignInLifetime:
+      type: object
+      required: [idle_minutes, max_age_minutes]
+      properties:
+        idle_minutes:
+          type: integer
+          description: Minutes without use after which a session ends.
+        max_age_minutes:
+          type: integer
+          description: Minutes from sign-in after which a session ends, used or not.
+    SignInSettings:
+      type: object
+      required:
+        [
+          idle_minutes,
+          max_age_minutes,
+          idle_min_minutes,
+          idle_max_minutes,
+          max_age_min_minutes,
+          max_age_max_minutes,
+          default_idle_minutes,
+          default_max_age_minutes,
+        ]
+      properties:
+        idle_minutes:
+          type: integer
+        max_age_minutes:
+          type: integer
+        idle_min_minutes:
+          type: integer
+        idle_max_minutes:
+          type: integer
+        max_age_min_minutes:
+          type: integer
+        max_age_max_minutes:
+          type: integer
+        default_idle_minutes:
+          type: integer
+        default_max_age_minutes:
+          type: integer
+    SignedOutOthers:
+      type: object
+      required: [ended]
+      properties:
+        ended:
+          type: integer
+          description: How many other sessions ended.
     ListenAddressChoice:
       type: object
       required: [address]

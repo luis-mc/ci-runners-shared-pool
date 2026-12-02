@@ -43,8 +43,16 @@ type ErrorEnvelope struct {
 
 // ErrorBody is the inside of the envelope.
 type ErrorBody struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code    string        `json:"code"`
+	Message string        `json:"message"`
+	Details []ErrorDetail `json:"details,omitempty"`
+}
+
+// ErrorDetail is one item of an error's details.
+type ErrorDetail struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id,omitempty"`
+	Text string `json:"text"`
 }
 
 // WriteError writes the error envelope. message must be safe to show a client:
