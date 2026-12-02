@@ -18,6 +18,10 @@ Start from the "Routes that still differ" section of your pull request body: it 
 
 **Bulletin (#641).** First the 20 px offset: everything below the frame sits about 20 px lower than the prototype (page header and shell too tall); fix it, then lower the pixel threshold to what you reach. Then the `j / k Move` hint on the Overview, machines-online count (3 of 5 against 4 of 5 is an app rule: list it), Needs you lines, status words on machines and machine, one-line form fields, the breadcrumb with the machine name, the repositories tile and row words, rows not ticked at the start (design-system check first: list it if the app's rule differs), the action bar position. The pool map (about 2,800 lines in the prototype): port as much as fits, push after each part, say what is left. Add a machine: the wizard part wins (U.md); list it as a deliberate difference with the rule ID.
 
+## Added 02 Dec 12:45 (owner, looking at the Radar Overview pair)
+
+**Stat tiles keep the prototype's colours.** The prototype tiles (Running, Starting, Queued, No runner fits, Minutes saved today, Money saved today) each carry their own accent colour (left or top edge and label glyph), a glyph before the label, and a link line under the number. The app's tiles are plain. Wave 3 filed the tiles under "different data" and skipped them; the data difference explains the numbers only, never the colours, glyphs or link lines. Fix all three on every layout that has tiles: use the tone tokens the shared tile part already takes (state tone per tile, as the prototype maps them); add a new token only through `next-version` first. Check the same on Mission Control and Bulletin Overview tiles.
+
 ## Gate
 
 Per route, 1300 and 393 px, dark: pair image on your shots branch, pixel-difference test with the exempt regions named, "Deliberate differences" section in the pull request body (U.md), same-data statement. Push after every route. Keep the report in the pull request body current. Final answer: READY or NOT READY, pull request number, head sha, the routes that still differ and the deliberate differences that need the owner.
