@@ -336,6 +336,7 @@ const findings = P.suggestions.rows.map((s: any, i: number) => ({
   title: s.title,
   fix: s.fix,
   evidence: {},
+  ...(s.who === 'your yes' ? { action_kind: 'workflow.timeout' } : {}),
   minutes_saved_week: s.minutes,
   first_seen: iso(asOfMs - 3 * 86_400_000),
   last_seen: iso(asOfMs - 300_000),
