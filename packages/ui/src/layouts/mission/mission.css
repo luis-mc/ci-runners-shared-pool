@@ -821,14 +821,12 @@
   > .ds-text[data-tone='muted'] {
   display: none;
 }
-@media (min-width: 720px) {
-  .layout-mission .ds-timeline[data-form='lanes'] > .ds-timeline__legend {
-    position: absolute;
-    inset-block-start: var(--ds-space-3);
-    inset-inline-end: var(--ds-space-4);
-    max-inline-size: 75%;
-    justify-content: flex-end;
-  }
+/* The legend is its own full-width row under the head, as in the prototype (CRSP544): it stays in the flow, so a wrapped
+   legend pushes the lanes down and never lies over them. */
+.layout-mission .ds-timeline[data-form='lanes'] > .ds-timeline__legend {
+  justify-content: flex-start;
+  padding-block-end: var(--ds-space-2);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
 }
 .layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='running'] {
   --tl-fill: var(--ds-color-done);
