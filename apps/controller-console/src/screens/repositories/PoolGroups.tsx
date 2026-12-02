@@ -61,6 +61,7 @@ export function PoolHealth({
     <StatGrid>
       <StatTile
         label="Machines"
+        glyph
         tone={ms && online < ms.length ? 'warn' : 'ok'}
         {...(ms ? { value: String(online), unit: 'online' } : {})}
         change={ms && online < ms.length ? 'worse' : 'same'}
@@ -79,6 +80,7 @@ export function PoolHealth({
       />
       <StatTile
         label="Runners"
+        glyph
         tone={rs && ready.length < rs.length ? 'warn' : 'ok'}
         {...(rs ? { value: String(ready.length), unit: 'ready' } : {})}
         change={rs && ready.length < rs.length ? 'worse' : 'same'}
@@ -89,6 +91,7 @@ export function PoolHealth({
       />
       <StatTile
         label="GitHub App"
+        glyph
         tone={missed > 0 ? 'warn' : 'ok'}
         value="Installed"
         change={missed > 0 ? 'worse' : 'better'}
@@ -100,6 +103,7 @@ export function PoolHealth({
       />
       <StatTile
         label="Repositories"
+        glyph
         tone={needsYou > 0 || notReady > 0 ? 'warn' : 'info'}
         value={`${canRun} of ${listed.length}`}
         unit="can run jobs"

@@ -100,11 +100,120 @@
   gap: var(--ds-space-3);
 }
 
-/* the action bar is the blue bar of the prototype */
-.layout-bulletin .bulletin-page .ds-action-bar {
+/* the three groups side by side where the page is wide enough (the prototype's row) */
+@media (min-width: 1100px) {
+  .layout-bulletin .bulletin-grid[data-columns='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ds-space-4);
+  }
+}
+.layout-bulletin .bulletin-page {
+  gap: var(--ds-space-4);
+}
+
+/* the action bar is the boxed blue bar of the prototype: the count at the left, the buttons together at the right */
+.layout-bulletin .bulletin-frame .bulletin-page .ds-action-bar {
+  position: static;
+  margin: 0;
+  inline-size: auto;
+  max-inline-size: none;
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
   font-weight: var(--ds-weight-bold);
   border: 0;
-  padding: var(--ds-space-3) var(--ds-space-4);
+  padding: var(--ds-space-2) var(--ds-space-4);
+  flex-wrap: nowrap;
+}
+.layout-bulletin .bulletin-page .ds-action-bar__status {
+  color: inherit;
+}
+.layout-bulletin .bulletin-page .ds-action-bar > .ds-action-bar__status ~ .ds-action-bar__side {
+  margin-inline-start: auto;
+}
+.layout-bulletin .bulletin-page .ds-action-bar .ds-button {
+  min-block-size: 32px;
+}
+@media (max-width: 599px) {
+  .layout-bulletin .bulletin-frame .bulletin-page .ds-action-bar {
+    flex-wrap: wrap;
+  }
+}
+
+/* a group's row: the name, then its word right after it in small type, as the prototype sets it; rows packed close */
+.layout-bulletin .bulletin-grid .ds-choice__row,
+.layout-bulletin .bulletin-grid .ds-choice__row[data-aside] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-3);
+  min-block-size: 0;
+  padding-block: var(--ds-space-1);
+}
+.layout-bulletin .bulletin-grid .ds-choice__row .ds-choice__aside {
+  margin: 0;
+  font-size: var(--ds-size-small, 0.8125rem);
+  text-align: start;
+}
+.layout-bulletin .bulletin-grid .ds-choice__row:not([data-card]) > .ds-checkbox {
+  margin-inline: 0;
+}
+.layout-bulletin .bulletin-grid .ds-pane__body > .ds-stack {
+  gap: var(--ds-space-1);
+}
+/* the bar keeps one row: the hint of "Add a repository" hangs under the bar and does not move the button */
+.layout-bulletin .bulletin-frame .bulletin-page .ds-action-bar {
+  position: relative;
+  inset-block-end: auto;
+  margin-block-end: var(--ds-space-5);
+}
+.layout-bulletin .bulletin-page .ds-action-bar__side > .ds-stack {
+  display: block;
+}
+.layout-bulletin .bulletin-page .ds-action-bar__side > .ds-stack > .ds-text {
+  position: absolute;
+  inset-inline-end: var(--ds-space-4);
+  inset-block-start: 100%;
+  margin: 0;
+  font-size: var(--ds-size-small, 0.8125rem);
+  font-weight: var(--ds-weight-regular, 400);
+  text-align: end;
+}
+
+/* the Setup tiles: a 2px line in the tile's tone, a thick top edge, the glyph before the label, room for the link line
+ * (the prototype's tile). An error tone keeps the app's red (approved, AC "Approved deliberate differences"). */
+.layout-bulletin .bulletin-page .ds-stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ds-space-4);
+}
+@media (max-width: 899px) {
+  .layout-bulletin .bulletin-page .ds-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.layout-bulletin .bulletin-page .ds-stat {
+  --bulletin-tone: var(--ds-color-note);
+  gap: var(--ds-space-1);
+  align-content: start;
+  min-block-size: 8.5rem;
+  padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-3);
+  background: var(--ds-color-surface);
+  border: 2px solid var(--bulletin-tone);
+  border-block-start-width: 8px;
+  box-shadow: none;
+}
+.layout-bulletin .bulletin-page .ds-stat[data-tone='ok'] {
+  --bulletin-tone: var(--ds-color-done);
+}
+.layout-bulletin .bulletin-page .ds-stat[data-tone='warn'] {
+  --bulletin-tone: var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-page .ds-stat[data-tone='problem'] {
+  --bulletin-tone: var(--ds-color-problem);
+}
+.layout-bulletin .bulletin-page .ds-stat[data-tone='info'] {
+  --bulletin-tone: var(--ds-color-note);
+}
+.layout-bulletin .bulletin-page .ds-stat__value {
+  font-size: var(--ds-size-6);
 }
