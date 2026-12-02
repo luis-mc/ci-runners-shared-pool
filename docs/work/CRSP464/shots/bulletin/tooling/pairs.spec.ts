@@ -5,8 +5,8 @@ import { jobsAndDoctor } from '../e2e/tests/web-console/jobs-doctor-fixtures';
 import { NOW, liveEvents, protoApi } from './proto-fixture';
 
 const OUT = process.env.SHOTS_OUT ?? 'out';
-const PROTO = 'http://localhost:4180';
-const APP = 'http://localhost:5190';
+const PROTO = process.env.PROTO_URL ?? 'http://localhost:4180';
+const APP = process.env.APP_URL ?? 'http://localhost:5190';
 /** prototype screen -> app route */
 export const ROUTES: [string, string][] = (process.env.ROUTES ?? 'jobs:/pool/jobs')
   .split(',')
