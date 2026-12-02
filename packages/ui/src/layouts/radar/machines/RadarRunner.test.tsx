@@ -71,7 +71,9 @@ describe('RadarRunner', () => {
   });
   it('takes the runner with the most jobs for the first board, ties by name', () => {
     const own = machineJobs(buildOrbit(fixtureData()), 'build-1');
-    const jobs = own.jobs.slice(0, 3).map((j, i) => ({ ...j, runnerName: i < 2 ? 'r-b' : 'r-a' }));
+    const jobs = own.jobs
+      .slice(0, 3)
+      .map((j, i) => ({ ...j, runnerName: i < 2 ? 'r-b' : 'r-a' }));
     const one = busiestRunner(runnerLanes({ ...own, jobs }, 'none'));
     expect(one?.repos.map((r) => r.name)).toEqual(['r-b']);
     expect(one?.jobs).toHaveLength(2);
