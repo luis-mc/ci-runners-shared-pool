@@ -1,0 +1,516 @@
+package poollayers
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/needs"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
+)
+
+// Step is one step of adding a layer to a machine's persistent Linux pool,
+// run by the machine's agent in the pool (images/persistent):
+//   - state: layer-state.sh, read only;
+//   - add: add-layer.sh, the packages unpacked into /deps for Version;
+//   - check: check-layer.sh, the launch check of Version;
+//   - runner: layer-runner.sh, Runner gets the env line of Version and a
+//     restart marker the pool's supervisor acts on only while it has no job.
+type Step struct {
+	Action, Layer, Version, Runner string
+	Packages                       []string
+	Timeout                        time.Duration
+}
+
+// StepResult is how a step went: the script's exit code and output. A step
+// that ran and failed is no error; an error means no answer came.
+type StepResult struct {
+	OK       bool
+	ExitCode int
+	Output   string
+	Message  string
+}
+
+// Steps runs one step on a machine (the agent link in the wiring).
+type Steps interface {
+	RunStep(ctx context.Context, machineID string, s Step) (StepResult, error)
+}
+
+// ImageLayers is the layer choice of each machine's Linux image (the Images
+// tab, settings.Service).
+type ImageLayers interface {
+	GetImageLayers(ctx context.Context, machineID, os string) ([]string, error)
+	SetImageLayers(ctx context.Context, actor audit.Actor, machineID, os string, layers []string) ([]string, error)
+}
+
+// Rebuilder starts the rebuild with drain of a machine's Linux image (runners
+// R5.35) and says whether the image the pool runs has a layer. Nil in the
+// wiring until the controller has a rebuild path: the layer then stays turned
+// on for the image and is built in at the next image build.
+type Rebuilder interface {
+	StartRebuild(ctx context.Context, actor audit.Actor, machineID string) error
+	Built(ctx context.Context, machineID, imageLayerID string) (bool, error)
+}
+
+// Steps' timeouts.
+const (
+	addTimeout   = 30 * time.Minute
+	shortTimeout = 2 * time.Minute
+)
+
+// imageOS is the image the layers are chosen for.
+const imageOS = "linux"
+
+// ImageLayerID is the Images tab id of a layer (the browsers layer is
+// "playwright" there).
+func ImageLayerID(layer string) string {
+	if id := NormalLayerID(layer); id != runners.LayerBrowsers {
+		return id
+	}
+	return "playwright"
+}
+
+// Service implements Adder (CRSP522, runners R5.32).
+type Service struct {
+	Steps   Steps
+	Images  ImageLayers
+	Rebuild Rebuilder
+	// Packages of the browsers layer; nil means BrowserPackages.
+	Packages []string
+	// Poll is how often a runner's restart is looked at; 0 means 10 seconds.
+	Poll time.Duration
+	// Wait waits d or until ctx ends; nil means a timer. Tests pass their own.
+	Wait func(ctx context.Context, d time.Duration) error
+	// Base is the context of the work that goes on after Add returns; nil
+	// means context.Background().
+	Base context.Context //nolint:containedctx // the life of the background adds
+	Log  func(msg string, kv ...any)
+
+	mu   sync.Mutex
+	runs map[string]*filesRun // machine id -> the add in flight
+}
+
+var _ Adder = (*Service)(nil)
+
+// filesRun is one add of the browsers files on one machine.
+type filesRun struct {
+	state, reason    string
+	version          string
+	restarted, total int
+	done             chan struct{}
+}
+
+// Add implements Adder.
+func (s *Service) Add(ctx context.Context, actor audit.Actor, layer string, machineIDs []string) (Status, error) {
+	r := RouteOf(layer)
+	if r.Route == needs.RouteImage {
+		return s.addImage(ctx, actor, r, machineIDs)
+	}
+	if len(machineIDs) == 0 {
+		return Status{}, errors.New("no machine has a Linux pool")
+	}
+	s.mu.Lock()
+	if s.runs == nil {
+		s.runs = map[string]*filesRun{}
+	}
+	for _, m := range machineIDs {
+		if _, busy := s.runs[m]; busy {
+			continue
+		}
+		run := &filesRun{state: needs.LayerAdding, reason: "adding the files", done: make(chan struct{})}
+		s.runs[m] = run
+		go s.addFiles(m, r.Layer, run)
+	}
+	s.mu.Unlock()
+	return Status{Layer: r.Layer, Route: r.Route, State: needs.LayerAdding, Reason: "adding the files"}, nil
+}
+
+func (s *Service) base() context.Context {
+	if s.Base != nil {
+		return s.Base
+	}
+	return context.Background()
+}
+
+func (s *Service) wait(ctx context.Context) error {
+	d := s.Poll
+	if d <= 0 {
+		d = 10 * time.Second
+	}
+	if s.Wait != nil {
+		return s.Wait(ctx, d)
+	}
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-t.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func (s *Service) log(msg string, kv ...any) {
+	if s.Log != nil {
+		s.Log(msg, kv...)
+	}
+}
+
+func (s *Service) set(run *filesRun, f func(r *filesRun)) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	f(run)
+}
+
+// addFiles is the files route on one machine: the files, then each runner
+// that needs the new environment, one at a time, then the launch check.
+func (s *Service) addFiles(machineID, layer string, run *filesRun) {
+	ctx := s.base()
+	end := func(state, reason string) {
+		s.mu.Lock()
+		run.state, run.reason = state, reason
+		delete(s.runs, machineID)
+		s.mu.Unlock()
+		close(run.done)
+		s.log("pool layer", "machine", machineID, "layer", layer, "state", state, "reason", reason)
+	}
+	st, err := s.readState(ctx, machineID, layer)
+	if err != nil {
+		end(needs.LayerCheckFailed, err.Error())
+		return
+	}
+	// never lower: a higher version the pool has stays (runners R5.44)
+	version, _, err := runners.NeverLower(st.highestDone(), runners.PlaywrightPin)
+	if err != nil {
+		end(needs.LayerCheckFailed, err.Error())
+		return
+	}
+	s.set(run, func(r *filesRun) { r.version = version })
+	if !slices.Contains(st.done, version) {
+		pk := s.Packages
+		if pk == nil {
+			pk = BrowserPackages
+		}
+		res, err := s.Steps.RunStep(ctx, machineID, Step{Action: "add", Layer: layer, Version: version, Packages: pk, Timeout: addTimeout})
+		if err != nil || !res.OK {
+			end(needs.LayerCheckFailed, "the files could not be added: "+failText(res, err))
+			return
+		}
+	}
+	names := make([]string, 0, len(st.runners))
+	for _, r := range st.runners {
+		names = append(names, r.name)
+	}
+	sort.Strings(names)
+	s.set(run, func(r *filesRun) { r.total = len(names) })
+	for i, n := range names {
+		s.set(run, func(r *filesRun) {
+			r.restarted = i
+			r.reason = fmt.Sprintf("%d of %d runners run with the layer; runner %s starts again after its job", i, len(names), n)
+		})
+		if err := s.restartRunner(ctx, machineID, layer, version, n); err != nil {
+			end(needs.LayerCheckFailed, err.Error())
+			return
+		}
+	}
+	s.set(run, func(r *filesRun) {
+		r.restarted, r.state, r.reason = len(names), needs.LayerChecking, "checking that the browsers can start"
+	})
+	res, err := s.Steps.RunStep(ctx, machineID, Step{Action: "check", Layer: layer, Version: version, Timeout: shortTimeout})
+	if err != nil || (!res.OK && res.ExitCode != 1) {
+		end(needs.LayerCheckFailed, "the launch check did not run: "+failText(res, err))
+		return
+	}
+	state, reason := checkOutcome(parseChecks(res.Output))
+	end(state, reason)
+}
+
+// restartRunner gives one runner the layer's environment and waits until the
+// pool started it again with it. The pool's supervisor ends the runner only
+// while it has no job, so a busy runner makes this wait.
+func (s *Service) restartRunner(ctx context.Context, machineID, layer, version, name string) error {
+	res, err := s.Steps.RunStep(ctx, machineID, Step{Action: "runner", Layer: layer, Version: version, Runner: name, Timeout: shortTimeout})
+	if err != nil || !res.OK {
+		return fmt.Errorf("runner %s could not get the layer: %s", name, failText(res, err))
+	}
+	if strings.TrimSpace(res.Output) == "already" {
+		return nil
+	}
+	for {
+		if err := s.wait(ctx); err != nil {
+			return err
+		}
+		st, err := s.readState(ctx, machineID, layer)
+		if err != nil {
+			s.log("pool layer: state not read", "machine", machineID, "err", err)
+			continue
+		}
+		r, ok := st.runner(name)
+		if !ok || (!r.restart && r.up) {
+			return nil
+		}
+	}
+}
+
+func failText(res StepResult, err error) string {
+	if err != nil {
+		return err.Error()
+	}
+	lines := strings.Split(strings.TrimSpace(res.Output), "\n")
+	if t := strings.TrimSpace(lines[len(lines)-1]); t != "" {
+		return t
+	}
+	if res.Message != "" {
+		return res.Message
+	}
+	return "exit code " + strconv.Itoa(res.ExitCode)
+}
+
+// poolState is what layer-state.sh says.
+type poolState struct {
+	done, adding []string
+	checks       map[string][]checkLine // version -> lines
+	runners      []poolRunner
+}
+
+type poolRunner struct {
+	name              string
+	up, busy, restart bool
+	versions          []string
+}
+
+type checkLine struct{ runner, result, text string }
+
+func (p poolState) highestDone() string {
+	best := ""
+	for _, v := range p.done {
+		if best == "" {
+			best = v
+			continue
+		}
+		if w, held, err := runners.NeverLower(best, v); err == nil && !held {
+			best = w
+		}
+	}
+	return best
+}
+
+func (p poolState) runner(name string) (poolRunner, bool) {
+	for _, r := range p.runners {
+		if r.name == name {
+			return r, true
+		}
+	}
+	return poolRunner{}, false
+}
+
+func (s *Service) readState(ctx context.Context, machineID, layer string) (poolState, error) {
+	res, err := s.Steps.RunStep(ctx, machineID, Step{Action: "state", Layer: layer, Timeout: shortTimeout})
+	if err != nil || !res.OK {
+		return poolState{}, fmt.Errorf("the pool's state could not be read: %s", failText(res, err))
+	}
+	return parseState(res.Output), nil
+}
+
+// parseState reads layer-state.sh's lines; a line it does not know is skipped.
+func parseState(out string) poolState {
+	p := poolState{checks: map[string][]checkLine{}}
+	for _, l := range strings.Split(out, "\n") {
+		f := strings.Split(strings.TrimSpace(l), "|")
+		switch {
+		case len(f) == 3 && f[0] == "version":
+			if f[2] == "done" {
+				p.done = append(p.done, f[1])
+			} else {
+				p.adding = append(p.adding, f[1])
+			}
+		case len(f) >= 5 && f[0] == "check":
+			p.checks[f[1]] = append(p.checks[f[1]], checkLine{runner: f[2], result: f[3], text: strings.Join(f[4:], "|")})
+		case len(f) == 6 && f[0] == "runner":
+			p.runners = append(p.runners, poolRunner{name: f[1], up: f[2] == "1", busy: f[3] == "1", restart: f[4] == "1", versions: strings.Fields(f[5])})
+		}
+	}
+	return p
+}
+
+// parseChecks reads check-layer.sh's lines: NAME|ok|, NAME|fail|LIBS, NAME|skip|WHY.
+func parseChecks(out string) []checkLine {
+	var cs []checkLine
+	for _, l := range strings.Split(out, "\n") {
+		f := strings.SplitN(strings.TrimSpace(l), "|", 3)
+		if len(f) == 3 {
+			cs = append(cs, checkLine{runner: f[0], result: f[1], text: f[2]})
+		}
+	}
+	return cs
+}
+
+// checkOutcome is the state a launch check leaves: a failure fails the layer;
+// a pool where no runner downloaded a browser yet is on, and says that the
+// check could not run (the libraries are in place; the next add checks again).
+func checkOutcome(cs []checkLine) (state, reason string) {
+	ok := 0
+	for _, c := range cs {
+		switch c.result {
+		case "fail":
+			return needs.LayerCheckFailed, "runner " + c.runner + " cannot start Chromium: missing " + c.text
+		case "ok":
+			ok++
+		}
+	}
+	if ok == 0 {
+		return needs.LayerOn, "no runner has downloaded a browser yet, so the launch check could not run"
+	}
+	return needs.LayerOn, ""
+}
+
+// rank orders the states of several machines: the one that needs the owner
+// most wins.
+var rank = map[string]int{needs.LayerCheckFailed: 5, needs.LayerAdding: 4, needs.LayerChecking: 3, needs.LayerWaitsIdle: 2, needs.LayerOff: 1, needs.LayerOn: 0}
+
+// Status implements Adder.
+func (s *Service) Status(ctx context.Context, layer string, machineIDs []string) (Status, error) {
+	r := RouteOf(layer)
+	out := Status{Layer: r.Layer, Route: r.Route, State: needs.LayerOff}
+	if len(machineIDs) == 0 {
+		return out, nil
+	}
+	first := true
+	for _, m := range machineIDs {
+		var one Status
+		var err error
+		if r.Route == needs.RouteImage {
+			one, err = s.imageStatus(ctx, r, m)
+		} else {
+			one, err = s.filesStatus(ctx, r, m)
+		}
+		if err != nil {
+			return Status{}, err
+		}
+		out.RunnersRestarted += one.RunnersRestarted
+		out.RunnersTotal += one.RunnersTotal
+		if out.PlaywrightVersion == "" {
+			out.PlaywrightVersion = one.PlaywrightVersion
+		}
+		if first || rank[one.State] > rank[out.State] || (one.State == out.State && out.Reason == "") {
+			out.State, out.Reason = one.State, one.Reason
+		}
+		first = false
+	}
+	return out, nil
+}
+
+func (s *Service) filesStatus(ctx context.Context, r Route, machineID string) (Status, error) {
+	s.mu.Lock()
+	run := s.runs[machineID]
+	var inFlight Status
+	if run != nil {
+		inFlight = Status{State: run.state, Reason: run.reason, PlaywrightVersion: run.version,
+			RunnersRestarted: run.restarted, RunnersTotal: run.total}
+	}
+	s.mu.Unlock()
+	if run != nil {
+		return inFlight, nil
+	}
+	st, err := s.readState(ctx, machineID, r.Layer)
+	if err != nil {
+		return Status{}, err
+	}
+	v := st.highestDone()
+	if v == "" {
+		if len(st.adding) > 0 {
+			return Status{State: needs.LayerOff, Reason: "an add did not finish; add the layer again"}, nil
+		}
+		return Status{State: needs.LayerOff}, nil
+	}
+	out := Status{PlaywrightVersion: v, RunnersTotal: len(st.runners)}
+	for _, pr := range st.runners {
+		if slices.Contains(pr.versions, v) && !pr.restart {
+			out.RunnersRestarted++
+		}
+	}
+	cs := st.checks[v]
+	if len(cs) == 0 {
+		out.State, out.Reason = needs.LayerChecking, "the launch check has not run yet"
+	} else {
+		out.State, out.Reason = checkOutcome(cs)
+	}
+	if out.State == needs.LayerOn && out.RunnersRestarted < out.RunnersTotal {
+		out.Reason = fmt.Sprintf("%d of %d runners run with the layer; add it again to start the others with it", out.RunnersRestarted, out.RunnersTotal)
+	}
+	return out, nil
+}
+
+// addImage is the image route: the layer is turned on for each machine's
+// image and the rebuild with drain starts. No runner is restarted here.
+func (s *Service) addImage(ctx context.Context, actor audit.Actor, r Route, machineIDs []string) (Status, error) {
+	if s.Images == nil {
+		return Status{}, errors.New("the image layer choice is not available")
+	}
+	id := ImageLayerID(r.Layer)
+	for _, m := range machineIDs {
+		have, err := s.Images.GetImageLayers(ctx, m, imageOS)
+		if err != nil {
+			return Status{}, err
+		}
+		if !slices.Contains(have, id) {
+			if _, err := s.Images.SetImageLayers(ctx, actor, m, imageOS, append(slices.Clone(have), id)); err != nil {
+				return Status{}, err
+			}
+		}
+		if s.Rebuild != nil {
+			if err := s.Rebuild.StartRebuild(ctx, actor, m); err != nil {
+				return Status{}, err
+			}
+		}
+	}
+	return s.Status(ctx, r.Layer, machineIDs)
+}
+
+func (s *Service) imageStatus(ctx context.Context, r Route, machineID string) (Status, error) {
+	if s.Images == nil {
+		return Status{State: needs.LayerOff}, nil
+	}
+	id := ImageLayerID(r.Layer)
+	have, err := s.Images.GetImageLayers(ctx, machineID, imageOS)
+	if err != nil {
+		return Status{}, err
+	}
+	if !slices.Contains(have, id) {
+		return Status{State: needs.LayerOff}, nil
+	}
+	if s.Rebuild == nil {
+		return Status{State: needs.LayerAdding, Reason: "turned on for the image; it is built in at the next image build"}, nil
+	}
+	built, err := s.Rebuild.Built(ctx, machineID, id)
+	if err != nil {
+		return Status{}, err
+	}
+	if built {
+		return Status{State: needs.LayerOn}, nil
+	}
+	return Status{State: needs.LayerAdding, Reason: "the image is rebuilt with the layer; the pool moves to it once no job runs"}, nil
+}
+
+// Idle implements Adder: no runner of the machines' pools has a job.
+func (s *Service) Idle(ctx context.Context, machineIDs []string) (bool, error) {
+	for _, m := range machineIDs {
+		st, err := s.readState(ctx, m, runners.LayerBrowsers)
+		if err != nil {
+			return false, err
+		}
+		for _, r := range st.runners {
+			if r.busy {
+				return false, nil
+			}
+		}
+	}
+	return true, nil
+}
