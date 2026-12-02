@@ -19,6 +19,10 @@ describe('Bulletin setup CSS', () => {
       for (const part of sel.split(','))
         expect(part.trim(), part).toMatch(/layout-bulletin/);
   });
+  it('sets the views and the project chips of Suggestions in one row of square boxes', () => {
+    expect(css).toMatch(/:has\(> \.ds-segmented\):has\(> \.ds-chips\)/);
+    expect(css).toMatch(/\.ds-chip\s*\{[^}]*border-radius: 0/);
+  });
   it('has no raw colour and no pixel font size', () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/font-size:\s*\d+px/);
