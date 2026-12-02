@@ -218,3 +218,34 @@
   .ds-button[data-kind='primary'] {
   order: 2;
 }
+
+/* Machine: a short field on one line, as the prototype draws it (name, box, then its help, small and dim). Look only:
+   the field part, its number picker and its words stay the console's. */
+.layout-bulletin .bulletin-grid--machine .ds-field-grid {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--ds-space-3);
+}
+.layout-bulletin .bulletin-grid--machine .ds-field[data-width='short'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) calc(var(--ds-space-1) * 2.5);
+}
+.layout-bulletin .bulletin-grid--machine .ds-field[data-width='short'] > .ds-field__head {
+  order: 0;
+}
+.layout-bulletin
+  .bulletin-grid--machine
+  .ds-field[data-width='short']
+  > :is(.ds-number, .ds-input) {
+  order: 1;
+  inline-size: auto;
+  min-inline-size: 8ch;
+}
+.layout-bulletin .bulletin-grid--machine .ds-field[data-width='short'] > .ds-field__help {
+  order: 2;
+  flex: 1 1 14rem;
+  margin: 0;
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}

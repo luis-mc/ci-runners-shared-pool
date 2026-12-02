@@ -161,3 +161,18 @@ describe('pool.css', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 });
+
+describe('Machine fields (V.md: one-line form fields)', () => {
+  const css = readFileSync(join(import.meta.dirname, 'pool.css'), 'utf8');
+  it('draws a short field on one line: name, box, then its help', () => {
+    const rule = (sel: string) => css.split(`${sel} {`)[1]?.split('}')[0] ?? '';
+    const field =
+      ".layout-bulletin .bulletin-grid--machine .ds-field[data-width='short']";
+    expect(rule(field)).toMatch(
+      /display: flex;[\s\S]*flex-wrap: wrap;[\s\S]*align-items: center;/,
+    );
+    expect(rule(`${field} > .ds-field__head`)).toContain('order: 0');
+    expect(rule(`${field} > :is(.ds-number, .ds-input)`)).toContain('order: 1');
+    expect(rule(`${field} > .ds-field__help`)).toContain('order: 2');
+  });
+});
