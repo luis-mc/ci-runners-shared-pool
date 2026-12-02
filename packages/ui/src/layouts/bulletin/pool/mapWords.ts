@@ -11,6 +11,7 @@ export const MAP_WORDS = {
   details: 'Details',
   slot: 'slot',
   free: 'free',
+  kind: { persistent: 'Persistent', ephemeral: 'Ephemeral' } as Record<string, string>,
   offline: 'offline',
   machines: (n: number) => (n === 1 ? '1 machine' : `${n} machines`),
   os: { linux: 'Linux', windows: 'Windows', macos: 'macOS' } as Record<string, string>,

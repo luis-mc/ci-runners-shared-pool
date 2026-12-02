@@ -82,6 +82,8 @@ export interface ScreenJob {
   readonly wait_text?: string | undefined;
   readonly machine_id?: string | undefined;
   readonly runner_name?: string | undefined;
+  /** `persistent`, `container`, `VM` or `microVM`: persistent says the runner keeps its tools between jobs. */
+  readonly isolation?: string | undefined;
   readonly queued_at?: string | undefined;
   readonly started_at?: string | undefined;
 }

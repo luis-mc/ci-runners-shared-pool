@@ -28,6 +28,7 @@ export function BulletinPoolMap({ data }: { data: OverviewScreenData }) {
     reason: (w) => W.reasons[w] ?? w,
     slot: W.slot,
     free: W.free,
+    kind: (k) => W.kind[k] ?? k,
     machines: W.machines,
     os: (o) => W.os[o] ?? o,
   });
