@@ -30,6 +30,10 @@ Start from the "Routes that still differ" section of your pull request body: it 
 
 The prototype presents a choice (System: Linux, Windows, macOS; How to join: ...) as a row of bordered chips, a radio dot in each, the selected chip outlined in the accent colour, a small-caps label above the row. The owner prefers this to the app's plain radios. This is the layout's look, not a design-system change: port it in the layout's own CSS over the shared option part, in every layout whose prototype draws choices as chips (check each prototype). Behaviour stays as the shared part has it: keyboard, label association, selected and focus state, disabled state. Only if CSS alone cannot reach the markup, say so in the pull request body and stop on that item; do not change the shared part. Same for label-over-value Facts above: layout-local. This replaces the earlier advice to send either to `next-version`.
 
+## Approved deliberate differences (owner)
+
+- 02 Dec 13:50: a tile whose state is an error or needs a fix keeps the app's red border (the app's tone rule), where the prototype draws a fixed colour. Approved on Bulletin Repositories ("2 need you" tile). Keep the app's error tone on every layout; list it as approved, not as "needs owner". Every other tile keeps the prototype's colour, glyph and link line.
+
 ## Gate
 
 Per route, 1300 and 393 px, dark: pair image on your shots branch, pixel-difference test with the exempt regions named, "Deliberate differences" section in the pull request body (U.md), same-data statement. Push after every route. Keep the report in the pull request body current. Final answer: READY or NOT READY, pull request number, head sha, the routes that still differ and the deliberate differences that need the owner.
