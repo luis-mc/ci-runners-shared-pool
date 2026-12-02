@@ -45,6 +45,8 @@
     'Liberation Mono', monospace;
   --ds-font-mono: var(--ds-font-body);
   font-variant-ligatures: none;
+  /* the prototype's line height (1.55): every text line of the board is as tall as there */
+  --ds-line-height: 1.55;
   /* The prototype's type steps (12, 14, 16, 18, 20 and 28 px at 100 %); the Text size choice moves them (UX-111). */
   --bulletin-scale: calc(var(--ds-type-scale) / 0.85);
   --ds-size-1: max(0.6875rem, calc(0.75rem * var(--bulletin-scale)));
@@ -184,7 +186,7 @@
 .layout-bulletin .bulletin-banner {
   margin: 0;
   font-family: var(--ds-font-mono);
-  font-size: calc(var(--ds-size-2) + 1px);
+  font-size: var(--ds-size-2);
   line-height: 1.05;
   white-space: pre;
   overflow: hidden;
@@ -245,7 +247,7 @@
 
 /* the menu: blue buttons with their number, the current place lit in yellow */
 .layout-bulletin .bulletin-menu {
-  margin-block-start: var(--ds-space-2);
+  margin-block-start: calc(var(--ds-space-1) * 2.5);
 }
 .layout-bulletin .ds-topmenu__list {
   gap: var(--ds-space-1) var(--ds-space-2);
@@ -301,8 +303,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-space-1) var(--ds-space-3);
-  margin-block-start: var(--ds-space-2);
-  padding: var(--ds-space-1) var(--ds-space-3);
+  margin-block-start: calc(var(--ds-space-1) * 2.5);
+  padding: calc(var(--ds-space-1) * 0.75) var(--ds-space-3);
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
   font-weight: var(--ds-weight-semibold);
@@ -319,7 +321,11 @@
 
 /* the page: a breadcrumb trail, then a title with the striped ANSI bar at its left */
 .layout-bulletin .ds-main {
-  padding-block: var(--ds-space-5) var(--ds-space-6);
+  padding-block: calc(var(--ds-space-1) * 5.5) calc(var(--ds-space-1) * 7);
+}
+/* the prototype's page rhythm: 26 px between the title and each box under it */
+.layout-bulletin .ds-page {
+  gap: calc(var(--ds-space-1) * 6.5);
 }
 .layout-bulletin .bulletin-trail {
   margin-block-end: var(--ds-space-4);
@@ -336,7 +342,7 @@
   color: var(--ds-color-accent);
 }
 .layout-bulletin .ds-page-header {
-  padding-inline-start: var(--ds-space-4);
+  padding-inline-start: calc(var(--ds-space-1) * 4.5);
   border-inline-start: 12px solid;
   border-image: repeating-linear-gradient(
       180deg,
@@ -348,9 +354,9 @@
 }
 .layout-bulletin .ds-h1 {
   font-size: clamp(
-    calc(1.5rem * var(--ds-type-scale)),
+    calc(1.5rem * var(--bulletin-scale)),
     4.2vw,
-    calc(2.75rem * var(--ds-type-scale))
+    calc(2.75rem * var(--bulletin-scale))
   );
   line-height: 1.1;
   text-transform: uppercase;
@@ -879,5 +885,53 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* At desk width the prototype's menu buttons and Commands are 36 px boxes (it turns them to 44 px under 1100 px).
+   The hit area stays 44 px (UX-16): the box is drawn by ::before, 4 px inside the target at top and bottom, and
+   the target reaches 4 px past the row above and below it, so the rows sit where the prototype's do. */
+@media (min-width: 1101px) {
+  .layout-bulletin .ds-topmenu__link,
+  .layout-bulletin .ds-topmenu__link:hover,
+  .layout-bulletin .ds-topmenu__link[aria-current='page'],
+  .layout-bulletin .ds-topmenu__link[aria-current='page']:visited,
+  .layout-bulletin .ds-topmenu__link[aria-current='page']:hover,
+  .layout-bulletin .ds-topmenu__link[aria-current='page']:focus-visible,
+  .layout-bulletin .bulletin-top .ds-header__commands {
+    position: relative;
+    isolation: isolate;
+    margin-block: calc(var(--ds-space-1) * -1);
+    background: transparent;
+    border-color: transparent;
+  }
+  .layout-bulletin .ds-topmenu__link::before,
+  .layout-bulletin .bulletin-top .ds-header__commands::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--ds-space-1) / 2) calc(var(--ds-space-1) / -2);
+    background: var(--ds-color-primary);
+    border: 2px solid transparent;
+  }
+  .layout-bulletin .ds-topmenu__link:hover::before {
+    border-color: var(--ds-color-warm);
+  }
+  .layout-bulletin .ds-topmenu__link[aria-current='page']::before {
+    background: var(--ds-color-warm);
+    border-color: transparent;
+  }
+  .layout-bulletin .bulletin-top .ds-header__commands::before {
+    background: transparent;
+    border-color: var(--ds-color-divider);
+  }
+  .layout-bulletin .bulletin-top .ds-header__commands:hover:not(:disabled)::before {
+    background: var(--ds-color-primary);
+    border-color: var(--ds-color-warm);
+  }
+  .layout-bulletin .bulletin-top .ds-header__commands,
+  .layout-bulletin .bulletin-top .ds-header__commands:hover:not(:disabled) {
+    background: transparent;
+    border-color: transparent;
   }
 }

@@ -2,9 +2,11 @@
 // window and lanes come from the data, and the page draws every box of the prototype from the view it is given.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
+import { KeyHints, KeyHintsProvider } from '../../../components/KeyHints';
 import type { OverviewScreenData, OverviewSlots, OverviewView } from '../../registry';
 import { BulletinOverview } from './BulletinOverview';
 import { blocks, chartWindow, lanesOf, meterLevel, pct, ticks } from './model';
@@ -266,5 +268,35 @@ describe('BulletinOverview (prototype arrangement)', () => {
     expect(html).toContain('States');
     expect(html).toContain('Show as table');
     expect(html).toContain('Left and Right arrows scroll.');
+  });
+});
+
+describe('BulletinOverview wave 4 (V.md)', () => {
+  it('puts ► after a Needs you action but not after a Doctor fix, as the prototype does', () => {
+    const html = draw(data);
+    const needs = html.split('bov-btn--hot').slice(1);
+    const fixes = html
+      .split('bov-btn bov-btn--quiet')
+      .slice(1, 1 + view.findings!.length);
+    expect(needs.length).toBeGreaterThan(0);
+    for (const n of needs) expect(n.split('</a>')[0]).toContain('►');
+    for (const f of fixes) expect(f.split('</a>')[0]).not.toContain('►');
+  });
+  it('names j / k Move in the key strip while the board has lines (UX-57)', () => {
+    render(
+      <MemoryRouter>
+        <KeyHintsProvider>
+          <BulletinOverview title="Overview" lead="The pool." data={data} slots={slots}>
+            <p>the console page</p>
+          </BulletinOverview>
+          <KeyHints items={[{ keys: '/', does: 'search' }]} />
+        </KeyHintsProvider>
+      </MemoryRouter>,
+    );
+    const keys = within(screen.getByRole('contentinfo', { name: 'Keys' }))
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+    expect(keys).toEqual(['/ search', 'j / k Move']);
+    cleanup();
   });
 });

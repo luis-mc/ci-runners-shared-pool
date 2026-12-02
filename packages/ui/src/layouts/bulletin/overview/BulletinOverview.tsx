@@ -3,6 +3,7 @@
 // and Jobs over time. The page draws what the console hands it (`data.view`); while it is not there the console's own
 // page is shown.
 import { Link } from 'react-router-dom';
+import { useKeyHints, type KeyHint } from '../../../components/KeyHints';
 import { Page, PageHeader } from '../../../components/layout';
 import type { OverviewAlert, OverviewTemplateProps, OverviewTone } from '../../registry';
 import { BulletinBoard } from './Board';
@@ -12,6 +13,9 @@ import { GLYPH, OVERVIEW_WORDS as W } from './words';
 
 const SEVERITY_TONE = { problem: 'problem', 'needs-you': 'warn', note: 'info' } as const;
 const LABELS_SHOWN = 5;
+/** The board's lines take j and k (the console's ArrowNavigation), so the key strip names them (UX-57). */
+const MOVE_KEYS: readonly KeyHint[] = [{ keys: 'j / k', does: 'Move' }];
+const NO_KEYS: readonly KeyHint[] = [];
 
 function AlertList({
   items,
@@ -42,7 +46,9 @@ function AlertList({
               <span>
                 <strong>{a.title}</strong> {a.text}
               </span>
-              <LinkButton to={a.to}>{a.action}</LinkButton>
+              <LinkButton to={a.to} arrow={false}>
+                {a.action}
+              </LinkButton>
             </>
           )}
         </li>
@@ -94,6 +100,9 @@ export function BulletinOverview({
   children,
 }: OverviewTemplateProps) {
   const v = data?.view;
+  useKeyHints(
+    (v?.needsYou?.length ?? 0) + (v?.findings?.length ?? 0) > 0 ? MOVE_KEYS : NO_KEYS,
+  );
   if (!data || !v) return <>{children}</>;
   const labels = v.labels ?? [];
   const tiles = v.counts

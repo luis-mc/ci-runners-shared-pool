@@ -55,15 +55,19 @@ export function Tag({ tone, children }: { tone: OverviewTone; children: ReactNod
 export function LinkButton({
   to,
   kind = 'quiet',
+  arrow = true,
   children,
 }: {
   to: string;
   kind?: 'quiet' | 'primary' | 'hot';
+  /** The ► after the word; a Doctor fix has none, as in the prototype. */
+  arrow?: boolean;
   children: ReactNode;
 }) {
   return (
     <Link className={`bov-btn bov-btn--${kind}`} to={to}>
-      {children} <span aria-hidden="true">►</span>
+      {children}
+      {arrow ? <span aria-hidden="true"> ►</span> : null}
     </Link>
   );
 }

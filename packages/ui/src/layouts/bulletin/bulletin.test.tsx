@@ -246,3 +246,29 @@ describe('Bulletin page bodies (CRSP511 wave 3)', () => {
     expect(Object.keys(BULLETIN_LAYOUT.screens ?? {}).sort()).toEqual(named);
   });
 });
+
+describe('Bulletin frame rhythm (V.md: the 20 px offset)', () => {
+  it('sets the prototype line height and title size, on the layout scale', () => {
+    expect(css).toMatch(/--ds-line-height:\s*1\.55;/);
+    expect(css).toMatch(/calc\(2\.75rem \* var\(--bulletin-scale\)\)/);
+  });
+  it('spaces the menu, the place bar, the page top and the page sections as the prototype (10, 10, 22, 26 px)', () => {
+    const rule = (sel: string) => css.split(`${sel} {`)[1]?.split('}')[0] ?? '';
+    expect(rule('.layout-bulletin .bulletin-menu')).toContain(
+      'calc(var(--ds-space-1) * 2.5)',
+    );
+    expect(rule('.layout-bulletin .bulletin-place')).toContain(
+      'margin-block-start: calc(var(--ds-space-1) * 2.5)',
+    );
+    expect(rule('.layout-bulletin .ds-main')).toContain('calc(var(--ds-space-1) * 5.5)');
+    expect(rule('.layout-bulletin .ds-page')).toContain('calc(var(--ds-space-1) * 6.5)');
+  });
+  it('draws 36 px menu and Commands boxes at desk width while their hit area stays 44 px (UX-16)', () => {
+    const desk = css.split('@media (min-width: 1101px) {')[1] ?? '';
+    expect(desk).toContain('margin-block: calc(var(--ds-space-1) * -1)');
+    expect(desk).toMatch(
+      /\.ds-topmenu__link::before,\s*\.layout-bulletin \.bulletin-top \.ds-header__commands::before \{[^}]*inset: calc\(var\(--ds-space-1\) \/ 2\)/,
+    );
+    expect(desk).not.toMatch(/min-block-size/);
+  });
+});
