@@ -224,6 +224,7 @@ describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
         ?.getAttribute('data-screen'),
     ).toBe('page');
     expect(missionScreenOf('/pool/jobs')).toBe('page');
+    expect(missionScreenOf('/setup/pool')).toBe('repositories');
   });
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)

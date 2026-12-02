@@ -62,6 +62,8 @@ interface PRepo {
   labels: string[];
   parallelLimit: number | null;
   priority: string;
+  /** The state of its routing variables in the prototype: set, missing or differs. */
+  variables: string;
 }
 interface PCard {
   machineId: string;
@@ -439,6 +441,20 @@ export function protoData(mock: Mock): Mock {
         owner,
         name,
         pool_on: r.poolOn,
+        // CRSP509: the prototype's variable state of each repository (set, missing, differs) and, for one that uses the
+        // pool, that its jobs can run, so Pool setup groups them as the prototype does.
+        variables: [
+          {
+            name: 'CRSP_RUNS_ON_LINUX',
+            status:
+              r.variables === 'missing'
+                ? 'missing'
+                : r.variables === 'differs'
+                  ? 'wrong'
+                  : 'ok',
+          },
+        ],
+        ...(r.poolOn ? { needs_status: 'ready' } : {}),
         policy: {
           priority: r.priority === 'high' ? 20 : 10,
           max_parallel_jobs: r.parallelLimit ?? 0,

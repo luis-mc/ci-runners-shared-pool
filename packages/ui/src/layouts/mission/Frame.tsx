@@ -28,6 +28,7 @@ type HeaderProps = ComponentProps<typeof Header>;
  * differ per screen key on it. Every other path is `page`. */
 export function missionScreenOf(path: string): string {
   if (path === '/' || path === '') return 'overview';
+  if (path === '/setup/pool') return 'repositories';
   return 'page';
 }
 
