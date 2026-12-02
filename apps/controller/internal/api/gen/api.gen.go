@@ -10449,10 +10449,19 @@ type RunSummary struct {
 	HtmlUrl       string `json:"html_url"`
 
 	// Id The GitHub run id.
-	Id         int64 `json:"id"`
-	JobsDone   int   `json:"jobs_done"`
-	JobsFailed int   `json:"jobs_failed"`
-	JobsTotal  int   `json:"jobs_total"`
+	Id int64 `json:"id"`
+
+	// JobsCancelled Done jobs of the run whose result is cancelled (CRSP521).
+	JobsCancelled *int `json:"jobs_cancelled,omitempty"`
+	JobsDone      int  `json:"jobs_done"`
+	JobsFailed    int  `json:"jobs_failed"`
+
+	// JobsPassed Done jobs of the run whose result is success (CRSP521).
+	JobsPassed *int `json:"jobs_passed,omitempty"`
+
+	// JobsSkipped Done jobs of the run that GitHub skipped (CRSP521).
+	JobsSkipped *int `json:"jobs_skipped,omitempty"`
+	JobsTotal   int  `json:"jobs_total"`
 
 	// OverallState The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
 	OverallState RunSummaryOverallState `json:"overall_state"`
@@ -10460,6 +10469,9 @@ type RunSummary struct {
 	Repository   string                 `json:"repository"`
 	RepositoryId *int64                 `json:"repository_id,omitempty"`
 	Result       *JobResult             `json:"result,omitempty"`
+
+	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
+	StartedAt *time.Time `json:"started_at,omitempty"`
 
 	// StartedBy The run that started this one (event workflow_run), when it is known.
 	StartedBy *int64 `json:"started_by,omitempty"`

@@ -12156,6 +12156,19 @@ components:
           type: integer
         jobs_failed:
           type: integer
+        jobs_passed:
+          type: integer
+          description: Done jobs of the run whose result is success (CRSP521).
+        jobs_cancelled:
+          type: integer
+          description: Done jobs of the run whose result is cancelled (CRSP521).
+        jobs_skipped:
+          type: integer
+          description: Done jobs of the run that GitHub skipped (CRSP521).
+        started_at:
+          type: string
+          format: date-time
+          description: When the first job of the run started; absent when GitHub gave no time (CRSP521).
         overall_state:
           type: string
           enum: [queued, running, follow_up_running, done]

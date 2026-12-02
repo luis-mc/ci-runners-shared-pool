@@ -211,6 +211,8 @@ type RunRow struct {
 	JobsTotal  int
 	JobsDone   int
 	JobsFailed int
+	// JobsPassed, JobsCancelled and JobsSkipped split the done jobs by result (CRSP521).
+	JobsPassed, JobsCancelled, JobsSkipped int
 	TotalMS    int64 // wall time from created to completed (or to now while open, computed by the caller)
 	SortKey    int64 // paging key
 	// FollowUps is how many runs this run started next, FollowUpsOpen how many of them are queued or running.

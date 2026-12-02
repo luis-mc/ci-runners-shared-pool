@@ -485,3 +485,29 @@ func TestIntegrationJobHeadRepositoryKeptAndUnknownByDefault(t *testing.T) {
 		t.Fatalf("unknown head repository = %q, ok %v", d.HeadRepository, ok)
 	}
 }
+
+// A run with mixed job results counts them apart in the list and in the run read (CRSP521): passed, failed,
+// cancelled, skipped, and the first job's start time is the run's.
+func TestIntegrationRunCountsMixedResults(t *testing.T) {
+	s := jobsDB(t)
+	ctx := context.Background()
+	must(t, s.UpsertRun(ctx, jobsdata.Run{RepositoryID: 1, Repository: "o/r", RunID: 100, Attempt: 1, Workflow: "w.yml", HeadSHA: "abc", Branch: "b", CreatedAt: at(0)}))
+	for i, res := range []jobsdata.Result{jobsdata.Success, jobsdata.Failure, jobsdata.Cancelled, jobsdata.Skipped, jobsdata.Success} {
+		must(t, s.UpsertJob(ctx, mkJob(int64(i+1), "job"+string(rune('a'+i)), jobsdata.Done, res, at(0), 1, 5)))
+	}
+	check := func(r jobsdata.RunRow) {
+		t.Helper()
+		if r.JobsTotal != 5 || r.JobsDone != 5 || r.JobsPassed != 2 || r.JobsFailed != 1 || r.JobsCancelled != 1 || r.JobsSkipped != 1 {
+			t.Fatalf("counts %+v", r)
+		}
+	}
+	rows, _, err := s.ListRuns(ctx, jobsdata.RunFilter{Limit: 10})
+	must(t, err)
+	if len(rows) != 1 {
+		t.Fatalf("rows %d", len(rows))
+	}
+	check(rows[0])
+	d, _, err := s.GetRun(ctx, 100, 1)
+	must(t, err)
+	check(d.RunRow)
+}

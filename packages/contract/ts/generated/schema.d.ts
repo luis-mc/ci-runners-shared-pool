@@ -7664,6 +7664,17 @@ export interface components {
             jobs_total: number;
             jobs_done: number;
             jobs_failed: number;
+            /** @description Done jobs of the run whose result is success (CRSP521). */
+            jobs_passed?: number;
+            /** @description Done jobs of the run whose result is cancelled (CRSP521). */
+            jobs_cancelled?: number;
+            /** @description Done jobs of the run that GitHub skipped (CRSP521). */
+            jobs_skipped?: number;
+            /**
+             * Format: date-time
+             * @description When the first job of the run started; absent when GitHub gave no time (CRSP521).
+             */
+            started_at?: string;
             /**
              * @description The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
              * @enum {string}

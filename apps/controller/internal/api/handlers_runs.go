@@ -55,6 +55,7 @@ func toRunSummary(r jobsdata.RunRow, now func() int64) gen.RunSummary {
 		Branch: r.Branch, HeadSha: r.HeadSHA, PullRequest: ptr(r.PullRequest), TaskId: ptr(r.TaskID), Worktree: ptr(r.Worktree),
 		Trigger: r.Event, HtmlUrl: r.HTMLURL, State: gen.RunSummaryState(r.State), Result: jobResult(string(r.Conclusion)),
 		CreatedAt: r.CreatedAt, CompletedAt: tptr(r.CompletedAt), JobsTotal: r.JobsTotal, JobsDone: r.JobsDone, JobsFailed: r.JobsFailed,
+		StartedAt: tptr(r.StartedAt), JobsPassed: ptr(r.JobsPassed), JobsCancelled: ptr(r.JobsCancelled), JobsSkipped: ptr(r.JobsSkipped),
 	}
 	out.OverallState = gen.RunSummaryOverallState(jobsdata.OverallOf(r.State, followUpsOf(r)))
 	out.FollowUps, out.FollowUpsOpen = ptr(r.FollowUps), ptr(r.FollowUpsOpen)
