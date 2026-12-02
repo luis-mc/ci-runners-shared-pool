@@ -41,7 +41,9 @@ describe('repository page', () => {
 
   it('shows the title once, and the trail names the page kind', async () => {
     renderApp(page(), '/setup/pool/octo/app');
-    expect(await screen.findByRole('heading', { level: 1, name: 'octo/app' })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'octo/app' }),
+    ).toBeTruthy();
     const trail = screen.getByRole('navigation', { name: 'You are here' });
     expect(within(trail).queryByText('octo/app')).toBeNull();
     expect(within(trail).getByText('Repository')).toBeTruthy();
@@ -68,9 +70,9 @@ describe('repository page', () => {
     expect(within(state).queryByText('variables ok')).toBeNull();
     const r = repository({ pool_on: true, needs_status: 'needs_fix' });
     expect(variableStatus(r)).toEqual({ kind: 'info', word: 'saved' });
-    expect(variableStatus(repository({ pool_on: true, needs_status: 'ready' })).word).toBe(
-      'variables ok',
-    );
+    expect(
+      variableStatus(repository({ pool_on: true, needs_status: 'ready' })).word,
+    ).toBe('variables ok');
   });
 
   it('the first rollout step is No trial, never a second meaning of on and off', () => {
