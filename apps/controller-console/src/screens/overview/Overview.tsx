@@ -37,6 +37,7 @@ import {
   TimerAlert,
 } from './OverviewPanes';
 import { HowCrspWorks } from './HowCrspWorks';
+import { OverviewWithView } from './OverviewWithView';
 import { HelpTerm } from '../help/HelpTerm';
 
 type Machine = Schemas['Machine'];
@@ -276,15 +277,23 @@ export function Overview() {
     </Page>
   );
   if (!Template) return page;
+  const data = overviewData(o, machines.result, live.lastEventAt);
   return (
-    <Template
+    <OverviewWithView
+      Template={Template}
       title={title}
       lead={lead}
-      data={overviewData(o, machines.result, live.lastEventAt)}
+      data={data}
       slots={slots}
+      overview={o}
+      machines={(machines.result.state === 'ready'
+        ? machines.result.data.items
+        : (o?.machines ?? [])
+      ).map((m) => withLiveLoad(m, o))}
+      readAt={live.lastEventAt ?? Date.now()}
     >
       {page}
-    </Template>
+    </OverviewWithView>
   );
 }
 
