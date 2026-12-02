@@ -263,6 +263,13 @@ describe('Bulletin frame rhythm (V.md: the 20 px offset)', () => {
     expect(rule('.layout-bulletin .ds-main')).toContain('calc(var(--ds-space-1) * 5.5)');
     expect(rule('.layout-bulletin .ds-page')).toContain('calc(var(--ds-space-1) * 6.5)');
   });
+  it('keeps the prototype phone rhythm: 12 px under the banner, a 14 px banner, an 8 px title stripe', () => {
+    const phone = css.split('@media (max-width: 860px) {')[1]?.split('\n}')[0] ?? '';
+    expect(phone).toContain('gap: var(--ds-space-3)');
+    expect(css).not.toMatch(/\.bulletin-banner \{\s*font-size: var\(--ds-size-1\)/);
+    const narrow = css.split('@media (max-width: 700px) {')[1]?.split('\n}')[0] ?? '';
+    expect(narrow).toContain('border-inline-start-width: 8px');
+  });
   it('draws 36 px menu and Commands boxes at desk width while their hit area stays 44 px (UX-16)', () => {
     const desk = css.split('@media (min-width: 1101px) {')[1] ?? '';
     expect(desk).toContain('margin-block: calc(var(--ds-space-1) * -1)');

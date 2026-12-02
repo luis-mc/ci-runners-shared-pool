@@ -865,14 +865,18 @@
 @media (max-width: 860px) {
   .layout-bulletin .bulletin-top {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-3);
   }
   .layout-bulletin .bulletin-top .ds-header {
     justify-self: stretch;
   }
 }
-@media (max-width: 400px) {
-  .layout-bulletin .bulletin-banner {
-    font-size: var(--ds-size-1);
+/* the phone: the title's stripe narrows to 8 px with 12 px before the words, as the prototype's under 700 px (the
+   banner keeps the 14 px step: the prototype renders it at 14 px on a phone too) */
+@media (max-width: 700px) {
+  .layout-bulletin .ds-page-header {
+    padding-inline-start: var(--ds-space-3);
+    border-inline-start-width: 8px;
   }
 }
 
