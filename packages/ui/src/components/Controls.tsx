@@ -139,7 +139,7 @@ export function Chips<T extends string>({
   onChange,
 }: {
   label: string;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: string; count?: number }[];
   value: T | '';
   onChange: (value: T | '') => void;
 }) {
@@ -154,6 +154,12 @@ export function Chips<T extends string>({
           onClick={() => onChange(value === o.value ? '' : o.value)}
         >
           {o.label}
+          {o.count === undefined ? null : (
+            <>
+              {' '}
+              <b className="ds-chip__count">{o.count}</b>
+            </>
+          )}
         </button>
       ))}
     </div>

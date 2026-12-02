@@ -125,6 +125,8 @@ export function PoolSizeCard({ m }: { m: Machine }) {
   );
 }
 
+const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
 export function MachinesList() {
   const session = useSession();
   const navigate = useNavigate();
@@ -134,6 +136,25 @@ export function MachinesList() {
   // Mission Control (CRSP534): the list draws every machine as a unit row: its state with the second line, the action
   // in a column of its own and no pool size cards under the list.
   const unit = useMachineCardForm() === 'unit';
+  const addBar = (
+    <ActionBar
+      primary={
+        <Button
+          kind="primary"
+          disabled={!session.can('admin')}
+          reason={session.can('admin') ? undefined : session.whyNot('admin')}
+          onPress={() => void navigate('/setup/machines/add')}
+        >
+          Add a machine
+        </Button>
+      }
+    />
+  );
+  const items = result.state === 'ready' ? result.data.items : [];
+  const stateOptions = STATES.map((o) => ({
+    ...o,
+    ...(unit ? { count: items.filter((m) => m.state === o.value && (o.value !== 'active' || m.online)).length } : {}),
+  }));
 
   const columns: Column<Machine>[] = [
     {
@@ -161,7 +182,7 @@ export function MachinesList() {
           const over = m.online && cpu !== undefined && cpu > m.settings.budget_cpu_pct;
           return (
             <Stack gap="tight">
-              <Status kind={u.kind} word={u.word} />
+              <Status kind={u.kind} word={capital(u.word)} />
               {over ? <Status kind="failed" word="over its load budget" /> : null}
             </Stack>
           );
@@ -207,7 +228,7 @@ export function MachinesList() {
                 filters={
                   <Chips
                     label="State"
-                    options={STATES}
+                    options={stateOptions}
                     value={state}
                     onChange={setState}
                   />
@@ -250,18 +271,7 @@ export function MachinesList() {
           ))}
         </CardGrid>
       ) : null}
-      <ActionBar
-        primary={
-          <Button
-            kind="primary"
-            disabled={!session.can('admin')}
-            reason={session.can('admin') ? undefined : session.whyNot('admin')}
-            onPress={() => void navigate('/setup/machines/add')}
-          >
-            Add a machine
-          </Button>
-        }
-      />
+      {addBar}
     </Page>
   );
 }

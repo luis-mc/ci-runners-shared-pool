@@ -72,7 +72,7 @@ describe('Machines list', () => {
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
     ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State', 'Action']);
-    expect(within(table).getByText('busy')).toBeTruthy();
+    expect(within(table).getByText('Busy')).toBeTruthy();
     expect(within(table).getByText('over its load budget')).toBeTruthy();
     expect(
       within(table).getByRole('link', { name: 'Change the pool size' }),

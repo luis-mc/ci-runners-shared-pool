@@ -1074,6 +1074,33 @@
   font-size: var(--ds-size-1);
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
+/* the list takes eight of twelve columns at desk width, as the prototype's split does; cells are compact and the chip
+   counts read as the prototype's dim number */
+@media (min-width: 1100px) {
+  .layout-mission [data-screen='machines'] .ds-page > .ds-pane {
+    max-inline-size: calc((100% - 11 * var(--ds-space-4)) * 8 / 12 + 7 * var(--ds-space-4));
+  }
+}
+.layout-mission [data-screen='machines'] .ds-chip__count {
+  color: var(--ds-color-muted);
+}
+@media (min-width: 600px) {
+  .layout-mission [data-screen='machines'] .ds-table th,
+  .layout-mission [data-screen='machines'] .ds-table td {
+    padding-block: var(--ds-space-2);
+    padding-inline: var(--ds-space-3);
+  }
+}
+.layout-mission [data-screen='machines'] .ds-pane .ds-toolbar {
+  row-gap: var(--ds-space-2);
+}
+.layout-mission [data-screen='machines'] .ds-table thead th {
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-color-muted);
+}
+
 /* the one button under the list sits at the left, under the table, as the prototype puts it */
 .layout-mission [data-screen='machines'] .ds-action-bar > :first-child {
   margin-inline-start: 0;
