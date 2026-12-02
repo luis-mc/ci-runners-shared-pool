@@ -111,7 +111,7 @@ describe('the list of runs', () => {
             created_at: undefined,
             completed_at: undefined,
             total_seconds: undefined,
-          } as never),
+          }),
         ],
       }),
       '/pool/jobs',
