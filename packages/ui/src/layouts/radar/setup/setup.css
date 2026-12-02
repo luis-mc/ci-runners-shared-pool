@@ -255,3 +255,38 @@
     color: var(--ds-color-text-muted);
   }
 }
+
+/* Suggestions section as the prototype draws it (CRSP543): a tonal block with a hairline on top, the title after an
+   accent bar and its count in a small box, not the pane's cut-in border. Rows and the Review button stay shared. */
+.layout-radar .rdr-split__list .ds-pane {
+  gap: calc(var(--rdr-px) * 8);
+  padding: var(--ds-space-4);
+  border: 0;
+  border-block-start: 2px solid var(--ds-color-divider);
+  border-radius: 0;
+}
+.layout-radar .rdr-split__list .ds-pane__title {
+  position: static;
+  transform: none;
+  max-inline-size: none;
+  padding-inline: 0;
+  background: none;
+  align-items: baseline;
+  color: var(--ds-color-text);
+  font-size: calc(var(--rdr-px) * 16);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-radar .rdr-split__list .ds-pane__title::before {
+  content: '▍' / '';
+  margin-inline-end: calc(var(--rdr-px) * 8);
+  color: var(--ds-color-primary);
+}
+.layout-radar .rdr-split__list .ds-pane__title::after {
+  content: none;
+}
+.layout-radar .rdr-split__list .ds-pane__count {
+  padding-inline: calc(var(--rdr-px) * 6);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  color: var(--ds-color-text);
+  font-size: calc(var(--rdr-px) * 12);
+}
