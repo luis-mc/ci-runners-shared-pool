@@ -32,6 +32,30 @@ func TestPoolSettingsGetPutAndRefuse(t *testing.T) {
 	}
 }
 
+// CRSP522: Layers from job needs is offer by default, a PUT sets it, a PUT
+// without the field keeps it, and an unknown mode is refused.
+func TestPoolSettingsLayersMode(t *testing.T) {
+	e := newOpsEnv(t)
+	if rec := e.do("GET", "/api/v1/settings/pool", ""); !strings.Contains(rec.Body.String(), `"layers_from_job_needs":"offer"`) {
+		t.Fatalf("default: %s", rec.Body)
+	}
+	base := `"budget_memory_pct":85,"budget_cpu_pct":60,"size_slots_from_machine":true,"default_job_slots":2,"drain_timeout_minutes":60`
+	rec := e.do("PUT", "/api/v1/settings/pool", `{`+base+`,"layers_from_job_needs":"automatic"}`)
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"layers_from_job_needs":"automatic"`) {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	rec = e.do("PUT", "/api/v1/settings/pool", `{`+strings.Replace(base, `"default_job_slots":2`, `"default_job_slots":3`, 1)+`}`)
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"layers_from_job_needs":"automatic"`) || !strings.Contains(rec.Body.String(), `"default_job_slots":3`) {
+		t.Fatalf("without the field: %d %s", rec.Code, rec.Body)
+	}
+	if rec := e.do("PUT", "/api/v1/settings/pool", `{`+base+`,"layers_from_job_needs":"sometimes"}`); rec.Code != 400 {
+		t.Fatalf("unknown mode: %d %s", rec.Code, rec.Body)
+	}
+	if rec := e.do("GET", "/api/v1/settings/pool", ""); !strings.Contains(rec.Body.String(), `"layers_from_job_needs":"automatic"`) || !strings.Contains(rec.Body.String(), `"default_job_slots":3`) {
+		t.Fatalf("after a refused change: %s", rec.Body)
+	}
+}
+
 func TestQueueSettingsGetPutAndRefuse(t *testing.T) {
 	e := newOpsEnv(t)
 	rec := e.do("GET", "/api/v1/settings/queue", "")
