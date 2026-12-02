@@ -89,6 +89,11 @@ export function fixesLeft(n: number): string | undefined {
     : `${n} fixes are left: each has its button below.`;
 }
 
+/** Throw what a failed request left, as an Error. */
+const raise = (e: unknown): never => {
+  throw e instanceof Error ? e : new Error(errorText(e));
+};
+
 export const PAUSED_WORDS =
   'Paused: crsp lost touch with the controller while the plan ran. The plan goes on without this page. Press Continue to read it again.';
 
@@ -158,7 +163,9 @@ export function RepositoryWizard({
     ? eligible.filter((r) => picked.has(r.id))
     : repos.filter((r) => preselected.includes(r.id));
   // After a reload the plan names its repositories; the steps carry their names.
-  const named = plan ? planRepositories(plan, chosen.length > 0 ? chosen : repos) : chosen;
+  const named = plan
+    ? planRepositories(plan, chosen.length > 0 ? chosen : repos)
+    : chosen;
 
   const changes = (list: readonly { id: number }[]) =>
     list.map((r) => ({
@@ -248,7 +255,7 @@ export function RepositoryWizard({
         const sent = posted
           ? await Promise.race([posted, Promise.resolve(undefined)])
           : undefined;
-        if (sent?.error) throw sent.error;
+        if (sent?.error) raise(sent.error);
         try {
           p = await unwrap(
             client.GET('/api/v1/repository-plans/{planId}', {
@@ -267,7 +274,7 @@ export function RepositoryWizard({
         record(p);
       }
       const sent = posted ? await posted : undefined;
-      if (sent?.error) throw sent.error;
+      if (sent?.error) raise(sent.error);
       const end = sent?.plan && sent.plan.state !== 'applying' ? sent.plan : p;
       settle(end, false);
       if (end.state === 'done') {
@@ -507,7 +514,12 @@ export function RepositoryWizard({
   } else if (step === PICK) {
     const onlyPublicLeft = publicOff.length > 0 && blocked.length === 0;
     const cols: Column<Repository>[] = [
-      { id: 'name', header: 'Repository', cell: (r) => r.full_name, sort: (r) => r.full_name },
+      {
+        id: 'name',
+        header: 'Repository',
+        cell: (r) => r.full_name,
+        sort: (r) => r.full_name,
+      },
       { id: 'vis', header: 'Visibility', cell: (r) => r.visibility },
     ];
     body = (
@@ -519,9 +531,12 @@ export function RepositoryWizard({
               <Text tone="muted">Checking GitHub for your repositories...</Text>
             ) : null}
             {github.gaveUp ? (
-              <Message tone="note" action={<Button onPress={github.check}>Try again</Button>}>
-                No new repository showed up in 5 minutes. If you added one on GitHub, press
-                Try again.
+              <Message
+                tone="note"
+                action={<Button onPress={github.check}>Try again</Button>}
+              >
+                No new repository showed up in 5 minutes. If you added one on GitHub,
+                press Try again.
               </Message>
             ) : null}
             {eligible.length === 0 ? (
@@ -654,7 +669,9 @@ export function RepositoryWizard({
     body = (
       <Stack>
         {phase === 'paused' ? <Message tone="needs-you">{PAUSED_WORDS}</Message> : null}
-        {stopError ? <Message tone="problem">{`Could not stop. ${stopError}`}</Message> : null}
+        {stopError ? (
+          <Message tone="problem">{`Could not stop. ${stopError}`}</Message>
+        ) : null}
         {line && phase === 'running' ? <Text>{line}</Text> : null}
         {/* Before the first live event the wizard's own line says the counter; after it, this line does. */}
         {log.events.length > 0 ? <Text tone="muted">{counter.short}</Text> : null}
@@ -670,7 +687,10 @@ export function RepositoryWizard({
     const fixes = waiting ? Object.values(waiting.open).reduce((a, b) => a + b, 0) : 0;
     const said = isDone
       ? nothing
-        ? { tone: 'done' as const, text: 'Nothing to repair: the variables are already right.' }
+        ? {
+            tone: 'done' as const,
+            text: 'Nothing to repair: the variables are already right.',
+          }
         : dir !== 'off' && !waiting
           ? undefined
           : doneSentence(
@@ -707,7 +727,9 @@ export function RepositoryWizard({
               </Message>
             ) : null}
             {said ? <Message tone={said.tone}>{said.text}</Message> : null}
-            {isDone && !said ? <Text tone="muted">Reading what the jobs need.</Text> : null}
+            {isDone && !said ? (
+              <Text tone="muted">Reading what the jobs need.</Text>
+            ) : null}
             {named.length > 0 ? (
               <Facts
                 items={states.map(({ r, s }) => {
@@ -718,7 +740,9 @@ export function RepositoryWizard({
                       <Status
                         kind={w.kind}
                         word={
-                          s.state === 'failed' ? `failed: ${s.reason ?? 'no reason given'}` : w.word
+                          s.state === 'failed'
+                            ? `failed: ${s.reason ?? 'no reason given'}`
+                            : w.word
                         }
                       />
                     ),
@@ -769,7 +793,10 @@ export function RepositoryWizard({
             : stale
               ? { disabled: true, reason: 'The plan is out of date. Press Check again.' }
               : checking && read < n
-                ? { disabled: true, reason: `Reading the workflow files of ${unreadName ?? 'the repositories'}.` }
+                ? {
+                    disabled: true,
+                    reason: `Reading the workflow files of ${unreadName ?? 'the repositories'}.`,
+                  }
                 : {}),
         };
 
@@ -824,10 +851,13 @@ export function RepositoryWizard({
       review={step === CHECK}
       endPrimary={
         phase === 'paused' && plan
-          ? { label: 'Continue', onPress: () => {
-              setPhase('running');
-              void follow(plan, undefined);
-            } }
+          ? {
+              label: 'Continue',
+              onPress: () => {
+                setPhase('running');
+                void follow(plan, undefined);
+              },
+            }
           : undefined
       }
       onStartAgain={pick ? startAgain : leave}
@@ -836,7 +866,10 @@ export function RepositoryWizard({
         ? {}
         : {
             donePrimary: pick
-              ? { label: 'Open Repositories', onPress: () => void navigate('/setup/pool') }
+              ? {
+                  label: 'Open Repositories',
+                  onPress: () => void navigate('/setup/pool'),
+                }
               : {
                   label: returnTo ? 'Back to the repository' : 'Back to the repositories',
                   onPress: leave,

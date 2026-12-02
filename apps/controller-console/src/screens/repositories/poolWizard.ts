@@ -31,32 +31,34 @@ export const WIZARD_NAME: Record<Dir, string> = {
 };
 
 /** The guide line under the steps (content.md). */
-export const WIZARD_GUIDE: Record<Dir, { pick: string; check: string; apply: string; done: string }> =
-  {
-    on: {
-      pick: 'Choose the repositories whose jobs should run on your machines. Nothing changes yet.',
-      check:
-        'crsp reads the workflow files of each repository and says what the pool will do. Nothing is written yet.',
-      apply:
-        'crsp turns the pool on in each repository, one step at a time. Your code and workflows are not touched.',
-      done: 'What changed, and whether the jobs can run now.',
-    },
-    repair: {
-      pick: 'Choose the repositories to repair. Nothing changes yet.',
-      check:
-        'crsp reads the workflow files of each repository and says what the pool will do. Nothing is written yet.',
-      apply:
-        'crsp saves the settings again in each repository, one step at a time. Your code and workflows are not touched.',
-      done: 'What changed, and whether the jobs can run now.',
-    },
-    off: {
-      pick: 'Choose the repositories that should stop using the pool. Nothing changes yet.',
-      check: 'Read what is removed and what stays, then say yes. Nothing is changed yet.',
-      apply:
-        'crsp turns the pool off in each repository, one step at a time. Jobs that run now finish first.',
-      done: 'What changed, and where the jobs go now.',
-    },
-  };
+export const WIZARD_GUIDE: Record<
+  Dir,
+  { pick: string; check: string; apply: string; done: string }
+> = {
+  on: {
+    pick: 'Choose the repositories whose jobs should run on your machines. Nothing changes yet.',
+    check:
+      'crsp reads the workflow files of each repository and says what the pool will do. Nothing is written yet.',
+    apply:
+      'crsp turns the pool on in each repository, one step at a time. Your code and workflows are not touched.',
+    done: 'What changed, and whether the jobs can run now.',
+  },
+  repair: {
+    pick: 'Choose the repositories to repair. Nothing changes yet.',
+    check:
+      'crsp reads the workflow files of each repository and says what the pool will do. Nothing is written yet.',
+    apply:
+      'crsp saves the settings again in each repository, one step at a time. Your code and workflows are not touched.',
+    done: 'What changed, and whether the jobs can run now.',
+  },
+  off: {
+    pick: 'Choose the repositories that should stop using the pool. Nothing changes yet.',
+    check: 'Read what is removed and what stays, then say yes. Nothing is changed yet.',
+    apply:
+      'crsp turns the pool off in each repository, one step at a time. Jobs that run now finish first.',
+    done: 'What changed, and where the jobs go now.',
+  },
+};
 
 /** The verb of the primary and its busy words. */
 export const WIZARD_VERB: Record<Dir, { button: string; busy: string }> = {
@@ -127,7 +129,10 @@ export function applyWords(s: Step, repository: string): string {
 }
 
 /** The line of the Apply step: the step in hand in words, or the first one before anything runs. */
-export function applyLine(plan: Plan | undefined, repos: readonly Repo[]): string | undefined {
+export function applyLine(
+  plan: Plan | undefined,
+  repos: readonly Repo[],
+): string | undefined {
   for (const r of planRepositories(plan, repos)) {
     const st = stepsOfRepository(plan, r);
     const now =
@@ -146,7 +151,10 @@ export function planAgeMinutes(plan: Pick<Plan, 'created_at'> | undefined, now: 
 }
 
 /** A plan older than PLAN_FRESH_MINUTES is made again before anyone says yes to it. */
-export function planIsOld(plan: Pick<Plan, 'created_at'> | undefined, now: number): boolean {
+export function planIsOld(
+  plan: Pick<Plan, 'created_at'> | undefined,
+  now: number,
+): boolean {
   const at = plan ? Date.parse(plan.created_at) : NaN;
   return !Number.isNaN(at) && now - at >= PLAN_FRESH_MS;
 }

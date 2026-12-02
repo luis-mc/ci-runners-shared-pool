@@ -59,28 +59,26 @@ const fixedNeed = {
   served_by: ['home-1'],
   problem: undefined,
   fix: undefined,
-} as Need;
-const needsOf = (items: Need[]): Needs =>
-  ({
-    repository_id: 7,
-    full_name: 'octo/app',
-    status: items.every((n) => n.status === 'ready') ? 'ready' : 'needs_fix',
-    scanned_at: '2026-12-02T09:00:00Z',
-    actions_url: 'https://github.com/octo/app/actions',
-    items,
-  }) as Needs;
+} as unknown as Need;
+const needsOf = (items: Need[]): Needs => ({
+  repository_id: 7,
+  full_name: 'octo/app',
+  status: items.every((n) => n.status === 'ready') ? 'ready' : 'needs_fix',
+  scanned_at: '2026-12-02T09:00:00Z',
+  actions_url: 'https://github.com/octo/app/actions',
+  items,
+});
 
-const st = (over: Partial<Step>): Step =>
-  ({
-    id: 's1',
-    action: 'pool_on',
-    text: 'Turn the pool on for octo/app',
-    target: 'octo/app',
-    repository_id: 7,
-    needs_yes: false,
-    state: 'planned',
-    ...over,
-  }) as Step;
+const st = (over: Partial<Step>): Step => ({
+  id: 's1',
+  action: 'pool_on',
+  text: 'Turn the pool on for octo/app',
+  target: 'octo/app',
+  repository_id: 7,
+  needs_yes: false,
+  state: 'planned',
+  ...over,
+});
 
 const onSteps = (state: Step['state']): Step[] => [
   st({ id: 's1', state }),
@@ -102,15 +100,14 @@ const planOf = (
   state: Plan['state'],
   steps: Step[] = onSteps(state === 'done' ? 'done' : 'planned'),
   created = new Date().toISOString(),
-): Plan =>
-  ({
-    id: 'p1',
-    area: 'repositories',
-    state,
-    created_at: created,
-    created_by: 'octo',
-    steps,
-  }) as Plan;
+): Plan => ({
+  id: 'p1',
+  area: 'repositories',
+  state,
+  created_at: created,
+  created_by: 'octo',
+  steps,
+});
 
 const offSteps = (state: Step['state']): Step[] => [
   st({
@@ -119,19 +116,25 @@ const offSteps = (state: Step['state']): Step[] => [
     text: 'Turn the pool off for octo/app. Its runners are removed after their running jobs end.',
     state,
   }),
-  st({ id: 's2', action: 'sync_runners', text: 'Adjust the pool runners for octo/app', state }),
-  ...['CRSP_RUNS_ON_LINUX', 'CRSP_RUNS_ON_WINDOWS', 'CRSP_RUNS_ON_WINDOWS_SMALL'].map((v, i) =>
-    st({
-      id: `d${i}`,
-      action: 'delete_variable',
-      target: v,
-      needs_yes: true,
-      text:
-        i === 0
-          ? `Delete variable ${v} of octo/app. Workflows that read it will fail to start: ci.yml, nightly.yml.`
-          : `Delete variable ${v} of octo/app. No workflow reads it.`,
-      state,
-    }),
+  st({
+    id: 's2',
+    action: 'sync_runners',
+    text: 'Adjust the pool runners for octo/app',
+    state,
+  }),
+  ...['CRSP_RUNS_ON_LINUX', 'CRSP_RUNS_ON_WINDOWS', 'CRSP_RUNS_ON_WINDOWS_SMALL'].map(
+    (v, i) =>
+      st({
+        id: `d${i}`,
+        action: 'delete_variable',
+        target: v,
+        needs_yes: true,
+        text:
+          i === 0
+            ? `Delete variable ${v} of octo/app. Workflows that read it will fail to start: ci.yml, nightly.yml.`
+            : `Delete variable ${v} of octo/app. No workflow reads it.`,
+        state,
+      }),
   ),
 ];
 
@@ -189,8 +192,9 @@ describe('Turn on: Pick, Check, Apply, Done', () => {
     // Later steps cannot be pressed.
     for (const name of ['Apply', 'Done'])
       expect(
-        within(stepsBar()).getByRole<HTMLButtonElement>('button', { name: new RegExp(name) })
-          .disabled,
+        within(stepsBar()).getByRole<HTMLButtonElement>('button', {
+          name: new RegExp(name),
+        }).disabled,
       ).toBe(true);
     // The details say each step in words, never the value a variable gets.
     fireEvent.click(screen.getByText('Show the details'));
@@ -226,7 +230,9 @@ describe('Turn on: Pick, Check, Apply, Done', () => {
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     fireEvent.click(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' }));
     expect(await within(table).findByText('Ready')).toBeTruthy();
-    const go = screen.getByRole<HTMLButtonElement>('button', { name: /^Turn on 1 repository/ });
+    const go = screen.getByRole<HTMLButtonElement>('button', {
+      name: /^Turn on 1 repository/,
+    });
     await waitFor(() => expect(go.disabled).toBe(false));
     fireEvent.click(go);
     const said = await screen.findByText('The jobs of octo/app run on the pool now.');
@@ -254,7 +260,11 @@ describe('Turn on: Pick, Check, Apply, Done', () => {
   it('the command log is closed while Apply runs', async () => {
     let reads = 0;
     const api = onWorld()
-      .on('POST', '/api/v1/repository-plans/:id/apply', () => new Promise(() => undefined))
+      .on(
+        'POST',
+        '/api/v1/repository-plans/:id/apply',
+        () => new Promise(() => undefined),
+      )
       .on('GET', '/api/v1/repository-plans/:id', () => {
         reads += 1;
         return planOf('applying', [
@@ -287,7 +297,9 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
         items: [repository({ pool_on: true })],
         stale: { stale: false },
       })
-      .on('POST', '/api/v1/repository-plans', () => planOf('planned', offSteps('planned')))
+      .on('POST', '/api/v1/repository-plans', () =>
+        planOf('planned', offSteps('planned')),
+      )
       .on(
         'POST',
         '/api/v1/repository-plans/:id/apply',
@@ -298,12 +310,16 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
 
   it('Review names each variable it removes, why, and never says the settings stay', async () => {
     renderApp(offWorld(), '/setup/pool/change?to=off&repo=7');
-    const removed = (await screen.findByRole('heading', { name: 'What is removed' })).closest(
-      '.ds-pane',
-    ) as HTMLElement;
+    const removed = (
+      await screen.findByRole('heading', { name: 'What is removed' })
+    ).closest('.ds-pane') as HTMLElement;
     expect(stepNames()).toEqual(['Pick', 'Review', 'Apply', 'Done']);
     const text = removed.textContent ?? '';
-    for (const v of ['CRSP_RUNS_ON_LINUX', 'CRSP_RUNS_ON_WINDOWS', 'CRSP_RUNS_ON_WINDOWS_SMALL'])
+    for (const v of [
+      'CRSP_RUNS_ON_LINUX',
+      'CRSP_RUNS_ON_WINDOWS',
+      'CRSP_RUNS_ON_WINDOWS_SMALL',
+    ])
       expect(text).toContain(v);
     expect(text).toContain('They are removed so no job asks for a runner that is gone.');
     expect(text).toContain('CRSP_RUNS_ON_LINUX: read by ci.yml, nightly.yml.');
@@ -314,11 +330,13 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
 
   it('Done says where the jobs go, what happens to a running job and to open pull request checks', async () => {
     renderApp(offWorld(), '/setup/pool/change?to=off&repo=7');
-    fireEvent.click(await screen.findByRole('button', { name: /^Turn off 1 repository/ }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^Turn off 1 repository/ }),
+    );
     expect(await screen.findByText('The pool is off for octo/app.')).toBeTruthy();
-    const next = screen.getByRole('heading', { name: 'Where the jobs go now' }).closest(
-      '.ds-pane',
-    ) as HTMLElement;
+    const next = screen
+      .getByRole('heading', { name: 'Where the jobs go now' })
+      .closest('.ds-pane') as HTMLElement;
     expect(within(next).getByText(/run on GitHub from now on/)).toBeTruthy();
     expect(within(next).getByText(/crsp stops nothing/)).toBeTruthy();
     expect(within(next).getByText(/Open pull request checks/)).toBeTruthy();
@@ -327,7 +345,9 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
   it('a plan that went stale says so with its age, and Check again keeps the choice', async () => {
     const made: unknown[] = [];
     const old = new Date(Date.now() - 4 * 60_000).toISOString();
-    const api = offWorld(() => apiError(409, 'conflict', 'the plan is out of date; make a new one'))
+    const api = offWorld(() =>
+      apiError(409, 'conflict', 'the plan is out of date; make a new one'),
+    )
       .on('POST', '/api/v1/repository-plans', (call: { body: unknown }) => {
         made.push(call.body);
         return planOf('planned', offSteps('planned'), old);
@@ -336,16 +356,20 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
         planOf('stale', offSteps('planned'), old),
       );
     renderApp(api, '/setup/pool/change?to=off&repo=7');
-    fireEvent.click(await screen.findByRole('button', { name: /^Turn off 1 repository/ }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^Turn off 1 repository/ }),
+    );
     expect(
       await screen.findByText(
         'Nothing was changed. The plan is 4 minutes old and the repositories changed since it was made. Press Check again for a new plan; your choice stays.',
       ),
     ).toBeTruthy();
     // Still at Review, never at Done, and no repository is tagged waiting.
-    expect(within(stepsBar()).getByRole('button', { name: /Review/ }).getAttribute('aria-current')).toBe(
-      'step',
-    );
+    expect(
+      within(stepsBar())
+        .getByRole('button', { name: /Review/ })
+        .getAttribute('aria-current'),
+    ).toBe('step');
     expect(screen.queryByText('waiting')).toBeNull();
     expect(screen.queryByText(/out of date; make a new one/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
@@ -357,14 +381,20 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
 
   it(`a Review older than ${PLAN_FRESH_MINUTES} minutes is made again in place, the choice kept`, async () => {
     const made: unknown[] = [];
-    const api = offWorld().on('POST', '/api/v1/repository-plans', (call: { body: unknown }) => {
-      made.push(call.body);
-      return planOf(
-        'planned',
-        offSteps('planned'),
-        made.length === 1 ? new Date(Date.now() - 11 * 60_000).toISOString() : undefined,
-      );
-    });
+    const api = offWorld().on(
+      'POST',
+      '/api/v1/repository-plans',
+      (call: { body: unknown }) => {
+        made.push(call.body);
+        return planOf(
+          'planned',
+          offSteps('planned'),
+          made.length === 1
+            ? new Date(Date.now() - 11 * 60_000).toISOString()
+            : undefined,
+        );
+      },
+    );
     renderApp(api, '/setup/pool/change?to=off&repo=7');
     expect(
       await screen.findByText(
@@ -380,11 +410,16 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
 describe('wizard states', () => {
   it('first run: Pick lists the repositories and Next waits for a tick', async () => {
     const api = signedIn().on('GET', '/api/v1/github/repositories', {
-      items: [repository({ id: 7, pool_on: false }), repository({ id: 8, full_name: 'octo/two', name: 'two', pool_on: false })],
+      items: [
+        repository({ id: 7, pool_on: false }),
+        repository({ id: 8, full_name: 'octo/two', name: 'two', pool_on: false }),
+      ],
       stale: { stale: false },
     });
     renderApp(api, '/setup/pool/turn-on');
-    expect(await screen.findByRole('table', { name: 'Repositories to turn on' })).toBeTruthy();
+    expect(
+      await screen.findByRole('table', { name: 'Repositories to turn on' }),
+    ).toBeTruthy();
     expect(stepNames()).toEqual(['Pick', 'Check', 'Apply', 'Done']);
     const next = screen.getByRole<HTMLButtonElement>('button', { name: 'Next' });
     expect(next.disabled).toBe(true);
@@ -413,9 +448,13 @@ describe('wizard states', () => {
       onWorld().on('GET', '/api/v1/repository-plans/:id', stopped),
       '/setup/pool/change?to=on&repo=7&plan=p1',
     );
-    expect(await screen.findByText('Stopped. 0 of 1 repository done, 1 left.')).toBeTruthy();
+    expect(
+      await screen.findByText('Stopped. 0 of 1 repository done, 1 left.'),
+    ).toBeTruthy();
     cleanup();
-    const failed = planOf('failed', [st({ id: 's1', state: 'failed', error: 'github said no' })]);
+    const failed = planOf('failed', [
+      st({ id: 's1', state: 'failed', error: 'github said no' }),
+    ]);
     renderApp(
       onWorld().on('GET', '/api/v1/repository-plans/:id', failed),
       '/setup/pool/change?to=on&repo=7&plan=p1',

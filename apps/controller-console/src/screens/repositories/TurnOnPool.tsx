@@ -16,7 +16,10 @@ export function TurnOnPoolPage() {
   return (
     <Page>
       <Breadcrumbs
-        trail={[{ to: '/setup/pool', label: 'Repositories' }, { label: 'Turn on the pool' }]}
+        trail={[
+          { to: '/setup/pool', label: 'Repositories' },
+          { label: 'Turn on the pool' },
+        ]}
       />
       <PageHeader title="Turn on the pool" />
       <TurnOnPoolWizard />
