@@ -21,7 +21,7 @@ export function BulletinRepositories({
       {slots.notices}
       {slots.health}
       {slots.listNotes}
-      <div className="bulletin-grid" data-columns="3">
+      <div className="bulletin-grid">
         {slots.needsYou ? <div data-tone="yellow">{slots.needsYou}</div> : null}
         <div data-tone="green">{slots.using}</div>
         <div data-tone="grey">{slots.notUsing}</div>

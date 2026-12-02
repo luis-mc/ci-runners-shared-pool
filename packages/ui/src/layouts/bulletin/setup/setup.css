@@ -100,12 +100,9 @@
   gap: var(--ds-space-3);
 }
 
-/* the three groups side by side where the page is wide enough (the prototype's row) */
-@media (min-width: 1100px) {
-  .layout-bulletin .bulletin-grid[data-columns='3'] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--ds-space-4);
-  }
+/* the prototype's grid: two columns where 440 px fits twice, gaps 30 / 28 px */
+.layout-bulletin .bulletin-grid {
+  gap: 30px 28px;
 }
 .layout-bulletin .bulletin-page {
   gap: var(--ds-space-4);
@@ -220,4 +217,41 @@
 }
 .layout-bulletin .bulletin-page .ds-stat__value {
   font-size: var(--ds-size-6);
+}
+
+/* the note under the tiles: one thin line with a cyan bar, as the prototype sets it (the word "Note" stays for readers) */
+.layout-bulletin .bulletin-page > .ds-message[data-tone='note'] {
+  padding: var(--ds-space-2) 14px;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  background: var(--ds-color-surface);
+  color: inherit;
+  border-radius: 0;
+  border-inline-start-width: 10px;
+}
+.layout-bulletin .bulletin-page > .ds-message[data-tone='note'] .ds-message__label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.layout-bulletin .bulletin-page > .ds-message[data-tone='note'] .ds-message__body {
+  flex: 0 1 auto;
+  align-self: center;
+}
+
+/* desk widths with a fine pointer: the density of the prototype wins over the 44 px hit area (UX-16 keeps it
+ * on coarse pointers and narrow widths) */
+@media (pointer: fine) and (min-width: 900px) {
+  .layout-bulletin .bulletin-grid .ds-checkbox {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+  .layout-bulletin .bulletin-grid .ds-checkbox::before {
+    inset-block-start: 4px;
+    inset-inline-start: 4px;
+  }
+  .layout-bulletin .bulletin-grid .ds-choice__row:not([data-card]) > .ds-checkbox {
+    margin-inline-start: 0;
+  }
 }
