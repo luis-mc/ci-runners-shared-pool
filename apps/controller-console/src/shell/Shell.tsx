@@ -95,7 +95,11 @@ function segmentWords(segment: string): string {
 }
 
 /** Where a page is (`FramePlace`): its area, then each further part of the address, the last one the page itself. */
-export function placeOf(pathname: string): FramePlace {
+/** `nameOf` turns an id in the address into the name a person knows (a machine id into its name); the address keeps the id. */
+export function placeOf(
+  pathname: string,
+  nameOf: (segment: string, parent: string) => string | undefined = () => undefined,
+): FramePlace {
   const area = AREAS.find((a) => (a.end ? pathname === a.to : pathname.startsWith(a.to)));
   if (!area) return { trail: [], path: pathname };
   const rest = pathname
@@ -106,8 +110,10 @@ export function placeOf(pathname: string): FramePlace {
   let at = area.to === '/' ? '' : area.to;
   // The first part under the area is a tab of it (Machines, Jobs); a deeper part is a name or an id and stays as it is.
   rest.forEach((s, i) => {
+    const parent = at;
     at += `/${s}`;
-    trail.push({ label: i === 0 ? segmentWords(s) : decodeURIComponent(s), to: at });
+    const id = decodeURIComponent(s);
+    trail.push({ label: i === 0 ? segmentWords(s) : (nameOf(id, parent) ?? id), to: at });
   });
   const last = trail[trail.length - 1];
   if (last) trail[trail.length - 1] = { label: last.label };
@@ -290,6 +296,11 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const client = useClient();
   // The machines list is the one the header reads (UX-19); a runner service that did not start shows on it.
   const machineList = useMachines();
+  // The place bar names a machine as a person knows it, not by its id (the address keeps the id).
+  const machineName = (segment: string, parent: string) =>
+    parent.endsWith('/machines') && machineList.result.state !== 'loading'
+      ? machineList.result.data?.items.find((m) => m.id === segment)?.name
+      : undefined;
   // The first-run steps change when a machine joins or a repository's pool turns on.
   const machinesVersion = useVersion('machines');
   const repositoriesVersion = useVersion('repositories');
@@ -474,7 +485,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           banner={<BannerSlot>{banners.length ? banners : undefined}</BannerSlot>}
           strip={<ActivityStrip jobs={jobs} />}
           hints={<KeyHints items={KEY_HINTS} />}
-          place={placeOf(location.pathname)}
+          place={placeOf(location.pathname, machineName)}
         >
           {children ?? <Outlet />}
         </Frame>
