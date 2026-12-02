@@ -66,6 +66,8 @@ export const WORDS = {
     empty: 'Nothing here',
     columns: { job: 'Job', step: 'Step', update: 'Latest update' },
     joined: 'joined the queue',
+    finishedAfter: (result: string | undefined, time: string) =>
+      `${result === 'success' ? 'succeeded' : result === 'cancelled' ? 'cancelled' : 'failed'} after ${time}`,
     runningFor: (time: string, machine: string | undefined) =>
       machine ? `running ${time} on ${machine}` : `running ${time}`,
   },
