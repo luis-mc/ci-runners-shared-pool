@@ -17,6 +17,18 @@ Branch `CRSP521-integration`, base `origin/main`, draft pull request. Read `AGEN
 5. Both layouts the owner uses must keep working (Terminal and the layout switch): change the shared Jobs parts only; no layout-local CSS. 393 px: the columns collapse to a two-line row (name, then result and time).
 6. Docs: the Pool feature spec, change note via `docs_fold.py note`, `docs_check.py` green. DOM layout check at 360, 393 and 1300 px.
 
+## Added 02 Dec 14:00 (owner decision): the list is Run-first, jobs inside the run
+
+The owner finds the relation between a Run and its Jobs unclear: the list is jobs, the filter area has a Jobs/Runs switch, rows show only a run number, and a re-run shows the same job twice. Do this in the same pull request, replacing the flat job list on Pool > Jobs:
+
+1. One row per run (a workflow execution on a commit): workflow and branch or pull request, trigger, Result (passed, failed, cancelled, running, waiting), Started, Took, a jobs summary ("3 jobs: 1 passed, 1 failed, 1 skipped") and the attempt number. A re-run is one row ("attempt 2"), earlier attempts listed in the run's details.
+2. Opening a run (the row button, named "Details") shows the run's card with a table of its jobs: runner and machine, Waited, Ran, Result, and Open job on GitHub. Waiting jobs show the reason they wait on their own line.
+3. Remove the Jobs/Runs switch from the filter area. The state chips (All, Queue, Running, Done) become a Result filter. Range, repository, machine, branch, runner type and group-by stay. Check that "Group by" still reads sensibly on runs.
+4. One line under the page title: "A run is one workflow on a commit. A job is one piece of it that a runner takes." Words in `content.md` first.
+5. Live and Queue Analysis stay job-level (what waits or runs now); do not change them, only keep their links to a run working.
+6. A run that GitHub no longer lists, or whose jobs the controller never saw, shows "jobs not known" with the reason, never zero jobs and never "not yet".
+7. Tests and the e2e spec cover: one run with two attempts shows one row; a failed run; a run with mixed job results; the Result filter; the card's job table; 393 px collapses to a two-line row. Use the shared list, filter and details parts only.
+
 ## Acceptance
 
 Tests: a finished passed job, a failed job, a cancelled job, a job without times (backfilled), a running job, a waiting job, each in list and card; sorting stays "waiting first, then running, then latest finished". e2e spec in the pull request body: open Pool > Jobs with seeded finished jobs, see Result and Started and Took, open Details, see real Waited and Ran. Report in the pull request body: finding, changed files, tests with results, shared parts by name, checklist with rule IDs, not done. Final answer: READY or NOT READY, pull request number, head sha.
