@@ -1249,3 +1249,14 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/TextSizeChoice.tsx`; `LookSettings.tsx` places it. The labels are drawn at the size of the current type scale times 0.7 to 1.3 (`calc(var(--ds-size-2) * n)`, UX-111).
 - **Rules:** UX-109, UX-111, UX-107, UX-17, UX-57, UX-58, CORE-3, CORE-4, CORE-5.
 - **Guard:** none yet; when built, a unit test (seven steps, 100 % in the middle, arrows and Enter, `aria-checked`), and the DOM layout checks at 360, 393 and 1300 px on Settings, Look (one row at 1300 px; three lines, 3 + 1 + 3, centred, at 360 and 393 px; equal button sizes).
+
+## 106. State strip
+
+- **Status:** built (CRSP509).
+- **Used for:** how a list splits by state, above the list, in a layout that asks for it (`StateStripContext`, `packages/ui/src/layouts/stateStrip.ts`). Mission Control asks for it, and Pool > Jobs passes the strip of its job rows to its list (`SearchTable` `summary`), as the approved prototype shows. Without the ask nothing is drawn.
+- **Looks:** one row of blocks, each as wide as its share of the list and in the colour of its state, a thin gap between them; under it the legend: each state with its glyph, its word (the words of the list's own status, UX-58) and its count in bold, in the order each state first appears. Colour never stands alone: the legend says every block.
+- **Screen reader:** the row of blocks is a picture (`role="img"`) named by the whole count ("48 jobs"); the legend is a list.
+- **Tokens:** `--ds-color-done`, `--ds-color-needs-you`, `--ds-color-problem`, `--ds-color-note`, `--ds-color-text-muted`, `--ds-space-1`, `--ds-space-2`. No new token.
+- **Source:** `packages/ui/src/components/StateStrip.tsx` (`StateStrip`, `stateTally`), `packages/ui/src/components.css` (`ds-state-strip`). A page passes data only.
+- **Rules:** UX-58, CORE-1, CORE-3.
+- **Guard:** `packages/ui/src/components/StateStrip.test.tsx`.

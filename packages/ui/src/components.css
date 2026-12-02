@@ -966,6 +966,47 @@ body {
 .ds-level__bar[data-over] .ds-level__fill {
   background: var(--ds-color-needs-you);
 }
+/* Component 106, the state strip (CRSP509): blocks as wide as their share, in the colour of their state, and the legend. */
+.ds-state-strip {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+.ds-state-strip__bar {
+  display: flex;
+  gap: calc(var(--ds-space-1) / 2);
+  block-size: calc(var(--ds-space-1) * 4.4);
+}
+.ds-state-strip__part {
+  flex: 1 1 0;
+  min-inline-size: var(--ds-space-1);
+  background: var(--ds-color-text-muted);
+}
+.ds-state-strip__part[data-status='ok'] {
+  background: var(--ds-color-done);
+}
+.ds-state-strip__part[data-status='waiting'] {
+  background: var(--ds-color-needs-you);
+}
+.ds-state-strip__part[data-status='failed'] {
+  background: var(--ds-color-problem);
+}
+.ds-state-strip__part[data-status='running'] {
+  background: var(--ds-color-note);
+}
+.ds-state-strip__part[data-status='off'] {
+  background: var(--ds-color-text-muted);
+}
+.ds-state-strip__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) calc(var(--ds-space-1) * 5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-state-strip__count {
+  font-weight: 700;
+}
 /* The budget tick (CRSP509): a thin line across the bar where the budget lies. */
 .ds-level__bar:has(.ds-level__tick) {
   position: relative;
