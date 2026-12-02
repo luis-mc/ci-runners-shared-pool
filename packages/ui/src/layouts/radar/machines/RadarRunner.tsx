@@ -1,8 +1,9 @@
 // The Radar arrangement of a runner page (CRSP508, D162: ported from the approved prototype, not redesigned): the way
 // back, then the board of the jobs this machine holds, a lane for each runner (wave 4, as the prototype's machine board),
-// beside the console's own health, stats and timeline sections.
+// under the console's own health, stats and timeline sections, folded (AC wave 5: board first, full width).
 import { useMemo } from 'react';
-import { Page } from '../../../components/layout';
+import { Page, PageHeader } from '../../../components/layout';
+import { Disclosure } from '../../../components/Rows';
 import type { RunnerTemplateProps } from '../../registry';
 import { Board } from '../Board';
 import { buildOrbit, type OrbitModel } from '../orbitData';
@@ -35,8 +36,19 @@ export function runnerLanes(model: OrbitModel, unassigned: string): OrbitModel {
   return { ...model, jobs, repos };
 }
 
+/** The jobs of one runner: the lane of the runner that holds the most jobs (ties by name), as the prototype's first
+ * board draws its runner. */
+export function busiestRunner(lanes: OrbitModel): OrbitModel | undefined {
+  const named = lanes.repos.filter((r) => r.id !== 'runner:');
+  const count = (id: string) => lanes.jobs.filter((j) => j.repoId === id).length;
+  const best = [...named].sort((a, b) => count(b.id) - count(a.id))[0];
+  if (!best) return undefined;
+  const jobs = lanes.jobs.filter((j) => j.repoId === best.id);
+  return { ...lanes, jobs, repos: [best] };
+}
+
 export function RadarRunner({ data, slots }: RunnerTemplateProps) {
-  const model = useMemo(
+  const lanes = useMemo(
     () =>
       data?.pool
         ? runnerLanes(
@@ -46,17 +58,22 @@ export function RadarRunner({ data, slots }: RunnerTemplateProps) {
         : undefined,
     [data],
   );
+  const one = useMemo(() => (lanes ? busiestRunner(lanes) : undefined), [lanes]);
   return (
     <Page>
       {slots.crumbs}
-      <div className="rdr-split rdr-split--runner">
-        <div className="rdr-split__main">{slots.content}</div>
-        {model ? (
-          <div className="rdr-ws rdr-runner-board">
-            <Board model={model} />
-          </div>
-        ) : null}
-      </div>
+      <PageHeader title={MACHINES_WORDS.runner.title} lead={MACHINES_WORDS.runner.lead} />
+      {one ? (
+        <div className="rdr-ws rdr-runner-board">
+          <Board model={one} />
+        </div>
+      ) : null}
+      {lanes ? (
+        <div className="rdr-ws rdr-runner-board">
+          <Board model={lanes} />
+        </div>
+      ) : null}
+      <Disclosure summary={MACHINES_WORDS.runner.health}>{slots.content}</Disclosure>
     </Page>
   );
 }

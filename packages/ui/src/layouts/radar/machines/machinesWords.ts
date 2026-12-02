@@ -8,4 +8,9 @@ export const WORDS = {
   sections: 'Sections',
   /** The last lane of a machine's board: its jobs that have no runner yet. */
   notOnRunner: 'Not on a runner yet',
+  runner: {
+    title: 'Runner',
+    lead: 'The jobs of one runner, each in its step. Nothing to configure here.',
+    health: 'Health, job stats and timeline of this machine',
+  },
 } as const;

@@ -1,12 +1,12 @@
-// The Radar runner page (CRSP508): the way back and the console's own sections on the left, the board of the jobs this
-// machine holds on the right.
+// The Radar runner page (CRSP508): the way back, the boards of the jobs (one runner, then every runner of the machine) full
+// width, the console's own sections folded under them.
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { RADAR_LAYOUT } from '../index';
 import { buildOrbit } from '../orbitData';
 import { fixtureData } from '../overviewFixture';
-import { RadarRunner, machineJobs, runnerLanes } from './RadarRunner';
+import { RadarRunner, busiestRunner, machineJobs, runnerLanes } from './RadarRunner';
 
 afterEach(cleanup);
 
@@ -56,20 +56,30 @@ describe('RadarRunner', () => {
     );
     expect(bare.repos.map((r) => r.name)).toEqual(['Not on a runner yet']);
   });
-  it('puts the sections on the left and the board on the right', () => {
+  it('puts the boards first and full width, the console sections in a fold (AC wave 5)', () => {
     const { container } = show('build-1');
     expect(container.querySelector('[data-s="crumbs"]')).not.toBeNull();
+    expect(container.querySelector('.rdr-split')).toBeNull();
+    const boards = container.querySelectorAll('.rdr-runner-board .rdr-board');
+    expect(boards.length).toBeGreaterThanOrEqual(1);
+    const fold = container.querySelector('details.ds-disclosure');
+    expect(fold?.querySelector('h1')).not.toBeNull();
     expect(
-      container.querySelector('.rdr-split--runner .rdr-split__main h1'),
-    ).not.toBeNull();
-    expect(
-      container.querySelector('.rdr-split--runner .rdr-runner-board .rdr-board'),
-    ).not.toBeNull();
+      boards[0]!.compareDocumentPosition(fold!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.queryByText('console page')).toBeNull();
+  });
+  it('takes the runner with the most jobs for the first board, ties by name', () => {
+    const own = machineJobs(buildOrbit(fixtureData()), 'build-1');
+    const jobs = own.jobs.slice(0, 3).map((j, i) => ({ ...j, runnerName: i < 2 ? 'r-b' : 'r-a' }));
+    const one = busiestRunner(runnerLanes({ ...own, jobs }, 'none'));
+    expect(one?.repos.map((r) => r.name)).toEqual(['r-b']);
+    expect(one?.jobs).toHaveLength(2);
+    expect(busiestRunner(runnerLanes({ ...own, jobs: [] }, 'none'))).toBeUndefined();
   });
   it('draws no board before the pool has arrived', () => {
     const { container } = show('build-1', false);
     expect(container.querySelector('.rdr-board')).toBeNull();
-    expect(container.querySelector('h1')).not.toBeNull();
+    expect(container.querySelector('details h1')).not.toBeNull();
   });
 });
