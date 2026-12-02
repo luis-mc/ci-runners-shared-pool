@@ -324,7 +324,7 @@ func TestBrowsersScriptRuns(t *testing.T) {
 		t.Fatal(err)
 	}
 	run := func() string {
-		cmd := exec.Command("sh", "-c", BrowsersScript)
+		cmd := exec.CommandContext(context.Background(), "sh", "-c", BrowsersScript)
 		cmd.Env = []string{"PATH=" + bin + ":/usr/bin:/bin", "PLAYWRIGHT_BROWSERS_PATH=" + filepath.Join(root, "browsers")}
 		o, err := cmd.CombinedOutput()
 		if err != nil {
