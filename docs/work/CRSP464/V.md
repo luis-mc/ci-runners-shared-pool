@@ -44,6 +44,8 @@ All three Suggestions pages differ from their prototypes. Port the prototype's l
 
 ## Approved deliberate differences (owner)
 
+- 02 Dec 15:00: **Look and settings (route `ux`) keeps the app's version on all three layouts**: its layout and its theme images look better than the prototype's. Do not port the prototype's page body. The layout's frame, menu and key hints still apply around it. Drop the `ux` route from the pixel-difference test (name it as exempt, owner decision) and from "routes that still differ"; keep shooting its pair so the owner can see it. This is the same rule as D162 (never change a screen the owner likes).
+
 - 02 Dec 13:50: a tile whose state is an error or needs a fix keeps the app's red border (the app's tone rule), where the prototype draws a fixed colour. Approved on Bulletin Repositories ("2 need you" tile). Keep the app's error tone on every layout; list it as approved, not as "needs owner". Every other tile keeps the prototype's colour, glyph and link line.
 
 ## Gate
