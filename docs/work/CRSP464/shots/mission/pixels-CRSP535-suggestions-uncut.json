@@ -1,0 +1,20 @@
+[
+  {
+    "route": "suggestions",
+    "width": 1300,
+    "diff": 0.109,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "suggestions",
+    "width": 393,
+    "diff": 0.122,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  }
+]
