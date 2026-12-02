@@ -144,3 +144,24 @@
     transition: none;
   }
 }
+
+/* density on a desk (UX-16 as amended in next-version, CRSP530): a fine pointer at 700 px and wider takes the
+   prototype's rhythm in the Pool and Jobs sections; a coarse pointer and a phone keep the 44 px target */
+@media (pointer: fine) and (min-width: 700px) {
+  .layout-radar .rdr-sections {
+    --ds-target-min: 28px;
+    --ds-control-height: 28px;
+    gap: var(--ds-space-3);
+  }
+  .layout-radar .rdr-sections .ds-table th,
+  .layout-radar .rdr-sections .ds-table td {
+    padding-block: var(--ds-space-2);
+  }
+  .layout-radar .rdr-sections .ds-table td.ds-table__action .ds-button {
+    min-block-size: 0;
+    padding: 0;
+    color: var(--ds-color-accent);
+    background: none;
+    border: 0;
+  }
+}
