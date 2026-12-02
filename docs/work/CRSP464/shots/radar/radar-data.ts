@@ -312,7 +312,8 @@ const repositories = P.repositories.map((r: any, i: number) => {
     pool_on: r.poolOn,
     user_is_github_admin: true,
     user_admin_known: true,
-    variables: [],
+    // The two repositories that need the owner: a missing and a wrong runs-on variable (AC wave 5, Needs you).
+    variables: r.fullName === 'octo/infra' ? [{ name: 'CRSP_RUNS_ON_LINUX', status: 'missing' }] : r.fullName === 'octo/data' ? [{ name: 'CRSP_RUNS_ON_LINUX', status: 'wrong', value: 'old' }] : [],
     ...(r.leftInstallation ? { problem: { code: 'left_installation', text: 'The repository left the GitHub App installation.', actions: [] } } : {}),
     policy: {
       priority: { high: 20, normal: 10, low: 0 }[r.priority as string],

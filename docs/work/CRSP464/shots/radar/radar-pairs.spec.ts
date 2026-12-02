@@ -96,6 +96,8 @@ for (const r of cfg.routes)
       await page.evaluate(() => new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d))));
       await page.waitForTimeout(400);
       const name = `${r.name}-${width}-app`;
+      if (process.env.DUMP_SEL)
+        writeFileSync(join(OUT, `${name}.dump.txt`), await page.evaluate((sel) => { const e = document.querySelector(sel); const out: string[] = []; for (let n: Element | null = e; n; n = n.parentElement) { const cs = getComputedStyle(n); out.push(`${n.tagName.toLowerCase()}.${n.className} pos=${cs.position} disp=${cs.display}`); } return out.join('\n'); }, process.env.DUMP_SEL));
       await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
       await page.evaluate((e) => { (window as unknown as { __RADAR_EXEMPT__: unknown }).__RADAR_EXEMPT__ = e; }, exemptOf(r.name));
       writeFileSync(join(OUT, `${name}.json`), JSON.stringify(await page.evaluate(skeleton)));
