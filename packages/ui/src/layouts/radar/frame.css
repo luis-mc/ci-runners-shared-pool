@@ -16,10 +16,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-space-2) var(--ds-space-5);
-  padding-block: var(--ds-space-2);
+  padding-block: calc(var(--rdr-px) * 8);
 }
 .layout-radar .radar-brand {
-  font-size: var(--ds-size-3);
+  font-size: calc(var(--rdr-px) * 15);
   font-weight: var(--ds-weight-bold);
   letter-spacing: 0.02em;
 }
@@ -31,7 +31,7 @@
   flex-wrap: wrap;
   gap: var(--ds-space-1) var(--ds-space-4);
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: calc(var(--rdr-px) * 13);
 }
 .layout-radar .radar-live {
   color: var(--ds-color-done);
@@ -61,8 +61,8 @@
   gap: 0 var(--ds-space-1);
 }
 .layout-radar .radar-menu .ds-topmenu__link {
-  padding-inline: var(--ds-space-3);
-  font-size: var(--ds-size-2);
+  padding-inline: calc(var(--rdr-px) * 12);
+  font-size: calc(var(--rdr-px) * 14);
   font-weight: var(--ds-weight-bold);
 }
 .layout-radar .radar-menu .ds-topmenu__link[aria-current='page'] {
@@ -91,14 +91,14 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--ds-space-2) var(--ds-space-5);
-  padding-block: var(--ds-space-2);
+  padding-block: calc(var(--rdr-px) * 6);
 }
 .layout-radar .radar-sign {
   color: var(--ds-color-primary);
   font-weight: var(--ds-weight-bold);
 }
 .layout-radar .radar-prompt__place {
-  font-size: var(--ds-size-2);
+  font-size: calc(var(--rdr-px) * 13);
   overflow-wrap: anywhere;
 }
 .layout-radar .radar-dim {
@@ -131,7 +131,7 @@
   outline: none;
   color: var(--ds-color-text);
   font: inherit;
-  font-size: var(--ds-size-2);
+  font-size: calc(var(--rdr-px) * 14);
 }
 .layout-radar .radar-cmd__field::placeholder {
   color: var(--ds-color-text-muted);
@@ -181,7 +181,7 @@
 /* the trail the pages draw (Breadcrumbs): dim, with a chevron between the steps */
 .layout-radar .ds-breadcrumbs__list {
   gap: var(--ds-space-1) var(--ds-space-2);
-  font-size: var(--ds-size-2);
+  font-size: calc(var(--rdr-px) * 13);
 }
 .layout-radar .ds-breadcrumbs__list li + li::before {
   content: '›';
@@ -199,14 +199,14 @@
   justify-content: space-between;
   gap: var(--ds-space-2) var(--ds-space-5);
   margin-block-start: var(--ds-space-2);
-  padding-block: var(--ds-space-3);
+  padding-block: calc(var(--rdr-px) * 12);
   padding-inline: max(
     var(--ds-page-gutter),
     calc((100% - var(--ds-frame-wide)) / 2 + var(--ds-page-gutter))
   );
   background: var(--ds-color-surface);
   border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
-  font-size: var(--ds-size-2);
+  font-size: calc(var(--rdr-px) * 13);
 }
 .layout-radar .radar-foot .ds-keyhints {
   position: static;

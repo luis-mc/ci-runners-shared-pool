@@ -7,6 +7,10 @@
  * the type scale too. Shape belongs to the layout: corners 2 px, 1 px lines, no shadow.
  */
 :root.layout-radar {
+  /* the wave 1 names the map's rules read (they were never defined) */
+  --rdr-tile: var(--ds-color-surface);
+  --rdr-mono: var(--rdr-font);
+  --rdr-dim: var(--ds-color-text-muted);
   --rdr-scope: color-mix(in srgb, var(--ds-color-page) 82%, var(--ds-color-surface));
   --rdr-ring: color-mix(in srgb, var(--ds-color-border) 55%, transparent);
   --rdr-ring-hot: var(--ds-color-border);
@@ -696,14 +700,26 @@
 .layout-radar .rdr-chip[data-tone='info'] {
   background: var(--rdr-tint-info);
 }
-.layout-radar .rdr-chip [aria-hidden] {
-  color: var(--ds-color-needs-you);
+.layout-radar .rdr-chip[data-tone='time'] {
+  background: var(--rdr-tint-info);
 }
-.layout-radar .rdr-chip[data-tone='problem'] [aria-hidden] {
-  color: var(--ds-color-problem);
+/* the prototype's chips are links: the words and the glyph take the link colour */
+.layout-radar a.rdr-chip {
+  color: var(--ds-color-primary);
 }
-.layout-radar .rdr-chip[data-tone='info'] [aria-hidden] {
-  color: var(--ds-color-accent);
+.layout-radar .rdr-sb__count {
+  color: var(--ds-color-done);
+  font-weight: var(--ds-weight-bold);
+}
+/* an empty lane is one thin line: its heading only */
+.layout-radar .rdr-sb__lane[data-empty='true'] {
+  gap: 0;
+  padding-block: calc(var(--ds-space-1) * 0.6);
+}
+.layout-radar .rdr-sb__lane[data-empty='true'] .rdr-sb__lanetitle {
+  font-size: var(--ds-size-3);
+  font-weight: var(--ds-weight-regular);
+  color: var(--ds-color-text-muted);
 }
 .layout-radar .rdr-chip--more {
   border-style: dashed;

@@ -72,18 +72,45 @@ describe('RadarOverview', () => {
     ]);
     expect(container.querySelectorAll('.rdr-sb__lane')).toHaveLength(4);
     expect(screen.getByText('Where the jobs are')).toBeTruthy();
-    expect(screen.getByText('crsp: 3 running, 6 waiting')).toBeTruthy();
+    expect(screen.getByText('crsp: 3 running, 6 waiting, 0 finished')).toBeTruthy();
+  });
+  it('counts the finished jobs of each repository and keeps the order crsp gives', () => {
+    const data = fixtureData();
+    const done = data.running[0]!;
+    const { container } = show({
+      ...data,
+      repositories: ['octo/zeta', done.repository],
+      finished: [
+        { ...done, id: 901, state: 'done', result: 'success' },
+        { ...done, id: 902, state: 'done', result: 'failure' },
+      ],
+    });
+    const lanes = [...container.querySelectorAll('.rdr-sb__lane')];
+    expect(lanes[0]!.getAttribute('data-empty')).toBe('true');
+    expect(lanes[0]!.querySelector('h3')!.textContent).toBe('octo/zeta');
+    expect(lanes[1]!.querySelector('h3')!.textContent).toContain(done.repository);
+    expect(lanes[1]!.textContent).toContain('✓ 2');
+    expect(screen.getByText('crsp: 3 running, 6 waiting, 2 finished')).toBeTruthy();
   });
   it('places the slots in the order of the prototype', () => {
     const { container } = show();
     const order = [
       ...container.querySelectorAll(
-        '[data-s], .rdr-readout, .rdr-ws, .rdr-board, .rdr-trio',
+        '[data-s], .rdr-readout, .rdr-ws, .rdr-board, .rdr-trio, .rdr-machines',
       ),
     ]
       .filter((el) => !el.closest('.rdr-trio') || el.classList.contains('rdr-trio'))
       .filter((el) => !el.closest('.rdr-readout') || el.classList.contains('rdr-readout'))
-      .map((el) => el.getAttribute('data-s') ?? el.className.split(' ')[0]);
+      .filter(
+        (el) => !el.closest('.rdr-machines') || el.classList.contains('rdr-machines'),
+      )
+      .map(
+        (el) =>
+          el.getAttribute('data-s') ??
+          (el.classList.contains('rdr-machines')
+            ? 'rdr-machines'
+            : el.className.split(' ')[0]),
+      );
     expect(order).toEqual([
       'notices',
       'rdr-readout',
@@ -91,7 +118,7 @@ describe('RadarOverview', () => {
       'rdr-ws',
       'rdr-board',
       'rdr-trio',
-      'machines',
+      'rdr-machines',
       'timeline',
     ]);
     const trio = [...container.querySelectorAll('.rdr-trio [data-s]')].map((e) =>

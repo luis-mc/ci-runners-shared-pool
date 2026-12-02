@@ -52,8 +52,8 @@ export const WORDS = {
   board: {
     title: 'Where the jobs are',
     view: { label: 'View', board: 'Board', tree: 'Tree', table: 'Table' },
-    status: (running: number, waiting: number) =>
-      `crsp: ${running} running, ${waiting} waiting`,
+    status: (running: number, waiting: number, finished: number) =>
+      `crsp: ${running} running, ${waiting} waiting, ${finished} finished`,
     jobs: (n: number) => `${n} ${n === 1 ? 'job' : 'jobs'}`,
     more: (n: number) => `+${n}`,
     empty: 'Nothing here',
@@ -61,6 +61,50 @@ export const WORDS = {
     joined: 'joined the queue',
     runningFor: (time: string, machine: string | undefined) =>
       machine ? `running ${time} on ${machine}` : `running ${time}`,
+  },
+  timeline: {
+    title: 'Jobs over time',
+    hint: 'Each row is a slot of a machine. Scroll left for the past, right for the forecast.',
+    label: 'Jobs of the pool',
+    nowAt: (time: string) => `now ${time}`,
+    slot: (n: number) => `slot ${n}`,
+    waiting: 'waiting',
+    legendTitle: 'States',
+    states: {
+      running: 'running',
+      waiting_runner: 'waiting for a runner',
+      waiting_room: 'waiting for room',
+      reserved: 'reserved',
+      forecast: 'forecast',
+      no_runner_fits: 'no runner fits',
+      timer_ran_out: 'timer ran out',
+      done: 'done',
+      failed: 'failed',
+    },
+    keys: 'Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast.',
+    showAsTable: 'Show as table',
+    columns: {
+      slot: 'Slot',
+      job: 'Job',
+      state: 'State',
+      start: 'Start',
+      end: 'End or forecast',
+    },
+    about: (lo: string, hi: string) => `about ${lo} to ${hi}`,
+    now: 'now',
+    notKnown: 'not known',
+  },
+  cards: {
+    title: 'Machines',
+    cli: 'crsp machine list',
+    cpu: 'CPU',
+    memory: 'Memory',
+    notKnown: 'not known',
+    of: (used: string, total: string) => `${used} of ${total}`,
+    size: (cpus: number, gib: number) => `${cpus} CPU / ${gib} GiB`,
+    offline: 'offline',
+    notTaking: 'not taking jobs',
+    open: 'Open in Pool > Machines',
   },
 } as const;
 

@@ -23,7 +23,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLiveState, useLiveStore } from '../../live/LiveProvider';
 import { useLoad } from '../../api/hooks';
-import { useMachines } from '../../api/machines';
+import { useMachines, useRefreshTick } from '../../api/machines';
 import { Load } from '../common';
 import { BestNextChange } from '../insights/OverviewLine';
 import { SavingsTiles } from '../savings/Tiles';
@@ -190,6 +190,7 @@ export function Overview() {
   const machines = useMachines();
   // CRSP508: a layout may arrange the Overview its own way, over the same data and the same parts.
   const Template = useLayout().screens?.overview;
+  const extras = useOverviewExtras(Template !== undefined);
   const title = 'Overview';
   const lead = 'The pool at a glance. Open a card for the detail.';
   const loadState =
@@ -280,7 +281,7 @@ export function Overview() {
     <Template
       title={title}
       lead={lead}
-      data={overviewData(o, machines.result, live.lastEventAt)}
+      data={withExtras(overviewData(o, machines.result, live.lastEventAt), extras)}
       slots={slots}
     >
       {page}
@@ -302,5 +303,78 @@ export function overviewData(
     queued: o.queued ?? [],
     queuedCount: o.queued_count,
     asOf: lastEventAt ?? Date.now(),
+  };
+}
+
+/** A layout's Overview also reads these (CRSP508 wave 3); each is undefined until it has loaded. */
+export interface OverviewExtras {
+  finished: Schemas['Job'][] | undefined;
+  repositories: string[] | undefined;
+  timeline: Schemas['Timeline'] | undefined;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The jobs that finished in the last 24 hours, the pool's repositories and the jobs over time, loaded only when a
+ * layout arranges the Overview (`on`); the console's own Overview does not ask for them.
+ */
+export function useOverviewExtras(on: boolean): OverviewExtras {
+  const client = useClient();
+  const tick = useRefreshTick();
+  const finished = useLoad(
+    (signal) =>
+      on
+        ? unwrap(
+            client.GET('/api/v1/jobs', {
+              params: {
+                query: {
+                  state: 'done',
+                  from: new Date(Date.now() - DAY_MS).toISOString(),
+                  limit: 100,
+                },
+              },
+              signal,
+            }),
+          ).then((p) => p.items)
+        : Promise.resolve(undefined),
+    [client, on, tick],
+  );
+  const repositories = useLoad(
+    (signal) =>
+      on
+        ? unwrap(client.GET('/api/v1/github/repositories', { signal })).then((p) =>
+            p.items.map((r) => r.full_name),
+          )
+        : Promise.resolve(undefined),
+    [client, on],
+  );
+  const timeline = useLoad(
+    (signal) =>
+      on
+        ? unwrap(client.GET('/api/v1/timeline', { params: { query: {} }, signal }))
+        : Promise.resolve(undefined),
+    [client, on, tick],
+  );
+  const value = <T,>(r: { result: { state: string; data?: T } }): T | undefined =>
+    r.result.state === 'loading' ? undefined : r.result.data;
+  return {
+    finished: value(finished),
+    repositories: value(repositories),
+    timeline: value(timeline),
+  };
+}
+
+/** The Overview data with the extras a layout reads. */
+export function withExtras(
+  data: OverviewScreenData | undefined,
+  extras: OverviewExtras,
+): OverviewScreenData | undefined {
+  if (!data) return undefined;
+  return {
+    ...data,
+    finished: extras.finished,
+    repositories: extras.repositories,
+    timeline: extras.timeline,
   };
 }

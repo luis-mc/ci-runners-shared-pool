@@ -10,7 +10,6 @@ import { StepBoard, type StepBoardWords } from '../../components/StepBoard';
 import type { StepJob, StepView } from '../../components/StepBoard.model';
 import {
   STEP_IDS,
-  describeNode,
   indexOrbit,
   openTarget,
   reasonShort,
@@ -19,6 +18,16 @@ import {
   type StepId,
 } from './orbitData';
 import { STEP_HINTS, STEP_NAMES, WORDS } from './overviewWords';
+
+/** The glyph of a chip's tone, as the prototype's Step board draws it. */
+const TONE_GLYPH: Readonly<Record<OrbitJob['tone'], string>> = {
+  ok: '✓',
+  info: '●',
+  warn: '◷',
+  problem: '✕',
+  off: '○',
+  time: '◔',
+};
 
 /** Chips drawn in one cell before the rest becomes a count. */
 const CHIPS = 4;
@@ -81,8 +90,10 @@ export function Board({ model }: { model: OrbitModel }) {
   const jobs = useMemo(() => stepJobs(model), [model]);
   const running = model.jobs.filter((j) => j.running).length;
   const waiting = model.jobs.length - running;
+  const finished = model.repos.reduce((n, r) => n + r.finished, 0);
 
-  const total = (step: StepId) => model.jobs.filter((j) => j.step === step).length;
+  const total = (step: StepId) =>
+    step === 'finished' ? finished : model.jobs.filter((j) => j.step === step).length;
 
   return (
     <section className="rdr-board" aria-labelledby={`${id}-h`}>
@@ -110,7 +121,7 @@ export function Board({ model }: { model: OrbitModel }) {
         />
       </header>
       <p className="rdr-board__status" role="status">
-        {WORDS.board.status(running, waiting)}
+        {WORDS.board.status(running, waiting, finished)}
       </p>
       {view === 'board' ? (
         <div className="rdr-sb" data-scope="overview">
@@ -124,14 +135,42 @@ export function Board({ model }: { model: OrbitModel }) {
           {model.repos.map((repo) => {
             const own = model.jobs.filter((j) => j.repoId === repo.id);
             const target = openTarget(model, repo.id);
+            const empty = own.length === 0 && repo.finished === 0;
+            if (empty)
+              return (
+                <div key={repo.id} className="rdr-sb__lane" data-empty="true">
+                  <h3 className="rdr-sb__lanetitle">{repo.name}</h3>
+                </div>
+              );
             return (
               <div key={repo.id} className="rdr-sb__lane">
                 <h3 className="rdr-sb__lanetitle">
                   {target ? <Link to={target}>{repo.name}</Link> : repo.name}{' '}
-                  <span className="rdr-dim">{WORDS.board.jobs(own.length)}</span>
+                  <span className="rdr-dim">
+                    {WORDS.board.jobs(own.length + repo.finished)}
+                  </span>
                 </h3>
                 <ul className="rdr-sb__cells">
                   {STEP_IDS.map((step) => {
+                    if (step === 'finished')
+                      return (
+                        <li
+                          key={step}
+                          className="rdr-sb__cell"
+                          data-step={step}
+                          data-n={repo.finished > 0 ? 'some' : 'none'}
+                        >
+                          <p className="rdr-sb__cellhead">
+                            {STEP_NAMES[step]} <strong>{repo.finished}</strong>
+                          </p>
+                          {repo.finished > 0 ? (
+                            <span className="rdr-sb__count">
+                              <span aria-hidden="true">{TONE_GLYPH.ok}</span>{' '}
+                              {repo.finished}
+                            </span>
+                          ) : null}
+                        </li>
+                      );
                     const here = own.filter((j) => j.step === step);
                     const shown = here.length > CHIPS + 1 ? here.slice(0, CHIPS) : here;
                     const rest = here.length - shown.length;
@@ -155,9 +194,7 @@ export function Board({ model }: { model: OrbitModel }) {
                                 to={`/pool/jobs/${j.jobId}`}
                                 title={`${j.name}: ${updateOf(model, j)}`}
                               >
-                                <span aria-hidden="true">
-                                  {describeNode(model, j.id)?.glyph}
-                                </span>{' '}
+                                <span aria-hidden="true">{TONE_GLYPH[j.tone]}</span>{' '}
                                 {j.name}
                               </Link>
                             ))}

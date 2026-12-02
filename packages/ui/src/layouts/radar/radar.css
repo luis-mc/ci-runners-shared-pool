@@ -14,9 +14,13 @@
   --ds-glow-focus: none;
   --ds-scanline-focus: none;
   --ds-font-body:
-    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
-    'Liberation Mono', monospace;
+    'Radar JetBrains Mono', 'JetBrains Mono Variable', ui-monospace, 'SF Mono',
+    'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   --ds-font-mono: var(--ds-font-body);
+  --rdr-font: var(--ds-font-body);
+  /* one pixel of the prototype at the default Text size (the root factor 0.85 is 100 %), moved by the Text size
+     choice (UX-111): the Radar frame and sections size their text and rows in it */
+  --rdr-px: calc(1px * var(--ds-type-scale) / 0.85);
   font-variant-ligatures: none;
 }
 .layout-radar body {

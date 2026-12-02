@@ -2640,10 +2640,14 @@ The words the Radar layout adds to the Overview (the pool as a map, its gates an
 | Job and slot states | waiting; running; free; held by {job} |
 | Detail pane | Details; Pick a node; facts Load, Slots, Labels, Machine, Repository, Machines, Jobs, Waiting, Running |
 | Detail pane, load | {load}% / {budget}% ▲ over budget |
-| Where the jobs are | Where the jobs are; View: Board, Tree, Table; crsp: {n} running, {m} waiting; {n} job / {n} jobs; +{n}; Nothing here |
+| Where the jobs are | Where the jobs are; View: Board, Tree, Table; crsp: {n} running, {m} waiting, {k} finished; {n} job / {n} jobs; +{n}; Nothing here; ✓ {n} (finished in the last 24 hours) |
 | Where the jobs are, steps | Queued; Finding a runner; Waiting for room; Starting; Running; Finished |
 | Where the jobs are, hovers | The job has just arrived.; crsp looks for a runner with the labels, on a machine that takes jobs.; The job waits for room on the machine, for its turn and for a free slot.; The runner is coming up.; The job is running.; The job is over. |
 | Where the jobs are, latest update | joined the queue; running {time} on {machine} |
+| Machines (wave 3) | Machines; crsp machine list; CPU; Memory; {used} of {total}; {cpus} CPU / {gib} GiB; not known; offline; not taking jobs; Open in Pool > Machines |
+| Jobs over time (wave 3) | Jobs over time; Each row is a slot of a machine. Scroll left for the past, right for the forecast.; Jobs of the pool; now {time}; slot {n}; waiting; Show as table |
+| Jobs over time, States | States; running; waiting for a runner; waiting for room; reserved; forecast; no runner fits; timer ran out; done; failed |
+| Jobs over time, keys and table | Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast.; columns Slot, Job, State, Start, End or forecast; about {from} to {to}; now; not known |
 
 ## Radar frame and route words (CRSP508)
 

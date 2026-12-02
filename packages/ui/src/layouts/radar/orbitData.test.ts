@@ -39,6 +39,10 @@ describe('gateOfReason', () => {
 describe('stepOfJob', () => {
   it('puts a job in the step of its wait', () => {
     expect(stepOfJob({ state: 'running' })).toBe('running');
+    expect(stepOfJob({ state: 'running', started_at: '2026-11-29T14:00:00Z' })).toBe(
+      'running',
+    );
+    expect(stepOfJob({ state: 'running', started_at: undefined })).toBe('starting');
     expect(stepOfJob({ state: 'queued' })).toBe('queued');
     expect(stepOfJob({ state: 'queued', wait_reason: 'no_runner_with_labels' })).toBe(
       'finding',

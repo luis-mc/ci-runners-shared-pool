@@ -47,7 +47,7 @@ export function slotRadius(n: number): number {
 
 // ------------------------------------------------------------------------------------------------ plain facts
 
-export type Tone = 'ok' | 'warn' | 'problem' | 'info' | 'off';
+export type Tone = 'ok' | 'warn' | 'problem' | 'info' | 'off' | 'time';
 export type StepId = 'queued' | 'finding' | 'room' | 'starting' | 'running' | 'finished';
 export const STEP_IDS: readonly StepId[] = [
   'queued',
@@ -102,8 +102,15 @@ export function gateOfReason(reason: string | undefined): GateId {
 }
 
 /** The step of the board a job is in. */
-export function stepOfJob(job: Pick<ScreenJob, 'state' | 'wait_reason'>): StepId {
-  if (job.state === 'running') return 'running';
+export function stepOfJob(
+  job: Pick<ScreenJob, 'state' | 'wait_reason'> & {
+    started_at?: string | null | undefined;
+  },
+): StepId {
+  // A job a runner has taken but whose start time the controller does not have yet is starting; a caller that does not
+  // pass the start time at all (a run's jobs) keeps it running.
+  if (job.state === 'running')
+    return 'started_at' in job && !job.started_at ? 'starting' : 'running';
   if (job.state === 'done') return 'finished';
   const reason = job.wait_reason;
   if (!reason || reason === 'unknown') return 'queued';
@@ -171,6 +178,8 @@ export interface OrbitRepo {
   /** The waiting jobs, in lane order. */
   waiting: readonly string[];
   running: number;
+  /** The jobs of the repository that finished in the last 24 hours. */
+  finished: number;
 }
 
 export interface OrbitModel {
@@ -245,7 +254,7 @@ export function buildOrbit(data: OverviewScreenData): OrbitModel {
       gate,
       reason: j.wait_reason,
       step: stepOfJob(j),
-      tone: running ? 'info' : gate === 1 ? 'problem' : 'warn',
+      tone: running ? (j.started_at ? 'info' : 'time') : gate === 1 ? 'problem' : 'warn',
       machineId: j.machine_id ? `machine:${j.machine_id}` : undefined,
       runnerName: j.runner_name,
       queuedAt: j.queued_at,
@@ -297,7 +306,16 @@ export function buildOrbit(data: OverviewScreenData): OrbitModel {
     }))
     .sort(byName);
 
-  const repoNames = [...new Set(jobs.map((j) => j.repository))].sort();
+  // The pool's repositories in the console's order stand on the rim even with no job; a repository with jobs that
+  // is not in that list follows them, by name.
+  const finished = data.finished ?? [];
+  const named = data.repositories ?? [];
+  const repoNames = [
+    ...named,
+    ...[...new Set([...jobs, ...finished].map((j) => j.repository))]
+      .filter((n) => !named.includes(n))
+      .sort(),
+  ];
   const repos: OrbitRepo[] = repoNames.map((name) => {
     const own = jobs.filter((j) => j.repository === name);
     return {
@@ -308,6 +326,7 @@ export function buildOrbit(data: OverviewScreenData): OrbitModel {
         .sort((a, b) => a.jobId - b.jobId)
         .map((j) => j.id),
       running: own.filter((j) => j.running).length,
+      finished: finished.filter((j) => j.repository === name).length,
     };
   });
 
