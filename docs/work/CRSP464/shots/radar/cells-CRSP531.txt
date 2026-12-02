@@ -1,9 +1,8 @@
-route-width             differing 8x8 cells  limit
-add-machine-1300                      21.3%    10%  OVER
-machine-1300                          18.2%    10%  OVER
-machines-1300                         29.8%    10%  OVER
-runner-1300                           39.2%    10%  OVER
-add-machine-393                       31.9%    16%  OVER
-machine-393                           30.4%    16%  OVER
-machines-393                          27.4%    16%  OVER
-runner-393                            50.1%    16%  OVER
+machines-1300: 0.477 (limit 0.1) heights proto/app (1046, 1024) FAIL
+machines-393: 0.387 (limit 0.16) heights proto/app (2775, 1968) FAIL
+machine-1300: 0.255 (limit 0.1) heights proto/app (3442, 4329) FAIL
+machine-393: 0.384 (limit 0.16) heights proto/app (6750, 6116) FAIL
+runner-1300: 0.460 (limit 0.1) heights proto/app (2304, 1319) FAIL
+runner-393: 0.548 (limit 0.16) heights proto/app (4373, 2809) FAIL
+add-machine-1300: 0.328 (limit 0.1) heights proto/app (1456, 939) FAIL
+add-machine-393: 0.458 (limit 0.16) heights proto/app (2123, 1533) FAIL
