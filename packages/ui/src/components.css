@@ -2874,13 +2874,13 @@ button.ds-timeline__item {
 .ds-timeline__lanes {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(var(--ds-space-1) / 2);
   min-inline-size: 0;
 }
 .ds-timeline__lanes-rows {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(var(--ds-space-1) / 2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2925,7 +2925,7 @@ button.ds-timeline__item {
 .ds-timeline__lanes-axis > .ds-timeline__now-label {
   color: var(--ds-color-primary);
   font-weight: var(--ds-weight-bold);
-  padding: 0 0.2rem;
+  padding: 0 calc(var(--ds-space-1) * 0.8);
   background: var(--ds-color-surface);
 }
 .ds-timeline__lane > .ds-timeline__label {
@@ -2963,7 +2963,7 @@ button.ds-timeline__item {
   inline-size: var(--len);
   min-inline-size: 4px;
   padding: 0;
-  gap: 0.2rem;
+  gap: calc(var(--ds-space-1) * 0.8);
   font-size: calc(0.5625rem * var(--ds-type-scale, 1));
   line-height: 1;
   border: 0;
@@ -2984,7 +2984,7 @@ button.ds-timeline__item {
   opacity: 0.55;
 }
 .ds-timeline[data-form='lanes'] .ds-timeline__legend {
-  gap: 0.15rem 0.9rem;
+  gap: calc(var(--ds-space-1) * 0.6) calc(var(--ds-space-3) * 1.2);
   color: var(--ds-color-text-muted);
 }
 
