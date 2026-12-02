@@ -9,24 +9,6 @@
     ]
   },
   {
-    "route": "machines",
-    "width": 1300,
-    "diff": 0.092,
-    "tol": 0.12,
-    "exempt": [
-      "status banner"
-    ]
-  },
-  {
-    "route": "machine",
-    "width": 1300,
-    "diff": 0.113,
-    "tol": 0.14,
-    "exempt": [
-      "status banner"
-    ]
-  },
-  {
     "route": "pool",
     "width": 1300,
     "diff": 0.34,
@@ -45,28 +27,10 @@
     ]
   },
   {
-    "route": "repositories",
-    "width": 1300,
-    "diff": 0.124,
-    "tol": 0.15,
-    "exempt": [
-      "status banner"
-    ]
-  },
-  {
     "route": "suggestions",
     "width": 1300,
     "diff": 0.118,
     "tol": 0.14,
-    "exempt": [
-      "status banner"
-    ]
-  },
-  {
-    "route": "add-machine",
-    "width": 1300,
-    "diff": 0.103,
-    "tol": 0.13,
     "exempt": [
       "status banner"
     ]
@@ -81,37 +45,10 @@
     ]
   },
   {
-    "route": "runner",
-    "width": 1300,
-    "diff": 0.104,
-    "tol": 0.13,
-    "exempt": [
-      "status banner"
-    ]
-  },
-  {
     "route": "overview",
     "width": 393,
     "diff": 0.604,
     "tol": 0.16,
-    "exempt": [
-      "status banner"
-    ]
-  },
-  {
-    "route": "machines",
-    "width": 393,
-    "diff": 0.178,
-    "tol": 0.2,
-    "exempt": [
-      "status banner"
-    ]
-  },
-  {
-    "route": "machine",
-    "width": 393,
-    "diff": 0.177,
-    "tol": 0.2,
     "exempt": [
       "status banner"
     ]
@@ -135,15 +72,6 @@
     ]
   },
   {
-    "route": "repositories",
-    "width": 393,
-    "diff": 0.198,
-    "tol": 0.22,
-    "exempt": [
-      "status banner"
-    ]
-  },
-  {
     "route": "suggestions",
     "width": 393,
     "diff": 0.237,
@@ -153,28 +81,10 @@
     ]
   },
   {
-    "route": "add-machine",
-    "width": 393,
-    "diff": 0.196,
-    "tol": 0.22,
-    "exempt": [
-      "status banner"
-    ]
-  },
-  {
     "route": "ux",
     "width": 393,
     "diff": 0.144,
     "tol": 0.17,
-    "exempt": [
-      "status banner"
-    ]
-  },
-  {
-    "route": "runner",
-    "width": 393,
-    "diff": 0.156,
-    "tol": 0.18,
     "exempt": [
       "status banner"
     ]
@@ -204,6 +114,106 @@
     "route": "run",
     "width": 393,
     "diff": 0.496,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "runner",
+    "padded": 0.882,
+    "width": 393,
+    "diff": 0.149,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "machine",
+    "padded": 0.206,
+    "width": 1300,
+    "diff": 0.073,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "repositories",
+    "padded": 0.318,
+    "width": 393,
+    "diff": 0.143,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "repositories",
+    "padded": 0.218,
+    "width": 1300,
+    "diff": 0.11,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "add-machine",
+    "padded": 0.459,
+    "width": 1300,
+    "diff": 0.103,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "runner",
+    "padded": 0.688,
+    "width": 1300,
+    "diff": 0.107,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "machines",
+    "padded": 0.281,
+    "width": 1300,
+    "diff": 0.096,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "machine",
+    "padded": 0.236,
+    "width": 393,
+    "diff": 0.124,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "add-machine",
+    "padded": 0.537,
+    "width": 393,
+    "diff": 0.182,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "machines",
+    "padded": 0.156,
+    "width": 393,
+    "diff": 0.088,
     "tol": 0.16,
     "exempt": [
       "status banner"
