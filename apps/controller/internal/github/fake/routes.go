@@ -775,7 +775,7 @@ func (s *Server) runs(w http.ResponseWriter, r *http.Request, full string) {
 	items := []map[string]any{}
 	for _, j := range s.Jobs {
 		// GitHub's status filter also takes a conclusion (failure, startup_failure).
-		if j.Repo != full || (j.Status != status && !(j.Status == "completed" && j.Conclusion == status)) || seen[j.RunID] {
+		if j.Repo != full || (j.Status != status && (j.Status != "completed" || j.Conclusion != status)) || seen[j.RunID] {
 			continue
 		}
 		seen[j.RunID] = true
