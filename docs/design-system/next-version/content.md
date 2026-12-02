@@ -2631,7 +2631,7 @@ The words of the one Turn on wizard (also Repair) and the one Turn off wizard, b
 | Apply, the step in hand | Turning the pool on for {repository}, about 1 s; Saving {variable} in {repository}, about 2 s; Removing {variable} from {repository}, about 2 s; Adjusting the pool runners for {repository}, about 25 s; Reading the settings of {repository} back, about 3 s |
 | Apply, log button | Show the commands (closed at first) |
 | Review (off), pane titles | What is removed; What stays; Where the jobs go |
-| Review (off), removed | The pool switch of {repository}. Its pool runners are removed after the jobs that run now end.; The settings (repository variables) {variables}: crsp wrote them to send the jobs to the pool. They are removed so no job asks for a runner that is gone. |
+| Review (off), removed | The pool switch of {repository}. Its pool runners are removed after the jobs that run now end.; The settings (repository variables) {variables} of {repository}: crsp wrote them to send the jobs to the pool. They are removed so no job asks for a runner that is gone. |
 | Review (off), removed, a variable a workflow still reads | {variable}: read by {workflows}. Those workflows will not start until you change them. |
 | Review (off), nothing to remove | No setting of {repository} is removed: crsp wrote none there. |
 | Review (off), stays | Your code and workflows. Variables crsp did not write. The policy of each repository, used again if you turn the pool on later. |
@@ -2646,6 +2646,15 @@ The words of the one Turn on wizard (also Repair) and the one Turn off wizard, b
 | Stale plan, refreshed in place (Note) | The plan was over 10 minutes old, so crsp read the repositories again. Your choice stays. |
 | Stale plan, refused (Needs you) | Nothing was changed. The plan is {n} minutes old and the repositories changed since it was made. Press Check again for a new plan; your choice stays. |
 | Stale plan, button | Check again |
+| Reading (busy) | Reading the repositories; Reading the workflow files of {repository} |
+| Check and Review, primary disabled | Reading the repositories.; Reading the workflow files of {repository}.; The plan is out of date. Press Check again.; Tick the repositories in Pool setup first. |
+| Stale plan, busy | Checking again |
+| Apply, paused (Note) | Paused: crsp lost touch with the controller while the plan ran. The plan goes on without this page. Press Continue to read it again. |
+| Apply, paused, button | Continue |
+| Apply, refused (Problem) | Nothing was changed. {why, as a sentence} |
+| Done (on), what is left | 1 fix is left: press its button below.; {n} fixes are left: each has its button below. |
+| Done (on), repository status while a fix is open | using the pool, jobs wait for a fix |
+| Done (repair), nothing to do | Nothing to repair: the variables are already right. |
 | Pool list, action bar | Nothing selected; {n} selected |
 | Pool list, primary disabled while only Using the pool rows are ticked | The ticked repositories use the pool already. Turn them off in Using the pool. |
 | Repository page, breadcrumb | Repositories > Repository (the name is the page title, once) |
