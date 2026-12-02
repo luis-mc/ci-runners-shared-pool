@@ -229,6 +229,7 @@ function graphJob(n: any, k: number): any {
 }
 
 const jobs: any[] = graphJobs.map(graphJob);
+const demoJobs: any[] = P.jobs.map(apiJob);
 const live = jobs.filter((j) => j.state === 'running');
 const queued = jobs.filter((j) => j.state === 'queued');
 const done = jobs.filter((j) => j.state === 'done');
@@ -400,7 +401,12 @@ export function radarApi(mock: Mock): Mock {
     .on('GET', '/api/v1/runners', { items: runners })
     .on('GET', '/api/v1/runners/:id', (_c: unknown, p: Record<string, string>) => runners.find((r: any) => r.id === p.id) ?? runners[0])
     .on('GET', '/api/v1/github/repositories', { items: repositories, stale: { stale: false } })
-    .on('GET', '/api/v1/jobs', (c: { query: URLSearchParams }) => page(byState(c.query.get('state')) as unknown[]))
+    .on('GET', '/api/v1/jobs', (c: { query: URLSearchParams }) =>
+      // The Jobs page lists the prototype's own 48 demo jobs (11 waiting, 9 running, 28 finished); the Overview asks for
+      // the last day's finished jobs (it sends `from`) and keeps the pool graph's 55.
+      c.query.get('from')
+        ? page(byState(c.query.get('state')) as unknown[])
+        : page(demoJobs.filter((j) => !c.query.get('state') || j.state === c.query.get('state'))))
     .on('GET', '/api/v1/jobs/:id', (_c: unknown, p: Record<string, string>) => ({
       ...(jobs.find((j) => String(j.id) === p.id) ?? jobs[0]),
       steps: [],
