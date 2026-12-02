@@ -35,3 +35,9 @@ the body. The fixture marks an over-budget machine `taking_jobs: false, reason: 
 Run: start the prototype (`apps/console-concepts`, port 4180) and the console (`apps/controller-console`, port 5190),
 then `ROUTES=jobs:/pool/jobs WIDTHS=1300,393 SHOTS_OUT=out npx playwright test -c tooling/playwright.config.ts pairs`
 and `sh tooling/pair.sh out jobs-1300`.
+
+## CRSP537 (wave 5, setup group), app at CRSP537-bulletin-setup
+
+Re-shot machines, machine, repositories, add-machine, full page both sides. Measure: `tooling/cells.py` (share of 8x8 cells
+with at least 8 of 64 pixels differing by more than 19 %, full page): machines 0.368/0.443, machine 0.365/0.490,
+repositories 0.404/0.539, add-machine 0.358/0.496 (1300/393). Still far over the bar (0.10/0.16).
