@@ -2646,3 +2646,8 @@ Shown only in the Bulletin layout; no other layout shows them.
 | Command line under a title or a state tab, tooltip | The same in the crsp command line |
 | Command lines (Pool, Jobs) | crsp job list; crsp job list --state queued; crsp job list --state running; crsp history |
 | Command lines (Machines, Setup) | crsp machine list; crsp runner list; crsp repo list |
+| Overview, box titles | Needs you; Doctor; Where the jobs are; Best next change; Next to start; Routing labels; Machines; Jobs over time |
+| Overview, board steps and switches | Queued; Finding a runner; Waiting for room; Starting; Running; Finished; Board; Tree; Table; Pause; live updates |
+| Overview, tags | Problem; Note; No runner fits; over its load budget; not taking jobs; not known; Rates copied {date} |
+| Overview, links and hints | See all {n} labels in Pool > Overview; Open in Pool > Machines; Open in Analytics > Suggestions; Show as table; States; now {time}; Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast. |
+| Machines, list action | Change the pool size |

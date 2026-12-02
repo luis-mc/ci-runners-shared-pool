@@ -16,7 +16,7 @@ describe('Bulletin setup CSS', () => {
   it('puts every rule under the layout root class', () => {
     expect(rules.length).toBeGreaterThan(3);
     for (const sel of rules)
-      for (const part of sel.split(','))
+      for (const part of sel.split(/,(?![^()]*\))/))
         expect(part.trim(), part).toMatch(/layout-bulletin/);
   });
   it('sets the views and the project chips of Suggestions in one row of square boxes', () => {
