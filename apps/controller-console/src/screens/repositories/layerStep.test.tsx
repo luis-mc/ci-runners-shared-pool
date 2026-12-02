@@ -52,7 +52,7 @@ const needsOf = (n: Need): Needs =>
     scanned_at: '2026-11-14T09:00:00Z',
     actions_url: 'https://github.com/octo/app/actions',
     items: [n],
-  }) as Needs;
+  });
 
 const base = (current: () => Needs): MockApi =>
   signedIn()
