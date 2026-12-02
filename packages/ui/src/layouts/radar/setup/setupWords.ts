@@ -5,6 +5,7 @@ export const SETUP_WORDS = {
   runner: 'Runner',
   runners: 'Runners',
   noLabels: 'none',
+  more: 'More settings',
   looseLabel: 'no runner carries it',
   suggestionMap: 'The pool, with the repositories the suggestions act on',
 } as const;
