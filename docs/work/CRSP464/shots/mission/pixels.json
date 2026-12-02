@@ -2,8 +2,8 @@
   {
     "route": "overview",
     "width": 1300,
-    "diff": 0.127,
-    "tol": 0.15,
+    "diff": 0.498,
+    "tol": 0.1,
     "exempt": [
       "status banner"
     ]
@@ -29,8 +29,8 @@
   {
     "route": "pool",
     "width": 1300,
-    "diff": 0.119,
-    "tol": 0.14,
+    "diff": 0.331,
+    "tol": 0.1,
     "exempt": [
       "status banner"
     ]
@@ -38,8 +38,8 @@
   {
     "route": "jobs",
     "width": 1300,
-    "diff": 0.125,
-    "tol": 0.15,
+    "diff": 0.176,
+    "tol": 0.1,
     "exempt": [
       "status banner"
     ]
@@ -92,8 +92,8 @@
   {
     "route": "overview",
     "width": 393,
-    "diff": 0.216,
-    "tol": 0.24,
+    "diff": 0.601,
+    "tol": 0.16,
     "exempt": [
       "status banner"
     ]
@@ -119,8 +119,8 @@
   {
     "route": "pool",
     "width": 393,
-    "diff": 0.158,
-    "tol": 0.18,
+    "diff": 0.616,
+    "tol": 0.16,
     "exempt": [
       "status banner"
     ]
@@ -128,8 +128,8 @@
   {
     "route": "jobs",
     "width": 393,
-    "diff": 0.213,
-    "tol": 0.24,
+    "diff": 0.191,
+    "tol": 0.16,
     "exempt": [
       "status banner"
     ]
@@ -190,5 +190,23 @@
     "width": 393,
     "diff": 0.063,
     "tol": 0.09
+  },
+  {
+    "route": "run",
+    "width": 1300,
+    "diff": 0.486,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "run",
+    "width": 393,
+    "diff": 0.727,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
   }
 ]

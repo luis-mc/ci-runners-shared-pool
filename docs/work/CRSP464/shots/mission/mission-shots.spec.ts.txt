@@ -3,7 +3,7 @@
 // 2026-11-29 14:32 UTC). The prototype is the LOOK76 build (0b81634b) served at PROTO_URL; its review bar is hidden
 // (rule 2). Writes <route>-<width>-proto.png, -app.png, -pair.png and pixels.json into SHOTS_DIR, and fails when a
 // route's pixel difference passes its stated tolerance.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { openRoute } from './ux-guards';
@@ -15,17 +15,20 @@ const ONLY = process.env.SHOTS_ONLY?.split(',');
 
 /** Prototype screen id → the app route that shows the same page. `tol`: per width, the share of 8×8 px cells allowed to
  * differ: the wave 4 measure of that route and width plus 0.02, rounded up, so a route that drifts further fails. */
-export const ROUTES: { id: string; app: string; tol: Record<number, number> }[] = [
-  { id: 'overview', app: '/', tol: { 1300: 0.15, 393: 0.24 } },
-  { id: 'machines', app: '/setup/machines', tol: { 1300: 0.12, 393: 0.2 } },
-  { id: 'machine', app: '/setup/machines/m-linux-2', tol: { 1300: 0.14, 393: 0.2 } },
-  { id: 'pool', app: '/pool', tol: { 1300: 0.14, 393: 0.18 } },
-  { id: 'jobs', app: '/pool/jobs', tol: { 1300: 0.15, 393: 0.24 } },
-  { id: 'repositories', app: '/setup/pool', tol: { 1300: 0.15, 393: 0.22 } },
-  { id: 'suggestions', app: '/analytics', tol: { 1300: 0.14, 393: 0.26 } },
-  { id: 'add-machine', app: '/setup/machines/add', tol: { 1300: 0.13, 393: 0.22 } },
-  { id: 'ux', app: '/settings/themes', tol: { 1300: 0.21, 393: 0.17 } },
-  { id: 'runner', app: '/setup/runners/m-linux-1-r1', tol: { 1300: 0.13, 393: 0.18 } },
+/** One bar for every route (CRSP464 AC.md): at most 0.10 at 1300 px and 0.16 at 393 px; never raised, never a route's own measure. */
+const PASS: Record<number, number> = { 1300: 0.1, 393: 0.16 };
+export const ROUTES: { id: string; app: string; query?: string; tol: Record<number, number> }[] = [
+  { id: 'overview', app: '/', tol: PASS },
+  { id: 'machines', app: '/setup/machines', tol: PASS },
+  { id: 'machine', app: '/setup/machines/m-linux-2', tol: PASS },
+  { id: 'pool', app: '/pool', tol: PASS },
+  { id: 'jobs', app: '/pool/jobs', tol: PASS },
+  { id: 'repositories', app: '/setup/pool', tol: PASS },
+  { id: 'suggestions', app: '/analytics', tol: PASS },
+  { id: 'add-machine', app: '/setup/machines/add', tol: PASS },
+  { id: 'ux', app: '/settings/themes', tol: PASS },
+  { id: 'run', app: '/pool/runs/28400', query: '&run=28400', tol: PASS },
+  { id: 'runner', app: '/setup/runners/m-linux-1-r1', tol: PASS },
 ];
 /** Exempt regions: a deliberate difference the owner approves (PR body, "Deliberate differences"), masked in one colour on
  * both sides by its own box, so the rest of the page is still compared. Each names its rule. */
@@ -74,13 +77,16 @@ async function pixelDiff(page: Page, a: Buffer, b: Buffer): Promise<number> {
         });
       const [ia, ib] = await Promise.all([load(x!), load(y!)]);
       const w = Math.floor(Math.min(ia.width, ib.width) / 8);
-      const h = Math.floor(Math.min(ia.height, ib.height) / 8);
+      // full pages: the taller page sets the height, so rows one side lacks count as differing (not cut off)
+      const h = Math.floor(Math.max(ia.height, ib.height) / 8);
       const cells = (img: HTMLImageElement) => {
         const c = document.createElement('canvas');
         c.width = w;
         c.height = h;
         const g = c.getContext('2d')!;
-        g.drawImage(img, 0, 0, w * 8, h * 8, 0, 0, w, h);
+        g.fillStyle = '#00ff00';
+        g.fillRect(0, 0, w, h);
+        g.drawImage(img, 0, 0, w * 8, Math.min(img.height, h * 8), 0, 0, w, Math.min(img.height, h * 8) / 8);
         return g.getImageData(0, 0, w, h).data;
       };
       const da = cells(ia);
@@ -136,8 +142,19 @@ async function openApp(page: Page, url: string, width: number): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
 }
 
-test.describe.configure({ mode: 'serial' });
+test.describe.configure({ mode: 'default' });
 const results: Record<string, unknown>[] = [];
+/** A failed test restarts the worker, so the list is merged into the file by route and width, not rewritten. */
+function record(list: Record<string, unknown>[]): void {
+  const file = join(OUT, 'pixels.json');
+  const old: Record<string, unknown>[] = existsSync(file)
+    ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>[])
+    : [];
+  const key = (r: Record<string, unknown>) => `${String(r.route)}@${String(r.width)}`;
+  const merged = new Map(old.map((r) => [key(r), r]));
+  for (const r of list) merged.set(key(r), r);
+  writeFileSync(file, JSON.stringify([...merged.values()], null, 2));
+}
 
 for (const w of WIDTHS)
   for (const r of ROUTES.filter((x) => !ONLY || ONLY.includes(x.id)))
@@ -145,13 +162,14 @@ for (const w of WIDTHS)
       mkdirSync(OUT, { recursive: true });
       const base = join(OUT, `${r.id}-${w.width}`);
       const pp = await browser.newPage({ viewport: w, colorScheme: 'dark' });
-      await pp.goto(`${PROTO}/l/mission/${r.id}?mode=dark`);
+      await pp.goto(`${PROTO}/l/mission/${r.id}?mode=dark${r.query ?? ''}`);
       await pp.waitForSelector('.c10-frame');
       await pp.addStyleTag({
         content: '.shell-bar, .shell-bar-room { display: none !important; }',
       });
       await pp.evaluate(() => document.fonts.ready);
       const proto = await pp.screenshot({
+        fullPage: true,
         mask: EXEMPT.map((e) => pp.locator(e.proto)),
         maskColor: MASK,
       });
@@ -159,6 +177,7 @@ for (const w of WIDTHS)
 
       await openApp(page, r.app, w.width);
       const app = await page.screenshot({
+        fullPage: true,
         mask: EXEMPT.map((e) => page.locator(e.app)),
         maskColor: MASK,
       });
@@ -173,7 +192,7 @@ for (const w of WIDTHS)
         tol: r.tol[w.width],
         exempt: EXEMPT.map((e) => e.name),
       });
-      writeFileSync(join(OUT, 'pixels.json'), JSON.stringify(results, null, 2));
+      record(results);
       expect
         .soft(diff, `${r.id} at ${w.width}: share of 8 px cells that differ`)
         .toBeLessThanOrEqual(r.tol[w.width]!);
@@ -209,6 +228,6 @@ for (const w of WIDTHS)
         diff: Number(diff.toFixed(3)),
         tol: TIMELINE_TOL[w.width],
       });
-      writeFileSync(join(OUT, 'pixels.json'), JSON.stringify(results, null, 2));
+      record(results);
       expect.soft(diff).toBeLessThanOrEqual(TIMELINE_TOL[w.width]!);
     });
