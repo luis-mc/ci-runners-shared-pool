@@ -1,5 +1,6 @@
 // CRSP511: the Bulletin Repositories, Suggestions, Add a machine and Look bodies, in the approved prototype's
 // arrangement. The console's own parts are placed; a template never redraws a step of the wizard or a choice of Look.
+import { ActionBarSlotContext } from '../../../components/ActionBar';
 import type {
   AddMachineTemplateProps,
   LookTemplateProps,
@@ -20,12 +21,15 @@ export function BulletinRepositories({
       {slots.notices}
       {slots.health}
       {slots.listNotes}
-      <div className="bulletin-grid">
+      <div className="bulletin-grid" data-columns="3">
         {slots.needsYou ? <div data-tone="yellow">{slots.needsYou}</div> : null}
         <div data-tone="green">{slots.using}</div>
         <div data-tone="grey">{slots.notUsing}</div>
       </div>
-      {slots.actionBar}
+      {/* the prototype's one bar sits in the page under the three boxes, not at the window foot: draw it in place */}
+      <ActionBarSlotContext.Provider value={null}>
+        {slots.actionBar}
+      </ActionBarSlotContext.Provider>
       <div className="bulletin-grid">
         {slots.githubApp ? <div data-tone="magenta">{slots.githubApp}</div> : null}
         {slots.runsOnPr ? <div data-tone="cyan">{slots.runsOnPr}</div> : null}
