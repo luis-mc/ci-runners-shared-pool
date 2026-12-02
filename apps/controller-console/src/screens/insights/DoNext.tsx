@@ -7,10 +7,10 @@ import {
   Message,
   LinkButton,
   Section,
+  SegMeter,
   Stack,
   Strong,
   Table,
-  Tag,
   Text,
   TextLink,
   type Column,
@@ -65,7 +65,21 @@ export const doNextColumns = (items: readonly Finding[]): Column<Finding>[] => [
   {
     id: 'sure',
     header: 'Sure?',
-    cell: (f) => <Tag>{confidenceOf(f)}</Tag>,
+    cell: (f) => {
+      const word = confidenceOf(f);
+      // The confidence as three segments and its word (UX-91, CORE-5): the word is the meaning.
+      return (
+        <SegMeter
+          label="Sure?"
+          value={3 - CONFIDENCE.indexOf(word)}
+          max={3}
+          segments={3}
+          warnAt={101}
+          badAt={101}
+          text={word}
+        />
+      );
+    },
     sort: (f) => CONFIDENCE.indexOf(confidenceOf(f)),
     kind: 'fit',
   },

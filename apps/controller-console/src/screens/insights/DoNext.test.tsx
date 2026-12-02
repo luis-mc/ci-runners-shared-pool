@@ -48,3 +48,32 @@ describe('Do next', () => {
     expect(screen.getByText(/Weekly digest, 2026-W46/)).toBeTruthy();
   });
 });
+
+describe('Suggestions words and filter (CRSP535)', () => {
+  it('names the confidence by the kind of finding, as the prototype does', async () => {
+    const { confidenceOf } = await import('./words');
+    const f = (kind: string, minutes: number, action?: 'machine_slots') => ({
+      kind,
+      minutes_saved_week: minutes,
+      ...(action ? { action_kind: action } : {}),
+    });
+    expect(confidenceOf(f('wait.slot', 190, 'machine_slots'))).toBe('sure');
+    expect(confidenceOf(f('workflow.timeout', 45))).toBe('sure');
+    expect(confidenceOf(f('wait.parallel_limit', 30))).toBe('likely');
+    expect(confidenceOf(f('cache.near_cap', 22))).toBe('likely');
+    expect(confidenceOf(f('test.over_limit', 12))).toBe('a guess');
+    expect(confidenceOf({ minutes_saved_week: 0 })).toBe('a guess');
+  });
+
+  it('has an All chip first, pressed until a repository is chosen', async () => {
+    renderApp(jobsApi(), '/analytics');
+    await screen.findByRole('region', { name: 'Suggestions, best first' });
+    const chips = screen.getByRole('group', { name: 'Project' });
+    expect(chips.querySelector('button')?.textContent).toBe('All');
+    expect(chips.querySelector('button')?.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(await screen.findByRole('button', { name: 'octo/api' }));
+    expect(screen.getByRole('button', { name: 'All' }).getAttribute('aria-pressed')).toBe(
+      'false',
+    );
+  });
+});
