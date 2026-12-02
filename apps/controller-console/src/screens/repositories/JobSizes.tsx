@@ -4,6 +4,7 @@
 import {
   Segmented,
   Empty,
+  LinkButton,
   Message,
   Pane,
   Stack,
@@ -18,7 +19,6 @@ import { useSession } from '../../auth/session';
 import { Load } from '../common';
 
 type Row = Schemas['JobSizeRow'];
-type Cost = Schemas['JobSizeCostRow'];
 type Size = Schemas['JobSizeClass'];
 
 export const SIZE_WORDS: Record<Size, string> = {
@@ -33,31 +33,13 @@ export const SOURCE_WORDS: Record<Row['source'], string> = {
   default: 'Default',
 };
 
-const sizeWord = (c: string): string => (c ? (SIZE_WORDS[c as Size] ?? c) : 'None');
+export const sizeWord = (c: string): string =>
+  c ? (SIZE_WORDS[c as Size] ?? c) : 'None';
 
 export function sourceWords(r: Row): string {
   const base = SOURCE_WORDS[r.source];
   return r.confidence === 'low' && r.source === 'scan' ? `${base}, low confidence` : base;
 }
-
-const costColumns: Column<Cost>[] = [
-  {
-    id: 'kind',
-    header: 'Kind',
-    cell: (c) => (c.kind === 'framework' ? 'Test framework' : 'Service'),
-    sort: (c) => c.kind,
-  },
-  { id: 'key', header: 'Name', cell: (c) => c.key, sort: (c) => c.key, kind: 'grow' },
-  { id: 'class', header: 'Size', cell: (c) => sizeWord(c.class), sort: (c) => c.class },
-  { id: 'cpu', header: 'CPU units', cell: (c) => String(c.cpu), sort: (c) => c.cpu },
-  { id: 'gib', header: 'Memory (GiB)', cell: (c) => String(c.gib), sort: (c) => c.gib },
-  {
-    id: 'assumed',
-    header: 'Basis',
-    cell: (c) => (c.assumption ? 'Assumption' : 'Measured'),
-    sort: (c) => String(c.assumption),
-  },
-];
 
 export function JobSizesPane({ fullName }: { fullName: string }) {
   const client = useClient();
@@ -199,22 +181,8 @@ export function JobSizesPane({ fullName }: { fullName: string }) {
               ) : null}
             </Stack>
           </Pane>
-          <Pane title="Cost table" count={l.cost_table.length}>
-            <Stack>
-              <Message tone="note">
-                Every row is an assumption until measured sizes replace it.
-              </Message>
-              {l.cost_table.length === 0 ? (
-                <Empty title="The cost table is empty." />
-              ) : (
-                <Table
-                  caption="Cost table"
-                  columns={costColumns}
-                  rows={l.cost_table}
-                  rowKey={(c) => `${c.kind}-${c.key}`}
-                />
-              )}
-            </Stack>
+          <Pane title="Cost table">
+            <LinkButton to="/setup/size#cost-table">Open the cost table</LinkButton>
           </Pane>
         </>
       )}

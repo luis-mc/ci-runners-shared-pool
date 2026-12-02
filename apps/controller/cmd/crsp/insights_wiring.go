@@ -13,6 +13,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/digest"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/tests"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/waits"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/settings"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/store"
@@ -31,12 +32,18 @@ type insightsDeps struct {
 	Digest digest.Writer
 }
 
-// newInsightsArea is the insights area over the store: the resources and peaks of a job, and the waits read from
-// the job facts the controller keeps (LOOK66, ci-run-insights R5.46). Fields still nil answer 501 on their routes.
+// newInsightsArea is the insights area over the store: the resources and peaks of a job, the waits read from
+// the job facts the controller keeps (LOOK66, ci-run-insights R5.46), the findings, guardrails, workflow checks
+// and test insights. Fields still nil (plans, timeline, demand, digests, runs) answer 501 on their routes.
 func newInsightsArea(db *store.Store) *api.InsightsArea {
 	return &api.InsightsArea{
 		Resources: db.Resources(), Peaks: db.Resources(),
 		Waits: waits.NewReader(db.InsightJobSource(), nil, time.Now),
+		// The findings, the guardrail states, the workflow file checks and the test insights are read from the
+		// tables the analysers write, so the repository page panes answer from the store.
+		Findings: db.InsightFindings(), Dismiss: db.InsightFindings(),
+		Guardrails: db.GuardrailReports(), Workflows: db.WorkflowChecks(),
+		Tests: &tests.Service{Store: db.InsightTests(), Jobs: db.InsightJobSource()},
 	}
 }
 
