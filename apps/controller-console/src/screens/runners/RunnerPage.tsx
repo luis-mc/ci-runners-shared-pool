@@ -32,6 +32,7 @@ import {
   waitingText,
 } from './gateWords';
 import { KIND_NAMES } from './kinds';
+import { RunnerJobs } from './RunnerJobs';
 
 type Runner = Schemas['Runner'];
 
@@ -144,6 +145,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
   return (
     <Stack>
       <PageHeader title={r.name} />
+      <RunnerJobs runner={r.name} />
       {r.unclean_reason ? (
         <Message tone="problem">{uncleanText(r.unclean_reason)}</Message>
       ) : null}
