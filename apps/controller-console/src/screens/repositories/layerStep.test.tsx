@@ -44,15 +44,14 @@ const layerNeed = (l: Layer, over: Partial<Need> = {}): Need =>
     ...over,
   }) as Need;
 
-const needsOf = (n: Need): Needs =>
-  ({
-    repository_id: 7,
-    full_name: 'octo/app',
-    status: n.status === 'ready' ? 'ready' : 'needs_fix',
-    scanned_at: '2026-11-14T09:00:00Z',
-    actions_url: 'https://github.com/octo/app/actions',
-    items: [n],
-  });
+const needsOf = (n: Need): Needs => ({
+  repository_id: 7,
+  full_name: 'octo/app',
+  status: n.status === 'ready' ? 'ready' : 'needs_fix',
+  scanned_at: '2026-11-14T09:00:00Z',
+  actions_url: 'https://github.com/octo/app/actions',
+  items: [n],
+});
 
 const base = (current: () => Needs): MockApi =>
   signedIn()
