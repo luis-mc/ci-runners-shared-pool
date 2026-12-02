@@ -1127,7 +1127,7 @@
 }
 
 /* The rail's rhythm at a desk width (CRSP535, spacing pass over the frame): the product name breaks before its last word
-   as the prototype's does, the area rows stand 1.5 px apart (a quarter of a space token less a hair) (a 37.5 px pitch), the sub-pages on a 33 px pitch. */
+   as the prototype's does, the area rows stand 1.5 px apart (3/8 of a space token) (a 37.5 px pitch), the sub-pages on a 33 px pitch. */
 @media (min-width: 1100px) {
   .layout-mission .mission-rail .mission-brand {
     max-inline-size: 21ch;
