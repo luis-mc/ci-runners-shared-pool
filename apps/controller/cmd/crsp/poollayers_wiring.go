@@ -30,14 +30,6 @@ func newPoolLayers(link *agentlink.Link, images poollayers.ImageLayers, logger *
 		Log: func(msg string, kv ...any) { logger.Info(msg, kv...) }}
 }
 
-// layerAdderSetter is the repositories service's setter for the Adder.
-type layerAdderSetter interface{ SetLayerAdder(poollayers.Adder) }
-
-// wirePoolLayers hands the Adder to the service that takes one.
-func wirePoolLayers(target any, a poollayers.Adder) bool {
-	s, ok := target.(layerAdderSetter)
-	if ok {
-		s.SetLayerAdder(a)
-	}
-	return ok
-}
+// The repositories service takes the Adder (a compile-time check: the
+// wiring calls SetLayerAdder directly).
+var _ poollayers.Adder = (*poollayers.Service)(nil)
