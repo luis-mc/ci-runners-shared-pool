@@ -56,7 +56,7 @@ import {
   stepsByRepository,
 } from './planSummary';
 import { useGitHubRefresh } from './useGitHubRefresh';
-import { RepositoryCheck } from './check';
+import { RepositoryCheck, leftWords, type NeedsReport } from './check';
 import { WhatNow } from './WhatNow';
 
 const STEPS = ['Repositories', 'Review', 'Turning on', 'Needs', 'Done'] as const;
@@ -289,6 +289,8 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
     }
   };
 
+  // Done waits for every open fix of the Needs step (CRSP512 B, C); the step says what is left.
+  const [reports, setReports] = useState<Record<number, NeedsReport>>({});
   const toDone = () => {
     const next = new URLSearchParams(params);
     next.delete('check');
@@ -327,6 +329,16 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
     },
     { id: 'vis', header: 'Visibility', cell: (r) => r.visibility },
   ];
+
+  // The repositories of the Needs step and what is left there before Done.
+  const checkList = planRepositories(plan, chosenOrPlanned).filter(
+    (r) => repositoryState(plan, r).state === 'done',
+  );
+  const checkRead = checkList.filter((r) => reports[r.id] !== undefined).length;
+  const checkOpen = checkList.flatMap((r) =>
+    (reports[r.id]?.open ?? []).map((need) => ({ fullName: r.full_name, need })),
+  );
+  const checkLeft = leftWords(checkOpen);
 
   let body;
   if (step <= 1) {
@@ -475,18 +487,20 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
       </Pane>
     );
   } else if (step === CHECK) {
-    const list = planRepositories(plan, chosenOrPlanned).filter(
-      (r) => repositoryState(plan, r).state === 'done',
-    );
+    const list = checkList;
     const back = `/setup/pool/turn-on?plan=${encodeURIComponent(plan?.id ?? '')}&check=1`;
     body = (
       <Stack>
+        {checkLeft ? (
+          <Message tone="needs-you">{`${checkLeft} Done comes once the jobs can start.`}</Message>
+        ) : null}
         {list.map((r) => (
           <RepositoryCheck
             key={r.id}
             repositoryId={r.id}
             fullName={r.full_name}
             back={back}
+            onNeeds={(x) => setReports((m) => ({ ...m, [x.repositoryId]: x }))}
           />
         ))}
       </Stack>
@@ -614,7 +628,12 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
       }}
       primary={
         step === CHECK
-          ? { label: 'Next', onPress: toDone }
+          ? {
+              label: 'Next',
+              onPress: toDone,
+              disabled: checkOpen.length > 0 || checkRead < checkList.length,
+              reason: checkLeft ?? 'Reading what the jobs need.',
+            }
           : step <= 1
             ? {
                 label: 'Next',

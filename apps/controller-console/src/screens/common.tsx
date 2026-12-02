@@ -18,6 +18,7 @@ export function Load<T>({
   what,
   reload,
   quietRestart = false,
+  notBuilt,
   children,
 }: {
   result: Loaded<T>;
@@ -25,6 +26,8 @@ export function Load<T>({
   reload: () => void;
   /** The page says the restart in its own one line, so this part adds no Note (CRSP364). */
   quietRestart?: boolean;
+  /** Shown instead of the failed state with Try again when the controller answers 501: a retry cannot help. */
+  notBuilt?: ReactNode;
   children: (data: T) => ReactNode;
 }) {
   const now = useNow();
@@ -37,6 +40,13 @@ export function Load<T>({
   }, [restarting, reload, result]);
   if (result.state === 'loading') return <Loading what={`Loading ${what}`} />;
   if (result.state === 'failed' && result.data === undefined) {
+    if (
+      notBuilt !== undefined &&
+      result.error instanceof ApiError &&
+      result.error.status === 501
+    ) {
+      return <>{notBuilt}</>;
+    }
     const why =
       result.error instanceof ApiError && result.error.code === 'github_unavailable'
         ? 'GitHub is not answering.'

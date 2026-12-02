@@ -72,4 +72,29 @@ describe('Size and backends', () => {
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
   });
+
+  it('shows the whole cost table, read only, pool-wide', async () => {
+    const cost = (key: string, assumption: boolean) => ({
+      kind: 'service' as const,
+      key,
+      class: 'normal' as const,
+      cpu: 1,
+      gib: 2,
+      assumption,
+    });
+    const api = withInsights(signedIn()).on('GET', '/api/v1/job-sizes', {
+      repository: '',
+      items: [],
+      cost_table: [cost('kafka', true), cost('redis', false), cost('postgres', true)],
+      file_error: '',
+    });
+    renderApp(api, '/setup/size');
+    const t = await screen.findByRole('table', { name: 'Cost table' });
+    for (const k of ['kafka', 'redis', 'postgres'])
+      expect(within(t).getByText(k)).toBeTruthy();
+    expect(within(t).getAllByRole('row')).toHaveLength(4);
+    expect(
+      screen.getByText(/Every row is an assumption until measured sizes replace it/),
+    ).toBeTruthy();
+  });
 });
