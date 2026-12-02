@@ -7,25 +7,25 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { openRoute } from './ux-guards';
-import { PROTO_NOW, protoData } from './proto-data';
+import { PROTO_NOW, protoData, protoStream } from './proto-data';
 
 const PROTO = process.env.PROTO_URL ?? 'http://127.0.0.1:4180';
 const OUT = process.env.SHOTS_DIR ?? 'test-results/mission-shots';
 const ONLY = process.env.SHOTS_ONLY?.split(',');
 
-/** Prototype screen id → the app route that shows the same page. `tol`: the share of 8×8 px cells allowed to differ: the
- * wave 2 measure (worse of 1300 and 393 px) plus 0.02, so a route that drifts further from the prototype fails. */
-export const ROUTES: { id: string; app: string; tol: number }[] = [
-  { id: 'overview', app: '/', tol: 0.27 },
-  { id: 'machines', app: '/setup/machines', tol: 0.25 },
-  { id: 'machine', app: '/setup/machines/m-linux-2', tol: 0.26 },
-  { id: 'pool', app: '/pool', tol: 0.24 },
-  { id: 'jobs', app: '/pool/jobs', tol: 0.29 },
-  { id: 'repositories', app: '/setup/pool', tol: 0.26 },
-  { id: 'suggestions', app: '/analytics', tol: 0.26 },
-  { id: 'add-machine', app: '/setup/machines/add', tol: 0.28 },
-  { id: 'ux', app: '/settings/themes', tol: 0.24 },
-  { id: 'runner', app: '/setup/runners/m-linux-1-r1', tol: 0.24 },
+/** Prototype screen id → the app route that shows the same page. `tol`: per width, the share of 8×8 px cells allowed to
+ * differ: the wave 3 measure of that route and width plus 0.02, rounded up, so a route that drifts further fails. */
+export const ROUTES: { id: string; app: string; tol: Record<number, number> }[] = [
+  { id: 'overview', app: '/', tol: { 1300: 0.16, 393: 0.27 } },
+  { id: 'machines', app: '/setup/machines', tol: { 1300: 0.13, 393: 0.26 } },
+  { id: 'machine', app: '/setup/machines/m-linux-2', tol: { 1300: 0.15, 393: 0.26 } },
+  { id: 'pool', app: '/pool', tol: { 1300: 0.15, 393: 0.24 } },
+  { id: 'jobs', app: '/pool/jobs', tol: { 1300: 0.15, 393: 0.29 } },
+  { id: 'repositories', app: '/setup/pool', tol: { 1300: 0.14, 393: 0.26 } },
+  { id: 'suggestions', app: '/analytics', tol: { 1300: 0.15, 393: 0.27 } },
+  { id: 'add-machine', app: '/setup/machines/add', tol: { 1300: 0.14, 393: 0.28 } },
+  { id: 'ux', app: '/settings/themes', tol: { 1300: 0.21, 393: 0.24 } },
+  { id: 'runner', app: '/setup/runners/m-linux-1-r1', tol: { 1300: 0.14, 393: 0.24 } },
 ];
 const WIDTHS = [
   { width: 1300, height: 900 },
@@ -123,9 +123,8 @@ for (const w of WIDTHS)
         graphs: 'blocks',
       };
       await page.route('**/api/v1/me/preferences', (q) => q.fulfill({ json: rec }));
-      // The stream stays open (never answered), as a live controller's does: no "live updates paused" note; the
-      // Overview loads its first picture from /api/v1/overview (R6.12).
-      await page.route('**/api/v1/events', () => undefined);
+      // The stream is open and its first event is the prototype's snapshot, as a live controller's: "live updates".
+      await protoStream(page);
       // The app's clock is the prototype's: the rail clock and every "ago" read 2026-11-29 14:32 UTC.
       await page.clock.setFixedTime(PROTO_NOW);
       await page.reload();
@@ -143,10 +142,10 @@ for (const w of WIDTHS)
         route: r.id,
         width: w.width,
         diff: Number(diff.toFixed(3)),
-        tol: r.tol,
+        tol: r.tol[w.width],
       });
       writeFileSync(join(OUT, 'pixels.json'), JSON.stringify(results, null, 2));
       expect
         .soft(diff, `${r.id} at ${w.width}: share of 8 px cells that differ`)
-        .toBeLessThanOrEqual(r.tol);
+        .toBeLessThanOrEqual(r.tol[w.width]!);
     });
