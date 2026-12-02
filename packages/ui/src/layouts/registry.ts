@@ -111,6 +111,121 @@ export interface OverviewScreenData {
   readonly queuedCount: number;
   /** When the data is from, in ms since the epoch. */
   readonly asOf: number;
+  /** The extra data a layout that draws its own Overview reads (CRSP511, all optional). */
+  readonly view?: OverviewView | undefined;
+}
+
+export type OverviewTone = 'ok' | 'info' | 'warn' | 'problem' | 'off' | 'time';
+export type OverviewStep =
+  'queued' | 'finding' | 'room' | 'starting' | 'running' | 'finished';
+
+/** A line of Needs you or Doctor: what is wrong, the one button and where it goes. */
+export interface OverviewAlert {
+  readonly id: string;
+  /** `problem`, `needs-you` or `note`. */
+  readonly severity: 'problem' | 'needs-you' | 'note';
+  readonly title?: string | undefined;
+  readonly text: string;
+  readonly action: string;
+  readonly to: string;
+}
+
+/** A job chip on the board: a job in the step it is in. */
+export interface OverviewChip {
+  readonly id: number;
+  readonly name: string;
+  readonly step: OverviewStep;
+  readonly tone: OverviewTone;
+  readonly title: string;
+  readonly to: string;
+}
+
+/** One repository of the board: its jobs that wait or run, and how many finished. */
+export interface OverviewLane {
+  readonly name: string;
+  readonly chips: readonly OverviewChip[];
+  readonly finished: number;
+  readonly to?: string | undefined;
+}
+
+export interface OverviewMeter {
+  readonly text: string;
+  /** Percent of the bar; null when it is not known. */
+  readonly percent: number | null;
+}
+
+export interface OverviewCardData {
+  readonly id: string;
+  readonly title: string;
+  readonly tone: OverviewTone;
+  readonly status?: string | undefined;
+  readonly cpu: OverviewMeter;
+  readonly memory: OverviewMeter;
+  /** The CPU is over the budget of the machine. */
+  readonly over: boolean;
+  readonly running: string;
+  readonly to: string;
+}
+
+export interface OverviewNextRow {
+  readonly id: number;
+  readonly job: string;
+  readonly status: string;
+  readonly tone: OverviewTone;
+  readonly when: string;
+}
+
+export interface OverviewTimelineRow {
+  readonly key: string;
+  readonly machine: string;
+  readonly label: string;
+  readonly waiting: boolean;
+}
+
+export interface OverviewTimelineBar {
+  readonly id: string;
+  readonly rowKey: string;
+  /** `running`, `waiting_runner`, `waiting_room`, `reserved`, `forecast`, `no_runner_fits`, `timer_ran_out`, `done`, `failed`. */
+  readonly state: string;
+  readonly label: string;
+  readonly startMs: number;
+  readonly endMs?: number | undefined;
+  readonly waitFromMs?: number | undefined;
+  readonly to?: string | undefined;
+}
+
+export interface OverviewTimeline {
+  readonly rows: readonly OverviewTimelineRow[];
+  readonly bars: readonly OverviewTimelineBar[];
+  /** The earliest and latest time the data covers (ms). */
+  readonly fromMs: number;
+  readonly toMs: number;
+  readonly nowMs: number;
+}
+
+/** What the Bulletin Overview draws, from the console's own data hooks. */
+export interface OverviewView {
+  readonly counts?: {
+    running: number;
+    starting: number;
+    queued: number;
+    noRunner: number;
+  };
+  readonly savings?: { minutes: string; money: string; copiedOn: string | undefined };
+  readonly needsYou?: readonly OverviewAlert[];
+  readonly findings?: readonly OverviewAlert[];
+  readonly board?: {
+    lanes: readonly OverviewLane[];
+    running: number;
+    waiting: number;
+    finished: number;
+  };
+  readonly bestNext?:
+    { count: number; line: string; saves: string; to: string } | undefined;
+  readonly nextRows?: readonly OverviewNextRow[];
+  readonly labels?: readonly string[];
+  readonly machineCards?: readonly OverviewCardData[];
+  readonly timeline?: OverviewTimeline | undefined;
 }
 
 /** The console's own Overview parts, drawn by the console with its data; a template places them. */
