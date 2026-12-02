@@ -3528,16 +3528,16 @@ func (e RepositoryNeedStatus) Valid() bool {
 
 // Defines values for RepositoryNeedFixResultOutcome.
 const (
-	Fixed           RepositoryNeedFixResultOutcome = "fixed"
-	NeedsPermission RepositoryNeedFixResultOutcome = "needs_permission"
+	RepositoryNeedFixResultOutcomeFixed           RepositoryNeedFixResultOutcome = "fixed"
+	RepositoryNeedFixResultOutcomeNeedsPermission RepositoryNeedFixResultOutcome = "needs_permission"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedFixResultOutcome enum.
 func (e RepositoryNeedFixResultOutcome) Valid() bool {
 	switch e {
-	case Fixed:
+	case RepositoryNeedFixResultOutcomeFixed:
 		return true
-	case NeedsPermission:
+	case RepositoryNeedFixResultOutcomeNeedsPermission:
 		return true
 	default:
 		return false
@@ -3546,15 +3546,12 @@ func (e RepositoryNeedFixResultOutcome) Valid() bool {
 
 // Defines values for RepositoryNeedFixResultPermission.
 const (
-	Actions          RepositoryNeedFixResultPermission = "actions"
 	ActionsVariables RepositoryNeedFixResultPermission = "actions_variables"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedFixResultPermission enum.
 func (e RepositoryNeedFixResultPermission) Valid() bool {
 	switch e {
-	case Actions:
-		return true
 	case ActionsVariables:
 		return true
 	default:
@@ -3808,6 +3805,48 @@ func (e RepositoryVariableName) Valid() bool {
 	case CRSPRUNSONWINDOWS:
 		return true
 	case RUNSONLIGHT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RerunStuckRunResultResult.
+const (
+	RerunStuckRunResultResultNeedsPermission RerunStuckRunResultResult = "needs_permission"
+	RerunStuckRunResultResultNotOffered      RerunStuckRunResultResult = "not_offered"
+	RerunStuckRunResultResultNotStopped      RerunStuckRunResultResult = "not_stopped"
+	RerunStuckRunResultResultRefused         RerunStuckRunResultResult = "refused"
+	RerunStuckRunResultResultStarted         RerunStuckRunResultResult = "started"
+)
+
+// Valid indicates whether the value is a known member of the RerunStuckRunResultResult enum.
+func (e RerunStuckRunResultResult) Valid() bool {
+	switch e {
+	case RerunStuckRunResultResultNeedsPermission:
+		return true
+	case RerunStuckRunResultResultNotOffered:
+		return true
+	case RerunStuckRunResultResultNotStopped:
+		return true
+	case RerunStuckRunResultResultRefused:
+		return true
+	case RerunStuckRunResultResultStarted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RerunStuckRunsResultPermission.
+const (
+	Actions RerunStuckRunsResultPermission = "actions"
+)
+
+// Valid indicates whether the value is a known member of the RerunStuckRunsResultPermission enum.
+func (e RerunStuckRunsResultPermission) Valid() bool {
+	switch e {
+	case Actions:
 		return true
 	default:
 		return false
@@ -10069,26 +10108,21 @@ type RepositoryNeedStatus string
 
 // RepositoryNeedFixResult defines model for RepositoryNeedFixResult.
 type RepositoryNeedFixResult struct {
-	// Left Runs that waited to start and were not restarted.
-	Left  int             `json:"left"`
 	Needs RepositoryNeeds `json:"needs"`
 
 	// Outcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
 	Outcome RepositoryNeedFixResultOutcome `json:"outcome"`
 
-	// Permission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+	// Permission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set.
 	Permission *RepositoryNeedFixResultPermission `json:"permission,omitempty"`
-
-	// Restarted Runs that waited to start and were started again.
-	Restarted int    `json:"restarted"`
-	Value     string `json:"value"`
-	Variable  string `json:"variable"`
+	Value      string                             `json:"value"`
+	Variable   string                             `json:"variable"`
 }
 
 // RepositoryNeedFixResultOutcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
 type RepositoryNeedFixResultOutcome string
 
-// RepositoryNeedFixResultPermission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+// RepositoryNeedFixResultPermission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set.
 type RepositoryNeedFixResultPermission string
 
 // RepositoryNeedJob defines model for RepositoryNeedJob.
@@ -10286,6 +10320,31 @@ type RepositoryVariable struct {
 
 // RepositoryVariableName defines model for RepositoryVariable.Name.
 type RepositoryVariableName string
+
+// RerunStuckRunResult defines model for RerunStuckRunResult.
+type RerunStuckRunResult struct {
+	// Result started: the run runs again. not_offered: it no longer waits for these labels; not touched. not_stopped: GitHub did not stop it in time. refused: GitHub did not accept the re-run. needs_permission: the App may not run workflows again.
+	Result RerunStuckRunResultResult `json:"result"`
+	RunId  int64                     `json:"run_id"`
+}
+
+// RerunStuckRunResultResult started: the run runs again. not_offered: it no longer waits for these labels; not touched. not_stopped: GitHub did not stop it in time. refused: GitHub did not accept the re-run. needs_permission: the App may not run workflows again.
+type RerunStuckRunResultResult string
+
+// RerunStuckRunsRequest defines model for RerunStuckRunsRequest.
+type RerunStuckRunsRequest struct {
+	RunIds []int64 `json:"run_ids"`
+}
+
+// RerunStuckRunsResult defines model for RerunStuckRunsResult.
+type RerunStuckRunsResult struct {
+	// Permission The GitHub permission the App lacks (the grant endpoint names the steps).
+	Permission *RerunStuckRunsResultPermission `json:"permission,omitempty"`
+	Runs       []RerunStuckRunResult           `json:"runs"`
+}
+
+// RerunStuckRunsResultPermission The GitHub permission the App lacks (the grant endpoint names the steps).
+type RerunStuckRunsResultPermission string
 
 // ResolvedEnvVar defines model for ResolvedEnvVar.
 type ResolvedEnvVar struct {
@@ -11153,6 +11212,30 @@ type StepItemResult string
 
 // StepItemState defines model for StepItem.State.
 type StepItemState string
+
+// StuckRun defines model for StuckRun.
+type StuckRun struct {
+	Branch    string    `json:"branch"`
+	CreatedAt time.Time `json:"created_at"`
+	RunId     int64     `json:"run_id"`
+
+	// Url The run's page on GitHub.
+	Url string `json:"url"`
+
+	// Waiting True while the run has not ended; it is stopped before it runs again.
+	Waiting  bool   `json:"waiting"`
+	Workflow string `json:"workflow"`
+}
+
+// StuckRunList defines model for StuckRunList.
+type StuckRunList struct {
+	// LimitHours Runs older than this are not listed.
+	LimitHours int `json:"limit_hours"`
+
+	// Repository The repository's full name; every run is of it.
+	Repository string     `json:"repository"`
+	Runs       []StuckRun `json:"runs"`
+}
 
 // TestInsight defines model for TestInsight.
 type TestInsight struct {
@@ -12723,6 +12806,9 @@ type SetRepositoryImageProfileJSONRequestBody = RepositoryImageProfileUpdate
 // UpdateRepositoryPolicyJSONRequestBody defines body for UpdateRepositoryPolicy for application/json ContentType.
 type UpdateRepositoryPolicyJSONRequestBody = RepositoryPolicyUpdate
 
+// RerunStuckRunsJSONRequestBody defines body for RerunStuckRuns for application/json ContentType.
+type RerunStuckRunsJSONRequestBody = RerunStuckRunsRequest
+
 // SetRepositoryTrialJSONRequestBody defines body for SetRepositoryTrial for application/json ContentType.
 type SetRepositoryTrialJSONRequestBody = TrialSet
 
@@ -13373,7 +13459,7 @@ type ServerInterface interface {
 	// ScanRepositoryNeeds Scan the repository's workflow files again
 	// (POST /api/v1/repositories/{repositoryId}/needs/scan)
 	ScanRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
-	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels
 	// (POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix)
 	FixRepositoryNeed(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, needId string)
 	// UpdateRepositoryPolicy Change a repository's policy
@@ -13382,6 +13468,12 @@ type ServerInterface interface {
 	// GetRepositoryRunsOn Workflow `runs-on` findings for a repository
 	// (GET /api/v1/repositories/{repositoryId}/runs-on)
 	GetRepositoryRunsOn(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// ListStuckRuns List the runs that waited for labels no runner carries
+	// (GET /api/v1/repositories/{repositoryId}/stuck-runs)
+	ListStuckRuns(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// RerunStuckRuns Run the chosen waiting runs again
+	// (POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun)
+	RerunStuckRuns(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
 	// GetRepositoryTrial A repository's trial mode and its report
 	// (GET /api/v1/repositories/{repositoryId}/trial)
 	GetRepositoryTrial(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
@@ -19478,6 +19570,58 @@ func (siw *ServerInterfaceWrapper) GetRepositoryRunsOn(w http.ResponseWriter, r 
 	handler.ServeHTTP(w, r)
 }
 
+// ListStuckRuns operation middleware
+func (siw *ServerInterfaceWrapper) ListStuckRuns(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListStuckRuns(w, r, repositoryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RerunStuckRuns operation middleware
+func (siw *ServerInterfaceWrapper) RerunStuckRuns(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RerunStuckRuns(w, r, repositoryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetRepositoryTrial operation middleware
 func (siw *ServerInterfaceWrapper) GetRepositoryTrial(w http.ResponseWriter, r *http.Request) {
 
@@ -21911,6 +22055,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs", wrapper.GetRepositoryNeeds)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs/scan", wrapper.ScanRepositoryNeeds)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs/{needId}/fix", wrapper.FixRepositoryNeed)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/stuck-runs", wrapper.ListStuckRuns)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/stuck-runs/rerun", wrapper.RerunStuckRuns)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs-on-pr", wrapper.PreviewRunsOnPullRequests)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runs-on-pr", wrapper.OpenRunsOnPullRequests)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/queue", wrapper.GetQueueSettings)
@@ -29792,6 +29938,85 @@ func (response GetRepositoryRunsOndefaultJSONResponse) VisitGetRepositoryRunsOnR
 	return err
 }
 
+type ListStuckRunsRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+}
+
+type ListStuckRunsResponseObject interface {
+	VisitListStuckRunsResponse(w http.ResponseWriter) error
+}
+
+type ListStuckRuns200JSONResponse StuckRunList
+
+func (response ListStuckRuns200JSONResponse) VisitListStuckRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListStuckRunsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListStuckRunsdefaultJSONResponse) VisitListStuckRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RerunStuckRunsRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+	Body         *RerunStuckRunsJSONRequestBody
+}
+
+type RerunStuckRunsResponseObject interface {
+	VisitRerunStuckRunsResponse(w http.ResponseWriter) error
+}
+
+type RerunStuckRuns200JSONResponse RerunStuckRunsResult
+
+func (response RerunStuckRuns200JSONResponse) VisitRerunStuckRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RerunStuckRunsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response RerunStuckRunsdefaultJSONResponse) VisitRerunStuckRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetRepositoryTrialRequestObject struct {
 	RepositoryId RepositoryId `json:"repositoryId"`
 }
@@ -33733,7 +33958,7 @@ type StrictServerInterface interface {
 	// ScanRepositoryNeeds Scan the repository's workflow files again
 	// (POST /api/v1/repositories/{repositoryId}/needs/scan)
 	ScanRepositoryNeeds(ctx context.Context, request ScanRepositoryNeedsRequestObject) (ScanRepositoryNeedsResponseObject, error)
-	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels
 	// (POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix)
 	FixRepositoryNeed(ctx context.Context, request FixRepositoryNeedRequestObject) (FixRepositoryNeedResponseObject, error)
 	// UpdateRepositoryPolicy Change a repository's policy
@@ -33742,6 +33967,12 @@ type StrictServerInterface interface {
 	// GetRepositoryRunsOn Workflow `runs-on` findings for a repository
 	// (GET /api/v1/repositories/{repositoryId}/runs-on)
 	GetRepositoryRunsOn(ctx context.Context, request GetRepositoryRunsOnRequestObject) (GetRepositoryRunsOnResponseObject, error)
+	// ListStuckRuns List the runs that waited for labels no runner carries
+	// (GET /api/v1/repositories/{repositoryId}/stuck-runs)
+	ListStuckRuns(ctx context.Context, request ListStuckRunsRequestObject) (ListStuckRunsResponseObject, error)
+	// RerunStuckRuns Run the chosen waiting runs again
+	// (POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun)
+	RerunStuckRuns(ctx context.Context, request RerunStuckRunsRequestObject) (RerunStuckRunsResponseObject, error)
 	// GetRepositoryTrial A repository's trial mode and its report
 	// (GET /api/v1/repositories/{repositoryId}/trial)
 	GetRepositoryTrial(ctx context.Context, request GetRepositoryTrialRequestObject) (GetRepositoryTrialResponseObject, error)
@@ -39233,6 +39464,65 @@ func (sh *strictHandler) GetRepositoryRunsOn(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetRepositoryRunsOnResponseObject); ok {
 		if err := validResponse.VisitGetRepositoryRunsOnResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListStuckRuns operation middleware
+func (sh *strictHandler) ListStuckRuns(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+	var request ListStuckRunsRequestObject
+
+	request.RepositoryId = repositoryId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListStuckRuns(ctx, request.(ListStuckRunsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListStuckRuns")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListStuckRunsResponseObject); ok {
+		if err := validResponse.VisitListStuckRunsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RerunStuckRuns operation middleware
+func (sh *strictHandler) RerunStuckRuns(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+	var request RerunStuckRunsRequestObject
+
+	request.RepositoryId = repositoryId
+
+	var body RerunStuckRunsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RerunStuckRuns(ctx, request.(RerunStuckRunsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RerunStuckRuns")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RerunStuckRunsResponseObject); ok {
+		if err := validResponse.VisitRerunStuckRunsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -3529,16 +3529,16 @@ func (e RepositoryNeedStatus) Valid() bool {
 
 // Defines values for RepositoryNeedFixResultOutcome.
 const (
-	Fixed           RepositoryNeedFixResultOutcome = "fixed"
-	NeedsPermission RepositoryNeedFixResultOutcome = "needs_permission"
+	RepositoryNeedFixResultOutcomeFixed           RepositoryNeedFixResultOutcome = "fixed"
+	RepositoryNeedFixResultOutcomeNeedsPermission RepositoryNeedFixResultOutcome = "needs_permission"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedFixResultOutcome enum.
 func (e RepositoryNeedFixResultOutcome) Valid() bool {
 	switch e {
-	case Fixed:
+	case RepositoryNeedFixResultOutcomeFixed:
 		return true
-	case NeedsPermission:
+	case RepositoryNeedFixResultOutcomeNeedsPermission:
 		return true
 	default:
 		return false
@@ -3547,15 +3547,12 @@ func (e RepositoryNeedFixResultOutcome) Valid() bool {
 
 // Defines values for RepositoryNeedFixResultPermission.
 const (
-	Actions          RepositoryNeedFixResultPermission = "actions"
 	ActionsVariables RepositoryNeedFixResultPermission = "actions_variables"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedFixResultPermission enum.
 func (e RepositoryNeedFixResultPermission) Valid() bool {
 	switch e {
-	case Actions:
-		return true
 	case ActionsVariables:
 		return true
 	default:
@@ -3809,6 +3806,48 @@ func (e RepositoryVariableName) Valid() bool {
 	case CRSPRUNSONWINDOWS:
 		return true
 	case RUNSONLIGHT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RerunStuckRunResultResult.
+const (
+	RerunStuckRunResultResultNeedsPermission RerunStuckRunResultResult = "needs_permission"
+	RerunStuckRunResultResultNotOffered      RerunStuckRunResultResult = "not_offered"
+	RerunStuckRunResultResultNotStopped      RerunStuckRunResultResult = "not_stopped"
+	RerunStuckRunResultResultRefused         RerunStuckRunResultResult = "refused"
+	RerunStuckRunResultResultStarted         RerunStuckRunResultResult = "started"
+)
+
+// Valid indicates whether the value is a known member of the RerunStuckRunResultResult enum.
+func (e RerunStuckRunResultResult) Valid() bool {
+	switch e {
+	case RerunStuckRunResultResultNeedsPermission:
+		return true
+	case RerunStuckRunResultResultNotOffered:
+		return true
+	case RerunStuckRunResultResultNotStopped:
+		return true
+	case RerunStuckRunResultResultRefused:
+		return true
+	case RerunStuckRunResultResultStarted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RerunStuckRunsResultPermission.
+const (
+	Actions RerunStuckRunsResultPermission = "actions"
+)
+
+// Valid indicates whether the value is a known member of the RerunStuckRunsResultPermission enum.
+func (e RerunStuckRunsResultPermission) Valid() bool {
+	switch e {
+	case Actions:
 		return true
 	default:
 		return false
@@ -10070,26 +10109,21 @@ type RepositoryNeedStatus string
 
 // RepositoryNeedFixResult defines model for RepositoryNeedFixResult.
 type RepositoryNeedFixResult struct {
-	// Left Runs that waited to start and were not restarted.
-	Left  int             `json:"left"`
 	Needs RepositoryNeeds `json:"needs"`
 
 	// Outcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
 	Outcome RepositoryNeedFixResultOutcome `json:"outcome"`
 
-	// Permission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+	// Permission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set.
 	Permission *RepositoryNeedFixResultPermission `json:"permission,omitempty"`
-
-	// Restarted Runs that waited to start and were started again.
-	Restarted int    `json:"restarted"`
-	Value     string `json:"value"`
-	Variable  string `json:"variable"`
+	Value      string                             `json:"value"`
+	Variable   string                             `json:"variable"`
 }
 
 // RepositoryNeedFixResultOutcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
 type RepositoryNeedFixResultOutcome string
 
-// RepositoryNeedFixResultPermission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+// RepositoryNeedFixResultPermission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set.
 type RepositoryNeedFixResultPermission string
 
 // RepositoryNeedJob defines model for RepositoryNeedJob.
@@ -10287,6 +10321,31 @@ type RepositoryVariable struct {
 
 // RepositoryVariableName defines model for RepositoryVariable.Name.
 type RepositoryVariableName string
+
+// RerunStuckRunResult defines model for RerunStuckRunResult.
+type RerunStuckRunResult struct {
+	// Result started: the run runs again. not_offered: it no longer waits for these labels; not touched. not_stopped: GitHub did not stop it in time. refused: GitHub did not accept the re-run. needs_permission: the App may not run workflows again.
+	Result RerunStuckRunResultResult `json:"result"`
+	RunId  int64                     `json:"run_id"`
+}
+
+// RerunStuckRunResultResult started: the run runs again. not_offered: it no longer waits for these labels; not touched. not_stopped: GitHub did not stop it in time. refused: GitHub did not accept the re-run. needs_permission: the App may not run workflows again.
+type RerunStuckRunResultResult string
+
+// RerunStuckRunsRequest defines model for RerunStuckRunsRequest.
+type RerunStuckRunsRequest struct {
+	RunIds []int64 `json:"run_ids"`
+}
+
+// RerunStuckRunsResult defines model for RerunStuckRunsResult.
+type RerunStuckRunsResult struct {
+	// Permission The GitHub permission the App lacks (the grant endpoint names the steps).
+	Permission *RerunStuckRunsResultPermission `json:"permission,omitempty"`
+	Runs       []RerunStuckRunResult           `json:"runs"`
+}
+
+// RerunStuckRunsResultPermission The GitHub permission the App lacks (the grant endpoint names the steps).
+type RerunStuckRunsResultPermission string
 
 // ResolvedEnvVar defines model for ResolvedEnvVar.
 type ResolvedEnvVar struct {
@@ -11154,6 +11213,30 @@ type StepItemResult string
 
 // StepItemState defines model for StepItem.State.
 type StepItemState string
+
+// StuckRun defines model for StuckRun.
+type StuckRun struct {
+	Branch    string    `json:"branch"`
+	CreatedAt time.Time `json:"created_at"`
+	RunId     int64     `json:"run_id"`
+
+	// Url The run's page on GitHub.
+	Url string `json:"url"`
+
+	// Waiting True while the run has not ended; it is stopped before it runs again.
+	Waiting  bool   `json:"waiting"`
+	Workflow string `json:"workflow"`
+}
+
+// StuckRunList defines model for StuckRunList.
+type StuckRunList struct {
+	// LimitHours Runs older than this are not listed.
+	LimitHours int `json:"limit_hours"`
+
+	// Repository The repository's full name; every run is of it.
+	Repository string     `json:"repository"`
+	Runs       []StuckRun `json:"runs"`
+}
 
 // TestInsight defines model for TestInsight.
 type TestInsight struct {
@@ -12723,6 +12806,9 @@ type SetRepositoryImageProfileJSONRequestBody = RepositoryImageProfileUpdate
 
 // UpdateRepositoryPolicyJSONRequestBody defines body for UpdateRepositoryPolicy for application/json ContentType.
 type UpdateRepositoryPolicyJSONRequestBody = RepositoryPolicyUpdate
+
+// RerunStuckRunsJSONRequestBody defines body for RerunStuckRuns for application/json ContentType.
+type RerunStuckRunsJSONRequestBody = RerunStuckRunsRequest
 
 // SetRepositoryTrialJSONRequestBody defines body for SetRepositoryTrial for application/json ContentType.
 type SetRepositoryTrialJSONRequestBody = TrialSet
@@ -14678,9 +14764,9 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
 	ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels
 	//
-	// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+	// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, then scans the repository again. It starts no run: the runs that waited for the old labels are offered by listStuckRuns and started only by rerunStuckRuns. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
 	//
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix (the `FixRepositoryNeed` operationId).
 	FixRepositoryNeed(ctx context.Context, repositoryId RepositoryId, needId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -14709,6 +14795,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/repositories/{repositoryId}/runs-on (the `GetRepositoryRunsOn` operationId).
 	GetRepositoryRunsOn(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListStuckRuns List the runs that waited for labels no runner carries
+	//
+	// github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/stuck-runs (the `ListStuckRuns` operationId).
+	ListStuckRuns(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RerunStuckRunsWithBody Run the chosen waiting runs again
+	//
+	// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+	RerunStuckRunsWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RerunStuckRuns Run the chosen waiting runs again
+	//
+	// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+	RerunStuckRuns(ctx context.Context, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetRepositoryTrial A repository's trial mode and its report
 	//
@@ -19746,9 +19857,9 @@ func (c *Client) ScanRepositoryNeeds(ctx context.Context, repositoryId Repositor
 	return c.Client.Do(req)
 }
 
-// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+// FixRepositoryNeed Set a stale runs-on variable to the pool's labels
 //
-// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, then scans the repository again. It starts no run: the runs that waited for the old labels are offered by listStuckRuns and started only by rerunStuckRuns. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
 //
 // Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix (the `FixRepositoryNeed` operationId).
 func (c *Client) FixRepositoryNeed(ctx context.Context, repositoryId RepositoryId, needId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -19808,6 +19919,61 @@ func (c *Client) UpdateRepositoryPolicy(ctx context.Context, repositoryId Reposi
 // Corresponds with GET /api/v1/repositories/{repositoryId}/runs-on (the `GetRepositoryRunsOn` operationId).
 func (c *Client) GetRepositoryRunsOn(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetRepositoryRunsOnRequest(c.Server, repositoryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListStuckRuns List the runs that waited for labels no runner carries
+//
+// github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/stuck-runs (the `ListStuckRuns` operationId).
+func (c *Client) ListStuckRuns(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListStuckRunsRequest(c.Server, repositoryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RerunStuckRunsWithBody Run the chosen waiting runs again
+//
+// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+func (c *Client) RerunStuckRunsWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRerunStuckRunsRequestWithBody(c.Server, repositoryId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RerunStuckRuns Run the chosen waiting runs again
+//
+// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+func (c *Client) RerunStuckRuns(ctx context.Context, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRerunStuckRunsRequest(c.Server, repositoryId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -30628,6 +30794,87 @@ func NewGetRepositoryRunsOnRequest(server string, repositoryId RepositoryId) (*h
 	return req, nil
 }
 
+// NewListStuckRunsRequest constructs an http.Request for the ListStuckRuns method
+func NewListStuckRunsRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/stuck-runs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRerunStuckRunsRequest calls the generic RerunStuckRuns builder with application/json body
+func NewRerunStuckRunsRequest(server string, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRerunStuckRunsRequestWithBody(server, repositoryId, "application/json", bodyReader)
+}
+
+// NewRerunStuckRunsRequestWithBody constructs an http.Request for the RerunStuckRuns method, with any body, and a specified content type
+func NewRerunStuckRunsRequestWithBody(server string, repositoryId RepositoryId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/stuck-runs/rerun", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetRepositoryTrialRequest constructs an http.Request for the GetRepositoryTrial method
 func NewGetRepositoryTrialRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
 	var err error
@@ -36470,9 +36717,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
 	ScanRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ScanRepositoryNeedsResponse, error)
 
-	// FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels and restart waiting runs
+	// FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels
 	//
-	// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+	// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, then scans the repository again. It starts no run: the runs that waited for the old labels are offered by listStuckRuns and started only by rerunStuckRuns. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -36505,6 +36752,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/repositories/{repositoryId}/runs-on (the `GetRepositoryRunsOn` operationId).
 	GetRepositoryRunsOnWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryRunsOnResponse, error)
+
+	// ListStuckRunsWithResponse List the runs that waited for labels no runner carries
+	//
+	// github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/stuck-runs (the `ListStuckRuns` operationId).
+	ListStuckRunsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ListStuckRunsResponse, error)
+
+	// RerunStuckRunsWithBodyWithResponse Run the chosen waiting runs again
+	//
+	// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+	RerunStuckRunsWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RerunStuckRunsResponse, error)
+
+	// RerunStuckRunsWithResponse Run the chosen waiting runs again
+	//
+	// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+	RerunStuckRunsWithResponse(ctx context.Context, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*RerunStuckRunsResponse, error)
 
 	// GetRepositoryTrialWithResponse A repository's trial mode and its report
 	//
@@ -46652,6 +46926,102 @@ func (r GetRepositoryRunsOnResponse) ContentType() string {
 	return ""
 }
 
+type ListStuckRunsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *StuckRunList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListStuckRunsResponse) GetJSON200() *StuckRunList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListStuckRunsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListStuckRunsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListStuckRunsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListStuckRunsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListStuckRunsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RerunStuckRunsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RerunStuckRunsResult
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RerunStuckRunsResponse) GetJSON200() *RerunStuckRunsResult {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RerunStuckRunsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RerunStuckRunsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RerunStuckRunsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RerunStuckRunsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RerunStuckRunsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetRepositoryTrialResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -54313,9 +54683,9 @@ func (c *ClientWithResponses) ScanRepositoryNeedsWithResponse(ctx context.Contex
 	return ParseScanRepositoryNeedsResponse(rsp)
 }
 
-// FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels and restart waiting runs
+// FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels
 //
-// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, then scans the repository again. It starts no run: the runs that waited for the old labels are offered by listStuckRuns and started only by rerunStuckRuns. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -54371,6 +54741,51 @@ func (c *ClientWithResponses) GetRepositoryRunsOnWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseGetRepositoryRunsOnResponse(rsp)
+}
+
+// ListStuckRunsWithResponse List the runs that waited for labels no runner carries
+//
+// github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/stuck-runs (the `ListStuckRuns` operationId).
+func (c *ClientWithResponses) ListStuckRunsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ListStuckRunsResponse, error) {
+	rsp, err := c.ListStuckRuns(ctx, repositoryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListStuckRunsResponse(rsp)
+}
+
+// RerunStuckRunsWithBodyWithResponse Run the chosen waiting runs again
+//
+// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+func (c *ClientWithResponses) RerunStuckRunsWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RerunStuckRunsResponse, error) {
+	rsp, err := c.RerunStuckRunsWithBody(ctx, repositoryId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRerunStuckRunsResponse(rsp)
+}
+
+// RerunStuckRunsWithResponse Run the chosen waiting runs again
+//
+// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+func (c *ClientWithResponses) RerunStuckRunsWithResponse(ctx context.Context, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*RerunStuckRunsResponse, error) {
+	rsp, err := c.RerunStuckRuns(ctx, repositoryId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRerunStuckRunsResponse(rsp)
 }
 
 // GetRepositoryTrialWithResponse A repository's trial mode and its report
@@ -62424,6 +62839,72 @@ func ParseGetRepositoryRunsOnResponse(rsp *http.Response) (*GetRepositoryRunsOnR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest RunsOnFindingList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListStuckRunsResponse parses an HTTP response from a ListStuckRunsWithResponse call
+func ParseListStuckRunsResponse(rsp *http.Response) (*ListStuckRunsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListStuckRunsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest StuckRunList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRerunStuckRunsResponse parses an HTTP response from a RerunStuckRunsWithResponse call
+func ParseRerunStuckRunsResponse(rsp *http.Response) (*RerunStuckRunsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RerunStuckRunsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RerunStuckRunsResult
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

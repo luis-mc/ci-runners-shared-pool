@@ -1485,15 +1485,16 @@ paths:
       x-cli: none
       x-cli-reason: 'One press in the console Needs step; the CLI shows the same problem in repo needs and a person fixes the variable in GitHub.'
       tags: [repositories]
-      summary: Set a stale runs-on variable to the pool's labels and restart waiting runs
+      summary: Set a stale runs-on variable to the pool's labels
       description: >-
         github-integration R5.119, CRSP505. For a need with action
         set_variable: the GitHub App sets the repository variable to the
-        labels in `fix.value`, cancels each run that waits to start and runs
-        it again once it has stopped, then scans the repository again. When
-        the App may not edit repository variables nothing changes and the
-        answer is outcome needs_permission naming the permission to grant.
-        A need with no one-press fix answers 409 conflict.
+        labels in `fix.value`, then scans the repository again. It starts no
+        run: the runs that waited for the old labels are offered by
+        listStuckRuns and started only by rerunStuckRuns. When the App may not
+        edit repository variables nothing changes and the answer is outcome
+        needs_permission naming the permission to grant. A need with no
+        one-press fix answers 409 conflict.
       x-auth: admin
       x-rate-limit: 30/minute/user
       parameters:
@@ -1509,6 +1510,68 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RepositoryNeedFixResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/repositories/{repositoryId}/stuck-runs:
+    get:
+      operationId: listStuckRuns
+      x-cli: none
+      x-cli-reason: 'Shown in the console Needs step after a label fix; on GitHub a person runs the runs again in the Actions page.'
+      tags: [repositories]
+      summary: List the runs that waited for labels no runner carries
+      description: >-
+        github-integration R5.119, CRSP505. The runs of this repository,
+        created within `limit_hours`, that wait to start or ended with no
+        runner having taken a job, where a job asks for a label no runner of
+        the pool carries. A run that failed on its own, a run on GitHub-hosted
+        labels and a run of another repository are never listed. Reads GitHub
+        and the pool; starts and cancels nothing.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RepositoryId'
+      responses:
+        '200':
+          description: The runs, oldest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StuckRunList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/repositories/{repositoryId}/stuck-runs/rerun:
+    post:
+      operationId: rerunStuckRuns
+      x-cli: none
+      x-cli-reason: 'One press in the console Needs step; on GitHub a person runs the runs again in the Actions page.'
+      tags: [repositories]
+      summary: Run the chosen waiting runs again
+      description: >-
+        github-integration R5.119, CRSP505. Runs again the listed runs the
+        caller names. Each id must be in listStuckRuns now; any other comes
+        back not_offered and is not touched. A run that waits is cancelled and
+        run again once it stopped; a run that ended is run again directly.
+        The first refusal for want of the Actions permission ends the call:
+        `permission` names it and the runs after it come back
+        needs_permission, untouched. Writes one audit row. Nothing calls it
+        but this press.
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RepositoryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RerunStuckRunsRequest'
+      responses:
+        '200':
+          description: What became of each run, in the order asked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RerunStuckRunsResult'
         default:
           $ref: '#/components/responses/Error'
   /api/v1/runs-on-pr:
@@ -10049,7 +10112,7 @@ components:
           items: { type: string }
     RepositoryNeedFixResult:
       type: object
-      required: [outcome, variable, value, restarted, left, needs]
+      required: [outcome, variable, value, needs]
       properties:
         outcome:
           type: string
@@ -10063,19 +10126,83 @@ components:
           type: string
         permission:
           type: string
-          enum: [actions_variables, actions]
+          enum: [actions_variables]
           description: >-
             The GitHub permission the App lacks (the grant endpoint names the
-            steps): actions_variables when the variable could not be set,
-            actions when it was set but waiting runs could not be restarted.
-        restarted:
-          type: integer
-          description: Runs that waited to start and were started again.
-        left:
-          type: integer
-          description: Runs that waited to start and were not restarted.
+            steps): actions_variables when the variable could not be set.
         needs:
           $ref: '#/components/schemas/RepositoryNeeds'
+    StuckRun:
+      type: object
+      required: [run_id, workflow, branch, created_at, url, waiting]
+      properties:
+        run_id:
+          type: integer
+          format: int64
+        workflow:
+          type: string
+        branch:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        url:
+          type: string
+          description: The run's page on GitHub.
+        waiting:
+          type: boolean
+          description: True while the run has not ended; it is stopped before it runs again.
+    StuckRunList:
+      type: object
+      required: [repository, runs, limit_hours]
+      properties:
+        repository:
+          type: string
+          description: The repository's full name; every run is of it.
+        runs:
+          type: array
+          items:
+            $ref: '#/components/schemas/StuckRun'
+        limit_hours:
+          type: integer
+          description: Runs older than this are not listed.
+    RerunStuckRunsRequest:
+      type: object
+      required: [run_ids]
+      properties:
+        run_ids:
+          type: array
+          maxItems: 100
+          items:
+            type: integer
+            format: int64
+    RerunStuckRunResult:
+      type: object
+      required: [run_id, result]
+      properties:
+        run_id:
+          type: integer
+          format: int64
+        result:
+          type: string
+          enum: [started, not_offered, not_stopped, refused, needs_permission]
+          description: >-
+            started: the run runs again. not_offered: it no longer waits for
+            these labels; not touched. not_stopped: GitHub did not stop it in
+            time. refused: GitHub did not accept the re-run. needs_permission:
+            the App may not run workflows again.
+    RerunStuckRunsResult:
+      type: object
+      required: [runs]
+      properties:
+        runs:
+          type: array
+          items:
+            $ref: '#/components/schemas/RerunStuckRunResult'
+        permission:
+          type: string
+          enum: [actions]
+          description: The GitHub permission the App lacks (the grant endpoint names the steps).
     RunsOnPullRequestFile:
       type: object
       required: [path, changes, diff]
