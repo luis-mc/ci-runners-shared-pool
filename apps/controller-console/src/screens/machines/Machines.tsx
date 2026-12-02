@@ -33,6 +33,7 @@ import {
   formatPercent,
   formatSize,
   type Column,
+  useMachineCardForm,
   ActionBar,
   EditBar,
 } from '@crsp/ui';
@@ -51,6 +52,7 @@ import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
 import { machineStatus } from '../overview/Overview';
+import { unitStatus } from '../overview/OverviewPanes';
 import { MachineDockerDiskSection } from './MachineDockerDisk';
 import MachineLeavePool from './MachineLeavePool';
 import { MachineUptimeSection } from './MachineUptime';
@@ -129,6 +131,9 @@ export function MachinesList() {
   const { result, reload } = useMachines();
   const [q, setQ] = useState('');
   const [state, setState] = useState<'' | 'active' | 'draining' | 'drained'>('');
+  // Mission Control (CRSP534): the list draws every machine as a unit row: its state with the second line, the action
+  // in a column of its own and no pool size cards under the list.
+  const unit = useMachineCardForm() === 'unit';
 
   const columns: Column<Machine>[] = [
     {
@@ -150,6 +155,17 @@ export function MachinesList() {
       header: 'State',
       // One word: offline and the like first, else whether it takes jobs (UX-58).
       cell: (m) => {
+        if (unit) {
+          const u = unitStatus(m);
+          const cpu = m.load?.cpu_known ? m.load.cpu_pct : undefined;
+          const over = m.online && cpu !== undefined && cpu > m.settings.budget_cpu_pct;
+          return (
+            <Stack gap="tight">
+              <Status kind={u.kind} word={u.word} />
+              {over ? <Status kind="failed" word="over its load budget" /> : null}
+            </Stack>
+          );
+        }
         const s = machineStatus(m);
         return s.kind === 'ok' ? (
           <PolicyStatus m={m} />
@@ -159,6 +175,17 @@ export function MachinesList() {
       },
       sort: (m) => machineStatus(m).word,
     },
+    ...(unit
+      ? [
+          {
+            id: 'action',
+            header: 'Action',
+            cell: (m: Machine) => (
+              <TextLink to={`/setup/machines/${m.id}`}>Change the pool size</TextLink>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -216,7 +243,7 @@ export function MachinesList() {
           );
         }}
       </Load>
-      {result.state === 'ready' && result.data.items.length > 0 ? (
+      {!unit && result.state === 'ready' && result.data.items.length > 0 ? (
         <CardGrid>
           {result.data.items.map((m) => (
             <PoolSizeCard key={m.id} m={m} />

@@ -1137,5 +1137,149 @@
   }
   .layout-mission .mission-rail .ds-topmenu__sublink {
     min-block-size: 2.0625rem;
+/* Machines (CRSP534): a row per machine as the prototype's unit rows: a bar on the left in the colour of its state and a
+   tint behind it (offline red, not taking jobs amber), the state as a lamp with a second line under it */
+.layout-mission [data-screen='machines'] .ds-table tbody tr > td:first-child {
+  border-inline-start: var(--ds-border-thick) solid var(--ds-color-note);
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='ok'])
+  > td:first-child {
+  border-inline-start-color: var(--ds-color-done);
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='running'])
+  > td:first-child {
+  border-inline-start-color: var(--ds-color-note);
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='off'])
+  > td:first-child {
+  border-inline-start-color: var(--ds-color-needs-you);
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='off']) {
+  background: color-mix(in srgb, var(--ds-color-needs-you) 10%, var(--ds-color-page));
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='failed'])
+  > td:first-child {
+  border-inline-start-color: var(--ds-color-problem);
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='failed']) {
+  background: color-mix(in srgb, var(--ds-color-problem) 10%, var(--ds-color-page));
+}
+.layout-mission [data-screen='machines'] .ds-table .ds-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-mission [data-screen='machines'] .ds-table .ds-status__glyph {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.35em;
+  block-size: 1.35em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: var(--ds-size-1);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+/* the one button under the list sits at the left, under the table, as the prototype puts it */
+.layout-mission [data-screen='machines'] .ds-action-bar > :first-child {
+  margin-inline-start: 0;
+}
+
+/* Pool setup bar (CRSP534, V.md 14:20): one boxed row the width of the page, the count at the left, the two buttons
+   together at the right; the hint of Add a repository sits under the pair and never moves the button (UX-4 and UX-71
+   stay: one primary, locked until a row is ticked, with its reason) */
+@media (min-width: 600px) {
+  .layout-mission [data-screen='repositories'] .ds-action-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: var(--ds-space-3);
+    row-gap: var(--ds-space-1);
+    padding-inline: var(--ds-space-3);
+    border: var(--ds-border-thin) solid var(--ds-color-border);
+    background: var(--ds-color-surface, var(--ds-color-page));
+  }
+  .layout-mission [data-screen='repositories'] .ds-action-bar__status {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .layout-mission [data-screen='repositories'] .ds-action-bar__side,
+  .layout-mission [data-screen='repositories'] .ds-action-bar__side > .ds-stack {
+    display: contents;
+  }
+  .layout-mission
+    [data-screen='repositories']
+    .ds-action-bar__side
+    > .ds-stack
+    > :first-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .layout-mission
+    [data-screen='repositories']
+    .ds-action-bar__side
+    > .ds-stack
+    > :not(:first-child) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+    text-align: end;
+  }
+  .layout-mission [data-screen='repositories'] .ds-action-bar__main {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .layout-mission [data-screen='repositories'] .ds-action-bar > :first-child {
+    margin-inline-start: 0;
+  }
+}
+
+/* Facts, label over value (CRSP534, V.md 13:10): each fact is a small-caps label above its value with a thin bar at
+   its left, as many to a row as the pane holds; the words and links are the page's own */
+@media (min-width: 600px) {
+  .layout-mission .ds-facts {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--ds-space-2) var(--ds-space-3);
+  }
+  .layout-mission .ds-facts__row {
+    display: grid;
+    align-content: start;
+    gap: 0;
+    padding-inline-start: var(--ds-space-2);
+    border-inline-start: var(--ds-border-thick) solid var(--ds-color-note);
+  }
+  .layout-mission .ds-facts dt {
+    font-size: calc(0.6875rem * var(--ds-type-scale, 1));
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .layout-mission .ds-facts dd {
+    color: var(--ds-color-text);
+    font-weight: var(--ds-weight-semibold);
   }
 }

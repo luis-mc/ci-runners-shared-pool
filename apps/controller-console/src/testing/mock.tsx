@@ -1,6 +1,7 @@
 // A mocked API for the component tests: routes by method and path, a call log, and a fake event stream.
 import { createApiClient } from '@crsp/contract';
 import { render } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { App } from '../App';
 import type { EventSourceLike } from '../live/store';
@@ -307,19 +308,26 @@ export function signedIn(user: Schemas['User'] = owner): MockApi {
     });
 }
 
-export function renderApp(api: MockApi, path = '/', opts: { stream?: boolean } = {}) {
+export function renderApp(
+  api: MockApi,
+  path = '/',
+  opts: { stream?: boolean; wrap?: (page: ReactNode) => ReactNode } = {},
+) {
   FakeEventSource.reset();
   const client = createApiClient('http://controller.test', api.fetch as typeof fetch);
+  const app = (
+    <App
+      client={client}
+      eventSource={
+        opts.stream === false
+          ? () => new FakeEventSource('x')
+          : (url) => new FakeEventSource(url)
+      }
+    />
+  );
   const view = render(
     <MemoryRouter initialEntries={[path]}>
-      <App
-        client={client}
-        eventSource={
-          opts.stream === false
-            ? () => new FakeEventSource('x')
-            : (url) => new FakeEventSource(url)
-        }
-      />
+      {opts.wrap ? opts.wrap(app) : app}
     </MemoryRouter>,
   );
   return { ...view, client };
