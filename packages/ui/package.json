@@ -10,7 +10,7 @@
     ".": "./src/index.ts",
     "./ui.css": "./src/ui.css",
     "./tokens.css": "./src/tokens.css",
-    "./radar-font.css": "./src/layouts/radar/font.css",
+    "./radar-font.css": "./src/radar-font.css",
     "./lifecycle": "./src/lifecycle.ts"
   },
   "scripts": {
