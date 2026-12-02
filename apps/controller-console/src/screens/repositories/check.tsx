@@ -84,6 +84,9 @@ export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
   change_workflow: () => 'Open Switch to crsp runners',
   hosted_fallback: () => 'Open Hosted fallback',
   set_variable: (n) => `Set ${n.fix?.variable ?? n.variable ?? 'the variable'}`,
+  add_layer: (n) => `Add ${(n.layer?.title ?? 'the').toLowerCase()} layer`,
+  rebuild_for_layer: (n) =>
+    `Rebuild the image with ${(n.layer?.title ?? 'the').toLowerCase()} layer`,
 };
 
 /** The address of the Add runners wizard for a missing runner, coming back to `back` when it is done. */

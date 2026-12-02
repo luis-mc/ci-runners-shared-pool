@@ -72,7 +72,7 @@ var githubAreaAuth = map[string]string{
 	"listInstallations": authUser, "listOrgPools": authUser, "setOrgPool": authAdmin, "getAppInstallUrl": authAdmin, "getAppHealth": authUser, "listRepositories": authUser,
 	"planRepositoryChanges": authAdmin, "stopRepositoryPlan": authAdmin, "getRepositoryPlan": authUser, "applyRepositoryChanges": authAdmin,
 	"getRepository": authUser, "updateRepositoryPolicy": authAdmin, "getRepositoryRunsOn": authUser,
-	"getRepositoryNeeds": authUser, "scanRepositoryNeeds": authAdmin, "fixRepositoryNeed": authAdmin,
+	"getRepositoryNeeds": authUser, "scanRepositoryNeeds": authAdmin, "fixRepositoryNeed": authAdmin, "addRepositoryNeedLayer": authAdmin,
 	"previewRunsOnPullRequests": authAdmin, "openRunsOnPullRequests": authAdmin,
 	"getRepositoryExtraPackages": authUser, "setRepositoryExtraPackages": authAdmin,
 	"listImageProfiles": authUser, "getRepositoryImageProfile": authUser, "setRepositoryImageProfile": authAdmin,

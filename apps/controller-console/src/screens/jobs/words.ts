@@ -18,6 +18,7 @@ const REASON_WORDS: Record<Schemas['WaitReason'], string> = {
   paused: 'waits because its machine is paused',
   on_battery: 'waits because its machine runs on battery',
   over_memory: 'was stopped for going over its memory limit',
+  missing_layer: 'waits for a pool layer',
   unknown: 'waits, the reason is not known yet',
 };
 
@@ -67,6 +68,7 @@ const REASON_SHORT: Record<Schemas['WaitReason'], string> = {
   paused: 'machine paused',
   on_battery: 'machine on battery',
   over_memory: 'over memory',
+  missing_layer: 'waits for a layer',
   unknown: 'reason not known yet',
 };
 
