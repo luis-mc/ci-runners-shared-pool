@@ -110,6 +110,60 @@ export const PROTO: ProtoData = JSON.parse(
 ) as ProtoData;
 
 /** The prototype's clock, `2026-11-29 14:32`, as the instant the app runs at (UTC). */
+/** The prototype's suggestions, as its pages module writes them (title, repository, fix, minutes a week). */
+const PROTO_SUGGESTIONS: readonly {
+  kind: string;
+  area: 'waits' | 'workflows' | 'pool' | 'tests';
+  title: string;
+  repository: string;
+  fix: string;
+  minutes: number;
+  action?: 'machine_slots' | 'repo_parallel_limit';
+}[] = [
+  {
+    kind: 'wait.slot',
+    area: 'waits',
+    title: 'Jobs wait a median of 4 min for a slot on the linux pool',
+    repository: 'octo/app',
+    fix: 'Add 1 job slot to build-linux-01. The p95 wait would fall from about 9 min to about 3 min.',
+    minutes: 190,
+    action: 'machine_slots',
+  },
+  {
+    kind: 'workflow.timeout',
+    area: 'workflows',
+    title: 'Jobs in ci.yml have no timeout',
+    repository: 'octo/api',
+    fix: 'Give each job a timeout-minutes so a stuck job frees its slot.',
+    minutes: 45,
+  },
+  {
+    kind: 'wait.parallel_limit',
+    area: 'waits',
+    title: 'octo/app waited for its parallel limit while slots were free',
+    repository: 'octo/app',
+    fix: 'Raise the parallel jobs limit of octo/app from 2 to 3.',
+    minutes: 30,
+    action: 'repo_parallel_limit',
+  },
+  {
+    kind: 'cache.near_cap',
+    area: 'pool',
+    title: 'The Rust build cache of build-linux-02 is near its cap',
+    repository: 'octo/data',
+    fix: 'Wipe it when its running jobs end, or raise its cap from 50 GB to 80 GB.',
+    minutes: 22,
+  },
+  {
+    kind: 'test.over_limit',
+    area: 'tests',
+    title: '3 unit tests run over their limit',
+    repository: 'octo/api',
+    fix: 'Make the slowest tests faster or move them to the integration suite.',
+    minutes: 12,
+  },
+];
+
 export const PROTO_NOW = new Date(`${PROTO.asOf.replace(' ', 'T')}:00Z`);
 const ago = (seconds: number) =>
   new Date(PROTO_NOW.getTime() - seconds * 1000).toISOString();
@@ -494,6 +548,39 @@ export function protoData(mock: Mock): Mock {
     rates_changed: false,
   });
   mock.on('GET', '/api/v1/timeline', protoTimeline());
+  // CRSP509: the prototype's five suggestions (its pages module), as findings of the insights API. Sure? and Who decides
+  // are the app's own reading of a finding (an action crsp can make is sure and your yes), so only the two that name
+  // such an action (a job slot, a parallel limit) carry one.
+  const findings = PROTO_SUGGESTIONS.map((f, i) => ({
+    id: i + 1,
+    kind: f.kind,
+    scope: 'repo',
+    repository_id: repoIdOf(f.repository),
+    repository: f.repository,
+    area: f.area,
+    title: f.title,
+    fix: f.fix,
+    evidence: {},
+    minutes_saved_week: f.minutes,
+    ...(f.action ? { action_kind: f.action } : {}),
+    first_seen: ago(3 * 86_400 + i * 60),
+    last_seen: ago(300),
+  }));
+  mock.on('GET', '/api/v1/insights/findings', {
+    items: findings,
+    total: findings.length,
+  });
+  mock.on(
+    'GET',
+    '/api/v1/insights/findings/:id',
+    (_c: unknown, p: Record<string, string>) =>
+      findings.find((f) => String(f.id) === p.id) ?? findings[0],
+  );
+  mock.on('GET', '/api/v1/insights/summary', {
+    open: findings.length,
+    minutes_saved_week: findings.reduce((n, f) => n + f.minutes_saved_week, 0),
+    enough_data: true,
+  });
   return mock;
 }
 

@@ -986,14 +986,11 @@
   }
 }
 
-/* an area's sub-pages (CRSP509 wave 4): from 1100 px the rail lists them under the open area, so the area page's own
-   row of the same sub-pages (a page that holds only its header and that row) is not drawn twice, as in the prototype.
-   Under 1100 px the rail is a band without them and the row stays. */
+/* an area's sub-pages (CRSP509 wave 4): from 1100 px the rail lists them under the open area, so the area's own row of
+   the same sub-pages (the tab row named "<area> sections") is not drawn twice, as in the prototype. Under 1100 px the
+   rail is a band without them and the row stays. */
 @media (min-width: 1100px) {
-  .layout-mission
-    .mission-shell[data-menu='rail']
-    .ds-page:has(> .ds-page-header + .ds-tabs:last-child)
-    > .ds-tabs {
+  .layout-mission .mission-shell[data-menu='rail'] .ds-tabs[aria-label$=' sections'] {
     display: none;
   }
 }
