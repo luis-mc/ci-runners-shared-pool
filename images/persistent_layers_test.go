@@ -5,9 +5,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 )
@@ -22,6 +22,9 @@ type layerRig struct {
 
 func newLayerRig(t *testing.T) *layerRig {
 	t.Helper()
+	if runtime.GOOS != "linux" {
+		t.Skip("the container scripts run on Linux")
+	}
 	d := t.TempDir()
 	r := &layerRig{t: t, dir: d, bin: filepath.Join(d, "bin"), state: filepath.Join(d, "state"),
 		deps: filepath.Join(d, "deps"), run: filepath.Join(d, "run"), fakes: filepath.Join(d, "fakes"), log: filepath.Join(d, "apt.log")}
@@ -266,7 +269,7 @@ func TestSupervisorRestartsARunnerOnlyWhenIdle(t *testing.T) {
 	}
 	t.Cleanup(func() {
 		if p := pid(); p > 0 {
-			_ = syscall.Kill(-p, syscall.SIGKILL)
+			_ = exec.CommandContext(context.Background(), "kill", "-KILL", "--", "-"+strconv.Itoa(p)).Run()
 		}
 	})
 	r.sh("", once, "pool-supervisor.sh")
@@ -278,7 +281,7 @@ func TestSupervisorRestartsARunnerOnlyWhenIdle(t *testing.T) {
 	r.write(filepath.Join(r.state, "runners.d", "r1.restart"), "", 0o644)
 	r.write(filepath.Join(r.state, "busy", "r1"), "", 0o644)
 	r.sh("", once, "pool-supervisor.sh")
-	if pid() != first || syscall.Kill(first, 0) != nil {
+	if pid() != first || syscallAlive(first) != nil {
 		t.Fatal("a busy runner was ended")
 	}
 	if _, err := os.Stat(filepath.Join(r.state, "runners.d", "r1.restart")); err != nil {
