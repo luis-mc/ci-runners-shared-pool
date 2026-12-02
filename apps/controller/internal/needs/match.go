@@ -116,6 +116,10 @@ type Runner struct {
 type Pool struct {
 	Machines []Machine
 	Runners  []Runner
+	// Layers is the state of each optional layer on the Linux pools that
+	// serve the repository, by layer id (CRSP522). A layer that is missing
+	// is off, with route image.
+	Layers map[string]LayerNeed
 }
 
 // Repo is what the matcher needs to know of the repository.
@@ -216,6 +220,9 @@ func osTitle(os string) string {
 
 func matchOne(n Need, pool Pool, repo Repo) Result {
 	r := Result{Need: n, ServedBy: []string{}, Action: ActNone}
+	if n.Layer != "" {
+		return matchLayer(r, pool)
+	}
 	// A CRSP_RUNS_ON_* variable that is missing or differs from what the
 	// product writes: the fix is the repair plan.
 	if want, managed := repo.Expected[n.Variable]; managed && repo.PoolOn {

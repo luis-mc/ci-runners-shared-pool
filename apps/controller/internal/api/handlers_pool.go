@@ -14,12 +14,17 @@ import (
 // R5.10, observability R5.5). Admin-only writes belong to the auth layer
 // (x-auth: admin); the actor it puts in the context is the one audited.
 
-func toGenPool(p settings.PoolSettings) gen.PoolSettings {
-	return gen.PoolSettings{
+func toGenPool(p settings.PoolSettings, layersMode string) gen.PoolSettings {
+	out := gen.PoolSettings{
 		BudgetMemoryPct: p.BudgetMemoryPct, BudgetCpuPct: p.BudgetCPUPct,
 		SizeSlotsFromMachine: p.SizeSlotsFromMachine, DefaultJobSlots: p.DefaultJobSlots,
 		DrainTimeoutMinutes: p.DrainTimeoutMinutes,
 	}
+	if layersMode != "" {
+		m := gen.LayerNeedsMode(layersMode)
+		out.LayersFromJobNeeds = &m
+	}
+	return out
 }
 
 func toGenQueue(q settings.QueueSettings) gen.QueueSettings {
@@ -42,7 +47,11 @@ func (s *server) GetPoolSettings(ctx context.Context, _ gen.GetPoolSettingsReque
 	if err != nil {
 		return fail(s.opsError(err))
 	}
-	return gen.GetPoolSettings200JSONResponse(toGenPool(p)), nil
+	mode, err := s.opts.Settings.LayersMode(ctx)
+	if err != nil {
+		return fail(s.opsError(err))
+	}
+	return gen.GetPoolSettings200JSONResponse(toGenPool(p, mode)), nil
 }
 
 // UpdatePoolSettings implements PUT /api/v1/settings/pool.
@@ -57,6 +66,10 @@ func (s *server) UpdatePoolSettings(ctx context.Context, req gen.UpdatePoolSetti
 		return fail(envelope(http.StatusBadRequest, CodeBadRequest, "the request is not valid"))
 	}
 	b := req.Body
+	// CRSP522: a body without layers_from_job_needs keeps the stored mode.
+	if m := b.LayersFromJobNeeds; m != nil && !m.Valid() {
+		return fail(envelope(http.StatusBadRequest, CodeBadRequest, "layers_from_job_needs must be offer or automatic"))
+	}
 	p, err := s.opts.Settings.UpdatePool(ctx, audit.ActorFrom(ctx), settings.PoolSettings{
 		BudgetMemoryPct: b.BudgetMemoryPct, BudgetCPUPct: b.BudgetCpuPct,
 		SizeSlotsFromMachine: b.SizeSlotsFromMachine, DefaultJobSlots: b.DefaultJobSlots,
@@ -65,7 +78,16 @@ func (s *server) UpdatePoolSettings(ctx context.Context, req gen.UpdatePoolSetti
 	if err != nil {
 		return fail(s.opsError(err))
 	}
-	return gen.UpdatePoolSettings200JSONResponse(toGenPool(p)), nil
+	if b.LayersFromJobNeeds != nil {
+		if err := s.opts.Settings.SetLayersMode(ctx, audit.ActorFrom(ctx), string(*b.LayersFromJobNeeds)); err != nil {
+			return fail(s.opsError(err))
+		}
+	}
+	mode, err := s.opts.Settings.LayersMode(ctx)
+	if err != nil {
+		return fail(s.opsError(err))
+	}
+	return gen.UpdatePoolSettings200JSONResponse(toGenPool(p, mode)), nil
 }
 
 // GetQueueSettings implements GET /api/v1/settings/queue.
