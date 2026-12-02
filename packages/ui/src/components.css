@@ -6707,8 +6707,8 @@ a.ds-stat:focus-visible {
   padding: 0;
   margin-block-end: var(--ds-space-1);
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-1);
-  font-variant-caps: all-small-caps;
+  font-size: var(--ds-size-2);
+  font-variant-caps: small-caps;
   letter-spacing: 0.04em;
 }
 .ds-chips__row {
@@ -6778,8 +6778,8 @@ a.ds-stat:focus-visible {
 }
 .ds-fact-grid__label {
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-1);
-  font-variant-caps: all-small-caps;
+  font-size: var(--ds-size-2);
+  font-variant-caps: small-caps;
   letter-spacing: 0.04em;
 }
 .ds-fact-grid__value {

@@ -1,0 +1,57 @@
+// CRSP518 (components 106 and 107): Add a machine draws its option choices as choice chips, and the Machine and
+// Runner pages draw their key-value panes as a fact grid, with the same words, links and values as before.
+import { cleanup, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { machine, renderApp, runner, signedIn } from '../testing/mock';
+
+afterEach(cleanup);
+
+describe('CRSP518 shared parts on the screens', () => {
+  it('Add a machine: System and How the machine joins are chip radio groups', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/machines', { items: [] }),
+      '/setup/machines/add',
+    );
+    for (const name of ['Operating system of the machine', 'How the machine joins']) {
+      const group = await screen.findByRole('group', { name });
+      expect(group.classList.contains('ds-chips')).toBe(true);
+      expect(group.querySelector('.ds-chip[data-selected]')).not.toBeNull();
+    }
+    const os = screen.getByRole('group', { name: 'Operating system of the machine' });
+    expect(
+      within(os)
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')?.textContent),
+    ).toEqual(['Linux', 'Windows', 'macOS']);
+  });
+
+  it('Machine page: the Facts pane is a fact grid with its words and links', async () => {
+    renderApp(
+      signedIn()
+        .on('GET', '/api/v1/machines', { items: [machine()] })
+        .on('GET', '/api/v1/machines/:id', machine()),
+      '/setup/machines/m1',
+    );
+    const pane = await screen.findByRole('region', { name: 'Facts' });
+    const grid = pane.querySelector('dl.ds-fact-grid');
+    expect(grid).not.toBeNull();
+    const names = Array.from(grid!.querySelectorAll('dt')).map((d) => d.textContent);
+    expect(names).toEqual(
+      expect.arrayContaining(['State', 'Last seen', 'Slots in use', 'Load budget']),
+    );
+    expect(pane.querySelector('dl.ds-facts')).toBeNull();
+  });
+
+  it('Runner page: the Runner pane is a fact grid and the machine stays a link', async () => {
+    renderApp(
+      signedIn()
+        .on('GET', '/api/v1/runners', { items: [runner()] })
+        .on('GET', '/api/v1/runners/:id', runner()),
+      '/setup/runners/r1',
+    );
+    const pane = await screen.findByRole('region', { name: 'Runner' });
+    expect(pane.querySelector('dl.ds-fact-grid')).not.toBeNull();
+    const link = within(pane).getAllByRole('link')[0]!;
+    expect(link.getAttribute('href')).toMatch(/^\/setup\/machines\//);
+  });
+});

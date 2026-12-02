@@ -9,6 +9,7 @@ import {
   Empty,
   ErrorSummary,
   Facts,
+  FactGrid,
   ChoiceField,
   LinkButton,
   Message,
@@ -704,7 +705,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
         </Message>
       ) : null}
       <Pane title="State">
-        <Facts
+        <FactGrid
           items={[
             {
               name: 'Pool',
