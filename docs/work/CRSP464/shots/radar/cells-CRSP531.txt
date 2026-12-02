@@ -6,3 +6,5 @@ runner-1300: 0.460 (limit 0.1) heights proto/app (2304, 1319) FAIL
 runner-393: 0.548 (limit 0.16) heights proto/app (4373, 2809) FAIL
 add-machine-1300: 0.328 (limit 0.1) heights proto/app (1456, 939) FAIL
 add-machine-393: 0.458 (limit 0.16) heights proto/app (2123, 1533) FAIL
+repositories-1300: 0.390 (limit 0.1) heights proto/app (1452, 1664) FAIL
+repositories-393: 0.482 (limit 0.16) heights proto/app (2928, 3091) FAIL
