@@ -16,6 +16,9 @@
 @import './layouts/prompt/prompt.css';
 @import './layouts/bulletin/bulletin.tokens.css';
 @import './layouts/bulletin/bulletin.css';
+@import './layouts/bulletin/overview/overview.css';
+@import './layouts/bulletin/pool/pool.css';
+@import './layouts/bulletin/setup/setup.css';
 @import './layouts/phosphor/phosphor.tokens.css';
 @import './layouts/phosphor/phosphor.css';
 @import './layouts/mission/mission.tokens.css';
