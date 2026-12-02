@@ -102,7 +102,7 @@ describe('Repositories list', () => {
     const using = await screen.findByRole('region', { name: /^Using the pool/ });
     fireEvent.click(within(using).getByRole('checkbox', { name: /^octo\/live/ }));
     fireEvent.click(within(using).getByRole('button', { name: 'Turn off 1' }));
-    expect(await screen.findByText('These will stop using the pool')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'What is removed' })).toBeTruthy();
     // The wizard sits under the Setup tabs, with Pool setup the current tab.
     expect(screen.getByRole('heading', { level: 1, name: 'Setup' })).toBeTruthy();
     expect(
