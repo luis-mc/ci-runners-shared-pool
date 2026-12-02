@@ -27,7 +27,9 @@ export function BulletinRepositories({
         <div data-tone="grey">{slots.notUsing}</div>
       </div>
       {/* the prototype's one bar sits in the page under the three boxes, not at the window foot: draw it in place */}
-      <ActionBarSlotContext.Provider value={null}>{slots.actionBar}</ActionBarSlotContext.Provider>
+      <ActionBarSlotContext.Provider value={null}>
+        {slots.actionBar}
+      </ActionBarSlotContext.Provider>
       <div className="bulletin-grid">
         {slots.githubApp ? <div data-tone="magenta">{slots.githubApp}</div> : null}
         {slots.runsOnPr ? <div data-tone="cyan">{slots.runsOnPr}</div> : null}

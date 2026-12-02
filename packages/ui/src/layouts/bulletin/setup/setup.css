@@ -127,7 +127,11 @@
 .layout-bulletin .bulletin-page .ds-action-bar__status {
   color: inherit;
 }
-.layout-bulletin .bulletin-page .ds-action-bar > .ds-action-bar__status ~ .ds-action-bar__side {
+.layout-bulletin
+  .bulletin-page
+  .ds-action-bar
+  > .ds-action-bar__status
+  ~ .ds-action-bar__side {
   margin-inline-start: auto;
 }
 .layout-bulletin .bulletin-page .ds-action-bar .ds-button {
