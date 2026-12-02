@@ -1,6 +1,6 @@
 // The Bulletin layout (CRSP476): the registry entry, the default theme (data, CSS and contrast), the scope of the CSS
 // and the frame, which renders the shared window with its slots.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
@@ -95,6 +95,18 @@ describe('Bulletin CSS', () => {
     for (const sel of rules)
       for (const part of sel.split(','))
         expect(part.trim(), part).toMatch(/layout-bulletin/);
+  });
+  it('ships JetBrains Mono with the layout (the prototype font), from files in its own folder', () => {
+    const faces = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map((m) => m[1] ?? '');
+    expect(faces.length).toBe(2);
+    for (const face of faces) {
+      expect(face).toContain("font-family: 'JetBrains Mono Variable'");
+      const file = /url\('\.\/(fonts\/[^']+\.woff2)'\)/.exec(face)?.[1];
+      expect(file, face).toBeDefined();
+      expect(existsSync(join(import.meta.dirname, file ?? ''))).toBe(true);
+    }
+    expect(existsSync(join(import.meta.dirname, 'fonts', 'OFL.txt'))).toBe(true);
+    expect(css).toMatch(/--ds-font-body:\s*'JetBrains Mono Variable'/);
   });
   it('has its own reduced motion block (UX-106)', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
