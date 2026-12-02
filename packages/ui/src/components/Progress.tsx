@@ -148,11 +148,14 @@ export function LevelBar({
   text,
   help,
   segments,
+  budget,
 }: {
   label: string;
   value: number;
   max: number;
   text: string;
+  /** A budget on the same scale as `value`: a tick across the bar where it lies (CRSP509). */
+  budget?: number | undefined;
   /** Segments in the Cool Terminal themes (3 to 20, default 10, UX-91). */
   segments?: number | undefined;
   /** The name as a term help (component 66, UX-93): it takes the place of the plain name; the word is the trigger. */
@@ -176,6 +179,17 @@ export function LevelBar({
       >
         <span className="ds-level__fill" style={{ inlineSize: `${pct}%` }} />
         <Segments pct={pct} segments={segments ?? LEVEL_SEGMENTS} />
+        {budget === undefined ? null : (
+          <span
+            className="ds-level__tick"
+            aria-hidden="true"
+            style={
+              {
+                insetInlineStart: `${max > 0 ? Math.min(100, (budget / max) * 100) : 0}%`,
+              }
+            }
+          />
+        )}
       </div>
       {rest ? (
         <>

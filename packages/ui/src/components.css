@@ -966,6 +966,17 @@ body {
 .ds-level__bar[data-over] .ds-level__fill {
   background: var(--ds-color-needs-you);
 }
+/* The budget tick (CRSP509): a thin line across the bar where the budget lies. */
+.ds-level__bar:has(.ds-level__tick) {
+  position: relative;
+  overflow: visible;
+}
+.ds-level__tick {
+  position: absolute;
+  inset-block: calc(-1 * var(--ds-space-1));
+  inline-size: var(--ds-border-medium);
+  background: var(--ds-color-text);
+}
 
 /* states */
 .ds-state {

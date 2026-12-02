@@ -14,6 +14,7 @@ import {
   Text,
   TextLink,
   formatPercent,
+  useMachineCardForm,
   type StatusKind,
 } from '@crsp/ui';
 import { useEffect, useState } from 'react';
@@ -55,12 +56,21 @@ export function jobNames(m: Machine, running: readonly Job[]): string[] {
 }
 
 /** CPU and Memory in cores and GiB: what the jobs use now, of the card's size (`cardSize`). Without a size, as percent. */
-export function MachineSizeBars({ m }: { m: Machine }) {
+export function MachineSizeBars({ m, unit = false }: { m: Machine; unit?: boolean }) {
   const { cpus, gib: totalGib } = cardSize(m);
   const cpu = m.load?.cpu_pct;
   const memPct = m.load?.memory_pct;
   return (
     <MeterList>
+      {unit ? (
+        <LevelBar
+          label="Load"
+          value={m.online ? (cpu ?? 0) : 0}
+          max={100}
+          budget={m.settings.budget_cpu_pct}
+          text={cpu === undefined || !m.online ? formatPercent(0) : formatPercent(cpu)}
+        />
+      ) : null}
       {cpus && cpu !== undefined ? (
         <LevelBar
           label="CPU"
@@ -91,8 +101,26 @@ export function MachineSizeBars({ m }: { m: Machine }) {
           text={memPct === undefined ? 'not known' : formatPercent(memPct)}
         />
       )}
+      {unit ? (
+        <LevelBar
+          label="Slots"
+          value={m.slots_used}
+          max={Math.max(1, m.settings.job_slots)}
+          segments={Math.min(20, Math.max(3, m.settings.job_slots))}
+          text={`${m.slots_used} of ${m.settings.job_slots}`}
+        />
+      ) : null}
     </MeterList>
   );
+}
+
+/** The state line of a machine unit (Mission Control): busy while a slot runs a job, else taking jobs, else its state. */
+export function unitStatus(m: Machine): { kind: StatusKind; word: string } {
+  const s = machineStatus(m);
+  if (s.kind !== 'ok') return s;
+  return m.slots_used > 0
+    ? { kind: 'running', word: 'busy' }
+    : { kind: 'ok', word: 'taking jobs' };
 }
 
 /** A machine card of the Overview: pool size in the title, CPU and Memory in cores and GiB, the running job names and a link to Pool > Machines. */
@@ -106,6 +134,11 @@ export function OverviewMachineCard({
   const s = machineStatus(m);
   const size = sizeWords(m);
   const names = jobNames(m, running);
+  // Mission Control (CRSP509) draws every machine as a unit: its state always, then Load against its budget and slots.
+  const unit = useMachineCardForm() === 'unit';
+  const cpu = m.load?.cpu_known ? m.load.cpu_pct : undefined;
+  const u = unitStatus(m);
+  const over = unit && m.online && cpu !== undefined && cpu > m.settings.budget_cpu_pct;
   return (
     <Card
       title={size ? `${m.name} ${size}` : m.name}
@@ -113,8 +146,15 @@ export function OverviewMachineCard({
       to={`/pool/machines/${m.id}`}
     >
       <Stack gap="tight">
-        {s.kind === 'ok' ? null : <Status kind={s.kind} word={s.word} />}
-        <MachineSizeBars m={m} />
+        {unit ? (
+          <Cluster>
+            <Status kind={u.kind} word={u.word} />
+            {over ? <Status kind="failed" word="over its load budget" /> : null}
+          </Cluster>
+        ) : s.kind === 'ok' ? null : (
+          <Status kind={s.kind} word={s.word} />
+        )}
+        <MachineSizeBars m={m} unit={unit} />
         {names.length > 0 ? <Text tone="muted">{names.join(', ')}</Text> : null}
         <Text>
           <TextLink to={`/pool/machines/${m.id}`}>Open in Pool &gt; Machines</TextLink>

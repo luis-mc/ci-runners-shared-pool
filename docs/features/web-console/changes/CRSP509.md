@@ -7,3 +7,4 @@ Wave 2: Mission Control draws the prototype's page bodies over the shared parts,
 Wave 3: an Overview machine card is titled with the pool size the owner set (else the machine facts) and measures CPU and Memory against it, as the approved prototype shows.
 Wave 4: in Mission Control, Jobs over time is drawn as the approved prototype draws it (the Timeline lanes form): the whole window, thin slot lines and a waiting line per machine, each with its own axis and now marker.
 Wave 4: Mission Control shows the prototype's status banner on every page, built only from what the console already reads (offline machines, repositories waiting for a runner with their labels), and uses JetBrains Mono as its text face.
+Wave 4: in Mission Control the Overview machines stand as the prototype's units in one Machines pane: state, Load against the budget, CPU, Memory and one bulb per slot.
