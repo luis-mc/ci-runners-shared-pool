@@ -3,6 +3,9 @@ package checks
 import (
 	"context"
 	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -278,5 +281,64 @@ func TestWarmPool(t *testing.T) {
 	}
 	if got["full on box"] != doctor.OK || got["cold on box"] != doctor.Warn {
 		t.Fatalf("%v", got)
+	}
+}
+
+// CRSP520 (runners R5.44): a browser binary whose libraries are missing is a failure with one action.
+func TestBrowsersCheck(t *testing.T) {
+	eng := &fakeEngine{status: usable(), answers: []answer{{match: "exec linux", res: sys.Result{Stdout: "checked /deps/r/playwright/chrome-headless-shell\nmissing libglib-2.0.so.0\nmissing libnss3.so\nmissing libglib-2.0.so.0\ndone\n"}}}}
+	src := &fakeSource{pools: []ContainerPool{pool()}, eng: eng}
+	fs := runContainer(t, src, "container.browsers")
+	if len(fs) != 1 || fs[0].Severity != doctor.Fail || !strings.Contains(fs[0].Detail, "libglib-2.0.so.0, libnss3.so.") || !strings.Contains(fs[0].Fix.Text, "Rebuild the pool image") {
+		t.Fatalf("missing: %+v", fs)
+	}
+	eng.answers = []answer{{match: "exec linux", res: sys.Result{Stdout: "checked /opt/crsp/browsers/x/chrome\ndone\n"}}}
+	if fs := runContainer(t, src, "container.browsers"); fs[0].Severity != doctor.OK || fs[0].Title != "Browsers can start in linux" {
+		t.Fatalf("fine: %+v", fs)
+	}
+	eng.answers = []answer{{match: "exec linux", res: sys.Result{Stdout: "done\n"}}}
+	if fs := runContainer(t, src, "container.browsers"); fs[0].Severity != doctor.OK || !strings.Contains(fs[0].Title, "nothing to start") {
+		t.Fatalf("none: %+v", fs)
+	}
+	eng.answers = []answer{{match: "exec linux", res: sys.Result{ExitCode: 1, Stderr: "no such container"}}}
+	if fs := runContainer(t, src, "container.browsers"); fs[0].Severity != doctor.Warn {
+		t.Fatalf("cannot probe: %+v", fs)
+	}
+}
+
+// CRSP520: the probe text really runs: a fake ldd that lists a missing library is reported, a clean one is not.
+func TestBrowsersScriptRuns(t *testing.T) {
+	root := t.TempDir()
+	bin := filepath.Join(root, "bin")
+	bdir := filepath.Join(root, "browsers", "chromium_headless_shell-1", "chrome-linux")
+	for _, d := range []string{bin, bdir} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(bdir, "chrome-headless-shell"), []byte("x"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	ldd := "#!/bin/sh\necho '\\tlibc.so.6 => /lib/libc.so.6 (0x1)'\nif [ -f " + filepath.Join(root, "broken") + " ]; then echo '\\tlibglib-2.0.so.0 => not found'; fi\n"
+	if err := os.WriteFile(filepath.Join(bin, "ldd"), []byte(ldd), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	run := func() string {
+		cmd := exec.Command("sh", "-c", BrowsersScript)
+		cmd.Env = []string{"PATH=" + bin + ":/usr/bin:/bin", "PLAYWRIGHT_BROWSERS_PATH=" + filepath.Join(root, "browsers")}
+		o, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("%v: %s", err, o)
+		}
+		return string(o)
+	}
+	if o := run(); !strings.Contains(o, "checked ") || strings.Contains(o, "missing") || !strings.HasSuffix(strings.TrimSpace(o), "done") {
+		t.Fatalf("clean: %q", o)
+	}
+	if err := os.WriteFile(filepath.Join(root, "broken"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if o := run(); !strings.Contains(o, "missing libglib-2.0.so.0") {
+		t.Fatalf("broken: %q", o)
 	}
 }
