@@ -37,7 +37,7 @@ func WaitWords(reason WaitReason, text string) string {
 	case WaitMachineDrained:
 		return "The machine is drained."
 	case WaitMissingLayer:
-		// text is the layer's title (content.md, CRSP522).
+		// text is the layer id, such as browsers (content.md, CRSP522).
 		return "A job of this run needs " + text + " layer, which this pool lacks."
 	case WaitRepoParallelLimit:
 		if text != "" {

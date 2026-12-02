@@ -254,23 +254,34 @@ func matchLayer(r Result, pool Pool) Result {
 // layerProblem is the Why of a layer need, in the words of content.md
 // "Layers from job needs words (CRSP522)".
 func layerProblem(st LayerNeed) string {
+	name := LayerWord(st.ID)
+	Name := strings.ToUpper(name[:1]) + name[1:]
 	switch st.State {
 	case LayerAdding:
-		return "Adding " + st.Title + " layer: " + strconv.Itoa(st.RunnersRestarted) + " of " + strconv.Itoa(st.RunnersTotal) + " runners restarted."
+		return "Adding " + name + " layer: " + strconv.Itoa(st.RunnersRestarted) + " of " + strconv.Itoa(st.RunnersTotal) + " runners restarted."
 	case LayerChecking:
 		return "Checking that a browser starts."
 	case LayerCheckFailed:
 		why := strings.TrimSuffix(strings.TrimSpace(st.Reason), ".")
-		return st.Title + " layer is in place, but the launch check failed: " + why +
-			". Press Add " + st.Title + " layer again, or rebuild the image from Setup, Size and backends."
+		return Name + " layer is in place, but the launch check failed: " + why +
+			". Press Add " + name + " layer again, or rebuild the image from Setup, Size and backends."
 	case LayerWaitsIdle:
 		return "Waits for an idle pool: Automatic mode rebuilds the image only when no job runs."
 	}
 	if st.Route == RouteImage {
-		return st.Title + " layer is off on this pool, and it needs an image rebuild."
+		return Name + " layer is off on this pool, and it needs an image rebuild."
 	}
 	if st.InstallsItself {
 		return "The jobs download the browsers themselves, but the pool lacks the system libraries the browsers need to start."
 	}
-	return st.Title + " layer is off on this pool. Found: " + strings.Join(st.DetectedBy, ", ") + "."
+	return Name + " layer is off on this pool. Found: " + strings.Join(st.DetectedBy, ", ") + "."
+}
+
+// LayerWord is the short name of a layer in sentences (content.md: {layer} is
+// the layer id, such as browsers); never empty.
+func LayerWord(id string) string {
+	if strings.TrimSpace(id) == "" {
+		return "the"
+	}
+	return id
 }

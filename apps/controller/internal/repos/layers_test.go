@@ -199,7 +199,7 @@ func TestAddNeedLayerOutcomes(t *testing.T) {
 	a.set("browsers", poollayers.Status{Layer: "browsers", Route: needs.RouteFiles, State: needs.LayerOff})
 	a.err = errors.New("the dependency volume is full")
 	if out, err := e.svc.AddNeedLayer(ctx, adminP, 101, id, false); err != nil || out.Outcome != LayerOutcomeRefused ||
-		out.Reason != "Could not add Browsers for Playwright layer. The dependency volume is full." {
+		out.Reason != "Could not add browsers layer. The dependency volume is full." {
 		t.Fatalf("refused = %+v %v", out, err)
 	}
 }
@@ -265,7 +265,7 @@ func TestAutomaticAddsFilesLayerAtOnce(t *testing.T) {
 	if !reflect.DeepEqual(a.added(), []string{"browsers"}) || a.actors[0] != "system" {
 		t.Fatalf("adds = %v %v", a.added(), a.actors)
 	}
-	if d := e.audit.detail("repository.layer_added"); d != "Added Browsers for Playwright layer for alice/secret: its jobs need it." {
+	if d := e.audit.detail("repository.layer_added"); d != "Added browsers layer for alice/secret: its jobs need it." {
 		t.Errorf("history = %q", d)
 	}
 	if r := layerResult(t, e, "browsers"); r.Layer.PlaywrightVersion != "1.50.0" || r.Layer.State != needs.LayerAdding {

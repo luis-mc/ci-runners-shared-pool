@@ -55,7 +55,7 @@ func (s *server) layerWaits(ctx context.Context, jobs []gen.Job) map[int64]gen.W
 func markLayerWait(j *gen.Job, w gen.WaitLayer) {
 	r := gen.WaitReasonMissingLayer
 	wl := w
-	j.WaitReason, j.WaitText, j.WaitLayer = &r, ptr("Waits for: "+w.Title+" layer"), &wl
+	j.WaitReason, j.WaitText, j.WaitLayer = &r, ptr("Waits for: "+needs.LayerWord(w.Layer)+" layer"), &wl
 }
 
 // markMissingLayer marks the queued jobs of a list that wait for a layer and
@@ -82,7 +82,7 @@ func (s *server) markMissingLayerOverview(ctx context.Context, o *gen.Overview) 
 	for i, w := range *o.Waiting {
 		if l, ok := waits[w.JobId]; ok {
 			(*o.Waiting)[i].Reason = gen.WaitReasonMissingLayer
-			(*o.Waiting)[i].Words = scheduler.WaitWords(scheduler.WaitMissingLayer, l.Title)
+			(*o.Waiting)[i].Words = scheduler.WaitWords(scheduler.WaitMissingLayer, needs.LayerWord(l.Layer))
 		}
 	}
 }

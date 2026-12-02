@@ -121,12 +121,12 @@ func TestMatchLayerRoutes(t *testing.T) {
 	if r.Status != NeedsFix || r.Action != ActAddLayer || r.Layer == nil || r.Layer.PlaywrightVersion != "1.49.1" {
 		t.Fatalf("files = %+v", r)
 	}
-	if want := "Browsers for Playwright layer is off on this pool. Found: @playwright/test in package.json, npx playwright test in .github/workflows/e2e.yml."; r.Problem != want {
+	if want := "Browsers layer is off on this pool. Found: @playwright/test in package.json, npx playwright test in .github/workflows/e2e.yml."; r.Problem != want {
 		t.Errorf("problem = %q", r.Problem)
 	}
 	image := Pool{Layers: map[string]LayerNeed{"browsers": {ID: "browsers", Title: "Browsers for Playwright", Route: RouteImage, State: LayerOff}}}
 	r = Match(rec, image, Repo{})[0]
-	if r.Action != ActRebuildForLayer || r.Problem != "Browsers for Playwright layer is off on this pool, and it needs an image rebuild." {
+	if r.Action != ActRebuildForLayer || r.Problem != "Browsers layer is off on this pool, and it needs an image rebuild." {
 		t.Errorf("image = %+v", r)
 	}
 	on := Pool{Layers: map[string]LayerNeed{"browsers": {ID: "browsers", Title: "Browsers for Playwright", Route: RouteFiles, State: LayerOn}}}

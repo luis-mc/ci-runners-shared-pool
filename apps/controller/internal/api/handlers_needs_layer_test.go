@@ -135,7 +135,7 @@ func TestQueuedJobWaitsForMissingLayer(t *testing.T) {
 	o := gen.Overview{Queued: &jobs, Waiting: &[]gen.WaitingJob{{JobId: 1}, {JobId: 2}}}
 	s.markMissingLayerOverview(context.Background(), &o)
 	j := jobs[0]
-	if j.WaitReason == nil || *j.WaitReason != gen.WaitReasonMissingLayer || j.WaitText == nil || *j.WaitText != "Waits for: Browsers for Playwright layer" ||
+	if j.WaitReason == nil || *j.WaitReason != gen.WaitReasonMissingLayer || j.WaitText == nil || *j.WaitText != "Waits for: browsers layer" ||
 		j.WaitLayer == nil || j.WaitLayer.Layer != "browsers" || j.WaitLayer.RepositoryId != 100 || j.WaitLayer.Route != "files" || j.WaitLayer.State != "off" || j.WaitLayer.NeedId == "" {
 		t.Fatalf("e2e job = %+v %+v", j, j.WaitLayer)
 	}
@@ -143,7 +143,7 @@ func TestQueuedJobWaitsForMissingLayer(t *testing.T) {
 		t.Errorf("other jobs marked: %+v %+v", jobs[1], jobs[2])
 	}
 	w := (*o.Waiting)[0]
-	if w.Reason != gen.WaitReasonMissingLayer || w.Words != "A job of this run needs Browsers for Playwright layer, which this pool lacks." {
+	if w.Reason != gen.WaitReasonMissingLayer || w.Words != "A job of this run needs browsers layer, which this pool lacks." {
 		t.Errorf("waiting = %+v", w)
 	}
 	if (*o.Waiting)[1].Reason == gen.WaitReasonMissingLayer {

@@ -270,12 +270,12 @@ func (s *Service) AddNeedLayer(ctx context.Context, p auth.Principal, repoID int
 func (s *Service) addLayer(ctx context.Context, p auth.Principal, r Repository, l needs.LayerNeed, machines []string, history string) (outcome, reason string) {
 	a := s.layerDeps().adder
 	if a == nil {
-		return LayerOutcomeRefused, "Could not add " + l.Title + " layer. This controller cannot add layers to a running pool."
+		return LayerOutcomeRefused, "Could not add " + needs.LayerWord(l.ID) + " layer. This controller cannot add layers to a running pool."
 	}
 	st, err := a.Add(ctx, actorOf(p), l.ID, machines)
 	if err != nil {
 		why := strings.TrimSuffix(strings.TrimSpace(err.Error()), ".")
-		return LayerOutcomeRefused, "Could not add " + l.Title + " layer. " + upperFirst(why) + "."
+		return LayerOutcomeRefused, "Could not add " + needs.LayerWord(l.ID) + " layer. " + upperFirst(why) + "."
 	}
 	route := st.Route
 	if route == "" {
@@ -283,7 +283,7 @@ func (s *Service) addLayer(ctx context.Context, p auth.Principal, r Repository, 
 	}
 	detail := history
 	if detail == "" {
-		detail = "Added " + l.Title + " layer for " + r.FullName + "."
+		detail = "Added " + needs.LayerWord(l.ID) + " layer for " + r.FullName + "."
 	}
 	s.cfg.Audit.Audit(ctx, p, "repository.layer_added", "repository", r.FullName, detail)
 	switch {
@@ -349,7 +349,7 @@ func (s *Service) autoLayers(ctx context.Context, repoID int64) error {
 				continue
 			}
 		}
-		history := "Added " + l.Title + " layer for " + rep.Repository.FullName + ": its jobs need it."
+		history := "Added " + needs.LayerWord(l.ID) + " layer for " + rep.Repository.FullName + ": its jobs need it."
 		_, _ = s.addLayer(ctx, systemPrincipal, rep.Repository, *l, machines, history)
 	}
 	return nil
