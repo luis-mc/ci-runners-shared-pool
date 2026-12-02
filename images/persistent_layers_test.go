@@ -1,4 +1,4 @@
-package container
+package images
 
 import (
 	"context"
@@ -10,8 +10,6 @@ import (
 	"syscall"
 	"testing"
 	"time"
-
-	"github.com/luis-mc/ci-runners-shared-pool/images"
 )
 
 // CRSP522: the scripts that add a layer to the running pool, run with sh in a
@@ -32,12 +30,16 @@ func newLayerRig(t *testing.T) *layerRig {
 			t.Fatal(err)
 		}
 	}
-	for _, n := range persistentFiles {
-		b, err := images.FS.ReadFile("persistent/" + n)
+	ents, err := FS.ReadDir("persistent")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range ents {
+		b, err := FS.ReadFile("persistent/" + e.Name())
 		if err != nil {
 			t.Fatal(err)
 		}
-		r.write(filepath.Join(r.bin, n), string(b), 0o755)
+		r.write(filepath.Join(r.bin, e.Name()), string(b), 0o755)
 	}
 	// apt-get: logs its words; an install puts two packages in Dir::Cache/archives.
 	r.write(filepath.Join(r.fakes, "apt-get"), `#!/bin/sh
