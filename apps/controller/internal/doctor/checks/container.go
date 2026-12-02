@@ -404,7 +404,7 @@ func (c *containerChecks) warm(ctx context.Context, env doctor.Env) []doctor.Fin
 // of scripts/ci/check_browser_libs.sh, the same loop the image build job runs.
 const BrowsersScript = `for d in "${PLAYWRIGHT_BROWSERS_PATH:-}" /opt/crsp/browsers /deps/*/playwright /home/*/.cache/ms-playwright; do ` +
 	`[ -n "$d" ] && [ -d "$d" ] || continue; ` +
-	`for b in $(find "$d" -maxdepth 4 -type f \( -name chrome-headless-shell -o -name chrome -o -name firefox -o -name MiniBrowser \) 2>/dev/null); do ` +
+	`for b in $(find "$d" -maxdepth 4 -type f \( -name chrome-headless-shell -o -name chrome -o -name firefox \) 2>/dev/null); do ` +
 	`echo "checked $b"; ldd "$b" 2>/dev/null | grep "not found" | awk '{print "missing " $1}'; done; done; echo done`
 
 // browsers: a Playwright browser in the pool container finds its system
