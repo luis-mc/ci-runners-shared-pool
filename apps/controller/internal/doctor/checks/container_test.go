@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -308,6 +309,9 @@ func TestBrowsersCheck(t *testing.T) {
 
 // CRSP520: the probe text really runs: a fake ldd that lists a missing library is reported, a clean one is not.
 func TestBrowsersScriptRuns(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the probe runs inside a Linux container; a Windows shell cannot run the fake ldd")
+	}
 	root := t.TempDir()
 	bin := filepath.Join(root, "bin")
 	bdir := filepath.Join(root, "browsers", "chromium_headless_shell-1", "chrome-linux")
