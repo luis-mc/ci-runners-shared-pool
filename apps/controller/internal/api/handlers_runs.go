@@ -233,7 +233,7 @@ func (s *server) GetRun(ctx context.Context, req gen.GetRunRequestObject) (gen.G
 	return gen.GetRun200JSONResponse(gen.RunItem{
 		Id: sum.Id, Attempt: sum.Attempt, Attempts: attempts, Repository: sum.Repository, RepositoryId: sum.RepositoryId, Workflow: sum.Workflow,
 		Branch: sum.Branch, HeadSha: sum.HeadSha, PullRequest: sum.PullRequest, TaskId: sum.TaskId, Worktree: sum.Worktree, Trigger: sum.Trigger,
-		HtmlUrl: sum.HtmlUrl, State: gen.RunItemState(sum.State), Result: sum.Result, CreatedAt: sum.CreatedAt, CompletedAt: sum.CompletedAt,
+		HtmlUrl: sum.HtmlUrl, State: gen.RunItemState(sum.State), Result: sum.Result, CreatedAt: sum.CreatedAt, StartedAt: sum.StartedAt, CompletedAt: sum.CompletedAt,
 		OverallState: gen.RunItemOverallState(sum.OverallState), FollowUps: sum.FollowUps, FollowUpsOpen: sum.FollowUpsOpen,
 		StartedBy: sum.StartedBy, StartedNext: toStartedNext(d.StartedNext),
 		Jobs: v.Jobs, Edges: v.Edges, CriticalPath: v.CriticalPath, Eta: v.Eta, Graph: v.Graph,

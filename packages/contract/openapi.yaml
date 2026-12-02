@@ -12406,6 +12406,10 @@ components:
         created_at:
           type: string
           format: date-time
+        started_at:
+          type: string
+          format: date-time
+          description: When the first job of the run started; absent when GitHub gave no time (CRSP521).
         completed_at:
           type: string
           format: date-time

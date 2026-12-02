@@ -1,12 +1,14 @@
-// R5.104, R5.105, R5.111, R5.116 (OPS34): Queue, Running and Done as one row for each run with a Runs | Jobs switch,
-// the wait reason and start range of the queue, the Done range, paging and both exports, and loading, empty and
-// error states. Fed by the mocked Jobs API; no fake data reaches the console.
+// CRSP521 (owner decision 2 Dec 2026): Pool > Jobs is one list of runs, one row each, with a Result filter, the jobs of
+// a run in one line, and Details that opens the run's own page. No side card, no Jobs/Runs switch. Fed by the mocked
+// Jobs API; no fake data reaches the console.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, renderApp } from '../../testing/mock';
-import { job, jobsApi, runSummary } from '../../testing/jobsData';
+import { job, jobsApi, runItem, runSummary } from '../../testing/jobsData';
 
 afterEach(cleanup);
+
+const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 
 const queued = (id: number, place: number, over: Parameters<typeof job>[0] = {}) =>
   job({
@@ -15,7 +17,8 @@ const queued = (id: number, place: number, over: Parameters<typeof job>[0] = {})
     state: 'queued',
     result: undefined,
     job_name: `e2e-${id}`,
-    queued_at: new Date(Date.now() - 125_000).toISOString(),
+    queued_at: ago(125_000),
+    created_at: ago(125_000),
     started_at: undefined,
     completed_at: undefined,
     run_seconds: undefined,
@@ -27,44 +30,137 @@ const queued = (id: number, place: number, over: Parameters<typeof job>[0] = {})
     ...over,
   });
 
-describe('Queue', () => {
-  it('shows one row for a run with its place, start range and why it waits', async () => {
+describe('the list of runs', () => {
+  it('has one title line that tells a run from a job, no Jobs/Runs switch and no side card', async () => {
+    renderApp(jobsApi({ runs: [runSummary()] }), '/pool/jobs');
+    await screen.findByRole('table', { name: 'All runs' });
+    expect(
+      screen.getByText(
+        'A run is one workflow on a commit. A job is one piece of it that a runner takes.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Runs' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Why' })).toBeNull();
+    expect(screen.queryByRole('region', { name: /details/i })).toBeNull();
+  });
+
+  it('shows a passed run: result, when it started, how long it took, its jobs and its attempt', async () => {
+    renderApp(jobsApi({ runs: [runSummary()] }), '/pool/jobs?state=success');
+    const table = await screen.findByRole('table', { name: 'Passed runs' });
+    expect(within(table).getByText('success')).toBeTruthy();
+    expect(within(table).getByText('8 min')).toBeTruthy(); // Took
+    expect(within(table).getByText('3 jobs: 3 passed')).toBeTruthy();
+    expect(within(table).getByText('attempt 1')).toBeTruthy();
+    expect(within(table).getByText('push')).toBeTruthy(); // Trigger
+    expect(within(table).getByText(/^18 Nov \d\d:\d\d, \d+ d ago$/)).toBeTruthy(); // Started
+    expect(within(table).getByRole('button', { name: /^Details: / })).toBeTruthy();
+  });
+
+  it('shows a failed run and a run with mixed job results, in the words of the app', async () => {
     renderApp(
-      jobsApi({ jobs: [queued(1, 1), queued(2, 2)] }),
-      '/pool/jobs?state=queued&view=runs',
+      jobsApi({
+        runs: [
+          runSummary({
+            id: 101,
+            result: 'failure',
+            jobs_total: 3,
+            jobs_done: 3,
+            jobs_passed: 1,
+            jobs_failed: 1,
+            jobs_skipped: 1,
+          }),
+          runSummary({ id: 102, result: 'cancelled', jobs_cancelled: 3, jobs_passed: 0 }),
+        ],
+      }),
+      '/pool/jobs',
     );
-    const table = await screen.findByRole('table', { name: 'Queue runs' });
-    const rows = within(table).getAllByRole('row');
-    expect(rows).toHaveLength(2); // the head and one row for the run, not one for each job
-    // RES18: Jobs queued moved into the opened run; Commit and Event are two columns.
-    expect(within(table).queryByText('Jobs queued')).toBeNull();
-    expect(within(table).getByText('Commit')).toBeTruthy();
-    expect(within(table).getByText('Event')).toBeTruthy();
-    expect(within(table).getByText('in about 4 to 7 min')).toBeTruthy();
+    const table = await screen.findByRole('table', { name: 'All runs' });
+    expect(within(table).getByText('failure')).toBeTruthy();
+    expect(within(table).getByText('3 jobs: 1 passed, 1 failed, 1 skipped')).toBeTruthy();
+    expect(within(table).getByText('cancelled')).toBeTruthy();
+    expect(within(table).getByText('3 jobs: 3 cancelled')).toBeTruthy();
+  });
+
+  it('shows a run with two attempts as one row, "attempt 2"', async () => {
+    renderApp(
+      jobsApi({ runs: [runSummary({ id: 100, attempt: 2, attempts: [1, 2] })] }),
+      '/pool/jobs',
+    );
+    const table = await screen.findByRole('table', { name: 'All runs' });
+    expect(within(table).getAllByRole('row')).toHaveLength(2); // the head and one run
+    expect(within(table).getByText('attempt 2')).toBeTruthy();
+  });
+
+  it('says "jobs not known" with the reason for a run whose jobs the controller never saw', async () => {
+    renderApp(
+      jobsApi({ runs: [runSummary({ jobs_total: 0, jobs_done: 0 })] }),
+      '/pool/jobs',
+    );
+    const table = await screen.findByRole('table', { name: 'All runs' });
+    expect(within(table).getByText('jobs not known: crsp did not see them')).toBeTruthy();
+    expect(within(table).queryByText(/0 jobs/)).toBeNull();
+    expect(within(table).queryByText('not yet')).toBeNull();
+  });
+
+  it('says when a finished run has no start time, never "not yet"', async () => {
+    renderApp(
+      jobsApi({
+        runs: [
+          runSummary({
+            started_at: undefined,
+            created_at: undefined,
+            completed_at: undefined,
+            total_seconds: undefined,
+          } as never),
+        ],
+      }),
+      '/pool/jobs',
+    );
+    const table = await screen.findByRole('table', { name: 'All runs' });
+    expect(within(table).getAllByText(/^not known/).length).toBeGreaterThan(0);
+    expect(within(table).queryByText('not yet')).toBeNull();
+  });
+
+  it('keeps waiting first, then running, then the latest finished', async () => {
+    renderApp(
+      jobsApi({
+        jobs: [queued(1, 1)],
+        runs: [
+          runSummary({ id: 300, state: 'done' }),
+          runSummary({
+            id: 301,
+            state: 'running',
+            result: undefined,
+            completed_at: undefined,
+          }),
+        ],
+      }),
+      '/pool/jobs',
+    );
+    const table = await screen.findByRole('table', { name: 'All runs' });
+    await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(4));
+    const links = within(table).getAllByRole('link');
+    const ids = links.map((l) => l.getAttribute('href') ?? '');
+    expect(ids[0]).toContain('/pool/runs/200');
+    expect(ids[1]).toContain('/pool/runs/301');
+    expect(ids[2]).toContain('/pool/runs/300');
+  });
+});
+
+describe('the waiting runs', () => {
+  it('shows one row for a run, since when it waits, and what it waits for on its own line', async () => {
+    renderApp(jobsApi({ jobs: [queued(1, 1), queued(2, 2)] }), '/pool/jobs?state=queued');
+    const table = await screen.findByRole('table', { name: 'Waiting runs' });
+    expect(within(table).getAllByRole('row')).toHaveLength(2); // the head and one row for the run
+    expect(
+      within(table).getByText(/^since \d\d? \w{3} \d\d:\d\d, 2 min ago$/),
+    ).toBeTruthy();
+    expect(within(table).getByText('waiting for 2 min 5 s')).toBeTruthy();
     expect(within(table).getByText('waits for a slot')).toBeTruthy();
-    expect(within(table).getByRole('button', { name: 'Why' })).toBeTruthy();
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-  });
-
-  it('says what a run row opens to with the one word of every list, Open run', async () => {
-    renderApp(jobsApi({ jobs: [queued(1, 1)] }), '/pool/jobs?state=queued&view=runs');
-    const table = await screen.findByRole('table', { name: 'Queue runs' });
-    expect(within(table).getByRole('button', { name: /^Open run: / })).toBeTruthy();
-  });
-
-  it('lists every waiting job in order in the Jobs view, each with Why', async () => {
-    renderApp(
-      jobsApi({ jobs: [queued(1, 1), queued(2, 2)] }),
-      '/pool/jobs?state=queued&view=jobs',
-    );
-    const table = await screen.findByRole('table', { name: 'Queue jobs' });
-    expect(within(table).getAllByRole('button', { name: 'Why' })).toHaveLength(2);
-    expect(within(table).getAllByText(/^Starts about \d\d:\d\d$/)).toHaveLength(2);
-    expect(within(table).queryByText('Waited')).toBeNull(); // RES18: Waited is on the Job page
   });
 
   it('says so when nothing waits', async () => {
-    renderApp(jobsApi(), '/pool/jobs?state=queued&view=runs');
+    renderApp(jobsApi(), '/pool/jobs?state=queued');
     expect(
       await screen.findByText('Nothing is waiting. Every job has a slot.'),
     ).toBeTruthy();
@@ -76,72 +172,75 @@ describe('Queue', () => {
       '/api/v1/jobs',
       apiError(500, 'internal', 'The store is busy.'),
     );
-    renderApp(api, '/pool/jobs?state=queued&view=runs');
-    expect(await screen.findByText(/Could not load the queue/)).toBeTruthy();
+    renderApp(api, '/pool/jobs?state=queued');
+    expect(await screen.findByText(/Could not load the waiting runs/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
-  });
-
-  it('shows the loading state first', async () => {
-    renderApp(jobsApi(), '/pool/jobs?state=queued&view=runs');
-    expect(await screen.findByText('Loading the queue')).toBeTruthy();
   });
 });
 
-describe('Running', () => {
-  const running = job({
-    id: 5,
-    run_id: 300,
-    state: 'running',
-    result: undefined,
-    job_name: 'build',
-    started_at: new Date(Date.now() - 60_000).toISOString(),
-    completed_at: undefined,
-    run_seconds: undefined,
-  });
-
-  it('shows a run with jobs done of all, what runs now and when it ends', async () => {
+describe('the running runs', () => {
+  it('shows a run in progress with how long it has run and how its jobs stand', async () => {
     renderApp(
       jobsApi({
-        jobs: [running],
         runs: [
           runSummary({
             id: 300,
             state: 'running',
             result: undefined,
             jobs_done: 2,
+            jobs_passed: 2,
             jobs_total: 4,
             completed_at: undefined,
             total_seconds: undefined,
-            created_at: new Date(Date.now() - 90_000).toISOString(),
-            eta: { p50: 420, lo: 360, hi: 540 },
+            created_at: ago(90_000),
+            started_at: ago(80_000),
           }),
         ],
       }),
-      '/pool/jobs?state=running&view=runs',
+      '/pool/jobs?state=running',
     );
     const table = await screen.findByRole('table', { name: 'Running runs' });
-    expect(within(table).getByText('2 of 4')).toBeTruthy();
-    expect(within(table).getByText('in about 7 min')).toBeTruthy();
-    await waitFor(() =>
-      expect(within(table).getAllByText('build').length).toBeGreaterThan(0),
-    );
     expect(within(table).getByText('running')).toBeTruthy();
-  });
-
-  it('shows a running job with the time it started in the Jobs view', async () => {
-    renderApp(jobsApi({ jobs: [running] }), '/pool/jobs?state=running&view=jobs');
-    const table = await screen.findByRole('table', { name: 'Running jobs' });
-    expect(within(table).getByText('running')).toBeTruthy();
-    expect(within(table).getByText(/^since \d\d:\d\d$/)).toBeTruthy();
+    expect(within(table).getByText('4 jobs: 2 passed, 2 not finished')).toBeTruthy();
+    expect(within(table).getByText('1 min 30 s so far')).toBeTruthy();
   });
 
   it('says so when no run is in progress', async () => {
-    renderApp(jobsApi(), '/pool/jobs?state=running&view=runs');
+    renderApp(jobsApi(), '/pool/jobs?state=running');
     expect(await screen.findByText('No run is in progress.')).toBeTruthy();
   });
 });
 
-describe('Done', () => {
+describe('the Result filter', () => {
+  it('offers All, Waiting, Running, Passed, Failed and Cancelled and asks for the result chosen', async () => {
+    const api = jobsApi({
+      runs: [
+        runSummary({ id: 1, result: 'success' }),
+        runSummary({ id: 2, result: 'failure', jobs_failed: 1 }),
+      ],
+    });
+    renderApp(api, '/pool/jobs');
+    await screen.findByRole('table', { name: 'All runs' });
+    const group = screen.getByRole('group', { name: 'Result' });
+    for (const w of ['All', 'Waiting', 'Running', 'Passed', 'Failed', 'Cancelled'])
+      expect(within(group).getByRole('button', { name: w })).toBeTruthy();
+    fireEvent.click(within(group).getByRole('button', { name: 'Failed' }));
+    const table = await screen.findByRole('table', { name: 'Failed runs' });
+    expect(within(table).getAllByRole('row')).toHaveLength(2);
+    expect(
+      api.calls.some(
+        (c) => c.path === '/api/v1/runs' && c.query.get('result') === 'failure',
+      ),
+    ).toBe(true);
+  });
+
+  it('still takes the old address with state=done', async () => {
+    renderApp(jobsApi({ runs: [runSummary()] }), '/pool/jobs?state=done');
+    expect(await screen.findByRole('table', { name: 'Done runs' })).toBeTruthy();
+  });
+});
+
+describe('finished runs', () => {
   const many = (n: number) =>
     Array.from({ length: n }, (_, i) =>
       runSummary({ id: 1000 + i, completed_at: '2026-11-18T09:08:00Z' }),
@@ -149,18 +248,15 @@ describe('Done', () => {
 
   it('asks for the list once, not on every render', async () => {
     const api = jobsApi({ runs: [runSummary()] });
-    renderApp(api, '/pool/jobs?state=done&view=runs');
+    renderApp(api, '/pool/jobs?state=done');
     await screen.findByRole('table', { name: 'Done runs' });
-    await act(async () => {}); // let every effect and state update settle
+    await act(async () => {});
     expect(api.count('GET', '/api/v1/runs')).toBe(1);
   });
 
-  it('lists runs with jobs done of all, result and the retention words', async () => {
-    renderApp(jobsApi({ runs: [runSummary()] }), '/pool/jobs?state=done&view=runs');
-    const table = await screen.findByRole('table', { name: 'Done runs' });
-    expect(within(table).getByText('3 of 3')).toBeTruthy();
-    expect(within(table).queryByText('Total time')).toBeNull(); // RES18: in the opened run
-    expect(within(table).getByText('success')).toBeTruthy();
+  it('says how many it shows and what is kept', async () => {
+    renderApp(jobsApi({ runs: [runSummary()] }), '/pool/jobs?state=done');
+    await screen.findByRole('table', { name: 'Done runs' });
     expect(
       screen.getByText(/Showing 1 of 1 finished runs in the last 90 days/),
     ).toBeTruthy();
@@ -170,8 +266,7 @@ describe('Done', () => {
   });
 
   it('shows 25 first and adds 25 a time, up to 100', async () => {
-    const api = jobsApi({ runs: many(120) });
-    renderApp(api, '/pool/jobs?state=done&view=runs');
+    renderApp(jobsApi({ runs: many(120) }), '/pool/jobs?state=done');
     await screen.findByText(/Showing 25 of 120 finished runs/);
     fireEvent.click(screen.getByRole('button', { name: 'Show 25 more' }));
     await screen.findByText(/Showing 50 of 120 finished runs/);
@@ -185,7 +280,7 @@ describe('Done', () => {
 
   it('asks for the range chosen, as a from date', async () => {
     const api = jobsApi({ runs: [runSummary()] });
-    renderApp(api, '/pool/jobs?state=done&view=runs');
+    renderApp(api, '/pool/jobs?state=done');
     await screen.findByRole('table', { name: 'Done runs' });
     fireEvent.change(screen.getByLabelText('Range'), { target: { value: '7' } });
     await waitFor(() => {
@@ -195,26 +290,9 @@ describe('Done', () => {
     });
   });
 
-  it('goes from Open run straight to the Run page, with no row opened in place', async () => {
-    renderApp(jobsApi({ runs: [runSummary()] }), '/pool/jobs?state=done&view=runs');
-    const table = await screen.findByRole('table', { name: 'Done runs' });
-    fireEvent.click(within(table).getByRole('button', { name: /^Open run: / }));
-    expect(await screen.findByRole('region', { name: 'Job graph' })).toBeTruthy();
-    expect(screen.queryByText('Open run page')).toBeNull();
-    expect(screen.queryByText(/queue wait is the light part of a bar/)).toBeNull();
-  });
-
-  it('opens the Run page with Enter on a run row', async () => {
-    renderApp(jobsApi({ runs: [runSummary()] }), '/pool/jobs?state=done&view=runs');
-    const table = await screen.findByRole('table', { name: 'Done runs' });
-    const row = within(table).getAllByRole('row')[1] as HTMLElement;
-    fireEvent.keyDown(row, { key: 'Enter' });
-    expect(await screen.findByRole('region', { name: 'Job graph' })).toBeTruthy();
-  });
-
-  it('shows the jobs view with a filter from the address, by repository name', async () => {
-    const api = jobsApi({ jobs: [job()], runs: [runSummary()] });
-    renderApp(api, '/pool/jobs?state=done&repository=octo%2Fapp&view=runs');
+  it('filters by repository name from the address', async () => {
+    const api = jobsApi({ runs: [runSummary()] });
+    renderApp(api, '/pool/jobs?state=done&repository=octo%2Fapp');
     await screen.findByRole('table', { name: 'Done runs' });
     expect(
       screen.getByText('Showing only what belongs to repository octo/app.'),
@@ -226,53 +304,42 @@ describe('Done', () => {
     ).toBe(true);
   });
 
-  it('shows the jobs view for a runner filter, asking the jobs API for that runner', async () => {
-    const api = jobsApi({ jobs: [job()] });
-    renderApp(api, '/pool/jobs?state=done&runner=runner-1&view=jobs');
-    await screen.findByRole('table', { name: 'Done jobs' });
-    expect(
-      api.calls.some(
-        (c) => c.path === '/api/v1/jobs' && c.query.get('runner') === 'runner-1',
-      ),
-    ).toBe(true);
-  });
-
   it('says a repository that is not listed has no run', async () => {
-    renderApp(jobsApi(), '/pool/jobs?state=done&repository=nobody%2Fnothing&view=runs');
+    renderApp(jobsApi(), '/pool/jobs?state=done&repository=nobody%2Fnothing');
     expect(await screen.findByText(/is not on the list of repositories/)).toBeTruthy();
   });
 
-  it('exports the filtered jobs with the same filter, and the runs as a file made here', async () => {
-    const api = jobsApi({ jobs: [job()], runs: [runSummary()] });
-    renderApp(api, '/pool/jobs?state=done&view=jobs');
-    await screen.findByRole('table', { name: 'Done jobs' });
+  it('says so when there are no finished runs yet', async () => {
+    renderApp(jobsApi(), '/pool/jobs?state=done');
+    expect(await screen.findByText(/No finished runs yet/)).toBeTruthy();
+  });
+
+  it('exports the runs as a file made here', async () => {
+    const api = jobsApi({ runs: [runSummary()] });
+    renderApp(api, '/pool/jobs?state=done');
+    await screen.findByRole('table', { name: 'Done runs' });
     URL.createObjectURL = () => 'blob:x';
     URL.revokeObjectURL = () => undefined;
     fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
-    await waitFor(() => expect(api.count('GET', '/api/v1/exports/jobs')).toBe(1));
-    const call = api.calls.find((c) => c.path === '/api/v1/exports/jobs');
-    expect(call?.query.get('state')).toBe('done');
-    expect(call?.query.get('format')).toBe('csv');
-    expect(call?.query.get('limit')).toBeNull();
-  });
-
-  it('says so when there are no finished runs yet', async () => {
-    renderApp(jobsApi(), '/pool/jobs?state=done&view=runs');
-    expect(await screen.findByText(/No finished runs yet/)).toBeTruthy();
+    await waitFor(() => expect(api.count('GET', '/api/v1/runs')).toBeGreaterThan(1));
   });
 });
 
-describe('the Runs | Jobs switch', () => {
-  it('keeps the filter and puts the choice in the address', async () => {
+describe('Details', () => {
+  it('goes to the run page, which lists the jobs, and its back link keeps the filters', async () => {
     renderApp(
-      jobsApi({ jobs: [job()], runs: [runSummary()] }),
-      '/pool/jobs?state=done&repository=octo%2Fapp&view=runs',
+      jobsApi({ runs: [runSummary()], run: runItem() }),
+      '/pool/jobs?state=success&days=30',
     );
-    await screen.findByRole('table', { name: 'Done runs' });
-    fireEvent.click(screen.getByRole('button', { name: 'Jobs' }));
-    await screen.findByRole('table', { name: 'Done jobs' });
-    expect(
-      screen.getByText('Showing only what belongs to repository octo/app.'),
-    ).toBeTruthy();
+    const table = await screen.findByRole('table', { name: 'Passed runs' });
+    fireEvent.click(within(table).getByRole('button', { name: /^Details: / }));
+    expect(await screen.findByRole('region', { name: 'Job graph' })).toBeTruthy();
+    const jobs = await screen.findByRole('table', { name: 'Jobs of run 100' });
+    expect(within(jobs).getByText('Result')).toBeTruthy();
+    expect(within(jobs).getByText('Runner and machine')).toBeTruthy();
+    const back = screen.getAllByRole('link', { name: 'Jobs' })[0] as HTMLAnchorElement;
+    expect(back.getAttribute('href')).toBe('/pool/jobs?state=success&days=30');
+    fireEvent.click(back);
+    expect(await screen.findByRole('table', { name: 'Passed runs' })).toBeTruthy();
   });
 });

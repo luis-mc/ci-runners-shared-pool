@@ -7803,6 +7803,11 @@ export interface components {
             result?: components["schemas"]["JobResult"];
             /** Format: date-time */
             created_at: string;
+            /**
+             * Format: date-time
+             * @description When the first job of the run started; absent when GitHub gave no time (CRSP521).
+             */
+            started_at?: string;
             /** Format: date-time */
             completed_at?: string;
             /**

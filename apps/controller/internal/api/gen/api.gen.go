@@ -10380,6 +10380,9 @@ type RunItem struct {
 	RepositoryId *int64              `json:"repository_id,omitempty"`
 	Result       *JobResult          `json:"result,omitempty"`
 
+	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
+	StartedAt *time.Time `json:"started_at,omitempty"`
+
 	// StartedBy The run that started this one (event workflow_run), when it is known.
 	StartedBy *int64 `json:"started_by,omitempty"`
 
