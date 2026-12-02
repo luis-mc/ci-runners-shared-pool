@@ -5451,7 +5451,7 @@ export interface components {
         /** @enum {string} */
         BackendName: "persistent" | "docker" | "podman" | "nerdctl" | "wsl2" | "hyperv" | "kvm" | "tart" | "firecracker";
         /** @enum {string} */
-        JobResult: "success" | "failure" | "cancelled" | "timed_out" | "lost";
+        JobResult: "success" | "failure" | "cancelled" | "timed_out" | "lost" | "skipped";
         /**
          * @description observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
          * @enum {string}
@@ -7739,6 +7739,17 @@ export interface components {
             jobs_total: number;
             jobs_done: number;
             jobs_failed: number;
+            /** @description Done jobs of the run whose result is success (CRSP521). */
+            jobs_passed?: number;
+            /** @description Done jobs of the run whose result is cancelled (CRSP521). */
+            jobs_cancelled?: number;
+            /** @description Done jobs of the run that GitHub skipped (CRSP521). */
+            jobs_skipped?: number;
+            /**
+             * Format: date-time
+             * @description When the first job of the run started; absent when GitHub gave no time (CRSP521).
+             */
+            started_at?: string;
             /**
              * @description The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
              * @enum {string}
@@ -7867,6 +7878,11 @@ export interface components {
             result?: components["schemas"]["JobResult"];
             /** Format: date-time */
             created_at: string;
+            /**
+             * Format: date-time
+             * @description When the first job of the run started; absent when GitHub gave no time (CRSP521).
+             */
+            started_at?: string;
             /** Format: date-time */
             completed_at?: string;
             /**

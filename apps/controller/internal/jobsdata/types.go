@@ -40,6 +40,8 @@ const (
 	Cancelled Result = "cancelled"
 	TimedOut  Result = "timed_out"
 	Lost      Result = "lost"
+	// Skipped is a job GitHub did not run: its conclusion is skipped, neutral or stale (CRSP521).
+	Skipped Result = "skipped"
 )
 
 // RunnerKind is persistent or ephemeral (D9).
@@ -209,8 +211,10 @@ type RunRow struct {
 	JobsTotal  int
 	JobsDone   int
 	JobsFailed int
-	TotalMS    int64 // wall time from created to completed (or to now while open, computed by the caller)
-	SortKey    int64 // paging key
+	// JobsPassed, JobsCancelled and JobsSkipped split the done jobs by result (CRSP521).
+	JobsPassed, JobsCancelled, JobsSkipped int
+	TotalMS                                int64 // wall time from created to completed (or to now while open, computed by the caller)
+	SortKey                                int64 // paging key
 	// FollowUps is how many runs this run started next, FollowUpsOpen how many of them are queued or running.
 	FollowUps     int
 	FollowUpsOpen int

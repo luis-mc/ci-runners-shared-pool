@@ -6,16 +6,19 @@ import {
   ShortText,
   Status,
   TextLink,
+  formatAgo,
+  formatDuration,
   formatShortDateTime,
   type Column,
 } from '@crsp/ui';
-import { runKey, type RunRow } from './runList';
+import { elapsedSeconds, runKey, type RunRow } from './runList';
 import {
   FOLLOW_UP_RUNNING,
   etaOne,
   commitWords,
   eventWords,
   jobStatus,
+  jobsSummary,
   startRange,
   startedNextWords,
   taskIdOf,
@@ -52,7 +55,7 @@ export function runStatus(r: Pick<RunRow, 'state' | 'result'>) {
 export const followUpRunning = (r: Pick<RunRow, 'overallState'>) =>
   r.overallState === 'follow_up_running';
 
-export function runColumns(kind: RunKind, _now: number): Column<RunRow>[] {
+export function runColumns(kind: RunKind, now: number): Column<RunRow>[] {
   const repo: Column<RunRow> = {
     id: 'repo',
     header: 'Repository',
@@ -133,30 +136,74 @@ export function runColumns(kind: RunKind, _now: number): Column<RunRow>[] {
     sort: (r) => (r.jobsDone ?? 0) / Math.max(1, r.jobsTotal ?? 1),
     secondary: true,
   };
-  // All states in one list (the unified list, 20 Nov 2026): when it starts, ends or ended, and what it waits for. The
-  // commit and event are in the details panel, so the columns fit one line at 1300 px.
+  // Pool > Jobs is one list of runs (owner decision 2 Dec 2026): what ran or runs, how it ended, when it started, how
+  // long it took, its jobs in one line and its attempt. A waiting run says what it waits for on its own line. At phone
+  // width only the workflow, the result and the start stay (a two-line row, UX-25); the rest is under Details.
   if (kind === 'all')
     return [
-      repo,
       workflow,
-      runNumber,
-      branch,
-      doneOf,
+      repo,
       {
-        id: 'when',
-        header: 'When',
-        cell: (r) => runWhen(r),
-        sort: (r) => r.completed_at ?? r.eta?.p50 ?? 0,
+        id: 'on',
+        header: 'Branch or pull request',
+        cell: (r) =>
+          r.pull_request ? (
+            `PR #${r.pull_request}`
+          ) : (
+            <BranchWords branch={r.branch} task={r.task_id} />
+          ),
+        title: (r) => (r.pull_request ? `PR #${r.pull_request}, ${r.branch}` : r.branch),
+        sort: (r) => r.branch,
+        kind: 'grow',
+        grow: 1,
         secondary: true,
       },
       {
-        id: 'now',
-        header: 'Waits for or runs',
-        cell: (r) =>
-          r.state === 'running' ? (
-            <CappedList items={r.running.map((j) => j.job_name)} max={1} />
-          ) : null,
-        title: (r) => r.running.map((j) => j.job_name).join(', '),
+        id: 'trigger',
+        header: 'Trigger',
+        cell: (r) => r.trigger,
+        sort: (r) => r.trigger,
+        kind: 'fit',
+        secondary: true,
+      },
+      status,
+      {
+        id: 'started',
+        header: 'Started',
+        cell: (r) => startedWords(r, now),
+        sort: (r) => r.started_at ?? r.created_at,
+        kind: 'fit',
+      },
+      {
+        id: 'took',
+        header: 'Took',
+        cell: (r) => tookWords(r, now),
+        sort: (r) => elapsedSeconds(r, now),
+        kind: 'fit',
+        secondary: true,
+      },
+      {
+        id: 'jobs',
+        header: 'Jobs',
+        cell: (r) => jobsSummary(r),
+        title: (r) => jobsSummary(r),
+        sort: (r) => r.jobsTotal ?? 0,
+        kind: 'grow',
+        grow: 2,
+        secondary: true,
+      },
+      {
+        id: 'attempt',
+        header: 'Attempt',
+        cell: (r) => `attempt ${r.attempt}`,
+        sort: (r) => r.attempt,
+        kind: 'fit',
+        secondary: true,
+      },
+      {
+        id: 'why',
+        header: 'Waiting for',
+        cell: () => null,
         kind: 'grow',
         long: (r) => {
           const n = r.state === 'queued' ? r.queued[0] : undefined;
@@ -164,7 +211,6 @@ export function runColumns(kind: RunKind, _now: number): Column<RunRow>[] {
         },
         secondary: true,
       },
-      status,
     ];
   if (kind === 'queue')
     return [
@@ -252,6 +298,28 @@ export function runColumns(kind: RunKind, _now: number): Column<RunRow>[] {
   ];
 }
 
+/** "since 14:02, 5 min ago" for a waiting run, "14:02, 5 min ago" for the others; "not known" with the reason when GitHub gave no time. */
+export function startedWords(r: RunRow, now: number): string {
+  if (r.state === 'queued') {
+    return r.created_at
+      ? `since ${formatShortDateTime(r.created_at)}, ${formatAgo(r.created_at, now)}`
+      : 'not known: GitHub gave no time';
+  }
+  const at = r.started_at ?? r.created_at;
+  return at
+    ? `${formatShortDateTime(at)}, ${formatAgo(at, now)}`
+    : 'not known: GitHub gave no time';
+}
+
+/** How long a run took; "waiting for 4 min" while it waits, "so far" while it runs, never "not yet" for a finished run. */
+export function tookWords(r: RunRow, now: number): string {
+  if (!r.created_at) return 'not known';
+  const n = formatDuration(Math.round(elapsedSeconds(r, now)));
+  if (r.state === 'queued') return `waiting for ${n}`;
+  if (r.state === 'running') return `${n} so far`;
+  return r.completed_at || r.totalSeconds !== undefined ? n : 'not known: no end time';
+}
+
 /** When a run starts (queued), ends (running) or ended (done), in words. */
 export function runWhen(r: RunRow): string {
   if (r.state === 'queued') {
@@ -262,9 +330,12 @@ export function runWhen(r: RunRow): string {
   return r.completed_at ? formatShortDateTime(r.completed_at) : 'not known';
 }
 
-/** Where a run row opens: the Run page of that attempt. */
-export function runPath(r: Pick<RunRow, 'id' | 'attempt'>): string {
-  return `/pool/runs/${r.id}?attempt=${r.attempt}`;
+/**
+ * Where a run row opens: the Run page of that attempt. `back` is the query of the list ("?state=failure&days=7"); the
+ * page keeps it so its back link returns to the same filtered list (CRSP521).
+ */
+export function runPath(r: Pick<RunRow, 'id' | 'attempt'>, back = ''): string {
+  return `/pool/runs/${r.id}?attempt=${r.attempt}${back ? `&back=${encodeURIComponent(back)}` : ''}`;
 }
 
 export { runKey };

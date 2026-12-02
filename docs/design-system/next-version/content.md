@@ -2683,3 +2683,13 @@ The words of the Doctor check `container.browsers` (runners R5.44).
 | Title, failed | Browsers cannot start in {pool} |
 | Detail, failed | A browser in the pool needs libraries the image does not have: {libraries}. Every browser test fails at launch until they are there. |
 | Fix | Rebuild the pool image from the console (Machines, the pool, Rebuild image). |
+## Run list words (CRSP521)
+
+- Line under the Pool > Jobs title: `A run is one workflow on a commit. A job is one piece of it that a runner takes.`
+- Result filter label `Result`, with the choices `All`, `Waiting`, `Running`, `Passed`, `Failed`, `Cancelled`. Table names: `All runs`, `Waiting runs`, `Running runs`, `Passed runs`, `Failed runs`, `Cancelled runs`.
+- Columns: `Workflow`, `Repository`, `Branch`, `Trigger`, `Result`, `Started`, `Took`, `Jobs`, `Attempt`; row button `Details`.
+- Jobs line: `{n} jobs: {k} passed, {k} failed, {k} cancelled, {k} skipped, {k} not finished` (only the counts above 0); `1 job` for one.
+- Unknown: `jobs not known: crsp did not see them`; a job time GitHub did not give: `not known: GitHub gave no time`.
+- Attempt: `attempt {n}`. Run page job table: columns `Result`, `Runner and machine`, `Waited`, `Ran`.
+- Job result `skipped` (status kind off).
+
