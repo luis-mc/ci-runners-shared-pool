@@ -2,7 +2,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { withInsights } from '../../testing/jobsData';
-import { renderApp, repository, signedIn } from '../../testing/mock';
+import { apiError, renderApp, repository, signedIn } from '../../testing/mock';
 import { jobDetail, jobsApi } from '../../testing/jobsData';
 import { mockFindings } from '../../testing/insightsData';
 
@@ -22,6 +22,50 @@ describe('Repository insight panes', () => {
     expect(await screen.findByRole('region', { name: 'Job slots' })).toBeTruthy();
     const review = await screen.findByRole('button', { name: 'Review the change' });
     expect(review.getAttribute('data-kind')).toBe('default');
+  });
+});
+
+describe('Repository insight panes the controller has not built', () => {
+  it('says one sentence per pane and offers no Try again on a 501', async () => {
+    const r = repository({ id: 7, full_name: 'octo/app' });
+    const notBuilt = () =>
+      apiError(501, 'not_implemented', 'this operation is not built yet');
+    const api = withInsights(signedIn())
+      .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
+      .on('GET', '/api/v1/repositories/:id', r)
+      .on('GET', '/api/v1/repositories/:repositoryId/workflow-checks', notBuilt)
+      .on('GET', '/api/v1/insights/guardrails', notBuilt)
+      .on('GET', '/api/v1/insights/findings', notBuilt);
+    renderApp(api, '/setup/pool/octo/app');
+    expect(
+      await screen.findByText('CI checks are not collected by this controller yet.'),
+    ).toBeTruthy();
+    expect(
+      await screen.findByText('Guardrails are not collected by this controller yet.'),
+    ).toBeTruthy();
+    expect(
+      await screen.findByText('Job slot advice is not made by this controller yet.'),
+    ).toBeTruthy();
+    for (const name of ['CI checks', 'Guardrails', 'Job slots']) {
+      const pane = within(screen.getByRole('region', { name }));
+      expect(pane.queryByRole('button', { name: 'Try again' })).toBeNull();
+      expect(pane.queryByText(/not built yet/)).toBeNull();
+    }
+  });
+
+  it('keeps Try again for a failure that is not a 501', async () => {
+    const r = repository({ id: 7, full_name: 'octo/app' });
+    const api = withInsights(signedIn())
+      .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
+      .on('GET', '/api/v1/repositories/:id', r)
+      .on('GET', '/api/v1/repositories/:repositoryId/workflow-checks', () =>
+        apiError(500, 'internal', 'internal error'),
+      );
+    renderApp(api, '/setup/pool/octo/app');
+    expect(await screen.findByText(/Could not load the CI checks\./)).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Try again' }).length).toBeGreaterThan(
+      0,
+    );
   });
 });
 
