@@ -14,19 +14,31 @@ const OUT = process.env.SHOTS_DIR ?? 'test-results/mission-shots';
 const ONLY = process.env.SHOTS_ONLY?.split(',');
 
 /** Prototype screen id → the app route that shows the same page. `tol`: per width, the share of 8×8 px cells allowed to
- * differ: the wave 3 measure of that route and width plus 0.02, rounded up, so a route that drifts further fails. */
+ * differ: the wave 4 measure of that route and width plus 0.02, rounded up, so a route that drifts further fails. */
 export const ROUTES: { id: string; app: string; tol: Record<number, number> }[] = [
-  { id: 'overview', app: '/', tol: { 1300: 0.16, 393: 0.27 } },
-  { id: 'machines', app: '/setup/machines', tol: { 1300: 0.13, 393: 0.26 } },
-  { id: 'machine', app: '/setup/machines/m-linux-2', tol: { 1300: 0.15, 393: 0.26 } },
-  { id: 'pool', app: '/pool', tol: { 1300: 0.15, 393: 0.24 } },
-  { id: 'jobs', app: '/pool/jobs', tol: { 1300: 0.15, 393: 0.29 } },
-  { id: 'repositories', app: '/setup/pool', tol: { 1300: 0.14, 393: 0.26 } },
-  { id: 'suggestions', app: '/analytics', tol: { 1300: 0.15, 393: 0.27 } },
-  { id: 'add-machine', app: '/setup/machines/add', tol: { 1300: 0.14, 393: 0.28 } },
-  { id: 'ux', app: '/settings/themes', tol: { 1300: 0.21, 393: 0.24 } },
-  { id: 'runner', app: '/setup/runners/m-linux-1-r1', tol: { 1300: 0.14, 393: 0.24 } },
+  { id: 'overview', app: '/', tol: { 1300: 0.15, 393: 0.24 } },
+  { id: 'machines', app: '/setup/machines', tol: { 1300: 0.12, 393: 0.2 } },
+  { id: 'machine', app: '/setup/machines/m-linux-2', tol: { 1300: 0.14, 393: 0.2 } },
+  { id: 'pool', app: '/pool', tol: { 1300: 0.14, 393: 0.18 } },
+  { id: 'jobs', app: '/pool/jobs', tol: { 1300: 0.15, 393: 0.24 } },
+  { id: 'repositories', app: '/setup/pool', tol: { 1300: 0.15, 393: 0.22 } },
+  { id: 'suggestions', app: '/analytics', tol: { 1300: 0.14, 393: 0.26 } },
+  { id: 'add-machine', app: '/setup/machines/add', tol: { 1300: 0.13, 393: 0.22 } },
+  { id: 'ux', app: '/settings/themes', tol: { 1300: 0.21, 393: 0.17 } },
+  { id: 'runner', app: '/setup/runners/m-linux-1-r1', tol: { 1300: 0.13, 393: 0.18 } },
 ];
+/** Exempt regions: a deliberate difference the owner approves (PR body, "Deliberate differences"), masked in one colour on
+ * both sides by its own box, so the rest of the page is still compared. Each names its rule. */
+export const EXEMPT: { name: string; rule: string; proto: string; app: string }[] = [
+  {
+    name: 'status banner',
+    rule: 'UX-4, UX-16, CORE-3: the app lists every repository that waits for a runner with its labels (3 items, the prototype hand-wrote 2), its Open is a plain button and each line link keeps a 44 px target',
+    proto: '.c10-caution',
+    app: '.mission-caution',
+  },
+];
+const MASK = '#ff00ff';
+
 const WIDTHS = [
   { width: 1300, height: 900 },
   { width: 393, height: 852 },
@@ -47,7 +59,8 @@ async function pair(page: Page, a: Buffer, b: Buffer, width: number): Promise<Bu
   return page.screenshot({ fullPage: true });
 }
 
-/** The share of 8 by 8 px cells (over the viewport) whose mean colour differs by more than 40 of 255. */
+/** The share of 8 by 8 px cells (over the viewport, less the exempt regions) whose mean colour differs by more than 40 of
+ * 255. */
 async function pixelDiff(page: Page, a: Buffer, b: Buffer): Promise<number> {
   const src = (buf: Buffer) => `data:image/png;base64,${buf.toString('base64')}`;
   await page.setContent('<body></body>');
@@ -72,8 +85,14 @@ async function pixelDiff(page: Page, a: Buffer, b: Buffer): Promise<number> {
       };
       const da = cells(ia);
       const db = cells(ib);
+      // a cell under an exempt mask on either side (the mask colour, magenta) is not compared and not counted
+      const masked = (c: Uint8ClampedArray, i: number) =>
+        c[i]! > 200 && c[i + 1]! < 60 && c[i + 2]! > 200;
       let off = 0;
+      let seen = 0;
       for (let i = 0; i < da.length; i += 4) {
+        if (masked(da, i) || masked(db, i)) continue;
+        seen++;
         const d =
           (Math.abs(da[i]! - db[i]!) +
             Math.abs(da[i + 1]! - db[i + 1]!) +
@@ -81,10 +100,40 @@ async function pixelDiff(page: Page, a: Buffer, b: Buffer): Promise<number> {
           3;
         if (d > 40) off++;
       }
-      return off / (w * h);
+      return off / Math.max(1, seen);
     },
     [src(a), src(b)],
   );
+}
+
+/** The app at `url`, with the prototype's data, stream and clock, ready to shoot. */
+async function openApp(page: Page, url: string, width: number): Promise<void> {
+  const mock = await openRoute(
+    page,
+    { url: url, signedOut: false },
+    {
+      mode: 'dark',
+      width: width,
+      look: { layout: 'mission', theme: 'mission-default' },
+    },
+  );
+  protoData(mock);
+  const rec = {
+    layout: 'mission',
+    theme: 'mission-default',
+    mode: 'dark',
+    textSize: 100,
+    graphs: 'blocks',
+  };
+  await page.route('**/api/v1/me/preferences', (q) => q.fulfill({ json: rec }));
+  // The stream is open and its first event is the prototype's snapshot, as a live controller's: "live updates".
+  await protoStream(page);
+  // The app's clock is the prototype's: the rail clock and every "ago" read 2026-11-29 14:32 UTC.
+  await page.clock.setFixedTime(PROTO_NOW);
+  await page.reload();
+  await page.waitForSelector('.mission-shell', { timeout: 8000 });
+  await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => undefined);
+  await page.evaluate(() => document.fonts.ready);
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -102,38 +151,17 @@ for (const w of WIDTHS)
         content: '.shell-bar, .shell-bar-room { display: none !important; }',
       });
       await pp.evaluate(() => document.fonts.ready);
-      const proto = await pp.screenshot();
+      const proto = await pp.screenshot({
+        mask: EXEMPT.map((e) => pp.locator(e.proto)),
+        maskColor: MASK,
+      });
       await pp.close();
 
-      const mock = await openRoute(
-        page,
-        { url: r.app, signedOut: false },
-        {
-          mode: 'dark',
-          width: w.width,
-          look: { layout: 'mission', theme: 'mission-default' },
-        },
-      );
-      protoData(mock);
-      const rec = {
-        layout: 'mission',
-        theme: 'mission-default',
-        mode: 'dark',
-        textSize: 100,
-        graphs: 'blocks',
-      };
-      await page.route('**/api/v1/me/preferences', (q) => q.fulfill({ json: rec }));
-      // The stream is open and its first event is the prototype's snapshot, as a live controller's: "live updates".
-      await protoStream(page);
-      // The app's clock is the prototype's: the rail clock and every "ago" read 2026-11-29 14:32 UTC.
-      await page.clock.setFixedTime(PROTO_NOW);
-      await page.reload();
-      await page.waitForSelector('.mission-shell', { timeout: 8000 });
-      await page
-        .waitForLoadState('networkidle', { timeout: 5000 })
-        .catch(() => undefined);
-      await page.evaluate(() => document.fonts.ready);
-      const app = await page.screenshot();
+      await openApp(page, r.app, w.width);
+      const app = await page.screenshot({
+        mask: EXEMPT.map((e) => page.locator(e.app)),
+        maskColor: MASK,
+      });
       writeFileSync(`${base}-proto.png`, proto);
       writeFileSync(`${base}-app.png`, app);
       writeFileSync(`${base}-pair.png`, await pair(page, proto, app, w.width));
@@ -143,9 +171,44 @@ for (const w of WIDTHS)
         width: w.width,
         diff: Number(diff.toFixed(3)),
         tol: r.tol[w.width],
+        exempt: EXEMPT.map((e) => e.name),
       });
       writeFileSync(join(OUT, 'pixels.json'), JSON.stringify(results, null, 2));
       expect
         .soft(diff, `${r.id} at ${w.width}: share of 8 px cells that differ`)
         .toBeLessThanOrEqual(r.tol[w.width]!);
+    });
+
+/** Jobs over time (R.md item 5, V.md first item): the Overview's chart panel alone, prototype left, app right. */
+const TIMELINE_TOL: Record<number, number> = { 1300: 0.08, 393: 0.09 };
+for (const w of WIDTHS)
+  if (!ONLY || ONLY.includes('overview-timeline'))
+    test(`mission pair: overview-timeline at ${w.width}`, async ({ page, browser }) => {
+      mkdirSync(OUT, { recursive: true });
+      const base = join(OUT, `overview-timeline-${w.width}`);
+      const pp = await browser.newPage({ viewport: w, colorScheme: 'dark' });
+      await pp.goto(`${PROTO}/l/mission/overview?mode=dark`);
+      await pp.waitForSelector('.c10-flight');
+      await pp.addStyleTag({
+        content: '.shell-bar, .shell-bar-room { display: none !important; }',
+      });
+      await pp.evaluate(() => document.fonts.ready);
+      const proto = await pp.locator('.c10-flight').screenshot();
+      await pp.close();
+      await openApp(page, '/', w.width);
+      const panel = page.locator('section', { has: page.locator('.ds-timeline') }).last();
+      await panel.waitFor();
+      const app = await panel.screenshot();
+      writeFileSync(`${base}-proto.png`, proto);
+      writeFileSync(`${base}-app.png`, app);
+      writeFileSync(`${base}-pair.png`, await pair(page, proto, app, w.width));
+      const diff = await pixelDiff(page, proto, app);
+      results.push({
+        route: 'overview-timeline',
+        width: w.width,
+        diff: Number(diff.toFixed(3)),
+        tol: TIMELINE_TOL[w.width],
+      });
+      writeFileSync(join(OUT, 'pixels.json'), JSON.stringify(results, null, 2));
+      expect.soft(diff).toBeLessThanOrEqual(TIMELINE_TOL[w.width]!);
     });
