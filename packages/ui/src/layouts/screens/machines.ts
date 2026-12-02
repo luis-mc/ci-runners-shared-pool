@@ -12,6 +12,11 @@ export interface MachinesScreenData {
 export interface MachinesSlots {
   /** The list: its search, its filter and its table (or the loading, failed and empty states). */
   readonly list: ReactNode;
+  /**
+   * The same list with an Action column (Change the pool size), the number of machines on each filter and the command
+   * that reads the list in the head of the pane, for a layout that draws them (CRSP511). Absent: use `list`.
+   */
+  readonly listWithActions?: ReactNode;
   /** The pool size card of each machine. */
   readonly sizes: ReactNode;
   /** The page's one action: Add a machine. */

@@ -10,6 +10,8 @@ export type PoolTab = 'overview' | 'live' | 'queue' | 'jobs' | 'machines';
 export interface PoolScreenData {
   /** The tab that is open. */
   readonly tab: PoolTab;
+  /** The `crsp` command of the open tab, for a layout that shows command lines under the title (CRSP511). */
+  readonly cli?: string | undefined;
   /** The live pool (the same data as the Overview), for the map; undefined until it has arrived. */
   readonly overview?: OverviewScreenData | undefined;
 }
