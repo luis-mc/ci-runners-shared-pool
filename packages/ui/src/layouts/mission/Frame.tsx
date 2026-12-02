@@ -18,7 +18,7 @@ import { KeyHintsProvider } from '../../components/KeyHints';
 import { Header, type FrameProps } from '../../components/Shell';
 import { MenuPlacementContext } from '../menuPlacement';
 import { TimelineFormContext } from '../timelineForm';
-import { MissionClock } from './parts';
+import { MissionCaution, MissionClock } from './parts';
 
 type HeaderProps = ComponentProps<typeof Header>;
 
@@ -43,6 +43,7 @@ export function MissionFrame({
   strip,
   hints,
   status,
+  attention,
   children,
 }: FrameProps) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -97,6 +98,7 @@ export function MissionFrame({
                 ) : (
                   header
                 )}
+                <MissionCaution attention={attention} big={screen === 'overview'} />
                 {banner}
                 {strip}
                 <main className="ds-main ds-band" id="main" data-frame-band>

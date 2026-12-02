@@ -32,6 +32,7 @@ import { signInUrl, useSession } from '../auth/session';
 import { useMachines, useRefreshTick } from '../api/machines';
 import { useUpdateBanner } from './UpdateBannerHost';
 import { useLiveSelect, useLiveState, useVersion } from '../live/LiveProvider';
+import { attentionOf } from './attention';
 import { wipingLabel } from '../screens/images/labels';
 import { allRepositories } from '../screens/repositories/plans';
 import { RunnerProblemBanner, runnerProblems } from './RunnerProblems';
@@ -294,6 +295,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const { Frame } = useLayout();
   const session = useSession();
   const live = useLiveSelect((s) => ({ progress: s.progress, status: s.status }));
+  const queued = useLiveSelect((s) => s.overview?.queued);
   const navigate = useNavigate();
   const location = useLocation();
   const [palette, setPalette] = useState(false);
@@ -484,6 +486,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           }
           menu={<AreaMenu />}
           banner={<BannerSlot>{banners.length ? banners : undefined}</BannerSlot>}
+          attention={attentionOf(machineItems, queued ?? [])}
           strip={<ActivityStrip jobs={jobs} />}
           hints={<KeyHints items={KEY_HINTS} />}
         >

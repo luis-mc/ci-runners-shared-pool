@@ -473,7 +473,25 @@ export interface FrameProps {
   status?: ReactNode | undefined;
   /** Where the menu sits: `top` (default) above the page, `rail` in a column at its left. */
   menuPlacement?: 'top' | 'rail' | undefined;
+  /** What needs the owner, for a layout that draws its own status banner (CRSP509, Mission Control). The Terminal
+   * frame ignores it. */
+  attention?: FrameAttention | undefined;
   children: ReactNode;
+}
+
+/** One thing that needs the owner: a sentence and the link that fixes it. */
+export interface AttentionItem {
+  id: string;
+  text: string;
+  action: string;
+  to: string;
+}
+
+/** The banner's state word and tone (the worst state) and its items, the most urgent first. */
+export interface FrameAttention {
+  tone: 'problem' | 'needs-you';
+  word: string;
+  items: readonly AttentionItem[];
 }
 
 // The Terminal layout's frame (layout `current`) lives in `layouts/current/Frame.tsx`; this re-export keeps the old import path.

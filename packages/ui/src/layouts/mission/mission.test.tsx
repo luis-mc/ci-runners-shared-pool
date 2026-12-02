@@ -280,3 +280,78 @@ describe('Mission Control page bodies (CRSP509, the prototype wall)', () => {
     );
   });
 });
+
+describe('Mission Control type face (CRSP509 wave 4)', () => {
+  const face = readFileSync(join(import.meta.dirname, 'font.css'), 'utf8');
+  it('ships JetBrains Mono under its own family name, from files in the layout folder', () => {
+    const urls = [...face.matchAll(/url\('\.\/([^']+)'\)/g)].map((m) => m[1]!);
+    expect(face).toContain("font-family: 'Mission JetBrains Mono'");
+    expect(urls).toEqual([
+      'fonts/jetbrains-mono-latin-ext-wght-normal.woff2',
+      'fonts/jetbrains-mono-latin-wght-normal.woff2',
+    ]);
+    for (const u of urls)
+      expect(readFileSync(join(import.meta.dirname, u)).byteLength).toBeGreaterThan(
+        10_000,
+      );
+  });
+  it('is the first family of the Mission root, and only the console loads it', () => {
+    expect(css).toMatch(/--ds-font-body:\s*'Mission JetBrains Mono',/);
+    const wrapper = readFileSync(
+      join(import.meta.dirname, '../../mission-font.css'),
+      'utf8',
+    );
+    expect(wrapper).toContain("@import './layouts/mission/font.css';");
+    const ui = readFileSync(join(import.meta.dirname, '../../ui.css'), 'utf8');
+    expect(ui).not.toContain('mission-font');
+    const main = readFileSync(
+      join(import.meta.dirname, '../../../../../apps/controller-console/src/main.tsx'),
+      'utf8',
+    );
+    expect(main).toContain("import '@crsp/ui/mission-font.css';");
+  });
+});
+
+describe('Mission Control status sentence (CRSP509 wave 4)', () => {
+  const attention = {
+    tone: 'problem' as const,
+    word: 'Problem',
+    items: [
+      {
+        id: 'a',
+        text: 'build-linux-03 is offline.',
+        action: 'Open',
+        to: '/setup/machines/m3',
+      },
+      {
+        id: 'b',
+        text: 'octo/infra waits for a runner.',
+        action: 'Open',
+        to: '/setup/pool',
+      },
+    ],
+  };
+  const draw = (a?: typeof attention) =>
+    renderToStaticMarkup(
+      <MemoryRouter initialEntries={['/']}>
+        <MissionFrame header={null} menu={null} attention={a}>
+          <p>page</p>
+        </MissionFrame>
+      </MemoryRouter>,
+    );
+  it('draws the worst state, the count, the first item as heading and the others as lines', () => {
+    const html = draw(attention);
+    expect(html).toContain('class="mission-caution" data-tone="problem" data-big="true"');
+    expect(html).toMatch(/ds-status__word">Problem</);
+    expect(html).toMatch(/mission-seg__value">2</);
+    expect(html).toMatch(
+      /<h2 id="mission-caution"[^>]*>build-linux-03 is offline\.<\/h2>/,
+    );
+    expect(html).toContain('▸</span> octo/infra waits for a runner.');
+    // the action is a plain button: the page keeps its one primary (UX-4)
+    expect(html).not.toContain('data-kind="primary"');
+  });
+  it('draws nothing while nothing needs the owner', () => {
+    expect(draw()).not.toContain('mission-caution');
+  });
+});

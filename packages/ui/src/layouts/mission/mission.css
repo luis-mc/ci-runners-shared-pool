@@ -16,8 +16,8 @@
   --ds-glow-focus: none;
   --ds-scanline-focus: none;
   --ds-font-body:
-    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
-    'Liberation Mono', monospace;
+    'Mission JetBrains Mono', 'JetBrains Mono Variable', ui-monospace, 'SF Mono',
+    'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   --ds-font-mono: var(--ds-font-body);
   font-variant-ligatures: none;
 }
@@ -619,6 +619,64 @@
 }
 
 /* Reduced motion (UX-106): Mission Control has no motion of its own; the shared parts' transitions go too. */
+/* The status sentence on top of every page (CRSP509 wave 4, the prototype's caution banner): a 6 px bar at the left in
+   the colour of the worst state, a tint of it behind, the lamp and the count, the first item as the heading, the
+   others as lines, the action at the right. On a phone it stacks. */
+.layout-mission .mission-caution {
+  --mission-tone: var(--ds-color-needs-you);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ds-space-2) 1.25rem;
+  margin-inline: var(--ds-space-4);
+  padding: 0.6rem 1rem;
+  border: var(--ds-border-thin) solid var(--mission-tone);
+  border-inline-start-width: 6px;
+  border-radius: var(--ds-radius-1);
+  background: color-mix(in srgb, var(--mission-tone) 12%, var(--ds-color-surface));
+}
+.layout-mission .mission-caution[data-tone='problem'] {
+  --mission-tone: var(--ds-color-problem);
+}
+.layout-mission .mission-caution[data-big] {
+  padding: 0.9rem 1.25rem;
+}
+.layout-mission .mission-caution__lamp {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-weight: var(--ds-weight-bold);
+}
+.layout-mission .mission-lamp[data-big] .ds-status__glyph {
+  inline-size: 1.9em;
+  block-size: 1.9em;
+  font-size: var(--ds-size-2);
+}
+.layout-mission .mission-caution__title {
+  margin: 0;
+  font-size: var(--ds-size-3);
+  font-weight: var(--ds-weight-semibold);
+  line-height: 1.3;
+}
+.layout-mission .mission-caution[data-big] .mission-caution__title {
+  font-size: clamp(1.2rem, 0.9vw + 0.9rem, 1.75rem);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-mission .mission-caution__more {
+  margin: 0.2rem 0 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-2);
+}
+@media (max-width: 719px) {
+  .layout-mission .mission-caution {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout-mission .mission-caution__act,
+  .layout-mission .mission-caution__act .ds-button {
+    inline-size: 100%;
+  }
+}
+
 /* Jobs over time (CRSP509, the prototype's flight plan): the shared Timeline in its `lanes` form, thin slot lines.
    The legend stands in the pane's head line at the right, as in the prototype. Bars: running solid, done a dark fill
    with its line, failed and timer ran out solid problem, the waiting states a needs-you tint with its line. The
