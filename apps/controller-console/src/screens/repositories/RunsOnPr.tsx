@@ -40,7 +40,17 @@ export function resultLine(r: Result): string {
   }
 }
 
-export function RunsOnPrPane({ repositoryId }: { repositoryId?: number }) {
+export function RunsOnPrPane({
+  repositoryId,
+  id,
+  needed = false,
+}: {
+  repositoryId?: number;
+  /** The pane's id; on a repository's page it is runs-on-pr. */
+  id?: string | undefined;
+  /** The Needs part draws it: a need of this repository asks for the switch, so the pane says why (CRSP512 G). */
+  needed?: boolean | undefined;
+}) {
   const client = useClient();
   const session = useSession();
   const all = repositoryId === undefined;
@@ -72,8 +82,15 @@ export function RunsOnPrPane({ repositoryId }: { repositoryId?: number }) {
   const action = all ? 'Switch all to crsp runners' : 'Switch to crsp runners';
 
   return (
-    <Pane title="Switch to crsp runners" {...(all ? {} : { id: 'runs-on-pr' })}>
+    <Pane title="Switch to crsp runners" {...(all ? {} : { id: id ?? 'runs-on-pr' })}>
       <Stack>
+        {needed ? (
+          <Message tone="needs-you">
+            The workflows of this repository name runner labels in runs-on, so the pool
+            cannot send their jobs to your runners. Switch to crsp runners to change those
+            lines.
+          </Message>
+        ) : null}
         <Text>
           {all
             ? 'crsp opens one pull request on each repository with the pool on. It changes each routed runs-on line to its own runner label. You review and merge it; crsp never merges.'
