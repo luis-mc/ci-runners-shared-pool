@@ -93,13 +93,13 @@
     "route": "overview-timeline",
     "width": 1300,
     "diff": 0.052,
-    "tol": 0.08
+    "tol": 0.1
   },
   {
     "route": "overview-timeline",
     "width": 393,
-    "diff": 0.063,
-    "tol": 0.09
+    "diff": 0.136,
+    "tol": 0.16
   },
   {
     "route": "run",

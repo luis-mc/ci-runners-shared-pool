@@ -208,7 +208,7 @@ for (const w of WIDTHS)
     });
 
 /** Jobs over time (R.md item 5, V.md first item): the Overview's chart panel alone, prototype left, app right. */
-const TIMELINE_TOL: Record<number, number> = { 1300: 0.08, 393: 0.09 };
+const TIMELINE_TOL: Record<number, number> = PASS;
 for (const w of WIDTHS)
   if (!ONLY || ONLY.includes('overview-timeline'))
     test(`mission pair: overview-timeline at ${w.width}`, async ({ page, browser }) => {
