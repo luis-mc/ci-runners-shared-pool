@@ -191,6 +191,11 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	// The runs-on pull request (R5.113): built and opened only by the owner's
 	// explicit call; no loop or webhook of this wiring opens one.
 	rsvc.SetRunsOnPullRequests(&routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now})
+	// Layers from job needs (CRSP522): adding a layer to the running pools. The
+	// setter comes with the repositories side of CRSP522; until then it is not wired.
+	if !wirePoolLayers(rsvc, newPoolLayers(d.Link, cbSettings, logger)) {
+		logger.Debug("pool layers: the repositories service takes no layer adder yet")
+	}
 	// An App made without a webhook has no webhook secret in the store (R5.3):
 	// no delivery can arrive, so polling finding a job is not a missed delivery.
 	health.HooksOn = func() bool {
