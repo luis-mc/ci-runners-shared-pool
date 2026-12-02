@@ -1,8 +1,6 @@
 package api
 
 import (
-	"net/http"
-
 	"context"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
@@ -56,7 +54,26 @@ func toRepositoryNeed(r needs.Result) gen.RepositoryNeed {
 	if f := r.Fix; f != nil {
 		n.Fix = &gen.RepositoryNeedVariableFix{Variable: f.Variable, Value: f.Value, Runners: nonNil(f.Runners)}
 	}
+	if l := r.Layer; l != nil {
+		n.Layer = toRepositoryNeedLayer(*l)
+	}
 	return n
+}
+
+// toRepositoryNeedLayer is the wire form of a layer need (CRSP522).
+func toRepositoryNeedLayer(l needs.LayerNeed) *gen.RepositoryNeedLayer {
+	out := &gen.RepositoryNeedLayer{Id: l.ID, Title: l.Title, Route: gen.RepositoryNeedLayerRoute(l.Route),
+		State: gen.RepositoryNeedLayerState(l.State), DetectedBy: nonNil(l.DetectedBy), Reason: optStr(l.Reason),
+		PlaywrightVersion: optStr(l.PlaywrightVersion)}
+	if l.InstallsItself {
+		yes := true
+		out.InstallsItself = &yes
+	}
+	if l.RunnersTotal > 0 {
+		done, total := l.RunnersRestarted, l.RunnersTotal
+		out.RunnersRestarted, out.RunnersTotal = &done, &total
+	}
+	return out
 }
 
 // GetRepositoryNeeds implements GET /api/v1/repositories/{repositoryId}/needs
@@ -125,8 +142,25 @@ func (s *server) FixRepositoryNeed(ctx context.Context, req gen.FixRepositoryNee
 }
 
 // AddRepositoryNeedLayer implements POST
-// /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (CRSP522).
-// Contract first: the layer routes land in the same branch.
+// /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (CRSP522): add
+// the pool layer an add_layer or rebuild_for_layer need asks for, and with
+// always set Layers from job needs to automatic. A refused add is part of the
+// answer; a need without a layer answers 409.
 func (s *server) AddRepositoryNeedLayer(ctx context.Context, req gen.AddRepositoryNeedLayerRequestObject) (gen.AddRepositoryNeedLayerResponseObject, error) {
-	return gen.AddRepositoryNeedLayerdefaultJSONResponse{StatusCode: http.StatusNotImplemented, Body: notImplemented()}, nil
+	fail := func(err error) (gen.AddRepositoryNeedLayerResponseObject, error) {
+		code, body := failure(err)
+		return gen.AddRepositoryNeedLayerdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	a := s.ghArea()
+	p := s.principal(ctx)
+	if _, err := a.Repos.Get(ctx, p, req.RepositoryId); err != nil {
+		return fail(err)
+	}
+	always := req.Body != nil && req.Body.Always != nil && *req.Body.Always
+	out, err := a.Repos.AddNeedLayer(ctx, p, req.RepositoryId, req.NeedId, always)
+	if err != nil {
+		return fail(err)
+	}
+	return gen.AddRepositoryNeedLayer200JSONResponse(gen.RepositoryNeedLayerResult{Outcome: gen.RepositoryNeedLayerResultOutcome(out.Outcome),
+		Reason: optStr(out.Reason), Mode: gen.LayerNeedsMode(out.Mode), Needs: toRepositoryNeeds(out.Report)}), nil
 }

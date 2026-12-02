@@ -392,6 +392,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	rsvc.SetFleet(runnerSvc)
 	// What each repository's workflows need is matched against these (github-integration R5.119).
 	rsvc.SetNeedsPool(needsPool{machines: d.Machines, runners: rstore, cache: &poolCache{}})
+	// Layers from job needs (CRSP522): the setting; the layer adder is set where the runners are wired.
+	rsvc.SetLayersMode(cbSettings)
 	// The doctor's label check says what the needs pane says (R5.119).
 	checks.SetNeedsSource(repoNeedsSource{svc: rsvc})
 
