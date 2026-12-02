@@ -75,6 +75,22 @@ describe('the shell (R5.3)', () => {
     expect(screen.queryByText('no machines')).toBeNull();
   });
 
+  // CRSP529: the prototype's pool has five machines, one drained and one offline: 4 of 5 are online. A machine that
+  // is not taking jobs is online (machines R5.62, R5.83); its own state word says it does not take jobs.
+  it('counts a drained machine as online and an offline one as not', async () => {
+    const api = signedIn().on('GET', '/api/v1/machines', {
+      items: [
+        machine({ id: 'm1', name: 'build-linux-01' }),
+        machine({ id: 'm2', name: 'build-linux-02' }),
+        machine({ id: 'm3', name: 'win-build-01' }),
+        machine({ id: 'm4', name: 'mac-mini-01', state: 'drained' }),
+        machine({ id: 'm5', name: 'build-linux-03', online: false }),
+      ],
+    });
+    renderApp(api, '/');
+    expect(await screen.findByText('4 of 5 machines online')).toBeTruthy();
+  });
+
   it('says no machines only when the machines list is empty', async () => {
     renderApp(signedIn().on('GET', '/api/v1/machines', { items: [] }), '/');
     expect(await screen.findByText('no machines')).toBeTruthy();
