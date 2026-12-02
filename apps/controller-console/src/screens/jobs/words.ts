@@ -37,6 +37,7 @@ type Waiting = {
   state?: Job['state'] | undefined;
   wait_reason?: Job['wait_reason'] | undefined;
   wait_text?: Job['wait_text'] | undefined;
+  wait_layer?: Job['wait_layer'] | undefined;
   labels?: Job['labels'] | undefined;
 };
 
@@ -44,6 +45,8 @@ export const RESERVED_WORDS = 'waits for the room another job holds on its machi
 
 export function waitWords(j: Waiting): string {
   if (j.wait_reason === 'no_runner_with_labels') return noRunnerWords(j.wait_text);
+  if (j.wait_reason === 'missing_layer' && j.wait_layer)
+    return `Waits for: ${j.wait_layer.layer} layer`;
   if (j.wait_text) return j.wait_text;
   if (isReserved(j)) return RESERVED_WORDS;
   return j.wait_reason ? REASON_WORDS[j.wait_reason] : 'waits to be placed';
