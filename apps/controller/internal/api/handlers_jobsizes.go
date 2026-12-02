@@ -46,13 +46,19 @@ func (s *server) ListJobSizes(ctx context.Context, req gen.ListJobSizesRequestOb
 		return gen.ListJobSizesdefaultJSONResponse{StatusCode: http.StatusNotImplemented, Body: notImplemented()}, nil
 	}
 	repo := strings.TrimSpace(deref(req.Params.Repository))
-	if !strings.Contains(repo, "/") {
+	if repo != "" && !strings.Contains(repo, "/") {
 		code, body := jobSizeFail("The repository must be owner/name.")
 		return gen.ListJobSizesdefaultJSONResponse{StatusCode: code, Body: body}, nil
 	}
-	views, ferr, err := s.opts.JobSizes.Views(ctx, repo)
-	if err != nil {
-		return gen.ListJobSizesdefaultJSONResponse{StatusCode: http.StatusInternalServerError, Body: gen.ErrorEnvelope{Error: gen.ErrorBody{Code: CodeInternal, Message: "internal error"}}}, nil
+	// No repository: only the pool-wide cost table (Setup > Size and backends).
+	var views []jobsize.View
+	var ferr string
+	if repo != "" {
+		var err error
+		views, ferr, err = s.opts.JobSizes.Views(ctx, repo)
+		if err != nil {
+			return gen.ListJobSizesdefaultJSONResponse{StatusCode: http.StatusInternalServerError, Body: gen.ErrorEnvelope{Error: gen.ErrorBody{Code: CodeInternal, Message: "internal error"}}}, nil
+		}
 	}
 	out := gen.JobSizeList{Repository: repo, Items: []gen.JobSizeRow{}, CostTable: []gen.JobSizeCostRow{}, FileError: ferr}
 	for _, v := range views {
