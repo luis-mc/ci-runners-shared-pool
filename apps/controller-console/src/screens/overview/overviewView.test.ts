@@ -43,7 +43,7 @@ describe('the board', () => {
     expect(stepOfWaiting({ wait_reason: 'no_runner_with_labels' })).toBe('finding');
     expect(stepOfWaiting({ wait_reason: 'machine_drained' })).toBe('finding');
     expect(stepOfWaiting({ wait_reason: 'free_slot' })).toBe('room');
-    expect(stepOfWaiting({ wait_reason: 'reserved' as never })).toBe('room');
+    expect(stepOfWaiting({ wait_reason: 'reserved' })).toBe('room');
   });
   it('lists every repository, even one with no job, with the jobs in their steps and the finished count', () => {
     const lanes = boardLanes(
