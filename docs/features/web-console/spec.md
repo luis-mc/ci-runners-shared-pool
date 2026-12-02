@@ -15,7 +15,7 @@ design_system:
   - v1 components 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 24 26 27 28 29 31 33 34 36 37
   - v1 content action vocabulary, wizard step names, wizard state words, message wording, empty failed and waiting states, dates times and numbers
   - v1 tokens themes, breakpoints, motion, focus
-last_verified: 2026-12-01
+last_verified: 2026-12-02
 artifact:
 generator: luismc-docs 2.6.0
 ---
@@ -96,7 +96,7 @@ The states named for every list follow the design system: loading (component 16,
 ### 4.0 The shell
 
 - **Purpose:** the frame around every signed-in screen.
-- **Header:** the product name, the pool status as a word, glyph and colour (UX-58), the live-update state, a button that opens the command palette (it shows `Ctrl+K`, or `Cmd+K` on macOS), and the user menu (GitHub login, role, the state of the GitHub sign-in, Sign in with GitHub again when it ended, Sign out; R5.95).
+- **Header:** the product name, the pool status as a word, glyph and colour (UX-58; "{n} of {m} machines online" counts the machines that have a heartbeat, a machine that does not take jobs included, CRSP529), the live-update state, a button that opens the command palette (it shows `Ctrl+K`, or `Cmd+K` on macOS), and the user menu (GitHub login, role, the state of the GitHub sign-in, Sign in with GitHub again when it ended, Sign out; R5.95).
 - **Top menu (component 2):** seven areas: Overview, Shared Pool, Repositories, Jobs, Doctor, Settings, Help (owner decisions D24, LOOK31, LOOK44). The current area is marked. Shared Pool and Jobs have sub-sections as tabs (component 3). The old addresses `/machines`, `/runners`, `/images` and `/caches` redirect to their place in Shared Pool and keep the query, so bookmarks, the setup banner and a stored plan (`?plan=`) work. Below 601 px the areas are one Menu button that opens the list, so the menu never takes more than one row (UX-15, UX-16; CRSP159). Detail pages show breadcrumbs (component 2).
 - **Page header (component 1):** one headline per screen (UX-3), with the screen's one primary action (UX-4).
 - **Section gap (UX-10):** the panes of every screen, Jobs, Settings, Help, Machines, Runners, Repositories, Doctor and Overview alike, are 32 px (`--ds-space-6`) apart. A search, filter or step bar above a pane leaves the same gap, so its focus ring never covers the pane's title. The shared page, stack, search table and wizard hold it; a screen passes data only.

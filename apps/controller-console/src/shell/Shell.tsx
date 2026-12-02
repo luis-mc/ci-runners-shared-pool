@@ -102,7 +102,9 @@ function PoolStatus() {
   if (reconnecting) return <Status kind="waiting" word="reconnecting" />;
   if (!machines) return <Status kind="waiting" word="reading" />;
   if (machines.length === 0) return <Status kind="waiting" word="no machines" />;
-  const online = machines.filter((m) => m.online && m.state === 'active').length;
+  // Online is the heartbeat (machines R5.62, R5.83): a machine that is not taking jobs is still online. Whether it
+  // takes jobs is said by its own state word (UX-58), never by this count.
+  const online = machines.filter((m) => m.online).length;
   if (online === 0) return <Status kind="failed" word="machines offline" />;
   return (
     <Status
