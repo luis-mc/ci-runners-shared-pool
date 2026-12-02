@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { RepositoriesScreenData } from '../../registry';
 import { RADAR_LAYOUT } from '../index';
+import { ActionBar, ActionBarSlotContext } from '../../../components/ActionBar';
 import { RadarLook } from './RadarLook';
 import { fixtureData } from '../overviewFixture';
 import { RadarRepositories } from './RadarRepositories';
@@ -64,6 +65,30 @@ describe('RadarRepositories', () => {
     expect(container.querySelectorAll('.rdr-groups > [data-s]')).toHaveLength(3);
     expect(container.querySelectorAll('.rdr-pair > [data-s]')).toHaveLength(2);
     expect(screen.queryByText('console page')).toBeNull();
+  });
+  it('keeps the action bar under the groups even when the frame has a bar slot (AC wave 5)', () => {
+    const slot = document.createElement('div');
+    document.body.append(slot);
+    const { container } = render(
+      <MemoryRouter>
+        <ActionBarSlotContext.Provider value={{ slot }}>
+          <RadarRepositories
+            title="Pool setup"
+            lead=""
+            data={repositories}
+            slots={{
+              ...slots,
+              actionBar: <ActionBar status="0 selected" primary={<b>Repair</b>} />,
+            }}
+          >
+            <p>console page</p>
+          </RadarRepositories>
+        </ActionBarSlotContext.Provider>
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('.rdr-groups + .ds-action-bar')).not.toBeNull();
+    expect(slot.querySelector('.ds-action-bar')).toBeNull();
+    slot.remove();
   });
   it('draws a card for each repository with each label and how many runners carry it', () => {
     const { container } = render(

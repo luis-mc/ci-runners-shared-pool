@@ -160,3 +160,29 @@
     transition: none;
   }
 }
+
+/* Repositories: one action bar under the three groups, in the page and not docked to the window (AC wave 5): the count
+ * at the left, the buttons together at the right, in a box the width of the page. The shared bar's rule stays (UX-4,
+ * one primary button); only its place and look follow the prototype. */
+.layout-radar .rdr-groups + .ds-action-bar {
+  position: static;
+  margin-block-start: var(--ds-space-3);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+}
+.layout-radar .rdr-groups + .ds-action-bar .ds-action-bar__status {
+  flex: 1 1 auto;
+}
+.layout-radar .rdr-groups + .ds-action-bar .ds-action-bar__side,
+.layout-radar .rdr-groups + .ds-action-bar .ds-action-bar__main {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+.layout-radar .rdr-groups + .ds-action-bar .ds-action-bar__side {
+  flex-wrap: wrap;
+  max-width: 60%;
+  justify-content: flex-end;
+}
