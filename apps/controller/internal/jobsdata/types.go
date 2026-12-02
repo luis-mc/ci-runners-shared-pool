@@ -40,6 +40,8 @@ const (
 	Cancelled Result = "cancelled"
 	TimedOut  Result = "timed_out"
 	Lost      Result = "lost"
+	// Skipped is a job GitHub did not run: its conclusion is skipped, neutral or stale (CRSP521).
+	Skipped Result = "skipped"
 )
 
 // RunnerKind is persistent or ephemeral (D9).

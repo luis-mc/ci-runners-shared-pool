@@ -1756,6 +1756,7 @@ const (
 	JobResultCancelled JobResult = "cancelled"
 	JobResultFailure   JobResult = "failure"
 	JobResultLost      JobResult = "lost"
+	JobResultSkipped   JobResult = "skipped"
 	JobResultSuccess   JobResult = "success"
 	JobResultTimedOut  JobResult = "timed_out"
 )
@@ -1768,6 +1769,8 @@ func (e JobResult) Valid() bool {
 	case JobResultFailure:
 		return true
 	case JobResultLost:
+		return true
+	case JobResultSkipped:
 		return true
 	case JobResultSuccess:
 		return true

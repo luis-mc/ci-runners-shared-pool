@@ -5411,7 +5411,7 @@ export interface components {
         /** @enum {string} */
         BackendName: "persistent" | "docker" | "podman" | "nerdctl" | "wsl2" | "hyperv" | "kvm" | "tart" | "firecracker";
         /** @enum {string} */
-        JobResult: "success" | "failure" | "cancelled" | "timed_out" | "lost";
+        JobResult: "success" | "failure" | "cancelled" | "timed_out" | "lost" | "skipped";
         /**
          * @description observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
          * @enum {string}

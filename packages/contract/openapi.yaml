@@ -8395,7 +8395,7 @@ components:
       enum: [persistent, docker, podman, nerdctl, wsl2, hyperv, kvm, tart, firecracker]
     JobResult:
       type: string
-      enum: [success, failure, cancelled, timed_out, lost]
+      enum: [success, failure, cancelled, timed_out, lost, skipped]
     WaitReason:
       type: string
       description: >-
