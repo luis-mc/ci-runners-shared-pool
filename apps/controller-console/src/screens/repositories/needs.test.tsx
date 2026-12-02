@@ -554,7 +554,7 @@ describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', 
     fireEvent.click(go);
   }
 
-  it('says what is left at Check, and Done is not green while the fix waits', async () => {
+  it('says what is left at Review, and Done is not green while the fix waits', async () => {
     renderApp(turnOn(needs()), '/setup/pool/turn-on?repo=7');
     await screen.findByRole('table', { name: 'Repositories to turn on' });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));

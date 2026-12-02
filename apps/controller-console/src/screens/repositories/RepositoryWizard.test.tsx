@@ -1,9 +1,9 @@
-// CRSP514: the one repository wizard. Turn on: Pick, Check, Apply, Done (Check scans first and offers each fix;
+// CRSP514: the one repository wizard. Turn on: Pick, Review, Apply, Done (Review scans first and offers each fix;
 // Done is never green while a fix is left). Turn off: Pick, Review, Apply, Done (Review names exactly what is
 // removed; Done says where the jobs go). A stale plan keeps the choice; an old one is made again in place. The
 // command log starts closed and never shows a variable's value.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TIMING } from '../../timing';
 import {
   apiError,
@@ -19,6 +19,8 @@ import {
   offRemoved,
   plainPlan,
   planIsOld,
+  heldTooLong,
+  PLAN_FRESH_MS,
   sentence,
   staleWords,
 } from './poolWizard';
@@ -172,12 +174,12 @@ const stepNames = () =>
     .getAllByRole('button')
     .map((b) => b.textContent?.replace(/^\S+\s/, ''));
 
-describe('Turn on: Pick, Check, Apply, Done', () => {
-  it('Check scans first, shows the fix as a button, and writes nothing', async () => {
+describe('Turn on: Pick, Review, Apply, Done', () => {
+  it('Review scans first, shows the fix as a button, and writes nothing', async () => {
     const api = onWorld();
     renderApp(api, '/setup/pool/change?to=on&repo=7');
     await screen.findByRole('heading', { name: 'What the pool will do' });
-    expect(stepNames()).toEqual(['Pick', 'Check', 'Apply', 'Done']);
+    expect(stepNames()).toEqual(['Pick', 'Review', 'Apply', 'Done']);
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     expect(within(table).getByText('Fixable')).toBeTruthy();
     expect(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' })).toBeTruthy();
@@ -224,7 +226,7 @@ describe('Turn on: Pick, Check, Apply, Done', () => {
     expect(api.fixed()).toBe(true);
   });
 
-  it('fixed at Check, Done is green at once', async () => {
+  it('fixed at Review, Done is green at once', async () => {
     const api = onWorld();
     renderApp(api, '/setup/pool/change?to=on&repo=7');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
@@ -342,7 +344,7 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
     expect(within(next).getByText(/Open pull request checks/)).toBeTruthy();
   });
 
-  it('a plan that went stale says so with its age, and Check again keeps the choice', async () => {
+  it('a plan that went stale says so with its age, and Try again keeps the choice', async () => {
     const made: unknown[] = [];
     const old = new Date(Date.now() - 4 * 60_000).toISOString();
     const api = offWorld(() =>
@@ -361,7 +363,7 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
     );
     expect(
       await screen.findByText(
-        'Nothing was changed. The plan is 4 minutes old and the repositories changed since it was made. Press Check again for a new plan; your choice stays.',
+        'Nothing was changed. The plan is 4 minutes old and the repositories changed since it was made. Press Try again for a new plan; your choice stays.',
       ),
     ).toBeTruthy();
     // Still at Review, never at Done, and no repository is tagged waiting.
@@ -372,38 +374,63 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
     ).toBe('step');
     expect(screen.queryByText('waiting')).toBeNull();
     expect(screen.queryByText(/out of date; make a new one/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(made).toHaveLength(2));
     expect(made[1]).toEqual(made[0]);
     expect(made[1]).toEqual({ changes: [{ repository_id: 7, pool: 'off' }] });
     await waitFor(() => expect(screen.queryByText(/^Nothing was changed\./)).toBeNull());
   });
 
-  it(`a Review older than ${PLAN_FRESH_MINUTES} minutes is made again in place, the choice kept`, async () => {
+  it(`a Review held over ${PLAN_FRESH_MINUTES} minutes is made again in place, the choice kept`, async () => {
     const made: unknown[] = [];
     const api = offWorld().on(
       'POST',
       '/api/v1/repository-plans',
       (call: { body: unknown }) => {
         made.push(call.body);
-        return planOf(
-          'planned',
-          offSteps('planned'),
-          made.length === 1
-            ? new Date(Date.now() - 11 * 60_000).toISOString()
-            : undefined,
-        );
+        return planOf('planned', offSteps('planned'));
       },
     );
     renderApp(api, '/setup/pool/change?to=off&repo=7');
-    expect(
-      await screen.findByText(
-        'The plan was over 10 minutes old, so crsp read the repositories again. Your choice stays.',
-      ),
-    ).toBeTruthy();
+    await screen.findByRole('button', { name: /^Turn off 1 repository/ });
+    expect(made).toHaveLength(1);
+    // Only this page's clock moves: 11 minutes after the plan arrived.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(Date.now() + 11 * 60_000);
+      expect(
+        await screen.findByText(
+          'The plan was over 10 minutes old, so crsp read the repositories again. Your choice stays.',
+        ),
+      ).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
     expect(made).toHaveLength(2);
     expect(made[1]).toEqual(made[0]);
     expect(api.count('POST', '/api/v1/repository-plans/p1/apply')).toBe(0);
+  });
+
+  it('a plan made by a controller whose clock is days behind is applied, never made again in a loop', async () => {
+    const made: unknown[] = [];
+    const api = offWorld().on(
+      'POST',
+      '/api/v1/repository-plans',
+      (call: { body: unknown }) => {
+        made.push(call.body);
+        return planOf('planned', offSteps('planned'), '2020-01-01T00:00:00Z');
+      },
+    );
+    renderApp(api, '/setup/pool/change?to=off&repo=7');
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^Turn off 1 repository/ }),
+    );
+    await waitFor(() =>
+      expect(api.count('POST', '/api/v1/repository-plans/p1/apply')).toBe(1),
+    );
+    expect(made).toHaveLength(1);
+    expect(heldTooLong(undefined, Date.now())).toBe(false);
+    expect(heldTooLong(Date.now() - PLAN_FRESH_MS, Date.now())).toBe(true);
   });
 });
 
@@ -420,7 +447,7 @@ describe('wizard states', () => {
     expect(
       await screen.findByRole('table', { name: 'Repositories to turn on' }),
     ).toBeTruthy();
-    expect(stepNames()).toEqual(['Pick', 'Check', 'Apply', 'Done']);
+    expect(stepNames()).toEqual(['Pick', 'Review', 'Apply', 'Done']);
     const next = screen.getByRole<HTMLButtonElement>('button', { name: 'Next' });
     expect(next.disabled).toBe(true);
     expect(screen.getByText('Tick the repositories to turn on.')).toBeTruthy();

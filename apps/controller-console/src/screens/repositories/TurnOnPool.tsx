@@ -1,4 +1,4 @@
-// The "Turn on the pool" wizard (web-console 4.1 and 4.3, R5.18; CRSP514): Pick, Check, Apply, Done, drawn by the
+// The "Turn on the pool" wizard (web-console 4.1 and 4.3, R5.18; CRSP514): Pick, Review, Apply, Done, drawn by the
 // one repository wizard (RepositoryWizard). The stored plan id is in the address (?plan=), so a reload or the way
 // back from Add runners reads the outcome from the server.
 import { Breadcrumbs, Page, PageHeader } from '@crsp/ui';

@@ -1,4 +1,4 @@
-// The words and rules of the one repository wizard (CRSP514): Turn on and Repair (Pick, Check, Apply, Done) and Turn
+// The words and rules of the one repository wizard (CRSP514): Turn on and Repair (Pick, Review, Apply, Done) and Turn
 // off (Pick, Review, Apply, Done). Pure functions over the plan; the wizard part draws. Words: content.md, "Turn on
 // and Turn off words". No raw variable value reaches a line here: a step is said in words, by its action.
 import { ApiError } from '../../api/api';
@@ -15,8 +15,8 @@ export const PLAN_FRESH_MS = PLAN_FRESH_MINUTES * 60_000;
 
 /** The step names of each wizard. */
 export const WIZARD_STEPS: Record<Dir, readonly string[]> = {
-  on: ['Pick', 'Check', 'Apply', 'Done'],
-  repair: ['Pick', 'Check', 'Apply', 'Done'],
+  on: ['Pick', 'Review', 'Apply', 'Done'],
+  repair: ['Pick', 'Review', 'Apply', 'Done'],
   off: ['Pick', 'Review', 'Apply', 'Done'],
 };
 export const PICK = 0;
@@ -159,6 +159,12 @@ export function planIsOld(
   return !Number.isNaN(at) && now - at >= PLAN_FRESH_MS;
 }
 
+/** Whether a plan this page received at `madeAt` (its own clock) is past PLAN_FRESH_MINUTES. The controller's
+ *  created_at is never compared with this browser's clock for the rule, so a clock that is off cannot loop it. */
+export function heldTooLong(madeAt: number | undefined, now: number): boolean {
+  return madeAt !== undefined && now - madeAt >= PLAN_FRESH_MS;
+}
+
 /** Whether a refused apply means the plan went out of date (the controller answers 409 and says so). */
 export function isStale(e: unknown): boolean {
   return e instanceof ApiError && e.status === 409 && /out of date/i.test(e.message);
@@ -173,7 +179,7 @@ export function staleWords(ageMinutes: number | undefined): string {
     ageMinutes === undefined
       ? 'The plan is out of date'
       : `The plan is ${ageMinutes === 1 ? '1 minute' : `${ageMinutes} minutes`} old`;
-  return `Nothing was changed. ${age} and the repositories changed since it was made. Press Check again for a new plan; your choice stays.`;
+  return `Nothing was changed. ${age} and the repositories changed since it was made. Press Try again for a new plan; your choice stays.`;
 }
 
 /** A sentence starts with a capital and ends with a full stop (P finding 2: "the plan is out of date"). */

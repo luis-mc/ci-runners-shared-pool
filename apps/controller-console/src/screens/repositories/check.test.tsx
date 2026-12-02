@@ -122,7 +122,7 @@ function world(n: Needs): MockApi {
 async function toCheck(api: MockApi) {
   renderApp(api, '/setup/pool/turn-on?repo=7');
   await screen.findByRole('table', { name: 'Repositories to turn on' });
-  // Check reads the repository before anything is written (CRSP514).
+  // Review reads the repository before anything is written (CRSP514).
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   const pane = (await screen.findByRole('heading', { name: 'octo/app' })).closest(
     '.ds-pane',
@@ -186,7 +186,7 @@ describe('the Needs step', () => {
     expect(within(rowOf(pane, /macos-14/)).getByText('Not served')).toBeTruthy();
     const cant = rowOf(pane, /Could not tell/);
     expect(within(cant).getByText("Can't tell")).toBeTruthy();
-    // Apply and Done cannot be pressed from Check; nothing was applied.
+    // Apply and Done cannot be pressed from Review; nothing was applied.
     const steps = screen.getByRole('list', { name: 'Steps' });
     expect(
       within(steps).getByRole<HTMLButtonElement>('button', { name: /Done/ }).disabled,

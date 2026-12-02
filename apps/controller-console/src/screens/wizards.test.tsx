@@ -132,8 +132,22 @@ async function tickOnce(name: string): Promise<void> {
   if (!box.checked) fireEvent.click(box);
 }
 
+const READY_NEEDS = {
+  repository_id: 7,
+  full_name: 'octo/app',
+  status: 'ready',
+  items: [],
+};
+
+/** Waits until the named primary can be pressed (Review reads before it turns on). */
+async function primaryReady(name: string): Promise<void> {
+  await waitFor(() =>
+    expect(screen.getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(false),
+  );
+}
+
 const STORED =
-  /Start again|Try again|Open Runners|Back to Turn on the pool|Open Repositories|Open Machines|Sign in with GitHub/;
+  /Start again|Try again|Continue|Open Runners|Back to Turn on the pool|Open Repositories|Open Machines|Sign in with GitHub/;
 
 const machineDriver: WizardDriver = {
   id: 'add-machine',
@@ -241,22 +255,28 @@ const poolDriver: WizardDriver = {
         full_name: 'octo/app',
         status: 'ready',
         items: [],
-      });
+      })
+      .on('POST', '/api/v1/repositories/:id/needs/scan', READY_NEEDS);
     let path = '/setup/pool/turn-on';
     if (state === 'loading') api.on('GET', '/api/v1/github/repositories', never);
     if (state === 'planning') api.on('POST', '/api/v1/repository-plans', never);
     if (state === 'running')
       api.on('GET', '/api/v1/repository-plans/:id', plan('applying'));
-    if (['paused', 'stopped', 'failed', 'done-after-reload'].includes(state)) {
+    if (state === 'paused') {
+      // CRSP514: paused is the page losing touch with the controller while the plan runs (a reload goes on running).
+      path += '?plan=p1';
+      let first = true;
+      api.on('GET', '/api/v1/repository-plans/:id', () => {
+        if (!first) return Promise.reject(new TypeError('network'));
+        first = false;
+        return plan('applying');
+      });
+    } else if (['stopped', 'failed', 'done-after-reload'].includes(state)) {
       path += '?plan=p1';
       api.on(
         'GET',
         '/api/v1/repository-plans/:id',
-        plan(
-          { paused: 'applying', stopped: 'stopped', failed: 'failed' }[
-            state as 'paused'
-          ] ?? 'done',
-        ),
+        plan({ stopped: 'stopped', failed: 'failed' }[state as 'stopped'] ?? 'done'),
       );
     }
     renderApp(api, path);
@@ -271,23 +291,19 @@ const poolDriver: WizardDriver = {
     if (state === 'first-run') return snap();
     await press('Next');
     if (state === 'planning') return snap();
-    await screen.findByText(/Nothing has changed yet/);
+    // CRSP514: Review reads each repository first; the primary turns on once nothing is left to read.
+    await primaryReady('Turn on 1 repository');
     if (state === 'ready-to-review') return snap();
     await press('Turn on 1 repository');
     if (state === 'running') {
-      await screen.findByText(/Turning on/, { selector: 'p' });
+      // CRSP514: Apply says the step in hand in words, with its time hint.
+      await screen.findAllByText(/^Turning the pool on for octo\/app, about 1 s/);
       return snap();
     }
-    // CRSP506: the work ends at Needs, which the user leaves with Next.
-    await screen.findByRole('heading', { name: 'octo/app' });
-    // CRSP512: Next turns on once the needs are read and nothing waits for a fix.
-    await waitFor(() =>
-      expect(
-        screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled,
-      ).toBe(false),
+    // CRSP514: the needs were read at Review, so the work ends at Done with one sentence.
+    await screen.findByText(
+      /^(The jobs of octo\/app run on the pool now|The pool is on for)/,
     );
-    await press('Next');
-    await screen.findByText(/The pool is on/);
     return snap();
   },
 };
@@ -938,12 +954,15 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
         .on('POST', `${prefix}/:id/stop`, () => {
           stopped = true;
           return mk('applying');
-        });
+        })
+        .on('GET', '/api/v1/repositories/:id/needs', READY_NEEDS)
+        .on('POST', '/api/v1/repositories/:id/needs/scan', READY_NEEDS);
       renderApp(api, repo ? '/setup/pool/turn-on' : '/setup/runners/add');
       if (repo) await tickOnce('Select octo/app');
       else await screen.findByRole('textbox', { name: /Labels/ });
       await press('Next');
-      await screen.findByText(/Nothing has changed yet/);
+      if (repo) await primaryReady('Turn on 1 repository');
+      else await screen.findByText(/Nothing has changed yet/);
       await press(repo ? 'Turn on 1 repository' : 'Add 1 runner');
       fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
       await screen.findByText(

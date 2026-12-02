@@ -187,7 +187,7 @@ describe('every action kind has a next step', () => {
   });
 });
 
-describe('Change pool: the Check step before Apply (CRSP514)', () => {
+describe('Change pool: the Review step before Apply (CRSP514)', () => {
   function world(): MockApi {
     let current = needsOf([stale]);
     return signedIn()
@@ -213,16 +213,16 @@ describe('Change pool: the Check step before Apply (CRSP514)', () => {
       });
   }
 
-  it('turns a repository on with a stale CI_RUNS_ON: Fixable, Set CI_RUNS_ON, Ready at Check, and Done is green', async () => {
+  it('turns a repository on with a stale CI_RUNS_ON: Fixable, Set CI_RUNS_ON, Ready at Review, and Done is green', async () => {
     const api = world().on('POST', '/api/v1/repositories/:id/needs/scan', () =>
       needsOf([stale]),
     );
     renderApp(api, '/setup/pool/change?to=on&repo=7');
     const steps = await screen.findByRole('list', { name: 'Steps' });
-    expect(within(steps).getByRole('button', { name: /Check/ })).toBeTruthy();
+    expect(within(steps).getByRole('button', { name: /Review/ })).toBeTruthy();
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     expect(within(table).getByText('Fixable')).toBeTruthy();
-    // Nothing is written at Check, and Done is not shown.
+    // Nothing is written at Review, and Done is not shown.
     expect(api.count('POST', '/api/v1/repository-plans/p1/apply')).toBe(0);
     expect(screen.queryByText(/run on the pool now/)).toBeNull();
     fireEvent.click(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' }));
@@ -254,7 +254,7 @@ describe('Change pool: the Check step before Apply (CRSP514)', () => {
     ).toBeTruthy();
   });
 
-  it('Turn off has no Check step: it has Review', async () => {
+  it('Turn off has Review too, with its own panes', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/github/repositories', {
         items: [repository({ pool_on: true })],

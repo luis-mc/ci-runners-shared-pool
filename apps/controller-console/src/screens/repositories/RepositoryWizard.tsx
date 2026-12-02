@@ -1,5 +1,5 @@
 // The one repository wizard (CRSP514; web-console 4.3, github-integration R5.19, R5.20, R5.28, R5.29). Turn on and
-// Repair: Pick, Check, Apply, Done. Turn off: Pick, Review, Apply, Done. Check reads each repository first (the scan)
+// Repair: Pick, Review, Apply, Done. Turn off: Pick, Review, Apply, Done. Check reads each repository first (the scan)
 // and says what the pool will do, what is fine and what needs a fix, each fix a button of the shared Needs part;
 // nothing is written until Apply. Review of Turn off names exactly what is removed and what stays. Apply says each
 // step in words with its time hint, the command log closed. Done says in one sentence whether the jobs run on the
@@ -75,7 +75,7 @@ import {
   plainPlan,
   plainSteps,
   planAgeMinutes,
-  planIsOld,
+  heldTooLong,
   sentence,
   staleWords,
   type Dir,
@@ -124,6 +124,8 @@ export function RepositoryWizard({
   const reposRef = useRef<Repository[]>([]);
   const [picked, setPicked] = useState<Set<number>>(new Set(preselected));
   const [plan, setPlan] = useState<Plan | undefined>(undefined);
+  /** When this page received the plan, by its own clock: the 10-minute rule never compares two clocks. */
+  const madeAt = useRef<number | undefined>(undefined);
   const [problem, setProblem] = useState<string | undefined>(undefined);
   /** A plan the controller refused as out of date: its age in minutes, when known. */
   const [stale, setStale] = useState<{ age?: number | undefined } | undefined>(undefined);
@@ -193,6 +195,7 @@ export function RepositoryWizard({
 
   const settle = (p: Plan, afterReload: boolean) => {
     setPlan(p);
+    madeAt.current = Date.now();
     record(p);
     setStopping(false);
     if (p.state === 'stale') {
@@ -232,6 +235,7 @@ export function RepositoryWizard({
       if (!mounted.current) return;
       setStale(undefined);
       setPlan(p);
+      madeAt.current = Date.now();
       // A repair that finds every setting right is done at once: nothing to check or apply.
       if (p.state === 'done') settle(p, false);
       else setPhase('ready-to-review');
@@ -271,6 +275,7 @@ export function RepositoryWizard({
         }
         if (!mounted.current) return;
         setPlan(p);
+        madeAt.current = Date.now();
         record(p);
       }
       const sent = posted ? await posted : undefined;
@@ -309,6 +314,7 @@ export function RepositoryWizard({
           );
           if (!on) return;
           setPlan(p);
+          madeAt.current = Date.now();
           if (p.state === 'applying') {
             // The run goes on without this page: show the step in hand and keep reading it (CRSP405).
             record(p);
@@ -368,7 +374,7 @@ export function RepositoryWizard({
   useEffect(() => {
     if (step !== CHECK || phase !== 'ready-to-review' || !plan || stale) return;
     const t = setInterval(() => {
-      if (!planIsOld(plan, Date.now())) return;
+      if (!heldTooLong(madeAt.current, Date.now())) return;
       setRefreshed(true);
       void makePlan(named, true);
     }, TIMING.planFreshCheckMs);
@@ -377,7 +383,7 @@ export function RepositoryWizard({
 
   const apply = async () => {
     if (!plan) return;
-    if (planIsOld(plan, Date.now())) {
+    if (heldTooLong(madeAt.current, Date.now())) {
       // Never a yes to an old plan: make it again and let the person read it once more.
       setRefreshed(true);
       await makePlan(named, true);
@@ -482,9 +488,9 @@ export function RepositoryWizard({
         <Button
           onPress={() => void makePlan(named)}
           busy={phase === 'planning'}
-          busyLabel="Checking again"
+          busyLabel="Reading the repositories again"
         >
-          Check again
+          Try again
         </Button>
       }
     >
@@ -791,7 +797,7 @@ export function RepositoryWizard({
           ...(phase === 'planning' || !plan
             ? { disabled: true, reason: 'Reading the repositories.' }
             : stale
-              ? { disabled: true, reason: 'The plan is out of date. Press Check again.' }
+              ? { disabled: true, reason: 'The plan is out of date. Press Try again.' }
               : checking && read < n
                 ? {
                     disabled: true,
