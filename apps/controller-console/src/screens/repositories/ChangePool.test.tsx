@@ -6,6 +6,17 @@ import { MockApi, renderApp, repository, signedIn } from '../../testing/mock';
 import { groupsOf } from './PoolGroups';
 
 afterEach(cleanup);
+
+/** Next of the Needs step turns on once every repository's needs are read (CRSP512 B). */
+async function pressNext() {
+  await waitFor(() =>
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
+      false,
+    ),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+}
+
 TIMING.planPollMs = 5;
 
 const step = (state: string) => ({
@@ -79,8 +90,17 @@ describe('Change pool wizard', () => {
         items: [live],
         stale: { stale: false },
       })
-      .on('POST', '/api/v1/repository-plans', done);
+      .on('POST', '/api/v1/repository-plans', done)
+      .on('GET', '/api/v1/repositories/:id/needs', {
+        repository_id: 9,
+        full_name: 'octo/live',
+        status: 'ready',
+        items: [],
+      });
     renderApp(mock, '/setup/pool/change?to=repair&repo=9');
+    // The Needs step comes first; with nothing left Next goes on to Done (CRSP512 B).
+    await screen.findByText('No job in the workflow files asks for a runner.');
+    await pressNext();
     expect(
       await screen.findByText('Nothing to repair: the variables are already right.'),
     ).toBeTruthy();
