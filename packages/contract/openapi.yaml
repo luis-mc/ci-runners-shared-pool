@@ -1479,6 +1479,38 @@ paths:
                 $ref: '#/components/schemas/RepositoryNeeds'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/repositories/{repositoryId}/needs/{needId}/fix:
+    post:
+      operationId: fixRepositoryNeed
+      x-cli: none
+      x-cli-reason: 'One press in the console Needs step; the CLI shows the same problem in repo needs and a person fixes the variable in GitHub.'
+      tags: [repositories]
+      summary: Set a stale runs-on variable to the pool's labels and restart waiting runs
+      description: >-
+        github-integration R5.119, CRSP505. For a need with action
+        set_variable: the GitHub App sets the repository variable to the
+        labels in `fix.value`, cancels each run that waits to start and runs
+        it again once it has stopped, then scans the repository again. When
+        the App may not edit repository variables nothing changes and the
+        answer is outcome needs_permission naming the permission to grant.
+        A need with no one-press fix answers 409 conflict.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RepositoryId'
+        - name: needId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: What the fix did, and the needs after it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoryNeedFixResult'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/runs-on-pr:
     get:
       operationId: previewRunsOnPullRequests
@@ -9958,14 +9990,18 @@ components:
               fix_runner,
               change_workflow,
               hosted_fallback,
+              set_variable,
             ]
           description: >-
             The one next step. add_runner opens the Add runners wizard with
             add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the
             runner; change_workflow and hosted_fallback name a choice the
-            owner makes.
+            owner makes; set_variable sets the variable in `fix` with one
+            press (fixRepositoryNeed).
         add_runner:
           $ref: '#/components/schemas/RepositoryNeedRunner'
+        fix:
+          $ref: '#/components/schemas/RepositoryNeedVariableFix'
         jobs:
           type: array
           items:
@@ -9993,6 +10029,53 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RepositoryNeed'
+        actions_url:
+          type: string
+          description: The repository's GitHub Actions page, built by the controller (CRSP502).
+    RepositoryNeedVariableFix:
+      type: object
+      description: >-
+        CRSP505. The value one press writes: the jobs read `variable`, whose
+        labels no runner has; `value` is the JSON label list of the healthy
+        runners in `runners`.
+      required: [variable, value, runners]
+      properties:
+        variable:
+          type: string
+        value:
+          type: string
+        runners:
+          type: array
+          items: { type: string }
+    RepositoryNeedFixResult:
+      type: object
+      required: [outcome, variable, value, restarted, left, needs]
+      properties:
+        outcome:
+          type: string
+          enum: [fixed, needs_permission]
+          description: >-
+            fixed: the variable is set. needs_permission: the App may not edit
+            repository variables; nothing changed.
+        variable:
+          type: string
+        value:
+          type: string
+        permission:
+          type: string
+          enum: [actions_variables, actions]
+          description: >-
+            The GitHub permission the App lacks (the grant endpoint names the
+            steps): actions_variables when the variable could not be set,
+            actions when it was set but waiting runs could not be restarted.
+        restarted:
+          type: integer
+          description: Runs that waited to start and were started again.
+        left:
+          type: integer
+          description: Runs that waited to start and were not restarted.
+        needs:
+          $ref: '#/components/schemas/RepositoryNeeds'
     RunsOnPullRequestFile:
       type: object
       required: [path, changes, diff]

@@ -1,6 +1,8 @@
 // The "Turn on the pool" wizard (web-console 4.1 and 4.3, R5.18). Steps: Reading repositories, Repositories,
-// Review, Turning on, Done. The plan is shown at Review, applied, and Done shows what was really done. The
-// stored plan id is in the address (?plan=), so Done after a reload reads the outcome from the server.
+// Review, Turning on, Needs, Done. The plan is shown at Review, applied, Needs shows what each repository's jobs
+// need from the scan and guides the fix (CRSP506), and Done shows what was really done. The stored plan id is in
+// the address (?plan=, with &check=1 at Needs), so a reload or the way back from Add runners reads the outcome
+// from the server.
 import {
   BulletList,
   Breadcrumbs,
@@ -54,9 +56,12 @@ import {
   stepsByRepository,
 } from './planSummary';
 import { useGitHubRefresh } from './useGitHubRefresh';
+import { RepositoryCheck, leftWords, type NeedsReport } from './check';
 import { WhatNow } from './WhatNow';
 
-const STEPS = ['Repositories', 'Review', 'Turning on', 'Done'] as const;
+const STEPS = ['Repositories', 'Review', 'Turning on', 'Needs', 'Done'] as const;
+const CHECK = 4;
+const DONE = 5;
 
 /** The state word of one technical step, in the fold. */
 const STEP_STATE: Record<Plan['steps'][number]['state'], string> = {
@@ -73,6 +78,8 @@ export const TURN_ON_GUIDE = {
   pick: 'Choose the repositories whose jobs should run on your machines. Nothing changes yet.',
   review: REVIEW_GUIDE,
   work: SAVE_GUIDE,
+  check:
+    'What the jobs of each repository need, and whether your runners serve them. Fix what is not ready here.',
   done: 'Below: what changed, and how to see a job run on your pool.',
 } as const;
 
@@ -81,6 +88,7 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
   const [params, setParams] = useSearchParams();
   const live = useLiveState();
   const storedPlan = useRef(params.get('plan')).current;
+  const storedCheck = useRef(params.get('check') === '1').current;
   const preselected = params.getAll('repo').map(Number);
 
   const [phase, setPhase] = useState<WizardPhase>('loading');
@@ -104,12 +112,16 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
       log.say(n, repositoryPhases(list, 'Turning on'));
   };
 
-  const settle = useCallback((p: Plan, afterReload: boolean) => {
+  const settle = useCallback((p: Plan, afterReload: boolean, atCheck = false) => {
     setPlan(p);
     record(p);
     setStopping(false);
-    setStep(4);
-    if (p.state === 'done') setPhase(afterReload ? 'done-after-reload' : 'done');
+    setStep(DONE);
+    if (p.state === 'done' && atCheck) {
+      // The work is done; Needs is a step the user acts on (CRSP506).
+      setStep(CHECK);
+      setPhase('ready-to-review');
+    } else if (p.state === 'done') setPhase(afterReload ? 'done-after-reload' : 'done');
     else if (p.state === 'stopped') setPhase('stopped');
     else {
       setProblem(
@@ -144,7 +156,7 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
             setPlan(p);
             setStep(3);
             setPhase('paused');
-          } else settle(p, true);
+          } else settle(p, true, storedCheck);
           return;
         }
         setStep(1);
@@ -152,14 +164,14 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
       } catch (e) {
         if (!on) return;
         setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
-        setStep(4);
+        setStep(DONE);
         setPhase('failed');
       }
     })();
     return () => {
       on = false;
     };
-  }, [client, storedPlan, settle]);
+  }, [client, storedPlan, storedCheck, settle]);
 
   // Back from GitHub: read the repositories again and keep what is ticked (CRSP497 C). The signature is the ids.
   const readAgain = useCallback(async (): Promise<string> => {
@@ -197,7 +209,7 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
       setPhase('ready-to-review');
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'Could not plan the change.');
-      setStep(4);
+      setStep(DONE);
       setPhase('failed');
     }
   };
@@ -239,14 +251,19 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
         record(p);
       }
       running.current = false;
-      settle(p, false);
+      if (p.state === 'done') {
+        const at = new URLSearchParams(next);
+        at.set('check', '1');
+        setParams(at, { replace: true });
+      }
+      settle(p, false, true);
       // Done: the lists of the page are read again, so nothing needs a reload (CRSP497 C).
       void readAgain().catch(() => undefined);
       onDone?.();
     } catch (e) {
       running.current = false;
       setProblem(e instanceof Error ? e.message : 'Could not apply the plan.');
-      setStep(4);
+      setStep(DONE);
       setPhase('failed');
     }
   };
@@ -270,6 +287,16 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
         setStopping(false);
       }
     }
+  };
+
+  // Done waits for every open fix of the Needs step (CRSP512 B, C); the step says what is left.
+  const [reports, setReports] = useState<Record<number, NeedsReport>>({});
+  const toDone = () => {
+    const next = new URLSearchParams(params);
+    next.delete('check');
+    setParams(next, { replace: true });
+    setStep(DONE);
+    setPhase('done');
   };
 
   const startAgain = () => {
@@ -302,6 +329,16 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
     },
     { id: 'vis', header: 'Visibility', cell: (r) => r.visibility },
   ];
+
+  // The repositories of the Needs step and what is left there before Done.
+  const checkList = planRepositories(plan, chosenOrPlanned).filter(
+    (r) => repositoryState(plan, r).state === 'done',
+  );
+  const checkRead = checkList.filter((r) => reports[r.id] !== undefined).length;
+  const checkOpen = checkList.flatMap((r) =>
+    (reports[r.id]?.open ?? []).map((need) => ({ fullName: r.full_name, need })),
+  );
+  const checkLeft = leftWords(checkOpen);
 
   let body;
   if (step <= 1) {
@@ -449,6 +486,25 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
         </Stack>
       </Pane>
     );
+  } else if (step === CHECK) {
+    const list = checkList;
+    const back = `/setup/pool/turn-on?plan=${encodeURIComponent(plan?.id ?? '')}&check=1`;
+    body = (
+      <Stack>
+        {checkLeft ? (
+          <Message tone="needs-you">{`${checkLeft} Done comes once the jobs can start.`}</Message>
+        ) : null}
+        {list.map((r) => (
+          <RepositoryCheck
+            key={r.id}
+            repositoryId={r.id}
+            fullName={r.full_name}
+            back={back}
+            onNeeds={(x) => setReports((m) => ({ ...m, [x.repositoryId]: x }))}
+          />
+        ))}
+      </Stack>
+    );
   } else {
     const list = planRepositories(plan, chosenOrPlanned);
     const states = list.map((r) => ({ r, s: repositoryState(plan, r) }));
@@ -532,7 +588,7 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
       name="Turn on the pool"
       steps={STEPS}
       current={step - 1}
-      firstStep={0}
+      firstStep={step === CHECK ? CHECK - 1 : 0}
       phase={phase}
       reading="Reading repositories"
       live={log.events}
@@ -543,16 +599,18 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
             ? TURN_ON_GUIDE.review
             : step === 3
               ? TURN_ON_GUIDE.work
-              : phase === 'done' || phase === 'done-after-reload'
-                ? TURN_ON_GUIDE.done
-                : undefined
+              : step === CHECK
+                ? TURN_ON_GUIDE.check
+                : phase === 'done' || phase === 'done-after-reload'
+                  ? TURN_ON_GUIDE.done
+                  : undefined
       }
       progress={
         phase === 'running'
           ? { text: counter.text, value: counter.done, max: Math.max(counter.total, 1) }
           : undefined
       }
-      progressList={step >= 3 && plan ? rows : undefined}
+      progressList={(step === 3 || step === DONE) && plan ? rows : undefined}
       canStop={phase === 'running' && Boolean(plan)}
       stopping={stopping}
       onStop={() => void stop()}
@@ -569,18 +627,25 @@ export function TurnOnPoolWizard({ onDone }: { onDone?: () => void }) {
         }
       }}
       primary={
-        step <= 1
+        step === CHECK
           ? {
               label: 'Next',
-              onPress: () => void toReview(),
-              disabled: chosen.length === 0,
-              reason: 'Tick the repositories to turn on.',
+              onPress: toDone,
+              disabled: checkOpen.length > 0 || checkRead < checkList.length,
+              reason: checkLeft ?? 'Reading what the jobs need.',
             }
-          : {
-              label: `Turn on ${repositoriesWord(chosen.length)}`,
-              busyLabel: `Turning on ${repositoriesWord(planned)}`,
-              onPress: () => void apply(),
-            }
+          : step <= 1
+            ? {
+                label: 'Next',
+                onPress: () => void toReview(),
+                disabled: chosen.length === 0,
+                reason: 'Tick the repositories to turn on.',
+              }
+            : {
+                label: `Turn on ${repositoriesWord(chosen.length)}`,
+                busyLabel: `Turning on ${repositoriesWord(planned)}`,
+                onPress: () => void apply(),
+              }
       }
       review={step === 2}
       onStartAgain={startAgain}

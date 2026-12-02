@@ -125,6 +125,29 @@ func TestNewInsightsEngineMeasuresEachPass(t *testing.T) {
 	}
 }
 
+// CRSP512: the repository page panes (findings, guardrails, workflow checks) answer from the store, not 501.
+func TestInsightsAreaWiresTheRepositoryPaneServices(t *testing.T) {
+	db, err := store.OpenForTests(context.Background(), t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	a := newInsightsArea(db)
+	if a.Findings == nil || a.Dismiss == nil || a.Guardrails == nil || a.Workflows == nil || a.Tests == nil {
+		t.Fatalf("unset fields in %+v", a)
+	}
+	ctx := context.Background()
+	if _, _, err := a.Workflows.Latest(ctx, 1); err != nil {
+		t.Fatalf("workflow checks: %v", err)
+	}
+	if _, err := a.Guardrails.Status(ctx, 0); err != nil {
+		t.Fatalf("guardrails: %v", err)
+	}
+	if _, _, _, err := a.Findings.List(ctx, insights.Filter{Limit: 10}); err != nil {
+		t.Fatalf("findings: %v", err)
+	}
+}
+
 // LOOK66: the controller mounts the waits reader over the store, so getWaitSplit answers from the jobs it keeps.
 func TestInsightsAreaReadsWaitsFromTheStore(t *testing.T) {
 	ctx := context.Background()
