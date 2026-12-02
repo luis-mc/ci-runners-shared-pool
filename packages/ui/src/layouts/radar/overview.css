@@ -86,6 +86,26 @@
 .layout-radar .rdr-readout .ds-stat__glyph {
   color: var(--t);
 }
+.layout-radar .rdr-readout .ds-stat[data-tone='ok'] {
+  --t: var(--ds-color-done);
+}
+.layout-radar .rdr-readout .ds-stat[data-tone='info'] {
+  --t: var(--ds-color-note);
+}
+.layout-radar .rdr-readout .ds-stat[data-tone='warn'] {
+  --t: var(--ds-color-needs-you);
+}
+.layout-radar .rdr-readout .ds-stat[data-tone='problem'] {
+  --t: var(--ds-color-problem);
+}
+.layout-radar .rdr-readout .ds-stat__go {
+  font-size: var(--ds-size-2);
+  color: var(--ds-color-text-muted);
+}
+.layout-radar .rdr-readout a.ds-stat .ds-stat__go {
+  color: var(--t);
+  text-decoration: underline;
+}
 .layout-radar .rdr-readout .ds-stat__value {
   font-size: var(--ds-size-6);
   letter-spacing: -0.02em;
@@ -172,6 +192,20 @@
   display: grid;
   gap: var(--ds-space-2);
   min-width: 0;
+}
+.layout-radar .rdr-paused {
+  font-weight: 700;
+  color: var(--ds-color-page);
+  background: var(--ds-color-needs-you);
+  padding: calc(var(--ds-space-1) * 0.5) calc(var(--ds-space-1) * 2.5);
+}
+.layout-radar .rdr-saved {
+  margin-inline-start: auto;
+  color: var(--ds-color-text-muted);
+}
+.layout-radar .rdr-saved b {
+  color: var(--ds-color-done);
+  font-variant-numeric: tabular-nums;
 }
 .layout-radar .rdr-controls {
   display: flex;

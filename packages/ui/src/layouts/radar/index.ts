@@ -28,6 +28,8 @@ export const RADAR_LAYOUT: LayoutInfo = {
   theme: RADAR_THEME_ID,
   Frame: RadarFrame,
   Preview: RadarPreview,
+  statTile: { glyph: true, linkLine: true },
+  headerNeeds: true,
   screens: {
     overview: RadarOverview,
     pool: RadarPool,

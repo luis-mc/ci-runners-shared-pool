@@ -66,6 +66,19 @@ export interface LayoutInfo {
    * console's own parts as slots, and its `children` is the console's own page (drawn while a chunk loads).
    */
   readonly screens?: ScreenTemplates | undefined;
+  /**
+   * How the shared stat tile draws under this layout (CRSP508 wave 4, component 33): the tone glyph before the label
+   * and the tile's link as a visible line under the value. Optional; a layout without it keeps the tile as it is.
+   */
+  readonly statTile?: StatTileLook | undefined;
+  /** The header shows how many doctor findings need the user (CRSP508 wave 4, "Needs you n"). Optional, off by default. */
+  readonly headerNeeds?: boolean | undefined;
+}
+
+/** A layout's look of the shared stat tile. */
+export interface StatTileLook {
+  readonly glyph?: boolean | undefined;
+  readonly linkLine?: boolean | undefined;
 }
 
 /** A job as a screen template reads it: the fields of the controller's `Job` it may draw (structural, no contract import). */
@@ -157,6 +170,8 @@ export interface OverviewScreenData {
   readonly finished?: readonly ScreenJob[] | undefined;
   readonly repositories?: readonly string[] | undefined;
   readonly timeline?: ScreenTimeline | undefined;
+  /** The minutes crsp saved today (CRSP508 wave 4), undefined until loaded. */
+  readonly savedMinutes?: number | undefined;
 }
 
 /** The console's own Overview parts, drawn by the console with its data; a template places them. */
@@ -281,6 +296,7 @@ export const LAYOUTS: readonly LayoutInfo[] = [
     'radar',
     () => import('./radar/index').then((m) => m.RADAR_LAYOUT),
     RADAR_SCREENS,
+    { statTile: { glyph: true, linkLine: true }, headerNeeds: true },
   ),
   lazyLayout('poolmap', () => import('./poolmap/index').then((m) => m.POOLMAP_LAYOUT)),
 ];

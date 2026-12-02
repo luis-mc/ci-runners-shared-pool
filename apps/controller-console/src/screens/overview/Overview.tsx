@@ -311,6 +311,8 @@ export interface OverviewExtras {
   finished: Schemas['Job'][] | undefined;
   repositories: string[] | undefined;
   timeline: Schemas['Timeline'] | undefined;
+  /** The minutes saved today (CRSP508 wave 4), as the savings tile reads them. */
+  savedMinutes: number | undefined;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -356,12 +358,25 @@ export function useOverviewExtras(on: boolean): OverviewExtras {
         : Promise.resolve(undefined),
     [client, on, tick],
   );
+  const saved = useLoad(
+    (signal) =>
+      on
+        ? unwrap(
+            client.GET('/api/v1/savings', {
+              params: { query: { range: 'today' } },
+              signal,
+            }),
+          ).then((r) => r.total.minutes)
+        : Promise.resolve(undefined),
+    [client, on, tick],
+  );
   const value = <T,>(r: { result: { state: string; data?: T } }): T | undefined =>
     r.result.state === 'loading' ? undefined : r.result.data;
   return {
     finished: value(finished),
     repositories: value(repositories),
     timeline: value(timeline),
+    savedMinutes: value(saved),
   };
 }
 
@@ -376,5 +391,6 @@ export function withExtras(
     finished: extras.finished,
     repositories: extras.repositories,
     timeline: extras.timeline,
+    savedMinutes: extras.savedMinutes,
   };
 }

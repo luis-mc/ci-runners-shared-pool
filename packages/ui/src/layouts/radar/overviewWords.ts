@@ -10,6 +10,13 @@ export const WORDS = {
     tree: 'Tree',
     table: 'Table',
   },
+  live: {
+    pause: 'Pause',
+    resume: 'Resume',
+    paused: 'PAUSED',
+    held: 'events waiting',
+    saved: 'Minutes saved',
+  },
   gatesTitle: 'Gates: where a job waits',
   gateWord: 'Gate',
   noJobs: 'none',

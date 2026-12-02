@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { LinkButton } from '../../components/Button';
+import { Button, LinkButton } from '../../components/Button';
 import { Segmented } from '../../components/Controls';
 import { DetailPane } from '../../components/DetailPane';
 import { OrbitMap } from './OrbitMap';
@@ -397,15 +397,49 @@ export function GateStrip({
 
 // ------------------------------------------------------------------------------------------------ the workspace
 
+/**
+ * The live model, or the one that was on screen when Pause was pressed, and how many updates arrived since (the
+ * prototype's "PAUSED · n events waiting"). Resume shows the latest model again.
+ */
+export function usePausable(model: OrbitModel): {
+  shown: OrbitModel;
+  paused: boolean;
+  held: number;
+  toggle: () => void;
+} {
+  const [frozen, setFrozen] = useState<OrbitModel | null>(null);
+  const [held, setHeld] = useState(0);
+  const last = useRef(model);
+  useEffect(() => {
+    if (last.current === model) return;
+    last.current = model;
+    if (frozen) setHeld((n) => n + 1);
+  }, [model, frozen]);
+  return {
+    shown: frozen ?? model,
+    paused: frozen !== null,
+    held,
+    toggle: () => {
+      setHeld(0);
+      setFrozen((f) => (f ? null : last.current));
+    },
+  };
+}
+
 export function Workspace({
-  model,
+  model: live,
   product,
   centre,
+  savedMinutes,
 }: {
   model: OrbitModel;
   product: string;
   centre: string;
+  /** The minutes saved today, drawn at the end of the control row; left out while not loaded. */
+  savedMinutes?: number | undefined;
 }) {
+  const pause = usePausable(live);
+  const model = pause.shown;
   const [view, setView] = useState<View>(initialView);
   const [gate, setGate] = useState<GateId | null>(null);
   // Preselect the waiting job that needs the owner (a job no runner fits), as the prototype does; not on a phone.
@@ -415,7 +449,9 @@ export function Workspace({
   });
   const layout = useMemo(() => layoutOrbit(model), [model]);
 
-  // Escape lets go of the node.
+  // Escape lets go of the node; p pauses and resumes the picture.
+  const toggleRef = useRef(pause.toggle);
+  toggleRef.current = pause.toggle;
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -425,12 +461,16 @@ export function Workspace({
       )
         return;
       if (e.key === 'Escape') setSel(null);
+      if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey)
+        toggleRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   const chosen = sel ? describeNode(model, sel) : undefined;
+  // The prototype's order: the state and the reason first, then the facts.
+  const facts = sel ? factsOf(model, sel) : [];
   const target = sel ? openTarget(model, sel) : null;
 
   let main: ReactNode;
@@ -489,6 +529,21 @@ export function Workspace({
               setView(v);
             }}
           />
+          <Button pressed={pause.paused} onPress={pause.toggle}>
+            <span aria-hidden="true">{pause.paused ? '▶' : '‖'}</span>{' '}
+            {pause.paused ? WORDS.live.resume : WORDS.live.pause}{' '}
+            <kbd className="ds-kbd">p</kbd>
+          </Button>
+          {pause.paused ? (
+            <span className="rdr-paused" role="status">
+              {WORDS.live.paused} · {pause.held} {WORDS.live.held}
+            </span>
+          ) : null}
+          {savedMinutes !== undefined ? (
+            <span className="rdr-saved">
+              <span aria-hidden="true">▲</span> {WORDS.live.saved} <b>{savedMinutes}</b>
+            </span>
+          ) : null}
         </div>
         <div className="rdr-stage">{main}</div>
         <GateStrip model={model} gate={gate} onGate={setGate} />
@@ -501,7 +556,6 @@ export function Workspace({
         <DetailPane
           title={chosen ? `${chosen.kindWord} ${chosen.name}` : WORDS.pane.title}
           tone={chosen?.tone}
-          facts={sel ? factsOf(model, sel) : undefined}
           action={
             target ? (
               <LinkButton to={target} kind="primary">
@@ -519,6 +573,16 @@ export function Workspace({
                 <span aria-hidden="true">{chosen.glyph}</span> {chosen.state}
               </p>
               {chosen.why ? <p className="rdr-why">{chosen.why}</p> : null}
+              {facts.length > 0 ? (
+                <dl className="ds-detail__facts">
+                  {facts.map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
             </>
           ) : (
             <p className="rdr-pane__empty">{WORDS.pane.pick}</p>

@@ -30,7 +30,12 @@ export function RadarOverview({ title, lead, data, slots }: OverviewTemplateProp
             {slots.savings}
           </div>
           {slots.alert}
-          <Workspace model={model} product="crsp" centre={centre} />
+          <Workspace
+            model={model}
+            product="crsp"
+            centre={centre}
+            savedMinutes={data.savedMinutes}
+          />
           <Board model={model} />
           <div className="rdr-trio">
             {slots.bestNext}

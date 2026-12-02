@@ -1,6 +1,8 @@
 // The Radar Overview (CRSP508): the arrangement, in the order of the review prototype, over real-shaped data.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { StatTile } from '../../components/StatTile';
+import { LayoutProvider, TERMINAL_LAYOUT } from '../index';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { OverviewSlots } from '../registry';
 import { RADAR_LAYOUT } from './index';
@@ -130,6 +132,48 @@ describe('RadarOverview', () => {
     );
     expect(readout).toEqual(['tiles', 'savings']);
   });
+  // CRSP508 wave 4: the map's control row as the prototype draws it.
+  it('draws Pause and Minutes saved, and Pause holds the picture until Resume', () => {
+    const data = fixtureData();
+    const { rerender } = show({ ...data, savedMinutes: 1384 });
+    expect(screen.getByText('Minutes saved')).toBeTruthy();
+    expect(screen.getByText('1384')).toBeTruthy();
+    const pause = screen.getByRole('button', { name: /Pause/ });
+    fireEvent.click(pause);
+    expect(
+      screen.getByRole('button', { name: /Resume/ }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    const before = screen.getAllByRole('button', { name: /^Job / }).length;
+    rerender(
+      <MemoryRouter>
+        <RadarOverview
+          title="Overview"
+          lead="x"
+          data={{ ...data, running: [], queued: [], queuedCount: 0 }}
+          slots={slots}
+        >
+          <p />
+        </RadarOverview>
+      </MemoryRouter>,
+    );
+    // Held: the same jobs show, and the update is counted.
+    expect(screen.getAllByRole('button', { name: /^Job / }).length).toBe(before);
+    expect(screen.getByText(/PAUSED · 1 events waiting/)).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'p' });
+    expect(screen.queryAllByRole('button', { name: /^Job / }).length).toBeLessThan(
+      before,
+    );
+  });
+  it('puts the state and the reason of a node above its facts', () => {
+    const { container } = show();
+    fireEvent.click(screen.getByRole('button', { name: /^Job lint:/ }));
+    const pane = container.querySelector('.ds-detail') as HTMLElement;
+    const state = pane.querySelector('.rdr-pane__state') as HTMLElement;
+    const facts = pane.querySelector('.ds-detail__facts') as HTMLElement;
+    expect(
+      state.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
   it('draws only the head and the notices while the data has not arrived', () => {
     const { container } = render(
       <MemoryRouter>
@@ -208,5 +252,38 @@ describe('RadarOverview', () => {
     } finally {
       Reflect.set(window, 'matchMedia', real);
     }
+  });
+});
+
+describe('the stat tile under the Radar layout (CRSP508 wave 4)', () => {
+  const tile = (layout = RADAR_LAYOUT) =>
+    render(
+      <MemoryRouter>
+        <LayoutProvider layout={layout}>
+          <StatTile
+            label="Running"
+            tone="ok"
+            value="9"
+            to="/pool/jobs"
+            linkName="Open the running jobs"
+          />
+        </LayoutProvider>
+      </MemoryRouter>,
+    );
+  it('draws the tone glyph and the link as a visible line', () => {
+    const { container } = tile();
+    expect(container.querySelector('.ds-stat__glyph')?.textContent).toBe('✓');
+    expect(container.querySelector('.ds-stat__go')?.textContent).toContain(
+      'Open the running jobs',
+    );
+    expect(container.querySelector('.ds-visually-hidden')).toBeNull();
+  });
+  it('keeps the tile as it is under Terminal', () => {
+    const { container } = tile(TERMINAL_LAYOUT);
+    expect(container.querySelector('.ds-stat__glyph')).toBeNull();
+    expect(container.querySelector('.ds-stat__go')).toBeNull();
+    expect(container.querySelector('.ds-visually-hidden')?.textContent).toBe(
+      '. Open the running jobs',
+    );
   });
 });

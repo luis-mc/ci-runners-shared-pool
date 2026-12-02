@@ -50,7 +50,29 @@ const api = (layout: string) =>
       items: [job({ id: 7, state: 'done', repository: 'octo/app', job_name: 'lint' })],
       total: 1,
       stale: { stale: false },
+    })
+    .on('GET', '/api/v1/savings', savings)
+    .on('GET', '/api/v1/doctor/findings', {
+      items: [finding('fail'), finding('warn'), finding('info')],
+      last_run_at: '2026-11-29T14:31:00Z',
     });
+
+const savings = {
+  range: 'today',
+  copied_on: '2026-11-01',
+  total: { minutes: 1384, money: { cents: 1107, currency: 'USD' } },
+};
+
+const finding = (severity: string) => ({
+  check: `c.${severity}`,
+  subject: { kind: 'machine', id: `m-${severity}`, name: severity },
+  severity,
+  title: severity,
+  fix: { text: 'Open' },
+  needs_admin: false,
+  milestone: 1,
+  checked_at: '2026-11-29T14:31:00Z',
+});
 
 describe('the Overview extras of a layout (CRSP508)', () => {
   // The console Overview first: the layout a test picks stays for the next test of the file.
@@ -61,6 +83,15 @@ describe('the Overview extras of a layout (CRSP508)', () => {
     expect(
       a.calls.some((c) => c.path === '/api/v1/jobs' && c.query.get('state') === 'done'),
     ).toBe(false);
+  });
+
+  it('shows no Needs you count, no Minutes saved and asks no doctor findings (wave 4)', async () => {
+    const a = api('current');
+    renderApp(a, '/');
+    await waitFor(() => expect(a.count('GET', '/api/v1/overview')).toBeGreaterThan(0));
+    expect(screen.queryByText(/Needs you \d/)).toBeNull();
+    expect(a.count('GET', '/api/v1/doctor/findings')).toBe(0);
+    expect(screen.queryByText('Minutes saved')).toBeNull();
   });
 
   it('loads the finished jobs, the repositories and the timeline for the Radar Overview', async () => {
@@ -75,6 +106,20 @@ describe('the Overview extras of a layout (CRSP508)', () => {
     expect(done?.query.get('from')).toBeTruthy();
     expect(a.count('GET', '/api/v1/github/repositories')).toBeGreaterThan(0);
   });
+
+  // CRSP508 wave 4: the map's control row, the header and the tiles as the prototype draws them.
+  it('shows Minutes saved and Pause by the map, Needs you in the header and the tile links as lines', async () => {
+    const a = api('radar');
+    renderApp(a, '/');
+    expect(await screen.findByText('Minutes saved')).toBeTruthy();
+    expect(screen.getByText('1384')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /Pause/ }).getAttribute('aria-pressed'),
+    ).toBe('false');
+    // fail and warn need the user, info does not (the Doctor's own rule).
+    expect(await screen.findByText(/Needs you 2/)).toBeTruthy();
+    expect(screen.getByText('Open the running jobs')).toBeTruthy();
+  });
 });
 
 describe('withExtras', () => {
@@ -83,6 +128,7 @@ describe('withExtras', () => {
       finished: undefined,
       repositories: ['octo/app'],
       timeline: undefined,
+      savedMinutes: 12,
     };
     expect(withExtras(undefined, extras)).toBeUndefined();
     const data = {
@@ -93,5 +139,6 @@ describe('withExtras', () => {
       asOf: 1,
     } as unknown as Parameters<typeof withExtras>[0];
     expect(withExtras(data, extras)?.repositories).toEqual(['octo/app']);
+    expect(withExtras(data, extras)?.savedMinutes).toBe(12);
   });
 });

@@ -42,6 +42,7 @@ export function lazyLayout(
   slug: LayoutSlug,
   load: () => Promise<LayoutParts>,
   screenKeys: readonly ScreenKey[] = [],
+  extra: Pick<LayoutInfo, 'statTile' | 'headerNeeds'> = {},
 ): LayoutInfo & { readonly load: () => Promise<LayoutParts> } {
   let parts: Promise<LayoutParts> | undefined;
   const once = () => (parts ??= load());
@@ -89,6 +90,8 @@ export function lazyLayout(
     Frame,
     Preview,
     ...(screens ? { screens } : {}),
+    ...(extra.statTile ? { statTile: extra.statTile } : {}),
+    ...(extra.headerNeeds ? { headerNeeds: true } : {}),
     load: once,
   };
 }

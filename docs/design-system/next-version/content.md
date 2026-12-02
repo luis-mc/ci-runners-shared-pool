@@ -2661,6 +2661,8 @@ The words the Radar layout adds to the Overview (the pool as a map, its gates an
 | Jobs over time (wave 3) | Jobs over time; Each row is a slot of a machine. Scroll left for the past, right for the forecast.; Jobs of the pool; now {time}; slot {n}; waiting; Show as table |
 | Jobs over time, States | States; running; waiting for a runner; waiting for room; reserved; forecast; no runner fits; timer ran out; done; failed |
 | Jobs over time, keys and table | Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast.; columns Slot, Job, State, Start, End or forecast; about {from} to {to}; now; not known |
+| Map control row (wave 4) | Pause; Resume; p (key); PAUSED · {n} events waiting; ▲ Minutes saved {n} |
+| Header (wave 4, layouts that show it) | ◷ Needs you {n} (the findings the Doctor lists under Needs you: fail or warn) |
 
 ## Radar frame and route words (CRSP508)
 

@@ -48,6 +48,7 @@ import { wipingLabel } from '../screens/images/labels';
 import { allRepositories } from '../screens/repositories/plans';
 import { areasWithPages } from './areaPages';
 import { RunnerProblemBanner, runnerProblems } from './RunnerProblems';
+import { NeedsYou, useNeedsCount } from './NeedsCount';
 import { KEY_HINTS, SHORTCUTS, handleKey, isMac } from './shortcuts';
 
 /** The first first-run step that is still to do, in the words of the setup page; none when all are done. */
@@ -284,7 +285,8 @@ function DataAsOf() {
 
 export function AppShell({ children }: { children?: ReactNode }) {
   // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
-  const { Frame } = useLayout();
+  const { Frame, headerNeeds } = useLayout();
+  const needs = useNeedsCount(headerNeeds === true);
   const session = useSession();
   const live = useLiveSelect((s) => ({ progress: s.progress, status: s.status }));
   const navigate = useNavigate();
@@ -452,6 +454,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
               product="CI Runners Shared Pool"
               status={<PoolStatus />}
               live={<LiveState />}
+              {...(headerNeeds && needs ? { needs: <NeedsYou count={needs} /> } : {})}
               paletteHint={isMac() ? 'Cmd+K' : 'Ctrl+K'}
               onPalette={() => setPalette(true)}
               menu={
