@@ -52,6 +52,6 @@ describe('CRSP518 shared parts on the screens', () => {
     const pane = await screen.findByRole('region', { name: 'Runner' });
     expect(pane.querySelector('dl.ds-fact-grid')).not.toBeNull();
     const link = within(pane).getAllByRole('link')[0]!;
-    expect(link.getAttribute('href')).toMatch(/^\/setup\/machines\//);
+    expect(link.getAttribute('href')).toBe('/setup/machines/m1');
   });
 });
