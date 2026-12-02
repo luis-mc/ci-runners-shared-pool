@@ -29,6 +29,7 @@ type HeaderProps = ComponentProps<typeof Header>;
 export function missionScreenOf(path: string): string {
   if (path === '/' || path === '') return 'overview';
   if (path === '/setup/pool') return 'repositories';
+  if (path === '/setup/machines') return 'machines';
   return 'page';
 }
 
