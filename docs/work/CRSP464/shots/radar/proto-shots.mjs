@@ -19,6 +19,8 @@ const out = resolve(need('OUT'));
 const { chromium } = createRequire(join(resolve(need('PW_FROM')), 'x.js'))('@playwright/test');
 const cfg = JSON.parse(readFileSync(join(here, 'routes.json'), 'utf8'));
 const skeleton = readFileSync(join(here, 'skeleton-eval.js'), 'utf8');
+const EXEMPT = JSON.parse(readFileSync(join(here, 'exempt.json'), 'utf8'));
+const exemptOf = (route) => (EXEMPT[route] ?? []).map((e) => ({ name: e.name, sel: e.proto }));
 const only = process.env.ROUTES?.split(',');
 const widths = process.env.WIDTHS ? process.env.WIDTHS.split(',').map(Number) : cfg.widths;
 const TYPES = {
@@ -75,6 +77,7 @@ try {
       await page.waitForTimeout(400);
       const name = `${r.name}-${width}-proto`;
       await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
+      await page.evaluate((e) => { window.__RADAR_EXEMPT__ = e; }, exemptOf(r.name));
       writeFileSync(join(out, `${name}.json`), JSON.stringify(await page.evaluate(skeleton)));
       console.log(`proto ${name}`);
       await ctx.close();

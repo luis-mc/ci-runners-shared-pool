@@ -1,0 +1,17 @@
+{
+  "_doc": "Regions the pixel test leaves out, one entry per deliberate difference of the pull request body (U.md rule 4). A box whose centre lies inside a named region is not scored; everything outside still is.",
+  "add-machine": [
+    {
+      "name": "add-machine wizard (U.md 1, the shared wizard part wins: Steps, Back/Next, Stop, busy)",
+      "proto": ".c14-wizard",
+      "app": ".ds-wizard"
+    }
+  ],
+  "run": [
+    {
+      "name": "run head and the console sections fold (the console's run title, facts, graph, timeline and jobs; needs owner)",
+      "proto": "main h1 + p",
+      "app": ".ds-page-header, details.ds-disclosure"
+    }
+  ]
+}

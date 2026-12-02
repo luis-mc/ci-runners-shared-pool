@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild only the app from the working tree's HEAD (tracked + new files via a temp commit) and re-shoot ROUTES.
 set -euo pipefail
-export PATH=/opt/node24/bin:$PATH
+export PATH=/opt/node24/bin:/opt/pyv/bin:$PATH
 S=${S:?scratch dir}
 REPO=${REPO:?repository}
 W=$S/out/.work

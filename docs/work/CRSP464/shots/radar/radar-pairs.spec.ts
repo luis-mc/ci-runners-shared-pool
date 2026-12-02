@@ -23,6 +23,8 @@ const cfg = JSON.parse(readFileSync(join(TOOLS, 'routes.json'), 'utf8')) as {
   routes: { name: string; app: string }[];
 };
 const skeleton = readFileSync(join(TOOLS, 'skeleton-eval.js'), 'utf8');
+const EXEMPT = JSON.parse(readFileSync(join(TOOLS, 'exempt.json'), 'utf8')) as Record<string, { name: string; app: string }[]>;
+const exemptOf = (route: string) => (EXEMPT[route] ?? []).map((e) => ({ name: e.name, sel: e.app }));
 const only = process.env.SHOTS_ROUTES ? process.env.SHOTS_ROUTES.split(',') : undefined;
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
@@ -95,6 +97,7 @@ for (const r of cfg.routes)
       await page.waitForTimeout(400);
       const name = `${r.name}-${width}-app`;
       await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
+      await page.evaluate((e) => { (window as unknown as { __RADAR_EXEMPT__: unknown }).__RADAR_EXEMPT__ = e; }, exemptOf(r.name));
       writeFileSync(join(OUT, `${name}.json`), JSON.stringify(await page.evaluate(skeleton)));
       writeFileSync(join(OUT, `${name}.misses.txt`), [...new Set(misses)].join('\n'));
     });

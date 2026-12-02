@@ -259,6 +259,14 @@ def main():
         return 0
     if cmd in ('score', 'check'):
         res = score(argv[1], opt(argv, 'routes'))
+        # The regions left out of the score (exempt.json, U.md rule 4), named per route as the shots found them.
+        for k in sorted(res):
+            for side in ('proto', 'app'):
+                j = os.path.join(argv[1], f'{k}-{side}.json')
+                if os.path.exists(j):
+                    names = sorted({e['name'] for e in load_json(j).get('exempt', [])})
+                    for n in names:
+                        print(f'exempt {k} {side}: {n}')
         if cmd == 'check':
             if not thresholds():
                 print('no thresholds.json: run calibrate first')

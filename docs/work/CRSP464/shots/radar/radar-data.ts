@@ -20,7 +20,7 @@ const queuedStamp = (s: string) => {
 /** The ids the pairs open: the machine of the prototype's machine page, a run and the machine of the runner page. */
 export const IDS = {
   machine: P.machinePage.machineId as string,
-  run: 28505,
+  run: 4128,
   runnerMachine: 'm-linux-1',
 };
 
@@ -148,6 +148,22 @@ const demo = new Map<string, any>(P.jobs.map((j: any) => [j.id, j]));
 const graphJobs = G.nodes.filter((n: any) => n.kind === 'job' && GL.jobs[n.id] && GL.jobs[n.id].state !== 'absent');
 const RESULT_OF = { success: 'success', failure: 'failure', cancelled: 'cancelled', timed_out: 'timed_out', lost: 'lost' } as Record<string, string>;
 
+// The prototype's run (steps.ts): the jobs of one repository, workflow and branch, numbered by the highest job number.
+const runNumber = new Map<string, number>();
+for (const n of G.nodes.filter((x: any) => x.kind === 'job')) {
+  const r = node.get(n.parent);
+  const w = r && node.get(r.parent);
+  const repo = w && node.get(w.parent);
+  if (!repo) continue;
+  const key = `${repo.id}|${w.name}|${n.branch}`;
+  runNumber.set(key, Math.max(runNumber.get(key) ?? 0, jobNum(n.id)));
+}
+const runIdOf = (n: any) => {
+  const r = node.get(n.parent);
+  const w = node.get(r.parent);
+  return runNumber.get(`${node.get(w.parent).id}|${w.name}|${n.branch}`) ?? r.runId;
+};
+
 function graphJob(n: any, k: number): any {
   const l = GL.jobs[n.id];
   const d = demo.get(n.id);
@@ -160,7 +176,7 @@ function graphJob(n: any, k: number): any {
     id: jobNum(n.id),
     repository: repo.name,
     repository_id: 1000 + P.repositories.findIndex((r: any) => r.fullName === repo.name),
-    run_id: run.runId,
+    run_id: runIdOf(n),
     run_attempt: run.attempt ?? 1,
     github_job_id: jobNum(n.id),
     workflow: wf.name,
@@ -173,7 +189,7 @@ function graphJob(n: any, k: number): any {
     head_sha: 'a1b2c3d4e5f6',
     queued_at: iso(q),
     created_at: iso(q),
-    html_url: `https://example.test/${repo.name}/actions/runs/${run.runId}`,
+    html_url: `https://example.test/${repo.name}/actions/runs/${runIdOf(n)}`,
   };
   if (st === 'queued') {
     base.wait_reason = l.reason ?? 'free_slot';
@@ -328,7 +344,7 @@ const findings = P.suggestions.rows.map((s: any, i: number) => ({
 const doctor = P.findings.map((f: any) => ({
   check: 'machine.online',
   subject: { kind: f.scope?.startsWith('m-') ? 'machine' : 'repository', id: f.scope ?? '', name: f.title },
-  severity: f.severity === 'problem' ? 'fail' : 'warn',
+  severity: f.severity === 'problem' ? 'fail' : f.severity === 'note' ? 'info' : 'warn',
   title: f.title,
   detail: f.text,
   fix: { text: f.fix },
