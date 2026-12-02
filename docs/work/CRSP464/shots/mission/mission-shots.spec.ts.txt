@@ -27,7 +27,7 @@ export const ROUTES: { id: string; app: string; query?: string; tol: Record<numb
   { id: 'suggestions', app: '/analytics', tol: PASS },
   { id: 'add-machine', app: '/setup/machines/add', tol: PASS },
   { id: 'ux', app: '/settings/themes', tol: PASS },
-  { id: 'run', app: '/pool/runs/28400', query: '&run=28400', tol: PASS },
+  { id: 'run', app: '/pool/runs/28400', tol: PASS },
   { id: 'runner', app: '/setup/runners/m-linux-1-r1', tol: PASS },
 ];
 /** Exempt regions: a deliberate difference the owner approves (PR body, "Deliberate differences"), masked in one colour on
@@ -46,6 +46,17 @@ const WIDTHS = [
   { width: 1300, height: 900 },
   { width: 393, height: 852 },
 ];
+
+/** The page as a person scrolling to the end sees it: the viewport grows to the scroll height (a fixed bar then sits at
+ * the foot, as in the prototype) and the shot is the full page. */
+async function full(page: Page, width: number, o: Parameters<Page['screenshot']>[0] = {}): Promise<Buffer> {
+  const h = await page.evaluate(() =>
+    Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+  );
+  await page.setViewportSize({ width, height: Math.min(h, 16000) });
+  await page.waitForTimeout(150);
+  return page.screenshot({ ...o, fullPage: true });
+}
 
 async function pair(page: Page, a: Buffer, b: Buffer, width: number): Promise<Buffer> {
   const src = (buf: Buffer) => `data:image/png;base64,${buf.toString('base64')}`;
@@ -168,16 +179,14 @@ for (const w of WIDTHS)
         content: '.shell-bar, .shell-bar-room { display: none !important; }',
       });
       await pp.evaluate(() => document.fonts.ready);
-      const proto = await pp.screenshot({
-        fullPage: true,
+      const proto = await full(pp, w.width, {
         mask: EXEMPT.map((e) => pp.locator(e.proto)),
         maskColor: MASK,
       });
       await pp.close();
 
       await openApp(page, r.app, w.width);
-      const app = await page.screenshot({
-        fullPage: true,
+      const app = await full(page, w.width, {
         mask: EXEMPT.map((e) => page.locator(e.app)),
         maskColor: MASK,
       });
