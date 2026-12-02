@@ -2620,6 +2620,7 @@ The words of a Needs row whose jobs need a pool layer the pool lacks (the browse
 | Why, the layer needs an image rebuild (route image) | {Layer} layer is off on this pool, and it needs an image rebuild. |
 | Next step, route files; busy word | Add {layer} layer; Adding {layer} layer |
 | Next step, route image; busy word | Rebuild the image with {layer} layer; Starting the rebuild |
+| {layer} in these words | The layer id the server sends, such as browsers (never the long title). The Needs column keeps the title: {layer title} layer. |
 | Under the button, route files | No rebuild: crsp adds the files to the pool and restarts each runner after its job, one at a time. |
 | Under the button, route image | crsp rebuilds the pool image. Runners switch to it when they are idle; no job is stopped. |
 | The other choice beside the button | Add it now; Always add what jobs need |
@@ -2634,6 +2635,7 @@ The words of a Needs row whose jobs need a pool layer the pool lacks (the browse
 | A run that waits, wait reason (run page and the All list) | Waits for: {layer} layer |
 | A run that waits, the line under it | A job of this run needs {layer} layer, which this pool lacks. |
 | Pool history line (Automatic) | Added {layer} layer for {repository}: its jobs need it. |
+| Settings, Pool, section title above the field | Pool layers |
 | Settings, Pool, field label | Layers from job needs |
 | Settings, Pool, choices | Offer (crsp shows what a repository's jobs need and you press to add it); Automatic (crsp adds what the jobs need itself, rebuilds an image only when the pool is idle, and never lowers a pinned Playwright version) |
 | Settings, Pool, help | crsp reads the workflows of each repository to find the layers its jobs need. It never turns a layer on from a scan alone. |

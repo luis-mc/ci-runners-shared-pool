@@ -27,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
+import { TIMING } from '../../timing';
 import { Load } from '../common';
 import { GrantGuide } from '../GrantGuide';
 import {
@@ -38,6 +39,7 @@ import {
   type RepositoryNeed,
   type RepositoryNeeds,
 } from './needs';
+import { LAYER_WORDS, LayerStep, layerBusy } from './layerStep';
 import { RunsOnPrPane } from './RunsOnPr';
 
 export type NeedFixResult = Schemas['RepositoryNeedFixResult'];
@@ -84,9 +86,8 @@ export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
   change_workflow: () => 'Open Switch to crsp runners',
   hosted_fallback: () => 'Open Hosted fallback',
   set_variable: (n) => `Set ${n.fix?.variable ?? n.variable ?? 'the variable'}`,
-  add_layer: (n) => `Add ${(n.layer?.title ?? 'the').toLowerCase()} layer`,
-  rebuild_for_layer: (n) =>
-    `Rebuild the image with ${(n.layer?.title ?? 'the').toLowerCase()} layer`,
+  add_layer: (n) => LAYER_WORDS.add(n.layer?.id ?? 'the'),
+  rebuild_for_layer: (n) => LAYER_WORDS.rebuild(n.layer?.id ?? 'the'),
 };
 
 /** The address of the Add runners wizard for a missing runner, coming back to `back` when it is done. */
@@ -135,6 +136,7 @@ export function NextAction({
   onCheck,
   checking,
   switchId,
+  onNeeds,
 }: {
   n: RepositoryNeed;
   r: { id: number; fullName: string };
@@ -146,6 +148,8 @@ export function NextAction({
   onCheck: () => void;
   checking: boolean;
   switchId: string;
+  /** A layer press answered with the needs as they are now. */
+  onNeeds?: ((needs: RepositoryNeeds) => void) | undefined;
 }): ReactNode {
   const navigate = useNavigate();
   const session = useSession();
@@ -165,6 +169,17 @@ export function NextAction({
           {word}
         </Button>
       );
+    case 'add_layer':
+    case 'rebuild_for_layer':
+      return n.layer ? (
+        <LayerStep
+          repositoryId={r.id}
+          needId={n.id}
+          layer={n.layer}
+          blocked={fixing !== undefined ? 'Another fix is running.' : undefined}
+          onNeeds={onNeeds}
+        />
+      ) : null;
     case 'add_runner':
       return (
         <LinkButton
@@ -306,6 +321,25 @@ export function NeedsCheck({
     // The page's callback may change on every render; the needs are what matter.
   }, [data, unread]);
 
+  // A layer being added or checked: ask the needs again until the server says it is done.
+  const layerWorking = data?.items.some((n) => layerBusy(n.layer)) ?? false;
+  useEffect(() => {
+    if (!layerWorking) return;
+    const t = setTimeout(() => {
+      unwrap(
+        client.GET('/api/v1/repositories/{repositoryId}/needs', {
+          params: { path: { repositoryId } },
+        }),
+      )
+        .then((out) => {
+          setFresh(out);
+          onChanged?.();
+        })
+        .catch(() => undefined);
+    }, TIMING.layerPollMs);
+    return () => clearTimeout(t);
+  }, [layerWorking, data]);
+
   const admin = session.can('admin');
   const backTo = back ?? needsPath(fullName);
   const switchId = switchPaneId(repositoryId, page);
@@ -372,6 +406,7 @@ export function NeedsCheck({
           onCheck={() => void scan.run()}
           checking={scan.busy}
           switchId={switchId}
+          onNeeds={setFresh}
         />
       ),
     },
