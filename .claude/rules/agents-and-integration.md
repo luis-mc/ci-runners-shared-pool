@@ -1,6 +1,6 @@
 ## Agents
 - Orchestrator (strongest model): plan, write contracts, decide, review risky diffs. Never do mechanical work. <!-- advice -->
-- Code agents: Sonnet at medium effort; pass `effort: "medium"` on every implementation Agent call (code, bug fixes, migrations, tests). <!-- check: DL-37 -->
+- Opus agents (`model: "opus"`) and Sonnet agents both pass `effort: "medium"` unless the user chose otherwise in claude-setup. Use Opus after one failed Sonnet try (its test fails or it reports NOT READY; medium, then high; never Sonnet at xhigh), and for architecture, ambiguous specs, PR and security review (`luismc-agents:architect`). Hard root causes and cross-file refactors: the main session on Opus by `/model`. <!-- check: DL-37 -->
 - Opus agents (`model: "opus"`) and Sonnet agents both pass `effort: "medium"` unless the user chose otherwise in claude-setup. Use Opus after one failed Sonnet try (its test fails or it reports NOT READY; medium, then high; never Sonnet at xhigh), and for architecture, ambiguous specs, PR and security review (`luismc-agents:architect`). Hard root causes and cross-file refactors: the main session on Opus by `/model`. <!-- check: DL-37 -->
 - Merges and checks: scripts. Conflicts a script cannot resolve: one Sonnet agent. Log triage: `model: "haiku"`. Lookups and read-only search: the Explore agent (Haiku); never Haiku for edits or judgment. <!-- advice -->
 - Agents whose definition pins a model or effort keep it. <!-- advice -->
@@ -17,7 +17,7 @@
 
 ## Integrate once, deploy once
 - Each change: own branch named `<task-id>-<slug>`, draft PR, branch gate in the agent sandbox. <!-- check: DL-08 -->
-- Task agents open drafts only; the orchestrator or the watcher opens the one ready PR when the join is pushed. Its first CI run is the only full suite, and later pushes carry the jobs they do not reach. Merge on green, never auto-merge. <!-- check: DL-05, DL-06, DL-08 -->
+- Task agents open drafts only; the orchestrator or the watcher opens the one ready PR when the join is pushed. Its first CI run is the only full suite, and later pushes carry the jobs they do not reach. Merge on green, never by a queued merge (`gh pr merge --auto`). <!-- check: DL-05, DL-06, DL-08 -->
 - Watch CI by the workflow runs for the head commit (`scripts/delivery/ci_watch.py`), never by the PR check list. <!-- check: DL-07 -->
 - One deploy per merge; smoke-test production; fix forward on a new branch. <!-- check: DL-18 -->
 - Details (CI-gate path, join, CI scope, watching CI, cleanup, artifacts, tools): read `docs/guides/agent-delivery-details.md` when you join, run CI or clean up. <!-- advice -->

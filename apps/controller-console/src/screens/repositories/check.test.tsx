@@ -260,7 +260,7 @@ describe('the Needs step', () => {
         next: 'ask',
         missing: ['actions_variables'],
         steps: [
-          { id: 'install', done: true },
+          { id: 'install', done: true, permissions: [] },
           {
             id: 'ask',
             done: false,
@@ -276,7 +276,9 @@ describe('the Needs step', () => {
       await within(pane).findByText(/crsp may not change this repository's variables/),
     ).toBeTruthy();
     expect(within(pane).getByText('Fixable')).toBeTruthy();
-    expect(api.count('GET', '/api/v1/github/grant')).toBeGreaterThan(0);
+    await waitFor(() =>
+      expect(api.count('GET', '/api/v1/github/grant')).toBeGreaterThan(0),
+    );
   });
 
   it('comes back to Needs after a reload or from Add runners, and Next goes to Done with the Actions link', async () => {
