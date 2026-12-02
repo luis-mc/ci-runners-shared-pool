@@ -24,6 +24,7 @@ import {
   Table,
   LAYOUTS,
   LookSettings,
+  useLayout,
   type LookChange,
   Tabs,
   TextField,
@@ -466,15 +467,18 @@ export function LookPageSettings() {
     );
     void saveLook(client, patch).then(() => setStatus(undefined));
   };
-  return (
+  // CRSP508: a layout may frame the Look page its own way; the choices are the same shared part.
+  const Template = useLayout().screens?.look;
+  const value = {
+    layout: look.layout.slug,
+    theme: look.themeId,
+    mode: look.mode,
+    textSize: look.textSize,
+    graphs: look.graphs,
+  };
+  const page = (
     <LookSettings
-      look={{
-        layout: look.layout.slug,
-        theme: look.themeId,
-        mode: look.mode,
-        textSize: look.textSize,
-        graphs: look.graphs,
-      }}
+      look={value}
       layouts={LAYOUTS.map((l) => ({
         slug: l.slug,
         theme: l.theme,
@@ -483,6 +487,17 @@ export function LookPageSettings() {
       onChange={change}
       status={status}
     />
+  );
+  if (!Template) return page;
+  return (
+    <Template
+      title="Look"
+      lead="The layout, the colours and the size of the text. Each choice is saved at once."
+      data={value}
+      slots={{ page }}
+    >
+      {page}
+    </Template>
   );
 }
 

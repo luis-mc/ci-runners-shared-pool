@@ -26,6 +26,7 @@ import {
   Text,
   Stack,
   Wizard,
+  useLayout,
   useNow,
   type WizardPhase,
 } from '@crsp/ui';
@@ -771,15 +772,34 @@ export function AddMachineWizard({ onDone }: Props) {
 }
 
 export function AddMachinePage() {
-  return (
+  // CRSP511: a layout may arrange the page its own way, over the same wizard.
+  const Template = useLayout().screens?.addMachine;
+  const crumbs = (
+    <Breadcrumbs
+      trail={[{ to: '/setup/machines', label: 'Machines' }, { label: 'Add a machine' }]}
+    />
+  );
+  const wizard = (
+    <Pane title="New machine">
+      <AddMachineWizard />
+    </Pane>
+  );
+  const page = (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: '/setup/machines', label: 'Machines' }, { label: 'Add a machine' }]}
-      />
+      {crumbs}
       <PageHeader title="Add a machine" />
-      <Pane title="New machine">
-        <AddMachineWizard />
-      </Pane>
+      {wizard}
     </Page>
+  );
+  if (!Template) return page;
+  return (
+    <Template
+      title="Add a machine"
+      lead=""
+      data={{ pool: undefined }}
+      slots={{ crumbs, wizard }}
+    >
+      {page}
+    </Template>
   );
 }
