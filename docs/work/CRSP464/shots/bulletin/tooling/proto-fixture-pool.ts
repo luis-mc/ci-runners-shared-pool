@@ -24,7 +24,11 @@ const richMachines = proto.machines.map((m: any) => {
     arch: ARCH[m.arch] ?? m.arch,
     online: !offline,
     state: drained ? 'drained' : 'active',
-    taking: drained ? { taking_jobs: false, reason: 'stopped' } : { taking_jobs: !offline },
+    taking: drained
+      ? { taking_jobs: false, reason: 'stopped' }
+      : m.overBudget
+        ? { taking_jobs: false, reason: 'busy' }
+        : { taking_jobs: !offline },
     slots_used: m.slotsUsed,
     load: { memory_pct: m.load, cpu_pct: m.load, memory_known: true, cpu_known: true, sampled_at: iso(NOW), stale: false },
     settings: {
