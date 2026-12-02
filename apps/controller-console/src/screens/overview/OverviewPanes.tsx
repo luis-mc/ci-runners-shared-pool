@@ -27,12 +27,23 @@ type Job = Schemas['Job'];
 const GIB = 1024 ** 3;
 const gib = (n: number): string => String(Math.round(n * 10) / 10);
 
-/** "6 CPU / 9 GiB": what the machine has, from its facts; nothing when the agent has not reported them. */
-export function sizeWords(m: Pick<Machine, 'facts'>): string | undefined {
-  const cpus = m.facts?.threads ?? m.facts?.cores;
+/** What the card measures against: the pool size the owner set (machines R5.58), else what the machine has. */
+export function cardSize(m: Pick<Machine, 'facts' | 'settings'>): {
+  cpus: number | undefined;
+  gib: number | undefined;
+} {
+  const poolCpus = m.settings?.pool_cpus ?? 0;
+  const poolGib = m.settings?.pool_memory_gib ?? 0;
+  if (poolCpus > 0 && poolGib > 0) return { cpus: poolCpus, gib: poolGib };
   const mem = m.facts?.memory_bytes;
+  return { cpus: m.facts?.threads ?? m.facts?.cores, gib: mem ? mem / GIB : undefined };
+}
+
+/** "6 CPU / 9 GiB": the pool size when set, else what the machine has; nothing when neither is known. */
+export function sizeWords(m: Pick<Machine, 'facts' | 'settings'>): string | undefined {
+  const { cpus, gib: mem } = cardSize(m);
   if (!cpus || !mem) return undefined;
-  return `${cpus} CPU / ${gib(mem / GIB)} GiB`;
+  return `${cpus} CPU / ${gib(mem)} GiB`;
 }
 
 /** The names of the jobs that run on a machine, from the machine or else from the running list. */
@@ -43,13 +54,11 @@ export function jobNames(m: Machine, running: readonly Job[]): string[] {
   return jobs.map((j) => j.job_name);
 }
 
-/** CPU and Memory in cores and GiB: what the jobs use now, of what the machine has. Without its facts, as percent. */
+/** CPU and Memory in cores and GiB: what the jobs use now, of the card's size (`cardSize`). Without a size, as percent. */
 export function MachineSizeBars({ m }: { m: Machine }) {
-  const cpus = m.facts?.threads ?? m.facts?.cores;
-  const mem = m.facts?.memory_bytes;
+  const { cpus, gib: totalGib } = cardSize(m);
   const cpu = m.load?.cpu_pct;
   const memPct = m.load?.memory_pct;
-  const totalGib = mem ? mem / GIB : undefined;
   return (
     <MeterList>
       {cpus && cpu !== undefined ? (

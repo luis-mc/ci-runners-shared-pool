@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Page } from '@playwright/test';
 import type { Mock } from './fixtures';
 import { repository, runner } from './fixtures';
 
@@ -17,6 +18,7 @@ interface PMachine {
   cores: number;
   memoryGb: number;
   memoryBudget: number;
+  pool: { cpus: number; memoryGib: number } | null;
   load: number;
   loadBudget: number;
   slotsUsed: number;
@@ -63,7 +65,8 @@ interface PRepo {
 }
 interface PCard {
   machineId: string;
-  memory: { percent: number };
+  cpu: { percent: number | null };
+  memory: { percent: number | null };
 }
 interface ProtoData {
   asOf: string;
@@ -89,6 +92,12 @@ const machineIdOf = (name: string | null) =>
   PROTO.machines.find((m) => m.name === name)?.id ?? undefined;
 const repoIdOf = (full: string) =>
   PROTO.repositories.findIndex((r) => r.fullName === full) + 1;
+/** "14:36" on the prototype's day as seconds from its clock, a forecast with no spread. */
+const eta = (hhmm: string) => {
+  const secs =
+    (new Date(`2026-11-29T${hhmm}:00Z`).getTime() - PROTO_NOW.getTime()) / 1000;
+  return { p50: secs, lo: secs, hi: secs };
+};
 const jobId = (id: string) => Number(id.replace(/^j-/, ''));
 
 const RESULT: Record<string, string> = {
@@ -127,6 +136,19 @@ export function protoJob(j: PJob) {
           wait_reason: j.waitReason ?? 'free_slot',
           queue_position: j.queuePosition ?? undefined,
           ...(j.waitReason === 'reserved' ? { reserved_since: ago(30) } : {}),
+          // The prototype's forecast ("starts about 14:36") and its planned machine and runner.
+          ...(j.startsAt ? { queue_eta: eta(j.startsAt) } : {}),
+          ...(j.plan
+            ? {
+                runner: {
+                  id: j.plan.runner,
+                  name: j.plan.runner,
+                  kind: 'ephemeral',
+                  machine_id: machineIdOf(j.plan.machine),
+                  machine_name: j.plan.machine,
+                },
+              }
+            : {}),
         }
       : {}),
     ...(done ? { result: RESULT[j.state], completed_at: ago(0), run_seconds: ran } : {}),
@@ -175,15 +197,21 @@ export function protoMachine(m: PMachine) {
       allowed_backends: ['docker'],
       drain_timeout_minutes: 30,
       windows_symlink_right: false,
+      // The pool size the prototype's cards show in their titles ("8 CPU / 24 GiB").
+      ...(m.pool ? { pool_cpus: m.pool.cpus, pool_memory_gib: m.pool.memoryGib } : {}),
     },
-    load: {
-      memory_pct: card?.memory.percent ?? m.load,
-      cpu_pct: m.load,
-      memory_known: true,
-      cpu_known: true,
-      sampled_at: stamp(m.lastSeen),
-      stale: m.state === 'offline',
-    },
+    // A card whose load the prototype does not know ("not known", the stopped mac) has no load sample.
+    load:
+      card && card.cpu.percent === null
+        ? { memory_known: false, cpu_known: false, stale: false }
+        : {
+            memory_pct: card?.memory.percent ?? m.load,
+            cpu_pct: m.load,
+            memory_known: true,
+            cpu_known: true,
+            sampled_at: stamp(m.lastSeen),
+            stale: m.state === 'offline',
+          },
     slots_used: m.slotsUsed,
     last_seen_at: stamp(m.lastSeen),
     running_jobs: running.map(protoJob),
@@ -227,6 +255,12 @@ export function protoData(mock: Mock): Mock {
   const machines = protoMachines();
   const jobs = protoJobs();
   const money = PROTO.summary.savedCents / 100;
+  // The prototype's account line reads "demo-admin".
+  mock.on('GET', '/api/v1/me', {
+    user: { id: 1, login: 'demo-admin', role: 'owner', added_at: '2026-11-01T10:00:00Z' },
+    csrf: 'tok',
+    github_signin: { state: 'active', expires_at: '2026-12-29T18:30:00Z' },
+  });
   mock.on('GET', '/api/v1/overview', protoOverview());
   mock.on('GET', '/api/v1/machines', { items: machines });
   mock.on(
@@ -234,6 +268,53 @@ export function protoData(mock: Mock): Mock {
     '/api/v1/machines/:id',
     (_c: unknown, p: Record<string, string>) =>
       machines.find((m) => m.id === p.id) ?? machines[0],
+  );
+  // The prototype's uptime of a machine (its machine page, section Uptime).
+  const at = (s: string) => stamp(`${s}:00`);
+  const period = (
+    from: string,
+    secs: number | null,
+    offline: boolean,
+    reason: string,
+  ) => ({
+    started_at: at(from),
+    ...(secs === null
+      ? {}
+      : { ended_at: new Date(new Date(at(from)).getTime() + secs * 1000).toISOString() }),
+    offline,
+    reason,
+  });
+  const win = (window: string, total: number, up: number, taking: number) => ({
+    window,
+    covered_seconds: total,
+    online_seconds: Math.round((total * up) / 100),
+    taking_seconds: Math.round((total * taking) / 100),
+    uptime_pct: up,
+    taking_pct: taking,
+  });
+  mock.on(
+    'GET',
+    '/api/v1/machines/:id/uptime',
+    (_c: unknown, p: Record<string, string>) => ({
+      machine_id: p.id,
+      watched: true,
+      since: '2026-10-01T00:00:00Z',
+      windows: [
+        win('24h', 86400, 99.6, 91.2),
+        win('7d', 7 * 86400, 99.9, 96.8),
+        win('30d', 30 * 86400, 99.7, 97.5),
+      ],
+      periods: [
+        period('2026-11-29 13:58', null, false, 'busy'),
+        period('2026-11-29 09:12', 250, false, 'busy'),
+        period('2026-11-28 23:40', 720, false, 'stopped'),
+        period('2026-11-27 04:02', 150, true, 'heartbeat_lost'),
+        period('2026-11-26 17:20', 2460, false, 'disk_low'),
+        period('2026-11-24 08:05', 540, true, 'controller_stopped'),
+        period('2026-11-22 19:33', 3900, false, 'mode_paused'),
+        period('2026-11-19 12:48', 180, true, 'clock_skew'),
+      ],
+    }),
   );
   mock.on('GET', '/api/v1/jobs', (c: { query: URLSearchParams }) => {
     const state = c.query.get('state');
@@ -316,4 +397,40 @@ export function protoData(mock: Mock): Mock {
     rates_changed: false,
   });
   return mock;
+}
+
+/** The live stream as a controller's: open, its first event the prototype's snapshot, never closed, so the rail
+ * reads "live updates" as the prototype does. Installs a stand-in `EventSource` before the page's scripts run. */
+export async function protoStream(page: Page): Promise<void> {
+  const snapshot = {
+    id: '1',
+    type: 'snapshot',
+    at: PROTO_NOW.toISOString(),
+    snapshot: protoOverview(),
+  };
+  await page.addInitScript((data: string) => {
+    class OpenStream {
+      onopen: ((e: unknown) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      onmessage: ((e: { data: string }) => void) | null = null;
+      private fns: Record<
+        string,
+        ((e: { data: string; lastEventId: string }) => void)[]
+      > = {};
+      constructor() {
+        setTimeout(() => {
+          this.onopen?.({});
+          for (const fn of this.fns.snapshot ?? []) fn({ data, lastEventId: '1' });
+        }, 0);
+      }
+      addEventListener(
+        t: string,
+        fn: (e: { data: string; lastEventId: string }) => void,
+      ) {
+        (this.fns[t] ??= []).push(fn);
+      }
+      close() {}
+    }
+    (window as unknown as { EventSource: unknown }).EventSource = OpenStream;
+  }, JSON.stringify(snapshot));
 }
