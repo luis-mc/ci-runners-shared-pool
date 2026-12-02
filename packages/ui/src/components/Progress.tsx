@@ -183,11 +183,9 @@ export function LevelBar({
           <span
             className="ds-level__tick"
             aria-hidden="true"
-            style={
-              {
-                insetInlineStart: `${max > 0 ? Math.min(100, (budget / max) * 100) : 0}%`,
-              }
-            }
+            style={{
+              insetInlineStart: `${max > 0 ? Math.min(100, (budget / max) * 100) : 0}%`,
+            }}
           />
         )}
       </div>
