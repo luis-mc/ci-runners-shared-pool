@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import type { Call, Mock } from '../e2e/tests/web-console/fixtures';
 import { machine as baseMachine } from '../e2e/tests/web-console/fixtures';
+import { poolApi } from './proto-fixture-pool';
+import { setupApi } from './proto-fixture-setup';
 
 export const proto = JSON.parse(readFileSync(new URL('./proto-data.json', import.meta.url), 'utf8'));
 /** The prototype's "Data as of 2026-11-29 14:32", as the browser clock (UTC). */
@@ -106,6 +108,11 @@ const queuedJobs = apiJobs.filter((j: any) => j.state === 'queued');
 
 /** Answers the jobs, runs, machines and user with the prototype's data. */
 export function protoApi(mock: Mock): Mock {
+  return setupApi(poolApi(baseApi(mock)));
+}
+
+/** The overview data: jobs, runs, machines, user (owned by the overview port). */
+function baseApi(mock: Mock): Mock {
   const page = (items: unknown[]) => ({ items, total: items.length, stale: { stale: false } });
   const pick = (call: Call) => {
     const s = call.query.get('state');
