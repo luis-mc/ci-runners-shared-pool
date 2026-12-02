@@ -4,6 +4,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { App } from './App';
 import { RouteError } from './screens/common';
 import '@crsp/ui/ui.css';
+// The Radar layout's own type face (CRSP508). The console imports it here, not through ui.css, so the website never ships it.
+import '@crsp/ui/radar-font.css';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('#root is missing from index.html');
