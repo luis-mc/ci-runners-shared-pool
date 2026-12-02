@@ -735,10 +735,38 @@ func (s *Server) contents(w http.ResponseWriter, r *http.Request, full, p string
 
 func jobJSON(j *Job) map[string]any {
 	return map[string]any{"id": j.ID, "run_id": j.RunID, "run_attempt": 1, "name": j.Name, "workflow_name": "ci",
-		"head_sha": "0123456789abcdef0123456789abcdef01234567", "head_branch": "main", "status": j.Status,
-		"conclusion": nil, "runner_name": j.RunnerName, "labels": j.Labels,
+		"head_sha": "0123456789abcdef0123456789abcdef01234567", "head_branch": j.branch(), "status": j.Status,
+		"conclusion": j.conclusion(), "runner_name": j.RunnerName, "labels": j.Labels,
 		"html_url":   fmt.Sprintf("https://github.com/%s/actions/runs/%d/job/%d", j.Repo, j.RunID, j.ID),
 		"created_at": "2026-11-14T10:00:00Z", "started_at": nil, "completed_at": nil}
+}
+
+func (j *Job) branch() string {
+	if j.Branch == "" {
+		return "main"
+	}
+	return j.Branch
+}
+
+func (j *Job) conclusion() any {
+	if j.Conclusion == "" {
+		return nil
+	}
+	return j.Conclusion
+}
+
+func (j *Job) created() string {
+	if j.CreatedAt.IsZero() {
+		return "2026-11-14T10:00:00Z"
+	}
+	return j.CreatedAt.UTC().Format(time.RFC3339)
+}
+
+func (j *Job) workflow() string {
+	if j.Workflow == "" {
+		return "ci"
+	}
+	return j.Workflow
 }
 
 func (s *Server) runs(w http.ResponseWriter, r *http.Request, full string) {
@@ -746,7 +774,8 @@ func (s *Server) runs(w http.ResponseWriter, r *http.Request, full string) {
 	seen := map[int64]bool{}
 	items := []map[string]any{}
 	for _, j := range s.Jobs {
-		if j.Repo != full || j.Status != status || seen[j.RunID] {
+		// GitHub's status filter also takes a conclusion (failure, startup_failure).
+		if j.Repo != full || (j.Status != status && !(j.Status == "completed" && j.Conclusion == status)) || seen[j.RunID] {
 			continue
 		}
 		seen[j.RunID] = true
@@ -758,7 +787,10 @@ func (s *Server) runs(w http.ResponseWriter, r *http.Request, full string) {
 		if ev == "" {
 			ev = "push"
 		}
-		items = append(items, map[string]any{"id": j.RunID, "event": ev, "status": status, "head_repository": map[string]any{"full_name": head}})
+		items = append(items, map[string]any{"id": j.RunID, "event": ev, "status": j.Status, "conclusion": j.conclusion(),
+			"name": j.workflow(), "head_branch": j.branch(), "created_at": j.created(),
+			"html_url":        fmt.Sprintf("https://github.com/%s/actions/runs/%d", full, j.RunID),
+			"head_repository": map[string]any{"full_name": head}})
 	}
 	body := map[string]any{"total_count": len(items), "workflow_runs": items}
 	// An ETag over the body, and 304 for a repeat, like GitHub (R5.37).
@@ -932,7 +964,7 @@ func (s *Server) restartRun(w http.ResponseWriter, full, rest string) {
 			return
 		}
 		for _, j := range jobs {
-			j.Status = "queued"
+			j.Status, j.Conclusion, j.RunnerName = "queued", "", ""
 		}
 		s.Reran = append(s.Reran, id)
 		w.WriteHeader(201)

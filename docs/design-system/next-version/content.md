@@ -2588,10 +2588,10 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | Not scanned yet | Can't tell yet: this repository has not been scanned. Open it in Pool setup and press Scan again. |
 | Fix button, busy word | Set {variable}; Setting {variable} |
 | Fix button disabled, reason | Another fix is running. |
-| Fix done | {variable} is now {value}. 1 waiting run started again.; {n} waiting runs started again.; No run was waiting. |
+| Fix done | {variable} is now {value}. (CRSP505: no run is started by the fix; see Run them again words) |
 | Fix failed | Could not set the variable. {why} |
 | Variables permission missing (Needs you) | crsp may not change this repository's variables. Give the GitHub App the Variables permission, Read and write, and accept it on the installation. Then press Set {variable} again. |
-| Actions permission missing (Needs you) | 1 run still waits with the old labels: crsp may not restart runs. Re-run them on GitHub, or give the GitHub App the Actions permission, Read and write.; {n} runs still wait ... |
+| Actions permission missing (Needs you) | moved to Run them again words (CRSP505) |
 | Missing a runner, next step | Add this runner |
 | Add runners opened from Needs, Done button | Back to Turn on the pool |
 | Link to GitHub (Needs and What now?) | Open its Actions page on GitHub |
@@ -2608,6 +2608,33 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | Cost table link on a repository's page (CRSP512) | Open the cost table (it opens Size and backends) |
 | Cost table on Size and backends, load failure noun (CRSP512) | the cost table |
 | Repository insight panes without a service (CRSP512; no Try again) | CI checks are not collected by this controller yet.; Guardrails are not collected by this controller yet.; Job slot advice is not made by this controller yet. |
+
+## Run them again words (CRSP505)
+
+The words after a label fix at a Needs step (Turn on the pool, Change pool, the repository page): the runs of this repository that were waiting for the old labels, offered for one press. Nothing starts without the press. `{N}` is a count; the noun follows the count.
+
+| Place | Word |
+|---|---|
+| Offer (Needs you), many runs | {N} runs were waiting for these labels. |
+| Offer (Needs you), one run | 1 run was waiting for these labels. |
+| Button, many; one | Run them again; Run it again |
+| Button busy word; disabled reason | Starting the runs; The runs are starting. |
+| Details control | Show the runs; Hide the runs |
+| Details table columns | Repository, Workflow, Branch, Age |
+| Details table caption | Runs that were waiting for these labels |
+| Age limit line | Only runs from the last {H} hours are listed. |
+| Result column | Result |
+| Result of one run | Started; Could not be run again: {why} |
+| Why, run no longer waits | It is no longer waiting for these labels. |
+| Why, run did not stop in time | GitHub did not stop the run in time. |
+| Why, GitHub refused | GitHub did not accept the re-run. |
+| All started (Done) | All {N} runs started again.; 1 run started again. |
+| Some did not start (Needs you) | {K} of {N} runs could not be run again. Run them on GitHub, or press Run them again to try once more. |
+| Actions permission missing (Needs you) | crsp may not run workflows again. Give the GitHub App the Actions permission, Read and write, and accept it on the installation. Then press Run them again. |
+| Looking for runs failed (problem) | Could not look for runs that were waiting. {why} |
+| Run them again failed (problem) | Could not run them again. {why} |
+| Fix done (Done) | {variable} is now {value}. |
+
 ## Setup guidance words (CRSP497)
 
 The words that tell a person where they are in setup, what a step does and what changed. Plain words; a technical word comes with its one-line meaning the first time (settings = repository variables). `{n}` and `{N}` are counts; the noun follows the count (1 repository, 2 repositories).
