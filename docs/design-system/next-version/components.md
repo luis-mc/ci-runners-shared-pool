@@ -1133,7 +1133,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 - **Status:** built (CRSP471), not on a screen yet: the layout tasks place it.
 - **Used for:** the work that waits (repository, job) beside the pool that runs it (pool, system, machine, slot), with the route between them lit.
 - **Looks:** two trees with wires in the gutter; a selected row lights its route and dims the rest; views map, tree and table; the route as chips on a phone; a side pane, a sheet under 1100 px. `fold` groups a big pool (120 machines) by system, size or repository with the worst state of each group (from Radar `L/radar/Folded.tsx` and Tree `L/tree/Fold.tsx`).
-- **Props:** `scope` (all or one machine), `only: work | pool`, `compact`, `marks` (rank marks on rows), `fold`, and a `select(nodeId)` call for the command line (38).
+- **Props:** `scope` (all or one machine), `only: work | pool`, `compact`, `marks` (rank marks on rows), `wires: route | all` (a wire for every link, the picked route stays bold), `gates` (the gate chip of a waiting job, by node id), `view` and `onViewChange` (the Map / Tree / Table switch, a Segmented choice), `fold`, and a `select(nodeId)` call for the command line (38).
 - **States:** live, paused, selected route, folded and open groups, reduced motion (no travelling token).
 - **Layouts:** all 16.
 - **Source:** `packages/ui/src/components/PoolTree/` (`PoolTree.tsx`, `model.ts`: rows, route, fold, `select`), from `apps/console-concepts/src/parts/PoolTree/`, `L/radar/Folded.tsx` and `L/tree/Fold.tsx`. `fold` and `machines` group the pool; the `handleRef.select(nodeId)` call and the `selected` prop pick a node.

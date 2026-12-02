@@ -1,7 +1,5 @@
 // CRSP511 wave 4: the Bulletin pool map, part 1 (gates, demand tree, supply tree, legend).
-import { cleanup, render, screen } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { OverviewScreenData, ScreenJob, ScreenMachine } from '../../registry';
 import { BulletinPool } from './BulletinPool';
@@ -69,8 +67,8 @@ describe('poolMap', () => {
     const lin1 = m.supply[0]?.machines[0];
     expect(lin1).toMatchObject({ used: 1, total: 2 });
     expect(lin1?.slots).toEqual([
-      { n: 1, job: 'job-1' },
-      { n: 2, job: undefined },
+      { n: 1, job: 'job-1', jobId: 1 },
+      { n: 2, job: undefined, jobId: undefined },
     ]);
     expect(m.supply[0]?.machines[1]?.slots).toEqual([]);
   });
@@ -90,28 +88,33 @@ describe('BulletinPool map', () => {
     );
   it('draws the map on the Overview tab, after the counts and before the tab', () => {
     const { container } = show('overview');
-    expect(
-      screen.getByRole('heading', { level: 2, name: /The pool as a map/ }),
-    ).toBeTruthy();
+    expect(screen.getByRole('region', { name: /The pool as a map/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /The pool as a map/ })).toBeTruthy();
     expect(container.textContent).toMatch(/the counts.*The pool as a map.*the tab/);
     expect(screen.getByRole('list', { name: /Gates/ }).textContent).toMatch(/Slot 2/);
-    expect(screen.getByRole('list', { name: /Supply tree/ }).textContent).toMatch(
-      /slot 1 ◂ job-1.*slot 2 free.*lin-2 offline/,
+    expect(screen.getByRole('tree', { name: /Supply tree/ }).textContent).toMatch(
+      /slot 1.*job-1.*slot 2.*free/,
     );
-    expect(screen.getByRole('list', { name: /Demand tree/ }).textContent).toMatch(
+    expect(screen.getByRole('tree', { name: /Demand tree/ }).textContent).toMatch(
       /job-3.*1 no runner with its labels/,
     );
+  });
+  it('draws a wire from the running job to its slot and switches to Table', () => {
+    const { container } = show('overview');
+    expect(container.querySelectorAll('.ds-pooltree__wires line').length).toBeGreaterThan(
+      0,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Table' }));
+    expect(screen.getByRole('table').textContent).toMatch(/job-1.*lin-1.*slot 1/);
+    expect(screen.getByRole('button', { name: /Pause/ })).toBeTruthy();
+  });
+  it('shows Details for a picked node', () => {
+    show('overview');
+    fireEvent.click(screen.getAllByRole('button', { name: /job-1/ })[0] as HTMLElement);
+    expect(screen.getByRole('heading', { name: 'job-1' })).toBeTruthy();
   });
   it('leaves the map out on the other tabs', () => {
     show('jobs');
     expect(screen.queryByText(/The pool as a map/)).toBeNull();
-  });
-});
-
-describe('pool map css', () => {
-  it('draws a tree row as a block, so the spaces between its words stay', () => {
-    const css = readFileSync(join(__dirname, 'pool.css'), 'utf8');
-    const rule = /\.layout-bulletin \.bulletin-map__row \{([^}]*)\}/.exec(css)?.[1] ?? '';
-    expect(rule).toMatch(/display: block/);
   });
 });
