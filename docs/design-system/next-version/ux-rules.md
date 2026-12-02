@@ -38,7 +38,7 @@ Every rule has an ID. A feature spec and the code cite the ID (`design system UX
 | UX-13 | **A button that starts work is not pressable while it runs.** It says that it is running. Every button that sends a request stays busy until the answer. The busy state comes from the server's answer, not a timer. | `scripts/design/wizard-behaviour.test.ts` |
 | UX-14 | **The core content comes first.** Secondary notices never push it down. | none yet (2026-11-21) |
 | UX-15 | **Use the width on wide screens.** Do not leave a narrow column in the middle of a wide page. | `e2e/tests/web-console/ux-routes.spec.ts` |
-| UX-16 | **Every screen works from 360 px to desktop.** The page never scrolls sideways. Touch targets are at least 44 px. | `e2e/tests/web-console/ux-routes.spec.ts` |
+| UX-16 | **Every screen works from 360 px to desktop.** The page never scrolls sideways. Touch targets are at least 44 px; a layout may lower the target and control height to 36 px only where the pointer is fine and the width is 700 px or more (a desk), and never on a coarse pointer or a narrow screen (CRSP532). | `e2e/tests/web-console/ux-routes.spec.ts` |
 | UX-17 | **Accessible.** Contrast meets WCAG 2.2 AA in every theme. Focus is always visible. Pages use landmarks and one h1. Motion respects prefers-reduced-motion. Every status and chart has a text equivalent. | `e2e/tests/web-console/ux-routes.spec.ts`, `e2e/tests/web-console/ux-keyboard.spec.ts` |
 | UX-18 | **Dates, times and numbers are written one way.** Dates are year-month-day. Times are 24-hour, in local time. See content.md. | none yet (2026-11-21) |
 | UX-19 | **Running state is read from one source of truth.** A screen never sets its own flag for it. | none yet (2026-11-21) |
