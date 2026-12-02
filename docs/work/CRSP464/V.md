@@ -1,0 +1,25 @@
+# Layout fidelity, wave 4 (V)
+
+Read `N.md`, `common.md`, `Q.md`, `R.md` and `U.md` (the design system wins on behaviour, the prototype on look; list every deliberate difference) first. Wave 3 ended NOT READY on all three layouts. Your routine names your layout, task, branch and draft pull request. Continue ON the existing branch and pull request; do not start over, do not open a new one. Merge `origin/main` into your branch when you start (it clears the red `dev-standards` check). Never mark ready, never merge.
+
+| Layout | Task | Branch | Draft PR | Shots branch | Wave 3 head |
+|---|---|---|---|---|---|
+| Radar | CRSP508 | `CRSP508-layout-radar` | #638 | `CRSP508-shots` | `ffb4b82f` |
+| Mission Control | CRSP509 | `CRSP509-layout-mission` | #640 | `CRSP509-shots` | `d0977453` |
+| Bulletin | CRSP511 | `CRSP511-layout-bulletin` | #641 | `CRSP511-shots` | `06072b1a` |
+
+Start from the "Routes that still differ" section of your pull request body: it is your work list. The owner reviews your pairs on a browsable page that lists every route of every layout, prototype beside app, at 1300 and 393 px. Keep the file names `docs/work/CRSP464/shots/<layout>/<route>-<1300|393>-pair.png` (plus `-proto.png` and `-app.png`) so the page picks up your new shots. Re-shoot EVERY route each wave, not only the ones you touched, so the page never shows a stale pair.
+
+## Per layout, in this order
+
+**Radar (#638).** Wave 3 did only the Overview. Now: (1) re-shoot all routes with the same data on both sides and write the per-route difference list; (2) fix the Overview leftovers (header "Needs you", the map controls Pause, Open/Folded, "Minutes saved", the box titles under the board, the gate-strip counts, tile glyph and link lines); (3) port every other route's body (pool, jobs, run, machines, machine, runner, repositories, suggestions, look, ux). The stat tiles read different demo data from the prototype's own map: keep the app's tiles consistent with its board and list it as "needs owner". Add a machine: design system wins (U.md), list it.
+
+**Mission Control (#640).** Jobs over time first (the owner named it): prototype window 12:00 to 17:00 with the `now 14:32` marker, thin slot lines per machine plus a waiting row, many small bars by real time, the States legend; load job history into the fixture through the existing seam. Then the Problem banner on every route (the console shows an offline-machine or label problem; use what the console already has, add no data), the Overview machine cards (state line, Load gauge, slot dots, the MACHINES panel), the jobs state strip, the three-column repositories view, the suggestions data in the fixture, JetBrains Mono as Radar ships it.
+
+**Bulletin (#641).** First the 20 px offset: everything below the frame sits about 20 px lower than the prototype (page header and shell too tall); fix it, then lower the pixel threshold to what you reach. Then the `j / k Move` hint on the Overview, machines-online count (3 of 5 against 4 of 5 is an app rule: list it), Needs you lines, status words on machines and machine, one-line form fields, the breadcrumb with the machine name, the repositories tile and row words, rows not ticked at the start (design-system check first: list it if the app's rule differs), the action bar position. The pool map (about 2,800 lines in the prototype): port as much as fits, push after each part, say what is left. Add a machine: the wizard part wins (U.md); list it as a deliberate difference with the rule ID.
+
+## Gate
+
+Per route, 1300 and 393 px, dark: pair image on your shots branch, pixel-difference test with the exempt regions named, "Deliberate differences" section in the pull request body (U.md), same-data statement. Push after every route. Keep the report in the pull request body current. Final answer: READY or NOT READY, pull request number, head sha, the routes that still differ and the deliberate differences that need the owner.
+
+Rules that still hold: public repository, no security detail; no Co-Authored-By or AI attribution; never touch `.gitleaksignore` or `.gitleaks.toml`; cloud sandboxes cannot push e2e spec files (put each in the pull request body); `docs/work` stays on your branch and the shots branch, never in the pull request to main.
