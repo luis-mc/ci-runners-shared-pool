@@ -347,6 +347,7 @@ export function RepositoriesList() {
       using: (
         <PoolGroup
           title="Using the pool"
+          cli="crsp repo list --pool on"
           empty="No repository uses the pool yet. Tick one under Not using the pool, then press Turn on."
           rows={g.good}
           picked={picked}
@@ -364,6 +365,7 @@ export function RepositoriesList() {
       notUsing: (
         <PoolGroup
           title="Not using the pool"
+          cli="crsp repo list --pool off"
           empty="Every repository uses the pool."
           rows={g.not}
           picked={picked}
