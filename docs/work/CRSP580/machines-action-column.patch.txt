@@ -1,0 +1,112 @@
+From 7d4026cd22ad2536f536f40d4cf94e47233d19ad Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 01:05:00 +0000
+Subject: [PATCH] CRSP580: Machines list Action column (Change the pool size),
+ pool size cards leave the list
+
+Docs: change note web-console/CRSP580, next-version content and CHANGES
+---
+ .../src/screens/machines/Machines.test.tsx          |  4 ++--
+ .../src/screens/machines/Machines.tsx               | 13 +++++--------
+ docs/design-system/next-version/CHANGES.md          |  1 +
+ docs/design-system/next-version/content.md          |  5 +++--
+ docs/features/web-console/changes/CRSP580.md        |  5 +++++
+ 5 files changed, 16 insertions(+), 12 deletions(-)
+ create mode 100644 docs/features/web-console/changes/CRSP580.md
+
+diff --git a/apps/controller-console/src/screens/machines/Machines.test.tsx b/apps/controller-console/src/screens/machines/Machines.test.tsx
+index f3c64fdd..dbe1b2c0 100644
+--- a/apps/controller-console/src/screens/machines/Machines.test.tsx
++++ b/apps/controller-console/src/screens/machines/Machines.test.tsx
+@@ -34,11 +34,11 @@ describe('Machines list', () => {
+       within(table)
+         .getAllByRole('columnheader')
+         .map((h) => h.textContent),
+-    ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State']);
++    ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State', 'Action']);
+     expect(within(table).getByText('offline')).toBeTruthy();
+     expect(within(table).getAllByText(/% memory, \d+% CPU/).length).toBe(2);
+     expect(within(table).getAllByText('not set').length).toBe(2);
+-    expect(screen.getByRole('region', { name: 'build-1: pool size' })).toBeTruthy();
++    expect(within(table).getAllByRole('link', { name: 'Change the pool size' }).length).toBe(2);
+   });
+ 
+   it('says "Windows, runs Linux containers" for a Windows machine with Linux containers', async () => {
+diff --git a/apps/controller-console/src/screens/machines/Machines.tsx b/apps/controller-console/src/screens/machines/Machines.tsx
+index 7965b9c7..e6e207d2 100644
+--- a/apps/controller-console/src/screens/machines/Machines.tsx
++++ b/apps/controller-console/src/screens/machines/Machines.tsx
+@@ -4,7 +4,6 @@ import { HelpTerm } from '../help/HelpTerm';
+ import {
+   Button,
+   Card,
+-  CardGrid,
+   LevelBar,
+   MeterList,
+   LinkButton,
+@@ -159,6 +158,11 @@ export function MachinesList() {
+       },
+       sort: (m) => machineStatus(m).word,
+     },
++    {
++      id: 'action',
++      header: 'Action',
++      cell: (m) => <TextLink to={`/setup/machines/${m.id}`}>Change the pool size</TextLink>,
++    },
+   ];
+ 
+   return (
+@@ -216,13 +220,6 @@ export function MachinesList() {
+           );
+         }}
+       </Load>
+-      {result.state === 'ready' && result.data.items.length > 0 ? (
+-        <CardGrid>
+-          {result.data.items.map((m) => (
+-            <PoolSizeCard key={m.id} m={m} />
+-          ))}
+-        </CardGrid>
+-      ) : null}
+       <ActionBar
+         primary={
+           <Button
+diff --git a/docs/design-system/next-version/CHANGES.md b/docs/design-system/next-version/CHANGES.md
+index 9e29c110..4308e18b 100644
+--- a/docs/design-system/next-version/CHANGES.md
++++ b/docs/design-system/next-version/CHANGES.md
+@@ -152,3 +152,4 @@ One entry per change, `- C<n>: what changed (file; source)`.
+ - CRSP506: content.md gains "Repository check words": the Needs step of Turn on the pool (row words Ready, Fixable, Missing a runner, Not served, Can't tell; *Set {variable}* and its busy, done and permission words; *Back to Turn on the pool* on Add runners opened from it; *Open its Actions page on GitHub*). No rule, token or component changed; built from the shared Wizard, Pane, Table, Status, Button, LinkButton, ExternalButton, Message and the GitHub grant guide (components 4, 7, 8, 15; CORE-1 to CORE-7, UX-4, UX-6, UX-13, UX-30, UX-38).
+ - CRSP512: content.md "Repository check words" gains the words of the shared Needs part used on the repository page, at the Needs step of Turn on the pool and of Change pool, and in What now? (Scan again at a Needs step, what is left before Done, the waiting line of What now?, the State pane variable words, why Switch to crsp runners applies), the Cost table link and the one-sentence lines of the repository insight panes without a service. No rule, token or component changed; built from the shared Wizard, Pane, Table, Status, Button, LinkButton, ExternalButton, Message, Empty, Cluster, Facts and Text (components 4, 7, 8, 15; CORE-1 to CORE-7, UX-4, UX-6, UX-13, UX-30, UX-38).
+ - CRSP555: content.md says the state word *Busy* is also the word of a machine that runs jobs and takes new ones (*Taking jobs* only while it runs none), as the review prototype; *No runner fits* counts only jobs with no runner carrying their labels (the Queue Analysis filter and the tile say the same number), and a job on a machine that is not taking jobs says *Machine not taking jobs* in Next to start. No rule, token or component changed (content.md Machine policy words, Pool words; machines R5.62, scheduling why-a-job-waits; CORE-1, CORE-3, UX-58).
++- CRSP580: content.md Machines list gains the column Action with the link *Change the pool size* in each row, as the review prototype; the per-machine pool size cards under the list are no longer drawn there (the Overview card keeps them). No rule, token or component changed; built from the shared Table and TextLink (content.md Machines columns; CORE-1, CORE-3, UX-58).
+diff --git a/docs/design-system/next-version/content.md b/docs/design-system/next-version/content.md
+index 589d3526..33c90cdd 100644
+--- a/docs/design-system/next-version/content.md
++++ b/docs/design-system/next-version/content.md
+@@ -1831,9 +1831,10 @@ The top menu, in this order: Overview, Setup, Pool, Doctor, Analytics, Settings,
+ | Summary, Runners card | {n} runners: {p} persistent, {e} ephemeral. |
+ | Summary, Repositories card | {n} repositories use the pool. / No repository uses the pool yet. |
+ | Summary, pane and rows | Setup steps: Connect GitHub, First machine, First repository; each is done, to do, or its action (Add a machine, Choose repositories) |
+-| Machines, columns | Machine, System, Pool, Load budget, State |
++| Machines, columns | Machine, System, Pool, Load budget, State, Action |
++| Machines, Action cell | Change the pool size (a link to the machine page, as the pool size card link) |
+ | Machines, Pool cell and Load budget cell | {cpu} CPU / {gib} GiB, or not set; {n}% memory, {n}% CPU |
+-| Machines, pool size card | Title {name}: pool size. Bars: CPU in the pool ({n} of {total} CPU), Memory in the pool ({n} of {total} GiB). Link: Change the pool size |
++| Machines, pool size card (Overview only; the Phosphor Machines list shows the Action cell instead) | Title {name}: pool size. Bars: CPU in the pool ({n} of {total} CPU), Memory in the pool ({n} of {total} GiB). Link: Change the pool size |
+ | Size and backends, panes | Size classes (columns Class, CPU, Memory; line Preset: {preset}.), Backends (columns Backend, Allowed, Version), Machines, Demand |
+ | Backends, Allowed cell | allowed, allowed on {n} of {m}, off |
+ | Pool setup, columns | Repository, Pool, Runner type, Fallback label, Jobs now |
+diff --git a/docs/features/web-console/changes/CRSP580.md b/docs/features/web-console/changes/CRSP580.md
+new file mode 100644
+index 00000000..a555edec
+--- /dev/null
++++ b/docs/features/web-console/changes/CRSP580.md
+@@ -0,0 +1,5 @@
++---
++change: minor
++task: CRSP580
++---
++The Machines list has an Action column with the link Change the pool size in each row, as the review prototype; the per-machine pool size cards are no longer drawn under the list (the Overview card keeps them).
+-- 
+2.43.0
+
