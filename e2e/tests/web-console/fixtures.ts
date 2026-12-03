@@ -338,8 +338,8 @@ export class Mock {
       reply =
         old.mode === undefined &&
         (old.theme === 'system' || old.theme === 'dark' || old.theme === 'light')
-          ? { layout: 'current', ...reply, mode: old.theme }
-          : { layout: 'current', ...reply };
+          ? { layout: process.env.E2E_LAYOUT ?? 'current', ...reply, mode: old.theme }
+          : { layout: process.env.E2E_LAYOUT ?? 'current', ...reply };
     }
     this.handlers.unshift({
       method,
