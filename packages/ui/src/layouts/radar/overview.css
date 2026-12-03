@@ -914,3 +914,39 @@
 .layout-radar .rdr-tablewrap::-webkit-scrollbar {
   display: none;
 }
+
+/* the three panels (CRSP539): the prototype's section look, a hairline on top, the title after an accent bar, equal height */
+.layout-radar .rdr-trio {
+  align-items: stretch;
+}
+.layout-radar .rdr-trio > .ds-pane {
+  padding: calc(var(--rdr-px) * 16);
+  gap: calc(var(--rdr-px) * 8);
+  border: 0;
+  border-top: 2px solid var(--ds-color-divider);
+  border-radius: 0;
+  font-size: calc(var(--rdr-px) * 14);
+  line-height: 1.5;
+}
+.layout-radar .rdr-trio > .ds-pane > .ds-pane__title {
+  position: static;
+  inset: auto;
+  transform: none;
+  max-inline-size: none;
+  padding-inline: 0;
+  background: transparent;
+  color: var(--ds-color-text);
+  font-size: calc(var(--rdr-px) * 16);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-radar .rdr-trio > .ds-pane > .ds-pane__title::before {
+  content: '▍' / '';
+  color: var(--ds-color-primary);
+  margin-inline-end: calc(var(--rdr-px) * 8);
+}
+.layout-radar .rdr-trio > .ds-pane > .ds-pane__title::after {
+  content: none;
+}
+.layout-radar .rdr-trio > .ds-pane:has(> h3.ds-pane__title) > .ds-pane__body {
+  padding-block-start: 0;
+}
