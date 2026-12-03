@@ -984,13 +984,11 @@
   }
 }
 
-/* an area's sub-pages (CRSP509 wave 4): from 1100 px the rail lists them under the open area, so the area's own row of
-   the same sub-pages (the tab row named "<area> sections") is not drawn twice, as in the prototype. Under 1100 px the
-   rail is a band without them and the row stays. */
-@media (min-width: 1100px) {
-  .layout-mission .mission-shell[data-menu='rail'] .ds-tabs[aria-label$=' sections'] {
-    display: none;
-  }
+/* an area's sub-pages (CRSP509 wave 4, CRSP535): the rail lists them under the open area (on a phone behind the Menu
+   button), so the area's own row of the same sub-pages (the tab row named "<area> sections") is not drawn twice, at any
+   width, as in the prototype. The rail stays the keyboard and screen-reader path to the same pages. */
+.layout-mission .mission-shell[data-menu='rail'] .ds-tabs[aria-label$=' sections'] {
+  display: none;
 }
 
 /* a line link of the status banner keeps its 44 px target (UX-16) but does not make its line taller: the target
@@ -1282,6 +1280,143 @@
   min-inline-size: 0;
   max-inline-size: 100%;
 }
+
+/* the rail at a desk width (CRSP535): the sub-pages of the open area stand under all seven areas, after a dashed line,
+   as the prototype draws them, not inside the open area's row */
+@media (min-width: 1100px) {
+  .layout-mission .mission-rail .ds-topmenu__rail > [data-current] {
+    display: contents;
+  }
+  .layout-mission .mission-rail .ds-topmenu__rail > [data-current] > .ds-topmenu__pages {
+    order: 1;
+    margin: var(--ds-space-3) 0 0;
+    padding: var(--ds-space-3) 0 0 var(--ds-space-1);
+    border-block-start: var(--ds-border-thin) dashed var(--ds-color-border);
+    border-inline-start: 0;
+  }
+}
+
+/* Suggestions (CRSP535): the prototype's list. The views and the repository chips on one row, bordered square chips; the
+   table compact, its number cell large, the confidence as three bars and its word, the Review button at the left under
+   the list. 44 px targets stay at a narrow width (UX-16); a desk width with a fine pointer takes the prototype's density. */
+.layout-mission [data-screen='suggestions'] .ds-segmented__option,
+.layout-mission [data-screen='suggestions'] .ds-chip {
+  border-radius: var(--ds-radius-1);
+  padding-inline: var(--ds-space-3);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-mission [data-screen='suggestions'] .ds-chip[aria-pressed='true'] {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border: var(--ds-border-thin) solid var(--ds-color-primary);
+}
+.layout-mission [data-screen='suggestions'] .ds-table th,
+.layout-mission [data-screen='suggestions'] .ds-table td {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  vertical-align: top;
+}
+.layout-mission [data-screen='suggestions'] .ds-table thead th {
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+.layout-mission [data-screen='suggestions'] .ds-table tbody td:first-child {
+  font-size: var(--ds-size-5);
+  font-weight: var(--ds-weight-bold);
+  line-height: 1.1;
+}
+.layout-mission [data-screen='suggestions'] .ds-segmeter {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.layout-mission [data-screen='suggestions'] .ds-segs__cell {
+  inline-size: 0.4rem;
+}
+@media (pointer: fine) and (min-width: 720px) {
+  .layout-mission [data-screen='suggestions'] .ds-segmented__option,
+  .layout-mission [data-screen='suggestions'] .ds-chip {
+    min-block-size: 2.25rem;
+  }
+}
+
+/* Desk density (CRSP535, AC.md "Spacing is too loose"): with a fine pointer from 720 px the prototype's rhythm wins over
+   the 44 px target (UX-16 keeps it for a coarse pointer and a narrow width). A table row is as tall as its text, a link in
+   a cell and a sort button have no minimum height, a title block sits close to the page head. */
+@media (pointer: fine) and (min-width: 720px) {
+  .layout-mission .ds-table[data-one-line] tbody tr:not(.ds-table__expanded) {
+    block-size: auto;
+  }
+  .layout-mission .ds-table td .ds-link,
+  .layout-mission .ds-table .ds-table__sort {
+    min-block-size: 0;
+  }
+  .layout-mission .ds-table[data-one-line] .ds-table__text .ds-link,
+  .layout-mission .ds-table[data-one-line] .ds-cut__head .ds-link {
+    line-height: inherit;
+  }
+  .layout-mission .ds-table td .ds-link {
+    justify-content: flex-start;
+  }
+  .layout-mission .ds-table th,
+  .layout-mission .ds-table td {
+    padding-block: var(--ds-space-2);
+  }
+  .layout-mission .ds-table td .ds-stack {
+    gap: var(--ds-space-1);
+  }
+}
+
+/* Suggestions: the views and the repository chips share one row, the list under them, the Review button at the left */
+.layout-mission [data-screen='suggestions'] .ds-stack:has(> .ds-segmented) {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.layout-mission [data-screen='suggestions'] .ds-stack:has(> .ds-segmented) > .ds-stack {
+  flex: 1 1 100%;
+}
+/* the Review button stands at the left under the list, as the prototype draws it inside the panel; it stays the one bar
+   of the page (UX-71) and keeps its place in the slot after the main column */
+.layout-mission [data-screen='suggestions'] .mission-col > .ds-main {
+  flex: 0 0 auto;
+}
+.layout-mission [data-screen='suggestions'] .mission-col > .ds-bar-slot > .ds-action-bar {
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  padding-inline: var(--ds-space-4);
+  padding-block-start: 0;
+  border-block-start: 0;
+  position: static;
+}
+.layout-mission
+  [data-screen='suggestions']
+  .mission-col
+  > .ds-bar-slot
+  > .ds-action-bar
+  > :first-child {
+  margin-inline-start: 0;
+}
+
+/* The rail's rhythm at a desk width (CRSP535, spacing pass over the frame): the product name breaks before its last word
+   as the prototype's does, the area rows stand 1.5 px apart (3/8 of a space token) (a 37.5 px pitch), the sub-pages on a 33 px pitch. */
+@media (min-width: 1100px) {
+  .layout-mission .mission-rail .mission-brand {
+    max-inline-size: 21ch;
+  }
+  .layout-mission .mission-rail .ds-topmenu__rail {
+    gap: calc(var(--ds-space-1) * 0.375);
+  }
+  .layout-mission .mission-rail .ds-topmenu__sublink {
+    min-block-size: 2.0625rem;
+  }
+}
+
 /* Machines (CRSP534): a row per machine as the prototype's unit rows: a bar on the left in the colour of its state and a
    tint behind it (offline red, not taking jobs amber), the state as a lamp with a second line under it */
 .layout-mission [data-screen='machines'] .ds-table tbody tr > td:first-child {
