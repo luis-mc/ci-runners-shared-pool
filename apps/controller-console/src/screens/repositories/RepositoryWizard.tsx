@@ -743,14 +743,12 @@ export function RepositoryWizard({
                   return {
                     name: r.full_name,
                     value: (
-                      <Status
-                        kind={w.kind}
-                        word={
-                          s.state === 'failed'
-                            ? `failed: ${s.reason ?? 'no reason given'}`
-                            : w.word
-                        }
-                      />
+                      <Stack>
+                        <Status kind={w.kind} word={w.word} />
+                        {s.state === 'failed' ? (
+                          <Text tone="muted">{s.reason ?? 'No reason was given.'}</Text>
+                        ) : null}
+                      </Stack>
                     ),
                   };
                 })}

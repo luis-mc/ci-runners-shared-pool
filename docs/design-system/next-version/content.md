@@ -2654,6 +2654,7 @@ The words of the one Turn on wizard (also Repair) and the one Turn off wizard, b
 | Apply, refused (Problem) | Nothing was changed. {why, as a sentence} |
 | Done (on), what is left | 1 fix is left: press its button below.; {n} fixes are left: each has its button below. |
 | Done (on), repository status while a fix is open | using the pool, jobs wait for a fix |
+| Result, a repository that failed | failed, with the reason in muted text on the next line (the reason is never part of the status word, so a long name and a long reason wrap) |
 | Done (repair), nothing to do | Nothing to repair: the variables are already right. |
 | Pool list, action bar | Nothing selected; {n} selected |
 | Pool list, primary disabled while only Using the pool rows are ticked | The ticked repositories use the pool already. Turn them off in Using the pool. |
