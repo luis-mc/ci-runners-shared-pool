@@ -3,9 +3,13 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
+	"strings"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poollayers"
 )
 
@@ -21,13 +25,59 @@ func (l linkSteps) RunStep(ctx context.Context, machineID string, s poollayers.S
 	return poollayers.StepResult{OK: out.OK, ExitCode: out.ExitCode, Output: out.Output, Message: out.Message}, err
 }
 
+// linkRebuilder rebuilds a machine's Linux pool image over the agent link
+// (IMG7): the agent builds aside, drains and swaps; "built" asks it whether the
+// image the pool runs has the layer.
+type linkRebuilder struct {
+	link   *agentlink.Link
+	images poollayers.ImageLayers
+}
+
+const rebuildStepTimeout = 2 * time.Minute
+
+func (r linkRebuilder) StartRebuild(ctx context.Context, _ audit.Actor, machineID string) error {
+	if r.link == nil {
+		return nil // no machine is reachable: the layer is built in at the next image build
+	}
+	have, err := r.images.GetImageLayers(ctx, machineID, "linux")
+	if err != nil {
+		return err
+	}
+	layers := make([]string, 0, len(have))
+	for _, id := range have {
+		layers = append(layers, poollayers.NormalLayerID(id))
+	}
+	out, err := r.link.RunPoolLayer(ctx, machineID, agentlink.PoolLayerStep{Action: "rebuild", Packages: layers, Timeout: rebuildStepTimeout})
+	if errors.Is(err, agentlink.ErrAgentCannotAddLayer) {
+		return nil // an older agent builds the layer in at its next image build
+	}
+	if err != nil {
+		return err
+	}
+	if !out.OK {
+		return fmt.Errorf("the image rebuild did not start: %s", out.Message)
+	}
+	return nil
+}
+
+func (r linkRebuilder) Built(ctx context.Context, machineID, imageLayerID string) (bool, error) {
+	if r.link == nil {
+		return false, nil
+	}
+	out, err := r.link.RunPoolLayer(ctx, machineID, agentlink.PoolLayerStep{Action: "built", Layer: poollayers.NormalLayerID(imageLayerID), Timeout: rebuildStepTimeout})
+	if err != nil {
+		return false, err
+	}
+	return out.OK && strings.TrimSpace(out.Output) == "built", nil
+}
+
 // newPoolLayers is the Adder of layers to running pools: the files route over
-// the agent link, the image route over the Images tab choice. No rebuild path
-// is wired yet: an image layer is turned on and built in at the next image
-// build (poollayers.Rebuilder).
+// the agent link, the image route over the Images tab choice and the rebuild
+// of the pool image over the same link (IMG7).
 func newPoolLayers(link *agentlink.Link, images poollayers.ImageLayers, logger *slog.Logger) *poollayers.Service {
 	return &poollayers.Service{Steps: linkSteps{link: link}, Images: images,
-		Log: func(msg string, kv ...any) { logger.Info(msg, kv...) }}
+		Rebuild: linkRebuilder{link: link, images: images},
+		Log:     func(msg string, kv ...any) { logger.Info(msg, kv...) }}
 }
 
 // The repositories service takes the Adder (a compile-time check: the

@@ -17,6 +17,17 @@ type PoolLayerRunner interface {
 	RunPoolLayer(ctx context.Context, script string, args []string, stdin string) (exitCode int, output string, err error)
 }
 
+// PoolImageRunner is the part of ContainerRunners that rebuilds the image of
+// the persistent pool and says whether it has a layer (IMG7). The container
+// backend implements it.
+type PoolImageRunner interface {
+	// RebuildPoolImage moves the pool to the image of the layers: built aside,
+	// swapped once no job runs. It returns at once.
+	RebuildPoolImage(ctx context.Context, layers []string) (started bool, err error)
+	// PoolImageHasLayer says whether the image the pool runs has the layer.
+	PoolImageHasLayer(ctx context.Context, layer string) (bool, error)
+}
+
 // DefaultPoolLayerTimeout bounds one pool layer step when the controller sends none.
 const DefaultPoolLayerTimeout = 30 * time.Minute
 
@@ -40,6 +51,10 @@ func PoolLayerScript(m *agentv1.PoolLayer) (script string, args []string, stdin 
 // poolLayer runs one PoolLayer step and answers once with a RunnerResult.
 func (l *link) poolLayer(ctx context.Context, m *agentv1.PoolLayer) {
 	id := m.GetCommandId()
+	if a := m.GetAction(); a == "rebuild" || a == "built" {
+		l.poolImage(ctx, m)
+		return
+	}
 	script, args, stdin, err := PoolLayerScript(m)
 	if err != nil {
 		l.answerHost(id, false, "failed", -1, nil, err)
@@ -68,4 +83,41 @@ func (l *link) poolLayer(ctx context.Context, m *agentv1.PoolLayer) {
 	default:
 		l.answerHost(id, true, "done", 0, []byte(out), nil)
 	}
+}
+
+// poolImage answers the two image actions: "rebuild" (layers in Packages) and
+// "built" (the layer in Layer; the output says "built" or "not built").
+func (l *link) poolImage(ctx context.Context, m *agentv1.PoolLayer) {
+	id := m.GetCommandId()
+	var pr PoolImageRunner
+	if cs, ok := l.cfg.Caches.(containerSource); ok && cs.ContainerRunners() != nil {
+		pr, _ = cs.ContainerRunners().(PoolImageRunner)
+	}
+	if pr == nil {
+		l.answerHost(id, false, "failed", -1, nil, errors.New("this machine has no Linux pool image to rebuild"))
+		return
+	}
+	if m.GetAction() == "built" {
+		ok, err := pr.PoolImageHasLayer(ctx, m.GetLayer())
+		out := "not built\n"
+		if ok {
+			out = "built\n"
+		}
+		if err != nil {
+			l.answerHost(id, false, "failed", -1, nil, err)
+			return
+		}
+		l.answerHost(id, true, "done", 0, []byte(out), nil)
+		return
+	}
+	started, err := pr.RebuildPoolImage(ctx, m.GetPackages())
+	if err != nil {
+		l.answerHost(id, false, "failed", -1, nil, err)
+		return
+	}
+	out := "no pool runs here yet; the first start builds the image\n"
+	if started {
+		out = "rebuild started\n"
+	}
+	l.answerHost(id, true, "done", 0, []byte(out), nil)
 }

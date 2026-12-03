@@ -440,6 +440,9 @@ func (f *fakeDocker) image(a []string) sys.Result {
 		if strings.Contains(format, "RepoDigests") {
 			return sys.Result{Stdout: f.repoDigests[tag] + " "}
 		}
+		if strings.Contains(format, "crsp.layers") && !strings.Contains(format, "|") {
+			return sys.Result{Stdout: im.layers + "\n"}
+		}
 		if strings.Contains(format, "|") {
 			return sys.Result{Stdout: fmt.Sprintf("%d|%s|%s\n", im.size, im.at.Format(time.RFC3339Nano), im.layers)}
 		}

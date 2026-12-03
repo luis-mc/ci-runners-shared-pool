@@ -73,7 +73,35 @@ type poolLayerContainer interface {
 	RunPoolLayer(ctx context.Context, script string, args []string, stdin string) (int, string, error)
 }
 
-var _ agent.PoolLayerRunner = containerRunners{}
+var (
+	_ agent.PoolLayerRunner = containerRunners{}
+	_ agent.PoolImageRunner = containerRunners{}
+)
+
+// poolImageContainer is the container backend's way to rebuild the image of
+// the persistent pool (IMG7).
+type poolImageContainer interface {
+	RebuildPoolImage(ctx context.Context, layers []string) (bool, error)
+	PoolImageHasLayer(ctx context.Context, layer string) (bool, error)
+}
+
+// RebuildPoolImage implements agent.PoolImageRunner.
+func (c containerRunners) RebuildPoolImage(ctx context.Context, layers []string) (bool, error) {
+	p, ok := c.b.(poolImageContainer)
+	if !ok {
+		return false, errors.New("this machine's container backend cannot rebuild its pool image")
+	}
+	return p.RebuildPoolImage(ctx, layers)
+}
+
+// PoolImageHasLayer implements agent.PoolImageRunner.
+func (c containerRunners) PoolImageHasLayer(ctx context.Context, layer string) (bool, error) {
+	p, ok := c.b.(poolImageContainer)
+	if !ok {
+		return false, errors.New("this machine's container backend cannot read its pool image")
+	}
+	return p.PoolImageHasLayer(ctx, layer)
+}
 
 // RunPoolLayer implements agent.PoolLayerRunner.
 func (c containerRunners) RunPoolLayer(ctx context.Context, script string, args []string, stdin string) (int, string, error) {

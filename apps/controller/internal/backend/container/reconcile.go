@@ -262,3 +262,16 @@ func (b *Backend) PersistentBuilt(ctx context.Context, layer string) (bool, erro
 	}
 	return false, nil
 }
+
+// RebuildDrainTimeout bounds how long a rebuild waits for the pool to be idle.
+const RebuildDrainTimeout = 12 * time.Hour
+
+// RebuildPoolImage implements agent.PoolImageRunner over Rebuild.
+func (b *Backend) RebuildPoolImage(ctx context.Context, layers []string) (bool, error) {
+	return b.Rebuild(ctx, layers, runners.Drain{Timeout: RebuildDrainTimeout})
+}
+
+// PoolImageHasLayer implements agent.PoolImageRunner over PersistentBuilt.
+func (b *Backend) PoolImageHasLayer(ctx context.Context, layer string) (bool, error) {
+	return b.PersistentBuilt(ctx, layer)
+}
