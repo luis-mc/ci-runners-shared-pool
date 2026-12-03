@@ -22,3 +22,4 @@ export const classicScreens: ScreenTemplates = {
   machine: ClassicMachine,
   runner: ClassicRunner,
 };
+export { CLASSIC_SCREEN_TEMPLATES } from './screens';
