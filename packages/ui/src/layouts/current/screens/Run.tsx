@@ -9,8 +9,18 @@ import { LinkButton } from '../../../components/Button';
 import { Segmented, Tabs } from '../../../components/Controls';
 import { PageHeader } from '../../../components/layout';
 import { Disclosure } from '../../../components/Rows';
-import { STEP_BOARD_WORDS, StepBoard, type StepBoardWords } from '../../../components/StepBoard';
-import { STEP_VIEWS, type StepId, type StepJob, type StepTone, type StepView } from '../../../components/StepBoard.model';
+import {
+  STEP_BOARD_WORDS,
+  StepBoard,
+  type StepBoardWords,
+} from '../../../components/StepBoard';
+import {
+  STEP_VIEWS,
+  type StepId,
+  type StepJob,
+  type StepTone,
+  type StepView,
+} from '../../../components/StepBoard.model';
 import type { RunScreenData, RunScreenJob, RunTemplateProps } from '../../registry';
 
 /** The Pool section's own tabs: a run opens outside the Pool page, so the template shows the same row, Jobs marked. */

@@ -54,12 +54,21 @@
   font-weight: 700;
   order: 1;
 }
-.layout-terminal .cur-run .ds-stepboard__cell[data-step='finding'] .ds-stepboard__cellhead,
+.layout-terminal
+  .cur-run
+  .ds-stepboard__cell[data-step='finding']
+  .ds-stepboard__cellhead,
 .layout-terminal .cur-run .ds-stepboard__cell[data-step='room'] .ds-stepboard__cellhead {
   border-block-end-color: var(--ds-color-warm);
 }
-.layout-terminal .cur-run .ds-stepboard__cell[data-step='starting'] .ds-stepboard__cellhead,
-.layout-terminal .cur-run .ds-stepboard__cell[data-step='running'] .ds-stepboard__cellhead {
+.layout-terminal
+  .cur-run
+  .ds-stepboard__cell[data-step='starting']
+  .ds-stepboard__cellhead,
+.layout-terminal
+  .cur-run
+  .ds-stepboard__cell[data-step='running']
+  .ds-stepboard__cellhead {
   border-block-end-color: var(--ds-color-accent);
 }
 .layout-terminal .cur-run .ds-stepboard__empty {
