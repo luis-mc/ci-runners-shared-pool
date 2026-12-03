@@ -225,3 +225,15 @@ describe('Gate Board trace parts', () => {
     expect(html).toContain('2 machines');
   });
 });
+
+describe('gates run and jobs seams (LOOK96)', () => {
+  it('opts in to the jobs view and names a run screen', async () => {
+    const { GATES_LAYOUT } = await import('./index');
+    expect(GATES_LAYOUT.jobsView).toBe(true);
+    expect(GATES_LAYOUT.screens?.run).toBeTypeOf('function');
+  });
+  it('no other layout opts in to the jobs view', async () => {
+    const { LAYOUTS } = await import('../registry');
+    expect(LAYOUTS.filter((l) => l.jobsView).map((l) => l.slug)).toEqual(['gates']);
+  });
+});

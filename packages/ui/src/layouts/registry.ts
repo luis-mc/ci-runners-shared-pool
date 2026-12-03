@@ -421,6 +421,7 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('neon', () => import('./neon/index').then((m) => m.NEON_LAYOUT)),
   lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT), {
     jobsView: true,
+    screens: ['run'],
   }),
   lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT)),
   TREE_LAYOUT,

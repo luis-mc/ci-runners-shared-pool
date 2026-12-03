@@ -3,6 +3,7 @@
 import type { LayoutInfo } from '../registry';
 import { GatesFrame } from './Frame';
 import { GatesPreview } from './Preview';
+import { GatesRun } from './GatesRun';
 import { GATES_THEME_ID } from './themeData';
 
 export { GatesFrame } from './Frame';
@@ -28,4 +29,5 @@ export const GATES_LAYOUT: LayoutInfo = {
   Frame: GatesFrame,
   Preview: GatesPreview,
   jobsView: true,
+  screens: { run: GatesRun },
 };

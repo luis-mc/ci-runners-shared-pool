@@ -627,3 +627,60 @@
     line-height: inherit;
   }
 }
+
+/* ---- LOOK96: the run, the step board with the machine rack beside it (wide windows; stacked below). */
+.layout-gates .gb-run {
+  display: grid;
+  gap: var(--ds-space-4);
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .layout-gates .gb-run:has(.gb-run__rack) {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+  }
+}
+.layout-gates [data-screen='run'] .ds-page {
+  gap: var(--ds-space-3);
+}
+.layout-gates .gb-run__rack .gb-cells {
+  flex-wrap: nowrap;
+}
+.layout-gates .gb-run__rack .gb-cell {
+  inline-size: calc(var(--ds-space-1) * 6);
+  block-size: calc(var(--ds-space-1) * 6);
+}
+.layout-gates .gb-run__rack .gb-tickets {
+  display: grid;
+}
+@media (min-width: 1100px) {
+  .layout-gates .gb-run:has(.gb-run__rack) {
+    grid-template-columns: minmax(0, 1fr) 12.5rem;
+  }
+}
+.layout-gates .gb-run__rack .gb-tag {
+  min-block-size: 0;
+  padding-block: 0;
+  font-size: var(--ds-size-1);
+}
+/* the title row is one 44 px line, as the prototype's bar: a small title, the lead beside it */
+.layout-gates .gates-col .ds-page-header {
+  align-items: center;
+  flex-wrap: nowrap;
+  padding-block: var(--ds-space-2);
+  min-block-size: calc(var(--ds-space-1) * 11);
+  box-sizing: border-box;
+}
+.layout-gates .gates-col .ds-page-header .ds-h1 {
+  font-size: var(--ds-size-4);
+  line-height: 1.2;
+}
+.layout-gates .gates-col .ds-page-header__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-4);
+}
+.layout-gates .gates-col .ds-page-header__lead {
+  margin: 0;
+  font-size: var(--ds-size-2);
+}
