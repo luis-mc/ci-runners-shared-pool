@@ -67,8 +67,40 @@ func (w *jobsWiring) Job(j github.Job) {
 	w.worker.Submit(func() {
 		if err := w.rec.OnJob(w.ctx, j); err != nil && w.ctx.Err() == nil {
 			w.log.Warn("record a job", "job", j.ID, "err", err)
+			return
 		}
+		w.placeByRunner(j)
 	})
+}
+
+// placeByRunner gives a job GitHub says a pool runner took its machine, from the runner's name. The scheduler's own
+// facts name the machine too, but a job that ran without passing the gate (or was seen only from GitHub, live or
+// backfilled) would otherwise show no machine (CRSP521). It runs on the worker; a runner the controller does not
+// know leaves the job as it is.
+func (w *jobsWiring) placeByRunner(j github.Job) {
+	if j.RunnerName == "" || j.Status == "queued" {
+		return
+	}
+	w.mu.Lock()
+	rr := w.runners
+	w.mu.Unlock()
+	if rr == nil {
+		return
+	}
+	rs, err := rr.List(w.ctx, runners.Filter{})
+	if err != nil {
+		return
+	}
+	for _, r := range rs {
+		if r.Name != j.RunnerName || r.MachineID == "" {
+			continue
+		}
+		f := w.enrich(w.ctx, scheduler.JobRef{RunnerName: j.RunnerName}, jobsdata.Facts{MachineID: r.MachineID})
+		if err := w.rec.OnFacts(w.ctx, j.ID, f); err != nil && w.ctx.Err() == nil {
+			w.log.Warn("record a job's machine", "job", j.ID, "err", err)
+		}
+		return
+	}
 }
 
 // JobDetail records the steps of a workflow_job event; it runs after Job in the same queue.

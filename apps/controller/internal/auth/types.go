@@ -108,6 +108,11 @@ type Session struct {
 	CSRFHash string
 	UserID   int64
 	Source   string
+	// CreatedAt is the sign-in; the maximum age counts from it (D163).
+	CreatedAt time.Time
+	// ActiveAt is the last request the person caused; the idle time counts
+	// from it. Background polling and live updates do not move it.
+	ActiveAt time.Time
 }
 
 // CLIToken is a stored CLI token (R5.15).

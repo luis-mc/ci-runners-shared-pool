@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -16,6 +17,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentinstallers"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/registry"
@@ -181,6 +183,11 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		LoadRegistered: cbSettings.GetCallbackOrigins,
 		SaveRegistered: cbSettings.SetCallbackOrigins,
 		OnApp:          func(a auth.AppRecord) { gh.UseApp(a.ID, a.ClientID) },
+		// The console sign-in lifetime (D163), an owner setting.
+		LoadSessionLifetime: cbSettings.GetSignInLifetime,
+		SaveSessionLifetime: func(ctx context.Context, p auth.Principal, l auth.SessionLifetime) error {
+			return cbSettings.SetSignInLifetime(ctx, audit.Actor{Login: p.Login, ID: strconv.FormatInt(p.UserID, 10), Source: p.Source}, l)
+		},
 	})
 	if st, err := asvc.State(ctx); err == nil && st.HasApp {
 		gh.UseApp(st.App.ID, st.App.ClientID)

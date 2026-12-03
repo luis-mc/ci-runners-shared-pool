@@ -1,4 +1,4 @@
-// Component 106 (CRSP509): the state strip. How a list splits by state, as one row of blocks, each as wide as its share,
+// Component 108 (CRSP509): the state strip. How a list splits by state, as one row of blocks, each as wide as its share,
 // and a legend under it that says each state with its glyph, word and count (UX-58: colour never stands alone). The
 // strip is a picture (`role="img"`) named by the whole count; the legend is the text. Generic: it knows nothing of jobs.
 import { Status, type StatusKind } from './Status';
