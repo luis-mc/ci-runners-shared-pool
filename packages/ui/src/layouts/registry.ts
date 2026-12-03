@@ -409,13 +409,18 @@ const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'look',
 ];
 
+/** The routes Prompt arranges its own way (LOOK102): Pool > Jobs and the run board. */
+const PROMPT_SCREENS: readonly ScreenKey[] = ['jobs', 'run'];
+
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
   CLASSIC_LAYOUT,
   lazyLayout('neon', () => import('./neon/index').then((m) => m.NEON_LAYOUT)),
   lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT)),
-  lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT)),
+  lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT), {
+    screens: PROMPT_SCREENS,
+  }),
   TREE_LAYOUT,
   lazyLayout(
     'bulletin',
