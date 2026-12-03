@@ -50,6 +50,7 @@ export function lazyLayout(
     readonly statTile?: LayoutInfo['statTile'];
     readonly headerNeeds?: boolean;
     readonly jobsView?: boolean;
+    readonly jobsFirst?: boolean;
     readonly jobsBoard?: boolean;
   } = {},
 ): LayoutInfo & { readonly load: () => Promise<LayoutParts> } {
@@ -109,6 +110,7 @@ export function lazyLayout(
     ...(options.statTile ? { statTile: options.statTile } : {}),
     ...(options.headerNeeds ? { headerNeeds: true } : {}),
     ...(options.jobsView ? { jobsView: true } : {}),
+    ...(options.jobsFirst ? { jobsFirst: true } : {}),
     ...(options.jobsBoard ? { jobsBoard: true } : {}),
     load: once,
   };
