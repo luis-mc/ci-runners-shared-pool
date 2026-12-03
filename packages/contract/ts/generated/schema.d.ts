@@ -6130,6 +6130,7 @@ export interface components {
             policy: components["schemas"]["RepositoryPolicy"];
             routing?: components["schemas"]["RepositoryRouting"];
             needs_status?: components["schemas"]["RepositoryNeedsStatus"];
+            needs_why?: components["schemas"]["RepositoryNeedsWhy"];
             /** @description False when the repository's jobs go to ephemeral runners only and the pool has no machine that can make an ephemeral runner, so its jobs would wait (github-integration R5.60). Absent while the pool is off for the repository. */
             ephemeral_capacity?: boolean;
             webhook?: components["schemas"]["WebhookHealth"];
@@ -6505,6 +6506,20 @@ export interface components {
          * @enum {string}
          */
         RepositoryNeedsStatus: "ready" | "needs_runner" | "needs_fix" | "not_served" | "not_scanned";
+        /** @description OPS99. Why a repository that uses the pool is not ready: the first need that waits (a runner to add comes before a fix), with its plain sentence and next step, so the list can say what is wrong and how to fix it. Absent when needs_status is ready, not_served or not_scanned. */
+        RepositoryNeedsWhy: {
+            /** @description The need's id; the needs pane of the repository shows its button. */
+            need_id: string;
+            /**
+             * @description The same next step as the need's action.
+             * @enum {string}
+             */
+            action: "none" | "add_runner" | "add_machine" | "fix_variables" | "fix_runner" | "change_workflow" | "hosted_fallback" | "set_variable" | "add_layer" | "rebuild_for_layer";
+            /** @description One plain sentence on what is wrong. */
+            problem: string;
+            /** @description How many other needs wait too; absent when none. */
+            more?: number;
+        };
         RepositoryNeedJob: {
             /** @description The workflow file path, such as .github/workflows/ci.yml. */
             workflow: string;
