@@ -298,7 +298,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const machineList = useMachines();
   // The place bar names a machine as a person knows it, not by its id (the address keeps the id).
   const machineName = (segment: string, parent: string) =>
-    parent.endsWith('/machines') && machineList.result.state !== 'loading'
+    parent.split('/').pop() === 'machines' && machineList.result.state !== 'loading'
       ? machineList.result.data?.items.find((m) => m.id === segment)?.name
       : undefined;
   // The first-run steps change when a machine joins or a repository's pool turns on.

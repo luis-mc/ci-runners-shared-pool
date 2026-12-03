@@ -14,6 +14,7 @@ import {
   Empty,
   ErrorSummary,
   Facts,
+  FactGrid,
   FieldGrid,
   Message,
   NumberField,
@@ -528,7 +529,7 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
   const sections = (
     <>
       <Section title="Facts">
-        <Facts
+        <FactGrid
           items={[
             { name: 'State', value: <Status kind={state.kind} word={state.word} /> },
             { name: 'Last seen', value: formatPast(m.last_seen_at) },

@@ -239,9 +239,15 @@ func (j apiJob) job(repo string, run apiRun) Job {
 }
 
 type apiRun struct {
-	ID             int64  `json:"id"`
-	Event          string `json:"event"`
-	Path           string `json:"path"`
+	ID             int64     `json:"id"`
+	Event          string    `json:"event"`
+	Path           string    `json:"path"`
+	Name           string    `json:"name"`
+	HeadBranch     string    `json:"head_branch"`
+	Status         string    `json:"status"`
+	Conclusion     string    `json:"conclusion"`
+	CreatedAt      time.Time `json:"created_at"`
+	HTMLURL        string    `json:"html_url"`
 	HeadRepository struct {
 		FullName string `json:"full_name"`
 	} `json:"head_repository"`

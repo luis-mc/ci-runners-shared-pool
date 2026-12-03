@@ -20,6 +20,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -75,7 +76,12 @@ type harness struct {
 	client  *http.Client
 	health  *webhookhealth.Tracker
 	logs    *lockedBuf
+	// skew moves the auth service's clock forward (D163 lifetime tests).
+	skew *atomic.Int64
 }
+
+// advance moves the auth service's clock forward by d.
+func (h *harness) advance(d time.Duration) { h.skew.Add(int64(d)) }
 
 // lockedBuf is a log sink safe for the server goroutines.
 type lockedBuf struct {
@@ -112,15 +118,30 @@ func newHarnessWith(t *testing.T, wrap func(*secrets.Memory) secrets.Store, twea
 	}
 	gh := github.New(github.Config{APIBase: f.URL, WebBase: f.URL, Secrets: store})
 	astore, rstore := auth.NewMemStore(), repos.NewMemStore()
+	skew := &atomic.Int64{}
+	var lifeMu sync.Mutex
+	life := auth.DefaultSessionLifetime()
 	asvc := auth.New(astore, auth.Config{GitHub: gh, Secrets: store, WebBase: f.URL,
-		OnApp: func(a auth.AppRecord) { gh.UseApp(a.ID, a.ClientID) }})
+		OnApp: func(a auth.AppRecord) { gh.UseApp(a.ID, a.ClientID) },
+		Now:   func() time.Time { return time.Now().Add(time.Duration(skew.Load())) },
+		LoadSessionLifetime: func(context.Context) (auth.SessionLifetime, error) {
+			lifeMu.Lock()
+			defer lifeMu.Unlock()
+			return life, nil
+		},
+		SaveSessionLifetime: func(_ context.Context, _ auth.Principal, l auth.SessionLifetime) error {
+			lifeMu.Lock()
+			defer lifeMu.Unlock()
+			life = l
+			return nil
+		}})
 	rcfg := repos.Config{Store: rstore, GitHub: gh, Tokens: asvc, Audit: asvc, Capacity: linuxOnly{}}
 	opts := Options{Version: "test", DB: okPinger{}, CA: fakeCA{}}
 	for _, tw := range tweak {
 		tw(&rcfg, &opts)
 	}
 	rsvc := repos.New(rcfg)
-	h := &harness{t: t, fake: f, auth: asvc, repos: rsvc, astore: astore, rstore: rstore, secrets: sec, health: webhookhealth.New(), logs: &lockedBuf{}}
+	h := &harness{t: t, fake: f, auth: asvc, repos: rsvc, astore: astore, rstore: rstore, secrets: sec, health: webhookhealth.New(), logs: &lockedBuf{}, skew: skew}
 
 	seen := map[string]bool{}
 	h.hook = &github.WebhookHandler{

@@ -12,6 +12,8 @@ export interface MockCall {
   path: string;
   query: URLSearchParams;
   body: unknown;
+  /** The request headers (D163: the activity header). */
+  headers: Headers;
 }
 
 type ReplyFn = (call: MockCall, params: Record<string, string>) => unknown;
@@ -45,6 +47,7 @@ export class MockApi {
       method: req.method,
       path: url.pathname,
       query: url.searchParams,
+      headers: req.headers,
       // A file sent as octet-stream stays the text it is; everything else is JSON.
       body: !text
         ? undefined

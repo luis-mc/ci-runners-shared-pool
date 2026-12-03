@@ -97,8 +97,8 @@ func (s *server) ScanRepositoryNeeds(ctx context.Context, req gen.ScanRepository
 }
 
 // FixRepositoryNeed implements POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix
-// (CRSP505): set a stale runs-on variable to the pool's labels and restart the
-// waiting runs. A missing permission is part of the answer, not a failure.
+// (CRSP505): set a stale runs-on variable to the pool's labels. It starts no
+// run. A missing permission is part of the answer, not a failure.
 func (s *server) FixRepositoryNeed(ctx context.Context, req gen.FixRepositoryNeedRequestObject) (gen.FixRepositoryNeedResponseObject, error) {
 	fail := func(err error) (gen.FixRepositoryNeedResponseObject, error) {
 		code, body := failure(err)
@@ -114,10 +114,63 @@ func (s *server) FixRepositoryNeed(ctx context.Context, req gen.FixRepositoryNee
 		return fail(err)
 	}
 	res := gen.RepositoryNeedFixResult{Outcome: gen.RepositoryNeedFixResultOutcome(out.Outcome), Variable: out.Variable,
-		Value: out.Value, Restarted: out.Restarted, Left: out.Left, Needs: toRepositoryNeeds(out.Report)}
+		Value: out.Value, Needs: toRepositoryNeeds(out.Report)}
 	if out.Permission != "" {
 		perm := gen.RepositoryNeedFixResultPermission(out.Permission)
 		res.Permission = &perm
 	}
 	return gen.FixRepositoryNeed200JSONResponse(res), nil
+}
+
+// ListStuckRuns implements GET /api/v1/repositories/{repositoryId}/stuck-runs
+// (CRSP505): the runs of the repository that waited for labels no runner
+// carries. It changes nothing.
+func (s *server) ListStuckRuns(ctx context.Context, req gen.ListStuckRunsRequestObject) (gen.ListStuckRunsResponseObject, error) {
+	fail := func(err error) (gen.ListStuckRunsResponseObject, error) {
+		code, body := failure(err)
+		return gen.ListStuckRunsdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	a := s.ghArea()
+	p := s.principal(ctx)
+	r, err := a.Repos.Get(ctx, p, req.RepositoryId)
+	if err != nil {
+		return fail(err)
+	}
+	out, err := a.Repos.StuckRuns(ctx, p, req.RepositoryId)
+	if err != nil {
+		return fail(err)
+	}
+	res := gen.StuckRunList{Repository: r.FullName, Runs: []gen.StuckRun{}, LimitHours: int(out.Limit.Hours())}
+	for _, run := range out.Runs {
+		res.Runs = append(res.Runs, gen.StuckRun{RunId: run.ID, Workflow: run.Workflow, Branch: run.Branch,
+			CreatedAt: run.CreatedAt, Url: run.URL, Waiting: run.Waiting})
+	}
+	return gen.ListStuckRuns200JSONResponse(res), nil
+}
+
+// RerunStuckRuns implements POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun
+// (CRSP505): run the named runs again, only those still offered.
+func (s *server) RerunStuckRuns(ctx context.Context, req gen.RerunStuckRunsRequestObject) (gen.RerunStuckRunsResponseObject, error) {
+	fail := func(err error) (gen.RerunStuckRunsResponseObject, error) {
+		code, body := failure(err)
+		return gen.RerunStuckRunsdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	a := s.ghArea()
+	p := s.principal(ctx)
+	if _, err := a.Repos.Get(ctx, p, req.RepositoryId); err != nil {
+		return fail(err)
+	}
+	out, err := a.Repos.RerunStuckRuns(ctx, p, req.RepositoryId, req.Body.RunIds)
+	if err != nil {
+		return fail(err)
+	}
+	res := gen.RerunStuckRunsResult{Runs: []gen.RerunStuckRunResult{}}
+	for _, r := range out.Runs {
+		res.Runs = append(res.Runs, gen.RerunStuckRunResult{RunId: r.RunID, Result: gen.RerunStuckRunResultResult(r.Result)})
+	}
+	if out.Permission != "" {
+		perm := gen.RerunStuckRunsResultPermission(out.Permission)
+		res.Permission = &perm
+	}
+	return gen.RerunStuckRuns200JSONResponse(res), nil
 }
