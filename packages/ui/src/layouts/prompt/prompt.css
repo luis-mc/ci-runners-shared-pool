@@ -98,7 +98,7 @@
   align-items: center;
   gap: var(--ds-space-2);
   min-height: 3.5rem;
-  padding-inline: var(--ds-space-4);
+  padding-inline: var(--ds-space-5);
   background: color-mix(in srgb, var(--ds-color-page) 50%, var(--ds-color-surface));
   border-block: 1px solid var(--ds-color-divider);
 }
@@ -110,10 +110,10 @@
 .layout-prompt .prompt-seg {
   display: inline-flex;
   align-items: center;
-  height: 1.9rem;
+  height: 2.1rem;
   padding: 0 var(--ds-space-4) 0 var(--ds-space-3);
   margin-inline-end: calc(var(--ds-space-2) * -1);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-3);
   font-weight: var(--ds-weight-bold);
   text-transform: lowercase;
   white-space: nowrap;
@@ -164,11 +164,12 @@
 
 /* the header: small words on one row, like the prototype's top line */
 .layout-prompt .ds-header {
-  font-size: var(--ds-size-1);
+  font-size: var(--ds-size-2);
+  padding-block: 0;
 }
 .layout-prompt .ds-header__frame {
-  min-height: 0;
-  padding-block: var(--ds-space-2);
+  min-height: 2.5rem;
+  padding-block: 0;
 }
 
 /* the menu: tabs with a surface and a coloured foot on the current one */
@@ -657,6 +658,21 @@
 .layout-prompt .prompt-jump button {
   min-block-size: 0;
   padding: var(--ds-space-1) var(--ds-space-2);
+}
+
+/* the prompt line's command field and the second menu row (LOOK104) */
+.layout-prompt .prompt-cmd {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-width: 0;
+}
+.layout-prompt .prompt-cmd__field {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.75rem;
   border: 0;
   background: transparent;
   color: var(--ds-color-text);
@@ -747,4 +763,164 @@
   .layout-prompt .prompt-lane {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+  font-size: var(--ds-size-3);
+}
+.layout-prompt .prompt-cmd__field::placeholder {
+  color: var(--ds-color-text-muted);
+}
+.layout-prompt .prompt-hits {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  z-index: 20;
+  margin: 0;
+  padding: var(--ds-space-1);
+  list-style: none;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 8px;
+}
+.layout-prompt .prompt-hits li {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.layout-prompt .prompt-hits li[data-active='true'] {
+  background: var(--ds-color-selection);
+}
+.layout-prompt .prompt-submenu .ds-topmenu__list {
+  padding-block-start: 0;
+}
+.layout-prompt .prompt-submenu .ds-topmenu__link {
+  min-height: 2.5rem;
+  font-size: var(--ds-size-2);
+  font-weight: var(--ds-weight-regular, 400);
+}
+.layout-prompt .prompt-submenu .ds-topmenu__link[aria-current='page'],
+.layout-prompt .prompt-submenu .ds-topmenu__link[aria-current='page']:visited,
+.layout-prompt .prompt-submenu .ds-topmenu__link[aria-current='page']:hover,
+.layout-prompt .prompt-submenu .ds-topmenu__link[aria-current='page']:focus-visible {
+  box-shadow: inset 0 -3px 0 var(--prompt-s1);
+}
+
+/* the two menu rows sit tight under the prompt line, like the prototype's */
+.layout-prompt .ds-topmenu {
+  padding-block: 0;
+}
+.layout-prompt .prompt-submenu {
+  margin-block-start: 0;
+}
+.layout-prompt .ds-frame {
+  gap: 0;
+}
+.layout-prompt .ds-main {
+  margin-block-start: var(--ds-space-5);
+}
+
+.layout-prompt .ds-header__product,
+.layout-prompt .ds-header__status,
+.layout-prompt .ds-header__live,
+.layout-prompt .ds-header .ds-status,
+.layout-prompt .ds-header__group > * {
+  font-size: var(--ds-size-2);
+}
+.layout-prompt .ds-topmenu__list {
+  padding-block: var(--ds-space-2) 0;
+}
+.layout-prompt .ds-main .ds-h1 {
+  font-size: calc(var(--ds-size-6) * 1.3);
+}
+.layout-prompt .ds-main {
+  margin-block-start: var(--ds-space-4);
+}
+
+/* Pool setup (LOOK104): the three groups stacked as command outputs, their rows in columns like the prototype's */
+.layout-prompt .prompt-page {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.layout-prompt .prompt-stack {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.layout-prompt .ds-cmdline {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-cmdline code {
+  font: inherit;
+}
+.layout-prompt .prompt-page .ds-action-bar {
+  position: relative;
+  inset-block-end: auto;
+  margin: 0;
+  inline-size: auto;
+  max-inline-size: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  flex-wrap: nowrap;
+}
+.layout-prompt
+  .prompt-page
+  .ds-action-bar
+  > .ds-action-bar__status
+  ~ .ds-action-bar__side {
+  margin-inline-start: auto;
+}
+.layout-prompt .prompt-page .ds-action-bar__side > .ds-stack {
+  display: block;
+}
+.layout-prompt .prompt-page .ds-action-bar__side > .ds-stack > .ds-text {
+  position: absolute;
+  inset-inline-end: var(--ds-space-4);
+  inset-block-start: 100%;
+  margin: 0;
+  font-size: var(--ds-size-1);
+  text-align: end;
+}
+.layout-prompt .prompt-stack[data-groups] .ds-pane__body > .ds-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--ds-space-2) var(--ds-space-5);
+}
+.layout-prompt .prompt-stack[data-groups] .ds-choice__row,
+.layout-prompt .prompt-stack[data-groups] .ds-choice__row[data-aside] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-3);
+  min-block-size: 0;
+  padding-block: var(--ds-space-1);
+}
+.layout-prompt .prompt-stack[data-groups] .ds-choice__row .ds-choice__aside {
+  margin: 0;
+  font-size: var(--ds-size-1);
+  text-align: start;
+}
+.layout-prompt .prompt-page .ds-stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ds-space-4);
+}
+@media (max-width: 899px) {
+  .layout-prompt .prompt-page .ds-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.layout-prompt .prompt-page .ds-stat {
+  align-content: start;
+  min-block-size: 8.5rem;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-divider);
+  border-block-start: 3px solid var(--ds-color-warm);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.layout-prompt .prompt-page .ds-action-bar {
+  margin-block-end: var(--ds-space-5);
 }
