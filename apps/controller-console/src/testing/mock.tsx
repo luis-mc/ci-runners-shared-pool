@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { App } from '../App';
 import type { EventSourceLike } from '../live/store';
 import type { Schemas } from '../api/api';
+import { showMirroredLook } from '../shell/lookPreferences';
 
 export interface MockCall {
   method: string;
@@ -314,9 +315,19 @@ export function signedIn(user: Schemas['User'] = owner): MockApi {
 export function renderApp(
   api: MockApi,
   path = '/',
-  opts: { stream?: boolean; wrap?: (page: ReactNode) => ReactNode } = {},
+  opts: {
+    stream?: boolean;
+    freshInstall?: boolean;
+    wrap?: (page: ReactNode) => ReactNode;
+  } = {},
 ) {
   FakeEventSource.reset();
+  // The default layout is Bulletin (CRSP558). A test of another screen runs as a user who chose Terminal, as
+  // `signedIn()` serves, so the first paint is the one the server record gives; `freshInstall` keeps nothing mirrored.
+  if (!opts.freshInstall) {
+    window.localStorage.setItem('crsp.look', JSON.stringify({ layout: 'current' }));
+    showMirroredLook();
+  }
   const client = createApiClient('http://controller.test', api.fetch as typeof fetch);
   const app = (
     <App

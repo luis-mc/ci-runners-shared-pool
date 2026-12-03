@@ -59,7 +59,9 @@ export function RunnerJobs({ runner }: { runner: string }) {
   const jobs = result.state === 'ready' ? result.data.items.map(stepJobOf) : [];
   return (
     <LiveProvider>
-      <StepBoard jobs={jobs} id="runner-jobs" storeKey="runner-jobs-view" />
+      <div className="ds-pane">
+        <StepBoard jobs={jobs} id="runner-jobs" storeKey="runner-jobs-view" />
+      </div>
     </LiveProvider>
   );
 }
