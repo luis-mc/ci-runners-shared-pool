@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
 
@@ -64,4 +65,21 @@ func (c containerRunners) Clean(ctx context.Context) ([]agent.ContainerClean, er
 
 func (c containerRunners) Apply(ctx context.Context, name string, keep, clear bool) error {
 	return c.b.ApplyHygiene(ctx, name, keep, clear)
+}
+
+// poolLayerContainer is the container backend's way to run a pool layer script
+// in the persistent pool (CRSP522).
+type poolLayerContainer interface {
+	RunPoolLayer(ctx context.Context, script string, args []string, stdin string) (int, string, error)
+}
+
+var _ agent.PoolLayerRunner = containerRunners{}
+
+// RunPoolLayer implements agent.PoolLayerRunner.
+func (c containerRunners) RunPoolLayer(ctx context.Context, script string, args []string, stdin string) (int, string, error) {
+	p, ok := c.b.(poolLayerContainer)
+	if !ok {
+		return -1, "", errors.New("this machine's container backend cannot add a layer to its pool")
+	}
+	return p.RunPoolLayer(ctx, script, args, stdin)
 }

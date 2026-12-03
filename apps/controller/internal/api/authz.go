@@ -185,6 +185,9 @@ func (z *authz) middleware() gen.StrictMiddlewareFunc {
 				return nil, nil
 			}
 			if err != nil {
+				if writeSignedOut(w, err) {
+					return nil, nil
+				}
 				if errors.Is(err, auth.ErrUnauthenticated) {
 					WriteError(w, http.StatusUnauthorized, CodeUnauthenticated, "sign in first")
 				} else {

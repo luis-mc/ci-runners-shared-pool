@@ -68,6 +68,7 @@ func RegisterContainer(reg *doctor.Registry, src ContainerSource) {
 		doctor.NewCheck("container.warm", doctor.GroupBackend, M2, false, c.warm),
 		doctor.NewCheck("container.records", doctor.GroupBackend, M2, false, c.records),
 		doctor.NewCheck("container.memory-cap", doctor.GroupBackend, M2, false, c.memoryCap),
+		doctor.NewCheck("container.browsers", doctor.GroupBackend, M2, false, c.browsers),
 	} {
 		reg.Register(k)
 	}
@@ -391,6 +392,73 @@ func (c *containerChecks) warm(ctx context.Context, env doctor.Env) []doctor.Fin
 				Link: "/machines/" + p.MachineID}
 		}
 		out = append(out, f)
+	}
+	return out
+}
+
+// BrowsersScript is the probe of `container.browsers` (runners R5.44): inside
+// the pool container it finds each Playwright browser binary, from the image
+// path and from the folders a runner downloads into, and runs `ldd` on it.
+// A library `ldd` does not find prints `missing <library>`; a binary found
+// prints `checked <path>`; the last line is `done`. The same text is the body
+// of scripts/ci/check_browser_libs.sh, the same loop the image build job runs.
+const BrowsersScript = `for d in "${PLAYWRIGHT_BROWSERS_PATH:-}" /opt/crsp/browsers /deps/*/playwright /home/*/.cache/ms-playwright; do ` +
+	`[ -n "$d" ] && [ -d "$d" ] || continue; ` +
+	`for b in $(find "$d" -maxdepth 4 -type f \( -name chrome-headless-shell -o -name chrome -o -name firefox \) 2>/dev/null); do ` +
+	`echo "checked $b"; ldd "$b" 2>/dev/null | grep "not found" | awk '{print "missing " $1}'; done; done; echo done`
+
+// browsers: a Playwright browser in the pool container finds its system
+// libraries (runners R5.44). A binary with a library `ldd` cannot find fails
+// every browser test at launch, so it is a failure, not a warning.
+func (c *containerChecks) browsers(ctx context.Context, env doctor.Env) []doctor.Finding {
+	const id = "container.browsers"
+	ps, out := c.pools(ctx, env, id)
+	for _, p := range ps {
+		s := poolSubject(p)
+		eng, bad := c.engineOf(ctx, p, id, s, "Browsers can start in "+p.Name)
+		if bad != nil {
+			out = append(out, *bad)
+			continue
+		}
+		pctx, cancel := context.WithTimeout(ctx, probeTimeout)
+		res, err := eng.Run(pctx, "exec", p.Name, "sh", "-c", BrowsersScript)
+		cancel()
+		switch {
+		case err != nil:
+			out = append(out, cannotProbe(id, s, "Browsers can start in "+p.Name, "The engine call failed ("+firstLineOf(err.Error())+")."))
+			continue
+		case !strings.Contains(res.Stdout, "done"):
+			why := "The probe did not finish"
+			if res.Stderr != "" {
+				why += ": " + firstLineOf(res.Stderr)
+			}
+			out = append(out, cannotProbe(id, s, "Browsers can start in "+p.Name, why+"."))
+			continue
+		}
+		var missing []string
+		seen := map[string]bool{}
+		checked := 0
+		for _, line := range strings.Split(res.Stdout, "\n") {
+			line = strings.TrimSpace(line)
+			if strings.HasPrefix(line, "checked ") {
+				checked++
+			}
+			if l, ok := strings.CutPrefix(line, "missing "); ok && !seen[l] {
+				seen[l] = true
+				missing = append(missing, l)
+			}
+		}
+		switch {
+		case len(missing) > 0:
+			out = append(out, doctor.Finding{Check: id, Subject: s, Severity: doctor.Fail,
+				Title:  "Browsers cannot start in " + p.Name,
+				Detail: "A browser in the pool needs libraries the image does not have: " + strings.Join(missing, ", ") + ". Every browser test fails at launch until they are there.",
+				Fix:    doctor.Fix{Text: "Rebuild the pool image from the console (Machines, the pool, Rebuild image).", Link: machineLink(doctor.Machine{ID: p.MachineID})}})
+		case checked == 0:
+			out = append(out, doctor.Finding{Check: id, Subject: s, Severity: doctor.OK, Title: "No browser is in " + p.Name + " yet, so there is nothing to start"})
+		default:
+			out = append(out, doctor.Finding{Check: id, Subject: s, Severity: doctor.OK, Title: "Browsers can start in " + p.Name})
+		}
 	}
 	return out
 }

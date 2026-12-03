@@ -95,6 +95,8 @@ export class LiveStore {
   private stopped = true;
   private held = new Set<string>();
   private flushTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Called when the stream drops, so the page can ask whether the sign-in still holds (D163). */
+  onDrop: (() => void) | undefined;
 
   constructor(
     private readonly factory: EventSourceFactory,
@@ -146,6 +148,7 @@ export class LiveStore {
       src.close();
       if (this.source === src) this.source = undefined;
       if (this.stopped) return;
+      this.onDrop?.();
       this.set({ status: 'paused' });
       const wait =
         this.backoffMs[Math.min(this.attempt, this.backoffMs.length - 1)] ?? 30000;

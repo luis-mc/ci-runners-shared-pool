@@ -12,6 +12,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { Segmented } from '../Controls';
 import { DetailPane, DETAIL_PANE_WORDS, type DetailPaneWords } from '../DetailPane';
 import { LiveMark, useLiveOptional, useReducedMotion, type LiveWords } from '../Live';
 import {
@@ -22,6 +23,7 @@ import {
   rowsOf,
   selectNode,
   type FoldBy,
+  type NodeTone,
   type FoldMachine,
   type OpenState,
   type PoolData,
@@ -45,7 +47,20 @@ export interface PoolTreeWords {
   route: string;
   noRoute: string;
   empty: string;
+  /** The label and the three options of the view switch (`view` prop). */
+  view: string;
+  views: Record<PoolView, string>;
+  /** The table view: the columns job, gate, machine, slot. */
+  columns: { job: string; gate: string; machine: string; slot: string };
   pane: DetailPaneWords;
+}
+
+export type PoolView = 'map' | 'tree' | 'table';
+
+/** The gate a waiting job stopped at: the chip drawn after its label. */
+export interface PoolGate {
+  label: string;
+  tone: NodeTone;
 }
 
 export const POOL_TREE_WORDS: PoolTreeWords = {
@@ -60,6 +75,9 @@ export const POOL_TREE_WORDS: PoolTreeWords = {
   route: 'Route',
   noRoute: 'Select a row to see its route.',
   empty: 'Nothing here',
+  view: 'View',
+  views: { map: 'Map', tree: 'Tree', table: 'Table' },
+  columns: { job: 'Job', gate: 'Gate', machine: 'Machine', slot: 'Slot' },
   pane: DETAIL_PANE_WORDS,
 };
 
@@ -73,6 +91,13 @@ export interface PoolTreeProps {
   liveWords?: LiveWords;
   /** Show one side only. */
   only?: Side;
+  /** `all` draws a wire for every link; the lit route stays bold when a node is picked. Default `route`. */
+  wires?: 'route' | 'all';
+  /** Gate chips by work node id (where a waiting job stopped). */
+  gates?: Readonly<Record<string, PoolGate>>;
+  /** The view switch: Map (both trees and the wires), Tree (the two outlines stacked, no wires), Table. */
+  view?: PoolView;
+  onViewChange?: (view: PoolView) => void;
   /** Fewer details per row. */
   compact?: boolean;
   /** Rank marks on rows: node id to a short mark (`1`, `2`). */
@@ -106,7 +131,9 @@ function Outline({
   onPick,
   onToggle,
   compact,
+  gates,
 }: {
+  gates?: Readonly<Record<string, PoolGate>> | undefined;
   rows: readonly TreeRow[];
   side: Side;
   title: string;
@@ -178,6 +205,15 @@ function Outline({
                   <span className="ds-pooltree__note">{r.node.note}</span>
                 ) : null}
               </button>
+              {gates?.[r.node.id] ? (
+                <span
+                  className="ds-pooltree__gate"
+                  data-tone={gates[r.node.id]?.tone}
+                  title={gates[r.node.id]?.label}
+                >
+                  {gates[r.node.id]?.label}
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -191,6 +227,10 @@ export function PoolTree({
   words = POOL_TREE_WORDS,
   liveWords,
   only,
+  wires: wiresMode = 'route',
+  gates,
+  view = 'map',
+  onViewChange,
   compact = false,
   marks,
   fold,
@@ -242,7 +282,8 @@ export function PoolTree({
   const poolRows = useMemo(() => rowsOf(nodes, 'pool', open), [nodes, open]);
   const rowIndex = (rows: readonly TreeRow[], nid: string) =>
     rows.findIndex((r) => r.node.id === nid);
-  const wires = route.links
+  const wireLinks = wiresMode === 'all' ? data.links : route.links;
+  const wires = wireLinks
     .map((l) => ({ l, a: rowIndex(workRows, l.from), b: rowIndex(poolRows, l.to) }))
     .filter((w) => w.a >= 0 && w.b >= 0);
   const chosen = nodes.find((n) => n.id === selected) ?? null;
@@ -260,6 +301,7 @@ export function PoolTree({
     onPick: (nid: string) => select(nid === selected ? null : nid),
     onToggle: toggle,
     compact,
+    gates,
   };
 
   return (
@@ -292,72 +334,114 @@ export function PoolTree({
               ))}
             </span>
           ) : null}
+          {onViewChange ? (
+            <Segmented<PoolView>
+              label={words.view}
+              allLabel={null}
+              options={(['map', 'tree', 'table'] as const).map((v) => ({
+                value: v,
+                label: words.views[v],
+              }))}
+              value={view}
+              onChange={(v) => onViewChange(v === '' ? 'map' : v)}
+            />
+          ) : null}
         </div>
       )}
-      <div className="ds-pooltree__body">
-        {only !== 'pool' ? (
-          <Outline rows={workRows} side="work" title={words.work} {...common} />
-        ) : null}
-        {!only ? (
-          <div className="ds-pooltree__gutter">
-            <svg
-              className="ds-pooltree__wires"
-              aria-hidden="true"
-              viewBox={`0 0 1 ${rowsMax}`}
-              preserveAspectRatio="none"
-              data-rows={rowsMax}
-            >
-              {wires.map((w) => (
-                <g key={`${w.l.from}>${w.l.to}`}>
-                  <line
-                    x1="0"
-                    y1={w.a + 0.5}
-                    x2="1"
-                    y2={w.b + 0.5}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                  {reduced ? null : (
+      {view === 'table' && onViewChange ? (
+        <table className="ds-pooltree__table">
+          <thead>
+            <tr>
+              <th scope="col">{words.columns.job}</th>
+              <th scope="col">{words.columns.gate}</th>
+              <th scope="col">{words.columns.machine}</th>
+              <th scope="col">{words.columns.slot}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {workRows
+              .filter((r) => r.open === null)
+              .map((r) => {
+                const link = data.links.find((l) => l.from === r.node.id);
+                const slot = link ? byId.get(link.to) : undefined;
+                const machine = slot?.parent ? byId.get(slot.parent) : undefined;
+                return (
+                  <tr key={r.node.id}>
+                    <td>{r.node.label}</td>
+                    <td>{gates?.[r.node.id]?.label ?? ''}</td>
+                    <td>{machine?.label ?? ''}</td>
+                    <td>{slot?.label ?? ''}</td>
+                  </tr>
+                );
+              })}
+          </tbody>
+        </table>
+      ) : (
+        <div className="ds-pooltree__body" data-view={view}>
+          {only !== 'pool' ? (
+            <Outline rows={workRows} side="work" title={words.work} {...common} />
+          ) : null}
+          {!only && view !== 'tree' ? (
+            <div className="ds-pooltree__gutter">
+              <svg
+                className="ds-pooltree__wires"
+                aria-hidden="true"
+                viewBox={`0 0 1 ${rowsMax}`}
+                preserveAspectRatio="none"
+                data-rows={rowsMax}
+              >
+                {wires.map((w) => (
+                  <g key={`${w.l.from}>${w.l.to}`}>
                     <line
-                      className="ds-pooltree__token"
                       x1="0"
                       y1={w.a + 0.5}
                       x2="1"
                       y2={w.b + 0.5}
                       vectorEffect="non-scaling-stroke"
                     />
-                  )}
-                </g>
-              ))}
-            </svg>
-          </div>
-        ) : null}
-        {only !== 'work' ? (
-          <Outline rows={poolRows} side="pool" title={words.pool} {...common} />
-        ) : null}
-        {!only ? (
-          <div className="ds-pooltree__chips" aria-label={words.route}>
-            {route.links.length === 0 ? (
-              <p className="ds-pooltree__empty">{words.noRoute}</p>
-            ) : (
-              route.links.map((l) => (
-                <span key={`${l.from}>${l.to}`} className="ds-pooltree__chip">
-                  {byId.get(l.from)?.label} → {byId.get(l.to)?.label}
-                </span>
-              ))
-            )}
-          </div>
-        ) : null}
-        {chosen ? (
-          <DetailPane
-            title={chosen.label}
-            tone={chosen.tone}
-            facts={facts?.(chosen) ?? (chosen.note ? [[chosen.kind, chosen.note]] : [])}
-            action={action?.(chosen)}
-            onClose={() => select(null)}
-            words={words.pane}
-          />
-        ) : null}
-      </div>
+                    {reduced ? null : (
+                      <line
+                        className="ds-pooltree__token"
+                        x1="0"
+                        y1={w.a + 0.5}
+                        x2="1"
+                        y2={w.b + 0.5}
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    )}
+                  </g>
+                ))}
+              </svg>
+            </div>
+          ) : null}
+          {only !== 'work' ? (
+            <Outline rows={poolRows} side="pool" title={words.pool} {...common} />
+          ) : null}
+          {!only ? (
+            <div className="ds-pooltree__chips" aria-label={words.route}>
+              {route.links.length === 0 ? (
+                <p className="ds-pooltree__empty">{words.noRoute}</p>
+              ) : (
+                route.links.map((l) => (
+                  <span key={`${l.from}>${l.to}`} className="ds-pooltree__chip">
+                    {byId.get(l.from)?.label} → {byId.get(l.to)?.label}
+                  </span>
+                ))
+              )}
+            </div>
+          ) : null}
+          {chosen ? (
+            <DetailPane
+              title={chosen.label}
+              tone={chosen.tone}
+              facts={facts?.(chosen) ?? (chosen.note ? [[chosen.kind, chosen.note]] : [])}
+              action={action?.(chosen)}
+              onClose={() => select(null)}
+              words={words.pane}
+            />
+          ) : null}
+        </div>
+      )}
     </section>
   );
 }

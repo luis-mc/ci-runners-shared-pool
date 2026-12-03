@@ -192,7 +192,16 @@ func (a *AuthStore) DeleteUser(ctx context.Context, id int64) error {
 func (a *AuthStore) InsertSession(ctx context.Context, s auth.Session) error {
 	ctx, cancel := withDeadline(ctx)
 	defer cancel()
-	return a.s.q.InsertSession(ctx, sqlcgen.InsertSessionParams{IDHash: s.IDHash, GithubUserID: s.UserID, CsrfHash: s.CSRFHash, Source: s.Source})
+	at := s.CreatedAt
+	if at.IsZero() {
+		at = time.Now()
+	}
+	active := s.ActiveAt
+	if active.IsZero() {
+		active = at
+	}
+	return a.s.q.InsertSession(ctx, sqlcgen.InsertSessionParams{IDHash: s.IDHash, GithubUserID: s.UserID, CsrfHash: s.CSRFHash, Source: s.Source,
+		CreatedAt: fmtTime(at), LastSeenAt: fmtTime(at), ActiveAt: fmtTime(active)})
 }
 
 func (a *AuthStore) GetSession(ctx context.Context, idHash string) (auth.Session, auth.User, error) {
@@ -202,7 +211,8 @@ func (a *AuthStore) GetSession(ctx context.Context, idHash string) (auth.Session
 	if err != nil {
 		return auth.Session{}, auth.User{}, nf(err)
 	}
-	return auth.Session{IDHash: r.IDHash, CSRFHash: r.CsrfHash, UserID: r.GithubUserID},
+	return auth.Session{IDHash: r.IDHash, CSRFHash: r.CsrfHash, UserID: r.GithubUserID, Source: r.Source,
+			CreatedAt: ParseTime(r.CreatedAt), ActiveAt: ParseTime(r.ActiveAt)},
 		auth.User{GitHubID: r.GithubUserID, Login: r.Login, Role: auth.Role(r.Role)}, nil
 }
 
@@ -216,6 +226,19 @@ func (a *AuthStore) EndSession(ctx context.Context, idHash string) error {
 	ctx, cancel := withDeadline(ctx)
 	defer cancel()
 	return a.s.q.EndSession(ctx, idHash)
+}
+
+func (a *AuthStore) MarkSessionActive(ctx context.Context, idHash string, at time.Time) error {
+	ctx, cancel := withDeadline(ctx)
+	defer cancel()
+	return a.s.q.MarkSessionActive(ctx, sqlcgen.MarkSessionActiveParams{ActiveAt: fmtTime(at), IDHash: idHash})
+}
+
+func (a *AuthStore) EndOtherUserSessions(ctx context.Context, id int64, keepHash string) (int, error) {
+	ctx, cancel := withDeadline(ctx)
+	defer cancel()
+	n, err := a.s.q.EndOtherUserSessions(ctx, sqlcgen.EndOtherUserSessionsParams{GithubUserID: id, IDHash: keepHash})
+	return int(n), err
 }
 
 func (a *AuthStore) EndUserSessions(ctx context.Context, id int64) error {
