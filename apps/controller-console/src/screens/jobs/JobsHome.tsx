@@ -1,17 +1,15 @@
 // Pool > Jobs and Analytics > Run elsewhere (LOOK56): the one list of both, today's Live tab renamed with the filters of
 // the old Done tab (range, Group by, export): a search box, the state filter All, Queue, Running and Done, one table and a
 // details panel (owner decision 20 Nov 2026, option 11 of CRSP211). Wait reasons say what is happening (UX-29); a
-// status is a word, a glyph and a colour (UX-58). Jobs are the first view (owner decision 23 Nov 2026, LOOK62): the
-// filters sit in a pane beside the list, open at first, and a row opens its inspector beside the list. Runs are the
-// second view.
+// status is a word, a glyph and a colour (UX-58). Pool > Jobs lists runs, not jobs (owner decision 2 Dec 2026, CRSP521):
+// one row per workflow run, its jobs in one line, and Details opens the run's own page with its jobs. There is no
+// side card and no Jobs/Runs switch. Run elsewhere stays a list of jobs. The filters sit in a pane beside the list.
 import {
   ActionBar,
   Button,
-  Code,
   Cut,
   Empty,
   ExportButton,
-  Facts,
   LinkButton,
   ListToolbar,
   Message,
@@ -25,13 +23,11 @@ import {
   TextLink,
   fileNameOf,
   formatShortDateTime,
-  formatTime,
   formatDuration,
   type Choice,
   type Column,
 } from '@crsp/ui';
 import { useState } from 'react';
-import { needsYou } from '../pool/poolWords';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient } from '../../api/api';
 import { useMachines } from '../../api/machines';
@@ -57,26 +53,16 @@ import {
   type RunRow,
 } from './runList';
 import { GroupTab, type GroupBy } from './Groups';
-import {
-  BranchWords,
-  followUpRunning,
-  runColumns,
-  runPath,
-  runStatus,
-  runWhen,
-} from './RunRows';
+import { BranchWords, runColumns, runPath, runStatus } from './RunRows';
 import {
   RETENTION_WORDS,
-  commitWords,
-  FOLLOW_UP_RUNNING,
-  eventWords,
+  RUN_AND_JOB_WORDS,
   forecastOf,
   forecastOne,
   jobStatus,
   ranSeconds,
   secondsOrNone,
   startRange,
-  startedNextWords,
   waitShort,
   waitWords,
   waitedSeconds,
@@ -181,56 +167,6 @@ function StatusCell({ j }: { j: Job }) {
   // a running job without a start time is still starting (the Pool's "Starting" count)
   const starting = j.state === 'running' && !j.started_at;
   return <Status kind={s.kind} word={starting ? 'starting' : s.word} />;
-}
-
-/** When a job starts or started, in a few words: "Starts about 14:16", "since 14:09", "finished 14:02". */
-export function startWords(j: Job, now: number): string {
-  if (needsYou(j)) return 'Does not start by itself';
-  if (j.state === 'queued')
-    return j.queue_eta
-      ? `Starts about ${formatTime(now + j.queue_eta.p50 * 1000)}`
-      : 'Start not known';
-  if (j.state === 'running')
-    return j.started_at ? `since ${formatTime(j.started_at)}` : 'not known';
-  return j.completed_at ? `finished ${formatTime(j.completed_at)}` : 'not known';
-}
-
-/** The columns of the Jobs list: Job, Status, Machine, Start and the Why button (the table adds it, LOOK62). */
-export function inspectorColumns(now: number): Column<Job>[] {
-  return [
-    {
-      id: 'job',
-      header: 'Job',
-      kind: 'grow',
-      grow: 2,
-      cell: (j) => (
-        <>
-          <Code>{j.job_name}</Code>
-          <Text tone="muted">{`${j.repository} #${j.run_id}`}</Text>
-        </>
-      ),
-      title: (j) => `${j.job_name}, ${j.repository} #${j.run_id}`,
-      sort: (j) => j.job_name,
-    },
-    {
-      id: 'status',
-      header: 'Status',
-      cell: (j) => <StatusCell j={j} />,
-      sort: (j) => jobStatus(j).word,
-    },
-    {
-      id: 'machine',
-      header: 'Machine',
-      cell: (j) => j.runner?.machine_name ?? '—',
-      sort: (j) => j.runner?.machine_name ?? '',
-    },
-    {
-      id: 'start',
-      header: 'Start',
-      cell: (j) => startWords(j, now),
-      sort: (j) => j.started_at ?? j.completed_at ?? j.queue_eta?.p50 ?? 0,
-    },
-  ];
 }
 
 type Kind = 'queue' | 'running' | 'done';
@@ -420,89 +356,82 @@ const elsewhereColumn: Column<Job> = {
 
 type View = 'runs' | 'jobs';
 
-/** Which list the reader sees: the jobs by default (owner decision 23 Nov 2026); `?view=runs` shows the runs. */
-function useView(): { view: View; set: (v: View) => void } {
-  const [params, setParams] = useSearchParams();
-  const raw = params.get('view');
-  const view: View = raw === 'runs' ? 'runs' : 'jobs';
-  return {
-    view,
-    set: (v) => {
-      const next = new URLSearchParams(params);
-      next.set('view', v);
-      setParams(next, { replace: true });
-    },
-  };
-}
-
-function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => void }) {
-  return (
-    <Segmented<View>
-      label="Show runs or jobs"
-      options={[
-        { value: 'jobs', label: 'Jobs' },
-        { value: 'runs', label: 'Runs' },
-      ]}
-      value={view}
-      onChange={(v) => onChange(v === '' ? 'jobs' : v)}
-      allLabel={null}
-    />
-  );
-}
-
-type StateFilter = 'all' | 'queued' | 'running' | 'done';
+/** The Result filter (owner decision 2 Dec 2026): what a run is doing, or how it ended. `done` is an old address. */
+type StateFilter =
+  'all' | 'queued' | 'running' | 'success' | 'failure' | 'cancelled' | 'done';
 const STATES: readonly { value: StateFilter; label: string }[] = [
   { value: 'all', label: 'All' },
-  { value: 'queued', label: 'Queue' },
+  { value: 'queued', label: 'Waiting' },
   { value: 'running', label: 'Running' },
-  { value: 'done', label: 'Done' },
+  { value: 'success', label: 'Passed' },
+  { value: 'failure', label: 'Failed' },
+  { value: 'cancelled', label: 'Cancelled' },
 ];
 /** The `crsp` command that lists the same jobs, per state (shown where the layout shows command lines, CRSP511). */
 const STATE_CLI: Record<StateFilter, string> = {
   all: 'crsp job list',
   queued: 'crsp job list --state queued',
   running: 'crsp job list --state running',
+  success: 'crsp job list --result success',
+  failure: 'crsp job list --result failure',
+  cancelled: 'crsp job list --result cancelled',
   done: 'crsp history',
 };
 const KIND_OF: Record<Exclude<StateFilter, 'all'>, Kind> = {
   queued: 'queue',
   running: 'running',
+  success: 'done',
+  failure: 'done',
+  cancelled: 'done',
   done: 'done',
 };
 const TITLES: Record<StateFilter, string> = {
   all: 'All',
-  queued: 'Queue',
+  queued: 'Waiting',
   running: 'Running',
+  success: 'Passed',
+  failure: 'Failed',
+  cancelled: 'Cancelled',
   done: 'Done',
+};
+const DONE_HINT: Record<View, string> = {
+  runs: 'Finished runs, newest first. Details opens the run with its jobs.',
+  jobs: 'The last finished jobs, newest first.',
 };
 const HINTS: Record<StateFilter, Record<View, string>> = {
   all: {
-    runs: 'Waiting runs first, then running, then the latest finished. Open a run to see its jobs.',
+    runs: 'Waiting runs first, then running, then the latest finished. Details opens the run with its jobs.',
     jobs: 'Waiting jobs first, then running, then the latest finished.',
   },
   queued: {
-    runs: 'One row for each run that has jobs waiting: its place in line, when it should start, and why it waits.',
+    runs: 'Runs with jobs waiting: since when, and what each waits for.',
     jobs: 'Every waiting job in the order it will be placed. A job that waits says why and when it should start.',
   },
   running: {
-    runs: 'One row for each run in progress: jobs done of all, what runs now, and when it should end.',
+    runs: 'Runs in progress: how long, and how their jobs stand.',
     jobs: 'What each job does now, on which runner, and how far it is against its forecast.',
   },
-  done: {
-    runs: 'The last finished runs, newest first. Open a run to see its jobs.',
-    jobs: 'The last finished jobs, newest first.',
-  },
+  success: DONE_HINT,
+  failure: DONE_HINT,
+  cancelled: DONE_HINT,
+  done: DONE_HINT,
 };
 const EMPTY: Record<StateFilter, string> = {
   all: 'No run yet. Runs show here when a workflow has run on the pool.',
   queued: 'Nothing is waiting. Every job has a slot.',
   running: 'No run is in progress.',
+  success: 'No run has passed in this range.',
+  failure: 'No run has failed in this range.',
+  cancelled: 'No run was cancelled in this range.',
   done: 'No finished runs yet. Runs show here when a workflow has run on the pool.',
 };
 const WHAT: Record<StateFilter, string> = {
   all: 'the list',
-  queued: 'the queue',
+  queued: 'the waiting runs',
   running: 'the running list',
+  success: 'the passed runs',
+  failure: 'the failed runs',
+  cancelled: 'the cancelled runs',
   done: 'the done list',
 };
 const GROUPS: readonly { value: GroupBy; label: string }[] = [
@@ -565,107 +494,6 @@ function together(parts: readonly Part[]): { result: Loaded<true>; reload: () =>
 const dataOf = <T,>(r: Loaded<T>, off: boolean): T | undefined =>
   off ? undefined : r.state === 'loading' ? undefined : (r as { data?: T }).data;
 
-const secondsText = (j: Job, now: number) => secondsOrNone(ranSeconds(j, now));
-
-function RunDetail({ r }: { r: RunRow }) {
-  const s = runStatus(r);
-  const waiting = r.state === 'queued' ? r.queued[0] : undefined;
-  return (
-    <>
-      <Facts
-        items={[
-          { name: 'Repository', value: r.repository },
-          { name: 'Workflow', value: r.workflow },
-          {
-            name: 'Run',
-            value: `#${r.id}${r.attempt > 1 ? `, attempt ${r.attempt}` : ''}`,
-          },
-          { name: 'Branch', value: r.branch },
-          { name: 'Commit', value: commitWords(r) },
-          { name: 'Event', value: eventWords(r) },
-          { name: 'State', value: <Status kind={s.kind} word={s.word} /> },
-          ...(followUpRunning(r)
-            ? [
-                {
-                  name: 'Still running',
-                  value: <Status kind="running" word={FOLLOW_UP_RUNNING} />,
-                },
-              ]
-            : []),
-          ...(r.startedNext?.length
-            ? [{ name: 'Started next', value: startedNextWords(r.startedNext) }]
-            : []),
-          {
-            name: 'Jobs done',
-            value:
-              r.jobsTotal === undefined
-                ? 'not known'
-                : `${r.jobsDone ?? 0} of ${r.jobsTotal}`,
-          },
-          {
-            name:
-              r.state === 'queued'
-                ? 'Starts'
-                : r.state === 'running'
-                  ? 'Ends'
-                  : 'Finished',
-            value: runWhen(r),
-          },
-          ...(waiting ? [{ name: 'Why it waits', value: waitWords(waiting) }] : []),
-          ...(r.running.length
-            ? [
-                {
-                  name: 'Running now',
-                  value: r.running.map((j) => j.job_name).join(', '),
-                },
-              ]
-            : []),
-        ]}
-      />
-      <LinkButton to={runPath(r)}>Open run</LinkButton>
-    </>
-  );
-}
-
-function JobDetail({ j, now }: { j: Job; now: number }) {
-  const s = jobStatus(j);
-  return (
-    <>
-      <Facts
-        items={[
-          { name: 'Repository', value: j.repository },
-          { name: 'Workflow', value: j.workflow ?? 'workflow' },
-          {
-            name: 'Job',
-            value: `${j.job_name}${j.run_attempt > 1 ? `, attempt ${j.run_attempt}` : ''}`,
-          },
-          { name: 'Run', value: `#${j.run_id}` },
-          { name: 'Branch', value: j.branch ?? 'not known' },
-          { name: 'Runner', value: runsElsewhere(j) ? elsewhereWords(j) : whereWords(j) },
-          { name: 'State', value: <Status kind={s.kind} word={s.word} /> },
-          ...(j.state === 'queued'
-            ? [
-                {
-                  name: 'Starts',
-                  value: j.queue_eta ? startRange(j.queue_eta) : 'not known',
-                },
-              ]
-            : [
-                { name: 'Waited', value: secondsOrNone(waitedSeconds(j, now)) },
-                { name: 'Ran', value: secondsText(j, now) },
-              ]),
-        ]}
-      />
-      {j.state === 'queued' ? (
-        <Message tone="note" dismissible={false}>
-          {waitWords(j)}
-        </Message>
-      ) : null}
-      <LinkButton to={`/pool/jobs/${j.id}`}>Open job</LinkButton>
-    </>
-  );
-}
-
 const ANY = '';
 
 /** The options of the Repository, Machine and Branch filters: what the pool knows, and the value in the address. */
@@ -718,7 +546,6 @@ type Tab = 'jobs' | 'elsewhere';
 function JobsListTab({ tab }: { tab: Tab }) {
   const f = useFilters();
   const client = useClient();
-  const { view: chosen, set } = useView();
   const [params, setParams] = useSearchParams();
   const change = (edit: (next: URLSearchParams) => void) => {
     const next = new URLSearchParams(params);
@@ -727,15 +554,21 @@ function JobsListTab({ tab }: { tab: Tab }) {
   };
   // Run elsewhere lists jobs: the API has no runner_origin filter, so this one filters in the browser.
   const elsewhere = tab === 'elsewhere';
-  const view: View = elsewhere ? 'jobs' : chosen;
+  const view: View = elsewhere ? 'jobs' : 'runs';
   const rawState = params.get('state');
-  const state: StateFilter = STATES.find((s) => s.value === rawState)?.value ?? 'all';
+  const state: StateFilter =
+    rawState === 'done'
+      ? 'done'
+      : (STATES.find((s) => s.value === rawState)?.value ?? 'all');
+  // Passed, Failed and Cancelled are finished runs of one result.
+  const finished = state === 'success' || state === 'failure' || state === 'cancelled';
+  const result = finished ? { result: state } : {};
   const rawGroup = params.get('group');
   const group =
     tab === 'jobs' ? GROUPS.find((g) => g.value === rawGroup)?.value : undefined;
   // The words are kept in the page, not in the address: an address that changes at every key draws the page again.
   const [q, setQuery] = useState(params.get('q') ?? '');
-  const mine = (items: Job[], s: Exclude<StateFilter, 'all'>): Job[] =>
+  const mine = (items: Job[], s: 'queued' | 'running' | 'done'): Job[] =>
     elsewhere
       ? items.filter(runsElsewhere)
       : s === 'done'
@@ -745,7 +578,8 @@ function JobsListTab({ tab }: { tab: Tab }) {
     ? (params.get('days') as string)
     : String(KEPT_DAYS);
   const [shown, setShown] = useState(DONE_STEP);
-  const want = (s: Exclude<StateFilter, 'all'>) => state === 'all' || state === s;
+  const want = (s: 'queued' | 'running' | 'done') =>
+    state === 'all' || (s === 'done' ? finished || state === 'done' : state === s);
   // The range starts at a whole minute, so the question stays the same between two renders and the list does not
   // ask again on every render.
   const minute = Math.floor(Date.now() / 60_000) * 60_000;
@@ -753,7 +587,13 @@ function JobsListTab({ tab }: { tab: Tab }) {
   const wait = !f.ready || f.unknown || group !== undefined;
   const queuedQuery: JobsQuery = { ...f.query, state: 'queued', limit: 100 };
   const runningQuery: JobsQuery = { ...f.query, state: 'running', limit: 100 };
-  const doneQuery: JobsQuery = { ...f.query, state: 'done', limit: shown, from };
+  const doneQuery: JobsQuery = {
+    ...f.query,
+    state: 'done',
+    limit: shown,
+    from,
+    ...result,
+  };
   // Runs take the repository and the branch only; a filter on a runner or a machine shows jobs.
   const runsOf = (s: 'running' | 'done'): RunsQuery => ({
     state: s,
@@ -762,7 +602,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
       ? { repository_id: f.query.repository_id }
       : {}),
     ...(f.query.branch ? { branch: f.query.branch } : {}),
-    ...(s === 'done' ? { from } : {}),
+    ...(s === 'done' ? { from, ...result } : {}),
   });
   const queued = useJobList(queuedQuery, true, wait || !want('queued'));
   const runningJobs = useJobList(runningQuery, true, wait || !want('running'));
@@ -778,6 +618,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
     wait || !want('done') || view !== 'runs',
   );
   const navigate = useNavigate();
+  const { search } = useLocation();
   const live = Date.now();
   const unit = view === 'runs' ? 'runs' : 'jobs';
   const all = together([
@@ -912,7 +753,13 @@ function JobsListTab({ tab }: { tab: Tab }) {
       want('done') && view === 'jobs'
         ? (dataOf(doneJobs.result, false)?.total ?? undefined)
         : undefined,
+    // A result has its count only while it is the one chosen: the finished list is then that result.
+    success: undefined,
+    failure: undefined,
+    cancelled: undefined,
   };
+  if (state === 'success' || state === 'failure' || state === 'cancelled')
+    counts[state] = counts.done;
   if (view !== 'jobs') counts.queued = counts.running = undefined;
   const allCount =
     counts.queued !== undefined &&
@@ -923,7 +770,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
   const filters = (
     <>
       <Segmented<StateFilter>
-        label="State"
+        label="Result"
         options={STATES.map((o) => ({
           ...o,
           count: o.value === 'all' ? allCount : counts[o.value],
@@ -936,11 +783,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
         }}
         allLabel={null}
       />
-      {!elsewhere ? (
-        <ViewSwitch view={view} onChange={set} />
-      ) : (
-        <HelpTerm term="elsewhere" />
-      )}
+      {elsewhere ? <HelpTerm term="elsewhere" /> : null}
     </>
   );
 
@@ -1085,7 +928,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
     caption,
     below,
     empty: q ? undefined : emptyWords,
-    expandLabel: view === 'runs' ? 'Why' : 'Details',
+    expandLabel: 'Details',
     filterPane: pane,
     cli: elsewhere ? undefined : STATE_CLI[state],
   };
@@ -1131,18 +974,14 @@ function JobsListTab({ tab }: { tab: Tab }) {
                     ...r.queued.map((j) => j.job_name),
                   ].join(' '),
               }}
-              columns={runColumns(state1 ?? 'all', live)}
+              columns={runColumns('all', live)}
               rowKey={(r) => `${r.id}-${r.attempt}`}
               rowLabel={(r) => `${r.workflow} run ${r.id}`}
-              onOpen={(r) => void navigate(runPath(r))}
+              onOpen={(r) => void navigate(runPath(r, search))}
               action={{
-                label: 'Open run',
-                to: runPath,
+                label: 'Details',
+                to: (r: RunRow) => runPath(r, search),
                 name: (r) => `${r.workflow} run ${r.id}`,
-              }}
-              detail={{
-                title: (r) => `${r.repository} #${r.id}`,
-                render: (r) => <RunDetail r={r} />,
               }}
             />
           ) : (
@@ -1169,34 +1008,14 @@ function JobsListTab({ tab }: { tab: Tab }) {
                 branch: (j) => j.branch ?? '',
                 job: (j) => `${j.workflow ?? ''} ${j.job_name}`,
               }}
-              columns={
-                elsewhere
-                  ? withElsewhere(jobColumns(state1 ?? 'all', live), elsewhere)
-                  : inspectorColumns(live)
-              }
+              columns={withElsewhere(jobColumns(state1 ?? 'all', live), elsewhere)}
               rowKey={(j) => String(j.id)}
               rowLabel={(j) => j.job_name}
-              {...(elsewhere
-                ? {
-                    onOpen: (j: Job) => void navigate(`/pool/jobs/${j.id}`),
-                    action: {
-                      label: 'Open job',
-                      to: (j: Job) => `/pool/jobs/${j.id}`,
-                      name: (j: Job) => j.job_name,
-                    },
-                  }
-                : {
-                    inspect: {
-                      label: 'Why',
-                      name: (j: Job) => `${j.job_name} ${j.repository}`,
-                    },
-                  })}
-              detail={{
-                title: (j) =>
-                  elsewhere
-                    ? `${j.repository} ${j.job_name}`
-                    : `${j.job_name}: ${jobStatus(j).word}`,
-                render: (j) => <JobDetail j={j} now={live} />,
+              onOpen={(j: Job) => void navigate(`/pool/jobs/${j.id}`)}
+              action={{
+                label: 'Open job',
+                to: (j: Job) => `/pool/jobs/${j.id}`,
+                name: (j: Job) => j.job_name,
               }}
             />
           )
@@ -1208,6 +1027,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
   return (
     <>
       <Stack>
+        {tab === 'jobs' && <Text tone="muted">{RUN_AND_JOB_WORDS}</Text>}
         <FilterNote note={f.note} to={f.clearTo} />
         {doneBar}
         {body()}

@@ -226,7 +226,7 @@ func TestIntegrationRunsAttemptsCountsAndPaging(t *testing.T) {
 
 	d, ok, err := s.GetRun(ctx, 100, 0)
 	must(t, err)
-	if !ok || d.Attempt != 2 || len(d.Attempts) != 2 || len(d.Jobs) != 1 || d.JobsTotal != 1 || d.JobsDone != 1 || d.State != jobsdata.Running {
+	if !ok || d.Attempt != 2 || len(d.Attempts) != 2 || len(d.Jobs) != 1 || d.JobsTotal != 1 || d.JobsDone != 1 || d.State != jobsdata.Done || d.Conclusion != jobsdata.Success {
 		t.Fatalf("latest attempt: %+v", d)
 	}
 	if !d.Graph.OK || d.Graph.Needs["test"][0] != "build" || !d.Graph.Dynamic["test"] {
@@ -483,5 +483,115 @@ func TestIntegrationJobHeadRepositoryKeptAndUnknownByDefault(t *testing.T) {
 	must(t, err)
 	if !ok || d.HeadRepository != "" {
 		t.Fatalf("unknown head repository = %q, ok %v", d.HeadRepository, ok)
+	}
+}
+
+// A run with mixed job results counts them apart in the list and in the run read (CRSP521): passed, failed,
+// cancelled, skipped, and the first job's start time is the run's.
+func TestIntegrationRunCountsMixedResults(t *testing.T) {
+	s := jobsDB(t)
+	ctx := context.Background()
+	must(t, s.UpsertRun(ctx, jobsdata.Run{RepositoryID: 1, Repository: "o/r", RunID: 100, Attempt: 1, Workflow: "w.yml", HeadSHA: "abc", Branch: "b", CreatedAt: at(0)}))
+	for i, res := range []jobsdata.Result{jobsdata.Success, jobsdata.Failure, jobsdata.Cancelled, jobsdata.Skipped, jobsdata.Success} {
+		must(t, s.UpsertJob(ctx, mkJob(int64(i+1), "job"+string(rune('a'+i)), jobsdata.Done, res, at(0), 1, 5)))
+	}
+	check := func(r jobsdata.RunRow) {
+		t.Helper()
+		if r.JobsTotal != 5 || r.JobsDone != 5 || r.JobsPassed != 2 || r.JobsFailed != 1 || r.JobsCancelled != 1 || r.JobsSkipped != 1 {
+			t.Fatalf("counts %+v", r)
+		}
+	}
+	rows, _, err := s.ListRuns(ctx, jobsdata.RunFilter{Limit: 10})
+	must(t, err)
+	if len(rows) != 1 {
+		t.Fatalf("rows %d", len(rows))
+	}
+	check(rows[0])
+	d, _, err := s.GetRun(ctx, 100, 1)
+	must(t, err)
+	check(d.RunRow)
+}
+
+// A run gets its conclusion and its end when its last job is done, and is open again when a job of it is open
+// (CRSP521): nothing wrote the conclusion before, so a finished run showed no result.
+func TestIntegrationRunConclusionFollowsItsJobs(t *testing.T) {
+	s := jobsDB(t)
+	ctx := context.Background()
+	must(t, s.UpsertRun(ctx, jobsdata.Run{RepositoryID: 1, Repository: "o/r", RunID: 100, Attempt: 1, Workflow: "w.yml", HeadSHA: "abc", Branch: "b", CreatedAt: at(0)}))
+	row := func() jobsdata.RunRow {
+		t.Helper()
+		rows, _, err := s.ListRuns(ctx, jobsdata.RunFilter{Limit: 10})
+		must(t, err)
+		return rows[0]
+	}
+	must(t, s.UpsertJob(ctx, mkJob(1, "build", jobsdata.Done, jobsdata.Success, at(0), 1, 60)))
+	if r := row(); r.Conclusion != jobsdata.Success || r.State != jobsdata.Done || r.CompletedAt.IsZero() || r.StartedAt.IsZero() {
+		t.Fatalf("one passed job: %+v", r)
+	}
+	// a job that was not seen before opens the run again
+	must(t, s.UpsertJob(ctx, mkJob(2, "test", jobsdata.Queued, "", at(0), 0, 0)))
+	if r := row(); r.Conclusion != "" || r.State == jobsdata.Done || !r.CompletedAt.IsZero() {
+		t.Fatalf("an open job: %+v", r)
+	}
+	must(t, s.UpsertJob(ctx, mkJob(2, "test", jobsdata.Done, jobsdata.Failure, at(0), 1, 90)))
+	r := row()
+	if r.Conclusion != jobsdata.Failure || r.State != jobsdata.Done || r.JobsFailed != 1 || r.JobsPassed != 1 {
+		t.Fatalf("a failed job: %+v", r)
+	}
+	if want := at(0).Add(91 * time.Second); !r.CompletedAt.Equal(want) {
+		t.Errorf("run ended %v, want %v", r.CompletedAt, want)
+	}
+	// a run whose jobs were all skipped, and one with a cancelled job
+	must(t, s.UpsertRun(ctx, jobsdata.Run{RepositoryID: 1, Repository: "o/r", RunID: 101, Attempt: 1, Workflow: "w.yml", HeadSHA: "def", Branch: "b", CreatedAt: at(5)}))
+	sk := mkJob(3, "x", jobsdata.Done, jobsdata.Skipped, at(5), 0, 0)
+	sk.RunID = 101
+	must(t, s.UpsertJob(ctx, sk))
+	ca := mkJob(4, "y", jobsdata.Done, jobsdata.Cancelled, at(5), 1, 1)
+	ca.RunID = 101
+	must(t, s.UpsertJob(ctx, ca))
+	rows, _, _ := s.ListRuns(ctx, jobsdata.RunFilter{Limit: 10})
+	for _, x := range rows {
+		if x.RunID == 101 && x.Conclusion != jobsdata.Cancelled {
+			t.Errorf("cancelled run: %+v", x)
+		}
+	}
+}
+
+// The migration settles the runs that were stored before the store wrote a conclusion (CRSP521).
+func TestIntegrationSettleRunsMigration(t *testing.T) {
+	s := openTemp(t)
+	ctx := context.Background()
+	js := s.Jobs()
+	must(t, js.UpsertRun(ctx, jobsdata.Run{RepositoryID: 1, Repository: "o/r", RunID: 100, Attempt: 1, Workflow: "w.yml", HeadSHA: "abc", Branch: "b", CreatedAt: at(0)}))
+	must(t, js.UpsertJob(ctx, mkJob(1, "build", jobsdata.Done, jobsdata.Success, at(0), 1, 60)))
+	must(t, js.UpsertJob(ctx, mkJob(2, "test", jobsdata.Done, jobsdata.Failure, at(0), 2, 30)))
+	must(t, js.UpsertRun(ctx, jobsdata.Run{RepositoryID: 1, Repository: "o/r", RunID: 101, Attempt: 1, Workflow: "w.yml", HeadSHA: "def", Branch: "b", CreatedAt: at(9)}))
+	open := mkJob(3, "lint", jobsdata.Running, "", at(9), 1, 0)
+	open.RunID = 101
+	must(t, js.UpsertJob(ctx, open))
+	if _, err := s.db.ExecContext(ctx, `UPDATE runs SET conclusion = '', completed_at = '', started_at = ''`); err != nil {
+		t.Fatal(err)
+	}
+	sub, err := fs.Sub(migrationsFS, "migrations")
+	must(t, err)
+	p, err := goose.NewProvider(goose.DialectSQLite3, s.db, sub)
+	must(t, err)
+	if _, err := p.DownTo(ctx, 55); err != nil {
+		t.Fatalf("down: %v", err)
+	}
+	if _, err := p.Up(ctx); err != nil {
+		t.Fatalf("up: %v", err)
+	}
+	rows, _, err := js.ListRuns(ctx, jobsdata.RunFilter{Limit: 10})
+	must(t, err)
+	got := map[int64]jobsdata.RunRow{}
+	for _, r := range rows {
+		got[r.RunID] = r
+	}
+	if r := got[100]; r.Conclusion != jobsdata.Failure || r.State != jobsdata.Done || r.CompletedAt.IsZero() || r.StartedAt.IsZero() {
+		t.Errorf("finished run: %+v", r)
+	}
+	if r := got[101]; r.Conclusion != "" || r.State == jobsdata.Done {
+		t.Errorf("open run: %+v", r)
 	}
 }
