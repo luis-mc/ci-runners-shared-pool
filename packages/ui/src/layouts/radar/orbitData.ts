@@ -141,6 +141,8 @@ export interface OrbitJob {
   queuedAt: string | undefined;
   startedAt: string | undefined;
   text: string | undefined;
+  /** When a finished job ended. */
+  endedAt?: string | undefined;
 }
 
 export interface OrbitSlot {
@@ -187,6 +189,8 @@ export interface OrbitModel {
   systems: readonly OrbitSystem[];
   machines: readonly OrbitMachine[];
   jobs: readonly OrbitJob[];
+  /** The jobs that finished in the last 24 hours, newest first (cards on a board that draws them). */
+  done?: readonly OrbitJob[] | undefined;
   /** Waiting jobs stopped at each gate. */
   stops: Readonly<Record<GateId, readonly string[]>>;
   asOf: number;
@@ -262,6 +266,28 @@ export function buildOrbit(data: OverviewScreenData): OrbitModel {
       text: j.wait_text,
     };
   });
+
+  const done: OrbitJob[] = [...(data.finished ?? [])]
+    .sort((a, b) => (b.completed_at ?? '').localeCompare(a.completed_at ?? ''))
+    .map((j) => ({
+      id: `job:${j.id}`,
+      jobId: j.id,
+      name: j.job_name,
+      repoId: `repo:${j.repository}`,
+      repository: j.repository,
+      labels: j.labels,
+      running: false,
+      gate: null,
+      reason: j.result,
+      step: 'finished' as const,
+      tone: j.result === 'success' ? 'ok' : j.result === 'cancelled' ? 'off' : 'problem',
+      machineId: j.machine_id ? `machine:${j.machine_id}` : undefined,
+      runnerName: j.runner_name,
+      queuedAt: j.queued_at,
+      startedAt: j.started_at,
+      text: undefined,
+      endedAt: j.completed_at,
+    }));
 
   // machines: slot cells filled by the running jobs of that machine, oldest first
   const rawRunning = new Map<string, ScreenJob[]>();
@@ -341,7 +367,7 @@ export function buildOrbit(data: OverviewScreenData): OrbitModel {
   };
   for (const j of jobs) if (j.gate) stops[j.gate].push(j.id);
 
-  return { repos, systems, machines, jobs, stops, asOf: data.asOf };
+  return { repos, systems, machines, jobs, done, stops, asOf: data.asOf };
 }
 
 export interface OrbitIndex {

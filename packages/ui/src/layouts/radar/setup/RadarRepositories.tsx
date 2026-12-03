@@ -4,6 +4,7 @@
 // parts, drawn by the console as slots; the route reads the repositories and the runners the console already has.
 import { ActionBarSlotContext } from '../../../components/ActionBar';
 import { Page, Section } from '../../../components/layout';
+import { Disclosure } from '../../../components/Rows';
 import type { RepositoriesTemplateProps } from '../../registry';
 import { SETUP_WORDS as W } from './setupWords';
 
@@ -71,7 +72,7 @@ export function RadarRepositories({ data, slots }: RepositoriesTemplateProps) {
           {slots.runsOnPr}
         </div>
       ) : null}
-      {slots.more}
+      {slots.more ? <Disclosure summary={W.more}>{slots.more}</Disclosure> : null}
     </Page>
   );
 }

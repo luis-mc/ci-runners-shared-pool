@@ -2843,8 +2843,9 @@ The words the Radar layout adds to its frame and to the routes it arranges (D162
 | Pool sections, commands | crsp job list --state queued; crsp job list --state running |
 | Run board | Run {n} on {repository}: {k} of {m} jobs finished, {r} running, {w} waiting; Run {n} on {repository}: no jobs |
 | Machine pages | You are here; place {n} · waits for a slot; Sections |
-| Pool setup | Repository → Label → Runner; {n} Runner / {n} Runners; none; no runner carries it |
+| Pool setup | Repository → Label → Runner; {n} Runner / {n} Runners; none; no runner carries it; More settings (the fold under the action bar and the two panes) |
 | Suggestions | The pool, with the repositories the suggestions act on |
 | Run (wave 4) | The run: facts, job graph, savings, timeline and jobs (the fold under the board) |
 | Runner board (wave 4) | Not on a runner yet (the last lane of a machine's board; a lane for each runner) |
+| Runner board cards (CRSP542) | succeeded after {time}; cancelled after {time}; failed after {time} |
 

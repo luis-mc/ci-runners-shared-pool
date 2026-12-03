@@ -26,13 +26,18 @@ import {
   useNow,
   type Column,
 } from '@crsp/ui';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
 import { usePoolMap } from '../machines/poolMap';
-import { MachineLoadBars, machineStatus } from '../overview/Overview';
+import {
+  MachineLoadBars,
+  machineStatus,
+  useOverviewExtras,
+  withExtras,
+} from '../overview/Overview';
 import {
   HealthBadges,
   StatsSummary,
@@ -645,7 +650,13 @@ export function PoolMachineDetail() {
   const { machineId = '' } = useParams();
   // CRSP508: a layout may arrange the page its own way, over the same sections.
   const Template = useLayout().screens?.runner;
-  const pool = usePoolMap();
+  const live = usePoolMap();
+  // The runner board also draws the jobs that finished in the last 24 hours.
+  const extras = useOverviewExtras(!!Template);
+  const pool = useMemo(
+    () => (Template ? withExtras(live, extras) : live),
+    [Template, live, extras],
+  );
   const client = useClient();
   const { result, reload } = useLoad(
     () =>

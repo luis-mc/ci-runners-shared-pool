@@ -45,6 +45,14 @@ function initial(): StepView {
 
 /** The one line of what a job is doing now. */
 export function updateOf(model: OrbitModel, job: OrbitJob): string {
+  if (job.step === 'finished') {
+    const a = job.startedAt ? Date.parse(job.startedAt) : NaN;
+    const b = job.endedAt ? Date.parse(job.endedAt) : NaN;
+    return WORDS.board.finishedAfter(
+      job.reason,
+      Number.isNaN(a) || Number.isNaN(b) ? '' : formatDuration((b - a) / 1000),
+    );
+  }
   if (job.running) {
     const machine = job.machineId
       ? indexOrbit(model).machine.get(job.machineId)?.name
@@ -82,7 +90,8 @@ const BOARD_WORDS: StepBoardWords = {
   pane: { close: WORDS.pane.close },
 };
 
-export function Board({ model }: { model: OrbitModel }) {
+/** `cards`: a card for each job in its step, the finished ones too (the runner and machine boards), not chips. */
+export function Board({ model, cards }: { model: OrbitModel; cards?: boolean }) {
   const id = useId();
   const [view, setView] = useState<StepView>(initial);
   const [sel, setSel] = useState<string | null>(null);
@@ -90,7 +99,11 @@ export function Board({ model }: { model: OrbitModel }) {
   const jobs = useMemo(() => stepJobs(model), [model]);
   const running = model.jobs.filter((j) => j.running).length;
   const waiting = model.jobs.length - running;
-  const finished = model.repos.reduce((n, r) => n + r.finished, 0);
+  const doneOf = (repoId: string) =>
+    cards ? (model.done ?? []).filter((j) => j.repoId === repoId) : [];
+  const finished = cards
+    ? (model.done ?? []).length
+    : model.repos.reduce((n, r) => n + r.finished, 0);
 
   const total = (step: StepId) =>
     step === 'finished' ? finished : model.jobs.filter((j) => j.step === step).length;
@@ -135,7 +148,9 @@ export function Board({ model }: { model: OrbitModel }) {
           {model.repos.map((repo) => {
             const own = model.jobs.filter((j) => j.repoId === repo.id);
             const target = openTarget(model, repo.id);
-            const empty = own.length === 0 && repo.finished === 0;
+            const gone = doneOf(repo.id);
+            const finishedN = cards ? gone.length : repo.finished;
+            const empty = own.length === 0 && finishedN === 0;
             if (empty)
               return (
                 <div key={repo.id} className="rdr-sb__lane" data-empty="true">
@@ -147,12 +162,12 @@ export function Board({ model }: { model: OrbitModel }) {
                 <h3 className="rdr-sb__lanetitle">
                   {target ? <Link to={target}>{repo.name}</Link> : repo.name}{' '}
                   <span className="rdr-dim">
-                    {WORDS.board.jobs(own.length + repo.finished)}
+                    {WORDS.board.jobs(own.length + finishedN)}
                   </span>
                 </h3>
                 <ul className="rdr-sb__cells">
                   {STEP_IDS.map((step) => {
-                    if (step === 'finished')
+                    if (step === 'finished' && !cards)
                       return (
                         <li
                           key={step}
@@ -171,8 +186,11 @@ export function Board({ model }: { model: OrbitModel }) {
                           ) : null}
                         </li>
                       );
-                    const here = own.filter((j) => j.step === step);
-                    const shown = here.length > CHIPS + 1 ? here.slice(0, CHIPS) : here;
+                    const here = (cards ? [...own, ...gone] : own).filter(
+                      (j) => j.step === step,
+                    );
+                    const limit = cards ? 5 : CHIPS;
+                    const shown = here.length > limit + 1 ? here.slice(0, limit) : here;
                     const rest = here.length - shown.length;
                     return (
                       <li
@@ -186,18 +204,41 @@ export function Board({ model }: { model: OrbitModel }) {
                         </p>
                         {here.length > 0 ? (
                           <div className="rdr-sb__chips">
-                            {shown.map((j) => (
-                              <Link
-                                key={j.id}
-                                className="rdr-chip"
-                                data-tone={j.tone}
-                                to={`/pool/jobs/${j.jobId}`}
-                                title={`${j.name}: ${updateOf(model, j)}`}
-                              >
-                                <span aria-hidden="true">{TONE_GLYPH[j.tone]}</span>{' '}
-                                {j.name}
-                              </Link>
-                            ))}
+                            {shown.map((j) =>
+                              cards ? (
+                                <Link
+                                  key={j.id}
+                                  className="ds-stepboard__card"
+                                  data-tone={j.tone}
+                                  to={`/pool/jobs/${j.jobId}`}
+                                  title={updateOf(model, j)}
+                                >
+                                  <span className="ds-stepboard__l1">
+                                    <span
+                                      className="ds-stepboard__glyph"
+                                      aria-hidden="true"
+                                    >
+                                      {TONE_GLYPH[j.tone]}
+                                    </span>
+                                    <span className="ds-stepboard__name">{j.name}</span>
+                                  </span>
+                                  <span className="ds-stepboard__l2">
+                                    {updateOf(model, j)}
+                                  </span>
+                                </Link>
+                              ) : (
+                                <Link
+                                  key={j.id}
+                                  className="rdr-chip"
+                                  data-tone={j.tone}
+                                  to={`/pool/jobs/${j.jobId}`}
+                                  title={`${j.name}: ${updateOf(model, j)}`}
+                                >
+                                  <span aria-hidden="true">{TONE_GLYPH[j.tone]}</span>{' '}
+                                  {j.name}
+                                </Link>
+                              ),
+                            )}
                             {rest > 0 ? (
                               <span
                                 className="rdr-chip rdr-chip--more"

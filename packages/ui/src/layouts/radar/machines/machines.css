@@ -246,3 +246,13 @@
     font-size: var(--ds-size-2);
   }
 }
+
+/* the runner and machine boards draw a card for each job, one under the other in its step */
+.layout-radar .rdr-runner-board .rdr-sb__chips {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+.layout-radar .rdr-runner-board .ds-stepboard__card {
+  width: 100%;
+  text-decoration: none;
+}
