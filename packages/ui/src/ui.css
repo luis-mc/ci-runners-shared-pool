@@ -8,6 +8,7 @@
 @import './components.css';
 @import './layouts/classic/classic.tokens.css';
 @import './layouts/classic/classic.css';
+@import './layouts/classic/setup/setup.css';
 @import './layouts/neon/neon.tokens.css';
 @import './layouts/neon/neon.css';
 @import './layouts/gates/gates.tokens.css';

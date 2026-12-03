@@ -25,6 +25,7 @@ import {
   formatSize,
   Text,
   Stack,
+  Tabs,
   Wizard,
   useLayout,
   useNow,
@@ -35,6 +36,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { fileNameOf, saveBlob } from '../../api/download';
 import { Ask } from '../common';
+import { SETUP_TABS } from '../setup/SetupLayout';
 import { usePoolMap } from './poolMap';
 import { TIMING } from '../../timing';
 
@@ -776,6 +778,7 @@ export function AddMachinePage() {
   // CRSP508: a layout may arrange the page its own way, over the same wizard.
   const Template = useLayout().screens?.addMachine;
   const pool = usePoolMap();
+  const navigate = useNavigate();
   const crumbs = (
     <Breadcrumbs
       trail={[{ to: '/setup/machines', label: 'Machines' }, { label: 'Add a machine' }]}
@@ -786,6 +789,18 @@ export function AddMachinePage() {
       <AddMachineWizard />
     </Pane>
   );
+  // The Setup sections, for a layout that shows them above the wizard (classic, LOOK92); the add page itself has none.
+  const tabs = (
+    <Tabs
+      label="Setup sections"
+      section
+      tabs={SETUP_TABS}
+      current="machines"
+      onChange={(id) =>
+        void navigate(SETUP_TABS.find((t) => t.id === id)?.to ?? '/setup/summary')
+      }
+    />
+  );
   const page = (
     <Page>
       {crumbs}
@@ -795,7 +810,12 @@ export function AddMachinePage() {
   );
   if (!Template) return page;
   return (
-    <Template title="Add a machine" lead="" data={{ pool }} slots={{ crumbs, wizard }}>
+    <Template
+      title="Add a machine"
+      lead=""
+      data={{ pool }}
+      slots={{ crumbs, wizard, tabs }}
+    >
       {page}
     </Template>
   );

@@ -1,0 +1,13 @@
+/* LOOK92: the Frames (classic) setup page bodies: Add a machine, Pool setup, Suggestions. */
+.layout-classic .classic-setup-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+/* the wizard is one centred column under the tab row, as in the prototype */
+.layout-classic .classic-setup-page__wizard {
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  margin-block-start: var(--ds-space-6);
+}
