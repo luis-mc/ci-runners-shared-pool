@@ -164,9 +164,16 @@ export async function buildSite(
     .filter((m) => m.file.endsWith('.css'))
     .map((m) => m.file);
   // The hashed names come from the manifest: the latin subset of Inter and of JetBrains Mono.
-  const fonts = Object.values(manifest)
-    .map((m) => m.file)
-    .filter((f) => /(?:inter|jetbrains-mono)-latin-wght-normal-[^/]*\.woff2$/.test(f));
+  // One file can be listed under two sources (the Bulletin layout ships the same JetBrains Mono file), so count files.
+  const fonts = [
+    ...new Set(
+      Object.values(manifest)
+        .map((m) => m.file)
+        .filter((f) =>
+          /(?:inter|jetbrains-mono)-latin-wght-normal-[^/]*\.woff2$/.test(f),
+        ),
+    ),
+  ];
   if (fonts.length !== 2)
     throw new Error(`Expected 2 latin fonts in the build, found ${fonts.length}`);
   const entry = found
