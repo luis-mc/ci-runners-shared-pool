@@ -1,4 +1,4 @@
-// CRSP522: Settings, Pool: Layers from job needs, Offer or Automatic, saved with the pool settings and keeping the
+// CRSP522: Settings, Pool: Layers from job needs, Automatic (default) or Ask first, saved with the pool settings and keeping the
 // other fields.
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -13,7 +13,7 @@ const pool = {
   size_slots_from_machine: true,
   default_job_slots: 2,
   drain_timeout_minutes: 60,
-  layers_from_job_needs: 'offer',
+  layers_from_job_needs: 'automatic',
 } as const;
 const queue: Schemas['QueueSettings'] = {
   order: ['priority', 'event_class', 'fair_share', 'queued_at'],
@@ -32,7 +32,7 @@ describe('Layers from job needs setting', () => {
     expect(await screen.findByText('Layers from job needs')).toBeTruthy();
     expect(
       screen.getByText(
-        'crsp reads the workflows of each repository to find the layers its jobs need. It never turns a layer on from a scan alone.',
+        'crsp reads the workflows of each repository to find the layers its jobs need. In Automatic crsp adds what they need itself; in Ask first you press to add it.',
       ),
     ).toBeTruthy();
     expect(
@@ -40,14 +40,14 @@ describe('Layers from job needs setting', () => {
         "crsp shows what a repository's jobs need and you press to add it",
       ),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole('radio', { name: /Automatic/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Ask first/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(a.count('PUT', '/api/v1/settings/pool')).toBe(1));
     expect(
       a.calls.find((c) => c.method === 'PUT' && c.path === '/api/v1/settings/pool')?.body,
     ).toEqual({
       ...pool,
-      layers_from_job_needs: 'automatic',
+      layers_from_job_needs: 'offer',
     });
   });
 });
