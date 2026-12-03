@@ -125,6 +125,11 @@ export function PoolSizeCard({ m }: { m: Machine }) {
   );
 }
 
+/** A machine is under Online when it is connected and takes part in the pool; an offline one is under no state chip. */
+function inState(m: Machine, state: string): boolean {
+  return state === 'active' ? m.state === 'active' && m.online : m.state === state;
+}
+
 export function MachinesList() {
   const session = useSession();
   const navigate = useNavigate();
@@ -163,7 +168,7 @@ export function MachinesList() {
         return s.kind === 'ok' ? (
           <PolicyStatus m={m} />
         ) : (
-          <Status kind={s.kind} word={s.word} />
+          <Status kind={s.kind} word={s.word.charAt(0).toUpperCase() + s.word.slice(1)} />
         );
       },
       sort: (m) => machineStatus(m).word,
@@ -183,7 +188,7 @@ export function MachinesList() {
       {(data) => {
         const rows = data.items.filter(
           (m) =>
-            (!state || m.state === state) &&
+            (!state || inState(m, state)) &&
             m.name.toLowerCase().includes(q.trim().toLowerCase()),
         );
         if (data.items.length === 0)
@@ -204,7 +209,7 @@ export function MachinesList() {
                     extras
                       ? STATES.map((o) => ({
                           ...o,
-                          label: `${o.label} ${data.items.filter((m) => m.state === o.value).length}`,
+                          label: `${o.label} ${data.items.filter((m) => !!o.value && inState(m, o.value)).length}`,
                         }))
                       : STATES
                   }

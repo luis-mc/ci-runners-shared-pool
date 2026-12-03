@@ -863,6 +863,81 @@ html.layout-bulletin {
   min-inline-size: 101px;
   max-inline-size: 101px;
 }
+/* a list toolbar: the search with its name beside it, the choices, then the count on a line of its own */
+.layout-bulletin .ds-list-toolbar {
+  gap: var(--ds-space-3);
+}
+.layout-bulletin .ds-list-toolbar__count {
+  flex-basis: 100%;
+  margin-block-start: var(--ds-space-2);
+  color: var(--ds-color-text-muted);
+}
+/* the machines table: the prototype's six columns by what their cells hold, the action button as wide as its cell */
+@media (min-width: 900px) {
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child) {
+    table-layout: fixed;
+    inline-size: 100%;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(1) {
+    inline-size: 151px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(2) {
+    inline-size: 269px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(3) {
+    inline-size: 139px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(4) {
+    inline-size: 180px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(5) {
+    inline-size: 263px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    td:last-child
+    .ds-button {
+    inline-size: 100%;
+    white-space: normal;
+    justify-content: space-between;
+    text-align: start;
+  }
+}
+@media (min-width: 900px) {
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) > .ds-pane__body {
+    padding-inline: 2px;
+  }
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) .ds-table tbody td {
+    padding: calc(var(--ds-space-1) * 2.25) var(--ds-space-3)
+      calc(var(--ds-space-1) * 2.246);
+    vertical-align: top;
+  }
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) .ds-table thead th {
+    padding-block: calc(var(--ds-space-1) * 1.576);
+    padding-inline: var(--ds-space-3);
+  }
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) .ds-table tbody td:first-child {
+    font-weight: var(--ds-weight-bold);
+  }
+}
 /* the phone: the prototype's gutter and pane padding are 12 px */
 @media (max-width: 599px) {
   html.layout-bulletin {
