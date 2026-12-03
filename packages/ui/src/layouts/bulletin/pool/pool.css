@@ -83,6 +83,11 @@
   inset: auto;
   padding: 0;
   transform: none;
+  max-inline-size: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
   color: var(--ds-color-note);
   font-size: var(--ds-size-2);
 }
@@ -181,7 +186,7 @@
   .ds-action-bar
   .ds-button[data-kind='primary'] {
   background: var(--bulletin-hot-bar);
-  color: var(--bulletin-on-warm);
+  color: var(--bulletin-on-bright);
   border-color: var(--bulletin-hot-bar);
 }
 
