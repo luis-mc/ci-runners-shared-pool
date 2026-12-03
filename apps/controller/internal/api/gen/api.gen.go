@@ -3727,6 +3727,48 @@ func (e RepositoryNeedsStatus) Valid() bool {
 	}
 }
 
+// Defines values for RepositoryNeedsWhyAction.
+const (
+	RepositoryNeedsWhyActionAddLayer        RepositoryNeedsWhyAction = "add_layer"
+	RepositoryNeedsWhyActionAddMachine      RepositoryNeedsWhyAction = "add_machine"
+	RepositoryNeedsWhyActionAddRunner       RepositoryNeedsWhyAction = "add_runner"
+	RepositoryNeedsWhyActionChangeWorkflow  RepositoryNeedsWhyAction = "change_workflow"
+	RepositoryNeedsWhyActionFixRunner       RepositoryNeedsWhyAction = "fix_runner"
+	RepositoryNeedsWhyActionFixVariables    RepositoryNeedsWhyAction = "fix_variables"
+	RepositoryNeedsWhyActionHostedFallback  RepositoryNeedsWhyAction = "hosted_fallback"
+	RepositoryNeedsWhyActionNone            RepositoryNeedsWhyAction = "none"
+	RepositoryNeedsWhyActionRebuildForLayer RepositoryNeedsWhyAction = "rebuild_for_layer"
+	RepositoryNeedsWhyActionSetVariable     RepositoryNeedsWhyAction = "set_variable"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedsWhyAction enum.
+func (e RepositoryNeedsWhyAction) Valid() bool {
+	switch e {
+	case RepositoryNeedsWhyActionAddLayer:
+		return true
+	case RepositoryNeedsWhyActionAddMachine:
+		return true
+	case RepositoryNeedsWhyActionAddRunner:
+		return true
+	case RepositoryNeedsWhyActionChangeWorkflow:
+		return true
+	case RepositoryNeedsWhyActionFixRunner:
+		return true
+	case RepositoryNeedsWhyActionFixVariables:
+		return true
+	case RepositoryNeedsWhyActionHostedFallback:
+		return true
+	case RepositoryNeedsWhyActionNone:
+		return true
+	case RepositoryNeedsWhyActionRebuildForLayer:
+		return true
+	case RepositoryNeedsWhyActionSetVariable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RepositoryPolicyRunnerKinds.
 const (
 	RepositoryPolicyRunnerKindsAnyRunner     RepositoryPolicyRunnerKinds = "any_runner"
@@ -10169,8 +10211,11 @@ type Repository struct {
 
 	// NeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
 	NeedsStatus *RepositoryNeedsStatus `json:"needs_status,omitempty"`
-	Owner       string                 `json:"owner"`
-	Policy      RepositoryPolicy       `json:"policy"`
+
+	// NeedsWhy OPS99. Why a repository that uses the pool is not ready: the first need that waits (a runner to add comes before a fix), with its plain sentence and next step, so the list can say what is wrong and how to fix it. Absent when needs_status is ready, not_served or not_scanned.
+	NeedsWhy *RepositoryNeedsWhy `json:"needs_why,omitempty"`
+	Owner    string              `json:"owner"`
+	Policy   RepositoryPolicy    `json:"policy"`
 
 	// PoolOffReason Why the pool is off when the controller turned it off (github-integration R5.22). Absent otherwise.
 	PoolOffReason *RepositoryPoolOffReason `json:"pool_off_reason,omitempty"`
@@ -10401,6 +10446,24 @@ type RepositoryNeeds struct {
 
 // RepositoryNeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
 type RepositoryNeedsStatus string
+
+// RepositoryNeedsWhy OPS99. Why a repository that uses the pool is not ready: the first need that waits (a runner to add comes before a fix), with its plain sentence and next step, so the list can say what is wrong and how to fix it. Absent when needs_status is ready, not_served or not_scanned.
+type RepositoryNeedsWhy struct {
+	// Action The same next step as the need's action.
+	Action RepositoryNeedsWhyAction `json:"action"`
+
+	// More How many other needs wait too; absent when none.
+	More *int `json:"more,omitempty"`
+
+	// NeedId The need's id; the needs pane of the repository shows its button.
+	NeedId string `json:"need_id"`
+
+	// Problem One plain sentence on what is wrong.
+	Problem string `json:"problem"`
+}
+
+// RepositoryNeedsWhyAction The same next step as the need's action.
+type RepositoryNeedsWhyAction string
 
 // RepositoryPage defines model for RepositoryPage.
 type RepositoryPage struct {

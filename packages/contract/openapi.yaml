@@ -9512,6 +9512,8 @@ components:
           $ref: '#/components/schemas/RepositoryRouting'
         needs_status:
           $ref: '#/components/schemas/RepositoryNeedsStatus'
+        needs_why:
+          $ref: '#/components/schemas/RepositoryNeedsWhy'
         ephemeral_capacity:
           type: boolean
           description: >-
@@ -10159,6 +10161,40 @@ components:
         state or policy keep it from the jobs. not_served: every job asks for
         GitHub-hosted runners only. not_scanned: no scan yet.
       enum: [ready, needs_runner, needs_fix, not_served, not_scanned]
+    RepositoryNeedsWhy:
+      type: object
+      description: >-
+        OPS99. Why a repository that uses the pool is not ready: the first need
+        that waits (a runner to add comes before a fix), with its plain
+        sentence and next step, so the list can say what is wrong and how to
+        fix it. Absent when needs_status is ready, not_served or not_scanned.
+      required: [need_id, action, problem]
+      properties:
+        need_id:
+          type: string
+          description: The need's id; the needs pane of the repository shows its button.
+        action:
+          type: string
+          enum:
+            [
+              none,
+              add_runner,
+              add_machine,
+              fix_variables,
+              fix_runner,
+              change_workflow,
+              hosted_fallback,
+              set_variable,
+              add_layer,
+              rebuild_for_layer,
+            ]
+          description: The same next step as the need's action.
+        problem:
+          type: string
+          description: One plain sentence on what is wrong.
+        more:
+          type: integer
+          description: How many other needs wait too; absent when none.
     RepositoryNeedJob:
       type: object
       required: [workflow, job, line]

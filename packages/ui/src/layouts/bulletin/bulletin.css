@@ -212,7 +212,7 @@ html.layout-bulletin {
 .layout-bulletin .bulletin-top .ds-header {
   justify-self: stretch;
   max-inline-size: 62rem;
-  padding: var(--ds-space-2) var(--ds-space-3);
+  padding: var(--ds-space-2) calc(var(--ds-space-1) * 3.5);
   background: var(--ds-color-surface);
   border: 3px double var(--ds-color-border);
   box-shadow: 6px 6px 0 var(--bulletin-shadow);
@@ -256,11 +256,11 @@ html.layout-bulletin {
   margin-block-start: calc(var(--ds-space-1) * 2.5);
 }
 .layout-bulletin .ds-topmenu__list {
-  gap: var(--ds-space-1) var(--ds-space-2);
+  gap: var(--ds-space-1) calc(var(--ds-space-1) * 1.5);
 }
 .layout-bulletin .ds-topmenu__link,
 .layout-bulletin .ds-topmenu__sublink {
-  gap: var(--ds-space-2);
+  gap: calc(var(--ds-space-1) * 1.5);
   padding: var(--ds-space-1) var(--ds-space-3);
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
@@ -329,9 +329,9 @@ html.layout-bulletin {
 .layout-bulletin .ds-main {
   padding-block: calc(var(--ds-space-1) * 5.5) calc(var(--ds-space-1) * 7);
 }
-/* the prototype's page rhythm: 26 px between the title and each box under it */
+/* the page rhythm: one section gap (--ds-space-6) between the title and each box under it (the prototype's 26 px is not a step) */
 .layout-bulletin .ds-page {
-  gap: calc(var(--ds-space-1) * 6.5);
+  gap: var(--ds-space-6);
 }
 .layout-bulletin .bulletin-trail {
   margin-block-end: var(--ds-space-4);
@@ -614,7 +614,7 @@ html.layout-bulletin {
   display: none;
 }
 .layout-bulletin .bulletin-sections {
-  margin-block-start: var(--ds-space-2);
+  margin-block-start: calc(var(--ds-space-1) * 1.5);
 }
 .layout-bulletin .bulletin-sections .ds-tabs {
   display: flex;
@@ -765,23 +765,17 @@ html.layout-bulletin {
   border-bottom: 1px dotted var(--ds-color-divider);
 }
 
-/* the page's buttons sit under the page, right-aligned, not over the last pane (the prototype's action row) */
-.layout-bulletin .bulletin-frame .ds-bar-slot {
-  position: static;
-}
-.layout-bulletin .bulletin-frame .ds-action-bar {
-  position: static;
-  margin-block-start: 0;
-  padding-block: 0 var(--ds-space-4);
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
+/* the page's buttons stay in the shared action bar at the foot of the window (UX-71): the bar keeps its sticky place,
+   its page-colour ground and its top line; only the primary button is drawn as the prototype's plain button */
 .layout-bulletin .bulletin-frame .ds-action-bar .ds-button[data-kind='primary'] {
-  background: transparent;
-  color: var(--ds-color-text);
-  border-color: var(--ds-color-border);
+  background: var(--ds-color-warm);
+  color: var(--bulletin-on-warm);
+  border-color: var(--ds-color-warm);
   box-shadow: none;
+}
+.layout-bulletin .bulletin-frame .ds-action-bar .ds-button[data-kind='primary']::after {
+  content: '►' / '';
+  margin-inline-start: calc(var(--ds-space-1) * 1.5);
 }
 
 /* a board list's table shares its width by what the cells hold, as the prototype's plain table does */
@@ -871,7 +865,6 @@ html.layout-bulletin {
 }
 .layout-bulletin .ds-list-toolbar__count {
   flex-basis: 100%;
-  margin-block-start: var(--ds-space-2);
   color: var(--ds-color-text-muted);
 }
 /* the machines table: the prototype's six columns by what their cells hold, the action button as wide as its cell */
@@ -1064,6 +1057,74 @@ html.layout-bulletin {
   }
 }
 
+/* Spacing pass (CRSP554): at a desk (a fine pointer, 600px and wider) the rows, links and controls keep the prototype's
+ * density; the 44px targets stay where UX-16 needs them (coarse pointer, narrow widths). */
+@media (pointer: fine) and (min-width: 600px) {
+  .layout-bulletin .ds-table tbody td .ds-link,
+  .layout-bulletin .ds-table tbody td .ds-button {
+    min-block-size: 0;
+    line-height: var(--ds-line-height);
+  }
+  .layout-bulletin .ds-table tbody td .ds-table__value {
+    gap: var(--ds-space-1);
+  }
+  .layout-bulletin .ds-table tbody td,
+  .layout-bulletin .ds-table tbody th {
+    padding-block: var(--ds-space-2);
+  }
+}
+
+/* the frame's side gutter is the prototype's 16px at every width (CRSP554) */
+.layout-bulletin {
+  --ds-page-gutter: var(--ds-space-4);
+}
+
+/* the boxes and tables of the prototype (CRSP554): a box 26px under its title, 18px at the sides and foot; a table head
+ * 37px high; a row 12px above and below its text, the second line of a suggestion in the small size */
+.layout-bulletin .ds-pane {
+  padding: calc(var(--ds-space-1) * 6.5) calc(var(--ds-space-1) * 4.5)
+    calc(var(--ds-space-1) * 4.5);
+}
+.layout-bulletin .ds-table thead th {
+  padding: calc(var(--ds-space-1) * 2.25) var(--ds-space-3);
+}
+.layout-bulletin .ds-table tbody td {
+  padding-inline: var(--ds-space-3);
+}
+@media (pointer: fine) and (min-width: 600px) {
+  .layout-bulletin .ds-table tbody td,
+  .layout-bulletin .ds-table tbody th {
+    padding-block: var(--ds-space-3);
+    min-block-size: 0;
+    block-size: auto;
+  }
+  .layout-bulletin .ds-table thead .ds-table__sort {
+    min-block-size: 0;
+  }
+  .layout-bulletin .ds-table[data-one-line] tbody tr:not(.ds-table__expanded) {
+    block-size: auto;
+  }
+  .layout-bulletin .ds-table tbody tr:has([data-rank]) .ds-stack > .ds-link {
+    min-block-size: 0;
+    line-height: 18px;
+  }
+  .layout-bulletin .ds-table tbody tr:has([data-rank]) .ds-stack > .ds-text {
+    font-size: 0.8333em;
+    line-height: 15px;
+    margin-block-start: calc(var(--ds-space-1) * 1.25);
+  }
+  .layout-bulletin .ds-chips .ds-chip,
+  .layout-bulletin .ds-segmented__option {
+    padding-inline: calc(var(--ds-space-1) * 3.5);
+  }
+}
+
+/* the page's first box sits a spacing step under the rows of chips above it (the prototype's 26 px, on the token scale, so it
+   stays a step at every text size) */
+.layout-bulletin .ds-stack:has(> .ds-segmented) > .ds-stack {
+  margin-block-start: var(--ds-space-4);
+}
+
 /* At desk width the prototype's menu buttons and Commands are 36 px boxes (it turns them to 44 px under 1100 px).
    The hit area stays 44 px (UX-16): the box is drawn by ::before, 4 px inside the target at top and bottom, and
    the target reaches 4 px past the row above and below it, so the rows sit where the prototype's do. */
@@ -1109,5 +1170,28 @@ html.layout-bulletin {
   .layout-bulletin .bulletin-top .ds-header__commands:hover:not(:disabled) {
     background: transparent;
     border-color: transparent;
+  }
+}
+
+/* the side menu's open item and hover: the page ink, not the bar blue (the blue is a fill; as text it fails contrast on the dark board, UX-60) */
+.layout-bulletin .ds-sidemenu__link:hover,
+.layout-bulletin .ds-sidemenu__link[aria-current='page'],
+.layout-bulletin .ds-sidemenu__link[aria-current='page']:visited,
+.layout-bulletin .ds-sidemenu__link[aria-current='page']:hover,
+.layout-bulletin .ds-sidemenu__link[aria-current='page']:focus-visible {
+  color: var(--ds-color-text);
+}
+.layout-bulletin .ds-sidemenu__link[aria-current='page'] {
+  border-inline-start-color: var(--ds-color-warm);
+}
+
+/* the phone: the choices of a segmented row stack at one width (UX-71), each with its command under it */
+@media (max-width: 599px) {
+  .layout-bulletin .ds-segmented__item {
+    display: flex;
+    inline-size: 100%;
+  }
+  .layout-bulletin .ds-segmented__option {
+    flex: 1 1 100%;
   }
 }

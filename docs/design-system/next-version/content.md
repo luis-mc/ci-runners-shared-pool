@@ -2570,6 +2570,8 @@ The words of what a repository needs: the status of each repository in Pool setu
 | Repair coming from the pane, Done button | Back to the repository |
 | Health tile, repositories | {n} of {m}; can run jobs; {n} not ready; all well (only when every repository that uses the pool is ready) |
 | Setup summary card | {n} of {m} repositories can run jobs. Open Pool setup to see what the others need. |
+| Pool setup, why a repository is not ready (OPS99) | {repository}: {the server's problem sentence}; {n} more need waits too.; {n} more needs wait too.; Its jobs cannot start in the pool yet. (the server named no reason) |
+| Pool setup, link of that note | Fix the labels and variables; Open Runners; Add this runner; Add a machine; Open Switch to crsp runners; Open Hosted fallback; Open what this repository needs (the needs pane, where the button that does it is) |
 | Done of Turn on the pool, pane title | What the pool can run now |
 | Done, every repository ready | This repository can run its jobs.; These repositories can run their jobs. |
 | Done, some not ready | {n} of {m} cannot run all their jobs yet. Open one to see the next step. |
