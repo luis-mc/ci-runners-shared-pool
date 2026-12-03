@@ -18,7 +18,12 @@
 }
 
 /* Best next change: the sentence, what it saves and the link, one under the other. */
-.layout-terminal [data-screen='overview'] .ds-page > .ds-pane > .ds-pane__body > .ds-cluster {
+.layout-terminal
+  [data-screen='overview']
+  .ds-page
+  > .ds-pane
+  > .ds-pane__body
+  > .ds-cluster {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--ds-space-2);
@@ -39,7 +44,11 @@
   --look-box: var(--ds-look-box-2);
 }
 /* The queue link runs over two lines in its card: its 44 px box is only 3 px taller than its text. */
-.layout-terminal [data-screen='overview'] .ds-pane__body .ds-text > .ds-link[href='/pool/queue'] {
+.layout-terminal
+  [data-screen='overview']
+  .ds-pane__body
+  .ds-text
+  > .ds-link[href='/pool/queue'] {
   margin-block: calc(-1 * var(--ds-space-1) / 2);
 }
 
@@ -51,6 +60,10 @@
     calc(var(--ds-line-height-tight) * 1em) no-repeat;
 }
 /* The routing labels link stands on its own line of 44 px, as the prototype draws it. */
-.layout-terminal [data-screen='overview'] .ds-pane__body .ds-text > .ds-link[href='/pool'] {
+.layout-terminal
+  [data-screen='overview']
+  .ds-pane__body
+  .ds-text
+  > .ds-link[href='/pool'] {
   margin-block: 0;
 }
