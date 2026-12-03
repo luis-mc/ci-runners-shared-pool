@@ -132,6 +132,7 @@ function PoolTemplated({
         tab,
         ...(cli ? { cli } : {}),
         overview,
+        ...(live.overview ? { counts: poolCounts(live.overview) } : {}),
       }}
       slots={{ tabs, tiles, outlet }}
     >

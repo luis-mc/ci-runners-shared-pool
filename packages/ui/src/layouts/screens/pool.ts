@@ -14,6 +14,9 @@ export interface PoolScreenData {
   readonly cli?: string | undefined;
   /** The live pool (the same data as the Overview), for the map; undefined until it has arrived. */
   readonly overview?: OverviewScreenData | undefined;
+  /** The four counts, for a layout that draws its own tiles (LOOK101); undefined until the pool has arrived. */
+  readonly counts?:
+    { running: number; starting: number; queued: number; noRunner: number } | undefined;
 }
 
 /** The console's own pool parts, drawn by the console with its data. */
