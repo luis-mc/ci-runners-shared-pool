@@ -648,7 +648,7 @@ html.layout-bulletin {
 .layout-bulletin .ds-search-table[data-board] .ds-pane__body {
   display: grid;
   gap: var(--ds-space-3);
-  padding: var(--ds-space-1) 2px 0;
+  padding: var(--ds-space-1) calc(var(--ds-space-1) / 2) 0;
 }
 .layout-bulletin .ds-search-table__tools {
   display: flex;
@@ -925,7 +925,7 @@ html.layout-bulletin {
 }
 @media (min-width: 900px) {
   .layout-bulletin .ds-pane:has(.ds-list-toolbar) > .ds-pane__body {
-    padding-inline: 2px;
+    padding-inline: calc(var(--ds-space-1) / 2);
   }
   .layout-bulletin .ds-pane:has(.ds-list-toolbar) .ds-table tbody td {
     padding: calc(var(--ds-space-1) * 2.25) var(--ds-space-3)
@@ -963,7 +963,7 @@ html.layout-bulletin {
     grid-template-columns: minmax(6rem, 34%) minmax(0, 1fr);
     gap: var(--ds-space-2);
     align-items: start;
-    padding: 3px var(--ds-space-1);
+    padding: calc(var(--ds-space-1) * 0.75) var(--ds-space-1);
     border: 0;
   }
   .layout-bulletin .ds-search-table[data-board] .ds-table tbody td::before {
