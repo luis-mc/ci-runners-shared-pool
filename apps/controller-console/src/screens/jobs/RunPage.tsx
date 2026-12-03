@@ -17,14 +17,20 @@ import {
   TextLink,
   Waterfall,
   formatDateTime,
+  formatDuration,
   formatNumber,
+  useLayout,
+  type RunScreenData,
+  useMachineCardForm,
 } from '@crsp/ui';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SavingsPane } from '../insights/JobInsights';
 import { Load } from '../common';
 import type { Schemas } from '../../api/api';
+import { LAYER_WORDS, LayerStep } from '../repositories/layerStep';
 import { useRun } from './api';
 import { edgesOf, graphNodes, runRows } from './runViews';
+import { RunBoard } from './RunBoard';
 import { RUN_JOBS_ID, RunJobsTable } from './RunJobs';
 import { basisFor, graphSource } from './runBasis';
 import {
@@ -32,25 +38,72 @@ import {
   etaWords,
   followUpWords,
   jobStatus,
+  ranSeconds,
+  jobsSummary,
   repoPath,
   sourceWords,
   taskOf,
+  waitShort,
 } from './words';
 
 type RunItem = Schemas['RunItem'];
+
+/** What a layout's step board of the run reads: each job, its state and one line of what it is doing. */
+export function runScreenData(run: RunItem, now: number): RunScreenData {
+  return {
+    id: run.id,
+    repository: run.repository,
+    jobs: run.jobs.map((j) => {
+      const took = ranSeconds(j, now);
+      const time = took === undefined ? '' : formatDuration(Math.round(took));
+      const machine = j.runner?.machine_name;
+      const update =
+        j.state === 'running'
+          ? `running${time ? ` ${time}` : ''}${machine ? ` on ${machine}` : ''}`
+          : j.state === 'queued'
+            ? (waitShort(j) ?? '')
+            : `${jobStatus(j).word}${time ? ` after ${time}` : ''}`;
+      return {
+        id: j.id,
+        name: j.job_name,
+        state: j.state,
+        result: j.result,
+        waitReason: j.wait_reason,
+        update,
+      };
+    }),
+  };
+}
 
 export function RunPage() {
   const { runId = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const attempt = Number(params.get('attempt')) || undefined;
+  // The list the reader came from, with its filters (Details keeps them in `back`, CRSP521).
+  const back = params.get('back') ?? '';
+  const list = /^\?[\w=%&.~-]*$/.test(back) ? back : '';
   const { result, reload } = useRun(Number(runId), attempt, true);
   const run = result.state === 'ready' ? result.data : undefined;
   const url = run?.html_url.startsWith('https://') ? run.html_url : undefined;
+  // Mission Control (CRSP546): the run is the board of its jobs, full width; its facts, graph and timeline stay on Jobs.
+  const board = useMachineCardForm() === 'unit';
+  if (board)
+    return (
+      <Page>
+        <PageHeader
+          title="Run"
+          lead="Every job of one run, each in its step. Nothing to configure here."
+        />
+        <Load result={result} what="the run" reload={reload}>
+          {(r) => <RunBoard run={r} now={Date.now()} />}
+        </Load>
+      </Page>
+    );
   return (
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/pool', label: 'Jobs' },
+          { to: `/pool/jobs${list}`, label: 'Jobs' },
           ...(run
             ? [
                 {
@@ -66,7 +119,15 @@ export function RunPage() {
         <PageHeader title="Run" lead="One workflow run and all of its jobs." />
       )}
       <Load result={result} what="the run" reload={reload}>
-        {(r) => <RunBody run={r} onAttempt={(a) => setParams({ attempt: String(a) })} />}
+        {(r) => (
+          <RunBody
+            run={r}
+            onAttempt={(a) =>
+              setParams({ attempt: String(a), ...(list ? { back: list } : {}) })
+            }
+            onChanged={reload}
+          />
+        )}
       </Load>
       {url ? (
         <ActionBar
@@ -81,14 +142,51 @@ export function RunPage() {
   );
 }
 
-function RunBody({ run, onAttempt }: { run: RunItem; onAttempt: (a: number) => void }) {
+/** The layers the queued jobs of a run wait for, once each (CRSP522): the line and the same button as the Needs row. */
+function WaitingForLayer({ run, onChanged }: { run: RunItem; onChanged: () => void }) {
+  const seen = new Map<string, NonNullable<RunItem['jobs'][number]['wait_layer']>>();
+  for (const j of run.jobs)
+    if (j.state === 'queued' && j.wait_reason === 'missing_layer' && j.wait_layer)
+      seen.set(`${j.wait_layer.repository_id}/${j.wait_layer.need_id}`, j.wait_layer);
+  if (seen.size === 0) return null;
+  return (
+    <Section title="Why it waits">
+      <Stack>
+        {[...seen.values()].map((w) => (
+          <Stack key={`${w.repository_id}/${w.need_id}`}>
+            <Text>{LAYER_WORDS.waitsFor(w.layer)}</Text>
+            <Text tone="muted">{LAYER_WORDS.runNeeds(w.layer)}</Text>
+            <LayerStep
+              repositoryId={w.repository_id}
+              needId={w.need_id}
+              layer={{ id: w.layer, route: w.route, state: w.state }}
+              onNeeds={onChanged}
+            />
+          </Stack>
+        ))}
+      </Stack>
+    </Section>
+  );
+}
+
+function RunBody({
+  run,
+  onAttempt,
+  onChanged,
+}: {
+  run: RunItem;
+  onAttempt: (a: number) => void;
+  onChanged: () => void;
+}) {
   const navigate = useNavigate();
+  // CRSP508: a layout may arrange the run its own way, over the same head, facts, graph, timeline and jobs table.
+  const Template = useLayout().screens?.run;
   const now = Date.now();
   const open = (j: { id: number }) => void navigate(`/pool/jobs/${j.id}`);
   const view = runRows(run, now, open);
   const { kind, word } = jobStatus(run);
-  return (
-    <Stack>
+  const head = (
+    <>
       <PageHeader
         title={`${run.workflow} on ${run.branch}`}
         lead={`${run.repository}, run ${formatNumber(run.id)}, attempt ${run.attempt}. This run has ${run.jobs.length} ${run.jobs.length === 1 ? 'job' : 'jobs'}; ${run.jobs.length === 1 ? 'the job has steps' : 'each job has steps'}.`}
@@ -102,6 +200,11 @@ function RunBody({ run, onAttempt }: { run: RunItem; onAttempt: (a: number) => v
           <Badge>{`${run.attempts.length} attempts`}</Badge>
         ) : null}
       </Cluster>
+    </>
+  );
+  const details = (
+    <>
+      <WaitingForLayer run={run} onChanged={onChanged} />
       <Section title="Run">
         <Stack>
           {run.attempts.length > 1 ? (
@@ -130,7 +233,20 @@ function RunBody({ run, onAttempt }: { run: RunItem; onAttempt: (a: number) => v
                 name: 'Pull request',
                 value: run.pull_request ? `#${run.pull_request}` : 'none',
               },
-              { name: 'Started', value: formatDateTime(run.created_at) },
+              {
+                name: 'Started',
+                value: formatDateTime(run.started_at ?? run.created_at),
+              },
+              { name: 'Result', value: <Status kind={kind} word={word} /> },
+              { name: 'Jobs', value: jobsSummary(jobsCounts(run)) },
+              ...(run.attempts.length > 1
+                ? [
+                    {
+                      name: 'Attempts',
+                      value: `${run.attempts.length}: this is attempt ${run.attempt}; the tabs above show the others`,
+                    },
+                  ]
+                : []),
               ...(run.started_next.length > 0
                 ? [
                     {
@@ -199,6 +315,39 @@ function RunBody({ run, onAttempt }: { run: RunItem; onAttempt: (a: number) => v
           <RunJobsTable run={run} now={now} onOpen={open} />
         </Section>
       ) : null}
+    </>
+  );
+  const page = (
+    <Stack>
+      {head}
+      {details}
     </Stack>
   );
+  if (!Template) return page;
+  return (
+    <Template
+      title={`${run.workflow} on ${run.branch}`}
+      lead={`${run.repository}, run ${formatNumber(run.id)}`}
+      data={runScreenData(run, now)}
+      slots={{ head, details }}
+    >
+      {page}
+    </Template>
+  );
+}
+
+/** The counts of a run's jobs by result, for the one line "3 jobs: 1 passed, 1 failed, 1 skipped". */
+function jobsCounts(run: RunItem) {
+  const done = run.jobs.filter((j) => j.state === 'done');
+  const by = (r: string) => done.filter((j) => j.result === r).length;
+  return {
+    jobsTotal: run.jobs.length,
+    jobsDone: done.length,
+    jobsPassed: by('success'),
+    jobsFailed: done.filter((j) =>
+      ['failure', 'timed_out', 'lost'].includes(j.result ?? ''),
+    ).length,
+    jobsCancelled: by('cancelled'),
+    jobsSkipped: by('skipped'),
+  };
 }

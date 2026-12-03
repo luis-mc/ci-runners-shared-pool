@@ -47,6 +47,15 @@ export function DeliveryWhen({ r }: { r: Repository }) {
   );
 }
 
+/** Said where the App's webhook state is summed up, when no webhook is set up (content: Webhook state words). */
+export const POLLING_SENTENCE =
+  'Jobs are found by checking GitHub every 15 seconds. No webhook is set up, and none is needed.';
+
+/** True when the App has no webhook, so no delivery exists to report (CRSP513 A). */
+export function noWebhook(items: readonly Repository[]): boolean {
+  return items.length > 0 && items.every((r) => r.webhook?.webhooks_off === true);
+}
+
 /** What the learning source is, in the repository facts. */
 export function learnedBy(r: Repository): string {
   return r.webhook?.mode === 'polling' || r.webhook?.webhooks_off

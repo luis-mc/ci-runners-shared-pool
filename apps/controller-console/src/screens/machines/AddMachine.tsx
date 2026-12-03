@@ -14,7 +14,7 @@ import {
   Facts,
   LinkButton,
   Message,
-  ChoiceField,
+  ChoiceChips,
   FieldGrid,
   NumberField,
   Status,
@@ -26,6 +26,7 @@ import {
   Text,
   Stack,
   Wizard,
+  useLayout,
   useNow,
   type WizardPhase,
 } from '@crsp/ui';
@@ -34,6 +35,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { fileNameOf, saveBlob } from '../../api/download';
 import { Ask } from '../common';
+import { usePoolMap } from './poolMap';
 import { TIMING } from '../../timing';
 
 type JoinCode = Schemas['JoinCode'];
@@ -447,7 +449,7 @@ export function AddMachineWizard({ onDone }: Props) {
   if (step === 0 && addingThisPc) {
     body = (
       <Stack>
-        <ChoiceField
+        <ChoiceChips
           label="Which machine"
           value={target}
           onChange={(v) => setTarget(v as Target)}
@@ -466,7 +468,7 @@ export function AddMachineWizard({ onDone }: Props) {
     body = (
       <Stack>
         {thisPc?.can_add ? (
-          <ChoiceField
+          <ChoiceChips
             label="Which machine"
             value={target}
             onChange={(v) => setTarget(v as Target)}
@@ -478,7 +480,7 @@ export function AddMachineWizard({ onDone }: Props) {
         ) : null}
         {/* CRSP412 (CORE-7, component 43): the two short choice lists share one row on a wide screen. */}
         <FieldGrid>
-          <ChoiceField
+          <ChoiceChips
             label="Operating system of the machine"
             help="The machine runs the agent. Pick the system it has."
             value={os}
@@ -491,7 +493,7 @@ export function AddMachineWizard({ onDone }: Props) {
               { value: 'macos', label: 'macOS' },
             ]}
           />
-          <ChoiceField
+          <ChoiceChips
             label="How the machine joins"
             help="Copy one command and run it on the machine, let crsp sign in over SSH once, or download a file to open on the machine."
             value={method}
@@ -771,15 +773,30 @@ export function AddMachineWizard({ onDone }: Props) {
 }
 
 export function AddMachinePage() {
-  return (
+  // CRSP508: a layout may arrange the page its own way, over the same wizard.
+  const Template = useLayout().screens?.addMachine;
+  const pool = usePoolMap();
+  const crumbs = (
+    <Breadcrumbs
+      trail={[{ to: '/setup/machines', label: 'Machines' }, { label: 'Add a machine' }]}
+    />
+  );
+  const wizard = (
+    <Pane title="New machine">
+      <AddMachineWizard />
+    </Pane>
+  );
+  const page = (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: '/setup/machines', label: 'Machines' }, { label: 'Add a machine' }]}
-      />
+      {crumbs}
       <PageHeader title="Add a machine" />
-      <Pane title="New machine">
-        <AddMachineWizard />
-      </Pane>
+      {wizard}
     </Page>
+  );
+  if (!Template) return page;
+  return (
+    <Template title="Add a machine" lead="" data={{ pool }} slots={{ crumbs, wizard }}>
+      {page}
+    </Template>
   );
 }

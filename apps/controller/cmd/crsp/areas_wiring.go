@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -16,6 +17,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentinstallers"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/registry"
@@ -181,6 +183,11 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		LoadRegistered: cbSettings.GetCallbackOrigins,
 		SaveRegistered: cbSettings.SetCallbackOrigins,
 		OnApp:          func(a auth.AppRecord) { gh.UseApp(a.ID, a.ClientID) },
+		// The console sign-in lifetime (D163), an owner setting.
+		LoadSessionLifetime: cbSettings.GetSignInLifetime,
+		SaveSessionLifetime: func(ctx context.Context, p auth.Principal, l auth.SessionLifetime) error {
+			return cbSettings.SetSignInLifetime(ctx, audit.Actor{Login: p.Login, ID: strconv.FormatInt(p.UserID, 10), Source: p.Source}, l)
+		},
 	})
 	if st, err := asvc.State(ctx); err == nil && st.HasApp {
 		gh.UseApp(st.App.ID, st.App.ClientID)
@@ -191,6 +198,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	// The runs-on pull request (R5.113): built and opened only by the owner's
 	// explicit call; no loop or webhook of this wiring opens one.
 	rsvc.SetRunsOnPullRequests(&routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now})
+	// Layers from job needs (CRSP522): adding a layer to the running pools.
+	rsvc.SetLayerAdder(newPoolLayers(d.Link, cbSettings, logger))
 	// An App made without a webhook has no webhook secret in the store (R5.3):
 	// no delivery can arrive, so polling finding a job is not a missed delivery.
 	health.HooksOn = func() bool {
@@ -392,6 +401,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	rsvc.SetFleet(runnerSvc)
 	// What each repository's workflows need is matched against these (github-integration R5.119).
 	rsvc.SetNeedsPool(needsPool{machines: d.Machines, runners: rstore, cache: &poolCache{}})
+	// Layers from job needs (CRSP522): the setting; the layer adder is set where the runners are wired.
+	rsvc.SetLayersMode(cbSettings)
 	// The doctor's label check says what the needs pane says (R5.119).
 	checks.SetNeedsSource(repoNeedsSource{svc: rsvc})
 

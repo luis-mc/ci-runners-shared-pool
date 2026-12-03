@@ -33,13 +33,19 @@ export const titleWithRepository = (f: Pick<Finding, 'title' | 'repository'>): s
 /** The minutes of a finding, always an estimate (R5.9). */
 export const minutesWords = (n: number): string => `about ${n} min a week`;
 
-/** How sure a finding is (LOOK65, UX-76). The API has no confidence field: a change crsp can make from measured numbers is
- * *sure*, a finding that saves minutes is *likely*, a finding with no minutes is *a guess*. */
+/** How sure a finding is (LOOK65, UX-76). The API has no confidence field, so the kind of finding says it: a measured
+ * wait or a workflow with no timeout is *sure* (the data proves it), a cap or a limit that is near is *likely* (the data
+ * points to it), the rest of the kinds that only name minutes are *likely* too and a finding with no minutes is *a guess*.
+ * A change crsp can make from measured numbers is *sure*, except a parallel limit, which only likely helps. */
 export const CONFIDENCE = ['sure', 'likely', 'a guess'] as const;
+const SURE_KINDS: readonly string[] = ['wait.slot', 'workflow.timeout'];
+const GUESS_KINDS: readonly string[] = ['test.over_limit'];
 export function confidenceOf(
-  f: Pick<Finding, 'action_kind' | 'minutes_saved_week'>,
+  f: Pick<Finding, 'action_kind' | 'minutes_saved_week'> & { kind?: string | undefined },
 ): (typeof CONFIDENCE)[number] {
-  if (f.action_kind) return 'sure';
+  if (f.action_kind && f.kind !== 'wait.parallel_limit') return 'sure';
+  if (f.kind && SURE_KINDS.includes(f.kind)) return 'sure';
+  if (f.kind && GUESS_KINDS.includes(f.kind)) return 'a guess';
   return f.minutes_saved_week > 0 ? 'likely' : 'a guess';
 }
 

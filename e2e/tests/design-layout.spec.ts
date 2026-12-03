@@ -433,7 +433,7 @@ for (const width of [1232, 1300, 393, 360]) {
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/settings/users');
-    const list = page.getByRole('tablist', { name: 'Settings' });
+    const list = page.getByRole('tablist', { name: 'Settings sections' });
     await expect(list).toBeVisible();
     if (width >= 1232) {
       const tops = await list

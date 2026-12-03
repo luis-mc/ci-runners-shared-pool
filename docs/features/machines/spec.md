@@ -16,6 +16,7 @@ code:
   - apps/controller/internal/machinehealth/**
   - apps/controller/internal/dockercompact/**
 design_system: [UX-4, UX-5, UX-6, UX-9, UX-13, UX-16, UX-17, UX-18, UX-19, UX-22, UX-26, UX-29, UX-30, UX-38, UX-41, UX-52, UX-53, UX-58, UX-62]
+last_verified: 2026-12-02
 last_verified: 2026-12-03
 artifact:
 generator: luismc-docs 2.6.1
@@ -190,7 +191,7 @@ Ported from dev-standards `claude/plugins/delivery/scripts/load.py` and `load_gu
 | CPU cap for runners | 100% | 25, 50, 75, 100% (R5.64) |
 | Free disk to keep, `disk_floor_gib` | none set in the console: the machine keeps the value of its start (10 GiB) | 1 to 2000 GiB (R5.80) |
 
-**R5.22a** (M1) (built, CRSP37) — The pool has its own defaults for a machine that joins: memory budget (10 to 95%, default 85%), CPU budget (10 to 95%, default 60%), whether slots are sized from the machine's cores and memory within the budget (default yes), job slots when they are not sized or the machine does not report its size (0 to 64, default 2) and the drain timeout (5 to 1440 minutes, default 60). An admin changes them in Settings, Budgets (`getPoolSettings`, `updatePoolSettings`); each change writes one audit row. A change reaches only machines that join afterwards. A machine that already joined keeps its own settings, so the change restarts no runner and waits for no running job (UX-62). A machine that already joined is changed in its own settings (R5.22).
+**R5.22a** (M1) (built, CRSP37) — The pool has its own defaults for a machine that joins: memory budget (10 to 95%, default 85%), CPU budget (10 to 95%, default 60%), whether slots are sized from the machine's cores and memory within the budget (default yes), job slots when they are not sized or the machine does not report its size (0 to 64, default 2) and the drain timeout (5 to 1440 minutes, default 60). An admin changes them in Settings, Budgets (`getPoolSettings`, `updatePoolSettings`); each change writes one audit row. A change reaches only machines that join afterwards. A machine that already joined keeps its own settings, so the change restarts no runner and waits for no running job (UX-62). A machine that already joined is changed in its own settings (R5.22). **Layers from job needs (CRSP522):** the pool settings also hold `layers_from_job_needs`, Offer (default) or Automatic (runners R5.32); a save without it keeps the stored choice (`apps/controller/internal/settings/layersmode.go`; tested by `layersmode_test.go` TestLayersMode and `apps/controller/internal/api/handlers_pool_test.go` TestPoolSettingsLayersMode).
 
 **R5.23** (M1) — A machine starts a new job only when all hold: its state is active, a slot is free, measured load is under the budget in force, the job's backend is allowed, and no maintenance window is open. The job-started gate on the machine checks this right before the job runs (runner-pool R5.2). Placement across machines is the scheduling spec.
 

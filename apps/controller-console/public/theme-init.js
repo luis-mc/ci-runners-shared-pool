@@ -2,7 +2,7 @@
 // flash of the default look and no JavaScript style is needed (UX: first paint, tokens.md). The look is the one key
 // `crsp.look` (the resolved record the console mirrors: layout, theme, mode, textSize, graphs; CRSP469). The ids match
 // packages/ui/src/themes.ts and packages/ui/src/layouts/registry.ts. A value that is missing or not known falls back
-// to its default: Terminal, Terminal Dracula, dark, 100 %, Blocks (a new install, owner decision CRSP430).
+// to its default: Bulletin, Terminal Dracula, dark, 100 %, Blocks (a new install, owner decision CRSP430).
 (function () {
   var root = document.documentElement;
   var LAYOUTS = [
@@ -67,7 +67,7 @@
     rec.textSize = Number(get('crsp.text-size'));
   }
 
-  var layout = LAYOUTS.indexOf(rec.layout) >= 0 ? rec.layout : 'current';
+  var layout = LAYOUTS.indexOf(rec.layout) >= 0 ? rec.layout : 'bulletin';
   var theme = rec.theme;
   var known =
     COLOUR.indexOf(theme) >= 0 ||

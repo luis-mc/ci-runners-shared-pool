@@ -9,6 +9,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Button } from './Button';
 import { SearchBar, ListToolbar } from './Controls';
 import { Text } from './layout';
+import { CommandLine, useFrameExtras } from './FrameExtras';
 import { Pane } from './Pane';
 import { Empty } from './State';
 import { Tag } from './Status';
@@ -101,6 +102,7 @@ export function SearchTable<T>({
   label,
   title,
   hint,
+  summary,
   searchLabel,
   placeholder = 'Search, or repo: state: runner: branch: job:',
   rows,
@@ -123,6 +125,7 @@ export function SearchTable<T>({
   below,
   autoFocus = true,
   filterPane,
+  cli,
   inspect,
 }: {
   /** The name of the list, for screen readers. */
@@ -131,6 +134,8 @@ export function SearchTable<T>({
   title: string;
   /** One quiet line under the title: what a row is. */
   hint?: string | undefined;
+  /** A summary drawn under the hint, above the table: a layout's state strip (component 108, CRSP509). */
+  summary?: ReactNode;
   searchLabel?: string | undefined;
   placeholder?: string | undefined;
   rows: readonly T[];
@@ -161,9 +166,12 @@ export function SearchTable<T>({
   autoFocus?: boolean | undefined;
   /** The filters in a pane at the side of the list, open at first; the search box and `filters` move into it. */
   filterPane?: FilterPaneSpec | undefined;
+  /** The `crsp` command that lists the same rows; shown where the frame shows command lines (`FrameExtras`). */
+  cli?: string | undefined;
   /** Rows open the `detail` panel beside the list (a row and its Why button); there is no details toggle. */
   inspect?: InspectSpec<T> | undefined;
 }) {
+  const extras = useFrameExtras();
   const [open, setOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [chosen, setChosen] = useState<string | undefined>(undefined);
@@ -203,6 +211,81 @@ export function SearchTable<T>({
         press: (r) => ({ onPress: () => choose(r) }),
       }
     : action;
+  const table =
+    shown.length === 0 ? (
+      <Empty title={empty} />
+    ) : (
+      <Table
+        caption={caption}
+        columns={columns}
+        rows={shown}
+        rowKey={rowKey}
+        expandLabel={expandLabel}
+        rowLabel={rowLabel}
+        onOpen={inspect ? choose : onOpen}
+        onPick={inspect ? choose : undefined}
+        action={rowAction}
+        oneLine={oneLine}
+        current={panel && current ? rowKey(current) : undefined}
+        onSelect={detail ? select : undefined}
+      />
+    );
+  const side =
+    panel && current ? (
+      <aside
+        className="ds-side"
+        aria-label={`${SEARCH_TABLE_WORDS.details}: ${panel.title(current)}`}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+            setOpen(false);
+            toggle.current?.focus();
+          }
+        }}
+      >
+        <div className="ds-side__bar">
+          <h2 className="ds-side__title">{panel.title(current)}</h2>
+          <Button
+            onPress={() => {
+              setOpen(false);
+              toggle.current?.focus();
+            }}
+          >
+            {SEARCH_TABLE_WORDS.close}
+          </Button>
+        </div>
+        <div className="ds-side__body">{panel.render(current)}</div>
+      </aside>
+    ) : null;
+  // A frame that draws lists as boards (Bulletin, `FrameExtras.listBoard`): one pane holds the whole list, top to
+  // bottom: hint, command, the choices, the search, the filters with their summary line, the count, the table, the foot.
+  if (filterPane && extras.listBoard)
+    return (
+      <div className="ds-search-table" data-board>
+        <div className="ds-search-table__grid" data-open={panel ? true : undefined}>
+          <div className="ds-search-table__main">
+            <Pane title={title} count={shown.length}>
+              {hint ? <Text tone="muted">{hint}</Text> : null}
+              <CommandLine cli={cli} />
+              <div className="ds-search-table__tools" data-layout-group>
+                {filters}
+                {searchBar}
+              </div>
+              <details className="ds-details ds-filter-fold" open>
+                <summary>
+                  {`${SEARCH_TABLE_WORDS.filters}: ${filterPane.summary.join(' · ')}`}
+                </summary>
+                <div className="ds-filter-pane__grid">{filterPane.children}</div>
+              </details>
+              {count ? <Text tone="muted">{count}</Text> : null}
+              {table}
+              {below}
+            </Pane>
+          </div>
+          {side}
+        </div>
+      </div>
+    );
   return (
     <div className="ds-search-table" data-filters={filterPane ? true : undefined}>
       {filterPane ? null : (
@@ -287,53 +370,12 @@ export function SearchTable<T>({
         <div className="ds-search-table__main">
           <Pane title={title} count={shown.length}>
             {hint ? <Text tone="muted">{hint}</Text> : null}
-            {shown.length === 0 ? (
-              <Empty title={empty} />
-            ) : (
-              <Table
-                caption={caption}
-                columns={columns}
-                rows={shown}
-                rowKey={rowKey}
-                expandLabel={expandLabel}
-                rowLabel={rowLabel}
-                onOpen={inspect ? choose : onOpen}
-                onPick={inspect ? choose : undefined}
-                action={rowAction}
-                oneLine={oneLine}
-                current={panel && current ? rowKey(current) : undefined}
-                onSelect={detail ? select : undefined}
-              />
-            )}
+            {summary}
+            {table}
             {below}
           </Pane>
         </div>
-        {panel && current ? (
-          <aside
-            className="ds-side"
-            aria-label={`${SEARCH_TABLE_WORDS.details}: ${panel.title(current)}`}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') {
-                e.stopPropagation();
-                setOpen(false);
-                toggle.current?.focus();
-              }
-            }}
-          >
-            <div className="ds-side__bar">
-              <h2 className="ds-side__title">{panel.title(current)}</h2>
-              <Button
-                onPress={() => {
-                  setOpen(false);
-                  toggle.current?.focus();
-                }}
-              >
-                {SEARCH_TABLE_WORDS.close}
-              </Button>
-            </div>
-            <div className="ds-side__body">{panel.render(current)}</div>
-          </aside>
-        ) : null}
+        {side}
       </div>
     </div>
   );

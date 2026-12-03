@@ -456,9 +456,29 @@ export interface paths {
         put?: never;
         /**
          * End this session
-         * @description web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+         * @description web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
          */
         post: operations["signOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sign-out-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End every other session of the signed-in user
+         * @description web-console R6.1, github-integration R5.13 (D163). Ends every console session of the caller except this one and says how many ended. Needs a console session; a CLI token is refused.
+         */
+        post: operations["signOutOthers"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1044,10 +1064,70 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Set a stale runs-on variable to the pool's labels and restart waiting runs
-         * @description github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+         * Set a stale runs-on variable to the pool's labels
+         * @description github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, then scans the repository again. It starts no run: the runs that waited for the old labels are offered by listStuckRuns and started only by rerunStuckRuns. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
          */
         post: operations["fixRepositoryNeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/stuck-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the runs that waited for labels no runner carries
+         * @description github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
+         */
+        get: operations["listStuckRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/stuck-runs/rerun": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run the chosen waiting runs again
+         * @description github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+         */
+        post: operations["rerunStuckRuns"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/needs/{needId}/add-layer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add the pool layer a need asks for, and optionally always do so
+         * @description CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+         */
+        post: operations["addRepositoryNeedLayer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1972,6 +2052,30 @@ export interface paths {
         get: operations["getPoolSettings"];
         /** Change the defaults for new machines */
         put: operations["updatePoolSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How long a console sign-in lasts
+         * @description web-console R6.1, github-integration R5.13 (D163). A session ends after the idle time without use or the maximum age from sign-in, whichever comes first. The answer carries the allowed ranges and the defaults.
+         */
+        get: operations["getSignInSettings"];
+        /**
+         * Change how long a console sign-in lasts
+         * @description web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+         */
+        put: operations["putSignInSettings"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5411,12 +5515,24 @@ export interface components {
         /** @enum {string} */
         BackendName: "persistent" | "docker" | "podman" | "nerdctl" | "wsl2" | "hyperv" | "kvm" | "tart" | "firecracker";
         /** @enum {string} */
-        JobResult: "success" | "failure" | "cancelled" | "timed_out" | "lost";
+        JobResult: "success" | "failure" | "cancelled" | "timed_out" | "lost" | "skipped";
         /**
-         * @description observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+         * @description observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
          * @enum {string}
          */
-        WaitReason: "free_slot" | "reserved" | "load_over_budget" | "no_runner_with_labels" | "repository_parallel_limit" | "machine_drained" | "load_not_measured" | "paused" | "on_battery" | "over_memory" | "unknown";
+        WaitReason: "free_slot" | "reserved" | "load_over_budget" | "no_runner_with_labels" | "repository_parallel_limit" | "machine_drained" | "load_not_measured" | "paused" | "on_battery" | "over_memory" | "missing_layer" | "unknown";
+        /** @description CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it. */
+        WaitLayer: {
+            layer: string;
+            title: string;
+            /** Format: int64 */
+            repository_id: number;
+            need_id: string;
+            /** @enum {string} */
+            route: "files" | "image";
+            /** @enum {string} */
+            state: "off" | "adding" | "checking" | "on" | "check_failed" | "waits_idle";
+        };
         /** @enum {string} */
         Severity: "ok" | "info" | "skip" | "warn" | "fail";
         /** @enum {string} */
@@ -5612,6 +5728,26 @@ export interface components {
             /** @description Why the controller did not listen on the stored address at start. */
             problem?: string;
             candidates: components["schemas"]["ListenAddressCandidate"][];
+        };
+        SignInLifetime: {
+            /** @description Minutes without use after which a session ends. */
+            idle_minutes: number;
+            /** @description Minutes from sign-in after which a session ends, used or not. */
+            max_age_minutes: number;
+        };
+        SignInSettings: {
+            idle_minutes: number;
+            max_age_minutes: number;
+            idle_min_minutes: number;
+            idle_max_minutes: number;
+            max_age_min_minutes: number;
+            max_age_max_minutes: number;
+            default_idle_minutes: number;
+            default_max_age_minutes: number;
+        };
+        SignedOutOthers: {
+            /** @description How many other sessions ended. */
+            ended: number;
         };
         ListenAddressChoice: {
             /** @description host:port of this PC. */
@@ -6417,12 +6553,13 @@ export interface components {
             /** @description One plain sentence on what keeps the jobs from a runner; absent when ready. */
             problem?: string;
             /**
-             * @description The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
+             * @description The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed). CRSP522: add_layer adds the pool layer in `layer` with no image rebuild (route files); rebuild_for_layer turns the layer on and starts the image rebuild with drain (route image, runners R5.35). Both are one press of addRepositoryNeedLayer.
              * @enum {string}
              */
-            action: "none" | "add_runner" | "add_machine" | "fix_variables" | "fix_runner" | "change_workflow" | "hosted_fallback" | "set_variable";
+            action: "none" | "add_runner" | "add_machine" | "fix_variables" | "fix_runner" | "change_workflow" | "hosted_fallback" | "set_variable" | "add_layer" | "rebuild_for_layer";
             add_runner?: components["schemas"]["RepositoryNeedRunner"];
             fix?: components["schemas"]["RepositoryNeedVariableFix"];
+            layer?: components["schemas"]["RepositoryNeedLayer"];
             jobs: components["schemas"]["RepositoryNeedJob"][];
         };
         RepositoryNeeds: {
@@ -6444,6 +6581,49 @@ export interface components {
             value: string;
             runners: string[];
         };
+        /** @description CRSP522, runners R5.32. A pool layer the jobs need (a need whose jobs drive a browser needs `browsers`). Present only on a layer need. */
+        RepositoryNeedLayer: {
+            /** @description The layer id (runners R5.50), such as browsers. */
+            id: string;
+            title: string;
+            /**
+             * @description files: the layer is files in the pool's dependency volume and is added to a running pool, restarting only the runners that need the new environment, one at a time after their job. image: the layer needs the pool image rebuilt with drain (runners R5.35).
+             * @enum {string}
+             */
+            route: "files" | "image";
+            /**
+             * @description off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+             * @enum {string}
+             */
+            state: "off" | "adding" | "checking" | "on" | "check_failed" | "waits_idle";
+            /** @description One plain sentence on a failed check or a refused add. */
+            reason?: string;
+            /** @description What the scan found, such as `@playwright/test in package.json` or `npx playwright install in .github/workflows/ci.yml`. */
+            detected_by: string[];
+            /** @description The jobs download the browsers themselves; they still need the layer's system libraries. */
+            installs_itself?: boolean;
+            /** @description The Playwright version the pool's layer carries or will carry; never lowered (R5.44). */
+            playwright_version?: string;
+            /** @description Runners restarted with the new environment so far (route files). */
+            runners_restarted?: number;
+            /** @description Runners that need the new environment (route files). */
+            runners_total?: number;
+        };
+        RepositoryNeedLayerResult: {
+            /**
+             * @description adding: the files are being installed and runners restart one at a time (poll the needs). on: the layer was already on and the check passed. rebuild_started: the layer is on for the image and the rebuild with drain started. waits_idle: not used by a press (Automatic only). refused: nothing changed; `reason` says why.
+             * @enum {string}
+             */
+            outcome: "adding" | "on" | "rebuild_started" | "waits_idle" | "refused";
+            reason?: string;
+            mode: components["schemas"]["LayerNeedsMode"];
+            needs: components["schemas"]["RepositoryNeeds"];
+        };
+        /**
+         * @description CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+         * @enum {string}
+         */
+        LayerNeedsMode: "offer" | "automatic";
         RepositoryNeedFixResult: {
             /**
              * @description fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
@@ -6453,15 +6633,50 @@ export interface components {
             variable: string;
             value: string;
             /**
-             * @description The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+             * @description The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set.
              * @enum {string}
              */
-            permission?: "actions_variables" | "actions";
-            /** @description Runs that waited to start and were started again. */
-            restarted: number;
-            /** @description Runs that waited to start and were not restarted. */
-            left: number;
+            permission?: "actions_variables";
             needs: components["schemas"]["RepositoryNeeds"];
+        };
+        StuckRun: {
+            /** Format: int64 */
+            run_id: number;
+            workflow: string;
+            branch: string;
+            /** Format: date-time */
+            created_at: string;
+            /** @description The run's page on GitHub. */
+            url: string;
+            /** @description True while the run has not ended; it is stopped before it runs again. */
+            waiting: boolean;
+        };
+        StuckRunList: {
+            /** @description The repository's full name; every run is of it. */
+            repository: string;
+            runs: components["schemas"]["StuckRun"][];
+            /** @description Runs older than this are not listed. */
+            limit_hours: number;
+        };
+        RerunStuckRunsRequest: {
+            run_ids: number[];
+        };
+        RerunStuckRunResult: {
+            /** Format: int64 */
+            run_id: number;
+            /**
+             * @description started: the run runs again. not_offered: it no longer waits for these labels; not touched. not_stopped: GitHub did not stop it in time. refused: GitHub did not accept the re-run. needs_permission: the App may not run workflows again.
+             * @enum {string}
+             */
+            result: "started" | "not_offered" | "not_stopped" | "refused" | "needs_permission";
+        };
+        RerunStuckRunsResult: {
+            runs: components["schemas"]["RerunStuckRunResult"][];
+            /**
+             * @description The GitHub permission the App lacks (the grant endpoint names the steps).
+             * @enum {string}
+             */
+            permission?: "actions";
         };
         RunsOnPullRequestFile: {
             path: string;
@@ -7313,6 +7528,7 @@ export interface components {
             size_slots_from_machine: boolean;
             default_job_slots: number;
             drain_timeout_minutes: number;
+            layers_from_job_needs?: components["schemas"]["LayerNeedsMode"];
         };
         /**
          * @example {
@@ -7473,6 +7689,7 @@ export interface components {
             wait_reason?: components["schemas"]["WaitReason"];
             /** @description The reason with its machine, numbers or labels. */
             wait_text?: string;
+            wait_layer?: components["schemas"]["WaitLayer"];
             /**
              * Format: date-time
              * @description LOOK65. When the job became its machine's reserved job. Only with wait_reason `reserved`.
@@ -7664,6 +7881,17 @@ export interface components {
             jobs_total: number;
             jobs_done: number;
             jobs_failed: number;
+            /** @description Done jobs of the run whose result is success (CRSP521). */
+            jobs_passed?: number;
+            /** @description Done jobs of the run whose result is cancelled (CRSP521). */
+            jobs_cancelled?: number;
+            /** @description Done jobs of the run that GitHub skipped (CRSP521). */
+            jobs_skipped?: number;
+            /**
+             * Format: date-time
+             * @description When the first job of the run started; absent when GitHub gave no time (CRSP521).
+             */
+            started_at?: string;
             /**
              * @description The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
              * @enum {string}
@@ -7792,6 +8020,11 @@ export interface components {
             result?: components["schemas"]["JobResult"];
             /** Format: date-time */
             created_at: string;
+            /**
+             * Format: date-time
+             * @description When the first job of the run started; absent when GitHub gave no time (CRSP521).
+             */
+            started_at?: string;
             /** Format: date-time */
             completed_at?: string;
             /**
@@ -10869,6 +11102,27 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    signOutOthers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The other sessions ended. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignedOutOthers"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     createConsoleLink: {
         parameters: {
             query?: never;
@@ -11734,6 +11988,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RepositoryNeedFixResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listStuckRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The runs, oldest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StuckRunList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    rerunStuckRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RerunStuckRunsRequest"];
+            };
+        };
+        responses: {
+            /** @description What became of each run, in the order asked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RerunStuckRunsResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    addRepositoryNeedLayer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+                needId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Also set Layers from job needs to automatic. */
+                    always?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description What the press started, and the needs after it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryNeedLayerResult"];
                 };
             };
             default: components["responses"]["Error"];
@@ -13087,6 +13425,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PoolSettings"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getSignInSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setting in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInSettings"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putSignInSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInLifetime"];
+            };
+        };
+        responses: {
+            /** @description Kept. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInSettings"];
                 };
             };
             default: components["responses"]["Error"];

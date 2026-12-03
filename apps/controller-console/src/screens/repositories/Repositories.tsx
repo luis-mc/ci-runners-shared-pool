@@ -9,6 +9,7 @@ import {
   Empty,
   ErrorSummary,
   Facts,
+  FactGrid,
   ChoiceField,
   LinkButton,
   Message,
@@ -23,11 +24,22 @@ import {
   TextField,
   TextLink,
   formatPast,
+  useLayout,
   useNow,
+  type RepositoriesScreenData,
+  type RepositoriesSlots,
+  type RepositoriesTemplateProps,
   type StatusKind,
   EditBar,
 } from '@crsp/ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { signInUrl } from '../../auth/session';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
@@ -67,7 +79,7 @@ import { MissingPermissionsGuide } from '../GrantGuide';
 import { OrgPools } from './OrgPools';
 import { PoolGroup, PoolHealth, groupsOf } from './PoolGroups';
 import { needsWord, useHashScroll, type RepositoryNeeds } from './needs';
-import { NeedsPane, type NeedsReport } from './check';
+import { NeedsPane, openFix, type NeedsReport } from './check';
 
 // Job sizes is below the fold: it loads with the page, so the first JavaScript stays within its budget (R6.12).
 const JobSizesPane = later(() => import('./JobSizes').then((m) => m.JobSizesPane), {
@@ -82,7 +94,14 @@ import {
   usePublicRepositories,
   usePublicSwitch,
 } from './publicRepositories';
-import { DeliveryWhen, PollingNotice, deliveryStatus, learnedBy } from './webhookHealth';
+import {
+  DeliveryWhen,
+  POLLING_SENTENCE,
+  PollingNotice,
+  deliveryStatus,
+  learnedBy,
+  noWebhook,
+} from './webhookHealth';
 
 /** Why the list is the last copy, with what GitHub really said (UX-28). */
 function staleWhy(s: {
@@ -145,6 +164,11 @@ export function variableStatus(
     return { kind: 'failed', word: 'wrong variable' };
   if (r.variables.some((v) => v.status === 'not_managed'))
     return { kind: 'info', word: 'not managed' };
+  // One meaning per word (CRSP514): never "variables ok" next to a need that waits for a fix.
+  const waits = needs
+    ? needs.items.some(openFix)
+    : r.needs_status === 'needs_fix' || r.needs_status === 'needs_runner';
+  if (waits) return { kind: 'info', word: 'saved' };
   return { kind: 'ok', word: 'variables ok' };
 }
 
@@ -178,15 +202,16 @@ export function GithubAppPane({ items }: { items: readonly Repository[] }) {
           { name: 'App', value: <Status kind="ok" word="installed" /> },
           {
             name: 'Webhooks',
-            value:
-              bad > 0 ? (
-                <Status
-                  kind="failed"
-                  word={`${bad} ${bad === 1 ? 'repository' : 'repositories'} missed a delivery`}
-                />
-              ) : (
-                <Status kind="ok" word="delivering" />
-              ),
+            value: noWebhook(items) ? (
+              POLLING_SENTENCE
+            ) : bad > 0 ? (
+              <Status
+                kind="failed"
+                word={`${bad} ${bad === 1 ? 'repository' : 'repositories'} missed a delivery`}
+              />
+            ) : (
+              <Status kind="ok" word="delivering" />
+            ),
           },
           { name: 'Owners', value: owners.join(', ') },
         ]}
@@ -262,8 +287,153 @@ export function RepositoriesList() {
     void navigate(
       `/setup/pool/change?to=${to}&${rows.map((r) => `repo=${r.id}`).join('&')}`,
     );
-  return (
-    <Page>
+  // CRSP508: a layout may arrange the page its own way, over the same parts; the slots below are those parts.
+  const Template = useLayout().screens?.repositories;
+  const build = (data: NonNullable<typeof items>) => {
+    // Only repositories of an active type are listed (LOOK D16); the rest are counted in a note.
+    const unlisted = data.items.filter((r) => publicWhileOff(r, enabled));
+    const listed = data.items.filter((r) => !publicWhileOff(r, enabled));
+    const g = groupsOf(listed, broken);
+    const mainBad = g.bad.length > 0;
+    const mainRows = mainBad ? g.bad : g.not;
+    const mainPicked = mainRows.filter((r) => picked.has(r.id));
+    // The bar counts every ticked row, a row of Using the pool too (CRSP514, P finding 8).
+    const allPicked = listed.filter((r) => picked.has(r.id)).length;
+    const mainWord = mainBad ? 'Repair' : 'Turn on';
+    if (data.items.length === 0)
+      return {
+        empty: (
+          <Pane title="Repositories">
+            <Empty
+              title="No repositories yet. Install the App on a repository to start."
+              action={<InstallAppButton label="Add a repository" onOpen={github.watch} />}
+            />
+          </Pane>
+        ),
+      };
+    const slots: RepositoriesSlots = {
+      health: <PoolHealth all={data.items} listed={listed} needsYou={g.bad.length} />,
+      listNotes: (
+        <>
+          {data.stale.stale ? (
+            <Message
+              tone="needs-you"
+              action={
+                data.stale.reason === 'session_expired' ? (
+                  <Button
+                    onPress={() =>
+                      window.location.assign(
+                        signInUrl(`${location.pathname}${location.search}`),
+                      )
+                    }
+                  >
+                    Sign in with GitHub again
+                  </Button>
+                ) : undefined
+              }
+            >
+              {staleWhy(data.stale)}
+              {data.stale.as_of
+                ? ` The list is the last copy, from ${formatPast(data.stale.as_of, now)}.`
+                : ' The list is the last copy.'}
+            </Message>
+          ) : null}
+          {unlisted.length > 0 ? (
+            <Message
+              tone="note"
+              action={<LinkButton to={PUBLIC_SETTING_PATH}>Open the setting</LinkButton>}
+            >
+              {`${unlisted.length} public ${unlisted.length === 1 ? 'repository is' : 'repositories are'} not listed: the pool serves private repositories only.`}
+            </Message>
+          ) : null}
+        </>
+      ),
+      needsYou:
+        g.bad.length > 0 ? (
+          <PoolGroup
+            title="Needs you"
+            rows={g.bad}
+            picked={picked}
+            setPicked={setPicked}
+            why={why}
+            aside={(r) => ({ word: variableStatus(r).word, needsYou: true })}
+            onAct={(rows) => go('repair', rows)}
+          />
+        ) : null,
+      using: (
+        <PoolGroup
+          title="Using the pool"
+          cli="crsp repo list --pool on"
+          empty="No repository uses the pool yet. Tick one under Not using the pool, then press Turn on."
+          rows={g.good}
+          picked={picked}
+          setPicked={setPicked}
+          action={(n) => (n === 0 ? 'Turn off' : `Turn off ${n}`)}
+          blocked={blocked}
+          why={why}
+          aside={(r) => ({
+            word: needsWord(r.needs_status).word,
+            needsYou: r.needs_status !== 'ready',
+          })}
+          onAct={(rows) => go('off', rows)}
+        />
+      ),
+      notUsing: (
+        <PoolGroup
+          title="Not using the pool"
+          cli="crsp repo list --pool off"
+          empty="Every repository uses the pool."
+          rows={g.not}
+          picked={picked}
+          setPicked={setPicked}
+          {...(mainBad
+            ? { action: (n: number) => (n === 0 ? 'Turn on' : `Turn on ${n}`) }
+            : {})}
+          blocked={blocked}
+          why={why}
+          aside={(r) =>
+            r.pool_off_reason === 'left_installation'
+              ? { word: 'left the installation', needsYou: false }
+              : undefined
+          }
+          onAct={(rows) => go('on', rows)}
+        />
+      ),
+      actionBar: (
+        <ActionBar
+          status={allPicked === 0 ? 'Nothing selected' : `${allPicked} selected`}
+          secondary={<InstallAppButton label="Add a repository" onOpen={github.watch} />}
+          primary={
+            <Button
+              kind="primary"
+              disabled={mainPicked.length === 0 || blocked !== undefined}
+              reason={
+                blocked ??
+                (allPicked > 0
+                  ? 'The ticked repositories use the pool already. Turn them off in Using the pool.'
+                  : 'Tick at least one repository.')
+              }
+              onPress={() => go(mainBad ? 'repair' : 'on', mainPicked)}
+            >
+              {mainPicked.length === 0 ? mainWord : `${mainWord} ${mainPicked.length}`}
+            </Button>
+          }
+        />
+      ),
+    };
+    return { slots };
+  };
+  const githubApp =
+    items && items.items.length > 0 ? <GithubAppPane items={items.items} /> : null;
+  const more = (
+    <>
+      <MissingPermissionsGuide onReady={reload} />
+      <OrgPools version={v} />
+    </>
+  );
+  const runsOnPr = items?.items.some((r) => r.pool_on) ? <RunsOnPrPane /> : null;
+  const notices = (
+    <>
       {returned ? (
         <Message
           tone={returned === 'request' ? 'needs-you' : 'done'}
@@ -287,134 +457,96 @@ export function RepositoriesList() {
           again.
         </Message>
       ) : null}
+    </>
+  );
+  const page = (
+    <Page>
+      {notices}
       <Load result={result} what="repositories" reload={reload}>
         {(data) => {
-          // Only repositories of an active type are listed (LOOK D16); the rest are counted in a note.
-          const unlisted = data.items.filter((r) => publicWhileOff(r, enabled));
-          const listed = data.items.filter((r) => !publicWhileOff(r, enabled));
-          const g = groupsOf(listed, broken);
-          const mainBad = g.bad.length > 0;
-          const mainRows = mainBad ? g.bad : g.not;
-          const mainPicked = mainRows.filter((r) => picked.has(r.id));
-          const mainWord = mainBad ? 'Repair' : 'Turn on';
-          if (data.items.length === 0)
-            return (
-              <Pane title="Repositories">
-                <Empty
-                  title="No repositories yet. Install the App on a repository to start."
-                  action={
-                    <InstallAppButton label="Add a repository" onOpen={github.watch} />
-                  }
-                />
-              </Pane>
-            );
+          const b = build(data);
+          if (b.empty) return b.empty;
+          const sl = b.slots;
           return (
             <Stack>
-              <PoolHealth all={data.items} listed={listed} needsYou={g.bad.length} />
-              {data.stale.stale ? (
-                <Message
-                  tone="needs-you"
-                  action={
-                    data.stale.reason === 'session_expired' ? (
-                      <Button
-                        onPress={() =>
-                          window.location.assign(
-                            signInUrl(`${location.pathname}${location.search}`),
-                          )
-                        }
-                      >
-                        Sign in with GitHub again
-                      </Button>
-                    ) : undefined
-                  }
-                >
-                  {staleWhy(data.stale)}
-                  {data.stale.as_of
-                    ? ` The list is the last copy, from ${formatPast(data.stale.as_of, now)}.`
-                    : ' The list is the last copy.'}
-                </Message>
-              ) : null}
-              {unlisted.length > 0 ? (
-                <Message
-                  tone="note"
-                  action={
-                    <LinkButton to={PUBLIC_SETTING_PATH}>Open the setting</LinkButton>
-                  }
-                >
-                  {`${unlisted.length} public ${unlisted.length === 1 ? 'repository is' : 'repositories are'} not listed: the pool serves private repositories only.`}
-                </Message>
-              ) : null}
-              {g.bad.length > 0 ? (
-                <PoolGroup
-                  title="Needs you"
-                  rows={g.bad}
-                  picked={picked}
-                  setPicked={setPicked}
-                  why={why}
-                  aside={(r) => ({ word: variableStatus(r).word, needsYou: true })}
-                  onAct={(rows) => go('repair', rows)}
-                />
-              ) : null}
-              <PoolGroup
-                title="Using the pool"
-                empty="No repository uses the pool yet. Tick one under Not using the pool, then press Turn on."
-                rows={g.good}
-                picked={picked}
-                setPicked={setPicked}
-                action={(n) => (n === 0 ? 'Turn off' : `Turn off ${n}`)}
-                blocked={blocked}
-                why={why}
-                aside={(r) => ({
-                  word: needsWord(r.needs_status).word,
-                  needsYou: r.needs_status !== 'ready',
-                })}
-                onAct={(rows) => go('off', rows)}
-              />
-              <PoolGroup
-                title="Not using the pool"
-                empty="Every repository uses the pool."
-                rows={g.not}
-                picked={picked}
-                setPicked={setPicked}
-                {...(mainBad
-                  ? { action: (n: number) => (n === 0 ? 'Turn on' : `Turn on ${n}`) }
-                  : {})}
-                blocked={blocked}
-                why={why}
-                aside={(r) =>
-                  r.pool_off_reason === 'left_installation'
-                    ? { word: 'left the installation', needsYou: false }
-                    : undefined
-                }
-                onAct={(rows) => go('on', rows)}
-              />
-              <ActionBar
-                status={`${mainPicked.length} selected`}
-                secondary={
-                  <InstallAppButton label="Add a repository" onOpen={github.watch} />
-                }
-                primary={
-                  <Button
-                    kind="primary"
-                    disabled={mainPicked.length === 0 || blocked !== undefined}
-                    reason={blocked ?? 'Tick at least one repository.'}
-                    onPress={() => go(mainBad ? 'repair' : 'on', mainPicked)}
-                  >
-                    {mainPicked.length === 0
-                      ? mainWord
-                      : `${mainWord} ${mainPicked.length}`}
-                  </Button>
-                }
-              />
+              {sl.health}
+              {sl.listNotes}
+              {sl.needsYou}
+              {sl.using}
+              {sl.notUsing}
+              {sl.actionBar}
             </Stack>
           );
         }}
       </Load>
-      {items && items.items.length > 0 ? <GithubAppPane items={items.items} /> : null}
-      <MissingPermissionsGuide onReady={reload} />
-      <OrgPools version={v} />
-      {items?.items.some((r) => r.pool_on) ? <RunsOnPrPane /> : null}
+      {githubApp}
+      {more}
+      {runsOnPr}
     </Page>
+  );
+  if (!Template) return page;
+  const built = items ? build(items) : undefined;
+  return (
+    <RepositoriesHost
+      Template={Template}
+      repositories={built?.slots ? items?.items : undefined}
+      slots={{
+        ...built?.slots,
+        notices: (
+          <>
+            {notices}
+            <Load result={result} what="repositories" reload={reload}>
+              {(data) => build(data).empty ?? null}
+            </Load>
+          </>
+        ),
+        githubApp,
+        runsOnPr,
+        more,
+      }}
+    >
+      {page}
+    </RepositoriesHost>
+  );
+}
+
+/** The Radar-style arrangement reads which labels each repository asks for and how many runners carry them. */
+function RepositoriesHost({
+  Template,
+  repositories,
+  slots,
+  children,
+}: {
+  Template: ComponentType<RepositoriesTemplateProps>;
+  repositories: readonly Repository[] | undefined;
+  slots: RepositoriesSlots;
+  children: ReactNode;
+}) {
+  const client = useClient();
+  const runners = useLoad(() => unwrap(client.GET('/api/v1/runners')), []);
+  const carriedBy: Record<string, number> = {};
+  const ready = runners.result.state === 'ready' ? runners.result.data.items : [];
+  for (const r of ready)
+    if (r.state === 'idle' || r.state === 'busy')
+      for (const l of r.labels) carriedBy[l] = (carriedBy[l] ?? 0) + 1;
+  const data: RepositoriesScreenData | undefined = repositories && {
+    repositories: repositories.map((r) => ({
+      name: r.full_name,
+      poolOn: r.pool_on,
+      labels: r.policy.labels.filter((l) => l !== 'self-hosted'),
+    })),
+    carriedBy,
+    runnersKnown: runners.result.state === 'ready',
+  };
+  return (
+    <Template
+      title="Pool setup"
+      lead="Choose which repositories use the pool."
+      data={data}
+      slots={slots}
+    >
+      {children}
+    </Template>
   );
 }
 
@@ -446,7 +578,8 @@ export function RepositoryDetail() {
       <Breadcrumbs
         trail={[
           { to: '/setup/pool', label: 'Repositories' },
-          { label: `${owner}/${name}` },
+          // The name is the page title; the trail says where the page is, once (CRSP514).
+          { label: 'Repository' },
         ]}
       />
       {result.state === 'loading' ||
@@ -703,8 +836,15 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
           <TextLink to={PUBLIC_SETTING_PATH}>Turn on public repositories</TextLink>
         </Message>
       ) : null}
+      {/* What the repository needs comes first: it holds the next step (CRSP514, P finding 7). */}
+      <NeedsPane
+        repositoryId={r.id}
+        fullName={r.full_name}
+        onScanned={onChanged}
+        onNeeds={setNeeds}
+      />
       <Pane title="State">
-        <Facts
+        <FactGrid
           items={[
             {
               name: 'Pool',
@@ -756,12 +896,6 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
           ]}
         />
       </Pane>
-      <NeedsPane
-        repositoryId={r.id}
-        fullName={r.full_name}
-        onScanned={onChanged}
-        onNeeds={setNeeds}
-      />
       {r.pool_on ? <PollingNotice r={r} onChanged={onChanged} /> : null}
       <form
         onSubmit={(e) => {
