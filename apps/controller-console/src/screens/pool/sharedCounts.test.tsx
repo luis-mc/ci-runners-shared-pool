@@ -65,7 +65,9 @@ describe('machine state words (UX-58, machines R5.62)', () => {
 
   it('a machine that stopped new jobs is Not taking jobs, an offline one Offline', () => {
     expect(
-      takingState(machine({ slots_used: 0, taking: { taking_jobs: false, reason: 'stopped' } })).word,
+      takingState(
+        machine({ slots_used: 0, taking: { taking_jobs: false, reason: 'stopped' } }),
+      ).word,
     ).toBe('Not taking jobs');
     expect(
       takingState(machine({ taking: { taking_jobs: false, reason: 'offline' } })).word,
