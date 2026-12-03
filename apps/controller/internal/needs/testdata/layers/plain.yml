@@ -1,0 +1,7 @@
+name: ci
+on: [push]
+jobs:
+  build:
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - run: npm ci && npm test
