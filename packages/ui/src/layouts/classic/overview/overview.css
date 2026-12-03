@@ -3,7 +3,6 @@
  * steps, colours from the theme tokens and the `--classic-*` hues of classic.overview.css. Positions of the chart bars are
  * data (custom properties set by the page), the only inline style. */
 .layout-classic .clv {
-  --classic-scale: 1;
   --classic-k: oklch(from var(--ds-color-page) 0 0 0);
   --classic-w: oklch(from var(--ds-color-page) 1 0 0);
   --classic-n-red: oklch(from var(--ds-color-problem) calc(l * 0.6) c h);
@@ -1410,4 +1409,171 @@
 
 .layout-classic .clv a.clv-card {
   color: var(--clv-text);
+}
+
+/* ----------------------------------------------------------------------------------- the Classic look (LOOK89)
+ * Frames: one 1 px line, the title set into the top border, flat tiles with a coloured top line, flat cards. */
+.layout-classic .clv {
+  gap: var(--ds-space-4);
+  line-height: 1.45;
+}
+.layout-classic .clv-box {
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-4) var(--ds-space-3) var(--ds-space-3);
+  background: transparent;
+  border: 1px solid var(--clv-line);
+  box-shadow: none;
+}
+.layout-classic .clv-box[data-tone='yellow'] {
+  border-color: var(--clv-yellow);
+}
+.layout-classic .clv-box[data-tone='red'] {
+  border-color: var(--clv-red);
+}
+.layout-classic .clv-box > h2 {
+  top: -0.75em;
+  left: var(--ds-space-3);
+  padding: 0 var(--ds-space-1);
+  font-size: var(--ds-size-2);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.5;
+  color: var(--clv-text);
+}
+.layout-classic .clv-box[data-tone='yellow'] > h2 {
+  color: var(--clv-yellow);
+}
+.layout-classic .clv-box[data-tone='red'] > h2 {
+  color: var(--clv-red);
+}
+.layout-classic .clv-grid--top {
+  grid-template-columns: 1fr;
+}
+.layout-classic .clv-tilerow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--ds-space-3);
+}
+.layout-classic .clv-tilerow > .clv-tiles {
+  display: contents;
+}
+.layout-classic .clv-tiles > div {
+  gap: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  background: var(--clv-surface);
+  border: 1px solid var(--clv-rule);
+  border-top: 2px solid var(--clv-t);
+}
+.layout-classic .clv-tiles dt {
+  font-size: var(--ds-size-1);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--clv-dim);
+}
+.layout-classic .clv-tiles[data-big='true'] .clv-tiles__value strong {
+  font-size: var(--ds-size-5);
+}
+.layout-classic .clv-tiles__bar {
+  display: none;
+}
+.layout-classic .clv-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--ds-space-4);
+  align-items: start;
+}
+.layout-classic .clv-side {
+  display: grid;
+  gap: var(--ds-space-4);
+  min-width: 0;
+}
+.layout-classic .clv-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ds-space-3);
+}
+.layout-classic .clv-cards > li {
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--clv-rule);
+  background: var(--clv-surface);
+}
+.layout-classic .clv-cards h3 {
+  font-size: var(--ds-size-2);
+  text-transform: none;
+}
+.layout-classic .clv-btn {
+  box-shadow: none;
+}
+@media (max-width: 1100px) {
+  .layout-classic .clv-tilerow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .layout-classic .clv-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .layout-classic .clv-split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .layout-classic .clv-tilerow,
+  .layout-classic .clv-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.layout-classic .clv-chart__track {
+  height: calc(14px * var(--lanes, 1));
+}
+.layout-classic .clv-chart__machine h3 {
+  font-size: var(--ds-size-1);
+  text-transform: none;
+}
+.layout-classic .clv-tiles > div .clv-btn {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--clv-dim);
+  font-size: var(--ds-size-1);
+  min-height: 0;
+}
+.layout-classic .clv-alerts li {
+  padding-block: var(--ds-space-1);
+}
+.layout-classic .clv-box > p.clv-best {
+  font-weight: 700;
+}
+.layout-classic .clv-alerts li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.layout-classic .clv-alerts li:has(> .clv-tag) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.layout-classic .clv-btn {
+  min-height: 2.25rem;
+  padding-inline: var(--ds-space-4);
+  border: 1px solid var(--clv-line);
+  background: transparent;
+  color: var(--clv-text);
+}
+.layout-classic .clv-meter {
+  grid-template-columns: 6ch max-content minmax(0, 1fr);
+  gap: 0 var(--ds-space-2);
+}
+.layout-classic .clv-meter__blocks {
+  font-size: var(--ds-size-2);
+}
+.layout-classic .clv-board__title {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--ds-size-2);
+}
+.layout-classic .clv-cards h3 {
+  overflow-wrap: anywhere;
 }

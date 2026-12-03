@@ -90,7 +90,7 @@ export function Meter16({
     >
       <span className="clv-meter__label">{label}</span>
       <span className="clv-meter__blocks" aria-hidden="true">
-        {blocks(m.percent)}
+        {blocks(m.percent, 10)}
       </span>
       <span className="clv-meter__text">
         {m.text}

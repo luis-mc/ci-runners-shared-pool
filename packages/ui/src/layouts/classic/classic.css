@@ -20,6 +20,14 @@
     'Liberation Mono', monospace;
   --ds-font-mono: var(--ds-font-body);
   font-variant-ligatures: none;
+  /* the prototype's type steps (12, 14, 16, 18, 20 and 28 px at 100 %); the Text size choice moves them (UX-111) */
+  --classic-scale: calc(var(--ds-type-scale) / 0.85);
+  --ds-size-1: max(0.6875rem, calc(0.75rem * var(--classic-scale)));
+  --ds-size-2: max(0.6875rem, calc(0.875rem * var(--classic-scale)));
+  --ds-size-3: max(0.75rem, calc(1rem * var(--classic-scale)));
+  --ds-size-4: calc(1.125rem * var(--classic-scale));
+  --ds-size-5: calc(1.25rem * var(--classic-scale));
+  --ds-size-6: calc(1.75rem * var(--classic-scale));
 }
 .layout-classic body {
   background: var(--ds-color-page);
@@ -87,4 +95,40 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* the prototype's frame rows (LOOK89): a 36 px menu row, and the page title and lead on one small line */
+.layout-classic .ds-topmenu__link {
+  min-block-size: 2.25rem;
+  font-size: var(--ds-size-2);
+}
+.layout-classic .ds-page-header {
+  display: block;
+}
+.layout-classic .ds-page-header__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--ds-space-3);
+}
+.layout-classic .ds-page-header .ds-h1 {
+  font-size: var(--ds-size-2);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-classic .ds-page-header__lead {
+  margin: 0;
+  font-size: var(--ds-size-2);
+  color: var(--ds-color-text-muted);
+}
+.layout-classic .ds-page {
+  gap: var(--ds-space-4);
+}
+.layout-classic .ds-header {
+  font-size: var(--ds-size-2);
+}
+.layout-classic .ds-header__frame {
+  font-size: var(--ds-size-2);
+}
+.layout-classic .ds-topmenu {
+  margin-block-start: calc(var(--ds-space-1) * -2);
 }

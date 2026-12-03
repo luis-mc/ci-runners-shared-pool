@@ -26,17 +26,17 @@ function AlertList({
 }) {
   return (
     <ul className="clv-alerts">
-      {items.map((a, i) => (
+      {items.map((a) => (
         <li key={a.id}>
           {kind === 'needs' ? (
             <>
-              <span className="clv-alerts__no" aria-hidden="true">
-                [{i + 1}]
-              </span>
               <span>
-                <Tag tone="warn">{W.needsYou}</Tag> {a.text}
+                <span aria-hidden="true" className="clv-alerts__glyph">
+                  {GLYPH.warn}
+                </span>{' '}
+                {a.text}
               </span>
-              <LinkButton to={a.to} kind="hot">
+              <LinkButton to={a.to} arrow={false}>
                 {a.action}
               </LinkButton>
             </>
@@ -194,64 +194,66 @@ export function ClassicOverview({
           <Tiles tiles={savings} />
         </div>
         {slots.alert}
-        {v.board ? <ClassicBoard board={v.board} /> : null}
-        <div className="clv-grid">
-          {v.bestNext ? (
+        <div className="clv-split">
+          {v.board ? <ClassicBoard board={v.board} /> : null}
+          <div className="clv-side">
+            {v.bestNext ? (
+              <Box
+                id="clv-best"
+                title={W.bestNextTitle}
+                count={v.bestNext.count}
+                tone="green"
+              >
+                <p className="clv-best">{v.bestNext.line}</p>
+                <p>{v.bestNext.saves}</p>
+                <p>
+                  <LinkButton to={v.bestNext.to} kind="primary">
+                    {W.bestNextLink}
+                  </LinkButton>
+                </p>
+              </Box>
+            ) : null}
             <Box
-              id="clv-best"
-              title={W.bestNextTitle}
-              count={v.bestNext.count}
-              tone="green"
+              id="clv-next"
+              title={W.nextTitle}
+              count={data.queuedCount}
+              tone="yellow"
+              cli={W.nextToStartCli}
             >
-              <p className="clv-best">{v.bestNext.line}</p>
-              <p>{v.bestNext.saves}</p>
+              {!v.nextRows || v.nextRows.length === 0 ? (
+                <p>{W.noJobWaiting}</p>
+              ) : (
+                <ul className="clv-list">
+                  {v.nextRows.map((r) => (
+                    <li key={r.id}>
+                      <code>{r.job}</code>
+                      <Tag tone={r.tone}>{r.status}</Tag>
+                      <span className="clv-dim">{r.when}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <p>
-                <LinkButton to={v.bestNext.to} kind="primary">
-                  {W.bestNextLink}
-                </LinkButton>
+                <LinkButton to="/pool/queue">{W.planLink(data.queuedCount)}</LinkButton>
               </p>
             </Box>
-          ) : null}
-          <Box
-            id="clv-next"
-            title={W.nextTitle}
-            count={data.queuedCount}
-            tone="yellow"
-            cli={W.nextToStartCli}
-          >
-            {!v.nextRows || v.nextRows.length === 0 ? (
-              <p>{W.noJobWaiting}</p>
-            ) : (
-              <ul className="clv-list">
-                {v.nextRows.map((r) => (
-                  <li key={r.id}>
-                    <code>{r.job}</code>
-                    <Tag tone={r.tone}>{r.status}</Tag>
-                    <span className="clv-dim">{r.when}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p>
-              <LinkButton to="/pool/queue">{W.planLink(data.queuedCount)}</LinkButton>
-            </p>
-          </Box>
-          <Box id="clv-routing" title={W.routingTitle} tone="cyan">
-            {labels.length === 0 ? (
-              <p>{W.noLabels}</p>
-            ) : (
-              <ul className="clv-labels">
-                {labels.slice(0, LABELS_SHOWN).map((l) => (
-                  <li key={l}>
-                    <code>{l}</code>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p>
-              <LinkButton to="/pool">{W.labelsLink(labels.length)}</LinkButton>
-            </p>
-          </Box>
+            <Box id="clv-routing" title={W.routingTitle} tone="cyan">
+              {labels.length === 0 ? (
+                <p>{W.noLabels}</p>
+              ) : (
+                <ul className="clv-labels">
+                  {labels.slice(0, LABELS_SHOWN).map((l) => (
+                    <li key={l}>
+                      <code>{l}</code>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p>
+                <LinkButton to="/pool">{W.labelsLink(labels.length)}</LinkButton>
+              </p>
+            </Box>
+          </div>
         </div>
         {v.machineCards ? (
           <Box
