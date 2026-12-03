@@ -33,7 +33,7 @@ func TestStateAndResultMapping(t *testing.T) {
 	if StateOf("in_progress") != "running" || StateOf("waiting") != "queued" || StateOf("completed") != "done" || StateOf("x") != "" {
 		t.Fatal("state mapping")
 	}
-	if ResultOf("startup_failure") != "failure" || ResultOf("skipped") != "" || ResultOf("timed_out") != "timed_out" {
+	if ResultOf("startup_failure") != "failure" || ResultOf("skipped") != "skipped" || ResultOf("neutral") != "skipped" || ResultOf("action_required") != "" || ResultOf("timed_out") != "timed_out" {
 		t.Fatal("result mapping")
 	}
 }
