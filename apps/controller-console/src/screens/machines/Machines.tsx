@@ -225,76 +225,90 @@ export function MachinesList() {
       <LinkButton to={`/setup/machines/${m.id}`}>Change the pool size</LinkButton>
     ),
   };
-  const listOf = (extras: boolean) => (
-    <Load result={result} what="machines" reload={reload}>
-      {(data) => {
-        const rows = data.items.filter(
-          (m) =>
-            (!state || inState(m, state)) &&
-            m.name.toLowerCase().includes(q.trim().toLowerCase()),
-        );
-        if (data.items.length === 0)
-          return <Empty title="No machines yet. Use Add a machine above to start." />;
-        return (
-          <Pane
-            title="Machines"
-            count={data.items.length}
-            cli={extras ? 'crsp machine list' : undefined}
-          >
-            <ListToolbar
-              label="Machines"
-              search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
-              filters={
-                <Chips
-                  label="State"
-                  options={
-                    extras
-                      ? STATES.map((o) => ({
-                          ...o,
-                          label: `${o.label} ${data.items.filter((m) => !!o.value && inState(m, o.value)).length}`,
-                        }))
-                      : stateOptions
+  const listOf = (extras: boolean, toolbarOutside = false) => {
+    const toolbarOf = (data: { items: Machine[] }, rows: Machine[]) => (
+      <ListToolbar
+        label="Machines"
+        search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
+        filters={
+          <Chips
+            label="State"
+            options={
+              extras
+                ? STATES.map((o) => ({
+                    ...o,
+                    label: `${o.label} ${data.items.filter((m) => !!o.value && inState(m, o.value)).length}`,
+                  }))
+                : stateOptions
+            }
+            value={state}
+            onChange={setState}
+          />
+        }
+        count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
+      />
+    );
+    return (
+      <Load result={result} what="machines" reload={reload}>
+        {(data) => {
+          const rows = data.items.filter(
+            (m) =>
+              (!state || inState(m, state)) &&
+              m.name.toLowerCase().includes(q.trim().toLowerCase()),
+          );
+          if (data.items.length === 0)
+            return <Empty title="No machines yet. Use Add a machine above to start." />;
+          const pane = (
+            <Pane
+              title="Machines"
+              count={data.items.length}
+              cli={extras ? 'crsp machine list' : undefined}
+            >
+              {toolbarOutside ? null : toolbarOf(data, rows)}
+              {rows.length === 0 ? (
+                <Message
+                  tone="note"
+                  action={
+                    <Button
+                      onPress={() => {
+                        setQ('');
+                        setState('');
+                      }}
+                    >
+                      Clear search and filter
+                    </Button>
                   }
-                  value={state}
-                  onChange={setState}
+                >
+                  {data.items.length} machines are hidden by the search and the filter.
+                  Clear them to see all.
+                </Message>
+              ) : (
+                <Table
+                  caption="Machines"
+                  columns={
+                    extras
+                      ? [...columns.filter((c) => c.id !== 'action'), actionColumn]
+                      : columns
+                  }
+                  rows={rows}
+                  rowKey={(m) => m.id}
                 />
-              }
-              count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
-            />
-            {rows.length === 0 ? (
-              <Message
-                tone="note"
-                action={
-                  <Button
-                    onPress={() => {
-                      setQ('');
-                      setState('');
-                    }}
-                  >
-                    Clear search and filter
-                  </Button>
-                }
-              >
-                {data.items.length} machines are hidden by the search and the filter.
-                Clear them to see all.
-              </Message>
-            ) : (
-              <Table
-                caption="Machines"
-                columns={
-                  extras
-                    ? [...columns.filter((c) => c.id !== 'action'), actionColumn]
-                    : columns
-                }
-                rows={rows}
-                rowKey={(m) => m.id}
-              />
-            )}
-          </Pane>
-        );
-      }}
-    </Load>
-  );
+              )}
+            </Pane>
+          );
+          // Classic (LOOK91): the prototype puts the search and the filters above the box, not inside it.
+          return toolbarOutside ? (
+            <>
+              {toolbarOf(data, rows)}
+              {pane}
+            </>
+          ) : (
+            pane
+          );
+        }}
+      </Load>
+    );
+  };
   const list = listOf(false);
   const sizes =
     !unit && result.state === 'ready' && result.data.items.length > 0 ? (
@@ -331,7 +345,13 @@ export function MachinesList() {
       title="Machines"
       lead=""
       data={{ pool }}
-      slots={{ list, listWithActions: listOf(true), sizes, actions }}
+      slots={{
+        list,
+        listWithActions: listOf(true),
+        listToolbarOutside: listOf(true, true),
+        sizes,
+        actions,
+      }}
     >
       {page}
     </Template>

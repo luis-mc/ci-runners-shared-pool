@@ -248,3 +248,38 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* LOOK91 machines: the prototype's list. The tools sit above the box, the table reads at body size, the Action column
+   is a text link and the box takes the prototype's padding. */
+.layout-classic .classic-page--machines {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+.layout-classic .classic-page--machines .ds-list-toolbar {
+  margin-block-end: var(--ds-space-1);
+}
+.layout-classic .classic-page--machines .ds-chip {
+  block-size: 28px;
+  min-block-size: 28px;
+  padding-inline: var(--ds-space-3);
+  font-size: var(--ds-size-2);
+}
+.layout-classic .classic-page--machines .ds-pane {
+  padding: var(--ds-space-5) var(--ds-space-4) var(--ds-space-4);
+}
+.layout-classic .classic-page--machines .ds-table td {
+  font-size: var(--ds-size-2);
+}
+.layout-classic .classic-page--machines .ds-table th {
+  font-size: var(--ds-size-1);
+}
+.layout-classic .classic-page--machines .ds-table td:last-child .ds-button {
+  min-block-size: 0;
+  block-size: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ds-color-link);
+  text-decoration: underline;
+  font-size: var(--ds-size-2);
+}
