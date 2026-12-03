@@ -6,6 +6,32 @@
  * so the Text size choice moves them (UX-111). Colours: `bulletin.tokens.css`, from `themeData.ts`; the ANSI hues
  * below are derived from the theme's tokens (UX-103: no new colour token).
  */
+/*
+ * JetBrains Mono (SIL OFL 1.1, `fonts/OFL.txt`), shipped with the layout so its glyph widths match the approved
+ * prototype on every machine. The browser fetches a file only when a `layout-bulletin` page draws text in it.
+ */
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('./fonts/jetbrains-mono-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('./fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 :root.layout-bulletin {
   --ds-radius-1: 0;
   --ds-radius-2: 0;
@@ -19,6 +45,16 @@
     'Liberation Mono', monospace;
   --ds-font-mono: var(--ds-font-body);
   font-variant-ligatures: none;
+  /* the prototype's line height (1.55): every text line of the board is as tall as there */
+  --ds-line-height: 1.55;
+  /* The prototype's type steps (12, 14, 16, 18, 20 and 28 px at 100 %); the Text size choice moves them (UX-111). */
+  --bulletin-scale: calc(var(--ds-type-scale) / 0.85);
+  --ds-size-1: max(0.6875rem, calc(0.75rem * var(--bulletin-scale)));
+  --ds-size-2: max(0.6875rem, calc(0.875rem * var(--bulletin-scale)));
+  --ds-size-3: max(0.75rem, calc(1rem * var(--bulletin-scale)));
+  --ds-size-4: calc(1.125rem * var(--bulletin-scale));
+  --ds-size-5: calc(1.25rem * var(--bulletin-scale));
+  --ds-size-6: calc(1.75rem * var(--bulletin-scale));
   /* ANSI decoration: black and white, normal and bright hues, derived from the state colours */
   --bulletin-k: oklch(from var(--ds-color-page) 0 0 0);
   --bulletin-w: oklch(from var(--ds-color-page) 1 0 0);
@@ -36,25 +72,62 @@
   --bulletin-b-magenta: oklch(from var(--ds-color-accent) calc(l * 1) c h);
   --bulletin-b-cyan: oklch(from var(--ds-color-note) calc(l * 1) c h);
   --bulletin-shadow: color-mix(in srgb, var(--ds-color-page) 50%, var(--bulletin-k));
+  /* The ink of a link (cyan on the dark board, the bar blue on the light one) and of the menu numbers on the bar. */
+  --bulletin-link: var(--ds-color-note);
+  --bulletin-hot-bar: oklch(from var(--ds-color-warm) max(l, 0.9) max(c, 0.15) h);
+  --bulletin-on-warm: var(--ds-color-page);
+  --bulletin-on-bright: var(--bulletin-k);
 }
 :root.layout-bulletin[data-theme='light'] {
   --bulletin-shadow: color-mix(in srgb, var(--ds-color-page) 80%, var(--ds-color-text));
+  --bulletin-link: var(--ds-color-primary);
+  --bulletin-on-warm: var(--ds-color-on-primary);
+}
+@media (prefers-color-scheme: light) {
+  :root.layout-bulletin:not([data-theme='dark']) {
+    --bulletin-shadow: color-mix(in srgb, var(--ds-color-page) 80%, var(--ds-color-text));
+    --bulletin-link: var(--ds-color-primary);
+    --bulletin-on-warm: var(--ds-color-on-primary);
+  }
 }
 .layout-bulletin body {
   background: var(--ds-color-page);
   color: var(--ds-color-text);
+  /* The board's text is the prototype's 14 px step; the Text size choice moves it with the rest (UX-111). */
+  font-size: var(--ds-size-2);
 }
 
-/* the decoration above the header: the ANSI strip and the block-letter banner */
-.layout-bulletin .bulletin-deco {
-  max-width: 1840px;
-  margin: 0 auto;
-  padding: 0 var(--ds-space-4);
+.layout-bulletin body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
 }
+.layout-bulletin .ds-link,
+.layout-bulletin .ds-link:visited,
+.layout-bulletin .ds-link[aria-current],
+.layout-bulletin .ds-link:focus-visible {
+  color: var(--bulletin-link);
+}
+.layout-bulletin .ds-link:hover {
+  color: var(--ds-color-text);
+}
+
+/* ------------------------------------------------------------------------------- the frame, top to bottom */
+
+/* the prototype's one gutter: 16 px at every width (the shared token grows to 24 px from 600 px) */
+html.layout-bulletin {
+  --ds-page-gutter: 16px;
+}
+.layout-bulletin .bulletin-frame {
+  gap: 0;
+  padding-block-end: calc(var(--ds-space-1) * 24);
+  /* the prototype frame keeps 16 px at every width; the console's 24 px from 1200 px up shifts every box 8 px */
+  --ds-page-gutter: var(--ds-space-4);
+}
+
+/* the ANSI strip: sixteen bars across the whole window */
 .layout-bulletin .bulletin-ansi {
   display: flex;
   height: 10px;
-  margin: 0 calc(var(--ds-space-4) * -1);
 }
 .layout-bulletin .bulletin-ansi i {
   flex: 1;
@@ -107,10 +180,19 @@
 .layout-bulletin .bulletin-ansi i:nth-child(16) {
   background: var(--bulletin-w);
 }
+
+/* the header frame: the block-letter banner at the left, the sysop box (the shared header) at the right */
+.layout-bulletin .bulletin-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-6);
+  padding-block: var(--ds-space-4) var(--ds-space-3);
+}
 .layout-bulletin .bulletin-banner {
-  margin: var(--ds-space-3) 0 0;
+  margin: 0;
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-3);
+  font-size: var(--ds-size-2);
   line-height: 1.05;
   white-space: pre;
   overflow: hidden;
@@ -127,40 +209,82 @@
 .layout-bulletin .bulletin-banner [data-row='4'] {
   color: var(--ds-color-warm);
 }
-.layout-bulletin .bulletin-shade {
-  overflow: hidden;
-  white-space: nowrap;
-  color: var(--ds-color-border);
-  line-height: 1;
-  height: 1em;
-  user-select: none;
-}
-
-/* the header: the sysop box, a double line with a hard shadow */
-.layout-bulletin .ds-header {
+.layout-bulletin .bulletin-top .ds-header {
+  justify-self: stretch;
+  max-inline-size: 62rem;
+  padding: var(--ds-space-2) var(--ds-space-3);
   background: var(--ds-color-surface);
   border: 3px double var(--ds-color-border);
   box-shadow: 6px 6px 0 var(--bulletin-shadow);
 }
+.layout-bulletin .bulletin-top .ds-header__frame {
+  display: grid;
+  justify-items: start;
+  gap: var(--ds-space-1);
+  padding-inline: 0;
+  max-inline-size: none;
+}
+.layout-bulletin .bulletin-top .ds-header__group {
+  gap: var(--ds-space-1) var(--ds-space-5);
+}
+.layout-bulletin .bulletin-top .ds-header__group:first-child {
+  display: grid;
+  gap: var(--ds-space-1);
+}
 .layout-bulletin .ds-header__product {
+  font-size: var(--ds-size-4);
   color: var(--ds-color-warm);
   font-weight: var(--ds-weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
+.layout-bulletin .ds-header__state {
+  gap: var(--ds-space-1) var(--ds-space-5);
+}
+.layout-bulletin .bulletin-shade {
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--ds-color-border);
+  font-size: var(--ds-size-2);
+  line-height: 1;
+  height: 1em;
+  user-select: none;
+}
 
-/* the menu: blue buttons, the current place lit in yellow */
+/* the menu: blue buttons with their number, the current place lit in yellow */
+.layout-bulletin .bulletin-menu {
+  margin-block-start: calc(var(--ds-space-1) * 2.5);
+}
+.layout-bulletin .ds-topmenu__list {
+  gap: var(--ds-space-1) var(--ds-space-2);
+}
 .layout-bulletin .ds-topmenu__link,
 .layout-bulletin .ds-topmenu__sublink {
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-1) var(--ds-space-3);
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
   border: 2px solid transparent;
   border-radius: 0;
   font-weight: var(--ds-weight-semibold);
   text-decoration: none;
+  white-space: nowrap;
+}
+.layout-bulletin .ds-topmenu__num {
+  color: var(--bulletin-hot-bar);
+}
+.layout-bulletin .ds-topmenu__num::before {
+  content: '[';
+}
+.layout-bulletin .ds-topmenu__num::after {
+  content: ']';
+}
+.layout-bulletin .ds-topmenu__link:visited {
+  color: var(--ds-color-on-primary);
 }
 .layout-bulletin .ds-topmenu__link:hover,
 .layout-bulletin .ds-topmenu__sublink:hover {
+  color: var(--ds-color-on-primary);
   border-color: var(--ds-color-warm);
 }
 .layout-bulletin .ds-topmenu__link[aria-current='page'],
@@ -172,42 +296,760 @@
 .layout-bulletin .ds-topmenu__sublink[aria-current='page']:hover,
 .layout-bulletin .ds-topmenu__sublink[aria-current='page']:focus-visible {
   background: var(--ds-color-warm);
-  color: var(--ds-color-page);
+  color: var(--bulletin-on-warm);
+  border-color: transparent;
+}
+.layout-bulletin .ds-topmenu__link[aria-current='page'] .ds-topmenu__num {
+  color: inherit;
 }
 
-/* boxes: a double line, the title in yellow, a hard shadow */
+/* the place bar: where you are on the blue, the address in a paler ink */
+.layout-bulletin .bulletin-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-3);
+  margin-block-start: calc(var(--ds-space-1) * 2.5);
+  padding: calc(var(--ds-space-1) * 0.75) var(--ds-space-3);
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-bulletin .bulletin-place code {
+  font-family: var(--ds-font-mono);
+  font-weight: var(--ds-weight-regular);
+  color: color-mix(in srgb, var(--ds-color-on-primary) 80%, var(--ds-color-primary));
+}
+.layout-bulletin .ds-banner-slot:not([data-empty]),
+.layout-bulletin .ds-strip {
+  margin-block-start: var(--ds-space-4);
+}
+
+/* the page: a breadcrumb trail, then a title with the striped ANSI bar at its left */
+.layout-bulletin .ds-main {
+  padding-block: calc(var(--ds-space-1) * 5.5) calc(var(--ds-space-1) * 7);
+}
+/* the prototype's page rhythm: 26 px between the title and each box under it */
+.layout-bulletin .ds-page {
+  gap: calc(var(--ds-space-1) * 6.5);
+}
+.layout-bulletin .bulletin-trail {
+  margin-block-end: var(--ds-space-4);
+}
+.layout-bulletin .ds-main:has(.ds-page .ds-breadcrumbs) .bulletin-trail {
+  display: none;
+}
+.layout-bulletin .ds-breadcrumbs__list {
+  gap: var(--ds-space-1) var(--ds-space-3);
+}
+.layout-bulletin .ds-breadcrumbs__list li + li::before {
+  content: '»' / '';
+  margin-inline-end: var(--ds-space-3);
+  color: var(--ds-color-accent);
+}
+.layout-bulletin .ds-page-header {
+  padding-inline-start: calc(var(--ds-space-1) * 4.5);
+  border-inline-start: 12px solid;
+  border-image: repeating-linear-gradient(
+      180deg,
+      var(--ds-color-note) 0 8px,
+      var(--ds-color-accent) 8px 16px,
+      var(--ds-color-warm) 16px 24px
+    )
+    1;
+}
+.layout-bulletin .ds-h1 {
+  font-size: clamp(
+    calc(1.5rem * var(--bulletin-scale)),
+    4.2vw,
+    calc(2.75rem * var(--bulletin-scale))
+  );
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ds-color-warm);
+}
+.layout-bulletin .ds-page-header__lead {
+  color: var(--ds-color-text);
+  max-inline-size: 70ch;
+}
+
+/* prompt lines: a command that reads the same thing, after a green ❯ */
+.layout-bulletin .ds-cmdecho {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-bulletin .ds-cmdecho__line {
+  color: var(--ds-color-note);
+}
+.layout-bulletin .ds-cmdecho__line::before {
+  content: '❯ ' / '';
+  color: var(--ds-color-done);
+  font-weight: var(--ds-weight-bold);
+}
+
+/* framed panels: a double line in the box colour, the title set into the top line, a hard shadow */
 .layout-bulletin .ds-pane {
+  --bulletin-tone: var(--ds-color-note);
+  padding: var(--ds-space-5) var(--ds-space-4) var(--ds-space-4);
   background: var(--ds-color-surface);
-  border: 3px double var(--ds-color-border);
+  border: 4px double var(--bulletin-tone);
   border-radius: 0;
-  box-shadow: 6px 6px 0 var(--bulletin-shadow);
+  box-shadow: 7px 7px 0 var(--bulletin-shadow);
+}
+.layout-bulletin .ds-pane .ds-pane {
+  box-shadow: none;
 }
 .layout-bulletin .ds-pane__title {
-  color: var(--ds-color-warm);
+  padding-inline: var(--ds-space-2);
+  color: var(--bulletin-tone);
+  font-size: var(--ds-size-3);
+  font-weight: var(--ds-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--ds-color-page);
+}
+.layout-bulletin .ds-pane__title::before {
+  content: '╡ ' / '';
+  color: inherit;
+}
+.layout-bulletin .ds-pane__title::after {
+  content: ' ╞' / '';
+  color: inherit;
+}
+.layout-bulletin .ds-pane__count {
+  color: var(--ds-color-text);
+}
+.layout-bulletin .ds-pane:focus-within {
+  border-color: var(--ds-color-focus);
+}
+
+/* count tiles: a double line in the tile colour, the label in capitals, the number large */
+.layout-bulletin .ds-stat {
+  --bulletin-tone: var(--ds-color-note);
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3) var(--ds-space-3) var(--ds-space-3);
+  border: 4px double var(--bulletin-tone);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--bulletin-shadow);
+}
+.layout-bulletin .ds-stat-grid > :nth-child(6n + 1) {
+  --bulletin-tone: var(--ds-color-done);
+}
+.layout-bulletin .ds-stat-grid > :nth-child(6n + 3) {
+  --bulletin-tone: var(--ds-color-warm);
+}
+.layout-bulletin .ds-stat-grid > :nth-child(6n + 4) {
+  --bulletin-tone: var(--ds-color-problem);
+}
+.layout-bulletin .ds-stat-grid > :nth-child(6n + 5) {
+  --bulletin-tone: var(--ds-color-accent);
+}
+.layout-bulletin .ds-stat__label {
+  color: var(--bulletin-tone);
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.layout-bulletin .ds-stat {
-  border-radius: 0;
+.layout-bulletin .ds-stat__value {
+  font-size: calc(2.125rem * var(--ds-type-scale));
+  line-height: 1.1;
+}
+.layout-bulletin a.ds-stat:hover {
+  border-color: var(--ds-color-warm);
 }
 
-/* the foot: the key bar, a Norton-style row on the blue */
-.layout-bulletin .ds-keyhints {
+/* buttons: a 2 px line, the blue bar on hover, the primary lit in yellow with a hard shadow */
+.layout-bulletin .ds-button {
+  border-radius: 0;
+  border: 2px solid var(--ds-color-border);
+  background: transparent;
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-bulletin .ds-button:hover:not(:disabled):not([aria-disabled='true']) {
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
-  border-block-start-color: var(--ds-color-border);
-}
-.layout-bulletin .ds-kbd {
   border-color: var(--ds-color-warm);
+}
+.layout-bulletin .ds-button[data-kind='primary'] {
+  background: var(--ds-color-warm);
+  color: var(--bulletin-on-warm);
+  border-color: var(--ds-color-warm);
+  box-shadow: 4px 4px 0 var(--bulletin-shadow);
+}
+.layout-bulletin .ds-button[data-kind='danger'],
+.layout-bulletin .ds-button[data-kind='stop'] {
+  color: var(--ds-color-problem);
+  border-color: var(--ds-color-problem);
+}
+.layout-bulletin .ds-button:disabled,
+.layout-bulletin .ds-button[aria-disabled='true'] {
+  color: var(--ds-color-text-muted);
+  border-style: dashed;
+  border-color: var(--ds-color-divider);
+  background: transparent;
+  box-shadow: none;
+}
+
+/* tabs of a section: the prototype's second menu row, quiet boxes, the open one lit */
+.layout-bulletin .ds-tab {
+  border: 2px solid var(--ds-color-divider);
+  border-radius: 0;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+}
+.layout-bulletin .ds-tab::before {
+  content: '▸ ' / '';
+  color: var(--ds-color-accent);
+}
+.layout-bulletin .ds-tab[aria-selected='true'],
+.layout-bulletin .ds-tab[aria-current='page'] {
+  background: var(--ds-color-warm);
+  color: var(--bulletin-on-warm);
+  border-color: var(--ds-color-warm);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-bulletin .ds-tab[aria-selected='true']::before,
+.layout-bulletin .ds-tab[aria-current='page']::before {
+  color: inherit;
+}
+
+/* the foot: the numbered key strip on the blue, under a shaded rule; it sits at the end of the page */
+.layout-bulletin .bulletin-frame {
+  --ds-keyhints-height: 0px;
+}
+.layout-bulletin .bulletin-frame .ds-keyhints {
+  position: static;
+  padding-block: var(--ds-space-3) 0;
+  background: none;
+  border: 0;
+  min-block-size: 0;
+}
+.layout-bulletin .ds-keyhints__list {
+  gap: var(--ds-space-1) var(--ds-space-2);
+  counter-reset: bulletin-key;
+}
+.layout-bulletin .ds-keyhints__list > li {
+  counter-increment: bulletin-key;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-block-size: 30px;
+  padding-inline-end: var(--ds-space-3);
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+}
+.layout-bulletin .ds-keyhints__list > li::before {
+  content: counter(bulletin-key) / '';
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--ds-space-2);
+  background: var(--bulletin-w);
+  color: var(--bulletin-k);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-bulletin .ds-keyhints .ds-kbd {
+  padding: var(--ds-space-1) var(--ds-space-2) var(--ds-space-1) var(--ds-space-3);
+  border: 0;
   border-radius: 0;
   background: transparent;
-  color: inherit;
+  color: var(--bulletin-hot-bar);
+  font-size: inherit;
+  font-weight: var(--ds-weight-bold);
 }
 
 /* focus: a plain 2 px ring, no glow */
 .layout-bulletin :focus-visible {
   outline-color: var(--ds-color-focus);
   box-shadow: none;
+}
+
+/* ------------------------------------------------------------------------------- CRSP511 wave 2 */
+
+/* the sysop box, three lines as in the prototype: the product; the state, live mark and data time; the user and role,
+   then the Commands button */
+.layout-bulletin .bulletin-top .ds-header__group + .ds-header__group {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-5);
+}
+.layout-bulletin .ds-header__login {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ds-space-2);
+}
+.layout-bulletin .ds-header__login .ds-usermenu > .ds-button {
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-weight: var(--ds-weight-regular);
+}
+.layout-bulletin .ds-header__login .ds-usermenu > .ds-button::before {
+  content: '☻ ' / '';
+}
+.layout-bulletin .ds-header__role,
+.layout-bulletin .ds-header__asof {
+  color: var(--ds-color-text-muted);
+}
+.layout-bulletin .ds-header__commands {
+  border-color: var(--ds-color-divider);
+  font-weight: var(--ds-weight-regular);
+}
+.layout-bulletin .ds-header__commands .ds-kbd {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* the area's sections: boxed under the main menu, before the place bar */
+.layout-bulletin .bulletin-sections:empty {
+  display: none;
+}
+.layout-bulletin .bulletin-sections {
+  margin-block-start: var(--ds-space-2);
+}
+.layout-bulletin .bulletin-sections .ds-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.layout-bulletin .bulletin-sections .ds-tab {
+  min-block-size: 32px;
+  padding: 0 var(--ds-space-3);
+  font-weight: var(--ds-weight-regular);
+}
+
+/* a command line: the green prompt, the command in cyan */
+.layout-bulletin .ds-cmdline {
+  margin: 0;
+  color: var(--ds-color-note);
+  font-size: calc(var(--ds-size-1) + 1px);
+}
+.layout-bulletin .ds-cmdline > span {
+  color: var(--ds-color-done);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-bulletin .ds-cmdline code {
+  font-family: var(--ds-font-mono);
+}
+
+/* a list as a board: one pane holds the choices, the search, the filters, the table and its foot */
+.layout-bulletin .ds-search-table[data-board] .ds-pane__body {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-1) calc(var(--ds-space-1) / 2) 0;
+}
+.layout-bulletin .ds-search-table__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.layout-bulletin .ds-search-table__tools > .ds-segmented[data-board] {
+  flex-basis: 100%;
+}
+.layout-bulletin .ds-search-table__tools > .ds-search {
+  flex: 1 1 22rem;
+}
+.layout-bulletin .ds-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+  border: 0;
+  background: transparent;
+}
+.layout-bulletin .ds-segmented__item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-2);
+}
+.layout-bulletin .ds-segmented__option {
+  min-block-size: 36px;
+  padding: 0 var(--ds-space-3);
+  background: transparent;
+  color: var(--ds-color-text);
+  border: 2px solid var(--ds-color-border);
+  border-radius: 0;
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-bulletin .ds-segmented__option[aria-pressed='true'] {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border-color: var(--ds-color-warm);
+}
+.layout-bulletin .ds-segmented__option[aria-pressed='true']::before {
+  content: '■ ' / '';
+  color: var(--bulletin-hot-bar);
+}
+.layout-bulletin .ds-segmented__cli {
+  color: var(--ds-color-text-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-2);
+}
+.layout-bulletin .ds-search-table[data-board] .ds-search .ds-input {
+  inline-size: 100%;
+}
+@media (pointer: fine) {
+  .layout-bulletin .ds-search-table[data-board] .ds-search .ds-input {
+    min-block-size: 36px;
+  }
+}
+.layout-bulletin .ds-filter-fold {
+  display: grid;
+  gap: 0;
+  border: 0;
+  padding: 0;
+}
+.layout-bulletin .ds-filter-fold > summary {
+  margin-block-end: calc(var(--ds-space-1) * -1);
+  color: var(--bulletin-link);
+  font-weight: var(--ds-weight-semibold);
+  cursor: pointer;
+}
+.layout-bulletin .ds-filter-fold .ds-filter-pane__grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+}
+.layout-bulletin .ds-filter-fold .ds-field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-2);
+  inline-size: auto;
+}
+.layout-bulletin .ds-filter-fold .ds-field__head {
+  margin: 0;
+}
+.layout-bulletin .ds-filter-fold .ds-field__label {
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-regular);
+}
+.layout-bulletin .ds-filter-fold select.ds-input {
+  inline-size: auto;
+  min-block-size: 36px;
+}
+
+/* the table: the head on the blue bar in capitals, rows split by a dotted rule */
+.layout-bulletin .ds-table thead th {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 0;
+}
+.layout-bulletin .ds-table thead .ds-table__sort {
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+.layout-bulletin .ds-table tbody td,
+.layout-bulletin .ds-table tbody th {
+  border-bottom: 1px dotted var(--ds-color-divider);
+}
+
+/* the page's buttons sit under the page, right-aligned, not over the last pane (the prototype's action row) */
+.layout-bulletin .bulletin-frame .ds-bar-slot {
+  position: static;
+}
+.layout-bulletin .bulletin-frame .ds-action-bar {
+  position: static;
+  margin-block-start: 0;
+  padding-block: 0 var(--ds-space-4);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.layout-bulletin .bulletin-frame .ds-action-bar .ds-button[data-kind='primary'] {
+  background: transparent;
+  color: var(--ds-color-text);
+  border-color: var(--ds-color-border);
+  box-shadow: none;
+}
+
+/* a board list's table shares its width by what the cells hold, as the prototype's plain table does */
+.layout-bulletin .ds-search-table[data-board] .ds-table th:not(.ds-table__action),
+.layout-bulletin .ds-search-table[data-board] .ds-table td:not(.ds-table__action) {
+  inline-size: auto;
+  min-inline-size: 0;
+}
+.layout-bulletin .ds-search-table[data-board] .ds-search {
+  max-inline-size: none;
+}
+/* a row's Why: a quiet link with an arrow, as in the prototype */
+.layout-bulletin .ds-table td.ds-table__action .ds-button {
+  justify-content: flex-start;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bulletin-link);
+  font-weight: var(--ds-weight-regular);
+  box-shadow: none;
+}
+.layout-bulletin .ds-table td.ds-table__action .ds-button::before {
+  content: '▶ ' / '';
+}
+
+/* the table's density: the prototype's 9 by 12 px cells and a one-line head bar (the sort button keeps a 24 px
+   target, WCAG 2.5.8) */
+.layout-bulletin .ds-search-table[data-board] .ds-table th,
+.layout-bulletin .ds-search-table[data-board] .ds-table td {
+  padding: calc(var(--ds-space-1) * 2.25) var(--ds-space-3)
+    calc(var(--ds-space-1) * 2.246);
+  vertical-align: top;
+}
+/* the rows are as tall as their lines (the shared one-line row height is a 44 px control plus padding) */
+.layout-bulletin
+  .ds-search-table[data-board]
+  .ds-table[data-one-line]
+  tbody
+  tr:not(.ds-table__expanded) {
+  block-size: auto;
+}
+.layout-bulletin .ds-search-table[data-board] .ds-table thead th {
+  padding-block: calc(var(--ds-space-1) * 1.576);
+  vertical-align: middle;
+}
+.layout-bulletin .ds-table thead .ds-table__sort {
+  min-block-size: 24px;
+  padding: 0;
+}
+.layout-bulletin .ds-search-table[data-board] .ds-table tbody td:first-child .ds-code {
+  font-weight: var(--ds-weight-bold);
+}
+.layout-bulletin .ds-status[data-status='running'] {
+  color: var(--bulletin-link);
+}
+/* the second line of a job cell is small print; the Why column shows its head, 101 px wide, as the prototype's */
+.layout-bulletin .ds-search-table[data-board] .ds-table tbody td:first-child .ds-text {
+  font-size: 0.8333em;
+  line-height: 1.86em; /* the line box stays the 21.7 px of the cell, as a small run in the prototype */
+}
+.layout-bulletin
+  .ds-search-table[data-board]
+  .ds-table
+  th.ds-table__action
+  .ds-visually-hidden {
+  position: static;
+  clip: auto;
+  clip-path: none;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+  overflow: visible;
+  white-space: nowrap;
+}
+.layout-bulletin
+  .ds-search-table[data-board]
+  .ds-table
+  .ds-table__action:not([data-wide]) {
+  inline-size: 101px;
+  min-inline-size: 101px;
+  max-inline-size: 101px;
+}
+/* a list toolbar: the search with its name beside it, the choices, then the count on a line of its own */
+.layout-bulletin .ds-list-toolbar {
+  gap: var(--ds-space-3);
+}
+.layout-bulletin .ds-list-toolbar__count {
+  flex-basis: 100%;
+  margin-block-start: var(--ds-space-2);
+  color: var(--ds-color-text-muted);
+}
+/* the machines table: the prototype's six columns by what their cells hold, the action button as wide as its cell */
+@media (min-width: 900px) {
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child) {
+    table-layout: fixed;
+    inline-size: 100%;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(1) {
+    inline-size: 151px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(2) {
+    inline-size: 269px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(3) {
+    inline-size: 139px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(4) {
+    inline-size: 180px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(5) {
+    inline-size: 263px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    td:last-child
+    .ds-button {
+    inline-size: 100%;
+    white-space: normal;
+    justify-content: space-between;
+    text-align: start;
+  }
+}
+@media (min-width: 900px) {
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) > .ds-pane__body {
+    padding-inline: calc(var(--ds-space-1) / 2);
+  }
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) .ds-table tbody td {
+    padding: calc(var(--ds-space-1) * 2.25) var(--ds-space-3)
+      calc(var(--ds-space-1) * 2.246);
+    vertical-align: top;
+  }
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) .ds-table thead th {
+    padding-block: calc(var(--ds-space-1) * 1.576);
+    padding-inline: var(--ds-space-3);
+  }
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) .ds-table tbody td:first-child {
+    font-weight: var(--ds-weight-bold);
+  }
+}
+/* the phone: the prototype's gutter and pane padding are 12 px */
+@media (max-width: 599px) {
+  html.layout-bulletin {
+    --ds-page-gutter: 12px;
+  }
+  .layout-bulletin .ds-pane {
+    padding-inline: var(--ds-space-3);
+  }
+  .layout-bulletin .ds-filter-fold .ds-filter-pane__grid {
+    row-gap: var(--ds-space-4);
+  }
+}
+/* the phone: a row is a card, the field names in capitals on the left, 2 px rule between cards (prototype) */
+@media (max-width: 599px) {
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody tr {
+    gap: 0;
+    padding: var(--ds-space-2) 0;
+    border-block-end: 2px solid var(--ds-color-divider);
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td {
+    grid-template-columns: minmax(6rem, 34%) minmax(0, 1fr);
+    gap: var(--ds-space-2);
+    align-items: start;
+    padding: calc(var(--ds-space-1) * 0.75) var(--ds-space-1);
+    border: 0;
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td::before {
+    color: var(--bulletin-b-magenta);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td[data-lead] {
+    padding-block-end: var(--ds-space-2);
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td[data-lead] {
+    display: grid;
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td[data-lead]::before {
+    content: attr(data-label);
+  }
+}
+/* the shaded rules stop at the page's edges, as the prototype's do */
+.layout-bulletin .bulletin-shade {
+  clip-path: inset(0 var(--ds-page-gutter));
+}
+.layout-bulletin .ds-pane__title {
+  gap: var(--ds-space-2);
+}
+
+/* the phone: the sysop box keeps the prototype's three lines (name; state and data time; user, role and Commands);
+   the menu is one full-width toggle, and the area's sections show inside the open menu only */
+@media (max-width: 599px) {
+  .layout-bulletin .bulletin-top .ds-header__frame {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'product product'
+      'state state'
+      'login commands';
+  }
+  .layout-bulletin .bulletin-top .ds-header__group,
+  .layout-bulletin .bulletin-top .ds-header__group:first-child,
+  .layout-bulletin .bulletin-top .ds-header__group + .ds-header__group {
+    display: contents;
+  }
+  .layout-bulletin .bulletin-top .ds-header__login {
+    justify-self: start;
+  }
+  .layout-bulletin .bulletin-top .ds-header__state {
+    flex-wrap: wrap;
+    gap: var(--ds-space-1) var(--ds-space-3);
+  }
+  .layout-bulletin .bulletin-top .ds-header__commands {
+    justify-self: start;
+  }
+  .layout-bulletin .ds-topmenu__toggle,
+  .layout-bulletin .ds-topmenu__toggle .ds-button-wrap,
+  .layout-bulletin .ds-topmenu__toggle .ds-button {
+    display: flex;
+    inline-size: 100%;
+    justify-content: flex-start;
+  }
+  .layout-bulletin .ds-topmenu__toggle .ds-button::before {
+    content: '► ' / '';
+  }
+  .layout-bulletin .bulletin-menu:not(:has(.ds-topmenu__list)) .bulletin-sections {
+    display: none;
+  }
+}
+
+/* the phone: the banner shrinks and sits over the sysop box */
+@media (max-width: 860px) {
+  .layout-bulletin .bulletin-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-3);
+  }
+  .layout-bulletin .bulletin-top .ds-header {
+    justify-self: stretch;
+  }
+}
+/* the phone: the title's stripe narrows to 8 px with 12 px before the words, as the prototype's under 700 px (the
+   banner keeps the 14 px step: the prototype renders it at 14 px on a phone too) */
+@media (max-width: 700px) {
+  .layout-bulletin .bulletin-frame {
+    --ds-page-gutter: var(--ds-space-3);
+  }
+  .layout-bulletin .ds-page-header {
+    padding-inline-start: var(--ds-space-3);
+    border-inline-start-width: 8px;
+  }
 }
 
 /* Reduced motion (UX-106): Bulletin has no motion of its own; the shared parts' transitions go too. */
@@ -219,5 +1061,53 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* At desk width the prototype's menu buttons and Commands are 36 px boxes (it turns them to 44 px under 1100 px).
+   The hit area stays 44 px (UX-16): the box is drawn by ::before, 4 px inside the target at top and bottom, and
+   the target reaches 4 px past the row above and below it, so the rows sit where the prototype's do. */
+@media (min-width: 1101px) {
+  .layout-bulletin .ds-topmenu__link,
+  .layout-bulletin .ds-topmenu__link:hover,
+  .layout-bulletin .ds-topmenu__link[aria-current='page'],
+  .layout-bulletin .ds-topmenu__link[aria-current='page']:visited,
+  .layout-bulletin .ds-topmenu__link[aria-current='page']:hover,
+  .layout-bulletin .ds-topmenu__link[aria-current='page']:focus-visible,
+  .layout-bulletin .bulletin-top .ds-header__commands {
+    position: relative;
+    isolation: isolate;
+    margin-block: calc(var(--ds-space-1) * -1);
+    background: transparent;
+    border-color: transparent;
+  }
+  .layout-bulletin .ds-topmenu__link::before,
+  .layout-bulletin .bulletin-top .ds-header__commands::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--ds-space-1) / 2) calc(var(--ds-space-1) / -2);
+    background: var(--ds-color-primary);
+    border: 2px solid transparent;
+  }
+  .layout-bulletin .ds-topmenu__link:hover::before {
+    border-color: var(--ds-color-warm);
+  }
+  .layout-bulletin .ds-topmenu__link[aria-current='page']::before {
+    background: var(--ds-color-warm);
+    border-color: transparent;
+  }
+  .layout-bulletin .bulletin-top .ds-header__commands::before {
+    background: transparent;
+    border-color: var(--ds-color-divider);
+  }
+  .layout-bulletin .bulletin-top .ds-header__commands:hover:not(:disabled)::before {
+    background: var(--ds-color-primary);
+    border-color: var(--ds-color-warm);
+  }
+  .layout-bulletin .bulletin-top .ds-header__commands,
+  .layout-bulletin .bulletin-top .ds-header__commands:hover:not(:disabled) {
+    background: transparent;
+    border-color: transparent;
   }
 }

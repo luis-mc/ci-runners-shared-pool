@@ -7,15 +7,23 @@ import {
   Message,
   LinkButton,
   Section,
+  SegMeter,
   Stack,
   Strong,
   Table,
-  Tag,
   Text,
   TextLink,
+  useLayout,
   type Column,
+  type SuggestionsTemplateProps,
 } from '@crsp/ui';
+import type { ComponentType, ReactNode } from 'react';
+import { unwrap, useClient } from '../../api/api';
+import { useLoad } from '../../api/hooks';
+import { useMachines } from '../../api/machines';
+import { useLiveState } from '../../live/LiveProvider';
 import { Load } from '../common';
+import { overviewData } from '../overview/Overview';
 import { useDigests, useFindings, useInsightSummary } from './api';
 import { useRepositoryFilter } from './InsightsLayout';
 import {
@@ -65,7 +73,21 @@ export const doNextColumns = (items: readonly Finding[]): Column<Finding>[] => [
   {
     id: 'sure',
     header: 'Sure?',
-    cell: (f) => <Tag>{confidenceOf(f)}</Tag>,
+    cell: (f) => {
+      const word = confidenceOf(f);
+      // The confidence as three segments and its word (UX-91, CORE-5): the word is the meaning.
+      return (
+        <SegMeter
+          label="Sure?"
+          value={3 - CONFIDENCE.indexOf(word)}
+          max={3}
+          segments={3}
+          warnAt={101}
+          badAt={101}
+          text={word}
+        />
+      );
+    },
     sort: (f) => CONFIDENCE.indexOf(confidenceOf(f)),
     kind: 'fit',
   },
@@ -90,7 +112,17 @@ export function DoNext() {
   const findings = useFindings(undefined);
   const summary = useInsightSummary();
   const digests = useDigests();
-  return (
+  // CRSP508: a layout may draw the live pool beside the list, over the same table.
+  const Template = useLayout().screens?.suggestions;
+  const shown: Finding[] =
+    findings.result.state === 'ready'
+      ? ranked(
+          findings.result.data.items.filter(
+            (f) => !repository || f.repository === repository,
+          ),
+        )
+      : [];
+  const page = (
     <Load result={findings.result} what="the things to do next" reload={findings.reload}>
       {(page) => {
         const items = ranked(
@@ -149,5 +181,47 @@ export function DoNext() {
         );
       }}
     </Load>
+  );
+  if (!Template) return page;
+  return (
+    <SuggestionsHost Template={Template} rows={shown}>
+      {page}
+    </SuggestionsHost>
+  );
+}
+
+/** Reads the live pool for the map beside the list; the list itself stays the console's own. */
+function SuggestionsHost({
+  Template,
+  rows,
+  children,
+}: {
+  Template: ComponentType<SuggestionsTemplateProps>;
+  rows: readonly Finding[];
+  children: ReactNode;
+}) {
+  const client = useClient();
+  const live = useLiveState();
+  const machines = useMachines();
+  // The live stream gives the overview; until it has, the page reads it once, as the Overview does.
+  const first = useLoad(
+    () =>
+      live.overview ? Promise.resolve(undefined) : unwrap(client.GET('/api/v1/overview')),
+    [client, live.overview === undefined],
+  );
+  const overview =
+    live.overview ?? (first.result.state === 'ready' ? first.result.data : undefined);
+  return (
+    <Template
+      title="Suggestions"
+      lead="Changes that would make the pool faster. Ranked by the time they save."
+      data={{
+        rows: rows.map((f, i) => ({ rank: i + 1, repository: f.repository })),
+        pool: overviewData(overview, machines.result, live.lastEventAt),
+      }}
+      slots={{ page: children }}
+    >
+      {children}
+    </Template>
   );
 }

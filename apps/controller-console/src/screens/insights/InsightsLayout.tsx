@@ -45,6 +45,7 @@ export function InsightsLayout() {
       {names.length > 0 ? (
         <Chips
           label="Project"
+          allLabel="All"
           options={names.map((n) => ({ value: n, label: n }))}
           value={repository}
           onChange={(v) => {
