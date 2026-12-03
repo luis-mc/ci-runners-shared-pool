@@ -4,12 +4,12 @@
 /* a page body: its boxes 24px apart; a grid has two columns where 440px fit twice and boxes keep their own height */
 .layout-bulletin .bulletin-page {
   display: grid;
-  gap: var(--ds-space-5);
+  gap: var(--ds-space-6);
 }
 .layout-bulletin .bulletin-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-  gap: var(--ds-space-5);
+  gap: var(--ds-space-6);
   align-items: start;
 }
 .layout-bulletin .bulletin-grid > [data-tone='yellow'] .ds-pane {
@@ -101,7 +101,7 @@
 }
 
 .layout-bulletin .bulletin-page {
-  gap: var(--ds-space-4);
+  gap: var(--ds-space-6);
 }
 
 /* the action bar is the boxed blue bar of the prototype: the count at the left, the buttons together at the right. It

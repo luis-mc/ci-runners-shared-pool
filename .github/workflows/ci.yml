@@ -976,6 +976,17 @@ jobs:
           done
           exit "$rc"
 
+      # LOOK88: Bulletin is the default layout of a new browser, so the guards that hold for it run on it too:
+      # the action bar, the text size and the accessibility specs, once per run (shard 1), with the pages
+      # starting on Bulletin (E2E_LAYOUT=bulletin). The Terminal runs above stay as they are.
+      - name: Playwright (Bulletin layout guards)
+        if: ${{ matrix.shard == 1 }}
+        env:
+          E2E_BINARY: bin/crsp
+          E2E_LAYOUT: bulletin
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-times-bulletin.json
+        run: pnpm exec playwright test e2e/tests/web-console/ux-action-bar.spec.ts e2e/tests/web-console/ux-text-size.spec.ts e2e/tests/web-console/a11y.spec.ts
+
       # Quarantined specs (e2e/quarantine.json) still run and report, but cannot
       # fail the build. CRSP209: an empty list (it is [] now) skips the step; it
       # booted the server and Playwright to find 0 specs.
