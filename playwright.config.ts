@@ -48,6 +48,9 @@ const quarantined = loadQuarantine().map((q) => resolve(q.spec).split('\\').join
 const only = process.env.E2E_QUARANTINE === 'only';
 
 const port = 18080;
+// LOOK88: the layout the pages start with. The gate runs the guards on Terminal (`current`) and again on Bulletin, the
+// default layout of a new browser (E2E_LAYOUT=bulletin runs the guard specs listed in the CI step).
+const layout = process.env.E2E_LAYOUT ?? 'current';
 const exe = process.platform === 'win32' ? '.exe' : '';
 // CRSP242: cmd.exe reads `bin/crsp.exe` as the switch `/crsp.exe`, so the command uses an
 // absolute path, quoted. Linux runs the same absolute path.
@@ -86,7 +89,7 @@ export default defineConfig({
         {
           origin: `http://127.0.0.1:${port}`,
           localStorage: [
-            { name: 'crsp.look', value: JSON.stringify({ layout: 'current' }) },
+            { name: 'crsp.look', value: JSON.stringify({ layout }) },
           ],
         },
       ],
