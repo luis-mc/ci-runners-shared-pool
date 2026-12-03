@@ -1396,6 +1396,7 @@ type SessionResponse struct {
 	//	*SessionResponse_DepsInstall
 	//	*SessionResponse_DepsUndo
 	//	*SessionResponse_DepsRestartHost
+	//	*SessionResponse_PoolLayer
 	Message       isSessionResponse_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1717,6 +1718,15 @@ func (x *SessionResponse) GetDepsRestartHost() *DepsRestartHost {
 	return nil
 }
 
+func (x *SessionResponse) GetPoolLayer() *PoolLayer {
+	if x != nil {
+		if x, ok := x.Message.(*SessionResponse_PoolLayer); ok {
+			return x.PoolLayer
+		}
+	}
+	return nil
+}
+
 type isSessionResponse_Message interface {
 	isSessionResponse_Message()
 }
@@ -1856,6 +1866,12 @@ type SessionResponse_DepsRestartHost struct {
 	DepsRestartHost *DepsRestartHost `protobuf:"bytes,35,opt,name=deps_restart_host,json=depsRestartHost,proto3,oneof"`
 }
 
+type SessionResponse_PoolLayer struct {
+	// CRSP522: one step of adding a layer to the running persistent Linux pool.
+	// The controller sends it only when the machine's report says `pool_layers`.
+	PoolLayer *PoolLayer `protobuf:"bytes,36,opt,name=pool_layer,json=poolLayer,proto3,oneof"`
+}
+
 func (*SessionResponse_HelloAck) isSessionResponse_Message() {}
 
 func (*SessionResponse_Heartbeat) isSessionResponse_Message() {}
@@ -1917,6 +1933,8 @@ func (*SessionResponse_DepsInstall) isSessionResponse_Message() {}
 func (*SessionResponse_DepsUndo) isSessionResponse_Message() {}
 
 func (*SessionResponse_DepsRestartHost) isSessionResponse_Message() {}
+
+func (*SessionResponse_PoolLayer) isSessionResponse_Message() {}
 
 // Hello opens a session. On reconnect it carries what the agent runs now, so
 // the controller can reconcile (machines R5.38, scheduling R5.35).
@@ -6390,8 +6408,10 @@ type MachineReport struct {
 	Registry bool `protobuf:"varint,15,opt,name=registry,proto3" json:"registry,omitempty"`
 	// True when this agent understands DepsCheck, DepsInstall, DepsUndo and DepsRestartHost (CRSP248).
 	DependencySetup bool `protobuf:"varint,16,opt,name=dependency_setup,json=dependencySetup,proto3" json:"dependency_setup,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// True when this agent understands PoolLayer (CRSP522).
+	PoolLayers    bool `protobuf:"varint,17,opt,name=pool_layers,json=poolLayers,proto3" json:"pool_layers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MachineReport) Reset() {
@@ -6532,6 +6552,13 @@ func (x *MachineReport) GetRegistry() bool {
 func (x *MachineReport) GetDependencySetup() bool {
 	if x != nil {
 		return x.DependencySetup
+	}
+	return false
+}
+
+func (x *MachineReport) GetPoolLayers() bool {
+	if x != nil {
+		return x.PoolLayers
 	}
 	return false
 }
@@ -10914,6 +10941,110 @@ func (x *DepsEvent) GetEngineVersion() string {
 	return ""
 }
 
+// PoolLayer runs one step of adding a layer to the running persistent Linux
+// pool container, as the pool user (runners R5.32, R5.44). action is:
+//   - state: read the layer's versions, last launch check and runners;
+//   - add: unpack the layer's packages for version into the pool's /deps;
+//   - check: the launch check of version;
+//   - runner: give runner the env of version and ask the pool to start it
+//     again once it has no job.
+//
+// The agent runs only the pool's own script of that action, and answers with
+// one RunnerResult (exit_code and output).
+type PoolLayer struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	CommandId string                 `protobuf:"bytes,1,opt,name=command_id,json=commandId,proto3" json:"command_id,omitempty"`
+	Action    string                 `protobuf:"bytes,2,opt,name=action,proto3" json:"action,omitempty"`
+	Layer     string                 `protobuf:"bytes,3,opt,name=layer,proto3" json:"layer,omitempty"`
+	Version   string                 `protobuf:"bytes,4,opt,name=version,proto3" json:"version,omitempty"`
+	// add: the package names, in order.
+	Packages []string `protobuf:"bytes,5,rep,name=packages,proto3" json:"packages,omitempty"`
+	// runner: the runner's name in the pool.
+	Runner         string `protobuf:"bytes,6,opt,name=runner,proto3" json:"runner,omitempty"`
+	TimeoutSeconds int32  `protobuf:"varint,7,opt,name=timeout_seconds,json=timeoutSeconds,proto3" json:"timeout_seconds,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *PoolLayer) Reset() {
+	*x = PoolLayer{}
+	mi := &file_agent_v1_agent_proto_msgTypes[105]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PoolLayer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PoolLayer) ProtoMessage() {}
+
+func (x *PoolLayer) ProtoReflect() protoreflect.Message {
+	mi := &file_agent_v1_agent_proto_msgTypes[105]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PoolLayer.ProtoReflect.Descriptor instead.
+func (*PoolLayer) Descriptor() ([]byte, []int) {
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{105}
+}
+
+func (x *PoolLayer) GetCommandId() string {
+	if x != nil {
+		return x.CommandId
+	}
+	return ""
+}
+
+func (x *PoolLayer) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *PoolLayer) GetLayer() string {
+	if x != nil {
+		return x.Layer
+	}
+	return ""
+}
+
+func (x *PoolLayer) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *PoolLayer) GetPackages() []string {
+	if x != nil {
+		return x.Packages
+	}
+	return nil
+}
+
+func (x *PoolLayer) GetRunner() string {
+	if x != nil {
+		return x.Runner
+	}
+	return ""
+}
+
+func (x *PoolLayer) GetTimeoutSeconds() int32 {
+	if x != nil {
+		return x.TimeoutSeconds
+	}
+	return 0
+}
+
 type GateDecision_Go struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Slots []*SlotGrant           `protobuf:"bytes,1,rep,name=slots,proto3" json:"slots,omitempty"`
@@ -10925,7 +11056,7 @@ type GateDecision_Go struct {
 
 func (x *GateDecision_Go) Reset() {
 	*x = GateDecision_Go{}
-	mi := &file_agent_v1_agent_proto_msgTypes[105]
+	mi := &file_agent_v1_agent_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10937,7 +11068,7 @@ func (x *GateDecision_Go) String() string {
 func (*GateDecision_Go) ProtoMessage() {}
 
 func (x *GateDecision_Go) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[105]
+	mi := &file_agent_v1_agent_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10982,7 +11113,7 @@ type GateDecision_Wait struct {
 
 func (x *GateDecision_Wait) Reset() {
 	*x = GateDecision_Wait{}
-	mi := &file_agent_v1_agent_proto_msgTypes[106]
+	mi := &file_agent_v1_agent_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10994,7 +11125,7 @@ func (x *GateDecision_Wait) String() string {
 func (*GateDecision_Wait) ProtoMessage() {}
 
 func (x *GateDecision_Wait) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[106]
+	mi := &file_agent_v1_agent_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11048,7 +11179,7 @@ type GateDecision_Timeout struct {
 
 func (x *GateDecision_Timeout) Reset() {
 	*x = GateDecision_Timeout{}
-	mi := &file_agent_v1_agent_proto_msgTypes[107]
+	mi := &file_agent_v1_agent_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11060,7 +11191,7 @@ func (x *GateDecision_Timeout) String() string {
 func (*GateDecision_Timeout) ProtoMessage() {}
 
 func (x *GateDecision_Timeout) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[107]
+	mi := &file_agent_v1_agent_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11143,7 +11274,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"depsReport\x124\n" +
 	"\n" +
 	"deps_event\x18\" \x01(\v2\x13.agent.v1.DepsEventH\x00R\tdepsEventB\t\n" +
-	"\amessage\"\xa4\x0f\n" +
+	"\amessage\"\xda\x0f\n" +
 	"\x0fSessionResponse\x121\n" +
 	"\thello_ack\x18\x01 \x01(\v2\x12.agent.v1.HelloAckH\x00R\bhelloAck\x123\n" +
 	"\theartbeat\x18\x02 \x01(\v2\x13.agent.v1.HeartbeatH\x00R\theartbeat\x127\n" +
@@ -11182,7 +11313,9 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"deps_check\x18  \x01(\v2\x13.agent.v1.DepsCheckH\x00R\tdepsCheck\x12:\n" +
 	"\fdeps_install\x18! \x01(\v2\x15.agent.v1.DepsInstallH\x00R\vdepsInstall\x121\n" +
 	"\tdeps_undo\x18\" \x01(\v2\x12.agent.v1.DepsUndoH\x00R\bdepsUndo\x12G\n" +
-	"\x11deps_restart_host\x18# \x01(\v2\x19.agent.v1.DepsRestartHostH\x00R\x0fdepsRestartHostB\t\n" +
+	"\x11deps_restart_host\x18# \x01(\v2\x19.agent.v1.DepsRestartHostH\x00R\x0fdepsRestartHost\x124\n" +
+	"\n" +
+	"pool_layer\x18$ \x01(\v2\x13.agent.v1.PoolLayerH\x00R\tpoolLayerB\t\n" +
 	"\amessage\"\xf1\x02\n" +
 	"\x05Hello\x12\x1d\n" +
 	"\n" +
@@ -11604,7 +11737,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x05error\x18\x05 \x01(\tR\x05error\".\n" +
 	"\rReportMachine\x12\x1d\n" +
 	"\n" +
-	"command_id\x18\x01 \x01(\tR\tcommandId\"\xed\x05\n" +
+	"command_id\x18\x01 \x01(\tR\tcommandId\"\x8e\x06\n" +
 	"\rMachineReport\x12\x1d\n" +
 	"\n" +
 	"command_id\x18\x01 \x01(\tR\tcommandId\x12-\n" +
@@ -11625,7 +11758,9 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x0frunner_services\x18\r \x03(\v2\x1d.agent.v1.RunnerServiceReportR\x0erunnerServices\x12)\n" +
 	"\x10runner_leftovers\x18\x0e \x01(\bR\x0frunnerLeftovers\x12\x1a\n" +
 	"\bregistry\x18\x0f \x01(\bR\bregistry\x12)\n" +
-	"\x10dependency_setup\x18\x10 \x01(\bR\x0fdependencySetup\"D\n" +
+	"\x10dependency_setup\x18\x10 \x01(\bR\x0fdependencySetup\x12\x1f\n" +
+	"\vpool_layers\x18\x11 \x01(\bR\n" +
+	"poolLayers\"D\n" +
 	"\vOwnedRunner\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fservice_name\x18\x02 \x01(\tR\vserviceName\"a\n" +
@@ -12097,7 +12232,16 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x05error\x18\x15 \x01(\tR\x05error\x12)\n" +
 	"\x05added\x18\x16 \x03(\v2\x13.agent.v1.DepsAddedR\x05added\x12%\n" +
 	"\x0eengine_version\x18\x17 \x01(\tR\rengineVersionB\x06\n" +
-	"\x04_pct*\x93\x01\n" +
+	"\x04_pct\"\xcf\x01\n" +
+	"\tPoolLayer\x12\x1d\n" +
+	"\n" +
+	"command_id\x18\x01 \x01(\tR\tcommandId\x12\x16\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action\x12\x14\n" +
+	"\x05layer\x18\x03 \x01(\tR\x05layer\x12\x18\n" +
+	"\aversion\x18\x04 \x01(\tR\aversion\x12\x1a\n" +
+	"\bpackages\x18\x05 \x03(\tR\bpackages\x12\x16\n" +
+	"\x06runner\x18\x06 \x01(\tR\x06runner\x12'\n" +
+	"\x0ftimeout_seconds\x18\a \x01(\x05R\x0etimeoutSeconds*\x93\x01\n" +
 	"\x0fProtocolVersion\x12 \n" +
 	"\x1cPROTOCOL_VERSION_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12PROTOCOL_VERSION_1\x10\x01\x12\x16\n" +
@@ -12142,7 +12286,7 @@ func file_agent_v1_agent_proto_rawDescGZIP() []byte {
 }
 
 var file_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 108)
+var file_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 109)
 var file_agent_v1_agent_proto_goTypes = []any{
 	(ProtocolVersion)(0),             // 0: agent.v1.ProtocolVersion
 	(RunnerState)(0),                 // 1: agent.v1.RunnerState
@@ -12259,9 +12403,10 @@ var file_agent_v1_agent_proto_goTypes = []any{
 	(*DepsUndo)(nil),                 // 112: agent.v1.DepsUndo
 	(*DepsRestartHost)(nil),          // 113: agent.v1.DepsRestartHost
 	(*DepsEvent)(nil),                // 114: agent.v1.DepsEvent
-	(*GateDecision_Go)(nil),          // 115: agent.v1.GateDecision.Go
-	(*GateDecision_Wait)(nil),        // 116: agent.v1.GateDecision.Wait
-	(*GateDecision_Timeout)(nil),     // 117: agent.v1.GateDecision.Timeout
+	(*PoolLayer)(nil),                // 115: agent.v1.PoolLayer
+	(*GateDecision_Go)(nil),          // 116: agent.v1.GateDecision.Go
+	(*GateDecision_Wait)(nil),        // 117: agent.v1.GateDecision.Wait
+	(*GateDecision_Timeout)(nil),     // 118: agent.v1.GateDecision.Timeout
 }
 var file_agent_v1_agent_proto_depIdxs = []int32{
 	17,  // 0: agent.v1.JoinRequest.facts:type_name -> agent.v1.Facts
@@ -12330,88 +12475,89 @@ var file_agent_v1_agent_proto_depIdxs = []int32{
 	110, // 63: agent.v1.SessionResponse.deps_install:type_name -> agent.v1.DepsInstall
 	112, // 64: agent.v1.SessionResponse.deps_undo:type_name -> agent.v1.DepsUndo
 	113, // 65: agent.v1.SessionResponse.deps_restart_host:type_name -> agent.v1.DepsRestartHost
-	0,   // 66: agent.v1.Hello.protocol_version:type_name -> agent.v1.ProtocolVersion
-	17,  // 67: agent.v1.Hello.facts:type_name -> agent.v1.Facts
-	20,  // 68: agent.v1.Hello.load:type_name -> agent.v1.LoadReport
-	21,  // 69: agent.v1.Hello.runners:type_name -> agent.v1.RunnerStates
-	46,  // 70: agent.v1.Hello.holders:type_name -> agent.v1.HolderReport
-	0,   // 71: agent.v1.HelloAck.protocol_version:type_name -> agent.v1.ProtocolVersion
-	47,  // 72: agent.v1.HelloAck.settings:type_name -> agent.v1.MachineSettings
-	18,  // 73: agent.v1.Facts.gpus:type_name -> agent.v1.Gpu
-	19,  // 74: agent.v1.Facts.backends:type_name -> agent.v1.BackendSupport
-	22,  // 75: agent.v1.RunnerStates.runners:type_name -> agent.v1.RunnerStatus
-	1,   // 76: agent.v1.RunnerStatus.state:type_name -> agent.v1.RunnerState
-	37,  // 77: agent.v1.RunnerStatus.current_job:type_name -> agent.v1.JobRef
-	24,  // 78: agent.v1.AddRunner.runner:type_name -> agent.v1.RunnerSpec
-	25,  // 79: agent.v1.RunnerSpec.package_proxy:type_name -> agent.v1.PackageProxy
-	27,  // 80: agent.v1.RunnerClean.runners:type_name -> agent.v1.RunnerCleanStatus
-	1,   // 81: agent.v1.RunnerResult.state:type_name -> agent.v1.RunnerState
-	37,  // 82: agent.v1.UsageReport.job:type_name -> agent.v1.JobRef
-	37,  // 83: agent.v1.GateRequest.job:type_name -> agent.v1.JobRef
-	38,  // 84: agent.v1.GateRequest.holder:type_name -> agent.v1.Holder
-	2,   // 85: agent.v1.SlotGrant.kind:type_name -> agent.v1.SlotKind
-	115, // 86: agent.v1.GateDecision.go:type_name -> agent.v1.GateDecision.Go
-	116, // 87: agent.v1.GateDecision.wait:type_name -> agent.v1.GateDecision.Wait
-	117, // 88: agent.v1.GateDecision.timeout:type_name -> agent.v1.GateDecision.Timeout
-	37,  // 89: agent.v1.JobCompleted.job:type_name -> agent.v1.JobRef
-	37,  // 90: agent.v1.ReleaseAck.job:type_name -> agent.v1.JobRef
-	38,  // 91: agent.v1.HolderReport.alive:type_name -> agent.v1.Holder
-	37,  // 92: agent.v1.HolderReport.running:type_name -> agent.v1.JobRef
-	37,  // 93: agent.v1.DrainStatus.waiting_for:type_name -> agent.v1.JobRef
-	55,  // 94: agent.v1.LogBatch.lines:type_name -> agent.v1.LogLine
-	3,   // 95: agent.v1.LogLine.level:type_name -> agent.v1.LogLevel
-	37,  // 96: agent.v1.LogLine.job:type_name -> agent.v1.JobRef
-	58,  // 97: agent.v1.CheckResults.results:type_name -> agent.v1.CheckResult
-	37,  // 98: agent.v1.UpdateReport.waiting_for:type_name -> agent.v1.JobRef
-	64,  // 99: agent.v1.CacheReport.caches:type_name -> agent.v1.CacheStatus
-	37,  // 100: agent.v1.CacheWipeStatus.waiting_for:type_name -> agent.v1.JobRef
-	81,  // 101: agent.v1.MachineReport.kvm:type_name -> agent.v1.KvmReport
-	82,  // 102: agent.v1.MachineReport.engine:type_name -> agent.v1.EngineReport
-	83,  // 103: agent.v1.MachineReport.images:type_name -> agent.v1.ImageReport
-	80,  // 104: agent.v1.MachineReport.package_failures:type_name -> agent.v1.PackageFailure
-	78,  // 105: agent.v1.MachineReport.symlink:type_name -> agent.v1.SymlinkReport
-	79,  // 106: agent.v1.MachineReport.macos_vms:type_name -> agent.v1.MacVmReport
-	77,  // 107: agent.v1.MachineReport.docker_disk:type_name -> agent.v1.DockerDiskReport
-	76,  // 108: agent.v1.MachineReport.runner_services:type_name -> agent.v1.RunnerServiceReport
-	69,  // 109: agent.v1.ScanRunnerLeftovers.owned:type_name -> agent.v1.OwnedRunner
-	69,  // 110: agent.v1.RemoveRunnerLeftovers.owned:type_name -> agent.v1.OwnedRunner
-	71,  // 111: agent.v1.RemoveRunnerLeftovers.items:type_name -> agent.v1.LeftoverRef
-	73,  // 112: agent.v1.RunnerLeftoversReport.items:type_name -> agent.v1.Leftover
-	74,  // 113: agent.v1.RunnerLeftoversReport.results:type_name -> agent.v1.LeftoverResult
-	4,   // 114: agent.v1.EnsureImageAnswer.outcome:type_name -> agent.v1.EnsureImageAnswer.Outcome
-	5,   // 115: agent.v1.RegistryTokenRequest.action:type_name -> agent.v1.RegistryTokenRequest.Action
-	6,   // 116: agent.v1.PushReport.state:type_name -> agent.v1.PushReport.State
-	7,   // 117: agent.v1.BuildReport.phase:type_name -> agent.v1.BuildReport.Phase
-	8,   // 118: agent.v1.PullReport.source:type_name -> agent.v1.PullReport.Source
-	9,   // 119: agent.v1.PullReport.state:type_name -> agent.v1.PullReport.State
-	37,  // 120: agent.v1.JobResourceSamples.job:type_name -> agent.v1.JobRef
-	93,  // 121: agent.v1.JobResourceSamples.samples:type_name -> agent.v1.JobResourceSample
-	95,  // 122: agent.v1.HealthReport.boot:type_name -> agent.v1.BootHealth
-	96,  // 123: agent.v1.HealthReport.volumes:type_name -> agent.v1.VolumeHealth
-	97,  // 124: agent.v1.HealthReport.swap:type_name -> agent.v1.SwapHealth
-	98,  // 125: agent.v1.HealthReport.oom:type_name -> agent.v1.OomHealth
-	100, // 126: agent.v1.HealthReport.connectivity:type_name -> agent.v1.ConnectivityHealth
-	101, // 127: agent.v1.HealthReport.versions:type_name -> agent.v1.VersionHealth
-	102, // 128: agent.v1.HealthReport.updates:type_name -> agent.v1.UpdateHealth
-	103, // 129: agent.v1.HealthReport.power:type_name -> agent.v1.PowerHealth
-	104, // 130: agent.v1.HealthReport.docker_use:type_name -> agent.v1.DockerUseHealth
-	105, // 131: agent.v1.HealthReport.thermal:type_name -> agent.v1.ThermalHealth
-	106, // 132: agent.v1.HealthReport.load_average:type_name -> agent.v1.LoadAverageHealth
-	99,  // 133: agent.v1.OomHealth.scopes:type_name -> agent.v1.OomScope
-	108, // 134: agent.v1.DepsReport.items:type_name -> agent.v1.DepsItem
-	111, // 135: agent.v1.DepsInstall.added:type_name -> agent.v1.DepsAdded
-	111, // 136: agent.v1.DepsUndo.added:type_name -> agent.v1.DepsAdded
-	111, // 137: agent.v1.DepsEvent.added:type_name -> agent.v1.DepsAdded
-	42,  // 138: agent.v1.GateDecision.Go.slots:type_name -> agent.v1.SlotGrant
-	10,  // 139: agent.v1.AgentService.Join:input_type -> agent.v1.JoinRequest
-	12,  // 140: agent.v1.AgentService.Session:input_type -> agent.v1.SessionRequest
-	11,  // 141: agent.v1.AgentService.Join:output_type -> agent.v1.JoinResponse
-	13,  // 142: agent.v1.AgentService.Session:output_type -> agent.v1.SessionResponse
-	141, // [141:143] is the sub-list for method output_type
-	139, // [139:141] is the sub-list for method input_type
-	139, // [139:139] is the sub-list for extension type_name
-	139, // [139:139] is the sub-list for extension extendee
-	0,   // [0:139] is the sub-list for field type_name
+	115, // 66: agent.v1.SessionResponse.pool_layer:type_name -> agent.v1.PoolLayer
+	0,   // 67: agent.v1.Hello.protocol_version:type_name -> agent.v1.ProtocolVersion
+	17,  // 68: agent.v1.Hello.facts:type_name -> agent.v1.Facts
+	20,  // 69: agent.v1.Hello.load:type_name -> agent.v1.LoadReport
+	21,  // 70: agent.v1.Hello.runners:type_name -> agent.v1.RunnerStates
+	46,  // 71: agent.v1.Hello.holders:type_name -> agent.v1.HolderReport
+	0,   // 72: agent.v1.HelloAck.protocol_version:type_name -> agent.v1.ProtocolVersion
+	47,  // 73: agent.v1.HelloAck.settings:type_name -> agent.v1.MachineSettings
+	18,  // 74: agent.v1.Facts.gpus:type_name -> agent.v1.Gpu
+	19,  // 75: agent.v1.Facts.backends:type_name -> agent.v1.BackendSupport
+	22,  // 76: agent.v1.RunnerStates.runners:type_name -> agent.v1.RunnerStatus
+	1,   // 77: agent.v1.RunnerStatus.state:type_name -> agent.v1.RunnerState
+	37,  // 78: agent.v1.RunnerStatus.current_job:type_name -> agent.v1.JobRef
+	24,  // 79: agent.v1.AddRunner.runner:type_name -> agent.v1.RunnerSpec
+	25,  // 80: agent.v1.RunnerSpec.package_proxy:type_name -> agent.v1.PackageProxy
+	27,  // 81: agent.v1.RunnerClean.runners:type_name -> agent.v1.RunnerCleanStatus
+	1,   // 82: agent.v1.RunnerResult.state:type_name -> agent.v1.RunnerState
+	37,  // 83: agent.v1.UsageReport.job:type_name -> agent.v1.JobRef
+	37,  // 84: agent.v1.GateRequest.job:type_name -> agent.v1.JobRef
+	38,  // 85: agent.v1.GateRequest.holder:type_name -> agent.v1.Holder
+	2,   // 86: agent.v1.SlotGrant.kind:type_name -> agent.v1.SlotKind
+	116, // 87: agent.v1.GateDecision.go:type_name -> agent.v1.GateDecision.Go
+	117, // 88: agent.v1.GateDecision.wait:type_name -> agent.v1.GateDecision.Wait
+	118, // 89: agent.v1.GateDecision.timeout:type_name -> agent.v1.GateDecision.Timeout
+	37,  // 90: agent.v1.JobCompleted.job:type_name -> agent.v1.JobRef
+	37,  // 91: agent.v1.ReleaseAck.job:type_name -> agent.v1.JobRef
+	38,  // 92: agent.v1.HolderReport.alive:type_name -> agent.v1.Holder
+	37,  // 93: agent.v1.HolderReport.running:type_name -> agent.v1.JobRef
+	37,  // 94: agent.v1.DrainStatus.waiting_for:type_name -> agent.v1.JobRef
+	55,  // 95: agent.v1.LogBatch.lines:type_name -> agent.v1.LogLine
+	3,   // 96: agent.v1.LogLine.level:type_name -> agent.v1.LogLevel
+	37,  // 97: agent.v1.LogLine.job:type_name -> agent.v1.JobRef
+	58,  // 98: agent.v1.CheckResults.results:type_name -> agent.v1.CheckResult
+	37,  // 99: agent.v1.UpdateReport.waiting_for:type_name -> agent.v1.JobRef
+	64,  // 100: agent.v1.CacheReport.caches:type_name -> agent.v1.CacheStatus
+	37,  // 101: agent.v1.CacheWipeStatus.waiting_for:type_name -> agent.v1.JobRef
+	81,  // 102: agent.v1.MachineReport.kvm:type_name -> agent.v1.KvmReport
+	82,  // 103: agent.v1.MachineReport.engine:type_name -> agent.v1.EngineReport
+	83,  // 104: agent.v1.MachineReport.images:type_name -> agent.v1.ImageReport
+	80,  // 105: agent.v1.MachineReport.package_failures:type_name -> agent.v1.PackageFailure
+	78,  // 106: agent.v1.MachineReport.symlink:type_name -> agent.v1.SymlinkReport
+	79,  // 107: agent.v1.MachineReport.macos_vms:type_name -> agent.v1.MacVmReport
+	77,  // 108: agent.v1.MachineReport.docker_disk:type_name -> agent.v1.DockerDiskReport
+	76,  // 109: agent.v1.MachineReport.runner_services:type_name -> agent.v1.RunnerServiceReport
+	69,  // 110: agent.v1.ScanRunnerLeftovers.owned:type_name -> agent.v1.OwnedRunner
+	69,  // 111: agent.v1.RemoveRunnerLeftovers.owned:type_name -> agent.v1.OwnedRunner
+	71,  // 112: agent.v1.RemoveRunnerLeftovers.items:type_name -> agent.v1.LeftoverRef
+	73,  // 113: agent.v1.RunnerLeftoversReport.items:type_name -> agent.v1.Leftover
+	74,  // 114: agent.v1.RunnerLeftoversReport.results:type_name -> agent.v1.LeftoverResult
+	4,   // 115: agent.v1.EnsureImageAnswer.outcome:type_name -> agent.v1.EnsureImageAnswer.Outcome
+	5,   // 116: agent.v1.RegistryTokenRequest.action:type_name -> agent.v1.RegistryTokenRequest.Action
+	6,   // 117: agent.v1.PushReport.state:type_name -> agent.v1.PushReport.State
+	7,   // 118: agent.v1.BuildReport.phase:type_name -> agent.v1.BuildReport.Phase
+	8,   // 119: agent.v1.PullReport.source:type_name -> agent.v1.PullReport.Source
+	9,   // 120: agent.v1.PullReport.state:type_name -> agent.v1.PullReport.State
+	37,  // 121: agent.v1.JobResourceSamples.job:type_name -> agent.v1.JobRef
+	93,  // 122: agent.v1.JobResourceSamples.samples:type_name -> agent.v1.JobResourceSample
+	95,  // 123: agent.v1.HealthReport.boot:type_name -> agent.v1.BootHealth
+	96,  // 124: agent.v1.HealthReport.volumes:type_name -> agent.v1.VolumeHealth
+	97,  // 125: agent.v1.HealthReport.swap:type_name -> agent.v1.SwapHealth
+	98,  // 126: agent.v1.HealthReport.oom:type_name -> agent.v1.OomHealth
+	100, // 127: agent.v1.HealthReport.connectivity:type_name -> agent.v1.ConnectivityHealth
+	101, // 128: agent.v1.HealthReport.versions:type_name -> agent.v1.VersionHealth
+	102, // 129: agent.v1.HealthReport.updates:type_name -> agent.v1.UpdateHealth
+	103, // 130: agent.v1.HealthReport.power:type_name -> agent.v1.PowerHealth
+	104, // 131: agent.v1.HealthReport.docker_use:type_name -> agent.v1.DockerUseHealth
+	105, // 132: agent.v1.HealthReport.thermal:type_name -> agent.v1.ThermalHealth
+	106, // 133: agent.v1.HealthReport.load_average:type_name -> agent.v1.LoadAverageHealth
+	99,  // 134: agent.v1.OomHealth.scopes:type_name -> agent.v1.OomScope
+	108, // 135: agent.v1.DepsReport.items:type_name -> agent.v1.DepsItem
+	111, // 136: agent.v1.DepsInstall.added:type_name -> agent.v1.DepsAdded
+	111, // 137: agent.v1.DepsUndo.added:type_name -> agent.v1.DepsAdded
+	111, // 138: agent.v1.DepsEvent.added:type_name -> agent.v1.DepsAdded
+	42,  // 139: agent.v1.GateDecision.Go.slots:type_name -> agent.v1.SlotGrant
+	10,  // 140: agent.v1.AgentService.Join:input_type -> agent.v1.JoinRequest
+	12,  // 141: agent.v1.AgentService.Session:input_type -> agent.v1.SessionRequest
+	11,  // 142: agent.v1.AgentService.Join:output_type -> agent.v1.JoinResponse
+	13,  // 143: agent.v1.AgentService.Session:output_type -> agent.v1.SessionResponse
+	142, // [142:144] is the sub-list for method output_type
+	140, // [140:142] is the sub-list for method input_type
+	140, // [140:140] is the sub-list for extension type_name
+	140, // [140:140] is the sub-list for extension extendee
+	0,   // [0:140] is the sub-list for field type_name
 }
 
 func init() { file_agent_v1_agent_proto_init() }
@@ -12489,6 +12635,7 @@ func file_agent_v1_agent_proto_init() {
 		(*SessionResponse_DepsInstall)(nil),
 		(*SessionResponse_DepsUndo)(nil),
 		(*SessionResponse_DepsRestartHost)(nil),
+		(*SessionResponse_PoolLayer)(nil),
 	}
 	file_agent_v1_agent_proto_msgTypes[13].OneofWrappers = []any{
 		(*AddRunner_Registration)(nil),
@@ -12507,7 +12654,7 @@ func file_agent_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agent_v1_agent_proto_rawDesc), len(file_agent_v1_agent_proto_rawDesc)),
 			NumEnums:      10,
-			NumMessages:   108,
+			NumMessages:   109,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
