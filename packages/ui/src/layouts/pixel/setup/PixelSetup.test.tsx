@@ -3,8 +3,10 @@ import { cleanup, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PIXEL_LAYOUT } from '../index';
+import { PixelAddMachine } from './PixelAddMachine';
 import { PixelMachine } from './PixelMachine';
 import { PixelMachines } from './PixelMachines';
+import { PixelRunner } from './PixelRunner';
 
 afterEach(cleanup);
 
@@ -86,5 +88,44 @@ describe('PixelMachine', () => {
       '1 Budget',
       '2 Remove',
     ]);
+  });
+});
+
+describe('PixelRunner', () => {
+  it('is the runner screen of the pixel entry and places the crumbs, then the content', () => {
+    expect(PIXEL_LAYOUT.screens?.runner).toBe(PixelRunner);
+    const { container } = render(
+      <MemoryRouter>
+        <PixelRunner
+          title="Runner"
+          lead=""
+          data={undefined}
+          slots={{ crumbs: <p data-s="crumbs" />, content: <p data-s="content" /> }}
+        >
+          <p>console page</p>
+        </PixelRunner>
+      </MemoryRouter>,
+    );
+    expect(order(container)).toEqual(['crumbs', 'content']);
+  });
+});
+
+describe('PixelAddMachine', () => {
+  it('is the add machine screen of the pixel entry and places the crumbs, the title, then the whole wizard', () => {
+    expect(PIXEL_LAYOUT.screens?.addMachine).toBe(PixelAddMachine);
+    const { container, getByRole } = render(
+      <MemoryRouter>
+        <PixelAddMachine
+          title="Add a machine"
+          lead=""
+          data={undefined}
+          slots={{ crumbs: <p data-s="crumbs" />, wizard: <p data-s="wizard" /> }}
+        >
+          <p>console page</p>
+        </PixelAddMachine>
+      </MemoryRouter>,
+    );
+    expect(order(container)).toEqual(['crumbs', 'wizard']);
+    expect(getByRole('heading', { level: 1 }).textContent).toBe('Add a machine');
   });
 });

@@ -93,3 +93,9 @@
     overflow-x: auto;
   }
 }
+
+/* Runner: the bot above the sections */
+.layout-pixel .px-botrow {
+  display: inline-flex;
+  color: var(--ds-color-text);
+}
