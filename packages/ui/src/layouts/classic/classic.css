@@ -283,3 +283,86 @@
   text-decoration: underline;
   font-size: var(--ds-size-2);
 }
+
+/* LOOK91 machine: the action and its line, the numbered index on the left, the sections in two columns */
+.layout-classic .classic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+  margin: 0 0 var(--ds-space-4);
+}
+.layout-classic .classic-dim {
+  color: var(--ds-color-text-muted);
+}
+.layout-classic .classic-machine {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--ds-space-4);
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .layout-classic .classic-machine {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+}
+.layout-classic .classic-index {
+  display: grid;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-3);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-divider);
+  position: sticky;
+  inset-block-start: var(--ds-space-3);
+}
+.layout-classic .classic-index button {
+  all: unset;
+  cursor: pointer;
+  color: var(--ds-color-text-muted);
+  padding-block: var(--ds-space-1);
+}
+.layout-classic .classic-index button:first-child {
+  color: var(--ds-color-text);
+  border-inline-start: 2px solid var(--ds-color-accent);
+  padding-inline-start: var(--ds-space-2);
+}
+.layout-classic .classic-index button:focus-visible {
+  outline: 2px solid var(--ds-color-focus);
+}
+.layout-classic .classic-grid,
+.layout-classic .classic-grid > form,
+.layout-classic .classic-grid > form > .ds-stack {
+  display: grid;
+  gap: var(--ds-space-5) var(--ds-space-4);
+  min-inline-size: 0;
+}
+@media (min-width: 1000px) {
+  .layout-classic .classic-grid,
+  .layout-classic .classic-grid > form > .ds-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    align-items: start;
+  }
+  .layout-classic .classic-grid > form {
+    display: contents;
+  }
+  .layout-classic .classic-grid > .ds-pane:nth-child(2),
+  .layout-classic .classic-grid > .ds-pane:nth-child(4),
+  .layout-classic .classic-grid > .ds-pane:nth-child(9),
+  .layout-classic .classic-grid > form > .ds-stack > .ds-pane:nth-child(2),
+  .layout-classic .classic-grid > form > .ds-stack > .ds-pane:nth-child(4),
+  .layout-classic .classic-grid > form > .ds-stack > .ds-pane:nth-child(9) {
+    grid-column: 1 / -1;
+  }
+  .layout-classic .classic-grid > .ds-pane:nth-child(6),
+  .layout-classic .classic-grid > .ds-pane:nth-child(8),
+  .layout-classic .classic-grid > form > .ds-stack > .ds-pane:nth-child(6),
+  .layout-classic .classic-grid > form > .ds-stack > .ds-pane:nth-child(8) {
+    order: 2;
+  }
+  .layout-classic .classic-grid > .ds-pane:last-child,
+  .layout-classic .classic-grid > form > .ds-stack > .ds-pane:last-child {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
