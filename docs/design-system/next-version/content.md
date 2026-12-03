@@ -2761,6 +2761,7 @@ What the GitHub App pane and the GitHub App tile of Setup say about how jobs rea
 | GitHub App pane and tile, no webhook is set up | Jobs are found by checking GitHub every 15 seconds. No webhook is set up, and none is needed. |
 | GitHub App pane and tile, a webhook exists, all deliveries work | delivering |
 | GitHub App pane and tile, a webhook exists, a delivery was missed | {n} repositories missed a delivery |
+
 ## Browser start words
 
 The words of the Doctor check `container.browsers` (runners R5.44).
