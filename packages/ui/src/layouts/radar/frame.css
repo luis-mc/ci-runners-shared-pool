@@ -279,4 +279,14 @@
   .layout-radar .radar-menu .ds-topmenu__link {
     min-block-size: 40px;
   }
+  .layout-radar .ds-page {
+    gap: var(--ds-space-4);
+  }
+  .layout-radar .rdr-readout .ds-stat {
+    padding-block-end: var(--ds-space-2);
+  }
+  .layout-radar .rdr-readout .ds-stat__go,
+  .layout-radar .rdr-readout .ds-stat__label {
+    font-size: var(--ds-size-1);
+  }
 }
