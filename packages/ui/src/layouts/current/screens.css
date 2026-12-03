@@ -19,3 +19,48 @@
   border-radius: 999px;
   padding-inline: calc(var(--ds-space-4) + 4px);
 }
+
+/* The one action of a page with its line beside it. */
+.layout-terminal .current-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-4);
+}
+.layout-terminal .current-action__hint {
+  color: var(--ds-color-text-muted);
+}
+
+/* Facts as the prototype draws them: the name at the left, the value at the right, one fact to a row. */
+.layout-terminal .current-page .ds-fact-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-2);
+}
+.layout-terminal .current-page .ds-fact-grid__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+.layout-terminal .current-page .ds-fact-grid__label {
+  font-size: inherit;
+  font-variant-caps: normal;
+  letter-spacing: normal;
+}
+
+/* A thing's own page: the trail sits under the title, where the prototype draws the area's tabs. */
+.layout-terminal .ds-page:has(.current-page--machine) > .ds-breadcrumbs {
+  order: 1;
+}
+.layout-terminal .ds-page:has(.current-page--machine) > .ds-breadcrumbs {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.layout-terminal .ds-page:has(.current-page--machine) > .current-page {
+  order: 2;
+}
+
+.layout-terminal .current-page--machine {
+  padding-block-start: 0;
+}
