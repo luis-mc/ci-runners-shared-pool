@@ -14,8 +14,8 @@ const slots = {
 const props = { title: 'Machines', lead: '', data: { pool: undefined }, children: null };
 
 describe('Classic screens (LOOK91)', () => {
-  it('names machines and machine and nothing else yet', () => {
-    expect(Object.keys(classicScreens)).toEqual(['machines', 'machine']);
+  it('names machines, machine and runner and nothing else yet', () => {
+    expect(Object.keys(classicScreens)).toEqual(['machines', 'machine', 'runner']);
   });
   it('puts the tools above the box when the page gives them, else the list with actions', () => {
     const { rerender } = render(

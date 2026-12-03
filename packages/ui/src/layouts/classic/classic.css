@@ -366,3 +366,112 @@
     order: 3;
   }
 }
+
+/* LOOK91 runner: two boards, six steps as columns, the jobs as cards */
+.layout-classic .classic-runner {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.layout-classic .classic-board {
+  display: grid;
+  gap: var(--ds-space-2);
+  overflow-x: auto;
+}
+.layout-classic .classic-board__heads,
+.layout-classic .classic-board__cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-classic .classic-board__heads {
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+.layout-classic .classic-board__heads li {
+  display: flex;
+  justify-content: space-between;
+  padding-block-end: var(--ds-space-1);
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+.layout-classic .classic-board__heads strong {
+  color: var(--ds-color-text);
+}
+.layout-classic .classic-board__cells li {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+.layout-classic .classic-board__name {
+  margin: var(--ds-space-3) 0 0;
+}
+.layout-classic .classic-card {
+  display: grid;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-2);
+  border: 1px solid var(--ds-color-border);
+  color: var(--ds-color-text);
+  text-decoration: none;
+  font-size: var(--ds-size-1);
+  overflow-wrap: anywhere;
+}
+.layout-classic .classic-card[data-tone='ok'] {
+  border-color: var(--ds-color-done);
+}
+.layout-classic .classic-card[data-tone='warn'] {
+  border-color: var(--ds-color-needs-you);
+}
+.layout-classic .classic-card[data-tone='problem'] {
+  border-color: var(--ds-color-problem);
+}
+.layout-classic .classic-card__l1 {
+  display: flex;
+  gap: var(--ds-space-2);
+}
+.layout-classic .classic-card__name {
+  flex: 1;
+  font-weight: var(--ds-weight-bold);
+}
+.layout-classic .classic-card__l2 {
+  color: var(--ds-color-text-muted);
+}
+.layout-classic .classic-fold > summary {
+  cursor: pointer;
+  color: var(--ds-color-text-muted);
+}
+.layout-classic .classic-board__heads {
+  font-size: var(--ds-size-2);
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-classic .classic-board__heads li {
+  border-block-end-width: 2px;
+}
+.layout-classic .classic-board__heads li[data-step='queued'] {
+  border-block-end-color: var(--ds-color-primary);
+}
+.layout-classic .classic-board__heads li[data-step='finding'],
+.layout-classic .classic-board__heads li[data-step='room'] {
+  border-block-end-color: var(--ds-color-needs-you);
+}
+.layout-classic .classic-board__heads li[data-step='starting'],
+.layout-classic .classic-board__heads li[data-step='running'] {
+  border-block-end-color: var(--ds-color-accent);
+}
+.layout-classic .classic-board__heads li[data-step='finished'] {
+  border-block-end-color: var(--ds-color-done);
+}
+.layout-classic .classic-board__name a {
+  color: var(--ds-color-link);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-classic .classic-card {
+  font-size: var(--ds-size-2);
+  border-width: 2px;
+}
+.layout-classic .classic-card[data-tone='info'] {
+  border-color: var(--ds-color-accent);
+}
