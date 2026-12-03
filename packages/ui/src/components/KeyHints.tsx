@@ -14,6 +14,8 @@ import {
 export interface KeyHint {
   keys: string;
   does: string;
+  /** The key stays at the end of the bar, after the keys pages register (a frame's own key, CRSP511). */
+  last?: boolean | undefined;
 }
 
 interface Registry {
@@ -140,6 +142,8 @@ export function KeyHints({
       merged.push(h);
     }
   if (merged.length === 0) return null;
+  if (merged.some((h) => h.last))
+    merged.sort((a, b) => Number(a.last === true) - Number(b.last === true));
   if (variant !== 'bar')
     return (
       <ul className={`ds-keyhints-${variant}`} aria-label="Keys" data-keyhints={variant}>
