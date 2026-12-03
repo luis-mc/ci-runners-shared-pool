@@ -36,7 +36,7 @@ describe('Machines list', () => {
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
     ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State']);
-    expect(within(table).getByText('offline')).toBeTruthy();
+    expect(within(table).getByText('Offline')).toBeTruthy();
     expect(within(table).getAllByText(/% memory, \d+% CPU/).length).toBe(2);
     expect(within(table).getAllByText('not set').length).toBe(2);
     expect(screen.getByRole('region', { name: 'build-1: pool size' })).toBeTruthy();
@@ -72,7 +72,7 @@ describe('Machines list', () => {
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
     ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State', 'Action']);
-    expect(within(table).getByText('busy')).toBeTruthy();
+    expect(within(table).getByText('Busy')).toBeTruthy();
     expect(within(table).getByText('over its load budget')).toBeTruthy();
     expect(
       within(table).getByRole('link', { name: 'Change the pool size' }),
