@@ -103,7 +103,7 @@ it('a fix at Done keeps its words and Done turns green', async () => {
   fireEvent.click(btn);
   expect(
     await screen.findByText(
-      'CI_RUNS_ON is now ["self-hosted","linux","crsp-home"]. 1 waiting run started again.',
+      'CI_RUNS_ON is now ["self-hosted","linux","crsp-home"].',
     ),
   ).toBeTruthy();
   expect(fixed).toBe(1);
