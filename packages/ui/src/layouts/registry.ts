@@ -82,6 +82,11 @@ export interface LayoutInfo {
    * without it keeps the list of runs.
    */
   readonly jobsView?: boolean | undefined;
+  /**
+   * Pool > Jobs opens on the list of jobs, one row per job, with a Jobs / Runs choice beside the state (LOOK96, Gate
+   * Board). Optional, off by default: every other layout keeps the list of runs and no choice.
+   */
+  readonly jobsFirst?: boolean | undefined;
 }
 
 /** A layout's look of the shared stat tile. */
@@ -413,7 +418,7 @@ const RADAR_SCREENS: readonly ScreenKey[] = [
 ];
 
 /** The routes Gate Board arranges its own way (LOOK95). */
-const GATES_SCREENS: readonly ScreenKey[] = ['overview', 'pool'];
+const GATES_SCREENS: readonly ScreenKey[] = ['overview', 'pool', 'run'];
 
 /** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
 const BULLETIN_SCREENS: readonly ScreenKey[] = [
@@ -435,6 +440,7 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   CLASSIC_LAYOUT,
   lazyLayout('neon', () => import('./neon/index').then((m) => m.NEON_LAYOUT)),
   lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT), {
+    jobsFirst: true,
     screens: GATES_SCREENS,
   }),
   lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT)),

@@ -31,6 +31,7 @@ import { LAYER_WORDS, LayerStep } from '../repositories/layerStep';
 import { useRun } from './api';
 import { edgesOf, graphNodes, runRows } from './runViews';
 import { RunBoard } from './RunBoard';
+import { RunBoardTemplated } from './RunBoardTemplated';
 import { RUN_JOBS_ID, RunJobsTable } from './RunJobs';
 import { basisFor, graphSource } from './runBasis';
 import {
@@ -70,6 +71,7 @@ export function runScreenData(run: RunItem, now: number): RunScreenData {
         result: j.result,
         waitReason: j.wait_reason,
         update,
+        machineId: j.runner?.machine_id ?? j.machine_id ?? undefined,
       };
     }),
   };
@@ -87,6 +89,8 @@ export function RunPage() {
   const url = run?.html_url.startsWith('https://') ? run.html_url : undefined;
   // Mission Control (CRSP546): the run is the board of its jobs, full width; its facts, graph and timeline stay on Jobs.
   const board = useMachineCardForm() === 'unit';
+  // LOOK96: a layout with its own run arrangement (Gate Board) draws the machine rack beside the same board.
+  const own = useLayout().screens?.run;
   if (board)
     return (
       <Page>
@@ -95,7 +99,17 @@ export function RunPage() {
           lead="Every job of one run, each in its step. Nothing to configure here."
         />
         <Load result={result} what="the run" reload={reload}>
-          {(r) => <RunBoard run={r} now={Date.now()} />}
+          {(r) =>
+            own ? (
+              <RunBoardTemplated
+                Template={own}
+                run={r}
+                data={runScreenData(r, Date.now())}
+              />
+            ) : (
+              <RunBoard run={r} now={Date.now()} />
+            )
+          }
         </Load>
       </Page>
     );

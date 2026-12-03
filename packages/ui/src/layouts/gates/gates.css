@@ -463,6 +463,218 @@
 }
 
 /* the title and the lead on one line, as the prototype's bar (LOOK95) */
+/* ---- LOOK96: Pool > Jobs as the prototype's one board. The list is one panel: the choices with their counts, the view
+   choice and the search on one row, the filters folded under one summary line, then the table. Only under the jobs
+   screen (`data-screen`), so every other page is as before. */
+.layout-gates [data-screen='jobs'] .ds-page-header .ds-cmdline,
+.layout-gates [data-screen='jobs'] .ds-tabs,
+.layout-gates [data-screen='jobs'] .ds-segmented__cli {
+  display: none;
+}
+.layout-gates [data-screen='jobs'] .ds-cmdline {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+}
+.layout-gates [data-screen='jobs'] .ds-cmdline > span {
+  color: var(--ds-color-primary);
+}
+.layout-gates [data-screen='jobs'] .ds-search-table[data-board] .ds-pane__body {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+.layout-gates [data-screen='jobs'] .ds-search-table__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.layout-gates [data-screen='jobs'] .ds-search-table__tools > .ds-search {
+  flex: 1 1 14rem;
+  max-inline-size: 18rem;
+}
+.layout-gates [data-screen='jobs'] .ds-segmented {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+}
+.layout-gates [data-screen='jobs'] .ds-segmented[data-board] {
+  gap: 0;
+}
+.layout-gates [data-screen='jobs'] .ds-segmented__item {
+  display: inline-flex;
+}
+.layout-gates [data-screen='jobs'] .ds-segmented__option {
+  min-block-size: 0;
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-regular);
+}
+.layout-gates [data-screen='jobs'] .ds-segmented__item + .ds-segmented__item,
+.layout-gates [data-screen='jobs'] .ds-segmented__option + .ds-segmented__option {
+  border-inline-start: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.layout-gates [data-screen='jobs'] .ds-segmented__option[aria-pressed='true'] {
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-gates [data-screen='jobs'] .ds-filter-fold {
+  border: 0;
+  padding: 0;
+}
+.layout-gates [data-screen='jobs'] .ds-filter-fold > summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  cursor: pointer;
+  color: var(--ds-color-text-muted);
+}
+.layout-gates [data-screen='jobs'] .ds-filter-fold .ds-filter-pane__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2) var(--ds-space-3);
+  padding-block-start: var(--ds-space-2);
+}
+.layout-gates [data-screen='jobs'] .ds-filter-fold .ds-field {
+  inline-size: auto;
+}
+.layout-gates
+  [data-screen='jobs']
+  .ds-search-table[data-board]
+  .ds-table
+  th:not(.ds-table__action),
+.layout-gates
+  [data-screen='jobs']
+  .ds-search-table[data-board]
+  .ds-table
+  td:not(.ds-table__action) {
+  inline-size: auto;
+  min-inline-size: 0;
+}
+.layout-gates [data-screen='jobs'] .ds-search-table[data-board] .ds-table th,
+.layout-gates [data-screen='jobs'] .ds-search-table[data-board] .ds-table td {
+  padding: calc(var(--ds-space-1) * 3.125) var(--ds-space-3);
+  vertical-align: top;
+}
+.layout-gates
+  [data-screen='jobs']
+  .ds-search-table[data-board]
+  .ds-table[data-one-line]
+  tbody
+  tr:not(.ds-table__expanded) {
+  block-size: auto;
+}
+.layout-gates [data-screen='jobs'] .ds-table thead th {
+  background: transparent;
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-regular);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.layout-gates [data-screen='jobs'] .ds-table thead .ds-table__sort {
+  min-block-size: 24px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+}
+.layout-gates [data-screen='jobs'] .ds-table tbody td {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+/* the rows' Details and Open job are quiet links in the last column */
+.layout-gates [data-screen='jobs'] .ds-table td.ds-table__action .ds-button {
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-regular);
+  box-shadow: none;
+}
+/* the page's buttons sit under the page, as the prototype's foot line */
+.layout-gates [data-screen='jobs'] .ds-bar-slot,
+.layout-gates [data-screen='jobs'] .ds-action-bar {
+  position: static;
+}
+.layout-gates [data-screen='jobs'] .ds-table td .ds-button,
+.layout-gates [data-screen='jobs'] .ds-table td .ds-button-wrap {
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding-block: 0;
+}
+.layout-gates [data-screen='jobs'] .ds-table td .ds-button {
+  padding-inline: var(--ds-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-regular);
+}
+.layout-gates [data-screen='jobs'] .ds-search-table[data-board] .ds-table th,
+.layout-gates [data-screen='jobs'] .ds-search-table[data-board] .ds-table td {
+  vertical-align: middle;
+}
+@media (max-width: 700px) {
+  .layout-gates [data-screen='jobs'] .ds-segmented {
+    flex-wrap: wrap;
+  }
+}
+@media (pointer: fine) {
+  .layout-gates [data-screen='jobs'] .ds-table td .ds-link {
+    min-block-size: 0;
+    line-height: inherit;
+  }
+}
+
+/* ---- LOOK96: the run, the step board with the machine rack beside it (wide windows; stacked below). */
+.layout-gates .gb-run {
+  display: grid;
+  gap: var(--ds-space-4);
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .layout-gates .gb-run:has(.gb-run__rack) {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+  }
+}
+.layout-gates [data-screen='run'] .ds-page {
+  gap: var(--ds-space-3);
+}
+.layout-gates .gb-run__rack .gb-cells {
+  flex-wrap: nowrap;
+}
+.layout-gates .gb-run__rack .gb-cell {
+  inline-size: calc(var(--ds-space-1) * 6);
+  block-size: calc(var(--ds-space-1) * 6);
+}
+.layout-gates .gb-run__rack .gb-tickets {
+  display: grid;
+}
+@media (min-width: 1100px) {
+  .layout-gates .gb-run:has(.gb-run__rack) {
+    grid-template-columns: minmax(0, 1fr) 12.5rem;
+  }
+}
+.layout-gates .gb-run__rack .gb-tag {
+  min-block-size: 0;
+  padding-block: 0;
+  font-size: var(--ds-size-1);
+}
+/* the title row is one 44 px line, as the prototype's bar: a small title, the lead beside it */
+.layout-gates .gates-col .ds-page-header {
+  align-items: center;
+  flex-wrap: nowrap;
+  padding-block: var(--ds-space-2);
+  min-block-size: calc(var(--ds-space-1) * 11);
+  box-sizing: border-box;
+}
+.layout-gates .gates-col .ds-page-header .ds-h1 {
+  font-size: var(--ds-size-4);
+  line-height: 1.2;
+}
 .layout-gates .gates-col .ds-page-header__text {
   display: flex;
   flex-wrap: wrap;
@@ -480,4 +692,9 @@
   margin-inline: calc(var(--ds-page-gutter) * -1);
   min-block-size: 0;
   padding-block: var(--ds-space-2);
+}
+
+.layout-gates .gates-col .ds-page-header__lead {
+  margin: 0;
+  font-size: var(--ds-size-2);
 }

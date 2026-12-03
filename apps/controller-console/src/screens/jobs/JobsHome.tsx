@@ -340,6 +340,71 @@ export function jobColumns(kind: ColumnsKind, now: number): Column<Job>[] {
   ];
 }
 
+/**
+ * The columns of the jobs board of a layout that opens on jobs (LOOK96, Gate Board): job with its repository and run,
+ * status, where it runs, when it starts or finished, and why it waits. The branch and the attempt are in the cell's
+ * title and on the job's own page.
+ */
+function boardJobColumns(): Column<Job>[] {
+  return [
+    {
+      id: 'job',
+      header: 'Job',
+      cell: (j) => (
+        <Cut tail={`${j.run_attempt > 1 ? `, attempt ${j.run_attempt}` : ''}`}>
+          <TextLink to={`/pool/jobs/${j.id}`}>{j.job_name}</TextLink>
+          {` ${j.repository} #${j.run_id}`}
+        </Cut>
+      ),
+      title: (j) =>
+        `${j.workflow ?? 'workflow'} / ${j.job_name}${j.branch ? `, ${j.branch}` : ''}`,
+      sort: (j) => j.job_name,
+      kind: 'grow',
+      grow: 3,
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      cell: (j) => <StatusCell j={j} />,
+      sort: (j) => jobStatus(j).word,
+    },
+    {
+      id: 'where',
+      header: 'Machine',
+      cell: (j) => j.runner?.machine_name ?? j.runner_name ?? 'not placed yet',
+      title: whereWords,
+      sort: (j) => j.runner?.name ?? '',
+      kind: 'grow',
+      grow: 2,
+    },
+    {
+      id: 'when',
+      header: 'Start',
+      cell: (j) =>
+        j.state === 'queued'
+          ? j.queue_eta
+            ? startRange(j.queue_eta)
+            : 'not known'
+          : j.completed_at
+            ? `finished ${formatShortDateTime(j.completed_at)}`
+            : j.started_at
+              ? `since ${formatShortDateTime(j.started_at)}`
+              : 'not known',
+      sort: (j) => j.completed_at ?? j.queue_eta?.p50 ?? 0,
+      kind: 'grow',
+      grow: 2,
+    },
+    {
+      id: 'why',
+      header: 'Why it waits',
+      cell: () => null,
+      kind: 'grow',
+      long: (j) =>
+        j.state === 'queued' ? { full: waitWords(j), short: waitShort(j) } : null,
+    },
+  ];
+}
+
 /** Jobs another runner runs (the old pool, for one) are not crsp's to run: they have their own filter (owner decision D7). */
 export const runsElsewhere = (j: Job): boolean => j.runner_origin === 'other';
 
@@ -568,11 +633,13 @@ function JobsListTab({ tab }: { tab: Tab }) {
   };
   // Run elsewhere lists jobs: the API has no runner_origin filter, so this one filters in the browser.
   const elsewhere = tab === 'elsewhere';
-  // LOOK90 / LOOK94: a layout that lists jobs (`listsJobs`) or has `jobsView` (Terminal) opens on one row per job; ?view=runs
-  // shows the runs. Others: runs, as before.
+  // LOOK90 / LOOK94 / LOOK96: a layout that lists jobs (`listsJobs`), has `jobsView` (Terminal) or `jobsFirst` (Gate Board)
+  // opens on one row per job and offers the runs by a choice (?view=runs). Others: runs, as before.
   const jobsView = useLayout().jobsView === true && !elsewhere;
+  const jobsFirst = useLayout().jobsFirst === true && !elsewhere && tab === 'jobs';
   const byJob = (Template?.listsJobs === true || jobsView) && params.get('view') !== 'runs';
-  const view: View = elsewhere || byJob ? 'jobs' : 'runs';
+  const view: View =
+    elsewhere || byJob || (jobsFirst && params.get('view') !== 'runs') ? 'jobs' : 'runs';
   const rawState = params.get('state');
   const state: StateFilter =
     rawState === 'done'
@@ -802,9 +869,9 @@ function JobsListTab({ tab }: { tab: Tab }) {
         }}
         allLabel={null}
       />
-      {jobsView ? (
+      {jobsView || jobsFirst ? (
         <Segmented<View>
-          label="Show"
+          label={jobsFirst ? 'View' : 'Show'}
           options={VIEWS}
           value={view}
           onChange={(v) => {
@@ -1062,7 +1129,10 @@ function JobsListTab({ tab }: { tab: Tab }) {
               columns={
                 byJob
                   ? classicJobColumns()
-                  : withElsewhere(jobColumns(state1 ?? 'all', live), elsewhere)
+                  : withElsewhere(
+                      jobsFirst ? boardJobColumns() : jobColumns(state1 ?? 'all', live),
+                      elsewhere,
+                    )
               }
               rowKey={(j) => String(j.id)}
               rowLabel={(j) => j.job_name}
