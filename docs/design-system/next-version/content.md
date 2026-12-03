@@ -788,7 +788,8 @@ The words of the setting that lets the pool serve public repositories, and of th
 | Discard changes? | Title of the question when the person leaves an edit screen with unsaved changes. Body: You changed this page and did not save. If you leave now, the changes are lost. Answers: Keep editing, Discard. |
 | Changed | The mark on a field whose value differs from what is saved. |
 | Unsaved changes ({n}) | Status line of the action bar on an edit screen while {n} things differ from what is saved. |
-| Nothing has changed yet. | Reason of the disabled Save in the action bar while nothing differs from what is saved. |
+| Nothing has changed yet. | Reason of the disabled Save in the action bar while nothing differs from what is saved. Read out for a screen reader; not drawn beside the button (LOOK114). |
+| Saved | Status of the action bar after a save that left nothing changed; shown a few seconds, then quiet (LOOK114). |
 | Change a setting to save. | Reason of the disabled Save on a machine's page while nothing differs from what is saved. |
 | Public repositories are off. Turn them on in Settings first. | The reason of a disabled Use pool, and of a repository that Add runners cannot choose. |
 | Public repositories are off: {names}. Turn them on in Settings first. | The reason of the disabled Turn on N repositories when the selection holds a public one. |
