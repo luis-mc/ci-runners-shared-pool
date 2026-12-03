@@ -18,6 +18,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 /** How many cells the text track has before its width is known (and where nothing can be measured). */
 export const HSCROLL_CELLS = 24;
@@ -154,14 +155,28 @@ export function HScroll({
   useEffect(() => {
     const el = box.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
+    // LOOK88: the new cell count is drawn in the same frame as the resize that changed the track, never a few frames later.
     const watch = new ResizeObserver(() => {
-      read();
-      fit();
+      flushSync(() => {
+        read();
+        fit();
+      });
     });
     watch.observe(el);
     if (el.firstElementChild) watch.observe(el.firstElementChild);
     if (track.current) watch.observe(track.current);
-    return () => watch.disconnect();
+    if (probe.current) watch.observe(probe.current);
+    // LOOK88: a font that arrives after the first draw changes the width of one character; the track counts its cells again.
+    const onResize = () => flushSync(fit);
+    window.addEventListener('resize', onResize);
+    const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+    fonts?.addEventListener?.('loadingdone', fit);
+    void fonts?.ready?.then(fit);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener('resize', onResize);
+      fonts?.removeEventListener?.('loadingdone', fit);
+    };
   }, [read, fit, scrolls]);
 
   const setBox = (el: HTMLDivElement | null) => {

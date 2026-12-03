@@ -65,6 +65,19 @@ func TestRepositoryNeedsAPI(t *testing.T) {
 			}
 		}
 	}
+	// OPS99: the repository carries why it is not ready, with the need's sentence and next step.
+	_, b = h.do("GET", "/api/v1/repositories/100", nil, owner, nil)
+	var rv struct {
+		Why *struct {
+			NeedID  string `json:"need_id"`
+			Action  string
+			Problem string
+			More    int
+		} `json:"needs_why"`
+	}
+	if err := json.Unmarshal(b, &rv); err != nil || rv.Why == nil || rv.Why.NeedID == "" || rv.Why.Action != "add_machine" || rv.Why.Problem == "" {
+		t.Fatalf("needs_why: %s", b)
+	}
 	if res, _ := h.do("POST", "/api/v1/repositories/999/needs/scan", nil, owner, hdr); res.StatusCode != 404 {
 		t.Fatalf("an unknown repository: %d", res.StatusCode)
 	}

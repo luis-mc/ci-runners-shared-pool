@@ -48,6 +48,53 @@ export function needText(n: RepositoryNeed): string {
   return n.hosted ? `GitHub-hosted runner: ${text}` : text;
 }
 
+export type NeedsWhy = Schemas['RepositoryNeedsWhy'];
+
+/** The words of the link of each next step in a Pool setup row; those of check.tsx NEXT_STEP, one for every action. */
+const WHY_STEP: Record<NeedsWhy['action'], string> = {
+  none: 'Open what this repository needs',
+  add_runner: 'Add this runner',
+  add_machine: 'Add a machine',
+  fix_variables: 'Fix the labels and variables',
+  fix_runner: 'Open Runners',
+  change_workflow: 'Open Switch to crsp runners',
+  hosted_fallback: 'Open Hosted fallback',
+  set_variable: 'Open what this repository needs',
+  add_layer: 'Open what this repository needs',
+  rebuild_for_layer: 'Open what this repository needs',
+};
+
+/**
+ * Why a repository that uses the pool is not ready, as one sentence and the console page whose button fixes it
+ * (OPS99). Undefined when the server names no reason (the repository is ready, runs on GitHub only or is not scanned).
+ */
+export function needsWhyLine(r: {
+  id: number;
+  full_name: string;
+  needs_status?: NeedsStatus | undefined;
+  needs_why?: NeedsWhy | undefined;
+}): { text: string; label: string; to: string } | undefined {
+  if (r.needs_status !== 'needs_fix' && r.needs_status !== 'needs_runner')
+    return undefined;
+  const w = r.needs_why;
+  const more = w?.more
+    ? ` ${w.more} more ${w.more === 1 ? 'need waits' : 'needs wait'} too.`
+    : '';
+  const text = `${r.full_name}: ${w?.problem ?? 'Its jobs cannot start in the pool yet.'}${more}`;
+  switch (w?.action) {
+    case 'fix_variables':
+      return {
+        text,
+        label: WHY_STEP.fix_variables,
+        to: repairPath(r.id, r.full_name, '/setup/pool'),
+      };
+    case 'fix_runner':
+      return { text, label: WHY_STEP.fix_runner, to: '/setup/runners' };
+    default:
+      return { text, label: WHY_STEP[w?.action ?? 'none'], to: needsPath(r.full_name) };
+  }
+}
+
 /** The address of a repository's page, at its needs pane. */
 export const needsPath = (fullName: string) => `/setup/pool/${fullName}#needs`;
 

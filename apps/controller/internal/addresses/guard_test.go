@@ -47,6 +47,23 @@ var catalogueHosts = []string{"cloud-images.ubuntu.com", "cloud.debian.org", "dl
 // catches it.
 var imageHostLiteral = regexp.MustCompile(`^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(:[0-9]+)?/\S*(\.qcow2|\.img|\.iso|SUMS|CHECKSUM)$`)
 
+// skipDir says whether the walk leaves a directory out: tool and data
+// folders, the .claude folder (agent working copies live in .claude/worktrees)
+// and any nested git working copy (a directory with its own .git, other than
+// the root). Real repository files stay checked.
+func skipDir(root, path string, d fs.DirEntry) bool {
+	switch d.Name() {
+	case "node_modules", ".git", "vendor", "docs", ".claude":
+		return true
+	}
+	if path != root {
+		if _, err := os.Stat(filepath.Join(path, ".git")); err == nil {
+			return true
+		}
+	}
+	return false
+}
+
 // walkGoStrings calls fn for every string literal of the hand-written, non-test
 // Go files of the repository.
 func walkGoStrings(t *testing.T, fn func(rel string, pos token.Position, val string)) {
@@ -60,8 +77,7 @@ func walkGoStrings(t *testing.T, fn func(rel string, pos token.Position, val str
 		rel, _ := filepath.Rel(root, path)
 		rel = filepath.ToSlash(rel)
 		if d.IsDir() {
-			switch d.Name() {
-			case "node_modules", ".git", "vendor", "docs":
+			if skipDir(root, path, d) {
 				return filepath.SkipDir
 			}
 			return nil
@@ -154,8 +170,7 @@ func TestNoLiteralAddressesInGo(t *testing.T) {
 		rel, _ := filepath.Rel(root, path)
 		rel = filepath.ToSlash(rel)
 		if d.IsDir() {
-			switch d.Name() {
-			case "node_modules", ".git", "vendor", "docs":
+			if skipDir(root, path, d) {
 				return filepath.SkipDir
 			}
 			return nil
@@ -187,5 +202,45 @@ func TestNoLiteralAddressesInGo(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestWalkSkipsAgentWorktrees: the walk leaves out .claude and nested git
+// working copies, and still walks a normal folder.
+func TestWalkSkipsAgentWorktrees(t *testing.T) {
+	root := t.TempDir()
+	mk := func(rel string, withGit bool) {
+		dir := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if withGit {
+			if err := os.WriteFile(filepath.Join(dir, ".git"), []byte("gitdir: elsewhere"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	mk(".claude/worktrees/agent-x", true)
+	mk("tools/copy", true)
+	mk("apps/real", false)
+	want := map[string]bool{".claude": true, "tools/copy": true, "apps/real": false}
+	for rel, skip := range want {
+		path := filepath.Join(root, filepath.FromSlash(rel))
+		entries, err := os.ReadDir(filepath.Dir(path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, e := range entries {
+			if e.Name() == filepath.Base(path) {
+				found = true
+				if got := skipDir(root, path, e); got != skip {
+					t.Errorf("skipDir(%s) = %v, want %v", rel, got, skip)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("%s missing from the fixture", rel)
+		}
 	}
 }

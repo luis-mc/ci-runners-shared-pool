@@ -28,9 +28,24 @@
 #   DELIVERY_NODE_BASE_URL        Node download base URL (default https://nodejs.org/dist)
 #   DELIVERY_DRY_RUN=1            print what would be downloaded, change nothing
 #
+#   AGENT_ENV_FILE               the sourceable env file written (default ~/.cache/ci-runners-shared-pool/agent-env.sh)
+# OPS98 steps: 3d Go toolchain from go.mod, golangci-lint built with it, pnpm from packageManager,
+# pnpm install --frozen-lockfile; 5 preflight (fast_guards.py, one line per guard). stdout is the
+# env file path and nothing else: `. "$(bash scripts/delivery/agent_setup.sh)"`.
+#
 # Exit: 0 ready, 2 could not prepare the machine.
 
 set -euo pipefail
+
+# --- Pins CI cannot be read for ----------------------------------------------
+# Everything else is read from the repository: gitleaks from tools.json (which
+# ci.yml mirrors, checked by scripts/ci/test_agent_setup_pins.py), Go from the
+# go.mod toolchain line, pnpm from package.json packageManager, Node from engines.
+# Mirrors .github/workflows/ci.yml "version: v2.15.0" and the go install line of
+# "Lint (Go, GOOS=windows)". scripts/ci/test_agent_setup_pins.py fails on a mismatch.
+GOLANGCI_LINT_VERSION=v2.15.0
+# Mirrors the "node-version: 24" lines of ci.yml (the same major engines.node needs).
+CI_NODE_MAJOR=24
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 bin_dir=${DELIVERY_BIN:-$HOME/.local/bin}
@@ -332,6 +347,66 @@ if [ -z "${E2E_CHROMIUM_PATH:-}" ]; then
   fi
 fi
 
+# --- 3d. Go toolchain, golangci-lint, pnpm: the versions CI runs -------------
+# OPS98: a pre-push refusal because the sandbox's golangci-lint was built with an older Go
+# than CI's lost agent work. The linter is built here with the go.mod toolchain.
+go_tc=$(sed -n 's/^toolchain[[:space:]]\{1,\}\(go[0-9][0-9.]*\).*/\1/p' go.mod | head -n1)
+[ -n "$go_tc" ] || go_tc=go$(sed -n 's/^go[[:space:]]\{1,\}\([0-9][0-9.]*\).*/\1/p' go.mod | head -n1)
+pnpm_want=$(sed -n 's/.*"packageManager"[[:space:]]*:[[:space:]]*"pnpm@\([0-9][0-9.]*\)".*/\1/p' package.json | head -n1)
+env_file=${AGENT_ENV_FILE:-${XDG_CACHE_HOME:-$HOME/.cache}/ci-runners-shared-pool/agent-env.sh}
+mkdir -p "$(dirname "$env_file")"
+tools_dir=$bin_dir
+
+# Go: GOTOOLCHAIN makes every go command (and go install) use the go.mod toolchain.
+export GOTOOLCHAIN=$go_tc
+export GOBIN=$tools_dir
+command -v go >/dev/null 2>&1 || die "go is not installed; install Go 1.21+ (it fetches $go_tc itself)"
+go_have=$(go env GOVERSION 2>/dev/null || true)
+[ "$go_have" = "$go_tc" ] || die "go toolchain is $go_have, CI uses $go_tc (go.mod); could not switch"
+say "go: $go_have"
+
+# golangci-lint: built from source with that toolchain, as CI does (install-mode: goinstall).
+gl_want=${GOLANGCI_LINT_VERSION#v}
+gl_out=$("$tools_dir/golangci-lint" version 2>&1 || true)
+if printf '%s' "$gl_out" | grep -qF "version $gl_want " && printf '%s' "$gl_out" | grep -qF "built with $go_tc "; then
+  say "golangci-lint $gl_want built with $go_tc already installed"
+else
+  say "installing golangci-lint $GOLANGCI_LINT_VERSION built with $go_tc into $tools_dir"
+  go install "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$GOLANGCI_LINT_VERSION" >&2 ||
+    die "could not build golangci-lint $GOLANGCI_LINT_VERSION"
+fi
+
+# pnpm: the packageManager pin, through corepack when the active pnpm differs.
+if [ -n "$pnpm_want" ] && [ "$(pnpm --version 2>/dev/null || true)" != "$pnpm_want" ]; then
+  say "pnpm: activating $pnpm_want"
+  { corepack enable --install-directory "$tools_dir" && corepack prepare "pnpm@$pnpm_want" --activate; } >&2 ||
+    npm install --global --prefix "$(dirname "$tools_dir")" "pnpm@$pnpm_want" >&2 ||
+    die "could not activate pnpm $pnpm_want"
+fi
+
+# The sourceable env file: new shells and the pre-push hook get the same tools.
+{
+  printf '# written by scripts/delivery/agent_setup.sh; source it: . %s\n' "$env_file"
+  printf 'export PATH=%q:$PATH\n' "$tools_dir"
+  [ -z "${node_bin:-}" ] || printf 'export PATH=%q:$PATH\n' "$node_bin"
+  printf 'export GOTOOLCHAIN=%q\n' "$go_tc"
+  [ -z "${E2E_CHROMIUM_PATH:-${chromium_path:-}}" ] || printf 'export E2E_CHROMIUM_PATH=%q\n' "${E2E_CHROMIUM_PATH:-$chromium_path}"
+} > "$env_file"
+# shellcheck disable=SC1090
+. "$env_file"
+hash -r
+if [ -n "${CLAUDE_ENV_FILE:-}" ] && [ -w "$CLAUDE_ENV_FILE" ]; then
+  printf '. %q\n' "$env_file" >> "$CLAUDE_ENV_FILE" || true
+fi
+[ "$(pnpm --version 2>/dev/null || true)" = "$pnpm_want" ] || die "pnpm is $(pnpm --version 2>&1), CI uses $pnpm_want"
+node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo none)
+[ "$node_major" = "$CI_NODE_MAJOR" ] || die "node is $node_major, CI uses $CI_NODE_MAJOR; could not activate it"
+
+if [ -f pnpm-lock.yaml ]; then
+  say "pnpm install --frozen-lockfile"
+  pnpm install --frozen-lockfile >&2 || die "pnpm install --frozen-lockfile failed"
+fi
+
 setup_cmds=$("$py" -I -c '
 import json, sys
 for cmd in json.load(open(sys.argv[1])).get("setup", []):
@@ -340,7 +415,25 @@ for cmd in json.load(open(sys.argv[1])).get("setup", []):
 while IFS= read -r cmd; do
   [ -n "$cmd" ] || continue
   say "setup: $cmd"
-  bash -c "$cmd" </dev/null || die "setup command failed: $cmd"
+  bash -c "$cmd" </dev/null >&2 || die "setup command failed: $cmd"
 done <<< "$setup_cmds"
 
-say "ready. If gitleaks is not found in new shells, add to PATH:  export PATH=\"$bin_path:\$PATH\""
+say "tools: node $(node -v), pnpm $(pnpm --version), $go_have, golangci-lint $gl_want (built with $go_tc), gitleaks $gl_version"
+
+# --- 5. Preflight: the pre-push guards, one line per guard ---------------------
+# A red guard is what the push would refuse; setup still exits 0 so you can read it and fix it.
+say "preflight: scripts/delivery/fast_guards.py (about 2 minutes)"
+pre_out=$(mktemp)
+pre_rc=0
+"$py" scripts/delivery/fast_guards.py --base-ref origin/main </dev/null >"$pre_out" 2>&1 || pre_rc=$?
+grep -E '^[[:space:]]*[A-Za-z]+[0-9]+[[:space:]]+(PASS|FAIL|[0-9]+ breaks?|SKIP)' "$pre_out" | sed 's/^[[:space:]]*/agent_setup: guard: /' >&2 || true
+if [ "$pre_rc" -ne 0 ]; then
+  say "preflight: FAILED (exit $pre_rc); output follows"
+  sed 's/^/agent_setup:   /' "$pre_out" >&2
+fi
+rm -f "$pre_out"
+[ "$pre_rc" -eq 0 ] && say "preflight: passed" || say "preflight: fix the guards above before you push"
+
+say "ready. In every new shell run:  . $env_file"
+echo "$env_file"
+
