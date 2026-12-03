@@ -6628,6 +6628,11 @@ a.ds-stat:focus-visible {
 .ds-stat__glyph {
   color: var(--ds-color-text);
 }
+/* The link as a visible line, for a layout that asks for it (LayoutInfo.statTile). */
+.ds-stat__go {
+  overflow-wrap: anywhere;
+  color: var(--ds-color-text-muted);
+}
 .ds-stat[data-size='big'] .ds-stat__value {
   font-size: calc(var(--ds-size-6) * 1.5);
 }

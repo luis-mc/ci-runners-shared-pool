@@ -1,0 +1,233 @@
+/*
+ * The Radar machines pages (CRSP508, D162: ported from the approved review prototype, never redesigned): Machines,
+ * Machine, Add a machine and Runner. Every rule sits under the page root class `layout-radar`; colours and spacing come
+ * from the theme tokens (`--ds-*`), sizes from the type scale so the Text size choice moves them (UX-111).
+ */
+
+/* the list beside the local piece of the map */
+.layout-radar .rdr-split {
+  display: grid;
+  gap: var(--ds-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.layout-radar .rdr-split__main {
+  display: grid;
+  gap: var(--ds-space-3);
+  min-width: 0;
+  align-content: start;
+}
+.layout-radar .rdr-local {
+  min-width: 0;
+}
+/* the map is one column here: the detail pane of the Overview's workspace is not part of this piece */
+.layout-radar .rdr-local .rdr-ws {
+  grid-template-columns: minmax(0, 1fr);
+}
+.layout-radar .rdr-local .rdr-svg {
+  min-height: 0;
+}
+@media (min-width: 1000px) {
+  .layout-radar .rdr-split {
+    grid-template-columns: minmax(0, 1fr) minmax(calc(var(--ds-size-3) * 26), 44%);
+  }
+  .layout-radar .rdr-local {
+    position: sticky;
+    top: var(--ds-space-2);
+  }
+}
+@media (min-width: 1500px) {
+  .layout-radar .rdr-split {
+    grid-template-columns: minmax(0, 1fr) minmax(calc(var(--ds-size-3) * 38), 40%);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ one machine */
+.layout-radar .rdr-stopbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  margin: 0;
+}
+.layout-radar .rdr-hint {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-3);
+}
+.layout-radar .rdr-side {
+  display: grid;
+  gap: var(--ds-space-3);
+  align-content: start;
+  min-width: 0;
+}
+.layout-radar .rdr-sections {
+  display: grid;
+  gap: var(--ds-space-4);
+  min-width: 0;
+}
+.layout-radar .rdr-sections h2 {
+  scroll-margin-top: var(--ds-space-4);
+}
+.layout-radar .rdr-sc {
+  display: block;
+  width: 100%;
+  max-width: calc(var(--ds-size-3) * 27.6);
+  height: auto;
+  margin: 0 auto;
+  background: color-mix(in srgb, var(--ds-color-page) 82%, var(--ds-color-surface));
+  border: 1px solid var(--ds-color-border);
+}
+.layout-radar .rdr-sc text {
+  font-family: var(--ds-font-mono, monospace);
+  font-size: calc(var(--ds-size-3) * 0.95);
+}
+.layout-radar .rdr-sc [data-tone='ok'] {
+  --t: var(--ds-color-done);
+}
+.layout-radar .rdr-sc [data-tone='warn'] {
+  --t: var(--ds-color-needs-you);
+}
+.layout-radar .rdr-sc [data-tone='problem'] {
+  --t: var(--ds-color-problem);
+}
+.layout-radar .rdr-sc [data-tone='info'] {
+  --t: var(--ds-color-note);
+}
+.layout-radar .rdr-sc [data-tone='off'] {
+  --t: var(--ds-color-text-muted);
+}
+.layout-radar .rdr-sc__ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ds-color-border) 55%, transparent);
+  stroke-dasharray: 2 6;
+  stroke-width: 1.5;
+}
+.layout-radar .rdr-sc__wire {
+  stroke: var(--ds-color-needs-you);
+  stroke-dasharray: 6 4;
+  stroke-width: 2;
+}
+.layout-radar .rdr-sc__body rect,
+.layout-radar .rdr-sc__ticket rect {
+  fill: var(--ds-color-surface);
+  stroke: var(--t);
+  stroke-width: 2;
+}
+.layout-radar .rdr-sc__body rect {
+  stroke-width: 3;
+}
+.layout-radar .rdr-sc__body[data-over='true'] rect {
+  stroke-dasharray: 6 3;
+}
+.layout-radar .rdr-sc__cell rect {
+  fill: none;
+  stroke: var(--ds-color-border);
+  stroke-width: 2;
+}
+.layout-radar .rdr-sc__cell[data-held='true'] rect {
+  fill: color-mix(in srgb, var(--ds-color-note) 28%, var(--ds-color-surface));
+  stroke: var(--ds-color-note);
+}
+.layout-radar .rdr-sc__glyph {
+  fill: var(--t);
+  font-weight: 700;
+}
+.layout-radar .rdr-sc__num,
+.layout-radar .rdr-sc__place {
+  fill: var(--ds-color-text);
+  font-weight: 700;
+}
+.layout-radar .rdr-branch {
+  display: grid;
+  gap: calc(var(--ds-space-1) * 0.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ds-size-2);
+}
+.layout-radar .rdr-branch li {
+  overflow-wrap: anywhere;
+}
+.layout-radar .rdr-branch li[data-tone='ok'] {
+  --t: var(--ds-color-done);
+}
+.layout-radar .rdr-branch li[data-tone='warn'] {
+  --t: var(--ds-color-needs-you);
+}
+.layout-radar .rdr-branch li[data-tone='problem'] {
+  --t: var(--ds-color-problem);
+}
+.layout-radar .rdr-branch li[data-tone='info'] {
+  --t: var(--ds-color-note);
+}
+.layout-radar .rdr-branch li[data-tone='off'] {
+  --t: var(--ds-color-text-muted);
+}
+.layout-radar .rdr-branch__dim {
+  color: var(--ds-color-text-muted);
+}
+.layout-radar .rdr-branch__glyph {
+  color: var(--t);
+}
+.layout-radar .rdr-jump ol {
+  display: grid;
+  gap: calc(var(--ds-space-1) * 0.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-radar .rdr-jump button {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: center;
+  width: 100%;
+  min-height: calc(var(--ds-size-3) * 2.3);
+  padding: 0 var(--ds-space-2);
+  font: inherit;
+  text-align: left;
+  color: var(--ds-color-text);
+  background: transparent;
+  border: 0;
+  border-left: 3px solid var(--ds-color-divider);
+  cursor: pointer;
+  transition: border-color 150ms;
+}
+.layout-radar .rdr-jump button:hover {
+  border-left-color: var(--ds-color-primary);
+  background: transparent;
+}
+.layout-radar .rdr-jump button [aria-hidden] {
+  min-width: 2ch;
+  font-weight: 700;
+  color: var(--ds-color-primary);
+}
+@media (min-width: 700px) {
+  .layout-radar .rdr-split--machine {
+    grid-template-columns: calc(var(--ds-size-3) * 21.4) minmax(0, 1fr);
+  }
+}
+@media (min-width: 1000px) {
+  .layout-radar .rdr-split--machine {
+    grid-template-columns: calc(var(--ds-size-3) * 23.2) minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout-radar .rdr-jump button {
+    transition: none;
+  }
+}
+.layout-radar .rdr-runner-board {
+  display: block;
+  min-width: 0;
+}
+@media (min-width: 1000px) {
+  .layout-radar .rdr-split.rdr-split--runner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 58%);
+    align-items: start;
+  }
+  .layout-radar .rdr-runner-board {
+    order: 2;
+    position: sticky;
+    top: var(--ds-size-3);
+  }
+}

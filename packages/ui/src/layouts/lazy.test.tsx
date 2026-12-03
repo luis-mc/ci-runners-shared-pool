@@ -77,6 +77,68 @@ describe('lazyLayout', () => {
   });
 });
 
+describe('lazyLayout screens (CRSP508)', () => {
+  const data = undefined;
+  const slots = {
+    notices: null,
+    tiles: <p>tiles</p>,
+    savings: null,
+    alert: null,
+    bestNext: null,
+    machines: null,
+    nextToStart: null,
+    labels: null,
+    timeline: null,
+  };
+  it('has no screens unless the layout names them, so the console page shows', () => {
+    expect(lazyLayout('neon', chunk().load).screens).toBeUndefined();
+  });
+
+  it("draws the console's own page until the chunk arrives, then the layout's arrangement of the same slots", async () => {
+    const c = chunk();
+    const l = lazyLayout('radar', c.load, ['overview']);
+    const Overview = l.screens?.overview;
+    expect(Overview).toBeDefined();
+    if (!Overview) return;
+    render(
+      <Overview title="Overview" lead="lead" data={data} slots={slots}>
+        <p>console page</p>
+      </Overview>,
+    );
+    expect(screen.getByText('console page')).toBeTruthy();
+    await act(() => {
+      c.arrive({
+        Frame: OwnFrame,
+        Preview: OwnPreview,
+        screens: {
+          overview: (p) => <section data-testid="own-overview">{p.slots.tiles}</section>,
+        },
+      });
+      return Promise.resolve();
+    });
+    expect(await screen.findByTestId('own-overview')).toBeTruthy();
+    expect(screen.getByText('tiles')).toBeTruthy();
+    expect(screen.queryByText('console page')).toBeNull();
+  });
+
+  it("keeps the console's page when the chunk brings no template for a named screen", async () => {
+    const c = chunk();
+    const l = lazyLayout('pixel', c.load, ['overview']);
+    const Overview = l.screens?.overview;
+    if (!Overview) throw new Error('no overview');
+    render(
+      <Overview title="Overview" lead="lead" data={data} slots={slots}>
+        <p>console page</p>
+      </Overview>,
+    );
+    await act(() => {
+      c.arrive({ Frame: OwnFrame, Preview: OwnPreview });
+      return Promise.resolve();
+    });
+    expect(await screen.findByText('console page')).toBeTruthy();
+  });
+});
+
 describe('the registry', () => {
   it('keeps Terminal eager and every other layout on demand, with its own root class and default theme', async () => {
     expect(LAYOUTS[0]).toBe(TERMINAL_LAYOUT);
@@ -87,5 +149,37 @@ describe('the registry', () => {
       expect(typeof parts?.Frame).toBe('function');
       expect(typeof parts?.Preview).toBe('function');
     }
+  });
+
+  it('arranges any named route: the console page until the chunk arrives, then the template; no template keeps the page', async () => {
+    const c = chunk();
+    const l = lazyLayout('radar', c.load, ['pool', 'jobs']);
+    const Pool = l.screens?.pool;
+    const Jobs = l.screens?.jobs;
+    expect(Pool).toBeDefined();
+    expect(l.screens?.machines).toBeUndefined();
+    if (!Pool || !Jobs) return;
+    render(
+      <>
+        <Pool title="Pool" lead="" data={undefined} slots={{}}>
+          <p>pool page</p>
+        </Pool>
+        <Jobs title="Jobs" lead="" data={undefined} slots={{}}>
+          <p>jobs page</p>
+        </Jobs>
+      </>,
+    );
+    expect(screen.getByText('pool page')).toBeTruthy();
+    await act(() => {
+      c.arrive({
+        Frame: OwnFrame,
+        Preview: OwnPreview,
+        screens: { pool: (p) => <p data-testid="own-pool">{p.title}</p> },
+      });
+      return Promise.resolve();
+    });
+    expect(await screen.findByTestId('own-pool')).toBeTruthy();
+    expect(screen.queryByText('pool page')).toBeNull();
+    expect(screen.getByText('jobs page')).toBeTruthy();
   });
 });

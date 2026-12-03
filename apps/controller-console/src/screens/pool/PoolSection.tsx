@@ -10,9 +10,15 @@ import {
   StatGrid,
   StatTile,
   Tabs,
+  useLayout,
+  type PoolTab,
+  type PoolTemplateProps,
 } from '@crsp/ui';
+import type { ComponentType, ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useMachines } from '../../api/machines';
 import { useLiveState } from '../../live/LiveProvider';
+import { overviewData } from '../overview/Overview';
 import { poolCounts, poolCountsSentence } from './poolWords';
 
 export const POOL_TABS = [
@@ -68,32 +74,83 @@ export function PoolCountTiles({
   );
 }
 
+/** The pool as a layout's own arrangement draws it: the same tabs, counts and tab, over the live pool for the map. */
+function PoolTemplated({
+  Template,
+  tab,
+  tabs,
+  tiles,
+  outlet,
+  page,
+}: {
+  Template: ComponentType<PoolTemplateProps>;
+  tab: PoolTab;
+  tabs: ReactNode;
+  tiles: ReactNode;
+  outlet: ReactNode;
+  page: ReactNode;
+}) {
+  const live = useLiveState();
+  const machines = useMachines();
+  return (
+    <Template
+      title="Pool"
+      lead="What runs, what waits and why. Nothing to configure here."
+      data={{
+        tab,
+        overview: overviewData(live.overview, machines.result, live.lastEventAt),
+      }}
+      slots={{ tabs, tiles, outlet }}
+    >
+      {page}
+    </Template>
+  );
+}
+
 export function PoolSection() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const live = useLiveState();
+  // CRSP508: a layout may arrange the section its own way, over the same tabs, counts and tab.
+  const Template = useLayout().screens?.pool;
   const segment = pathname.split('/')[2] ?? '';
   const current =
     POOL_TABS.find((t) => t.id === (segment || 'overview'))?.id ?? 'overview';
   const counts = live.overview ? poolCounts(live.overview) : undefined;
+  const tabs = (
+    <Tabs
+      label="Pool sections"
+      tabs={POOL_TABS}
+      current={current}
+      onChange={(id) => void navigate(POOL_TABS.find((t) => t.id === id)?.to ?? '/pool')}
+    />
+  );
+  const tiles = WITH_COUNTS.has(current) ? <PoolCountTiles counts={counts} /> : null;
+  const page = (
+    <Page>
+      <PageHeader
+        title="Pool"
+        lead="What runs, what waits and why. Nothing to configure here."
+      />
+      {tabs}
+      {tiles}
+      <Outlet />
+    </Page>
+  );
   return (
     <ClockProvider tickMs={1000}>
-      <Page>
-        <PageHeader
-          title="Pool"
-          lead="What runs, what waits and why. Nothing to configure here."
+      {Template ? (
+        <PoolTemplated
+          Template={Template}
+          tab={current}
+          tabs={tabs}
+          tiles={tiles}
+          outlet={<Outlet />}
+          page={page}
         />
-        <Tabs
-          label="Pool sections"
-          tabs={POOL_TABS}
-          current={current}
-          onChange={(id) =>
-            void navigate(POOL_TABS.find((t) => t.id === id)?.to ?? '/pool')
-          }
-        />
-        {WITH_COUNTS.has(current) ? <PoolCountTiles counts={counts} /> : null}
-        <Outlet />
-      </Page>
+      ) : (
+        page
+      )}
     </ClockProvider>
   );
 }

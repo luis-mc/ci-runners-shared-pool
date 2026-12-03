@@ -104,13 +104,13 @@ export function Segmented<T extends string>({
   allLabel = 'All',
 }: {
   label: string;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: ReactNode }[];
   value: T | '';
   onChange: (value: T | '') => void;
   /** The word of the option that shows every item; `null` leaves it out (a view switch has no "All"). */
   allLabel?: string | null | undefined;
 }) {
-  const all: readonly { value: T | ''; label: string }[] = [
+  const all: readonly { value: T | ''; label: ReactNode }[] = [
     ...(allLabel === null ? [] : [{ value: '' as const, label: allLabel }]),
     ...options,
   ];
@@ -139,7 +139,7 @@ export function Chips<T extends string>({
   onChange,
 }: {
   label: string;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: ReactNode }[];
   value: T | '';
   onChange: (value: T | '') => void;
 }) {

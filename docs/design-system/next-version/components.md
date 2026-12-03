@@ -649,6 +649,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 - **Rules:** UX-75, UX-52, UX-58, UX-17, UX-41, UX-16, CORE-2, CORE-7.
 - **Guard:** `packages/ui/src/components/overview-parts.test.tsx`.
 - **Extended (CRSP473, LOOK84 B3):** `note` is one muted line in words under the value; `glyph` draws the shape of the tone before the label (`✓` ok, `▶` info, `◷` warn, `✕` problem, `◔` time, `$` money), hidden from assistive technology and drawn only with a `tone`; `big` sets the number at 1.5 times the value size (`--ds-size-6`, it follows the text-size setting). A tile without them draws as before. The numerals' face (7-segment, bitmap) is the layout's. Rules: UX-75, UX-96, UX-17, CORE-5. Guard: `packages/ui/src/components/extend473.test.tsx`.
+- **Layout look (CRSP508 wave 4):** a layout may set `statTile` on its registry entry: `glyph` draws the tone glyph on every tile that has a tone, and `linkLine` shows the tile's link name as a visible line under the value, followed by `›` (hidden from assistive technology), instead of the visually hidden copy. The tile stays one link with the same name; the words do not change. A layout without `statTile` draws as before. Radar sets both, as the approved prototype draws its tiles. Rules: UX-17, UX-52, UX-58, CORE-5. Guard: `packages/ui/src/layouts/radar/RadarOverview.test.tsx`.
 
 ## 59. Ranked findings list
 
