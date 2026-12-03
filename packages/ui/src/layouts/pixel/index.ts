@@ -3,6 +3,7 @@
 import type { LayoutInfo } from '../registry';
 import { PixelFrame } from './Frame';
 import { PixelPreview } from './Preview';
+import { PixelMachine } from './setup/PixelMachine';
 import { PixelMachines } from './setup/PixelMachines';
 import { PIXEL_THEME_ID } from './themeData';
 
@@ -20,5 +21,6 @@ export const PIXEL_LAYOUT: LayoutInfo = {
   Preview: PixelPreview,
   screens: {
     machines: PixelMachines,
+    machine: PixelMachine,
   },
 };
