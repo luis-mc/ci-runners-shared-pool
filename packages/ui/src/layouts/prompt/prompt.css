@@ -361,3 +361,67 @@
 .layout-prompt:has(.prompt-page--machines) .ds-action-bar .ds-button {
   inline-size: auto;
 }
+
+/* Machine (LOOK103): the numbered list of the sections on the left, the action and the sections on the right */
+.layout-prompt .prompt-split {
+  display: grid;
+  gap: var(--ds-space-4);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .layout-prompt .prompt-split {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+  .layout-prompt .prompt-side {
+    position: sticky;
+    inset-block-start: var(--ds-space-4);
+  }
+}
+.layout-prompt .prompt-main {
+  display: grid;
+  gap: var(--ds-space-4);
+  min-inline-size: 0;
+}
+.layout-prompt .prompt-sections {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.layout-prompt .prompt-stopbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+  margin: 0;
+}
+.layout-prompt .prompt-hint {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-jump {
+  padding: var(--ds-space-3);
+  border: 1px solid var(--ds-color-divider);
+  border-radius: 10px;
+  background: var(--ds-color-surface);
+}
+.layout-prompt .prompt-jump ol {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-prompt .prompt-jump button {
+  min-block-size: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ds-color-text);
+  font: inherit;
+  font-size: var(--ds-size-1);
+  text-align: start;
+  cursor: pointer;
+}
+.layout-prompt .prompt-jump button [aria-hidden] {
+  color: var(--ds-color-text-muted);
+  margin-inline-end: var(--ds-space-1);
+}

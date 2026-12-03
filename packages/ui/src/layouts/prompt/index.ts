@@ -1,6 +1,7 @@
 // The Prompt layout (CRSP479): the registry entry the orchestrator adds at the join, and what its folder exports.
 import type { LayoutInfo } from '../registry';
 import { PromptFrame } from './Frame';
+import { PromptMachine } from './PromptMachine';
 import { PromptMachines } from './PromptMachines';
 import { PromptPreview } from './Preview';
 import { PROMPT_THEME_ID } from './themeData';
@@ -17,5 +18,5 @@ export const PROMPT_LAYOUT: LayoutInfo = {
   Frame: PromptFrame,
   Preview: PromptPreview,
   // The page bodies Prompt arranges its own way (LOOK103); `registry.ts` PROMPT_SCREENS names the same keys.
-  screens: { machines: PromptMachines },
+  screens: { machines: PromptMachines, machine: PromptMachine },
 };
