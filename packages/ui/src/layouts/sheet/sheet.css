@@ -200,3 +200,126 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------------------------------ frame, as the prototype (CRSP571) */
+.layout-sheet .ds-header {
+  min-block-size: 28px;
+  border-block-end: 1px solid var(--ds-color-border);
+  font-size: 12px;
+  line-height: 16px;
+}
+.layout-sheet .ds-header__frame {
+  padding-block: 0;
+  padding-inline: 8px;
+  gap: 0 16px;
+}
+.layout-sheet .ds-header__group {
+  gap: 0 16px;
+  align-items: center;
+}
+.layout-sheet .ds-header__state {
+  gap: 16px;
+}
+.layout-sheet .ds-header__product {
+  font-size: 12px;
+  font-weight: 700;
+}
+.layout-sheet .ds-header .ds-button {
+  min-block-size: 28px;
+  padding-block: 0;
+  padding-inline: 8px;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 400;
+}
+.layout-sheet .ds-header .ds-kbd {
+  border: 0;
+  padding: 0;
+  color: var(--ds-color-text-muted);
+}
+.layout-sheet .ds-topmenu {
+  background: var(--ds-color-surface);
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+.layout-sheet .ds-topmenu__list {
+  counter-reset: sh-menu;
+  gap: 0;
+  padding: 0;
+}
+.layout-sheet .ds-topmenu__list > li {
+  display: flex;
+  align-items: center;
+  counter-increment: sh-menu;
+}
+.layout-sheet .ds-topmenu__list > li::before {
+  content: counter(sh-menu);
+  padding-inline: 12px 4px;
+  color: var(--ds-color-text-muted);
+  font-size: 12px;
+}
+.layout-sheet .ds-topmenu__list > li:has(> [aria-current='page'])::before {
+  display: none;
+}
+.layout-sheet .ds-topmenu__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  font-weight: 600;
+  color: var(--ds-color-text);
+}
+.layout-sheet .ds-topmenu__link[aria-current='page'],
+.layout-sheet .ds-topmenu__link[aria-current='page']:visited,
+.layout-sheet .ds-topmenu__link[aria-current='page']:hover,
+.layout-sheet .ds-topmenu__link[aria-current='page']:focus-visible {
+  padding-inline: 12px;
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary, var(--ds-color-page));
+}
+.layout-sheet .sh-sheet {
+  --sh-gut: 36px;
+}
+.layout-sheet .sh-sheet[data-n='2'] {
+  --sh-gut: 28px;
+}
+.layout-sheet .sh-bar {
+  min-block-size: 36px;
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+.layout-sheet .sh-bar::after {
+  content: '▾';
+  align-self: center;
+  padding-inline: 12px;
+  font-size: 12px;
+}
+.layout-sheet .sh-bar__addr {
+  flex: 0 0 88px;
+  font-size: 12px;
+  inline-size: 88px;
+}
+.layout-sheet .sh-ruler__l {
+  padding-block: 2px;
+  font-size: 12px;
+}
+.layout-sheet .ds-main {
+  padding-inline: 0;
+  padding-block: 0;
+}
+.layout-sheet .ds-header,
+.layout-sheet .ds-header__frame,
+.layout-sheet .ds-header__group {
+  padding-block: 0;
+  min-block-size: 0;
+  margin-block: 0;
+}
+.layout-sheet .ds-topmenu,
+.layout-sheet .ds-topmenu__list {
+  margin-block: 0;
+  padding-block: 0;
+  min-block-size: 0;
+}
+.layout-sheet .ds-header .ds-usermenu .ds-button {
+  min-block-size: 28px;
+}
