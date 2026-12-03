@@ -69,8 +69,7 @@ export function runColumns(kind: RunKind, now: number): Column<RunRow>[] {
     id: 'workflow',
     header: 'Workflow',
     cell: (r) => <TextLink to={runPath(r)}>{workflowFile(r.workflow)}</TextLink>,
-    kind: 'grow',
-    grow: 2,
+    kind: 'fit',
     title: (r) => r.workflow,
     sort: (r) => r.workflow,
   };
@@ -166,10 +165,6 @@ export function runColumns(kind: RunKind, now: number): Column<RunRow>[] {
       },
       {
         ...status,
-        // The result may carry the short reason, so it shares the free width and is cut with an ellipsis, which keeps the
-        // table inside the page on any font (CRSP557).
-        kind: 'grow',
-        grow: 2,
         // A waiting run says what it waits for next to its result, not in a column of its own (CRSP557).
         cell: (r) => {
           const n = r.state === 'queued' ? r.queued[0] : undefined;
@@ -194,14 +189,6 @@ export function runColumns(kind: RunKind, now: number): Column<RunRow>[] {
         cell: (r) => startedWords(r, now),
         sort: (r) => r.started_at ?? r.created_at,
         kind: 'fit',
-      },
-      {
-        id: 'took',
-        header: 'Took',
-        cell: (r) => tookWords(r, now),
-        sort: (r) => elapsedSeconds(r, now),
-        kind: 'fit',
-        secondary: true,
       },
       {
         id: 'jobs',

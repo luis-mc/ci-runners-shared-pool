@@ -44,11 +44,11 @@ describe('the list of runs', () => {
     expect(screen.queryByRole('region', { name: /details/i })).toBeNull();
   });
 
-  it('shows a passed run: result, when it started, how long it took, its jobs and its attempt', async () => {
+  it('shows a passed run: result, when it started, its jobs and its attempt', async () => {
     renderApp(jobsApi({ runs: [runSummary()] }), '/pool/jobs?state=success');
     const table = await screen.findByRole('table', { name: 'Passed runs' });
     expect(within(table).getByText('success')).toBeTruthy();
-    expect(within(table).getByText('8 min')).toBeTruthy(); // Took
+    expect(within(table).queryByText('8 min')).toBeNull(); // Took is on the Run page, not a column here (CRSP557)
     expect(within(table).getByText('3 jobs: 3 passed, attempt 1')).toBeTruthy();
     expect(within(table).getByText(/, push$/)).toBeTruthy(); // Trigger, in the branch cell
     expect(within(table).getByText(/^18 Nov \d\d:\d\d, \d+ d ago$/)).toBeTruthy(); // Started
