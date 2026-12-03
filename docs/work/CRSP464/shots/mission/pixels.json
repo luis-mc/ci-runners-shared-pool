@@ -11,7 +11,7 @@
   {
     "route": "pool",
     "width": 1300,
-    "diff": 0.34,
+    "diff": 0.419,
     "tol": 0.1,
     "exempt": [
       "status banner"
@@ -20,7 +20,7 @@
   {
     "route": "jobs",
     "width": 1300,
-    "diff": 0.169,
+    "diff": 0.144,
     "tol": 0.1,
     "exempt": [
       "status banner"
@@ -56,7 +56,7 @@
   {
     "route": "pool",
     "width": 393,
-    "diff": 0.619,
+    "diff": 0.472,
     "tol": 0.16,
     "exempt": [
       "status banner"
@@ -65,7 +65,7 @@
   {
     "route": "jobs",
     "width": 393,
-    "diff": 0.186,
+    "diff": 0.11,
     "tol": 0.16,
     "exempt": [
       "status banner"
