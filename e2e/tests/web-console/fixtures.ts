@@ -522,81 +522,77 @@ export function signedIn(user: unknown = owner): Mock {
 }
 
 function signedInBase(user: unknown): Mock {
-  return new Mock()
-    .on('GET', '/api/v1/me', {
-      user,
-      csrf: 'tok',
-      github_signin: { state: 'active', expires_at: '2026-11-17T18:30:00Z' },
-    })
-    .on('GET', '/api/v1/me/preferences', {
-      layout: 'current',
-      theme: 'default',
-      mode: 'dark',
-      textSize: 100,
-      graphs: 'blocks',
-    })
-    .on('GET', '/api/v1/overview', overview())
-    .on('GET', '/api/v1/update', {
-      current_version: '1.4.0',
-      latest_version: '1.4.0',
-      update_available: false,
-      state: 'idle',
-      auto_update: false,
-      running_jobs: [],
-      drain_timeout_minutes: 60,
-    })
-    .on('GET', '/api/v1/setup', {
-      has_app: true,
-      has_owner: true,
-      setup_link_redeemed: true,
-      steps: { connect_github: 'done', first_machine: 'done', first_repository: 'done' },
-    })
-    .on('GET', '/api/v1/settings/pool', {
-      budget_memory_pct: 80,
-      budget_cpu_pct: 80,
-      size_slots_from_machine: true,
-      default_job_slots: 2,
-      drain_timeout_minutes: 30,
-    })
-    .on('GET', '/api/v1/settings/queue', {
-      order: ['priority', 'event_class', 'fair_share', 'queued_at'],
-      fair_share: true,
-      no_runner_wait_minutes: 2,
-    })
-    .on('GET', '/api/v1/settings/public-repositories', {
-      enabled: false,
-      public_on_pool: 0,
-    })
-    .on('GET', '/api/v1/app/webhook', { state: 'off' })
-    .on('GET', '/api/v1/machines', { items: [machine()] })
-    .on('GET', '/api/v1/machines/:id', machine())
-    .on('POST', '/api/v1/machines/:id/dependencies/check', dependencyCheck())
-    .on('GET', '/api/v1/machines/:id/dependencies/jobs', [])
-    .on('GET', '/api/v1/timeline', timeline())
-    .on('GET', '/api/v1/machines/:id/health', machineHealth())
-    .on('GET', '/api/v1/machines/:id/job-stats', (c: { query: URLSearchParams }) =>
-      machineStats(c.query.get('window') ?? '24h'),
-    )
-    .on('GET', '/api/v1/repositories/:id', repository())
-    .on('GET', '/api/v1/repositories/:id/needs', {
-      repository_id: 7,
-      full_name: 'octo/app',
-      status: 'ready',
-      scanned_at: '2026-11-14T09:00:00Z',
-      items: [],
-    })
-    .on('GET', '/api/v1/repositories/:id/image-profile', {
-      chosen: '',
-      profile: {
-        id: 'base',
-        title: 'Base',
-        kind: 'standard',
-        layers: [],
-        services: [],
-        repositories: [],
-      },
-      choices: [
-        {
+  return (
+    new Mock()
+      .on('GET', '/api/v1/me', {
+        user,
+        csrf: 'tok',
+        github_signin: { state: 'active', expires_at: '2026-11-17T18:30:00Z' },
+      })
+      .on('GET', '/api/v1/me/preferences', {
+        layout: 'current',
+        theme: 'default',
+        mode: 'dark',
+        textSize: 100,
+        graphs: 'blocks',
+      })
+      .on('GET', '/api/v1/overview', overview())
+      .on('GET', '/api/v1/update', {
+        current_version: '1.4.0',
+        latest_version: '1.4.0',
+        update_available: false,
+        state: 'idle',
+        auto_update: false,
+        running_jobs: [],
+        drain_timeout_minutes: 60,
+      })
+      .on('GET', '/api/v1/setup', {
+        has_app: true,
+        has_owner: true,
+        setup_link_redeemed: true,
+        steps: {
+          connect_github: 'done',
+          first_machine: 'done',
+          first_repository: 'done',
+        },
+      })
+      .on('GET', '/api/v1/settings/pool', {
+        budget_memory_pct: 80,
+        budget_cpu_pct: 80,
+        size_slots_from_machine: true,
+        default_job_slots: 2,
+        drain_timeout_minutes: 30,
+      })
+      .on('GET', '/api/v1/settings/queue', {
+        order: ['priority', 'event_class', 'fair_share', 'queued_at'],
+        fair_share: true,
+        no_runner_wait_minutes: 2,
+      })
+      .on('GET', '/api/v1/settings/public-repositories', {
+        enabled: false,
+        public_on_pool: 0,
+      })
+      .on('GET', '/api/v1/app/webhook', { state: 'off' })
+      .on('GET', '/api/v1/machines', { items: [machine()] })
+      .on('GET', '/api/v1/machines/:id', machine())
+      .on('POST', '/api/v1/machines/:id/dependencies/check', dependencyCheck())
+      .on('GET', '/api/v1/machines/:id/dependencies/jobs', [])
+      .on('GET', '/api/v1/timeline', timeline())
+      .on('GET', '/api/v1/machines/:id/health', machineHealth())
+      .on('GET', '/api/v1/machines/:id/job-stats', (c: { query: URLSearchParams }) =>
+        machineStats(c.query.get('window') ?? '24h'),
+      )
+      .on('GET', '/api/v1/repositories/:id', repository())
+      .on('GET', '/api/v1/repositories/:id/needs', {
+        repository_id: 7,
+        full_name: 'octo/app',
+        status: 'ready',
+        scanned_at: '2026-11-14T09:00:00Z',
+        items: [],
+      })
+      .on('GET', '/api/v1/repositories/:id/image-profile', {
+        chosen: '',
+        profile: {
           id: 'base',
           title: 'Base',
           kind: 'standard',
@@ -604,161 +600,182 @@ function signedInBase(user: unknown): Mock {
           services: [],
           repositories: [],
         },
-        {
-          id: 'rust-cross',
-          title: 'Rust and cross builds',
-          kind: 'standard',
-          layers: [{ id: 'llvm', name: 'LLVM cross-compiler', purpose: 'clang-cl' }],
-          services: [
-            { name: 'postgres', image: 'postgres:16' },
-            { name: 'redis', image: 'redis:7' },
-          ],
-          repositories: [],
-        },
-      ],
-    })
-    .on('GET', '/api/v1/job-sizes', {
-      repository: 'octo/app',
-      file_error: '',
-      items: [
-        ['build', 'normal', 'default', ''],
-        ['integration-tests-with-a-long-name', 'heavy', 'override', 'heavy'],
-        ['lint', 'light', 'measured', ''],
-        ['e2e', 'heavy', 'scan', ''],
-      ].map(([job, cls, source, over]) => ({
+        choices: [
+          {
+            id: 'base',
+            title: 'Base',
+            kind: 'standard',
+            layers: [],
+            services: [],
+            repositories: [],
+          },
+          {
+            id: 'rust-cross',
+            title: 'Rust and cross builds',
+            kind: 'standard',
+            layers: [{ id: 'llvm', name: 'LLVM cross-compiler', purpose: 'clang-cl' }],
+            services: [
+              { name: 'postgres', image: 'postgres:16' },
+              { name: 'redis', image: 'redis:7' },
+            ],
+            repositories: [],
+          },
+        ],
+      })
+      .on('GET', '/api/v1/job-sizes', {
         repository: 'octo/app',
-        job,
-        class: cls,
-        source,
-        weight: { cpu: 2, memory: 4 },
-        confidence: source === 'scan' ? 'low' : undefined,
-        reasons: [],
-        services: [],
-        override_console: over,
-        override_file: job === 'lint' ? 'light' : '',
-        reset_note:
-          job === 'e2e'
-            ? 'The test count moved more than twice, so the size went back to the scan guess.'
-            : '',
-        copy_line: `${job}: ${cls}`,
-      })),
-      cost_table: [
-        {
-          kind: 'framework',
-          key: 'playwright',
-          class: 'heavy',
-          cpu: 4,
-          gib: 8,
-          assumption: true,
-        },
-      ],
-    })
-    .on('GET', '/api/v1/runners', { items: [runner()] })
-    .on('GET', '/api/v1/insights/waits', {
-      days: 7,
-      group: 'label',
-      hold_cap_seconds: 120,
-      rows: [
-        ['crsp-e2e-7f3a', 240, 660],
-        ['crsp-build-c4a7', 540, 1320],
-        ['crsp-small-4c1d', 0, 120],
-      ].map(([key, p50, p90]) => ({
-        key,
-        jobs: 12,
-        wait: { total_seconds: 3600, p50_seconds: p50, p90_seconds: p90, known: 12 },
-        hold: { total_seconds: 0, known: 0 },
-        run: { total_seconds: 0, known: 0 },
-      })),
-    })
-    .on('GET', '/api/v1/savings', {
-      range: 'today',
-      from: '2026-11-25T00:00:00Z',
-      to: '2026-11-25T15:00:00Z',
-      total: { key: 'all', jobs: 4, minutes: 15, money: 0.12, public_minutes: 5 },
-      by_repository: [
-        { key: 'octo/app', jobs: 3, minutes: 10, money: 0.12, public_minutes: 0 },
-        { key: 'octo/public', jobs: 1, minutes: 5, money: 0, public_minutes: 5 },
-      ],
-      by_os: [{ key: 'linux', jobs: 4, minutes: 15, money: 0.12, public_minutes: 5 }],
-      by_machine: [
-        { key: 'standard', jobs: 4, minutes: 15, money: 0.12, public_minutes: 5 },
-      ],
-      not_priced: 0,
-      note: 'Estimate. Jobs of public repositories count their minutes but save no money.',
-      source_url: 'https://docs.github.com/en/billing/reference/actions-runner-pricing',
-      copied_on: '2026-11-15',
-      rates_changed: false,
-    })
-    .on('GET', '/api/v1/runners/:id', runner())
-    .on('GET', '/api/v1/images', { items: [image()] })
-    .on('GET', '/api/v1/images/:id', image())
-    .on('GET', '/api/v1/caches', { items: [cache()] })
-    .on('GET', '/api/v1/dependencies/store', {
-      items: [
-        {
-          id: 'docker-desktop-windows',
-          name: 'Docker Desktop',
-          kind: 'installer',
-          os: 'windows',
-          version: 'pinned-per-release',
-          source: 'desktop.docker.com',
-          state: 'missing',
-          pinned: true,
-          can_fetch: true,
-        },
-        {
-          id: 'runner-linux-x64',
-          name: 'GitHub Actions runner',
-          kind: 'runner',
-          os: 'linux',
-          arch: 'x64',
-          version: '2.330.0',
-          source: 'github.com',
-          state: 'ready',
-          origin: 'fetched',
-          pinned: true,
-          can_fetch: true,
-          stored_bytes: 200000000,
-          fetched_at: '2026-11-14T10:00:00Z',
-        },
-      ],
-    })
-    .on('GET', '/api/v1/github/org-pools', {
-      items: [
-        {
-          installation_id: 20,
-          organization: 'acme',
-          is_organization: true,
-          eligible: true,
-          enabled: false,
-          group_name: 'crsp-home',
-          repositories: [],
-        },
-      ],
-    })
-    .on('GET', '/api/v1/github/repositories', {
-      items: [repository()],
-      stale: { stale: false },
-    })
-    .on('GET', '/api/v1/auth/tray-links', {
-      items: [
-        { id: 'bGluaw', account: 'DESKTOP\\octo', login: 'octo', user_id: 1 },
-        { id: 'bGluazI', account: 'DESKTOP\\alice', login: 'alice', user_id: 3 },
-      ],
-    })
-    .on('GET', '/api/v1/auth/tray-link', { account: 'DESKTOP\\octo', login: 'octo' })
-    .on('GET', '/api/v1/users', {
-      items: [
-        owner,
-        {
-          id: 3,
-          login: 'alice',
-          role: 'admin',
-          added_by: 'octo',
-          added_at: '2026-11-03T09:00:00Z',
-        },
-      ],
-    });
+        file_error: '',
+        items: [
+          ['build', 'normal', 'default', ''],
+          ['integration-tests-with-a-long-name', 'heavy', 'override', 'heavy'],
+          ['lint', 'light', 'measured', ''],
+          ['e2e', 'heavy', 'scan', ''],
+        ].map(([job, cls, source, over]) => ({
+          repository: 'octo/app',
+          job,
+          class: cls,
+          source,
+          weight: { cpu: 2, memory: 4 },
+          confidence: source === 'scan' ? 'low' : undefined,
+          reasons: [],
+          services: [],
+          override_console: over,
+          override_file: job === 'lint' ? 'light' : '',
+          reset_note:
+            job === 'e2e'
+              ? 'The test count moved more than twice, so the size went back to the scan guess.'
+              : '',
+          copy_line: `${job}: ${cls}`,
+        })),
+        cost_table: [
+          {
+            kind: 'framework',
+            key: 'playwright',
+            class: 'heavy',
+            cpu: 4,
+            gib: 8,
+            assumption: true,
+          },
+        ],
+      })
+      .on('GET', '/api/v1/runners', { items: [runner()] })
+      .on('GET', '/api/v1/insights/waits', {
+        days: 7,
+        group: 'label',
+        hold_cap_seconds: 120,
+        rows: [
+          ['crsp-e2e-7f3a', 240, 660],
+          ['crsp-build-c4a7', 540, 1320],
+          ['crsp-small-4c1d', 0, 120],
+        ].map(([key, p50, p90]) => ({
+          key,
+          jobs: 12,
+          wait: { total_seconds: 3600, p50_seconds: p50, p90_seconds: p90, known: 12 },
+          hold: { total_seconds: 0, known: 0 },
+          run: { total_seconds: 0, known: 0 },
+        })),
+      })
+      .on('GET', '/api/v1/savings', {
+        range: 'today',
+        from: '2026-11-25T00:00:00Z',
+        to: '2026-11-25T15:00:00Z',
+        total: { key: 'all', jobs: 4, minutes: 15, money: 0.12, public_minutes: 5 },
+        by_repository: [
+          { key: 'octo/app', jobs: 3, minutes: 10, money: 0.12, public_minutes: 0 },
+          { key: 'octo/public', jobs: 1, minutes: 5, money: 0, public_minutes: 5 },
+        ],
+        by_os: [{ key: 'linux', jobs: 4, minutes: 15, money: 0.12, public_minutes: 5 }],
+        by_machine: [
+          { key: 'standard', jobs: 4, minutes: 15, money: 0.12, public_minutes: 5 },
+        ],
+        not_priced: 0,
+        note: 'Estimate. Jobs of public repositories count their minutes but save no money.',
+        source_url: 'https://docs.github.com/en/billing/reference/actions-runner-pricing',
+        copied_on: '2026-11-15',
+        rates_changed: false,
+      })
+      .on('GET', '/api/v1/runners/:id', runner())
+      .on('GET', '/api/v1/images', { items: [image()] })
+      .on('GET', '/api/v1/images/:id', image())
+      .on('GET', '/api/v1/caches', { items: [cache()] })
+      .on('GET', '/api/v1/dependencies/store', {
+        items: [
+          {
+            id: 'docker-desktop-windows',
+            name: 'Docker Desktop',
+            kind: 'installer',
+            os: 'windows',
+            version: 'pinned-per-release',
+            source: 'desktop.docker.com',
+            state: 'missing',
+            pinned: true,
+            can_fetch: true,
+          },
+          {
+            id: 'runner-linux-x64',
+            name: 'GitHub Actions runner',
+            kind: 'runner',
+            os: 'linux',
+            arch: 'x64',
+            version: '2.330.0',
+            source: 'github.com',
+            state: 'ready',
+            origin: 'fetched',
+            pinned: true,
+            can_fetch: true,
+            stored_bytes: 200000000,
+            fetched_at: '2026-11-14T10:00:00Z',
+          },
+        ],
+      })
+      .on('GET', '/api/v1/github/org-pools', {
+        items: [
+          {
+            installation_id: 20,
+            organization: 'acme',
+            is_organization: true,
+            eligible: true,
+            enabled: false,
+            group_name: 'crsp-home',
+            repositories: [],
+          },
+        ],
+      })
+      .on('GET', '/api/v1/github/repositories', {
+        items: [repository()],
+        stale: { stale: false },
+      })
+      .on('GET', '/api/v1/auth/tray-links', {
+        items: [
+          { id: 'bGluaw', account: 'DESKTOP\\octo', login: 'octo', user_id: 1 },
+          { id: 'bGluazI', account: 'DESKTOP\\alice', login: 'alice', user_id: 3 },
+        ],
+      })
+      .on('GET', '/api/v1/auth/tray-link', { account: 'DESKTOP\\octo', login: 'octo' })
+      // D163: the Sign-in section of Settings, Access (defaults: 12 hours idle, 7 days maximum).
+      .on('GET', '/api/v1/settings/sign-in', {
+        idle_minutes: 720,
+        max_age_minutes: 10080,
+        idle_min_minutes: 15,
+        idle_max_minutes: 43200,
+        max_age_min_minutes: 60,
+        max_age_max_minutes: 129600,
+        default_idle_minutes: 720,
+        default_max_age_minutes: 10080,
+      })
+      .on('GET', '/api/v1/users', {
+        items: [
+          owner,
+          {
+            id: 3,
+            login: 'alice',
+            role: 'admin',
+            added_by: 'octo',
+            added_at: '2026-11-03T09:00:00Z',
+          },
+        ],
+      })
+  );
 }
 
 /** Repositories while "Enable for public repositories" is off: private, public, and a public one still on the pool (a Problem). */
