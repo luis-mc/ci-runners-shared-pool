@@ -46,7 +46,7 @@ describe('Rollout pane', () => {
   it('shows the step and offers only the next step and the way back', async () => {
     page('observe');
     expect(await screen.findByRole('button', { name: 'Go to Shadow' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Back to Off' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to No trial' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Go to Canary' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Go to Live' })).toBeNull();
   });

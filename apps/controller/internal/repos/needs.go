@@ -114,11 +114,14 @@ func (s *Service) ScanNeeds(ctx context.Context, repoID int64) error {
 	for _, v := range list {
 		vars[v.Name] = v.Value
 	}
-	return s.storeNeeds(ctx, repoID, files, vars)
+	if err := s.storeNeeds(ctx, repoID, files, vars, s.packageJSON(ctx, r)); err != nil {
+		return err
+	}
+	return s.autoLayers(ctx, repoID) // CRSP522: Automatic mode adds what the jobs need
 }
 
-func (s *Service) storeNeeds(ctx context.Context, repoID int64, files map[string][]byte, vars map[string]string) error {
-	rec := needs.Scan(files, vars)
+func (s *Service) storeNeeds(ctx context.Context, repoID int64, files map[string][]byte, vars map[string]string, pkg []byte) error {
+	rec := needs.ScanWith(files, vars, needs.ScanInput{PackageJSON: pkg, Layers: layerDefs()})
 	rec.ScannedAt = s.cfg.Now()
 	return s.needsStore().ReplaceNeeds(ctx, repoID, rec)
 }
@@ -164,31 +167,39 @@ func (s *Service) ScanNeedsOfPool(ctx context.Context) error {
 // (R5.119). It never calls GitHub: the variables are those the last scan
 // read, and the expected values are what the product writes.
 func (s *Service) Needs(ctx context.Context, repoID int64) (NeedsReport, error) {
+	rep, _, err := s.needsMatched(ctx, repoID)
+	return rep, err
+}
+
+// needsMatched is Needs with the Linux machines a layer of the repository is
+// added to (CRSP522).
+func (s *Service) needsMatched(ctx context.Context, repoID int64) (NeedsReport, []string, error) {
 	r, err := s.cfg.Store.GetRepository(ctx, repoID)
 	if err != nil {
-		return NeedsReport{}, err
+		return NeedsReport{}, nil, err
 	}
 	rec, ok, err := s.needsStore().GetNeeds(ctx, repoID)
 	if err != nil {
-		return NeedsReport{}, err
+		return NeedsReport{}, nil, err
 	}
 	rep := NeedsReport{Repository: r, ScannedAt: rec.ScannedAt, Error: rec.Error, Results: []needs.Result{},
 		ActionsURL: s.cfg.Addresses.RepoPage(r.FullName + "/actions")}
 	if !ok {
 		rep.Status = needs.NotScanned
-		return rep, nil
+		return rep, nil, nil
 	}
 	repo, err := s.needsRepo(ctx, r, rec.Vars)
 	if err != nil {
-		return NeedsReport{}, err
+		return NeedsReport{}, nil, err
 	}
 	pool, err := s.needsPool(ctx, r)
 	if err != nil {
-		return NeedsReport{}, err
+		return NeedsReport{}, nil, err
 	}
+	s.fillLayers(ctx, rec, &pool)
 	rep.Results = needs.Match(rec, pool, repo)
 	rep.Status = needs.Status(true, rep.Results)
-	return rep, nil
+	return rep, layerMachines(pool), nil
 }
 
 // NeedsStatus is the status alone, for the repository list.
