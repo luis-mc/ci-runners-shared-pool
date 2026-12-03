@@ -16,7 +16,7 @@ import {
   Status,
   Text,
 } from '@crsp/ui';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { allRepositories } from './plans';
@@ -27,10 +27,28 @@ const yes = (ok: boolean, good: string, bad: string) => (
   <Status kind={ok ? 'ok' : 'waiting'} word={ok ? good : bad} />
 );
 
-export function WhatNow({ ids, back }: { ids: readonly number[]; back?: string }) {
+/** What waits before the jobs can start: open fixes per repository, and the repositories whose needs were not read. */
+export interface Waiting {
+  open: Record<number, number>;
+  unread: number[];
+}
+
+export function WhatNow({
+  ids,
+  back,
+  onWaiting,
+}: {
+  ids: readonly number[];
+  back?: string;
+  /** Told each time the open fixes change, so Done says one true sentence (CRSP514). */
+  onWaiting?: ((w: Waiting) => void) | undefined;
+}) {
   const client = useClient();
   // Open fixes per repository as the Needs part last read them; it starts from the needs read here.
   const [open, setOpen] = useState<Record<number, number>>({});
+  // A repository whose Needs part was shown keeps it after its last fix, so the fix's own words and the Ready row
+  // stay on the page (CRSP514): the part never vanishes under the press that fixed it.
+  const shown = useRef(new Set<number>());
   const { result } = useLoad(async () => {
     const [repos, runners, needs] = await Promise.all([
       allRepositories(client, { pool: 'on' }),
@@ -58,6 +76,21 @@ export function WhatNow({ ids, back }: { ids: readonly number[]; back?: string }
       waiting,
     };
   }, [client, ids.join(',')]);
+  const ready = result.state === 'ready' ? result.data : undefined;
+  const failed = result.state === 'failed' && !ready;
+  useEffect(() => {
+    if (failed) onWaiting?.({ open: {}, unread: [...ids] });
+    if (!ready) return;
+    const all: Record<number, number> = {};
+    const unread: number[] = [];
+    for (const id of ids) {
+      const n = open[id] ?? ready.waiting.get(id);
+      if (n === undefined) unread.push(id);
+      else all[id] = n;
+    }
+    onWaiting?.({ open: all, unread });
+    // The page's callback may change on every render; the counts are what matter.
+  }, [ready, open, failed]);
   if (result.state === 'loading') return <Loading what="Checking the repositories" />;
   if (result.state === 'failed' && !('data' in result))
     return (
@@ -79,42 +112,44 @@ export function WhatNow({ ids, back }: { ids: readonly number[]; back?: string }
         {data.repos.map((r) => {
           const c = poolCheck(r, data.runners);
           const fixes = open[r.id] ?? data.waiting.get(r.id) ?? 0;
-          if (fixes > 0)
-            return (
-              <Stack key={r.id} gap="tight">
+          const check = (
+            <RepositoryCheck
+              repositoryId={r.id}
+              fullName={r.full_name}
+              back={back ?? `/setup/pool/${r.full_name}#needs`}
+              onNeeds={(x) => setOpen((m) => ({ ...m, [x.repositoryId]: x.open.length }))}
+            />
+          );
+          if (fixes > 0) shown.current.add(r.id);
+          // One shape for every state, so the Needs part keeps its place (and its words) when the last fix lands.
+          return (
+            <Stack key={r.id} gap="tight">
+              {fixes > 0 ? (
                 <Message tone="needs-you">
                   {`${r.full_name} waits for ${fixes === 1 ? 'a fix' : `${fixes} fixes`} before its jobs can start. A push now gives a run that never starts.`}
                 </Message>
-                <RepositoryCheck
-                  repositoryId={r.id}
-                  fullName={r.full_name}
-                  back={back ?? `/setup/pool/${r.full_name}#needs`}
-                  onNeeds={(x) =>
-                    setOpen((m) => ({ ...m, [x.repositoryId]: x.open.length }))
-                  }
+              ) : null}
+              {shown.current.has(r.id) ? check : null}
+              {fixes > 0 ? null : (
+                <Facts
+                  items={[
+                    { name: 'Repository', value: r.full_name },
+                    {
+                      name: 'Settings',
+                      value: yes(c.settings, 'saved', 'not saved yet'),
+                    },
+                    {
+                      name: 'Runner',
+                      value: yes(c.online, 'online', 'none online yet'),
+                    },
+                    {
+                      name: 'Labels',
+                      value: yes(c.labels, 'match', 'no runner has them yet'),
+                    },
+                  ]}
                 />
-              </Stack>
-            );
-          return (
-            <Stack key={r.id} gap="tight">
-              <Facts
-                items={[
-                  { name: 'Repository', value: r.full_name },
-                  {
-                    name: 'Settings',
-                    value: yes(c.settings, 'saved', 'not saved yet'),
-                  },
-                  {
-                    name: 'Runner',
-                    value: yes(c.online, 'online', 'none online yet'),
-                  },
-                  {
-                    name: 'Labels',
-                    value: yes(c.labels, 'match', 'no runner has them yet'),
-                  },
-                ]}
-              />
-              {data.actions.get(r.id) ? (
+              )}
+              {fixes === 0 && data.actions.get(r.id) ? (
                 <Cluster>
                   <ExternalButton href={data.actions.get(r.id) ?? ''}>
                     Open its Actions page on GitHub

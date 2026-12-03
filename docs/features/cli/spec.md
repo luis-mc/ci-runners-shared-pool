@@ -350,7 +350,7 @@ Tests are planned unless marked built. Planned paths are written in plain text u
 | R5.62 | planned in the OPS28 code branches (names reconciled when they land): `apps/controller/internal/cli` tests for `runner add --ephemeral`, the dependency flags, `runner update`, `runner clear-cache` and `repo policy --runner-kind` |
 | R5.63 | built: apps/controller/internal/cli/cmd_machine_leftovers_test.go TestMachineLeftoversLists, TestMachineLeftoversListEmpty, TestMachineLeftoversRemove, TestMachineLeftoversRemoveNeedsConfirmation, TestMachineLeftoversRemoveRefusedAndUnknown |
 | R5.64 | built: apps/controller/internal/cli/cmd_uninstall_test.go TestUninstallSilentKeepsDataAndUnregistersRunners, TestUninstallDeleteDataFlagAndPurge, TestUninstallWindowAnswers, TestUninstallWithoutWindowAsksInTheTerminalWithNoDefault |
-| R5.65 | built: apps/controller/internal/cli/cmd_agent_installers_test.go TestAgentInstallersImportSendsSumsFirstAndNamesRefusals, TestAgentInstallersListAndUsage |
+| R5.65 | built: apps/controller/internal/cli/cmd_agent_installers_test.go TestAgentInstallersImportSendsSumsFirstAndNamesRefusals, TestAgentInstallersListAndUsage |
 | R5.66 | built: apps/controller/internal/cli/cmd_repo_needs_test.go; apps/controller/cmd/crsp/needs_pool_test.go |
 
 ## 10. Decisions
