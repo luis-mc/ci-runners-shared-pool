@@ -4,6 +4,7 @@ import type { LayoutInfo } from '../registry';
 import { PixelFrame } from './Frame';
 import { PixelPreview } from './Preview';
 import { PIXEL_THEME_ID } from './themeData';
+import { PixelOverview } from './overview/PixelOverview';
 
 export { PixelFrame } from './Frame';
 export { PixelPreview } from './Preview';
@@ -17,4 +18,8 @@ export const PIXEL_LAYOUT: LayoutInfo = {
   theme: PIXEL_THEME_ID,
   Frame: PixelFrame,
   Preview: PixelPreview,
+  // The page bodies Pixel arranges its own way (LOOK99); `registry.ts` PIXEL_SCREENS names the same keys.
+  screens: {
+    overview: PixelOverview,
+  },
 };
