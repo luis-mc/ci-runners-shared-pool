@@ -38,9 +38,9 @@ const noRunnerShown = (): string =>
   /(\d+) with no runner that fits/.exec(document.body.textContent ?? '')?.[1] ?? 'none';
 
 describe('No runner fits: one number', () => {
-  it('counts the jobs the Queue plan marks "Needs you"', () => {
-    expect(noRunnerFitsCount(queued)).toBe(3);
-    expect(poolCounts({ running: [], queued, queued_count: 5 }).noRunner).toBe(3);
+  it('counts the jobs no runner with their labels exists for, not the one on a machine that is not taking jobs', () => {
+    expect(noRunnerFitsCount(queued)).toBe(2);
+    expect(poolCounts({ running: [], queued, queued_count: 5 }).noRunner).toBe(2);
   });
 
   it('shows the same number on Overview, Pool > Overview and Queue Analysis', async () => {
@@ -48,14 +48,14 @@ describe('No runner fits: one number', () => {
       signedIn().on('GET', '/api/v1/overview', overview({ queued, queued_count: 5 }));
     renderApp(api(), '/', { stream: false });
     await screen.findByRole('region', { name: 'Next to start' });
-    expect(noRunnerShown()).toBe('3');
+    expect(noRunnerShown()).toBe('2');
     cleanup();
     renderApp(api(), '/pool', { stream: false });
     await screen.findByRole('region', { name: 'Queue plan' });
-    expect(noRunnerShown()).toBe('3');
+    expect(noRunnerShown()).toBe('2');
     cleanup();
     renderApp(api(), '/pool/queue', { stream: false });
-    const filter = await screen.findByRole('button', { name: 'No runner fits 3' });
+    const filter = await screen.findByRole('button', { name: 'No runner fits 2' });
     expect(filter).toBeTruthy();
   });
 });

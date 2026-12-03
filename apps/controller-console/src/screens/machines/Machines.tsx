@@ -14,6 +14,7 @@ import {
   Empty,
   ErrorSummary,
   Facts,
+  FactGrid,
   FieldGrid,
   Message,
   NumberField,
@@ -34,6 +35,7 @@ import {
   formatPercent,
   formatSize,
   type Column,
+  useMachineCardForm,
   ActionBar,
   EditBar,
 } from '@crsp/ui';
@@ -52,6 +54,7 @@ import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
 import { machineStatus } from '../overview/Overview';
+import { unitStatus } from '../overview/OverviewPanes';
 import { MachineDockerDiskSection } from './MachineDockerDisk';
 import MachineLeavePool from './MachineLeavePool';
 import { MachineUptimeSection } from './MachineUptime';
@@ -125,6 +128,13 @@ export function PoolSizeCard({ m }: { m: Machine }) {
   );
 }
 
+const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
+/** A machine is under Online when it is connected and takes part in the pool; an offline one is under no state chip. */
+function inState(m: Machine, state: string): boolean {
+  return state === 'active' ? m.state === 'active' && m.online : m.state === state;
+}
+
 export function MachinesList() {
   const session = useSession();
   const navigate = useNavigate();
@@ -138,6 +148,20 @@ export function MachinesList() {
       ? result.data?.items
       : undefined,
   );
+  // Mission Control (CRSP534): the list draws every machine as a unit row: its state with the second line, the action
+  // in a column of its own and no pool size cards under the list.
+  const unit = useMachineCardForm() === 'unit';
+  const items = result.state === 'ready' ? result.data.items : [];
+  const stateOptions = STATES.map((o) => ({
+    ...o,
+    ...(unit
+      ? {
+          count: items.filter(
+            (m) => m.state === o.value && (o.value !== 'active' || m.online),
+          ).length,
+        }
+      : {}),
+  }));
 
   const columns: Column<Machine>[] = [
     {
@@ -159,15 +183,38 @@ export function MachinesList() {
       header: 'State',
       // One word: offline and the like first, else whether it takes jobs (UX-58).
       cell: (m) => {
+        if (unit) {
+          const u = unitStatus(m);
+          const cpu = m.load?.cpu_known ? m.load.cpu_pct : undefined;
+          const over = m.online && cpu !== undefined && cpu > m.settings.budget_cpu_pct;
+          return (
+            <Stack gap="tight">
+              <Status kind={u.kind} word={capital(u.word)} />
+              {over ? <Status kind="failed" word="over its load budget" /> : null}
+            </Stack>
+          );
+        }
         const s = machineStatus(m);
         return s.kind === 'ok' ? (
           <PolicyStatus m={m} />
         ) : (
-          <Status kind={s.kind} word={s.word} />
+          <Status kind={s.kind} word={s.word.charAt(0).toUpperCase() + s.word.slice(1)} />
         );
       },
       sort: (m) => machineStatus(m).word,
     },
+    // CRSP541: a layout that folds the pool size cards into the list gets their link as a column (the prototype's Action).
+    ...(Template || unit
+      ? [
+          {
+            id: 'action',
+            header: 'Action',
+            cell: (m: Machine) => (
+              <TextLink to={`/setup/machines/${m.id}`}>Change the pool size</TextLink>
+            ),
+          } satisfies Column<Machine>,
+        ]
+      : []),
   ];
 
   // The Action column and the counts on the filters are for a layout that shows them (slot `listWithActions`).
@@ -183,7 +230,7 @@ export function MachinesList() {
       {(data) => {
         const rows = data.items.filter(
           (m) =>
-            (!state || m.state === state) &&
+            (!state || inState(m, state)) &&
             m.name.toLowerCase().includes(q.trim().toLowerCase()),
         );
         if (data.items.length === 0)
@@ -204,9 +251,9 @@ export function MachinesList() {
                     extras
                       ? STATES.map((o) => ({
                           ...o,
-                          label: `${o.label} ${data.items.filter((m) => m.state === o.value).length}`,
+                          label: `${o.label} ${data.items.filter((m) => !!o.value && inState(m, o.value)).length}`,
                         }))
-                      : STATES
+                      : stateOptions
                   }
                   value={state}
                   onChange={setState}
@@ -234,7 +281,11 @@ export function MachinesList() {
             ) : (
               <Table
                 caption="Machines"
-                columns={extras ? [...columns, actionColumn] : columns}
+                columns={
+                  extras
+                    ? [...columns.filter((c) => c.id !== 'action'), actionColumn]
+                    : columns
+                }
                 rows={rows}
                 rowKey={(m) => m.id}
               />
@@ -246,7 +297,7 @@ export function MachinesList() {
   );
   const list = listOf(false);
   const sizes =
-    result.state === 'ready' && result.data.items.length > 0 ? (
+    !unit && result.state === 'ready' && result.data.items.length > 0 ? (
       <CardGrid>
         {result.data.items.map((m) => (
           <PoolSizeCard key={m.id} m={m} />
@@ -528,7 +579,7 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
   const sections = (
     <>
       <Section title="Facts">
-        <Facts
+        <FactGrid
           items={[
             { name: 'State', value: <Status kind={state.kind} word={state.word} /> },
             { name: 'Last seen', value: formatPast(m.last_seen_at) },

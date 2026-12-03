@@ -2,3 +2,4 @@
 export { BulletinMachine } from './BulletinMachine';
 export { BulletinMachines } from './BulletinMachines';
 export { BulletinPool } from './BulletinPool';
+export { BulletinRunner } from './BulletinRunner';

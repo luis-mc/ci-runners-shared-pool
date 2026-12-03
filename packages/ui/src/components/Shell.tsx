@@ -2,6 +2,7 @@
 // activity strip (component 27) and the page. Landmarks: header, nav, main (UX-17).
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useMenuPlacement } from '../layouts/menuPlacement';
 import { Button } from './Button';
 import { useFrameExtras } from './FrameExtras';
 import { useKeyHints } from './KeyHints';
@@ -71,11 +72,13 @@ function useNumberKeys(items: readonly NavItem[], on: boolean): void {
 export function TopMenu({
   items,
   label = 'Areas',
-  placement = 'top',
+  placement,
   numberKeys,
   words,
 }: TopMenuProps) {
-  if (placement === 'rail')
+  // A layout may ask for the rail (CRSP509, `MenuPlacementContext`); the page's own choice wins when it makes one.
+  const asked = useMenuPlacement();
+  if ((placement ?? asked ?? 'top') === 'rail')
     return <RailMenu items={items} label={label} numberKeys={numberKeys} words={words} />;
   return <FlatMenu items={items} label={label} numberKeys={numberKeys === true} />;
 }
@@ -483,11 +486,34 @@ export interface FrameProps {
   /** Where the menu sits: `top` (default) above the page, `rail` in a column at its left. */
   menuPlacement?: 'top' | 'rail' | undefined;
   /**
+   * The areas with the sub-pages of each (`NavItem.pages`), for a layout that draws the menu and its second row itself
+   * (Radar). Optional and additive: Terminal and the other layouts ignore it and draw `menu`.
+   */
+  areas?: readonly NavItem[] | undefined;
+  /** When the data on screen is from, as a node that carries its own words ("Data as of 14:05"). Ignored by layouts that do not draw it. */
+  asOf?: ReactNode | undefined;
+  /**
+   * Finds what a command line can open: areas, machines, runners, repositories and commands. Called when the field is
+   * focused; a layout without a command line ignores it.
+   */
+  commands?: (() => Promise<readonly FrameCommand[]>) | undefined;
+  /**
    * Where the page is, as data (CRSP511): the trail of places from the area down and the address. A layout that
    * draws its own place bar or breadcrumb reads it (Bulletin); the others leave it unused, so it changes nothing.
    */
   place?: FramePlace | undefined;
+  /** What needs the owner, for a layout that draws its own status banner (CRSP509, Mission Control). The Terminal
+   * frame ignores it. */
+  attention?: FrameAttention | undefined;
   children: ReactNode;
+}
+
+/** One entry a layout's command line can open: a word, a group word for the right edge, and the route it goes to. */
+export interface FrameCommand {
+  id: string;
+  label: string;
+  hint?: string | undefined;
+  to: string;
 }
 
 /** One step of the trail: its words, and its address when it is not the page itself. */
@@ -500,6 +526,21 @@ export interface FrameTrailStep {
 export interface FramePlace {
   trail: readonly FrameTrailStep[];
   path: string;
+}
+
+/** One thing that needs the owner: a sentence and the link that fixes it. */
+export interface AttentionItem {
+  id: string;
+  text: string;
+  action: string;
+  to: string;
+}
+
+/** The banner's state word and tone (the worst state) and its items, the most urgent first. */
+export interface FrameAttention {
+  tone: 'problem' | 'needs-you';
+  word: string;
+  items: readonly AttentionItem[];
 }
 
 // The Terminal layout's frame (layout `current`) lives in `layouts/current/Frame.tsx`; this re-export keeps the old import path.

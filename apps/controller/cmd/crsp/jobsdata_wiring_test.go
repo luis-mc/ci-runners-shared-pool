@@ -147,12 +147,45 @@ func TestSchedulerFactsAreEnrichedAndParked(t *testing.T) {
 		jobsdata.Facts{MachineID: "m1", WaitReason: "free_slot", WaitText: "1 ahead in the queue"})
 	w.Job(github.Job{ID: 42, RunID: 7, RunAttempt: 1, Repository: "luis-mc/app", Workflow: "CI", Name: "test", Status: "in_progress", RunnerName: "crsp-1", HeadSHA: "abc"})
 	w.Close()
-	fs := st.facts[42]
-	if len(fs) != 1 {
+	// the scheduler's fact, and the machine GitHub's runner name gives (CRSP521): the scheduler's carries the wait
+	var f jobsdata.Facts
+	for _, x := range st.facts[42] {
+		if x.WaitReason != "" {
+			f = x
+		}
+	}
+	if len(st.facts[42]) != 2 {
 		t.Fatalf("facts %+v", st.facts)
 	}
-	f := fs[0]
 	if f.RunnerID != "r_9" || f.RunnerKind != jobsdata.Ephemeral || f.Backend != "container" || f.WaitReason != "free_slot" || f.MachineID != "m1" {
 		t.Fatalf("fact %+v", f)
+	}
+}
+
+// A job GitHub reports on a pool runner gets that runner's machine, even when the scheduler sent no facts for it
+// (a job seen live without the gate, or read back from GitHub): the list shows its machine (CRSP521).
+func TestJobOnAPoolRunnerGetsItsMachine(t *testing.T) {
+	st := newRecordingStore()
+	w := testWiring(t, st)
+	w.runners = oneRunner{}
+	w.Job(github.Job{ID: 42, RunID: 7, RunAttempt: 1, Repository: "luis-mc/app", Workflow: "CI", Name: "test", Status: "completed",
+		Conclusion: "success", RunnerName: "crsp-1", HeadSHA: "abc"})
+	w.Close()
+	fs := st.facts[42]
+	if len(fs) != 1 || fs[0].MachineID != "m1" || fs[0].RunnerName != "crsp-1" {
+		t.Fatalf("facts %+v", st.facts)
+	}
+}
+
+// A queued job, or one on a runner the pool does not own, is left alone.
+func TestJobOnAnotherRunnerGetsNoMachine(t *testing.T) {
+	st := newRecordingStore()
+	w := testWiring(t, st)
+	w.runners = oneRunner{}
+	w.Job(github.Job{ID: 43, RunID: 7, RunAttempt: 1, Repository: "luis-mc/app", Workflow: "CI", Name: "a", Status: "completed", RunnerName: "hosted-9", HeadSHA: "abc"})
+	w.Job(github.Job{ID: 44, RunID: 7, RunAttempt: 1, Repository: "luis-mc/app", Workflow: "CI", Name: "b", Status: "queued", RunnerName: "crsp-1", HeadSHA: "abc"})
+	w.Close()
+	if len(st.facts) != 0 {
+		t.Fatalf("facts %+v", st.facts)
 	}
 }

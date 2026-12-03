@@ -102,7 +102,7 @@ describe('Repositories list', () => {
     const using = await screen.findByRole('region', { name: /^Using the pool/ });
     fireEvent.click(within(using).getByRole('checkbox', { name: /^octo\/live/ }));
     fireEvent.click(within(using).getByRole('button', { name: 'Turn off 1' }));
-    expect(await screen.findByText('These will stop using the pool')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'What is removed' })).toBeTruthy();
     // The wizard sits under the Setup tabs, with Pool setup the current tab.
     expect(screen.getByRole('heading', { level: 1, name: 'Setup' })).toBeTruthy();
     expect(
@@ -521,6 +521,30 @@ describe('Webhook health (RES14)', () => {
     await screen.findByRole('region', { name: /^Not using the pool/ });
     const app = screen.getByRole('region', { name: 'GitHub App' });
     expect(within(app).getByText('1 repository missed a delivery')).toBeTruthy();
+  });
+
+  it('says jobs are found by polling, with no delivery tick, when no webhook is set up (CRSP513)', async () => {
+    const none = repository({
+      id: 12,
+      full_name: 'octo/nohook2',
+      owner: 'octo',
+      name: 'nohook2',
+      pool_on: true,
+      webhook: {
+        mode: 'webhook',
+        failures_in_a_row: 0,
+        webhooks_off: true,
+      },
+    });
+    renderApp(withRepos(signedIn(), [none]), '/setup/pool');
+    await screen.findByRole('region', { name: /^Using the pool/ });
+    const app = screen.getByRole('region', { name: 'GitHub App' });
+    expect(
+      within(app).getByText(
+        'Jobs are found by checking GitHub every 15 seconds. No webhook is set up, and none is needed.',
+      ),
+    ).toBeTruthy();
+    expect(within(app).queryByText('delivering')).toBeNull();
   });
 
   it('says plainly when the App has no webhook (OPS22)', async () => {

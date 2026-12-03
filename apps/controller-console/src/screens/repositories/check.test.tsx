@@ -11,16 +11,6 @@ import { addRunnerAndBack, checkRow, fixWords, CHECK_WORDS } from './check';
 
 afterEach(cleanup);
 
-/** Next of the Needs step turns on once every repository's needs are read (CRSP512 B). */
-async function pressNext() {
-  await waitFor(() =>
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
-      false,
-    ),
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-}
-
 TIMING.planPollMs = 5;
 
 type Need = Schemas['RepositoryNeed'];
@@ -118,6 +108,8 @@ const planOf = (state: string) => ({
   ],
 });
 
+const none = { repository: 'octo/app', runs: [], limit_hours: 24 };
+
 function world(n: Needs): MockApi {
   const r = repository({ pool_on: false });
   return signedIn()
@@ -126,14 +118,15 @@ function world(n: Needs): MockApi {
     .on('POST', '/api/v1/repository-plans/:id/apply', planOf('done'))
     .on('GET', '/api/v1/repository-plans/:id', planOf('done'))
     .on('GET', '/api/v1/repositories/:id/needs', n)
+    .on('GET', '/api/v1/repositories/:id/stuck-runs', none)
     .on('GET', '/api/v1/runners', { items: [] });
 }
 
 async function toCheck(api: MockApi) {
   renderApp(api, '/setup/pool/turn-on?repo=7');
   await screen.findByRole('table', { name: 'Repositories to turn on' });
+  // Review reads the repository before anything is written (CRSP514).
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-  fireEvent.click(await screen.findByRole('button', { name: /^Turn on 1 repository/ }));
   const pane = (await screen.findByRole('heading', { name: 'octo/app' })).closest(
     '.ds-pane',
   ) as HTMLElement;
@@ -168,19 +161,15 @@ describe('the words of a row', () => {
       outcome: 'fixed',
       variable: 'CI_RUNS_ON',
       value: '["a"]',
-      restarted: 2,
-      left: 0,
       needs: needsOf([]),
     } as Schemas['RepositoryNeedFixResult'];
-    expect(fixWords(r)).toBe('CI_RUNS_ON is now ["a"]. 2 waiting runs started again.');
-    expect(fixWords({ ...r, restarted: 0 })).toBe(
-      'CI_RUNS_ON is now ["a"]. No run was waiting.',
-    );
+    // The fix starts no run: it says only what it set.
+    expect(fixWords(r)).toBe('CI_RUNS_ON is now ["a"].');
   });
 });
 
 describe('the Needs step', () => {
-  it('shows one row per need with its status and next step, after the work', async () => {
+  it('shows one row per need with its status and next step, before the work', async () => {
     const pane = await toCheck(world(needsOf([need(), stale, missing, hosted, unread])));
     expect(
       within(rowOf(pane, /labels self-hosted, linux\.github/)).getByText('Ready'),
@@ -192,11 +181,11 @@ describe('the Needs step', () => {
     expect(within(add).getByText('Missing a runner')).toBeTruthy();
     expect(
       within(add).getByRole('button', { name: 'Add this runner' }).getAttribute('href'),
-    ).toContain('return=%2Fsetup%2Fpool%2Fturn-on%3Fplan%3Dp1%26check%3D1');
+    ).toContain('return=%2Fsetup%2Fpool%2Fturn-on%3Frepo%3D7');
     expect(within(rowOf(pane, /macos-14/)).getByText('Not served')).toBeTruthy();
     const cant = rowOf(pane, /Could not tell/);
     expect(within(cant).getByText("Can't tell")).toBeTruthy();
-    // Done cannot be pressed from Needs; the step after it is later.
+    // Apply and Done cannot be pressed from Review; nothing was applied.
     const steps = screen.getByRole('list', { name: 'Steps' });
     expect(
       within(steps).getByRole<HTMLButtonElement>('button', { name: /Done/ }).disabled,
@@ -215,8 +204,6 @@ describe('the Needs step', () => {
           outcome: 'fixed',
           variable: 'CI_RUNS_ON',
           value: '["self-hosted","linux","crsp-home"]',
-          restarted: 1,
-          left: 0,
           needs: needsOf(
             [need({ id: 'stale', labels: ['self-hosted', 'linux', 'crsp-home'] })],
             {
@@ -234,7 +221,7 @@ describe('the Needs step', () => {
     release();
     expect(
       await within(pane).findByText(
-        'CI_RUNS_ON is now ["self-hosted","linux","crsp-home"]. 1 waiting run started again.',
+        'CI_RUNS_ON is now ["self-hosted","linux","crsp-home"].',
       ),
     ).toBeTruthy();
     expect(
@@ -251,8 +238,6 @@ describe('the Needs step', () => {
         variable: 'CI_RUNS_ON',
         value: '["self-hosted","linux","crsp-home"]',
         permission: 'actions_variables',
-        restarted: 0,
-        left: 0,
         needs: needsOf([stale]),
       })
       .on('GET', '/api/v1/github/grant', {
@@ -281,17 +266,16 @@ describe('the Needs step', () => {
     );
   });
 
-  it('comes back to Needs after a reload or from Add runners, and Next goes to Done with the Actions link', async () => {
+  it('a reload of a finished plan opens Done, with the Actions link', async () => {
     const api = world(needsOf([need()], { status: 'ready' })).on(
       'GET',
       '/api/v1/github/repositories',
       { items: [repository({ pool_on: true })], stale: { stale: false } },
     );
     renderApp(api, '/setup/pool/turn-on?plan=p1&check=1');
-    await screen.findByRole('heading', { name: 'octo/app' });
-    await screen.findByText('Every job of this repository has a runner.');
-    await pressNext();
-    expect(await screen.findByText(/The pool is on for /)).toBeTruthy();
+    expect(
+      await screen.findByText('The jobs of octo/app run on the pool now.'),
+    ).toBeTruthy();
     const what = (await screen.findByRole('heading', { name: 'What now?' })).closest(
       '.ds-pane',
     ) as HTMLElement;

@@ -24,7 +24,7 @@ type Mode = Schemas['Trial']['mode'];
 export const STEPS: readonly Mode[] = ['off', 'observe', 'shadow', 'canary', 'live'];
 
 export const STEP_WORDS: Record<Mode, string> = {
-  off: 'Off',
+  off: 'No trial',
   observe: 'Observe',
   shadow: 'Shadow',
   canary: 'Canary',
@@ -32,7 +32,7 @@ export const STEP_WORDS: Record<Mode, string> = {
 };
 
 export const STEP_HELP: Record<Mode, string> = {
-  off: 'No trial. Jobs go where the repository sends them.',
+  off: 'Jobs go where the repository sends them.',
   observe:
     'Only watches. crsp writes down what it would do for each queued job and starts nothing.',
   shadow: 'crsp copies the marked workflow while the real jobs stay on GitHub.',
