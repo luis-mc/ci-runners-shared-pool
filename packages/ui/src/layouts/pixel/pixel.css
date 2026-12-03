@@ -314,3 +314,27 @@
     block-size: 40px;
   }
 }
+
+/* Pool > Jobs and the run page (LOOK100): one tile panel round the console's own list */
+.layout-pixel .px-panel {
+  background: var(--ds-color-surface);
+  border: 2px solid var(--ds-color-border);
+  border-radius: 0;
+  box-shadow: var(--px-hard);
+  padding: var(--ds-space-3);
+}
+.layout-pixel .px-panel--jobs .ds-table tbody td {
+  padding-block: var(--ds-space-1);
+  border-bottom: 1px solid var(--ds-color-divider);
+}
+.layout-pixel .px-panel--jobs .ds-table td.ds-table__action .ds-button {
+  min-block-size: 24px;
+  padding-block: 0;
+}
+.layout-pixel .px-panel--jobs .ds-jobcell {
+  display: grid;
+}
+.layout-pixel .px-panel--jobs .ds-jobcell small {
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}

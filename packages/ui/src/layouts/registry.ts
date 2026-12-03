@@ -87,6 +87,11 @@ export interface LayoutInfo {
    * Board). Optional, off by default: every other layout keeps the list of runs and no choice.
    */
   readonly jobsFirst?: boolean | undefined;
+  /**
+   * Pool > Jobs opens on the list of jobs (the prototype's default, LOOK100) with a Jobs / Runs switch, where every
+   * other layout opens on runs. Optional, off by default.
+   */
+  readonly jobsBoard?: boolean | undefined;
 }
 
 /** A layout's look of the shared stat tile. */
@@ -417,8 +422,11 @@ const RADAR_SCREENS: readonly ScreenKey[] = [
   'look',
 ];
 
-/** The routes Gate Board arranges its own way (LOOK95). */
+/** The routes Gate Board arranges its own way (LOOK95 to LOOK98). */
 const GATES_SCREENS: readonly ScreenKey[] = ['overview', 'pool', 'run', 'machines', 'repositories'];
+
+/** The routes Pixel arranges its own way (LOOK99, LOOK100): Overview, Pool > Jobs and the run page. */
+const PIXEL_SCREENS: readonly ScreenKey[] = ['overview', 'jobs', 'run'];
 
 /** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
 const BULLETIN_SCREENS: readonly ScreenKey[] = [
@@ -433,9 +441,6 @@ const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'suggestions',
   'look',
 ];
-
-/** The routes Pixel arranges its own way (LOOK99): the prototype's page bodies. */
-const PIXEL_SCREENS: readonly ScreenKey[] = ['overview'];
 
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
@@ -458,6 +463,7 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('pulse', () => import('./pulse/index').then((m) => m.PULSE_LAYOUT)),
   lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT), {
     screens: PIXEL_SCREENS,
+    jobsBoard: true,
   }),
   lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT)),
   lazyLayout('ledger', () => import('./ledger/index').then((m) => m.LEDGER_LAYOUT)),

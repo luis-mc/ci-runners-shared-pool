@@ -180,7 +180,50 @@ function StatusCell({ j }: { j: Job }) {
 type Kind = 'queue' | 'running' | 'done';
 type ColumnsKind = Kind | 'all';
 
-export function jobColumns(kind: ColumnsKind, now: number): Column<Job>[] {
+/** The board arrangement of the job list (LOOK100, `jobsBoard`): the job with its repository, run and branch under it,
+ * its status, where it runs, when it starts or finished, and why it waits. Everything the plain list shows stays. */
+function boardColumns(base: Column<Job>[]): Column<Job>[] {
+  const pick = (id: string) => base.find((c) => c.id === id);
+  const job = pick('job');
+  const status = pick('status');
+  const when = pick('when');
+  const why = pick('why');
+  if (!job || !status || !when || !why) return base;
+  return [
+    {
+      ...job,
+      header: 'Job',
+      cell: (j) => (
+        <span className="ds-jobcell">
+          <JobCell j={j} />
+          <small className="ds-muted">
+            {[j.repository.split('/')[1] ?? j.repository, j.branch, `#${j.run_id}`]
+              .filter(Boolean)
+              .join(' · ')}
+          </small>
+        </span>
+      ),
+    },
+    status,
+    {
+      id: 'where',
+      header: 'Machine',
+      cell: (j) => whereWords(j),
+      sort: (j) => j.runner?.name ?? '',
+      kind: 'grow',
+      secondary: true,
+    },
+    { ...when, header: 'Starts' },
+    why,
+  ];
+}
+
+export function jobColumns(kind: ColumnsKind, now: number, board = false): Column<Job>[] {
+  const cols = jobColumnsOf(kind, now);
+  return board && kind === 'all' ? boardColumns(cols) : cols;
+}
+
+function jobColumnsOf(kind: ColumnsKind, now: number): Column<Job>[] {
   const repo: Column<Job> = {
     id: 'repo',
     header: 'Repository',
@@ -621,7 +664,8 @@ const RUNNER_TYPES: Choice[] = [
 type Tab = 'jobs' | 'elsewhere';
 
 function JobsListTab({ tab }: { tab: Tab }) {
-  const own = useLayout().screens?.jobs;
+  const look = useLayout();
+  const own = look.screens?.jobs;
   const Template = tab === 'jobs' ? own : undefined;
   const f = useFilters();
   const client = useClient();
@@ -633,13 +677,17 @@ function JobsListTab({ tab }: { tab: Tab }) {
   };
   // Run elsewhere lists jobs: the API has no runner_origin filter, so this one filters in the browser.
   const elsewhere = tab === 'elsewhere';
-  // LOOK90 / LOOK94 / LOOK96: a layout that lists jobs (`listsJobs`), has `jobsView` (Terminal) or `jobsFirst` (Gate Board)
-  // opens on one row per job and offers the runs by a choice (?view=runs). Others: runs, as before.
-  const jobsView = useLayout().jobsView === true && !elsewhere;
-  const jobsFirst = useLayout().jobsFirst === true && !elsewhere && tab === 'jobs';
+  // LOOK90 / LOOK94 / LOOK96 / LOOK100: a layout that lists jobs (`listsJobs`), has `jobsView` (Terminal), `jobsFirst`
+  // (Gate Board) or `jobsBoard` (Pixel) opens on one row per job and offers the runs by a choice (?view=runs). Others:
+  // runs, as before.
+  const jobsView = look.jobsView === true && !elsewhere;
+  const jobsFirst = look.jobsFirst === true && !elsewhere && tab === 'jobs';
+  const jobsBoard = look.jobsBoard === true && !elsewhere;
   const byJob = (Template?.listsJobs === true || jobsView) && params.get('view') !== 'runs';
   const view: View =
-    elsewhere || byJob || (jobsFirst && params.get('view') !== 'runs') ? 'jobs' : 'runs';
+    elsewhere || byJob || ((jobsFirst || jobsBoard) && params.get('view') !== 'runs')
+      ? 'jobs'
+      : 'runs';
   const rawState = params.get('state');
   const state: StateFilter =
     rawState === 'done'
@@ -1130,7 +1178,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
                 byJob
                   ? classicJobColumns()
                   : withElsewhere(
-                      jobsFirst ? boardJobColumns() : jobColumns(state1 ?? 'all', live),
+                      jobsFirst ? boardJobColumns() : jobColumns(state1 ?? 'all', live, jobsBoard),
                       elsewhere,
                     )
               }
@@ -1155,6 +1203,20 @@ function JobsListTab({ tab }: { tab: Tab }) {
 
   const list = (
     <Stack>
+      {jobsBoard && (
+        <Segmented<View>
+          label="List"
+          options={[
+            { value: 'jobs', label: 'Jobs' },
+            { value: 'runs', label: 'Runs' },
+          ]}
+          value={view}
+          onChange={(v) =>
+            change((n) => (v === 'runs' ? n.set('view', 'runs') : n.delete('view')))
+          }
+          allLabel={null}
+        />
+      )}
       {tab === 'jobs' && <Text tone="muted">{RUN_AND_JOB_WORDS}</Text>}
       <FilterNote note={f.note} to={f.clearTo} />
       {doneBar}

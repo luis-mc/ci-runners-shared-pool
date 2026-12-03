@@ -6,6 +6,7 @@
 // (the shell's arrow navigation, UX-57). The details button opens the panel of the chosen row at the right; at phone
 // width the panel is a sheet at the bottom of the screen (UX-43).
 import { useRef, useState, type ReactNode } from 'react';
+import { useLayout } from '../layouts/index';
 import { Button } from './Button';
 import { SearchBar, ListToolbar } from './Controls';
 import { Text } from './layout';
@@ -176,7 +177,9 @@ export function SearchTable<T>({
 }) {
   const extras = useFrameExtras();
   const [open, setOpen] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  // LOOK100: a layout that opens Pool > Jobs on its job list (`jobsBoard`) keeps the filters folded, as its prototype does.
+  const folded = useLayout().jobsBoard === true;
+  const [filtersOpen, setFiltersOpen] = useState(!folded);
   const [chosen, setChosen] = useState<string | undefined>(undefined);
   const toggle = useRef<HTMLButtonElement>(null);
   const names = Object.keys(fields);
