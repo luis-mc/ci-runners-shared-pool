@@ -4,7 +4,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PIXEL_LAYOUT } from '../index';
 import { PixelAddMachine } from './PixelAddMachine';
+import { PixelLook } from './PixelLook';
 import { PixelMachine } from './PixelMachine';
+import { PixelRepositories } from './PixelRepositories';
+import { PixelSuggestions } from './PixelSuggestions';
 import { PixelMachines } from './PixelMachines';
 import { PixelRunner } from './PixelRunner';
 
@@ -127,5 +130,87 @@ describe('PixelAddMachine', () => {
     );
     expect(order(container)).toEqual(['crumbs', 'wizard']);
     expect(getByRole('heading', { level: 1 }).textContent).toBe('Add a machine');
+  });
+});
+
+describe('PixelRepositories', () => {
+  it('is the repositories screen of the pixel entry and places the slots in order', () => {
+    expect(PIXEL_LAYOUT.screens?.repositories).toBe(PixelRepositories);
+    const s = (n: string) => <p data-s={n} />;
+    const { container } = render(
+      <MemoryRouter>
+        <PixelRepositories
+          title="Pool setup"
+          lead=""
+          data={undefined}
+          slots={{
+            notices: s('notices'),
+            health: s('health'),
+            listNotes: s('listNotes'),
+            needsYou: s('needsYou'),
+            using: s('using'),
+            notUsing: s('notUsing'),
+            actionBar: s('actionBar'),
+            githubApp: s('githubApp'),
+            runsOnPr: s('runsOnPr'),
+          }}
+        >
+          <p>console page</p>
+        </PixelRepositories>
+      </MemoryRouter>,
+    );
+    expect(order(container)).toEqual([
+      'notices',
+      'health',
+      'listNotes',
+      'needsYou',
+      'using',
+      'notUsing',
+      'actionBar',
+      'githubApp',
+      'runsOnPr',
+    ]);
+  });
+});
+
+describe('PixelSuggestions and PixelLook', () => {
+  it('are the suggestions and look screens of the pixel entry', () => {
+    expect(PIXEL_LAYOUT.screens?.suggestions).toBe(PixelSuggestions);
+    expect(PIXEL_LAYOUT.screens?.look).toBe(PixelLook);
+  });
+  it('suggestions draws the console page under a bot, and the page alone while the data loads', () => {
+    const slots = { page: <p data-s="page" /> };
+    const loaded = render(
+      <PixelSuggestions
+        title="Suggestions"
+        lead=""
+        data={{ rows: [], pool: undefined }}
+        slots={slots}
+      >
+        <p />
+      </PixelSuggestions>,
+    );
+    expect(order(loaded.container)).toEqual(['page']);
+    expect(loaded.container.querySelector('.px-botrow')).not.toBeNull();
+    cleanup();
+    const loading = render(
+      <PixelSuggestions title="Suggestions" lead="" data={undefined} slots={slots}>
+        <p />
+      </PixelSuggestions>,
+    );
+    expect(loading.container.querySelector('.px-botrow')).toBeNull();
+  });
+  it('look wraps the shared Look part', () => {
+    const { container } = render(
+      <PixelLook
+        title="Look"
+        lead=""
+        data={undefined}
+        slots={{ page: <p data-s="page" /> }}
+      >
+        <p />
+      </PixelLook>,
+    );
+    expect(container.querySelector('.px-look [data-s="page"]')).not.toBeNull();
   });
 });
