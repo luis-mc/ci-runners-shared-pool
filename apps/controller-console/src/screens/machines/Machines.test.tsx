@@ -35,10 +35,10 @@ describe('Machines list', () => {
       within(table)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State']);
+    ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State', 'Action']);
     expect(within(table).getByText('Offline')).toBeTruthy();
     expect(within(table).getAllByText(/% memory, \d+% CPU/).length).toBe(2);
-    expect(within(table).getAllByText('not set').length).toBe(2);
+    expect(within(table).getAllByText(/in the pool not set/).length).toBe(4);
     expect(screen.getByRole('region', { name: 'build-1: pool size' })).toBeTruthy();
   });
 
@@ -131,11 +131,12 @@ describe('Machines list', () => {
     expect(screen.getByText('Only an admin can do this.')).toBeTruthy();
   });
 
-  it('puts the search, filters and table inside one pane titled Machines', async () => {
+  it('puts the search and the filters above the table, and the table in a pane titled Machines (CRSP575)', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
     renderApp(api, '/setup/machines');
     const pane = await screen.findByRole('region', { name: 'Machines' });
-    expect(within(pane).getByRole('textbox', { name: 'Search machines' })).toBeTruthy();
+    expect(within(pane).queryByRole('textbox', { name: 'Search machines' })).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Search machines' })).toBeTruthy();
     expect(within(pane).getByRole('table', { name: 'Machines' })).toBeTruthy();
   });
 

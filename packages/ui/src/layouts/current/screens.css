@@ -1,0 +1,21 @@
+/* CRSP575: Terminal page bodies (prototype arrangement). Every rule under `.layout-terminal`, sizes by `--ds-size-*`,
+ * spacing by `--ds-space-*`, colours from the theme tokens. */
+.layout-terminal .current-page {
+  display: grid;
+  gap: var(--ds-space-6);
+}
+
+/* The prototype's page header sets the lead directly under the title (no gap), and its page body sits 32px under the
+ * area tabs. */
+.layout-terminal .ds-page-header__lead {
+  margin-block-start: 0;
+}
+.layout-terminal .current-page {
+  padding-block-start: var(--ds-space-6);
+}
+
+/* A filter chip is a pill in the prototype. */
+.layout-terminal .ds-chip {
+  border-radius: 999px;
+  padding-inline: calc(var(--ds-space-4) + 4px);
+}

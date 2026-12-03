@@ -8,6 +8,7 @@ import type { FrameProps } from '../components/Shell';
 import { THEME_CHOICES, TEXT_SIZE_DEFAULT, TEXT_SIZE_STEPS } from '../themes';
 import { lazyLayout } from './lazy';
 import { Frame } from './current/Frame';
+import { CurrentMachines } from './current/screens';
 import { Preview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
 import type { PoolTemplateProps } from './screens/pool';
@@ -360,6 +361,8 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
   theme: CURRENT_THEME_ID,
   Frame,
   Preview,
+  // CRSP575: the page bodies Terminal arranges the way its prototype draws them (`current/screens.tsx`).
+  screens: { machines: CurrentMachines },
 };
 
 // CRSP494 (R6.14): every layout but Terminal is a chunk of its own (`lazy.tsx`). The registry holds its slug; its root
