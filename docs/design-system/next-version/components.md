@@ -1246,3 +1246,35 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/TextSizeChoice.tsx`; `LookSettings.tsx` places it. The labels are drawn at the size of the current type scale times 0.7 to 1.3 (`calc(var(--ds-size-2) * n)`, UX-111).
 - **Rules:** UX-109, UX-111, UX-107, UX-17, UX-57, UX-58, CORE-3, CORE-4, CORE-5.
 - **Guard:** none yet; when built, a unit test (seven steps, 100 % in the middle, arrows and Enter, `aria-checked`), and the DOM layout checks at 360, 393 and 1300 px on Settings, Look (one row at 1300 px; three lines, 3 + 1 + 3, centred, at 360 and 393 px; equal button sizes).
+
+## 106. Choice chips
+
+- **Status:** proposed (CRSP518, owner request 02 Dec 2026 from the Mission Control add-machine pair), built in `packages/ui`; the owner approves this entry.
+- **Used for:** one answer from a few short answers that sit side by side: the options of a wizard step (Which machine; Operating system of the machine: Linux, Windows, macOS; How the machine joins), and any one-choice list of 2 to 5 answers of one to four words with nothing else on the row. Every layout and screen can use it; it is not layout-local.
+- **When not:** an answer that carries a detail, a description, a preview or its own field (component 13, Option with detail); 6 answers or more (component 13 rows or drop-down, UX-22); a setting saved at once (a switch, UX-22); several answers at once (check boxes, UX-12); a filter of a list (component 11).
+- **Anatomy:** a small-caps label above the row (the field's name, `legend`), an optional help line under the label, the row of chips, an optional mistake line. Each chip is a bordered box holding a radio dot and the answer's words on one line.
+- **Looks:** chips sit in one row with a gap (`--ds-space-2`) and wrap between chips, never inside one. A chip has a thin border (`--ds-border-thin`, `--ds-color-border`) and the shared control height (`--ds-control-height`, never under `--ds-target-min`). The label is small caps in the muted colour (`font-variant-caps: small-caps`, `--ds-color-text-muted`, `--ds-size-2`). No new colour token.
+- **States:** default; hover (the border takes `--ds-color-text-muted`); focus (the focus ring of the radio inside the chip is drawn round the chip, `--ds-color-focus`, `--ds-focus-width`, `--ds-focus-offset`, UX-17); selected (the border is `--ds-border-medium` in the accent colour `--ds-color-primary`, the radio dot is filled and the answer is bold: three marks, never colour alone, UX-17); disabled (muted text, a dashed border, not pressable; the reason why is said in a help line under the row, named by the answer, UX-38); error (the mistake line in the Problem tone under the row and the chips' border in `--ds-color-problem`; `aria-invalid` on the group).
+- **Keyboard and screen reader:** a real radio group: a `fieldset` named by its `legend`, one native `input type=radio` per chip, all with one `name`. Tab reaches the group once (the chosen chip, or the first one); Left/Up and Right/Down move to the previous or next chip and choose it, as native radios do; Space chooses the focused chip. The whole chip is the radio's `label`, so a click or tap anywhere on it chooses it. The help line is the group's `aria-describedby`.
+- **Narrow screens:** at 360 and 393 px the chips wrap to as many rows as they need, each chip whole (UX-16, UX-107); the page never scrolls sideways.
+- **Props:** `label`, `help`, `error`, `value`, `choices` (`{ value, label, disabledReason? }[]`), `onChange(value)`, `optional`, `changed`. Props only: a page passes data, never classes or `style=`.
+- **Layouts:** a layout may restyle the chip under its root class (corners, font); it never changes the radio group, the keys or the three selected marks (UX-105).
+- **Source:** `packages/ui/src/components/ChoiceChips.tsx` (`ChoiceChips`), `packages/ui/src/components.css` (`.ds-chips`, `.ds-chip`).
+- **Rules:** CORE-1, CORE-2, CORE-3, CORE-4, CORE-6, UX-16, UX-17, UX-22, UX-38, UX-57, UX-100, UX-107.
+- **Guard:** `packages/ui/src/components/ChoiceChips.test.tsx` (radio group, arrow keys, Space, selected marks, disabled, the wrap rule for narrow screens); the DOM layout checks at 360, 393 and 1300 px on the routes that use it.
+
+## 107. Fact grid
+
+- **Status:** proposed (CRSP518, owner request 02 Dec 2026 from the Mission Control Machine pair), built in `packages/ui`; the owner approves this entry.
+- **Used for:** the key-value pane of a thing's own page: Facts, Service, Backends and Pool size on a Machine page, and the same panes on a Runner page and a Repository page. Every layout and screen can use it; it is not layout-local.
+- **When not:** a list of many alike rows (a table, component 15); the summary of a wizard's Review or Done step (the facts list of component 8 keeps one fact to a line, so the person reads the review top to bottom); a single fact (a line of text).
+- **Anatomy:** a description list (`dl`). Each fact is one box holding a small-caps label (`dt`) above its value (`dd`), with a thin accent bar at its left edge.
+- **Looks:** two facts to a row on a wide pane, in two equal columns with a gap (`--ds-space-4` across, `--ds-space-3` down); the label is small caps in the muted colour (`font-variant-caps: small-caps`, `--ds-size-2`, `--ds-color-text-muted`) and the value is in the text colour at the body size; the bar is `--ds-border-medium` wide in the accent colour `--ds-color-primary`, with `--ds-space-3` between the bar and the words. A long value wraps inside its own box (UX-49). No new colour token.
+- **States:** default; a value that is a link keeps the link look and focus ring of component 7 (UX-17); a value with a status word uses the shared Status part, so its tone and word are the status's own. The grid has no selected, hover or disabled state of its own: it is read, not used.
+- **Keyboard and screen reader:** a `dl` with one `dt` and one `dd` per fact (each pair wrapped in a `div`, as HTML allows); the bar is drawn by CSS and is not read. A term help (component 66) takes the place of the plain label, as in component 8.
+- **Narrow screens:** one fact to a row when the pane is narrow (container width under 30rem, which covers 360 and 393 px); the page never scrolls sideways (UX-16, UX-107).
+- **Props:** `items` (`{ name, value, help? }[]`), the same shape as component 8 `Facts`, so a screen moves from one to the other without changing a word, a link or a value.
+- **Layouts:** a layout may restyle the bar and the label under its root class; it keeps the `dl`, the order and the words (UX-105).
+- **Source:** `packages/ui/src/components/FactGrid.tsx` (`FactGrid`), `packages/ui/src/components.css` (`.ds-fact-grid`).
+- **Rules:** CORE-1, CORE-2, CORE-3, CORE-7, UX-10, UX-15, UX-16, UX-17, UX-49, UX-107.
+- **Guard:** `packages/ui/src/components/FactGrid.test.tsx` (the list, the order, two columns and one column by container width); the DOM layout checks at 360, 393 and 1300 px on the Machine, Runner and Repository pages.

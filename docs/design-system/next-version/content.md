@@ -2662,3 +2662,54 @@ The words that tell a person where they are in setup, what a step does and what 
 | Done, What now? | What now?; Push a commit, or re-run a job, in a repository below. Its jobs that ask for the pool run on your machines. You can watch them in Pool, Queue.; Settings: saved / not saved yet; Runner: online / none online yet; Labels: match / no runner has them yet; Open {name} Actions on GitHub; Open the pool queue |
 | Repository list, refresh | Checking GitHub for your repositories...; No new repository showed up in 5 minutes. If you added one on GitHub, press Try again.; Try again |
 | Add a repository, before and after | GitHub opens in a new tab. Come back here when you are done: the list updates on its own.; GitHub is open in a new tab. Pick the account and the repositories there, then come back to this tab. The list updates on its own. |
+
+## Webhook state words (CRSP513)
+
+What the GitHub App pane and the GitHub App tile of Setup say about how jobs reach crsp. No green tick for a delivery that does not exist.
+
+| Place | Word |
+|---|---|
+| GitHub App pane and tile, no webhook is set up | Jobs are found by checking GitHub every 15 seconds. No webhook is set up, and none is needed. |
+| GitHub App pane and tile, a webhook exists, all deliveries work | delivering |
+| GitHub App pane and tile, a webhook exists, a delivery was missed | {n} repositories missed a delivery |
+## Browser start words
+
+The words of the Doctor check `container.browsers` (runners R5.44).
+
+| Where | Words |
+|---|---|
+| Title, fine | Browsers can start in {pool} |
+| Title, no browser yet | No browser is in {pool} yet, so there is nothing to start |
+| Title, failed | Browsers cannot start in {pool} |
+| Detail, failed | A browser in the pool needs libraries the image does not have: {libraries}. Every browser test fails at launch until they are there. |
+| Fix | Rebuild the pool image from the console (Machines, the pool, Rebuild image). |
+## Run list words (CRSP521)
+
+- Line under the Pool > Jobs title: `A run is one workflow on a commit. A job is one piece of it that a runner takes.`
+- Result filter label `Result`, with the choices `All`, `Waiting`, `Running`, `Passed`, `Failed`, `Cancelled`. Table names: `All runs`, `Waiting runs`, `Running runs`, `Passed runs`, `Failed runs`, `Cancelled runs`.
+- Columns: `Workflow`, `Repository`, `Branch`, `Trigger`, `Result`, `Started`, `Took`, `Jobs`, `Attempt`; row button `Details`.
+- Jobs line: `{n} jobs: {k} passed, {k} failed, {k} cancelled, {k} skipped, {k} not finished` (only the counts above 0); `1 job` for one.
+- Unknown: `jobs not known: crsp did not see them`; a job time GitHub did not give: `not known: GitHub gave no time`.
+- Attempt: `attempt {n}`. Run page job table: columns `Result`, `Runner and machine`, `Waited`, `Ran`.
+- Job result `skipped` (status kind off).
+
+## Sign-in length words (CRSP449)
+
+How long a console sign-in lasts (D163) and the sentence the sign-in page shows when it ended by time. `{n}` is a count; the noun follows it (1 hour, 12 hours). The section sits in Settings, Access, saved by the tab's one Save; Sign out everywhere is a normal button inside it.
+
+| Place | Word |
+|---|---|
+| Section title | Sign-in |
+| Section help | A sign-in ends after a time without use or at its maximum age, whichever comes first. Clicks, typing and saving count as use; a page that only refreshes itself does not. |
+| Field | Sign out after no use; help: From 0.25 hours (15 minutes) to 720 hours (30 days). Default 12. |
+| Field | Maximum sign-in age; help: From 1 hour to 2160 hours (90 days). Default 168 (7 days). |
+| Field unit | hours |
+| Saved | Sign-in length saved. It applies to every sign-in from its next request. |
+| Not owner | Only the owner can change this. |
+| Button | Sign out everywhere; busy: Signing out |
+| Button help | Ends every other sign-in of yours, on any browser or tray. This one stays. |
+| Result | Signed out {n} other sessions.; No other session was signed in. |
+| Sign-in page, ended by no use | You were signed out after {n} hours without use. |
+| Sign-in page, ended by no use, under an hour | You were signed out after {n} minutes without use. |
+| Sign-in page, maximum age | Your sign-in reached its maximum age. |
+| Release note | Console sign-ins now end after 12 hours without use or 7 days after sign-in, whichever comes first; the owner can change both in Settings, Access, Sign-in. A sign-in made before this update counts its 7 days from when it was made (or from the update, if that is unknown), so it may end soon after the update. |

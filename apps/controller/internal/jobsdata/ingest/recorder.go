@@ -140,8 +140,8 @@ func stateOf(status string) jobsdata.State {
 	return ""
 }
 
-// resultOf maps a GitHub conclusion. Conclusions with no result of ours (skipped,
-// neutral, stale, action_required) give "": the job is done and has no result.
+// resultOf maps a GitHub conclusion. skipped, neutral and stale give Skipped; action_required gives "": the job is
+// done and has no result.
 func resultOf(conclusion string) jobsdata.Result {
 	switch conclusion {
 	case "success":
@@ -152,6 +152,8 @@ func resultOf(conclusion string) jobsdata.Result {
 		return jobsdata.Cancelled
 	case "timed_out":
 		return jobsdata.TimedOut
+	case "skipped", "neutral", "stale":
+		return jobsdata.Skipped
 	}
 	return ""
 }

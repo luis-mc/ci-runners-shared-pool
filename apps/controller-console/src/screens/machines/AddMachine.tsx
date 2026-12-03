@@ -14,7 +14,7 @@ import {
   Facts,
   LinkButton,
   Message,
-  ChoiceField,
+  ChoiceChips,
   FieldGrid,
   NumberField,
   Status,
@@ -447,7 +447,7 @@ export function AddMachineWizard({ onDone }: Props) {
   if (step === 0 && addingThisPc) {
     body = (
       <Stack>
-        <ChoiceField
+        <ChoiceChips
           label="Which machine"
           value={target}
           onChange={(v) => setTarget(v as Target)}
@@ -466,7 +466,7 @@ export function AddMachineWizard({ onDone }: Props) {
     body = (
       <Stack>
         {thisPc?.can_add ? (
-          <ChoiceField
+          <ChoiceChips
             label="Which machine"
             value={target}
             onChange={(v) => setTarget(v as Target)}
@@ -478,7 +478,7 @@ export function AddMachineWizard({ onDone }: Props) {
         ) : null}
         {/* CRSP412 (CORE-7, component 43): the two short choice lists share one row on a wide screen. */}
         <FieldGrid>
-          <ChoiceField
+          <ChoiceChips
             label="Operating system of the machine"
             help="The machine runs the agent. Pick the system it has."
             value={os}
@@ -491,7 +491,7 @@ export function AddMachineWizard({ onDone }: Props) {
               { value: 'macos', label: 'macOS' },
             ]}
           />
-          <ChoiceField
+          <ChoiceChips
             label="How the machine joins"
             help="Copy one command and run it on the machine, let crsp sign in over SSH once, or download a file to open on the machine."
             value={method}

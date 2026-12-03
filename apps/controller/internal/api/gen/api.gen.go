@@ -1755,6 +1755,7 @@ const (
 	JobResultCancelled JobResult = "cancelled"
 	JobResultFailure   JobResult = "failure"
 	JobResultLost      JobResult = "lost"
+	JobResultSkipped   JobResult = "skipped"
 	JobResultSuccess   JobResult = "success"
 	JobResultTimedOut  JobResult = "timed_out"
 )
@@ -1767,6 +1768,8 @@ func (e JobResult) Valid() bool {
 	case JobResultFailure:
 		return true
 	case JobResultLost:
+		return true
+	case JobResultSkipped:
 		return true
 	case JobResultSuccess:
 		return true
@@ -10436,6 +10439,9 @@ type RunItem struct {
 	RepositoryId *int64              `json:"repository_id,omitempty"`
 	Result       *JobResult          `json:"result,omitempty"`
 
+	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
+	StartedAt *time.Time `json:"started_at,omitempty"`
+
 	// StartedBy The run that started this one (event workflow_run), when it is known.
 	StartedBy *int64 `json:"started_by,omitempty"`
 
@@ -10505,10 +10511,19 @@ type RunSummary struct {
 	HtmlUrl       string `json:"html_url"`
 
 	// Id The GitHub run id.
-	Id         int64 `json:"id"`
-	JobsDone   int   `json:"jobs_done"`
-	JobsFailed int   `json:"jobs_failed"`
-	JobsTotal  int   `json:"jobs_total"`
+	Id int64 `json:"id"`
+
+	// JobsCancelled Done jobs of the run whose result is cancelled (CRSP521).
+	JobsCancelled *int `json:"jobs_cancelled,omitempty"`
+	JobsDone      int  `json:"jobs_done"`
+	JobsFailed    int  `json:"jobs_failed"`
+
+	// JobsPassed Done jobs of the run whose result is success (CRSP521).
+	JobsPassed *int `json:"jobs_passed,omitempty"`
+
+	// JobsSkipped Done jobs of the run that GitHub skipped (CRSP521).
+	JobsSkipped *int `json:"jobs_skipped,omitempty"`
+	JobsTotal   int  `json:"jobs_total"`
 
 	// OverallState The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
 	OverallState RunSummaryOverallState `json:"overall_state"`
@@ -10516,6 +10531,9 @@ type RunSummary struct {
 	Repository   string                 `json:"repository"`
 	RepositoryId *int64                 `json:"repository_id,omitempty"`
 	Result       *JobResult             `json:"result,omitempty"`
+
+	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
+	StartedAt *time.Time `json:"started_at,omitempty"`
 
 	// StartedBy The run that started this one (event workflow_run), when it is known.
 	StartedBy *int64 `json:"started_by,omitempty"`
@@ -11026,6 +11044,33 @@ type SignInAddress struct {
 
 	// Registered GitHub accepts the callback URL, so sign-in works on this address.
 	Registered bool `json:"registered"`
+}
+
+// SignInLifetime defines model for SignInLifetime.
+type SignInLifetime struct {
+	// IdleMinutes Minutes without use after which a session ends.
+	IdleMinutes int `json:"idle_minutes"`
+
+	// MaxAgeMinutes Minutes from sign-in after which a session ends, used or not.
+	MaxAgeMinutes int `json:"max_age_minutes"`
+}
+
+// SignInSettings defines model for SignInSettings.
+type SignInSettings struct {
+	DefaultIdleMinutes   int `json:"default_idle_minutes"`
+	DefaultMaxAgeMinutes int `json:"default_max_age_minutes"`
+	IdleMaxMinutes       int `json:"idle_max_minutes"`
+	IdleMinMinutes       int `json:"idle_min_minutes"`
+	IdleMinutes          int `json:"idle_minutes"`
+	MaxAgeMaxMinutes     int `json:"max_age_max_minutes"`
+	MaxAgeMinMinutes     int `json:"max_age_min_minutes"`
+	MaxAgeMinutes        int `json:"max_age_minutes"`
+}
+
+// SignedOutOthers defines model for SignedOutOthers.
+type SignedOutOthers struct {
+	// Ended How many other sessions ended.
+	Ended int `json:"ended"`
 }
 
 // SizeLabelList defines model for SizeLabelList.
@@ -12857,6 +12902,9 @@ type SetPublicRepositoriesJSONRequestBody = PublicRepositoriesSet
 // UpdateQueueSettingsJSONRequestBody defines body for UpdateQueueSettings for application/json ContentType.
 type UpdateQueueSettingsJSONRequestBody = QueueSettings
 
+// PutSignInSettingsJSONRequestBody defines body for PutSignInSettings for application/json ContentType.
+type PutSignInSettingsJSONRequestBody = SignInLifetime
+
 // CheckSignInAddressJSONRequestBody defines body for CheckSignInAddress for application/json ContentType.
 type CheckSignInAddressJSONRequestBody = ListenAddressChoice
 
@@ -12937,6 +12985,9 @@ type ServerInterface interface {
 	// SignOut End this session
 	// (POST /api/v1/auth/logout)
 	SignOut(w http.ResponseWriter, r *http.Request)
+	// SignOutOthers End every other session of the signed-in user
+	// (POST /api/v1/auth/sign-out-others)
+	SignOutOthers(w http.ResponseWriter, r *http.Request)
 	// GetTrayLink What a tray link ticket would link
 	// (GET /api/v1/auth/tray-link)
 	GetTrayLink(w http.ResponseWriter, r *http.Request, params GetTrayLinkParams)
@@ -13627,6 +13678,12 @@ type ServerInterface interface {
 	// UpdateQueueSettings Change the order of service
 	// (PUT /api/v1/settings/queue)
 	UpdateQueueSettings(w http.ResponseWriter, r *http.Request)
+	// GetSignInSettings How long a console sign-in lasts
+	// (GET /api/v1/settings/sign-in)
+	GetSignInSettings(w http.ResponseWriter, r *http.Request)
+	// PutSignInSettings Change how long a console sign-in lasts
+	// (PUT /api/v1/settings/sign-in)
+	PutSignInSettings(w http.ResponseWriter, r *http.Request)
 	// CheckSignInAddress Can GitHub sign in on this controller address?
 	// (POST /api/v1/settings/signin-address)
 	CheckSignInAddress(w http.ResponseWriter, r *http.Request)
@@ -14086,6 +14143,20 @@ func (siw *ServerInterfaceWrapper) SignOut(w http.ResponseWriter, r *http.Reques
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SignOut(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SignOutOthers operation middleware
+func (siw *ServerInterfaceWrapper) SignOutOthers(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SignOutOthers(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -21031,6 +21102,34 @@ func (siw *ServerInterfaceWrapper) UpdateQueueSettings(w http.ResponseWriter, r 
 	handler.ServeHTTP(w, r)
 }
 
+// GetSignInSettings operation middleware
+func (siw *ServerInterfaceWrapper) GetSignInSettings(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSignInSettings(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutSignInSettings operation middleware
+func (siw *ServerInterfaceWrapper) PutSignInSettings(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutSignInSettings(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CheckSignInAddress operation middleware
 func (siw *ServerInterfaceWrapper) CheckSignInAddress(w http.ResponseWriter, r *http.Request) {
 
@@ -22019,6 +22118,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/auth/tray-links", wrapper.ListTrayLinks)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/auth/tray-links/{linkId}", wrapper.RemoveTrayLink)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/logout", wrapper.SignOut)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/sign-out-others", wrapper.SignOutOthers)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/console-links", wrapper.CreateConsoleLink)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/me", wrapper.GetSession)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/me/preferences", wrapper.GetPreferences)
@@ -22112,6 +22212,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/ca.pem", wrapper.GetCaCertificate)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/pool", wrapper.GetPoolSettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/pool", wrapper.UpdatePoolSettings)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/sign-in", wrapper.GetSignInSettings)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/sign-in", wrapper.PutSignInSettings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/listen-address", wrapper.GetListenAddress)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/listen-address", wrapper.PutListenAddress)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/metrics", wrapper.GetMetricsSettings)
@@ -22821,6 +22923,44 @@ type SignOutdefaultJSONResponse struct {
 }
 
 func (response SignOutdefaultJSONResponse) VisitSignOutResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SignOutOthersRequestObject struct {
+}
+
+type SignOutOthersResponseObject interface {
+	VisitSignOutOthersResponse(w http.ResponseWriter) error
+}
+
+type SignOutOthers200JSONResponse SignedOutOthers
+
+func (response SignOutOthers200JSONResponse) VisitSignOutOthersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SignOutOthersdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response SignOutOthersdefaultJSONResponse) VisitSignOutOthersResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -32010,6 +32150,83 @@ func (response UpdateQueueSettingsdefaultJSONResponse) VisitUpdateQueueSettingsR
 	return err
 }
 
+type GetSignInSettingsRequestObject struct {
+}
+
+type GetSignInSettingsResponseObject interface {
+	VisitGetSignInSettingsResponse(w http.ResponseWriter) error
+}
+
+type GetSignInSettings200JSONResponse SignInSettings
+
+func (response GetSignInSettings200JSONResponse) VisitGetSignInSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSignInSettingsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetSignInSettingsdefaultJSONResponse) VisitGetSignInSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutSignInSettingsRequestObject struct {
+	Body *PutSignInSettingsJSONRequestBody
+}
+
+type PutSignInSettingsResponseObject interface {
+	VisitPutSignInSettingsResponse(w http.ResponseWriter) error
+}
+
+type PutSignInSettings200JSONResponse SignInSettings
+
+func (response PutSignInSettings200JSONResponse) VisitPutSignInSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutSignInSettingsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response PutSignInSettingsdefaultJSONResponse) VisitPutSignInSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CheckSignInAddressRequestObject struct {
 	Body *CheckSignInAddressJSONRequestBody
 }
@@ -33436,6 +33653,9 @@ type StrictServerInterface interface {
 	// SignOut End this session
 	// (POST /api/v1/auth/logout)
 	SignOut(ctx context.Context, request SignOutRequestObject) (SignOutResponseObject, error)
+	// SignOutOthers End every other session of the signed-in user
+	// (POST /api/v1/auth/sign-out-others)
+	SignOutOthers(ctx context.Context, request SignOutOthersRequestObject) (SignOutOthersResponseObject, error)
 	// GetTrayLink What a tray link ticket would link
 	// (GET /api/v1/auth/tray-link)
 	GetTrayLink(ctx context.Context, request GetTrayLinkRequestObject) (GetTrayLinkResponseObject, error)
@@ -34126,6 +34346,12 @@ type StrictServerInterface interface {
 	// UpdateQueueSettings Change the order of service
 	// (PUT /api/v1/settings/queue)
 	UpdateQueueSettings(ctx context.Context, request UpdateQueueSettingsRequestObject) (UpdateQueueSettingsResponseObject, error)
+	// GetSignInSettings How long a console sign-in lasts
+	// (GET /api/v1/settings/sign-in)
+	GetSignInSettings(ctx context.Context, request GetSignInSettingsRequestObject) (GetSignInSettingsResponseObject, error)
+	// PutSignInSettings Change how long a console sign-in lasts
+	// (PUT /api/v1/settings/sign-in)
+	PutSignInSettings(ctx context.Context, request PutSignInSettingsRequestObject) (PutSignInSettingsResponseObject, error)
 	// CheckSignInAddress Can GitHub sign in on this controller address?
 	// (POST /api/v1/settings/signin-address)
 	CheckSignInAddress(ctx context.Context, request CheckSignInAddressRequestObject) (CheckSignInAddressResponseObject, error)
@@ -34635,6 +34861,30 @@ func (sh *strictHandler) SignOut(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SignOutResponseObject); ok {
 		if err := validResponse.VisitSignOutResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SignOutOthers operation middleware
+func (sh *strictHandler) SignOutOthers(w http.ResponseWriter, r *http.Request) {
+	var request SignOutOthersRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SignOutOthers(ctx, request.(SignOutOthersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SignOutOthers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SignOutOthersResponseObject); ok {
+		if err := validResponse.VisitSignOutOthersResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -40928,6 +41178,61 @@ func (sh *strictHandler) UpdateQueueSettings(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(UpdateQueueSettingsResponseObject); ok {
 		if err := validResponse.VisitUpdateQueueSettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetSignInSettings operation middleware
+func (sh *strictHandler) GetSignInSettings(w http.ResponseWriter, r *http.Request) {
+	var request GetSignInSettingsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetSignInSettings(ctx, request.(GetSignInSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetSignInSettings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetSignInSettingsResponseObject); ok {
+		if err := validResponse.VisitGetSignInSettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PutSignInSettings operation middleware
+func (sh *strictHandler) PutSignInSettings(w http.ResponseWriter, r *http.Request) {
+	var request PutSignInSettingsRequestObject
+
+	var body PutSignInSettingsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.PutSignInSettings(ctx, request.(PutSignInSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PutSignInSettings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PutSignInSettingsResponseObject); ok {
+		if err := validResponse.VisitPutSignInSettingsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

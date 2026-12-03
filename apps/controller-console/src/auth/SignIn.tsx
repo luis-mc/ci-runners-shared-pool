@@ -11,7 +11,7 @@ import {
 } from '@crsp/ui';
 import { useState } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
-import { unwrap, useClient } from '../api/api';
+import { unwrap, useClient, type SignedOutReason } from '../api/api';
 import { useLoad } from '../api/hooks';
 import { CallbackGuide } from './CallbackGuide';
 import { signInUrl, safeReturnPath, useSession } from './session';
@@ -30,6 +30,17 @@ const SIGN_IN_FAILURES: Record<string, string> = {
   secret_store_unavailable: 'The OS secret store is not available. See the doctor.',
   sign_in_failed: 'Sign-in failed. Try again.',
 };
+
+/** The one sentence the sign-in page says when a sign-in ended by time (D163; content "Sign-in length words"). */
+export function signedOutText(reason: SignedOutReason | undefined): string | undefined {
+  if (!reason) return undefined;
+  if (reason.kind === 'max_age') return 'Your sign-in reached its maximum age.';
+  const m = reason.minutes;
+  if (m > 0 && m < 60)
+    return `You were signed out after ${m} ${m === 1 ? 'minute' : 'minutes'} without use.`;
+  const h = Math.round((m / 60) * 100) / 100;
+  return `You were signed out after ${h} ${h === 1 ? 'hour' : 'hours'} without use.`;
+}
 
 function failureText(code: string): string {
   return SIGN_IN_FAILURES[code] ?? 'Sign-in failed. Try again.';
@@ -54,11 +65,16 @@ export function SignInPage() {
   }
 
   const noApp = setup.state === 'ready' && !setup.data.has_app;
+  const ended =
+    session.state.status === 'signed-out'
+      ? signedOutText(session.state.reason)
+      : undefined;
 
   return (
     <main>
       <Page frame="narrow">
         <PageHeader title="Sign in" lead="CI Runners Shared Pool" />
+        {ended && !failed ? <Message tone="note">{ended}</Message> : null}
         {failed === 'link_expired' || failed === 'link_local_only' ? (
           <Message tone="problem">
             {failed === 'link_expired'

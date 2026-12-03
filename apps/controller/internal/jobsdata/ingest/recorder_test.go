@@ -203,7 +203,8 @@ func TestOnJobSkipsUnknownRepoAndKeepsKnownFields(t *testing.T) {
 
 func TestConclusions(t *testing.T) {
 	for c, want := range map[string]jobsdata.Result{"success": jobsdata.Success, "failure": jobsdata.Failure, "cancelled": jobsdata.Cancelled,
-		"timed_out": jobsdata.TimedOut, "skipped": "", "": ""} {
+		"timed_out": jobsdata.TimedOut, "skipped": jobsdata.Skipped, "neutral": jobsdata.Skipped, "stale": jobsdata.Skipped,
+		"action_required": "", "": ""} {
 		if got := resultOf(c); got != want {
 			t.Errorf("%q: %q want %q", c, got, want)
 		}
