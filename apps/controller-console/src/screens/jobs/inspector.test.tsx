@@ -154,6 +154,9 @@ describe('the words of a reserved job', () => {
 
   it('says when a job starts, started or finished', () => {
     const now = Date.parse('2026-11-23T14:00:00');
+    expect(
+      startWords(job({ state: 'queued', wait_reason: 'no_runner_with_labels' }), now),
+    ).toBe('Does not start by itself');
     expect(startWords(job({ state: 'queued', queue_eta: undefined }), now)).toBe(
       'Start not known',
     );

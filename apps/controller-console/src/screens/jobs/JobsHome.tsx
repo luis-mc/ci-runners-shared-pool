@@ -31,6 +31,7 @@ import {
   type Column,
 } from '@crsp/ui';
 import { useState } from 'react';
+import { needsYou } from '../pool/poolWords';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient } from '../../api/api';
 import { useMachines } from '../../api/machines';
@@ -177,11 +178,14 @@ function JobCell({ j }: { j: Job }) {
 
 function StatusCell({ j }: { j: Job }) {
   const s = jobStatus(j);
-  return <Status kind={s.kind} word={s.word} />;
+  // a running job without a start time is still starting (the Pool's "Starting" count)
+  const starting = j.state === 'running' && !j.started_at;
+  return <Status kind={s.kind} word={starting ? 'starting' : s.word} />;
 }
 
 /** When a job starts or started, in a few words: "Starts about 14:16", "since 14:09", "finished 14:02". */
 export function startWords(j: Job, now: number): string {
+  if (needsYou(j)) return 'Does not start by itself';
   if (j.state === 'queued')
     return j.queue_eta
       ? `Starts about ${formatTime(now + j.queue_eta.p50 * 1000)}`

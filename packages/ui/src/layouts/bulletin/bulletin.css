@@ -113,9 +113,13 @@
 
 /* ------------------------------------------------------------------------------- the frame, top to bottom */
 
+/* the prototype's one gutter: 16 px at every width (the shared token grows to 24 px from 600 px) */
+html.layout-bulletin {
+  --ds-page-gutter: 16px;
+}
 .layout-bulletin .bulletin-frame {
   gap: 0;
-  padding-block-end: var(--ds-space-5);
+  padding-block-end: calc(var(--ds-space-1) * 24);
 }
 
 /* the ANSI strip: sixteen bars across the whole window */
@@ -642,12 +646,13 @@
 .layout-bulletin .ds-search-table[data-board] .ds-pane__body {
   display: grid;
   gap: var(--ds-space-3);
+  padding: var(--ds-space-1) 2px 0;
 }
 .layout-bulletin .ds-search-table__tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ds-space-2) var(--ds-space-3);
+  gap: var(--ds-space-3);
 }
 .layout-bulletin .ds-search-table__tools > .ds-segmented[data-board] {
   flex-basis: 100%;
@@ -690,18 +695,24 @@
 .layout-bulletin .ds-segmented__cli {
   color: var(--ds-color-text-muted);
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-1);
+  font-size: var(--ds-size-2);
 }
 .layout-bulletin .ds-search-table[data-board] .ds-search .ds-input {
   inline-size: 100%;
 }
+@media (pointer: fine) {
+  .layout-bulletin .ds-search-table[data-board] .ds-search .ds-input {
+    min-block-size: 36px;
+  }
+}
 .layout-bulletin .ds-filter-fold {
   display: grid;
-  gap: var(--ds-space-2);
+  gap: 0;
   border: 0;
   padding: 0;
 }
 .layout-bulletin .ds-filter-fold > summary {
+  margin-block-end: calc(var(--ds-space-1) * -1);
   color: var(--bulletin-link);
   font-weight: var(--ds-weight-semibold);
   cursor: pointer;
@@ -799,11 +810,20 @@
    target, WCAG 2.5.8) */
 .layout-bulletin .ds-search-table[data-board] .ds-table th,
 .layout-bulletin .ds-search-table[data-board] .ds-table td {
-  padding: var(--ds-space-2) var(--ds-space-3);
+  padding: calc(var(--ds-space-1) * 2.25) var(--ds-space-3)
+    calc(var(--ds-space-1) * 2.246);
   vertical-align: top;
 }
+/* the rows are as tall as their lines (the shared one-line row height is a 44 px control plus padding) */
+.layout-bulletin
+  .ds-search-table[data-board]
+  .ds-table[data-one-line]
+  tbody
+  tr:not(.ds-table__expanded) {
+  block-size: auto;
+}
 .layout-bulletin .ds-search-table[data-board] .ds-table thead th {
-  padding-block: var(--ds-space-1);
+  padding-block: calc(var(--ds-space-1) * 1.576);
   vertical-align: middle;
 }
 .layout-bulletin .ds-table thead .ds-table__sort {
@@ -812,6 +832,36 @@
 }
 .layout-bulletin .ds-search-table[data-board] .ds-table tbody td:first-child .ds-code {
   font-weight: var(--ds-weight-bold);
+}
+.layout-bulletin .ds-status[data-status='running'] {
+  color: var(--bulletin-link);
+}
+/* the second line of a job cell is small print; the Why column shows its head, 101 px wide, as the prototype's */
+.layout-bulletin .ds-search-table[data-board] .ds-table tbody td:first-child .ds-text {
+  font-size: 0.8333em;
+  line-height: 1.86em; /* the line box stays the 21.7 px of the cell, as a small run in the prototype */
+}
+.layout-bulletin
+  .ds-search-table[data-board]
+  .ds-table
+  th.ds-table__action
+  .ds-visually-hidden {
+  position: static;
+  clip: auto;
+  clip-path: none;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+  overflow: visible;
+  white-space: nowrap;
+}
+.layout-bulletin
+  .ds-search-table[data-board]
+  .ds-table
+  .ds-table__action:not([data-wide]) {
+  inline-size: 101px;
+  min-inline-size: 101px;
+  max-inline-size: 101px;
 }
 /* the shaded rules stop at the page's edges, as the prototype's do */
 .layout-bulletin .bulletin-shade {
