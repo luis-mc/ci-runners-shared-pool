@@ -1192,3 +1192,63 @@
 .layout-mission [data-screen='jobs'] .ds-tabs {
   display: none;
 }
+
+/* a phone: a job is a boxed card, its labels in small capitals, the Why action plain accent text (its 44 px target stays, UX-16) */
+@media (max-width: 599px) {
+  .layout-mission [data-screen='jobs'] .ds-table tbody tr {
+    margin-block-end: var(--ds-space-3);
+    padding: var(--ds-space-1) 0;
+    background-color: var(--ds-color-surface);
+    border: var(--ds-border-thin) solid var(--ds-color-divider);
+    border-radius: var(--ds-radius-1);
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td {
+    padding-inline: var(--ds-space-3);
+    padding-block: var(--ds-space-1);
+    border-block-end: var(--ds-border-thin) dashed var(--ds-color-divider);
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td::before {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td:last-child {
+    border-block-end: 0;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table__action .ds-button {
+    padding-inline: 0;
+    border: 0;
+    background: none;
+    color: var(--ds-color-primary);
+  }
+}
+
+/* Jobs, desk widths: the filter fields as the prototype sets them (a small muted label, a 40 px select) and the table's
+   columns in its proportions. A fine pointer only: UX-16 keeps 44 px on a coarse pointer. */
+@media (pointer: fine) and (min-width: 720px) {
+  .layout-mission [data-screen='jobs'] .ds-filter-pane__grid .ds-field__label {
+    font-size: var(--ds-size-1);
+    font-weight: 400;
+    color: var(--ds-color-text-muted);
+  }
+  .layout-mission [data-screen='jobs'] .ds-filter-pane__grid select.ds-input {
+    min-block-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(1) {
+    inline-size: 30%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(2) {
+    inline-size: 17%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(3) {
+    inline-size: 18%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(4) {
+    inline-size: 29%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td .ds-table__text:has(.ds-code) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+}

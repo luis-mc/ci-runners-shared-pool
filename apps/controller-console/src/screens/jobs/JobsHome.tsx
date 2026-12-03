@@ -39,6 +39,7 @@ import { unwrap, useClient } from '../../api/api';
 import { useMachines } from '../../api/machines';
 import { useLoad, type Loaded } from '../../api/hooks';
 import { allRepositories } from '../repositories/plans';
+import { needsYou } from '../pool/poolWords';
 import { Load } from '../common';
 import { HelpTerm } from '../help/HelpTerm';
 import {
@@ -186,9 +187,11 @@ function StatusCell({ j }: { j: Job }) {
 /** When a job starts or started, in a few words: "Starts about 14:16", "since 14:09", "finished 14:02". */
 export function startWords(j: Job, now: number): string {
   if (j.state === 'queued')
-    return j.queue_eta
-      ? `Starts about ${formatTime(now + j.queue_eta.p50 * 1000)}`
-      : 'Start not known';
+    return needsYou(j)
+      ? 'Does not start by itself'
+      : j.queue_eta
+        ? `Starts about ${formatTime(now + j.queue_eta.p50 * 1000)}`
+        : 'Start not known';
   if (j.state === 'running')
     return j.started_at ? `since ${formatTime(j.started_at)}` : 'not known';
   return j.completed_at ? `finished ${formatTime(j.completed_at)}` : 'not known';
@@ -220,8 +223,9 @@ export function inspectorColumns(now: number): Column<Job>[] {
     {
       id: 'machine',
       header: 'Machine',
-      cell: (j) => j.runner?.machine_name ?? '—',
-      sort: (j) => j.runner?.machine_name ?? '',
+      // a job that waits has no machine yet: its planned runner is a forecast, shown on the Queue plan
+      cell: (j) => (j.state === 'queued' ? '—' : (j.runner?.machine_name ?? '—')),
+      sort: (j) => (j.state === 'queued' ? '' : (j.runner?.machine_name ?? '')),
     },
     {
       id: 'start',
