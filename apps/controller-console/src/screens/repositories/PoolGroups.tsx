@@ -4,6 +4,7 @@
 import {
   Button,
   CheckRow,
+  CommandLine,
   LinkButton,
   Message,
   Pane,
@@ -63,6 +64,7 @@ export function PoolHealth({
     <StatGrid>
       <StatTile
         label="Machines"
+        glyph
         tone={ms && online < ms.length ? 'warn' : 'ok'}
         {...(ms ? { value: String(online), unit: 'online' } : {})}
         change={ms && online < ms.length ? 'worse' : 'same'}
@@ -81,6 +83,7 @@ export function PoolHealth({
       />
       <StatTile
         label="Runners"
+        glyph
         tone={rs && ready.length < rs.length ? 'warn' : 'ok'}
         {...(rs ? { value: String(ready.length), unit: 'ready' } : {})}
         change={rs && ready.length < rs.length ? 'worse' : 'same'}
@@ -91,6 +94,7 @@ export function PoolHealth({
       />
       <StatTile
         label="GitHub App"
+        glyph
         tone={missed > 0 ? 'warn' : 'ok'}
         value="Installed"
         change={missed > 0 ? 'worse' : 'better'}
@@ -104,6 +108,7 @@ export function PoolHealth({
       />
       <StatTile
         label="Repositories"
+        glyph
         tone={needsYou > 0 || notReady > 0 ? 'warn' : 'info'}
         value={`${canRun} of ${listed.length}`}
         unit="can run jobs"
@@ -133,8 +138,11 @@ export function PoolGroup({
   saysWhy = false,
   onAct,
   empty = 'Nothing here.',
+  cli,
 }: {
   title: string;
+  /** The crsp command that lists the same rows; drawn only by a layout that shows command lines. */
+  cli?: string | undefined;
   /** What the group says when it has no row (UX-6); the default is for a group that is shown only with rows. */
   empty?: string | undefined;
   rows: readonly Repository[];
@@ -177,6 +185,7 @@ export function PoolGroup({
       }
     >
       <Stack gap="tight">
+        <CommandLine cli={cli} />
         {rows.length === 0 ? <Text tone="muted">{empty}</Text> : null}
         {rows.map((r) => {
           const locked = why(r);

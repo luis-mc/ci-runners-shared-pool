@@ -121,7 +121,7 @@ test('Left and Right move along the top menu', async ({ page }) => {
 
 test('Left and Right move and choose along the Settings tabs', async ({ page }) => {
   await openRoute(page, { url: '/settings/access', signedOut: false });
-  const tabs = page.getByRole('tablist', { name: 'Settings' }).getByRole('tab');
+  const tabs = page.getByRole('tablist', { name: 'Settings sections' }).getByRole('tab');
   const n = await tabs.count();
   expect(n).toBeGreaterThan(2);
   // A tab changes the address, which draws the page again; the choice settles first, then focus is checked.
