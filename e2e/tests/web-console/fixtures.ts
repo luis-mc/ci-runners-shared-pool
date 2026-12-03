@@ -324,6 +324,23 @@ export class Mock {
   private handlers: { method: string; parts: string[]; fn: Handler }[] = [];
 
   on(method: string, path: string, reply: unknown): this {
+    // CRSP558 made Bulletin the default layout; a spec that sets only a mode or a theme in the saved look still
+    // means the console it was written for (Terminal, `current`), so the saved look names its layout.
+    if (
+      method === 'GET' &&
+      path === '/api/v1/me/preferences' &&
+      reply !== null &&
+      typeof reply === 'object' &&
+      !('layout' in reply)
+    ) {
+      // A reply that carries only the old mode-as-theme field is read as the mode alone (the layout would be lost).
+      const old = reply as { theme?: unknown; mode?: unknown };
+      reply =
+        old.mode === undefined &&
+        (old.theme === 'system' || old.theme === 'dark' || old.theme === 'light')
+          ? { layout: 'current', ...reply, mode: old.theme }
+          : { layout: 'current', ...reply };
+    }
     this.handlers.unshift({
       method,
       parts: path.split('/'),
@@ -406,6 +423,18 @@ export class Mock {
           json: { error: (out as { error: unknown }).error },
         });
       return route.fulfill({ status: 200, json: out });
+    }
+    // A save of the look with no handler of its own answers with the saved record and the change merged in, as the
+    // controller does (a browser holding the old look keys sends them once).
+    if (call.method === 'PUT' && call.path === '/api/v1/me/preferences') {
+      const saved = this.handlers.find(
+        (h) => h.method === 'GET' && h.parts.join('/') === '/api/v1/me/preferences',
+      );
+      const record = saved ? ((await saved.fn(call, {})) as object) : {};
+      return route.fulfill({
+        status: 200,
+        json: { ...record, ...((call.body as object | undefined) ?? {}) },
+      });
     }
     return route.fulfill({
       status: 404,

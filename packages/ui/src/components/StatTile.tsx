@@ -1,6 +1,7 @@
 // Component 58: a stat tile, one key number with its change and its trend (UX-75). The tile is one link when it leads
 // somewhere. The sparkline is hidden from assistive technology; the tile says the same in words (UX-17).
 import { Link } from 'react-router-dom';
+import { useLayout } from '../layouts/index';
 import { Sparkline } from './Charts';
 import type { Unit } from './Viz.types';
 
@@ -64,13 +65,17 @@ export function StatTile({
   /** A larger number, for the one tile that leads a page. */
   big?: boolean | undefined;
 }) {
+  // A layout may draw the tone glyph and the link as a visible line (CRSP508, LayoutInfo.statTile); the words are the same.
+  const look = useLayout().statTile;
+  const withGlyph = glyph || look?.glyph === true;
+  const linkLine = look?.linkLine === true && to !== undefined && linkName !== undefined;
   const none = value === undefined;
   /** A zero that says only "nothing" is lowlit in the Terminal themes that do so (UX-96). */
   const zero = !loading && !none && /^0([.,]0+)?$/.test(value);
   const body = (
     <>
       <span className="ds-stat__label">
-        {glyph && tone ? (
+        {withGlyph && tone ? (
           <>
             <span className="ds-stat__glyph" aria-hidden="true">
               {STAT_TONE_GLYPH[tone]}
@@ -114,7 +119,13 @@ export function StatTile({
           <Sparkline label={`${label} trend`} values={trend} unit={trendUnit} />
         </span>
       ) : null}
-      {to && linkName ? <span className="ds-visually-hidden">. {linkName}</span> : null}
+      {linkLine ? (
+        <span className="ds-stat__go">
+          {linkName} <span aria-hidden="true">›</span>
+        </span>
+      ) : to && linkName ? (
+        <span className="ds-visually-hidden">. {linkName}</span>
+      ) : null}
     </>
   );
   return to ? (
