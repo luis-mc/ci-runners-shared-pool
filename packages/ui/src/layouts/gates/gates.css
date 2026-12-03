@@ -543,8 +543,16 @@
 .layout-gates [data-screen='jobs'] .ds-filter-fold .ds-field {
   inline-size: auto;
 }
-.layout-gates [data-screen='jobs'] .ds-search-table[data-board] .ds-table th:not(.ds-table__action),
-.layout-gates [data-screen='jobs'] .ds-search-table[data-board] .ds-table td:not(.ds-table__action) {
+.layout-gates
+  [data-screen='jobs']
+  .ds-search-table[data-board]
+  .ds-table
+  th:not(.ds-table__action),
+.layout-gates
+  [data-screen='jobs']
+  .ds-search-table[data-board]
+  .ds-table
+  td:not(.ds-table__action) {
   inline-size: auto;
   min-inline-size: 0;
 }
@@ -553,7 +561,12 @@
   padding: calc(var(--ds-space-1) * 3.125) var(--ds-space-3);
   vertical-align: top;
 }
-.layout-gates [data-screen='jobs'] .ds-search-table[data-board] .ds-table[data-one-line] tbody tr:not(.ds-table__expanded) {
+.layout-gates
+  [data-screen='jobs']
+  .ds-search-table[data-board]
+  .ds-table[data-one-line]
+  tbody
+  tr:not(.ds-table__expanded) {
   block-size: auto;
 }
 .layout-gates [data-screen='jobs'] .ds-table thead th {

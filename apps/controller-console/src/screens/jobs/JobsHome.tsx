@@ -342,7 +342,7 @@ export function jobColumns(kind: ColumnsKind, now: number): Column<Job>[] {
  * status, where it runs, when it starts or finished, and why it waits. The branch and the attempt are in the cell's
  * title and on the job's own page.
  */
-function boardJobColumns(now: number): Column<Job>[] {
+function boardJobColumns(): Column<Job>[] {
   return [
     {
       id: 'job',
@@ -628,7 +628,8 @@ function JobsListTab({ tab }: { tab: Tab }) {
   const elsewhere = tab === 'elsewhere';
   // LOOK96: a layout that opens on jobs (Gate Board) lists one row per job and offers the list of runs by a choice.
   const jobsFirst = useLayout().jobsView === true && !elsewhere && tab === 'jobs';
-  const view: View = elsewhere || (jobsFirst && params.get('view') !== 'runs') ? 'jobs' : 'runs';
+  const view: View =
+    elsewhere || (jobsFirst && params.get('view') !== 'runs') ? 'jobs' : 'runs';
   const rawState = params.get('state');
   const state: StateFilter =
     rawState === 'done'
@@ -1110,7 +1111,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
                 job: (j) => `${j.workflow ?? ''} ${j.job_name}`,
               }}
               columns={withElsewhere(
-                jobsFirst ? boardJobColumns(live) : jobColumns(state1 ?? 'all', live),
+                jobsFirst ? boardJobColumns() : jobColumns(state1 ?? 'all', live),
                 elsewhere,
               )}
               rowKey={(j) => String(j.id)}
