@@ -49,6 +49,18 @@ RUN apt-get update \
       pkg-config postgresql-client python3 unzip xz-utils zip \
  && rm -rf /var/lib/apt/lists/*
 
+# CRSP520: the system libraries Chromium and Firefox load (Playwright's own
+# list for Ubuntu 24.04), so a browser a job downloads itself starts in every
+# Linux pool image (runners R5.44). Keep in step with PlaywrightPin.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      fonts-liberation libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 \
+      libcairo2 libcups2t64 libdbus-1-3 libdbus-glib-1-2 libdrm2 libgbm1 libgdk-pixbuf-2.0-0 \
+      libglib2.0-0t64 libgtk-3-0t64 libnspr4 libnss3 libpango-1.0-0 libpangocairo-1.0-0 \
+      libx11-6 libx11-xcb1 libxcb1 libxcomposite1 libxcursor1 libxdamage1 libxext6 libxfixes3 \
+      libxi6 libxkbcommon0 libxrandr2 libxrender1 libxtst6 \
+ && rm -rf /var/lib/apt/lists/*
+
 # Node LTS (no corepack inside the tarball since Node 25, so corepack is
 # installed from a pinned, hash-checked npm tarball) and the pnpm/yarn shims.
 RUN set -eu; \
@@ -115,7 +127,11 @@ RUN git --version && curl --version >/dev/null && jq --version && zip -v >/dev/n
  && pkg-config --version && psql --version \
  && node --version && corepack --version && gh --version \
  && test -x "$(command -v pnpm)" && test -x "$(command -v yarn)" \
- && ldconfig -p | grep libatomic >/dev/null
+ && ldconfig -p | grep libatomic >/dev/null \
+ && for lib in libglib-2.0.so.0 libgobject-2.0.so.0 libgio-2.0.so.0 libnspr4.so libnss3.so libnssutil3.so \
+      libatk-1.0.so.0 libatk-bridge-2.0.so.0 libdbus-1.so.3 libX11.so.6 libXcomposite.so.1 libXdamage.so.1 \
+      libgbm.so.1 libxkbcommon.so.0 libasound.so.2 libgtk-3.so.0 libXtst.so.6; do \
+      ldconfig -p | grep -q "${lib}" || { echo "missing system library ${lib}" >&2; exit 1; }; done
 
 USER runner
 # The runner starts as the job user and prints the pinned version.

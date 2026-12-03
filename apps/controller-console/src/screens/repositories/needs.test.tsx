@@ -16,16 +16,6 @@ import { addRunnerPath, needText, needsWord, repairPath } from './needs';
 
 afterEach(cleanup);
 
-/** Next of the Needs step turns on once every repository's needs are read (CRSP512 B). */
-async function pressNext() {
-  await waitFor(() =>
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
-      false,
-    ),
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-}
-
 TIMING.planPollMs = 5;
 
 type Need = Schemas['RepositoryNeed'];
@@ -236,23 +226,28 @@ describe('the needs pane of a repository', () => {
         applied = true;
         return plan('applying', 'running');
       })
-      .on('GET', '/api/v1/repository-plans/:id', plan('done', 'done'));
+      .on('GET', '/api/v1/repository-plans/:id', plan('done', 'done'))
+      .on('GET', '/api/v1/runners', { items: [] });
     renderApp(api, '/setup/pool/octo/app#needs');
     const p = await pane();
     fireEvent.click(
       await within(p).findByRole('button', { name: 'Fix the labels and variables' }),
     );
-    expect(await screen.findByText('These will be repaired')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'What the pool will do' }),
+    ).toBeTruthy();
     expect(bodies[0]).toEqual({ changes: [{ repository_id: 7, pool: 'repair' }] });
     // Nothing has been applied while the plan is only shown.
     expect(api.count('POST', '/api/v1/repository-plans/:id/apply')).toBe(0);
-    fireEvent.click(screen.getByRole('button', { name: /^Repair 1 repository/ }));
-    // The shared Needs step reads the needs again before Done (CRSP512 B).
+    const go = screen.getByRole<HTMLButtonElement>('button', {
+      name: /^Repair 1 repository/,
+    });
+    await waitFor(() => expect(go.disabled).toBe(false));
+    fireEvent.click(go);
+    // Done says in one sentence whether the jobs run now (CRSP514), from the needs read again.
     expect(
-      await screen.findByText('Every job of this repository has a runner.'),
+      await screen.findByText('The jobs of octo/app run on the pool now.'),
     ).toBeTruthy();
-    await pressNext();
-    expect(await screen.findByText('1 repository repaired.')).toBeTruthy();
     // Done goes back to the repository's needs pane.
     fireEvent.click(screen.getByRole('button', { name: 'Back to the repository' }));
     await pane();
@@ -515,7 +510,7 @@ describe('Add runners opens with the need filled in', () => {
   });
 });
 
-describe('Done of Turn on the pool shows what the pool can run now', () => {
+describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', () => {
   const step = (state: string) => ({
     id: 's1',
     action: 'pool_on',
@@ -541,28 +536,43 @@ describe('Done of Turn on the pool shows what the pool can run now', () => {
       .on('POST', '/api/v1/repository-plans', plan('planned', 'planned'))
       .on('POST', '/api/v1/repository-plans/:id/apply', plan('done', 'done'))
       .on('GET', '/api/v1/repository-plans/:id', plan('done', 'done'))
+      .on('GET', '/api/v1/runners', { items: [] })
       .on('GET', '/api/v1/repositories/:id/needs', () => {
         if (n === 'fail') throw new Error('no');
         return n;
       });
   }
 
-  it('does not reach Done while a repository waits for a fix, and says what is left (CRSP512 B)', async () => {
+  async function turnOnFromCheck() {
+    await screen.findByRole('table', { name: 'Repositories to turn on' });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByRole('heading', { name: 'octo/app' });
+    const go = screen.getByRole<HTMLButtonElement>('button', {
+      name: /^Turn on 1 repository/,
+    });
+    await waitFor(() => expect(go.disabled).toBe(false));
+    fireEvent.click(go);
+  }
+
+  it('says what is left at Review, and Done is not green while the fix waits', async () => {
     renderApp(turnOn(needs()), '/setup/pool/turn-on?repo=7');
     await screen.findByRole('table', { name: 'Repositories to turn on' });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    fireEvent.click(await screen.findByRole('button', { name: /^Turn on 1 repository/ }));
-    await screen.findByRole('heading', { name: 'octo/app' });
     expect(
       await screen.findByText(
-        '1 fix is left: Add this runner in octo/app. Done comes once the jobs can start.',
+        /^1 fix is left: Add this runner in octo\/app\. Fix it here/,
       ),
     ).toBeTruthy();
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
-      true,
+    expect(screen.queryByText(/run on the pool now/)).toBeNull();
+    const go = screen.getByRole<HTMLButtonElement>('button', {
+      name: /^Turn on 1 repository/,
+    });
+    await waitFor(() => expect(go.disabled).toBe(false));
+    fireEvent.click(go);
+    const said = await screen.findByText(
+      'The pool is on for octo/app, but its jobs cannot run yet. 1 fix is left: press its button below.',
     );
-    expect(screen.queryByText(/The pool is on for /)).toBeNull();
-    expect(screen.queryByText('What now?')).toBeNull();
+    expect(said.closest('[data-tone]')?.getAttribute('data-tone')).toBe('needs-you');
   });
 
   it('says so when the repository can run its jobs', async () => {
@@ -570,31 +580,19 @@ describe('Done of Turn on the pool shows what the pool can run now', () => {
       turnOn(needs({ status: 'ready', items: [] })),
       '/setup/pool/turn-on?repo=7',
     );
-    await screen.findByRole('table', { name: 'Repositories to turn on' });
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    fireEvent.click(await screen.findByRole('button', { name: /^Turn on 1 repository/ }));
-    await screen.findByRole('heading', { name: 'octo/app' });
-    await screen.findByText('No job in the workflow files asks for a runner.');
-    await pressNext();
-    expect(await screen.findByText('This repository can run its jobs.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'See what it needs' })).toBeNull();
+    await turnOnFromCheck();
+    expect(
+      await screen.findByText('The jobs of octo/app run on the pool now.'),
+    ).toBeTruthy();
   });
 
   it('says it could not read the needs, and the turn on still stands', async () => {
     renderApp(turnOn('fail'), '/setup/pool/turn-on?repo=7');
-    await screen.findByRole('table', { name: 'Repositories to turn on' });
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    fireEvent.click(await screen.findByRole('button', { name: /^Turn on 1 repository/ }));
-    await screen.findByRole('heading', { name: 'octo/app' });
-    await waitFor(() =>
-      expect(
-        screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled,
-      ).toBe(false),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await turnOnFromCheck();
     expect(
-      await screen.findByText(/Could not read what one repository needs/),
+      await screen.findByText(
+        'The pool is on for octo/app. Could not read what its jobs need: open it in Pool setup and scan again.',
+      ),
     ).toBeTruthy();
-    expect(screen.getByText(/The pool is on for /)).toBeTruthy();
   });
 });

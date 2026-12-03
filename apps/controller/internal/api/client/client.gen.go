@@ -1756,6 +1756,7 @@ const (
 	JobResultCancelled JobResult = "cancelled"
 	JobResultFailure   JobResult = "failure"
 	JobResultLost      JobResult = "lost"
+	JobResultSkipped   JobResult = "skipped"
 	JobResultSuccess   JobResult = "success"
 	JobResultTimedOut  JobResult = "timed_out"
 )
@@ -1768,6 +1769,8 @@ func (e JobResult) Valid() bool {
 	case JobResultFailure:
 		return true
 	case JobResultLost:
+		return true
+	case JobResultSkipped:
 		return true
 	case JobResultSuccess:
 		return true
@@ -1928,6 +1931,24 @@ func (e JoinCodeState) Valid() bool {
 	case JoinCodeStateRevoked:
 		return true
 	case JoinCodeStateWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LayerNeedsMode.
+const (
+	LayerNeedsModeAutomatic LayerNeedsMode = "automatic"
+	LayerNeedsModeOffer     LayerNeedsMode = "offer"
+)
+
+// Valid indicates whether the value is a known member of the LayerNeedsMode enum.
+func (e LayerNeedsMode) Valid() bool {
+	switch e {
+	case LayerNeedsModeAutomatic:
+		return true
+	case LayerNeedsModeOffer:
 		return true
 	default:
 		return false
@@ -3409,19 +3430,23 @@ func (e RepositoryVisibility) Valid() bool {
 
 // Defines values for RepositoryNeedAction.
 const (
-	RepositoryNeedActionAddMachine     RepositoryNeedAction = "add_machine"
-	RepositoryNeedActionAddRunner      RepositoryNeedAction = "add_runner"
-	RepositoryNeedActionChangeWorkflow RepositoryNeedAction = "change_workflow"
-	RepositoryNeedActionFixRunner      RepositoryNeedAction = "fix_runner"
-	RepositoryNeedActionFixVariables   RepositoryNeedAction = "fix_variables"
-	RepositoryNeedActionHostedFallback RepositoryNeedAction = "hosted_fallback"
-	RepositoryNeedActionNone           RepositoryNeedAction = "none"
-	RepositoryNeedActionSetVariable    RepositoryNeedAction = "set_variable"
+	RepositoryNeedActionAddLayer        RepositoryNeedAction = "add_layer"
+	RepositoryNeedActionAddMachine      RepositoryNeedAction = "add_machine"
+	RepositoryNeedActionAddRunner       RepositoryNeedAction = "add_runner"
+	RepositoryNeedActionChangeWorkflow  RepositoryNeedAction = "change_workflow"
+	RepositoryNeedActionFixRunner       RepositoryNeedAction = "fix_runner"
+	RepositoryNeedActionFixVariables    RepositoryNeedAction = "fix_variables"
+	RepositoryNeedActionHostedFallback  RepositoryNeedAction = "hosted_fallback"
+	RepositoryNeedActionNone            RepositoryNeedAction = "none"
+	RepositoryNeedActionRebuildForLayer RepositoryNeedAction = "rebuild_for_layer"
+	RepositoryNeedActionSetVariable     RepositoryNeedAction = "set_variable"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedAction enum.
 func (e RepositoryNeedAction) Valid() bool {
 	switch e {
+	case RepositoryNeedActionAddLayer:
+		return true
 	case RepositoryNeedActionAddMachine:
 		return true
 	case RepositoryNeedActionAddRunner:
@@ -3435,6 +3460,8 @@ func (e RepositoryNeedAction) Valid() bool {
 	case RepositoryNeedActionHostedFallback:
 		return true
 	case RepositoryNeedActionNone:
+		return true
+	case RepositoryNeedActionRebuildForLayer:
 		return true
 	case RepositoryNeedActionSetVariable:
 		return true
@@ -3529,16 +3556,16 @@ func (e RepositoryNeedStatus) Valid() bool {
 
 // Defines values for RepositoryNeedFixResultOutcome.
 const (
-	Fixed           RepositoryNeedFixResultOutcome = "fixed"
-	NeedsPermission RepositoryNeedFixResultOutcome = "needs_permission"
+	RepositoryNeedFixResultOutcomeFixed           RepositoryNeedFixResultOutcome = "fixed"
+	RepositoryNeedFixResultOutcomeNeedsPermission RepositoryNeedFixResultOutcome = "needs_permission"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedFixResultOutcome enum.
 func (e RepositoryNeedFixResultOutcome) Valid() bool {
 	switch e {
-	case Fixed:
+	case RepositoryNeedFixResultOutcomeFixed:
 		return true
-	case NeedsPermission:
+	case RepositoryNeedFixResultOutcomeNeedsPermission:
 		return true
 	default:
 		return false
@@ -3547,16 +3574,88 @@ func (e RepositoryNeedFixResultOutcome) Valid() bool {
 
 // Defines values for RepositoryNeedFixResultPermission.
 const (
-	Actions          RepositoryNeedFixResultPermission = "actions"
 	ActionsVariables RepositoryNeedFixResultPermission = "actions_variables"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedFixResultPermission enum.
 func (e RepositoryNeedFixResultPermission) Valid() bool {
 	switch e {
-	case Actions:
-		return true
 	case ActionsVariables:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedLayerRoute.
+const (
+	RepositoryNeedLayerRouteFiles RepositoryNeedLayerRoute = "files"
+	RepositoryNeedLayerRouteImage RepositoryNeedLayerRoute = "image"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedLayerRoute enum.
+func (e RepositoryNeedLayerRoute) Valid() bool {
+	switch e {
+	case RepositoryNeedLayerRouteFiles:
+		return true
+	case RepositoryNeedLayerRouteImage:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedLayerState.
+const (
+	RepositoryNeedLayerStateAdding      RepositoryNeedLayerState = "adding"
+	RepositoryNeedLayerStateCheckFailed RepositoryNeedLayerState = "check_failed"
+	RepositoryNeedLayerStateChecking    RepositoryNeedLayerState = "checking"
+	RepositoryNeedLayerStateOff         RepositoryNeedLayerState = "off"
+	RepositoryNeedLayerStateOn          RepositoryNeedLayerState = "on"
+	RepositoryNeedLayerStateWaitsIdle   RepositoryNeedLayerState = "waits_idle"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedLayerState enum.
+func (e RepositoryNeedLayerState) Valid() bool {
+	switch e {
+	case RepositoryNeedLayerStateAdding:
+		return true
+	case RepositoryNeedLayerStateCheckFailed:
+		return true
+	case RepositoryNeedLayerStateChecking:
+		return true
+	case RepositoryNeedLayerStateOff:
+		return true
+	case RepositoryNeedLayerStateOn:
+		return true
+	case RepositoryNeedLayerStateWaitsIdle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedLayerResultOutcome.
+const (
+	RepositoryNeedLayerResultOutcomeAdding         RepositoryNeedLayerResultOutcome = "adding"
+	RepositoryNeedLayerResultOutcomeOn             RepositoryNeedLayerResultOutcome = "on"
+	RepositoryNeedLayerResultOutcomeRebuildStarted RepositoryNeedLayerResultOutcome = "rebuild_started"
+	RepositoryNeedLayerResultOutcomeRefused        RepositoryNeedLayerResultOutcome = "refused"
+	RepositoryNeedLayerResultOutcomeWaitsIdle      RepositoryNeedLayerResultOutcome = "waits_idle"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedLayerResultOutcome enum.
+func (e RepositoryNeedLayerResultOutcome) Valid() bool {
+	switch e {
+	case RepositoryNeedLayerResultOutcomeAdding:
+		return true
+	case RepositoryNeedLayerResultOutcomeOn:
+		return true
+	case RepositoryNeedLayerResultOutcomeRebuildStarted:
+		return true
+	case RepositoryNeedLayerResultOutcomeRefused:
+		return true
+	case RepositoryNeedLayerResultOutcomeWaitsIdle:
 		return true
 	default:
 		return false
@@ -3809,6 +3908,48 @@ func (e RepositoryVariableName) Valid() bool {
 	case CRSPRUNSONWINDOWS:
 		return true
 	case RUNSONLIGHT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RerunStuckRunResultResult.
+const (
+	RerunStuckRunResultResultNeedsPermission RerunStuckRunResultResult = "needs_permission"
+	RerunStuckRunResultResultNotOffered      RerunStuckRunResultResult = "not_offered"
+	RerunStuckRunResultResultNotStopped      RerunStuckRunResultResult = "not_stopped"
+	RerunStuckRunResultResultRefused         RerunStuckRunResultResult = "refused"
+	RerunStuckRunResultResultStarted         RerunStuckRunResultResult = "started"
+)
+
+// Valid indicates whether the value is a known member of the RerunStuckRunResultResult enum.
+func (e RerunStuckRunResultResult) Valid() bool {
+	switch e {
+	case RerunStuckRunResultResultNeedsPermission:
+		return true
+	case RerunStuckRunResultResultNotOffered:
+		return true
+	case RerunStuckRunResultResultNotStopped:
+		return true
+	case RerunStuckRunResultResultRefused:
+		return true
+	case RerunStuckRunResultResultStarted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RerunStuckRunsResultPermission.
+const (
+	Actions RerunStuckRunsResultPermission = "actions"
+)
+
+// Valid indicates whether the value is a known member of the RerunStuckRunsResultPermission enum.
+func (e RerunStuckRunsResultPermission) Valid() bool {
+	switch e {
+	case Actions:
 		return true
 	default:
 		return false
@@ -5144,12 +5285,61 @@ func (e VariableStatus) Valid() bool {
 	}
 }
 
+// Defines values for WaitLayerRoute.
+const (
+	WaitLayerRouteFiles WaitLayerRoute = "files"
+	WaitLayerRouteImage WaitLayerRoute = "image"
+)
+
+// Valid indicates whether the value is a known member of the WaitLayerRoute enum.
+func (e WaitLayerRoute) Valid() bool {
+	switch e {
+	case WaitLayerRouteFiles:
+		return true
+	case WaitLayerRouteImage:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WaitLayerState.
+const (
+	WaitLayerStateAdding      WaitLayerState = "adding"
+	WaitLayerStateCheckFailed WaitLayerState = "check_failed"
+	WaitLayerStateChecking    WaitLayerState = "checking"
+	WaitLayerStateOff         WaitLayerState = "off"
+	WaitLayerStateOn          WaitLayerState = "on"
+	WaitLayerStateWaitsIdle   WaitLayerState = "waits_idle"
+)
+
+// Valid indicates whether the value is a known member of the WaitLayerState enum.
+func (e WaitLayerState) Valid() bool {
+	switch e {
+	case WaitLayerStateAdding:
+		return true
+	case WaitLayerStateCheckFailed:
+		return true
+	case WaitLayerStateChecking:
+		return true
+	case WaitLayerStateOff:
+		return true
+	case WaitLayerStateOn:
+		return true
+	case WaitLayerStateWaitsIdle:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WaitReason.
 const (
 	WaitReasonFreeSlot                WaitReason = "free_slot"
 	WaitReasonLoadNotMeasured         WaitReason = "load_not_measured"
 	WaitReasonLoadOverBudget          WaitReason = "load_over_budget"
 	WaitReasonMachineDrained          WaitReason = "machine_drained"
+	WaitReasonMissingLayer            WaitReason = "missing_layer"
 	WaitReasonNoRunnerWithLabels      WaitReason = "no_runner_with_labels"
 	WaitReasonOnBattery               WaitReason = "on_battery"
 	WaitReasonOverMemory              WaitReason = "over_memory"
@@ -5169,6 +5359,8 @@ func (e WaitReason) Valid() bool {
 	case WaitReasonLoadOverBudget:
 		return true
 	case WaitReasonMachineDrained:
+		return true
+	case WaitReasonMissingLayer:
 		return true
 	case WaitReasonNoRunnerWithLabels:
 		return true
@@ -7645,7 +7837,10 @@ type Job struct {
 	TimerDeadline *time.Time `json:"timer_deadline,omitempty"`
 	Trigger       *string    `json:"trigger,omitempty"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
+	WaitLayer *WaitLayer `json:"wait_layer,omitempty"`
+
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 
 	// WaitText The reason with its machine, numbers or labels.
@@ -7781,7 +7976,10 @@ type JobDetail struct {
 	TimerDeadline *time.Time `json:"timer_deadline,omitempty"`
 	Trigger       *string    `json:"trigger,omitempty"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
+	WaitLayer *WaitLayer `json:"wait_layer,omitempty"`
+
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 
 	// WaitText The reason with its machine, numbers or labels.
@@ -8176,6 +8374,9 @@ type LayerNeededBy struct {
 	// Repositories Full names of the repositories.
 	Repositories []string `json:"repositories"`
 }
+
+// LayerNeedsMode CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+type LayerNeedsMode string
 
 // LifecycleStatus The update state by the lifecycle standard.
 type LifecycleStatus struct {
@@ -9201,6 +9402,9 @@ type PoolSettings struct {
 	DefaultJobSlots     int `json:"default_job_slots"`
 	DrainTimeoutMinutes int `json:"drain_timeout_minutes"`
 
+	// LayersFromJobNeeds CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+	LayersFromJobNeeds *LayerNeedsMode `json:"layers_from_job_needs,omitempty"`
+
 	// SizeSlotsFromMachine Size a new machine's slots from its cores and memory within the budget.
 	SizeSlotsFromMachine bool `json:"size_slots_from_machine"`
 }
@@ -10012,7 +10216,7 @@ type RepositoryImageProfileUpdate struct {
 
 // RepositoryNeed defines model for RepositoryNeed.
 type RepositoryNeed struct {
-	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
+	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed). CRSP522: add_layer adds the pool layer in `layer` with no image rebuild (route files); rebuild_for_layer turns the layer on and starts the image rebuild with drain (route image, runners R5.35). Both are one press of addRepositoryNeedLayer.
 	Action RepositoryNeedAction `json:"action"`
 
 	// AddRunner The runner to add for a need, to prefill the Add runners wizard.
@@ -10035,6 +10239,9 @@ type RepositoryNeed struct {
 	// Labels The labels the jobs ask for, resolved against the repository's variables.
 	Labels []string `json:"labels"`
 
+	// Layer CRSP522, runners R5.32. A pool layer the jobs need (a need whose jobs drive a browser needs `browsers`). Present only on a layer need.
+	Layer *RepositoryNeedLayer `json:"layer,omitempty"`
+
 	// Os Absent when the workflow does not say.
 	Os *RepositoryNeedOs `json:"os,omitempty"`
 
@@ -10053,7 +10260,7 @@ type RepositoryNeed struct {
 	Variable *string `json:"variable,omitempty"`
 }
 
-// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
+// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed). CRSP522: add_layer adds the pool layer in `layer` with no image rebuild (route files); rebuild_for_layer turns the layer on and starts the image rebuild with drain (route image, runners R5.35). Both are one press of addRepositoryNeedLayer.
 type RepositoryNeedAction string
 
 // RepositoryNeedArch defines model for RepositoryNeed.Arch.
@@ -10070,26 +10277,21 @@ type RepositoryNeedStatus string
 
 // RepositoryNeedFixResult defines model for RepositoryNeedFixResult.
 type RepositoryNeedFixResult struct {
-	// Left Runs that waited to start and were not restarted.
-	Left  int             `json:"left"`
 	Needs RepositoryNeeds `json:"needs"`
 
 	// Outcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
 	Outcome RepositoryNeedFixResultOutcome `json:"outcome"`
 
-	// Permission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+	// Permission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set.
 	Permission *RepositoryNeedFixResultPermission `json:"permission,omitempty"`
-
-	// Restarted Runs that waited to start and were started again.
-	Restarted int    `json:"restarted"`
-	Value     string `json:"value"`
-	Variable  string `json:"variable"`
+	Value      string                             `json:"value"`
+	Variable   string                             `json:"variable"`
 }
 
 // RepositoryNeedFixResultOutcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
 type RepositoryNeedFixResultOutcome string
 
-// RepositoryNeedFixResultPermission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+// RepositoryNeedFixResultPermission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set.
 type RepositoryNeedFixResultPermission string
 
 // RepositoryNeedJob defines model for RepositoryNeedJob.
@@ -10102,6 +10304,57 @@ type RepositoryNeedJob struct {
 	// Workflow The workflow file path, such as .github/workflows/ci.yml.
 	Workflow string `json:"workflow"`
 }
+
+// RepositoryNeedLayer CRSP522, runners R5.32. A pool layer the jobs need (a need whose jobs drive a browser needs `browsers`). Present only on a layer need.
+type RepositoryNeedLayer struct {
+	// DetectedBy What the scan found, such as `@playwright/test in package.json` or `npx playwright install in .github/workflows/ci.yml`.
+	DetectedBy []string `json:"detected_by"`
+
+	// Id The layer id (runners R5.50), such as browsers.
+	Id string `json:"id"`
+
+	// InstallsItself The jobs download the browsers themselves; they still need the layer's system libraries.
+	InstallsItself *bool `json:"installs_itself,omitempty"`
+
+	// PlaywrightVersion The Playwright version the pool's layer carries or will carry; never lowered (R5.44).
+	PlaywrightVersion *string `json:"playwright_version,omitempty"`
+
+	// Reason One plain sentence on a failed check or a refused add.
+	Reason *string `json:"reason,omitempty"`
+
+	// Route files: the layer is files in the pool's dependency volume and is added to a running pool, restarting only the runners that need the new environment, one at a time after their job. image: the layer needs the pool image rebuilt with drain (runners R5.35).
+	Route RepositoryNeedLayerRoute `json:"route"`
+
+	// RunnersRestarted Runners restarted with the new environment so far (route files).
+	RunnersRestarted *int `json:"runners_restarted,omitempty"`
+
+	// RunnersTotal Runners that need the new environment (route files).
+	RunnersTotal *int `json:"runners_total,omitempty"`
+
+	// State off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+	State RepositoryNeedLayerState `json:"state"`
+	Title string                   `json:"title"`
+}
+
+// RepositoryNeedLayerRoute files: the layer is files in the pool's dependency volume and is added to a running pool, restarting only the runners that need the new environment, one at a time after their job. image: the layer needs the pool image rebuilt with drain (runners R5.35).
+type RepositoryNeedLayerRoute string
+
+// RepositoryNeedLayerState off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+type RepositoryNeedLayerState string
+
+// RepositoryNeedLayerResult defines model for RepositoryNeedLayerResult.
+type RepositoryNeedLayerResult struct {
+	// Mode CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+	Mode  LayerNeedsMode  `json:"mode"`
+	Needs RepositoryNeeds `json:"needs"`
+
+	// Outcome adding: the files are being installed and runners restart one at a time (poll the needs). on: the layer was already on and the check passed. rebuild_started: the layer is on for the image and the rebuild with drain started. waits_idle: not used by a press (Automatic only). refused: nothing changed; `reason` says why.
+	Outcome RepositoryNeedLayerResultOutcome `json:"outcome"`
+	Reason  *string                          `json:"reason,omitempty"`
+}
+
+// RepositoryNeedLayerResultOutcome adding: the files are being installed and runners restart one at a time (poll the needs). on: the layer was already on and the check passed. rebuild_started: the layer is on for the image and the rebuild with drain started. waits_idle: not used by a press (Automatic only). refused: nothing changed; `reason` says why.
+type RepositoryNeedLayerResultOutcome string
 
 // RepositoryNeedRunner The runner to add for a need, to prefill the Add runners wizard.
 type RepositoryNeedRunner struct {
@@ -10288,6 +10541,31 @@ type RepositoryVariable struct {
 // RepositoryVariableName defines model for RepositoryVariable.Name.
 type RepositoryVariableName string
 
+// RerunStuckRunResult defines model for RerunStuckRunResult.
+type RerunStuckRunResult struct {
+	// Result started: the run runs again. not_offered: it no longer waits for these labels; not touched. not_stopped: GitHub did not stop it in time. refused: GitHub did not accept the re-run. needs_permission: the App may not run workflows again.
+	Result RerunStuckRunResultResult `json:"result"`
+	RunId  int64                     `json:"run_id"`
+}
+
+// RerunStuckRunResultResult started: the run runs again. not_offered: it no longer waits for these labels; not touched. not_stopped: GitHub did not stop it in time. refused: GitHub did not accept the re-run. needs_permission: the App may not run workflows again.
+type RerunStuckRunResultResult string
+
+// RerunStuckRunsRequest defines model for RerunStuckRunsRequest.
+type RerunStuckRunsRequest struct {
+	RunIds []int64 `json:"run_ids"`
+}
+
+// RerunStuckRunsResult defines model for RerunStuckRunsResult.
+type RerunStuckRunsResult struct {
+	// Permission The GitHub permission the App lacks (the grant endpoint names the steps).
+	Permission *RerunStuckRunsResultPermission `json:"permission,omitempty"`
+	Runs       []RerunStuckRunResult           `json:"runs"`
+}
+
+// RerunStuckRunsResultPermission The GitHub permission the App lacks (the grant endpoint names the steps).
+type RerunStuckRunsResultPermission string
+
 // ResolvedEnvVar defines model for ResolvedEnvVar.
 type ResolvedEnvVar struct {
 	Name      string `json:"name"`
@@ -10378,6 +10656,9 @@ type RunItem struct {
 	RepositoryId *int64              `json:"repository_id,omitempty"`
 	Result       *JobResult          `json:"result,omitempty"`
 
+	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
+	StartedAt *time.Time `json:"started_at,omitempty"`
+
 	// StartedBy The run that started this one (event workflow_run), when it is known.
 	StartedBy *int64 `json:"started_by,omitempty"`
 
@@ -10447,10 +10728,19 @@ type RunSummary struct {
 	HtmlUrl       string `json:"html_url"`
 
 	// Id The GitHub run id.
-	Id         int64 `json:"id"`
-	JobsDone   int   `json:"jobs_done"`
-	JobsFailed int   `json:"jobs_failed"`
-	JobsTotal  int   `json:"jobs_total"`
+	Id int64 `json:"id"`
+
+	// JobsCancelled Done jobs of the run whose result is cancelled (CRSP521).
+	JobsCancelled *int `json:"jobs_cancelled,omitempty"`
+	JobsDone      int  `json:"jobs_done"`
+	JobsFailed    int  `json:"jobs_failed"`
+
+	// JobsPassed Done jobs of the run whose result is success (CRSP521).
+	JobsPassed *int `json:"jobs_passed,omitempty"`
+
+	// JobsSkipped Done jobs of the run that GitHub skipped (CRSP521).
+	JobsSkipped *int `json:"jobs_skipped,omitempty"`
+	JobsTotal   int  `json:"jobs_total"`
 
 	// OverallState The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
 	OverallState RunSummaryOverallState `json:"overall_state"`
@@ -10458,6 +10748,9 @@ type RunSummary struct {
 	Repository   string                 `json:"repository"`
 	RepositoryId *int64                 `json:"repository_id,omitempty"`
 	Result       *JobResult             `json:"result,omitempty"`
+
+	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
+	StartedAt *time.Time `json:"started_at,omitempty"`
 
 	// StartedBy The run that started this one (event workflow_run), when it is known.
 	StartedBy *int64 `json:"started_by,omitempty"`
@@ -10970,6 +11263,33 @@ type SignInAddress struct {
 	Registered bool `json:"registered"`
 }
 
+// SignInLifetime defines model for SignInLifetime.
+type SignInLifetime struct {
+	// IdleMinutes Minutes without use after which a session ends.
+	IdleMinutes int `json:"idle_minutes"`
+
+	// MaxAgeMinutes Minutes from sign-in after which a session ends, used or not.
+	MaxAgeMinutes int `json:"max_age_minutes"`
+}
+
+// SignInSettings defines model for SignInSettings.
+type SignInSettings struct {
+	DefaultIdleMinutes   int `json:"default_idle_minutes"`
+	DefaultMaxAgeMinutes int `json:"default_max_age_minutes"`
+	IdleMaxMinutes       int `json:"idle_max_minutes"`
+	IdleMinMinutes       int `json:"idle_min_minutes"`
+	IdleMinutes          int `json:"idle_minutes"`
+	MaxAgeMaxMinutes     int `json:"max_age_max_minutes"`
+	MaxAgeMinMinutes     int `json:"max_age_min_minutes"`
+	MaxAgeMinutes        int `json:"max_age_minutes"`
+}
+
+// SignedOutOthers defines model for SignedOutOthers.
+type SignedOutOthers struct {
+	// Ended How many other sessions ended.
+	Ended int `json:"ended"`
+}
+
 // SizeLabelList defines model for SizeLabelList.
 type SizeLabelList struct {
 	Example  string             `json:"example"`
@@ -11155,6 +11475,30 @@ type StepItemResult string
 // StepItemState defines model for StepItem.State.
 type StepItemState string
 
+// StuckRun defines model for StuckRun.
+type StuckRun struct {
+	Branch    string    `json:"branch"`
+	CreatedAt time.Time `json:"created_at"`
+	RunId     int64     `json:"run_id"`
+
+	// Url The run's page on GitHub.
+	Url string `json:"url"`
+
+	// Waiting True while the run has not ended; it is stopped before it runs again.
+	Waiting  bool   `json:"waiting"`
+	Workflow string `json:"workflow"`
+}
+
+// StuckRunList defines model for StuckRunList.
+type StuckRunList struct {
+	// LimitHours Runs older than this are not listed.
+	LimitHours int `json:"limit_hours"`
+
+	// Repository The repository's full name; every run is of it.
+	Repository string     `json:"repository"`
+	Runs       []StuckRun `json:"runs"`
+}
+
 // TestInsight defines model for TestInsight.
 type TestInsight struct {
 	// Assertions -1 when the format does not report them.
@@ -11221,7 +11565,7 @@ type Ticket struct {
 	RunAttempt int       `json:"run_attempt"`
 	RunId      int64     `json:"run_id"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 }
 
@@ -11769,7 +12113,23 @@ type UserList struct {
 // VariableStatus defines model for VariableStatus.
 type VariableStatus string
 
-// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
+type WaitLayer struct {
+	Layer        string         `json:"layer"`
+	NeedId       string         `json:"need_id"`
+	RepositoryId int64          `json:"repository_id"`
+	Route        WaitLayerRoute `json:"route"`
+	State        WaitLayerState `json:"state"`
+	Title        string         `json:"title"`
+}
+
+// WaitLayerRoute defines model for WaitLayer.Route.
+type WaitLayerRoute string
+
+// WaitLayerState defines model for WaitLayer.State.
+type WaitLayerState string
+
+// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 type WaitReason string
 
 // WaitSplit defines model for WaitSplit.
@@ -11804,7 +12164,7 @@ type WaitingJob struct {
 	JobName   string  `json:"job_name"`
 	MachineId *string `json:"machine_id,omitempty"`
 
-	// Reason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// Reason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	Reason     WaitReason `json:"reason"`
 	Repository string     `json:"repository"`
 
@@ -12413,6 +12773,12 @@ type ListRegistryPullsParams struct {
 	MachineId *string `form:"machine_id,omitempty" json:"machine_id,omitempty"`
 }
 
+// AddRepositoryNeedLayerJSONBody defines parameters for AddRepositoryNeedLayer.
+type AddRepositoryNeedLayerJSONBody struct {
+	// Always Also set Layers from job needs to automatic.
+	Always *bool `json:"always,omitempty"`
+}
+
 // ListWorkflowChecksParams defines parameters for ListWorkflowChecks.
 type ListWorkflowChecksParams struct {
 	// HeadSha Another commit; the latest default-branch commit checked when absent.
@@ -12721,8 +13087,14 @@ type SetRepositoryExtraPackagesJSONRequestBody = ExtraPackagesUpdate
 // SetRepositoryImageProfileJSONRequestBody defines body for SetRepositoryImageProfile for application/json ContentType.
 type SetRepositoryImageProfileJSONRequestBody = RepositoryImageProfileUpdate
 
+// AddRepositoryNeedLayerJSONRequestBody defines body for AddRepositoryNeedLayer for application/json ContentType.
+type AddRepositoryNeedLayerJSONRequestBody AddRepositoryNeedLayerJSONBody
+
 // UpdateRepositoryPolicyJSONRequestBody defines body for UpdateRepositoryPolicy for application/json ContentType.
 type UpdateRepositoryPolicyJSONRequestBody = RepositoryPolicyUpdate
+
+// RerunStuckRunsJSONRequestBody defines body for RerunStuckRuns for application/json ContentType.
+type RerunStuckRunsJSONRequestBody = RerunStuckRunsRequest
 
 // SetRepositoryTrialJSONRequestBody defines body for SetRepositoryTrial for application/json ContentType.
 type SetRepositoryTrialJSONRequestBody = TrialSet
@@ -12771,6 +13143,9 @@ type SetPublicRepositoriesJSONRequestBody = PublicRepositoriesSet
 
 // UpdateQueueSettingsJSONRequestBody defines body for UpdateQueueSettings for application/json ContentType.
 type UpdateQueueSettingsJSONRequestBody = QueueSettings
+
+// PutSignInSettingsJSONRequestBody defines body for PutSignInSettings for application/json ContentType.
+type PutSignInSettingsJSONRequestBody = SignInLifetime
 
 // CheckSignInAddressJSONRequestBody defines body for CheckSignInAddress for application/json ContentType.
 type CheckSignInAddressJSONRequestBody = ListenAddressChoice
@@ -13010,10 +13385,17 @@ type ClientInterface interface {
 
 	// SignOut End this session
 	//
-	// web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+	// web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
 	//
 	// Corresponds with POST /api/v1/auth/logout (the `SignOut` operationId).
 	SignOut(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SignOutOthers End every other session of the signed-in user
+	//
+	// web-console R6.1, github-integration R5.13 (D163). Ends every console session of the caller except this one and says how many ended. Needs a console session; a CLI token is refused.
+	//
+	// Corresponds with POST /api/v1/auth/sign-out-others (the `SignOutOthers` operationId).
+	SignOutOthers(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTrayLink What a tray link ticket would link
 	//
@@ -14678,9 +15060,27 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
 	ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+	// AddRepositoryNeedLayerWithBody Add the pool layer a need asks for, and optionally always do so
 	//
-	// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+	// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+	AddRepositoryNeedLayerWithBody(ctx context.Context, repositoryId RepositoryId, needId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddRepositoryNeedLayer Add the pool layer a need asks for, and optionally always do so
+	//
+	// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+	AddRepositoryNeedLayer(ctx context.Context, repositoryId RepositoryId, needId string, body AddRepositoryNeedLayerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels
+	//
+	// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, then scans the repository again. It starts no run: the runs that waited for the old labels are offered by listStuckRuns and started only by rerunStuckRuns. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
 	//
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix (the `FixRepositoryNeed` operationId).
 	FixRepositoryNeed(ctx context.Context, repositoryId RepositoryId, needId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -14709,6 +15109,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/repositories/{repositoryId}/runs-on (the `GetRepositoryRunsOn` operationId).
 	GetRepositoryRunsOn(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListStuckRuns List the runs that waited for labels no runner carries
+	//
+	// github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/stuck-runs (the `ListStuckRuns` operationId).
+	ListStuckRuns(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RerunStuckRunsWithBody Run the chosen waiting runs again
+	//
+	// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+	RerunStuckRunsWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RerunStuckRuns Run the chosen waiting runs again
+	//
+	// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+	RerunStuckRuns(ctx context.Context, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetRepositoryTrial A repository's trial mode and its report
 	//
@@ -15230,6 +15655,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/v1/settings/queue (the `UpdateQueueSettings` operationId).
 	UpdateQueueSettings(ctx context.Context, body UpdateQueueSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSignInSettings How long a console sign-in lasts
+	//
+	// web-console R6.1, github-integration R5.13 (D163). A session ends after the idle time without use or the maximum age from sign-in, whichever comes first. The answer carries the allowed ranges and the defaults.
+	//
+	// Corresponds with GET /api/v1/settings/sign-in (the `GetSignInSettings` operationId).
+	GetSignInSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutSignInSettingsWithBody Change how long a console sign-in lasts
+	//
+	// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+	PutSignInSettingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutSignInSettings Change how long a console sign-in lasts
+	//
+	// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+	PutSignInSettings(ctx context.Context, body PutSignInSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CheckSignInAddressWithBody Can GitHub sign in on this controller address?
 	//
@@ -15898,11 +16348,28 @@ func (c *Client) CreateConsoleLink(ctx context.Context, reqEditors ...RequestEdi
 
 // SignOut End this session
 //
-// web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+// web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
 //
 // Corresponds with POST /api/v1/auth/logout (the `SignOut` operationId).
 func (c *Client) SignOut(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSignOutRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SignOutOthers End every other session of the signed-in user
+//
+// web-console R6.1, github-integration R5.13 (D163). Ends every console session of the caller except this one and says how many ended. Needs a console session; a CLI token is refused.
+//
+// Corresponds with POST /api/v1/auth/sign-out-others (the `SignOutOthers` operationId).
+func (c *Client) SignOutOthers(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSignOutOthersRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -19746,9 +20213,47 @@ func (c *Client) ScanRepositoryNeeds(ctx context.Context, repositoryId Repositor
 	return c.Client.Do(req)
 }
 
-// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+// AddRepositoryNeedLayerWithBody Add the pool layer a need asks for, and optionally always do so
 //
-// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+func (c *Client) AddRepositoryNeedLayerWithBody(ctx context.Context, repositoryId RepositoryId, needId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddRepositoryNeedLayerRequestWithBody(c.Server, repositoryId, needId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddRepositoryNeedLayer Add the pool layer a need asks for, and optionally always do so
+//
+// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+func (c *Client) AddRepositoryNeedLayer(ctx context.Context, repositoryId RepositoryId, needId string, body AddRepositoryNeedLayerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddRepositoryNeedLayerRequest(c.Server, repositoryId, needId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// FixRepositoryNeed Set a stale runs-on variable to the pool's labels
+//
+// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, then scans the repository again. It starts no run: the runs that waited for the old labels are offered by listStuckRuns and started only by rerunStuckRuns. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
 //
 // Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix (the `FixRepositoryNeed` operationId).
 func (c *Client) FixRepositoryNeed(ctx context.Context, repositoryId RepositoryId, needId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -19808,6 +20313,61 @@ func (c *Client) UpdateRepositoryPolicy(ctx context.Context, repositoryId Reposi
 // Corresponds with GET /api/v1/repositories/{repositoryId}/runs-on (the `GetRepositoryRunsOn` operationId).
 func (c *Client) GetRepositoryRunsOn(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetRepositoryRunsOnRequest(c.Server, repositoryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListStuckRuns List the runs that waited for labels no runner carries
+//
+// github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/stuck-runs (the `ListStuckRuns` operationId).
+func (c *Client) ListStuckRuns(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListStuckRunsRequest(c.Server, repositoryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RerunStuckRunsWithBody Run the chosen waiting runs again
+//
+// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+func (c *Client) RerunStuckRunsWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRerunStuckRunsRequestWithBody(c.Server, repositoryId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RerunStuckRuns Run the chosen waiting runs again
+//
+// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+func (c *Client) RerunStuckRuns(ctx context.Context, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRerunStuckRunsRequest(c.Server, repositoryId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -20999,6 +21559,61 @@ func (c *Client) UpdateQueueSettingsWithBody(ctx context.Context, contentType st
 // Corresponds with PUT /api/v1/settings/queue (the `UpdateQueueSettings` operationId).
 func (c *Client) UpdateQueueSettings(ctx context.Context, body UpdateQueueSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateQueueSettingsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetSignInSettings How long a console sign-in lasts
+//
+// web-console R6.1, github-integration R5.13 (D163). A session ends after the idle time without use or the maximum age from sign-in, whichever comes first. The answer carries the allowed ranges and the defaults.
+//
+// Corresponds with GET /api/v1/settings/sign-in (the `GetSignInSettings` operationId).
+func (c *Client) GetSignInSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSignInSettingsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutSignInSettingsWithBody Change how long a console sign-in lasts
+//
+// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+func (c *Client) PutSignInSettingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutSignInSettingsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutSignInSettings Change how long a console sign-in lasts
+//
+// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+func (c *Client) PutSignInSettings(ctx context.Context, body PutSignInSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutSignInSettingsRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -22421,6 +23036,33 @@ func NewSignOutRequest(server string) (*http.Request, error) {
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/auth/logout")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSignOutOthersRequest constructs an http.Request for the SignOutOthers method
+func NewSignOutOthersRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/auth/sign-out-others")
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -30506,6 +31148,60 @@ func NewScanRepositoryNeedsRequest(server string, repositoryId RepositoryId) (*h
 	return req, nil
 }
 
+// NewAddRepositoryNeedLayerRequest calls the generic AddRepositoryNeedLayer builder with application/json body
+func NewAddRepositoryNeedLayerRequest(server string, repositoryId RepositoryId, needId string, body AddRepositoryNeedLayerJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAddRepositoryNeedLayerRequestWithBody(server, repositoryId, needId, "application/json", bodyReader)
+}
+
+// NewAddRepositoryNeedLayerRequestWithBody constructs an http.Request for the AddRepositoryNeedLayer method, with any body, and a specified content type
+func NewAddRepositoryNeedLayerRequestWithBody(server string, repositoryId RepositoryId, needId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "needId", needId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/needs/%s/add-layer", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewFixRepositoryNeedRequest constructs an http.Request for the FixRepositoryNeed method
 func NewFixRepositoryNeedRequest(server string, repositoryId RepositoryId, needId string) (*http.Request, error) {
 	var err error
@@ -30624,6 +31320,87 @@ func NewGetRepositoryRunsOnRequest(server string, repositoryId RepositoryId) (*h
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewListStuckRunsRequest constructs an http.Request for the ListStuckRuns method
+func NewListStuckRunsRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/stuck-runs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRerunStuckRunsRequest calls the generic RerunStuckRuns builder with application/json body
+func NewRerunStuckRunsRequest(server string, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRerunStuckRunsRequestWithBody(server, repositoryId, "application/json", bodyReader)
+}
+
+// NewRerunStuckRunsRequestWithBody constructs an http.Request for the RerunStuckRuns method, with any body, and a specified content type
+func NewRerunStuckRunsRequestWithBody(server string, repositoryId RepositoryId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/stuck-runs/rerun", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -32910,6 +33687,73 @@ func NewUpdateQueueSettingsRequestWithBody(server string, contentType string, bo
 	return req, nil
 }
 
+// NewGetSignInSettingsRequest constructs an http.Request for the GetSignInSettings method
+func NewGetSignInSettingsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/settings/sign-in")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPutSignInSettingsRequest calls the generic PutSignInSettings builder with application/json body
+func NewPutSignInSettingsRequest(server string, body PutSignInSettingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutSignInSettingsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPutSignInSettingsRequestWithBody constructs an http.Request for the PutSignInSettings method, with any body, and a specified content type
+func NewPutSignInSettingsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/settings/sign-in")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewCheckSignInAddressRequest calls the generic CheckSignInAddress builder with application/json body
 func NewCheckSignInAddressRequest(server string, body CheckSignInAddressJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -34540,12 +35384,21 @@ type ClientWithResponsesInterface interface {
 
 	// SignOutWithResponse End this session
 	//
-	// web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+	// web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/auth/logout (the `SignOut` operationId).
 	SignOutWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SignOutResponse, error)
+
+	// SignOutOthersWithResponse End every other session of the signed-in user
+	//
+	// web-console R6.1, github-integration R5.13 (D163). Ends every console session of the caller except this one and says how many ended. Needs a console session; a CLI token is refused.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/auth/sign-out-others (the `SignOutOthers` operationId).
+	SignOutOthersWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SignOutOthersResponse, error)
 
 	// GetTrayLinkWithResponse What a tray link ticket would link
 	//
@@ -36470,9 +37323,27 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
 	ScanRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ScanRepositoryNeedsResponse, error)
 
-	// FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels and restart waiting runs
+	// AddRepositoryNeedLayerWithBodyWithResponse Add the pool layer a need asks for, and optionally always do so
 	//
-	// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+	// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+	AddRepositoryNeedLayerWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, needId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddRepositoryNeedLayerResponse, error)
+
+	// AddRepositoryNeedLayerWithResponse Add the pool layer a need asks for, and optionally always do so
+	//
+	// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+	AddRepositoryNeedLayerWithResponse(ctx context.Context, repositoryId RepositoryId, needId string, body AddRepositoryNeedLayerJSONRequestBody, reqEditors ...RequestEditorFn) (*AddRepositoryNeedLayerResponse, error)
+
+	// FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels
+	//
+	// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, then scans the repository again. It starts no run: the runs that waited for the old labels are offered by listStuckRuns and started only by rerunStuckRuns. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -36505,6 +37376,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/repositories/{repositoryId}/runs-on (the `GetRepositoryRunsOn` operationId).
 	GetRepositoryRunsOnWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryRunsOnResponse, error)
+
+	// ListStuckRunsWithResponse List the runs that waited for labels no runner carries
+	//
+	// github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/repositories/{repositoryId}/stuck-runs (the `ListStuckRuns` operationId).
+	ListStuckRunsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ListStuckRunsResponse, error)
+
+	// RerunStuckRunsWithBodyWithResponse Run the chosen waiting runs again
+	//
+	// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+	RerunStuckRunsWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RerunStuckRunsResponse, error)
+
+	// RerunStuckRunsWithResponse Run the chosen waiting runs again
+	//
+	// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+	RerunStuckRunsWithResponse(ctx context.Context, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*RerunStuckRunsResponse, error)
 
 	// GetRepositoryTrialWithResponse A repository's trial mode and its report
 	//
@@ -37096,6 +37994,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /api/v1/settings/queue (the `UpdateQueueSettings` operationId).
 	UpdateQueueSettingsWithResponse(ctx context.Context, body UpdateQueueSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateQueueSettingsResponse, error)
+
+	// GetSignInSettingsWithResponse How long a console sign-in lasts
+	//
+	// web-console R6.1, github-integration R5.13 (D163). A session ends after the idle time without use or the maximum age from sign-in, whichever comes first. The answer carries the allowed ranges and the defaults.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/settings/sign-in (the `GetSignInSettings` operationId).
+	GetSignInSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSignInSettingsResponse, error)
+
+	// PutSignInSettingsWithBodyWithResponse Change how long a console sign-in lasts
+	//
+	// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+	PutSignInSettingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutSignInSettingsResponse, error)
+
+	// PutSignInSettingsWithResponse Change how long a console sign-in lasts
+	//
+	// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+	PutSignInSettingsWithResponse(ctx context.Context, body PutSignInSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutSignInSettingsResponse, error)
 
 	// CheckSignInAddressWithBodyWithResponse Can GitHub sign in on this controller address?
 	//
@@ -38169,6 +39094,54 @@ func (r SignOutResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SignOutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SignOutOthersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SignedOutOthers
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SignOutOthersResponse) GetJSON200() *SignedOutOthers {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SignOutOthersResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SignOutOthersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SignOutOthersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SignOutOthersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SignOutOthersResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -46508,6 +47481,54 @@ func (r ScanRepositoryNeedsResponse) ContentType() string {
 	return ""
 }
 
+type AddRepositoryNeedLayerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryNeedLayerResult
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AddRepositoryNeedLayerResponse) GetJSON200() *RepositoryNeedLayerResult {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r AddRepositoryNeedLayerResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r AddRepositoryNeedLayerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AddRepositoryNeedLayerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddRepositoryNeedLayerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddRepositoryNeedLayerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type FixRepositoryNeedResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -46646,6 +47667,102 @@ func (r GetRepositoryRunsOnResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetRepositoryRunsOnResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListStuckRunsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *StuckRunList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListStuckRunsResponse) GetJSON200() *StuckRunList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListStuckRunsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListStuckRunsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListStuckRunsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListStuckRunsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListStuckRunsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RerunStuckRunsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RerunStuckRunsResult
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RerunStuckRunsResponse) GetJSON200() *RerunStuckRunsResult {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RerunStuckRunsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RerunStuckRunsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RerunStuckRunsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RerunStuckRunsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RerunStuckRunsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -49100,6 +50217,102 @@ func (r UpdateQueueSettingsResponse) ContentType() string {
 	return ""
 }
 
+type GetSignInSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SignInSettings
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSignInSettingsResponse) GetJSON200() *SignInSettings {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetSignInSettingsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSignInSettingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSignInSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSignInSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSignInSettingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PutSignInSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SignInSettings
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PutSignInSettingsResponse) GetJSON200() *SignInSettings {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PutSignInSettingsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r PutSignInSettingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PutSignInSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutSignInSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PutSignInSettingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type CheckSignInAddressResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -51075,7 +52288,7 @@ func (c *ClientWithResponses) CreateConsoleLinkWithResponse(ctx context.Context,
 
 // SignOutWithResponse End this session
 //
-// web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+// web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -51086,6 +52299,21 @@ func (c *ClientWithResponses) SignOutWithResponse(ctx context.Context, reqEditor
 		return nil, err
 	}
 	return ParseSignOutResponse(rsp)
+}
+
+// SignOutOthersWithResponse End every other session of the signed-in user
+//
+// web-console R6.1, github-integration R5.13 (D163). Ends every console session of the caller except this one and says how many ended. Needs a console session; a CLI token is refused.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/auth/sign-out-others (the `SignOutOthers` operationId).
+func (c *ClientWithResponses) SignOutOthersWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SignOutOthersResponse, error) {
+	rsp, err := c.SignOutOthers(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSignOutOthersResponse(rsp)
 }
 
 // GetTrayLinkWithResponse What a tray link ticket would link
@@ -54313,9 +55541,39 @@ func (c *ClientWithResponses) ScanRepositoryNeedsWithResponse(ctx context.Contex
 	return ParseScanRepositoryNeedsResponse(rsp)
 }
 
-// FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels and restart waiting runs
+// AddRepositoryNeedLayerWithBodyWithResponse Add the pool layer a need asks for, and optionally always do so
 //
-// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+func (c *ClientWithResponses) AddRepositoryNeedLayerWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, needId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddRepositoryNeedLayerResponse, error) {
+	rsp, err := c.AddRepositoryNeedLayerWithBody(ctx, repositoryId, needId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddRepositoryNeedLayerResponse(rsp)
+}
+
+// AddRepositoryNeedLayerWithResponse Add the pool layer a need asks for, and optionally always do so
+//
+// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+func (c *ClientWithResponses) AddRepositoryNeedLayerWithResponse(ctx context.Context, repositoryId RepositoryId, needId string, body AddRepositoryNeedLayerJSONRequestBody, reqEditors ...RequestEditorFn) (*AddRepositoryNeedLayerResponse, error) {
+	rsp, err := c.AddRepositoryNeedLayer(ctx, repositoryId, needId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddRepositoryNeedLayerResponse(rsp)
+}
+
+// FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels
+//
+// github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, then scans the repository again. It starts no run: the runs that waited for the old labels are offered by listStuckRuns and started only by rerunStuckRuns. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -54371,6 +55629,51 @@ func (c *ClientWithResponses) GetRepositoryRunsOnWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseGetRepositoryRunsOnResponse(rsp)
+}
+
+// ListStuckRunsWithResponse List the runs that waited for labels no runner carries
+//
+// github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/repositories/{repositoryId}/stuck-runs (the `ListStuckRuns` operationId).
+func (c *ClientWithResponses) ListStuckRunsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ListStuckRunsResponse, error) {
+	rsp, err := c.ListStuckRuns(ctx, repositoryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListStuckRunsResponse(rsp)
+}
+
+// RerunStuckRunsWithBodyWithResponse Run the chosen waiting runs again
+//
+// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+func (c *ClientWithResponses) RerunStuckRunsWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RerunStuckRunsResponse, error) {
+	rsp, err := c.RerunStuckRunsWithBody(ctx, repositoryId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRerunStuckRunsResponse(rsp)
+}
+
+// RerunStuckRunsWithResponse Run the chosen waiting runs again
+//
+// github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun (the `RerunStuckRuns` operationId).
+func (c *ClientWithResponses) RerunStuckRunsWithResponse(ctx context.Context, repositoryId RepositoryId, body RerunStuckRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*RerunStuckRunsResponse, error) {
+	rsp, err := c.RerunStuckRuns(ctx, repositoryId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRerunStuckRunsResponse(rsp)
 }
 
 // GetRepositoryTrialWithResponse A repository's trial mode and its report
@@ -55364,6 +56667,51 @@ func (c *ClientWithResponses) UpdateQueueSettingsWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseUpdateQueueSettingsResponse(rsp)
+}
+
+// GetSignInSettingsWithResponse How long a console sign-in lasts
+//
+// web-console R6.1, github-integration R5.13 (D163). A session ends after the idle time without use or the maximum age from sign-in, whichever comes first. The answer carries the allowed ranges and the defaults.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/settings/sign-in (the `GetSignInSettings` operationId).
+func (c *ClientWithResponses) GetSignInSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSignInSettingsResponse, error) {
+	rsp, err := c.GetSignInSettings(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSignInSettingsResponse(rsp)
+}
+
+// PutSignInSettingsWithBodyWithResponse Change how long a console sign-in lasts
+//
+// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+func (c *ClientWithResponses) PutSignInSettingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutSignInSettingsResponse, error) {
+	rsp, err := c.PutSignInSettingsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutSignInSettingsResponse(rsp)
+}
+
+// PutSignInSettingsWithResponse Change how long a console sign-in lasts
+//
+// web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/settings/sign-in (the `PutSignInSettings` operationId).
+func (c *ClientWithResponses) PutSignInSettingsWithResponse(ctx context.Context, body PutSignInSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutSignInSettingsResponse, error) {
+	rsp, err := c.PutSignInSettings(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutSignInSettingsResponse(rsp)
 }
 
 // CheckSignInAddressWithBodyWithResponse Can GitHub sign in on this controller address?
@@ -56517,6 +57865,39 @@ func ParseSignOutResponse(rsp *http.Response) (*SignOutResponse, error) {
 	switch {
 	case rsp.StatusCode == 204:
 		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSignOutOthersResponse parses an HTTP response from a SignOutOthersWithResponse call
+func ParseSignOutOthersResponse(rsp *http.Response) (*SignOutOthersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SignOutOthersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SignedOutOthers
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error
@@ -62342,6 +63723,39 @@ func ParseScanRepositoryNeedsResponse(rsp *http.Response) (*ScanRepositoryNeedsR
 	return response, nil
 }
 
+// ParseAddRepositoryNeedLayerResponse parses an HTTP response from a AddRepositoryNeedLayerWithResponse call
+func ParseAddRepositoryNeedLayerResponse(rsp *http.Response) (*AddRepositoryNeedLayerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddRepositoryNeedLayerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryNeedLayerResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseFixRepositoryNeedResponse parses an HTTP response from a FixRepositoryNeedWithResponse call
 func ParseFixRepositoryNeedResponse(rsp *http.Response) (*FixRepositoryNeedResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -62424,6 +63838,72 @@ func ParseGetRepositoryRunsOnResponse(rsp *http.Response) (*GetRepositoryRunsOnR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest RunsOnFindingList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListStuckRunsResponse parses an HTTP response from a ListStuckRunsWithResponse call
+func ParseListStuckRunsResponse(rsp *http.Response) (*ListStuckRunsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListStuckRunsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest StuckRunList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRerunStuckRunsResponse parses an HTTP response from a RerunStuckRunsWithResponse call
+func ParseRerunStuckRunsResponse(rsp *http.Response) (*RerunStuckRunsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RerunStuckRunsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RerunStuckRunsResult
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -64107,6 +65587,72 @@ func ParseUpdateQueueSettingsResponse(rsp *http.Response) (*UpdateQueueSettingsR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest QueueSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetSignInSettingsResponse parses an HTTP response from a GetSignInSettingsWithResponse call
+func ParseGetSignInSettingsResponse(rsp *http.Response) (*GetSignInSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSignInSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SignInSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePutSignInSettingsResponse parses an HTTP response from a PutSignInSettingsWithResponse call
+func ParsePutSignInSettingsResponse(rsp *http.Response) (*PutSignInSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutSignInSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SignInSettings
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

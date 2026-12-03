@@ -19,21 +19,41 @@ import {
   UserMenu,
   useLayout,
   formatAgo,
+  formatDateTime,
+  useMenuPlacement,
   useNow,
+  formatTime,
   type ActivityJob,
+  type FramePlace,
+  type FrameTrailStep,
   type NavItem,
 } from '@crsp/ui';
-import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../api/api';
 import { setupSteps } from '../api/setupSteps';
 import { signInUrl, useSession } from '../auth/session';
 import { useMachines, useRefreshTick } from '../api/machines';
 import { useUpdateBanner } from './UpdateBannerHost';
-import { useLiveSelect, useLiveState, useVersion } from '../live/LiveProvider';
+import {
+  useLiveSelect,
+  useLiveState,
+  useLiveStore,
+  useVersion,
+} from '../live/LiveProvider';
+import { attentionOf } from './attention';
 import { wipingLabel } from '../screens/images/labels';
 import { allRepositories } from '../screens/repositories/plans';
+import { areasWithPages } from './areaPages';
 import { RunnerProblemBanner, runnerProblems } from './RunnerProblems';
+import { NeedsYou, useNeedsCount } from './NeedsCount';
 import { KEY_HINTS, SHORTCUTS, handleKey, isMac } from './shortcuts';
 
 /** The first first-run step that is still to do, in the words of the setup page; none when all are done. */
@@ -55,13 +75,19 @@ export function withFirstRepository(
   return { ...setup, steps: { ...steps, first_repository: 'done' } };
 }
 
-/** The areas: a row on a wide screen; on a phone one Menu button that opens the list (UX-15, UX-16). */
-function AreaMenu() {
+/**
+ * The areas: a row on a wide screen; on a phone one Menu button that opens the list (UX-15, UX-16). A layout that
+ * stands the menu in a rail (CRSP509, `useMenuPlacement`) gets the rail menu at every width: it has its own Menu
+ * button on a phone. A layout that numbers its menu (Bulletin, CRSP511) passes `numberKeys`.
+ */
+function AreaMenu({ numberKeys = false }: { numberKeys?: boolean }) {
   const narrow = useNarrow();
+  const placement = useMenuPlacement();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
-  if (!narrow) return <TopMenu items={AREAS} />;
+  if (!narrow || placement === 'rail')
+    return <TopMenu items={AREAS} numberKeys={numberKeys} />;
   const here = AREAS.find((a) => (a.end ? pathname === a.to : pathname.startsWith(a.to)));
   return (
     <>
@@ -70,20 +96,99 @@ function AreaMenu() {
         here={here?.label ?? 'Areas'}
         onToggle={() => setOpen((o) => !o)}
       />
-      {open ? <TopMenu items={AREAS} /> : null}
+      {open ? <TopMenu items={AREAS} numberKeys={numberKeys} /> : null}
     </>
   );
 }
 
+// The sub-pages are the sections each area shows as tabs; only a rail menu draws them, under the open area (D161).
 export const AREAS: readonly NavItem[] = [
   { to: '/', label: 'Overview', end: true },
-  { to: '/setup', label: 'Setup' },
-  { to: '/pool', label: 'Pool' },
+  {
+    to: '/setup',
+    label: 'Setup',
+    pages: [
+      { to: '/setup/summary', label: 'Summary' },
+      { to: '/setup/machines', label: 'Machines' },
+      { to: '/setup/runners', label: 'Runners' },
+      { to: '/setup/images', label: 'Images and caches' },
+      { to: '/setup/size', label: 'Size and backends' },
+      { to: '/setup/pool', label: 'Pool setup' },
+    ],
+  },
+  {
+    to: '/pool',
+    label: 'Pool',
+    pages: [
+      { to: '/pool', label: 'Overview', end: true },
+      { to: '/pool/live', label: 'Live' },
+      { to: '/pool/queue', label: 'Queue Analysis' },
+      { to: '/pool/jobs', label: 'Jobs' },
+      { to: '/pool/machines', label: 'Machines' },
+    ],
+  },
   { to: '/doctor', label: 'Doctor' },
-  { to: '/analytics', label: 'Analytics' },
-  { to: '/settings', label: 'Settings' },
+  {
+    to: '/analytics',
+    label: 'Analytics',
+    pages: [
+      { to: '/analytics', label: 'Suggestions', end: true },
+      { to: '/analytics/insights', label: 'Insights' },
+      { to: '/analytics/savings', label: 'Savings' },
+      { to: '/analytics/compare', label: 'Compare' },
+      { to: '/analytics/charts', label: 'Charts' },
+      { to: '/analytics/elsewhere', label: 'Run elsewhere' },
+    ],
+  },
+  {
+    to: '/settings',
+    label: 'Settings',
+    pages: [
+      { to: '/settings/access', label: 'Access' },
+      { to: '/settings/repositories', label: 'Repositories' },
+      { to: '/settings/themes', label: 'Look' },
+      { to: '/settings/networking', label: 'Networking' },
+      { to: '/settings/updates', label: 'Updates' },
+      { to: '/settings/data', label: 'Data' },
+      { to: '/settings/audit', label: 'Audit log' },
+    ],
+  },
   { to: '/help', label: 'Help' },
 ];
+
+/** The same areas with their sub-pages, for a layout that draws the second menu row (Radar). */
+const AREAS_WITH_PAGES = areasWithPages(AREAS);
+/** A segment of an address as words: `add-machine` reads "Add machine" (CRSP511, the place bar of a layout). */
+function segmentWords(segment: string): string {
+  const words = decodeURIComponent(segment).replace(/-/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Where a page is (`FramePlace`): its area, then each further part of the address, the last one the page itself. */
+/** `nameOf` turns an id in the address into the name a person knows (a machine id into its name); the address keeps the id. */
+export function placeOf(
+  pathname: string,
+  nameOf: (segment: string, parent: string) => string | undefined = () => undefined,
+): FramePlace {
+  const area = AREAS.find((a) => (a.end ? pathname === a.to : pathname.startsWith(a.to)));
+  if (!area) return { trail: [], path: pathname };
+  const rest = pathname
+    .slice(area.to.length)
+    .split('/')
+    .filter((s) => s !== '');
+  const trail: FrameTrailStep[] = [{ label: area.label, to: area.to }];
+  let at = area.to === '/' ? '' : area.to;
+  // The first part under the area is a tab of it (Machines, Jobs); a deeper part is a name or an id and stays as it is.
+  rest.forEach((s, i) => {
+    const parent = at;
+    at += `/${s}`;
+    const id = decodeURIComponent(s);
+    trail.push({ label: i === 0 ? segmentWords(s) : (nameOf(id, parent) ?? id), to: at });
+  });
+  const last = trail[trail.length - 1];
+  if (last) trail[trail.length - 1] = { label: last.label };
+  return { trail, path: pathname };
+}
 
 interface Command {
   id: string;
@@ -131,6 +236,97 @@ function LiveState() {
   );
 }
 
+type Client = ReturnType<typeof useClient>;
+type Session = ReturnType<typeof useSession>;
+
+/** The runners and repositories the palette finds by name; a list that fails to load is left out. */
+async function findNamed(client: Client): Promise<Command[]> {
+  const [runners, repos] = await Promise.allSettled([
+    unwrap(client.GET('/api/v1/runners')),
+    unwrap(
+      client.GET('/api/v1/github/repositories', { params: { query: { limit: 100 } } }),
+    ),
+  ]);
+  const out: Command[] = [];
+  if (runners.status === 'fulfilled')
+    for (const r of runners.value.items)
+      out.push({
+        id: `runner:${r.id}`,
+        label: r.name,
+        hint: 'runner',
+        to: '/setup/runners',
+      });
+  if (repos.status === 'fulfilled')
+    for (const r of repos.value.items)
+      out.push({
+        id: `repo:${r.id}`,
+        label: r.full_name,
+        hint: 'repository',
+        to: `/setup/pool/${r.owner}/${r.name}`,
+      });
+  return out;
+}
+
+/** What the palette and a layout's command line list: the areas, the machines, what was found by name, then the commands the role may run. */
+function paletteItems(
+  machines: readonly { id: string; name: string }[],
+  found: readonly Command[],
+  session: Session,
+): Command[] {
+  const items: Command[] = AREAS.map((a) => ({
+    id: `area:${a.to}`,
+    label: a.label,
+    hint: 'area',
+    to: a.to,
+  }));
+  for (const m of machines)
+    items.push({
+      id: `machine:${m.id}`,
+      label: m.name,
+      hint: 'machine',
+      to: `/setup/machines/${m.id}`,
+    });
+  items.push(...found);
+  if (session.can('admin')) {
+    items.push(
+      {
+        id: 'cmd:add-machine',
+        label: 'Add a machine',
+        hint: 'command',
+        to: '/setup/machines/add',
+      },
+      {
+        id: 'cmd:add-runners',
+        label: 'Add runners',
+        hint: 'command',
+        to: '/setup/runners/add',
+      },
+      {
+        id: 'cmd:pool-on',
+        label: 'Turn on the pool',
+        hint: 'command',
+        to: '/setup/pool',
+      },
+    );
+  }
+  if (session.can('owner'))
+    items.push({
+      id: 'cmd:users',
+      label: 'Add a user',
+      hint: 'command',
+      to: '/settings/access#users',
+    });
+  return items;
+}
+
+/** "Data as of 2026-11-29 14:32": when the data on screen arrived (the last live event, else the page's own load). The
+ * header shows it where the layout asks for it (`FrameExtras.headerFacts`, Bulletin). */
+function DataAsOfDate() {
+  const lastEventAt = useLiveSelect((s) => s.lastEventAt);
+  const [loaded] = useState(() => Date.now());
+  return <>{`Data as of ${formatDateTime(lastEventAt ?? loaded)}`}</>;
+}
+
 function Palette({ onClose }: { onClose: () => void }) {
   const session = useSession();
   const client = useClient();
@@ -140,83 +336,16 @@ function Palette({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     let on = true;
-    void Promise.allSettled([
-      unwrap(client.GET('/api/v1/runners')),
-      unwrap(
-        client.GET('/api/v1/github/repositories', { params: { query: { limit: 100 } } }),
-      ),
-    ]).then(([runners, repos]) => {
-      if (!on) return;
-      const out: Command[] = [];
-      if (runners.status === 'fulfilled')
-        for (const r of runners.value.items)
-          out.push({
-            id: `runner:${r.id}`,
-            label: r.name,
-            hint: 'runner',
-            to: '/setup/runners',
-          });
-      if (repos.status === 'fulfilled')
-        for (const r of repos.value.items)
-          out.push({
-            id: `repo:${r.id}`,
-            label: r.full_name,
-            hint: 'repository',
-            to: `/setup/pool/${r.owner}/${r.name}`,
-          });
-      setFound(out);
-    });
+    void findNamed(client).then((out) => on && setFound(out));
     return () => {
       on = false;
     };
   }, [client]);
 
-  const all = useMemo(() => {
-    const items: Command[] = AREAS.map((a) => ({
-      id: `area:${a.to}`,
-      label: a.label,
-      hint: 'area',
-      to: a.to,
-    }));
-    for (const m of live.overview?.machines ?? [])
-      items.push({
-        id: `machine:${m.id}`,
-        label: m.name,
-        hint: 'machine',
-        to: `/setup/machines/${m.id}`,
-      });
-    items.push(...found);
-    if (session.can('admin')) {
-      items.push(
-        {
-          id: 'cmd:add-machine',
-          label: 'Add a machine',
-          hint: 'command',
-          to: '/setup/machines/add',
-        },
-        {
-          id: 'cmd:add-runners',
-          label: 'Add runners',
-          hint: 'command',
-          to: '/setup/runners/add',
-        },
-        {
-          id: 'cmd:pool-on',
-          label: 'Turn on the pool',
-          hint: 'command',
-          to: '/setup/pool',
-        },
-      );
-    }
-    if (session.can('owner'))
-      items.push({
-        id: 'cmd:users',
-        label: 'Add a user',
-        hint: 'command',
-        to: '/settings/access#users',
-      });
-    return items;
-  }, [live.overview, found, session]);
+  const all = useMemo(
+    () => paletteItems(live.overview?.machines ?? [], found, session),
+    [live.overview, found, session],
+  );
 
   const go = (id: string) => {
     const hit = all.find((i) => i.id === id);
@@ -240,11 +369,24 @@ function Palette({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** When the data on screen is from: the last event of the live stream. Only this part draws again when one arrives. */
+function DataAsOf() {
+  const at = useLiveSelect((s) => s.lastEventAt);
+  if (at === undefined) return null;
+  return (
+    <>
+      Data as of <b>{formatTime(at)}</b>
+    </>
+  );
+}
+
 export function AppShell({ children }: { children?: ReactNode }) {
   // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
-  const { Frame } = useLayout();
+  const { Frame, headerNeeds, numberKeys } = useLayout();
+  const needs = useNeedsCount(headerNeeds === true);
   const session = useSession();
   const live = useLiveSelect((s) => ({ progress: s.progress, status: s.status }));
+  const queued = useLiveSelect((s) => s.overview?.queued);
   const navigate = useNavigate();
   const location = useLocation();
   const [palette, setPalette] = useState(false);
@@ -255,6 +397,11 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const client = useClient();
   // The machines list is the one the header reads (UX-19); a runner service that did not start shows on it.
   const machineList = useMachines();
+  // The place bar names a machine as a person knows it, not by its id (the address keeps the id).
+  const machineName = (segment: string, parent: string) =>
+    parent.split('/').pop() === 'machines' && machineList.result.state !== 'loading'
+      ? machineList.result.data?.items.find((m) => m.id === segment)?.name
+      : undefined;
   // The first-run steps change when a machine joins or a repository's pool turns on.
   const machinesVersion = useVersion('machines');
   const repositoriesVersion = useVersion('repositories');
@@ -314,6 +461,18 @@ export function AppShell({ children }: { children?: ReactNode }) {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
+
+  // A layout with a command line asks for its entries when the field is focused (not for every layout, not on every render).
+  const store = useLiveStore();
+  const findCommands = useCallback(
+    async () =>
+      paletteItems(
+        store.getState().overview?.machines ?? [],
+        await findNamed(client),
+        session,
+      ),
+    [store, client, session],
+  );
 
   if (session.state.status !== 'ready') return null;
   const user = session.state.session.user;
@@ -398,6 +557,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
               product="CI Runners Shared Pool"
               status={<PoolStatus />}
               live={<LiveState />}
+              {...(headerNeeds && needs ? { needs: <NeedsYou count={needs} /> } : {})}
+              asOf={<DataAsOfDate />}
+              role={user.role}
               paletteHint={isMac() ? 'Cmd+K' : 'Ctrl+K'}
               onPalette={() => setPalette(true)}
               menu={
@@ -433,10 +595,15 @@ export function AppShell({ children }: { children?: ReactNode }) {
               }
             />
           }
-          menu={<AreaMenu />}
+          menu={<AreaMenu numberKeys={numberKeys === true} />}
           banner={<BannerSlot>{banners.length ? banners : undefined}</BannerSlot>}
+          attention={attentionOf(machineItems, queued ?? [])}
           strip={<ActivityStrip jobs={jobs} />}
           hints={<KeyHints items={KEY_HINTS} />}
+          areas={AREAS_WITH_PAGES}
+          asOf={<DataAsOf />}
+          commands={findCommands}
+          place={placeOf(location.pathname, machineName)}
         >
           {children ?? <Outlet />}
         </Frame>
