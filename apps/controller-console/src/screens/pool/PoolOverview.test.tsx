@@ -1,3 +1,4 @@
+import { MachineCardFormContext } from '@crsp/ui';
 // LOOK70: Pool > Overview is the four counts, Queue plan and Running, as the approved prototype; no slot timeline.
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -25,12 +26,19 @@ describe('Pool Overview', () => {
     expect(screen.queryByRole('region', { name: 'Jobs over time' })).toBeNull();
   });
 
-  it('lists the machines above the queue plan in the Terminal layout (LOOK93)', async () => {
+  it('lists the machines above the queue plan in a layout that asks for the terminal form (LOOK93)', async () => {
     renderApp(
       signedIn()
         .on('GET', '/api/v1/overview', overview({ queued: [], queued_count: 0 }))
         .on('GET', '/api/v1/machines', { items: [machine({ name: 'build-1' })] }),
       '/pool',
+      {
+        wrap: (page) => (
+          <MachineCardFormContext.Provider value="terminal">
+            {page}
+          </MachineCardFormContext.Provider>
+        ),
+      },
     );
     const pane = await screen.findByRole('region', { name: 'Machines' });
     expect(within(pane).getByRole('link', { name: 'build-1' })).toBeTruthy();

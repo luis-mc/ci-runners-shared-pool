@@ -44,10 +44,10 @@ describe('Overview (R5.20)', () => {
     const card = await screen.findByRole('region', { name: 'build-1 6 CPU / 9 GiB' });
     expect(
       within(card).getByRole('meter', { name: 'CPU' }).getAttribute('aria-valuetext'),
-    ).toBe('CPU 3 of 6');
+    ).toBe('3 of 6');
     expect(
       within(card).getByRole('meter', { name: 'Memory' }).getAttribute('aria-valuetext'),
-    ).toBe('Memory 9 of 9 GiB');
+    ).toBe('9 of 9 GiB');
     expect(within(card).queryByRole('meter', { name: 'Slots' })).toBeNull();
     expect(
       within(card)
@@ -61,7 +61,7 @@ describe('Overview (R5.20)', () => {
     const card = await screen.findByRole('region', { name: 'build-1' });
     expect(
       within(card).getByRole('meter', { name: 'Memory' }).getAttribute('aria-valuetext'),
-    ).toBe('Memory 40%');
+    ).toBe('40%');
   });
 
   it('puts the tiles first, then Best next change, then the machines (LOOK61)', async () => {
@@ -142,7 +142,7 @@ describe('Overview (R5.20)', () => {
     const card = screen.getByRole('region', { name: 'build-1' });
     expect(
       within(card).getByRole('meter', { name: 'Memory' }).getAttribute('aria-valuetext'),
-    ).toBe('Memory 60%');
+    ).toBe('60%');
   });
 
   it('lists the first waiting jobs in start order under Next to start, with a word for why', async () => {
@@ -194,11 +194,8 @@ describe('Overview (R5.20)', () => {
     );
     renderApp(api, '/', { stream: false });
     const pane = await screen.findByRole('region', { name: 'Next to start' });
-    // Terminal (LOOK93): each job is a row of facts, the name then its state and start.
-    const names = Array.from(pane.querySelectorAll('.ds-facts dt')).map(
-      (c) => c.textContent,
-    );
-    expect(names).toEqual(['e2e', 'unit', 'lint']);
+    const codes = Array.from(pane.querySelectorAll('code')).map((c) => c.textContent);
+    expect(codes).toEqual(['e2e', 'unit', 'lint']);
     expect(within(pane).getByText('No runner fits')).toBeTruthy();
     expect(within(pane).getByText('Waiting for room')).toBeTruthy();
     expect(within(pane).getByText('Behind another job')).toBeTruthy();
