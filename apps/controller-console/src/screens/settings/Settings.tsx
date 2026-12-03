@@ -53,6 +53,7 @@ import { PublicRepositoriesSettings } from './PublicRepositoriesSettings';
 import { NetworkSettings } from './ListenAddress';
 import { MetricsSettings } from './MetricsSettings';
 import { TrayLinksSettings } from './TrayLinks';
+import { SignInLengthSettings } from './SignInLength';
 const UpdatesSettings = later(
   () => import('./UpdatesLifecycle').then((m) => m.UpdatesSettings),
   { loading: 'Loading the update status' },
@@ -119,6 +120,9 @@ export function AccessTab() {
     <TabForm>
       <At id="users">
         <UsersSettings />
+      </At>
+      <At id="sign-in">
+        <SignInLengthSettings />
       </At>
       <At id="tray-links">
         <TrayLinksSettings />

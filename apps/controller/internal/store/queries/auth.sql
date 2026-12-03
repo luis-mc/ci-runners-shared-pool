@@ -52,10 +52,11 @@ ON CONFLICT (github_user_id) DO UPDATE SET theme = excluded.theme, layout = excl
     text_size = excluded.text_size, graphs = excluded.graphs, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now');
 
 -- name: InsertSession :exec
-INSERT INTO sessions (id_hash, github_user_id, csrf_hash, source) VALUES (?, ?, ?, ?);
+INSERT INTO sessions (id_hash, github_user_id, csrf_hash, source, created_at, last_seen_at, active_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
 
 -- name: GetActiveSession :one
-SELECT s.id_hash, s.csrf_hash, s.created_at, u.github_user_id, u.login, u.role
+SELECT s.id_hash, s.csrf_hash, s.source, s.created_at, s.active_at, u.github_user_id, u.login, u.role
 FROM sessions s JOIN users u ON u.github_user_id = s.github_user_id
 WHERE s.id_hash = ? AND s.ended_at IS NULL;
 
@@ -64,6 +65,13 @@ UPDATE sessions SET last_seen_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE i
 
 -- name: EndSession :exec
 UPDATE sessions SET ended_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id_hash = ? AND ended_at IS NULL;
+
+-- name: MarkSessionActive :exec
+UPDATE sessions SET active_at = ? WHERE id_hash = ? AND ended_at IS NULL;
+
+-- name: EndOtherUserSessions :execrows
+UPDATE sessions SET ended_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+WHERE github_user_id = ? AND id_hash <> ? AND ended_at IS NULL;
 
 -- name: EndUserSessions :exec
 UPDATE sessions SET ended_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE github_user_id = ? AND ended_at IS NULL;
