@@ -61,6 +61,10 @@
   order: 2;
 }
 
-.layout-terminal .current-page--machine {
+.layout-terminal .current-page--machine,
+.layout-terminal .current-page--runner {
   padding-block-start: 0;
+}
+.layout-terminal .current-page--add-machine .ds-breadcrumbs {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }

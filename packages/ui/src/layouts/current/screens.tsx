@@ -23,6 +23,7 @@ const STEP_WORDS: StepBoardWords = {
 };
 import type {
   MachineTemplateProps,
+  AddMachineTemplateProps,
   MachinesTemplateProps,
   RunnerTemplateProps,
 } from '../registry';
@@ -101,5 +102,18 @@ export function CurrentRunner({ data, slots, children }: RunnerTemplateProps) {
       />
       <Disclosure summary={MACHINES_WORDS.runner.health}>{slots.content}</Disclosure>
     </div>
+  );
+}
+
+/** Add a machine: the title, then the trail where the prototype draws the area's tabs, then the shared wizard whole. */
+export function CurrentAddMachine({ title, slots }: AddMachineTemplateProps) {
+  return (
+    <>
+      <PageHeader title={title} />
+      <div className="current-page current-page--add-machine">
+        {slots.crumbs}
+        {slots.wizard}
+      </div>
+    </>
   );
 }
