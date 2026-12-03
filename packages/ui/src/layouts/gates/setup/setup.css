@@ -41,3 +41,25 @@
   border-inline-start-width: var(--ds-border-thin);
   padding-block: var(--ds-space-1);
 }
+
+/* Suggestions: the project chips and the views share one row, the chips first, as the prototype sets them; the page
+ * under it is full width */
+.layout-gates .ds-stack:has(> .ds-segmented):has(> .ds-chips) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+}
+.layout-gates .ds-stack:has(> .ds-segmented):has(> .ds-chips) > :not(.ds-segmented, .ds-chips) {
+  flex-basis: 100%;
+}
+.layout-gates .ds-stack:has(> .ds-segmented):has(> .ds-chips) > .ds-chips {
+  order: -1;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.layout-gates .ds-stack:has(> .ds-segmented):has(> .ds-chips) > .ds-chips .ds-chip {
+  min-block-size: var(--ds-target-min);
+  border-radius: 0;
+}
