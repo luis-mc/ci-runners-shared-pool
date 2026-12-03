@@ -331,10 +331,3 @@
   min-block-size: 24px;
   padding-block: 0;
 }
-.layout-pixel .px-panel--jobs .ds-jobcell {
-  display: grid;
-}
-.layout-pixel .px-panel--jobs .ds-jobcell small {
-  font-size: var(--ds-size-1);
-  color: var(--ds-color-text-muted);
-}

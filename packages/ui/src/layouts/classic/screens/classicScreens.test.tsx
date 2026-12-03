@@ -35,7 +35,8 @@ describe('Classic screens (LOOK91)', () => {
         x.slug !== 'classic' &&
         x.slug !== 'bulletin' &&
         x.slug !== 'radar' &&
-        x.slug !== 'mission',
+        x.slug !== 'mission' &&
+        !['current', 'gates', 'pixel', 'prompt', 'sheet'].includes(x.slug),
     ))
       expect(l.screens?.machines).toBeUndefined();
   });

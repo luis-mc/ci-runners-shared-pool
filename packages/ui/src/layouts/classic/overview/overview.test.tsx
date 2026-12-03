@@ -36,7 +36,5 @@ describe('Classic Overview', () => {
     );
     expect(own).toContain('classic');
     expect(own).not.toContain('current');
-    expect(own).not.toContain('gates');
-    expect(own).not.toContain('pixel');
   });
 });

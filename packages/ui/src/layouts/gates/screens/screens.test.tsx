@@ -11,7 +11,17 @@ describe('GatesMachines', () => {
   it('is the machines screen of the Gate Board entry only', () => {
     expect(GATES_LAYOUT.screens?.machines).toBe(GatesMachines);
     for (const l of LAYOUTS.filter(
-      (x) => x.slug !== 'gates' && x.slug !== 'bulletin' && x.slug !== 'radar',
+      (x) =>
+        ![
+          'gates',
+          'bulletin',
+          'radar',
+          'classic',
+          'current',
+          'prompt',
+          'sheet',
+          'pixel',
+        ].includes(x.slug),
     ))
       expect(l.screens?.machines).toBeUndefined();
   });

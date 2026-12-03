@@ -194,14 +194,14 @@ function boardColumns(base: Column<Job>[]): Column<Job>[] {
       ...job,
       header: 'Job',
       cell: (j) => (
-        <span className="ds-jobcell">
+        <Stack gap="tight">
           <JobCell j={j} />
-          <small className="ds-muted">
+          <Text tone="muted">
             {[j.repository.split('/')[1] ?? j.repository, j.branch, `#${j.run_id}`]
               .filter(Boolean)
               .join(' · ')}
-          </small>
-        </span>
+          </Text>
+        </Stack>
       ),
     },
     status,
@@ -683,7 +683,8 @@ function JobsListTab({ tab }: { tab: Tab }) {
   const jobsView = look.jobsView === true && !elsewhere;
   const jobsFirst = look.jobsFirst === true && !elsewhere && tab === 'jobs';
   const jobsBoard = look.jobsBoard === true && !elsewhere;
-  const byJob = (Template?.listsJobs === true || jobsView) && params.get('view') !== 'runs';
+  const byJob =
+    (Template?.listsJobs === true || jobsView) && params.get('view') !== 'runs';
   const view: View =
     elsewhere || byJob || ((jobsFirst || jobsBoard) && params.get('view') !== 'runs')
       ? 'jobs'
@@ -1178,7 +1179,9 @@ function JobsListTab({ tab }: { tab: Tab }) {
                 byJob
                   ? classicJobColumns()
                   : withElsewhere(
-                      jobsFirst ? boardJobColumns() : jobColumns(state1 ?? 'all', live, jobsBoard),
+                      jobsFirst
+                        ? boardJobColumns()
+                        : jobColumns(state1 ?? 'all', live, jobsBoard),
                       elsewhere,
                     )
               }

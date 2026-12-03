@@ -7,7 +7,7 @@ import { job, jobsApi } from '../../testing/jobsData';
 
 // LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
 const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
-  baseRenderApp(api, path, { layout: 'classic', ...opts });
+  baseRenderApp(api, path, { layout: 'neon', ...opts });
 
 afterEach(cleanup);
 

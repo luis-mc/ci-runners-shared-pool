@@ -658,6 +658,13 @@
 .layout-prompt .prompt-jump button {
   min-block-size: 0;
   padding: var(--ds-space-1) var(--ds-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ds-color-text);
+  font: inherit;
+  font-size: var(--ds-size-1);
+  text-align: start;
+  cursor: pointer;
 }
 
 /* the prompt line's command field and the second menu row (LOOK104) */
@@ -677,9 +684,7 @@
   background: transparent;
   color: var(--ds-color-text);
   font: inherit;
-  font-size: var(--ds-size-1);
-  text-align: start;
-  cursor: pointer;
+  font-size: var(--ds-size-3);
 }
 .layout-prompt .prompt-jump button [aria-hidden] {
   color: var(--ds-color-text-muted);
@@ -765,8 +770,6 @@
   }
 }
 
-  font-size: var(--ds-size-3);
-}
 .layout-prompt .prompt-cmd__field::placeholder {
   color: var(--ds-color-text-muted);
 }

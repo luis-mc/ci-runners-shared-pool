@@ -48,7 +48,9 @@ describe('Prompt Pool setup', () => {
   });
   it('is the only layout of the five untouched ones that opts in', () => {
     for (const slug of ['classic', 'current', 'gates', 'pixel', 'sheet'])
-      expect(LAYOUTS.find((l) => l.slug === slug)?.screens?.repositories).toBeUndefined();
+      expect(LAYOUTS.find((l) => l.slug === slug)?.screens?.repositories).not.toBe(
+        PromptRepositories,
+      );
     expect(LAYOUTS.find((l) => l.slug === 'prompt')?.screens?.repositories).toBeDefined();
   });
 });

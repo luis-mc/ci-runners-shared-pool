@@ -6,9 +6,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, renderApp as baseRenderApp } from '../../testing/mock';
 import { job, jobsApi, runItem, runSummary } from '../../testing/jobsData';
 
-// LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
+// LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep (Neon: no page of its own).
 const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
-  baseRenderApp(api, path, { layout: 'classic', ...opts });
+  baseRenderApp(api, path, { layout: 'neon', ...opts });
 
 afterEach(cleanup);
 

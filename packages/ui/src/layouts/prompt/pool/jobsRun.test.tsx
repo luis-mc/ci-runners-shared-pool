@@ -100,6 +100,16 @@ describe('Prompt jobs and run', () => {
     const own = LAYOUTS.filter((l) => l.screens?.jobs || l.screens?.run).map(
       (l) => l.slug,
     );
-    expect(own.sort()).toEqual(['bulletin', 'prompt', 'radar']);
+    // The layouts that arrange Pool > Jobs or the run, each with its own template (LOOK89 to LOOK108).
+    expect(own.sort()).toEqual([
+      'bulletin',
+      'classic',
+      'current',
+      'gates',
+      'pixel',
+      'prompt',
+      'radar',
+      'sheet',
+    ]);
   });
 });

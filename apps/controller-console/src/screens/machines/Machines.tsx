@@ -254,13 +254,14 @@ export function MachinesList() {
           {
             id: 'action',
             header: 'Action',
-            cell: (m: Machine) => (
+            cell: (m: Machine) =>
               rowActions ? (
-                <LinkButton to={`/setup/machines/${m.id}`}>Change the pool size</LinkButton>
+                <LinkButton to={`/setup/machines/${m.id}`}>
+                  Change the pool size
+                </LinkButton>
               ) : (
                 <TextLink to={`/setup/machines/${m.id}`}>Change the pool size</TextLink>
-              )
-            ),
+              ),
           } satisfies Column<Machine>,
         ]
       : []),

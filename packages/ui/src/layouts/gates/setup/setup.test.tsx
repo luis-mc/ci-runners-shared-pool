@@ -63,7 +63,8 @@ describe('GatesRepositories', () => {
   });
   it('is opt-in: Gate Board registers the template, Terminal and Classic keep their page', () => {
     expect(GATES_LAYOUT.screens?.repositories).toBe(GatesRepositories);
-    for (const slug of ['terminal', 'classic'])
-      expect(LAYOUTS.find((l) => l.slug === slug)?.screens).toBeUndefined();
+    // Each other layout that arranges the page has its own template, never Gate Board's.
+    for (const l of LAYOUTS.filter((x) => x.slug !== 'gates'))
+      expect(l.screens?.repositories).not.toBe(GatesRepositories);
   });
 });

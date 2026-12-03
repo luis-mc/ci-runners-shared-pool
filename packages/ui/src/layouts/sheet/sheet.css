@@ -210,15 +210,15 @@
 }
 .layout-sheet .ds-header__frame {
   padding-block: 0;
-  padding-inline: 8px;
-  gap: 0 16px;
+  padding-inline: var(--ds-space-2);
+  gap: 0 var(--ds-space-4);
 }
 .layout-sheet .ds-header__group {
-  gap: 0 16px;
+  gap: 0 var(--ds-space-4);
   align-items: center;
 }
 .layout-sheet .ds-header__state {
-  gap: 16px;
+  gap: var(--ds-space-4);
 }
 .layout-sheet .ds-header__product {
   font-size: var(--ds-size-1);
@@ -227,7 +227,7 @@
 .layout-sheet .ds-header .ds-button {
   min-block-size: 28px;
   padding-block: 0;
-  padding-inline: 8px;
+  padding-inline: var(--ds-space-2);
   border: 0;
   background: transparent;
   font-size: var(--ds-size-1);
@@ -254,7 +254,7 @@
 }
 .layout-sheet .ds-topmenu__list > li::before {
   content: counter(sh-menu);
-  padding-inline: 12px 4px;
+  padding-inline: var(--ds-space-3) var(--ds-space-1);
   color: var(--ds-color-text-muted);
   font-size: var(--ds-size-1);
 }
@@ -265,7 +265,7 @@
   display: inline-flex;
   align-items: center;
   min-block-size: 40px;
-  padding: 0 12px 0 4px;
+  padding: 0 var(--ds-space-3) 0 var(--ds-space-1);
   border: 0;
   font-weight: 600;
   color: var(--ds-color-text);
@@ -274,7 +274,7 @@
 .layout-sheet .ds-topmenu__link[aria-current='page']:visited,
 .layout-sheet .ds-topmenu__link[aria-current='page']:hover,
 .layout-sheet .ds-topmenu__link[aria-current='page']:focus-visible {
-  padding-inline: 12px;
+  padding-inline: var(--ds-space-3);
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary, var(--ds-color-page));
 }
@@ -291,7 +291,7 @@
 .layout-sheet .sh-bar::after {
   content: '▾';
   align-self: center;
-  padding-inline: 12px;
+  padding-inline: var(--ds-space-3);
   font-size: var(--ds-size-1);
 }
 .layout-sheet .sh-bar__addr {
@@ -300,7 +300,7 @@
   inline-size: 88px;
 }
 .layout-sheet .sh-ruler__l {
-  padding-block: 2px;
+  padding-block: calc(var(--ds-space-1) * 0.5);
   font-size: var(--ds-size-1);
 }
 .layout-sheet .ds-main {
@@ -429,13 +429,13 @@
 }
 .layout-sheet .sh-sections .ds-tab {
   min-height: 40px;
-  margin-inline-end: -1px;
+  margin-inline-end: calc(var(--ds-space-1) * -0.25);
   padding-inline: var(--ds-space-3);
   background: var(--ds-color-surface);
   border: 1px solid var(--ds-color-border);
   border-block-end: 0;
 
-  margin-inline-end: -1px;
+  margin-inline-end: calc(var(--ds-space-1) * -0.25);
   padding-inline: var(--ds-space-4);
   background: var(--ds-color-surface);
   border: 1px solid var(--ds-color-border);
@@ -461,8 +461,8 @@
   align-items: center;
 }
 .layout-sheet .sh-sections {
-  padding-block-start: 6px;
-  padding-inline: 8px;
+  padding-block-start: calc(var(--ds-space-1) * 1.5);
+  padding-inline: var(--ds-space-2);
 }
 .layout-sheet .sh-bar {
   min-block-size: 40px;
@@ -529,7 +529,7 @@
 .layout-sheet .sh-sections:not(:empty) {
   box-sizing: border-box;
   min-block-size: 47px;
-  padding: 6px 8px 0;
+  padding: calc(var(--ds-space-1) * 1.5) var(--ds-space-2) 0;
 }
 .layout-sheet .sh-bar {
   min-block-size: 41px;
@@ -538,7 +538,7 @@
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: calc(var(--ds-space-1) * 1.5);
 }
 .layout-sheet .ds-header .ds-usermenu {
   display: inline-flex;

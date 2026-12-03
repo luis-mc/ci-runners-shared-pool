@@ -60,22 +60,34 @@ describe('Machines list', () => {
       ],
     });
     renderApp(api, '/setup/machines', {
+      layout: 'mission',
       wrap: (page) => (
         <MachineCardFormContext.Provider value="unit">
           {page}
         </MachineCardFormContext.Provider>
       ),
     });
-    const table = await screen.findByRole('table', { name: 'Machines' });
+    // The layout (Mission) loads on demand; Terminal's frame, shown until then, sets its own card form.
+    await screen.findByRole('table', { name: 'Machines' });
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('table', { name: 'Machines' }))
+          .getAllByRole('columnheader')
+          .map((h) => h.textContent),
+      ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State', 'Action']),
+    );
     expect(
-      within(table)
-        .getAllByRole('columnheader')
-        .map((h) => h.textContent),
-    ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State', 'Action']);
-    expect(within(table).getByText('Busy')).toBeTruthy();
-    expect(within(table).getByText('over its load budget')).toBeTruthy();
+      within(screen.getByRole('table', { name: 'Machines' })).getByText('Busy'),
+    ).toBeTruthy();
     expect(
-      within(table).getByRole('link', { name: 'Change the pool size' }),
+      within(screen.getByRole('table', { name: 'Machines' })).getByText(
+        'over its load budget',
+      ),
+    ).toBeTruthy();
+    expect(
+      within(screen.getByRole('table', { name: 'Machines' })).getByRole('link', {
+        name: 'Change the pool size',
+      }),
     ).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'build-1: pool size' })).toBeNull();
   });

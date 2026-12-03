@@ -22,7 +22,7 @@
 }
 .layout-sheet .sh-rows > [data-sh-row]::before {
   inset-inline-start: calc(-1 * var(--sh-gut));
-  padding-block-start: 4px;
+  padding-block-start: var(--ds-space-1);
   line-height: 20px;
 }
 .layout-sheet .sh-rows *,
@@ -73,7 +73,7 @@
 .layout-sheet .sh-recname {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 .layout-sheet .sh-cell[data-align='r'] {
   text-align: end;
@@ -88,7 +88,7 @@
   color: var(--ds-color-text-muted);
   font-size: calc(var(--sh-fs) - 1px);
   line-height: 16px;
-  padding-block-start: 6px;
+  padding-block-start: calc(var(--ds-space-1) * 1.5);
 }
 .layout-sheet .sh-cell[data-tone='ok'],
 .layout-sheet .sh-cell [data-tone='ok'] {
@@ -166,10 +166,10 @@
 .layout-sheet .sh-bandcell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ds-space-2);
   flex-wrap: wrap;
   min-block-size: 28px;
-  padding-block-start: 4px;
+  padding-block-start: var(--ds-space-1);
 }
 .layout-sheet .sh-band__cli {
   margin-inline-start: auto;
@@ -181,13 +181,13 @@
 .layout-sheet .sh-band__r {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ds-space-2);
   margin-inline-start: auto;
   flex-wrap: wrap;
 }
 .layout-sheet .sh-legend {
   display: inline-flex;
-  gap: 12px;
+  gap: var(--ds-space-3);
   font-size: calc(0.8824rem * var(--ds-type-scale));
   letter-spacing: 0;
   text-transform: none;
@@ -222,7 +222,7 @@
 }
 .layout-sheet .sh-rows .sh-btn {
   min-block-size: 28px;
-  padding: 0 14px;
+  padding: 0 calc(var(--ds-space-1) * 3.5);
   background: var(--ds-color-page);
   color: var(--ds-color-text);
   border: 1px solid var(--ds-color-border);
@@ -250,7 +250,7 @@
 .layout-sheet .sh-boardbar .sh-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 .layout-sheet .sh-boardctl {
   justify-content: flex-end;
@@ -274,7 +274,7 @@
 }
 .layout-sheet .sh-board__status {
   margin: 0;
-  padding: 4px 8px;
+  padding: var(--ds-space-1) var(--ds-space-2);
   color: var(--ds-color-text-muted);
   font-size: calc(0.8824rem * var(--ds-type-scale));
 }
@@ -292,7 +292,7 @@
 .layout-sheet .sh-board__heads li {
   display: flex;
   justify-content: space-between;
-  padding: 4px 8px;
+  padding: var(--ds-space-1) var(--ds-space-2);
   border-block-end: 2px solid var(--ds-color-divider);
 }
 .layout-sheet .sh-board__heads [data-step='finding'],
@@ -308,11 +308,11 @@
 }
 .layout-sheet .sh-lane {
   border-block-end: 1px solid var(--ds-color-divider);
-  padding-block: 8px 12px;
+  padding-block: var(--ds-space-2) var(--ds-space-3);
 }
 .layout-sheet .sh-lane__t {
   margin: 0;
-  padding: 0 8px 4px;
+  padding: 0 var(--ds-space-2) var(--ds-space-1);
   line-height: 24px;
   font-size: calc(1.1029rem * var(--ds-type-scale));
   font-size: inherit;
@@ -326,15 +326,15 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   margin: 0;
-  padding: 0 0 4px;
+  padding: 0 0 var(--ds-space-1);
   list-style: none;
 }
 .layout-sheet .sh-board__cells > li {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
-  padding: 4px 8px 0;
+  gap: calc(var(--ds-space-1) * 1.25);
+  padding: var(--ds-space-1) var(--ds-space-2) 0;
   min-inline-size: 0;
 }
 .layout-sheet .sh-board__cell-h {
@@ -345,7 +345,7 @@
 }
 .layout-sheet .sh-chip {
   display: inline-block;
-  padding: 3px 8px;
+  padding: calc(var(--ds-space-1) * 0.75) var(--ds-space-2);
   border: 1px solid var(--ds-color-border);
   background: var(--ds-color-selection);
   color: var(--ds-color-text);
@@ -367,7 +367,7 @@
 .layout-sheet .sh-tree,
 .layout-sheet .sh-tree ul {
   margin: 0;
-  padding: 0 8px;
+  padding: 0 var(--ds-space-2);
   list-style: none;
 }
 .layout-sheet .sh-board__table {
@@ -377,14 +377,14 @@
 }
 .layout-sheet .sh-board__table th,
 .layout-sheet .sh-board__table td {
-  padding: 4px 8px;
+  padding: var(--ds-space-1) var(--ds-space-2);
   border-block-end: 1px solid var(--ds-color-divider);
   text-align: start;
 }
 
 /* jobs over time */
 .layout-sheet .sh-trackcell {
-  padding-block: 4px;
+  padding-block: var(--ds-space-1);
   padding-inline: 0;
 }
 .layout-sheet .sh-track {
