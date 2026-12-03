@@ -7,5 +7,6 @@ export const TIMING = {
   planFreshCheckMs: 30_000,
   dependencyPollMs: 1000,
   cachePollMs: 3000,
+  layerPollMs: 3000,
   restartLimitMs: 5 * 60_000,
 };

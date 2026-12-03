@@ -24,6 +24,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SavingsPane } from '../insights/JobInsights';
 import { Load } from '../common';
 import type { Schemas } from '../../api/api';
+import { LAYER_WORDS, LayerStep } from '../repositories/layerStep';
 import { useRun } from './api';
 import { edgesOf, graphNodes, runRows } from './runViews';
 import { RunBoard } from './RunBoard';
@@ -92,6 +93,7 @@ export function RunPage() {
             onAttempt={(a) =>
               setParams({ attempt: String(a), ...(list ? { back: list } : {}) })
             }
+            onChanged={reload}
           />
         )}
       </Load>
@@ -108,7 +110,42 @@ export function RunPage() {
   );
 }
 
-function RunBody({ run, onAttempt }: { run: RunItem; onAttempt: (a: number) => void }) {
+/** The layers the queued jobs of a run wait for, once each (CRSP522): the line and the same button as the Needs row. */
+function WaitingForLayer({ run, onChanged }: { run: RunItem; onChanged: () => void }) {
+  const seen = new Map<string, NonNullable<RunItem['jobs'][number]['wait_layer']>>();
+  for (const j of run.jobs)
+    if (j.state === 'queued' && j.wait_reason === 'missing_layer' && j.wait_layer)
+      seen.set(`${j.wait_layer.repository_id}/${j.wait_layer.need_id}`, j.wait_layer);
+  if (seen.size === 0) return null;
+  return (
+    <Section title="Why it waits">
+      <Stack>
+        {[...seen.values()].map((w) => (
+          <Stack key={`${w.repository_id}/${w.need_id}`}>
+            <Text>{LAYER_WORDS.waitsFor(w.layer)}</Text>
+            <Text tone="muted">{LAYER_WORDS.runNeeds(w.layer)}</Text>
+            <LayerStep
+              repositoryId={w.repository_id}
+              needId={w.need_id}
+              layer={{ id: w.layer, route: w.route, state: w.state }}
+              onNeeds={onChanged}
+            />
+          </Stack>
+        ))}
+      </Stack>
+    </Section>
+  );
+}
+
+function RunBody({
+  run,
+  onAttempt,
+  onChanged,
+}: {
+  run: RunItem;
+  onAttempt: (a: number) => void;
+  onChanged: () => void;
+}) {
   const navigate = useNavigate();
   const now = Date.now();
   const open = (j: { id: number }) => void navigate(`/pool/jobs/${j.id}`);
@@ -129,6 +166,7 @@ function RunBody({ run, onAttempt }: { run: RunItem; onAttempt: (a: number) => v
           <Badge>{`${run.attempts.length} attempts`}</Badge>
         ) : null}
       </Cluster>
+      <WaitingForLayer run={run} onChanged={onChanged} />
       <Section title="Run">
         <Stack>
           {run.attempts.length > 1 ? (

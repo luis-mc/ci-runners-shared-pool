@@ -215,7 +215,7 @@ const STARTS: Record<string, { kind: StatusKind; word: string }> = {
   load_over_budget: { kind: 'waiting', word: 'Waiting for room' },
   over_memory: { kind: 'waiting', word: 'Waiting for room' },
   no_runner_with_labels: { kind: 'failed', word: 'No runner fits' },
-  machine_drained: { kind: 'failed', word: 'No runner fits' },
+  machine_drained: { kind: 'failed', word: 'Machine not taking jobs' },
 };
 
 /** One word for why a queued job is not running yet. */

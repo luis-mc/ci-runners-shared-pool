@@ -821,14 +821,12 @@
   > .ds-text[data-tone='muted'] {
   display: none;
 }
-@media (min-width: 720px) {
-  .layout-mission .ds-timeline[data-form='lanes'] > .ds-timeline__legend {
-    position: absolute;
-    inset-block-start: var(--ds-space-3);
-    inset-inline-end: var(--ds-space-4);
-    max-inline-size: 75%;
-    justify-content: flex-end;
-  }
+/* The legend is its own full-width row under the head, as in the prototype (CRSP544): it stays in the flow, so a wrapped
+   legend pushes the lanes down and never lies over them. */
+.layout-mission .ds-timeline[data-form='lanes'] > .ds-timeline__legend {
+  justify-content: flex-start;
+  padding-block-end: var(--ds-space-2);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
 }
 .layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='running'] {
   --tl-fill: var(--ds-color-done);
@@ -1006,6 +1004,263 @@
   margin-block-start: var(--ds-space-2);
 }
 
+/* ------------------------------------------------------------------------------------------ pool and jobs (CRSP545)
+   The tables of the prototype's "wall": a row 54 px high on desk widths (a fine pointer; UX-16 keeps its 44 px target on a
+   coarse pointer and a narrow width), the job name bold over its repository, a left bar and a tint on a row that waits
+   or failed, the Why action as plain accent text. */
+.layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table {
+  font-size: var(--ds-size-2);
+}
+.layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table thead th {
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+.layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table th,
+.layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table td {
+  padding-block: var(--ds-space-2);
+  vertical-align: top;
+}
+.layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table td .ds-code {
+  font-weight: 700;
+}
+.layout-mission
+  :is([data-screen='jobs'], [data-screen='pool'])
+  .ds-table
+  td
+  .ds-text[data-tone='muted'] {
+  font-size: var(--ds-size-1);
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='waiting']),
+.layout-mission
+  [data-screen='pool']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='waiting']) {
+  background: color-mix(in srgb, var(--ds-color-needs-you) 8%, transparent);
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='failed']) {
+  background: color-mix(in srgb, var(--ds-color-problem) 8%, transparent);
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='waiting'])
+  > :first-child {
+  box-shadow: inset 4px 0 0 var(--ds-color-needs-you);
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='failed'])
+  > :first-child {
+  box-shadow: inset 4px 0 0 var(--ds-color-problem);
+}
+.layout-mission [data-screen='jobs'] .ds-table tbody tr > :first-child {
+  padding-inline-start: var(--ds-space-3);
+}
+@media (pointer: fine) and (min-width: 720px) {
+  .layout-mission
+    [data-screen='jobs']
+    .ds-table[data-one-line]
+    tbody
+    tr:not(.ds-table__expanded) {
+    block-size: auto;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th .ds-table__sort,
+  .layout-mission [data-screen='jobs'] .ds-table__action .ds-button-wrap {
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table__action .ds-button {
+    min-block-size: 0;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ds-color-primary);
+  }
+}
+
+/* Jobs: one pane, as the prototype draws it: the title and strip first, then the state choice, the view and the search in
+   one row, the filters summary, the filter fields in one column, then the table. The console puts the filters in a pane
+   beside the list; here the two panes' parts flow in one frame in that order (CSS only, the parts and their DOM order
+   stay; the keyboard order is the page's). */
+.layout-mission [data-screen='jobs'] .ds-search-table__grid {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3) var(--ds-space-4);
+  padding: var(--ds-space-3);
+  background: var(--ds-color-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-divider);
+  border-radius: var(--ds-radius-1);
+}
+.layout-mission [data-screen='jobs'] .ds-search-table__main,
+.layout-mission [data-screen='jobs'] .ds-search-table__main > .ds-pane,
+.layout-mission [data-screen='jobs'] .ds-search-table__main > .ds-pane > .ds-pane__body,
+.layout-mission [data-screen='jobs'] .ds-filter-pane,
+.layout-mission [data-screen='jobs'] .ds-filter-pane > .ds-pane__body,
+.layout-mission [data-screen='jobs'] .ds-filter-pane__body,
+.layout-mission [data-screen='jobs'] .ds-filter-pane__fields {
+  display: contents;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane > .ds-pane__title {
+  display: none;
+}
+.layout-mission [data-screen='jobs'] .ds-search-table__main > .ds-pane > .ds-pane__title {
+  order: 1;
+  flex: 1 1 100%;
+  margin: 0;
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-search-table__main
+  .ds-pane__body
+  > .ds-text:first-child {
+  order: 2;
+  flex: 1 1 100%;
+}
+.layout-mission [data-screen='jobs'] .ds-state-strip {
+  order: 3;
+  flex: 1 1 100%;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane__fields > .ds-segmented:first-child {
+  order: 4;
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-filter-pane__fields
+  > .ds-segmented:nth-child(2) {
+  order: 5;
+}
+.layout-mission [data-screen='jobs'] .ds-search {
+  order: 6;
+  flex: 0 1 15rem;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane__summary {
+  order: 7;
+  display: block;
+  flex: 1 1 100%;
+  color: var(--ds-color-primary);
+  font-weight: 700;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane[data-open='true'] .ds-button-wrap {
+  display: none;
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-filter-pane[data-open='false']
+  .ds-filter-pane__summary
+  .ds-button-wrap {
+  display: inline-block;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane__fields .ds-filter-pane__grid {
+  order: 8;
+  flex: 1 1 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane__close {
+  order: 9;
+  flex: 1 1 100%;
+}
+.layout-mission [data-screen='jobs'] .ds-table-frame,
+.layout-mission
+  [data-screen='jobs']
+  .ds-search-table__main
+  .ds-pane__body
+  > :not(.ds-text:first-child, .ds-state-strip) {
+  order: 10;
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+.layout-mission [data-screen='jobs'] .ds-tabs {
+  display: none;
+}
+
+/* a phone: a job is a boxed card, its labels in small capitals, the Why action plain accent text (its 44 px target stays, UX-16) */
+@media (max-width: 599px) {
+  .layout-mission [data-screen='jobs'] .ds-table tbody tr {
+    margin-block-end: var(--ds-space-3);
+    padding: var(--ds-space-1) 0;
+    background-color: var(--ds-color-surface);
+    border: var(--ds-border-thin) solid var(--ds-color-divider);
+    border-radius: var(--ds-radius-1);
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td {
+    padding-inline: var(--ds-space-3);
+    padding-block: var(--ds-space-1);
+    border-block-end: var(--ds-border-thin) dashed var(--ds-color-divider);
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td::before {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td:last-child {
+    border-block-end: 0;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table__action .ds-button {
+    padding-inline: 0;
+    border: 0;
+    background: none;
+    color: var(--ds-color-primary);
+  }
+}
+
+/* Jobs, desk widths: the filter fields as the prototype sets them (a small muted label, a 40 px select) and the table's
+   columns in its proportions. A fine pointer only: UX-16 keeps 44 px on a coarse pointer. */
+@media (pointer: fine) and (min-width: 720px) {
+  .layout-mission [data-screen='jobs'] .ds-filter-pane__grid .ds-field__label {
+    font-size: var(--ds-size-1);
+    font-weight: 400;
+    color: var(--ds-color-text-muted);
+  }
+  .layout-mission [data-screen='jobs'] .ds-filter-pane__grid select.ds-input {
+    min-block-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(1) {
+    inline-size: 30%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(2) {
+    inline-size: 17%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(3) {
+    inline-size: 18%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(4) {
+    inline-size: 29%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td .ds-table__text:has(.ds-code) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+  }
+}
+
+/* the frame never grows past the column: a wide table scrolls inside its own frame */
+.layout-mission [data-screen='jobs'] .ds-search-table,
+.layout-mission [data-screen='jobs'] .ds-search-table__grid {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.layout-mission [data-screen='jobs'] .ds-search-table__grid > *,
+.layout-mission [data-screen='jobs'] .ds-table-frame {
+  min-inline-size: 0;
+  max-inline-size: 100%;
 /* Machines (CRSP534): a row per machine as the prototype's unit rows: a bar on the left in the colour of its state and a
    tint behind it (offline red, not taking jobs amber), the state as a lamp with a second line under it */
 .layout-mission [data-screen='machines'] .ds-table tbody tr > td:first-child {

@@ -1,0 +1,17 @@
+name: e2e
+on: [push]
+jobs:
+  e2e:
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pnpm install --frozen-lockfile
+      - run: npx playwright test
+  unit:
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - run: go test ./...
+  hosted:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npx playwright test
