@@ -323,3 +323,33 @@
 .layout-sheet .ds-header .ds-usermenu .ds-button {
   min-block-size: 28px;
 }
+
+/* LOOK105: the frame rows land on the prototype's pixel rows: no gap between the bands, a 41 px header, menu and bar. */
+.layout-sheet .ds-frame {
+  gap: 0;
+  padding-block-end: 0;
+}
+.layout-sheet .ds-header {
+  display: flex;
+  align-items: center;
+  min-block-size: 41px;
+  box-sizing: border-box;
+}
+.layout-sheet .ds-header .ds-band {
+  inline-size: 100%;
+}
+.layout-sheet .ds-topmenu {
+  font-size: calc(0.9559rem * var(--ds-type-scale));
+}
+.layout-sheet .sh-bar {
+  min-block-size: 41px;
+  box-sizing: border-box;
+  align-items: center;
+  font-size: calc(0.9559rem * var(--ds-type-scale));
+}
+.layout-sheet .sh-bar__text {
+  font-size: calc(0.9559rem * var(--ds-type-scale));
+}
+.layout-sheet .sh-ruler__l {
+  font-size: calc(0.8824rem * var(--ds-type-scale));
+}

@@ -52,7 +52,9 @@ export function rowsOf(host: Element): HTMLElement[] {
     at = only;
   }
   return Array.from(at.children).filter(
-    (e): e is HTMLElement => e instanceof HTMLElement,
+    (e): e is HTMLElement =>
+      e instanceof HTMLElement &&
+      !(e.dataset.shSkip !== undefined && e.childElementCount === 0),
   );
 }
 
