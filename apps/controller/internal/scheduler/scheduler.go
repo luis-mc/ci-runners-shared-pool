@@ -66,7 +66,11 @@ const (
 	// WaitLoadNotMeasured: the machine's load could not be measured, so the
 	// gate holds the job (R5.22, owner decision D53).
 	WaitLoadNotMeasured WaitReason = "load_not_measured"
-	WaitUnknown         WaitReason = "unknown"
+	// WaitMissingLayer: a job of the run needs a pool layer the pool lacks
+	// (CRSP522). The API sets it from the repository's stored needs; the
+	// gate never does.
+	WaitMissingLayer WaitReason = "missing_layer"
+	WaitUnknown      WaitReason = "unknown"
 )
 
 // GateRequest is a job-started hook asking for a slot (R5.12).
