@@ -88,9 +88,7 @@ export default defineConfig({
       origins: [
         {
           origin: `http://127.0.0.1:${port}`,
-          localStorage: [
-            { name: 'crsp.look', value: JSON.stringify({ layout }) },
-          ],
+          localStorage: [{ name: 'crsp.look', value: JSON.stringify({ layout }) }],
         },
       ],
     },
