@@ -11,7 +11,7 @@ import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
 import type { PoolTemplateProps } from './screens/pool';
-import type { JobsTemplateProps } from './screens/jobs';
+import type { JobsTemplate } from './screens/jobs';
 import type { RunTemplateProps } from './screens/run';
 import type { MachinesTemplateProps } from './screens/machines';
 import type { MachineTemplateProps } from './screens/machine';
@@ -334,7 +334,7 @@ export type * from './screens/look';
 export interface ScreenTemplates {
   readonly overview?: ComponentType<OverviewTemplateProps> | undefined;
   readonly pool?: ComponentType<PoolTemplateProps> | undefined;
-  readonly jobs?: ComponentType<JobsTemplateProps> | undefined;
+  readonly jobs?: JobsTemplate | undefined;
   readonly run?: ComponentType<RunTemplateProps> | undefined;
   readonly machines?: ComponentType<MachinesTemplateProps> | undefined;
   readonly machine?: ComponentType<MachineTemplateProps> | undefined;
@@ -372,7 +372,9 @@ export const CLASSIC_LAYOUT = lazyLayout('classic', () =>
   import('./classic/index').then((m) => ({
     Frame: m.ClassicFrame,
     Preview: m.ClassicPreview,
+    screens: { jobs: m.ClassicJobs, run: m.ClassicRun },
   })),
+  { screens: ['jobs', 'run'], listsJobs: true },
 );
 
 /** Tree (`tree`, CRSP480): a thin re-skin of the shared parts. Its CSS is `layouts/tree/tree.css` under `layout-tree`. */

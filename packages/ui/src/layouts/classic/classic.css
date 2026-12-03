@@ -88,3 +88,22 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* LOOK90: the prototype's frame rows on the wide page: header 49 px, menu 38 px, so the page starts where the
+   prototype's starts. Narrow pages keep the 44 px hit areas (UX-5). */
+@media (min-width: 900px) and (pointer: fine) {
+  .layout-classic .ds-frame {
+    gap: 0;
+  }
+  .layout-classic .ds-header {
+    padding-block: 0;
+  }
+  .layout-classic .ds-header__frame {
+    min-block-size: 48px;
+  }
+  .layout-classic .ds-topmenu__link,
+  .layout-classic .ds-topmenu__list {
+    min-block-size: 38px;
+    block-size: 38px;
+  }
+}

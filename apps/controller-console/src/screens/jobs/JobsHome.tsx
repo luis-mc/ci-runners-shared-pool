@@ -561,7 +561,9 @@ function JobsListTab({ tab }: { tab: Tab }) {
   };
   // Run elsewhere lists jobs: the API has no runner_origin filter, so this one filters in the browser.
   const elsewhere = tab === 'elsewhere';
-  const view: View = elsewhere ? 'jobs' : 'runs';
+  // LOOK90: a layout that lists jobs opens on one row per job; ?view=runs shows the runs. Others: runs, as before.
+  const byJob = Template?.listsJobs === true && params.get('view') !== 'runs';
+  const view: View = elsewhere || byJob ? 'jobs' : 'runs';
   const rawState = params.get('state');
   const state: StateFilter =
     rawState === 'done'
