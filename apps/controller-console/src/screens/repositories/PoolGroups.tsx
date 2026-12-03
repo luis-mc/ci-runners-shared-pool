@@ -156,7 +156,8 @@ export function PoolGroup({
   why: (r: Repository) => string | undefined;
   /** A word at the end of the row: what needs the owner, or why the pool is off. */
   aside?:
-    ((r: Repository) => { word: string; needsYou: boolean; to?: string } | undefined) | undefined;
+    | ((r: Repository) => { word: string; needsYou: boolean; to?: string } | undefined)
+    | undefined;
   /** Say below the row why a repository is not ready and where to fix it (OPS99). */
   saysWhy?: boolean | undefined;
   onAct: (rows: Repository[]) => void;

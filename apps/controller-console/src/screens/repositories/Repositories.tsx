@@ -78,7 +78,13 @@ import { CiChecksPane, GuardrailsPane, JobSlotsPane } from '../insights/Reposito
 import { MissingPermissionsGuide } from '../GrantGuide';
 import { OrgPools } from './OrgPools';
 import { PoolGroup, PoolHealth, groupsOf } from './PoolGroups';
-import { needNotMet, needsPath, needsWord, useHashScroll, type RepositoryNeeds } from './needs';
+import {
+  needNotMet,
+  needsPath,
+  needsWord,
+  useHashScroll,
+  type RepositoryNeeds,
+} from './needs';
 import { NeedsPane, openFix, type NeedsReport } from './check';
 
 // Job sizes is below the fold: it loads with the page, so the first JavaScript stays within its budget (R6.12).

@@ -48,7 +48,8 @@ export type NeedFixResult = Schemas['RepositoryNeedFixResult'];
 export type NeedAction = RepositoryNeed['action'];
 
 /** The row of one need at the Needs step: its word, and the kind of its status mark. */
-export type CheckRow = 'ready' | 'adding' | 'fixable' | 'missing' | 'not-served' | 'cant-tell';
+export type CheckRow =
+  'ready' | 'adding' | 'fixable' | 'missing' | 'not-served' | 'cant-tell';
 
 export const CHECK_WORDS: Record<CheckRow, { kind: StatusKind; word: string }> = {
   ready: { kind: 'ok', word: 'Ready' },

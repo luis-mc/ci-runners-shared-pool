@@ -86,9 +86,9 @@ describe('Repositories list', () => {
       '/setup/pool',
     );
     const using = await screen.findByRole('region', { name: /^Using the pool/ });
-    expect(within(using).getByRole('link', { name: 'octo/live' }).getAttribute('href')).toBe(
-      '/setup/pool/octo/live',
-    );
+    expect(
+      within(using).getByRole('link', { name: 'octo/live' }).getAttribute('href'),
+    ).toBe('/setup/pool/octo/live');
     expect(
       within(using).getByRole('link', { name: 'needs a fix' }).getAttribute('href'),
     ).toBe('/setup/pool/octo/live#needs');
