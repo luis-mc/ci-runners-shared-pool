@@ -92,19 +92,35 @@ export const EDIT_WORDS = {
 
 /** How long "Saved" stays before the bar goes quiet. */
 export const SAVED_MS = 4000;
+/** How long after a save ended the count may still fall to 0 and show Saved (the screen reloads what it saved). */
+const SAVE_SETTLE_MS = 3000;
 
 /** True for a short while after a save ran and left nothing changed. Cancel also ends at 0 but never ran busy. */
 function useJustSaved(changes: number, busy: boolean): boolean {
   const [shown, setShown] = useState(false);
-  const saving = useRef(false);
+  // When the last save ended. The screen reloads what it saved a moment later, so the count can stay above 0 for a
+  // short while after the save; it is the save that counts, within the window (a failed save never reaches 0).
+  const savedAt = useRef<number | undefined>(undefined);
+  const wasBusy = useRef(false);
   useEffect(() => {
-    if (busy) saving.current = true;
-    else if (changes > 0) {
-      saving.current = false;
+    if (busy) {
+      wasBusy.current = true;
+      savedAt.current = undefined;
       setShown(false);
-    } else if (saving.current) {
-      saving.current = false;
+      return;
+    }
+    if (wasBusy.current) {
+      wasBusy.current = false;
+      savedAt.current = Date.now();
+    }
+    const recent =
+      savedAt.current !== undefined && Date.now() - savedAt.current < SAVE_SETTLE_MS;
+    if (changes === 0 && recent) {
+      savedAt.current = undefined;
       setShown(true);
+    } else if (changes > 0 && !recent) {
+      savedAt.current = undefined;
+      setShown(false);
     }
   }, [changes, busy]);
   useEffect(() => {
