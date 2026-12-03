@@ -2689,6 +2689,38 @@ The words after a label fix at a Needs step (Turn on the pool, Change pool, the 
 | Run them again failed (problem) | Could not run them again. {why} |
 | Fix done (Done) | {variable} is now {value}. |
 
+## Layers from job needs words (CRSP522)
+
+The words of a Needs row whose jobs need a pool layer the pool lacks (the browsers layer for Playwright first), of the same need on a waiting run, and of the setting Layers from job needs in Settings, Pool. The row uses the Needs part of CRSP512: status, Why, Next step. The server gives the layer title and what the scan found; the page adds no other copy.
+
+| Place | Word |
+|---|---|
+| Needs column, a layer need | {layer title} layer |
+| Why, the layer is off (route files) | {Layer} layer is off on this pool. Found: {what the scan found}. |
+| Why, the jobs install the browsers themselves | The jobs download the browsers themselves, but the pool lacks the system libraries the browsers need to start. |
+| Why, the layer needs an image rebuild (route image) | {Layer} layer is off on this pool, and it needs an image rebuild. |
+| Next step, route files; busy word | Add {layer} layer; Adding {layer} layer |
+| Next step, route image; busy word | Rebuild the image with {layer} layer; Starting the rebuild |
+| {layer} in these words | The layer id the server sends, such as browsers (never the long title). The Needs column keeps the title: {layer title} layer. |
+| Under the button, route files | No rebuild: crsp adds the files to the pool and restarts each runner after its job, one at a time. |
+| Under the button, route image | crsp rebuilds the pool image. Runners switch to it when they are idle; no job is stopped. |
+| The other choice beside the button | Add it now; Always add what jobs need |
+| Progress, route files | Adding {layer} layer: {done} of {total} runners restarted. |
+| Progress, the launch check | Checking that a browser starts. |
+| Done, the row turns Ready | {Layer} layer is on and a browser started. |
+| Rebuild started | The image rebuild started. The row turns Ready when the runners use the new image. |
+| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Add {layer} layer again, or rebuild the image from Setup, Size and backends. |
+| Refused | Could not add {layer} layer. {why} |
+| Automatic mode, waiting for an idle pool | Waits for an idle pool: Automatic mode rebuilds the image only when no job runs. |
+| Automatic mode set from the row | Layers from job needs is now Automatic. Change it in Settings, Pool. |
+| A run that waits, wait reason (run page and the All list) | Waits for: {layer} layer |
+| A run that waits, the line under it | A job of this run needs {layer} layer, which this pool lacks. |
+| Pool history line (Automatic) | Added {layer} layer for {repository}: its jobs need it. |
+| Settings, Pool, section title above the field | Pool layers |
+| Settings, Pool, field label | Layers from job needs |
+| Settings, Pool, choices | Offer (crsp shows what a repository's jobs need and you press to add it); Automatic (crsp adds what the jobs need itself, rebuilds an image only when the pool is idle, and never lowers a pinned Playwright version) |
+| Settings, Pool, help | crsp reads the workflows of each repository to find the layers its jobs need. It never turns a layer on from a scan alone. |
+
 ## Setup guidance words (CRSP497)
 
 The words that tell a person where they are in setup, what a step does and what changed. Plain words; a technical word comes with its one-line meaning the first time (settings = repository variables). `{n}` and `{N}` are counts; the noun follows the count (1 repository, 2 repositories).
