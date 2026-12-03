@@ -56,6 +56,7 @@ func (s *server) GetOverview(ctx context.Context, _ gen.GetOverviewRequestObject
 	}
 	s.markOverview(ctx, &o)
 	s.markNoRunner(ctx, &o)
+	s.markMissingLayerOverview(ctx, &o)
 	return gen.GetOverview200JSONResponse(o), nil
 }
 
