@@ -147,9 +147,8 @@ test('Turn on the pool: choose, Review, Turning on, Done with what was really do
   await next.click();
   await expect(page.getByText('Nothing has changed yet.')).toBeVisible();
   await page.getByRole('button', { name: 'Turn on 1 repository' }).click();
-  // CRSP506: after the work, the Needs step shows what the repository's jobs need; Next goes to Done.
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByText(/The pool is on for 1 repository/)).toBeVisible({
+  // CRSP514: the steps are Pick, Review, Apply, Done; when the work ends the wizard moves to Done by itself.
+  await expect(page.getByText('The jobs of octo/app run on the pool now.')).toBeVisible({
     timeout: 10_000,
   });
   await expect(page.getByRole('button', { name: 'Open Repositories' })).toBeVisible();
