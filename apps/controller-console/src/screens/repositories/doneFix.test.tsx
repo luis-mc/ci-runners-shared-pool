@@ -64,6 +64,18 @@ it('a fix at Done keeps its words and Done turns green', async () => {
       stale: { stale: false },
     })
     .on('GET', '/api/v1/runners', { items: [] })
+    .on('GET', '/api/v1/repositories/:id/stuck-runs', {
+      repository: 'octo/app',
+      limit_hours: 24,
+      runs: [11, 12].map((id) => ({
+        run_id: id,
+        workflow: 'CI',
+        branch: 'main',
+        created_at: new Date(Date.now() - 60 * 60_000).toISOString(),
+        url: `https://github.com/octo/app/actions/runs/${id}`,
+        waiting: true,
+      })),
+    })
     .on('POST', '/api/v1/repository-plans', plan('planned'))
     .on('POST', '/api/v1/repository-plans/:id/apply', plan('done'))
     .on('GET', '/api/v1/repository-plans/:id', plan('done'))
@@ -76,8 +88,6 @@ it('a fix at Done keeps its words and Done turns green', async () => {
         outcome: 'fixed',
         variable: 'CI_RUNS_ON',
         value,
-        restarted: 1,
-        left: 0,
         needs: needs([readyNeed], 'ready'),
       };
     });
@@ -109,4 +119,8 @@ it('a fix at Done keeps its words and Done turns green', async () => {
     await screen.findByText('The jobs of octo/app run on the pool now.'),
   ).toBeTruthy();
   expect(screen.getByText('Ready')).toBeTruthy();
+  // CRSP505: the runs that waited are offered on the same kept part; nothing starts without the press.
+  expect(await screen.findByText('2 runs were waiting for these labels.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Run them again' })).toBeTruthy();
+  expect(api.count('POST', '/api/v1/repositories/7/stuck-runs/rerun')).toBe(0);
 });
