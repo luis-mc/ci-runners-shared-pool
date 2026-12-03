@@ -2588,10 +2588,10 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | Not scanned yet | Can't tell yet: this repository has not been scanned. Open it in Pool setup and press Scan again. |
 | Fix button, busy word | Set {variable}; Setting {variable} |
 | Fix button disabled, reason | Another fix is running. |
-| Fix done | {variable} is now {value}. 1 waiting run started again.; {n} waiting runs started again.; No run was waiting. |
+| Fix done | {variable} is now {value}. (CRSP505: no run is started by the fix; see Run them again words) |
 | Fix failed | Could not set the variable. {why} |
 | Variables permission missing (Needs you) | crsp may not change this repository's variables. Give the GitHub App the Variables permission, Read and write, and accept it on the installation. Then press Set {variable} again. |
-| Actions permission missing (Needs you) | 1 run still waits with the old labels: crsp may not restart runs. Re-run them on GitHub, or give the GitHub App the Actions permission, Read and write.; {n} runs still wait ... |
+| Actions permission missing (Needs you) | moved to Run them again words (CRSP505) |
 | Missing a runner, next step | Add this runner |
 | Add runners opened from Needs, Done button | Back to Turn on the pool |
 | Link to GitHub (Needs and What now?) | Open its Actions page on GitHub |
@@ -2608,6 +2608,33 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | Cost table link on a repository's page (CRSP512) | Open the cost table (it opens Size and backends) |
 | Cost table on Size and backends, load failure noun (CRSP512) | the cost table |
 | Repository insight panes without a service (CRSP512; no Try again) | CI checks are not collected by this controller yet.; Guardrails are not collected by this controller yet.; Job slot advice is not made by this controller yet. |
+
+## Run them again words (CRSP505)
+
+The words after a label fix at a Needs step (Turn on the pool, Change pool, the repository page): the runs of this repository that were waiting for the old labels, offered for one press. Nothing starts without the press. `{N}` is a count; the noun follows the count.
+
+| Place | Word |
+|---|---|
+| Offer (Needs you), many runs | {N} runs were waiting for these labels. |
+| Offer (Needs you), one run | 1 run was waiting for these labels. |
+| Button, many; one | Run them again; Run it again |
+| Button busy word; disabled reason | Starting the runs; The runs are starting. |
+| Details control | Show the runs; Hide the runs |
+| Details table columns | Repository, Workflow, Branch, Age |
+| Details table caption | Runs that were waiting for these labels |
+| Age limit line | Only runs from the last {H} hours are listed. |
+| Result column | Result |
+| Result of one run | Started; Could not be run again: {why} |
+| Why, run no longer waits | It is no longer waiting for these labels. |
+| Why, run did not stop in time | GitHub did not stop the run in time. |
+| Why, GitHub refused | GitHub did not accept the re-run. |
+| All started (Done) | All {N} runs started again.; 1 run started again. |
+| Some did not start (Needs you) | {K} of {N} runs could not be run again. Run them on GitHub, or press Run them again to try once more. |
+| Actions permission missing (Needs you) | crsp may not run workflows again. Give the GitHub App the Actions permission, Read and write, and accept it on the installation. Then press Run them again. |
+| Looking for runs failed (problem) | Could not look for runs that were waiting. {why} |
+| Run them again failed (problem) | Could not run them again. {why} |
+| Fix done (Done) | {variable} is now {value}. |
+
 ## Setup guidance words (CRSP497)
 
 The words that tell a person where they are in setup, what a step does and what changed. Plain words; a technical word comes with its one-line meaning the first time (settings = repository variables). `{n}` and `{N}` are counts; the noun follows the count (1 repository, 2 repositories).
@@ -2638,4 +2665,55 @@ The words that tell a person where they are in setup, what a step does and what 
 | Mission Control status banner (CRSP509) | Problem; Needs you; Open; {machine} is offline since {date and time}. Open it to bring it back.; {repository} waits for a runner with the label {labels}. Open the repository to fix its runs-on variable. |
 | Mission Control machine unit (CRSP509) | Machines; Load; Slots; busy; taking jobs; over its load budget; {used} of {total}. In the Machines list the state words start with a capital: Busy (the machine runs a job), Taking jobs, Not taking jobs, Offline. |
 | Mission Control jobs state strip (CRSP509) | {n} jobs |
+
+## Webhook state words (CRSP513)
+
+What the GitHub App pane and the GitHub App tile of Setup say about how jobs reach crsp. No green tick for a delivery that does not exist.
+
+| Place | Word |
+|---|---|
+| GitHub App pane and tile, no webhook is set up | Jobs are found by checking GitHub every 15 seconds. No webhook is set up, and none is needed. |
+| GitHub App pane and tile, a webhook exists, all deliveries work | delivering |
+| GitHub App pane and tile, a webhook exists, a delivery was missed | {n} repositories missed a delivery |
+## Browser start words
+
+The words of the Doctor check `container.browsers` (runners R5.44).
+
+| Where | Words |
+|---|---|
+| Title, fine | Browsers can start in {pool} |
+| Title, no browser yet | No browser is in {pool} yet, so there is nothing to start |
+| Title, failed | Browsers cannot start in {pool} |
+| Detail, failed | A browser in the pool needs libraries the image does not have: {libraries}. Every browser test fails at launch until they are there. |
+| Fix | Rebuild the pool image from the console (Machines, the pool, Rebuild image). |
+## Run list words (CRSP521)
+
+- Line under the Pool > Jobs title: `A run is one workflow on a commit. A job is one piece of it that a runner takes.`
+- Result filter label `Result`, with the choices `All`, `Waiting`, `Running`, `Passed`, `Failed`, `Cancelled`. Table names: `All runs`, `Waiting runs`, `Running runs`, `Passed runs`, `Failed runs`, `Cancelled runs`.
+- Columns: `Workflow`, `Repository`, `Branch`, `Trigger`, `Result`, `Started`, `Took`, `Jobs`, `Attempt`; row button `Details`.
+- Jobs line: `{n} jobs: {k} passed, {k} failed, {k} cancelled, {k} skipped, {k} not finished` (only the counts above 0); `1 job` for one.
+- Unknown: `jobs not known: crsp did not see them`; a job time GitHub did not give: `not known: GitHub gave no time`.
+- Attempt: `attempt {n}`. Run page job table: columns `Result`, `Runner and machine`, `Waited`, `Ran`.
+- Job result `skipped` (status kind off).
+
+## Sign-in length words (CRSP449)
+
+How long a console sign-in lasts (D163) and the sentence the sign-in page shows when it ended by time. `{n}` is a count; the noun follows it (1 hour, 12 hours). The section sits in Settings, Access, saved by the tab's one Save; Sign out everywhere is a normal button inside it.
+
+| Place | Word |
+|---|---|
+| Section title | Sign-in |
+| Section help | A sign-in ends after a time without use or at its maximum age, whichever comes first. Clicks, typing and saving count as use; a page that only refreshes itself does not. |
+| Field | Sign out after no use; help: From 0.25 hours (15 minutes) to 720 hours (30 days). Default 12. |
+| Field | Maximum sign-in age; help: From 1 hour to 2160 hours (90 days). Default 168 (7 days). |
+| Field unit | hours |
+| Saved | Sign-in length saved. It applies to every sign-in from its next request. |
+| Not owner | Only the owner can change this. |
+| Button | Sign out everywhere; busy: Signing out |
+| Button help | Ends every other sign-in of yours, on any browser or tray. This one stays. |
+| Result | Signed out {n} other sessions.; No other session was signed in. |
+| Sign-in page, ended by no use | You were signed out after {n} hours without use. |
+| Sign-in page, ended by no use, under an hour | You were signed out after {n} minutes without use. |
+| Sign-in page, maximum age | Your sign-in reached its maximum age. |
+| Release note | Console sign-ins now end after 12 hours without use or 7 days after sign-in, whichever comes first; the owner can change both in Settings, Access, Sign-in. A sign-in made before this update counts its 7 days from when it was made (or from the update, if that is unknown), so it may end soon after the update. |
 | Mission Control run board (CRSP546) | Run, line Every job of one run, each in its step. Nothing to configure here.; board title Where the jobs are; lanes Queued, Finding a runner, Waiting for room, Starting, Running, Finished; summary Run {id} on {repository}: {n} of {total} jobs finished, {n} running, {n} waiting; card lines waits for a slot on {machine}, starting on {machine}, running {time} on {machine}, {result} after {time} |
