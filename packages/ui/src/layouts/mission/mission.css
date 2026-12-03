@@ -1027,27 +1027,57 @@
 .layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table td .ds-code {
   font-weight: 700;
 }
-.layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table td .ds-text[data-tone='muted'] {
+.layout-mission
+  :is([data-screen='jobs'], [data-screen='pool'])
+  .ds-table
+  td
+  .ds-text[data-tone='muted'] {
   font-size: var(--ds-size-1);
 }
-.layout-mission [data-screen='jobs'] .ds-table tbody tr:has(.ds-status[data-status='waiting']),
-.layout-mission [data-screen='pool'] .ds-table tbody tr:has(.ds-status[data-status='waiting']) {
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='waiting']),
+.layout-mission
+  [data-screen='pool']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='waiting']) {
   background: color-mix(in srgb, var(--ds-color-needs-you) 8%, transparent);
 }
-.layout-mission [data-screen='jobs'] .ds-table tbody tr:has(.ds-status[data-status='failed']) {
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='failed']) {
   background: color-mix(in srgb, var(--ds-color-problem) 8%, transparent);
 }
-.layout-mission [data-screen='jobs'] .ds-table tbody tr:has(.ds-status[data-status='waiting']) > :first-child {
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='waiting'])
+  > :first-child {
   box-shadow: inset 4px 0 0 var(--ds-color-needs-you);
 }
-.layout-mission [data-screen='jobs'] .ds-table tbody tr:has(.ds-status[data-status='failed']) > :first-child {
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='failed'])
+  > :first-child {
   box-shadow: inset 4px 0 0 var(--ds-color-problem);
 }
 .layout-mission [data-screen='jobs'] .ds-table tbody tr > :first-child {
   padding-inline-start: var(--ds-space-3);
 }
 @media (pointer: fine) and (min-width: 720px) {
-  .layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table[data-one-line] tbody tr:not(.ds-table__expanded) {
+  .layout-mission
+    :is([data-screen='jobs'], [data-screen='pool'])
+    .ds-table[data-one-line]
+    tbody
+    tr:not(.ds-table__expanded) {
     block-size: auto;
   }
   .layout-mission [data-screen='jobs'] .ds-table th .ds-table__sort,
@@ -1097,7 +1127,11 @@
   flex: 1 1 100%;
   margin: 0;
 }
-.layout-mission [data-screen='jobs'] .ds-search-table__main .ds-pane__body > .ds-text:first-child {
+.layout-mission
+  [data-screen='jobs']
+  .ds-search-table__main
+  .ds-pane__body
+  > .ds-text:first-child {
   order: 2;
   flex: 1 1 100%;
 }
@@ -1108,7 +1142,10 @@
 .layout-mission [data-screen='jobs'] .ds-filter-pane__fields > .ds-segmented:first-child {
   order: 4;
 }
-.layout-mission [data-screen='jobs'] .ds-filter-pane__fields > .ds-segmented:nth-child(2) {
+.layout-mission
+  [data-screen='jobs']
+  .ds-filter-pane__fields
+  > .ds-segmented:nth-child(2) {
   order: 5;
 }
 .layout-mission [data-screen='jobs'] .ds-search {
@@ -1125,7 +1162,11 @@
 .layout-mission [data-screen='jobs'] .ds-filter-pane[data-open='true'] .ds-button-wrap {
   display: none;
 }
-.layout-mission [data-screen='jobs'] .ds-filter-pane[data-open='false'] .ds-filter-pane__summary .ds-button-wrap {
+.layout-mission
+  [data-screen='jobs']
+  .ds-filter-pane[data-open='false']
+  .ds-filter-pane__summary
+  .ds-button-wrap {
   display: inline-block;
 }
 .layout-mission [data-screen='jobs'] .ds-filter-pane__fields .ds-filter-pane__grid {
@@ -1139,7 +1180,11 @@
   flex: 1 1 100%;
 }
 .layout-mission [data-screen='jobs'] .ds-table-frame,
-.layout-mission [data-screen='jobs'] .ds-search-table__main .ds-pane__body > :not(.ds-text:first-child, .ds-state-strip) {
+.layout-mission
+  [data-screen='jobs']
+  .ds-search-table__main
+  .ds-pane__body
+  > :not(.ds-text:first-child, .ds-state-strip) {
   order: 10;
   flex: 1 1 100%;
   min-inline-size: 0;
