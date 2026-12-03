@@ -156,8 +156,11 @@ export function repositoryState(
   if (st.length === 0) return { state: plan?.state === 'done' ? 'done' : 'waiting' };
   const failed = st.find((s) => s.state === 'failed');
   if (failed) return { state: 'failed', reason: failed.error ?? 'No reason was given.' };
-  // A stopped plan marks the steps it never ran skipped: that repository is left, not done.
-  if (plan?.state === 'stopped' && st.some((s) => s.state === 'skipped'))
+  // A stopped or failed plan marks the steps it never ran skipped: that repository is left, not done.
+  if (
+    (plan?.state === 'stopped' || plan?.state === 'failed') &&
+    st.some((s) => s.state === 'skipped')
+  )
     return { state: 'waiting' };
   if (st.every(finished)) return { state: 'done' };
   const running = st.find((s) => s.state === 'running' || s.state === 'waiting');
