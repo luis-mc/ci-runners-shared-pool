@@ -27,6 +27,7 @@
 @import './layouts/pulse/pulse.css';
 @import './layouts/pixel/pixel.tokens.css';
 @import './layouts/pixel/pixel.css';
+@import './layouts/pixel/setup/setup.css';
 @import './layouts/sheet/sheet.tokens.css';
 @import './layouts/sheet/sheet.css';
 @import './layouts/ledger/ledger.tokens.css';

@@ -1,0 +1,25 @@
+/* CRSP581: Pixel setup screens. Every rule under .layout-pixel, --ds-* tokens only. */
+
+/* Machines: the yard strip, one small machine each, then the list */
+.layout-pixel .px-yardline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin: 0 0 var(--ds-space-3);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  list-style: none;
+  border: 2px solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+  box-shadow: var(--px-hard);
+}
+.layout-pixel .px-yardline > li {
+  display: inline-flex;
+  color: var(--ds-color-text);
+}
+.layout-pixel .px-yardline > li[data-off='true'] {
+  color: var(--ds-color-text-inactive);
+}
+.layout-pixel .px-setup {
+  display: grid;
+  gap: var(--ds-space-3);
+}
