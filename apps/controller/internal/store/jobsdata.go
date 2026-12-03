@@ -251,12 +251,56 @@ func (s *JobsStore) UpsertJob(ctx context.Context, j jobsdata.Job) error {
 				return fmt.Errorf("job head repository: %w", err)
 			}
 		}
+		if err := settleRun(ctx, tx, out.RepositoryID, out.RunID, out.RunAttempt, now); err != nil {
+			return err
+		}
 		if out.State == string(jobsdata.Done) {
 			// a finished job can finish its run, and with it the parent of a follow-up that arrived first
 			return relink(ctx, tx, q, out.RepositoryID, out.HeadSha, now)
 		}
 		return nil
 	})
+}
+
+// settleRun gives an attempt its conclusion and end once every job it holds is done, and takes them away again when a
+// job of it is open (CRSP521). Nothing else wrote the conclusion of a run, so a finished run kept no result and no end:
+// the list showed it as running and "not known". The conclusion is failure when a job failed, timed out or was lost,
+// else cancelled when a job was cancelled, else skipped when every job was skipped, else success. The run starts when
+// its first job did and ends when its last job did.
+func settleRun(ctx context.Context, tx *sql.Tx, repoID, runID, attempt int64, now time.Time) error {
+	var total, open, failed, cancelled, skipped int
+	var started, completed string
+	if err := tx.QueryRowContext(ctx, `SELECT count(*), COALESCE(sum(state <> 'done'), 0),
+		COALESCE(sum(state = 'done' AND result IN ('failure', 'timed_out', 'lost')), 0),
+		COALESCE(sum(state = 'done' AND result = 'cancelled'), 0),
+		COALESCE(sum(state = 'done' AND result = 'skipped'), 0),
+		COALESCE(min(NULLIF(started_at, '')), ''), COALESCE(max(completed_at), '')
+		FROM jobs WHERE repository_id = ? AND run_id = ? AND run_attempt = ?`, repoID, runID, attempt).
+		Scan(&total, &open, &failed, &cancelled, &skipped, &started, &completed); err != nil {
+		return fmt.Errorf("settle run: %w", err)
+	}
+	conclusion := ""
+	switch {
+	case total == 0 || open > 0:
+	case failed > 0:
+		conclusion = string(jobsdata.Failure)
+	case cancelled > 0:
+		conclusion = string(jobsdata.Cancelled)
+	case skipped == total:
+		conclusion = string(jobsdata.Skipped)
+	default:
+		conclusion = string(jobsdata.Success)
+	}
+	if conclusion == "" {
+		completed = ""
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE runs SET conclusion = ?, completed_at = ?,
+		started_at = CASE WHEN ? <> '' AND (started_at = '' OR ? < started_at) THEN ? ELSE started_at END, updated_at = ?
+		WHERE repository_id = ? AND run_id = ? AND run_attempt = ?`,
+		conclusion, completed, started, started, started, fmtTime(now), repoID, runID, attempt); err != nil {
+		return fmt.Errorf("settle run: %w", err)
+	}
+	return nil
 }
 
 // applyFacts sets the fields of f that carry a value.

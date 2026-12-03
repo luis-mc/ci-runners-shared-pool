@@ -523,6 +523,30 @@ describe('Webhook health (RES14)', () => {
     expect(within(app).getByText('1 repository missed a delivery')).toBeTruthy();
   });
 
+  it('says jobs are found by polling, with no delivery tick, when no webhook is set up (CRSP513)', async () => {
+    const none = repository({
+      id: 12,
+      full_name: 'octo/nohook2',
+      owner: 'octo',
+      name: 'nohook2',
+      pool_on: true,
+      webhook: {
+        mode: 'webhook',
+        failures_in_a_row: 0,
+        webhooks_off: true,
+      },
+    });
+    renderApp(withRepos(signedIn(), [none]), '/setup/pool');
+    await screen.findByRole('region', { name: /^Using the pool/ });
+    const app = screen.getByRole('region', { name: 'GitHub App' });
+    expect(
+      within(app).getByText(
+        'Jobs are found by checking GitHub every 15 seconds. No webhook is set up, and none is needed.',
+      ),
+    ).toBeTruthy();
+    expect(within(app).queryByText('delivering')).toBeNull();
+  });
+
   it('says plainly when the App has no webhook (OPS22)', async () => {
     const none = repository({
       id: 11,
