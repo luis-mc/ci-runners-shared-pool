@@ -8417,7 +8417,7 @@ type LayerNeededBy struct {
 	Repositories []string `json:"repositories"`
 }
 
-// LayerNeedsMode CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+// LayerNeedsMode CRSP522, IMG8. Layers from job needs. automatic (the default): the controller adds a needed layer itself with no click and records it in the pool's history; an image layer builds aside and the pool switches to it when it is idle; never lowers a pinned Playwright version. offer ("Ask first"): a needed layer is a Needs row with a button.
 type LayerNeedsMode string
 
 // LifecycleStatus The update state by the lifecycle standard.
@@ -9447,7 +9447,7 @@ type PoolSettings struct {
 	DefaultJobSlots     int `json:"default_job_slots"`
 	DrainTimeoutMinutes int `json:"drain_timeout_minutes"`
 
-	// LayersFromJobNeeds CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+	// LayersFromJobNeeds CRSP522, IMG8. Layers from job needs. automatic (the default): the controller adds a needed layer itself with no click and records it in the pool's history; an image layer builds aside and the pool switches to it when it is idle; never lowers a pinned Playwright version. offer ("Ask first"): a needed layer is a Needs row with a button.
 	LayersFromJobNeeds *LayerNeedsMode `json:"layers_from_job_needs,omitempty"`
 
 	// SizeSlotsFromMachine Size a new machine's slots from its cores and memory within the budget.
@@ -10379,7 +10379,7 @@ type RepositoryNeedLayer struct {
 	// RunnersTotal Runners that need the new environment (route files).
 	RunnersTotal *int `json:"runners_total,omitempty"`
 
-	// State off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+	// State off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: the image has the layer and the pool switches to it when idle.
 	State RepositoryNeedLayerState `json:"state"`
 	Title string                   `json:"title"`
 }
@@ -10387,12 +10387,12 @@ type RepositoryNeedLayer struct {
 // RepositoryNeedLayerRoute files: the layer is files in the pool's dependency volume and is added to a running pool, restarting only the runners that need the new environment, one at a time after their job. image: the layer needs the pool image rebuilt with drain (runners R5.35).
 type RepositoryNeedLayerRoute string
 
-// RepositoryNeedLayerState off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+// RepositoryNeedLayerState off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: the image has the layer and the pool switches to it when idle.
 type RepositoryNeedLayerState string
 
 // RepositoryNeedLayerResult defines model for RepositoryNeedLayerResult.
 type RepositoryNeedLayerResult struct {
-	// Mode CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+	// Mode CRSP522, IMG8. Layers from job needs. automatic (the default): the controller adds a needed layer itself with no click and records it in the pool's history; an image layer builds aside and the pool switches to it when it is idle; never lowers a pinned Playwright version. offer ("Ask first"): a needed layer is a Needs row with a button.
 	Mode  LayerNeedsMode  `json:"mode"`
 	Needs RepositoryNeeds `json:"needs"`
 

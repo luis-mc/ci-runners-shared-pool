@@ -278,32 +278,92 @@ func TestAutomaticAddsFilesLayerAtOnce(t *testing.T) {
 	}
 }
 
-// Automatic: an image layer waits for an idle pool (waits_idle), and the
-// periodic pass adds it once no job runs.
-func TestAutomaticImageLayerOnlyWhenIdle(t *testing.T) {
+// IMG8: Automatic has no idle gate. An image layer needed while a job runs
+// queues the build aside at once; the row has no button and says it builds.
+func TestAutomaticImageLayerQueuesWhileBusy(t *testing.T) {
 	e, a, m := layerEnv(t, kvmWF, false)
 	m.mode = LayersAutomatic
 	a.idle = false
-	ctx := context.Background()
-	if err := e.svc.ScanNeeds(ctx, 101); err != nil {
+	if err := e.svc.ScanNeeds(context.Background(), 101); err != nil {
 		t.Fatal(err)
 	}
-	if len(a.added()) != 0 {
-		t.Fatalf("added while busy: %v", a.added())
+	if got := a.added(); len(got) != 1 || got[0] != "kvm" {
+		t.Fatalf("added while busy: %v", got)
 	}
 	r := layerResult(t, e, "kvm")
-	if r.Layer.State != needs.LayerWaitsIdle || r.Problem != "Waits for an idle pool: Automatic mode rebuilds the image only when no job runs." {
-		t.Fatalf("busy = %+v %+v", r, r.Layer)
+	if r.Layer.State != needs.LayerAdding || r.Action != needs.ActNone || !strings.HasPrefix(r.Problem, "Building image") {
+		t.Fatalf("row = %+v %+v", r, r.Layer)
 	}
-	e.turnOn(101)
+}
+
+// IMG8: in Automatic a failed launch check keeps its action (Retry); the
+// other states have no action. Ask first keeps the button.
+func TestAutomaticRowActions(t *testing.T) {
+	e, a, m := layerEnv(t, playwrightWF, true)
+	if err := e.svc.ScanNeeds(context.Background(), 101); err != nil {
+		t.Fatal(err)
+	}
+	a.set("browsers", poollayers.Status{Layer: "browsers", Route: needs.RouteFiles, State: needs.LayerCheckFailed, Reason: "no display"})
+	if r := layerResult(t, e, "browsers"); r.Action != needs.ActAddLayer {
+		t.Fatalf("ask first action = %q", r.Action)
+	}
+	m.mode = LayersAutomatic
+	if r := layerResult(t, e, "browsers"); r.Action != needs.ActAddLayer {
+		t.Fatalf("failed check action = %q", r.Action)
+	}
+	a.set("browsers", poollayers.Status{Layer: "browsers", Route: needs.RouteFiles, State: needs.LayerOff})
+	if r := layerResult(t, e, "browsers"); r.Action != needs.ActNone {
+		t.Fatalf("off action = %q", r.Action)
+	}
+}
+
+// D216: one image per machine holds the union of the layers of the
+// repositories it serves; a layer two repositories need is added once.
+func TestUnionLayers(t *testing.T) {
+	pw := needs.LayerNeed{ID: "browsers"}
+	kvm := needs.LayerNeed{ID: "kvm"}
+	a, b := Repository{FullName: "alice/web"}, Repository{FullName: "alice/secret"}
+	got := unionLayers([]layerWant{
+		{repo: a, layer: pw, machines: []string{"m1"}},
+		{repo: b, layer: pw, machines: []string{"m1", "m2"}},
+		{repo: b, layer: kvm, machines: []string{"m1"}},
+	})
+	var keys []string
+	for _, u := range got {
+		keys = append(keys, u.machine+":"+u.layer.ID+":"+strings.Join(u.repos, "+"))
+	}
+	want := []string{"m1:browsers:alice/web+alice/secret", "m1:kvm:alice/secret", "m2:browsers:alice/secret"}
+	if !reflect.DeepEqual(keys, want) {
+		t.Fatalf("union = %v", keys)
+	}
+}
+
+// D216: the periodic pass over two opted-in repositories adds each layer both
+// need once, and the layers only one needs.
+func TestAutoAddLayersUnionAcrossRepos(t *testing.T) {
+	e, a, m := layerEnv(t, playwrightWF, true)
+	e.fake.SetWorkflow("alice/web", ".github/workflows/ci.yml", playwrightWF)
+	e.fake.SetWorkflow("alice/web", "package.json", `{"devDependencies":{"@playwright/test":"1.49.1"}}`)
+	m.mode = LayersAutomatic
+	ctx := context.Background()
+	e.turnOn(100, 101)
+	for _, id := range []int64{100, 101} {
+		if err := e.svc.ScanNeeds(ctx, id); err != nil {
+			t.Fatal(err)
+		}
+	}
 	a.mu.Lock()
-	a.idle = true
+	a.adds, a.machines, a.actors = nil, nil, nil
+	delete(a.state, "browsers")
 	a.mu.Unlock()
 	if err := e.svc.AutoAddLayers(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if got := a.added(); len(got) == 0 || got[0] != "kvm" {
-		t.Fatalf("idle adds = %v", got)
+	if got := a.added(); !reflect.DeepEqual(got, []string{"browsers"}) {
+		t.Fatalf("adds = %v", got)
+	}
+	if d := e.audit.detail("repository.layer_added"); d != "Added browsers layer for alice/secret, alice/web: its jobs need it." {
+		t.Errorf("history = %q", d)
 	}
 }
 
