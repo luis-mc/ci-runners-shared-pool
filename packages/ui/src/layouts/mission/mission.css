@@ -1261,6 +1261,7 @@
 .layout-mission [data-screen='jobs'] .ds-table-frame {
   min-inline-size: 0;
   max-inline-size: 100%;
+}
 /* Machines (CRSP534): a row per machine as the prototype's unit rows: a bar on the left in the colour of its state and a
    tint behind it (offline red, not taking jobs amber), the state as a lamp with a second line under it */
 .layout-mission [data-screen='machines'] .ds-table tbody tr > td:first-child {
