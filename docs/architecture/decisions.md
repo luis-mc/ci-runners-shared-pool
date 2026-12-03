@@ -214,6 +214,7 @@ Feature decisions come from each feature's `decisions.json` (and the Decisions t
 | operations | D160 | Lifecycle timing vs job sizing | Parallel now | decided | 2026-11-21 |
 | operations | D161 | OS code signing of the MSI | Not now | decided | 2026-11-21 |
 | operations | D162 | What idle means for updates | No job on this machine | decided | 2026-11-21 |
+| operations | D163 | Console session lifetime (reopens D39) | Idle plus maximum | decided | 2026-12-02 |
 | operations | D17 | Tell the user after an automatic update? | Desktop notice + tray header | decided | 2026-11-14 |
 | operations | D18 | Native installers for macOS and Linux now | macOS .pkg, Linux .deb and .rpm | decided | 2026-11-14 |
 | operations | D19 | Default of the uninstall 'also delete data' checkbox | Unchecked | decided | 2026-11-14 |

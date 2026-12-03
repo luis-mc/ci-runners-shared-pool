@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Component 106 (CRSP509): the state strip groups a list by state, one block per state as wide as its share, and says
+// Component 108 (CRSP509): the state strip groups a list by state, one block per state as wide as its share, and says
 // each state in words with its count.
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';

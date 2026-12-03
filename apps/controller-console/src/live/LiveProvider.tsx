@@ -19,12 +19,21 @@ export function LiveProvider({
   children,
   factory = browserFactory,
   store: given,
+  onDrop,
 }: {
   children: ReactNode;
   factory?: EventSourceFactory;
   store?: LiveStore;
+  /** Called when the stream drops (D163: the session is asked again). */
+  onDrop?: () => void;
 }) {
   const store = useMemo(() => given ?? new LiveStore(factory), [given, factory]);
+  useEffect(() => {
+    store.onDrop = onDrop;
+    return () => {
+      store.onDrop = undefined;
+    };
+  }, [store, onDrop]);
   useEffect(() => {
     store.start();
     return () => store.stop();

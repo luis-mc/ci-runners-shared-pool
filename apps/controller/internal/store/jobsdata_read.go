@@ -166,7 +166,7 @@ type runKey struct {
 	attempt   int
 }
 
-type runCounts struct{ total, done, failed, running int }
+type runCounts struct{ total, done, failed, running, passed, cancelled, skipped int }
 
 // fillRunCounts sets the job counts and the state of the page rows with one grouped query per 200 runs.
 func (s *JobsStore) fillRunCounts(ctx context.Context, rows []jobsdata.RunRow) error {
@@ -181,6 +181,7 @@ func (s *JobsStore) fillRunCounts(ctx context.Context, rows []jobsdata.RunRow) e
 		r := &rows[i]
 		c := got[runKey{r.RepositoryID, r.RunID, r.Attempt}]
 		r.JobsTotal, r.JobsDone, r.JobsFailed = c.total, c.done, c.failed
+		r.JobsPassed, r.JobsCancelled, r.JobsSkipped = c.passed, c.cancelled, c.skipped
 		r.State = runState(string(r.Conclusion), c.running, c.done)
 	}
 	return nil
@@ -196,7 +197,10 @@ func (s *JobsStore) countRunJobs(ctx context.Context, part []jobsdata.RunRow, go
 	q, err := s.rdb.QueryContext(ctx, `SELECT j.repository_id, j.run_id, j.run_attempt, count(*),
 		COALESCE(sum(j.state = 'done'), 0),
 		COALESCE(sum(j.state = 'done' AND j.result IN ('failure', 'timed_out', 'lost')), 0),
-		COALESCE(sum(j.state = 'running'), 0)
+		COALESCE(sum(j.state = 'running'), 0),
+		COALESCE(sum(j.state = 'done' AND j.result = 'success'), 0),
+		COALESCE(sum(j.state = 'done' AND j.result = 'cancelled'), 0),
+		COALESCE(sum(j.state = 'done' AND j.result = 'skipped'), 0)
 		FROM (VALUES `+strings.Join(marks, ", ")+`) v
 		JOIN jobs j ON j.repository_id = v.column1 AND j.run_id = v.column2 AND j.run_attempt = v.column3
 		GROUP BY j.repository_id, j.run_id, j.run_attempt`, args...)
@@ -207,7 +211,7 @@ func (s *JobsStore) countRunJobs(ctx context.Context, part []jobsdata.RunRow, go
 	for q.Next() {
 		var k runKey
 		var c runCounts
-		if err := q.Scan(&k.repo, &k.run, &k.attempt, &c.total, &c.done, &c.failed, &c.running); err != nil {
+		if err := q.Scan(&k.repo, &k.run, &k.attempt, &c.total, &c.done, &c.failed, &c.running, &c.passed, &c.cancelled, &c.skipped); err != nil {
 			return fmt.Errorf("scan run jobs: %w", err)
 		}
 		got[k] = c
@@ -271,6 +275,14 @@ func (s *JobsStore) GetRun(ctx context.Context, runID int64, attempt int) (jobsd
 			d.JobsDone++
 			if isFailed(string(j.Result)) {
 				d.JobsFailed++
+			}
+			switch j.Result {
+			case jobsdata.Success:
+				d.JobsPassed++
+			case jobsdata.Cancelled:
+				d.JobsCancelled++
+			case jobsdata.Skipped:
+				d.JobsSkipped++
 			}
 		case jobsdata.Running:
 			running++
