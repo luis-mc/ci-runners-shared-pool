@@ -113,7 +113,8 @@ function PoolTemplated({
     for (const j of extras.finished ?? [])
       finishedBy.set(j.repository, (finishedBy.get(j.repository) ?? 0) + 1);
     const lanes = boardLanes(extras.repositories ?? [], all, finishedBy);
-    const list = machines.result.state === 'ready' ? machines.result.data.items : o.machines;
+    const list =
+      machines.result.state === 'ready' ? machines.result.data.items : o.machines;
     overview = {
       ...base,
       view: {
