@@ -155,3 +155,57 @@ func TestGetUsesQueuePagerTotal(t *testing.T) {
 		t.Fatalf("count %d listed %d limit %d", o.QueuedCount, len(*o.Queued), p.gotLimit)
 	}
 }
+
+type busySrc struct {
+	src
+	busy []BusyRunner
+	err  error
+}
+
+func (b *busySrc) BusyRunners(context.Context) ([]BusyRunner, error) { return b.busy, b.err }
+
+func ptr(s string) *string { return &s }
+
+// OPS100: the e2e mock seam data: one runner busy with a tracked job, one busy with a job of a repository the pool
+// does not serve, one busy on a job the controller has not heard of.
+func TestUntrackedBusyCases(t *testing.T) {
+	running := []gen.Job{
+		{Id: 11, GithubJobId: 5001, RunnerId: ptr("r_a"), RunnerName: ptr("pool-a")},
+		{Id: 12, GithubJobId: 5002, RunnerName: ptr("pool-b")},
+		{Id: 13, GithubJobId: 5003},
+	}
+	busy := []BusyRunner{
+		{ID: "r_a", Name: "pool-a", MachineName: "m1"},                           // tracked by id
+		{ID: "r_b", Name: "pool-b", MachineName: "m1"},                           // tracked by name
+		{ID: "r_c", Name: "pool-c", MachineName: "m2", CurrentJob: "5003"},       // tracked by the job it runs
+		{ID: "r_d", Name: "pool-d", MachineName: "m2", Repository: "acme/other"}, // job of a repository not served
+		{ID: "r_e", Name: "pool-e", MachineName: "m2", CurrentJob: "999"},        // job not heard of yet
+	}
+	got := UntrackedBusy(busy, running)
+	if len(got) != 2 || got[0].RunnerName != "pool-d" || got[1].RunnerName != "pool-e" {
+		t.Fatalf("untracked = %+v, want pool-d and pool-e", got)
+	}
+	if got[0].Repository == nil || *got[0].Repository != "acme/other" || got[1].Repository != nil {
+		t.Errorf("repositories = %+v", got)
+	}
+}
+
+func TestUntrackedBusyNoneIsEmptyList(t *testing.T) {
+	if got := UntrackedBusy(nil, nil); got == nil || len(got) != 0 {
+		t.Fatalf("got %#v, want an empty list, not nil", got)
+	}
+}
+
+func TestGetListsUntrackedBusyAndSurvivesRunnerError(t *testing.T) {
+	s := &busySrc{busy: []BusyRunner{{ID: "r_d", Name: "pool-d", MachineName: "m2"}}}
+	svc := &Service{Source: s, Events: last(1)}
+	o, err := svc.Get(context.Background())
+	if err != nil || o.UntrackedBusy == nil || len(*o.UntrackedBusy) != 1 {
+		t.Fatalf("overview = %+v, err %v", o, err)
+	}
+	s.err = errors.New("runner list unreadable")
+	o, err = svc.Get(context.Background())
+	if err != nil || o.UntrackedBusy == nil || len(*o.UntrackedBusy) != 0 {
+		t.Fatalf("a runner list error must leave the list empty: %+v, err %v", o, err)
+	}
+}

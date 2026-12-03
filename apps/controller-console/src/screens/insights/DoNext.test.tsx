@@ -52,6 +52,20 @@ describe('Do next', () => {
     expect(await screen.findByText(/wait a median/)).toBeTruthy();
     expect(screen.getByText(/Weekly digest, 2026-W46/)).toBeTruthy();
   });
+
+  it('puts an All chip first and marks the number of each row', async () => {
+    renderApp(jobsApi(), '/analytics');
+    await screen.findByRole('region', { name: 'Suggestions, best first' });
+    const chips = screen.getByRole('group', { name: 'Project' });
+    const buttons = [...chips.querySelectorAll('button')];
+    expect(buttons[0]?.textContent).toBe('All');
+    expect(buttons[0]?.getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelectorAll('td [data-rank]').length).toBeGreaterThan(0);
+    fireEvent.click(await screen.findByRole('button', { name: 'octo/api' }));
+    expect(buttons[0]?.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(buttons[0]!);
+    expect(await screen.findByText(/have no timeout/)).toBeTruthy();
+  });
 });
 
 describe('Do next in the Radar layout (CRSP508)', () => {

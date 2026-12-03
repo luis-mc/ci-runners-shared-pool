@@ -47,6 +47,51 @@ type QueuePager interface {
 	QueuedJobsPage(ctx context.Context, limit int) (jobs []gen.Job, total int, err error)
 }
 
+// BusyRunner is a runner GitHub reports busy, as the Runners list shows it. CurrentJob is the job it says it runs.
+type BusyRunner struct {
+	ID, Name, MachineName string
+	// Repository is the repository (owner/name) it serves now; empty when not known.
+	Repository string
+	CurrentJob string
+}
+
+// BusyRunnerSource is an optional Source extension: the runners that are busy now. The Overview lists the ones whose
+// job it does not track (OPS100), so the Runners card and the counts never disagree without saying why.
+type BusyRunnerSource interface {
+	BusyRunners(ctx context.Context) ([]BusyRunner, error)
+}
+
+// UntrackedBusy keeps the busy runners that hold none of the running jobs: no running job names the runner by id or
+// name, and none is the job the runner says it runs. Such a runner works on a job of a repository the pool does not
+// serve, or on one the controller has not heard of yet (OPS100).
+func UntrackedBusy(busy []BusyRunner, running []gen.Job) []gen.UntrackedBusyRunner {
+	ids, names, jobs := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	for _, j := range running {
+		if j.RunnerId != nil {
+			ids[*j.RunnerId] = true
+		}
+		if j.RunnerName != nil {
+			names[*j.RunnerName] = true
+		}
+		jobs[strconv.FormatInt(j.Id, 10)] = true
+		jobs[strconv.FormatInt(j.GithubJobId, 10)] = true
+	}
+	out := []gen.UntrackedBusyRunner{}
+	for _, b := range busy {
+		if ids[b.ID] || names[b.Name] || (b.CurrentJob != "" && jobs[b.CurrentJob]) {
+			continue
+		}
+		u := gen.UntrackedBusyRunner{RunnerId: b.ID, RunnerName: b.Name, MachineName: b.MachineName}
+		if b.Repository != "" {
+			r := b.Repository
+			u.Repository = &r
+		}
+		out = append(out, u)
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].RunnerName < out[j].RunnerName })
+	return out
+}
+
 // readConcurrency bounds the parallel reads of one snapshot (one per Source method).
 const readConcurrency = 4
 
@@ -159,13 +204,21 @@ func (s *Service) Get(ctx context.Context) (gen.Overview, error) {
 		queued = []gen.Job{}
 	}
 	waiting := Waiting(queued)
+	untracked := []gen.UntrackedBusyRunner{}
+	if b, ok := s.Source.(BusyRunnerSource); ok {
+		// A runner list that cannot be read leaves the list empty; it never fails the Overview.
+		if busy, err := b.BusyRunners(ctx); err == nil {
+			untracked = UntrackedBusy(busy, running)
+		}
+	}
 	out := gen.Overview{
-		Machines:    machines,
-		QueuedCount: count,
-		Queued:      &queued,
-		Waiting:     &waiting,
-		Running:     running,
-		LastEventId: strconv.FormatUint(last, 10),
+		Machines:      machines,
+		QueuedCount:   count,
+		Queued:        &queued,
+		Waiting:       &waiting,
+		Running:       running,
+		UntrackedBusy: &untracked,
+		LastEventId:   strconv.FormatUint(last, 10),
 	}
 	if machines == nil {
 		out.Machines = []gen.Machine{}
