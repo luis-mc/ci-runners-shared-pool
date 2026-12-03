@@ -1,7 +1,7 @@
 // LOOK70: Pool > Overview is the four counts, Queue plan and Running, as the approved prototype; no slot timeline.
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { overview, renderApp, signedIn } from '../../testing/mock';
+import { machine, overview, renderApp, signedIn } from '../../testing/mock';
 import { job } from '../../testing/jobsData';
 
 afterEach(cleanup);
@@ -23,5 +23,17 @@ describe('Pool Overview', () => {
     expect(screen.getByText('Starting')).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Running' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Jobs over time' })).toBeNull();
+  });
+
+  it('lists the machines above the queue plan in the Terminal layout (LOOK93)', async () => {
+    renderApp(
+      signedIn()
+        .on('GET', '/api/v1/overview', overview({ queued: [], queued_count: 0 }))
+        .on('GET', '/api/v1/machines', { items: [machine({ name: 'build-1' })] }),
+      '/pool',
+    );
+    const pane = await screen.findByRole('region', { name: 'Machines' });
+    expect(within(pane).getByRole('link', { name: 'build-1' })).toBeTruthy();
+    expect(within(pane).getByText('Slots in use')).toBeTruthy();
   });
 });

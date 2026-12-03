@@ -31,16 +31,28 @@
 
 /* The page carries a hidden line after its header (the live summary), so a pane's place among its siblings is two
    later than in the prototype: the border colours run from the prototype's place. */
-.layout-terminal [data-screen='overview'] .ds-page > .ds-pane:nth-child(4n + 1) {
+.layout-terminal
+  :is([data-screen='overview'], [data-screen='pool'])
+  .ds-page
+  > .ds-pane:nth-child(4n + 1) {
   --look-box: var(--ds-look-box-3);
 }
-.layout-terminal [data-screen='overview'] .ds-page > .ds-pane:nth-child(4n + 2) {
+.layout-terminal
+  :is([data-screen='overview'], [data-screen='pool'])
+  .ds-page
+  > .ds-pane:nth-child(4n + 2) {
   --look-box: var(--ds-look-box-4);
 }
-.layout-terminal [data-screen='overview'] .ds-page > .ds-pane:nth-child(4n + 3) {
+.layout-terminal
+  :is([data-screen='overview'], [data-screen='pool'])
+  .ds-page
+  > .ds-pane:nth-child(4n + 3) {
   --look-box: var(--ds-look-box-1);
 }
-.layout-terminal [data-screen='overview'] .ds-page > .ds-pane:nth-child(4n + 4) {
+.layout-terminal
+  :is([data-screen='overview'], [data-screen='pool'])
+  .ds-page
+  > .ds-pane:nth-child(4n + 4) {
   --look-box: var(--ds-look-box-2);
 }
 /* The queue link runs over two lines in its card: its 44 px box is only 3 px taller than its text. */
