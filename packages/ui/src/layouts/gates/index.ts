@@ -27,4 +27,5 @@ export const GATES_LAYOUT: LayoutInfo = {
   theme: GATES_THEME_ID,
   Frame: GatesFrame,
   Preview: GatesPreview,
+  jobsView: true,
 };

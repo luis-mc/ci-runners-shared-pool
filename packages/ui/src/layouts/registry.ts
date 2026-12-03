@@ -75,6 +75,11 @@ export interface LayoutInfo {
   readonly statTile?: StatTileLook | undefined;
   /** The header shows how many doctor findings need the user (CRSP508 wave 4, "Needs you n"). Optional, off by default. */
   readonly headerNeeds?: boolean | undefined;
+  /**
+   * Pool > Jobs opens on the list of jobs, one row per job, with a Jobs / Runs choice beside the state (LOOK96, Gate
+   * Board). Optional, off by default: every other layout keeps the list of runs and no choice.
+   */
+  readonly jobsView?: boolean | undefined;
 }
 
 /** A layout's look of the shared stat tile. */
@@ -414,7 +419,9 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
   CLASSIC_LAYOUT,
   lazyLayout('neon', () => import('./neon/index').then((m) => m.NEON_LAYOUT)),
-  lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT)),
+  lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT), {
+    jobsView: true,
+  }),
   lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT)),
   TREE_LAYOUT,
   lazyLayout(

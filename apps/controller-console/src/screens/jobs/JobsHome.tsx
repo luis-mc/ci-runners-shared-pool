@@ -337,6 +337,71 @@ export function jobColumns(kind: ColumnsKind, now: number): Column<Job>[] {
   ];
 }
 
+/**
+ * The columns of the jobs board of a layout that opens on jobs (LOOK96, Gate Board): job with its repository and run,
+ * status, where it runs, when it starts or finished, and why it waits. The branch and the attempt are in the cell's
+ * title and on the job's own page.
+ */
+function boardJobColumns(now: number): Column<Job>[] {
+  return [
+    {
+      id: 'job',
+      header: 'Job',
+      cell: (j) => (
+        <Cut tail={`${j.run_attempt > 1 ? `, attempt ${j.run_attempt}` : ''}`}>
+          <TextLink to={`/pool/jobs/${j.id}`}>{j.job_name}</TextLink>
+          {` ${j.repository} #${j.run_id}`}
+        </Cut>
+      ),
+      title: (j) =>
+        `${j.workflow ?? 'workflow'} / ${j.job_name}${j.branch ? `, ${j.branch}` : ''}`,
+      sort: (j) => j.job_name,
+      kind: 'grow',
+      grow: 3,
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      cell: (j) => <StatusCell j={j} />,
+      sort: (j) => jobStatus(j).word,
+    },
+    {
+      id: 'where',
+      header: 'Machine',
+      cell: (j) => j.runner?.machine_name ?? j.runner_name ?? 'not placed yet',
+      title: whereWords,
+      sort: (j) => j.runner?.name ?? '',
+      kind: 'grow',
+      grow: 2,
+    },
+    {
+      id: 'when',
+      header: 'Start',
+      cell: (j) =>
+        j.state === 'queued'
+          ? j.queue_eta
+            ? startRange(j.queue_eta)
+            : 'not known'
+          : j.completed_at
+            ? `finished ${formatShortDateTime(j.completed_at)}`
+            : j.started_at
+              ? `since ${formatShortDateTime(j.started_at)}`
+              : 'not known',
+      sort: (j) => j.completed_at ?? j.queue_eta?.p50 ?? 0,
+      kind: 'grow',
+      grow: 2,
+    },
+    {
+      id: 'why',
+      header: 'Why it waits',
+      cell: () => null,
+      kind: 'grow',
+      long: (j) =>
+        j.state === 'queued' ? { full: waitWords(j), short: waitShort(j) } : null,
+    },
+  ];
+}
+
 /** Jobs another runner runs (the old pool, for one) are not crsp's to run: they have their own filter (owner decision D7). */
 export const runsElsewhere = (j: Job): boolean => j.runner_origin === 'other';
 
@@ -561,7 +626,9 @@ function JobsListTab({ tab }: { tab: Tab }) {
   };
   // Run elsewhere lists jobs: the API has no runner_origin filter, so this one filters in the browser.
   const elsewhere = tab === 'elsewhere';
-  const view: View = elsewhere ? 'jobs' : 'runs';
+  // LOOK96: a layout that opens on jobs (Gate Board) lists one row per job and offers the list of runs by a choice.
+  const jobsFirst = useLayout().jobsView === true && !elsewhere && tab === 'jobs';
+  const view: View = elsewhere || (jobsFirst && params.get('view') !== 'runs') ? 'jobs' : 'runs';
   const rawState = params.get('state');
   const state: StateFilter =
     rawState === 'done'
@@ -791,6 +858,21 @@ function JobsListTab({ tab }: { tab: Tab }) {
         }}
         allLabel={null}
       />
+      {jobsFirst ? (
+        <Segmented<View>
+          label="View"
+          options={[
+            { value: 'jobs', label: 'Jobs' },
+            { value: 'runs', label: 'Runs' },
+          ]}
+          value={view}
+          onChange={(v) => {
+            change((n) => (v === 'runs' ? n.set('view', 'runs') : n.delete('view')));
+            setShown(DONE_STEP);
+          }}
+          allLabel={null}
+        />
+      ) : null}
       {elsewhere ? <HelpTerm term="elsewhere" /> : null}
     </>
   );
@@ -1027,7 +1109,10 @@ function JobsListTab({ tab }: { tab: Tab }) {
                 branch: (j) => j.branch ?? '',
                 job: (j) => `${j.workflow ?? ''} ${j.job_name}`,
               }}
-              columns={withElsewhere(jobColumns(state1 ?? 'all', live), elsewhere)}
+              columns={withElsewhere(
+                jobsFirst ? boardJobColumns(live) : jobColumns(state1 ?? 'all', live),
+                elsewhere,
+              )}
               rowKey={(j) => String(j.id)}
               rowLabel={(j) => j.job_name}
               onOpen={(j: Job) => void navigate(`/pool/jobs/${j.id}`)}

@@ -271,7 +271,7 @@ export function SearchTable<T>({
                 {filters}
                 {searchBar}
               </div>
-              <details className="ds-details ds-filter-fold" open>
+              <details className="ds-details ds-filter-fold" open={extras.foldFilters ? undefined : true}>
                 <summary>
                   {`${SEARCH_TABLE_WORDS.filters}: ${filterPane.summary.join(' · ')}`}
                 </summary>

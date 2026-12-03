@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ActionBarSlotContext } from '../../components/ActionBar';
+import { FrameExtrasContext, type FrameExtras } from '../../components/FrameExtras';
 import { KeyHintsProvider } from '../../components/KeyHints';
 import { Header, type FrameProps } from '../../components/Shell';
 import { MachineCardFormContext } from '../machineCard';
@@ -53,8 +54,17 @@ export function GatesFrame({
   const host = useMemo(() => ({ slot }), [slot]);
   const h = headerParts(header);
   const screen = gatesScreenOf(useLocation().pathname);
+  // LOOK96: the jobs list is drawn as one board (the prototype's): command line, choices, search, folded filters.
+  const extras = useMemo<FrameExtras>(
+    () =>
+      screen === 'jobs'
+        ? { commandLines: true, listBoard: true, foldFilters: true }
+        : {},
+    [screen],
+  );
   return (
     <KeyHintsProvider>
+      <FrameExtrasContext.Provider value={extras}>
       <ActionBarSlotContext.Provider value={host}>
         <MenuPlacementContext.Provider value="rail">
           <TimelineFormContext.Provider value="lanes">
@@ -120,6 +130,7 @@ export function GatesFrame({
           </TimelineFormContext.Provider>
         </MenuPlacementContext.Provider>
       </ActionBarSlotContext.Provider>
+      </FrameExtrasContext.Provider>
     </KeyHintsProvider>
   );
 }
