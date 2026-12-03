@@ -116,6 +116,8 @@
 .layout-bulletin .bulletin-frame {
   gap: 0;
   padding-block-end: var(--ds-space-5);
+  /* the prototype frame keeps 16 px at every width; the console's 24 px from 1200 px up shifts every box 8 px */
+  --ds-page-gutter: var(--ds-space-4);
 }
 
 /* the ANSI strip: sixteen bars across the whole window */

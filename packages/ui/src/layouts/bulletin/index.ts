@@ -4,6 +4,7 @@ import { BulletinFrame } from './Frame';
 import { BulletinPreview } from './Preview';
 import { BULLETIN_THEME_ID } from './themeData';
 import { BulletinOverview } from './overview/BulletinOverview';
+import { BulletinRun } from './overview/Run';
 import { BulletinMachine, BulletinMachines, BulletinPool } from './pool/index';
 import {
   BulletinAddMachine,
@@ -27,6 +28,7 @@ export const BULLETIN_LAYOUT: LayoutInfo = {
   // The page bodies Bulletin arranges its own way (CRSP511); `registry.ts` BULLETIN_SCREENS names the same keys.
   screens: {
     overview: BulletinOverview,
+    run: BulletinRun,
     pool: BulletinPool,
     machines: BulletinMachines,
     machine: BulletinMachine,
