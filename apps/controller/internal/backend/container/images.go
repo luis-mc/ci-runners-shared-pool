@@ -22,15 +22,22 @@ const ImageRepo = "crsp-pool"
 const (
 	labelLayers = "crsp.layers"
 	labelOS     = "crsp.os"
+	// labelVersion, labelBuild and labelArch say which crsp built the image,
+	// from which build files, for which CPU (IMG6).
+	labelVersion = "crsp.version"
+	labelBuild   = "crsp.build"
+	labelArch    = "crsp.arch"
 )
 
 // ImageTag is the tag of an image key.
 func ImageTag(key string) string { return ImageRepo + ":" + key }
 
 // KeyFor is the image key of a spec on this machine: the base, the layers and
-// the pinned versions (runners R5.33).
+// the pinned versions, the hash of the build files and the arch (runners
+// R5.33, IMG6).
 func (b *Backend) KeyFor(spec backend.ImageSpec) string {
-	return runners.ImageKey(runners.ImageKeyInput{Base: b.cfg.BaseName, Layers: spec.Layers, Pins: b.cfg.Pins, Extras: spec.Extras})
+	return runners.ImageKey(runners.ImageKeyInput{Base: b.cfg.BaseName, Layers: spec.Layers, Pins: b.cfg.Pins, Extras: spec.Extras,
+		Build: b.buildHash, Arch: normArch(spec.Arch)})
 }
 
 // PrepareImage implements backend.Backend. A machine builds each key once and
@@ -96,6 +103,10 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 		b.log("prepare image", "image "+key+" was built while this one waited")
 		return backend.ImageRef{ID: tag, SizeMB: mb}, nil
 	}
+	if err := b.checkDisk(ctx); err != nil {
+		b.log("prepare image", err.Error())
+		return backend.ImageRef{}, err
+	}
 	buildStart := b.now()
 	dockerfile, buildContext := b.cfg.Dockerfile, b.cfg.BuildContext
 	if dockerfile == "" || buildContext == "" {
@@ -114,11 +125,13 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 	b.log("prepare image", "building image "+key+" with layers ["+layers+"]")
 	args := []string{"build", "-t", tag,
 		"--label", LabelImage + "=" + key, "--label", labelLayers + "=" + layers, "--label", labelOS + "=linux",
+		"--label", labelVersion + "=" + ProductVersion, "--label", labelBuild + "=" + b.buildHash, "--label", labelArch + "=" + normArch(spec.Arch),
 		"--build-arg", "CRSP_LAYERS=" + layers, "--build-arg", "EXTRA_PACKAGES=" + strings.Join(runners.NormalizeLayers(spec.Extras), " "), "-f", dockerfile, buildContext}
 	mb, err := b.streamBuild(ctx, spec, key, args)
 	if err != nil {
 		return backend.ImageRef{}, err
 	}
+	b.cleanBuilderCache(ctx)
 	if ctl != nil {
 		b.pullReport(ctl, nextID("pull"), req, "", agentv1.PullReport_SOURCE_BUILT, agentv1.PullReport_STATE_DONE, 0, 0, b.now().Sub(buildStart).Seconds(), "")
 		if stage != nil {
@@ -184,9 +197,38 @@ func (b *Backend) ListImages(ctx context.Context) ([]runners.Image, error) {
 	return out, nil
 }
 
-// PruneImages keeps the newest keep images and deletes older ones that no pool
-// container uses (runners R5.33). It returns the keys it deleted.
+// cleanBuilderCache drops the build cache after a build, so the layers of a
+// finished build do not fill the disk (IMG6). A failure only goes to the log.
+func (b *Backend) cleanBuilderCache(ctx context.Context) {
+	res, err := b.run(ctx, "builder", "prune", "--force")
+	if err != nil || res.ExitCode != 0 {
+		b.log("prepare image", "the build cache was not cleaned")
+	}
+}
+
+// protect keeps an image key out of PruneImages until the returned func runs.
+func (b *Backend) protect(key string) func() {
+	b.protMu.Lock()
+	b.protected[key]++
+	b.protMu.Unlock()
+	return func() {
+		b.protMu.Lock()
+		if b.protected[key]--; b.protected[key] <= 0 {
+			delete(b.protected, key)
+		}
+		b.protMu.Unlock()
+	}
+}
+
+// PruneImages keeps the newest keep images per OS (0: the configured count)
+// and deletes older ones that no pool container uses (runners R5.33). With a
+// disk reading it also deletes the oldest unused images until the images fit
+// the disk budget (IMG6). An image that a container uses, or that waits for
+// its swap, is never deleted. It returns the keys it deleted.
 func (b *Backend) PruneImages(ctx context.Context, keep int) ([]string, error) {
+	if keep < 1 {
+		keep = b.cfg.KeepImages
+	}
 	imgs, err := b.ListImages(ctx)
 	if err != nil {
 		return nil, err
@@ -203,8 +245,33 @@ func (b *Backend) PruneImages(ctx context.Context, keep int) ([]string, error) {
 	for _, tag := range strings.Fields(res.Stdout) {
 		inUse[keyOf(tag)] = true
 	}
+	// The persistent pool is not labelled as a job pool: ask for it too.
+	pres, err := b.run(ctx, "ps", "-a", "--filter", "label="+LabelPersistent, "--format", `{{.Image}}`)
+	if err != nil {
+		return nil, err
+	}
+	if pres.ExitCode != 0 {
+		return nil, fmt.Errorf("ps: %s", b.redact(strings.TrimSpace(pres.Stderr)))
+	}
+	for _, tag := range strings.Fields(pres.Stdout) {
+		inUse[keyOf(tag)] = true
+	}
+	b.protMu.Lock()
+	protect := map[string]bool{}
+	for k := range b.protected {
+		protect[k] = true
+	}
+	b.protMu.Unlock()
+	var budget int64
+	if free, ok := b.diskFreeMB(ctx); ok {
+		var used int64
+		for _, im := range imgs {
+			used += im.SizeMB
+		}
+		budget = runners.DiskBudgetMB(free, used, b.cfg.DiskBudgetPercent)
+	}
 	var gone []string
-	for _, im := range runners.SelectPrune(imgs, inUse, keep) {
+	for _, im := range runners.SelectPruneBudget(imgs, inUse, keep, budget, protect) {
 		r, err := b.run(ctx, "rmi", im.Tag)
 		if err != nil {
 			return gone, err

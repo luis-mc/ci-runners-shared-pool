@@ -224,7 +224,7 @@ func lastBuild(f *fakeDocker) string {
 	defer f.mu.Unlock()
 	out := ""
 	for _, c := range f.calls {
-		if strings.HasPrefix(c, "docker build") {
+		if strings.HasPrefix(c, "docker build ") {
 			out = c
 		}
 	}

@@ -36,12 +36,13 @@ type fakeDocker struct {
 	engineDown  bool     // `docker version` fails: the engine does not answer
 	now         time.Time
 	// registry
-	pullFail    int      // the next n pulls fail
-	pullBadSum  string   // the digest a pull really gets, when not the asked one
-	pushFail    int      // the next n pushes fail
-	pullLines   []string // output lines of a pull, given to a streaming caller
-	repoDigests map[string]string
-	pulledSize  int64
+	pullFail      int      // the next n pulls fail
+	pullBadSum    string   // the digest a pull really gets, when not the asked one
+	pushFail      int      // the next n pushes fail
+	pullLines     []string // output lines of a pull, given to a streaming caller
+	repoDigests   map[string]string
+	pulledSize    int64
+	builderPrunes int
 }
 
 type fakeC struct {
@@ -115,7 +116,7 @@ func (f *fakeDocker) text() string { return strings.Join(f.calls, "\n") }
 func (f *fakeDocker) count(prefix string) int {
 	n := 0
 	for _, c := range f.calls {
-		if strings.HasPrefix(c, "docker "+prefix) {
+		if strings.HasPrefix(c, "docker "+prefix) && !strings.HasPrefix(c, "docker builder") {
 			n++
 		}
 	}
@@ -206,6 +207,9 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 			out = append(out, c.image)
 		}
 		return sys.Result{Stdout: strings.Join(out, "\n")}
+	case "builder":
+		f.builderPrunes++
+		return ok0()
 	case "rmi":
 		delete(f.images, a[1])
 		return ok0()
