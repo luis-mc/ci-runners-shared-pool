@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { TopMenu } from '../../components/Shell';
 import { defaultThemeAlias, layoutOf, resolveLook, TERMINAL_LAYOUT } from '../registry';
+import { useMachineListForm } from '../machineList';
 import { GATES_LAYOUT, GatesFrame, GatesPreview, Rack, RouteStrip, Tag } from './index';
 import {
   GATES_THEME_ID,
@@ -144,8 +145,22 @@ describe('Gate Board frame', () => {
     expect(html).toContain('data-menu="rail"');
     expect(html).toContain('gates-shell');
     expect(html).toContain('gates-rail');
+    expect(html).toContain('gates-col');
     expect(html).toContain('ds-topmenu--rail');
     expect(html).toContain('id="main"');
+  });
+  it('asks the Machines page for the row form (the pool size on the row)', () => {
+    function Probe() {
+      return <span data-form={useMachineListForm()} />;
+    }
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <GatesFrame header={<header />} menu={<nav />}>
+          <Probe />
+        </GatesFrame>
+      </MemoryRouter>,
+    );
+    expect(html).toContain('data-form="actions"');
   });
   it('keeps the rail when a page asks for the top menu', () => {
     expect(render('/overview', 'top')).toContain('data-menu="rail"');

@@ -36,6 +36,7 @@ import {
   formatSize,
   type Column,
   useMachineCardForm,
+  useMachineListForm,
   ActionBar,
   EditBar,
 } from '@crsp/ui';
@@ -151,6 +152,8 @@ export function MachinesList() {
   // Mission Control (CRSP534): the list draws every machine as a unit row: its state with the second line, the action
   // in a column of its own and no pool size cards under the list.
   const unit = useMachineCardForm() === 'unit';
+  // Gate Board (CRSP576): the pool size is a column of the table with its Change button on the row; no card grid.
+  const rowActions = useMachineListForm() === 'actions';
   const items = result.state === 'ready' ? result.data.items : [];
   const stateOptions = STATES.map((o) => ({
     ...o,
@@ -204,13 +207,17 @@ export function MachinesList() {
       sort: (m) => machineStatus(m).word,
     },
     // CRSP541: a layout that folds the pool size cards into the list gets their link as a column (the prototype's Action).
-    ...(Template || unit
+    ...(Template || unit || rowActions
       ? [
           {
             id: 'action',
             header: 'Action',
             cell: (m: Machine) => (
-              <TextLink to={`/setup/machines/${m.id}`}>Change the pool size</TextLink>
+              rowActions ? (
+                <LinkButton to={`/setup/machines/${m.id}`}>Change the pool size</LinkButton>
+              ) : (
+                <TextLink to={`/setup/machines/${m.id}`}>Change the pool size</TextLink>
+              )
             ),
           } satisfies Column<Machine>,
         ]
@@ -311,7 +318,7 @@ export function MachinesList() {
   };
   const list = listOf(false);
   const sizes =
-    !unit && result.state === 'ready' && result.data.items.length > 0 ? (
+    !unit && !rowActions && result.state === 'ready' && result.data.items.length > 0 ? (
       <CardGrid>
         {result.data.items.map((m) => (
           <PoolSizeCard key={m.id} m={m} />

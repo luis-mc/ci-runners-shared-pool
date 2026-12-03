@@ -418,7 +418,7 @@ const RADAR_SCREENS: readonly ScreenKey[] = [
 ];
 
 /** The routes Gate Board arranges its own way (LOOK95). */
-const GATES_SCREENS: readonly ScreenKey[] = ['overview', 'pool', 'run'];
+const GATES_SCREENS: readonly ScreenKey[] = ['overview', 'pool', 'run', 'machines'];
 
 /** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
 const BULLETIN_SCREENS: readonly ScreenKey[] = [
@@ -433,6 +433,9 @@ const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'suggestions',
   'look',
 ];
+
+/** The routes Gate Board arranges its own way (LOOK97): the prototype's Setup page bodies. */
+const GATES_SCREENS: readonly ScreenKey[] = ['machines'];
 
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [

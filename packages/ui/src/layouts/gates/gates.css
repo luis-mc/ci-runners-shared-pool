@@ -35,7 +35,6 @@
 .layout-gates .ds-topmenu--rail {
   background: var(--ds-color-surface);
   border-inline-end: var(--ds-border-thin) solid var(--ds-color-divider);
-  min-block-size: 100%;
 }
 .layout-gates .ds-topmenu--rail .ds-topmenu__link {
   color: var(--ds-color-text);
@@ -305,6 +304,231 @@
   fill: none;
   stroke: var(--ds-color-primary);
   stroke-width: 1.5;
+}
+
+/* density (the prototype's rhythm): with a fine pointer on a desk-width window the controls are 1.9 rem high, as the
+   prototype draws them; coarse pointers and narrow windows keep the 44 px targets (UX-16). */
+@media (min-width: 1100px) and (pointer: fine) {
+  :root.layout-gates {
+    --ds-target-min: 1.9rem;
+    --ds-control-height: 1.9rem;
+  }
+  .layout-gates .ds-table td.ds-table__action .ds-button {
+    padding-block: 0;
+  }
+}
+
+/* the filter chips are one joined row, the prototype's segmented group */
+.layout-gates .ds-list-toolbar .ds-chips__row {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.layout-gates .ds-list-toolbar .ds-chips__row .ds-chip {
+  border-radius: 0;
+  padding-inline: var(--ds-space-3);
+}
+.layout-gates .ds-list-toolbar .ds-chips__row .ds-chip + .ds-chip {
+  margin-inline-start: calc(var(--ds-border-thin) * -1);
+}
+
+/* ---- the arrangement (CRSP576, the approved prototype): the rail and the content column. Under 1100 px the rail is a
+   band across the top, the content column under it; from 1100 px the rail stands at the left, the full window height. */
+.layout-gates .gates-shell {
+  --gates-rail: 13rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 100dvh;
+}
+.layout-gates .gates-col {
+  position: relative;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+.layout-gates .gates-col > .ds-main {
+  flex: 1 1 auto;
+}
+.layout-gates .gates-col .ds-band {
+  max-inline-size: none;
+}
+.layout-gates .gates-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2) 0;
+  background: var(--ds-color-surface);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.layout-gates .gates-brand {
+  margin: 0;
+  padding: 0 var(--ds-space-3);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-gates .gates-brand span {
+  color: var(--ds-color-primary);
+}
+.layout-gates .gates-rail__status {
+  margin: 0;
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border-block: var(--ds-border-thin) solid var(--ds-color-divider);
+  color: var(--ds-color-text-muted);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+}
+.layout-gates .gates-rail .ds-topmenu--rail {
+  inline-size: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.layout-gates .gates-rail .ds-topmenu__rail,
+.layout-gates .gates-rail .ds-topmenu__pages {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-gates .gates-rail .ds-topmenu__link,
+.layout-gates .gates-rail .ds-topmenu__sublink {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 2rem;
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border: 0;
+  border-inline-start: var(--ds-border-medium) solid transparent;
+  border-radius: 0;
+  font-size: var(--ds-size-2);
+  text-decoration: none;
+}
+.layout-gates .gates-rail .ds-topmenu__sublink {
+  padding-inline-start: var(--ds-space-5);
+}
+.layout-gates .gates-rail [data-current] {
+  display: block;
+}
+.layout-gates .gates-rail .ds-topmenu__toggle {
+  display: none;
+}
+.layout-gates .gates-rail__foot {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin-block-start: auto;
+  padding: var(--ds-space-3);
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.layout-gates .gates-rail__user {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-2);
+}
+.layout-gates .gates-rail__cmd {
+  justify-content: space-between;
+}
+.layout-gates .gates-bar {
+  padding-block: var(--ds-space-2);
+  background: var(--ds-color-page);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.layout-gates .gates-bar__state {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ds-space-4);
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-2);
+}
+.layout-gates .gates-bar__live span:first-child {
+  color: var(--ds-color-done);
+}
+@media (max-width: 1099px) {
+  .layout-gates .gates-rail__status {
+    display: none;
+  }
+  .layout-gates .gates-bar {
+    display: none;
+  }
+  .layout-gates .gates-rail .ds-topmenu__rail {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .layout-gates .gates-rail .ds-topmenu__link,
+  .layout-gates .gates-rail .ds-topmenu__sublink {
+    inline-size: auto;
+    min-block-size: var(--ds-target-min);
+    display: inline-flex;
+    align-items: center;
+  }
+  .layout-gates .gates-rail [data-current] {
+    display: contents;
+  }
+  .layout-gates .gates-rail .ds-topmenu__pages {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+  }
+  .layout-gates .gates-rail__foot {
+    grid-auto-flow: column;
+    align-items: center;
+    border-block-start: 0;
+  }
+}
+/* a phone: the product and one Menu button in a thin band; the areas open under it */
+@media (max-width: 719px) {
+  .layout-gates .gates-rail {
+    position: relative;
+    padding-block: var(--ds-space-2);
+  }
+  .layout-gates .gates-rail .ds-topmenu--rail {
+    display: contents;
+  }
+  .layout-gates .gates-rail .ds-topmenu__toggle {
+    display: block;
+    position: absolute;
+    inset-block-start: var(--ds-space-1);
+    inset-inline-end: var(--ds-space-3);
+    padding: 0;
+    inline-size: auto;
+  }
+  .layout-gates .gates-rail .ds-topmenu--rail:not([data-open]) .ds-topmenu__rail,
+  .layout-gates .gates-rail:not(:has([data-open])) .gates-rail__foot {
+    display: none;
+  }
+  .layout-gates .gates-rail .ds-topmenu__rail,
+  .layout-gates .gates-rail .ds-topmenu__pages {
+    flex-direction: column;
+  }
+  .layout-gates .gates-rail .ds-topmenu__link,
+  .layout-gates .gates-rail .ds-topmenu__sublink {
+    inline-size: 100%;
+  }
+}
+@media (min-width: 1100px) {
+  .layout-gates .gates-shell {
+    grid-template-columns: var(--gates-rail) minmax(0, 1fr);
+  }
+  .layout-gates .gates-rail {
+    position: sticky;
+    inset-block-start: 0;
+    box-sizing: border-box;
+    block-size: 100dvh;
+    padding-block: var(--ds-space-3);
+    border-block-end: 0;
+    border-inline-end: var(--ds-border-thin) solid var(--ds-color-divider);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .layout-gates .gates-col .ds-keyhints {
+    inset-inline-start: var(--gates-rail);
+  }
+}
+
+/* the area's pages stand in the rail, so the tab row of an area page is hidden (a layout-level rule over the shared tabs) */
+@media (min-width: 1100px), (max-width: 719px) {
+  .layout-gates .gates-shell[data-menu='rail'] .ds-tabs[aria-label$=' sections'] {
+    display: none;
+  }
 }
 
 /* Reduced motion (UX-106): Gate Board has no motion of its own; the shared parts' transitions go too. */

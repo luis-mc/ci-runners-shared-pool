@@ -15,6 +15,11 @@ export {
   useMachineCardForm,
   type MachineCardForm,
 } from './machineCard';
+export {
+  MachineListFormContext,
+  useMachineListForm,
+  type MachineListForm,
+} from './machineList';
 export { StateStripContext, useStateStrip } from './stateStrip';
 
 /** The layout the app frame mounts. Without a provider it is Terminal, the default (D150). */
