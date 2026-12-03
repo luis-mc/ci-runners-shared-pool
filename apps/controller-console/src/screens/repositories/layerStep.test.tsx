@@ -105,6 +105,24 @@ describe('a Needs row for a layer', () => {
     expect(screen.queryByRole('button', { name: 'Add browsers layer' })).toBeNull();
   });
 
+  it('while crsp adds the layer there is no Needs you, the status says Adding layer and no action is needed (LOOK115)', async () => {
+    const api = base(() =>
+      needsOf(
+        layerNeed(layer({ state: 'adding', runners_restarted: 5, runners_total: 13 })),
+      ),
+    );
+    renderApp(api, '/setup/pool/octo/app');
+    const table = await screen.findByRole('table', { name: 'What octo/app needs' });
+    expect(
+      within(table).getByText('Adding browsers layer: 5 of 13 runners restarted.'),
+    ).toBeTruthy();
+    expect(within(table).getByText('Adding layer')).toBeTruthy();
+    expect(within(table).queryByText('Fixable')).toBeNull();
+    expect(within(table).getByText(LAYER_WORDS.noAction)).toBeTruthy();
+    expect(within(table).getByText(LAYER_WORDS.missing('browsers'))).toBeTruthy();
+    expect(screen.queryByText(/wait for 1 fix/)).toBeNull();
+  });
+
   it('Always add what jobs need posts always:true and says Automatic', async () => {
     const api = base(() => needsOf(layerNeed(layer()))).on('POST', ADD, {
       outcome: 'adding',

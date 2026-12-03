@@ -18,7 +18,7 @@ import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { POLLING_SENTENCE, deliveryStatus, noWebhook } from './webhookHealth';
 import type { Repository } from './plans';
-import { canRunJobs, needsWhyLine } from './needs';
+import { canRunJobs, needsWhyLine, repoPath } from './needs';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -156,7 +156,7 @@ export function PoolGroup({
   why: (r: Repository) => string | undefined;
   /** A word at the end of the row: what needs the owner, or why the pool is off. */
   aside?:
-    ((r: Repository) => { word: string; needsYou: boolean } | undefined) | undefined;
+    ((r: Repository) => { word: string; needsYou: boolean; to?: string } | undefined) | undefined;
   /** Say below the row why a repository is not ready and where to fix it (OPS99). */
   saysWhy?: boolean | undefined;
   onAct: (rows: Repository[]) => void;
@@ -195,12 +195,14 @@ export function PoolGroup({
             <Fragment key={r.id}>
               <CheckRow
                 label={r.full_name}
+                to={repoPath(r.full_name)}
                 checked={picked.has(r.id)}
                 onChange={() => toggle(r.id)}
                 {...(locked ? { disabledReason: locked } : {})}
                 {...(a
                   ? {
                       aside: a.word,
+                      ...(a.to ? { asideTo: a.to } : {}),
                       ...(a.needsYou ? { asideTone: 'needs-you' as const } : {}),
                     }
                   : {})}

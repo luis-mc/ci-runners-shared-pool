@@ -1601,6 +1601,29 @@ legend > .ds-field__changed {
   gap: var(--ds-space-3);
   min-block-size: var(--ds-target-min);
 }
+/* LOOK113: a row that opens a page. The name is the link; it is stretched over the whole row, the check box and the
+   note's own link sit above it, so a press anywhere else opens the page and Enter on the link does too. */
+.ds-choice__row[data-open] {
+  position: relative;
+}
+.ds-choice__link {
+  color: inherit;
+  text-underline-offset: var(--ds-space-1);
+}
+.ds-choice__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ds-choice__row[data-open] > .ds-checkbox,
+.ds-choice__asidelink {
+  position: relative;
+  z-index: 1;
+}
+.ds-choice__asidelink {
+  color: inherit;
+  text-underline-offset: var(--ds-space-1);
+}
 .ds-choice__row[data-disabled] {
   color: var(--ds-color-text-muted);
 }

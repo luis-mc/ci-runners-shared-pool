@@ -71,6 +71,33 @@ describe('Repositories list', () => {
     expect(within(not).getByRole('button', { name: 'Turn on 1' })).toBeTruthy();
   });
 
+  it('every row opens its repository page and an unmet need links to its needs pane (LOOK113)', async () => {
+    renderApp(
+      withRepos(signedIn(), [
+        repository({
+          id: 9,
+          full_name: 'octo/live',
+          name: 'live',
+          pool_on: true,
+          needs_status: 'needs_fix',
+        }),
+        repository(),
+      ]),
+      '/setup/pool',
+    );
+    const using = await screen.findByRole('region', { name: /^Using the pool/ });
+    expect(within(using).getByRole('link', { name: 'octo/live' }).getAttribute('href')).toBe(
+      '/setup/pool/octo/live',
+    );
+    expect(
+      within(using).getByRole('link', { name: 'needs a fix' }).getAttribute('href'),
+    ).toBe('/setup/pool/octo/live#needs');
+    const not = screen.getByRole('region', { name: /^Not using the pool/ });
+    expect(within(not).getByRole('link', { name: 'octo/app' }).getAttribute('href')).toBe(
+      '/setup/pool/octo/app',
+    );
+  });
+
   it('opens the change wizard with the ticked repositories (Turn on, Turn off, Repair)', async () => {
     const api = withRepos(signedIn(), [
       repository(),

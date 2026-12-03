@@ -78,7 +78,7 @@ import { CiChecksPane, GuardrailsPane, JobSlotsPane } from '../insights/Reposito
 import { MissingPermissionsGuide } from '../GrantGuide';
 import { OrgPools } from './OrgPools';
 import { PoolGroup, PoolHealth, groupsOf } from './PoolGroups';
-import { needsWord, useHashScroll, type RepositoryNeeds } from './needs';
+import { needNotMet, needsPath, needsWord, useHashScroll, type RepositoryNeeds } from './needs';
 import { NeedsPane, openFix, type NeedsReport } from './check';
 
 // Job sizes is below the fold: it loads with the page, so the first JavaScript stays within its budget (R6.12).
@@ -356,7 +356,11 @@ export function RepositoriesList() {
             picked={picked}
             setPicked={setPicked}
             why={why}
-            aside={(r) => ({ word: variableStatus(r).word, needsYou: true })}
+            aside={(r) => ({
+              word: variableStatus(r).word,
+              needsYou: true,
+              to: needsPath(r.full_name),
+            })}
             onAct={(rows) => go('repair', rows)}
           />
         ) : null,
@@ -374,6 +378,7 @@ export function RepositoriesList() {
           aside={(r) => ({
             word: needsWord(r.needs_status).word,
             needsYou: r.needs_status !== 'ready',
+            ...(needNotMet(r) ? { to: needsPath(r.full_name) } : {}),
           })}
           saysWhy
           onAct={(rows) => go('off', rows)}
