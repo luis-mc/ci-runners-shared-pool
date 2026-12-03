@@ -3,7 +3,11 @@
 // save is off until a choice changes, says why, and is busy while the save runs.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { renderApp, repository, signedIn } from '../../testing/mock';
+import { renderApp as baseRenderApp, repository, signedIn } from '../../testing/mock';
+
+// LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
+const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
+  baseRenderApp(api, path, { layout: 'classic', ...opts });
 
 afterEach(cleanup);
 

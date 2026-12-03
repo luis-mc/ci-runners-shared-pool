@@ -95,7 +95,7 @@ export function currentRunLine(data: RunScreenData): string {
   return `Run ${data.id} on ${data.repository}: ${data.jobs.length === 0 ? 'no jobs' : parts.join(', ')}`;
 }
 
-export function CurrentRun({ data, slots }: RunTemplateProps) {
+export default function CurrentRun({ data, slots }: RunTemplateProps) {
   const id = useId();
   const navigate = useNavigate();
   const [view, setView] = useState<StepView>('board');

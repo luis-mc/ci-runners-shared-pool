@@ -15,6 +15,8 @@ import {
   Message,
   Progress,
   SearchTable,
+  FieldGrid,
+  Section,
   Segmented,
   SelectField,
   Stack,
@@ -856,7 +858,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
   );
   const set1 = (key: string) => (v: string) =>
     change((n) => (v ? n.set(key, v) : n.delete(key)));
-  const pane =
+  const paneSpec =
     tab === 'jobs' && !group
       ? {
           summary: [
@@ -918,6 +920,14 @@ function JobsListTab({ tab }: { tab: Tab }) {
           ),
         }
       : undefined;
+  // Terminal (jobsView): the filters are a section of their own under the toolbar, as the prototype draws them.
+  const pane = jobsView ? undefined : paneSpec;
+  const toolbarBelow =
+    jobsView && paneSpec ? (
+      <Section title="Filters" hint={paneSpec.summary.join(' · ')}>
+        <FieldGrid>{paneSpec.children}</FieldGrid>
+      </Section>
+    ) : undefined;
   const caption = `${TITLES[state]} ${unit}`;
   const below = (
     <>
@@ -961,6 +971,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
     empty: q ? undefined : emptyWords,
     expandLabel: 'Details',
     filterPane: pane,
+    toolbarBelow,
     cli: elsewhere ? undefined : STATE_CLI[state],
   };
   const state1 = state === 'all' ? undefined : KIND_OF[state];

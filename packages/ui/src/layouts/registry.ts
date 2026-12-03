@@ -11,7 +11,7 @@ import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
 import { CurrentJobs } from './current/screens/Jobs';
-import { CurrentRun } from './current/screens/Run';
+import { CurrentRun } from './current/screens/lazy';
 import type { PoolTemplateProps } from './screens/pool';
 import type { JobsTemplateProps } from './screens/jobs';
 import type { RunTemplateProps } from './screens/run';
