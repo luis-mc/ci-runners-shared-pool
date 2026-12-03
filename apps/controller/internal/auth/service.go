@@ -72,7 +72,12 @@ type Config struct {
 	SelfTestHTTP *http.Client
 	// OnApp is called after the App is made, so the GitHub client can use it.
 	OnApp func(AppRecord)
-	Now   func() time.Time
+	// LoadSessionLifetime gives the idle time and maximum age of console
+	// sessions (D163); nil, an error or a value out of range uses the default.
+	LoadSessionLifetime func(ctx context.Context) (SessionLifetime, error)
+	// SaveSessionLifetime keeps a new lifetime and audits it as p; nil refuses.
+	SaveSessionLifetime func(ctx context.Context, p Principal, l SessionLifetime) error
+	Now                 func() time.Time
 }
 
 // Service is sign-in, users, sessions, tokens and setup.
@@ -88,6 +93,9 @@ type Service struct {
 	userTokens        map[int64]github.UserToken
 	consoles          []string
 	touched           map[string]time.Time // session hash -> when its last-seen time was written (touchEvery)
+	activeAt          map[string]time.Time // session hash -> when its activity time was written (touchEvery)
+	life              SessionLifetime      // the lifetime read last (lifetimeEvery)
+	lifeAt            time.Time            // when life was read; zero reads again
 }
 
 // touchEvery is how often a session's last-seen time is written: a signed-in page makes a dozen calls and each used to
