@@ -48,3 +48,6 @@ export const MAP_WORDS = {
     running: 'running',
   } as Record<string, string>,
 };
+
+/** CRSP552: the Runner body adds one word, the label of the folded health sections. */
+export const RUNNER_WORDS = { health: 'Health and job stats' } as const;

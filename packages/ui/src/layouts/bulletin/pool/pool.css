@@ -447,3 +447,10 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   }
 }
+
+/* CRSP552: the machine's health, folded under the Runner boards. */
+.layout-bulletin .bulletin-fold > summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: var(--ds-space-1) 0;
+}

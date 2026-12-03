@@ -22,10 +22,11 @@ import {
   formatNumber,
   formatPercent,
   formatSize,
+  useLayout,
   useNow,
   type Column,
 } from '@crsp/ui';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
@@ -39,6 +40,7 @@ import {
   useMachineStats,
 } from './MachineStats';
 import { MachineTimeline } from './MachineTimeline';
+import { useRunnerBoards } from './runnerBoards';
 import {
   VOLUME_WORDS,
   averageWords,
@@ -639,9 +641,50 @@ function MachineBody({ m }: { m: Machine }) {
   );
 }
 
+function MachineHead({ m, children }: { m: Machine; children: ReactNode }) {
+  return (
+    <>
+      <PageHeader
+        title={m.name}
+        lead="Health, job stats and runners of this machine. To change it, go to Setup > Machines."
+      />
+      {children}
+    </>
+  );
+}
+
+/** CRSP552: a layout may draw this page as the jobs of the machine's runners in their steps, with the health folded. */
+function MachineWithBoards({
+  m,
+  Template,
+  crumbs,
+}: {
+  m: Machine;
+  Template: NonNullable<ReturnType<typeof useLayout>['screens']>['runner'] & object;
+  crumbs: ReactNode;
+}) {
+  const boards = useRunnerBoards(m.id);
+  const page = (
+    <MachineHead m={m}>
+      <MachineBody m={m} />
+    </MachineHead>
+  );
+  return (
+    <Template
+      title={m.name}
+      lead="Health, job stats and runners of this machine. To change it, go to Setup > Machines."
+      data={{ machineId: m.id, machineName: m.name, pool: undefined, boards }}
+      slots={{ crumbs, content: <MachineBody m={m} /> }}
+    >
+      {page}
+    </Template>
+  );
+}
+
 export function PoolMachineDetail() {
   const { machineId = '' } = useParams();
   const client = useClient();
+  const Template = useLayout().screens?.runner;
   const { result, reload } = useLoad(
     () =>
       unwrap(
@@ -652,22 +695,23 @@ export function PoolMachineDetail() {
   const loaded =
     result.state === 'ready' || (result.state === 'failed' && result.data !== undefined);
   const name = result.state === 'ready' ? result.data.name : 'Machine';
+  const crumbs = (
+    <Breadcrumbs trail={[{ to: '/pool/machines', label: 'Machines' }, { label: name }]} />
+  );
   return (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: '/pool/machines', label: 'Machines' }, { label: name }]}
-      />
+      {Template && loaded ? null : crumbs}
       {loaded ? null : <PageHeader title="Machine" />}
       <Load result={result} what="the machine" reload={reload}>
-        {(m) => (
-          <>
-            <PageHeader
-              title={m.name}
-              lead="Health, job stats and runners of this machine. To change it, go to Setup > Machines."
-            />
-            <MachineBody m={m} />
-          </>
-        )}
+        {(m) =>
+          Template ? (
+            <MachineWithBoards m={m} Template={Template} crumbs={crumbs} />
+          ) : (
+            <MachineHead m={m}>
+              <MachineBody m={m} />
+            </MachineHead>
+          )
+        }
       </Load>
     </Page>
   );

@@ -1183,3 +1183,60 @@
 .layout-bulletin .bov-box > h2 .bov-count {
   color: var(--bov-text);
 }
+
+/* CRSP552: a job as a two-line card (its name, then its latest update) on the runner and machine boards. */
+.layout-bulletin .bov-card {
+  display: grid;
+  gap: calc(var(--ds-space-1) * 0.25);
+  width: 100%;
+  min-width: 0;
+  padding: calc(var(--ds-space-1) * 0.75) var(--ds-space-2);
+  border: 1px solid var(--bov-line);
+  background: var(--bov-surface);
+  color: var(--bov-text);
+  text-decoration: none;
+}
+
+.layout-bulletin .bov-card__l1 {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--ds-space-1) * 1.25);
+  min-width: 0;
+  font-weight: 700;
+}
+
+.layout-bulletin .bov-card__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.layout-bulletin .bov-card__l2 {
+  min-width: 0;
+  color: var(--bov-dim);
+  font-size: var(--ds-size-1);
+  overflow-wrap: anywhere;
+}
+
+.layout-bulletin .bov-card[data-tone='ok'] {
+  border-color: var(--bov-green);
+}
+
+.layout-bulletin .bov-card[data-tone='warn'] {
+  border-color: var(--bov-yellow);
+  background: color-mix(in srgb, var(--bov-yellow) 12%, transparent);
+}
+
+.layout-bulletin .bov-card[data-tone='problem'] {
+  border-color: var(--bov-red);
+  background: color-mix(in srgb, var(--bov-red) 13%, transparent);
+}
+
+.layout-bulletin .bov-card[data-tone='info'] {
+  border-color: var(--bov-magenta);
+  background: color-mix(in srgb, var(--bov-magenta) 12%, transparent);
+}
+
+.layout-bulletin .bov a.bov-card {
+  color: var(--bov-text);
+}

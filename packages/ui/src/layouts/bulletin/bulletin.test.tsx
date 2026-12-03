@@ -241,6 +241,7 @@ describe('Bulletin page bodies (CRSP511 wave 3)', () => {
       'overview',
       'pool',
       'repositories',
+      'runner',
       'suggestions',
     ]);
     expect(Object.keys(BULLETIN_LAYOUT.screens ?? {}).sort()).toEqual(named);

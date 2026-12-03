@@ -138,6 +138,8 @@ export interface OverviewChip {
   readonly tone: OverviewTone;
   readonly title: string;
   readonly to: string;
+  /** The one latest update line, for a board that draws cards (the runner and machine boards). */
+  readonly update?: string | undefined;
 }
 
 /** One repository of the board: its jobs that wait or run, and how many finished. */
@@ -320,6 +322,7 @@ const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'machines',
   'machine',
   'addMachine',
+  'runner',
   'repositories',
   'suggestions',
   'look',
