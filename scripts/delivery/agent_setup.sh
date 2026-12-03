@@ -415,7 +415,7 @@ for cmd in json.load(open(sys.argv[1])).get("setup", []):
 while IFS= read -r cmd; do
   [ -n "$cmd" ] || continue
   say "setup: $cmd"
-  bash -c "$cmd" </dev/null || die "setup command failed: $cmd"
+  bash -c "$cmd" </dev/null >&2 || die "setup command failed: $cmd"
 done <<< "$setup_cmds"
 
 say "tools: node $(node -v), pnpm $(pnpm --version), $go_have, golangci-lint $gl_want (built with $go_tc), gitleaks $gl_version"
