@@ -2,6 +2,7 @@
 // activity strip (component 27) and the page. Landmarks: header, nav, main (UX-17).
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useMenuPlacement } from '../layouts/menuPlacement';
 import { Button } from './Button';
 import { useKeyHints } from './KeyHints';
 import { isTextEntry } from './Navigation';
@@ -70,11 +71,13 @@ function useNumberKeys(items: readonly NavItem[], on: boolean): void {
 export function TopMenu({
   items,
   label = 'Areas',
-  placement = 'top',
+  placement,
   numberKeys,
   words,
 }: TopMenuProps) {
-  if (placement === 'rail')
+  // A layout may ask for the rail (CRSP509, `MenuPlacementContext`); the page's own choice wins when it makes one.
+  const asked = useMenuPlacement();
+  if ((placement ?? asked ?? 'top') === 'rail')
     return <RailMenu items={items} label={label} numberKeys={numberKeys} words={words} />;
   return <FlatMenu items={items} label={label} numberKeys={numberKeys === true} />;
 }
@@ -482,6 +485,9 @@ export interface FrameProps {
    * focused; a layout without a command line ignores it.
    */
   commands?: (() => Promise<readonly FrameCommand[]>) | undefined;
+  /** What needs the owner, for a layout that draws its own status banner (CRSP509, Mission Control). The Terminal
+   * frame ignores it. */
+  attention?: FrameAttention | undefined;
   children: ReactNode;
 }
 
@@ -491,6 +497,21 @@ export interface FrameCommand {
   label: string;
   hint?: string | undefined;
   to: string;
+}
+
+/** One thing that needs the owner: a sentence and the link that fixes it. */
+export interface AttentionItem {
+  id: string;
+  text: string;
+  action: string;
+  to: string;
+}
+
+/** The banner's state word and tone (the worst state) and its items, the most urgent first. */
+export interface FrameAttention {
+  tone: 'problem' | 'needs-you';
+  word: string;
+  items: readonly AttentionItem[];
 }
 
 // The Terminal layout's frame (layout `current`) lives in `layouts/current/Frame.tsx`; this re-export keeps the old import path.

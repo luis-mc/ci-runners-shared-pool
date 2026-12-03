@@ -4,6 +4,7 @@
 // runner restarts and no running job is waited for (UX-62); the page says so in one line.
 import {
   CheckRow,
+  ChoiceField,
   ErrorSummary,
   FieldGrid,
   Message,
@@ -32,6 +33,20 @@ const KEYS: { value: Key; label: string }[] = [
   { value: 'fair_share', label: 'Fair share' },
   { value: 'queued_at', label: 'Time queued' },
 ];
+const LAYER_CHOICES = [
+  {
+    value: 'offer',
+    label: 'Offer',
+    detail: "crsp shows what a repository's jobs need and you press to add it",
+  },
+  {
+    value: 'automatic',
+    label: 'Automatic',
+    detail:
+      'crsp adds what the jobs need itself, rebuilds an image only when the pool is idle, and never lowers a pinned Playwright version',
+  },
+] as const;
+
 const KEY_ORDER = KEYS.map((k) => ({ id: k.value, label: k.label }));
 
 /** Stored config with a repeated or missing key: keep the first of each, append the missing in the default order. */
@@ -187,6 +202,21 @@ function BudgetsForm({
               onChange={(v) => setP({ ...p, size_slots_from_machine: v })}
             />
           </Stack>
+        </Section>
+        <Section title="Pool layers">
+          <ChoiceField
+            label="Layers from job needs"
+            help="crsp reads the workflows of each repository to find the layers its jobs need. It never turns a layer on from a scan alone."
+            value={p.layers_from_job_needs ?? 'offer'}
+            changed={
+              (pool.layers_from_job_needs ?? 'offer') !==
+              (p.layers_from_job_needs ?? 'offer')
+            }
+            onChange={(v) =>
+              setP({ ...p, layers_from_job_needs: v as 'offer' | 'automatic' })
+            }
+            choices={LAYER_CHOICES}
+          />
         </Section>
         <Section title="Queue order">
           <Stack>
