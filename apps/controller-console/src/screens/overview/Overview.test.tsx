@@ -358,4 +358,58 @@ describe('App health banner (github-integration R5.6)', () => {
     await screen.findByRole('region', { name: 'build-1' });
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  describe('a busy runner the pool does not track (OPS100)', () => {
+    const busy = {
+      runner_id: 'r_d',
+      runner_name: 'pool-d',
+      machine_name: 'build-1',
+      repository: 'acme/other',
+    };
+
+    it('says in words that the runner holds a job the counts do not show, with the action to look at it', async () => {
+      const api = signedIn().on(
+        'GET',
+        '/api/v1/overview',
+        overview({ untracked_busy: [busy] }),
+      );
+      renderApp(api, '/');
+      expect(
+        await screen.findByText(/A busy runner runs a job the pool does not track\./),
+      ).toBeTruthy();
+      expect(screen.getByText('pool-d on build-1 for acme/other')).toBeTruthy();
+      expect(
+        screen
+          .getByRole('link', { name: 'Look at the runner in Setup > Runners' })
+          .getAttribute('href'),
+      ).toBe('/setup/runners/r_d');
+    });
+
+    it('says the job is not known yet when the repository is not known, and counts several runners', async () => {
+      const { repository: _repository, ...unknown } = busy;
+      const api = signedIn().on(
+        'GET',
+        '/api/v1/overview',
+        overview({
+          untracked_busy: [unknown, { ...busy, runner_id: 'r_e', runner_name: 'pool-e' }],
+        }),
+      );
+      renderApp(api, '/');
+      expect(
+        await screen.findByText(/2 busy runners run jobs the pool does not track\./),
+      ).toBeTruthy();
+      expect(screen.getByText('pool-d on build-1, job not known yet')).toBeTruthy();
+      expect(
+        screen
+          .getByRole('link', { name: 'Look at the runners in Setup > Runners' })
+          .getAttribute('href'),
+      ).toBe('/setup/runners');
+    });
+
+    it('shows nothing when every busy runner holds a counted job', async () => {
+      renderApp(signedIn(), '/');
+      await screen.findByRole('region', { name: 'build-1' });
+      expect(screen.queryByText(/the pool does not track/)).toBeNull();
+    });
+  });
 });

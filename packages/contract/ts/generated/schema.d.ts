@@ -8331,6 +8331,8 @@ export interface components {
             /** @description Why each queued or held job waits, in words, first blocking reason only, in the order of the queue (scheduling R5.48, web-console R5.20). */
             waiting?: components["schemas"]["WaitingJob"][];
             running: components["schemas"]["Job"][];
+            /** @description OPS100. Runners GitHub reports busy while no running job of the pool is on them: a job of a repository the pool does not serve, or one the controller has not heard of yet. Empty when every busy runner holds a job in `running`. */
+            untracked_busy?: components["schemas"]["UntrackedBusyRunner"][];
             /** @description Per OS (observability R5.15). */
             minutes_saved_today?: {
                 os: components["schemas"]["OS"];
@@ -8338,6 +8340,14 @@ export interface components {
             }[];
             /** @description Open the stream with this as Last-Event-ID. */
             last_event_id: string;
+        };
+        /** @description OPS100. A runner that is busy with a job the pool does not track. */
+        UntrackedBusyRunner: {
+            runner_id: string;
+            runner_name: string;
+            machine_name: string;
+            /** @description The repository (owner/name) the runner serves now, when known. */
+            repository?: string;
         };
         /**
          * @description One event of the stream (observability 7, live stream). `data` holds the field of the matching type; the others are absent.

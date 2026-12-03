@@ -215,7 +215,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		DeviceFlow: func(ctx context.Context) error { _, err := gh.StartDevice(ctx); return err }}
 	// The Jobs section: every job event ends in one recorder (observability R5.7 to R5.12).
 	// Live view over the store: machines, queue, running jobs and minutes saved (audit R3-7).
-	hub, live := wire.NewLive(&poolOverviewSource{DB: d.DB, MachineSvc: d.Machines, Timers: func() api.TimerService { return c.Options.Timers }}, events.Options{})
+	overviewSrc := &poolOverviewSource{DB: d.DB, MachineSvc: d.Machines, Timers: func() api.TimerService { return c.Options.Timers }}
+	hub, live := wire.NewLive(overviewSrc, events.Options{})
 	c.Hub = hub
 	c.closers = append(c.closers, hub.Stop)
 
@@ -489,6 +490,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	// Debug access to a running job (CRSP331): off for every repository until an admin switches it on.
 	wireDebugAccess(ctx, d.DB, logger, c, d.DB.Jobs(), repoStore)
 	c.Options.Runners, c.Options.Doctor = runnerSvc, docSvc
+	overviewSrc.Runners = runnerSvc // the Overview names the busy runners no tracked job explains (OPS100)
 	c.Options.Caches, c.Options.Events = d.Caches, hub
 	if d.Hub != nil {
 		c.Options.CacheHub = d.Hub
