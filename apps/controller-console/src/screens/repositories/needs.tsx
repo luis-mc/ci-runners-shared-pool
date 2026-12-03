@@ -35,6 +35,7 @@ const SYSTEMS = { linux: 'Linux', windows: 'Windows', macos: 'macOS' } as const;
 
 /** What one need asks for, as one line: system, architecture, size, container backend and labels. */
 export function needText(n: RepositoryNeed): string {
+  if (n.layer) return `${n.layer.title} layer`;
   if (n.unresolved) return `Could not tell: ${n.unresolved}`;
   const parts = [
     n.os ? SYSTEMS[n.os] : undefined,

@@ -120,6 +120,17 @@ describe('every action kind has a next step', () => {
         labels: ['self-hosted', `kind-${k}`],
         served_by: [],
         ...(k === 'set_variable' ? { variable: 'CI_RUNS_ON', fix: stale.fix } : {}),
+        ...(k === 'add_layer' || k === 'rebuild_for_layer'
+          ? {
+              layer: {
+                id: 'browsers',
+                title: `kind-${k}`,
+                route: k === 'add_layer' ? 'files' : 'image',
+                state: 'off',
+                detected_by: [],
+              },
+            }
+          : {}),
         ...(k === 'add_runner'
           ? { add_runner: { os: 'linux', count: 1, labels: [] } }
           : {}),

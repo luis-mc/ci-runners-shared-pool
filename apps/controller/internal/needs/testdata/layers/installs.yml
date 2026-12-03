@@ -1,0 +1,9 @@
+name: e2e
+on: [push]
+jobs:
+  browsers:
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: npx playwright test

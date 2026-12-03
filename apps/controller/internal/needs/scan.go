@@ -48,6 +48,14 @@ type Need struct {
 	// Unresolved is a runs-on expression the scan could not resolve.
 	Unresolved string   `json:"unresolved,omitempty"`
 	Jobs       []JobRef `json:"jobs"`
+	// Layer is the optional pool layer the jobs need (CRSP522); the need is
+	// then about the layer, not a runner's labels.
+	Layer string `json:"layer,omitempty"`
+	// DetectedBy says what the scan found, in plain words.
+	DetectedBy []string `json:"detected_by,omitempty"`
+	// InstallsItself: every job of a browsers need runs playwright install
+	// itself; it still needs the layer's system libraries.
+	InstallsItself bool `json:"installs_itself,omitempty"`
 }
 
 // Record is the stored result of one scan of a repository.
@@ -75,6 +83,12 @@ var (
 // Scan reads every workflow file and returns the needs of their jobs. vars is
 // the repository's variables (name to value). files maps a path to content.
 func Scan(files map[string][]byte, vars map[string]string) Record {
+	return ScanWith(files, vars, ScanInput{})
+}
+
+// ScanWith is Scan that also finds the optional pool layers the jobs need
+// (CRSP522): one extra Need per layer, after the others.
+func ScanWith(files map[string][]byte, vars map[string]string, in ScanInput) Record {
 	paths := make([]string, 0, len(files))
 	for p := range files {
 		if ext := strings.ToLower(path.Ext(p)); ext == ".yml" || ext == ".yaml" {
@@ -91,6 +105,7 @@ func Scan(files map[string][]byte, vars map[string]string) Record {
 			rec.Vars[k] = v
 		}
 	}
+	layers := newLayerScan(in)
 	byKey := map[string]*Need{}
 	var order []string
 	add := func(n Need, ref JobRef) {
@@ -116,15 +131,18 @@ func Scan(files map[string][]byte, vars map[string]string) Record {
 			jn := mapValue(jobNodes, j.Job)
 			container := usesContainer(jn)
 			ref := JobRef{Workflow: p, Job: j.Job, Line: j.Line}
-			for _, n := range jobNeeds(j, jn, vars) {
+			ns := jobNeeds(j, jn, vars)
+			for _, n := range ns {
 				n.Container = container
 				add(n, ref)
 			}
+			layers.job(ref, jn, ns)
 		}
 	}
 	for _, k := range order {
 		rec.Needs = append(rec.Needs, *byKey[k])
 	}
+	rec.Needs = append(rec.Needs, layers.needs()...)
 	return rec
 }
 
@@ -362,5 +380,9 @@ func key(n Need) string {
 		}
 		return "0"
 	}
-	return strings.Join([]string{n.OS, n.Arch, n.Size, b(n.Container), b(n.Hosted), strings.Join(l, ","), n.Variable, n.Unresolved}, "|")
+	k := strings.Join([]string{n.OS, n.Arch, n.Size, b(n.Container), b(n.Hosted), strings.Join(l, ","), n.Variable, n.Unresolved}, "|")
+	if n.Layer != "" {
+		k += "|layer:" + n.Layer
+	}
+	return k
 }
