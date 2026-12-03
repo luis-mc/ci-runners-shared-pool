@@ -410,7 +410,7 @@ const BULLETIN_SCREENS: readonly ScreenKey[] = [
 ];
 
 /** The routes the Sheet arranges its own way (LOOK108). */
-const SHEET_SCREENS: readonly ScreenKey[] = ['addMachine'];
+const SHEET_SCREENS: readonly ScreenKey[] = ['addMachine', 'repositories'];
 
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [

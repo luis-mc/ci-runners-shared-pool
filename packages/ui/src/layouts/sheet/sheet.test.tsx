@@ -273,3 +273,46 @@ describe('Sheet setup routes (LOOK108)', () => {
     expect(withEntry.map((l) => l.slug)).toContain('sheet');
   });
 });
+
+describe('Sheet Pool setup (LOOK108)', () => {
+  it('places the console parts in the prototype order in one column, and falls back to the console page without data', async () => {
+    const { SheetRepositories } = await import('./setup/index');
+    const part = (k: string) => <i data-s={k} />;
+    const slots = {
+      notices: part('notices'),
+      health: part('health'),
+      needsYou: part('needs'),
+      using: part('using'),
+      notUsing: part('not'),
+      actionBar: part('bar'),
+      githubApp: part('app'),
+      runsOnPr: part('switch'),
+      more: part('more'),
+    };
+    const data = { repositories: [], carriedBy: {}, runnersKnown: true };
+    const { container } = render(
+      <SheetRepositories title="Setup" lead="" data={data} slots={slots}>
+        <main data-s="page" />
+      </SheetRepositories>,
+    );
+    expect(
+      [...container.querySelectorAll('[data-s]')].map((e) => e.getAttribute('data-s')),
+    ).toEqual([
+      'notices',
+      'health',
+      'needs',
+      'using',
+      'not',
+      'bar',
+      'app',
+      'switch',
+      'more',
+    ]);
+    const loading = render(
+      <SheetRepositories title="Setup" lead="" data={undefined} slots={slots}>
+        <main data-s="page" />
+      </SheetRepositories>,
+    );
+    expect(loading.container.querySelector('[data-s="page"]')).not.toBeNull();
+  });
+});

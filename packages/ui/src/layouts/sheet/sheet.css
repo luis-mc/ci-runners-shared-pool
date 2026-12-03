@@ -394,3 +394,104 @@
   min-block-size: 41px;
   block-size: 41px;
 }
+
+/* Pool setup (LOOK108): groups as bands of the sheet, the tiles as one row of totals */
+.layout-sheet .sh-page[data-screen='repositories'] .ds-stack {
+  gap: 0;
+}
+.layout-sheet .sh-page .ds-stat-grid {
+  gap: 0;
+}
+.layout-sheet .sh-page .ds-stat {
+  align-items: center;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+}
+.layout-sheet .sh-page .ds-stat__label {
+  justify-content: center;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  text-transform: uppercase;
+}
+.layout-sheet .sh-page .ds-stat__value {
+  font-size: var(--ds-size-5);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-sheet .sh-page .ds-stat__unit {
+  font-size: var(--ds-size-1);
+  font-weight: 400;
+}
+.layout-sheet .sh-page .ds-pane {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0;
+  margin-block: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.layout-sheet .sh-page .ds-pane__title {
+  position: static;
+  grid-column: 1;
+  grid-row: 1;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-block-size: 24px;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0 var(--ds-space-2);
+  transform: none;
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text);
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+  text-transform: uppercase;
+}
+.layout-sheet .sh-page .ds-pane__title::before,
+.layout-sheet .sh-page .ds-pane__title::after {
+  content: none;
+}
+.layout-sheet .sh-page .ds-pane__body {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  gap: 0;
+  padding: 0;
+}
+.layout-sheet .sh-page .ds-pane__actions {
+  grid-column: 2;
+  grid-row: 1;
+  gap: var(--ds-space-2);
+  padding: 0 var(--ds-space-2);
+  background: var(--ds-color-selection);
+}
+.layout-sheet .sh-page .ds-pane__actions .ds-button {
+  min-block-size: 22px;
+  padding-block: 0;
+}
+.layout-sheet .sh-page .ds-choice__row {
+  min-block-size: 25px;
+  padding: 0 var(--ds-space-2);
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+.layout-sheet .sh-page .ds-stat__value {
+  font-size: var(--ds-size-6);
+}
+.layout-sheet .sh-page .ds-stat[data-tone='warn'] .ds-stat__value {
+  color: var(--ds-color-needs-you);
+}
+.layout-sheet .sh-page .ds-stat[data-tone='ok'] .ds-stat__value {
+  color: var(--ds-color-done);
+}
+.layout-sheet .sh-page .ds-message {
+  margin-block: var(--ds-space-3);
+  padding-block: var(--ds-space-1);
+  background: var(--ds-color-note-bg);
+  border: 0;
+  border-radius: 0;
+}
+.layout-sheet .sh-page .ds-pane {
+  margin-block-start: var(--ds-space-4);
+}
