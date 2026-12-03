@@ -8,6 +8,10 @@
 # registration has been deleted") can never connect again, so it is not started
 # again: a `.lost` marker holds the reason, list.sh reports it to the controller
 # and add-runner.sh registers the runner again and removes the marker (R5.152).
+# A `.restart` marker (CRSP522, a layer added to the running pool) asks for one
+# runner to start again with its new environment: the supervisor ends it only
+# while it has no job (no busy file and no job worker process), so a job is
+# never cut, and the next tick starts it again; any start removes the marker.
 # The runners register with
 # `config.sh --unattended --replace` (never --ephemeral) when they are added by
 # add-runner.sh, so a restart only runs them.
@@ -38,6 +42,8 @@ start_runner() {
   dir=$STATE/$n
   [ -x "$dir/run.sh" ] || return 1
   mkdir -p "$DEPS/$n" "/tmp/crsp-run-$n" "$dir/_work/_temp"
+  # this start reads the runner's env file as it is now
+  rm -f "$STATE/runners.d/$n.restart"
   # the container user has no passwd entry and a read-only root, so HOME would be
   # "/": every tool that writes under $HOME or XDG fails. Each runner gets its own.
   mkdir -p "$DEPS/$n/home" "$DEPS/$n/cache" "$DEPS/$n/config" "$DEPS/$n/share" "$DEPS/$n/corepack"
@@ -73,6 +79,17 @@ registration_lost() {
 
 alive() { [ -f "$RUN/$1.pid" ] && kill -0 "$(cat "$RUN/$1.pid")" 2>/dev/null; }
 
+# runner_idle is true when runner $1 has no job: no busy file (job-started.sh)
+# and no job worker, which runs from the moment a job is assigned, before the
+# job-started hook.
+runner_idle() {
+  [ -e "$STATE/busy/$1" ] && return 1
+  for c in /proc/[0-9]*/cmdline; do
+    tr '\0' ' ' <"$c" 2>/dev/null | grep -qF "$STATE/$1/bin/Runner.Worker" && return 1
+  done
+  return 0
+}
+
 end_runner() {
   [ -f "$RUN/$1.pid" ] || return 0
   p=$(cat "$RUN/$1.pid")
@@ -103,6 +120,14 @@ tick() {
       end_runner "$n"
       continue
     fi
+    if [ -e "$STATE/runners.d/$n.restart" ] && alive "$n" && runner_idle "$n"; then
+      echo "crsp supervisor: runner $n: starting it again with its new environment"
+      p=$(cat "$RUN/$n.pid")
+      end_runner "$n"
+      echo "$p" >"$RUN/$n.ended"
+      rm -f "$RUN/$n.next" "$RUN/$n.fails"
+      continue
+    fi
     if alive "$n"; then
       since=$(cat "$RUN/$n.since" 2>/dev/null || now)
       [ $(($(now) - since)) -ge 300 ] && rm -f "$RUN/$n.fails"
@@ -129,6 +154,12 @@ tick() {
       echo $(($(now) + delay)) >"$RUN/$n.next"
       rm -f "$RUN/$n.pid"
       continue
+    fi
+    # a runner ended for a restart starts once its old session is gone, so two
+    # listeners never hold one name
+    if [ -f "$RUN/$n.ended" ]; then
+      kill -0 "$(cat "$RUN/$n.ended")" 2>/dev/null && continue
+      rm -f "$RUN/$n.ended"
     fi
     echo "crsp supervisor: starting runner $n"
     start_runner "$n" || echo "crsp supervisor: runner $n has no files yet"

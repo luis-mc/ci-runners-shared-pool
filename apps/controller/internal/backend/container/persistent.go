@@ -91,7 +91,8 @@ func ownVolumesArgs(image string, uid int) []string {
 }
 
 // persistentFiles are the scripts written into the state volume.
-var persistentFiles = []string{"clean.sh", "job-started.sh", "job-completed.sh", "pool-supervisor.sh", "add-runner.sh", "report.sh", "list.sh"}
+var persistentFiles = []string{"clean.sh", "job-started.sh", "job-completed.sh", "pool-supervisor.sh", "add-runner.sh", "report.sh", "list.sh",
+	"add-layer.sh", "check-layer.sh", "layer-state.sh", "layer-runner.sh"}
 
 // IsPersistentPool tells the persistent pool's ref from a job pool's.
 func IsPersistentPool(pool string) bool { return pool == PersistentPool }

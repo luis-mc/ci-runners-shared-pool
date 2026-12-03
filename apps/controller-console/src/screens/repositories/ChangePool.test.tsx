@@ -1,21 +1,11 @@
 // CRSP340: the Turn on, Turn off and Repair wizard shows each step as a command and its result in the Terminal.
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { TIMING } from '../../timing';
 import { MockApi, renderApp, repository, signedIn } from '../../testing/mock';
 import { groupsOf } from './PoolGroups';
 
 afterEach(cleanup);
-
-/** Next of the Needs step turns on once every repository's needs are read (CRSP512 B). */
-async function pressNext() {
-  await waitFor(() =>
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
-      false,
-    ),
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-}
 
 TIMING.planPollMs = 5;
 
@@ -48,13 +38,14 @@ function api(): MockApi {
 describe('Change pool wizard', () => {
   it('reviews, runs and shows the command and its result in the terminal', async () => {
     renderApp(api(), '/setup/pool/change?to=off&repo=9');
-    expect(await screen.findByText('These will stop using the pool')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'What is removed' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Turn off 1 repository/ }));
-    expect(
-      (await screen.findAllByText(/Remove the variable from octo\/live/)).length,
-    ).toBeGreaterThan(0);
+    // The log says the step in plain words (CRSP514), never the server's raw line.
+    expect((await screen.findAllByText(/\$ Turn the pool off/)).length).toBeGreaterThan(
+      0,
+    );
     await waitFor(() =>
-      expect(screen.getByText('1 repository no longer uses the pool.')).toBeTruthy(),
+      expect(screen.getByText('The pool is off for octo/live.')).toBeTruthy(),
     );
   });
 
@@ -79,7 +70,10 @@ describe('Change pool wizard', () => {
         return planned;
       });
     renderApp(mock, '/setup/pool/change?to=repair&repo=9');
-    expect(await screen.findByText('These will be repaired')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'What the pool will do' }),
+    ).toBeTruthy();
+    expect(screen.getByText(/^crsp will repair 1 repository\./)).toBeTruthy();
     expect(bodies[0]).toEqual({ changes: [{ repository_id: 9, pool: 'repair' }] });
   });
 
@@ -98,9 +92,7 @@ describe('Change pool wizard', () => {
         items: [],
       });
     renderApp(mock, '/setup/pool/change?to=repair&repo=9');
-    // The Needs step comes first; with nothing left Next goes on to Done (CRSP512 B).
-    await screen.findByText('No job in the workflow files asks for a runner.');
-    await pressNext();
+    // Nothing to apply: Done at once (CRSP514), with What now? reading the needs.
     expect(
       await screen.findByText('Nothing to repair: the variables are already right.'),
     ).toBeTruthy();
@@ -145,7 +137,11 @@ const tw = (state: string, states: string[]) => ({
     mk('s4', 2, 'octo/two', states[3] ?? 'planned'),
   ],
 });
-const bar = (name: RegExp) => screen.getByRole('progressbar', { name });
+/** The word of one repository's row in the wizard's progress list. */
+const row = (name: string) =>
+  within(screen.getByRole('list', { name: 'Progress' }))
+    .getAllByRole('listitem')
+    .find((li) => li.textContent?.includes(name))?.textContent ?? '';
 
 describe('Change pool progress (CRSP405)', () => {
   it('fills the bars step by step and says waiting only for a repository not started', async () => {
@@ -179,17 +175,16 @@ describe('Change pool progress (CRSP405)', () => {
     );
     // First read: octo/one is at step 2 of 2 (one done), octo/two has not started.
     await waitFor(() => {
-      expect(bar(/Turning off octo\/one/).getAttribute('aria-valuenow')).toBe('1');
-      expect(bar(/Turning off octo\/one/).getAttribute('aria-valuemax')).toBe('2');
-      expect(screen.getAllByText('waiting').length).toBe(1);
-      expect(screen.getAllByText('octo/one step s2').length).toBeGreaterThan(0);
+      expect(row('octo/one')).toContain('working');
+      expect(row('octo/two')).toContain('waiting');
+      expect(
+        screen.getByText('Turning the pool off for octo/one, about 1 s.'),
+      ).toBeTruthy();
     });
-    await waitFor(() =>
-      expect(bar(/Turning off octo\/one/).getAttribute('aria-valuenow')).toBe('2'),
-    );
+    await waitFor(() => expect(row('octo/one')).toContain('done'));
     release();
     await waitFor(() =>
-      expect(screen.getByText('2 repositories no longer use the pool.')).toBeTruthy(),
+      expect(screen.getByText('The pool is off for 2 repositories.')).toBeTruthy(),
     );
     TIMING.planPollMs = 5;
   });
@@ -208,13 +203,13 @@ describe('Change pool progress (CRSP405)', () => {
           : tw('done', ['done', 'done', 'done', 'done']);
       });
     renderApp(mock, '/setup/pool/change?to=off&repo=1&repo=2&plan=p2');
-    await waitFor(() =>
-      expect(screen.getAllByText('octo/two step s4').length).toBeGreaterThan(0),
-    );
-    expect(bar(/Turning off octo\/two/).getAttribute('aria-valuenow')).toBe('1');
+    expect(
+      await screen.findByText('Turning the pool off for octo/two, about 1 s.'),
+    ).toBeTruthy();
+    expect(row('octo/two')).toContain('working');
     expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy();
     await waitFor(() =>
-      expect(screen.getByText('2 repositories no longer use the pool.')).toBeTruthy(),
+      expect(screen.getByText('The pool is off for 2 repositories.')).toBeTruthy(),
     );
   });
 
@@ -237,10 +232,10 @@ describe('Change pool progress (CRSP405)', () => {
     renderApp(mock, '/setup/pool/change?to=off&repo=1&repo=2&plan=p2');
     expect(
       await screen.findByText(
-        /Nothing more was changed. GitHub refused: a permission is missing/,
+        '1 repository failed. GitHub refused: a permission is missing. 0 done, 1 left. Try again to repeat what failed.',
       ),
     ).toBeTruthy();
-    expect(screen.getAllByText(/octo\/one step s2/).length).toBeGreaterThan(0);
+    expect(row('octo/two')).toContain('waiting');
   });
 });
 

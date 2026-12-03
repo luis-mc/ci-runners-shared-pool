@@ -233,13 +233,34 @@ export function protoJob(j: PJob) {
             : {}),
         }
       : {}),
-    ...(done ? { result: RESULT[j.state], completed_at: ago(0), run_seconds: ran } : {}),
+    // finished at the time the prototype shows: queued, waited, then ran
+    ...(done
+      ? {
+          result: RESULT[j.state],
+          completed_at: new Date(
+            Date.parse(stamp(`2026-11-29 ${j.queuedAt.split(' ').pop()}:00`)) +
+              ((j.waited ?? 0) + ran) * 1000,
+          ).toISOString(),
+          run_seconds: ran,
+        }
+      : {}),
     created_at: stamp(`2026-11-29 ${j.queuedAt.split(' ').pop()}:00`),
     queued_at: stamp(`2026-11-29 ${j.queuedAt.split(' ').pop()}:00`),
     github_wait_seconds: j.waited,
     ...(j.state === 'running' || done ? { started_at: ago(ran) } : {}),
     ...(machine_id && !waiting
-      ? { machine_id, runner_name: runnerName, backend: 'docker' }
+      ? {
+          machine_id,
+          runner_name: runnerName,
+          backend: 'docker',
+          runner: {
+            id: runnerName,
+            name: runnerName,
+            kind: 'ephemeral',
+            machine_id,
+            machine_name: j.machine,
+          },
+        }
       : {}),
     matrix: [],
     needs: [],

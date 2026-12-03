@@ -260,9 +260,10 @@ The words of the machine mode, the battery pause and the CPU cap (machines R5.61
 | Time to finish running jobs | The setting field (machine and pool defaults), in minutes. Help: "How long running jobs may take to finish when new jobs are stopped. crsp never cuts a job." (pool: "...when a machine stops new jobs.") |
 | Waiting for jobs to finish | Section title of the job that holds a machine that stopped new jobs. |
 | Stop new jobs on {machine}? | Question card title. Lines: "Running jobs finish first, for up to {m} min." and "Nothing is removed. Resume undoes it." Primary: Stop new jobs. |
-| Taking jobs | State word: the machine takes new jobs. |
+| Taking jobs | State word: the machine takes new jobs and runs none. |
+| Busy, a machine that runs jobs | State word of a machine that takes new jobs and runs at least one job (as the prototype). It has no note. |
 | Paused, On battery | State words: why the machine takes no new job. |
-| Busy | State word: the load is over the budget, so a new job waits. The tray header does not say it. |
+| Busy | State word: the machine runs jobs, or its load is over the budget so a new job waits (the note says which). The tray header does not say it. |
 | Needs a base image, Disk low | State words: a backend it may use has no runner base image on the machine; the disk is almost full. |
 | You stopped new jobs from the console. The jobs that run finish. Resume takes jobs again. | The note under Now for Not taking jobs. |
 | The mode is Paused. It takes no new job. The jobs that run finish. | The note under Now for Paused by the mode. |
@@ -1776,13 +1777,13 @@ The top menu, in this order: Overview, Setup, Pool, Doctor, Analytics, Settings,
 | Setup tabs | Summary, Machines, Runners, Images and caches, Size and backends, Pool setup (the old Repositories screen) |
 | Pool, page title and line | Pool. What runs, what waits and why. Nothing to configure here. |
 | Pool tabs | Overview, Live, Queue Analysis, Jobs, Machines |
-| Pool, four counts | Running, Starting, Queued, No runner fits |
+| Pool, four counts | Running, Starting, Queued, No runner fits (jobs with no runner carrying their labels; a job on a machine that is not taking jobs is not counted) |
 | Overview, line | The pool at a glance. Open a card for the detail. |
 | Overview, order | The four counts; the timer alert; Best next change; a card per machine; Next to start and Routing labels; Jobs over time |
 | Overview, Best next change | One line: {title}, Saves about {n} min a week (estimate)., link Open it in Analytics > Suggestions |
 | Overview, machine card | Title {machine} {cpus} CPU / {gib} GiB; bars CPU and Memory, text {used} of {total} and {used} of {total} GiB; the running job names; link Open in Pool > Machines |
 | Overview, timer alert | The job timer's own words (for example Job timer ran out at 30:00; stopping in 20 s); link Open {job} in Pool > Jobs |
-| Overview, Next to start | Card title Next to start with the count; each job: its name, one of Waiting for room, Behind another job, No runner fits, Waiting, and the clock time (starts about {time}); empty: No job is waiting.; link See the whole plan in Pool > Queue Analysis ({n}) |
+| Overview, Next to start | Card title Next to start with the count; each job: its name, one of Waiting for room, Behind another job, No runner fits, Machine not taking jobs, Waiting, and the clock time (starts about {time}); empty: No job is waiting.; link See the whole plan in Pool > Queue Analysis ({n}) |
 | Overview, Routing labels | Card title Routing labels; the labels as tags (first five); empty: No job carries a routing label right now.; link See all {n} labels in Pool > Overview |
 | Overview, Jobs over time | Pane Jobs over time (Each row is a slot of a machine. Scroll left for the past, right for the forecast.) |
 | Pool > Overview, panes | Queue plan (In the order crsp will start them.), Running jobs, Routing labels in use |
@@ -1793,7 +1794,7 @@ The top menu, in this order: Overview, Setup, Pool, Doctor, Analytics, Settings,
 | A job at risk | Needs you (a word, a glyph and a colour, UX-58) |
 | Needs you, no runner has its labels | {job} will not start by itself. Add a runner with its labels, or change the labels of the job. |
 | Needs you, its machine does not take jobs | {job} waits on a machine that is not taking jobs. Let the machine take jobs again, or add a runner on another machine. |
-| Queue Analysis, filter | All {n}, Waiting for room {n}, Reserved {n}, No runner fits {n} (each count is real) |
+| Queue Analysis, filter | All {n}, Waiting for room {n}, Reserved {n}, No runner fits {n} (each count is real; the count equals the tile) |
 | Queue Analysis, panes | Queue, in start order; Where running jobs are going |
 | Queue Analysis, table | One row per waiting job, columns Job ({place}. {job}), Repository (the name without its owner; the full name and the run are its hover text), Why it waits, Labels, Waiting. At phone width a row is two lines (job and status, then repository and waiting time) and Labels are left out. The row opens by click or Enter; there is no Details button |
 | Queue Analysis, why it waits | One word: Waiting for room (a runner that fits exists and is busy), Reserved, No runner fits, Machine not taking jobs |
@@ -2608,6 +2609,59 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | Cost table link on a repository's page (CRSP512) | Open the cost table (it opens Size and backends) |
 | Cost table on Size and backends, load failure noun (CRSP512) | the cost table |
 | Repository insight panes without a service (CRSP512; no Try again) | CI checks are not collected by this controller yet.; Guardrails are not collected by this controller yet.; Job slot advice is not made by this controller yet. |
+## Turn on and Turn off words (CRSP514)
+
+The words of the one Turn on wizard (also Repair) and the one Turn off wizard, both drawn by the shared wizard part and the shared Needs part (CORE-3, CORE-4, CORE-5, CORE-6, UX-30). `{repository}` is a full name, `{n}` a count; the noun follows the count. A plan is fresh for 10 minutes. Turn on also names its second step Review: Check, Check again and Checking are retired words (retired-words).
+
+| Place | Word |
+|---|---|
+| Steps, Turn on and Repair | Pick, Review, Apply, Done |
+| Steps, Turn off | Pick, Review, Apply, Done |
+| Guide, Review (on and repair) | crsp reads the workflow files of each repository and says what the pool will do. Nothing is written yet. |
+| Guide, Review (off) | Read what is removed and what stays, then say yes. Nothing is changed yet. |
+| Guide, Apply (on) | crsp turns the pool on in each repository, one step at a time. Your code and workflows are not touched. |
+| Guide, Apply (repair) | crsp saves the settings again in each repository, one step at a time. Your code and workflows are not touched. |
+| Guide, Apply (off) | crsp turns the pool off in each repository, one step at a time. Jobs that run now finish first. |
+| Guide, Done | What changed, and whether the jobs can run now. |
+| Review (on), pane title | What the pool will do |
+| Review (on), nothing to fix | Every job of {repository} has a runner. |
+| Review (on), fixes left (Needs you) | 1 fix is left: {next step} in {repository}. Fix it here before you turn the pool on, or after: the jobs wait for it either way.; {n} fixes are left. Next: {next step} in {repository}. Fix them here ... |
+| Review (on), reading | Reading the workflow files of {repository} |
+| Details fold, one line per step | Turn the pool on; Turn the pool off; Save {variable}; Remove {variable}; Adjust the pool runners; Read the settings back; Add a runner; Stop the old service; Remove the old runner; Delete the old folder |
+| Details fold, a step that needs a yes | {line} (needs your yes) |
+| Apply, the step in hand | Turning the pool on for {repository}, about 1 s; Saving {variable} in {repository}, about 2 s; Removing {variable} from {repository}, about 2 s; Adjusting the pool runners for {repository}, about 25 s; Reading the settings of {repository} back, about 3 s |
+| Apply, log button | Show the commands (closed at first) |
+| Review (off), pane titles | What is removed; What stays; Where the jobs go |
+| Review (off), removed | The pool switch of {repository}. Its pool runners are removed after the jobs that run now end.; The settings (repository variables) {variables} of {repository}: crsp wrote them to send the jobs to the pool. They are removed so no job asks for a runner that is gone. |
+| Review (off), removed, a variable a workflow still reads | {variable}: read by {workflows}. Those workflows will not start until you change them. |
+| Review (off), nothing to remove | No setting of {repository} is removed: crsp wrote none there. |
+| Review (off), stays | Your code and workflows. Variables crsp did not write. The policy of each repository, used again if you turn the pool on later. |
+| Review (off), where the jobs go | A job that asks for GitHub-hosted labels (ubuntu-latest, windows-latest) runs on GitHub. A job that reads a removed setting or names a pool label waits until a runner with its labels is set. |
+| Done (on), every job can run (Done) | The jobs of {repository} run on the pool now.; The jobs of these {n} repositories run on the pool now. |
+| Done (on), a fix is left (Needs you, never green) | The pool is on for {repository}, but its jobs cannot run yet. {what is left}; The pool is on for {n} repositories, but some jobs cannot run yet. {what is left} |
+| Done (on), needs not read | The pool is on for {repository}. Could not read what its jobs need: open it in Pool setup and scan again. |
+| Done (off) | The pool is off for {repository}.; The pool is off for {n} repositories. |
+| Done (off), where the jobs go | Jobs that ask for GitHub-hosted labels run on GitHub from now on. A job that asks for a pool label waits, queued, until a runner with that label is set. |
+| Done (off), a running job | A job that runs now finishes on its pool runner; crsp stops nothing. The runner is removed after it. |
+| Done (off), open pull requests | Open pull request checks that wait to start follow the same rule on their next run: re-run them on GitHub to send them to GitHub-hosted runners. |
+| Stale plan, refreshed in place (Note) | The plan was over 10 minutes old, so crsp read the repositories again. Your choice stays. |
+| Stale plan, refused (Needs you) | Nothing was changed. The plan is {n} minutes old and the repositories changed since it was made. Press Try again for a new plan; your choice stays. |
+| Stale plan, button | Try again (the retired word Check again is not used) |
+| Reading (busy) | Reading the repositories; Reading the workflow files of {repository} |
+| Review, primary disabled | Reading the repositories.; Reading the workflow files of {repository}.; The plan is out of date. Press Try again.; Tick the repositories in Pool setup first. |
+| Stale plan, busy | Reading the repositories again |
+| Apply, paused (Note) | Paused: crsp lost touch with the controller while the plan ran. The plan goes on without this page. Press Continue to read it again. |
+| Apply, paused, button | Continue |
+| Apply, refused (Problem) | Nothing was changed. {why, as a sentence} |
+| Done (on), what is left | 1 fix is left: press its button below.; {n} fixes are left: each has its button below. |
+| Done (on), repository status while a fix is open | using the pool, jobs wait for a fix |
+| Result, a repository that failed | failed, with the reason in muted text on the next line (the reason is never part of the status word, so a long name and a long reason wrap) |
+| Done (repair), nothing to do | Nothing to repair: the variables are already right. |
+| Pool list, action bar | Nothing selected; {n} selected |
+| Pool list, primary disabled while only Using the pool rows are ticked | The ticked repositories use the pool already. Turn them off in Using the pool. |
+| Repository page, breadcrumb | Repositories > Repository (the name is the page title, once) |
+| Repository page, State, variables while a need waits | saved (the jobs still wait: see What this repository needs) |
+| Rollout, first step | No trial (Jobs go where the repository sends them.) |
 
 ## Run them again words (CRSP505)
 
@@ -2634,6 +2688,38 @@ The words after a label fix at a Needs step (Turn on the pool, Change pool, the 
 | Looking for runs failed (problem) | Could not look for runs that were waiting. {why} |
 | Run them again failed (problem) | Could not run them again. {why} |
 | Fix done (Done) | {variable} is now {value}. |
+
+## Layers from job needs words (CRSP522)
+
+The words of a Needs row whose jobs need a pool layer the pool lacks (the browsers layer for Playwright first), of the same need on a waiting run, and of the setting Layers from job needs in Settings, Pool. The row uses the Needs part of CRSP512: status, Why, Next step. The server gives the layer title and what the scan found; the page adds no other copy.
+
+| Place | Word |
+|---|---|
+| Needs column, a layer need | {layer title} layer |
+| Why, the layer is off (route files) | {Layer} layer is off on this pool. Found: {what the scan found}. |
+| Why, the jobs install the browsers themselves | The jobs download the browsers themselves, but the pool lacks the system libraries the browsers need to start. |
+| Why, the layer needs an image rebuild (route image) | {Layer} layer is off on this pool, and it needs an image rebuild. |
+| Next step, route files; busy word | Add {layer} layer; Adding {layer} layer |
+| Next step, route image; busy word | Rebuild the image with {layer} layer; Starting the rebuild |
+| {layer} in these words | The layer id the server sends, such as browsers (never the long title). The Needs column keeps the title: {layer title} layer. |
+| Under the button, route files | No rebuild: crsp adds the files to the pool and restarts each runner after its job, one at a time. |
+| Under the button, route image | crsp rebuilds the pool image. Runners switch to it when they are idle; no job is stopped. |
+| The other choice beside the button | Add it now; Always add what jobs need |
+| Progress, route files | Adding {layer} layer: {done} of {total} runners restarted. |
+| Progress, the launch check | Checking that a browser starts. |
+| Done, the row turns Ready | {Layer} layer is on and a browser started. |
+| Rebuild started | The image rebuild started. The row turns Ready when the runners use the new image. |
+| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Add {layer} layer again, or rebuild the image from Setup, Size and backends. |
+| Refused | Could not add {layer} layer. {why} |
+| Automatic mode, waiting for an idle pool | Waits for an idle pool: Automatic mode rebuilds the image only when no job runs. |
+| Automatic mode set from the row | Layers from job needs is now Automatic. Change it in Settings, Pool. |
+| A run that waits, wait reason (run page and the All list) | Waits for: {layer} layer |
+| A run that waits, the line under it | A job of this run needs {layer} layer, which this pool lacks. |
+| Pool history line (Automatic) | Added {layer} layer for {repository}: its jobs need it. |
+| Settings, Pool, section title above the field | Pool layers |
+| Settings, Pool, field label | Layers from job needs |
+| Settings, Pool, choices | Offer (crsp shows what a repository's jobs need and you press to add it); Automatic (crsp adds what the jobs need itself, rebuilds an image only when the pool is idle, and never lowers a pinned Playwright version) |
+| Settings, Pool, help | crsp reads the workflows of each repository to find the layers its jobs need. It never turns a layer on from a scan alone. |
 
 ## Setup guidance words (CRSP497)
 

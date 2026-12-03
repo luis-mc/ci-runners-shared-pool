@@ -120,6 +120,17 @@ describe('every action kind has a next step', () => {
         labels: ['self-hosted', `kind-${k}`],
         served_by: [],
         ...(k === 'set_variable' ? { variable: 'CI_RUNS_ON', fix: stale.fix } : {}),
+        ...(k === 'add_layer' || k === 'rebuild_for_layer'
+          ? {
+              layer: {
+                id: 'browsers',
+                title: `kind-${k}`,
+                route: k === 'add_layer' ? 'files' : 'image',
+                state: 'off',
+                detected_by: [],
+              },
+            }
+          : {}),
         ...(k === 'add_runner'
           ? { add_runner: { os: 'linux', count: 1, labels: [] } }
           : {}),
@@ -188,7 +199,7 @@ describe('every action kind has a next step', () => {
   });
 });
 
-describe('Change pool: the Needs step before Done', () => {
+describe('Change pool: the Review step before Apply (CRSP514)', () => {
   function world(): MockApi {
     let current = needsOf([stale]);
     return signedIn()
@@ -217,47 +228,48 @@ describe('Change pool: the Needs step before Done', () => {
       });
   }
 
-  it('turns a repository on with a stale CI_RUNS_ON: Fixable, Set CI_RUNS_ON, Ready, only then Done', async () => {
-    const api = world();
+  it('turns a repository on with a stale CI_RUNS_ON: Fixable, Set CI_RUNS_ON, Ready at Review, and Done is green', async () => {
+    const api = world().on('POST', '/api/v1/repositories/:id/needs/scan', () =>
+      needsOf([stale]),
+    );
     renderApp(api, '/setup/pool/change?to=on&repo=7');
-    fireEvent.click(await screen.findByRole('button', { name: /^Turn on 1 repository/ }));
     const steps = await screen.findByRole('list', { name: 'Steps' });
-    expect(within(steps).getByRole('button', { name: /Needs/ })).toBeTruthy();
+    expect(within(steps).getByRole('button', { name: /Review/ })).toBeTruthy();
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     expect(within(table).getByText('Fixable')).toBeTruthy();
-    expect(
-      await screen.findByText(
-        '1 fix is left: Set CI_RUNS_ON in octo/app. Done comes once the jobs can start.',
-      ),
-    ).toBeTruthy();
-    // Done is not shown, and Next cannot be pressed, while the row waits for its fix.
-    const next = screen.getByRole<HTMLButtonElement>('button', { name: 'Next' });
-    expect(next.disabled).toBe(true);
-    expect(screen.queryByText(/now uses the pool/)).toBeNull();
-    expect(screen.queryByText('What now?')).toBeNull();
+    // Nothing is written at Review, and Done is not shown.
+    expect(api.count('POST', '/api/v1/repository-plans/p1/apply')).toBe(0);
+    expect(screen.queryByText(/run on the pool now/)).toBeNull();
     fireEvent.click(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' }));
     expect(await within(table).findByText('Ready')).toBeTruthy();
-    await waitFor(() =>
-      expect(
-        screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled,
-      ).toBe(false),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(await screen.findByText('1 repository now uses the pool.')).toBeTruthy();
+    const go = screen.getByRole<HTMLButtonElement>('button', {
+      name: /^Turn on 1 repository/,
+    });
+    await waitFor(() => expect(go.disabled).toBe(false));
+    fireEvent.click(go);
+    expect(
+      await screen.findByText('The jobs of octo/app run on the pool now.'),
+    ).toBeTruthy();
     expect(await screen.findByRole('heading', { name: 'What now?' })).toBeTruthy();
   });
 
-  it('a reload at Needs comes back to Needs; a reload at Done stays at Done', async () => {
+  it('a reload of a finished plan opens Done; an old Needs address opens Done too', async () => {
     renderApp(world(), '/setup/pool/change?to=on&repo=7&plan=p1');
     expect(
-      await screen.findByRole('table', { name: 'What octo/app needs' }),
+      await screen.findByText(
+        /^The pool is on for octo\/app, but its jobs cannot run yet\./,
+      ),
     ).toBeTruthy();
     cleanup();
     renderApp(world(), '/setup/pool/change?to=on&repo=7&plan=p1&at=done');
-    expect(await screen.findByText('1 repository now uses the pool.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        /^The pool is on for octo\/app, but its jobs cannot run yet\./,
+      ),
+    ).toBeTruthy();
   });
 
-  it('Turn off has no Needs step', async () => {
+  it('Turn off has Review too, with its own panes', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/github/repositories', {
         items: [repository({ pool_on: true })],
@@ -268,7 +280,8 @@ describe('Change pool: the Needs step before Done', () => {
       .on('GET', '/api/v1/repository-plans/:id', planOf('done'));
     renderApp(api, '/setup/pool/change?to=off&repo=7');
     const steps = await screen.findByRole('list', { name: 'Steps' });
-    expect(within(steps).queryByRole('button', { name: /Needs/ })).toBeNull();
+    expect(within(steps).queryByRole('button', { name: /Check/ })).toBeNull();
+    expect(within(steps).getByRole('button', { name: /Review/ })).toBeTruthy();
   });
 });
 
