@@ -5,6 +5,7 @@ import type { LayoutInfo } from '../registry';
 import { SheetFrame } from './Frame';
 import { SheetPreview } from './Preview';
 import { SHEET_THEME_ID } from './themeData';
+import { SheetMachine, SheetMachines, SheetRunner } from './setup/SheetSetup';
 
 export { SheetFrame } from './Frame';
 export { SheetPreview } from './Preview';
@@ -17,4 +18,6 @@ export const SHEET_LAYOUT: LayoutInfo = {
   theme: SHEET_THEME_ID,
   Frame: SheetFrame,
   Preview: SheetPreview,
+  // LOOK107: the setup pages Sheet arranges its own way; `registry.ts` SHEET_SCREENS names the same keys.
+  screens: { machines: SheetMachines, machine: SheetMachine, runner: SheetRunner },
 };

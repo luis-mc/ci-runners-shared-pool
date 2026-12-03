@@ -1,0 +1,89 @@
+/*
+ * The Sheet setup pages (Machines, Machine, Runner; LOOK107). A section is a band of the worksheet, not a box: no
+ * frame, no legend corners, no shadow; the title sits in a ruled strip with its count at the left and its command at
+ * the right, as the prototype draws it. Everything is under `layout-sheet`; colours are tokens.
+ */
+.layout-sheet .sh-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-inline-size: 0;
+}
+.layout-sheet .sh-page .ds-pane {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+}
+.layout-sheet .sh-page .ds-pane > .ds-pane__title,
+.layout-sheet .sh-page .ds-pane__title {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  position: static;
+  margin: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  background: var(--ds-color-selection);
+  border: 0;
+  color: var(--ds-color-text);
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.layout-sheet .sh-page .ds-pane__title::before,
+.layout-sheet .sh-page .ds-pane__title::after {
+  content: none;
+}
+.layout-sheet .sh-page .ds-pane__cli {
+  margin-inline-start: auto;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  text-transform: none;
+}
+.layout-sheet .sh-page .ds-pane__body {
+  padding: 0;
+}
+.layout-sheet .sh-page .ds-table-frame {
+  border: 0;
+}
+.layout-sheet .sh-page .ds-table th {
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+  border-block-end: 1px solid var(--ds-color-border);
+}
+.layout-sheet .sh-page .ds-table td,
+.layout-sheet .sh-page .ds-table th {
+  padding-block: var(--ds-space-1);
+  padding-inline: var(--ds-space-2);
+}
+.layout-sheet .sh-page .ds-table tbody tr {
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+.layout-sheet .sh-page .ds-actionbar {
+  justify-content: flex-end;
+  padding: var(--ds-space-1) var(--ds-space-2);
+}
+.layout-sheet .sh-page__action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-1) var(--ds-space-2);
+}
+.layout-sheet .sh-page__hint {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+.layout-sheet .sh-page {
+  max-inline-size: 100%;
+  overflow-x: clip;
+}
+.layout-sheet .sh-page .ds-pane {
+  margin-block-end: var(--ds-space-3);
+}
+.layout-sheet .sh-page .ds-pane__body {
+  padding-block-start: var(--ds-space-2);
+}
