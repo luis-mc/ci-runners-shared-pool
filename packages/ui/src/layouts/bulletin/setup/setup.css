@@ -100,10 +100,6 @@
   gap: var(--ds-space-3);
 }
 
-/* the prototype's grid: two columns where 440 px fits twice, gaps 30 / 28 px */
-.layout-bulletin .bulletin-grid {
-  gap: 30px 28px;
-}
 .layout-bulletin .bulletin-page {
   gap: var(--ds-space-4);
 }
@@ -221,7 +217,7 @@
 
 /* the note under the tiles: one thin line with a cyan bar, as the prototype sets it (the word "Note" stays for readers) */
 .layout-bulletin .bulletin-page > .ds-message[data-tone='note'] {
-  padding: var(--ds-space-2) 14px;
+  padding: var(--ds-space-2) var(--ds-space-3);
   gap: var(--ds-space-2) var(--ds-space-4);
   background: var(--ds-color-surface);
   color: inherit;
