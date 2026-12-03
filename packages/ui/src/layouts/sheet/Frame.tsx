@@ -6,11 +6,13 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FocusEvent as ReactFocusEvent,
   type ReactNode,
 } from 'react';
+import { FrameExtrasContext, type FrameExtras } from '../../components/FrameExtras';
 import { Frame as SharedFrame, type FrameProps } from '../../components/Shell';
 import { letter, readout, rowsOf, trackAt, useTracks, type Cursor } from './grid';
 
@@ -22,6 +24,9 @@ function SheetGrid({ children }: { children: ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState<Cursor>(NO_CURSOR);
   const [text, setText] = useState('');
+  // The area's section row (`Tabs section`) is drawn above the bar, boxed, as in the prototype.
+  const [sections, setSections] = useState<HTMLElement | null>(null);
+  const extras = useMemo<FrameExtras>(() => ({ sectionSlot: sections }), [sections]);
 
   // Number the rows of the page: each block gets its number in `data-sh-row`; the gutter draws it.
   const number = useCallback(() => {
@@ -69,6 +74,7 @@ function SheetGrid({ children }: { children: ReactNode }) {
 
   return (
     <div className="sh-sheet" data-n={n}>
+      <div className="sh-sections" ref={setSections} />
       <div className="sh-top" aria-hidden="true">
         <div className="sh-bar">
           <span className="sh-bar__addr">
@@ -91,7 +97,7 @@ function SheetGrid({ children }: { children: ReactNode }) {
         </div>
       </div>
       <div className="sh-grid" ref={host} onFocus={onFocus}>
-        {children}
+        <FrameExtrasContext.Provider value={extras}>{children}</FrameExtrasContext.Provider>
       </div>
     </div>
   );

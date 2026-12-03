@@ -3,6 +3,8 @@
 // `./layouts/sheet/sheet.tokens.css` and `./layouts/sheet/sheet.css` in `ui.css`.
 import type { LayoutInfo } from '../registry';
 import { SheetFrame } from './Frame';
+import { SheetJobs } from './Jobs';
+import { SheetRun } from './Run';
 import { SheetPreview } from './Preview';
 import { SHEET_THEME_ID } from './themeData';
 
@@ -17,4 +19,6 @@ export const SHEET_LAYOUT: LayoutInfo = {
   theme: SHEET_THEME_ID,
   Frame: SheetFrame,
   Preview: SheetPreview,
+  // The page bodies Sheet arranges its own way (LOOK106); `registry.ts` SHEET_SCREENS names the same keys.
+  screens: { jobs: SheetJobs, run: SheetRun },
 };
