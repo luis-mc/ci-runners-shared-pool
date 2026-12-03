@@ -245,7 +245,7 @@ export function Overview() {
   const layout = useLayout();
   const Template = layout.screens?.overview;
   // These layouts read their own extra data (OverviewWithView); Radar reads the lighter extras below.
-  const withView = ['bulletin', 'classic', 'gates', 'pixel', 'prompt'].includes(layout.slug);
+  const withView = ['bulletin', 'classic', 'gates', 'pixel', 'prompt', 'sheet'].includes(layout.slug);
   const extras = useOverviewExtras(Template !== undefined && !withView);
   const title = 'Overview';
   const lead = 'The pool at a glance. Open a card for the detail.';

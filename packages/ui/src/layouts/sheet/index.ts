@@ -5,6 +5,7 @@ import type { LayoutInfo } from '../registry';
 import { SheetFrame } from './Frame';
 import { SheetPreview } from './Preview';
 import { SHEET_THEME_ID } from './themeData';
+import { SheetOverview } from './overview/SheetOverview';
 
 export { SheetFrame } from './Frame';
 export { SheetPreview } from './Preview';
@@ -17,4 +18,6 @@ export const SHEET_LAYOUT: LayoutInfo = {
   theme: SHEET_THEME_ID,
   Frame: SheetFrame,
   Preview: SheetPreview,
+  // The page bodies Sheet arranges its own way (LOOK105).
+  screens: { overview: SheetOverview },
 };

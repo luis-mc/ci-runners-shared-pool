@@ -14,7 +14,7 @@ import {
 import { Frame as SharedFrame, type FrameProps } from '../../components/Shell';
 import { letter, readout, rowsOf, trackAt, useTracks, type Cursor } from './grid';
 
-const NO_CURSOR: Cursor = { r: 0, c: 0 };
+const NO_CURSOR: Cursor = { r: 1, c: 0 };
 
 /** The page area as a grid: the ruler and bar above, the row numbers down the left. */
 function SheetGrid({ children }: { children: ReactNode }) {
@@ -30,6 +30,8 @@ function SheetGrid({ children }: { children: ReactNode }) {
     rowsOf(el).forEach((row, i) => {
       if (row.dataset.shRow !== String(i + 1)) row.dataset.shRow = String(i + 1);
     });
+    const first = el.querySelector<HTMLElement>('h1');
+    if (first) setText((t) => (t === '' ? readout(first) : t));
   }, []);
   useEffect(() => {
     number();
@@ -97,7 +99,7 @@ function SheetGrid({ children }: { children: ReactNode }) {
 
 export function SheetFrame(props: FrameProps) {
   return (
-    <SharedFrame {...props} menuPlacement="rail">
+    <SharedFrame {...props}>
       <SheetGrid>{props.children}</SheetGrid>
     </SharedFrame>
   );

@@ -454,6 +454,9 @@ const PROMPT_SCREENS: readonly ScreenKey[] = [
   'repositories',
 ];
 
+/** The routes Sheet arranges its own way (LOOK105 on): the prototype's page bodies, route by route. */
+const SHEET_SCREENS: readonly ScreenKey[] = ['overview'];
+
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
@@ -479,7 +482,9 @@ export const LAYOUTS: readonly LayoutInfo[] = [
     screens: PIXEL_SCREENS,
     jobsBoard: true,
   }),
-  lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT)),
+  lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT), {
+    screens: SHEET_SCREENS,
+  }),
   lazyLayout('ledger', () => import('./ledger/index').then((m) => m.LEDGER_LAYOUT)),
   lazyLayout('greenhouse', () =>
     import('./greenhouse/index').then((m) => m.GREENHOUSE_LAYOUT),
