@@ -148,7 +148,8 @@ describe('a reply from before CRSP468', () => {
   it('reads the mode that came as the theme', async () => {
     mount(new MockApi().on('GET', '/api/v1/me/preferences', { theme: 'light' }));
     await waitFor(() => expect(root.getAttribute('data-theme')).toBe('light'));
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-layout')).toBe('bulletin');
+    expect(root.getAttribute('data-theme-id')).toBe('bulletin-default');
   });
 });
 

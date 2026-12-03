@@ -17,7 +17,11 @@ import {
   TextLink,
   Waterfall,
   formatDateTime,
+  formatDuration,
   formatNumber,
+  useLayout,
+  type RunScreenData,
+  useMachineCardForm,
 } from '@crsp/ui';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SavingsPane } from '../insights/JobInsights';
@@ -26,6 +30,7 @@ import type { Schemas } from '../../api/api';
 import { LAYER_WORDS, LayerStep } from '../repositories/layerStep';
 import { useRun } from './api';
 import { edgesOf, graphNodes, runRows } from './runViews';
+import { RunBoard } from './RunBoard';
 import { RUN_JOBS_ID, RunJobsTable } from './RunJobs';
 import { basisFor, graphSource } from './runBasis';
 import {
@@ -33,13 +38,42 @@ import {
   etaWords,
   followUpWords,
   jobStatus,
+  ranSeconds,
   jobsSummary,
   repoPath,
   sourceWords,
   taskOf,
+  waitShort,
 } from './words';
 
 type RunItem = Schemas['RunItem'];
+
+/** What a layout's step board of the run reads: each job, its state and one line of what it is doing. */
+export function runScreenData(run: RunItem, now: number): RunScreenData {
+  return {
+    id: run.id,
+    repository: run.repository,
+    jobs: run.jobs.map((j) => {
+      const took = ranSeconds(j, now);
+      const time = took === undefined ? '' : formatDuration(Math.round(took));
+      const machine = j.runner?.machine_name;
+      const update =
+        j.state === 'running'
+          ? `running${time ? ` ${time}` : ''}${machine ? ` on ${machine}` : ''}`
+          : j.state === 'queued'
+            ? (waitShort(j) ?? '')
+            : `${jobStatus(j).word}${time ? ` after ${time}` : ''}`;
+      return {
+        id: j.id,
+        name: j.job_name,
+        state: j.state,
+        result: j.result,
+        waitReason: j.wait_reason,
+        update,
+      };
+    }),
+  };
+}
 
 export function RunPage() {
   const { runId = '' } = useParams();
@@ -51,6 +85,20 @@ export function RunPage() {
   const { result, reload } = useRun(Number(runId), attempt, true);
   const run = result.state === 'ready' ? result.data : undefined;
   const url = run?.html_url.startsWith('https://') ? run.html_url : undefined;
+  // Mission Control (CRSP546): the run is the board of its jobs, full width; its facts, graph and timeline stay on Jobs.
+  const board = useMachineCardForm() === 'unit';
+  if (board)
+    return (
+      <Page>
+        <PageHeader
+          title="Run"
+          lead="Every job of one run, each in its step. Nothing to configure here."
+        />
+        <Load result={result} what="the run" reload={reload}>
+          {(r) => <RunBoard run={r} now={Date.now()} />}
+        </Load>
+      </Page>
+    );
   return (
     <Page>
       <Breadcrumbs
@@ -131,12 +179,14 @@ function RunBody({
   onChanged: () => void;
 }) {
   const navigate = useNavigate();
+  // CRSP508: a layout may arrange the run its own way, over the same head, facts, graph, timeline and jobs table.
+  const Template = useLayout().screens?.run;
   const now = Date.now();
   const open = (j: { id: number }) => void navigate(`/pool/jobs/${j.id}`);
   const view = runRows(run, now, open);
   const { kind, word } = jobStatus(run);
-  return (
-    <Stack>
+  const head = (
+    <>
       <PageHeader
         title={`${run.workflow} on ${run.branch}`}
         lead={`${run.repository}, run ${formatNumber(run.id)}, attempt ${run.attempt}. This run has ${run.jobs.length} ${run.jobs.length === 1 ? 'job' : 'jobs'}; ${run.jobs.length === 1 ? 'the job has steps' : 'each job has steps'}.`}
@@ -150,6 +200,10 @@ function RunBody({
           <Badge>{`${run.attempts.length} attempts`}</Badge>
         ) : null}
       </Cluster>
+    </>
+  );
+  const details = (
+    <>
       <WaitingForLayer run={run} onChanged={onChanged} />
       <Section title="Run">
         <Stack>
@@ -261,7 +315,24 @@ function RunBody({
           <RunJobsTable run={run} now={now} onOpen={open} />
         </Section>
       ) : null}
+    </>
+  );
+  const page = (
+    <Stack>
+      {head}
+      {details}
     </Stack>
+  );
+  if (!Template) return page;
+  return (
+    <Template
+      title={`${run.workflow} on ${run.branch}`}
+      lead={`${run.repository}, run ${formatNumber(run.id)}`}
+      data={runScreenData(run, now)}
+      slots={{ head, details }}
+    >
+      {page}
+    </Template>
   );
 }
 

@@ -21,7 +21,9 @@ const budgets = JSON.parse(
 // RELEASE-89 (CRSP499): 279_000, was 273_000 (measured 278 045). The setup guidance words, the plain plan summary, the needs pane
 // and the wizard progress rows loaded with every screen.
 // CRSP501: back to 273_000. The setup wizards are one chunk of their own (WizardScreens), fetched when a wizard route renders.
-const FIRST_JAVASCRIPT_TARGET = 273_000;
+// RELEASE-97 (CRSP587): 274_000, was 273_000 (measured 273 813). The Radar, Mission Control and Bulletin screens share parts
+// every screen loads; the hard budget (307200) is unchanged. PoolTree is a chunk of its own, fetched with the pool map.
+const FIRST_JAVASCRIPT_TARGET = 274_000;
 const SCREEN_CHUNK_CAP = 40_000;
 // liveLog is the module Settings and the wizards share; the bundler makes it a chunk of its own, off the first page.
 const ON_DEMAND = [
@@ -29,6 +31,7 @@ const ON_DEMAND = [
   'InsightsScreens',
   'SettingsScreens',
   'WizardScreens',
+  'PoolTree',
   'liveLog',
 ];
 // CRSP494: a layout other than Terminal is a chunk of its own, the one its folder's index starts.
