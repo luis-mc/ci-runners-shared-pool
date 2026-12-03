@@ -651,6 +651,30 @@ The words of the section on the repositories screen (github-integration R5.21).
 | Failure | Could not change the pool. {reason} |
 | Refusal | you are not an owner of the {organization} organization in GitHub. |
 
+## Images on a machine words (IMG9)
+
+The section *Images on {machine}* of the Images tab (caches R5.55, web-console R5.197). Built from the shared Section, Table, Status, Button, Cluster, Stack, Message, Empty and Text parts; no rule, token or component changed.
+
+| Where | Word |
+|---|---|
+| Section title | Images on {machine} |
+| Column heads | Image, Layers, crsp version, Size, State |
+| Layers cell | {layer names}; base only |
+| Version cell | {version}; unknown |
+| State: in use | In use |
+| State: building | Building · {elapsed} (for example Building · 2 min 5 s) |
+| State: ready | Ready; Ready · switches when idle |
+| State: cached | Cached |
+| State: stale | Stale |
+| State: failed | Failed (the reason opens under the row button Why) |
+| Row button | Why |
+| Buttons | Rebuild now (busy: Rebuilding, or Building while a build runs); Delete unused (busy: Deleting) |
+| Reason, no unused image | Every image is in use or the newest. |
+| Reason, machine | The machine is offline or its agent is too old to do this. |
+| Note while a build runs | The new image builds beside the running one. The pool switches to it when it is idle. |
+| Empty | Nothing built on this machine yet. The first runner builds its image. |
+| Action failed | Could not do that. {why} |
+
 ## Image profile words (CRSP457)
 
 The words of the pane *Image profile* on a repository's page (registry R5.77, R5.78; owner decision D197).

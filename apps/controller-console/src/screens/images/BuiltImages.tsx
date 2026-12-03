@@ -96,7 +96,6 @@ export function BuiltImages({
         )}
         <Cluster>
           <Button
-            kind="primary"
             onPress={() => void act.run('rebuild')}
             busy={act.busy || building}
             busyLabel={building ? 'Building' : 'Rebuilding'}
