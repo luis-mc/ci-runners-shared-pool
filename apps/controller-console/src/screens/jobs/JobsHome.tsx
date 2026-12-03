@@ -57,6 +57,7 @@ import {
   type RunRow,
 } from './runList';
 import { GroupTab, type GroupBy } from './Groups';
+import { classicJobColumns } from './JobColumnsClassic';
 import { JobsTemplated } from './JobsTemplated';
 import { BranchWords, runColumns, runPath, runStatus } from './RunRows';
 import {
@@ -1029,15 +1030,23 @@ function JobsListTab({ tab }: { tab: Tab }) {
                 branch: (j) => j.branch ?? '',
                 job: (j) => `${j.workflow ?? ''} ${j.job_name}`,
               }}
-              columns={withElsewhere(jobColumns(state1 ?? 'all', live), elsewhere)}
+              columns={
+                byJob
+                  ? classicJobColumns()
+                  : withElsewhere(jobColumns(state1 ?? 'all', live), elsewhere)
+              }
               rowKey={(j) => String(j.id)}
               rowLabel={(j) => j.job_name}
               onOpen={(j: Job) => void navigate(`/pool/jobs/${j.id}`)}
-              action={{
-                label: 'Open job',
-                to: (j: Job) => `/pool/jobs/${j.id}`,
-                name: (j: Job) => j.job_name,
-              }}
+              {...(byJob
+                ? {}
+                : {
+                    action: {
+                      label: 'Open job',
+                      to: (j: Job) => `/pool/jobs/${j.id}`,
+                      name: (j: Job) => j.job_name,
+                    },
+                  })}
             />
           )
         }
