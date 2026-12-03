@@ -399,7 +399,17 @@ jobs:
 
   publish:
     name: publish
-    needs: [guard, version, build, msi, installers-unix, agent-installers, agent-pkg, base-image]
+    needs:
+      [
+        guard,
+        version,
+        build,
+        msi,
+        installers-unix,
+        agent-installers,
+        agent-pkg,
+        base-image,
+      ]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
