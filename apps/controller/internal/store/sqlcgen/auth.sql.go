@@ -50,6 +50,24 @@ func (q *Queries) DeleteUser(ctx context.Context, githubUserID int64) (int64, er
 	return result.RowsAffected()
 }
 
+const endOtherUserSessions = `-- name: EndOtherUserSessions :execrows
+UPDATE sessions SET ended_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+WHERE github_user_id = ? AND id_hash <> ? AND ended_at IS NULL
+`
+
+type EndOtherUserSessionsParams struct {
+	GithubUserID int64
+	IDHash       string
+}
+
+func (q *Queries) EndOtherUserSessions(ctx context.Context, arg EndOtherUserSessionsParams) (int64, error) {
+	result, err := q.exec(ctx, q.endOtherUserSessionsStmt, endOtherUserSessions, arg.GithubUserID, arg.IDHash)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const endSession = `-- name: EndSession :exec
 UPDATE sessions SET ended_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id_hash = ? AND ended_at IS NULL
 `
@@ -96,7 +114,7 @@ func (q *Queries) GetActiveCliToken(ctx context.Context, hash string) (GetActive
 }
 
 const getActiveSession = `-- name: GetActiveSession :one
-SELECT s.id_hash, s.csrf_hash, s.created_at, u.github_user_id, u.login, u.role
+SELECT s.id_hash, s.csrf_hash, s.source, s.created_at, s.active_at, u.github_user_id, u.login, u.role
 FROM sessions s JOIN users u ON u.github_user_id = s.github_user_id
 WHERE s.id_hash = ? AND s.ended_at IS NULL
 `
@@ -104,7 +122,9 @@ WHERE s.id_hash = ? AND s.ended_at IS NULL
 type GetActiveSessionRow struct {
 	IDHash       string
 	CsrfHash     string
+	Source       string
 	CreatedAt    string
+	ActiveAt     string
 	GithubUserID int64
 	Login        string
 	Role         string
@@ -116,7 +136,9 @@ func (q *Queries) GetActiveSession(ctx context.Context, idHash string) (GetActiv
 	err := row.Scan(
 		&i.IDHash,
 		&i.CsrfHash,
+		&i.Source,
 		&i.CreatedAt,
+		&i.ActiveAt,
 		&i.GithubUserID,
 		&i.Login,
 		&i.Role,
@@ -272,7 +294,8 @@ func (q *Queries) InsertLinkCode(ctx context.Context, arg InsertLinkCodeParams) 
 }
 
 const insertSession = `-- name: InsertSession :exec
-INSERT INTO sessions (id_hash, github_user_id, csrf_hash, source) VALUES (?, ?, ?, ?)
+INSERT INTO sessions (id_hash, github_user_id, csrf_hash, source, created_at, last_seen_at, active_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)
 `
 
 type InsertSessionParams struct {
@@ -280,6 +303,9 @@ type InsertSessionParams struct {
 	GithubUserID int64
 	CsrfHash     string
 	Source       string
+	CreatedAt    string
+	LastSeenAt   string
+	ActiveAt     string
 }
 
 func (q *Queries) InsertSession(ctx context.Context, arg InsertSessionParams) error {
@@ -288,6 +314,9 @@ func (q *Queries) InsertSession(ctx context.Context, arg InsertSessionParams) er
 		arg.GithubUserID,
 		arg.CsrfHash,
 		arg.Source,
+		arg.CreatedAt,
+		arg.LastSeenAt,
+		arg.ActiveAt,
 	)
 	return err
 }
@@ -442,6 +471,20 @@ func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const markSessionActive = `-- name: MarkSessionActive :exec
+UPDATE sessions SET active_at = ? WHERE id_hash = ? AND ended_at IS NULL
+`
+
+type MarkSessionActiveParams struct {
+	ActiveAt string
+	IDHash   string
+}
+
+func (q *Queries) MarkSessionActive(ctx context.Context, arg MarkSessionActiveParams) error {
+	_, err := q.exec(ctx, q.markSessionActiveStmt, markSessionActive, arg.ActiveAt, arg.IDHash)
+	return err
 }
 
 const recordSignIn = `-- name: RecordSignIn :exec

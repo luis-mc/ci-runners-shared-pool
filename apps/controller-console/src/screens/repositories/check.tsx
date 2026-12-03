@@ -39,6 +39,7 @@ import {
   type RepositoryNeeds,
 } from './needs';
 import { RunsOnPrPane } from './RunsOnPr';
+import { StuckRunsOffer } from './stuckRuns';
 
 export type NeedFixResult = Schemas['RepositoryNeedFixResult'];
 /** Every next step the controller can send (the generated contract enum). */
@@ -94,15 +95,9 @@ export function addRunnerAndBack(
   return `${addRunnerPath(a)}&return=${encodeURIComponent(back)}`;
 }
 
-/** The words of one fix's answer. */
+/** The words of one fix's answer. The fix starts no run; the runs that waited are offered after it (stuckRuns.tsx). */
 export function fixWords(r: NeedFixResult): string {
-  const runs =
-    r.restarted === 0
-      ? 'No run was waiting.'
-      : r.restarted === 1
-        ? '1 waiting run started again.'
-        : `${r.restarted} waiting runs started again.`;
-  return `${r.variable} is now ${r.value}. ${runs}`;
+  return `${r.variable} is now ${r.value}.`;
 }
 
 /** What is left before the jobs of these repositories can start, in one sentence; undefined when nothing is. */
@@ -220,6 +215,8 @@ export interface NeedsReport {
   /** Absent when the needs could not be read: nothing is known to wait, and the part says why. */
   needs?: RepositoryNeeds | undefined;
   open: RepositoryNeed[];
+  /** Runs offered after a label fix and not started: the page must not call the repository done while any is left. */
+  runsLeft?: number | undefined;
 }
 
 /**
@@ -265,6 +262,10 @@ export function NeedsCheck({
   const [fresh, setFresh] = useState<RepositoryNeeds | undefined>(undefined);
   const [answer, setAnswer] = useState<NeedFixResult | undefined>(undefined);
   const [fixing, setFixing] = useState<string | undefined>(undefined);
+  // The press of a fix counts, so the offer of its runs is read again after each one.
+  const [fixes, setFixes] = useState(0);
+  const [runs, setRuns] = useState({ left: 0, failed: false });
+  const runsLeft = runs.failed ? runs.left : 0;
   const fix = useCommand(async (needId: string) => {
     setFixing(needId);
     setAnswer(undefined);
@@ -276,6 +277,8 @@ export function NeedsCheck({
       );
       setAnswer(out);
       setFresh(out.needs);
+      setFixes((n) => n + 1);
+      setRuns({ left: 0, failed: false });
       onChanged?.();
     } finally {
       setFixing(undefined);
@@ -308,10 +311,11 @@ export function NeedsCheck({
         fullName,
         needs: data,
         open: data.items.filter(openFix),
+        runsLeft,
       });
     else if (unread) onNeeds?.({ repositoryId, fullName, open: [] });
     // The page's callback may change on every render; the needs are what matter.
-  }, [data, unread, scanned]);
+  }, [data, unread, scanned, runsLeft]);
 
   const admin = session.can('admin');
   const backTo = back ?? needsPath(fullName);
@@ -394,7 +398,8 @@ export function NeedsCheck({
           {() => {
             if (!data) return null;
             const rows = data.items.map(checkRow);
-            const allReady = rows.length > 0 && rows.every((x) => x === 'ready');
+            const allReady =
+              rows.length > 0 && rows.every((x) => x === 'ready') && runs.left === 0;
             const open = data.items.filter(openFix);
             return (
               <Stack>
@@ -452,13 +457,12 @@ export function NeedsCheck({
                     />
                   </Stack>
                 ) : null}
-                {answer?.outcome === 'fixed' && answer.permission === 'actions' ? (
-                  <Stack>
-                    <Message tone="needs-you">
-                      {`${answer.left === 1 ? '1 run still waits' : `${answer.left} runs still wait`} with the old labels: crsp may not restart runs. Re-run them on GitHub, or give the GitHub App the Actions permission, Read and write.`}
-                    </Message>
-                    <GrantGuide permissions={['actions']} repositoryId={repositoryId} />
-                  </Stack>
+                {answer?.outcome === 'fixed' ? (
+                  <StuckRunsOffer
+                    key={fixes}
+                    repositoryId={repositoryId}
+                    onLeft={(left, failed) => setRuns({ left, failed })}
+                  />
                 ) : null}
                 {fix.error ? (
                   <Message tone="problem">{`Could not set the variable. ${fix.error}`}</Message>

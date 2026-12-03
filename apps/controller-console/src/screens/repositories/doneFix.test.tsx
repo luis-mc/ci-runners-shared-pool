@@ -102,9 +102,7 @@ it('a fix at Done keeps its words and Done turns green', async () => {
   const btn = await screen.findByRole('button', { name: 'Set CI_RUNS_ON' });
   fireEvent.click(btn);
   expect(
-    await screen.findByText(
-      'CI_RUNS_ON is now ["self-hosted","linux","crsp-home"]. 1 waiting run started again.',
-    ),
+    await screen.findByText('CI_RUNS_ON is now ["self-hosted","linux","crsp-home"].'),
   ).toBeTruthy();
   expect(fixed).toBe(1);
   expect(

@@ -108,6 +108,8 @@ const planOf = (state: string) => ({
   ],
 });
 
+const none = { repository: 'octo/app', runs: [], limit_hours: 24 };
+
 function world(n: Needs): MockApi {
   const r = repository({ pool_on: false });
   return signedIn()
@@ -116,6 +118,7 @@ function world(n: Needs): MockApi {
     .on('POST', '/api/v1/repository-plans/:id/apply', planOf('done'))
     .on('GET', '/api/v1/repository-plans/:id', planOf('done'))
     .on('GET', '/api/v1/repositories/:id/needs', n)
+    .on('GET', '/api/v1/repositories/:id/stuck-runs', none)
     .on('GET', '/api/v1/runners', { items: [] });
 }
 
@@ -158,14 +161,10 @@ describe('the words of a row', () => {
       outcome: 'fixed',
       variable: 'CI_RUNS_ON',
       value: '["a"]',
-      restarted: 2,
-      left: 0,
       needs: needsOf([]),
     } as Schemas['RepositoryNeedFixResult'];
-    expect(fixWords(r)).toBe('CI_RUNS_ON is now ["a"]. 2 waiting runs started again.');
-    expect(fixWords({ ...r, restarted: 0 })).toBe(
-      'CI_RUNS_ON is now ["a"]. No run was waiting.',
-    );
+    // The fix starts no run: it says only what it set.
+    expect(fixWords(r)).toBe('CI_RUNS_ON is now ["a"].');
   });
 });
 
@@ -205,8 +204,6 @@ describe('the Needs step', () => {
           outcome: 'fixed',
           variable: 'CI_RUNS_ON',
           value: '["self-hosted","linux","crsp-home"]',
-          restarted: 1,
-          left: 0,
           needs: needsOf(
             [need({ id: 'stale', labels: ['self-hosted', 'linux', 'crsp-home'] })],
             {
@@ -224,7 +221,7 @@ describe('the Needs step', () => {
     release();
     expect(
       await within(pane).findByText(
-        'CI_RUNS_ON is now ["self-hosted","linux","crsp-home"]. 1 waiting run started again.',
+        'CI_RUNS_ON is now ["self-hosted","linux","crsp-home"].',
       ),
     ).toBeTruthy();
     expect(
@@ -241,8 +238,6 @@ describe('the Needs step', () => {
         variable: 'CI_RUNS_ON',
         value: '["self-hosted","linux","crsp-home"]',
         permission: 'actions_variables',
-        restarted: 0,
-        left: 0,
         needs: needsOf([stale]),
       })
       .on('GET', '/api/v1/github/grant', {

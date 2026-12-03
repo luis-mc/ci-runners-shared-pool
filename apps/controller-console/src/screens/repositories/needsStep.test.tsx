@@ -152,21 +152,22 @@ describe('every action kind has a next step', () => {
       })
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/repositories/:id/needs', needsOf([stale]))
+      .on('GET', '/api/v1/repositories/:id/stuck-runs', {
+        repository: 'octo/app',
+        runs: [],
+        limit_hours: 24,
+      })
       .on('POST', '/api/v1/repositories/:id/needs/:needId/fix', {
         outcome: 'fixed',
         variable: 'CI_RUNS_ON',
         value: '["self-hosted","linux","crsp-home"]',
-        restarted: 0,
-        left: 0,
         needs: needsOf([fixed]),
       });
     renderApp(api, '/setup/pool/octo/app');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     fireEvent.click(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' }));
     expect(
-      await screen.findByText(
-        'CI_RUNS_ON is now ["self-hosted","linux","crsp-home"]. No run was waiting.',
-      ),
+      await screen.findByText('CI_RUNS_ON is now ["self-hosted","linux","crsp-home"].'),
     ).toBeTruthy();
     expect(api.count('POST', '/api/v1/repositories/7/needs/stale/fix')).toBe(1);
   });
@@ -200,14 +201,17 @@ describe('Change pool: the Review step before Apply (CRSP514)', () => {
       .on('GET', '/api/v1/repository-plans/:id', planOf('done'))
       .on('GET', '/api/v1/runners', { items: [] })
       .on('GET', '/api/v1/repositories/:id/needs', () => current)
+      .on('GET', '/api/v1/repositories/:id/stuck-runs', {
+        repository: 'octo/app',
+        runs: [],
+        limit_hours: 24,
+      })
       .on('POST', '/api/v1/repositories/:id/needs/:needId/fix', () => {
         current = needsOf([fixed]);
         return {
           outcome: 'fixed',
           variable: 'CI_RUNS_ON',
           value: '["self-hosted","linux","crsp-home"]',
-          restarted: 1,
-          left: 0,
           needs: current,
         };
       });

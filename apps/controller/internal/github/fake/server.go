@@ -90,6 +90,12 @@ type Job struct {
 	HeadRepo   string
 	Labels     []string
 	RunnerName string
+	// Conclusion, Workflow, Branch and CreatedAt are what the runs list shows
+	// (CRSP505); empty values read as "", "ci", "main" and a fixed old date.
+	Conclusion string
+	Workflow   string
+	Branch     string
+	CreatedAt  time.Time
 }
 
 // Group is an organization runner group of the fake.
