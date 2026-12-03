@@ -448,6 +448,91 @@ describe('Pool setup says what the repositories can run', () => {
     expect(screen.queryByText('all well')).toBeNull();
   });
 
+  it('says what is wrong and how to fix it under a repository that needs a fix or a runner (OPS99)', async () => {
+    const why = (
+      action: Schemas['RepositoryNeedsWhy']['action'],
+      problem: string,
+      more?: number,
+    ) => ({
+      need_id: 'n1',
+      action,
+      problem,
+      ...(more ? { more } : {}),
+    });
+    renderApp(
+      setup(
+        r(1, 'vars', {
+          needs_status: 'needs_fix',
+          needs_why: why(
+            'fix_variables',
+            'CRSP_RUNS_ON_LINUX is not set, so these jobs do not reach the pool.',
+          ),
+        }),
+        r(2, 'runner', {
+          needs_status: 'needs_fix',
+          needs_why: why(
+            'fix_runner',
+            'A runner has the labels but cannot take these jobs: box-1 is offline.',
+          ),
+        }),
+        r(3, 'flow', {
+          needs_status: 'needs_fix',
+          needs_why: why(
+            'change_workflow',
+            'Linux runners exist, but none carries gpu, which these jobs ask for.',
+            1,
+          ),
+        }),
+        r(4, 'set', {
+          needs_status: 'needs_fix',
+          needs_why: why('set_variable', 'CRSP_X asks for old, which no runner has.'),
+        }),
+        r(5, 'add', {
+          needs_status: 'needs_runner',
+          needs_why: why(
+            'add_runner',
+            'No Linux runner can take these jobs. Add one on box.',
+          ),
+        }),
+        r(6, 'bare', { needs_status: 'needs_fix' }),
+        r(7, 'ok', { needs_status: 'ready' }),
+      ),
+      '/setup/pool',
+    );
+    const using = await screen.findByRole('region', { name: /^Using the pool/ });
+    const link = (text: RegExp, name: string, href: string) => {
+      const note = within(using).getByText(text).closest('.ds-message') as HTMLElement;
+      expect(within(note).getByRole('button', { name }).getAttribute('href')).toBe(href);
+    };
+    await within(using).findByText(/octo\/vars: CRSP_RUNS_ON_LINUX is not set/);
+    link(
+      /octo\/vars:/,
+      'Fix the labels and variables',
+      '/setup/pool/change?to=repair&repo=1&return=%2Fsetup%2Fpool',
+    );
+    link(/octo\/runner: A runner has the labels/, 'Open Runners', '/setup/runners');
+    link(
+      /octo\/flow: Linux runners exist.* 1 more need waits too\./,
+      'Open Switch to crsp runners',
+      '/setup/pool/octo/flow#needs',
+    );
+    link(
+      /octo\/set: CRSP_X asks for old/,
+      'Open what this repository needs',
+      '/setup/pool/octo/set#needs',
+    );
+    link(/octo\/add: No Linux runner/, 'Add this runner', '/setup/pool/octo/add#needs');
+    link(
+      /octo\/bare: Its jobs cannot start in the pool yet\./,
+      'Open what this repository needs',
+      '/setup/pool/octo/bare#needs',
+    );
+    expect(within(using).queryByText(/octo\/ok:/)).toBeNull();
+    expect(
+      within(using).getAllByRole('button', { name: /^(Fix|Open|Add)/ }),
+    ).toHaveLength(6);
+  });
+
   it('keeps "all well" when every repository that uses the pool is ready', async () => {
     renderApp(setup(r(1, 'a', { needs_status: 'ready' })), '/setup/pool');
     expect(await screen.findByText('1 of 1')).toBeTruthy();

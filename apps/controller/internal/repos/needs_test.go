@@ -188,3 +188,54 @@ func TestNeedsScanOnNewRepositories(t *testing.T) {
 		t.Fatalf("a new pool repository is scanned: %+v", rep)
 	}
 }
+
+// OPS99: a repository that is not ready says why, in the need's own sentence and next step; a runner to add
+// comes before a fix; a ready or unscanned repository says nothing.
+func TestNeedsWhyNamesTheFirstWaitingNeed(t *testing.T) {
+	fix := needs.Result{Status: needs.NeedsFix, Action: needs.ActFixVariables, Problem: "CRSP_RUNS_ON_LINUX is not set, so these jobs do not reach the pool."}
+	add := needs.Result{Status: needs.NeedsRunner, Action: needs.ActAddRunner, Problem: "No Linux runner can take these jobs."}
+	ok := needs.Result{Status: needs.Ready}
+	cases := []struct {
+		name string
+		rep  NeedsReport
+		want *NeedsWhy
+	}{
+		{"fix", NeedsReport{Status: needs.NeedsFix, Results: []needs.Result{ok, fix}},
+			&NeedsWhy{Action: needs.ActFixVariables, Problem: fix.Problem}},
+		{"runner first, one more", NeedsReport{Status: needs.NeedsRunner, Results: []needs.Result{fix, add}},
+			&NeedsWhy{Action: needs.ActAddRunner, Problem: add.Problem, More: 1}},
+		{"ready", NeedsReport{Status: needs.Ready, Results: []needs.Result{ok}}, nil},
+		{"not scanned", NeedsReport{Status: needs.NotScanned}, nil},
+	}
+	for _, c := range cases {
+		got := whyOf(c.rep)
+		if (got == nil) != (c.want == nil) {
+			t.Fatalf("%s: got %+v want %+v", c.name, got, c.want)
+		}
+		if got != nil && (got.Action != c.want.Action || got.Problem != c.want.Problem || got.More != c.want.More) {
+			t.Fatalf("%s: got %+v want %+v", c.name, got, c.want)
+		}
+	}
+}
+
+// OPS99: the repository list carries the reason (the stale-variable need of TestNeedsStaleVariableIsFix).
+func TestNeedsSummaryCarriesWhy(t *testing.T) {
+	e := newEnv(t)
+	e.world()
+	ctx := context.Background()
+	e.svc.SetNeedsPool(fixedPool{p: needs.Pool{Runners: []needs.Runner{{Name: "box-1", OS: "linux", State: "idle", ForRepo: true, Labels: []string{"crsp-home"}}}}})
+	e.fake.SetWorkflow("alice/secret", ".github/workflows/ci.yml", "jobs:\n  build:\n    runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX) }}\n")
+	e.turnOn(101)
+	e.fake.SetVariable("alice/secret", "CRSP_RUNS_ON_LINUX", `["self-hosted","old"]`)
+	if err := e.svc.ScanNeeds(ctx, 101); err != nil {
+		t.Fatal(err)
+	}
+	r, err := e.svc.cfg.Store.GetRepository(ctx, 101)
+	if err != nil {
+		t.Fatal(err)
+	}
+	st, why := e.svc.NeedsSummary(ctx, r)
+	if st != needs.NeedsFix || why == nil || why.Action != needs.ActFixVariables || why.Problem == "" || why.NeedID == "" {
+		t.Fatalf("got %s %+v", st, why)
+	}
+}

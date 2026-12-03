@@ -204,11 +204,50 @@ func (s *Service) needsMatched(ctx context.Context, repoID int64) (NeedsReport, 
 
 // NeedsStatus is the status alone, for the repository list.
 func (s *Service) NeedsStatus(ctx context.Context, r Repository) string {
+	st, _ := s.NeedsSummary(ctx, r)
+	return st
+}
+
+// NeedsWhy says why a repository is not ready (OPS99): the need that waits,
+// its plain sentence and its next step.
+type NeedsWhy struct {
+	NeedID  string
+	Action  string
+	Problem string
+	// More is how many other needs wait too.
+	More int
+}
+
+// NeedsSummary is the status and, for needs_runner and needs_fix, the first
+// need that waits: a runner to add comes before a fix, as Status ranks them.
+func (s *Service) NeedsSummary(ctx context.Context, r Repository) (string, *NeedsWhy) {
 	rep, err := s.Needs(ctx, r.ID)
 	if err != nil {
-		return needs.NotScanned
+		return needs.NotScanned, nil
 	}
-	return rep.Status
+	return rep.Status, whyOf(rep)
+}
+
+func whyOf(rep NeedsReport) *NeedsWhy {
+	if rep.Status != needs.NeedsRunner && rep.Status != needs.NeedsFix {
+		return nil
+	}
+	var first *needs.Result
+	waiting := 0
+	for i := range rep.Results {
+		res := &rep.Results[i]
+		if res.Status != needs.NeedsRunner && res.Status != needs.NeedsFix {
+			continue
+		}
+		waiting++
+		if first == nil || (res.Status == needs.NeedsRunner && first.Status != needs.NeedsRunner) {
+			first = res
+		}
+	}
+	if first == nil {
+		return nil
+	}
+	return &NeedsWhy{NeedID: needs.ID(first.Key), Action: first.Action, Problem: first.Problem, More: waiting - 1}
 }
 
 func (s *Service) needsPool(ctx context.Context, r Repository) (needs.Pool, error) {
