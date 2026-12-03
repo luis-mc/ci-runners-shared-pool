@@ -240,6 +240,7 @@ describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
         ?.getAttribute('data-screen'),
     ).toBe('machines');
     expect(missionScreenOf('/setup/machines/m1')).toBe('page');
+    expect(missionScreenOf('/setup/machines/add')).toBe('add-machine');
     expect(missionScreenOf('/pool/jobs')).toBe('jobs');
     expect(missionScreenOf('/setup/pool')).toBe('repositories');
   });

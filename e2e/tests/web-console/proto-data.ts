@@ -195,7 +195,8 @@ export function protoJob(j: PJob) {
   const done = j.state in RESULT;
   const ran = j.ran ?? 0;
   const machine_id = machineIdOf(j.machine ?? j.plan?.machine ?? null);
-  const runnerName = j.machine ? (j.plan?.runner ?? `${j.machine}-1`) : undefined;
+  const held = PROTO.runners.find((r) => r.jobId === j.id)?.name;
+  const runnerName = j.machine ? (held ?? j.plan?.runner ?? `${j.machine}-1`) : undefined;
   return {
     id: jobId(j.id),
     repository: j.repository,
@@ -477,7 +478,12 @@ export function protoData(mock: Mock): Mock {
   );
   mock.on('GET', '/api/v1/jobs', (c: { query: URLSearchParams }) => {
     const state = c.query.get('state');
-    const items = state ? jobs.filter((j) => j.state === state) : jobs;
+    const runner = c.query.get('runner');
+    const byState = state ? jobs.filter((j) => j.state === state) : jobs;
+    // The runner filter reads the runner a job ran on, or the one it is planned for.
+    const items = runner
+      ? byState.filter((j) => (j.runner_name ?? j.runner?.name) === runner)
+      : byState;
     return { items, total: items.length };
   });
   // The prototype's Run screen: run 4120 on octo/app with its six jobs (two waiting, one starting, two running, one finished).

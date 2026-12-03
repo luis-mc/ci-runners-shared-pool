@@ -1004,6 +1004,26 @@
   margin-block-start: var(--ds-space-2);
 }
 
+/* Add a machine (CRSP547): a choice of a few short answers is a row of bordered chips with the radio dot inside, the
+   selected chip outlined in the accent colour, as the prototype draws System and How to join. The shared wizard and the
+   shared choice part keep their markup, keyboard, label and disabled state; this is the look only. */
+.layout-mission [data-screen='add-machine'] .ds-choice[data-short] {
+  column-gap: var(--ds-space-2);
+  row-gap: var(--ds-space-2);
+}
+.layout-mission [data-screen='add-machine'] .ds-choice[data-short] > .ds-choice__row {
+  padding-inline: var(--ds-space-2);
+  border: var(--ds-border-thin) solid var(--ds-color-divider);
+  border-radius: var(--ds-radius-1, 2px);
+}
+.layout-mission
+  [data-screen='add-machine']
+  .ds-choice[data-short]
+  > .ds-choice__row[data-selected] {
+  border-color: var(--ds-color-accent);
+  outline: var(--ds-border-thin) solid var(--ds-color-accent);
+}
+
 /* ------------------------------------------------------------------------------------------ pool and jobs (CRSP545)
    The tables of the prototype's "wall": a row 54 px high on desk widths (a fine pointer; UX-16 keeps its 44 px target on a
    coarse pointer and a narrow width), the job name bold over its repository, a left bar and a tint on a row that waits
