@@ -111,9 +111,10 @@ describe('Run them again', () => {
     ).toEqual(expect.arrayContaining(['Repository', 'Workflow', 'Branch', 'Age']));
     expect(within(runsTable).getAllByText('octo/app')).toHaveLength(2);
     expect(within(runsTable).getByText('Docs')).toBeTruthy();
+    // While runs are offered and not started, the page does not call the repository done.
     expect(
       screen.queryByText(/Every job of this repository has a runner/),
-    ).not.toBeNull();
+    ).toBeNull();
   });
 
   it('is disabled and says so while it works, then shows a result per run', async () => {
