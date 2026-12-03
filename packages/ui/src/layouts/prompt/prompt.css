@@ -237,3 +237,91 @@
     font-size: var(--ds-size-1);
   }
 }
+
+/* setup pages (CRSP583): a pane is the output of a command, green edge on the left, the title with a count pill */
+.layout-prompt .ds-main .ds-pane {
+  border-inline-start: 4px solid var(--ds-color-done);
+  border-radius: 10px;
+}
+.layout-prompt .ds-main .ds-pane__title {
+  font-size: var(--ds-size-3);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .ds-pane__count {
+  margin-inline-start: auto;
+  padding-inline: var(--ds-space-2);
+  border-radius: 999px;
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-h1 {
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: -0.01em;
+}
+.layout-prompt .ds-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2) var(--ds-space-3);
+}
+.layout-prompt .ds-chip {
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--ds-color-border);
+  font-weight: var(--ds-weight-semibold, 600);
+}
+.layout-prompt .ds-chip[aria-pressed='true'] {
+  background: var(--ds-color-text);
+  color: var(--ds-color-page);
+  border-color: var(--ds-color-text);
+}
+.layout-prompt .ds-table {
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-table th,
+.layout-prompt .ds-table td {
+  vertical-align: top;
+  padding-block: var(--ds-space-3);
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+.layout-prompt .ds-table thead th {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-block-end-color: var(--ds-color-border);
+}
+.layout-prompt .ds-status {
+  padding-inline: var(--ds-space-2);
+  border-radius: 999px;
+  font-weight: var(--ds-weight-bold);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-button {
+  border-radius: 8px;
+}
+.layout-prompt .ds-main .ds-pane {
+  padding-block-start: var(--ds-space-4);
+}
+.layout-prompt .ds-main .ds-pane__title {
+  position: static;
+  transform: none;
+  max-inline-size: none;
+  padding-inline: 0;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--ds-color-text);
+  background: transparent;
+}
+.layout-prompt .ds-main .ds-pane__title::before {
+  content: '✓ 0' / '';
+  padding: 0 var(--ds-space-2);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ds-color-done) 16%, transparent);
+  color: var(--ds-color-done);
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .ds-main .ds-pane__title::after {
+  content: none;
+}
