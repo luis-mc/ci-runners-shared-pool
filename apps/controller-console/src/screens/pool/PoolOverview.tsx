@@ -33,6 +33,7 @@ function PoolBox({
   hint,
   actions,
   cli,
+  tone,
   children,
 }: {
   title: string;
@@ -40,6 +41,8 @@ function PoolBox({
   hint?: string | undefined;
   actions?: ReactNode | undefined;
   cli?: string | undefined;
+  /** The edge colour of the pane in a layout that arranges the pool itself (a problem in the block). */
+  tone?: 'problem' | undefined;
   children: ReactNode;
 }) {
   const own = useLayout().screens?.pool !== undefined;
@@ -50,7 +53,7 @@ function PoolBox({
       </Section>
     );
   return (
-    <Pane title={title} count={count} actions={actions} cli={cli}>
+    <Pane title={title} count={count} actions={actions} cli={cli} tone={tone}>
       {hint ? <Text tone="muted">{hint}</Text> : null}
       {children}
     </Pane>
@@ -107,6 +110,7 @@ function QueuePlanTable({ queued, readAt }: { queued: readonly Job[]; readAt: nu
       hint="In the order crsp will start them."
       actions={<TextLink to="/pool/queue">Open Queue Analysis</TextLink>}
       cli="crsp job list --state queued"
+      tone={rows.some(needsYou) ? 'problem' : undefined}
     >
       {rows.length === 0 ? (
         <Empty title="Nothing is waiting. Every job has a slot." />

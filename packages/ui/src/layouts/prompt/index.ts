@@ -3,6 +3,7 @@ import type { LayoutInfo } from '../registry';
 import { PromptFrame } from './Frame';
 import { PromptPreview } from './Preview';
 import { PromptOverview } from './overview/PromptOverview';
+import { PromptPool } from './pool/PromptPool';
 import { PROMPT_THEME_ID } from './themeData';
 
 export { PromptFrame } from './Frame';
@@ -17,5 +18,5 @@ export const PROMPT_LAYOUT: LayoutInfo = {
   Frame: PromptFrame,
   Preview: PromptPreview,
   // The page bodies Prompt arranges its own way (LOOK101); `registry.ts` PROMPT_SCREENS names the same keys.
-  screens: { overview: PromptOverview },
+  screens: { overview: PromptOverview, pool: PromptPool },
 };

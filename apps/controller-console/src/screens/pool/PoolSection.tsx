@@ -108,6 +108,7 @@ function PoolTemplated({
         tab,
         ...(cli ? { cli } : {}),
         overview: overviewData(live.overview, machines.result, live.lastEventAt),
+        ...(live.overview ? { counts: poolCounts(live.overview) } : {}),
       }}
       slots={{ tabs, tiles, outlet }}
     >

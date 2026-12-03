@@ -3,7 +3,7 @@
 // holds the pool tiles, Best next change, the machines and Jobs over time, the side column Needs you, Doctor, the
 // savings, Next to start and Routing labels. It draws what the console hands it (`data.view`, the view the Bulletin
 // Overview reads); while that is not there the console's own page is shown. Notices and the timer alert stay.
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useKeyHints, type KeyHint } from '../../../components/KeyHints';
 import { Page, PageHeader } from '../../../components/layout';
@@ -25,7 +25,8 @@ import {
   pct,
   ticks,
 } from '../../bulletin/overview/model';
-import { GLYPH, OVERVIEW_WORDS as W, PROMPT_OVERVIEW_WORDS as P } from './words';
+import { Lnk, Out, Tag, Tiles, type TileSpec } from './parts';
+import { OVERVIEW_WORDS as W, PROMPT_OVERVIEW_WORDS as P } from './words';
 
 const SEVERITY_TONE = { problem: 'problem', 'needs-you': 'warn', note: 'info' } as const;
 const LABELS_SHOWN = 5;
@@ -33,119 +34,6 @@ const LABELS_SHOWN = 5;
 const MOVE_KEYS: readonly KeyHint[] = [{ keys: 'j / k', does: 'Move' }];
 const NO_KEYS: readonly KeyHint[] = [];
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
-
-function Tag({ tone, children }: { tone: OverviewTone | 'money'; children: ReactNode }) {
-  return (
-    <span className="pov-tag" data-tone={tone}>
-      <span aria-hidden="true">{GLYPH[tone]}</span> {children}
-    </span>
-  );
-}
-
-function Lnk({
-  to,
-  primary,
-  arrow = true,
-  dim,
-  children,
-}: {
-  to: string;
-  primary?: boolean;
-  arrow?: boolean;
-  dim?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Link
-      className={
-        primary ? 'pov-btn pov-btn--primary' : dim ? 'pov-link pov-link--dim' : 'pov-link'
-      }
-      to={to}
-    >
-      {primary || !arrow ? null : <span aria-hidden="true">↳ </span>}
-      {children}
-    </Link>
-  );
-}
-
-/** One block: the command that made it (dim), its title with the exit status, then the output. */
-function Out({
-  title,
-  count,
-  cli,
-  bad = false,
-  tone,
-  className = '',
-  children,
-}: {
-  title: string;
-  count?: number | null;
-  cli?: string | null;
-  bad?: boolean;
-  tone?: OverviewTone;
-  className?: string;
-  children: ReactNode;
-}) {
-  const id = useId();
-  return (
-    <section
-      className={`pov-out ${className}`}
-      aria-labelledby={id}
-      data-bad={bad ? 'true' : 'false'}
-      data-tone={tone}
-    >
-      <div className="pov-out__head">
-        {cli ? (
-          <p className="pov-echo">
-            <span aria-hidden="true">❯</span> <code>{cli}</code>
-          </p>
-        ) : null}
-        <h2 id={id}>
-          <span className="pov-exit" data-bad={bad ? 'true' : 'false'} aria-hidden="true">
-            {bad ? P.exitBad : P.exitOk}
-          </span>
-          <span>{title}</span>
-          {count === undefined || count === null ? null : (
-            <span className="pov-count">{count}</span>
-          )}
-        </h2>
-      </div>
-      <div className="pov-out__body">{children}</div>
-    </section>
-  );
-}
-
-interface TileSpec {
-  id: string;
-  tone: OverviewTone | 'money';
-  label: string;
-  value: string;
-  unit?: string;
-  note?: string;
-  link: { label: string; to: string };
-}
-
-function Tiles({ tiles, big }: { tiles: readonly TileSpec[]; big?: boolean }) {
-  return (
-    <dl className="pov-tiles" data-big={big ? 'true' : 'false'}>
-      {tiles.map((t) => (
-        <div key={t.id} className="pov-tile" data-tone={t.tone}>
-          <dt>
-            <span aria-hidden="true">{GLYPH[t.tone]}</span> {t.label}
-          </dt>
-          <dd className="pov-tile__v">
-            <strong>{t.value}</strong>
-            {t.unit ? <span>{t.unit}</span> : null}
-          </dd>
-          {t.note ? <dd className="pov-tile__n">{t.note}</dd> : null}
-          <dd className="pov-tile__l">
-            <Lnk to={t.link.to}>{t.link.label}</Lnk>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 function Meter({
   label,

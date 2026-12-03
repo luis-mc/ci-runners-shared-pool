@@ -15,6 +15,7 @@
 @import './layouts/prompt/prompt.tokens.css';
 @import './layouts/prompt/prompt.css';
 @import './layouts/prompt/overview/overview.css';
+@import './layouts/prompt/pool/pool.css';
 @import './layouts/bulletin/bulletin.tokens.css';
 @import './layouts/bulletin/bulletin.css';
 @import './layouts/bulletin/overview/overview.css';
