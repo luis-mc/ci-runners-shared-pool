@@ -1252,3 +1252,15 @@
     gap: var(--ds-space-1);
   }
 }
+
+/* the frame never grows past the column: a wide table scrolls inside its own frame */
+.layout-mission [data-screen='jobs'] .ds-search-table,
+.layout-mission [data-screen='jobs'] .ds-search-table__grid {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.layout-mission [data-screen='jobs'] .ds-search-table__grid > *,
+.layout-mission [data-screen='jobs'] .ds-table-frame {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}

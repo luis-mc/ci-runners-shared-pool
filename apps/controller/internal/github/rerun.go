@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"time"
 )
 
 // ErrRerunNeedsWrite says the App may not restart runs: cancel and re-run
@@ -16,14 +17,42 @@ func runsBase(owner, repo string) string {
 	return "/repos/" + url.PathEscape(owner) + "/" + url.PathEscape(repo) + "/actions/runs"
 }
 
-// WaitingRunIDs lists the runs of a repository that wait to start: queued,
-// pending, waiting and requested (CRSP505). Their jobs keep the labels they
-// were queued with, so a changed variable reaches them only through a re-run.
-func (c *REST) WaitingRunIDs(ctx context.Context, installationID int64, owner, repo string) ([]int64, error) {
-	var out []int64
+// RecentRun is a run of the last hours with the labels and the start of each of
+// its jobs: what the repository service needs to tell a run that waits or failed
+// for want of a runner from one that failed on its own (CRSP505).
+type RecentRun struct {
+	ID         int64
+	Workflow   string
+	Branch     string
+	Status     string
+	Conclusion string
+	CreatedAt  time.Time
+	HTMLURL    string
+	Jobs       []RecentJob
+}
+
+// RecentJob is one job of a RecentRun.
+type RecentJob struct {
+	Labels []string
+	Status string
+	// Ran says a runner took the job: GitHub names the runner of a job that
+	// started, and names none for a job that never found one.
+	Ran bool
+}
+
+// maxRecentRuns bounds the runs whose jobs are read in one call.
+const maxRecentRuns = 100
+
+// RecentRuns lists the runs created at or after since that wait to start
+// (queued, pending, waiting, requested) or ended without a result a runner
+// gave (failure, startup_failure, cancelled), each with its jobs. It writes
+// nothing (CRSP505).
+func (c *REST) RecentRuns(ctx context.Context, installationID int64, owner, repo string, since time.Time) ([]RecentRun, error) {
+	var out []RecentRun
 	seen := map[int64]bool{}
-	for _, status := range []string{"queued", "pending", "waiting", "requested"} {
-		r, err := c.installationReq(ctx, installationID, req{path: runsBase(owner, repo), query: url.Values{"status": {status}}})
+	for _, status := range []string{"queued", "pending", "waiting", "requested", "failure", "startup_failure", "cancelled"} {
+		r, err := c.installationReq(ctx, installationID, req{path: runsBase(owner, repo),
+			query: url.Values{"status": {status}, "created": {">=" + since.UTC().Format(time.RFC3339)}}})
 		if err != nil {
 			return nil, err
 		}
@@ -32,10 +61,24 @@ func (c *REST) WaitingRunIDs(ctx context.Context, installationID int64, owner, r
 			return nil, err
 		}
 		for _, run := range runs {
-			if !seen[run.ID] {
-				seen[run.ID] = true
-				out = append(out, run.ID)
+			if seen[run.ID] || run.CreatedAt.Before(since) || len(out) >= maxRecentRuns {
+				continue
 			}
+			seen[run.ID] = true
+			jr, err := c.installationReq(ctx, installationID, req{path: fmt.Sprintf("%s/%d/jobs", runsBase(owner, repo), run.ID)})
+			if err != nil {
+				return nil, err
+			}
+			jobs, err := c.listRunJobs(ctx, jr)
+			if err != nil {
+				return nil, err
+			}
+			rr := RecentRun{ID: run.ID, Workflow: run.Name, Branch: run.HeadBranch, Status: run.Status,
+				Conclusion: run.Conclusion, CreatedAt: run.CreatedAt, HTMLURL: run.HTMLURL}
+			for _, j := range jobs {
+				rr.Jobs = append(rr.Jobs, RecentJob{Labels: j.Labels, Status: j.Status, Ran: j.RunnerName != ""})
+			}
+			out = append(out, rr)
 		}
 	}
 	return out, nil
