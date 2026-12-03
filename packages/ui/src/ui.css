@@ -16,6 +16,7 @@
 @import './layouts/gates/gates.tokens.css';
 @import './layouts/gates/gates.css';
 @import './layouts/gates/overview/overview.css';
+@import './layouts/gates/setup/setup.css';
 @import './layouts/prompt/prompt.tokens.css';
 @import './layouts/prompt/prompt.css';
 @import './layouts/bulletin/bulletin.tokens.css';
