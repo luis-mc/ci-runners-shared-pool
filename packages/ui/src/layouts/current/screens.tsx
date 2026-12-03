@@ -22,7 +22,7 @@ export function CurrentMachine({ title, lead, data, slots }: MachineTemplateProp
       <div className="current-page current-page--machine">
         <div className="current-action">
           {slots.action}
-          <span className="current-action__hint">{data.hint}</span>
+          <span className="current-action__hint">{data?.hint}</span>
         </div>
         {slots.notices}
         {slots.sections}
