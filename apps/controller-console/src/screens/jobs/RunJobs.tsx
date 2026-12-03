@@ -49,8 +49,18 @@ export function runJobRows(run: RunItem, now: number): RunJobRow[] {
     .map((x) => x.row);
 }
 
-const duration = (n: number | undefined): string =>
-  n === undefined ? 'not yet' : formatDuration(n);
+const duration = (n: number | undefined, done = false): string =>
+  n === undefined
+    ? done
+      ? 'not known: GitHub gave no time'
+      : 'not yet'
+    : formatDuration(n);
+
+/** The runner and its machine; a job GitHub ran elsewhere names only the runner. */
+const where = (j: Job): string =>
+  j.runner
+    ? `${j.runner.name}${j.runner.machine_name ? ` on ${j.runner.machine_name}` : ''}`
+    : (j.runner_name ?? (j.state === 'queued' ? 'not placed yet' : 'not known'));
 
 export function RunJobsTable({
   run,
@@ -79,7 +89,7 @@ export function RunJobsTable({
     },
     {
       id: 'status',
-      header: 'Status',
+      header: 'Result',
       cell: (r) => {
         const s = jobStatus(r.job);
         return <Status kind={s.kind} word={s.word} />;
@@ -88,13 +98,19 @@ export function RunJobsTable({
     },
     {
       id: 'runner',
-      header: 'Runner',
-      cell: (r) => r.job.runner?.name ?? 'not placed yet',
+      header: 'Runner and machine',
+      cell: (r) => where(r.job),
+      title: (r) => where(r.job),
       kind: 'grow',
       secondary: true,
     },
-    { id: 'waited', header: 'Waited', cell: (r) => duration(r.waited), secondary: true },
-    { id: 'ran', header: 'Ran', cell: (r) => duration(r.ran) },
+    {
+      id: 'waited',
+      header: 'Waited',
+      cell: (r) => duration(r.waited, r.job.state === 'done'),
+      secondary: true,
+    },
+    { id: 'ran', header: 'Ran', cell: (r) => duration(r.ran, r.job.state === 'done') },
     {
       id: 'forecast',
       header: 'Forecast',
