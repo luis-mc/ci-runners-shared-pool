@@ -1060,7 +1060,9 @@ function JobsListTab({ tab }: { tab: Tab }) {
             { value: 'runs', label: 'Runs' },
           ]}
           value={view}
-          onChange={(v) => change((n) => (v === 'runs' ? n.set('view', 'runs') : n.delete('view')))}
+          onChange={(v) =>
+            change((n) => (v === 'runs' ? n.set('view', 'runs') : n.delete('view')))
+          }
           allLabel={null}
         />
       )}

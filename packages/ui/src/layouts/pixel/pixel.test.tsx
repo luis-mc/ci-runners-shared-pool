@@ -221,4 +221,3 @@ describe('Pixel arranges Pool > Jobs and the run page (LOOK100)', () => {
     expect(others).toEqual([]);
   });
 });
-
