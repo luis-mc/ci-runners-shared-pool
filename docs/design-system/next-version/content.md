@@ -2749,7 +2749,7 @@ The words that tell a person where they are in setup, what a step does and what 
 | Repository list, refresh | Checking GitHub for your repositories...; No new repository showed up in 5 minutes. If you added one on GitHub, press Try again.; Try again |
 | Add a repository, before and after | GitHub opens in a new tab. Come back here when you are done: the list updates on its own.; GitHub is open in a new tab. Pick the account and the repositories there, then come back to this tab. The list updates on its own. |
 | Mission Control status banner (CRSP509) | Problem; Needs you; Open; {machine} is offline since {date and time}. Open it to bring it back.; {repository} waits for a runner with the label {labels}. Open the repository to fix its runs-on variable. |
-| Mission Control machine unit (CRSP509) | Machines; Load; Slots; busy; taking jobs; over its load budget; {used} of {total} |
+| Mission Control machine unit (CRSP509) | Machines; Load; Slots; busy; taking jobs; over its load budget; {used} of {total}. In the Machines list the state words start with a capital: Busy (the machine runs a job), Taking jobs, Not taking jobs, Offline. |
 | Mission Control jobs state strip (CRSP509) | {n} jobs |
 
 ## Bulletin board words (CRSP511)
@@ -2767,6 +2767,8 @@ Shown only in the Bulletin layout; no other layout shows them.
 | Overview, tags | Problem; Note; No runner fits; over its load budget; not taking jobs; not known; Rates copied {date} |
 | Overview, links and hints | See all {n} labels in Pool > Overview; Open in Pool > Machines; Open in Analytics > Suggestions; Show as table; States; now {time}; Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast. |
 | Machines, list action | Change the pool size |
+| Run (Pool > Jobs), the run's board | Run; Every job of one run, each in its step. Nothing to configure here.; Run {id} on {repository}: {n} of {total} jobs finished, {n} running, {n} waiting; Open; joined the queue; The run: facts, job graph, savings, timeline and jobs (the fold that holds the console's own run sections) |
+| Pool > Machines > one machine (Runner body) | Health and job stats |
 | Pool > Overview, the pool as a map | The pool as a map; Gates: jobs stopped at each; Demand tree: what asks for work; Gates: where a job waits; Supply tree: what you own; Details; slot {n}; free; offline; {n} machine / {n} machines; reserved; over memory; starting; running; reason not known yet |
 | Pool > Overview, the seven gates | Labels: one runner carries every label of the job; Machine: the machine is online, taking jobs and of the job’s system; Room: the job fits the pool size, under the load budget; Reservation: no bigger job holds the room; Queue order: its turn by priority and fair share, under the parallel limit; Slot: a free slot of the job’s kind; Runner: the smallest runner that holds the job starts it |
 
@@ -2820,3 +2822,51 @@ How long a console sign-in lasts (D163) and the sentence the sign-in page shows 
 | Sign-in page, ended by no use, under an hour | You were signed out after {n} minutes without use. |
 | Sign-in page, maximum age | Your sign-in reached its maximum age. |
 | Release note | Console sign-ins now end after 12 hours without use or 7 days after sign-in, whichever comes first; the owner can change both in Settings, Access, Sign-in. A sign-in made before this update counts its 7 days from when it was made (or from the update, if that is unknown), so it may end soon after the update. |
+
+## Radar overview words (CRSP508)
+
+The words the Radar layout adds to the Overview (the pool as a map, its gates and "Where the jobs are"). The console's own words are used as they are: the one-line wait reasons (One-line row words), Queued, Running, Open, Close, Machines and the tile and panel words. A job with no known reason reads *Queued* and sits on gate 7.
+
+| Place | Word |
+|---|---|
+| Workspace, name of the map | The pool as a map |
+| View switch | View; Map; Tree; Table |
+| Gates strip | Gates: where a job waits; Gate; none |
+| Gate names | Labels; Machine; Room; Reservation; Queue order; Slot; Runner |
+| Gate meaning (hover text) | one runner carries every label of the job; the machine is online, taking jobs and of the job’s system; the job fits the pool size, under the load budget; no bigger job holds the room; its turn by priority and fair share, under the parallel limit; a free slot of the job’s kind; the smallest runner that holds the job starts it |
+| Tree and table | Supply tree: what you own; Demand tree: what asks for work; columns Kind, State, Why |
+| Node kinds | System; Machine; Slot; Repository; Job |
+| Machine states | Taking jobs; Busy; Not taking jobs; Offline; Paused |
+| Job and slot states | waiting; running; free; held by {job} |
+| Detail pane | Details; Pick a node; facts Load, Slots, Labels, Machine, Repository, Machines, Jobs, Waiting, Running |
+| Detail pane, load | {load}% / {budget}% ▲ over budget |
+| Where the jobs are | Where the jobs are; View: Board, Tree, Table; crsp: {n} running, {m} waiting, {k} finished; {n} job / {n} jobs; +{n}; Nothing here; ✓ {n} (finished in the last 24 hours) |
+| Where the jobs are, steps | Queued; Finding a runner; Waiting for room; Starting; Running; Finished |
+| Where the jobs are, hovers | The job has just arrived.; crsp looks for a runner with the labels, on a machine that takes jobs.; The job waits for room on the machine, for its turn and for a free slot.; The runner is coming up.; The job is running.; The job is over. |
+| Where the jobs are, latest update | joined the queue; running {time} on {machine} |
+| Machines (wave 3) | Machines; crsp machine list; CPU; Memory; {used} of {total}; {cpus} CPU / {gib} GiB; not known; offline; not taking jobs; Open in Pool > Machines |
+| Jobs over time (wave 3) | Jobs over time; Each row is a slot of a machine. Scroll left for the past, right for the forecast.; Jobs of the pool; now {time}; slot {n}; waiting; Show as table |
+| Jobs over time, States | States; running; waiting for a runner; waiting for room; reserved; forecast; no runner fits; timer ran out; done; failed |
+| Jobs over time, keys and table | Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast.; columns Slot, Job, State, Start, End or forecast; about {from} to {to}; now; not known |
+| Map control row (wave 4) | Pause; Resume; p (key); PAUSED · {n} events waiting; ▲ Minutes saved {n} |
+| Header (wave 4, layouts that show it) | ◷ Needs you {n} (the findings the Doctor lists under Needs you: fail or warn) |
+
+## Radar frame and route words (CRSP508)
+
+The words the Radar layout adds to its frame and to the routes it arranges (D162, from the approved review prototype). The console's own words are used as they are.
+
+| Place | Word |
+|---|---|
+| Frame, mark and prompt | ◎; crsp; Data as of {time} |
+| Frame, command field | machine build-linux-01 (placeholder); Search areas, items and commands; Commands; Nothing matches. Clear the search to see every area. |
+| Frame, sub-menu | {Area} sections |
+| Pool sections, commands | crsp job list --state queued; crsp job list --state running |
+| Run board | Run {n} on {repository}: {k} of {m} jobs finished, {r} running, {w} waiting; Run {n} on {repository}: no jobs |
+| Machine pages | You are here; place {n} · waits for a slot; Sections |
+| Pool setup | Repository → Label → Runner; {n} Runner / {n} Runners; none; no runner carries it; More settings (the fold under the action bar and the two panes) |
+| Suggestions | The pool, with the repositories the suggestions act on |
+| Run (wave 4) | The run: facts, job graph, savings, timeline and jobs (the fold under the board) |
+| Runner board (wave 4) | Not on a runner yet (the last lane of a machine's board; a lane for each runner) |
+| Runner board cards (CRSP542) | succeeded after {time}; cancelled after {time}; failed after {time} |
+
+| Mission Control run board (CRSP546) | Run, line Every job of one run, each in its step. Nothing to configure here.; board title Where the jobs are; lanes Queued, Finding a runner, Waiting for room, Starting, Running, Finished; summary Run {id} on {repository}: {n} of {total} jobs finished, {n} running, {n} waiting; card lines waits for a slot on {machine}, starting on {machine}, running {time} on {machine}, {result} after {time} |

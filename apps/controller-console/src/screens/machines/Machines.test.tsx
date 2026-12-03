@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, machine, renderApp, signedIn, viewer } from '../../testing/mock';
+import { MachineCardFormContext } from '@crsp/ui';
 import { BUDGET_WORDS } from '../budgetWords';
 import { currentChoice } from './PoolSize';
 
@@ -39,6 +40,44 @@ describe('Machines list', () => {
     expect(within(table).getAllByText(/% memory, \d+% CPU/).length).toBe(2);
     expect(within(table).getAllByText('not set').length).toBe(2);
     expect(screen.getByRole('region', { name: 'build-1: pool size' })).toBeTruthy();
+  });
+
+  it('draws unit rows in a layout that asks for the unit form: state with its second line, an Action column, no pool size cards (CRSP534)', async () => {
+    const api = signedIn().on('GET', '/api/v1/machines', {
+      items: [
+        machine({
+          slots_used: 1,
+          settings: { ...machine().settings, budget_cpu_pct: 75 },
+          load: {
+            cpu_pct: 91,
+            memory_pct: 40,
+            cpu_known: true,
+            memory_known: true,
+            sampled_at: '2026-11-29T14:32:00Z',
+            stale: false,
+          },
+        }),
+      ],
+    });
+    renderApp(api, '/setup/machines', {
+      wrap: (page) => (
+        <MachineCardFormContext.Provider value="unit">
+          {page}
+        </MachineCardFormContext.Provider>
+      ),
+    });
+    const table = await screen.findByRole('table', { name: 'Machines' });
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State', 'Action']);
+    expect(within(table).getByText('Busy')).toBeTruthy();
+    expect(within(table).getByText('over its load budget')).toBeTruthy();
+    expect(
+      within(table).getByRole('link', { name: 'Change the pool size' }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'build-1: pool size' })).toBeNull();
   });
 
   it('says "Windows, runs Linux containers" for a Windows machine with Linux containers', async () => {

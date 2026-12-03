@@ -486,6 +486,18 @@ export interface FrameProps {
   /** Where the menu sits: `top` (default) above the page, `rail` in a column at its left. */
   menuPlacement?: 'top' | 'rail' | undefined;
   /**
+   * The areas with the sub-pages of each (`NavItem.pages`), for a layout that draws the menu and its second row itself
+   * (Radar). Optional and additive: Terminal and the other layouts ignore it and draw `menu`.
+   */
+  areas?: readonly NavItem[] | undefined;
+  /** When the data on screen is from, as a node that carries its own words ("Data as of 14:05"). Ignored by layouts that do not draw it. */
+  asOf?: ReactNode | undefined;
+  /**
+   * Finds what a command line can open: areas, machines, runners, repositories and commands. Called when the field is
+   * focused; a layout without a command line ignores it.
+   */
+  commands?: (() => Promise<readonly FrameCommand[]>) | undefined;
+  /**
    * Where the page is, as data (CRSP511): the trail of places from the area down and the address. A layout that
    * draws its own place bar or breadcrumb reads it (Bulletin); the others leave it unused, so it changes nothing.
    */
@@ -494,6 +506,14 @@ export interface FrameProps {
    * frame ignores it. */
   attention?: FrameAttention | undefined;
   children: ReactNode;
+}
+
+/** One entry a layout's command line can open: a word, a group word for the right edge, and the route it goes to. */
+export interface FrameCommand {
+  id: string;
+  label: string;
+  hint?: string | undefined;
+  to: string;
 }
 
 /** One step of the trail: its words, and its address when it is not the page itself. */

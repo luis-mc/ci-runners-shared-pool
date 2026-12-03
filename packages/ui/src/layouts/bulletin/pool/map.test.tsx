@@ -43,6 +43,35 @@ const DATA: OverviewScreenData = {
   asOf: 0,
 };
 
+describe('poolMap runner kind', () => {
+  it('names the kind of the runner on a busy slot from the job isolation, and none on a free slot', () => {
+    const data: OverviewScreenData = {
+      ...DATA,
+      running: [
+        job(1, 'octo/api', {
+          state: 'running',
+          machine_id: 'lin-1',
+          started_at: 't',
+          isolation: 'persistent',
+        }),
+        job(5, 'octo/api', {
+          state: 'running',
+          machine_id: 'mac-1',
+          started_at: 't',
+          isolation: 'container',
+        }),
+      ],
+    };
+    const slots = poolMap(data).supply.flatMap((s) => s.machines.flatMap((m) => m.slots));
+    expect(slots.map((s) => s.kind)).toEqual([
+      'persistent',
+      undefined,
+      'ephemeral',
+      undefined,
+    ]);
+  });
+});
+
 describe('poolMap', () => {
   it('counts the waiting jobs at the gate their wait reason stops them', () => {
     const counts = Object.fromEntries(poolMap(DATA).gates.map((g) => [g.key, g.count]));
@@ -67,7 +96,7 @@ describe('poolMap', () => {
     const lin1 = m.supply[0]?.machines[0];
     expect(lin1).toMatchObject({ used: 1, total: 2 });
     expect(lin1?.slots).toEqual([
-      { n: 1, job: 'job-1', jobId: 1 },
+      { n: 1, job: 'job-1', jobId: 1, kind: undefined },
       { n: 2, job: undefined, jobId: undefined },
     ]);
     expect(m.supply[0]?.machines[1]?.slots).toEqual([]);
