@@ -10,6 +10,7 @@
     ".": "./src/index.ts",
     "./ui.css": "./src/ui.css",
     "./tokens.css": "./src/tokens.css",
+    "./mission-font.css": "./src/mission-font.css",
     "./lifecycle": "./src/lifecycle.ts"
   },
   "scripts": {

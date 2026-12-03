@@ -11,11 +11,13 @@ import {
   Message,
   Page,
   PageHeader,
+  Pane,
   Section,
   Status,
   TextLink,
   formatPercent,
   useLayout,
+  useMachineCardForm,
   type OverviewScreenData,
   type OverviewSlots,
 } from '@crsp/ui';
@@ -158,7 +160,28 @@ export function AppGoneBanner() {
   );
 }
 
+/** In Mission Control (CRSP509) the machine cards sit in one pane, Machines with their count, as the prototype has
+ * them; every other layout keeps the bare grid. */
+function MachineUnits({
+  form,
+  count,
+  children,
+}: {
+  form: ReturnType<typeof useMachineCardForm>;
+  count: number;
+  children: ReactNode;
+}) {
+  return form === 'unit' ? (
+    <Pane title="Machines" count={count}>
+      {children}
+    </Pane>
+  ) : (
+    <>{children}</>
+  );
+}
+
 export function Overview() {
+  const form = useMachineCardForm();
   const client = useClient();
   const live = useLiveState();
   const liveStore = useLiveStore();
@@ -226,15 +249,17 @@ export function Overview() {
               action={<TextLink to="/setup/machines/add">Add a machine</TextLink>}
             />
           ) : (
-            <CardGrid>
-              {data.items.map((m) => (
-                <OverviewMachineCard
-                  key={m.id}
-                  m={withLiveLoad(m, store)}
-                  running={o.running}
-                />
-              ))}
-            </CardGrid>
+            <MachineUnits form={form} count={data.items.length}>
+              <CardGrid>
+                {data.items.map((m) => (
+                  <OverviewMachineCard
+                    key={m.id}
+                    m={withLiveLoad(m, store)}
+                    running={o.running}
+                  />
+                ))}
+              </CardGrid>
+            </MachineUnits>
           )
         }
       </Load>
