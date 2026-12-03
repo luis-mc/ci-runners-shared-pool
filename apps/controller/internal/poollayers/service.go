@@ -307,9 +307,9 @@ type poolState struct {
 }
 
 type poolRunner struct {
-	name              string
+	name                       string
 	up, busy, restart, stopped bool
-	versions          []string
+	versions                   []string
 }
 
 type checkLine struct{ runner, result, text string }
