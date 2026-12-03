@@ -41,7 +41,8 @@
   --bov-on-magenta: oklch(
     from var(--bulletin-n-magenta) clamp(0, (0.58 - l) * 1000, 1) 0 0
   );
-  --bov-on-cyan: oklch(from var(--bulletin-n-cyan) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+  /* the cut is 0.5 here: white on the dark-board cyan is 4.29:1, the black is 4.9:1 */
+  --bov-on-cyan: oklch(from var(--bulletin-n-cyan) clamp(0, (0.5 - l) * 1000, 1) 0 0);
   --bov-on-red: oklch(from var(--bulletin-n-red) clamp(0, (0.58 - l) * 1000, 1) 0 0);
   --bov-on-grey: oklch(from var(--bulletin-b-grey) clamp(0, (0.58 - l) * 1000, 1) 0 0);
   display: grid;
@@ -720,6 +721,8 @@
   height: 24px;
   left: var(--from);
   width: var(--len);
+  /* a short job is drawn as wide as its label, so no label is cut (the time still starts at the bar's left edge) */
+  min-width: max-content;
   display: block;
   overflow: hidden;
   padding: 0 calc(var(--ds-space-1) * 1.5);
@@ -740,6 +743,7 @@
     transparent 3px 6px
   );
   border: 0;
+  min-width: 0;
   z-index: 0;
 }
 

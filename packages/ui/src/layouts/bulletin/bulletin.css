@@ -1101,3 +1101,26 @@ html.layout-bulletin {
     border-color: transparent;
   }
 }
+
+/* the side menu's open item and hover: the page ink, not the bar blue (the blue is a fill; as text it fails contrast on the dark board, UX-60) */
+.layout-bulletin .ds-sidemenu__link:hover,
+.layout-bulletin .ds-sidemenu__link[aria-current='page'],
+.layout-bulletin .ds-sidemenu__link[aria-current='page']:visited,
+.layout-bulletin .ds-sidemenu__link[aria-current='page']:hover,
+.layout-bulletin .ds-sidemenu__link[aria-current='page']:focus-visible {
+  color: var(--ds-color-text);
+}
+.layout-bulletin .ds-sidemenu__link[aria-current='page'] {
+  border-inline-start-color: var(--ds-color-warm);
+}
+
+/* the phone: the choices of a segmented row stack at one width (UX-71), each with its command under it */
+@media (max-width: 599px) {
+  .layout-bulletin .ds-segmented__item {
+    display: flex;
+    inline-size: 100%;
+  }
+  .layout-bulletin .ds-segmented__option {
+    flex: 1 1 100%;
+  }
+}
