@@ -1,0 +1,379 @@
+// CRSP509 (brief Q): screenshot pairs of Mission Control, prototype left and app right, the SAME data on both sides
+// (the app's controller answers with the prototype's demo data, `proto-data.ts`, and its clock is the prototype's
+// 2026-11-29 14:32 UTC). The prototype is the LOOK76 build (0b81634b) served at PROTO_URL; its review bar is hidden
+// (rule 2). Writes <route>-<width>-proto.png, -app.png, -pair.png and pixels.json into SHOTS_DIR, and fails when a
+// route's pixel difference passes its stated tolerance.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+import { openRoute } from './ux-guards';
+import { PROTO_NOW, protoData, protoStream } from './proto-data';
+
+const PROTO = process.env.PROTO_URL ?? 'http://127.0.0.1:4180';
+const OUT = process.env.SHOTS_DIR ?? 'test-results/mission-shots';
+const ONLY = process.env.SHOTS_ONLY?.split(',');
+
+/** Prototype screen id → the app route that shows the same page. `tol`: per width, the share of 8×8 px cells allowed to
+ * differ: the wave 4 measure of that route and width plus 0.02, rounded up, so a route that drifts further fails. */
+/** AC.md: the one pass bar for every route, the share of differing 8x8 cells. A limit is never raised above it. */
+const BAR: Record<number, number> = { 1300: 0.1, 393: 0.16 };
+export const ROUTES: {
+  id: string;
+  app: string;
+  tol: Record<number, number>;
+  exempt?: boolean;
+}[] = [
+  { id: 'overview', app: '/', tol: BAR },
+  { id: 'machines', app: '/setup/machines', tol: BAR },
+  { id: 'machine', app: '/setup/machines/m-linux-2', tol: BAR },
+  { id: 'pool', app: '/pool', tol: BAR },
+  { id: 'jobs', app: '/pool/jobs', tol: BAR },
+  { id: 'repositories', app: '/setup/pool', tol: BAR },
+  { id: 'suggestions', app: '/analytics', tol: BAR },
+  { id: 'add-machine', app: '/setup/machines/add', tol: BAR },
+  { id: 'ux', app: '/settings/themes', tol: BAR, exempt: true },
+  { id: 'runner', app: '/setup/runners/m-linux-1-r2', tol: BAR },
+];
+/** Exempt regions: a deliberate difference the owner approves (PR body, "Deliberate differences"), masked in one colour on
+ * both sides by its own box, so the rest of the page is still compared. Each names its rule. */
+export const EXEMPT: { name: string; rule: string; proto: string; app: string }[] = [
+  {
+    name: 'status banner',
+    rule: 'UX-4, UX-16, CORE-3: the app lists every repository that waits for a runner with its labels (3 items, the prototype hand-wrote 2), its Open is a plain button and each line link keeps a 44 px target',
+    proto: '.c10-caution',
+    app: '.mission-caution',
+  },
+];
+const MASK = '#ff00ff';
+
+const WIDTHS = [
+  { width: 1300, height: 900 },
+  { width: 393, height: 852 },
+];
+
+/** The full page, not the viewport (AC.md bar 1): the viewport grows to the tallest scroll height in the page, scroll boxes
+ * of the shell included, so a shell that scrolls inside itself is not cut at the window height. */
+async function fullShot(
+  p: Page,
+  width: number,
+  opts: Parameters<Page['screenshot']>[0] = {},
+): Promise<Buffer> {
+  await p.setViewportSize({ width, height: 900 });
+  const h = await p.evaluate(() => {
+    let max = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    for (const e of Array.from(document.querySelectorAll('*'))) {
+      const cs = getComputedStyle(e);
+      if (/(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight) {
+        max = Math.max(max, e.scrollHeight + Math.round(e.getBoundingClientRect().top));
+      }
+    }
+    return Math.min(max, 6000);
+  });
+  await p.setViewportSize({ width, height: Math.max(900, h) });
+  await p.waitForTimeout(150);
+  return p.screenshot({ ...opts, fullPage: true });
+}
+
+async function pair(page: Page, a: Buffer, b: Buffer, width: number): Promise<Buffer> {
+  const src = (buf: Buffer) => `data:image/png;base64,${buf.toString('base64')}`;
+  await page.setViewportSize({ width: width * 2 + 24, height: 400 });
+  await page.setContent(
+    `<body style="margin:0;background:#888;display:grid;grid-template-columns:${width}px ${width}px;gap:24px;align-items:start">
+       <figure style="margin:0"><figcaption style="font:14px sans-serif;padding:4px">prototype</figcaption><img src="${src(a)}" width="${width}"></figure>
+       <figure style="margin:0"><figcaption style="font:14px sans-serif;padding:4px">app</figcaption><img src="${src(b)}" width="${width}"></figure>
+     </body>`,
+  );
+  await page.waitForFunction(() =>
+    Array.from(document.images).every((i) => i.complete && i.naturalWidth > 0),
+  );
+  return page.screenshot({ fullPage: true });
+}
+
+/** The share of 8 by 8 px cells (over the viewport, less the exempt regions) whose mean colour differs by more than 40 of
+ * 255. */
+async function pixelDiff(
+  page: Page,
+  a: Buffer,
+  b: Buffer,
+  align?: { proto: [number, number]; app: [number, number]; split: number },
+): Promise<number> {
+  const src = (buf: Buffer) => `data:image/png;base64,${buf.toString('base64')}`;
+  await page.setContent('<body></body>');
+  return page.evaluate(
+    async ([x, y, al]) => {
+      const load = (s: string) =>
+        new Promise<HTMLImageElement>((ok) => {
+          const i = new Image();
+          i.onload = () => ok(i);
+          i.src = s;
+        });
+      const [ia, ib] = await Promise.all([load(x as string), load(y as string)]);
+      const w = Math.floor(Math.min(ia.width, ib.width) / 8);
+      const alignment = al as
+        { proto: [number, number]; app: [number, number]; split: number } | undefined;
+      // The exempt region is a box whose height differs on the two sides (the status banner lists what the data has):
+      // its rows are cut out of the content column on each side, so the page under it is compared row for row. The rail at
+      // the left keeps its own rows (the box is not in it). Under the split width the whole width is the content column.
+      const compose = (img: HTMLImageElement, cut: [number, number] | undefined) => {
+        const W = w * 8;
+        const c = document.createElement('canvas');
+        const cutH = cut ? cut[1] - cut[0] : 0;
+        const H = Math.floor(img.height / 8) * 8;
+        c.width = W;
+        c.height = H;
+        const g = c.getContext('2d')!;
+        g.fillStyle = '#000000';
+        g.fillRect(0, 0, W, H);
+        const split = cut && alignment ? alignment.split : 0;
+        if (split > 0) g.drawImage(img, 0, 0, split, H, 0, 0, split, H);
+        if (!cut) {
+          g.drawImage(img, 0, 0, W, H, 0, 0, W, H);
+        } else {
+          const sw = W - split;
+          g.drawImage(img, split, 0, sw, cut[0], split, 0, sw, cut[0]);
+          g.drawImage(
+            img,
+            split,
+            cut[1],
+            sw,
+            img.height - cut[1],
+            split,
+            cut[0],
+            sw,
+            img.height - cut[1],
+          );
+        }
+        void cutH;
+        return c;
+      };
+      const cells = (c0: HTMLCanvasElement, h: number) => {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d')!;
+        g.fillStyle = '#000000';
+        g.fillRect(0, 0, w, h);
+        g.drawImage(
+          c0,
+          0,
+          0,
+          w * 8,
+          Math.min(c0.height, h * 8),
+          0,
+          0,
+          w,
+          Math.min(c0.height, h * 8) / 8,
+        );
+        return g.getImageData(0, 0, w, h).data;
+      };
+      const ca = compose(ia, alignment?.proto);
+      const cb = compose(ib, alignment?.app);
+      const h = Math.floor(Math.max(ca.height, cb.height) / 8);
+      const da = cells(ca, h);
+      const db = cells(cb, h);
+      // a cell under an exempt mask on either side (the mask colour, magenta) is not compared and not counted
+      const masked = (c: Uint8ClampedArray, i: number) =>
+        c[i]! > 200 && c[i + 1]! < 60 && c[i + 2]! > 200;
+      let off = 0;
+      let seen = 0;
+      const vis = document.createElement('canvas');
+      vis.width = w;
+      vis.height = h;
+      const vg = vis.getContext('2d')!;
+      for (let i = 0; i < da.length; i += 4) {
+        if (masked(da, i) || masked(db, i)) continue;
+        seen++;
+        const d =
+          (Math.abs(da[i]! - db[i]!) +
+            Math.abs(da[i + 1]! - db[i + 1]!) +
+            Math.abs(da[i + 2]! - db[i + 2]!)) /
+          3;
+        if (d > 40) {
+          off++;
+          vg.fillStyle = 'red';
+          vg.fillRect((i / 4) % w, Math.floor(i / 4 / w), 1, 1);
+        }
+      }
+      (window as unknown as { __vis: string }).__vis = vis.toDataURL();
+      return off / Math.max(1, seen);
+    },
+    [src(a), src(b), align] as const,
+  );
+}
+
+/** The app at `url`, with the prototype's data, stream and clock, ready to shoot. */
+async function openApp(page: Page, url: string, width: number): Promise<void> {
+  const mock = await openRoute(
+    page,
+    { url: url, signedOut: false },
+    {
+      mode: 'dark',
+      width: width,
+      look: { layout: 'mission', theme: 'mission-default' },
+    },
+  );
+  protoData(mock);
+  const rec = {
+    layout: 'mission',
+    theme: 'mission-default',
+    mode: 'dark',
+    textSize: 100,
+    graphs: 'blocks',
+  };
+  await page.route('**/api/v1/me/preferences', (q) => q.fulfill({ json: rec }));
+  // The stream is open and its first event is the prototype's snapshot, as a live controller's: "live updates".
+  await protoStream(page);
+  // The app's clock is the prototype's: the rail clock and every "ago" read 2026-11-29 14:32 UTC.
+  await page.clock.setFixedTime(PROTO_NOW);
+  await page.reload();
+  await page.waitForSelector('.mission-shell', { timeout: 8000 });
+  await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => undefined);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test.describe.configure({ mode: 'serial' });
+const results: Record<string, unknown>[] = [];
+
+for (const w of WIDTHS)
+  for (const r of ROUTES.filter((x) => !ONLY || ONLY.includes(x.id)))
+    test(`mission pair: ${r.id} at ${w.width}`, async ({ page, browser }) => {
+      mkdirSync(OUT, { recursive: true });
+      const base = join(OUT, `${r.id}-${w.width}`);
+      const pp = await browser.newPage({ viewport: w, colorScheme: 'dark' });
+      await pp.goto(`${PROTO}/l/mission/${r.id}?mode=dark`);
+      await pp.waitForSelector('.c10-frame');
+      await pp.addStyleTag({
+        content: '.shell-bar, .shell-bar-room { display: none !important; }',
+      });
+      await pp.evaluate(() => document.fonts.ready);
+      if (process.env.SHOTS_DOMP)
+        writeFileSync(
+          join(OUT, `${r.id}-${w.width}-domp.txt`),
+          await pp.evaluate((sel) => {
+            const walk = (e: Element, d: number): string =>
+              d > 7
+                ? ''
+                : '  '.repeat(d) +
+                  e.tagName.toLowerCase() +
+                  '.' +
+                  (e.getAttribute('class') ?? '').replace(/ /g, '.') +
+                  ' y' +
+                  Math.round(e.getBoundingClientRect().top) +
+                  ' h' +
+                  Math.round(e.getBoundingClientRect().height) +
+                  '\n' +
+                  Array.from(e.children)
+                    .map((c) => walk(c, d + 1))
+                    .join('');
+            return walk(document.querySelector(sel)!, 0);
+          }, process.env.SHOTS_DOMP),
+        );
+      const pbox = await pp.locator(EXEMPT[0]!.proto).first().boundingBox();
+      const proto = await fullShot(pp, w.width, {
+        mask: EXEMPT.map((e) => pp.locator(e.proto)),
+        maskColor: MASK,
+      });
+      await pp.close();
+
+      await openApp(page, r.app, w.width);
+      const abox = await page.locator(EXEMPT[0]!.app).first().boundingBox();
+      const app = await fullShot(page, w.width, {
+        mask: EXEMPT.map((e) => page.locator(e.app)),
+        maskColor: MASK,
+      });
+      if (process.env.SHOTS_DOM)
+        writeFileSync(
+          `${base}-dom.txt`,
+          await page.evaluate(
+            (sel) => {
+              const walk = (e: Element, d: number): string =>
+                d > 7
+                  ? ''
+                  : '  '.repeat(d) +
+                    e.tagName.toLowerCase() +
+                    '.' +
+                    (e.getAttribute('class') ?? '').replace(/ /g, '.') +
+                    ' y' +
+                    Math.round(e.getBoundingClientRect().top) +
+                    ' h' +
+                    Math.round(e.getBoundingClientRect().height) +
+                    '\n' +
+                    Array.from(e.children)
+                      .map((c) => walk(c, d + 1))
+                      .join('');
+              return walk(document.querySelector(sel)!, 0);
+            },
+            process.env.SHOTS_DOM === '1' ? 'main' : process.env.SHOTS_DOM!,
+          ),
+        );
+      writeFileSync(`${base}-proto.png`, proto);
+      writeFileSync(`${base}-app.png`, app);
+      writeFileSync(`${base}-pair.png`, await pair(page, proto, app, w.width));
+      const diff = await pixelDiff(
+        page,
+        proto,
+        app,
+        pbox && abox && !process.env.SHOTS_NOCUT
+          ? {
+              proto: [Math.round(pbox.y), Math.round(pbox.y + pbox.height)],
+              app: [Math.round(abox.y), Math.round(abox.y + abox.height)],
+              split: w.width >= 1100 ? Math.round(Math.min(pbox.x, abox.x)) : 0,
+            }
+          : undefined,
+      );
+      writeFileSync(
+        `${base}-diff.png`,
+        Buffer.from(
+          (
+            await page.evaluate(() => (window as unknown as { __vis: string }).__vis)
+          ).split(',')[1]!,
+          'base64',
+        ),
+      );
+      results.push({
+        route: r.id,
+        width: w.width,
+        diff: Number(diff.toFixed(3)),
+        tol: r.tol[w.width],
+        exempt: EXEMPT.map((e) => e.name),
+      });
+      writeFileSync(join(OUT, 'pixels.json'), JSON.stringify(results, null, 2));
+      if (!r.exempt && !process.env.SHOTS_NOFAIL)
+        expect
+          .soft(diff, `${r.id} at ${w.width}: share of 8 px cells that differ`)
+          .toBeLessThanOrEqual(r.tol[w.width]!);
+    });
+
+/** Jobs over time (R.md item 5, V.md first item): the Overview's chart panel alone, prototype left, app right. */
+const TIMELINE_TOL: Record<number, number> = { 1300: 0.08, 393: 0.09 };
+for (const w of WIDTHS)
+  if (!ONLY || ONLY.includes('overview-timeline'))
+    test(`mission pair: overview-timeline at ${w.width}`, async ({ page, browser }) => {
+      mkdirSync(OUT, { recursive: true });
+      const base = join(OUT, `overview-timeline-${w.width}`);
+      const pp = await browser.newPage({ viewport: w, colorScheme: 'dark' });
+      await pp.goto(`${PROTO}/l/mission/overview?mode=dark`);
+      await pp.waitForSelector('.c10-flight');
+      await pp.addStyleTag({
+        content: '.shell-bar, .shell-bar-room { display: none !important; }',
+      });
+      await pp.evaluate(() => document.fonts.ready);
+      const proto = await pp.locator('.c10-flight').screenshot();
+      await pp.close();
+      await openApp(page, '/', w.width);
+      const panel = page.locator('section', { has: page.locator('.ds-timeline') }).last();
+      await panel.waitFor();
+      const app = await panel.screenshot();
+      writeFileSync(`${base}-proto.png`, proto);
+      writeFileSync(`${base}-app.png`, app);
+      writeFileSync(`${base}-pair.png`, await pair(page, proto, app, w.width));
+      const diff = await pixelDiff(page, proto, app);
+      results.push({
+        route: 'overview-timeline',
+        width: w.width,
+        diff: Number(diff.toFixed(3)),
+        tol: TIMELINE_TOL[w.width],
+      });
+      writeFileSync(join(OUT, 'pixels.json'), JSON.stringify(results, null, 2));
+      expect.soft(diff).toBeLessThanOrEqual(TIMELINE_TOL[w.width]!);
+    });
