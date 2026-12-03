@@ -379,7 +379,7 @@ export const CLASSIC_LAYOUT = lazyLayout(
       Preview: m.ClassicPreview,
       screens: { ...m.CLASSIC_SCREENS, ...m.classicScreens, ...m.CLASSIC_SCREEN_TEMPLATES },
     })),
-  { screens: [...CLASSIC_SCREEN_KEYS, 'addMachine], listsJobs: true, 'repositories'] },
+  { screens: [...CLASSIC_SCREEN_KEYS, 'addMachine', 'repositories'], listsJobs: true },
 );
 
 /** Tree (`tree`, CRSP480): a thin re-skin of the shared parts. Its CSS is `layouts/tree/tree.css` under `layout-tree`. */
