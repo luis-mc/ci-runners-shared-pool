@@ -166,6 +166,10 @@ export function runColumns(kind: RunKind, now: number): Column<RunRow>[] {
       },
       {
         ...status,
+        // The result may carry the short reason, so it shares the free width and is cut with an ellipsis, which keeps the
+        // table inside the page on any font (CRSP557).
+        kind: 'grow',
+        grow: 2,
         // A waiting run says what it waits for next to its result, not in a column of its own (CRSP557).
         cell: (r) => {
           const n = r.state === 'queued' ? r.queued[0] : undefined;
