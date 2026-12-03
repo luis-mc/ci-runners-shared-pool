@@ -128,6 +128,35 @@ describe('Prompt frame', () => {
     expect(order).toEqual(['header', 'menu', 'banner', 'page', 'hints']);
     expect(html).toContain('id="main"');
   });
+  it('draws the sub-pages of the current area as a second menu row, and only when it has areas', () => {
+    const areas = [
+      {
+        to: '/setup',
+        label: 'Setup',
+        pages: [
+          { to: '/setup/summary', label: 'Summary' },
+          { to: '/setup/machines', label: 'Machines' },
+        ],
+      },
+      { to: '/pool', label: 'Pool' },
+    ];
+    const draw = (path: string, withAreas: boolean) =>
+      renderToStaticMarkup(
+        <MemoryRouter initialEntries={[path]}>
+          <PromptFrame
+            header={<header />}
+            menu={<nav data-s="menu" />}
+            {...(withAreas ? { areas } : {})}
+          >
+            <p />
+          </PromptFrame>
+        </MemoryRouter>,
+      );
+    expect(draw('/setup/machines/add', true)).toContain('Setup sections');
+    expect(draw('/setup/machines/add', true)).toContain('>Machines<');
+    expect(draw('/pool', true)).not.toContain('prompt-submenu');
+    expect(draw('/setup/machines/add', false)).not.toContain('prompt-submenu');
+  });
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
       expect(renderToStaticMarkup(<PromptPreview mode={mode} />)).toContain(
