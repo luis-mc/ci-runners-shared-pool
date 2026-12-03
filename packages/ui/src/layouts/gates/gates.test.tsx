@@ -142,7 +142,8 @@ describe('Gate Board frame', () => {
     const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
     expect(order).toEqual(['header', 'banner', 'strip', 'page', 'hints']);
     expect(html).toContain('data-menu="rail"');
-    expect(html).toContain('ds-frame__body');
+    expect(html).toContain('gates-shell');
+    expect(html).toContain('gates-rail');
     expect(html).toContain('ds-topmenu--rail');
     expect(html).toContain('id="main"');
   });

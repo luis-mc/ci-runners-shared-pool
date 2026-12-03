@@ -412,6 +412,9 @@ const RADAR_SCREENS: readonly ScreenKey[] = [
   'look',
 ];
 
+/** The routes Gate Board arranges its own way (LOOK95). */
+const GATES_SCREENS: readonly ScreenKey[] = ['overview', 'pool'];
+
 /** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
 const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'overview',
@@ -431,7 +434,9 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
   CLASSIC_LAYOUT,
   lazyLayout('neon', () => import('./neon/index').then((m) => m.NEON_LAYOUT)),
-  lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT)),
+  lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT), {
+    screens: GATES_SCREENS,
+  }),
   lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT)),
   TREE_LAYOUT,
   lazyLayout(
