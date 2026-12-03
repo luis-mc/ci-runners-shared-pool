@@ -5,7 +5,12 @@ import { BulletinPreview } from './Preview';
 import { BULLETIN_THEME_ID } from './themeData';
 import { BulletinOverview } from './overview/BulletinOverview';
 import { BulletinRun } from './overview/Run';
-import { BulletinMachine, BulletinMachines, BulletinPool } from './pool/index';
+import {
+  BulletinMachine,
+  BulletinMachines,
+  BulletinPool,
+  BulletinRunner,
+} from './pool/index';
 import {
   BulletinAddMachine,
   BulletinLook,
@@ -33,6 +38,7 @@ export const BULLETIN_LAYOUT: LayoutInfo = {
     machines: BulletinMachines,
     machine: BulletinMachine,
     addMachine: BulletinAddMachine,
+    runner: BulletinRunner,
     repositories: BulletinRepositories,
     suggestions: BulletinSuggestions,
     look: BulletinLook,
