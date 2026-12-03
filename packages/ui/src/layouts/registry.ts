@@ -75,6 +75,11 @@ export interface LayoutInfo {
   readonly statTile?: StatTileLook | undefined;
   /** The header shows how many doctor findings need the user (CRSP508 wave 4, "Needs you n"). Optional, off by default. */
   readonly headerNeeds?: boolean | undefined;
+  /**
+   * Pool > Jobs opens on the list of jobs (the prototype's default, LOOK100) with a Jobs / Runs switch, where every
+   * other layout opens on runs. Optional, off by default.
+   */
+  readonly jobsFirst?: boolean | undefined;
 }
 
 /** A layout's look of the shared stat tile. */
@@ -395,6 +400,9 @@ const RADAR_SCREENS: readonly ScreenKey[] = [
   'look',
 ];
 
+/** The routes Pixel arranges its own way (LOOK100): Pool > Jobs and the run page. */
+const PIXEL_SCREENS: readonly ScreenKey[] = ['jobs', 'run'];
+
 /** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
 const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'overview',
@@ -425,7 +433,10 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('phosphor', () => import('./phosphor/index').then((m) => m.PHOSPHOR_LAYOUT)),
   lazyLayout('mission', () => import('./mission/index').then((m) => m.MISSION_LAYOUT)),
   lazyLayout('pulse', () => import('./pulse/index').then((m) => m.PULSE_LAYOUT)),
-  lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT)),
+  lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT), {
+    screens: PIXEL_SCREENS,
+    jobsFirst: true,
+  }),
   lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT)),
   lazyLayout('ledger', () => import('./ledger/index').then((m) => m.LEDGER_LAYOUT)),
   lazyLayout('greenhouse', () =>

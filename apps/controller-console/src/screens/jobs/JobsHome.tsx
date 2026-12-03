@@ -549,7 +549,8 @@ const RUNNER_TYPES: Choice[] = [
 type Tab = 'jobs' | 'elsewhere';
 
 function JobsListTab({ tab }: { tab: Tab }) {
-  const own = useLayout().screens?.jobs;
+  const look = useLayout();
+  const own = look.screens?.jobs;
   const Template = tab === 'jobs' ? own : undefined;
   const f = useFilters();
   const client = useClient();
@@ -561,7 +562,13 @@ function JobsListTab({ tab }: { tab: Tab }) {
   };
   // Run elsewhere lists jobs: the API has no runner_origin filter, so this one filters in the browser.
   const elsewhere = tab === 'elsewhere';
-  const view: View = elsewhere ? 'jobs' : 'runs';
+  // LOOK100: a layout that opens on jobs (`jobsFirst`) lists jobs unless `view=runs`; every other layout lists runs.
+  const jobsFirst = look.jobsFirst === true && !elsewhere;
+  const view: View = elsewhere
+    ? 'jobs'
+    : jobsFirst && params.get('view') !== 'runs'
+      ? 'jobs'
+      : 'runs';
   const rawState = params.get('state');
   const state: StateFilter =
     rawState === 'done'
@@ -1045,6 +1052,18 @@ function JobsListTab({ tab }: { tab: Tab }) {
 
   const list = (
     <Stack>
+      {jobsFirst && (
+        <Segmented<View>
+          label="List"
+          options={[
+            { value: 'jobs', label: 'Jobs' },
+            { value: 'runs', label: 'Runs' },
+          ]}
+          value={view}
+          onChange={(v) => change((n) => (v === 'runs' ? n.set('view', 'runs') : n.delete('view')))}
+          allLabel={null}
+        />
+      )}
       {tab === 'jobs' && <Text tone="muted">{RUN_AND_JOB_WORDS}</Text>}
       <FilterNote note={f.note} to={f.clearTo} />
       {doneBar}
