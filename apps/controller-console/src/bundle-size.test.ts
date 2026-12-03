@@ -23,7 +23,9 @@ const budgets = JSON.parse(
 // CRSP501: back to 273_000. The setup wizards are one chunk of their own (WizardScreens), fetched when a wizard route renders.
 // RELEASE-97 (CRSP587): 274_000, was 273_000 (measured 273 813). The Radar, Mission Control and Bulletin screens share parts
 // every screen loads; the hard budget (307200) is unchanged. PoolTree is a chunk of its own, fetched with the pool map.
-const FIRST_JAVASCRIPT_TARGET = 274_000;
+// CRSP581: 275_000, was 274_000 (measured 274 607). The Pixel setup routes add their registry entry and the parts it shares
+// with every screen; the Pixel templates are in the Pixel chunk. The hard budget (307200) is unchanged.
+const FIRST_JAVASCRIPT_TARGET = 275_000;
 const SCREEN_CHUNK_CAP = 40_000;
 // liveLog is the module Settings and the wizards share; the bundler makes it a chunk of its own, off the first page.
 const ON_DEMAND = [

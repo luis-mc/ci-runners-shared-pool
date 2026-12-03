@@ -409,6 +409,17 @@ const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'look',
 ];
 
+/** The routes Pixel arranges its own way (CRSP581): the setup routes; the boards are CRSP567's. */
+const PIXEL_SCREENS: readonly ScreenKey[] = [
+  'machines',
+  'machine',
+  'addMachine',
+  'runner',
+  'repositories',
+  'suggestions',
+  'look',
+];
+
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
@@ -425,7 +436,9 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('phosphor', () => import('./phosphor/index').then((m) => m.PHOSPHOR_LAYOUT)),
   lazyLayout('mission', () => import('./mission/index').then((m) => m.MISSION_LAYOUT)),
   lazyLayout('pulse', () => import('./pulse/index').then((m) => m.PULSE_LAYOUT)),
-  lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT)),
+  lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT), {
+    screens: PIXEL_SCREENS,
+  }),
   lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT)),
   lazyLayout('ledger', () => import('./ledger/index').then((m) => m.LEDGER_LAYOUT)),
   lazyLayout('greenhouse', () =>
