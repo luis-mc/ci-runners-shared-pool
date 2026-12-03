@@ -1,7 +1,6 @@
 // CRSP529: the shared screens count the same pool the same way. The sample is the shape of the review prototype's
 // demo pool (8 running, 1 starting, 11 waiting of which 5 have no runner with the labels and 1 waits on a drained
-// machine, one machine Busy by load): the counts below are what the app says for it, and the one difference from
-// the prototype (the drained job) is the app rule of CRSP458.
+// machine, one machine Busy): the counts and words below are the prototype's (CRSP555, owner decision 02 Dec).
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { job } from '../../testing/jobsData';
@@ -38,8 +37,8 @@ describe('pool counts with the prototype sample', () => {
     expect(poolCounts(sample()).queued).toBe(11);
   });
 
-  it('No runner fits counts the jobs that need the owner (CRSP458): 5 without the labels and 1 on a drained machine', () => {
-    expect(poolCounts(sample()).noRunner).toBe(6);
+  it('No runner fits counts the jobs with no runner carrying the labels: 5, the job on a drained machine is not in it', () => {
+    expect(poolCounts(sample()).noRunner).toBe(5);
   });
 
   it('the Pool tiles and the queue plan show the same 11 waiting jobs', async () => {
@@ -48,18 +47,34 @@ describe('pool counts with the prototype sample', () => {
     const plan = await screen.findByRole('region', { name: 'Queue plan' });
     expect(plan.textContent).toContain('11');
     expect(document.body.textContent).toMatch(
-      /8 running, 1 starting, 11 queued, 6 with no runner that fits/,
+      /8 running, 1 starting, 11 queued, 5 with no runner that fits/,
     );
   });
 });
 
 describe('machine state words (UX-58, machines R5.62)', () => {
-  it('a machine that runs jobs under its load budget is Taking jobs', () => {
+  it('a machine that runs jobs is Busy', () => {
     const m = machine({ slots_used: 4, taking: { taking_jobs: true } });
+    expect(takingState(m).word).toBe('Busy');
+  });
+
+  it('a machine that takes jobs and runs none is Taking jobs', () => {
+    const m = machine({ slots_used: 0, taking: { taking_jobs: true } });
     expect(takingState(m).word).toBe('Taking jobs');
   });
 
-  it('Busy is the word for a load over the budget', () => {
+  it('a machine that stopped new jobs is Not taking jobs, an offline one Offline', () => {
+    expect(
+      takingState(
+        machine({ slots_used: 0, taking: { taking_jobs: false, reason: 'stopped' } }),
+      ).word,
+    ).toBe('Not taking jobs');
+    expect(
+      takingState(machine({ taking: { taking_jobs: false, reason: 'offline' } })).word,
+    ).toBe('Offline');
+  });
+
+  it('Busy is also the word for a load over the budget', () => {
     const m = machine({ slots_used: 4, taking: { taking_jobs: false, reason: 'busy' } });
     expect(takingState(m).word).toBe('Busy');
   });
