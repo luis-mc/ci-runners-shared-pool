@@ -8,6 +8,7 @@ import { SheetRun } from './Run';
 import { SheetPreview } from './Preview';
 import { SHEET_THEME_ID } from './themeData';
 import { SheetOverview } from './overview/SheetOverview';
+import { SheetMachine, SheetMachines, SheetRunner } from './setup/SheetSetup';
 
 export { SheetFrame } from './Frame';
 export { SheetPreview } from './Preview';
@@ -20,6 +21,13 @@ export const SHEET_LAYOUT: LayoutInfo = {
   theme: SHEET_THEME_ID,
   Frame: SheetFrame,
   Preview: SheetPreview,
-  // The page bodies Sheet arranges its own way (LOOK105, LOOK106); `registry.ts` SHEET_SCREENS names the same keys.
-  screens: { overview: SheetOverview, jobs: SheetJobs, run: SheetRun },
+  // The page bodies Sheet arranges its own way (LOOK105 on); `registry.ts` SHEET_SCREENS names the same keys.
+  screens: {
+    overview: SheetOverview,
+    jobs: SheetJobs,
+    run: SheetRun,
+    machines: SheetMachines,
+    machine: SheetMachine,
+    runner: SheetRunner,
+  },
 };

@@ -388,7 +388,14 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
 // time the layout is drawn.
 
 /** The routes Classic arranges its own way (LOOK89), in the order they were done. */
-const CLASSIC_SCREEN_KEYS: readonly ScreenKey[] = ['overview', 'jobs', 'run', 'machines', 'machine', 'runner'];
+const CLASSIC_SCREEN_KEYS: readonly ScreenKey[] = [
+  'overview',
+  'jobs',
+  'run',
+  'machines',
+  'machine',
+  'runner',
+];
 
 /** Frames (`classic`, CRSP476): the shipped console with the clutter taken out. Its CSS is `layouts/classic/classic.css` under `layout-classic`. */
 export const CLASSIC_LAYOUT = lazyLayout(
@@ -397,7 +404,11 @@ export const CLASSIC_LAYOUT = lazyLayout(
     import('./classic/index').then((m) => ({
       Frame: m.ClassicFrame,
       Preview: m.ClassicPreview,
-      screens: { ...m.CLASSIC_SCREENS, ...m.classicScreens, ...m.CLASSIC_SCREEN_TEMPLATES },
+      screens: {
+        ...m.CLASSIC_SCREENS,
+        ...m.classicScreens,
+        ...m.CLASSIC_SCREEN_TEMPLATES,
+      },
     })),
   { screens: [...CLASSIC_SCREEN_KEYS, 'addMachine', 'repositories'], listsJobs: true },
 );
@@ -423,7 +434,13 @@ const RADAR_SCREENS: readonly ScreenKey[] = [
 ];
 
 /** The routes Gate Board arranges its own way (LOOK95 to LOOK98). */
-const GATES_SCREENS: readonly ScreenKey[] = ['overview', 'pool', 'run', 'machines', 'repositories'];
+const GATES_SCREENS: readonly ScreenKey[] = [
+  'overview',
+  'pool',
+  'run',
+  'machines',
+  'repositories',
+];
 
 /** The routes Pixel arranges its own way (LOOK99, LOOK100): Overview, Pool > Jobs and the run page. */
 const PIXEL_SCREENS: readonly ScreenKey[] = ['overview', 'jobs', 'run'];
@@ -455,7 +472,14 @@ const PROMPT_SCREENS: readonly ScreenKey[] = [
 ];
 
 /** The routes Sheet arranges its own way (LOOK105 on): the prototype's page bodies, route by route. */
-const SHEET_SCREENS: readonly ScreenKey[] = ['overview', 'jobs', 'run'];
+const SHEET_SCREENS: readonly ScreenKey[] = [
+  'overview',
+  'jobs',
+  'run',
+  'machines',
+  'machine',
+  'runner',
+];
 
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [

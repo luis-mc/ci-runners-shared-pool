@@ -39,6 +39,7 @@
 @import './layouts/sheet/sheet.tokens.css';
 @import './layouts/sheet/sheet.css';
 @import './layouts/sheet/sheet.rows.css';
+@import './layouts/sheet/setup/setup.css';
 @import './layouts/ledger/ledger.tokens.css';
 @import './layouts/ledger/ledger.css';
 @import './layouts/greenhouse/greenhouse.tokens.css';
