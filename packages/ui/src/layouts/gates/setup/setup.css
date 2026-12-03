@@ -50,7 +50,9 @@
   align-items: center;
   gap: var(--ds-space-2) var(--ds-space-3);
 }
-.layout-gates .ds-stack:has(> .ds-segmented):has(> .ds-chips) > :not(.ds-segmented, .ds-chips) {
+.layout-gates
+  .ds-stack:has(> .ds-segmented):has(> .ds-chips)
+  > :not(.ds-segmented, .ds-chips) {
   flex-basis: 100%;
 }
 .layout-gates .ds-stack:has(> .ds-segmented):has(> .ds-chips) > .ds-chips {
