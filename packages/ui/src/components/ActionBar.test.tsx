@@ -24,9 +24,9 @@ describe('ActionBar', () => {
     expect(bar.querySelectorAll('[data-primary]')).toHaveLength(1);
   });
 
-  it('draws no status line when there is nothing to say', () => {
+  it('keeps an empty status line when there is nothing to say (the buttons never move)', () => {
     render(<ActionBar primary={<Button kind="primary">Add runners</Button>} />);
-    expect(document.querySelector('.ds-action-bar__status')).toBeNull();
+    expect(document.querySelector('.ds-action-bar__status')?.textContent).toBe('');
   });
 
   it('keeps a disabled primary with its reason', () => {
