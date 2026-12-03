@@ -112,7 +112,7 @@ export function Segmented<T extends string>({
    * command under the choice. */
   options: readonly {
     value: T;
-    label: string;
+    label: ReactNode;
     count?: number | undefined;
     cli?: string | undefined;
   }[];
@@ -126,7 +126,7 @@ export function Segmented<T extends string>({
   const extras = useFrameExtras();
   const all: readonly {
     value: T | '';
-    label: string;
+    label: ReactNode;
     count?: number | undefined;
     cli?: string | undefined;
   }[] = [
@@ -186,14 +186,27 @@ export function Chips<T extends string>({
   options,
   value,
   onChange,
+  allLabel,
 }: {
   label: string;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: ReactNode; count?: number }[];
   value: T | '';
   onChange: (value: T | '') => void;
+  /** The word of a first chip that shows every item (CRSP535); left out, there is none and a pressed chip toggles off. */
+  allLabel?: string | undefined;
 }) {
   return (
     <div className="ds-chips" role="group" aria-label={label} data-layout-group>
+      {allLabel ? (
+        <button
+          type="button"
+          className="ds-chip"
+          aria-pressed={value === ''}
+          onClick={() => onChange('')}
+        >
+          {allLabel}
+        </button>
+      ) : null}
       {options.map((o) => (
         <button
           key={o.value}
@@ -203,6 +216,12 @@ export function Chips<T extends string>({
           onClick={() => onChange(value === o.value ? '' : o.value)}
         >
           {o.label}
+          {o.count === undefined ? null : (
+            <>
+              {' '}
+              <b className="ds-chip__count">{o.count}</b>
+            </>
+          )}
         </button>
       ))}
     </div>

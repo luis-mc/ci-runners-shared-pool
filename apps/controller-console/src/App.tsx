@@ -267,7 +267,7 @@ function CompactGate() {
 /**
  * The chosen layout of the console (CRSP467): the app frame mounts its Frame and the page root carries its class and
  * `data-layout`. The layout is the one of the saved look (`lookPreferences.ts`, CRSP469); with no record it is
- * `current`, Terminal.
+ * `bulletin` (CRSP558).
  */
 function LayoutRoot({ children }: { children: ReactNode }) {
   const { layout } = useLook();
