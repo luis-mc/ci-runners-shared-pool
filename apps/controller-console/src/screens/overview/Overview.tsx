@@ -244,9 +244,11 @@ export function Overview() {
   // CRSP508: a layout may arrange the Overview its own way, over the same data and the same parts.
   const layout = useLayout();
   const Template = layout.screens?.overview;
-  // Bulletin reads its own extra data (OverviewWithView); Radar reads the lighter extras below.
-  const bulletin = layout.slug === 'bulletin';
-  const extras = useOverviewExtras(Template !== undefined && !bulletin);
+  // These layouts read their own extra data (OverviewWithView); Radar reads the lighter extras below.
+  const withView = ['bulletin', 'classic', 'gates', 'pixel', 'prompt', 'sheet'].includes(
+    layout.slug,
+  );
+  const extras = useOverviewExtras(Template !== undefined && !withView);
   const title = 'Overview';
   const lead = 'The pool at a glance. Open a card for the detail.';
   const loadState =
@@ -315,7 +317,7 @@ export function Overview() {
         title="Jobs over time"
         hint="Each row is a slot of a machine. Scroll left for the past, right for the forecast."
       >
-        <SlotTimeline compact />
+        <SlotTimeline compact={form !== 'terminal'} />
       </Section>
     ) : null,
   };
@@ -340,7 +342,7 @@ export function Overview() {
     </Page>
   );
   if (!Template) return page;
-  if (!bulletin)
+  if (!withView)
     return (
       <Template
         title={title}

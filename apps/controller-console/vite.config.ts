@@ -91,6 +91,42 @@ function inlineScreens(): Plugin {
   };
 }
 
+/**
+ * One first script (web-console R6.14). The bundler treats the entry like any other chunk and cuts a shared chunk for every
+ * set of on-demand chunks that import the same module; the first JavaScript then loads all of those chunks, and each one
+ * compresses on its own (about 7 KB of gzip over one script). So every module the entry reaches by static imports goes into
+ * one chunk, and an on-demand chunk keeps only what only it reaches. A barrel re-exports modules the page never uses, so
+ * a module that only a barrel reaches stays where the bundler puts it; a layout other than Terminal never joins the script.
+ */
+const OTHER_LAYOUT = /\/packages\/ui\/src\/layouts\/(?!current\/)[a-z]+\//;
+const BARREL = /\/packages\/ui\/src\/(?:[a-z]+\/)?index\.ts$/;
+function firstScriptChunks() {
+  const memo = new Map<string, boolean>();
+  return (
+    id: string,
+    api: {
+      getModuleInfo: (
+        id: string,
+      ) => { isEntry: boolean; importers: readonly string[] } | null;
+    },
+  ): string | undefined => {
+    if (OTHER_LAYOUT.test(id) || BARREL.test(id)) return undefined;
+    const reached = (m: string, seen: Set<string>): boolean => {
+      const known = memo.get(m);
+      if (known !== undefined) return known;
+      if (seen.has(m)) return false;
+      seen.add(m);
+      const info = api.getModuleInfo(m);
+      const yes =
+        !!info &&
+        (info.isEntry || info.importers.some((p) => !BARREL.test(p) && reached(p, seen)));
+      if (yes) memo.set(m, true);
+      return yes;
+    };
+    return reached(id, new Set()) ? 'app' : undefined;
+  };
+}
+
 export default defineConfig({
   plugins: [inlineScreens(), react(), precompress()],
   build: {
@@ -100,6 +136,7 @@ export default defineConfig({
     // their own, fetched when their route first renders, so there is no modulepreload list.
     cssCodeSplit: false,
     modulePreload: false,
+    rollupOptions: { output: { manualChunks: firstScriptChunks() } },
   },
   server: {
     proxy: {

@@ -61,7 +61,8 @@ export function areasWithPages(areas: readonly NavItem[]): NavItem[] {
   });
 }
 
-/** True when the layout in use draws the sub-pages of the area in its own frame (Radar), so the page leaves its tab row out. */
+/** True when the layout in use draws the sub-pages of the area in its own frame (Radar, Prompt), so the page leaves its tab row out. */
 export function useFrameDrawsPages(): boolean {
-  return useLayout().slug === 'radar';
+  const slug = useLayout().slug;
+  return slug === 'radar' || slug === 'prompt';
 }

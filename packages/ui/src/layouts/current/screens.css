@@ -1,0 +1,270 @@
+/*
+ * Terminal screens (LOOK93): the page bodies of the Terminal layout in the arrangement of the approved prototype.
+ * Hand-written; `current.css` is generated token data. Every rule is scoped by the layout root class and the
+ * frame's `data-screen`, so no other layout or route changes. Values are design-system tokens.
+ */
+
+/* ---- Overview ---------------------------------------------------------------------------------------------- */
+.layout-terminal [data-screen='overview'] .ds-page-header__lead,
+.layout-terminal [data-screen='pool'] .ds-page-header__lead {
+  margin-block-start: 0;
+}
+
+/* A link keeps its 44 px hit box (UX-16) but sits in a line of text as the prototype draws it: the box overlaps the
+   lines above and below instead of pushing them apart. */
+.layout-terminal [data-screen='overview'] .ds-pane__body .ds-text > .ds-link,
+.layout-terminal [data-screen='pool'] .ds-pane__body .ds-text > .ds-link {
+  margin-block: calc(-1 * var(--ds-space-3));
+}
+
+/* Best next change: the sentence, what it saves and the link, one under the other. */
+.layout-terminal
+  [data-screen='overview']
+  .ds-page
+  > .ds-pane
+  > .ds-pane__body
+  > .ds-cluster {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-space-2);
+}
+
+/* The page carries a hidden line after its header (the live summary), so a pane's place among its siblings is two
+   later than in the prototype: the border colours run from the prototype's place. */
+.layout-terminal
+  :is([data-screen='overview'], [data-screen='pool'])
+  .ds-page
+  > .ds-pane:nth-child(4n + 1) {
+  --look-box: var(--ds-look-box-3);
+}
+.layout-terminal
+  :is([data-screen='overview'], [data-screen='pool'])
+  .ds-page
+  > .ds-pane:nth-child(4n + 2) {
+  --look-box: var(--ds-look-box-4);
+}
+.layout-terminal
+  :is([data-screen='overview'], [data-screen='pool'])
+  .ds-page
+  > .ds-pane:nth-child(4n + 3) {
+  --look-box: var(--ds-look-box-1);
+}
+.layout-terminal
+  :is([data-screen='overview'], [data-screen='pool'])
+  .ds-page
+  > .ds-pane:nth-child(4n + 4) {
+  --look-box: var(--ds-look-box-2);
+}
+/* The queue link runs over two lines in its card: its 44 px box is only 3 px taller than its text. */
+.layout-terminal
+  [data-screen='overview']
+  .ds-pane__body
+  .ds-text
+  > .ds-link[href='/pool/queue'] {
+  margin-block: calc(-1 * var(--ds-space-1) / 2);
+}
+
+/* A link title is a touch target high; the title's plate behind its words stays one line high, so the pane's
+   border runs on above and below it as in the prototype. */
+.layout-terminal [data-screen='overview'] .ds-pane__title:has(.ds-link),
+.layout-terminal [data-screen='pool'] .ds-pane__title:has(.ds-link) {
+  background: linear-gradient(var(--ds-color-page), var(--ds-color-page)) center / 100%
+    calc(var(--ds-line-height-tight) * 1em) no-repeat;
+}
+/* The routing labels link stands on its own line of 44 px, as the prototype draws it. */
+.layout-terminal
+  [data-screen='overview']
+  .ds-pane__body
+  .ds-text
+  > .ds-link[href='/pool'] {
+  margin-block: 0;
+}
+
+/* Terminal page bodies (LOOK94): Pool > Jobs and the run, in the arrangement of the approved prototype (LOOK76
+ * `current`). Hand-written; `current.css` is generated token data. Every rule sits under `.layout-terminal`, sizes and
+ * spaces come from the tokens. */
+
+/* The run: the Pool tabs and the board stand where the prototype puts them, so the breadcrumb of the console's own
+ * run page (kept in the fold's head and the Pool tabs, Jobs marked) is not drawn above them. DELIBERATE, LOOK94. */
+.layout-terminal main:has(.cur-run) > .ds-breadcrumbs,
+.layout-terminal main:has(.cur-run) .ds-page > .ds-breadcrumbs {
+  display: none;
+}
+.layout-terminal .cur-run {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+}
+.layout-terminal .cur-run__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2) var(--ds-space-4);
+}
+.layout-terminal .cur-run__title {
+  margin: 0;
+  font-size: var(--ds-size-3);
+  font-weight: 700;
+}
+.layout-terminal .cur-run__line {
+  margin: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-inline-start: 3px solid var(--ds-color-done);
+  background: var(--ds-color-surface);
+}
+.layout-terminal .cur-run > .ds-tabs {
+  margin-block-start: calc(var(--ds-space-1) * 3.75);
+}
+.layout-terminal .cur-run__head {
+  margin-block-start: calc(var(--ds-space-1) * 4.5);
+}
+.layout-terminal .cur-run__line {
+  margin-block: calc(-1 * var(--ds-space-1)) 0;
+}
+
+/* The step columns as the prototype draws them: the word at the left, the count at the right, a heavier rule in the
+ * colour of the step. An empty step shows its count, 0, and no sentence (DELIBERATE: the count says it). */
+.layout-terminal .cur-run .ds-stepboard__cellhead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  border-block-end-width: 2px;
+}
+.layout-terminal .cur-run .ds-stepboard__cellhead span {
+  color: var(--ds-color-text);
+  font-weight: 700;
+  order: 1;
+}
+.layout-terminal
+  .cur-run
+  .ds-stepboard__cell[data-step='finding']
+  .ds-stepboard__cellhead,
+.layout-terminal .cur-run .ds-stepboard__cell[data-step='room'] .ds-stepboard__cellhead {
+  border-block-end-color: var(--ds-color-warm);
+}
+.layout-terminal
+  .cur-run
+  .ds-stepboard__cell[data-step='starting']
+  .ds-stepboard__cellhead,
+.layout-terminal
+  .cur-run
+  .ds-stepboard__cell[data-step='running']
+  .ds-stepboard__cellhead {
+  border-block-end-color: var(--ds-color-accent);
+}
+.layout-terminal .cur-run .ds-stepboard__empty {
+  display: none;
+}
+
+/* CRSP575: Terminal page bodies (prototype arrangement). Every rule under `.layout-terminal`, sizes by `--ds-size-*`,
+ * spacing by `--ds-space-*`, colours from the theme tokens. */
+.layout-terminal .current-page {
+  display: grid;
+  gap: var(--ds-space-6);
+}
+
+/* The prototype's page header sets the lead directly under the title (no gap), and its page body sits 32px under the
+ * area tabs. */
+.layout-terminal .ds-page-header__lead {
+  margin-block-start: 0;
+}
+.layout-terminal .current-page {
+  padding-block-start: var(--ds-space-6);
+}
+
+/* A filter chip is a pill in the prototype. */
+.layout-terminal .ds-chip {
+  border-radius: 999px;
+  padding-inline: calc(var(--ds-space-1) * 5);
+}
+
+/* The one action of a page with its line beside it. */
+.layout-terminal .current-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-4);
+}
+.layout-terminal .current-action__hint {
+  color: var(--ds-color-text-muted);
+}
+
+/* Facts as the prototype draws them: the name at the left, the value at the right, one fact to a row. */
+.layout-terminal .current-page .ds-fact-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-2);
+}
+.layout-terminal .current-page .ds-fact-grid__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+.layout-terminal .current-page .ds-fact-grid__label {
+  font-size: inherit;
+  font-variant-caps: normal;
+  letter-spacing: normal;
+}
+
+/* A thing's own page: the trail sits under the title, where the prototype draws the area's tabs. */
+.layout-terminal .ds-page:has(.current-page--machine) > .ds-breadcrumbs {
+  order: 1;
+}
+.layout-terminal .ds-page:has(.current-page--machine) > .ds-breadcrumbs {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.layout-terminal .ds-page:has(.current-page--machine) > .current-page {
+  order: 2;
+}
+
+.layout-terminal .current-page--machine,
+.layout-terminal .current-page--runner {
+  padding-block-start: 0;
+}
+.layout-terminal .current-page--add-machine .ds-breadcrumbs {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+
+/* Suggestions: rows as tight as the prototype's at desk width with a fine pointer; the 44px hit area stays where
+ * UX-16 asks for it (a coarse pointer, a narrow window). */
+@media (min-width: 64rem) and (pointer: fine) {
+  .layout-terminal .current-page--suggestions .ds-table td .ds-stack {
+    gap: 0;
+  }
+  .layout-terminal .current-page--suggestions .ds-table :is(th, td) {
+    padding-block: var(--ds-space-2);
+  }
+  .layout-terminal
+    .current-page--suggestions
+    .ds-table[data-one-line]
+    .ds-table__text
+    :is(a, button, .ds-link, .ds-strong),
+  .layout-terminal
+    .current-page--suggestions
+    .ds-table
+    :is(a, button, .ds-link, .ds-strong) {
+    min-block-size: 0;
+    line-height: inherit;
+  }
+}
+.layout-terminal .current-page--suggestions {
+  padding-block-start: 0;
+}
+
+/* The pool meters of the machines list never widen the page: the words wrap under the bar (CORE-5: the number is the
+ * meaning, so it is never clipped). */
+.layout-terminal .current-page--machines .ds-table td {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.layout-terminal .current-page--machines .ds-segmeter {
+  max-inline-size: 100%;
+  flex-wrap: wrap;
+}
+.layout-terminal .current-page--machines .ds-segmeter__text {
+  white-space: normal;
+  min-inline-size: 0;
+}
