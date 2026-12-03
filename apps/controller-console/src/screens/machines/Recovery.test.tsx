@@ -23,7 +23,7 @@ describe('Agent recovery', () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [needing()] });
     renderApp(api, '/setup/machines');
     const row = (await screen.findByRole('link', { name: 'build-1' })).closest('tr')!;
-    expect(within(row).getByText('needs recovery')).toBeTruthy();
+    expect(within(row).getByText('Needs recovery')).toBeTruthy();
   });
 
   it('shows no Recovery section for a healthy machine', async () => {

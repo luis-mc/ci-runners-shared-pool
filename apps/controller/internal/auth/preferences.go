@@ -21,8 +21,9 @@ type PreferencesUpdate struct {
 	Graphs   *string
 }
 
-// DefaultPreferences is what a user with no saved record reads.
-var DefaultPreferences = Preferences{Layout: "current", Theme: "default", Mode: "system", TextSize: 100, Graphs: "blocks"}
+// DefaultPreferences is what a user with no saved record reads. The default layout is Bulletin (owner decision
+// 2 Dec 2026, CRSP558); a saved layout is kept.
+var DefaultPreferences = Preferences{Layout: "bulletin", Theme: "default", Mode: "system", TextSize: 100, Graphs: "blocks"}
 
 // Modes the console offers (web-console 4.9).
 var Modes = []string{"system", "dark", "light"}

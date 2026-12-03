@@ -1,0 +1,35 @@
+// What a layout's frame adds to the shared parts inside it (CRSP511, additive). A frame that provides nothing (Terminal and
+// every layout that does not opt in) gets the parts exactly as before: each extra is off unless the frame turns it on.
+// Bulletin turns them on to draw the approved prototype: the area's section row under the main menu, the data time and
+// role in the header, the `crsp` command line under a title or choice, and counts on the choices of a list.
+import { createContext, useContext } from 'react';
+
+export interface FrameExtras {
+  /** Where a section row (`Tabs section`) is drawn instead of in the page: under the frame's main menu. */
+  readonly sectionSlot?: HTMLElement | null | undefined;
+  /** The header shows "Data as of" and the user's role beside the login. */
+  readonly headerFacts?: boolean | undefined;
+  /** Titles, panes and choices that name their `crsp` command show it as a prompt line. */
+  readonly commandLines?: boolean | undefined;
+  /** Choice rows show the count each choice holds, and a list puts its filters inside its pane, above the table. */
+  readonly listBoard?: boolean | undefined;
+}
+
+const NONE: FrameExtras = {};
+
+export const FrameExtrasContext = createContext<FrameExtras>(NONE);
+
+export function useFrameExtras(): FrameExtras {
+  return useContext(FrameExtrasContext);
+}
+
+/** The `crsp` command of a title, pane or choice, as a prompt line; drawn only where the frame shows command lines. */
+export function CommandLine({ cli }: { cli?: string | undefined }) {
+  const { commandLines } = useFrameExtras();
+  if (!commandLines || !cli) return null;
+  return (
+    <p className="ds-cmdline" title="The same in the crsp command line">
+      <span aria-hidden="true">❯</span> <code>{cli}</code>
+    </p>
+  );
+}
