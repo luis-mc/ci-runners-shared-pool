@@ -456,9 +456,29 @@ export interface paths {
         put?: never;
         /**
          * End this session
-         * @description web-console R5.12. Sessions end only at sign-out (owner decision for M1).
+         * @description web-console R5.12. Ends this session; sessions also end by idle time and maximum age (D163).
          */
         post: operations["signOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sign-out-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End every other session of the signed-in user
+         * @description web-console R6.1, github-integration R5.13 (D163). Ends every console session of the caller except this one and says how many ended. Needs a console session; a CLI token is refused.
+         */
+        post: operations["signOutOthers"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1044,10 +1064,50 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Set a stale runs-on variable to the pool's labels and restart waiting runs
-         * @description github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, cancels each run that waits to start and runs it again once it has stopped, then scans the repository again. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
+         * Set a stale runs-on variable to the pool's labels
+         * @description github-integration R5.119, CRSP505. For a need with action set_variable: the GitHub App sets the repository variable to the labels in `fix.value`, then scans the repository again. It starts no run: the runs that waited for the old labels are offered by listStuckRuns and started only by rerunStuckRuns. When the App may not edit repository variables nothing changes and the answer is outcome needs_permission naming the permission to grant. A need with no one-press fix answers 409 conflict.
          */
         post: operations["fixRepositoryNeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/stuck-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the runs that waited for labels no runner carries
+         * @description github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
+         */
+        get: operations["listStuckRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repositoryId}/stuck-runs/rerun": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run the chosen waiting runs again
+         * @description github-integration R5.119, CRSP505. Runs again the listed runs the caller names. Each id must be in listStuckRuns now; any other comes back not_offered and is not touched. A run that waits is cancelled and run again once it stopped; a run that ended is run again directly. The first refusal for want of the Actions permission ends the call: `permission` names it and the runs after it come back needs_permission, untouched. Writes one audit row. Nothing calls it but this press.
+         */
+        post: operations["rerunStuckRuns"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1972,6 +2032,30 @@ export interface paths {
         get: operations["getPoolSettings"];
         /** Change the defaults for new machines */
         put: operations["updatePoolSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How long a console sign-in lasts
+         * @description web-console R6.1, github-integration R5.13 (D163). A session ends after the idle time without use or the maximum age from sign-in, whichever comes first. The answer carries the allowed ranges and the defaults.
+         */
+        get: operations["getSignInSettings"];
+        /**
+         * Change how long a console sign-in lasts
+         * @description web-console R6.1 (D163). Idle 15 minutes to 30 days, maximum 1 hour to 90 days; there is no "never". A value out of range answers 400 with one detail per field. Writes one audit row. Sessions already open follow the new values from their next request.
+         */
+        put: operations["putSignInSettings"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5613,6 +5697,26 @@ export interface components {
             problem?: string;
             candidates: components["schemas"]["ListenAddressCandidate"][];
         };
+        SignInLifetime: {
+            /** @description Minutes without use after which a session ends. */
+            idle_minutes: number;
+            /** @description Minutes from sign-in after which a session ends, used or not. */
+            max_age_minutes: number;
+        };
+        SignInSettings: {
+            idle_minutes: number;
+            max_age_minutes: number;
+            idle_min_minutes: number;
+            idle_max_minutes: number;
+            max_age_min_minutes: number;
+            max_age_max_minutes: number;
+            default_idle_minutes: number;
+            default_max_age_minutes: number;
+        };
+        SignedOutOthers: {
+            /** @description How many other sessions ended. */
+            ended: number;
+        };
         ListenAddressChoice: {
             /** @description host:port of this PC. */
             address: string;
@@ -6453,15 +6557,50 @@ export interface components {
             variable: string;
             value: string;
             /**
-             * @description The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+             * @description The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set.
              * @enum {string}
              */
-            permission?: "actions_variables" | "actions";
-            /** @description Runs that waited to start and were started again. */
-            restarted: number;
-            /** @description Runs that waited to start and were not restarted. */
-            left: number;
+            permission?: "actions_variables";
             needs: components["schemas"]["RepositoryNeeds"];
+        };
+        StuckRun: {
+            /** Format: int64 */
+            run_id: number;
+            workflow: string;
+            branch: string;
+            /** Format: date-time */
+            created_at: string;
+            /** @description The run's page on GitHub. */
+            url: string;
+            /** @description True while the run has not ended; it is stopped before it runs again. */
+            waiting: boolean;
+        };
+        StuckRunList: {
+            /** @description The repository's full name; every run is of it. */
+            repository: string;
+            runs: components["schemas"]["StuckRun"][];
+            /** @description Runs older than this are not listed. */
+            limit_hours: number;
+        };
+        RerunStuckRunsRequest: {
+            run_ids: number[];
+        };
+        RerunStuckRunResult: {
+            /** Format: int64 */
+            run_id: number;
+            /**
+             * @description started: the run runs again. not_offered: it no longer waits for these labels; not touched. not_stopped: GitHub did not stop it in time. refused: GitHub did not accept the re-run. needs_permission: the App may not run workflows again.
+             * @enum {string}
+             */
+            result: "started" | "not_offered" | "not_stopped" | "refused" | "needs_permission";
+        };
+        RerunStuckRunsResult: {
+            runs: components["schemas"]["RerunStuckRunResult"][];
+            /**
+             * @description The GitHub permission the App lacks (the grant endpoint names the steps).
+             * @enum {string}
+             */
+            permission?: "actions";
         };
         RunsOnPullRequestFile: {
             path: string;
@@ -10885,6 +11024,27 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    signOutOthers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The other sessions ended. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignedOutOthers"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     createConsoleLink: {
         parameters: {
             query?: never;
@@ -11750,6 +11910,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RepositoryNeedFixResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listStuckRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The runs, oldest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StuckRunList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    rerunStuckRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RerunStuckRunsRequest"];
+            };
+        };
+        responses: {
+            /** @description What became of each run, in the order asked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RerunStuckRunsResult"];
                 };
             };
             default: components["responses"]["Error"];
@@ -13103,6 +13315,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PoolSettings"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getSignInSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The setting in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInSettings"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putSignInSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInLifetime"];
+            };
+        };
+        responses: {
+            /** @description Kept. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInSettings"];
                 };
             };
             default: components["responses"]["Error"];

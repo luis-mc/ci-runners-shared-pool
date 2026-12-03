@@ -277,6 +277,38 @@ func (m *MemStore) EndSession(_ context.Context, h string) error {
 	return nil
 }
 
+func (m *MemStore) MarkSessionActive(_ context.Context, h string, at time.Time) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if r, ok := m.sessions[h]; ok && !r.ended {
+		r.s.ActiveAt = at
+		m.sessions[h] = r
+	}
+	return nil
+}
+
+func (m *MemStore) EndOtherUserSessions(_ context.Context, id int64, keep string) (int, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	n := 0
+	for h, r := range m.sessions {
+		if r.s.UserID == id && h != keep && !r.ended {
+			r.ended = true
+			m.sessions[h] = r
+			n++
+		}
+	}
+	return n, nil
+}
+
+// SessionEnded reports whether a stored session has ended (for tests).
+func (m *MemStore) SessionEnded(h string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	r, ok := m.sessions[h]
+	return !ok || r.ended
+}
+
 func (m *MemStore) EndUserSessions(_ context.Context, id int64) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()

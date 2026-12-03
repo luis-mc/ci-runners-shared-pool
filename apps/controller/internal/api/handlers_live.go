@@ -105,8 +105,11 @@ func (s *server) streamStillAllowed(ctx context.Context) func(context.Context) b
 	if s.authn == nil || req == nil {
 		return nil
 	}
+	// The stream's re-checks are not use: they never move the idle clock (D163).
+	check := req.Clone(req.Context())
+	check.Header.Del(auth.ActivityHeader)
 	return func(ctx context.Context) bool {
-		p, err := s.authn.Authenticate(ctx, req)
+		p, err := s.authn.Authenticate(ctx, check)
 		switch {
 		case err == nil:
 			return roleAllows(p, authUser)

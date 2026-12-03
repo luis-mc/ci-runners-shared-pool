@@ -49,9 +49,9 @@ func staleEnv(t *testing.T) (*env, string) {
 	return e, needs.ID(b.Key)
 }
 
-// CRSP505: Fix sets the variable to the pool's labels, restarts the waiting
-// run, scans again, and the need is ready.
-func TestFixNeedSetsVariableAndRestartsRuns(t *testing.T) {
+// CRSP505: Fix sets the variable to the pool's labels, scans again, and the
+// need is ready. It starts no run: the waiting run 7 is left as it is.
+func TestFixNeedSetsVariableAndTouchesNoRun(t *testing.T) {
 	e, id := staleEnv(t)
 	out, err := e.svc.FixNeed(context.Background(), adminP, 101, id)
 	if err != nil {
@@ -66,11 +66,8 @@ func TestFixNeedSetsVariableAndRestartsRuns(t *testing.T) {
 	}
 	var cancelled, reran []int64
 	e.fake.Lock(func() { cancelled, reran = append(cancelled, e.fake.Cancelled...), append(reran, e.fake.Reran...) })
-	if len(cancelled) != 1 || cancelled[0] != 7 || len(reran) != 1 || reran[0] != 7 {
-		t.Errorf("cancelled %v, reran %v; want run 7 both", cancelled, reran)
-	}
-	if out.Restarted != 1 || out.Left != 0 {
-		t.Errorf("restarted %d, left %d", out.Restarted, out.Left)
+	if len(cancelled) != 0 || len(reran) != 0 {
+		t.Errorf("cancelled %v, reran %v; the fix must start no run", cancelled, reran)
 	}
 	if out.Report.Status != needs.Ready {
 		t.Errorf("after the fix: %s %+v", out.Report.Status, out.Report.Results)
@@ -96,19 +93,6 @@ func TestFixNeedWithoutVariablesPermission(t *testing.T) {
 	}
 	if n := e.fake.Count("POST", "/repos/alice/secret/actions/runs/7"); n != 0 {
 		t.Errorf("%d run calls; want none", n)
-	}
-}
-
-// Without the Actions permission the variable is set and the runs are left, named.
-func TestFixNeedWithoutActionsPermission(t *testing.T) {
-	e, id := staleEnv(t)
-	e.fake.FailMatching("/actions/runs/7/cancel", 403, 1)
-	out, err := e.svc.FixNeed(context.Background(), adminP, 101, id)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if out.Outcome != FixDone || out.Permission != PermActions || out.Restarted != 0 || out.Left != 1 {
-		t.Errorf("outcome = %+v", out)
 	}
 }
 

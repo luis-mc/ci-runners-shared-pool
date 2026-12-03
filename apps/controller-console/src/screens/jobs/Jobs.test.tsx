@@ -44,14 +44,13 @@ describe('the list of runs', () => {
     expect(screen.queryByRole('region', { name: /details/i })).toBeNull();
   });
 
-  it('shows a passed run: result, when it started, how long it took, its jobs and its attempt', async () => {
+  it('shows a passed run: result, when it started, its jobs and its attempt', async () => {
     renderApp(jobsApi({ runs: [runSummary()] }), '/pool/jobs?state=success');
     const table = await screen.findByRole('table', { name: 'Passed runs' });
     expect(within(table).getByText('success')).toBeTruthy();
-    expect(within(table).getByText('8 min')).toBeTruthy(); // Took
-    expect(within(table).getByText('3 jobs: 3 passed')).toBeTruthy();
-    expect(within(table).getByText('attempt 1')).toBeTruthy();
-    expect(within(table).getByText('push')).toBeTruthy(); // Trigger
+    expect(within(table).queryByText('8 min')).toBeNull(); // Took is on the Run page, not a column here (CRSP557)
+    expect(within(table).getByText('3 jobs: 3 passed, attempt 1')).toBeTruthy();
+    expect(within(table).getByText(/, push$/)).toBeTruthy(); // Trigger, in the branch cell
     expect(within(table).getByText(/^18 Nov \d\d:\d\d, \d+ d ago$/)).toBeTruthy(); // Started
     expect(within(table).getByRole('button', { name: /^Details: / })).toBeTruthy();
   });
@@ -76,9 +75,11 @@ describe('the list of runs', () => {
     );
     const table = await screen.findByRole('table', { name: 'All runs' });
     expect(within(table).getByText('failure')).toBeTruthy();
-    expect(within(table).getByText('3 jobs: 1 passed, 1 failed, 1 skipped')).toBeTruthy();
+    expect(
+      within(table).getByText('3 jobs: 1 passed, 1 failed, 1 skipped, attempt 1'),
+    ).toBeTruthy();
     expect(within(table).getByText('cancelled')).toBeTruthy();
-    expect(within(table).getByText('3 jobs: 3 cancelled')).toBeTruthy();
+    expect(within(table).getByText('3 jobs: 3 cancelled, attempt 1')).toBeTruthy();
   });
 
   it('shows a run with two attempts as one row, "attempt 2"', async () => {
@@ -88,7 +89,7 @@ describe('the list of runs', () => {
     );
     const table = await screen.findByRole('table', { name: 'All runs' });
     expect(within(table).getAllByRole('row')).toHaveLength(2); // the head and one run
-    expect(within(table).getByText('attempt 2')).toBeTruthy();
+    expect(within(table).getByText(/, attempt 2$/)).toBeTruthy();
   });
 
   it('says "jobs not known" with the reason for a run whose jobs the controller never saw', async () => {
@@ -97,7 +98,9 @@ describe('the list of runs', () => {
       '/pool/jobs',
     );
     const table = await screen.findByRole('table', { name: 'All runs' });
-    expect(within(table).getByText('jobs not known: crsp did not see them')).toBeTruthy();
+    expect(
+      within(table).getByText('jobs not known: crsp did not see them, attempt 1'),
+    ).toBeTruthy();
     expect(within(table).queryByText(/0 jobs/)).toBeNull();
     expect(within(table).queryByText('not yet')).toBeNull();
   });
@@ -155,7 +158,7 @@ describe('the waiting runs', () => {
     expect(
       within(table).getByText(/^since \d\d? \w{3} \d\d:\d\d, 2 min ago$/),
     ).toBeTruthy();
-    expect(within(table).getByText('waiting for 2 min 5 s')).toBeTruthy();
+    expect(within(table).queryByText('waiting for 2 min 5 s')).toBeNull(); // the time is on the Run page (CRSP557)
     expect(within(table).getByText('waits for a slot')).toBeTruthy();
   });
 
@@ -201,8 +204,10 @@ describe('the running runs', () => {
     );
     const table = await screen.findByRole('table', { name: 'Running runs' });
     expect(within(table).getByText('running')).toBeTruthy();
-    expect(within(table).getByText('4 jobs: 2 passed, 2 not finished')).toBeTruthy();
-    expect(within(table).getByText('1 min 30 s so far')).toBeTruthy();
+    expect(
+      within(table).getByText('4 jobs: 2 passed, 2 not finished, attempt 1'),
+    ).toBeTruthy();
+    expect(within(table).queryByText('1 min 30 s so far')).toBeNull(); // the time is on the Run page (CRSP557)
   });
 
   it('says so when no run is in progress', async () => {

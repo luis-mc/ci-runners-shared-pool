@@ -69,8 +69,7 @@ export function runColumns(kind: RunKind, now: number): Column<RunRow>[] {
     id: 'workflow',
     header: 'Workflow',
     cell: (r) => <TextLink to={runPath(r)}>{workflowFile(r.workflow)}</TextLink>,
-    kind: 'grow',
-    grow: 2,
+    kind: 'fit',
     title: (r) => r.workflow,
     sort: (r) => r.workflow,
   };
@@ -146,27 +145,44 @@ export function runColumns(kind: RunKind, now: number): Column<RunRow>[] {
       {
         id: 'on',
         header: 'Branch or pull request',
-        cell: (r) =>
-          r.pull_request ? (
-            `PR #${r.pull_request}`
-          ) : (
-            <BranchWords branch={r.branch} task={r.task_id} />
-          ),
-        title: (r) => (r.pull_request ? `PR #${r.pull_request}, ${r.branch}` : r.branch),
+        // The trigger sits in the same cell, so the table fits at desk widths with every fact shown (CRSP557).
+        cell: (r) => (
+          <>
+            {r.pull_request ? (
+              `PR #${r.pull_request}`
+            ) : (
+              <BranchWords branch={r.branch} task={r.task_id} />
+            )}
+            {`, ${r.trigger}`}
+          </>
+        ),
+        title: (r) =>
+          `${r.pull_request ? `PR #${r.pull_request}, ${r.branch}` : r.branch}, ${r.trigger}`,
         sort: (r) => r.branch,
         kind: 'grow',
         grow: 1,
         secondary: true,
       },
       {
-        id: 'trigger',
-        header: 'Trigger',
-        cell: (r) => r.trigger,
-        sort: (r) => r.trigger,
-        kind: 'fit',
-        secondary: true,
+        ...status,
+        // A waiting run says what it waits for next to its result, not in a column of its own (CRSP557).
+        cell: (r) => {
+          const n = r.state === 'queued' ? r.queued[0] : undefined;
+          const why = n ? (waitShort(n) ?? waitWords(n)) : undefined;
+          return why ? (
+            <Cluster>
+              <Status kind={runStatus(r).kind} word={runStatus(r).word} />
+              <span>{why}</span>
+            </Cluster>
+          ) : (
+            status.cell(r)
+          );
+        },
+        title: (r) => {
+          const n = r.state === 'queued' ? r.queued[0] : undefined;
+          return n ? waitWords(n) : (status.title?.(r) ?? '');
+        },
       },
-      status,
       {
         id: 'started',
         header: 'Started',
@@ -175,40 +191,14 @@ export function runColumns(kind: RunKind, now: number): Column<RunRow>[] {
         kind: 'fit',
       },
       {
-        id: 'took',
-        header: 'Took',
-        cell: (r) => tookWords(r, now),
-        sort: (r) => elapsedSeconds(r, now),
-        kind: 'fit',
-        secondary: true,
-      },
-      {
         id: 'jobs',
         header: 'Jobs',
-        cell: (r) => jobsSummary(r),
-        title: (r) => jobsSummary(r),
+        // The attempt sits in the same cell (CRSP557).
+        cell: (r) => `${jobsSummary(r)}, attempt ${r.attempt}`,
+        title: (r) => `${jobsSummary(r)}, attempt ${r.attempt}`,
         sort: (r) => r.jobsTotal ?? 0,
         kind: 'grow',
         grow: 2,
-        secondary: true,
-      },
-      {
-        id: 'attempt',
-        header: 'Attempt',
-        cell: (r) => `attempt ${r.attempt}`,
-        sort: (r) => r.attempt,
-        kind: 'fit',
-        secondary: true,
-      },
-      {
-        id: 'why',
-        header: 'Waiting for',
-        cell: () => null,
-        kind: 'grow',
-        long: (r) => {
-          const n = r.state === 'queued' ? r.queued[0] : undefined;
-          return n ? { full: waitWords(n), short: waitShort(n) } : null;
-        },
         secondary: true,
       },
     ];
