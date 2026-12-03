@@ -329,9 +329,9 @@ html.layout-bulletin {
 .layout-bulletin .ds-main {
   padding-block: calc(var(--ds-space-1) * 5.5) calc(var(--ds-space-1) * 7);
 }
-/* the page rhythm: one page gap (--ds-space-5) between the title and each box under it (the prototype's 26 px is not a step) */
+/* the page rhythm: one section gap (--ds-space-6) between the title and each box under it (the prototype's 26 px is not a step) */
 .layout-bulletin .ds-page {
-  gap: var(--ds-space-5);
+  gap: var(--ds-space-6);
 }
 .layout-bulletin .bulletin-trail {
   margin-block-end: var(--ds-space-4);
@@ -861,7 +861,6 @@ html.layout-bulletin {
 }
 .layout-bulletin .ds-list-toolbar__count {
   flex-basis: 100%;
-  margin-block-start: var(--ds-space-2);
   color: var(--ds-color-text-muted);
 }
 /* the machines table: the prototype's six columns by what their cells hold, the action button as wide as its cell */
