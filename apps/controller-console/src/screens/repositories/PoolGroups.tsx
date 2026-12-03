@@ -1,7 +1,16 @@
 // Pool setup (CRSP340, the owner's pick of option 5): the health tiles, then the repositories in three groups, Needs
 // you, Using the pool and Not using the pool, one action for each group and one tick row for each repository. The page
 // passes data; the shared parts draw (UX-7, UX-11, UX-16, CORE-1 to CORE-7). The words are in content.md.
-import { Button, CheckRow, Pane, Stack, StatGrid, StatTile, Text } from '@crsp/ui';
+import {
+  Button,
+  CheckRow,
+  CommandLine,
+  Pane,
+  Stack,
+  StatGrid,
+  StatTile,
+  Text,
+} from '@crsp/ui';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { POLLING_SENTENCE, deliveryStatus, noWebhook } from './webhookHealth';
@@ -121,8 +130,11 @@ export function PoolGroup({
   aside,
   onAct,
   empty = 'Nothing here.',
+  cli,
 }: {
   title: string;
+  /** The crsp command that lists the same rows; drawn only by a layout that shows command lines. */
+  cli?: string | undefined;
   /** What the group says when it has no row (UX-6); the default is for a group that is shown only with rows. */
   empty?: string | undefined;
   rows: readonly Repository[];
@@ -163,6 +175,7 @@ export function PoolGroup({
       }
     >
       <Stack gap="tight">
+        <CommandLine cli={cli} />
         {rows.length === 0 ? <Text tone="muted">{empty}</Text> : null}
         {rows.map((r) => {
           const locked = why(r);

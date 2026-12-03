@@ -60,6 +60,8 @@ export interface LayoutInfo {
   readonly Frame: ComponentType<FrameProps>;
   /** A small picture of the layout, for the picker. */
   readonly Preview: ComponentType<LayoutPreviewProps>;
+  /** The top menu numbers its areas and the digits 1 to 9 open them (`TopMenu numberKeys`; Bulletin, CRSP511). */
+  readonly numberKeys?: boolean;
   /**
    * Screens the layout arranges its own way (CRSP508), by route. Optional and additive: a layout without an entry for
    * a route shows the console's own page there. A template takes the same data the console's screen reads and the
@@ -93,6 +95,8 @@ export interface ScreenJob {
   readonly wait_text?: string | undefined;
   readonly machine_id?: string | undefined;
   readonly runner_name?: string | undefined;
+  /** `persistent`, `container`, `VM` or `microVM`: persistent says the runner keeps its tools between jobs. */
+  readonly isolation?: string | undefined;
   readonly queued_at?: string | undefined;
   readonly started_at?: string | undefined;
   /** A finished job's result (`success`, `failure`, `cancelled`, `timed_out`, `lost`). */
@@ -172,6 +176,121 @@ export interface OverviewScreenData {
   readonly timeline?: ScreenTimeline | undefined;
   /** The minutes crsp saved today (CRSP508 wave 4), undefined until loaded. */
   readonly savedMinutes?: number | undefined;
+  /** The extra data a layout that draws its own Overview reads (CRSP511, all optional). */
+  readonly view?: OverviewView | undefined;
+}
+
+export type OverviewTone = 'ok' | 'info' | 'warn' | 'problem' | 'off' | 'time';
+export type OverviewStep =
+  'queued' | 'finding' | 'room' | 'starting' | 'running' | 'finished';
+
+/** A line of Needs you or Doctor: what is wrong, the one button and where it goes. */
+export interface OverviewAlert {
+  readonly id: string;
+  /** `problem`, `needs-you` or `note`. */
+  readonly severity: 'problem' | 'needs-you' | 'note';
+  readonly title?: string | undefined;
+  readonly text: string;
+  readonly action: string;
+  readonly to: string;
+}
+
+/** A job chip on the board: a job in the step it is in. */
+export interface OverviewChip {
+  readonly id: number;
+  readonly name: string;
+  readonly step: OverviewStep;
+  readonly tone: OverviewTone;
+  readonly title: string;
+  readonly to: string;
+}
+
+/** One repository of the board: its jobs that wait or run, and how many finished. */
+export interface OverviewLane {
+  readonly name: string;
+  readonly chips: readonly OverviewChip[];
+  readonly finished: number;
+  readonly to?: string | undefined;
+}
+
+export interface OverviewMeter {
+  readonly text: string;
+  /** Percent of the bar; null when it is not known. */
+  readonly percent: number | null;
+}
+
+export interface OverviewCardData {
+  readonly id: string;
+  readonly title: string;
+  readonly tone: OverviewTone;
+  readonly status?: string | undefined;
+  readonly cpu: OverviewMeter;
+  readonly memory: OverviewMeter;
+  /** The CPU is over the budget of the machine. */
+  readonly over: boolean;
+  readonly running: string;
+  readonly to: string;
+}
+
+export interface OverviewNextRow {
+  readonly id: number;
+  readonly job: string;
+  readonly status: string;
+  readonly tone: OverviewTone;
+  readonly when: string;
+}
+
+export interface OverviewTimelineRow {
+  readonly key: string;
+  readonly machine: string;
+  readonly label: string;
+  readonly waiting: boolean;
+}
+
+export interface OverviewTimelineBar {
+  readonly id: string;
+  readonly rowKey: string;
+  /** `running`, `waiting_runner`, `waiting_room`, `reserved`, `forecast`, `no_runner_fits`, `timer_ran_out`, `done`, `failed`. */
+  readonly state: string;
+  readonly label: string;
+  readonly startMs: number;
+  readonly endMs?: number | undefined;
+  readonly waitFromMs?: number | undefined;
+  readonly to?: string | undefined;
+}
+
+export interface OverviewTimeline {
+  readonly rows: readonly OverviewTimelineRow[];
+  readonly bars: readonly OverviewTimelineBar[];
+  /** The earliest and latest time the data covers (ms). */
+  readonly fromMs: number;
+  readonly toMs: number;
+  readonly nowMs: number;
+}
+
+/** What the Bulletin Overview draws, from the console's own data hooks. */
+export interface OverviewView {
+  readonly counts?: {
+    running: number;
+    starting: number;
+    queued: number;
+    noRunner: number;
+  };
+  readonly savings?: { minutes: string; money: string; copiedOn: string | undefined };
+  readonly needsYou?: readonly OverviewAlert[];
+  readonly findings?: readonly OverviewAlert[];
+  readonly board?: {
+    lanes: readonly OverviewLane[];
+    running: number;
+    waiting: number;
+    finished: number;
+  };
+  readonly bestNext?:
+    { count: number; line: string; saves: string; to: string } | undefined;
+  readonly nextRows?: readonly OverviewNextRow[];
+  readonly labels?: readonly string[];
+  readonly machineCards?: readonly OverviewCardData[];
+  readonly timeline?: OverviewTimeline | undefined;
 }
 
 /** The console's own Overview parts, drawn by the console with its data; a template places them. */
@@ -274,6 +393,18 @@ const RADAR_SCREENS: readonly ScreenKey[] = [
   'look',
 ];
 
+/** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
+const BULLETIN_SCREENS: readonly ScreenKey[] = [
+  'overview',
+  'pool',
+  'machines',
+  'machine',
+  'addMachine',
+  'repositories',
+  'suggestions',
+  'look',
+];
+
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
@@ -282,7 +413,11 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT)),
   lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT)),
   TREE_LAYOUT,
-  lazyLayout('bulletin', () => import('./bulletin/index').then((m) => m.BULLETIN_LAYOUT)),
+  lazyLayout(
+    'bulletin',
+    () => import('./bulletin/index').then((m) => m.BULLETIN_LAYOUT),
+    { numberKeys: true, screens: BULLETIN_SCREENS },
+  ),
   lazyLayout('phosphor', () => import('./phosphor/index').then((m) => m.PHOSPHOR_LAYOUT)),
   lazyLayout('mission', () => import('./mission/index').then((m) => m.MISSION_LAYOUT)),
   lazyLayout('pulse', () => import('./pulse/index').then((m) => m.PULSE_LAYOUT)),
@@ -292,12 +427,11 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('greenhouse', () =>
     import('./greenhouse/index').then((m) => m.GREENHOUSE_LAYOUT),
   ),
-  lazyLayout(
-    'radar',
-    () => import('./radar/index').then((m) => m.RADAR_LAYOUT),
-    RADAR_SCREENS,
-    { statTile: { glyph: true, linkLine: true }, headerNeeds: true },
-  ),
+  lazyLayout('radar', () => import('./radar/index').then((m) => m.RADAR_LAYOUT), {
+    screens: RADAR_SCREENS,
+    statTile: { glyph: true, linkLine: true },
+    headerNeeds: true,
+  }),
   lazyLayout('poolmap', () => import('./poolmap/index').then((m) => m.POOLMAP_LAYOUT)),
 ];
 

@@ -41,8 +41,13 @@ function PreviewBox() {
 export function lazyLayout(
   slug: LayoutSlug,
   load: () => Promise<LayoutParts>,
-  screenKeys: readonly ScreenKey[] = [],
-  extra: Pick<LayoutInfo, 'statTile' | 'headerNeeds'> = {},
+  options: {
+    readonly numberKeys?: boolean;
+    /** The routes the chunk arranges its own way (`LayoutInfo.screens`). */
+    readonly screens?: readonly ScreenKey[];
+    readonly statTile?: LayoutInfo['statTile'];
+    readonly headerNeeds?: boolean;
+  } = {},
 ): LayoutInfo & { readonly load: () => Promise<LayoutParts> } {
   let parts: Promise<LayoutParts> | undefined;
   const once = () => (parts ??= load());
@@ -65,7 +70,7 @@ export function lazyLayout(
   // CRSP508: a screen the chunk arranges its own way. Until the chunk arrives the console's own page shows (`children`);
   // a chunk without an entry for a key it named also shows the console's own page.
   let screens: ScreenTemplates | undefined;
-  for (const key of screenKeys) {
+  for (const key of options.screens ?? []) {
     type P = { readonly children?: ReactNode };
     const Lazy = lazy(() =>
       once().then((p) => ({
@@ -89,9 +94,10 @@ export function lazyLayout(
     theme: `${slug}-default`,
     Frame,
     Preview,
+    ...(options.numberKeys ? { numberKeys: true } : {}),
     ...(screens ? { screens } : {}),
-    ...(extra.statTile ? { statTile: extra.statTile } : {}),
-    ...(extra.headerNeeds ? { headerNeeds: true } : {}),
+    ...(options.statTile ? { statTile: options.statTile } : {}),
+    ...(options.headerNeeds ? { headerNeeds: true } : {}),
     load: once,
   };
 }

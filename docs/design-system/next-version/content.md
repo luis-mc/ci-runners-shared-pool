@@ -2752,6 +2752,24 @@ The words that tell a person where they are in setup, what a step does and what 
 | Mission Control machine unit (CRSP509) | Machines; Load; Slots; busy; taking jobs; over its load budget; {used} of {total}. In the Machines list the state words start with a capital: Busy (the machine runs a job), Taking jobs, Not taking jobs, Offline. |
 | Mission Control jobs state strip (CRSP509) | {n} jobs |
 
+## Bulletin board words (CRSP511)
+
+Shown only in the Bulletin layout; no other layout shows them.
+
+| Where | Words |
+|---|---|
+| Header status box, data time | Data as of {date and time} |
+| Command line under a title or a state tab, tooltip | The same in the crsp command line |
+| Command lines (Pool, Jobs) | crsp job list; crsp job list --state queued; crsp job list --state running; crsp job list --result success; crsp job list --result failure; crsp job list --result cancelled; crsp history |
+| Command lines (Machines, Setup) | crsp machine list; crsp runner list; crsp repo list |
+| Overview, box titles | Needs you; Doctor; Where the jobs are; Best next change; Next to start; Routing labels; Machines; Jobs over time |
+| Overview, board steps and switches | Queued; Finding a runner; Waiting for room; Starting; Running; Finished; Board; Tree; Table; Pause; live updates |
+| Overview, tags | Problem; Note; No runner fits; over its load budget; not taking jobs; not known; Rates copied {date} |
+| Overview, links and hints | See all {n} labels in Pool > Overview; Open in Pool > Machines; Open in Analytics > Suggestions; Show as table; States; now {time}; Left and Right arrows scroll. Home follows now (Auto). End goes to the end of the forecast. |
+| Machines, list action | Change the pool size |
+| Pool > Overview, the pool as a map | The pool as a map; Gates: jobs stopped at each; Demand tree: what asks for work; Gates: where a job waits; Supply tree: what you own; Details; slot {n}; free; offline; {n} machine / {n} machines; reserved; over memory; starting; running; reason not known yet |
+| Pool > Overview, the seven gates | Labels: one runner carries every label of the job; Machine: the machine is online, taking jobs and of the job’s system; Room: the job fits the pool size, under the load budget; Reservation: no bigger job holds the room; Queue order: its turn by priority and fair share, under the parallel limit; Slot: a free slot of the job’s kind; Runner: the smallest runner that holds the job starts it |
+
 ## Webhook state words (CRSP513)
 
 What the GitHub App pane and the GitHub App tile of Setup say about how jobs reach crsp. No green tick for a delivery that does not exist.

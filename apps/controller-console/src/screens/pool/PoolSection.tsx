@@ -29,6 +29,12 @@ export const POOL_TABS = [
   { id: 'machines', label: 'Machines', to: '/pool/machines' },
 ] as const;
 
+/** The `crsp` command of a section, under the title where the layout shows command lines (CRSP511). */
+const POOL_CLI: Partial<Record<(typeof POOL_TABS)[number]['id'], string>> = {
+  jobs: 'crsp job list',
+  machines: 'crsp machine list',
+};
+
 const WITH_COUNTS = new Set(['overview', 'live']);
 
 /** The four counts of the pool: Running, Starting, Queued, No runner fits. */
@@ -78,6 +84,7 @@ export function PoolCountTiles({
 function PoolTemplated({
   Template,
   tab,
+  cli,
   tabs,
   tiles,
   outlet,
@@ -85,6 +92,7 @@ function PoolTemplated({
 }: {
   Template: ComponentType<PoolTemplateProps>;
   tab: PoolTab;
+  cli: string | undefined;
   tabs: ReactNode;
   tiles: ReactNode;
   outlet: ReactNode;
@@ -98,6 +106,7 @@ function PoolTemplated({
       lead="What runs, what waits and why. Nothing to configure here."
       data={{
         tab,
+        ...(cli ? { cli } : {}),
         overview: overviewData(live.overview, machines.result, live.lastEventAt),
       }}
       slots={{ tabs, tiles, outlet }}
@@ -120,6 +129,7 @@ export function PoolSection() {
   const tabs = (
     <Tabs
       label="Pool sections"
+      section
       tabs={POOL_TABS}
       current={current}
       onChange={(id) => void navigate(POOL_TABS.find((t) => t.id === id)?.to ?? '/pool')}
@@ -131,6 +141,7 @@ export function PoolSection() {
       <PageHeader
         title="Pool"
         lead="What runs, what waits and why. Nothing to configure here."
+        cli={POOL_CLI[current]}
       />
       {tabs}
       {tiles}
@@ -143,6 +154,7 @@ export function PoolSection() {
         <PoolTemplated
           Template={Template}
           tab={current}
+          cli={POOL_CLI[current]}
           tabs={tabs}
           tiles={tiles}
           outlet={<Outlet />}

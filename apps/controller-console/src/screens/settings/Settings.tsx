@@ -108,6 +108,7 @@ export function SettingsLayout() {
       {framed ? null : (
         <Tabs
           label="Settings"
+          section
           tabs={TABS}
           current={current}
           onChange={(id) => void navigate(`/settings/${id}`)}

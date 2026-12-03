@@ -50,6 +50,7 @@ export function AnalyticsLayout() {
       {framed ? null : (
         <Tabs
           label="Analytics sections"
+          section
           tabs={ANALYTICS_TABS}
           current={tab.id}
           onChange={(id) =>

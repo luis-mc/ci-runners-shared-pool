@@ -39,6 +39,7 @@ import {
   TimerAlert,
 } from './OverviewPanes';
 import { HowCrspWorks } from './HowCrspWorks';
+import { OverviewWithView } from './OverviewWithView';
 import { HelpTerm } from '../help/HelpTerm';
 
 type Machine = Schemas['Machine'];
@@ -212,8 +213,11 @@ export function Overview() {
   // The machines come from the one machine list the header and the Machines page read (UX-19).
   const machines = useMachines();
   // CRSP508: a layout may arrange the Overview its own way, over the same data and the same parts.
-  const Template = useLayout().screens?.overview;
-  const extras = useOverviewExtras(Template !== undefined);
+  const layout = useLayout();
+  const Template = layout.screens?.overview;
+  // Bulletin reads its own extra data (OverviewWithView); Radar reads the lighter extras below.
+  const bulletin = layout.slug === 'bulletin';
+  const extras = useOverviewExtras(Template !== undefined && !bulletin);
   const title = 'Overview';
   const lead = 'The pool at a glance. Open a card for the detail.';
   const loadState =
@@ -302,15 +306,34 @@ export function Overview() {
     </Page>
   );
   if (!Template) return page;
+  if (!bulletin)
+    return (
+      <Template
+        title={title}
+        lead={lead}
+        data={withExtras(overviewData(o, machines.result, live.lastEventAt), extras)}
+        slots={slots}
+      >
+        {page}
+      </Template>
+    );
+  const data = overviewData(o, machines.result, live.lastEventAt);
   return (
-    <Template
+    <OverviewWithView
+      Template={Template}
       title={title}
       lead={lead}
-      data={withExtras(overviewData(o, machines.result, live.lastEventAt), extras)}
+      data={data}
       slots={slots}
+      overview={o}
+      machines={(machines.result.state === 'ready'
+        ? machines.result.data.items
+        : (o?.machines ?? [])
+      ).map((m) => withLiveLoad(m, o))}
+      readAt={live.lastEventAt ?? Date.now()}
     >
       {page}
-    </Template>
+    </OverviewWithView>
   );
 }
 

@@ -212,7 +212,15 @@ export function MachinesList() {
       : []),
   ];
 
-  const list = (
+  // The Action column and the counts on the filters are for a layout that shows them (slot `listWithActions`).
+  const actionColumn: Column<Machine> = {
+    id: 'action',
+    header: 'Action',
+    cell: (m) => (
+      <LinkButton to={`/setup/machines/${m.id}`}>Change the pool size</LinkButton>
+    ),
+  };
+  const listOf = (extras: boolean) => (
     <Load result={result} what="machines" reload={reload}>
       {(data) => {
         const rows = data.items.filter(
@@ -223,14 +231,25 @@ export function MachinesList() {
         if (data.items.length === 0)
           return <Empty title="No machines yet. Use Add a machine above to start." />;
         return (
-          <Pane title="Machines" count={data.items.length}>
+          <Pane
+            title="Machines"
+            count={data.items.length}
+            cli={extras ? 'crsp machine list' : undefined}
+          >
             <ListToolbar
               label="Machines"
               search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
               filters={
                 <Chips
                   label="State"
-                  options={stateOptions}
+                  options={
+                    extras
+                      ? STATES.map((o) => ({
+                          ...o,
+                          label: `${o.label} ${data.items.filter((m) => m.state === o.value).length}`,
+                        }))
+                      : stateOptions
+                  }
                   value={state}
                   onChange={setState}
                 />
@@ -257,7 +276,11 @@ export function MachinesList() {
             ) : (
               <Table
                 caption="Machines"
-                columns={columns}
+                columns={
+                  extras
+                    ? [...columns.filter((c) => c.id !== 'action'), actionColumn]
+                    : columns
+                }
                 rows={rows}
                 rowKey={(m) => m.id}
               />
@@ -267,6 +290,7 @@ export function MachinesList() {
       }}
     </Load>
   );
+  const list = listOf(false);
   const sizes =
     !unit && result.state === 'ready' && result.data.items.length > 0 ? (
       <CardGrid>
@@ -298,7 +322,12 @@ export function MachinesList() {
   );
   if (!Template) return page;
   return (
-    <Template title="Machines" lead="" data={{ pool }} slots={{ list, sizes, actions }}>
+    <Template
+      title="Machines"
+      lead=""
+      data={{ pool }}
+      slots={{ list, listWithActions: listOf(true), sizes, actions }}
+    >
       {page}
     </Template>
   );

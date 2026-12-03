@@ -1,5 +1,6 @@
 // Tabs (3), filter chips (12), search bar (21), code block with Copy, number field with the keypad (37).
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { NumberKeypad } from '../pickers/NumberKeypad';
 import { commitValue } from '../pickers/number-keypad-logic';
 import { Button } from './Button';
@@ -7,6 +8,7 @@ import { Dialog } from './Dialog';
 import { HScroll } from './HScroll';
 import { CaretInput } from './CaretInput';
 import { ChangedMark } from './Fields';
+import { useFrameExtras } from './FrameExtras';
 
 export function SearchBar({
   value,
@@ -102,18 +104,65 @@ export function Segmented<T extends string>({
   value,
   onChange,
   allLabel = 'All',
+  allCount,
+  allCli,
 }: {
   label: string;
-  options: readonly { value: T; label: ReactNode }[];
+  /** `count` and `cli` show only where the frame asks for them (`FrameExtras`): the count after the word, the
+   * command under the choice. */
+  options: readonly {
+    value: T;
+    label: ReactNode;
+    count?: number | undefined;
+    cli?: string | undefined;
+  }[];
   value: T | '';
   onChange: (value: T | '') => void;
   /** The word of the option that shows every item; `null` leaves it out (a view switch has no "All"). */
   allLabel?: string | null | undefined;
+  allCount?: number | undefined;
+  allCli?: string | undefined;
 }) {
-  const all: readonly { value: T | ''; label: ReactNode }[] = [
-    ...(allLabel === null ? [] : [{ value: '' as const, label: allLabel }]),
+  const extras = useFrameExtras();
+  const all: readonly {
+    value: T | '';
+    label: ReactNode;
+    count?: number | undefined;
+    cli?: string | undefined;
+  }[] = [
+    ...(allLabel === null
+      ? []
+      : [{ value: '' as const, label: allLabel, count: allCount, cli: allCli }]),
     ...options,
   ];
+  const board = extras.listBoard === true;
+  if (board && all.some((o) => o.count !== undefined || o.cli))
+    return (
+      <div
+        className="ds-segmented"
+        role="group"
+        aria-label={label}
+        data-layout-group
+        data-board
+      >
+        {all.map((o) => (
+          <span key={o.value} className="ds-segmented__item">
+            <button
+              type="button"
+              className="ds-segmented__option"
+              aria-pressed={value === o.value}
+              onClick={() => onChange(o.value)}
+            >
+              {o.label}
+              {o.count === undefined ? '' : ` ${o.count}`}
+            </button>
+            {extras.commandLines && o.cli ? (
+              <code className="ds-segmented__cli">{o.cli}</code>
+            ) : null}
+          </span>
+        ))}
+      </div>
+    );
   return (
     <div className="ds-segmented" role="group" aria-label={label} data-layout-group>
       {all.map((o) => (
@@ -184,13 +233,17 @@ export function Tabs({
   tabs,
   current,
   onChange,
+  section = false,
 }: {
   label: string;
   tabs: readonly { id: string; label: string }[];
   current: string;
   onChange: (id: string) => void;
+  /** The row is the area's sections: a frame that has a place for it (`FrameExtras.sectionSlot`) draws it there. */
+  section?: boolean | undefined;
 }) {
-  return (
+  const { sectionSlot } = useFrameExtras();
+  const row = (
     <div className="ds-tabs" role="tablist" aria-label={label} data-layout-group>
       {tabs.map((t) => (
         <button
@@ -207,6 +260,8 @@ export function Tabs({
       ))}
     </div>
   );
+  if (section && sectionSlot) return createPortal(row, sectionSlot);
+  return row;
 }
 
 /**
