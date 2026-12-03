@@ -3365,6 +3365,8 @@ button.ds-jobgraph__node:hover {
      that fits; a longer name breaks anywhere (CRSP495). */
   .ds-table[data-one-line] td[data-kind='fit'] .ds-table__text .ds-link {
     inline-size: max-content;
+    /* A short name (ci.yml) still gives the 44 px target (UX-16, CRSP557). */
+    min-inline-size: var(--ds-target-min);
     max-inline-size: 24ch;
     white-space: normal;
     overflow-wrap: anywhere;
