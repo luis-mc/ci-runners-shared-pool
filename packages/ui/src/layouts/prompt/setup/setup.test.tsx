@@ -11,6 +11,8 @@ describe('Prompt Pool setup', () => {
   it('places the slots in order, with the bar under the groups', () => {
     const html = renderToStaticMarkup(
       <PromptRepositories
+        title="Setup"
+        lead=""
         data={data}
         slots={{
           health: <i data-s="health" />,
@@ -38,7 +40,7 @@ describe('Prompt Pool setup', () => {
   });
   it('shows the console page while the list has not arrived', () => {
     const html = renderToStaticMarkup(
-      <PromptRepositories slots={{}}>
+      <PromptRepositories title="Setup" lead="" data={undefined} slots={{}}>
         <i data-s="plain" />
       </PromptRepositories>,
     );
