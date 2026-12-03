@@ -1249,6 +1249,6 @@
   .layout-mission [data-screen='jobs'] .ds-table td .ds-table__text:has(.ds-code) {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: var(--ds-space-1);
   }
 }
