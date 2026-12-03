@@ -153,7 +153,13 @@ export function MachinesList() {
   const items = result.state === 'ready' ? result.data.items : [];
   const stateOptions = STATES.map((o) => ({
     ...o,
-    ...(unit ? { count: items.filter((m) => m.state === o.value && (o.value !== 'active' || m.online)).length } : {}),
+    ...(unit
+      ? {
+          count: items.filter(
+            (m) => m.state === o.value && (o.value !== 'active' || m.online),
+          ).length,
+        }
+      : {}),
   }));
 
   const columns: Column<Machine>[] = [

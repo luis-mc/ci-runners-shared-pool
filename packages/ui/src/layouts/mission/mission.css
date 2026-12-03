@@ -1078,7 +1078,9 @@
    counts read as the prototype's dim number */
 @media (min-width: 1100px) {
   .layout-mission [data-screen='machines'] .ds-page > .ds-pane {
-    max-inline-size: calc((100% - 11 * var(--ds-space-4)) * 8 / 12 + 7 * var(--ds-space-4));
+    max-inline-size: calc(
+      (100% - 11 * var(--ds-space-4)) * 8 / 12 + 7 * var(--ds-space-4)
+    );
   }
 }
 .layout-mission [data-screen='machines'] .ds-chip__count {
