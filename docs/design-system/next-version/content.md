@@ -686,6 +686,7 @@ The words of the pane *Switch to crsp runners* on the Repositories list and on a
 | Skipped | Not changed (runs-on is not on one line): {jobs} |
 | No repository | No repository has the pool on. |
 | Done | Pull request opened on {repository}. / A pull request is already open on {repository}. / Nothing to change in {repository}. / {repository} is not yours, so crsp opens no pull request there. |
+| Nothing to switch (LOOK117) | All jobs run on crsp. (a quiet line on a repository's page, in place of the pane, when no runs-on line is on a GitHub-hosted runner) |
 | Link | Open on GitHub |
 | Failure | Could not read the change. {reason} / Could not open the pull request. {reason} |
 
