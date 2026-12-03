@@ -895,10 +895,10 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
   it('a failed run offers Try again and says what failed (UX-30)', async () => {
     await poolDriver.open('failed');
     // CRSP497 B: the result counts repositories and gives the reason on the repository's row.
+    // CRSP517: the row says failed, and the reason sits on its own line below the status word.
     expect(screen.getByText(/1 repository failed/)).toBeTruthy();
-    expect(
-      screen.getAllByText('failed: GitHub refused the variable.').length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText('GitHub refused the variable.').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/^failed: /)).toBeNull();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
