@@ -45,8 +45,13 @@ export function lazyLayout(
     readonly numberKeys?: boolean;
     /** The routes the chunk arranges its own way (`LayoutInfo.screens`). */
     readonly screens?: readonly ScreenKey[];
+    /** The jobs list opens as one row per job (the `listsJobs` seam of `screens/jobs.ts`; known before the chunk). */
+    readonly listsJobs?: boolean;
     readonly statTile?: LayoutInfo['statTile'];
     readonly headerNeeds?: boolean;
+    readonly jobsView?: boolean;
+    readonly jobsFirst?: boolean;
+    readonly jobsBoard?: boolean;
   } = {},
 ): LayoutInfo & { readonly load: () => Promise<LayoutParts> } {
   let parts: Promise<LayoutParts> | undefined;
@@ -85,7 +90,13 @@ export function lazyLayout(
         </Suspense>
       );
     };
-    screens = { ...screens, [key]: Screen };
+    screens = {
+      ...screens,
+      [key]:
+        key === 'jobs' && options.listsJobs
+          ? Object.assign(Screen, { listsJobs: true })
+          : Screen,
+    };
   }
   return {
     slug,
@@ -98,6 +109,9 @@ export function lazyLayout(
     ...(screens ? { screens } : {}),
     ...(options.statTile ? { statTile: options.statTile } : {}),
     ...(options.headerNeeds ? { headerNeeds: true } : {}),
+    ...(options.jobsView ? { jobsView: true } : {}),
+    ...(options.jobsFirst ? { jobsFirst: true } : {}),
+    ...(options.jobsBoard ? { jobsBoard: true } : {}),
     load: once,
   };
 }

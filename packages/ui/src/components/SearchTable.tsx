@@ -6,6 +6,7 @@
 // (the shell's arrow navigation, UX-57). The details button opens the panel of the chosen row at the right; at phone
 // width the panel is a sheet at the bottom of the screen (UX-43).
 import { useRef, useState, type ReactNode } from 'react';
+import { useLayout } from '../layouts/index';
 import { Button } from './Button';
 import { SearchBar, ListToolbar } from './Controls';
 import { Text } from './layout';
@@ -125,6 +126,7 @@ export function SearchTable<T>({
   below,
   autoFocus = true,
   filterPane,
+  toolbarBelow,
   cli,
   inspect,
 }: {
@@ -166,6 +168,8 @@ export function SearchTable<T>({
   autoFocus?: boolean | undefined;
   /** The filters in a pane at the side of the list, open at first; the search box and `filters` move into it. */
   filterPane?: FilterPaneSpec | undefined;
+  /** Drawn right under the toolbar (LOOK94, Terminal): the filters as a section of their own, in place of the pane. */
+  toolbarBelow?: ReactNode;
   /** The `crsp` command that lists the same rows; shown where the frame shows command lines (`FrameExtras`). */
   cli?: string | undefined;
   /** Rows open the `detail` panel beside the list (a row and its Why button); there is no details toggle. */
@@ -173,7 +177,9 @@ export function SearchTable<T>({
 }) {
   const extras = useFrameExtras();
   const [open, setOpen] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  // LOOK100: a layout that opens Pool > Jobs on its job list (`jobsBoard`) keeps the filters folded, as its prototype does.
+  const folded = useLayout().jobsBoard === true;
+  const [filtersOpen, setFiltersOpen] = useState(!folded);
   const [chosen, setChosen] = useState<string | undefined>(undefined);
   const toggle = useRef<HTMLButtonElement>(null);
   const names = Object.keys(fields);
@@ -271,7 +277,10 @@ export function SearchTable<T>({
                 {filters}
                 {searchBar}
               </div>
-              <details className="ds-details ds-filter-fold" open>
+              <details
+                className="ds-details ds-filter-fold"
+                open={extras.foldFilters ? undefined : true}
+              >
                 <summary>
                   {`${SEARCH_TABLE_WORDS.filters}: ${filterPane.summary.join(' · ')}`}
                 </summary>
@@ -312,6 +321,7 @@ export function SearchTable<T>({
           }
         />
       )}
+      {filterPane ? null : toolbarBelow}
       <div className="ds-search-table__grid" data-open={panel ? true : undefined}>
         {filterPane ? (
           <section

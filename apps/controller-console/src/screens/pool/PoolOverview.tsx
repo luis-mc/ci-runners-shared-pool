@@ -10,11 +10,15 @@ import {
   TextLink,
   formatDuration,
   useLayout,
+  useMachineCardForm,
   type Column,
 } from '@crsp/ui';
 import type { ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
+import { useMachines } from '../../api/machines';
+import { jobNames, unitStatus } from '../overview/OverviewPanes';
+import { withLiveLoad } from '../overview/Overview';
 import { useNow } from '@crsp/ui';
 import { jobStatus, ranSeconds, type Job } from '../jobs/words';
 import { WithOverview } from './OverviewState';
@@ -33,6 +37,7 @@ function PoolBox({
   hint,
   actions,
   cli,
+  tone,
   children,
 }: {
   title: string;
@@ -40,9 +45,22 @@ function PoolBox({
   hint?: string | undefined;
   actions?: ReactNode | undefined;
   cli?: string | undefined;
+  /** The edge colour of the pane in a layout that arranges the pool itself (a problem in the block). */
+  tone?: 'problem' | undefined;
   children: ReactNode;
 }) {
   const own = useLayout().screens?.pool !== undefined;
+  // Terminal (LOOK93): the hint and the link share the one line under the title, as the prototype draws it.
+  const terminal = useMachineCardForm() === 'terminal';
+  if (!own && terminal && (hint || actions))
+    return (
+      <Section title={title} count={count}>
+        <Text tone="muted">
+          {hint} {actions}
+        </Text>
+        {children}
+      </Section>
+    );
   if (!own || cli === undefined)
     return (
       <Section title={title} count={count} hint={hint} actions={actions}>
@@ -50,18 +68,62 @@ function PoolBox({
       </Section>
     );
   return (
-    <Pane title={title} count={count} actions={actions} cli={cli}>
+    <Pane title={title} count={count} actions={actions} cli={cli} tone={tone}>
       {hint ? <Text tone="muted">{hint}</Text> : null}
       {children}
     </Pane>
   );
 }
 
+type Machine = Schemas['Machine'];
+
+const sentence = (w: string): string => w.charAt(0).toUpperCase() + w.slice(1);
+
+/** Terminal (LOOK93): the machines of the pool above the queue plan, one row each, as the prototype draws them. */
+function MachinesTable({
+  running,
+  overview,
+}: {
+  running: readonly Job[];
+  overview: Schemas['Overview'];
+}) {
+  const { result } = useMachines();
+  if (result.state !== 'ready' || result.data.items.length === 0) return null;
+  const rows = result.data.items.map((m) => withLiveLoad(m, overview));
+  const columns: Column<Machine>[] = [
+    {
+      id: 'machine',
+      header: 'Machine',
+      cell: (m) => <TextLink to={`/pool/machines/${m.id}`}>{m.name}</TextLink>,
+    },
+    { id: 'state', header: 'State', cell: (m) => sentence(unitStatus(m).word) },
+    {
+      id: 'slots',
+      header: 'Slots in use',
+      cell: (m) => `${m.slots_used} of ${m.settings.job_slots}`,
+    },
+    { id: 'now', header: 'Now', cell: (m) => jobNames(m, running).join(', ') },
+  ];
+  return (
+    <Section title="Machines" count={rows.length}>
+      <Table
+        caption="Machines of the pool"
+        columns={columns}
+        rows={rows}
+        rowKey={(m) => m.id}
+      />
+    </Section>
+  );
+}
+
 export function PoolOverview() {
+  const terminal =
+    useMachineCardForm() === 'terminal' && useLayout().screens?.pool === undefined;
   return (
     <WithOverview>
       {(o, readAt) => (
         <>
+          {terminal ? <MachinesTable running={o.running} overview={o} /> : null}
           <QueuePlanTable queued={o.queued ?? []} readAt={readAt} />
           <RunningTable running={o.running} />
           <RoutingLabels jobs={[...o.running, ...(o.queued ?? [])]} />
@@ -107,6 +169,7 @@ function QueuePlanTable({ queued, readAt }: { queued: readonly Job[]; readAt: nu
       hint="In the order crsp will start them."
       actions={<TextLink to="/pool/queue">Open Queue Analysis</TextLink>}
       cli="crsp job list --state queued"
+      tone={rows.some(needsYou) ? 'problem' : undefined}
     >
       {rows.length === 0 ? (
         <Empty title="Nothing is waiting. Every job has a slot." />
