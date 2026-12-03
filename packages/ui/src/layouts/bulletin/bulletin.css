@@ -329,9 +329,9 @@ html.layout-bulletin {
 .layout-bulletin .ds-main {
   padding-block: calc(var(--ds-space-1) * 5.5) calc(var(--ds-space-1) * 7);
 }
-/* the prototype's page rhythm: 26 px between the title and each box under it */
+/* the page rhythm: one page gap (--ds-space-5) between the title and each box under it (the prototype's 26 px is not a step) */
 .layout-bulletin .ds-page {
-  gap: calc(var(--ds-space-1) * 6.5);
+  gap: var(--ds-space-5);
 }
 .layout-bulletin .bulletin-trail {
   margin-block-end: var(--ds-space-4);
@@ -765,18 +765,8 @@ html.layout-bulletin {
   border-bottom: 1px dotted var(--ds-color-divider);
 }
 
-/* the page's buttons sit under the page, right-aligned, not over the last pane (the prototype's action row) */
-.layout-bulletin .bulletin-frame .ds-bar-slot {
-  position: static;
-}
-.layout-bulletin .bulletin-frame .ds-action-bar {
-  position: static;
-  margin-block-start: 0;
-  padding-block: 0 var(--ds-space-4);
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
+/* the page's buttons stay in the shared action bar at the foot of the window (UX-71): the bar keeps its sticky place,
+   its page-colour ground and its top line; only the primary button is drawn as the prototype's plain button */
 .layout-bulletin .bulletin-frame .ds-action-bar .ds-button[data-kind='primary'] {
   background: var(--ds-color-warm);
   color: var(--bulletin-on-warm);
