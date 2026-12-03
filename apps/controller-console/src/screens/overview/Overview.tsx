@@ -281,7 +281,7 @@ export function Overview() {
         title="Jobs over time"
         hint="Each row is a slot of a machine. Scroll left for the past, right for the forecast."
       >
-        <SlotTimeline compact />
+        <SlotTimeline compact={form !== 'terminal'} />
       </Section>
     ) : null,
   };

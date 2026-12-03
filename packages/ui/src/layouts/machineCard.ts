@@ -4,7 +4,9 @@
 import { createContext, useContext } from 'react';
 
 /** `unit`: every machine says its state, its load against the budget with a tick, CPU, Memory and one cell per slot. */
-export type MachineCardForm = 'unit';
+export type MachineCardForm = 'unit' | 'terminal';
+/** `terminal` (LOOK93): the Terminal card of the prototype: CPU and Memory as segment meters with their words after
+ * them, the job names, the link; the state word only when the machine is not simply taking jobs. */
 
 export const MachineCardFormContext = createContext<MachineCardForm | undefined>(
   undefined,

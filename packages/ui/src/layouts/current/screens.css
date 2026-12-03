@@ -1,0 +1,56 @@
+/*
+ * Terminal screens (LOOK93): the page bodies of the Terminal layout in the arrangement of the approved prototype.
+ * Hand-written; `current.css` is generated token data. Every rule is scoped by the layout root class and the
+ * frame's `data-screen`, so no other layout or route changes. Values are design-system tokens.
+ */
+
+/* ---- Overview ---------------------------------------------------------------------------------------------- */
+.layout-terminal [data-screen='overview'] .ds-page-header__lead,
+.layout-terminal [data-screen='pool'] .ds-page-header__lead {
+  margin-block-start: 0;
+}
+
+/* A link keeps its 44 px hit box (UX-16) but sits in a line of text as the prototype draws it: the box overlaps the
+   lines above and below instead of pushing them apart. */
+.layout-terminal [data-screen='overview'] .ds-pane__body .ds-text > .ds-link,
+.layout-terminal [data-screen='pool'] .ds-pane__body .ds-text > .ds-link {
+  margin-block: calc(-1 * var(--ds-space-3));
+}
+
+/* Best next change: the sentence, what it saves and the link, one under the other. */
+.layout-terminal [data-screen='overview'] .ds-page > .ds-pane > .ds-pane__body > .ds-cluster {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-space-2);
+}
+
+/* The page carries a hidden line after its header (the live summary), so a pane's place among its siblings is two
+   later than in the prototype: the border colours run from the prototype's place. */
+.layout-terminal [data-screen='overview'] .ds-page > .ds-pane:nth-child(4n + 1) {
+  --look-box: var(--ds-look-box-3);
+}
+.layout-terminal [data-screen='overview'] .ds-page > .ds-pane:nth-child(4n + 2) {
+  --look-box: var(--ds-look-box-4);
+}
+.layout-terminal [data-screen='overview'] .ds-page > .ds-pane:nth-child(4n + 3) {
+  --look-box: var(--ds-look-box-1);
+}
+.layout-terminal [data-screen='overview'] .ds-page > .ds-pane:nth-child(4n + 4) {
+  --look-box: var(--ds-look-box-2);
+}
+/* The queue link runs over two lines in its card: its 44 px box is only 3 px taller than its text. */
+.layout-terminal [data-screen='overview'] .ds-pane__body .ds-text > .ds-link[href='/pool/queue'] {
+  margin-block: calc(-1 * var(--ds-space-1) / 2);
+}
+
+/* A link title is a touch target high; the title's plate behind its words stays one line high, so the pane's
+   border runs on above and below it as in the prototype. */
+.layout-terminal [data-screen='overview'] .ds-pane__title:has(.ds-link),
+.layout-terminal [data-screen='pool'] .ds-pane__title:has(.ds-link) {
+  background: linear-gradient(var(--ds-color-page), var(--ds-color-page)) center / 100%
+    calc(var(--ds-line-height-tight) * 1em) no-repeat;
+}
+/* The routing labels link stands on its own line of 44 px, as the prototype draws it. */
+.layout-terminal [data-screen='overview'] .ds-pane__body .ds-text > .ds-link[href='/pool'] {
+  margin-block: 0;
+}

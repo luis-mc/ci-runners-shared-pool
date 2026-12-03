@@ -5,11 +5,13 @@ import {
   Card,
   Cluster,
   Code,
+  Facts,
   LevelBar,
   Message,
   MeterList,
   Stack,
   Status,
+  SegMeter,
   Tag,
   Text,
   TextLink,
@@ -56,10 +58,46 @@ export function jobNames(m: Machine, running: readonly Job[]): string[] {
 }
 
 /** CPU and Memory in cores and GiB: what the jobs use now, of the card's size (`cardSize`). Without a size, as percent. */
-export function MachineSizeBars({ m, unit = false }: { m: Machine; unit?: boolean }) {
+export function MachineSizeBars({
+  m,
+  unit = false,
+  seg = false,
+}: {
+  m: Machine;
+  unit?: boolean;
+  /** The Terminal card (LOOK93): segment meters with the label in their words, as the prototype draws them. */
+  seg?: boolean;
+}) {
   const { cpus, gib: totalGib } = cardSize(m);
   const cpu = m.load?.cpu_pct;
   const memPct = m.load?.memory_pct;
+  if (seg) {
+    const known = (v: number | undefined) => m.online && v !== undefined;
+    const cpuText = !known(cpu)
+      ? 'not known'
+      : cpus
+        ? `${gib(((cpu ?? 0) / 100) * cpus)} of ${cpus}`
+        : formatPercent(cpu ?? 0);
+    const memText = !known(memPct)
+      ? 'not known'
+      : totalGib
+        ? `${gib(((memPct ?? 0) / 100) * totalGib)} of ${gib(totalGib)} GiB`
+        : formatPercent(memPct ?? 0);
+    return (
+      <>
+        <SegMeter
+          label="CPU"
+          value={known(cpu) ? (cpu ?? 0) : 0}
+          text={`CPU ${cpuText}`}
+        />
+        <SegMeter
+          label="Memory"
+          value={known(memPct) ? (memPct ?? 0) : 0}
+          text={`Memory ${memText}`}
+        />
+      </>
+    );
+  }
   return (
     <MeterList>
       {unit ? (
@@ -135,9 +173,26 @@ export function OverviewMachineCard({
   const size = sizeWords(m);
   const names = jobNames(m, running);
   // Mission Control (CRSP509) draws every machine as a unit: its state always, then Load against its budget and slots.
-  const unit = useMachineCardForm() === 'unit';
+  const cardForm = useMachineCardForm();
+  const unit = cardForm === 'unit';
   const cpu = m.load?.cpu_known ? m.load.cpu_pct : undefined;
   const u = unitStatus(m);
+  if (cardForm === 'terminal')
+    return (
+      <Card
+        title={size ? `${m.name} ${size}` : m.name}
+        machine
+        to={`/pool/machines/${m.id}`}
+      >
+        {s.kind === 'ok' ? null : <Status kind={s.kind} word={s.word} />}
+        <MachineSizeBars m={m} seg />
+        {/* The prototype's line of job names stays when no job runs, an empty line the card's rows count. */}
+        <Text>{names.join(', ')}</Text>
+        <Text tone="muted">
+          <TextLink to={`/pool/machines/${m.id}`}>Open in Pool &gt; Machines</TextLink>
+        </Text>
+      </Card>
+    );
   const over = unit && m.online && cpu !== undefined && cpu > m.settings.budget_cpu_pct;
   return (
     <Card
@@ -241,6 +296,35 @@ export function NextToStart({
   const rows = [...queued]
     .sort((a, b) => (a.queue_position ?? 1e9) - (b.queue_position ?? 1e9))
     .slice(0, NEXT_SHOWN);
+  // Terminal (LOOK93): each job is a row of facts, the name and then its state and start, as the prototype draws it.
+  if (useMachineCardForm() === 'terminal')
+    return (
+      <Card title="Next to start" count={count}>
+        {rows.length === 0 ? <Text tone="muted">No job is waiting.</Text> : null}
+        {rows.length > 0 ? (
+          <Facts
+            items={rows.map((j) => {
+              const w = startWord(j);
+              return {
+                name: `${j.job_name} #${j.id}`,
+                help: j.job_name,
+                value: (
+                  <>
+                    <Status kind={w.kind} word={w.word} />{' '}
+                    {startsAbout(j.queue_eta, readAt).toLowerCase()}
+                  </>
+                ),
+              };
+            })}
+          />
+        ) : null}
+        <Text tone="muted">
+          <TextLink to="/pool/queue">
+            {`See the whole plan in Pool > Queue Analysis (${count})`}
+          </TextLink>
+        </Text>
+      </Card>
+    );
   return (
     <Card title="Next to start" count={count}>
       <Stack gap="tight">
