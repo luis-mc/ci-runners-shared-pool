@@ -215,8 +215,8 @@ export function Overview() {
   // CRSP508: a layout may arrange the Overview its own way, over the same data and the same parts.
   const layout = useLayout();
   const Template = layout.screens?.overview;
-  // Bulletin reads its own extra data (OverviewWithView); Radar reads the lighter extras below.
-  const bulletin = layout.slug === 'bulletin';
+  // Bulletin and Prompt read the full view (OverviewWithView); Radar reads the lighter extras below.
+  const bulletin = layout.slug === 'bulletin' || layout.slug === 'prompt';
   const extras = useOverviewExtras(Template !== undefined && !bulletin);
   const title = 'Overview';
   const lead = 'The pool at a glance. Open a card for the detail.';

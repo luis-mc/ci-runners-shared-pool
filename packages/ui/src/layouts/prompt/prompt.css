@@ -17,6 +17,15 @@
     'Liberation Mono', monospace;
   --ds-font-mono: var(--ds-font-body);
   font-variant-ligatures: none;
+  /* The prototype's type is drawn at its own pixel sizes: the base step (85 %) is 1, the Text size choice scales it. */
+  --ds-line-height: 1.55;
+  --prompt-scale: calc(var(--ds-type-scale) / 0.85);
+  --ds-size-1: max(0.6875rem, calc(0.75rem * var(--prompt-scale)));
+  --ds-size-2: max(0.6875rem, calc(0.875rem * var(--prompt-scale)));
+  --ds-size-3: max(0.75rem, calc(1rem * var(--prompt-scale)));
+  --ds-size-4: calc(1.125rem * var(--prompt-scale));
+  --ds-size-5: calc(1.25rem * var(--prompt-scale));
+  --ds-size-6: calc(1.75rem * var(--prompt-scale));
   /* The five path segments: the theme's violet, sky, amber and green, and a pink between the red and the violet. */
   --prompt-s0: var(--ds-color-accent);
   --prompt-s1: var(--ds-color-note);
@@ -29,6 +38,8 @@
 .layout-prompt body {
   background: var(--ds-color-page);
   color: var(--ds-color-text);
+  /* the prototype's 14 px text line at 100 % */
+  font-size: var(--ds-size-2);
 }
 
 /* the header: plain words on the page colour, the product word with a block caret */
@@ -236,4 +247,72 @@
     background: transparent;
     font-size: var(--ds-size-1);
   }
+}
+
+/* LOOK101: the frame rows land on the prototype's rows (top words 39 px, prompt line 58 px, menu 52 px, then a 28 px
+   gap above the title); the title takes the prototype's size and line. Desk widths first, phone widths below. */
+.layout-prompt .ds-frame {
+  gap: 0;
+}
+.layout-prompt .ds-header {
+  padding-block: 0;
+  border-block-end: 0;
+}
+.layout-prompt .ds-header__frame {
+  padding-block: calc(var(--ds-space-1) * 1.65);
+  line-height: 1.55;
+}
+@media (pointer: fine) and (min-width: 700px) {
+  .layout-prompt .ds-header {
+    --ds-control-height: calc(var(--ds-space-1) * 4.5);
+    --ds-target-min: calc(var(--ds-space-1) * 4.5);
+  }
+}
+.layout-prompt .ds-header .ds-button {
+  min-height: 0;
+  padding-block: 0;
+  line-height: inherit;
+}
+.layout-prompt .prompt-line {
+  min-height: calc(var(--ds-space-1) * 14.5);
+  border-block-end: 0;
+}
+.layout-prompt .ds-main {
+  padding-block-start: calc(var(--ds-space-1) * 7);
+}
+.layout-prompt .ds-page-header h1,
+.layout-prompt .ds-h1 {
+  font-size: calc(clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem) * var(--prompt-scale));
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.layout-prompt .ds-page-header {
+  margin-block-end: 0;
+}
+.layout-prompt .ds-page-header__lead {
+  margin-block-start: calc(var(--ds-space-1) * 1.6);
+  font-size: calc(0.9375rem * var(--prompt-scale));
+}
+.layout-prompt .ds-header .ds-kbd {
+  min-height: 0;
+  padding-block: 0;
+}
+/* the prototype's rhythm between the title and the first block, and between blocks: 20 px */
+.layout-prompt .ds-page {
+  gap: calc(var(--ds-space-1) * 5);
+}
+/* the key hints are the foot of the page, as in the prototype: in the flow, a dashed rule above, room below */
+.layout-prompt .ds-frame {
+  --ds-keyhints-height: 0px;
+}
+.layout-prompt .ds-frame:has(.ds-keyhints) {
+  padding-block-end: 0;
+}
+.layout-prompt .ds-keyhints {
+  position: static;
+  min-block-size: 0;
+  padding-block: var(--ds-space-4) calc(var(--ds-space-1) * 24);
+  background: none;
+  border-block-start: 1px dashed var(--ds-color-divider);
+  font-size: var(--ds-size-1);
 }

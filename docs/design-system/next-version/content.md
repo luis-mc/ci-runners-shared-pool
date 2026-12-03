@@ -2870,3 +2870,14 @@ The words the Radar layout adds to its frame and to the routes it arranges (D162
 | Runner board cards (CRSP542) | succeeded after {time}; cancelled after {time}; failed after {time} |
 
 | Mission Control run board (CRSP546) | Run, line Every job of one run, each in its step. Nothing to configure here.; board title Where the jobs are; lanes Queued, Finding a runner, Waiting for room, Starting, Running, Finished; summary Run {id} on {repository}: {n} of {total} jobs finished, {n} running, {n} waiting; card lines waits for a slot on {machine}, starting on {machine}, running {time} on {machine}, {result} after {time} |
+
+## Prompt overview words (LOOK101)
+
+The Prompt layout draws the Overview as the approved review prototype does (D162): each block reads as the output of a command, with a dim command line above its title, an exit mark (✓ 0, or ✗ 1 when the block has a problem) and its count. The words of the blocks are the Bulletin board words (Needs you, Doctor, Machines, Next to start, Routing labels, Best next change, Jobs over time and their lines); the Prompt adds only these.
+
+| Word | Where |
+|---|---|
+| The pool | Title of the block with the four count tiles (Running, Starting, Queued, No runner fits). |
+| Saved so far today | Title of the block with the two saving tiles (Minutes saved today, Money saved today). |
+| crsp doctor | The command line above Doctor. |
+| ✓ 0 / ✗ 1 | The exit mark of a block; hidden from assistive technology, the count and the words carry the state. |
