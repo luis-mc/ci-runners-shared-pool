@@ -9263,6 +9263,9 @@ type Overview struct {
 	QueuedCount int    `json:"queued_count"`
 	Running     []Job  `json:"running"`
 
+	// UntrackedBusy OPS100. Runners GitHub reports busy while no running job of the pool is on them: a job of a repository the pool does not serve, or one the controller has not heard of yet. Empty when every busy runner holds a job in `running`.
+	UntrackedBusy *[]UntrackedBusyRunner `json:"untracked_busy,omitempty"`
+
 	// Waiting Why each queued or held job waits, in words, first blocking reason only, in the order of the queue (scheduling R5.48, web-console R5.20).
 	Waiting *[]WaitingJob `json:"waiting,omitempty"`
 }
@@ -11816,6 +11819,16 @@ type TrialSide struct {
 	AvgWaitSec int `json:"avg_wait_sec"`
 	Runs       int `json:"runs"`
 	Succeeded  int `json:"succeeded"`
+}
+
+// UntrackedBusyRunner OPS100. A runner that is busy with a job the pool does not track.
+type UntrackedBusyRunner struct {
+	MachineName string `json:"machine_name"`
+
+	// Repository The repository (owner/name) the runner serves now, when known.
+	Repository *string `json:"repository,omitempty"`
+	RunnerId   string  `json:"runner_id"`
+	RunnerName string  `json:"runner_name"`
 }
 
 // UpdateAttempt One update or restart, from the yes to its end. Its id tells a page which outcome is its own (CRSP205).

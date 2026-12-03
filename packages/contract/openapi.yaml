@@ -13385,6 +13385,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Job'
+        untracked_busy:
+          type: array
+          description: >-
+            OPS100. Runners GitHub reports busy while no running job of the
+            pool is on them: a job of a repository the pool does not serve, or
+            one the controller has not heard of yet. Empty when every busy
+            runner holds a job in `running`.
+          items:
+            $ref: '#/components/schemas/UntrackedBusyRunner'
         minutes_saved_today:
           type: array
           description: Per OS (observability R5.15).
@@ -13399,6 +13408,20 @@ components:
         last_event_id:
           type: string
           description: Open the stream with this as Last-Event-ID.
+    UntrackedBusyRunner:
+      type: object
+      description: OPS100. A runner that is busy with a job the pool does not track.
+      required: [runner_id, runner_name, machine_name]
+      properties:
+        runner_id:
+          type: string
+        runner_name:
+          type: string
+        machine_name:
+          type: string
+        repository:
+          type: string
+          description: The repository (owner/name) the runner serves now, when known.
     LiveEvent:
       type: object
       description: >-
