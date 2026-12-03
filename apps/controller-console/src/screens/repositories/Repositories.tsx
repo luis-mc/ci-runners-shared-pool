@@ -9,6 +9,7 @@ import {
   Empty,
   ErrorSummary,
   Facts,
+  FactGrid,
   ChoiceField,
   LinkButton,
   Message,
@@ -82,7 +83,14 @@ import {
   usePublicRepositories,
   usePublicSwitch,
 } from './publicRepositories';
-import { DeliveryWhen, PollingNotice, deliveryStatus, learnedBy } from './webhookHealth';
+import {
+  DeliveryWhen,
+  POLLING_SENTENCE,
+  PollingNotice,
+  deliveryStatus,
+  learnedBy,
+  noWebhook,
+} from './webhookHealth';
 
 /** Why the list is the last copy, with what GitHub really said (UX-28). */
 function staleWhy(s: {
@@ -183,15 +191,16 @@ export function GithubAppPane({ items }: { items: readonly Repository[] }) {
           { name: 'App', value: <Status kind="ok" word="installed" /> },
           {
             name: 'Webhooks',
-            value:
-              bad > 0 ? (
-                <Status
-                  kind="failed"
-                  word={`${bad} ${bad === 1 ? 'repository' : 'repositories'} missed a delivery`}
-                />
-              ) : (
-                <Status kind="ok" word="delivering" />
-              ),
+            value: noWebhook(items) ? (
+              POLLING_SENTENCE
+            ) : bad > 0 ? (
+              <Status
+                kind="failed"
+                word={`${bad} ${bad === 1 ? 'repository' : 'repositories'} missed a delivery`}
+              />
+            ) : (
+              <Status kind="ok" word="delivering" />
+            ),
           },
           { name: 'Owners', value: owners.join(', ') },
         ]}
@@ -724,7 +733,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
         onNeeds={setNeeds}
       />
       <Pane title="State">
-        <Facts
+        <FactGrid
           items={[
             {
               name: 'Pool',
