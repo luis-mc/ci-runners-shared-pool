@@ -1,7 +1,13 @@
 // LOOK61: the words and numbers of the Overview parts.
 import { describe, expect, it } from 'vitest';
 import { machine } from '../../testing/mock';
-import { jobNames, labelsInUse, sizeWords, startWord } from './OverviewPanes';
+import {
+  jobNames,
+  labelsInUse,
+  sizeWords,
+  startWord,
+  untrackedWords,
+} from './OverviewPanes';
 
 const job = (over: Record<string, unknown>) =>
   ({
@@ -52,5 +58,21 @@ describe('Overview parts (LOOK61)', () => {
     );
     expect(startWord({ wait_reason: 'free_slot' }).word).toBe('Waiting for room');
     expect(startWord({}).word).toBe('Waiting');
+  });
+});
+
+describe('Busy runners the pool does not track (OPS100)', () => {
+  it('words a runner with the repository it serves, and one whose job is not known yet', () => {
+    expect(
+      untrackedWords({
+        runner_id: 'r1',
+        runner_name: 'pool-a',
+        machine_name: 'build-1',
+        repository: 'acme/other',
+      }),
+    ).toBe('pool-a on build-1 for acme/other');
+    expect(
+      untrackedWords({ runner_id: 'r2', runner_name: 'pool-b', machine_name: 'build-1' }),
+    ).toBe('pool-b on build-1, job not known yet');
   });
 });

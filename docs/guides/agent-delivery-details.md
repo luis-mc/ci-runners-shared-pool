@@ -37,3 +37,12 @@ The rules a project reads in every session are in `.claude/rules/agents-and-inte
 - After the ready PR merges, run `scripts/delivery/cleanup.py --pr <N>`: it removes the release's branches, gate-result refs and worktrees. Leave nothing behind. <!-- check: DL-14 -->
 - Build artifacts on GitHub (installers such as MSI, bundles, reports): keep only the newest of each name. Give each kind a stable name; `artifact-prune.yml` deletes the older ones once a day. <!-- check: DL-22 -->
 - CI jobs fetch pinned tools through `scripts/delivery/ci_tool.py`: a per-runner cache, sha256-checked, with retries; never a bare download into RUNNER_TEMP. <!-- check: DL-94 -->
+
+## Agent setup (OPS98)
+
+Every cloud agent runs `bash scripts/delivery/agent_setup.sh` first, then cuts its branch, pushes it and opens its draft PR before any work.
+
+- The script makes the sandbox's tools equal CI's: Node (`engines.node`), pnpm (`packageManager`), the Go toolchain of `go.mod`, golangci-lint built with that toolchain (the version `ci.yml` pins), and gitleaks (`tools.json`). It runs `pnpm install --frozen-lockfile`, then the pre-push guards once and prints one line per guard.
+- It prints the path of a sourceable env file on stdout. In every new shell: `. "$(bash scripts/delivery/agent_setup.sh)"`, or source the path it printed.
+- A pre-push refusal that names a tool version means the setup was skipped. Run it again; never push with `--no-verify`.
+- `scripts/ci/test_agent_setup_pins.py` fails when a pin in the script differs from `ci.yml`.

@@ -375,6 +375,7 @@ export function RepositoriesList() {
             word: needsWord(r.needs_status).word,
             needsYou: r.needs_status !== 'ready',
           })}
+          saysWhy
           onAct={(rows) => go('off', rows)}
         />
       ),
