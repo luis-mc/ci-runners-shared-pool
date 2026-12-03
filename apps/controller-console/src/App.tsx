@@ -200,7 +200,7 @@ function Gate({ factory }: { factory: EventSourceFactory | undefined }) {
       </main>
     );
   return (
-    <LiveProvider {...(factory ? { factory } : {})}>
+    <LiveProvider {...(factory ? { factory } : {})} onDrop={session.recheck}>
       <ThemeApplier />
       <AppShell>
         <FaultBoundary key={location.pathname}>
