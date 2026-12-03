@@ -479,6 +479,9 @@ const SHEET_SCREENS: readonly ScreenKey[] = [
   'machines',
   'machine',
   'runner',
+  'addMachine',
+  'repositories',
+  'suggestions',
 ];
 
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
@@ -508,6 +511,7 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   }),
   lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT), {
     screens: SHEET_SCREENS,
+    headerNeeds: true,
   }),
   lazyLayout('ledger', () => import('./ledger/index').then((m) => m.LEDGER_LAYOUT)),
   lazyLayout('greenhouse', () =>

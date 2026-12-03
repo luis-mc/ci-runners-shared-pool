@@ -784,6 +784,18 @@ export function AddMachinePage() {
       trail={[{ to: '/setup/machines', label: 'Machines' }, { label: 'Add a machine' }]}
     />
   );
+  const navigate = useNavigate();
+  const sections = (
+    <Tabs
+      label="Setup sections"
+      section
+      tabs={SETUP_TABS}
+      current="machines"
+      onChange={(id) =>
+        void navigate(SETUP_TABS.find((t) => t.id === id)?.to ?? '/setup/summary')
+      }
+    />
+  );
   const wizard = (
     <Pane title="New machine">
       <AddMachineWizard />
@@ -814,7 +826,7 @@ export function AddMachinePage() {
       title="Add a machine"
       lead=""
       data={{ pool }}
-      slots={{ crumbs, wizard, tabs }}
+      slots={{ crumbs, wizard, tabs, sections }}
     >
       {page}
     </Template>

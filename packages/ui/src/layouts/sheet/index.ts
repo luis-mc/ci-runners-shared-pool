@@ -9,6 +9,7 @@ import { SheetPreview } from './Preview';
 import { SHEET_THEME_ID } from './themeData';
 import { SheetOverview } from './overview/SheetOverview';
 import { SheetMachine, SheetMachines, SheetRunner } from './setup/SheetSetup';
+import { SheetAddMachine, SheetRepositories, SheetSuggestions } from './setup/index';
 
 export { SheetFrame } from './Frame';
 export { SheetPreview } from './Preview';
@@ -21,6 +22,7 @@ export const SHEET_LAYOUT: LayoutInfo = {
   theme: SHEET_THEME_ID,
   Frame: SheetFrame,
   Preview: SheetPreview,
+  headerNeeds: true,
   // The page bodies Sheet arranges its own way (LOOK105 on); `registry.ts` SHEET_SCREENS names the same keys.
   screens: {
     overview: SheetOverview,
@@ -29,5 +31,8 @@ export const SHEET_LAYOUT: LayoutInfo = {
     machines: SheetMachines,
     machine: SheetMachine,
     runner: SheetRunner,
+    addMachine: SheetAddMachine,
+    repositories: SheetRepositories,
+    suggestions: SheetSuggestions,
   },
 };

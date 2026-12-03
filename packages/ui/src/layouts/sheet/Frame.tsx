@@ -19,14 +19,17 @@ import { letter, readout, rowsOf, trackAt, useTracks, type Cursor } from './grid
 const NO_CURSOR: Cursor = { r: 1, c: 0 };
 
 /** The page area as a grid: the ruler and bar above, the row numbers down the left. */
-function SheetGrid({ children }: { children: ReactNode }) {
+function SheetGrid({
+  children,
+  sections,
+}: {
+  children: ReactNode;
+  sections: (el: HTMLElement | null) => void;
+}) {
   const n = useTracks();
   const host = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState<Cursor>(NO_CURSOR);
   const [text, setText] = useState('');
-  // The area's section row (`Tabs section`) is drawn above the bar, boxed, as in the prototype.
-  const [sections, setSections] = useState<HTMLElement | null>(null);
-  const extras = useMemo<FrameExtras>(() => ({ sectionSlot: sections }), [sections]);
 
   // Number the rows of the page: each block gets its number in `data-sh-row`; the gutter draws it.
   const number = useCallback(() => {
@@ -74,7 +77,8 @@ function SheetGrid({ children }: { children: ReactNode }) {
 
   return (
     <div className="sh-sheet" data-n={n}>
-      <div className="sh-sections" ref={setSections} />
+      {/* The area's sections (`Tabs section`), as boxed tabs over the bar, as in the prototype. */}
+      <div className="sh-sections" ref={sections} />
       <div className="sh-top" aria-hidden="true">
         <div className="sh-bar">
           <span className="sh-bar__addr">
@@ -97,18 +101,23 @@ function SheetGrid({ children }: { children: ReactNode }) {
         </div>
       </div>
       <div className="sh-grid" ref={host} onFocus={onFocus}>
-        <FrameExtrasContext.Provider value={extras}>
-          {children}
-        </FrameExtrasContext.Provider>
+        {children}
       </div>
     </div>
   );
 }
 
 export function SheetFrame(props: FrameProps) {
+  const [sections, setSections] = useState<HTMLElement | null>(null);
+  const extras = useMemo<FrameExtras>(
+    () => ({ sectionSlot: sections, headerFacts: true }),
+    [sections],
+  );
   return (
-    <SharedFrame {...props}>
-      <SheetGrid>{props.children}</SheetGrid>
-    </SharedFrame>
+    <FrameExtrasContext.Provider value={extras}>
+      <SharedFrame {...props}>
+        <SheetGrid sections={setSections}>{props.children}</SheetGrid>
+      </SharedFrame>
+    </FrameExtrasContext.Provider>
   );
 }

@@ -14,6 +14,8 @@ export interface AddMachineSlots {
   readonly crumbs: ReactNode;
   /** The Setup sections with Machines open, for a layout that shows them above the wizard (opt-in, LOOK92). */
   readonly tabs?: ReactNode;
+  /** The Setup sections row (Summary, Machines, ...) with Machines open, for a frame that draws the sections above the page. */
+  readonly sections?: ReactNode;
   /**
    * The wizard in its pane: its steps, its locks, Stop and busy state come from the shared wizard part and are
    * drawn whole; a template places it and never redraws a step.
