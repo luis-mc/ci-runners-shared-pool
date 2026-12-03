@@ -18,6 +18,7 @@ import {
   Waterfall,
   formatDateTime,
   formatNumber,
+  useMachineCardForm,
 } from '@crsp/ui';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SavingsPane } from '../insights/JobInsights';
@@ -25,6 +26,7 @@ import { Load } from '../common';
 import type { Schemas } from '../../api/api';
 import { useRun } from './api';
 import { edgesOf, graphNodes, runRows } from './runViews';
+import { RunBoard } from './RunBoard';
 import { RUN_JOBS_ID, RunJobsTable } from './RunJobs';
 import { basisFor, graphSource } from './runBasis';
 import {
@@ -46,6 +48,20 @@ export function RunPage() {
   const { result, reload } = useRun(Number(runId), attempt, true);
   const run = result.state === 'ready' ? result.data : undefined;
   const url = run?.html_url.startsWith('https://') ? run.html_url : undefined;
+  // Mission Control (CRSP546): the run is the board of its jobs, full width; its facts, graph and timeline stay on Jobs.
+  const board = useMachineCardForm() === 'unit';
+  if (board)
+    return (
+      <Page>
+        <PageHeader
+          title="Run"
+          lead="Every job of one run, each in its step. Nothing to configure here."
+        />
+        <Load result={result} what="the run" reload={reload}>
+          {(r) => <RunBoard run={r} now={Date.now()} />}
+        </Load>
+      </Page>
+    );
   return (
     <Page>
       <Breadcrumbs

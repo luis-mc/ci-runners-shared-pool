@@ -459,6 +459,50 @@ export function protoData(mock: Mock): Mock {
     const items = state ? jobs.filter((j) => j.state === state) : jobs;
     return { items, total: items.length };
   });
+  // The prototype's Run screen: run 4120 on octo/app with its six jobs (two waiting, one starting, two running, one finished).
+  const runJobs = ['j-4120', 'j-4110', 'j-4109', 'j-4108', 'j-4107', 'j-4077'].flatMap(
+    (id) => {
+      const j = PROTO.jobs.find((x) => x.id === id);
+      if (!j) return [];
+      const out = protoJob(j) as Record<string, unknown>;
+      if (j.state === 'starting') delete out.started_at;
+      const host = j.machine ?? j.plan?.machine;
+      const runner = host
+        ? {
+            id: `${host}-r`,
+            name: `${host}-r`,
+            kind: 'ephemeral',
+            machine_id: out.machine_id,
+            machine_name: host,
+          }
+        : undefined;
+      return [{ ...out, run_id: 4120, ...(runner && !out.runner ? { runner } : {}) }];
+    },
+  );
+  mock.on('GET', '/api/v1/runs/:id', () => ({
+    id: 4120,
+    attempt: 1,
+    attempts: [1],
+    repository: 'octo/app',
+    repository_id: 7,
+    workflow: 'CI',
+    branch: 'feat/billing-page',
+    head_sha: 'a1b2c3d4e5f6',
+    trigger: 'push',
+    html_url: 'https://github.com/octo/app/actions/runs/4120',
+    state: 'running',
+    created_at: stamp('2026-11-29 14:20:00'),
+    jobs_total: 6,
+    jobs_done: 1,
+    jobs_failed: 0,
+    total_seconds: 0,
+    overall_state: 'running',
+    started_next: [],
+    jobs: runJobs,
+    edges: [],
+    critical_path: [],
+    graph: { source: 'workflow_file', dynamic_nodes: [] },
+  }));
   mock.on(
     'GET',
     '/api/v1/jobs/:id',

@@ -1181,3 +1181,28 @@
     font-weight: var(--ds-weight-semibold);
   }
 }
+
+/* The run as a board (CRSP546): the summary line under the board's title, full width */
+.layout-mission [data-screen='run'] .mission-runline,
+.layout-mission .mission-runline {
+  margin: 0 0 var(--ds-space-3);
+  padding-inline-start: var(--ds-space-3);
+  border-inline-start: var(--ds-border-thick) solid var(--ds-color-done);
+}
+.layout-mission .mission-runpanel {
+  padding: var(--ds-space-3);
+}
+.layout-mission .mission-runpanel .ds-stepboard__title {
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+.layout-mission .mission-runpanel .ds-stepboard__l2 {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.layout-mission .mission-runpanel .ds-stepboard__empty {
+  visibility: hidden;
+}
