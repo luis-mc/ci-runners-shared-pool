@@ -39,6 +39,12 @@ func imagesMuxWith(set *settings.Service) *http.ServeMux {
 		{Machine: machines.Machine{ID: "m1", Name: "GameRoomPC", OS: "linux"}, Backends: docker},
 		{Machine: machines.Machine{ID: "m2", Name: "Mac", OS: "macos"}, Backends: docker},
 		{Machine: machines.Machine{ID: "m3", Name: "NoEngine", OS: "linux"}},
+		// A Windows host that runs the Linux pool in Linux containers.
+		{Machine: machines.Machine{ID: "m4", Name: "WinBox", OS: "windows"}, Backends: docker,
+			Engine: machines.Engine{Reported: true, Usable: true, ContainerOS: "linux"}},
+		// A Windows host whose engine runs Windows containers only.
+		{Machine: machines.Machine{ID: "m5", Name: "WinWin", OS: "windows"}, Backends: docker,
+			Engine: machines.Engine{Reported: true, Usable: true, ContainerOS: "windows"}},
 	}}
 	mux := http.NewServeMux()
 	Register(mux, Options{Version: "t", DB: fakeDB{}, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
@@ -57,8 +63,11 @@ func TestImageNotBuiltYetShowsContents(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &list); err != nil {
 		t.Fatal(err)
 	}
-	if len(list.Items) != 1 {
-		t.Fatalf("want one image (linux machine with an engine), got %d", len(list.Items))
+	if len(list.Items) != 2 {
+		t.Fatalf("want two images (the Linux host and the Windows host that runs Linux containers), got %d", len(list.Items))
+	}
+	if list.Items[1].Id != "img_m4_linux" {
+		t.Errorf("a Windows host with Linux containers lists its image: %+v", list.Items[1].Id)
 	}
 	img := list.Items[0]
 	if img.Id != "img_m1_linux" || img.State != gen.ImageStateNotBuilt || img.BuiltAt != nil {

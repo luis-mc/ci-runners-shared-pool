@@ -35,12 +35,17 @@ func splitImageID(id string) (machineID, os string, ok bool) {
 	return rest[:i], rest[i+1:], true
 }
 
-// canRunContainers says whether a machine can run container jobs: Linux with a
-// container engine the agent found and can use. Whether the user allowed the
-// backend yet is a separate choice; the layers can be chosen before.
+// canRunContainers says whether a machine can run Linux container jobs: a Linux
+// host, or a Windows or macOS host whose engine runs Linux containers (the
+// container OS, as repos/layers.go layerMachines reads it), with a container
+// engine the agent found and can use. Whether the user allowed the backend yet
+// is a separate choice; the layers can be chosen before.
 func canRunContainers(v machines.View) bool {
-	if v.Machine.OS != "linux" {
+	if v.Machine.OS != "linux" && v.Engine.ContainerOS != "linux" {
 		return false
+	}
+	if v.Engine.RunsLinuxContainers() {
+		return true
 	}
 	for _, b := range v.Backends {
 		if (b.Name == "docker" || b.Name == "podman") && b.Present && b.Usable {
