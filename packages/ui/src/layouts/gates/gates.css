@@ -319,15 +319,15 @@
 }
 
 /* the filter chips are one joined row, the prototype's segmented group */
-.layout-gates .ds-chips__row {
+.layout-gates .ds-list-toolbar .ds-chips__row {
   flex-wrap: nowrap;
   gap: 0;
 }
-.layout-gates .ds-chips__row .ds-chip {
+.layout-gates .ds-list-toolbar .ds-chips__row .ds-chip {
   border-radius: 0;
   padding-inline: var(--ds-space-3);
 }
-.layout-gates .ds-chips__row .ds-chip + .ds-chip {
+.layout-gates .ds-list-toolbar .ds-chips__row .ds-chip + .ds-chip {
   margin-inline-start: calc(var(--ds-border-thin) * -1);
 }
 
