@@ -31,7 +31,8 @@ const SCREENS = [
 ];
 
 // LOOK88: phosphor and terminal are looks of the Terminal layout; Bulletin has the one look, so its run uses its own name.
-const THEMES = process.env.E2E_LAYOUT === 'bulletin' ? ['bulletin-default'] : ['phosphor', 'terminal'];
+const THEMES =
+  process.env.E2E_LAYOUT === 'bulletin' ? ['bulletin-default'] : ['phosphor', 'terminal'];
 for (const theme of THEMES) {
   for (const size of ['80', '130']) {
     for (const url of SCREENS) {
