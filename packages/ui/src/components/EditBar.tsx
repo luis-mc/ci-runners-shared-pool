@@ -2,7 +2,7 @@
 // before the person leaves with unsaved changes. A page passes the number of changes and what Save and Cancel do;
 // the part draws "Unsaved changes (n)", keeps Save and Cancel disabled until something changed, and asks
 // "Discard changes?" when the person leaves by a link, a tab, Back, or by closing the browser tab.
-import { useContext, useEffect, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { UNSAFE_DataRouterContext, useBlocker } from 'react-router-dom';
 import { ActionBar, unsavedStatus } from './ActionBar';
 import { Button } from './Button';
@@ -87,7 +87,33 @@ export interface EditBarProps {
 
 export const EDIT_WORDS = {
   saveReason: 'Nothing has changed yet.',
+  saved: 'Saved',
 } as const;
+
+/** How long "Saved" stays before the bar goes quiet. */
+export const SAVED_MS = 4000;
+
+/** True for a short while after a save ran and left nothing changed. Cancel also ends at 0 but never ran busy. */
+function useJustSaved(changes: number, busy: boolean): boolean {
+  const [shown, setShown] = useState(false);
+  const saving = useRef(false);
+  useEffect(() => {
+    if (busy) saving.current = true;
+    else if (changes > 0) {
+      saving.current = false;
+      setShown(false);
+    } else if (saving.current) {
+      saving.current = false;
+      setShown(true);
+    }
+  }, [changes, busy]);
+  useEffect(() => {
+    if (!shown) return;
+    const t = setTimeout(() => setShown(false), SAVED_MS);
+    return () => clearTimeout(t);
+  }, [shown]);
+  return shown;
+}
 
 /** The bar of an edit screen: status, Cancel, Save, and the leave guard. One per screen (UX-71). */
 export function EditBar({
@@ -105,7 +131,11 @@ export function EditBar({
   confirm,
 }: EditBarProps) {
   const clean = changes === 0;
-  const shownStatus = status ?? unsavedStatus(changes);
+  const justSaved = useJustSaved(changes, busy);
+  const shownStatus =
+    status ??
+    unsavedStatus(changes) ??
+    (justSaved ? <span role="status">{EDIT_WORDS.saved}</span> : undefined);
   const reason = blocked ? why : (holdReason ?? EDIT_WORDS.saveReason);
   return (
     <>
@@ -140,6 +170,7 @@ export function EditBar({
             busyLabel={busyLabel}
             disabled={clean || blocked || Boolean(holdReason)}
             reason={reason}
+            reasonQuiet={!blocked && !holdReason}
           >
             {saveLabel}
           </Button>

@@ -262,6 +262,8 @@ body {
   align-items: center;
   gap: var(--ds-space-3);
   padding-block: var(--ds-space-3);
+  /* LOOK114: a phone's home bar never covers the buttons; a foot dock sits above its status line. */
+  padding-block-end: calc(var(--ds-space-3) + env(safe-area-inset-bottom, 0px));
   background: var(--ds-color-page);
   border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
 }
@@ -274,6 +276,10 @@ body {
 .ds-action-bar__status {
   flex: 1 1 auto;
   margin: 0;
+  /* Drawn in every state: the buttons never move when the words change (LOOK114). */
+  min-block-size: var(--ds-control-height);
+  display: flex;
+  align-items: center;
   color: var(--ds-color-text-muted);
 }
 .ds-action-bar__side,
@@ -316,6 +322,9 @@ body {
   margin-block-start: calc(-1 * var(--ds-space-4));
 }
 @media (max-width: 599px) {
+  .ds-action-bar__status:empty {
+    display: none;
+  }
   .ds-action-bar {
     flex-direction: column;
     align-items: stretch;
