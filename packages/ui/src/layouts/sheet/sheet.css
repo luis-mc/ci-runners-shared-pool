@@ -353,3 +353,140 @@
 .layout-sheet .sh-ruler__l {
   font-size: calc(0.8824rem * var(--ds-type-scale));
 }
+
+/* LOOK106 (jobs, run): the band row and the run board as rows of the sheet */
+.layout-sheet .sh-band {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: 28px;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  background: var(--ds-color-surface);
+  border-block: 1px solid var(--ds-color-border);
+}
+.layout-sheet .sh-band__t {
+  font-size: var(--ds-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.layout-sheet .sh-place {
+  margin: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border: 1px solid var(--ds-color-accent);
+}
+.layout-sheet .sh-blank {
+  min-height: 28px;
+}
+.layout-sheet .sh-runboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2);
+}
+.layout-sheet .sh-runboard__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+.layout-sheet .sh-runboard__title {
+  margin: 0;
+  font-size: var(--ds-size-lg);
+}
+.layout-sheet .sh-runboard__tools {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+.layout-sheet .sh-runboard__status {
+  margin: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-inline-start: 3px solid var(--ds-color-waiting);
+  background: var(--ds-color-surface);
+}
+
+/* the area's section row, boxed above the bar (the prototype's numbered tabs row) */
+.layout-sheet .sh-sections:empty {
+  display: none;
+}
+.layout-sheet .sh-sections {
+  padding: var(--ds-space-2) var(--ds-space-2) 0;
+  background: var(--ds-color-surface);
+  border-block-end: 1px solid var(--ds-color-border);
+}
+.layout-sheet .sh-sections .ds-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border: 0;
+}
+.layout-sheet .sh-sections .ds-tab {
+  min-height: 40px;
+  margin-inline-end: -1px;
+  padding-inline: var(--ds-space-3);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-block-end: 0;
+  color: var(--ds-color-text-muted);
+}
+.layout-sheet .sh-sections .ds-tab[aria-selected='true'] {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+  font-weight: 700;
+}
+
+/* LOOK106: the rows of the frame land on the prototype's pixel rows (header 40, menu 40, section tabs, bar 40) */
+.layout-sheet .ds-frame {
+  gap: 0;
+}
+.layout-sheet .ds-header,
+.layout-sheet .ds-header__frame {
+  min-block-size: 40px;
+}
+.layout-sheet .ds-header__frame {
+  align-items: center;
+}
+.layout-sheet .sh-sections {
+  padding-block-start: 6px;
+  padding-inline: 8px;
+}
+.layout-sheet .sh-bar {
+  min-block-size: 40px;
+}
+
+/* LOOK106: the blocks of a page sit in contiguous rows, as the prototype's grid rows (28 px, ruled) */
+.layout-sheet .sh-grid > .ds-page {
+  gap: 0;
+}
+.layout-sheet .sh-grid .ds-page-header {
+  padding: 0;
+}
+.layout-sheet .sh-grid .ds-page-header__text {
+  gap: 0;
+}
+.layout-sheet .sh-grid .ds-page-header .ds-h1 {
+  padding: var(--ds-space-1) var(--ds-space-2);
+  font-size: var(--ds-size-xl);
+  line-height: 32px;
+}
+.layout-sheet .sh-grid .ds-page-header__lead {
+  margin: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  font-size: var(--ds-size-sm);
+  line-height: 20px;
+}
+.layout-sheet .sh-runboard {
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-1) var(--ds-space-2);
+}
+.layout-sheet .sh-runboard__bar {
+  min-block-size: 48px;
+}
+.layout-sheet .sh-runboard__status {
+  border-inline-start-width: 3px;
+  min-block-size: 28px;
+  font-size: var(--ds-size-sm);
+}

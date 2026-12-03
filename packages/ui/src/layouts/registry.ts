@@ -455,7 +455,7 @@ const PROMPT_SCREENS: readonly ScreenKey[] = [
 ];
 
 /** The routes Sheet arranges its own way (LOOK105 on): the prototype's page bodies, route by route. */
-const SHEET_SCREENS: readonly ScreenKey[] = ['overview'];
+const SHEET_SCREENS: readonly ScreenKey[] = ['overview', 'jobs', 'run'];
 
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
