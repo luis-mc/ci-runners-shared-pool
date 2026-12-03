@@ -165,11 +165,11 @@
     align-items: center;
   }
   .layout-pixel .ds-topmenu__list {
-    padding-block: 20px 0;
+    padding-block: calc(var(--ds-space-4) + var(--ds-space-1)) 0;
   }
   .layout-pixel .ds-header__frame {
     inline-size: 100%;
-    padding-inline-start: calc(var(--ds-space-5) + 5rem);
+    padding-inline-start: calc(var(--ds-space-5) + var(--ds-space-7) + var(--ds-space-6));
   }
 }
 .layout-pixel .ds-header__product {
