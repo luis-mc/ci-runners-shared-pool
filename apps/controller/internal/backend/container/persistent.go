@@ -60,6 +60,7 @@ func PersistentRunArgs(p PersistentSpec) ([]string, error) {
 		"--cap-drop", CapDrop,
 		"--security-opt", "no-new-privileges",
 		"--pids-limit", "8192",
+		"--shm-size", ShmSize,
 		"--read-only",
 		"--label", LabelPersistent + "=1",
 		"--label", LabelImage + "=" + p.ImageKey,

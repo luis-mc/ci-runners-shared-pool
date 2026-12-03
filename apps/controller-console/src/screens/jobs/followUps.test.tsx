@@ -72,8 +72,8 @@ describe('Done list, started next', () => {
     renderApp(jobsApi({ runs }), '/pool/jobs?state=done&view=runs');
     const table = await screen.findByRole('table', { name: 'Done runs' });
     const rows = within(table).getAllByRole('row').slice(1);
-    const withNext = rows.find((r) => r.textContent?.includes('#100'));
-    const without = rows.find((r) => r.textContent?.includes('#101'));
+    const withNext = rows.find((r) => r.textContent?.includes('OPS34'));
+    const without = rows.find((r) => r.textContent?.includes('other'));
     expect(withNext?.textContent).toContain('follow-up running');
     expect(withNext?.textContent).toContain('success');
     expect(without?.textContent).not.toContain('follow-up running');

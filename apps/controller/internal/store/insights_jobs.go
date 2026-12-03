@@ -153,7 +153,7 @@ func replaceRemoteSteps(ctx context.Context, q *sqlcgen.Queries, jobID int64, st
 // keeps its stored value, steps are replaced when GitHub sent some (steps_source "rest") unless they came from
 // events, and checked_at is set. A job crsp does not hold is skipped.
 func (st *InsightsJobsStore) Apply(ctx context.Context, repositoryID int64, j reconcile.RemoteJob, origin reconcile.Origin, checkedAt time.Time) error {
-	return st.s.inTx(ctx, func(ctx context.Context, _ *sql.Tx, q *sqlcgen.Queries) error {
+	return st.s.inTx(ctx, func(ctx context.Context, tx *sql.Tx, q *sqlcgen.Queries) error {
 		row, err := q.GetJobsRow(ctx, j.ID)
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
@@ -192,6 +192,9 @@ func (st *InsightsJobsStore) Apply(ctx context.Context, repositoryID int64, j re
 			return fmt.Errorf("update job: %w", err)
 		}
 		if err := setOrigin(ctx, q, row, origin, j.RunnerGroupName, j.Labels); err != nil {
+			return err
+		}
+		if err := settleRun(ctx, tx, row.RepositoryID, row.RunID, row.RunAttempt, checkedAt); err != nil {
 			return err
 		}
 		if len(j.Steps) > 0 && row.StepsSource != "events" {
