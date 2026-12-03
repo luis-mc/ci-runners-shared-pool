@@ -2692,6 +2692,10 @@ The words after a label fix at a Needs step (Turn on the pool, Change pool, the 
 | Run them again failed (problem) | Could not run them again. {why} |
 | Fix done (Done) | {variable} is now {value}. |
 
+## Pool setup row link words (LOOK113)
+
+No new word: a repository row of Pool setup opens its repository page (the name is the link, stretched over the row; the check box still ticks). When a need is not met (needs a fix, needs a runner) the status word at the end of the row is its own link to the needs pane of that page.
+
 ## Layers from job needs words (CRSP522)
 
 The words of a Needs row whose jobs need a pool layer the pool lacks (the browsers layer for Playwright first), of the same need on a waiting run, and of the setting Layers from job needs in Settings, Pool. The row uses the Needs part of CRSP512: status, Why, Next step. The server gives the layer title and what the scan found; the page adds no other copy.
@@ -2718,6 +2722,9 @@ The words of a Needs row whose jobs need a pool layer the pool lacks (the browse
 | Automatic mode set from the row | Layers from job needs is now Automatic. Change it in Settings, Pool. |
 | A run that waits, wait reason (run page and the All list) | Waits for: {layer} layer |
 | A run that waits, the line under it | A job of this run needs {layer} layer, which this pool lacks. |
+| Needs row while crsp adds the layer (LOOK115), Status | Adding layer (the Needs banner "Needs you" is not shown: nothing waits for the user) |
+| Needs row while crsp adds the layer, Why | Jobs of this repository need {layer} layer, which this pool lacks. |
+| Needs row while crsp adds the layer, Next step, under the progress | No action needed: crsp is adding it. |
 | Pool history line (Automatic) | Added {layer} layer for {repository}: its jobs need it. |
 | Settings, Pool, section title above the field | Pool layers |
 | Settings, Pool, field label | Layers from job needs |
