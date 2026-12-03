@@ -3589,6 +3589,30 @@
       "decided": "2026-11-21",
       "owner_words": "No job on this machine (Recommended)",
       "task": "OPS68"
+    },
+    {
+      "id": "D163",
+      "question": "Console session lifetime (reopens D39)",
+      "asked": "2026-12-02",
+      "status": "decided",
+      "options": [
+        {
+          "label": "No lifetime",
+          "summary": "Keep D39: a session ends only at sign-out, user removal or role change."
+        },
+        {
+          "label": "Idle timeout only",
+          "summary": "A session ends after a time without use."
+        },
+        {
+          "label": "Idle plus maximum",
+          "summary": "A session ends after a time without use or a maximum age from sign-in, whichever comes first; both are owner settings."
+        }
+      ],
+      "chosen": "Idle plus maximum",
+      "decided": "2026-12-02",
+      "task": "CRSP449",
+      "replaces": "D39"
     }
   ]
 }

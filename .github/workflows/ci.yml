@@ -763,6 +763,11 @@ jobs:
         if: ${{ matrix.all }}
         run: |
           docker run --rm crsp-linux-browsers:ci bash -ec 'test "$PLAYWRIGHT_BROWSERS_PATH" = /opt/crsp/browsers; test -n "$(ls /opt/crsp/browsers)"; test "$(id -u)" != 0'
+      # CRSP520: every browser binary finds its system libraries (ldd, no "not found").
+      - name: Browsers find their system libraries
+        if: ${{ matrix.all }}
+        run: |
+          docker run --rm -i --entrypoint sh crsp-linux-browsers:ci -s < scripts/ci/check_browser_libs.sh
       # runners R5.50: each layer builds on the base image. Build only, no push.
       # The build runs the layer's self-check, so a missing tool fails here.
       - name: docker build windows-packaging layer (no push)

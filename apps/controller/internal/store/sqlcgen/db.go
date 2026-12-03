@@ -207,6 +207,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.endDebugSessionStmt, err = db.PrepareContext(ctx, endDebugSession); err != nil {
 		return nil, fmt.Errorf("error preparing query EndDebugSession: %w", err)
 	}
+	if q.endOtherUserSessionsStmt, err = db.PrepareContext(ctx, endOtherUserSessions); err != nil {
+		return nil, fmt.Errorf("error preparing query EndOtherUserSessions: %w", err)
+	}
 	if q.endSessionStmt, err = db.PrepareContext(ctx, endSession); err != nil {
 		return nil, fmt.Errorf("error preparing query EndSession: %w", err)
 	}
@@ -921,6 +924,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.markRegistryImageDeletedStmt, err = db.PrepareContext(ctx, markRegistryImageDeleted); err != nil {
 		return nil, fmt.Errorf("error preparing query MarkRegistryImageDeleted: %w", err)
 	}
+	if q.markSessionActiveStmt, err = db.PrepareContext(ctx, markSessionActive); err != nil {
+		return nil, fmt.Errorf("error preparing query MarkSessionActive: %w", err)
+	}
 	if q.oldestDebugTranscriptStmt, err = db.PrepareContext(ctx, oldestDebugTranscript); err != nil {
 		return nil, fmt.Errorf("error preparing query OldestDebugTranscript: %w", err)
 	}
@@ -1610,6 +1616,11 @@ func (q *Queries) Close() error {
 	if q.endDebugSessionStmt != nil {
 		if cerr := q.endDebugSessionStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing endDebugSessionStmt: %w", cerr)
+		}
+	}
+	if q.endOtherUserSessionsStmt != nil {
+		if cerr := q.endOtherUserSessionsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing endOtherUserSessionsStmt: %w", cerr)
 		}
 	}
 	if q.endSessionStmt != nil {
@@ -2802,6 +2813,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing markRegistryImageDeletedStmt: %w", cerr)
 		}
 	}
+	if q.markSessionActiveStmt != nil {
+		if cerr := q.markSessionActiveStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing markSessionActiveStmt: %w", cerr)
+		}
+	}
 	if q.oldestDebugTranscriptStmt != nil {
 		if cerr := q.oldestDebugTranscriptStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing oldestDebugTranscriptStmt: %w", cerr)
@@ -3537,6 +3553,7 @@ type Queries struct {
 	dropOldestNoteDeliveriesStmt                *sql.Stmt
 	dueDeliveriesStmt                           *sql.Stmt
 	endDebugSessionStmt                         *sql.Stmt
+	endOtherUserSessionsStmt                    *sql.Stmt
 	endSessionStmt                              *sql.Stmt
 	endUserSessionsStmt                         *sql.Stmt
 	enqueueJobStmt                              *sql.Stmt
@@ -3775,6 +3792,7 @@ type Queries struct {
 	markMachineSeenStmt                         *sql.Stmt
 	markMachinesOfflineStmt                     *sql.Stmt
 	markRegistryImageDeletedStmt                *sql.Stmt
+	markSessionActiveStmt                       *sql.Stmt
 	oldestDebugTranscriptStmt                   *sql.Stmt
 	promoteRegistryImageStmt                    *sql.Stmt
 	pruneDailySummariesStmt                     *sql.Stmt
@@ -3969,6 +3987,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		dropOldestNoteDeliveriesStmt:                q.dropOldestNoteDeliveriesStmt,
 		dueDeliveriesStmt:                           q.dueDeliveriesStmt,
 		endDebugSessionStmt:                         q.endDebugSessionStmt,
+		endOtherUserSessionsStmt:                    q.endOtherUserSessionsStmt,
 		endSessionStmt:                              q.endSessionStmt,
 		endUserSessionsStmt:                         q.endUserSessionsStmt,
 		enqueueJobStmt:                              q.enqueueJobStmt,
@@ -4207,6 +4226,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		markMachineSeenStmt:                         q.markMachineSeenStmt,
 		markMachinesOfflineStmt:                     q.markMachinesOfflineStmt,
 		markRegistryImageDeletedStmt:                q.markRegistryImageDeletedStmt,
+		markSessionActiveStmt:                       q.markSessionActiveStmt,
 		oldestDebugTranscriptStmt:                   q.oldestDebugTranscriptStmt,
 		promoteRegistryImageStmt:                    q.promoteRegistryImageStmt,
 		pruneDailySummariesStmt:                     q.pruneDailySummariesStmt,

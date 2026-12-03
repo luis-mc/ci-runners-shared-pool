@@ -23,6 +23,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SavingsPane } from '../insights/JobInsights';
 import { Load } from '../common';
 import type { Schemas } from '../../api/api';
+import { LAYER_WORDS, LayerStep } from '../repositories/layerStep';
 import { useRun } from './api';
 import { edgesOf, graphNodes, runRows } from './runViews';
 import { RUN_JOBS_ID, RunJobsTable } from './RunJobs';
@@ -32,6 +33,7 @@ import {
   etaWords,
   followUpWords,
   jobStatus,
+  jobsSummary,
   repoPath,
   sourceWords,
   taskOf,
@@ -43,6 +45,9 @@ export function RunPage() {
   const { runId = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const attempt = Number(params.get('attempt')) || undefined;
+  // The list the reader came from, with its filters (Details keeps them in `back`, CRSP521).
+  const back = params.get('back') ?? '';
+  const list = /^\?[\w=%&.~-]*$/.test(back) ? back : '';
   const { result, reload } = useRun(Number(runId), attempt, true);
   const run = result.state === 'ready' ? result.data : undefined;
   const url = run?.html_url.startsWith('https://') ? run.html_url : undefined;
@@ -50,7 +55,7 @@ export function RunPage() {
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/pool', label: 'Jobs' },
+          { to: `/pool/jobs${list}`, label: 'Jobs' },
           ...(run
             ? [
                 {
@@ -66,7 +71,15 @@ export function RunPage() {
         <PageHeader title="Run" lead="One workflow run and all of its jobs." />
       )}
       <Load result={result} what="the run" reload={reload}>
-        {(r) => <RunBody run={r} onAttempt={(a) => setParams({ attempt: String(a) })} />}
+        {(r) => (
+          <RunBody
+            run={r}
+            onAttempt={(a) =>
+              setParams({ attempt: String(a), ...(list ? { back: list } : {}) })
+            }
+            onChanged={reload}
+          />
+        )}
       </Load>
       {url ? (
         <ActionBar
@@ -81,7 +94,42 @@ export function RunPage() {
   );
 }
 
-function RunBody({ run, onAttempt }: { run: RunItem; onAttempt: (a: number) => void }) {
+/** The layers the queued jobs of a run wait for, once each (CRSP522): the line and the same button as the Needs row. */
+function WaitingForLayer({ run, onChanged }: { run: RunItem; onChanged: () => void }) {
+  const seen = new Map<string, NonNullable<RunItem['jobs'][number]['wait_layer']>>();
+  for (const j of run.jobs)
+    if (j.state === 'queued' && j.wait_reason === 'missing_layer' && j.wait_layer)
+      seen.set(`${j.wait_layer.repository_id}/${j.wait_layer.need_id}`, j.wait_layer);
+  if (seen.size === 0) return null;
+  return (
+    <Section title="Why it waits">
+      <Stack>
+        {[...seen.values()].map((w) => (
+          <Stack key={`${w.repository_id}/${w.need_id}`}>
+            <Text>{LAYER_WORDS.waitsFor(w.layer)}</Text>
+            <Text tone="muted">{LAYER_WORDS.runNeeds(w.layer)}</Text>
+            <LayerStep
+              repositoryId={w.repository_id}
+              needId={w.need_id}
+              layer={{ id: w.layer, route: w.route, state: w.state }}
+              onNeeds={onChanged}
+            />
+          </Stack>
+        ))}
+      </Stack>
+    </Section>
+  );
+}
+
+function RunBody({
+  run,
+  onAttempt,
+  onChanged,
+}: {
+  run: RunItem;
+  onAttempt: (a: number) => void;
+  onChanged: () => void;
+}) {
   const navigate = useNavigate();
   const now = Date.now();
   const open = (j: { id: number }) => void navigate(`/pool/jobs/${j.id}`);
@@ -102,6 +150,7 @@ function RunBody({ run, onAttempt }: { run: RunItem; onAttempt: (a: number) => v
           <Badge>{`${run.attempts.length} attempts`}</Badge>
         ) : null}
       </Cluster>
+      <WaitingForLayer run={run} onChanged={onChanged} />
       <Section title="Run">
         <Stack>
           {run.attempts.length > 1 ? (
@@ -130,7 +179,20 @@ function RunBody({ run, onAttempt }: { run: RunItem; onAttempt: (a: number) => v
                 name: 'Pull request',
                 value: run.pull_request ? `#${run.pull_request}` : 'none',
               },
-              { name: 'Started', value: formatDateTime(run.created_at) },
+              {
+                name: 'Started',
+                value: formatDateTime(run.started_at ?? run.created_at),
+              },
+              { name: 'Result', value: <Status kind={kind} word={word} /> },
+              { name: 'Jobs', value: jobsSummary(jobsCounts(run)) },
+              ...(run.attempts.length > 1
+                ? [
+                    {
+                      name: 'Attempts',
+                      value: `${run.attempts.length}: this is attempt ${run.attempt}; the tabs above show the others`,
+                    },
+                  ]
+                : []),
               ...(run.started_next.length > 0
                 ? [
                     {
@@ -201,4 +263,20 @@ function RunBody({ run, onAttempt }: { run: RunItem; onAttempt: (a: number) => v
       ) : null}
     </Stack>
   );
+}
+
+/** The counts of a run's jobs by result, for the one line "3 jobs: 1 passed, 1 failed, 1 skipped". */
+function jobsCounts(run: RunItem) {
+  const done = run.jobs.filter((j) => j.state === 'done');
+  const by = (r: string) => done.filter((j) => j.result === r).length;
+  return {
+    jobsTotal: run.jobs.length,
+    jobsDone: done.length,
+    jobsPassed: by('success'),
+    jobsFailed: done.filter((j) =>
+      ['failure', 'timed_out', 'lost'].includes(j.result ?? ''),
+    ).length,
+    jobsCancelled: by('cancelled'),
+    jobsSkipped: by('skipped'),
+  };
 }

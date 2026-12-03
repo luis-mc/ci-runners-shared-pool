@@ -27,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
+import { TIMING } from '../../timing';
 import { Load } from '../common';
 import { GrantGuide } from '../GrantGuide';
 import {
@@ -38,7 +39,9 @@ import {
   type RepositoryNeed,
   type RepositoryNeeds,
 } from './needs';
+import { LAYER_WORDS, LayerStep, layerBusy } from './layerStep';
 import { RunsOnPrPane } from './RunsOnPr';
+import { StuckRunsOffer } from './stuckRuns';
 
 export type NeedFixResult = Schemas['RepositoryNeedFixResult'];
 /** Every next step the controller can send (the generated contract enum). */
@@ -84,6 +87,8 @@ export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
   change_workflow: () => 'Open Switch to crsp runners',
   hosted_fallback: () => 'Open Hosted fallback',
   set_variable: (n) => `Set ${n.fix?.variable ?? n.variable ?? 'the variable'}`,
+  add_layer: (n) => LAYER_WORDS.add(n.layer?.id ?? 'the'),
+  rebuild_for_layer: (n) => LAYER_WORDS.rebuild(n.layer?.id ?? 'the'),
 };
 
 /** The address of the Add runners wizard for a missing runner, coming back to `back` when it is done. */
@@ -94,15 +99,9 @@ export function addRunnerAndBack(
   return `${addRunnerPath(a)}&return=${encodeURIComponent(back)}`;
 }
 
-/** The words of one fix's answer. */
+/** The words of one fix's answer. The fix starts no run; the runs that waited are offered after it (stuckRuns.tsx). */
 export function fixWords(r: NeedFixResult): string {
-  const runs =
-    r.restarted === 0
-      ? 'No run was waiting.'
-      : r.restarted === 1
-        ? '1 waiting run started again.'
-        : `${r.restarted} waiting runs started again.`;
-  return `${r.variable} is now ${r.value}. ${runs}`;
+  return `${r.variable} is now ${r.value}.`;
 }
 
 /** What is left before the jobs of these repositories can start, in one sentence; undefined when nothing is. */
@@ -132,6 +131,7 @@ export function NextAction({
   onCheck,
   checking,
   switchId,
+  onNeeds,
 }: {
   n: RepositoryNeed;
   r: { id: number; fullName: string };
@@ -143,6 +143,8 @@ export function NextAction({
   onCheck: () => void;
   checking: boolean;
   switchId: string;
+  /** A layer press answered with the needs as they are now. */
+  onNeeds?: ((needs: RepositoryNeeds) => void) | undefined;
 }): ReactNode {
   const navigate = useNavigate();
   const session = useSession();
@@ -162,6 +164,17 @@ export function NextAction({
           {word}
         </Button>
       );
+    case 'add_layer':
+    case 'rebuild_for_layer':
+      return n.layer ? (
+        <LayerStep
+          repositoryId={r.id}
+          needId={n.id}
+          layer={n.layer}
+          blocked={fixing !== undefined ? 'Another fix is running.' : undefined}
+          onNeeds={onNeeds}
+        />
+      ) : null;
     case 'add_runner':
       return (
         <LinkButton
@@ -220,6 +233,8 @@ export interface NeedsReport {
   /** Absent when the needs could not be read: nothing is known to wait, and the part says why. */
   needs?: RepositoryNeeds | undefined;
   open: RepositoryNeed[];
+  /** Runs offered after a label fix and not started: the page must not call the repository done while any is left. */
+  runsLeft?: number | undefined;
 }
 
 /**
@@ -235,12 +250,15 @@ export function NeedsCheck({
   page = false,
   onNeeds,
   onChanged,
+  scanOnOpen = false,
 }: {
   repositoryId: number;
   fullName: string;
   /** Where a wizard opened from a row comes back to. */
   back?: string | undefined;
   page?: boolean | undefined;
+  /** Read the workflow files first (the Check step of Turn on, CRSP514): the needs are told once the scan ends. */
+  scanOnOpen?: boolean | undefined;
   /** The needs were read or changed. */
   onNeeds?: ((r: NeedsReport) => void) | undefined;
   /** A scan or a fix ran: the page may read the repository again. */
@@ -262,6 +280,10 @@ export function NeedsCheck({
   const [fresh, setFresh] = useState<RepositoryNeeds | undefined>(undefined);
   const [answer, setAnswer] = useState<NeedFixResult | undefined>(undefined);
   const [fixing, setFixing] = useState<string | undefined>(undefined);
+  // The press of a fix counts, so the offer of its runs is read again after each one.
+  const [fixes, setFixes] = useState(0);
+  const [runs, setRuns] = useState({ left: 0, failed: false });
+  const runsLeft = runs.failed ? runs.left : 0;
   const fix = useCommand(async (needId: string) => {
     setFixing(needId);
     setAnswer(undefined);
@@ -273,6 +295,8 @@ export function NeedsCheck({
       );
       setAnswer(out);
       setFresh(out.needs);
+      setFixes((n) => n + 1);
+      setRuns({ left: 0, failed: false });
       onChanged?.();
     } finally {
       setFixing(undefined);
@@ -288,20 +312,47 @@ export function NeedsCheck({
     setFresh(out);
     onChanged?.();
   });
+  const [scanned, setScanned] = useState(!scanOnOpen);
+  useEffect(() => {
+    if (!scanOnOpen) return;
+    void scan.run().finally(() => setScanned(true));
+    // One scan when the step opens; Scan again runs the next one.
+  }, [repositoryId]);
   const loaded = result.state === 'ready' ? result.data : undefined;
   const data = fresh ?? loaded;
   const unread = !data && result.state === 'failed';
   useEffect(() => {
+    if (!scanned) return;
     if (data)
       onNeeds?.({
         repositoryId,
         fullName,
         needs: data,
         open: data.items.filter(openFix),
+        runsLeft,
       });
     else if (unread) onNeeds?.({ repositoryId, fullName, open: [] });
     // The page's callback may change on every render; the needs are what matter.
-  }, [data, unread]);
+  }, [data, unread, scanned, runsLeft]);
+
+  // A layer being added or checked: ask the needs again until the server says it is done.
+  const layerWorking = data?.items.some((n) => layerBusy(n.layer)) ?? false;
+  useEffect(() => {
+    if (!layerWorking) return;
+    const t = setTimeout(() => {
+      unwrap(
+        client.GET('/api/v1/repositories/{repositoryId}/needs', {
+          params: { path: { repositoryId } },
+        }),
+      )
+        .then((out) => {
+          setFresh(out);
+          onChanged?.();
+        })
+        .catch(() => undefined);
+    }, TIMING.layerPollMs);
+    return () => clearTimeout(t);
+  }, [layerWorking, data]);
 
   const admin = session.can('admin');
   const backTo = back ?? needsPath(fullName);
@@ -369,6 +420,7 @@ export function NeedsCheck({
           onCheck={() => void scan.run()}
           checking={scan.busy}
           switchId={switchId}
+          onNeeds={setFresh}
         />
       ),
     },
@@ -384,10 +436,14 @@ export function NeedsCheck({
           {() => {
             if (!data) return null;
             const rows = data.items.map(checkRow);
-            const allReady = rows.length > 0 && rows.every((x) => x === 'ready');
+            const allReady =
+              rows.length > 0 && rows.every((x) => x === 'ready') && runs.left === 0;
             const open = data.items.filter(openFix);
             return (
               <Stack>
+                {!scanned ? (
+                  <Text tone="muted">{`Reading the workflow files of ${fullName}`}</Text>
+                ) : null}
                 {page ? (
                   <Cluster>
                     <Status {...needsWord(data.status)} />
@@ -406,7 +462,7 @@ export function NeedsCheck({
                 {scan.error ? (
                   <Message tone="problem">{`Could not scan. ${scan.error}`}</Message>
                 ) : null}
-                {!page && data.status === 'not_scanned' ? (
+                {!page && scanned && data.status === 'not_scanned' ? (
                   <Message tone="note">
                     {
                       "Can't tell yet: this repository has not been scanned. Press Scan again."
@@ -439,13 +495,12 @@ export function NeedsCheck({
                     />
                   </Stack>
                 ) : null}
-                {answer?.outcome === 'fixed' && answer.permission === 'actions' ? (
-                  <Stack>
-                    <Message tone="needs-you">
-                      {`${answer.left === 1 ? '1 run still waits' : `${answer.left} runs still wait`} with the old labels: crsp may not restart runs. Re-run them on GitHub, or give the GitHub App the Actions permission, Read and write.`}
-                    </Message>
-                    <GrantGuide permissions={['actions']} repositoryId={repositoryId} />
-                  </Stack>
+                {answer?.outcome === 'fixed' ? (
+                  <StuckRunsOffer
+                    key={fixes}
+                    repositoryId={repositoryId}
+                    onLeft={(left, failed) => setRuns({ left, failed })}
+                  />
                 ) : null}
                 {fix.error ? (
                   <Message tone="problem">{`Could not set the variable. ${fix.error}`}</Message>
@@ -496,6 +551,7 @@ export function RepositoryCheck(props: {
   fullName: string;
   back: string;
   onNeeds?: ((r: NeedsReport) => void) | undefined;
+  scanOnOpen?: boolean | undefined;
 }) {
   return <NeedsCheck {...props} />;
 }

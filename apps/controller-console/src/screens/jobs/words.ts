@@ -18,6 +18,7 @@ const REASON_WORDS: Record<Schemas['WaitReason'], string> = {
   paused: 'waits because its machine is paused',
   on_battery: 'waits because its machine runs on battery',
   over_memory: 'was stopped for going over its memory limit',
+  missing_layer: 'waits for a pool layer',
   unknown: 'waits, the reason is not known yet',
 };
 
@@ -36,6 +37,7 @@ type Waiting = {
   state?: Job['state'] | undefined;
   wait_reason?: Job['wait_reason'] | undefined;
   wait_text?: Job['wait_text'] | undefined;
+  wait_layer?: Job['wait_layer'] | undefined;
   labels?: Job['labels'] | undefined;
 };
 
@@ -43,6 +45,8 @@ export const RESERVED_WORDS = 'waits for the room another job holds on its machi
 
 export function waitWords(j: Waiting): string {
   if (j.wait_reason === 'no_runner_with_labels') return noRunnerWords(j.wait_text);
+  if (j.wait_reason === 'missing_layer' && j.wait_layer)
+    return `Waits for: ${j.wait_layer.layer} layer`;
   if (j.wait_text) return j.wait_text;
   if (isReserved(j)) return RESERVED_WORDS;
   return j.wait_reason ? REASON_WORDS[j.wait_reason] : 'waits to be placed';
@@ -67,6 +71,7 @@ const REASON_SHORT: Record<Schemas['WaitReason'], string> = {
   paused: 'machine paused',
   on_battery: 'machine on battery',
   over_memory: 'over memory',
+  missing_layer: 'waits for a layer',
   unknown: 'reason not known yet',
 };
 
@@ -110,10 +115,44 @@ export function jobStatus(j: {
       return { kind: 'failed', word: 'lost' };
     case 'cancelled':
       return { kind: 'off', word: 'cancelled' };
+    case 'skipped':
+      return { kind: 'off', word: 'skipped' };
     default:
       return { kind: 'info', word: 'done' };
   }
 }
+
+/**
+ * "3 jobs: 1 passed, 1 failed, 1 skipped" for a finished run, "3 jobs: 1 passed, 2 running" while it runs. A run whose
+ * jobs the controller never saw says "jobs not known" and why, never zero jobs (CRSP521).
+ */
+export function jobsSummary(r: {
+  jobsTotal?: number | undefined;
+  jobsDone?: number | undefined;
+  jobsPassed?: number | undefined;
+  jobsFailed?: number | undefined;
+  jobsCancelled?: number | undefined;
+  jobsSkipped?: number | undefined;
+}): string {
+  const total = r.jobsTotal;
+  if (total === undefined || total === 0) return JOBS_NOT_KNOWN;
+  const open = total - (r.jobsDone ?? total);
+  const parts: [number | undefined, string][] = [
+    [r.jobsPassed, 'passed'],
+    [r.jobsFailed, 'failed'],
+    [r.jobsCancelled, 'cancelled'],
+    [r.jobsSkipped, 'skipped'],
+    [open, 'not finished'],
+  ];
+  const said = parts.filter(([n]) => (n ?? 0) > 0).map(([n, w]) => `${n} ${w}`);
+  return `${total} ${total === 1 ? 'job' : 'jobs'}${said.length ? `: ${said.join(', ')}` : ''}`;
+}
+
+export const JOBS_NOT_KNOWN = 'jobs not known: crsp did not see them';
+
+/** The line under the page title of Pool > Jobs (content.md, Pool Jobs words). */
+export const RUN_AND_JOB_WORDS =
+  'A run is one workflow on a commit. A job is one piece of it that a runner takes.';
 
 export type FollowUp = Schemas['RunFollowUp'];
 

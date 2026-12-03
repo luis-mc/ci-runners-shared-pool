@@ -39,7 +39,7 @@ func TestUserAndSessionRowsKeepOnlyTheListedFields(t *testing.T) { // R6.10
 		// GitHub id, login, role, who added them, and dates.
 		"users": {"added_at", "added_by", "github_user_id", "last_sign_in_at", "login", "role"},
 		// A hashed id (and a hashed CSRF token), the user's id, the source and dates.
-		"sessions": {"created_at", "csrf_hash", "ended_at", "github_user_id", "id_hash", "last_seen_at", "source"},
+		"sessions": {"active_at", "created_at", "csrf_hash", "ended_at", "github_user_id", "id_hash", "last_seen_at", "source"},
 	}
 	for table, cols := range want {
 		if got := columnsOf(t, db, table); !reflect.DeepEqual(got, cols) {
