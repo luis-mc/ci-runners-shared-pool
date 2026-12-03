@@ -59,6 +59,8 @@ export interface SupplySlot {
   readonly job?: string | undefined;
   /** The id of the running job that holds the slot (the wire from that job). */
   readonly jobId?: number | undefined;
+  /** The kind of the runner that holds the slot: persistent, or a fresh one made for the job. Not known for a free slot. */
+  readonly kind?: 'persistent' | 'ephemeral' | undefined;
 }
 
 export interface SupplyMachine {
@@ -120,12 +122,23 @@ export function poolMap(data: OverviewScreenData): PoolMapModel {
     .map(([name, jobs]) => ({ name, jobs }))
     .sort((a, b) => b.jobs.length - a.jobs.length || a.name.localeCompare(b.name));
 
-  const byMachine = new Map<string, { id: number; name: string }[]>();
+  const byMachine = new Map<
+    string,
+    { id: number; name: string; kind: 'persistent' | 'ephemeral' | undefined }[]
+  >();
   for (const j of data.running)
     if (j.machine_id)
       byMachine.set(j.machine_id, [
         ...(byMachine.get(j.machine_id) ?? []),
-        { id: j.id, name: j.job_name },
+        {
+          id: j.id,
+          name: j.job_name,
+          kind: j.isolation
+            ? j.isolation === 'persistent'
+              ? 'persistent'
+              : 'ephemeral'
+            : undefined,
+        },
       ]);
   const machine = (m: ScreenMachine): SupplyMachine => {
     const jobs = byMachine.get(m.id) ?? [];
@@ -141,6 +154,7 @@ export function poolMap(data: OverviewScreenData): PoolMapModel {
             n: i + 1,
             job: jobs[i]?.name,
             jobId: jobs[i]?.id,
+            kind: jobs[i]?.kind,
           }))
         : [],
     };
@@ -172,6 +186,7 @@ export function poolTreeData(
     reason: (w: string) => string;
     slot: string;
     free: string;
+    kind: (k: 'persistent' | 'ephemeral') => string;
     machines: (n: number) => string;
     os: (o: string) => string;
   },
@@ -242,7 +257,11 @@ export function poolTreeData(
           label: `${words.slot} ${sl.n}`,
           tone: sl.job ? 'info' : 'off',
           parent: `m:${m.id}`,
-          note: sl.job ?? words.free,
+          note: sl.job
+            ? sl.kind
+              ? `${words.kind(sl.kind)} · ${sl.job}`
+              : sl.job
+            : words.free,
         });
         if (sl.jobId !== undefined) links.push({ from: `j:${sl.jobId}`, to: id });
       }

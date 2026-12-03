@@ -11,11 +11,13 @@ import {
   Message,
   Page,
   PageHeader,
+  Pane,
   Section,
   Status,
   TextLink,
   formatPercent,
   useLayout,
+  useMachineCardForm,
   type OverviewScreenData,
   type OverviewSlots,
 } from '@crsp/ui';
@@ -23,7 +25,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLiveState, useLiveStore } from '../../live/LiveProvider';
 import { useLoad } from '../../api/hooks';
-import { useMachines } from '../../api/machines';
+import { useMachines, useRefreshTick } from '../../api/machines';
 import { Load } from '../common';
 import { BestNextChange } from '../insights/OverviewLine';
 import { SavingsTiles } from '../savings/Tiles';
@@ -158,7 +160,28 @@ export function AppGoneBanner() {
   );
 }
 
+/** In Mission Control (CRSP509) the machine cards sit in one pane, Machines with their count, as the prototype has
+ * them; every other layout keeps the bare grid. */
+function MachineUnits({
+  form,
+  count,
+  children,
+}: {
+  form: ReturnType<typeof useMachineCardForm>;
+  count: number;
+  children: ReactNode;
+}) {
+  return form === 'unit' ? (
+    <Pane title="Machines" count={count}>
+      {children}
+    </Pane>
+  ) : (
+    <>{children}</>
+  );
+}
+
 export function Overview() {
+  const form = useMachineCardForm();
   const client = useClient();
   const live = useLiveState();
   const liveStore = useLiveStore();
@@ -190,7 +213,11 @@ export function Overview() {
   // The machines come from the one machine list the header and the Machines page read (UX-19).
   const machines = useMachines();
   // CRSP508: a layout may arrange the Overview its own way, over the same data and the same parts.
-  const Template = useLayout().screens?.overview;
+  const layout = useLayout();
+  const Template = layout.screens?.overview;
+  // Bulletin reads its own extra data (OverviewWithView); Radar reads the lighter extras below.
+  const bulletin = layout.slug === 'bulletin';
+  const extras = useOverviewExtras(Template !== undefined && !bulletin);
   const title = 'Overview';
   const lead = 'The pool at a glance. Open a card for the detail.';
   const loadState =
@@ -226,15 +253,17 @@ export function Overview() {
               action={<TextLink to="/setup/machines/add">Add a machine</TextLink>}
             />
           ) : (
-            <CardGrid>
-              {data.items.map((m) => (
-                <OverviewMachineCard
-                  key={m.id}
-                  m={withLiveLoad(m, store)}
-                  running={o.running}
-                />
-              ))}
-            </CardGrid>
+            <MachineUnits form={form} count={data.items.length}>
+              <CardGrid>
+                {data.items.map((m) => (
+                  <OverviewMachineCard
+                    key={m.id}
+                    m={withLiveLoad(m, store)}
+                    running={o.running}
+                  />
+                ))}
+              </CardGrid>
+            </MachineUnits>
           )
         }
       </Load>
@@ -277,6 +306,17 @@ export function Overview() {
     </Page>
   );
   if (!Template) return page;
+  if (!bulletin)
+    return (
+      <Template
+        title={title}
+        lead={lead}
+        data={withExtras(overviewData(o, machines.result, live.lastEventAt), extras)}
+        slots={slots}
+      >
+        {page}
+      </Template>
+    );
   const data = overviewData(o, machines.result, live.lastEventAt);
   return (
     <OverviewWithView
@@ -311,5 +351,94 @@ export function overviewData(
     queued: o.queued ?? [],
     queuedCount: o.queued_count,
     asOf: lastEventAt ?? Date.now(),
+  };
+}
+
+/** A layout's Overview also reads these (CRSP508 wave 3); each is undefined until it has loaded. */
+export interface OverviewExtras {
+  finished: Schemas['Job'][] | undefined;
+  repositories: string[] | undefined;
+  timeline: Schemas['Timeline'] | undefined;
+  /** The minutes saved today (CRSP508 wave 4), as the savings tile reads them. */
+  savedMinutes: number | undefined;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The jobs that finished in the last 24 hours, the pool's repositories and the jobs over time, loaded only when a
+ * layout arranges the Overview (`on`); the console's own Overview does not ask for them.
+ */
+export function useOverviewExtras(on: boolean): OverviewExtras {
+  const client = useClient();
+  const tick = useRefreshTick();
+  const finished = useLoad(
+    (signal) =>
+      on
+        ? unwrap(
+            client.GET('/api/v1/jobs', {
+              params: {
+                query: {
+                  state: 'done',
+                  from: new Date(Date.now() - DAY_MS).toISOString(),
+                  limit: 100,
+                },
+              },
+              signal,
+            }),
+          ).then((p) => p.items)
+        : Promise.resolve(undefined),
+    [client, on, tick],
+  );
+  const repositories = useLoad(
+    (signal) =>
+      on
+        ? unwrap(client.GET('/api/v1/github/repositories', { signal })).then((p) =>
+            p.items.map((r) => r.full_name),
+          )
+        : Promise.resolve(undefined),
+    [client, on],
+  );
+  const timeline = useLoad(
+    (signal) =>
+      on
+        ? unwrap(client.GET('/api/v1/timeline', { params: { query: {} }, signal }))
+        : Promise.resolve(undefined),
+    [client, on, tick],
+  );
+  const saved = useLoad(
+    (signal) =>
+      on
+        ? unwrap(
+            client.GET('/api/v1/savings', {
+              params: { query: { range: 'today' } },
+              signal,
+            }),
+          ).then((r) => r.total.minutes)
+        : Promise.resolve(undefined),
+    [client, on, tick],
+  );
+  const value = <T,>(r: { result: { state: string; data?: T } }): T | undefined =>
+    r.result.state === 'loading' ? undefined : r.result.data;
+  return {
+    finished: value(finished),
+    repositories: value(repositories),
+    timeline: value(timeline),
+    savedMinutes: value(saved),
+  };
+}
+
+/** The Overview data with the extras a layout reads. */
+export function withExtras(
+  data: OverviewScreenData | undefined,
+  extras: OverviewExtras,
+): OverviewScreenData | undefined {
+  if (!data) return undefined;
+  return {
+    ...data,
+    finished: extras.finished,
+    repositories: extras.repositories,
+    timeline: extras.timeline,
+    savedMinutes: extras.savedMinutes,
   };
 }

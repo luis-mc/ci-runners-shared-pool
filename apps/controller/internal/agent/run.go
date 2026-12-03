@@ -713,6 +713,8 @@ func (l *link) handle(ctx context.Context, msg *agentv1.SessionResponse) error {
 		l.listenerControl(ctx, m.ListenerControl)
 	case *agentv1.SessionResponse_UpdateRunnerFiles:
 		l.spawn(func() { l.updateFiles(ctx, m.UpdateRunnerFiles) })
+	case *agentv1.SessionResponse_PoolLayer:
+		l.spawn(func() { l.poolLayer(ctx, m.PoolLayer) })
 	case *agentv1.SessionResponse_RunHostCommand:
 		l.spawn(func() { l.runHostCommand(ctx, m.RunHostCommand) })
 	case *agentv1.SessionResponse_DepsCheck:

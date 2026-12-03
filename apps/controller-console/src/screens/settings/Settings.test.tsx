@@ -433,3 +433,46 @@ describe('Retention and backups', () => {
     ).toBeTruthy();
   });
 });
+
+describe('Default layout (CRSP558)', () => {
+  const look = (layout?: string) =>
+    signedIn().on(
+      'GET',
+      '/api/v1/me/preferences',
+      layout === undefined ? {} : { layout },
+    );
+  const fresh = { freshInstall: true };
+  const pressed = (g: HTMLElement) =>
+    within(g)
+      .getAllByRole('button')
+      .filter((c) => c.getAttribute('aria-pressed') === 'true')
+      .map((c) => c.getAttribute('data-slug'));
+
+  it('shows Bulletin when no layout was ever chosen', async () => {
+    renderApp(look(), '/settings/themes', fresh);
+    const layout = await screen.findByRole('group', { name: 'Layout' });
+    await waitFor(() => expect(pressed(layout)).toEqual(['bulletin']));
+    expect(document.documentElement.getAttribute('data-layout')).toBe('bulletin');
+  });
+
+  it('keeps a chosen layout, Terminal included', async () => {
+    renderApp(look('current'), '/settings/themes', fresh);
+    // The first paint is Bulletin; the saved record then wins and the picker is drawn again.
+    await waitFor(() =>
+      expect(pressed(screen.getByRole('group', { name: 'Layout' }))).toEqual(['current']),
+    );
+    expect(document.documentElement.getAttribute('data-layout')).toBe('current');
+  });
+
+  it('the layout switch changes it and saves the choice', async () => {
+    const a = look().on('PUT', '/api/v1/me/preferences', (c) => c.body);
+    renderApp(a, '/settings/themes', fresh);
+    const layout = await screen.findByRole('group', { name: 'Layout' });
+    await waitFor(() => expect(pressed(layout)).toEqual(['bulletin']));
+    fireEvent.click(within(layout).getByRole('button', { name: /^Terminal/ }));
+    await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
+    expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ layout: 'current' });
+    expect(mirror().layout).toBe('current');
+    expect(document.documentElement.getAttribute('data-layout')).toBe('current');
+  });
+});

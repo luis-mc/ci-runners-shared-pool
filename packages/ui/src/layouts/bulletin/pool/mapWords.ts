@@ -11,6 +11,7 @@ export const MAP_WORDS = {
   details: 'Details',
   slot: 'slot',
   free: 'free',
+  kind: { persistent: 'Persistent', ephemeral: 'Ephemeral' } as Record<string, string>,
   offline: 'offline',
   machines: (n: number) => (n === 1 ? '1 machine' : `${n} machines`),
   os: { linux: 'Linux', windows: 'Windows', macos: 'macOS' } as Record<string, string>,
@@ -48,3 +49,6 @@ export const MAP_WORDS = {
     running: 'running',
   } as Record<string, string>,
 };
+
+/** CRSP552: the Runner body adds one word, the label of the folded health sections. */
+export const RUNNER_WORDS = { health: 'Health and job stats' } as const;

@@ -1937,6 +1937,24 @@ func (e JoinCodeState) Valid() bool {
 	}
 }
 
+// Defines values for LayerNeedsMode.
+const (
+	LayerNeedsModeAutomatic LayerNeedsMode = "automatic"
+	LayerNeedsModeOffer     LayerNeedsMode = "offer"
+)
+
+// Valid indicates whether the value is a known member of the LayerNeedsMode enum.
+func (e LayerNeedsMode) Valid() bool {
+	switch e {
+	case LayerNeedsModeAutomatic:
+		return true
+	case LayerNeedsModeOffer:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LifecycleStatusLastCheckKind.
 const (
 	LifecycleStatusLastCheckKindAutomatic LifecycleStatusLastCheckKind = "automatic"
@@ -3412,19 +3430,23 @@ func (e RepositoryVisibility) Valid() bool {
 
 // Defines values for RepositoryNeedAction.
 const (
-	RepositoryNeedActionAddMachine     RepositoryNeedAction = "add_machine"
-	RepositoryNeedActionAddRunner      RepositoryNeedAction = "add_runner"
-	RepositoryNeedActionChangeWorkflow RepositoryNeedAction = "change_workflow"
-	RepositoryNeedActionFixRunner      RepositoryNeedAction = "fix_runner"
-	RepositoryNeedActionFixVariables   RepositoryNeedAction = "fix_variables"
-	RepositoryNeedActionHostedFallback RepositoryNeedAction = "hosted_fallback"
-	RepositoryNeedActionNone           RepositoryNeedAction = "none"
-	RepositoryNeedActionSetVariable    RepositoryNeedAction = "set_variable"
+	RepositoryNeedActionAddLayer        RepositoryNeedAction = "add_layer"
+	RepositoryNeedActionAddMachine      RepositoryNeedAction = "add_machine"
+	RepositoryNeedActionAddRunner       RepositoryNeedAction = "add_runner"
+	RepositoryNeedActionChangeWorkflow  RepositoryNeedAction = "change_workflow"
+	RepositoryNeedActionFixRunner       RepositoryNeedAction = "fix_runner"
+	RepositoryNeedActionFixVariables    RepositoryNeedAction = "fix_variables"
+	RepositoryNeedActionHostedFallback  RepositoryNeedAction = "hosted_fallback"
+	RepositoryNeedActionNone            RepositoryNeedAction = "none"
+	RepositoryNeedActionRebuildForLayer RepositoryNeedAction = "rebuild_for_layer"
+	RepositoryNeedActionSetVariable     RepositoryNeedAction = "set_variable"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedAction enum.
 func (e RepositoryNeedAction) Valid() bool {
 	switch e {
+	case RepositoryNeedActionAddLayer:
+		return true
 	case RepositoryNeedActionAddMachine:
 		return true
 	case RepositoryNeedActionAddRunner:
@@ -3438,6 +3460,8 @@ func (e RepositoryNeedAction) Valid() bool {
 	case RepositoryNeedActionHostedFallback:
 		return true
 	case RepositoryNeedActionNone:
+		return true
+	case RepositoryNeedActionRebuildForLayer:
 		return true
 	case RepositoryNeedActionSetVariable:
 		return true
@@ -3557,6 +3581,81 @@ const (
 func (e RepositoryNeedFixResultPermission) Valid() bool {
 	switch e {
 	case ActionsVariables:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedLayerRoute.
+const (
+	RepositoryNeedLayerRouteFiles RepositoryNeedLayerRoute = "files"
+	RepositoryNeedLayerRouteImage RepositoryNeedLayerRoute = "image"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedLayerRoute enum.
+func (e RepositoryNeedLayerRoute) Valid() bool {
+	switch e {
+	case RepositoryNeedLayerRouteFiles:
+		return true
+	case RepositoryNeedLayerRouteImage:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedLayerState.
+const (
+	RepositoryNeedLayerStateAdding      RepositoryNeedLayerState = "adding"
+	RepositoryNeedLayerStateCheckFailed RepositoryNeedLayerState = "check_failed"
+	RepositoryNeedLayerStateChecking    RepositoryNeedLayerState = "checking"
+	RepositoryNeedLayerStateOff         RepositoryNeedLayerState = "off"
+	RepositoryNeedLayerStateOn          RepositoryNeedLayerState = "on"
+	RepositoryNeedLayerStateWaitsIdle   RepositoryNeedLayerState = "waits_idle"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedLayerState enum.
+func (e RepositoryNeedLayerState) Valid() bool {
+	switch e {
+	case RepositoryNeedLayerStateAdding:
+		return true
+	case RepositoryNeedLayerStateCheckFailed:
+		return true
+	case RepositoryNeedLayerStateChecking:
+		return true
+	case RepositoryNeedLayerStateOff:
+		return true
+	case RepositoryNeedLayerStateOn:
+		return true
+	case RepositoryNeedLayerStateWaitsIdle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedLayerResultOutcome.
+const (
+	RepositoryNeedLayerResultOutcomeAdding         RepositoryNeedLayerResultOutcome = "adding"
+	RepositoryNeedLayerResultOutcomeOn             RepositoryNeedLayerResultOutcome = "on"
+	RepositoryNeedLayerResultOutcomeRebuildStarted RepositoryNeedLayerResultOutcome = "rebuild_started"
+	RepositoryNeedLayerResultOutcomeRefused        RepositoryNeedLayerResultOutcome = "refused"
+	RepositoryNeedLayerResultOutcomeWaitsIdle      RepositoryNeedLayerResultOutcome = "waits_idle"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedLayerResultOutcome enum.
+func (e RepositoryNeedLayerResultOutcome) Valid() bool {
+	switch e {
+	case RepositoryNeedLayerResultOutcomeAdding:
+		return true
+	case RepositoryNeedLayerResultOutcomeOn:
+		return true
+	case RepositoryNeedLayerResultOutcomeRebuildStarted:
+		return true
+	case RepositoryNeedLayerResultOutcomeRefused:
+		return true
+	case RepositoryNeedLayerResultOutcomeWaitsIdle:
 		return true
 	default:
 		return false
@@ -5186,12 +5285,61 @@ func (e VariableStatus) Valid() bool {
 	}
 }
 
+// Defines values for WaitLayerRoute.
+const (
+	WaitLayerRouteFiles WaitLayerRoute = "files"
+	WaitLayerRouteImage WaitLayerRoute = "image"
+)
+
+// Valid indicates whether the value is a known member of the WaitLayerRoute enum.
+func (e WaitLayerRoute) Valid() bool {
+	switch e {
+	case WaitLayerRouteFiles:
+		return true
+	case WaitLayerRouteImage:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WaitLayerState.
+const (
+	WaitLayerStateAdding      WaitLayerState = "adding"
+	WaitLayerStateCheckFailed WaitLayerState = "check_failed"
+	WaitLayerStateChecking    WaitLayerState = "checking"
+	WaitLayerStateOff         WaitLayerState = "off"
+	WaitLayerStateOn          WaitLayerState = "on"
+	WaitLayerStateWaitsIdle   WaitLayerState = "waits_idle"
+)
+
+// Valid indicates whether the value is a known member of the WaitLayerState enum.
+func (e WaitLayerState) Valid() bool {
+	switch e {
+	case WaitLayerStateAdding:
+		return true
+	case WaitLayerStateCheckFailed:
+		return true
+	case WaitLayerStateChecking:
+		return true
+	case WaitLayerStateOff:
+		return true
+	case WaitLayerStateOn:
+		return true
+	case WaitLayerStateWaitsIdle:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WaitReason.
 const (
 	WaitReasonFreeSlot                WaitReason = "free_slot"
 	WaitReasonLoadNotMeasured         WaitReason = "load_not_measured"
 	WaitReasonLoadOverBudget          WaitReason = "load_over_budget"
 	WaitReasonMachineDrained          WaitReason = "machine_drained"
+	WaitReasonMissingLayer            WaitReason = "missing_layer"
 	WaitReasonNoRunnerWithLabels      WaitReason = "no_runner_with_labels"
 	WaitReasonOnBattery               WaitReason = "on_battery"
 	WaitReasonOverMemory              WaitReason = "over_memory"
@@ -5211,6 +5359,8 @@ func (e WaitReason) Valid() bool {
 	case WaitReasonLoadOverBudget:
 		return true
 	case WaitReasonMachineDrained:
+		return true
+	case WaitReasonMissingLayer:
 		return true
 	case WaitReasonNoRunnerWithLabels:
 		return true
@@ -7687,7 +7837,10 @@ type Job struct {
 	TimerDeadline *time.Time `json:"timer_deadline,omitempty"`
 	Trigger       *string    `json:"trigger,omitempty"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
+	WaitLayer *WaitLayer `json:"wait_layer,omitempty"`
+
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 
 	// WaitText The reason with its machine, numbers or labels.
@@ -7823,7 +7976,10 @@ type JobDetail struct {
 	TimerDeadline *time.Time `json:"timer_deadline,omitempty"`
 	Trigger       *string    `json:"trigger,omitempty"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
+	WaitLayer *WaitLayer `json:"wait_layer,omitempty"`
+
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 
 	// WaitText The reason with its machine, numbers or labels.
@@ -8218,6 +8374,9 @@ type LayerNeededBy struct {
 	// Repositories Full names of the repositories.
 	Repositories []string `json:"repositories"`
 }
+
+// LayerNeedsMode CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+type LayerNeedsMode string
 
 // LifecycleStatus The update state by the lifecycle standard.
 type LifecycleStatus struct {
@@ -9243,6 +9402,9 @@ type PoolSettings struct {
 	DefaultJobSlots     int `json:"default_job_slots"`
 	DrainTimeoutMinutes int `json:"drain_timeout_minutes"`
 
+	// LayersFromJobNeeds CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+	LayersFromJobNeeds *LayerNeedsMode `json:"layers_from_job_needs,omitempty"`
+
 	// SizeSlotsFromMachine Size a new machine's slots from its cores and memory within the budget.
 	SizeSlotsFromMachine bool `json:"size_slots_from_machine"`
 }
@@ -10054,7 +10216,7 @@ type RepositoryImageProfileUpdate struct {
 
 // RepositoryNeed defines model for RepositoryNeed.
 type RepositoryNeed struct {
-	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
+	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed). CRSP522: add_layer adds the pool layer in `layer` with no image rebuild (route files); rebuild_for_layer turns the layer on and starts the image rebuild with drain (route image, runners R5.35). Both are one press of addRepositoryNeedLayer.
 	Action RepositoryNeedAction `json:"action"`
 
 	// AddRunner The runner to add for a need, to prefill the Add runners wizard.
@@ -10077,6 +10239,9 @@ type RepositoryNeed struct {
 	// Labels The labels the jobs ask for, resolved against the repository's variables.
 	Labels []string `json:"labels"`
 
+	// Layer CRSP522, runners R5.32. A pool layer the jobs need (a need whose jobs drive a browser needs `browsers`). Present only on a layer need.
+	Layer *RepositoryNeedLayer `json:"layer,omitempty"`
+
 	// Os Absent when the workflow does not say.
 	Os *RepositoryNeedOs `json:"os,omitempty"`
 
@@ -10095,7 +10260,7 @@ type RepositoryNeed struct {
 	Variable *string `json:"variable,omitempty"`
 }
 
-// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
+// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed). CRSP522: add_layer adds the pool layer in `layer` with no image rebuild (route files); rebuild_for_layer turns the layer on and starts the image rebuild with drain (route image, runners R5.35). Both are one press of addRepositoryNeedLayer.
 type RepositoryNeedAction string
 
 // RepositoryNeedArch defines model for RepositoryNeed.Arch.
@@ -10139,6 +10304,57 @@ type RepositoryNeedJob struct {
 	// Workflow The workflow file path, such as .github/workflows/ci.yml.
 	Workflow string `json:"workflow"`
 }
+
+// RepositoryNeedLayer CRSP522, runners R5.32. A pool layer the jobs need (a need whose jobs drive a browser needs `browsers`). Present only on a layer need.
+type RepositoryNeedLayer struct {
+	// DetectedBy What the scan found, such as `@playwright/test in package.json` or `npx playwright install in .github/workflows/ci.yml`.
+	DetectedBy []string `json:"detected_by"`
+
+	// Id The layer id (runners R5.50), such as browsers.
+	Id string `json:"id"`
+
+	// InstallsItself The jobs download the browsers themselves; they still need the layer's system libraries.
+	InstallsItself *bool `json:"installs_itself,omitempty"`
+
+	// PlaywrightVersion The Playwright version the pool's layer carries or will carry; never lowered (R5.44).
+	PlaywrightVersion *string `json:"playwright_version,omitempty"`
+
+	// Reason One plain sentence on a failed check or a refused add.
+	Reason *string `json:"reason,omitempty"`
+
+	// Route files: the layer is files in the pool's dependency volume and is added to a running pool, restarting only the runners that need the new environment, one at a time after their job. image: the layer needs the pool image rebuilt with drain (runners R5.35).
+	Route RepositoryNeedLayerRoute `json:"route"`
+
+	// RunnersRestarted Runners restarted with the new environment so far (route files).
+	RunnersRestarted *int `json:"runners_restarted,omitempty"`
+
+	// RunnersTotal Runners that need the new environment (route files).
+	RunnersTotal *int `json:"runners_total,omitempty"`
+
+	// State off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+	State RepositoryNeedLayerState `json:"state"`
+	Title string                   `json:"title"`
+}
+
+// RepositoryNeedLayerRoute files: the layer is files in the pool's dependency volume and is added to a running pool, restarting only the runners that need the new environment, one at a time after their job. image: the layer needs the pool image rebuilt with drain (runners R5.35).
+type RepositoryNeedLayerRoute string
+
+// RepositoryNeedLayerState off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+type RepositoryNeedLayerState string
+
+// RepositoryNeedLayerResult defines model for RepositoryNeedLayerResult.
+type RepositoryNeedLayerResult struct {
+	// Mode CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+	Mode  LayerNeedsMode  `json:"mode"`
+	Needs RepositoryNeeds `json:"needs"`
+
+	// Outcome adding: the files are being installed and runners restart one at a time (poll the needs). on: the layer was already on and the check passed. rebuild_started: the layer is on for the image and the rebuild with drain started. waits_idle: not used by a press (Automatic only). refused: nothing changed; `reason` says why.
+	Outcome RepositoryNeedLayerResultOutcome `json:"outcome"`
+	Reason  *string                          `json:"reason,omitempty"`
+}
+
+// RepositoryNeedLayerResultOutcome adding: the files are being installed and runners restart one at a time (poll the needs). on: the layer was already on and the check passed. rebuild_started: the layer is on for the image and the rebuild with drain started. waits_idle: not used by a press (Automatic only). refused: nothing changed; `reason` says why.
+type RepositoryNeedLayerResultOutcome string
 
 // RepositoryNeedRunner The runner to add for a need, to prefill the Add runners wizard.
 type RepositoryNeedRunner struct {
@@ -11349,7 +11565,7 @@ type Ticket struct {
 	RunAttempt int       `json:"run_attempt"`
 	RunId      int64     `json:"run_id"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 }
 
@@ -11897,7 +12113,23 @@ type UserList struct {
 // VariableStatus defines model for VariableStatus.
 type VariableStatus string
 
-// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
+type WaitLayer struct {
+	Layer        string         `json:"layer"`
+	NeedId       string         `json:"need_id"`
+	RepositoryId int64          `json:"repository_id"`
+	Route        WaitLayerRoute `json:"route"`
+	State        WaitLayerState `json:"state"`
+	Title        string         `json:"title"`
+}
+
+// WaitLayerRoute defines model for WaitLayer.Route.
+type WaitLayerRoute string
+
+// WaitLayerState defines model for WaitLayer.State.
+type WaitLayerState string
+
+// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 type WaitReason string
 
 // WaitSplit defines model for WaitSplit.
@@ -11932,7 +12164,7 @@ type WaitingJob struct {
 	JobName   string  `json:"job_name"`
 	MachineId *string `json:"machine_id,omitempty"`
 
-	// Reason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// Reason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	Reason     WaitReason `json:"reason"`
 	Repository string     `json:"repository"`
 
@@ -12541,6 +12773,12 @@ type ListRegistryPullsParams struct {
 	MachineId *string `form:"machine_id,omitempty" json:"machine_id,omitempty"`
 }
 
+// AddRepositoryNeedLayerJSONBody defines parameters for AddRepositoryNeedLayer.
+type AddRepositoryNeedLayerJSONBody struct {
+	// Always Also set Layers from job needs to automatic.
+	Always *bool `json:"always,omitempty"`
+}
+
 // ListWorkflowChecksParams defines parameters for ListWorkflowChecks.
 type ListWorkflowChecksParams struct {
 	// HeadSha Another commit; the latest default-branch commit checked when absent.
@@ -12848,6 +13086,9 @@ type SetRepositoryExtraPackagesJSONRequestBody = ExtraPackagesUpdate
 
 // SetRepositoryImageProfileJSONRequestBody defines body for SetRepositoryImageProfile for application/json ContentType.
 type SetRepositoryImageProfileJSONRequestBody = RepositoryImageProfileUpdate
+
+// AddRepositoryNeedLayerJSONRequestBody defines body for AddRepositoryNeedLayer for application/json ContentType.
+type AddRepositoryNeedLayerJSONRequestBody AddRepositoryNeedLayerJSONBody
 
 // UpdateRepositoryPolicyJSONRequestBody defines body for UpdateRepositoryPolicy for application/json ContentType.
 type UpdateRepositoryPolicyJSONRequestBody = RepositoryPolicyUpdate
@@ -14818,6 +15059,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
 	ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddRepositoryNeedLayerWithBody Add the pool layer a need asks for, and optionally always do so
+	//
+	// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+	AddRepositoryNeedLayerWithBody(ctx context.Context, repositoryId RepositoryId, needId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddRepositoryNeedLayer Add the pool layer a need asks for, and optionally always do so
+	//
+	// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+	AddRepositoryNeedLayer(ctx context.Context, repositoryId RepositoryId, needId string, body AddRepositoryNeedLayerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels
 	//
@@ -19944,6 +20203,44 @@ func (c *Client) GetRepositoryNeeds(ctx context.Context, repositoryId Repository
 // Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
 func (c *Client) ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewScanRepositoryNeedsRequest(c.Server, repositoryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddRepositoryNeedLayerWithBody Add the pool layer a need asks for, and optionally always do so
+//
+// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+func (c *Client) AddRepositoryNeedLayerWithBody(ctx context.Context, repositoryId RepositoryId, needId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddRepositoryNeedLayerRequestWithBody(c.Server, repositoryId, needId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddRepositoryNeedLayer Add the pool layer a need asks for, and optionally always do so
+//
+// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+func (c *Client) AddRepositoryNeedLayer(ctx context.Context, repositoryId RepositoryId, needId string, body AddRepositoryNeedLayerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddRepositoryNeedLayerRequest(c.Server, repositoryId, needId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -30851,6 +31148,60 @@ func NewScanRepositoryNeedsRequest(server string, repositoryId RepositoryId) (*h
 	return req, nil
 }
 
+// NewAddRepositoryNeedLayerRequest calls the generic AddRepositoryNeedLayer builder with application/json body
+func NewAddRepositoryNeedLayerRequest(server string, repositoryId RepositoryId, needId string, body AddRepositoryNeedLayerJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAddRepositoryNeedLayerRequestWithBody(server, repositoryId, needId, "application/json", bodyReader)
+}
+
+// NewAddRepositoryNeedLayerRequestWithBody constructs an http.Request for the AddRepositoryNeedLayer method, with any body, and a specified content type
+func NewAddRepositoryNeedLayerRequestWithBody(server string, repositoryId RepositoryId, needId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "needId", needId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/needs/%s/add-layer", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewFixRepositoryNeedRequest constructs an http.Request for the FixRepositoryNeed method
 func NewFixRepositoryNeedRequest(server string, repositoryId RepositoryId, needId string) (*http.Request, error) {
 	var err error
@@ -36971,6 +37322,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
 	ScanRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ScanRepositoryNeedsResponse, error)
+
+	// AddRepositoryNeedLayerWithBodyWithResponse Add the pool layer a need asks for, and optionally always do so
+	//
+	// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+	AddRepositoryNeedLayerWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, needId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddRepositoryNeedLayerResponse, error)
+
+	// AddRepositoryNeedLayerWithResponse Add the pool layer a need asks for, and optionally always do so
+	//
+	// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+	AddRepositoryNeedLayerWithResponse(ctx context.Context, repositoryId RepositoryId, needId string, body AddRepositoryNeedLayerJSONRequestBody, reqEditors ...RequestEditorFn) (*AddRepositoryNeedLayerResponse, error)
 
 	// FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels
 	//
@@ -47112,6 +47481,54 @@ func (r ScanRepositoryNeedsResponse) ContentType() string {
 	return ""
 }
 
+type AddRepositoryNeedLayerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryNeedLayerResult
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AddRepositoryNeedLayerResponse) GetJSON200() *RepositoryNeedLayerResult {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r AddRepositoryNeedLayerResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r AddRepositoryNeedLayerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AddRepositoryNeedLayerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddRepositoryNeedLayerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddRepositoryNeedLayerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type FixRepositoryNeedResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -55122,6 +55539,36 @@ func (c *ClientWithResponses) ScanRepositoryNeedsWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseScanRepositoryNeedsResponse(rsp)
+}
+
+// AddRepositoryNeedLayerWithBodyWithResponse Add the pool layer a need asks for, and optionally always do so
+//
+// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+func (c *ClientWithResponses) AddRepositoryNeedLayerWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, needId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddRepositoryNeedLayerResponse, error) {
+	rsp, err := c.AddRepositoryNeedLayerWithBody(ctx, repositoryId, needId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddRepositoryNeedLayerResponse(rsp)
+}
+
+// AddRepositoryNeedLayerWithResponse Add the pool layer a need asks for, and optionally always do so
+//
+// CRSP522, runners R5.32, R5.44. For a need with action add_layer: the layer's files go into the pool's dependency volume of every Linux pool that serves the repository, then only the runners that need the new environment restart, one at a time, each after its job (never the whole container, never a job in flight); the need turns ready once the layer is on and its launch check passed. For rebuild_for_layer: the layer is turned on for the image and the image rebuild with drain starts (R5.35). `always` also sets Layers from job needs to automatic. Never lowers a pinned Playwright version. A need with neither action answers 409 conflict.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer (the `AddRepositoryNeedLayer` operationId).
+func (c *ClientWithResponses) AddRepositoryNeedLayerWithResponse(ctx context.Context, repositoryId RepositoryId, needId string, body AddRepositoryNeedLayerJSONRequestBody, reqEditors ...RequestEditorFn) (*AddRepositoryNeedLayerResponse, error) {
+	rsp, err := c.AddRepositoryNeedLayer(ctx, repositoryId, needId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddRepositoryNeedLayerResponse(rsp)
 }
 
 // FixRepositoryNeedWithResponse Set a stale runs-on variable to the pool's labels
@@ -63259,6 +63706,39 @@ func ParseScanRepositoryNeedsResponse(rsp *http.Response) (*ScanRepositoryNeedsR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest RepositoryNeeds
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAddRepositoryNeedLayerResponse parses an HTTP response from a AddRepositoryNeedLayerWithResponse call
+func ParseAddRepositoryNeedLayerResponse(rsp *http.Response) (*AddRepositoryNeedLayerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddRepositoryNeedLayerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryNeedLayerResult
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

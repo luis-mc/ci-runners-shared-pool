@@ -45,6 +45,8 @@ export function lazyLayout(
     readonly numberKeys?: boolean;
     /** The routes the chunk arranges its own way (`LayoutInfo.screens`). */
     readonly screens?: readonly ScreenKey[];
+    readonly statTile?: LayoutInfo['statTile'];
+    readonly headerNeeds?: boolean;
   } = {},
 ): LayoutInfo & { readonly load: () => Promise<LayoutParts> } {
   let parts: Promise<LayoutParts> | undefined;
@@ -94,6 +96,8 @@ export function lazyLayout(
     Preview,
     ...(options.numberKeys ? { numberKeys: true } : {}),
     ...(screens ? { screens } : {}),
+    ...(options.statTile ? { statTile: options.statTile } : {}),
+    ...(options.headerNeeds ? { headerNeeds: true } : {}),
     load: once,
   };
 }
