@@ -31,6 +31,8 @@ export function missionScreenOf(path: string): string {
   if (path === '/setup/pool') return 'repositories';
   if (path === '/analytics') return 'suggestions';
   if (path === '/setup/machines') return 'machines';
+  if (path === '/pool') return 'pool';
+  if (path === '/pool/jobs') return 'jobs';
   return 'page';
 }
 

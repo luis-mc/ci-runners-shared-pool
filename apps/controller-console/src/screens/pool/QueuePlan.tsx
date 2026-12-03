@@ -24,7 +24,7 @@ import { RESERVATION_WORDS, ReservationCharts } from '../jobs/ChartsMachines';
 import { isReserved, type Job } from '../jobs/words';
 import { RunningTable } from './PoolOverview';
 import { WithOverview } from './OverviewState';
-import { needsYou, placeWords, startsAbout, waitWords } from './poolWords';
+import { placeWords, startsAbout, waitWords } from './poolWords';
 import {
   QUEUE_WORDS,
   missingOf,
@@ -57,8 +57,7 @@ export function QueuePlan() {
         const queue = [...(o.queued ?? [])].sort(
           (a, b) => (a.queue_position ?? 1e9) - (b.queue_position ?? 1e9),
         );
-        const inGroup = (j: Job, r: Reason) =>
-          r === 'none' ? needsYou(j) : queueReason(j) === r;
+        const inGroup = (j: Job, r: Reason) => queueReason(j) === r;
         const count = (r: Reason) => queue.filter((j) => inGroup(j, r)).length;
         const shown = queue.filter((j) => filter === '' || inGroup(j, filter));
         const groups = queueGroups(queue);

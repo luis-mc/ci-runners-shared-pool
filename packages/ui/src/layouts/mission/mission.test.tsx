@@ -92,10 +92,26 @@ describe('Mission Control CSS', () => {
     .filter((s) => s && !s.startsWith('@'))
     // the steps of a @keyframes block are not selectors
     .filter((s) => !/^(\d+%|from|to)(\s*,\s*(\d+%|from|to))*$/.test(s));
+  /** The parts of a selector list: a comma inside :is( ) or [ ] does not start a new selector. */
+  const topLevelParts = (sel: string): string[] => {
+    const out: string[] = [];
+    let depth = 0;
+    let cur = '';
+    for (const ch of sel) {
+      if (ch === '(' || ch === '[') depth++;
+      if (ch === ')' || ch === ']') depth--;
+      if (ch === ',' && depth === 0) {
+        out.push(cur);
+        cur = '';
+      } else cur += ch;
+    }
+    return [...out, cur];
+  };
   it('puts every rule under the layout root class', () => {
     expect(rules.length).toBeGreaterThan(10);
     for (const sel of rules)
-      for (const part of sel.split(','))
+      // a comma inside :is( ) or [ ] does not start a new selector
+      for (const part of topLevelParts(sel))
         expect(part.trim(), part).toMatch(/layout-mission/);
   });
   it('has its own reduced motion block (UX-106)', () => {
@@ -224,7 +240,7 @@ describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
         ?.getAttribute('data-screen'),
     ).toBe('machines');
     expect(missionScreenOf('/setup/machines/m1')).toBe('page');
-    expect(missionScreenOf('/pool/jobs')).toBe('page');
+    expect(missionScreenOf('/pool/jobs')).toBe('jobs');
     expect(missionScreenOf('/setup/pool')).toBe('repositories');
   });
   it('draws a preview in both modes', () => {
