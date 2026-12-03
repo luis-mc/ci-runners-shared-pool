@@ -368,12 +368,14 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
 // time the layout is drawn.
 
 /** Frames (`classic`, CRSP476): the shipped console with the clutter taken out. Its CSS is `layouts/classic/classic.css` under `layout-classic`. */
-export const CLASSIC_LAYOUT = lazyLayout('classic', () =>
-  import('./classic/index').then((m) => ({
-    Frame: m.ClassicFrame,
-    Preview: m.ClassicPreview,
-    screens: { jobs: m.ClassicJobs, run: m.ClassicRun },
-  })),
+export const CLASSIC_LAYOUT = lazyLayout(
+  'classic',
+  () =>
+    import('./classic/index').then((m) => ({
+      Frame: m.ClassicFrame,
+      Preview: m.ClassicPreview,
+      screens: { jobs: m.ClassicJobs, run: m.ClassicRun },
+    })),
   { screens: ['jobs', 'run'], listsJobs: true },
 );
 

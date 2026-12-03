@@ -89,7 +89,10 @@ export function lazyLayout(
     };
     screens = {
       ...screens,
-      [key]: key === 'jobs' && options.listsJobs ? Object.assign(Screen, { listsJobs: true }) : Screen,
+      [key]:
+        key === 'jobs' && options.listsJobs
+          ? Object.assign(Screen, { listsJobs: true })
+          : Screen,
     };
   }
   return {
