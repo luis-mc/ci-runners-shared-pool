@@ -7,6 +7,7 @@ import {
   DateTime,
   EditBar,
   Facts,
+  FactGrid,
   Message,
   Page,
   PageHeader,
@@ -32,6 +33,7 @@ import {
   waitingText,
 } from './gateWords';
 import { KIND_NAMES } from './kinds';
+import { RunnerJobs } from './RunnerJobs';
 
 type Runner = Schemas['Runner'];
 
@@ -144,6 +146,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
   return (
     <Stack>
       <PageHeader title={r.name} />
+      <RunnerJobs runner={r.name} />
       {r.unclean_reason ? (
         <Message tone="problem">{uncleanText(r.unclean_reason)}</Message>
       ) : null}
@@ -190,7 +193,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
         <Message tone="problem">{`Could not start. ${start.error}`}</Message>
       ) : null}
       <Section title="Runner">
-        <Facts
+        <FactGrid
           items={[
             { name: 'Type', value: KIND_NAMES[r.kind] },
             { name: 'State', value: r.state },
@@ -214,7 +217,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
         <Section title={GATE_SECTION}>
           <Stack>
             {!gate.enforce ? <Message tone="note">{GATE_OBSERVE_NOTE}</Message> : null}
-            <Facts
+            <FactGrid
               items={[
                 { name: 'Listener', value: listenerText(gateRow) },
                 { name: 'Weekly wake-up', value: <DateTime value={gateRow.next_wake} /> },

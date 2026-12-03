@@ -311,20 +311,33 @@ func csrfFor(sessionID string) string {
 	return hex.EncodeToString(mac.Sum(nil))
 }
 
-// newSession stores a session for u. Sessions never expire by time; they end
-// at sign-out, when the user is removed and when their role changes (owner
-// decision for M1, which replaces the idle and 7-day limits of R5.13).
+// newSession stores a session for u. A session ends at sign-out, when the user
+// is removed, when their role changes, and by time: after the idle time
+// without use or the maximum age from sign-in, whichever comes first (D163,
+// which replaces D39).
 func (s *Service) newSession(ctx context.Context, u User, source string) (string, Principal, error) {
 	id := RandomToken(32)
 	csrf := csrfFor(id)
-	if err := s.store.InsertSession(ctx, Session{IDHash: Hash(id), CSRFHash: Hash(csrf), UserID: u.GitHubID, Source: source}); err != nil {
+	now := s.cfg.Now()
+	if err := s.store.InsertSession(ctx, Session{IDHash: Hash(id), CSRFHash: Hash(csrf), UserID: u.GitHubID, Source: source,
+		CreatedAt: now, ActiveAt: now}); err != nil {
 		return "", Principal{}, err
 	}
 	return id, Principal{UserID: u.GitHubID, Login: u.Login, Role: u.Role, Source: source, SessionHash: Hash(id), CSRF: csrf}, nil
 }
 
-// Authenticate turns a session cookie value into a Principal.
+// Authenticate turns a session cookie value into a Principal without moving
+// the idle clock: the live-update stream, polling and every other caller that
+// is not the person's own request use it.
 func (s *Service) Authenticate(ctx context.Context, cookie string) (Principal, error) {
+	return s.AuthenticateSession(ctx, cookie, false)
+}
+
+// AuthenticateSession turns a session cookie value into a Principal. A session
+// past its idle time or maximum age ends here and answers as signed out with a
+// *SessionEndedError (D163). active says the request is the person's own use
+// (IsActivity); only then does the idle clock move.
+func (s *Service) AuthenticateSession(ctx context.Context, cookie string, active bool) (Principal, error) {
 	if cookie == "" {
 		return Principal{}, ErrUnauthenticated
 	}
@@ -335,11 +348,38 @@ func (s *Service) Authenticate(ctx context.Context, cookie string) (Principal, e
 		}
 		return Principal{}, err
 	}
-	if now := s.cfg.Now(); s.dueTouch(sess.IDHash, now) {
+	now := s.cfg.Now()
+	if err := ended(sess, s.SessionLifetime(ctx), now); err != nil {
+		_ = s.store.EndSession(ctx, sess.IDHash)
+		s.dropToken(u.GitHubID)
+		e, _ := SessionEnded(err)
+		s.audit(ctx, u.Login, "auth.session_ended", "session", u.Login, e.Reason, "done")
+		return Principal{}, err
+	}
+	if s.dueTouch(sess.IDHash, now) {
 		_ = s.store.TouchSession(ctx, sess.IDHash, now)
+	}
+	if active && s.dueActive(sess.IDHash, now) {
+		_ = s.store.MarkSessionActive(ctx, sess.IDHash, now)
 	}
 	return Principal{UserID: u.GitHubID, Login: u.Login, Role: u.Role, Source: sess.Source,
 		SessionHash: sess.IDHash, CSRF: csrfFor(cookie)}, nil
+}
+
+// dueActive says whether the activity time of a session is to be written now:
+// at most once a minute, like the last-seen time (touchEvery). The idle time
+// is at least 15 minutes, so a minute of lag never ends a session early.
+func (s *Service) dueActive(hash string, now time.Time) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if last, ok := s.activeAt[hash]; ok && now.Sub(last) < touchEvery {
+		return false
+	}
+	if s.activeAt == nil || len(s.activeAt) > 4096 {
+		s.activeAt = map[string]time.Time{}
+	}
+	s.activeAt[hash] = now
+	return true
 }
 
 // dueTouch says whether the last-seen time of a session is to be written now, and notes it when it is.
@@ -390,8 +430,8 @@ func CookieSecure(r *http.Request) bool {
 // SessionCookie builds the session cookie (web-console R6.1): HttpOnly,
 // SameSite=Lax and host-only (no Domain), Secure when secure is set (see
 // CookieSecure). The cookie has no time limit short of the browser's own cap,
-// and the session no time limit at all (D39), so a browser restart does not
-// sign anyone out.
+// so a browser restart does not sign anyone out; the server ends the session
+// by its idle time and maximum age (D163).
 func SessionCookie(value string, secure bool) *http.Cookie {
 	return &http.Cookie{Name: SessionCookieName, Value: value, Path: "/", HttpOnly: true, Secure: secure,
 		SameSite: http.SameSiteLaxMode, MaxAge: 400 * 24 * 3600}

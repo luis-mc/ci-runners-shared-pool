@@ -62,7 +62,19 @@ test('a stale variable is Fixable at Needs, and one press makes it Ready', async
 }) => {
   test.setTimeout(10_000);
   let fixed = 0;
-  await signedIn()
+  const stuckRuns = {
+    repository: 'octo/app',
+    limit_hours: 24,
+    runs: [11, 12].map((id) => ({
+      run_id: id,
+      workflow: 'CI',
+      branch: 'main',
+      created_at: new Date(Date.now() - 60 * 60_000).toISOString(),
+      url: `https://github.com/octo/app/actions/runs/${id}`,
+      waiting: true,
+    })),
+  };
+  const mock = signedIn()
     .on('GET', '/api/v1/github/repositories', {
       items: [repository({ id: 7, full_name: 'octo/app', pool_on: false })],
       stale: { stale: false },
@@ -79,12 +91,11 @@ test('a stale variable is Fixable at Needs, and one press makes it Ready', async
         outcome: 'fixed',
         variable: 'CI_RUNS_ON',
         value,
-        restarted: 1,
-        left: 0,
         needs: needs([readyNeed], 'ready'),
       };
     })
-    .install(page);
+    .on('GET', '/api/v1/repositories/:id/stuck-runs', stuckRuns);
+  await mock.install(page);
 
   await page.goto('/setup/pool/turn-on?repo=7');
   await page.getByRole('button', { name: 'Next' }).click();
@@ -97,9 +108,11 @@ test('a stale variable is Fixable at Needs, and one press makes it Ready', async
   await expect(row.getByText('Fixable')).toBeVisible();
   await row.getByRole('button', { name: 'Set CI_RUNS_ON' }).click();
 
-  await expect(
-    pane.getByText(`CI_RUNS_ON is now ${value}. 1 waiting run started again.`),
-  ).toBeVisible();
+  // CRSP505: the fix only says what it set; the runs that waited are offered, and none starts without the press.
+  await expect(pane.getByText(`CI_RUNS_ON is now ${value}.`)).toBeVisible();
+  await expect(pane.getByText('2 runs were waiting for these labels.')).toBeVisible();
+  await expect(pane.getByRole('button', { name: 'Run them again' })).toBeVisible();
+  expect(mock.count('POST', '/api/v1/repositories/7/stuck-runs/rerun')).toBe(0);
   await expect(
     pane.getByRole('row', { name: /crsp-home/ }).getByText('Ready'),
   ).toBeVisible();

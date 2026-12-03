@@ -1755,6 +1755,7 @@ const (
 	JobResultCancelled JobResult = "cancelled"
 	JobResultFailure   JobResult = "failure"
 	JobResultLost      JobResult = "lost"
+	JobResultSkipped   JobResult = "skipped"
 	JobResultSuccess   JobResult = "success"
 	JobResultTimedOut  JobResult = "timed_out"
 )
@@ -1767,6 +1768,8 @@ func (e JobResult) Valid() bool {
 	case JobResultFailure:
 		return true
 	case JobResultLost:
+		return true
+	case JobResultSkipped:
 		return true
 	case JobResultSuccess:
 		return true
@@ -1927,6 +1930,24 @@ func (e JoinCodeState) Valid() bool {
 	case JoinCodeStateRevoked:
 		return true
 	case JoinCodeStateWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LayerNeedsMode.
+const (
+	LayerNeedsModeAutomatic LayerNeedsMode = "automatic"
+	LayerNeedsModeOffer     LayerNeedsMode = "offer"
+)
+
+// Valid indicates whether the value is a known member of the LayerNeedsMode enum.
+func (e LayerNeedsMode) Valid() bool {
+	switch e {
+	case LayerNeedsModeAutomatic:
+		return true
+	case LayerNeedsModeOffer:
 		return true
 	default:
 		return false
@@ -3408,19 +3429,23 @@ func (e RepositoryVisibility) Valid() bool {
 
 // Defines values for RepositoryNeedAction.
 const (
-	RepositoryNeedActionAddMachine     RepositoryNeedAction = "add_machine"
-	RepositoryNeedActionAddRunner      RepositoryNeedAction = "add_runner"
-	RepositoryNeedActionChangeWorkflow RepositoryNeedAction = "change_workflow"
-	RepositoryNeedActionFixRunner      RepositoryNeedAction = "fix_runner"
-	RepositoryNeedActionFixVariables   RepositoryNeedAction = "fix_variables"
-	RepositoryNeedActionHostedFallback RepositoryNeedAction = "hosted_fallback"
-	RepositoryNeedActionNone           RepositoryNeedAction = "none"
-	RepositoryNeedActionSetVariable    RepositoryNeedAction = "set_variable"
+	RepositoryNeedActionAddLayer        RepositoryNeedAction = "add_layer"
+	RepositoryNeedActionAddMachine      RepositoryNeedAction = "add_machine"
+	RepositoryNeedActionAddRunner       RepositoryNeedAction = "add_runner"
+	RepositoryNeedActionChangeWorkflow  RepositoryNeedAction = "change_workflow"
+	RepositoryNeedActionFixRunner       RepositoryNeedAction = "fix_runner"
+	RepositoryNeedActionFixVariables    RepositoryNeedAction = "fix_variables"
+	RepositoryNeedActionHostedFallback  RepositoryNeedAction = "hosted_fallback"
+	RepositoryNeedActionNone            RepositoryNeedAction = "none"
+	RepositoryNeedActionRebuildForLayer RepositoryNeedAction = "rebuild_for_layer"
+	RepositoryNeedActionSetVariable     RepositoryNeedAction = "set_variable"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedAction enum.
 func (e RepositoryNeedAction) Valid() bool {
 	switch e {
+	case RepositoryNeedActionAddLayer:
+		return true
 	case RepositoryNeedActionAddMachine:
 		return true
 	case RepositoryNeedActionAddRunner:
@@ -3434,6 +3459,8 @@ func (e RepositoryNeedAction) Valid() bool {
 	case RepositoryNeedActionHostedFallback:
 		return true
 	case RepositoryNeedActionNone:
+		return true
+	case RepositoryNeedActionRebuildForLayer:
 		return true
 	case RepositoryNeedActionSetVariable:
 		return true
@@ -3528,16 +3555,16 @@ func (e RepositoryNeedStatus) Valid() bool {
 
 // Defines values for RepositoryNeedFixResultOutcome.
 const (
-	Fixed           RepositoryNeedFixResultOutcome = "fixed"
-	NeedsPermission RepositoryNeedFixResultOutcome = "needs_permission"
+	RepositoryNeedFixResultOutcomeFixed           RepositoryNeedFixResultOutcome = "fixed"
+	RepositoryNeedFixResultOutcomeNeedsPermission RepositoryNeedFixResultOutcome = "needs_permission"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedFixResultOutcome enum.
 func (e RepositoryNeedFixResultOutcome) Valid() bool {
 	switch e {
-	case Fixed:
+	case RepositoryNeedFixResultOutcomeFixed:
 		return true
-	case NeedsPermission:
+	case RepositoryNeedFixResultOutcomeNeedsPermission:
 		return true
 	default:
 		return false
@@ -3546,16 +3573,88 @@ func (e RepositoryNeedFixResultOutcome) Valid() bool {
 
 // Defines values for RepositoryNeedFixResultPermission.
 const (
-	Actions          RepositoryNeedFixResultPermission = "actions"
 	ActionsVariables RepositoryNeedFixResultPermission = "actions_variables"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedFixResultPermission enum.
 func (e RepositoryNeedFixResultPermission) Valid() bool {
 	switch e {
-	case Actions:
-		return true
 	case ActionsVariables:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedLayerRoute.
+const (
+	RepositoryNeedLayerRouteFiles RepositoryNeedLayerRoute = "files"
+	RepositoryNeedLayerRouteImage RepositoryNeedLayerRoute = "image"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedLayerRoute enum.
+func (e RepositoryNeedLayerRoute) Valid() bool {
+	switch e {
+	case RepositoryNeedLayerRouteFiles:
+		return true
+	case RepositoryNeedLayerRouteImage:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedLayerState.
+const (
+	RepositoryNeedLayerStateAdding      RepositoryNeedLayerState = "adding"
+	RepositoryNeedLayerStateCheckFailed RepositoryNeedLayerState = "check_failed"
+	RepositoryNeedLayerStateChecking    RepositoryNeedLayerState = "checking"
+	RepositoryNeedLayerStateOff         RepositoryNeedLayerState = "off"
+	RepositoryNeedLayerStateOn          RepositoryNeedLayerState = "on"
+	RepositoryNeedLayerStateWaitsIdle   RepositoryNeedLayerState = "waits_idle"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedLayerState enum.
+func (e RepositoryNeedLayerState) Valid() bool {
+	switch e {
+	case RepositoryNeedLayerStateAdding:
+		return true
+	case RepositoryNeedLayerStateCheckFailed:
+		return true
+	case RepositoryNeedLayerStateChecking:
+		return true
+	case RepositoryNeedLayerStateOff:
+		return true
+	case RepositoryNeedLayerStateOn:
+		return true
+	case RepositoryNeedLayerStateWaitsIdle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryNeedLayerResultOutcome.
+const (
+	RepositoryNeedLayerResultOutcomeAdding         RepositoryNeedLayerResultOutcome = "adding"
+	RepositoryNeedLayerResultOutcomeOn             RepositoryNeedLayerResultOutcome = "on"
+	RepositoryNeedLayerResultOutcomeRebuildStarted RepositoryNeedLayerResultOutcome = "rebuild_started"
+	RepositoryNeedLayerResultOutcomeRefused        RepositoryNeedLayerResultOutcome = "refused"
+	RepositoryNeedLayerResultOutcomeWaitsIdle      RepositoryNeedLayerResultOutcome = "waits_idle"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryNeedLayerResultOutcome enum.
+func (e RepositoryNeedLayerResultOutcome) Valid() bool {
+	switch e {
+	case RepositoryNeedLayerResultOutcomeAdding:
+		return true
+	case RepositoryNeedLayerResultOutcomeOn:
+		return true
+	case RepositoryNeedLayerResultOutcomeRebuildStarted:
+		return true
+	case RepositoryNeedLayerResultOutcomeRefused:
+		return true
+	case RepositoryNeedLayerResultOutcomeWaitsIdle:
 		return true
 	default:
 		return false
@@ -3808,6 +3907,48 @@ func (e RepositoryVariableName) Valid() bool {
 	case CRSPRUNSONWINDOWS:
 		return true
 	case RUNSONLIGHT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RerunStuckRunResultResult.
+const (
+	RerunStuckRunResultResultNeedsPermission RerunStuckRunResultResult = "needs_permission"
+	RerunStuckRunResultResultNotOffered      RerunStuckRunResultResult = "not_offered"
+	RerunStuckRunResultResultNotStopped      RerunStuckRunResultResult = "not_stopped"
+	RerunStuckRunResultResultRefused         RerunStuckRunResultResult = "refused"
+	RerunStuckRunResultResultStarted         RerunStuckRunResultResult = "started"
+)
+
+// Valid indicates whether the value is a known member of the RerunStuckRunResultResult enum.
+func (e RerunStuckRunResultResult) Valid() bool {
+	switch e {
+	case RerunStuckRunResultResultNeedsPermission:
+		return true
+	case RerunStuckRunResultResultNotOffered:
+		return true
+	case RerunStuckRunResultResultNotStopped:
+		return true
+	case RerunStuckRunResultResultRefused:
+		return true
+	case RerunStuckRunResultResultStarted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RerunStuckRunsResultPermission.
+const (
+	Actions RerunStuckRunsResultPermission = "actions"
+)
+
+// Valid indicates whether the value is a known member of the RerunStuckRunsResultPermission enum.
+func (e RerunStuckRunsResultPermission) Valid() bool {
+	switch e {
+	case Actions:
 		return true
 	default:
 		return false
@@ -5143,12 +5284,61 @@ func (e VariableStatus) Valid() bool {
 	}
 }
 
+// Defines values for WaitLayerRoute.
+const (
+	WaitLayerRouteFiles WaitLayerRoute = "files"
+	WaitLayerRouteImage WaitLayerRoute = "image"
+)
+
+// Valid indicates whether the value is a known member of the WaitLayerRoute enum.
+func (e WaitLayerRoute) Valid() bool {
+	switch e {
+	case WaitLayerRouteFiles:
+		return true
+	case WaitLayerRouteImage:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WaitLayerState.
+const (
+	WaitLayerStateAdding      WaitLayerState = "adding"
+	WaitLayerStateCheckFailed WaitLayerState = "check_failed"
+	WaitLayerStateChecking    WaitLayerState = "checking"
+	WaitLayerStateOff         WaitLayerState = "off"
+	WaitLayerStateOn          WaitLayerState = "on"
+	WaitLayerStateWaitsIdle   WaitLayerState = "waits_idle"
+)
+
+// Valid indicates whether the value is a known member of the WaitLayerState enum.
+func (e WaitLayerState) Valid() bool {
+	switch e {
+	case WaitLayerStateAdding:
+		return true
+	case WaitLayerStateCheckFailed:
+		return true
+	case WaitLayerStateChecking:
+		return true
+	case WaitLayerStateOff:
+		return true
+	case WaitLayerStateOn:
+		return true
+	case WaitLayerStateWaitsIdle:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WaitReason.
 const (
 	WaitReasonFreeSlot                WaitReason = "free_slot"
 	WaitReasonLoadNotMeasured         WaitReason = "load_not_measured"
 	WaitReasonLoadOverBudget          WaitReason = "load_over_budget"
 	WaitReasonMachineDrained          WaitReason = "machine_drained"
+	WaitReasonMissingLayer            WaitReason = "missing_layer"
 	WaitReasonNoRunnerWithLabels      WaitReason = "no_runner_with_labels"
 	WaitReasonOnBattery               WaitReason = "on_battery"
 	WaitReasonOverMemory              WaitReason = "over_memory"
@@ -5168,6 +5358,8 @@ func (e WaitReason) Valid() bool {
 	case WaitReasonLoadOverBudget:
 		return true
 	case WaitReasonMachineDrained:
+		return true
+	case WaitReasonMissingLayer:
 		return true
 	case WaitReasonNoRunnerWithLabels:
 		return true
@@ -7644,7 +7836,10 @@ type Job struct {
 	TimerDeadline *time.Time `json:"timer_deadline,omitempty"`
 	Trigger       *string    `json:"trigger,omitempty"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
+	WaitLayer *WaitLayer `json:"wait_layer,omitempty"`
+
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 
 	// WaitText The reason with its machine, numbers or labels.
@@ -7780,7 +7975,10 @@ type JobDetail struct {
 	TimerDeadline *time.Time `json:"timer_deadline,omitempty"`
 	Trigger       *string    `json:"trigger,omitempty"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
+	WaitLayer *WaitLayer `json:"wait_layer,omitempty"`
+
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 
 	// WaitText The reason with its machine, numbers or labels.
@@ -8175,6 +8373,9 @@ type LayerNeededBy struct {
 	// Repositories Full names of the repositories.
 	Repositories []string `json:"repositories"`
 }
+
+// LayerNeedsMode CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+type LayerNeedsMode string
 
 // LifecycleStatus The update state by the lifecycle standard.
 type LifecycleStatus struct {
@@ -9200,6 +9401,9 @@ type PoolSettings struct {
 	DefaultJobSlots     int `json:"default_job_slots"`
 	DrainTimeoutMinutes int `json:"drain_timeout_minutes"`
 
+	// LayersFromJobNeeds CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+	LayersFromJobNeeds *LayerNeedsMode `json:"layers_from_job_needs,omitempty"`
+
 	// SizeSlotsFromMachine Size a new machine's slots from its cores and memory within the budget.
 	SizeSlotsFromMachine bool `json:"size_slots_from_machine"`
 }
@@ -10011,7 +10215,7 @@ type RepositoryImageProfileUpdate struct {
 
 // RepositoryNeed defines model for RepositoryNeed.
 type RepositoryNeed struct {
-	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
+	// Action The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed). CRSP522: add_layer adds the pool layer in `layer` with no image rebuild (route files); rebuild_for_layer turns the layer on and starts the image rebuild with drain (route image, runners R5.35). Both are one press of addRepositoryNeedLayer.
 	Action RepositoryNeedAction `json:"action"`
 
 	// AddRunner The runner to add for a need, to prefill the Add runners wizard.
@@ -10034,6 +10238,9 @@ type RepositoryNeed struct {
 	// Labels The labels the jobs ask for, resolved against the repository's variables.
 	Labels []string `json:"labels"`
 
+	// Layer CRSP522, runners R5.32. A pool layer the jobs need (a need whose jobs drive a browser needs `browsers`). Present only on a layer need.
+	Layer *RepositoryNeedLayer `json:"layer,omitempty"`
+
 	// Os Absent when the workflow does not say.
 	Os *RepositoryNeedOs `json:"os,omitempty"`
 
@@ -10052,7 +10259,7 @@ type RepositoryNeed struct {
 	Variable *string `json:"variable,omitempty"`
 }
 
-// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed).
+// RepositoryNeedAction The one next step. add_runner opens the Add runners wizard with add_runner; add_machine means no machine can take the runner; fix_variables plans pool repair; fix_runner opens the runner; change_workflow and hosted_fallback name a choice the owner makes; set_variable sets the variable in `fix` with one press (fixRepositoryNeed). CRSP522: add_layer adds the pool layer in `layer` with no image rebuild (route files); rebuild_for_layer turns the layer on and starts the image rebuild with drain (route image, runners R5.35). Both are one press of addRepositoryNeedLayer.
 type RepositoryNeedAction string
 
 // RepositoryNeedArch defines model for RepositoryNeed.Arch.
@@ -10069,26 +10276,21 @@ type RepositoryNeedStatus string
 
 // RepositoryNeedFixResult defines model for RepositoryNeedFixResult.
 type RepositoryNeedFixResult struct {
-	// Left Runs that waited to start and were not restarted.
-	Left  int             `json:"left"`
 	Needs RepositoryNeeds `json:"needs"`
 
 	// Outcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
 	Outcome RepositoryNeedFixResultOutcome `json:"outcome"`
 
-	// Permission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+	// Permission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set.
 	Permission *RepositoryNeedFixResultPermission `json:"permission,omitempty"`
-
-	// Restarted Runs that waited to start and were started again.
-	Restarted int    `json:"restarted"`
-	Value     string `json:"value"`
-	Variable  string `json:"variable"`
+	Value      string                             `json:"value"`
+	Variable   string                             `json:"variable"`
 }
 
 // RepositoryNeedFixResultOutcome fixed: the variable is set. needs_permission: the App may not edit repository variables; nothing changed.
 type RepositoryNeedFixResultOutcome string
 
-// RepositoryNeedFixResultPermission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set, actions when it was set but waiting runs could not be restarted.
+// RepositoryNeedFixResultPermission The GitHub permission the App lacks (the grant endpoint names the steps): actions_variables when the variable could not be set.
 type RepositoryNeedFixResultPermission string
 
 // RepositoryNeedJob defines model for RepositoryNeedJob.
@@ -10101,6 +10303,57 @@ type RepositoryNeedJob struct {
 	// Workflow The workflow file path, such as .github/workflows/ci.yml.
 	Workflow string `json:"workflow"`
 }
+
+// RepositoryNeedLayer CRSP522, runners R5.32. A pool layer the jobs need (a need whose jobs drive a browser needs `browsers`). Present only on a layer need.
+type RepositoryNeedLayer struct {
+	// DetectedBy What the scan found, such as `@playwright/test in package.json` or `npx playwright install in .github/workflows/ci.yml`.
+	DetectedBy []string `json:"detected_by"`
+
+	// Id The layer id (runners R5.50), such as browsers.
+	Id string `json:"id"`
+
+	// InstallsItself The jobs download the browsers themselves; they still need the layer's system libraries.
+	InstallsItself *bool `json:"installs_itself,omitempty"`
+
+	// PlaywrightVersion The Playwright version the pool's layer carries or will carry; never lowered (R5.44).
+	PlaywrightVersion *string `json:"playwright_version,omitempty"`
+
+	// Reason One plain sentence on a failed check or a refused add.
+	Reason *string `json:"reason,omitempty"`
+
+	// Route files: the layer is files in the pool's dependency volume and is added to a running pool, restarting only the runners that need the new environment, one at a time after their job. image: the layer needs the pool image rebuilt with drain (runners R5.35).
+	Route RepositoryNeedLayerRoute `json:"route"`
+
+	// RunnersRestarted Runners restarted with the new environment so far (route files).
+	RunnersRestarted *int `json:"runners_restarted,omitempty"`
+
+	// RunnersTotal Runners that need the new environment (route files).
+	RunnersTotal *int `json:"runners_total,omitempty"`
+
+	// State off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+	State RepositoryNeedLayerState `json:"state"`
+	Title string                   `json:"title"`
+}
+
+// RepositoryNeedLayerRoute files: the layer is files in the pool's dependency volume and is added to a running pool, restarting only the runners that need the new environment, one at a time after their job. image: the layer needs the pool image rebuilt with drain (runners R5.35).
+type RepositoryNeedLayerRoute string
+
+// RepositoryNeedLayerState off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+type RepositoryNeedLayerState string
+
+// RepositoryNeedLayerResult defines model for RepositoryNeedLayerResult.
+type RepositoryNeedLayerResult struct {
+	// Mode CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+	Mode  LayerNeedsMode  `json:"mode"`
+	Needs RepositoryNeeds `json:"needs"`
+
+	// Outcome adding: the files are being installed and runners restart one at a time (poll the needs). on: the layer was already on and the check passed. rebuild_started: the layer is on for the image and the rebuild with drain started. waits_idle: not used by a press (Automatic only). refused: nothing changed; `reason` says why.
+	Outcome RepositoryNeedLayerResultOutcome `json:"outcome"`
+	Reason  *string                          `json:"reason,omitempty"`
+}
+
+// RepositoryNeedLayerResultOutcome adding: the files are being installed and runners restart one at a time (poll the needs). on: the layer was already on and the check passed. rebuild_started: the layer is on for the image and the rebuild with drain started. waits_idle: not used by a press (Automatic only). refused: nothing changed; `reason` says why.
+type RepositoryNeedLayerResultOutcome string
 
 // RepositoryNeedRunner The runner to add for a need, to prefill the Add runners wizard.
 type RepositoryNeedRunner struct {
@@ -10287,6 +10540,31 @@ type RepositoryVariable struct {
 // RepositoryVariableName defines model for RepositoryVariable.Name.
 type RepositoryVariableName string
 
+// RerunStuckRunResult defines model for RerunStuckRunResult.
+type RerunStuckRunResult struct {
+	// Result started: the run runs again. not_offered: it no longer waits for these labels; not touched. not_stopped: GitHub did not stop it in time. refused: GitHub did not accept the re-run. needs_permission: the App may not run workflows again.
+	Result RerunStuckRunResultResult `json:"result"`
+	RunId  int64                     `json:"run_id"`
+}
+
+// RerunStuckRunResultResult started: the run runs again. not_offered: it no longer waits for these labels; not touched. not_stopped: GitHub did not stop it in time. refused: GitHub did not accept the re-run. needs_permission: the App may not run workflows again.
+type RerunStuckRunResultResult string
+
+// RerunStuckRunsRequest defines model for RerunStuckRunsRequest.
+type RerunStuckRunsRequest struct {
+	RunIds []int64 `json:"run_ids"`
+}
+
+// RerunStuckRunsResult defines model for RerunStuckRunsResult.
+type RerunStuckRunsResult struct {
+	// Permission The GitHub permission the App lacks (the grant endpoint names the steps).
+	Permission *RerunStuckRunsResultPermission `json:"permission,omitempty"`
+	Runs       []RerunStuckRunResult           `json:"runs"`
+}
+
+// RerunStuckRunsResultPermission The GitHub permission the App lacks (the grant endpoint names the steps).
+type RerunStuckRunsResultPermission string
+
 // ResolvedEnvVar defines model for ResolvedEnvVar.
 type ResolvedEnvVar struct {
 	Name      string `json:"name"`
@@ -10377,6 +10655,9 @@ type RunItem struct {
 	RepositoryId *int64              `json:"repository_id,omitempty"`
 	Result       *JobResult          `json:"result,omitempty"`
 
+	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
+	StartedAt *time.Time `json:"started_at,omitempty"`
+
 	// StartedBy The run that started this one (event workflow_run), when it is known.
 	StartedBy *int64 `json:"started_by,omitempty"`
 
@@ -10446,10 +10727,19 @@ type RunSummary struct {
 	HtmlUrl       string `json:"html_url"`
 
 	// Id The GitHub run id.
-	Id         int64 `json:"id"`
-	JobsDone   int   `json:"jobs_done"`
-	JobsFailed int   `json:"jobs_failed"`
-	JobsTotal  int   `json:"jobs_total"`
+	Id int64 `json:"id"`
+
+	// JobsCancelled Done jobs of the run whose result is cancelled (CRSP521).
+	JobsCancelled *int `json:"jobs_cancelled,omitempty"`
+	JobsDone      int  `json:"jobs_done"`
+	JobsFailed    int  `json:"jobs_failed"`
+
+	// JobsPassed Done jobs of the run whose result is success (CRSP521).
+	JobsPassed *int `json:"jobs_passed,omitempty"`
+
+	// JobsSkipped Done jobs of the run that GitHub skipped (CRSP521).
+	JobsSkipped *int `json:"jobs_skipped,omitempty"`
+	JobsTotal   int  `json:"jobs_total"`
 
 	// OverallState The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
 	OverallState RunSummaryOverallState `json:"overall_state"`
@@ -10457,6 +10747,9 @@ type RunSummary struct {
 	Repository   string                 `json:"repository"`
 	RepositoryId *int64                 `json:"repository_id,omitempty"`
 	Result       *JobResult             `json:"result,omitempty"`
+
+	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
+	StartedAt *time.Time `json:"started_at,omitempty"`
 
 	// StartedBy The run that started this one (event workflow_run), when it is known.
 	StartedBy *int64 `json:"started_by,omitempty"`
@@ -10969,6 +11262,33 @@ type SignInAddress struct {
 	Registered bool `json:"registered"`
 }
 
+// SignInLifetime defines model for SignInLifetime.
+type SignInLifetime struct {
+	// IdleMinutes Minutes without use after which a session ends.
+	IdleMinutes int `json:"idle_minutes"`
+
+	// MaxAgeMinutes Minutes from sign-in after which a session ends, used or not.
+	MaxAgeMinutes int `json:"max_age_minutes"`
+}
+
+// SignInSettings defines model for SignInSettings.
+type SignInSettings struct {
+	DefaultIdleMinutes   int `json:"default_idle_minutes"`
+	DefaultMaxAgeMinutes int `json:"default_max_age_minutes"`
+	IdleMaxMinutes       int `json:"idle_max_minutes"`
+	IdleMinMinutes       int `json:"idle_min_minutes"`
+	IdleMinutes          int `json:"idle_minutes"`
+	MaxAgeMaxMinutes     int `json:"max_age_max_minutes"`
+	MaxAgeMinMinutes     int `json:"max_age_min_minutes"`
+	MaxAgeMinutes        int `json:"max_age_minutes"`
+}
+
+// SignedOutOthers defines model for SignedOutOthers.
+type SignedOutOthers struct {
+	// Ended How many other sessions ended.
+	Ended int `json:"ended"`
+}
+
 // SizeLabelList defines model for SizeLabelList.
 type SizeLabelList struct {
 	Example  string             `json:"example"`
@@ -11154,6 +11474,30 @@ type StepItemResult string
 // StepItemState defines model for StepItem.State.
 type StepItemState string
 
+// StuckRun defines model for StuckRun.
+type StuckRun struct {
+	Branch    string    `json:"branch"`
+	CreatedAt time.Time `json:"created_at"`
+	RunId     int64     `json:"run_id"`
+
+	// Url The run's page on GitHub.
+	Url string `json:"url"`
+
+	// Waiting True while the run has not ended; it is stopped before it runs again.
+	Waiting  bool   `json:"waiting"`
+	Workflow string `json:"workflow"`
+}
+
+// StuckRunList defines model for StuckRunList.
+type StuckRunList struct {
+	// LimitHours Runs older than this are not listed.
+	LimitHours int `json:"limit_hours"`
+
+	// Repository The repository's full name; every run is of it.
+	Repository string     `json:"repository"`
+	Runs       []StuckRun `json:"runs"`
+}
+
 // TestInsight defines model for TestInsight.
 type TestInsight struct {
 	// Assertions -1 when the format does not report them.
@@ -11220,7 +11564,7 @@ type Ticket struct {
 	RunAttempt int       `json:"run_attempt"`
 	RunId      int64     `json:"run_id"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 }
 
@@ -11768,7 +12112,23 @@ type UserList struct {
 // VariableStatus defines model for VariableStatus.
 type VariableStatus string
 
-// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
+type WaitLayer struct {
+	Layer        string         `json:"layer"`
+	NeedId       string         `json:"need_id"`
+	RepositoryId int64          `json:"repository_id"`
+	Route        WaitLayerRoute `json:"route"`
+	State        WaitLayerState `json:"state"`
+	Title        string         `json:"title"`
+}
+
+// WaitLayerRoute defines model for WaitLayer.Route.
+type WaitLayerRoute string
+
+// WaitLayerState defines model for WaitLayer.State.
+type WaitLayerState string
+
+// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 type WaitReason string
 
 // WaitSplit defines model for WaitSplit.
@@ -11803,7 +12163,7 @@ type WaitingJob struct {
 	JobName   string  `json:"job_name"`
 	MachineId *string `json:"machine_id,omitempty"`
 
-	// Reason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill.
+	// Reason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
 	Reason     WaitReason `json:"reason"`
 	Repository string     `json:"repository"`
 
@@ -12412,6 +12772,12 @@ type ListRegistryPullsParams struct {
 	MachineId *string `form:"machine_id,omitempty" json:"machine_id,omitempty"`
 }
 
+// AddRepositoryNeedLayerJSONBody defines parameters for AddRepositoryNeedLayer.
+type AddRepositoryNeedLayerJSONBody struct {
+	// Always Also set Layers from job needs to automatic.
+	Always *bool `json:"always,omitempty"`
+}
+
 // ListWorkflowChecksParams defines parameters for ListWorkflowChecks.
 type ListWorkflowChecksParams struct {
 	// HeadSha Another commit; the latest default-branch commit checked when absent.
@@ -12720,8 +13086,14 @@ type SetRepositoryExtraPackagesJSONRequestBody = ExtraPackagesUpdate
 // SetRepositoryImageProfileJSONRequestBody defines body for SetRepositoryImageProfile for application/json ContentType.
 type SetRepositoryImageProfileJSONRequestBody = RepositoryImageProfileUpdate
 
+// AddRepositoryNeedLayerJSONRequestBody defines body for AddRepositoryNeedLayer for application/json ContentType.
+type AddRepositoryNeedLayerJSONRequestBody AddRepositoryNeedLayerJSONBody
+
 // UpdateRepositoryPolicyJSONRequestBody defines body for UpdateRepositoryPolicy for application/json ContentType.
 type UpdateRepositoryPolicyJSONRequestBody = RepositoryPolicyUpdate
+
+// RerunStuckRunsJSONRequestBody defines body for RerunStuckRuns for application/json ContentType.
+type RerunStuckRunsJSONRequestBody = RerunStuckRunsRequest
 
 // SetRepositoryTrialJSONRequestBody defines body for SetRepositoryTrial for application/json ContentType.
 type SetRepositoryTrialJSONRequestBody = TrialSet
@@ -12770,6 +13142,9 @@ type SetPublicRepositoriesJSONRequestBody = PublicRepositoriesSet
 
 // UpdateQueueSettingsJSONRequestBody defines body for UpdateQueueSettings for application/json ContentType.
 type UpdateQueueSettingsJSONRequestBody = QueueSettings
+
+// PutSignInSettingsJSONRequestBody defines body for PutSignInSettings for application/json ContentType.
+type PutSignInSettingsJSONRequestBody = SignInLifetime
 
 // CheckSignInAddressJSONRequestBody defines body for CheckSignInAddress for application/json ContentType.
 type CheckSignInAddressJSONRequestBody = ListenAddressChoice
@@ -12851,6 +13226,9 @@ type ServerInterface interface {
 	// SignOut End this session
 	// (POST /api/v1/auth/logout)
 	SignOut(w http.ResponseWriter, r *http.Request)
+	// SignOutOthers End every other session of the signed-in user
+	// (POST /api/v1/auth/sign-out-others)
+	SignOutOthers(w http.ResponseWriter, r *http.Request)
 	// GetTrayLink What a tray link ticket would link
 	// (GET /api/v1/auth/tray-link)
 	GetTrayLink(w http.ResponseWriter, r *http.Request, params GetTrayLinkParams)
@@ -13373,7 +13751,10 @@ type ServerInterface interface {
 	// ScanRepositoryNeeds Scan the repository's workflow files again
 	// (POST /api/v1/repositories/{repositoryId}/needs/scan)
 	ScanRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
-	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+	// AddRepositoryNeedLayer Add the pool layer a need asks for, and optionally always do so
+	// (POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer)
+	AddRepositoryNeedLayer(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, needId string)
+	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels
 	// (POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix)
 	FixRepositoryNeed(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, needId string)
 	// UpdateRepositoryPolicy Change a repository's policy
@@ -13382,6 +13763,12 @@ type ServerInterface interface {
 	// GetRepositoryRunsOn Workflow `runs-on` findings for a repository
 	// (GET /api/v1/repositories/{repositoryId}/runs-on)
 	GetRepositoryRunsOn(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// ListStuckRuns List the runs that waited for labels no runner carries
+	// (GET /api/v1/repositories/{repositoryId}/stuck-runs)
+	ListStuckRuns(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	// RerunStuckRuns Run the chosen waiting runs again
+	// (POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun)
+	RerunStuckRuns(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
 	// GetRepositoryTrial A repository's trial mode and its report
 	// (GET /api/v1/repositories/{repositoryId}/trial)
 	GetRepositoryTrial(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
@@ -13535,6 +13922,12 @@ type ServerInterface interface {
 	// UpdateQueueSettings Change the order of service
 	// (PUT /api/v1/settings/queue)
 	UpdateQueueSettings(w http.ResponseWriter, r *http.Request)
+	// GetSignInSettings How long a console sign-in lasts
+	// (GET /api/v1/settings/sign-in)
+	GetSignInSettings(w http.ResponseWriter, r *http.Request)
+	// PutSignInSettings Change how long a console sign-in lasts
+	// (PUT /api/v1/settings/sign-in)
+	PutSignInSettings(w http.ResponseWriter, r *http.Request)
 	// CheckSignInAddress Can GitHub sign in on this controller address?
 	// (POST /api/v1/settings/signin-address)
 	CheckSignInAddress(w http.ResponseWriter, r *http.Request)
@@ -13994,6 +14387,20 @@ func (siw *ServerInterfaceWrapper) SignOut(w http.ResponseWriter, r *http.Reques
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SignOut(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SignOutOthers operation middleware
+func (siw *ServerInterfaceWrapper) SignOutOthers(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SignOutOthers(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -19391,6 +19798,41 @@ func (siw *ServerInterfaceWrapper) ScanRepositoryNeeds(w http.ResponseWriter, r 
 	handler.ServeHTTP(w, r)
 }
 
+// AddRepositoryNeedLayer operation middleware
+func (siw *ServerInterfaceWrapper) AddRepositoryNeedLayer(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "needId" -------------
+	var needId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "needId", r.PathValue("needId"), &needId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "needId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddRepositoryNeedLayer(w, r, repositoryId, needId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // FixRepositoryNeed operation middleware
 func (siw *ServerInterfaceWrapper) FixRepositoryNeed(w http.ResponseWriter, r *http.Request) {
 
@@ -19469,6 +19911,58 @@ func (siw *ServerInterfaceWrapper) GetRepositoryRunsOn(w http.ResponseWriter, r 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetRepositoryRunsOn(w, r, repositoryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListStuckRuns operation middleware
+func (siw *ServerInterfaceWrapper) ListStuckRuns(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListStuckRuns(w, r, repositoryId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RerunStuckRuns operation middleware
+func (siw *ServerInterfaceWrapper) RerunStuckRuns(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "repositoryId" -------------
+	var repositoryId RepositoryId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repositoryId", r.PathValue("repositoryId"), &repositoryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repositoryId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RerunStuckRuns(w, r, repositoryId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -20887,6 +21381,34 @@ func (siw *ServerInterfaceWrapper) UpdateQueueSettings(w http.ResponseWriter, r 
 	handler.ServeHTTP(w, r)
 }
 
+// GetSignInSettings operation middleware
+func (siw *ServerInterfaceWrapper) GetSignInSettings(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSignInSettings(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutSignInSettings operation middleware
+func (siw *ServerInterfaceWrapper) PutSignInSettings(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutSignInSettings(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CheckSignInAddress operation middleware
 func (siw *ServerInterfaceWrapper) CheckSignInAddress(w http.ResponseWriter, r *http.Request) {
 
@@ -21875,6 +22397,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/auth/tray-links", wrapper.ListTrayLinks)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/auth/tray-links/{linkId}", wrapper.RemoveTrayLink)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/logout", wrapper.SignOut)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/sign-out-others", wrapper.SignOutOthers)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/console-links", wrapper.CreateConsoleLink)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/me", wrapper.GetSession)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/me/preferences", wrapper.GetPreferences)
@@ -21911,6 +22434,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs", wrapper.GetRepositoryNeeds)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs/scan", wrapper.ScanRepositoryNeeds)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs/{needId}/fix", wrapper.FixRepositoryNeed)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/stuck-runs", wrapper.ListStuckRuns)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/stuck-runs/rerun", wrapper.RerunStuckRuns)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/needs/{needId}/add-layer", wrapper.AddRepositoryNeedLayer)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs-on-pr", wrapper.PreviewRunsOnPullRequests)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runs-on-pr", wrapper.OpenRunsOnPullRequests)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/queue", wrapper.GetQueueSettings)
@@ -21966,6 +22492,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/ca.pem", wrapper.GetCaCertificate)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/pool", wrapper.GetPoolSettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/pool", wrapper.UpdatePoolSettings)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/sign-in", wrapper.GetSignInSettings)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/sign-in", wrapper.PutSignInSettings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/listen-address", wrapper.GetListenAddress)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/settings/listen-address", wrapper.PutListenAddress)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/settings/metrics", wrapper.GetMetricsSettings)
@@ -22675,6 +23203,44 @@ type SignOutdefaultJSONResponse struct {
 }
 
 func (response SignOutdefaultJSONResponse) VisitSignOutResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SignOutOthersRequestObject struct {
+}
+
+type SignOutOthersResponseObject interface {
+	VisitSignOutOthersResponse(w http.ResponseWriter) error
+}
+
+type SignOutOthers200JSONResponse SignedOutOthers
+
+func (response SignOutOthers200JSONResponse) VisitSignOutOthersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SignOutOthersdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response SignOutOthersdefaultJSONResponse) VisitSignOutOthersResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -29673,6 +30239,47 @@ func (response ScanRepositoryNeedsdefaultJSONResponse) VisitScanRepositoryNeedsR
 	return err
 }
 
+type AddRepositoryNeedLayerRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+	NeedId       string       `json:"needId"`
+	Body         *AddRepositoryNeedLayerJSONRequestBody
+}
+
+type AddRepositoryNeedLayerResponseObject interface {
+	VisitAddRepositoryNeedLayerResponse(w http.ResponseWriter) error
+}
+
+type AddRepositoryNeedLayer200JSONResponse RepositoryNeedLayerResult
+
+func (response AddRepositoryNeedLayer200JSONResponse) VisitAddRepositoryNeedLayerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddRepositoryNeedLayerdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response AddRepositoryNeedLayerdefaultJSONResponse) VisitAddRepositoryNeedLayerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type FixRepositoryNeedRequestObject struct {
 	RepositoryId RepositoryId `json:"repositoryId"`
 	NeedId       string       `json:"needId"`
@@ -29781,6 +30388,85 @@ type GetRepositoryRunsOndefaultJSONResponse struct {
 }
 
 func (response GetRepositoryRunsOndefaultJSONResponse) VisitGetRepositoryRunsOnResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListStuckRunsRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+}
+
+type ListStuckRunsResponseObject interface {
+	VisitListStuckRunsResponse(w http.ResponseWriter) error
+}
+
+type ListStuckRuns200JSONResponse StuckRunList
+
+func (response ListStuckRuns200JSONResponse) VisitListStuckRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListStuckRunsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListStuckRunsdefaultJSONResponse) VisitListStuckRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RerunStuckRunsRequestObject struct {
+	RepositoryId RepositoryId `json:"repositoryId"`
+	Body         *RerunStuckRunsJSONRequestBody
+}
+
+type RerunStuckRunsResponseObject interface {
+	VisitRerunStuckRunsResponse(w http.ResponseWriter) error
+}
+
+type RerunStuckRuns200JSONResponse RerunStuckRunsResult
+
+func (response RerunStuckRuns200JSONResponse) VisitRerunStuckRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RerunStuckRunsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response RerunStuckRunsdefaultJSONResponse) VisitRerunStuckRunsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -31785,6 +32471,83 @@ func (response UpdateQueueSettingsdefaultJSONResponse) VisitUpdateQueueSettingsR
 	return err
 }
 
+type GetSignInSettingsRequestObject struct {
+}
+
+type GetSignInSettingsResponseObject interface {
+	VisitGetSignInSettingsResponse(w http.ResponseWriter) error
+}
+
+type GetSignInSettings200JSONResponse SignInSettings
+
+func (response GetSignInSettings200JSONResponse) VisitGetSignInSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSignInSettingsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetSignInSettingsdefaultJSONResponse) VisitGetSignInSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutSignInSettingsRequestObject struct {
+	Body *PutSignInSettingsJSONRequestBody
+}
+
+type PutSignInSettingsResponseObject interface {
+	VisitPutSignInSettingsResponse(w http.ResponseWriter) error
+}
+
+type PutSignInSettings200JSONResponse SignInSettings
+
+func (response PutSignInSettings200JSONResponse) VisitPutSignInSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutSignInSettingsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response PutSignInSettingsdefaultJSONResponse) VisitPutSignInSettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CheckSignInAddressRequestObject struct {
 	Body *CheckSignInAddressJSONRequestBody
 }
@@ -33211,6 +33974,9 @@ type StrictServerInterface interface {
 	// SignOut End this session
 	// (POST /api/v1/auth/logout)
 	SignOut(ctx context.Context, request SignOutRequestObject) (SignOutResponseObject, error)
+	// SignOutOthers End every other session of the signed-in user
+	// (POST /api/v1/auth/sign-out-others)
+	SignOutOthers(ctx context.Context, request SignOutOthersRequestObject) (SignOutOthersResponseObject, error)
 	// GetTrayLink What a tray link ticket would link
 	// (GET /api/v1/auth/tray-link)
 	GetTrayLink(ctx context.Context, request GetTrayLinkRequestObject) (GetTrayLinkResponseObject, error)
@@ -33733,7 +34499,10 @@ type StrictServerInterface interface {
 	// ScanRepositoryNeeds Scan the repository's workflow files again
 	// (POST /api/v1/repositories/{repositoryId}/needs/scan)
 	ScanRepositoryNeeds(ctx context.Context, request ScanRepositoryNeedsRequestObject) (ScanRepositoryNeedsResponseObject, error)
-	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels and restart waiting runs
+	// AddRepositoryNeedLayer Add the pool layer a need asks for, and optionally always do so
+	// (POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer)
+	AddRepositoryNeedLayer(ctx context.Context, request AddRepositoryNeedLayerRequestObject) (AddRepositoryNeedLayerResponseObject, error)
+	// FixRepositoryNeed Set a stale runs-on variable to the pool's labels
 	// (POST /api/v1/repositories/{repositoryId}/needs/{needId}/fix)
 	FixRepositoryNeed(ctx context.Context, request FixRepositoryNeedRequestObject) (FixRepositoryNeedResponseObject, error)
 	// UpdateRepositoryPolicy Change a repository's policy
@@ -33742,6 +34511,12 @@ type StrictServerInterface interface {
 	// GetRepositoryRunsOn Workflow `runs-on` findings for a repository
 	// (GET /api/v1/repositories/{repositoryId}/runs-on)
 	GetRepositoryRunsOn(ctx context.Context, request GetRepositoryRunsOnRequestObject) (GetRepositoryRunsOnResponseObject, error)
+	// ListStuckRuns List the runs that waited for labels no runner carries
+	// (GET /api/v1/repositories/{repositoryId}/stuck-runs)
+	ListStuckRuns(ctx context.Context, request ListStuckRunsRequestObject) (ListStuckRunsResponseObject, error)
+	// RerunStuckRuns Run the chosen waiting runs again
+	// (POST /api/v1/repositories/{repositoryId}/stuck-runs/rerun)
+	RerunStuckRuns(ctx context.Context, request RerunStuckRunsRequestObject) (RerunStuckRunsResponseObject, error)
 	// GetRepositoryTrial A repository's trial mode and its report
 	// (GET /api/v1/repositories/{repositoryId}/trial)
 	GetRepositoryTrial(ctx context.Context, request GetRepositoryTrialRequestObject) (GetRepositoryTrialResponseObject, error)
@@ -33895,6 +34670,12 @@ type StrictServerInterface interface {
 	// UpdateQueueSettings Change the order of service
 	// (PUT /api/v1/settings/queue)
 	UpdateQueueSettings(ctx context.Context, request UpdateQueueSettingsRequestObject) (UpdateQueueSettingsResponseObject, error)
+	// GetSignInSettings How long a console sign-in lasts
+	// (GET /api/v1/settings/sign-in)
+	GetSignInSettings(ctx context.Context, request GetSignInSettingsRequestObject) (GetSignInSettingsResponseObject, error)
+	// PutSignInSettings Change how long a console sign-in lasts
+	// (PUT /api/v1/settings/sign-in)
+	PutSignInSettings(ctx context.Context, request PutSignInSettingsRequestObject) (PutSignInSettingsResponseObject, error)
 	// CheckSignInAddress Can GitHub sign in on this controller address?
 	// (POST /api/v1/settings/signin-address)
 	CheckSignInAddress(ctx context.Context, request CheckSignInAddressRequestObject) (CheckSignInAddressResponseObject, error)
@@ -34404,6 +35185,30 @@ func (sh *strictHandler) SignOut(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SignOutResponseObject); ok {
 		if err := validResponse.VisitSignOutResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SignOutOthers operation middleware
+func (sh *strictHandler) SignOutOthers(w http.ResponseWriter, r *http.Request) {
+	var request SignOutOthersRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SignOutOthers(ctx, request.(SignOutOthersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SignOutOthers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SignOutOthersResponseObject); ok {
+		if err := validResponse.VisitSignOutOthersResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -39154,6 +39959,43 @@ func (sh *strictHandler) ScanRepositoryNeeds(w http.ResponseWriter, r *http.Requ
 	}
 }
 
+// AddRepositoryNeedLayer operation middleware
+func (sh *strictHandler) AddRepositoryNeedLayer(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, needId string) {
+	var request AddRepositoryNeedLayerRequestObject
+
+	request.RepositoryId = repositoryId
+	request.NeedId = needId
+
+	var body AddRepositoryNeedLayerJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		if !errors.Is(err, io.EOF) {
+			sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+			return
+		}
+	} else {
+		request.Body = &body
+	}
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.AddRepositoryNeedLayer(ctx, request.(AddRepositoryNeedLayerRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddRepositoryNeedLayer")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AddRepositoryNeedLayerResponseObject); ok {
+		if err := validResponse.VisitAddRepositoryNeedLayerResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // FixRepositoryNeed operation middleware
 func (sh *strictHandler) FixRepositoryNeed(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, needId string) {
 	var request FixRepositoryNeedRequestObject
@@ -39233,6 +40075,65 @@ func (sh *strictHandler) GetRepositoryRunsOn(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetRepositoryRunsOnResponseObject); ok {
 		if err := validResponse.VisitGetRepositoryRunsOnResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListStuckRuns operation middleware
+func (sh *strictHandler) ListStuckRuns(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+	var request ListStuckRunsRequestObject
+
+	request.RepositoryId = repositoryId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListStuckRuns(ctx, request.(ListStuckRunsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListStuckRuns")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListStuckRunsResponseObject); ok {
+		if err := validResponse.VisitListStuckRunsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RerunStuckRuns operation middleware
+func (sh *strictHandler) RerunStuckRuns(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+	var request RerunStuckRunsRequestObject
+
+	request.RepositoryId = repositoryId
+
+	var body RerunStuckRunsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RerunStuckRuns(ctx, request.(RerunStuckRunsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RerunStuckRuns")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RerunStuckRunsResponseObject); ok {
+		if err := validResponse.VisitRerunStuckRunsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -40638,6 +41539,61 @@ func (sh *strictHandler) UpdateQueueSettings(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(UpdateQueueSettingsResponseObject); ok {
 		if err := validResponse.VisitUpdateQueueSettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetSignInSettings operation middleware
+func (sh *strictHandler) GetSignInSettings(w http.ResponseWriter, r *http.Request) {
+	var request GetSignInSettingsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetSignInSettings(ctx, request.(GetSignInSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetSignInSettings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetSignInSettingsResponseObject); ok {
+		if err := validResponse.VisitGetSignInSettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PutSignInSettings operation middleware
+func (sh *strictHandler) PutSignInSettings(w http.ResponseWriter, r *http.Request) {
+	var request PutSignInSettingsRequestObject
+
+	var body PutSignInSettingsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.PutSignInSettings(ctx, request.(PutSignInSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PutSignInSettings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PutSignInSettingsResponseObject); ok {
+		if err := validResponse.VisitPutSignInSettingsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

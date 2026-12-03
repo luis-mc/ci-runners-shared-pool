@@ -60,6 +60,8 @@ func waitReason(r string) *gen.WaitReason {
 		out = gen.WaitReasonOnBattery
 	case "over_memory":
 		out = gen.WaitReasonOverMemory
+	case "missing_layer":
+		out = gen.WaitReasonMissingLayer
 	default:
 		out = gen.WaitReasonUnknown
 	}
@@ -100,6 +102,8 @@ func jobResult(conclusion string) *gen.JobResult {
 		r = gen.JobResultCancelled
 	case "timed_out":
 		r = gen.JobResultTimedOut
+	case "skipped", "neutral", "stale":
+		r = gen.JobResultSkipped
 	case "":
 		return nil
 	default:
@@ -298,6 +302,7 @@ func (s *server) ListJobs(ctx context.Context, req gen.ListJobsRequestObject) (g
 		}
 	}
 	page.Items = items
+	s.markMissingLayer(ctx, page.Items)
 	return gen.ListJobs200JSONResponse(page), nil
 }
 
@@ -346,6 +351,7 @@ func (s *server) listJobsLegacy(ctx context.Context, q jobQuery, limit int, afte
 	for _, r := range rows {
 		page.Items = append(page.Items, toJob(r))
 	}
+	s.markMissingLayer(ctx, page.Items)
 	return gen.ListJobs200JSONResponse(page), nil
 }
 

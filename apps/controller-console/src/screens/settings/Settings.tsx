@@ -24,6 +24,7 @@ import {
   Table,
   LAYOUTS,
   LookSettings,
+  useLayout,
   type LookChange,
   Tabs,
   TextField,
@@ -53,6 +54,8 @@ import { PublicRepositoriesSettings } from './PublicRepositoriesSettings';
 import { NetworkSettings } from './ListenAddress';
 import { MetricsSettings } from './MetricsSettings';
 import { TrayLinksSettings } from './TrayLinks';
+import { useFrameDrawsPages } from '../../shell/areaPages';
+import { SignInLengthSettings } from './SignInLength';
 const UpdatesSettings = later(
   () => import('./UpdatesLifecycle').then((m) => m.UpdatesSettings),
   { loading: 'Loading the update status' },
@@ -63,7 +66,7 @@ type User = Schemas['User'];
 
 // Seven tabs (owner decision D8; Updates after Networking, LOOK43; Console split into Themes and Networking, CRSP365). Each old section is a pane inside its tab, in this order; `SECTIONS` says where
 // an old address now lives, so a link or bookmark to /settings/<old> lands on the right tab and section.
-const TABS = [
+export const TABS = [
   { id: 'access', label: 'Access' },
   { id: 'repositories', label: 'Repositories' },
   { id: 'themes', label: 'Look' },
@@ -85,6 +88,7 @@ function At({ id, children }: { id: string; children: ReactNode }) {
 
 export function SettingsLayout() {
   const navigate = useNavigate();
+  const framed = useFrameDrawsPages();
   const { pathname, hash } = useLocation();
   // An old address shows its new tab at once, before the redirect has run.
   const segment = pathname.split('/')[2] ?? '';
@@ -101,12 +105,15 @@ export function SettingsLayout() {
   return (
     <Page>
       <PageHeader title="Settings" lead="Configuration only." />
-      <Tabs
-        label="Settings"
-        tabs={TABS}
-        current={current}
-        onChange={(id) => void navigate(`/settings/${id}`)}
-      />
+      {framed ? null : (
+        <Tabs
+          label="Settings sections"
+          section
+          tabs={TABS}
+          current={current}
+          onChange={(id) => void navigate(`/settings/${id}`)}
+        />
+      )}
       <TabSaveContext.Provider value={tabSaves(current)}>
         <Outlet />
       </TabSaveContext.Provider>
@@ -119,6 +126,9 @@ export function AccessTab() {
     <TabForm>
       <At id="users">
         <UsersSettings />
+      </At>
+      <At id="sign-in">
+        <SignInLengthSettings />
       </At>
       <At id="tray-links">
         <TrayLinksSettings />
@@ -465,15 +475,18 @@ export function LookPageSettings() {
     );
     void saveLook(client, patch).then(() => setStatus(undefined));
   };
-  return (
+  // CRSP508: a layout may frame the Look page its own way; the choices are the same shared part.
+  const Template = useLayout().screens?.look;
+  const value = {
+    layout: look.layout.slug,
+    theme: look.themeId,
+    mode: look.mode,
+    textSize: look.textSize,
+    graphs: look.graphs,
+  };
+  const page = (
     <LookSettings
-      look={{
-        layout: look.layout.slug,
-        theme: look.themeId,
-        mode: look.mode,
-        textSize: look.textSize,
-        graphs: look.graphs,
-      }}
+      look={value}
       layouts={LAYOUTS.map((l) => ({
         slug: l.slug,
         theme: l.theme,
@@ -482,6 +495,17 @@ export function LookPageSettings() {
       onChange={change}
       status={status}
     />
+  );
+  if (!Template) return page;
+  return (
+    <Template
+      title="Look"
+      lead="The layout, the colours and the size of the text. Each choice is saved at once."
+      data={value}
+      slots={{ page }}
+    >
+      {page}
+    </Template>
   );
 }
 

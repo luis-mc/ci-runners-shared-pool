@@ -1,16 +1,20 @@
 // A mocked API for the component tests: routes by method and path, a call log, and a fake event stream.
 import { createApiClient } from '@crsp/contract';
 import { render } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { App } from '../App';
 import type { EventSourceLike } from '../live/store';
 import type { Schemas } from '../api/api';
+import { showMirroredLook } from '../shell/lookPreferences';
 
 export interface MockCall {
   method: string;
   path: string;
   query: URLSearchParams;
   body: unknown;
+  /** The request headers (D163: the activity header). */
+  headers: Headers;
 }
 
 type ReplyFn = (call: MockCall, params: Record<string, string>) => unknown;
@@ -44,6 +48,7 @@ export class MockApi {
       method: req.method,
       path: url.pathname,
       query: url.searchParams,
+      headers: req.headers,
       // A file sent as octet-stream stays the text it is; everything else is JSON.
       body: !text
         ? undefined
@@ -307,19 +312,36 @@ export function signedIn(user: Schemas['User'] = owner): MockApi {
     });
 }
 
-export function renderApp(api: MockApi, path = '/', opts: { stream?: boolean } = {}) {
+export function renderApp(
+  api: MockApi,
+  path = '/',
+  opts: {
+    stream?: boolean;
+    freshInstall?: boolean;
+    wrap?: (page: ReactNode) => ReactNode;
+  } = {},
+) {
   FakeEventSource.reset();
+  // The default layout is Bulletin (CRSP558). A test of another screen runs as a user who chose Terminal, as
+  // `signedIn()` serves, so the first paint is the one the server record gives; `freshInstall` keeps nothing mirrored.
+  if (!opts.freshInstall) {
+    window.localStorage.setItem('crsp.look', JSON.stringify({ layout: 'current' }));
+    showMirroredLook();
+  }
   const client = createApiClient('http://controller.test', api.fetch as typeof fetch);
+  const app = (
+    <App
+      client={client}
+      eventSource={
+        opts.stream === false
+          ? () => new FakeEventSource('x')
+          : (url) => new FakeEventSource(url)
+      }
+    />
+  );
   const view = render(
     <MemoryRouter initialEntries={[path]}>
-      <App
-        client={client}
-        eventSource={
-          opts.stream === false
-            ? () => new FakeEventSource('x')
-            : (url) => new FakeEventSource(url)
-        }
-      />
+      {opts.wrap ? opts.wrap(app) : app}
     </MemoryRouter>,
   );
   return { ...view, client };
