@@ -863,6 +863,48 @@ html.layout-bulletin {
   min-inline-size: 101px;
   max-inline-size: 101px;
 }
+/* the phone: the prototype's gutter and pane padding are 12 px */
+@media (max-width: 599px) {
+  html.layout-bulletin {
+    --ds-page-gutter: 12px;
+  }
+  .layout-bulletin .ds-pane {
+    padding-inline: var(--ds-space-3);
+  }
+  .layout-bulletin .ds-filter-fold .ds-filter-pane__grid {
+    row-gap: var(--ds-space-4);
+  }
+}
+/* the phone: a row is a card, the field names in capitals on the left, 2 px rule between cards (prototype) */
+@media (max-width: 599px) {
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody tr {
+    gap: 0;
+    padding: var(--ds-space-2) 0;
+    border-block-end: 2px solid var(--ds-color-divider);
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td {
+    grid-template-columns: minmax(6rem, 34%) minmax(0, 1fr);
+    gap: var(--ds-space-2);
+    align-items: start;
+    padding: 3px var(--ds-space-1);
+    border: 0;
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td::before {
+    color: var(--bulletin-b-magenta);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td[data-lead] {
+    padding-block-end: var(--ds-space-2);
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td[data-lead] {
+    display: grid;
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td[data-lead]::before {
+    content: attr(data-label);
+  }
+}
 /* the shaded rules stop at the page's edges, as the prototype's do */
 .layout-bulletin .bulletin-shade {
   clip-path: inset(0 var(--ds-page-gutter));
