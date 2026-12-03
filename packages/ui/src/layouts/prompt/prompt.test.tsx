@@ -135,3 +135,14 @@ describe('Prompt frame', () => {
       );
   });
 });
+
+describe('Prompt screens (LOOK103)', () => {
+  it('arranges only the routes it names; every other layout keeps its own', () => {
+    expect(Object.keys(PROMPT_LAYOUT.screens ?? {})).toEqual([
+      'machines',
+      'machine',
+      'runner',
+    ]);
+    expect(layoutOf('classic').screens).toBeUndefined();
+  });
+});

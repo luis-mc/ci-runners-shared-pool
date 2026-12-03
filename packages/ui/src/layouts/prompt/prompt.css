@@ -374,6 +374,41 @@
   font-weight: var(--ds-weight-semibold);
 }
 .layout-prompt .prompt-jobs .ds-segmented__option[aria-pressed='true'] {
+}
+
+/* setup pages (CRSP583): a pane is the output of a command, green edge on the left, the title with a count pill */
+.layout-prompt .ds-main .ds-pane {
+  border-inline-start: 4px solid var(--ds-color-done);
+  border-radius: 10px;
+}
+.layout-prompt .ds-main .ds-pane__title {
+  font-size: var(--ds-size-3);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .ds-pane__count {
+  margin-inline-start: auto;
+  padding-inline: var(--ds-space-2);
+  border-radius: 999px;
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-h1 {
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: -0.01em;
+}
+.layout-prompt .ds-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2) var(--ds-space-3);
+}
+.layout-prompt .ds-chip {
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--ds-color-border);
+  font-weight: var(--ds-weight-semibold, 600);
+}
+.layout-prompt .ds-chip[aria-pressed='true'] {
   background: var(--ds-color-text);
   color: var(--ds-color-page);
   border-color: var(--ds-color-text);
@@ -482,4 +517,234 @@
   padding: var(--ds-space-2) var(--ds-space-3);
   border-inline-start: 3px solid var(--ds-color-done);
   font-weight: var(--ds-weight-semibold);
+}
+
+.layout-prompt .ds-table {
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-table th,
+.layout-prompt .ds-table td {
+  vertical-align: top;
+  padding-block: var(--ds-space-3);
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+.layout-prompt .ds-table thead th {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-block-end-color: var(--ds-color-border);
+}
+.layout-prompt .ds-status {
+  padding-inline: var(--ds-space-2);
+  border-radius: 999px;
+  font-weight: var(--ds-weight-bold);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-button {
+  border-radius: 8px;
+}
+.layout-prompt .ds-main .ds-pane {
+  padding-block-start: var(--ds-space-4);
+}
+.layout-prompt .ds-main .ds-pane__title {
+  position: static;
+  transform: none;
+  max-inline-size: none;
+  padding-inline: 0;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--ds-color-text);
+  background: transparent;
+}
+.layout-prompt .ds-main .ds-pane__title::before {
+  content: '✓ 0' / '';
+  padding: 0 var(--ds-space-2);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ds-color-done) 16%, transparent);
+  color: var(--ds-color-done);
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .ds-main .ds-pane__title::after {
+  content: none;
+}
+
+/* Machines (LOOK103): the list in one pane in the left column, the command above the title, the action as a link, one add button */
+.layout-prompt .prompt-page {
+  display: grid;
+  gap: var(--ds-space-4);
+  padding-block-start: var(--ds-space-4);
+}
+@media (min-width: 1100px) {
+  .layout-prompt .prompt-page--machines {
+    max-inline-size: calc(100% - 26rem - var(--ds-space-5));
+  }
+}
+.layout-prompt .prompt-page .ds-pane__cli {
+  position: static;
+  transform: none;
+  padding-inline: 0;
+  margin-block-end: var(--ds-space-1);
+  background: transparent;
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-page .ds-table__action .ds-button,
+.layout-prompt .prompt-page td:last-child .ds-button {
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ds-color-link, var(--ds-color-primary));
+  font-weight: var(--ds-weight-regular, 400);
+  text-align: start;
+}
+.layout-prompt:has(.prompt-page--machines) .ds-action-bar {
+  justify-content: flex-end;
+}
+.layout-prompt:has(.prompt-page--machines) .ds-action-bar .ds-button {
+  inline-size: auto;
+}
+
+/* Machine (LOOK103): the numbered list of the sections on the left, the action and the sections on the right */
+.layout-prompt .prompt-split {
+  display: grid;
+  gap: var(--ds-space-4);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .layout-prompt .prompt-split {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+  .layout-prompt .prompt-side {
+    position: sticky;
+    inset-block-start: var(--ds-space-4);
+  }
+}
+.layout-prompt .prompt-main {
+  display: grid;
+  gap: var(--ds-space-4);
+  min-inline-size: 0;
+}
+.layout-prompt .prompt-sections {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.layout-prompt .prompt-stopbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+  margin: 0;
+}
+.layout-prompt .prompt-hint {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-jump {
+  padding: var(--ds-space-3);
+  border: 1px solid var(--ds-color-divider);
+  border-radius: 10px;
+  background: var(--ds-color-surface);
+}
+.layout-prompt .prompt-jump ol {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-prompt .prompt-jump button {
+  min-block-size: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ds-color-text);
+  font: inherit;
+  font-size: var(--ds-size-1);
+  text-align: start;
+  cursor: pointer;
+}
+.layout-prompt .prompt-jump button [aria-hidden] {
+  color: var(--ds-color-text-muted);
+  margin-inline-end: var(--ds-space-1);
+}
+
+/* Runner (LOOK103): the two boards, six step columns, a lane per runner */
+.layout-prompt .prompt-board {
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-color-divider);
+  border-inline-start: 4px solid var(--ds-color-done);
+  border-radius: 10px;
+  background: var(--ds-color-surface);
+  display: grid;
+  gap: var(--ds-space-2);
+}
+.layout-prompt .prompt-board__title {
+  margin: 0;
+  font-size: var(--ds-size-3);
+}
+.layout-prompt .prompt-board__sum {
+  margin: 0;
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-board__head,
+.layout-prompt .prompt-lane {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-prompt .prompt-board__head li {
+  display: flex;
+  justify-content: space-between;
+  padding-block-end: var(--ds-space-1);
+  border-block-end: 2px solid var(--ds-color-border);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-lane li {
+  display: grid;
+  gap: var(--ds-space-2);
+  align-content: start;
+  min-inline-size: 0;
+}
+.layout-prompt .prompt-lane__name {
+  margin: var(--ds-space-2) 0 0;
+}
+.layout-prompt .prompt-card {
+  display: grid;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-2);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 4px;
+  color: var(--ds-color-text);
+  font-size: var(--ds-size-1);
+  text-decoration: none;
+}
+.layout-prompt .prompt-card[data-tone='warn'] {
+  border-color: var(--ds-color-needs-you);
+}
+.layout-prompt .prompt-card[data-tone='ok'] {
+  border-color: var(--ds-color-done);
+}
+.layout-prompt .prompt-card[data-tone='problem'] {
+  border-color: var(--ds-color-problem);
+}
+.layout-prompt .prompt-card__l1 {
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .prompt-card__l2,
+.layout-prompt .prompt-dim {
+  color: var(--ds-color-text-muted);
+}
+.layout-prompt .prompt-fold > summary {
+  cursor: pointer;
+}
+@media (max-width: 899px) {
+  .layout-prompt .prompt-board__head,
+  .layout-prompt .prompt-lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
