@@ -323,3 +323,18 @@
   box-shadow: var(--px-hard);
   padding: var(--ds-space-3);
 }
+.layout-pixel .px-panel--jobs .ds-table tbody td {
+  padding-block: var(--ds-space-1);
+  border-bottom: 1px solid var(--ds-color-divider);
+}
+.layout-pixel .px-panel--jobs .ds-table td.ds-table__action .ds-button {
+  min-block-size: 24px;
+  padding-block: 0;
+}
+.layout-pixel .px-panel--jobs .ds-jobcell {
+  display: grid;
+}
+.layout-pixel .px-panel--jobs .ds-jobcell small {
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}

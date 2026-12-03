@@ -177,7 +177,50 @@ function StatusCell({ j }: { j: Job }) {
 type Kind = 'queue' | 'running' | 'done';
 type ColumnsKind = Kind | 'all';
 
-export function jobColumns(kind: ColumnsKind, now: number): Column<Job>[] {
+/** The board arrangement of the job list (LOOK100, `jobsFirst`): the job with its repository, run and branch under it,
+ * its status, where it runs, when it starts or finished, and why it waits. Everything the plain list shows stays. */
+function boardColumns(base: Column<Job>[]): Column<Job>[] {
+  const pick = (id: string) => base.find((c) => c.id === id);
+  const job = pick('job');
+  const status = pick('status');
+  const when = pick('when');
+  const why = pick('why');
+  if (!job || !status || !when || !why) return base;
+  return [
+    {
+      ...job,
+      header: 'Job',
+      cell: (j) => (
+        <span className="ds-jobcell">
+          <JobCell j={j} />
+          <small className="ds-muted">
+            {[j.repository.split('/')[1] ?? j.repository, j.branch, `#${j.run_id}`]
+              .filter(Boolean)
+              .join(' · ')}
+          </small>
+        </span>
+      ),
+    },
+    status,
+    {
+      id: 'where',
+      header: 'Machine',
+      cell: (j) => whereWords(j),
+      sort: (j) => j.runner?.name ?? '',
+      kind: 'grow',
+      secondary: true,
+    },
+    { ...when, header: 'Starts' },
+    why,
+  ];
+}
+
+export function jobColumns(kind: ColumnsKind, now: number, board = false): Column<Job>[] {
+  const cols = jobColumnsOf(kind, now);
+  return board && kind === 'all' ? boardColumns(cols) : cols;
+}
+
+function jobColumnsOf(kind: ColumnsKind, now: number): Column<Job>[] {
   const repo: Column<Job> = {
     id: 'repo',
     header: 'Repository',
@@ -1034,7 +1077,10 @@ function JobsListTab({ tab }: { tab: Tab }) {
                 branch: (j) => j.branch ?? '',
                 job: (j) => `${j.workflow ?? ''} ${j.job_name}`,
               }}
-              columns={withElsewhere(jobColumns(state1 ?? 'all', live), elsewhere)}
+              columns={withElsewhere(
+                jobColumns(state1 ?? 'all', live, jobsFirst),
+                elsewhere,
+              )}
               rowKey={(j) => String(j.id)}
               rowLabel={(j) => j.job_name}
               onOpen={(j: Job) => void navigate(`/pool/jobs/${j.id}`)}
