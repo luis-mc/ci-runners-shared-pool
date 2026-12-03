@@ -290,3 +290,17 @@
     font-size: var(--ds-size-1);
   }
 }
+/* Desk density (CRSP532, UX-16 in next-version): at a fine pointer and 700 px or more the prototype's rhythm shows,
+   a 36 px target and control. A coarse pointer and a narrow screen keep 44 px. */
+@media (pointer: fine) and (min-width: 700px) {
+  :root.layout-radar {
+    --ds-target-min: 36px;
+    --ds-control-height: 36px;
+  }
+}
+
+/* The prototype's vertical rhythm: sections of a page sit one row apart, not a section apart (CRSP532). */
+.layout-radar .ds-stack[data-gap='section'],
+.layout-radar .ds-stack[data-gap='normal']:has(> .ds-pane) {
+  gap: calc(var(--rdr-px) * 10);
+}

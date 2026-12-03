@@ -42,9 +42,14 @@ describe('Do next', () => {
   it('keeps the repository filter and names the digest fold', async () => {
     renderApp(jobsApi(), '/analytics');
     await screen.findByRole('region', { name: 'Suggestions, best first' });
+    // CRSP532: the All chip comes first and is pressed until a repository is chosen.
+    const chips = screen.getAllByRole('button', { pressed: true });
+    expect(chips.map((c) => c.textContent)).toContain('All');
     fireEvent.click(await screen.findByRole('button', { name: 'octo/api' }));
     expect(await screen.findByText(/3 unit tests run over/)).toBeTruthy();
     expect(screen.queryByText(/have no timeout/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(await screen.findByText(/wait a median/)).toBeTruthy();
     expect(screen.getByText(/Weekly digest, 2026-W46/)).toBeTruthy();
   });
 });
