@@ -24,6 +24,14 @@ describe('Overview parts (LOOK61)', () => {
     expect(sizeWords(machine())).toBeUndefined();
   });
 
+  it('titles a card with the pool size the owner set, before what the machine has (CRSP509)', () => {
+    const m = machine({
+      facts: { threads: 16, memory_bytes: 64 * 1024 ** 3 },
+      settings: { ...machine().settings, pool_cpus: 8, pool_memory_gib: 24 },
+    });
+    expect(sizeWords(m)).toBe('8 CPU / 24 GiB');
+  });
+
   it('names the jobs on a machine from the running list when the machine has none', () => {
     const m = machine({ id: 'm1' });
     expect(

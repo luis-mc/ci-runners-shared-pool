@@ -18,12 +18,15 @@ import {
   Segmented,
   SelectField,
   Stack,
+  StateStrip,
   Status,
   Text,
   TextLink,
   fileNameOf,
   formatShortDateTime,
   formatDuration,
+  stateTally,
+  useStateStrip,
   type Choice,
   type Column,
 } from '@crsp/ui';
@@ -606,6 +609,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
     wait || !want('done') || view !== 'runs',
   );
   const navigate = useNavigate();
+  const withStrip = useStateStrip();
   const { search } = useLocation();
   const live = Date.now();
   const unit = view === 'runs' ? 'runs' : 'jobs';
@@ -945,6 +949,17 @@ function JobsListTab({ tab }: { tab: Tab }) {
             <SearchTable<Job>
               {...common}
               rows={jobRows}
+              summary={
+                withStrip ? (
+                  <StateStrip
+                    label={`${jobRows.length} jobs`}
+                    items={stateTally(jobRows, (j) => {
+                      const s = jobStatus(j);
+                      return { key: s.word, ...s };
+                    })}
+                  />
+                ) : undefined
+              }
               text={(j) =>
                 [
                   j.repository,
