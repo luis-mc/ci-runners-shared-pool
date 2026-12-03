@@ -6657,6 +6657,11 @@ a.ds-stat:focus-visible {
 .ds-stat__glyph {
   color: var(--ds-color-text);
 }
+/* The link as a visible line, for a layout that asks for it (LayoutInfo.statTile). */
+.ds-stat__go {
+  overflow-wrap: anywhere;
+  color: var(--ds-color-text-muted);
+}
 .ds-stat[data-size='big'] .ds-stat__value {
   font-size: calc(var(--ds-size-6) * 1.5);
 }
@@ -6912,7 +6917,7 @@ a.ds-stat:focus-visible {
 
 /* Component 106: choice chips (CRSP518). A real radio group; the chosen chip has three marks: accent border, filled
    dot and bold words (UX-17). Chips wrap between chips, never inside one (UX-16, UX-107). */
-.ds-chips {
+fieldset.ds-chips {
   display: grid;
   gap: var(--ds-space-2);
   min-inline-size: 0;

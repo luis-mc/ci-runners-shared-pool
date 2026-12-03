@@ -25,6 +25,7 @@ import {
   fileNameOf,
   formatShortDateTime,
   formatDuration,
+  useLayout,
   stateTally,
   useStateStrip,
   type Choice,
@@ -56,6 +57,7 @@ import {
   type RunRow,
 } from './runList';
 import { GroupTab, type GroupBy } from './Groups';
+import { JobsTemplated } from './JobsTemplated';
 import { BranchWords, runColumns, runPath, runStatus } from './RunRows';
 import {
   RETENTION_WORDS,
@@ -167,7 +169,9 @@ function JobCell({ j }: { j: Job }) {
 
 function StatusCell({ j }: { j: Job }) {
   const s = jobStatus(j);
-  return <Status kind={s.kind} word={s.word} />;
+  // a running job without a start time is still starting (the Pool's "Starting" count)
+  const starting = j.state === 'running' && !j.started_at;
+  return <Status kind={s.kind} word={starting ? 'starting' : s.word} />;
 }
 
 type Kind = 'queue' | 'running' | 'done';
@@ -545,6 +549,8 @@ const RUNNER_TYPES: Choice[] = [
 type Tab = 'jobs' | 'elsewhere';
 
 function JobsListTab({ tab }: { tab: Tab }) {
+  const own = useLayout().screens?.jobs;
+  const Template = tab === 'jobs' ? own : undefined;
   const f = useFilters();
   const client = useClient();
   const [params, setParams] = useSearchParams();
@@ -1037,32 +1043,41 @@ function JobsListTab({ tab }: { tab: Tab }) {
     );
   };
 
-  return (
+  const list = (
+    <Stack>
+      {tab === 'jobs' && <Text tone="muted">{RUN_AND_JOB_WORDS}</Text>}
+      <FilterNote note={f.note} to={f.clearTo} />
+      {doneBar}
+      {body()}
+    </Stack>
+  );
+  const actions = (
+    <ActionBar
+      primary={
+        tab === 'jobs' ? (
+          <ExportButton
+            what={`done ${unit}`}
+            run={exportRows}
+            label="Export CSV"
+            primary
+          />
+        ) : (
+          <LinkButton to="/setup/runners/add" kind="primary">
+            Add runners
+          </LinkButton>
+        )
+      }
+    />
+  );
+  const page = (
     <>
-      <Stack>
-        {tab === 'jobs' && <Text tone="muted">{RUN_AND_JOB_WORDS}</Text>}
-        <FilterNote note={f.note} to={f.clearTo} />
-        {doneBar}
-        {body()}
-      </Stack>
-      <ActionBar
-        primary={
-          tab === 'jobs' ? (
-            <ExportButton
-              what={`done ${unit}`}
-              run={exportRows}
-              label="Export CSV"
-              primary
-            />
-          ) : (
-            <LinkButton to="/setup/runners/add" kind="primary">
-              Add runners
-            </LinkButton>
-          )
-        }
-      />
+      {list}
+      {actions}
     </>
   );
+  // CRSP508: a layout may arrange the list its own way, over the same list and export.
+  if (!Template) return page;
+  return <JobsTemplated Template={Template} list={list} actions={actions} page={page} />;
 }
 
 /** Run elsewhere names the runner and its labels where a crsp list names the runner and machine. */

@@ -22,15 +22,22 @@ import {
   formatNumber,
   formatPercent,
   formatSize,
+  useLayout,
   useNow,
   type Column,
 } from '@crsp/ui';
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
-import { MachineLoadBars, machineStatus } from '../overview/Overview';
+import { usePoolMap } from '../machines/poolMap';
+import {
+  MachineLoadBars,
+  machineStatus,
+  useOverviewExtras,
+  withExtras,
+} from '../overview/Overview';
 import {
   HealthBadges,
   StatsSummary,
@@ -39,6 +46,7 @@ import {
   useMachineStats,
 } from './MachineStats';
 import { MachineTimeline } from './MachineTimeline';
+import { useRunnerBoards } from './runnerBoards';
 import {
   VOLUME_WORDS,
   averageWords,
@@ -639,8 +647,60 @@ function MachineBody({ m }: { m: Machine }) {
   );
 }
 
+function MachineHead({ m, children }: { m: Machine; children: ReactNode }) {
+  return (
+    <>
+      <PageHeader
+        title={m.name}
+        lead="Health, job stats and runners of this machine. To change it, go to Setup > Machines."
+      />
+      {children}
+    </>
+  );
+}
+
+/** CRSP552: a layout may draw this page as the jobs of the machine's runners in their steps, with the health folded. */
+function MachineWithBoards({
+  m,
+  Template,
+  crumbs,
+}: {
+  m: Machine;
+  Template: NonNullable<ReturnType<typeof useLayout>['screens']>['runner'] & object;
+  crumbs: ReactNode;
+}) {
+  const boards = useRunnerBoards(m.id);
+  const page = (
+    <MachineHead m={m}>
+      <MachineBody m={m} />
+    </MachineHead>
+  );
+  return (
+    <Template
+      title={m.name}
+      lead="Health, job stats and runners of this machine. To change it, go to Setup > Machines."
+      data={{ machineId: m.id, machineName: m.name, pool: undefined, boards }}
+      slots={{ crumbs, content: <MachineBody m={m} /> }}
+    >
+      {page}
+    </Template>
+  );
+}
+
 export function PoolMachineDetail() {
   const { machineId = '' } = useParams();
+  // CRSP508: a layout may arrange the page its own way, over the same sections.
+  const layout = useLayout();
+  const Template = layout.screens?.runner;
+  // CRSP552: Bulletin draws the machine's own boards inside the loaded page; the other layouts take the pool map.
+  const bulletin = layout.slug === 'bulletin';
+  const live = usePoolMap();
+  // The runner board also draws the jobs that finished in the last 24 hours.
+  const extras = useOverviewExtras(!!Template && !bulletin);
+  const pool = useMemo(
+    () => (Template ? withExtras(live, extras) : live),
+    [Template, live, extras],
+  );
   const client = useClient();
   const { result, reload } = useLoad(
     () =>
@@ -652,23 +712,35 @@ export function PoolMachineDetail() {
   const loaded =
     result.state === 'ready' || (result.state === 'failed' && result.data !== undefined);
   const name = result.state === 'ready' ? result.data.name : 'Machine';
-  return (
-    <Page>
-      <Breadcrumbs
-        trail={[{ to: '/pool/machines', label: 'Machines' }, { label: name }]}
-      />
+  const crumbs = (
+    <Breadcrumbs trail={[{ to: '/pool/machines', label: 'Machines' }, { label: name }]} />
+  );
+  const content = (
+    <>
       {loaded ? null : <PageHeader title="Machine" />}
       <Load result={result} what="the machine" reload={reload}>
-        {(m) => (
-          <>
-            <PageHeader
-              title={m.name}
-              lead="Health, job stats and runners of this machine. To change it, go to Setup > Machines."
-            />
-            <MachineBody m={m} />
-          </>
-        )}
+        {(m) =>
+          Template && bulletin ? (
+            <MachineWithBoards m={m} Template={Template} crumbs={crumbs} />
+          ) : (
+            <MachineHead m={m}>
+              <MachineBody m={m} />
+            </MachineHead>
+          )
+        }
       </Load>
+    </>
+  );
+  const page = (
+    <Page>
+      {Template && bulletin && loaded ? null : crumbs}
+      {content}
     </Page>
+  );
+  if (!Template || bulletin) return page;
+  return (
+    <Template title={name} lead="" data={{ machineId, pool }} slots={{ crumbs, content }}>
+      {page}
+    </Template>
   );
 }

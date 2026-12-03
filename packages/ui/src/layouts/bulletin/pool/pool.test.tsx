@@ -2,11 +2,13 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BULLETIN_LAYOUT } from '../index';
 import { BulletinMachine } from './BulletinMachine';
 import { BulletinMachines } from './BulletinMachines';
 import { BulletinPool } from './BulletinPool';
+import { BulletinRunner } from './BulletinRunner';
 
 afterEach(cleanup);
 
@@ -177,5 +179,62 @@ describe('Machine fields (V.md: one-line form fields)', () => {
     expect(rule(`${field} > .ds-field__head`)).toContain('order: 0');
     expect(rule(`${field} > .ds-input`)).toContain('order: 1');
     expect(rule(`${field} > .ds-field__help`)).toContain('order: 2');
+  });
+});
+
+describe('BulletinRunner (CRSP552)', () => {
+  const lane = {
+    name: 'crsp-1',
+    chips: [
+      {
+        id: 7,
+        name: 'lint',
+        step: 'running' as const,
+        tone: 'info' as const,
+        title: 'lint',
+        to: '/pool/jobs/7',
+        update: 'running 41 s',
+      },
+    ],
+    finished: 0,
+  };
+  it('is the runner screen of the Bulletin entry', () => {
+    expect(BULLETIN_LAYOUT.screens?.runner).toBe(BulletinRunner);
+  });
+  it('draws the runner board, the machine board and the folded health', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <BulletinRunner
+          title="build-1"
+          lead="lead"
+          data={{
+            machineId: 'm1',
+            machineName: 'build-1',
+            pool: undefined,
+            boards: { runner: lane, machine: [lane] },
+          }}
+          slots={{ crumbs: <p>crumbs</p>, content: <p>health</p> }}
+        >
+          <p>console page</p>
+        </BulletinRunner>
+      </MemoryRouter>,
+    );
+    expect(container.querySelectorAll('.bov-board')).toHaveLength(2);
+    expect(screen.getAllByText('running 41 s')).toHaveLength(2);
+    expect(container.querySelector('details')?.textContent).toContain('health');
+    expect(screen.queryByText('console page')).toBeNull();
+  });
+  it('leaves the console page while the jobs have not arrived', () => {
+    render(
+      <BulletinRunner
+        title="b"
+        lead=""
+        data={undefined}
+        slots={{ crumbs: null, content: null }}
+      >
+        <p>console page</p>
+      </BulletinRunner>,
+    );
+    expect(screen.getByText('console page')).toBeTruthy();
   });
 });

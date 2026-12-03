@@ -36,7 +36,7 @@
     "./apps/controller/internal/notify": 2,
     "./apps/controller/internal/scheduler": 4,
     "./apps/controller/internal/settings": 2,
-    "./apps/controller/internal/store": 5,
+    "./apps/controller/internal/store": 8,
     "./packaging/hooks": 2
   },
   "seconds": {

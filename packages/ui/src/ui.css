@@ -35,6 +35,12 @@
 @import './layouts/greenhouse/greenhouse.css';
 @import './layouts/radar/radar.tokens.css';
 @import './layouts/radar/radar.css';
+@import './layouts/radar/overview.css';
+@import './layouts/radar/sections.css';
+@import './layouts/radar/frame.css';
+@import './layouts/radar/pool/pool.css';
+@import './layouts/radar/machines/machines.css';
+@import './layouts/radar/setup/setup.css';
 @import './layouts/poolmap/poolmap.tokens.css';
 @import './layouts/poolmap/poolmap.css';
 @import './layouts/tree/tree.tokens.css';
