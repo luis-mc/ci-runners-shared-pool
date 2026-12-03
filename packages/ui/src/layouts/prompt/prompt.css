@@ -414,3 +414,92 @@
 .layout-prompt .ds-main {
   margin-block-start: var(--ds-space-4);
 }
+
+/* Pool setup (LOOK104): the three groups stacked as command outputs, their rows in columns like the prototype's */
+.layout-prompt .prompt-page {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.layout-prompt .prompt-stack {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.layout-prompt .ds-cmdline {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-cmdline code {
+  font: inherit;
+}
+.layout-prompt .prompt-page .ds-action-bar {
+  position: relative;
+  inset-block-end: auto;
+  margin: 0;
+  inline-size: auto;
+  max-inline-size: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  flex-wrap: nowrap;
+}
+.layout-prompt
+  .prompt-page
+  .ds-action-bar
+  > .ds-action-bar__status
+  ~ .ds-action-bar__side {
+  margin-inline-start: auto;
+}
+.layout-prompt .prompt-page .ds-action-bar__side > .ds-stack {
+  display: block;
+}
+.layout-prompt .prompt-page .ds-action-bar__side > .ds-stack > .ds-text {
+  position: absolute;
+  inset-inline-end: var(--ds-space-4);
+  inset-block-start: 100%;
+  margin: 0;
+  font-size: var(--ds-size-1);
+  text-align: end;
+}
+.layout-prompt .prompt-stack[data-groups] .ds-pane__body > .ds-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--ds-space-2) var(--ds-space-5);
+}
+.layout-prompt .prompt-stack[data-groups] .ds-choice__row,
+.layout-prompt .prompt-stack[data-groups] .ds-choice__row[data-aside] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-3);
+  min-block-size: 0;
+  padding-block: var(--ds-space-1);
+}
+.layout-prompt .prompt-stack[data-groups] .ds-choice__row .ds-choice__aside {
+  margin: 0;
+  font-size: var(--ds-size-1);
+  text-align: start;
+}
+.layout-prompt .prompt-page .ds-stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ds-space-4);
+}
+@media (max-width: 899px) {
+  .layout-prompt .prompt-page .ds-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.layout-prompt .prompt-page .ds-stat {
+  align-content: start;
+  min-block-size: 8.5rem;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-divider);
+  border-block-start: 3px solid var(--ds-color-warm);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.layout-prompt .prompt-page .ds-action-bar {
+  margin-block-end: var(--ds-space-5);
+}

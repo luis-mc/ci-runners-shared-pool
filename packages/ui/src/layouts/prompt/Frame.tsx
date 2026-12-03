@@ -7,6 +7,7 @@
 // Without `areas` or `commands` (a test, another host) the line shows the address and the menu is the plain one.
 import { useMemo, useRef, useState, useId, type KeyboardEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { FrameExtrasContext, type FrameExtras } from '../../components/FrameExtras';
 import {
   Frame,
   TopMenu,
@@ -16,6 +17,8 @@ import {
 } from '../../components/Shell';
 
 const HITS = 8;
+/** The prototype shows the `crsp` command of a title, pane or choice as a prompt line. */
+const EXTRAS: FrameExtras = { commandLines: true };
 
 /** The path segments of the place: the product command, then the area and the page, from the address. */
 export function promptSegments(pathname: string): string[] {
@@ -186,29 +189,31 @@ export function PromptFrame({
     ...(p.end ? { end: true } : {}),
   }));
   return (
-    <Frame
-      {...rest}
-      place={place}
-      areas={areas}
-      commands={commands}
-      header={
-        <>
-          {header}
-          <PromptLine place={place} commands={commands} />
-        </>
-      }
-      menu={
-        sub.length > 0 ? (
+    <FrameExtrasContext.Provider value={EXTRAS}>
+      <Frame
+        {...rest}
+        place={place}
+        areas={areas}
+        commands={commands}
+        header={
           <>
-            {menu}
-            <div className="prompt-submenu">
-              <TopMenu items={sub} label={`${area?.label ?? ''} sections`} />
-            </div>
+            {header}
+            <PromptLine place={place} commands={commands} />
           </>
-        ) : (
-          menu
-        )
-      }
-    />
+        }
+        menu={
+          sub.length > 0 ? (
+            <>
+              {menu}
+              <div className="prompt-submenu">
+                <TopMenu items={sub} label={`${area?.label ?? ''} sections`} />
+              </div>
+            </>
+          ) : (
+            menu
+          )
+        }
+      />
+    </FrameExtrasContext.Provider>
   );
 }
