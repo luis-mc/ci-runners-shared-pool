@@ -108,7 +108,13 @@
   white-space: nowrap;
   color: var(--prompt-ink);
   background: var(--prompt-s0);
-  clip-path: polygon(0 0, calc(100% - 0.7rem) 0, 100% 50%, calc(100% - 0.7rem) 100%, 0 100%);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 0.7rem) 0,
+    100% 50%,
+    calc(100% - 0.7rem) 100%,
+    0 100%
+  );
 }
 .layout-prompt .prompt-seg[data-i='0'] {
   border-radius: 6px 0 0 6px;
