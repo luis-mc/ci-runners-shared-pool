@@ -42,7 +42,13 @@ function Tag({ tone, children }: { tone: OverviewTone | 'money'; children: React
   );
 }
 
-function Lnk({ to, primary, arrow = true, dim, children }: {
+function Lnk({
+  to,
+  primary,
+  arrow = true,
+  dim,
+  children,
+}: {
   to: string;
   primary?: boolean;
   arrow?: boolean;
@@ -50,7 +56,12 @@ function Lnk({ to, primary, arrow = true, dim, children }: {
   children: ReactNode;
 }) {
   return (
-    <Link className={primary ? 'pov-btn pov-btn--primary' : dim ? 'pov-link pov-link--dim' : 'pov-link'} to={to}>
+    <Link
+      className={
+        primary ? 'pov-btn pov-btn--primary' : dim ? 'pov-link pov-link--dim' : 'pov-link'
+      }
+      to={to}
+    >
       {primary || !arrow ? null : <span aria-hidden="true">↳ </span>}
       {children}
     </Link>
@@ -136,7 +147,11 @@ function Tiles({ tiles, big }: { tiles: readonly TileSpec[]; big?: boolean }) {
   );
 }
 
-function Meter({ label, m, over }: {
+function Meter({
+  label,
+  m,
+  over,
+}: {
   label: string;
   m: { text: string; percent: number | null };
   over?: boolean;
@@ -182,7 +197,12 @@ function MachineCard({ c }: { c: OverviewCardData }) {
   );
 }
 
-function Span({ b, w, nowMs, lane }: {
+function Span({
+  b,
+  w,
+  nowMs,
+  lane,
+}: {
   b: OverviewTimelineBar;
   w: ReturnType<typeof chartWindow>;
   nowMs: number;
@@ -213,7 +233,9 @@ function Span({ b, w, nowMs, lane }: {
 function Timeline({ t }: { t: OverviewTimeline }) {
   const T = W.timeline;
   const w = chartWindow(t);
-  const inWindow = t.bars.filter((b) => endOf(b, t.nowMs, w) >= w.startMs && b.startMs <= w.endMs);
+  const inWindow = t.bars.filter(
+    (b) => endOf(b, t.nowMs, w) >= w.startMs && b.startMs <= w.endMs,
+  );
   const machines: { name: string; rows: OverviewTimeline['rows'][number][] }[] = [];
   for (const r of t.rows) {
     let m = machines.find((x) => x.name === r.machine);
@@ -255,11 +277,16 @@ function Timeline({ t }: { t: OverviewTimeline }) {
               const mine = inWindow
                 .filter((b) => b.rowKey === row.key)
                 .sort((a, b) => a.startMs - b.startMs);
-                            return (
+              return (
                 <div key={row.key} className="pov-chart__row">
-                  <span className="pov-chart__label">{row.waiting ? T.waiting : row.label}</span>
+                  <span className="pov-chart__label">
+                    {row.waiting ? T.waiting : row.label}
+                  </span>
                   <span className="pov-chart__track">
-                    <span className="pov-chart__line" style={vars({ '--at': pct(t.nowMs, w) })} />
+                    <span
+                      className="pov-chart__line"
+                      style={vars({ '--at': pct(t.nowMs, w) })}
+                    />
                     {mine.map((b) => (
                       <Span key={b.id} b={b} w={w} nowMs={t.nowMs} lane={0} />
                     ))}
@@ -344,30 +371,70 @@ function Finds({ items }: { items: readonly OverviewAlert[] }) {
   );
 }
 
-export function PromptOverview({ title, lead, data, slots, children }: OverviewTemplateProps) {
+export function PromptOverview({
+  title,
+  lead,
+  data,
+  slots,
+  children,
+}: OverviewTemplateProps) {
   const v = data?.view;
-  useKeyHints((v?.needsYou?.length ?? 0) + (v?.findings?.length ?? 0) > 0 ? MOVE_KEYS : NO_KEYS);
+  useKeyHints(
+    (v?.needsYou?.length ?? 0) + (v?.findings?.length ?? 0) > 0 ? MOVE_KEYS : NO_KEYS,
+  );
   if (!data || !v) return <>{children}</>;
   const labels = v.labels ?? [];
   const tiles: TileSpec[] = v.counts
     ? [
-        { id: 'running', tone: 'ok', label: 'Running', value: String(v.counts.running),
-          link: { label: W.tiles.running, to: '/pool/jobs?state=running' } },
-        { id: 'starting', tone: 'info', label: 'Starting', value: String(v.counts.starting),
-          link: { label: W.tiles.starting, to: '/pool/jobs?state=running' } },
-        { id: 'queued', tone: 'warn', label: 'Queued', value: String(v.counts.queued),
-          link: { label: W.tiles.queued, to: '/pool/queue' } },
-        { id: 'no-runner', tone: 'problem', label: 'No runner fits', value: String(v.counts.noRunner),
-          link: { label: W.tiles.noRunner, to: '/pool/queue' } },
+        {
+          id: 'running',
+          tone: 'ok',
+          label: 'Running',
+          value: String(v.counts.running),
+          link: { label: W.tiles.running, to: '/pool/jobs?state=running' },
+        },
+        {
+          id: 'starting',
+          tone: 'info',
+          label: 'Starting',
+          value: String(v.counts.starting),
+          link: { label: W.tiles.starting, to: '/pool/jobs?state=running' },
+        },
+        {
+          id: 'queued',
+          tone: 'warn',
+          label: 'Queued',
+          value: String(v.counts.queued),
+          link: { label: W.tiles.queued, to: '/pool/queue' },
+        },
+        {
+          id: 'no-runner',
+          tone: 'problem',
+          label: 'No runner fits',
+          value: String(v.counts.noRunner),
+          link: { label: W.tiles.noRunner, to: '/pool/queue' },
+        },
       ]
     : [];
   const savings: TileSpec[] = v.savings
     ? [
-        { id: 'minutes', tone: 'time', label: W.minutesSaved, value: v.savings.minutes, unit: W.minutesUnit,
-          link: { label: W.tiles.savings, to: '/analytics/savings' } },
-        { id: 'money', tone: 'money', label: W.moneySaved, value: v.savings.money, unit: W.estimate,
+        {
+          id: 'minutes',
+          tone: 'time',
+          label: W.minutesSaved,
+          value: v.savings.minutes,
+          unit: W.minutesUnit,
+          link: { label: W.tiles.savings, to: '/analytics/savings' },
+        },
+        {
+          id: 'money',
+          tone: 'money',
+          label: W.moneySaved,
+          value: v.savings.money,
+          unit: W.estimate,
           ...(v.savings.copiedOn ? { note: W.ratesCopied(v.savings.copiedOn) } : {}),
-          link: { label: W.tiles.savings, to: '/analytics/savings' } },
+          link: { label: W.tiles.savings, to: '/analytics/savings' },
+        },
       ]
     : [];
   const needs = v.needsYou ?? [];
@@ -385,7 +452,11 @@ export function PromptOverview({ title, lead, data, slots, children }: OverviewT
               <Tiles tiles={tiles} big />
             </Out>
             {v.bestNext ? (
-              <Out title={W.bestNextTitle} count={v.bestNext.count} className="pov-out--best">
+              <Out
+                title={W.bestNextTitle}
+                count={v.bestNext.count}
+                className="pov-out--best"
+              >
                 <p className="pov-best__line">{v.bestNext.line}</p>
                 <p className="pov-best__saves">{v.bestNext.saves}</p>
                 <Lnk to={v.bestNext.to} primary>
@@ -416,7 +487,13 @@ export function PromptOverview({ title, lead, data, slots, children }: OverviewT
             {v.timeline ? <Timeline t={v.timeline} /> : null}
           </div>
           <div className="pov-col pov-col--side">
-            <Out title={W.needsYou} count={needs.length} bad={needs.length > 0} tone="warn" className="pov-out--need">
+            <Out
+              title={W.needsYou}
+              count={needs.length}
+              bad={needs.length > 0}
+              tone="warn"
+              className="pov-out--need"
+            >
               {needs.length > 0 ? <Needs items={needs} /> : <p>{W.nothingNeedsYou}</p>}
             </Out>
             <Out

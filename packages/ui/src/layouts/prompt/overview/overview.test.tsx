@@ -33,12 +33,34 @@ const now = Date.parse('2026-11-29T14:32:00Z');
 const view: OverviewView = {
   counts: { running: 8, starting: 1, queued: 11, noRunner: 5 },
   savings: { minutes: '1 384', money: '$11.07', copiedOn: '2026-11-01' },
-  needsYou: [{ id: 'n1', severity: 'needs-you', text: 'm-3 is offline.', action: 'Open', to: '/m' }],
-  findings: [
-    { id: 'f1', severity: 'problem', title: 'm-2 is over its load budget', text: 'Load 91%.', action: 'Stop new jobs', to: '/f' },
+  needsYou: [
+    {
+      id: 'n1',
+      severity: 'needs-you',
+      text: 'm-3 is offline.',
+      action: 'Open',
+      to: '/m',
+    },
   ],
-  bestNext: { count: 5, line: 'Jobs wait 4 min', saves: 'Saves about 190 min a week (estimate).', to: '/a' },
-  nextRows: [{ id: 1, job: 'e2e', status: 'Waiting', tone: 'warn', when: 'starts about 14:36' }],
+  findings: [
+    {
+      id: 'f1',
+      severity: 'problem',
+      title: 'm-2 is over its load budget',
+      text: 'Load 91%.',
+      action: 'Stop new jobs',
+      to: '/f',
+    },
+  ],
+  bestNext: {
+    count: 5,
+    line: 'Jobs wait 4 min',
+    saves: 'Saves about 190 min a week (estimate).',
+    to: '/a',
+  },
+  nextRows: [
+    { id: 1, job: 'e2e', status: 'Waiting', tone: 'warn', when: 'starts about 14:36' },
+  ],
   labels: ['gpu', 'linux', 'macos', 'pool-infra', 'pool-main', 'extra'],
   machineCards: [
     {
@@ -57,13 +79,36 @@ const view: OverviewView = {
     toMs: now + 3_600_000,
     nowMs: now,
     rows: [{ key: 'm1:1', machine: 'build-linux-01', label: 'slot 1', waiting: false }],
-    bars: [{ id: 'b1', rowKey: 'm1:1', state: 'done', label: 'build', startMs: now - 1_800_000, endMs: now - 1_200_000 }],
+    bars: [
+      {
+        id: 'b1',
+        rowKey: 'm1:1',
+        state: 'done',
+        label: 'build',
+        startMs: now - 1_800_000,
+        endMs: now - 1_200_000,
+      },
+    ],
   },
 };
-const data: OverviewScreenData = { machines: [], running: [], queued: [], queuedCount: 11, asOf: now, view };
+const data: OverviewScreenData = {
+  machines: [],
+  running: [],
+  queued: [],
+  queuedCount: 11,
+  asOf: now,
+  view,
+};
 const slots: OverviewSlots = {
-  notices: null, tiles: null, savings: null, alert: null, bestNext: null,
-  machines: null, nextToStart: null, labels: null, timeline: null,
+  notices: null,
+  tiles: null,
+  savings: null,
+  alert: null,
+  bestNext: null,
+  machines: null,
+  nextToStart: null,
+  labels: null,
+  timeline: null,
 };
 const draw = (d: OverviewScreenData | undefined) =>
   renderToStaticMarkup(
@@ -81,7 +126,17 @@ describe('PromptOverview (prototype arrangement)', () => {
     expect(html).not.toContain('the console page');
   });
   it('draws the blocks in the prototype order, main column then side column', () => {
-    const order = ['The pool', 'Best next change', 'Machines', 'Jobs over time', 'Needs you', 'Doctor', 'Saved so far today', 'Next to start', 'Routing labels'];
+    const order = [
+      'The pool',
+      'Best next change',
+      'Machines',
+      'Jobs over time',
+      'Needs you',
+      'Doctor',
+      'Saved so far today',
+      'Next to start',
+      'Routing labels',
+    ];
     const at = order.map((t) => html.indexOf(`<span>${t}</span>`));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);

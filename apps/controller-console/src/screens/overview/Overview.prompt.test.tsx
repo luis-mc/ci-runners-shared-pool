@@ -22,7 +22,10 @@ const api = (layout: string) =>
     .on('GET', '/api/v1/machines', { items: [machine()] })
     .on('GET', '/api/v1/github/repositories', { items: [{ full_name: 'octo/app' }] })
     .on('GET', '/api/v1/jobs', { items: [], total: 0, stale: { stale: false } })
-    .on('GET', '/api/v1/doctor/findings', { items: [], last_run_at: '2026-11-29T14:31:00Z' })
+    .on('GET', '/api/v1/doctor/findings', {
+      items: [],
+      last_run_at: '2026-11-29T14:31:00Z',
+    })
     .on('GET', '/api/v1/savings', {
       range: 'today',
       copied_on: '2026-11-01',
@@ -42,7 +45,9 @@ describe('the Overview of the layouts (LOOK101)', () => {
   it('draws the Prompt blocks with their command lines and exit marks', async () => {
     const a = api('prompt');
     renderApp(a, '/');
-    expect(await screen.findByRole('heading', { name: /Saved so far today/ })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: /Saved so far today/ }),
+    ).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Doctor/ })).toBeTruthy();
     expect(screen.getByText('crsp doctor')).toBeTruthy();
     expect(screen.getByText('crsp machine list')).toBeTruthy();
