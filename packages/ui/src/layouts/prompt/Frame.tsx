@@ -189,11 +189,12 @@ export function PromptFrame({
     ...(p.end ? { end: true } : {}),
   }));
   // LOOK101: when the host gives no areas, the area's section row (`Tabs section`) is drawn under the menu in a slot of
-  // its own, as the prototype's second menu row; with areas the row of sub-pages below is that second row (LOOK104).
+  // its own, as the prototype's second menu row; with areas the row of sub-pages below is that second row (LOOK104), and
+  // the page's own section row goes into a hidden place, so the row is not drawn twice.
   const [sections, setSections] = useState<HTMLElement | null>(null);
   const extras = useMemo<FrameExtras>(
-    () => (sub.length > 0 ? EXTRAS : { ...EXTRAS, sectionSlot: sections }),
-    [sub.length, sections],
+    () => ({ ...EXTRAS, sectionSlot: sections }),
+    [sections],
   );
   return (
     <FrameExtrasContext.Provider value={extras}>
@@ -215,6 +216,7 @@ export function PromptFrame({
               <div className="prompt-submenu">
                 <TopMenu items={sub} label={`${area?.label ?? ''} sections`} />
               </div>
+              <div hidden ref={setSections} />
             </>
           ) : (
             <>
