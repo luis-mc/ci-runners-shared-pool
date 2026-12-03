@@ -115,9 +115,10 @@ func (s *Service) CheckRunsOn(ctx context.Context, repoID int64) error {
 	}
 	sort.Strings(paths)
 	// The same read gives the repository's needs (R5.118): no second download.
-	if err := s.storeNeeds(ctx, repoID, files, vm); err != nil {
+	if err := s.storeNeeds(ctx, repoID, files, vm, s.packageJSON(ctx, r)); err != nil {
 		return err
 	}
+	_ = s.autoLayers(ctx, repoID) // CRSP522: Automatic mode, hourly with the check; an adder error waits for the next pass
 	var all []Finding
 	for _, p := range paths {
 		for _, f := range Check(p, ParseRunsOn(files[p]), vm, pool) {
