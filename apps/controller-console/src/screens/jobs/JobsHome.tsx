@@ -15,6 +15,8 @@ import {
   Message,
   Progress,
   SearchTable,
+  FieldGrid,
+  Section,
   Segmented,
   SelectField,
   Stack,
@@ -57,6 +59,7 @@ import {
   type RunRow,
 } from './runList';
 import { GroupTab, type GroupBy } from './Groups';
+import { classicJobColumns } from './JobColumnsClassic';
 import { JobsTemplated } from './JobsTemplated';
 import { BranchWords, runColumns, runPath, runStatus } from './RunRows';
 import {
@@ -177,7 +180,50 @@ function StatusCell({ j }: { j: Job }) {
 type Kind = 'queue' | 'running' | 'done';
 type ColumnsKind = Kind | 'all';
 
-export function jobColumns(kind: ColumnsKind, now: number): Column<Job>[] {
+/** The board arrangement of the job list (LOOK100, `jobsBoard`): the job with its repository, run and branch under it,
+ * its status, where it runs, when it starts or finished, and why it waits. Everything the plain list shows stays. */
+function boardColumns(base: Column<Job>[]): Column<Job>[] {
+  const pick = (id: string) => base.find((c) => c.id === id);
+  const job = pick('job');
+  const status = pick('status');
+  const when = pick('when');
+  const why = pick('why');
+  if (!job || !status || !when || !why) return base;
+  return [
+    {
+      ...job,
+      header: 'Job',
+      cell: (j) => (
+        <Stack gap="tight">
+          <JobCell j={j} />
+          <Text tone="muted">
+            {[j.repository.split('/')[1] ?? j.repository, j.branch, `#${j.run_id}`]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+        </Stack>
+      ),
+    },
+    status,
+    {
+      id: 'where',
+      header: 'Machine',
+      cell: (j) => whereWords(j),
+      sort: (j) => j.runner?.name ?? '',
+      kind: 'grow',
+      secondary: true,
+    },
+    { ...when, header: 'Starts' },
+    why,
+  ];
+}
+
+export function jobColumns(kind: ColumnsKind, now: number, board = false): Column<Job>[] {
+  const cols = jobColumnsOf(kind, now);
+  return board && kind === 'all' ? boardColumns(cols) : cols;
+}
+
+function jobColumnsOf(kind: ColumnsKind, now: number): Column<Job>[] {
   const repo: Column<Job> = {
     id: 'repo',
     header: 'Repository',
@@ -337,6 +383,71 @@ export function jobColumns(kind: ColumnsKind, now: number): Column<Job>[] {
   ];
 }
 
+/**
+ * The columns of the jobs board of a layout that opens on jobs (LOOK96, Gate Board): job with its repository and run,
+ * status, where it runs, when it starts or finished, and why it waits. The branch and the attempt are in the cell's
+ * title and on the job's own page.
+ */
+function boardJobColumns(): Column<Job>[] {
+  return [
+    {
+      id: 'job',
+      header: 'Job',
+      cell: (j) => (
+        <Cut tail={`${j.run_attempt > 1 ? `, attempt ${j.run_attempt}` : ''}`}>
+          <TextLink to={`/pool/jobs/${j.id}`}>{j.job_name}</TextLink>
+          {` ${j.repository} #${j.run_id}`}
+        </Cut>
+      ),
+      title: (j) =>
+        `${j.workflow ?? 'workflow'} / ${j.job_name}${j.branch ? `, ${j.branch}` : ''}`,
+      sort: (j) => j.job_name,
+      kind: 'grow',
+      grow: 3,
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      cell: (j) => <StatusCell j={j} />,
+      sort: (j) => jobStatus(j).word,
+    },
+    {
+      id: 'where',
+      header: 'Machine',
+      cell: (j) => j.runner?.machine_name ?? j.runner_name ?? 'not placed yet',
+      title: whereWords,
+      sort: (j) => j.runner?.name ?? '',
+      kind: 'grow',
+      grow: 2,
+    },
+    {
+      id: 'when',
+      header: 'Start',
+      cell: (j) =>
+        j.state === 'queued'
+          ? j.queue_eta
+            ? startRange(j.queue_eta)
+            : 'not known'
+          : j.completed_at
+            ? `finished ${formatShortDateTime(j.completed_at)}`
+            : j.started_at
+              ? `since ${formatShortDateTime(j.started_at)}`
+              : 'not known',
+      sort: (j) => j.completed_at ?? j.queue_eta?.p50 ?? 0,
+      kind: 'grow',
+      grow: 2,
+    },
+    {
+      id: 'why',
+      header: 'Why it waits',
+      cell: () => null,
+      kind: 'grow',
+      long: (j) =>
+        j.state === 'queued' ? { full: waitWords(j), short: waitShort(j) } : null,
+    },
+  ];
+}
+
 /** Jobs another runner runs (the old pool, for one) are not crsp's to run: they have their own filter (owner decision D7). */
 export const runsElsewhere = (j: Job): boolean => j.runner_origin === 'other';
 
@@ -360,6 +471,10 @@ const elsewhereColumn: Column<Job> = {
 };
 
 type View = 'runs' | 'jobs';
+const VIEWS: readonly { value: View; label: string }[] = [
+  { value: 'jobs', label: 'Jobs' },
+  { value: 'runs', label: 'Runs' },
+];
 
 /** The Result filter (owner decision 2 Dec 2026): what a run is doing, or how it ended. `done` is an old address. */
 type StateFilter =
@@ -549,7 +664,8 @@ const RUNNER_TYPES: Choice[] = [
 type Tab = 'jobs' | 'elsewhere';
 
 function JobsListTab({ tab }: { tab: Tab }) {
-  const own = useLayout().screens?.jobs;
+  const look = useLayout();
+  const own = look.screens?.jobs;
   const Template = tab === 'jobs' ? own : undefined;
   const f = useFilters();
   const client = useClient();
@@ -561,7 +677,18 @@ function JobsListTab({ tab }: { tab: Tab }) {
   };
   // Run elsewhere lists jobs: the API has no runner_origin filter, so this one filters in the browser.
   const elsewhere = tab === 'elsewhere';
-  const view: View = elsewhere ? 'jobs' : 'runs';
+  // LOOK90 / LOOK94 / LOOK96 / LOOK100: a layout that lists jobs (`listsJobs`), has `jobsView` (Terminal), `jobsFirst`
+  // (Gate Board) or `jobsBoard` (Pixel) opens on one row per job and offers the runs by a choice (?view=runs). Others:
+  // runs, as before.
+  const jobsView = look.jobsView === true && !elsewhere;
+  const jobsFirst = look.jobsFirst === true && !elsewhere && tab === 'jobs';
+  const jobsBoard = look.jobsBoard === true && !elsewhere;
+  const byJob =
+    (Template?.listsJobs === true || jobsView) && params.get('view') !== 'runs';
+  const view: View =
+    elsewhere || byJob || ((jobsFirst || jobsBoard) && params.get('view') !== 'runs')
+      ? 'jobs'
+      : 'runs';
   const rawState = params.get('state');
   const state: StateFilter =
     rawState === 'done'
@@ -791,6 +918,18 @@ function JobsListTab({ tab }: { tab: Tab }) {
         }}
         allLabel={null}
       />
+      {jobsView || jobsFirst ? (
+        <Segmented<View>
+          label={jobsFirst ? 'View' : 'Show'}
+          options={VIEWS}
+          value={view}
+          onChange={(v) => {
+            change((n) => (v === 'runs' ? n.set('view', 'runs') : n.delete('view')));
+            setShown(DONE_STEP);
+          }}
+          allLabel={null}
+        />
+      ) : null}
       {elsewhere ? <HelpTerm term="elsewhere" /> : null}
     </>
   );
@@ -833,7 +972,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
   );
   const set1 = (key: string) => (v: string) =>
     change((n) => (v ? n.set(key, v) : n.delete(key)));
-  const pane =
+  const paneSpec =
     tab === 'jobs' && !group
       ? {
           summary: [
@@ -895,6 +1034,14 @@ function JobsListTab({ tab }: { tab: Tab }) {
           ),
         }
       : undefined;
+  // Terminal (jobsView): the filters are a section of their own under the toolbar, as the prototype draws them.
+  const pane = jobsView ? undefined : paneSpec;
+  const toolbarBelow =
+    jobsView && paneSpec ? (
+      <Section title="Filters" hint={paneSpec.summary.join(' · ')}>
+        <FieldGrid>{paneSpec.children}</FieldGrid>
+      </Section>
+    ) : undefined;
   const caption = `${TITLES[state]} ${unit}`;
   const below = (
     <>
@@ -938,6 +1085,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
     empty: q ? undefined : emptyWords,
     expandLabel: 'Details',
     filterPane: pane,
+    toolbarBelow,
     cli: elsewhere ? undefined : STATE_CLI[state],
   };
   const state1 = state === 'all' ? undefined : KIND_OF[state];
@@ -1027,15 +1175,28 @@ function JobsListTab({ tab }: { tab: Tab }) {
                 branch: (j) => j.branch ?? '',
                 job: (j) => `${j.workflow ?? ''} ${j.job_name}`,
               }}
-              columns={withElsewhere(jobColumns(state1 ?? 'all', live), elsewhere)}
+              columns={
+                byJob
+                  ? classicJobColumns()
+                  : withElsewhere(
+                      jobsFirst
+                        ? boardJobColumns()
+                        : jobColumns(state1 ?? 'all', live, jobsBoard),
+                      elsewhere,
+                    )
+              }
               rowKey={(j) => String(j.id)}
               rowLabel={(j) => j.job_name}
               onOpen={(j: Job) => void navigate(`/pool/jobs/${j.id}`)}
-              action={{
-                label: 'Open job',
-                to: (j: Job) => `/pool/jobs/${j.id}`,
-                name: (j: Job) => j.job_name,
-              }}
+              {...(byJob
+                ? {}
+                : {
+                    action: {
+                      label: 'Open job',
+                      to: (j: Job) => `/pool/jobs/${j.id}`,
+                      name: (j: Job) => j.job_name,
+                    },
+                  })}
             />
           )
         }
@@ -1045,6 +1206,20 @@ function JobsListTab({ tab }: { tab: Tab }) {
 
   const list = (
     <Stack>
+      {jobsBoard && (
+        <Segmented<View>
+          label="List"
+          options={[
+            { value: 'jobs', label: 'Jobs' },
+            { value: 'runs', label: 'Runs' },
+          ]}
+          value={view}
+          onChange={(v) =>
+            change((n) => (v === 'runs' ? n.set('view', 'runs') : n.delete('view')))
+          }
+          allLabel={null}
+        />
+      )}
       {tab === 'jobs' && <Text tone="muted">{RUN_AND_JOB_WORDS}</Text>}
       <FilterNote note={f.note} to={f.clearTo} />
       {doneBar}

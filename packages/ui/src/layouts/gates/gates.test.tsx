@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { TopMenu } from '../../components/Shell';
 import { defaultThemeAlias, layoutOf, resolveLook, TERMINAL_LAYOUT } from '../registry';
+import { useMachineListForm } from '../machineList';
 import { GATES_LAYOUT, GatesFrame, GatesPreview, Rack, RouteStrip, Tag } from './index';
 import {
   GATES_THEME_ID,
@@ -142,9 +143,24 @@ describe('Gate Board frame', () => {
     const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
     expect(order).toEqual(['header', 'banner', 'strip', 'page', 'hints']);
     expect(html).toContain('data-menu="rail"');
-    expect(html).toContain('ds-frame__body');
+    expect(html).toContain('gates-shell');
+    expect(html).toContain('gates-rail');
+    expect(html).toContain('gates-col');
     expect(html).toContain('ds-topmenu--rail');
     expect(html).toContain('id="main"');
+  });
+  it('asks the Machines page for the row form (the pool size on the row)', () => {
+    function Probe() {
+      return <span data-form={useMachineListForm()} />;
+    }
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <GatesFrame header={<header />} menu={<nav />}>
+          <Probe />
+        </GatesFrame>
+      </MemoryRouter>,
+    );
+    expect(html).toContain('data-form="actions"');
   });
   it('keeps the rail when a page asks for the top menu', () => {
     expect(render('/overview', 'top')).toContain('data-menu="rail"');
@@ -222,5 +238,17 @@ describe('Gate Board trace parts', () => {
     expect(html).toContain('role="img"');
     expect(html).toContain('▣ m1 #1');
     expect(html).toContain('2 machines');
+  });
+});
+
+describe('gates run and jobs seams (LOOK96)', () => {
+  it('opts in to the jobs view and names a run screen', async () => {
+    const { GATES_LAYOUT } = await import('./index');
+    expect(GATES_LAYOUT.jobsFirst).toBe(true);
+    expect(GATES_LAYOUT.screens?.run).toBeTypeOf('function');
+  });
+  it('no other layout opts in to the jobs view', async () => {
+    const { LAYOUTS } = await import('../registry');
+    expect(LAYOUTS.filter((l) => l.jobsFirst).map((l) => l.slug)).toEqual(['gates']);
   });
 });
