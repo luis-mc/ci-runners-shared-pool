@@ -112,7 +112,7 @@
   justify-content: flex-start;
   column-gap: var(--ds-space-4);
   min-block-size: 36px;
-  padding-block: 8px 4px;
+  padding-block: var(--ds-space-2) var(--ds-space-1);
 }
 .layout-classic .ds-page-header__text {
   display: flex;
