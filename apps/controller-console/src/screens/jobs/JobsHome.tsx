@@ -360,6 +360,10 @@ const elsewhereColumn: Column<Job> = {
 };
 
 type View = 'runs' | 'jobs';
+const VIEWS: readonly { value: View; label: string }[] = [
+  { value: 'jobs', label: 'Jobs' },
+  { value: 'runs', label: 'Runs' },
+];
 
 /** The Result filter (owner decision 2 Dec 2026): what a run is doing, or how it ended. `done` is an old address. */
 type StateFilter =
@@ -561,7 +565,14 @@ function JobsListTab({ tab }: { tab: Tab }) {
   };
   // Run elsewhere lists jobs: the API has no runner_origin filter, so this one filters in the browser.
   const elsewhere = tab === 'elsewhere';
-  const view: View = elsewhere ? 'jobs' : 'runs';
+  // LOOK94: a layout with `jobsView` (Terminal) opens on one row per job and offers the runs beside it; the others
+  // keep the list of runs.
+  const jobsView = useLayout().jobsView === true && !elsewhere;
+  const view: View = elsewhere
+    ? 'jobs'
+    : jobsView && params.get('view') !== 'runs'
+      ? 'jobs'
+      : 'runs';
   const rawState = params.get('state');
   const state: StateFilter =
     rawState === 'done'
@@ -791,6 +802,18 @@ function JobsListTab({ tab }: { tab: Tab }) {
         }}
         allLabel={null}
       />
+      {jobsView ? (
+        <Segmented<View>
+          label="Show"
+          options={VIEWS}
+          value={view}
+          onChange={(v) => {
+            change((n) => (v === 'runs' ? n.set('view', 'runs') : n.delete('view')));
+            setShown(DONE_STEP);
+          }}
+          allLabel={null}
+        />
+      ) : null}
       {elsewhere ? <HelpTerm term="elsewhere" /> : null}
     </>
   );
