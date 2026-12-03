@@ -367,12 +367,19 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
 // chunk). Its Frame and Preview arrive with the chunk (the folder's own entry, `NEON_LAYOUT` and the others) the first
 // time the layout is drawn.
 
+/** The routes Classic arranges its own way (LOOK89), in the order they were done. */
+const CLASSIC_SCREEN_KEYS: readonly ScreenKey[] = ['overview'];
+
 /** Frames (`classic`, CRSP476): the shipped console with the clutter taken out. Its CSS is `layouts/classic/classic.css` under `layout-classic`. */
-export const CLASSIC_LAYOUT = lazyLayout('classic', () =>
-  import('./classic/index').then((m) => ({
-    Frame: m.ClassicFrame,
-    Preview: m.ClassicPreview,
-  })),
+export const CLASSIC_LAYOUT = lazyLayout(
+  'classic',
+  () =>
+    import('./classic/index').then((m) => ({
+      Frame: m.ClassicFrame,
+      Preview: m.ClassicPreview,
+      screens: m.CLASSIC_SCREENS,
+    })),
+  { screens: CLASSIC_SCREEN_KEYS },
 );
 
 /** Tree (`tree`, CRSP480): a thin re-skin of the shared parts. Its CSS is `layouts/tree/tree.css` under `layout-tree`. */
