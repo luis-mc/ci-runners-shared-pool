@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useMenuPlacement } from '../layouts/menuPlacement';
 import { Button } from './Button';
+import { useFrameExtras } from './FrameExtras';
 import { useKeyHints } from './KeyHints';
 import { isTextEntry } from './Navigation';
 import { formatTime } from './format';
@@ -385,6 +386,8 @@ export function Header({
   paletteHint,
   onPalette,
   menu,
+  asOf,
+  role,
 }: {
   product: string;
   status?: ReactNode | undefined;
@@ -394,7 +397,12 @@ export function Header({
   paletteHint: string;
   onPalette: () => void;
   menu?: ReactNode | undefined;
+  /** When the data on screen is from ("Data as of 2026-11-29 14:32"); shown where the frame asks (`FrameExtras`). */
+  asOf?: ReactNode | undefined;
+  /** The signed-in user's role, beside the login; shown where the frame asks (`FrameExtras`). */
+  role?: string | undefined;
 }) {
+  const { headerFacts } = useFrameExtras();
   return (
     <header className="ds-header">
       <div className="ds-header__frame ds-band" data-frame-band>
@@ -404,6 +412,7 @@ export function Header({
             <span className="ds-header__status">{status}</span>
             <span className="ds-header__live">{live}</span>
             {needs ? <span className="ds-header__needs">{needs}</span> : null}
+            {headerFacts && asOf ? <span className="ds-header__asof">{asOf}</span> : null}
           </span>
         </div>
         <div className="ds-header__group" data-layout-group>
@@ -415,7 +424,10 @@ export function Header({
           >
             Commands <kbd className="ds-kbd">{paletteHint}</kbd>
           </button>
-          <span className="ds-header__login">{menu}</span>
+          <span className="ds-header__login">
+            {menu}
+            {headerFacts && role ? <span className="ds-header__role">{role}</span> : null}
+          </span>
         </div>
       </div>
     </header>
@@ -473,10 +485,47 @@ export interface FrameProps {
   status?: ReactNode | undefined;
   /** Where the menu sits: `top` (default) above the page, `rail` in a column at its left. */
   menuPlacement?: 'top' | 'rail' | undefined;
+  /**
+   * The areas with the sub-pages of each (`NavItem.pages`), for a layout that draws the menu and its second row itself
+   * (Radar). Optional and additive: Terminal and the other layouts ignore it and draw `menu`.
+   */
+  areas?: readonly NavItem[] | undefined;
+  /** When the data on screen is from, as a node that carries its own words ("Data as of 14:05"). Ignored by layouts that do not draw it. */
+  asOf?: ReactNode | undefined;
+  /**
+   * Finds what a command line can open: areas, machines, runners, repositories and commands. Called when the field is
+   * focused; a layout without a command line ignores it.
+   */
+  commands?: (() => Promise<readonly FrameCommand[]>) | undefined;
+  /**
+   * Where the page is, as data (CRSP511): the trail of places from the area down and the address. A layout that
+   * draws its own place bar or breadcrumb reads it (Bulletin); the others leave it unused, so it changes nothing.
+   */
+  place?: FramePlace | undefined;
   /** What needs the owner, for a layout that draws its own status banner (CRSP509, Mission Control). The Terminal
    * frame ignores it. */
   attention?: FrameAttention | undefined;
   children: ReactNode;
+}
+
+/** One entry a layout's command line can open: a word, a group word for the right edge, and the route it goes to. */
+export interface FrameCommand {
+  id: string;
+  label: string;
+  hint?: string | undefined;
+  to: string;
+}
+
+/** One step of the trail: its words, and its address when it is not the page itself. */
+export interface FrameTrailStep {
+  label: string;
+  to?: string | undefined;
+}
+
+/** Where the page is: the trail (area first) and the address of the page. */
+export interface FramePlace {
+  trail: readonly FrameTrailStep[];
+  path: string;
 }
 
 /** One thing that needs the owner: a sentence and the link that fixes it. */

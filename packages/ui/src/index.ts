@@ -31,6 +31,7 @@ export * from './components/CaretInput';
 export * from './components/OrderList';
 export * from './components/Dialog';
 export * from './components/Controls';
+export * from './components/FrameExtras';
 export * from './components/Wizard';
 export * from './components/Grant';
 export * from './components/KeyHints';
