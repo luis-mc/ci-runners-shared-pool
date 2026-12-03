@@ -593,3 +593,28 @@
     clip-path: inset(50%);
   }
 }
+
+/* a page title with its lead stands in the top bar as one line (the prototype), where the header has no button */
+@media (min-width: 1100px) {
+  .layout-gates .ds-main .ds-page-header:not(:has(.ds-page-header__action)) {
+    margin-inline: calc(var(--ds-page-gutter) * -1);
+    padding-inline: var(--ds-page-gutter);
+    min-block-size: calc(var(--ds-space-1) * 13);
+    border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+  }
+  .layout-gates
+    .ds-main
+    .ds-page-header:not(:has(.ds-page-header__action))
+    .ds-page-header__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-content: center;
+    column-gap: var(--ds-space-4);
+    min-block-size: inherit;
+  }
+  .layout-gates .ds-main .ds-page-header:not(:has(.ds-page-header__action)) h1 {
+    font-size: var(--ds-size-4);
+    margin: 0;
+  }
+}

@@ -2,6 +2,7 @@
 // orchestrator adds it to `LAYOUTS` at the join.
 import type { LayoutInfo } from '../registry';
 import { GatesFrame } from './Frame';
+import { GatesRepositories } from './setup';
 import { GatesPreview } from './Preview';
 import { GATES_THEME_ID } from './themeData';
 
@@ -27,4 +28,6 @@ export const GATES_LAYOUT: LayoutInfo = {
   theme: GATES_THEME_ID,
   Frame: GatesFrame,
   Preview: GatesPreview,
+  // The page bodies Gate Board arranges its own way (LOOK98); `registry.ts` GATES_SCREENS names the same keys.
+  screens: { repositories: GatesRepositories },
 };

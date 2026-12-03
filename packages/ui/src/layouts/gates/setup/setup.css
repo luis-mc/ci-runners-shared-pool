@@ -1,0 +1,43 @@
+/* LOOK98: the Gate Board setup page bodies (prototype arrangement). Every rule under `.layout-gates`; sizes by
+ * `--ds-size-*`, spacing by `--ds-space-*`, colours from the theme tokens. */
+.layout-gates .gates-setup {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+/* the three groups side by side where 640 px fit; boxes keep their own height */
+.layout-gates .gates-setup__groups,
+.layout-gates .gates-setup__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--ds-space-3);
+  align-items: start;
+}
+.layout-gates .gates-setup__pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+/* the tiles as one strip with thin dividers, the numbers in the mono face (prototype) */
+.layout-gates .gates-setup .ds-stat-grid {
+  gap: 0;
+  border: var(--ds-border-thin) solid var(--ds-color-divider);
+  border-radius: var(--ds-radius-1, 2px);
+}
+.layout-gates .gates-setup .ds-stat-grid > * {
+  border: 0;
+  border-radius: 0;
+  border-inline-start: var(--ds-border-thin) solid var(--ds-color-divider);
+  background: transparent;
+}
+.layout-gates .gates-setup .ds-stat-grid > :first-child {
+  border-inline-start: 0;
+}
+.layout-gates .gates-setup .ds-stat__value {
+  font-family: var(--ds-font-mono);
+}
+/* a note is one quiet line, not a banner */
+.layout-gates .gates-setup > .ds-message,
+.layout-gates .gates-setup > * > .ds-message {
+  background: transparent;
+  border-inline-start-width: var(--ds-border-thin);
+  padding-block: var(--ds-space-1);
+}
