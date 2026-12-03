@@ -75,3 +75,21 @@ func TestOwnLaneNeverRunsChownOnAWindowsHost(t *testing.T) {
 		t.Fatalf("host commands on Windows: %v", got)
 	}
 }
+
+// CRSP520 (runners R5.44): both pool starts give Chromium at least 1 GB of shared memory.
+func TestPoolStartsCarryShmSize(t *testing.T) {
+	a, err := RunArgs(PoolSpec{Owner: "o", Repo: "r", ImageTag: "img"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := PersistentRunArgs(PersistentSpec{ImageTag: "img", ImageKey: "k"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, args := range map[string][]string{"pool": a, "persistent pool": p} {
+		i := slices.Index(args, "--shm-size")
+		if i < 0 || args[i+1] != "1g" {
+			t.Errorf("%s: no --shm-size 1g in %v", name, args)
+		}
+	}
+}

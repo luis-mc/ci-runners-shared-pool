@@ -19,11 +19,18 @@ export interface RunRow {
   state: 'queued' | 'running' | 'done';
   result?: Schemas['JobResult'] | undefined;
   created_at: string;
+  started_at?: string | undefined;
   completed_at?: string | undefined;
+  html_url?: string | undefined;
+  /** The attempts of the run (1, 2, ...); one entry for a run that was never re-run. */
+  attempts?: readonly number[] | undefined;
   /** Jobs of the run: all of them, those done and those that failed. Unknown for a row made from queued jobs. */
   jobsTotal?: number | undefined;
   jobsDone?: number | undefined;
   jobsFailed?: number | undefined;
+  jobsPassed?: number | undefined;
+  jobsCancelled?: number | undefined;
+  jobsSkipped?: number | undefined;
   totalSeconds?: number | undefined;
   eta?: Schemas['Eta'] | undefined;
   /** The state with follow-ups counted: `follow_up_running` while a run this run started next is not finished. */
@@ -71,10 +78,16 @@ export function fromSummary(
     state: r.state,
     result: r.result,
     created_at: r.created_at,
+    started_at: r.started_at,
     completed_at: r.completed_at,
+    html_url: r.html_url,
+    attempts: r.attempts,
     jobsTotal: r.jobs_total,
     jobsDone: r.jobs_done,
     jobsFailed: r.jobs_failed,
+    jobsPassed: r.jobs_passed,
+    jobsCancelled: r.jobs_cancelled,
+    jobsSkipped: r.jobs_skipped,
     totalSeconds: r.total_seconds,
     eta: r.eta,
     overallState: r.overall_state,

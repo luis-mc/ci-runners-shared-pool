@@ -6,6 +6,7 @@ import {
   ChoiceField,
   CheckRow,
   Facts,
+  FactGrid,
   Message,
   NumberField,
   Section,
@@ -419,7 +420,7 @@ export function usePoolSize(m: Machine, onChanged: () => void): PoolSizeForm {
   const section = (
     <Section title="Pool size">
       <Stack>
-        <Facts
+        <FactGrid
           items={[
             { name: 'Pool size now', value: sizeWords(curMem, curCpus) },
             ...roomFacts,

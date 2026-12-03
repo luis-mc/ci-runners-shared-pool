@@ -38,6 +38,10 @@ const (
 // is built, so no flag adds one.
 const CapDrop = "ALL"
 
+// ShmSize is the shared memory of every pool container (`--shm-size`). The
+// engine default is 64 MB, which crashes Chromium under load (runners R5.44).
+const ShmSize = "1g"
+
 // Work dirs of a pool container. The root file system is read-only (runners
 // R5.63); these are the only places the job user can write, all tmpfs.
 const (
@@ -120,6 +124,7 @@ func RunArgs(p PoolSpec) ([]string, error) {
 		"--cap-drop", CapDrop,
 		"--security-opt", "no-new-privileges",
 		"--pids-limit", "8192",
+		"--shm-size", ShmSize,
 		"--read-only",
 		"--label", LabelPool + "=" + strings.ToLower(p.Owner+"/"+p.Repo),
 		"--label", LabelImage + "=" + p.ImageKey,
