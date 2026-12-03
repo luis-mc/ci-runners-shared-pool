@@ -22,6 +22,8 @@ const ImageRepo = "crsp-pool"
 const (
 	labelLayers = "crsp.layers"
 	labelOS     = "crsp.os"
+	// LabelVersion is the crsp version that built the image (IMG6 adds it too).
+	LabelVersion = "crsp.version"
 )
 
 // ImageTag is the tag of an image key.
@@ -113,8 +115,17 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 	layers := strings.Join(runners.NormalizeLayers(spec.Layers), ",")
 	b.log("prepare image", "building image "+key+" with layers ["+layers+"]")
 	args := []string{"build", "-t", tag,
-		"--label", LabelImage + "=" + key, "--label", labelLayers + "=" + layers, "--label", labelOS + "=linux",
-		"--build-arg", "CRSP_LAYERS=" + layers, "--build-arg", "EXTRA_PACKAGES=" + strings.Join(runners.NormalizeLayers(spec.Extras), " "), "-f", dockerfile, buildContext}
+		"--label", LabelImage + "=" + key, "--label", labelLayers + "=" + layers, "--label", labelOS + "=linux"}
+	if v := strings.TrimPrefix(strings.TrimSpace(ProductVersion), "v"); v != "" && v != "dev" {
+		args = append(args, "--label", LabelVersion+"="+v)
+	}
+	// The release publishes the base image (IMG9, D218): pull it and build only
+	// the layers on top. A missing image or a failed pull builds the base here.
+	if ref := b.pullPublishedBase(ctx, normArch(spec.Arch)); ref != "" {
+		args = append(args, "--build-arg", "BASE_IMAGE="+ref)
+	}
+	args = append(args,
+		"--build-arg", "CRSP_LAYERS="+layers, "--build-arg", "EXTRA_PACKAGES="+strings.Join(runners.NormalizeLayers(spec.Extras), " "), "-f", dockerfile, buildContext)
 	mb, err := b.streamBuild(ctx, spec, key, args)
 	if err != nil {
 		return backend.ImageRef{}, err
@@ -126,6 +137,26 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 		}
 	}
 	return backend.ImageRef{ID: tag, SizeMB: mb}, nil
+}
+
+// pullPublishedBase pulls the base image the release published, and returns its
+// reference, or "" when there is none or the pull fails (the base is then built
+// here, as before).
+func (b *Backend) pullPublishedBase(ctx context.Context, arch string) string {
+	if b.cfg.PublishedBase == nil {
+		return ""
+	}
+	ref := b.cfg.PublishedBase(arch)
+	if ref == "" || ValidateImageRef(ref) != nil {
+		return ""
+	}
+	res, err := b.run(ctx, "pull", ref)
+	if err != nil || res.ExitCode != 0 {
+		b.log("prepare image", "the published base "+ref+" is not available; the base is built here")
+		return ""
+	}
+	b.log("prepare image", "using the published base "+ref)
+	return ref
 }
 
 func (b *Backend) imageSize(ctx context.Context, tag string) (mb int64, ok bool, err error) {
