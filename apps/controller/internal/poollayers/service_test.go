@@ -20,6 +20,8 @@ import (
 type fakeRunner struct {
 	versions []string
 	restart  bool
+	// down is a runner that is not running; stopped one stopped on purpose.
+	down, stopped bool
 	// busyPolls is how many more state reads see it busy (a job in flight).
 	busyPolls int
 }
@@ -61,11 +63,11 @@ func (p *fakePool) RunStep(_ context.Context, _ string, s Step) (StepResult, err
 			busy := r.busyPolls > 0
 			if busy {
 				r.busyPolls--
-			} else if r.restart {
+			} else if r.restart && !r.down {
 				r.restart = false
 				p.log = append(p.log, "restarted "+n)
 			}
-			fmt.Fprintf(&b, "runner|%s|1|%s|%s|%s\n", n, bit(busy), bit(r.restart), strings.Join(r.versions, " "))
+			fmt.Fprintf(&b, "runner|%s|%s|%s|%s|%s|%s\n", n, bit(!r.down && !r.stopped), bit(busy), bit(r.restart), strings.Join(r.versions, " "), bit(r.stopped))
 		}
 		return StepResult{OK: true, Output: b.String()}, nil
 	case "add":
@@ -80,11 +82,6 @@ func (p *fakePool) RunStep(_ context.Context, _ string, s Step) (StepResult, err
 		if slices.Contains(r.versions, s.Version) {
 			p.log = append(p.log, "already "+s.Runner)
 			return StepResult{OK: true, Output: "already\n"}, nil
-		}
-		for _, other := range p.runners {
-			if other.restart {
-				return StepResult{}, errors.New("two runners asked to restart at once")
-			}
 		}
 		r.versions, r.restart = []string{s.Version}, true
 		p.log = append(p.log, "env "+s.Runner)
@@ -154,7 +151,7 @@ func TestAddFilesRestartsRunnersOneAtATimeAfterTheirJob(t *testing.T) {
 	}
 	finish(t, s, "m1")
 	want := []string{"add " + runners.PlaywrightPin + " libasound2t64",
-		"env r1", "restarted r1", "env r2", "restarted r2", "env r3", "restarted r3", "check " + runners.PlaywrightPin}
+		"env r1", "env r2", "env r3", "restarted r2", "restarted r3", "restarted r1", "check " + runners.PlaywrightPin}
 	if got := p.steps(); !slices.Equal(got, want) {
 		t.Fatalf("steps\n got %q\nwant %q", got, want)
 	}
@@ -318,5 +315,73 @@ func TestAddImageTurnsTheLayerOnAndStartsTheRebuild(t *testing.T) {
 func TestImageLayerIDOfBrowsersIsPlaywright(t *testing.T) {
 	if ImageLayerID("browsers") != "playwright" || ImageLayerID("playwright") != "playwright" || ImageLayerID("llvm") != "llvm" {
 		t.Fatal("image ids")
+	}
+}
+
+// Every runner of the container is marked, whatever its pool group, before
+// the first is waited for: a busy runner of one group never keeps the runners
+// of the other groups from getting the layer.
+func TestAddFilesMarksEveryGroupBeforeWaiting(t *testing.T) {
+	p := &fakePool{runners: map[string]*fakeRunner{
+		"gameroompc-pool-1-1": {busyPolls: 50}, "gameroompc-pool-2-1": {}, "gameroompc-pool-4-1": {}},
+		check: "gameroompc-pool-1-1|ok|\n"}
+	s := newService(p)
+	if _, err := s.Add(context.Background(), owner, "browsers", []string{"m1"}); err != nil {
+		t.Fatal(err)
+	}
+	finish(t, s, "m1")
+	steps := p.steps()
+	want := []string{"env gameroompc-pool-1-1", "env gameroompc-pool-2-1", "env gameroompc-pool-4-1"}
+	if !slices.Equal(steps[1:4], want) {
+		t.Fatalf("steps %q", steps)
+	}
+	for _, n := range []string{"gameroompc-pool-1-1", "gameroompc-pool-2-1", "gameroompc-pool-4-1"} {
+		if !slices.Equal(p.runners[n].versions, []string{runners.PlaywrightPin}) || p.runners[n].restart {
+			t.Fatalf("%s: %+v", n, p.runners[n])
+		}
+	}
+}
+
+// A runner that is not running gets the line and no wait: its next start
+// reads the env file. A stopped runner is not counted at all.
+func TestAddFilesDoesNotWaitForADeadRunner(t *testing.T) {
+	p := &fakePool{runners: map[string]*fakeRunner{
+		"r1": {}, "r2": {down: true}, "r3": {stopped: true}}, check: "r1|ok|\n"}
+	s := newService(p)
+	if _, err := s.Add(context.Background(), owner, "browsers", []string{"m1"}); err != nil {
+		t.Fatal(err)
+	}
+	finish(t, s, "m1") // would time out when it waited for r2
+	if slices.Contains(p.steps(), "env r3") {
+		t.Fatalf("a stopped runner was marked: %q", p.steps())
+	}
+	got, err := s.Status(context.Background(), "browsers", []string{"m1"})
+	if err != nil || got.State != needs.LayerOn || got.RunnersRestarted != 2 || got.RunnersTotal != 2 {
+		t.Fatalf("status: %+v %v", got, err)
+	}
+}
+
+// The progress reaches N of N when the runners that are down or stopped are
+// counted by what they will do, and not before for a runner still marked.
+func TestStatusProgressCompletes(t *testing.T) {
+	v := runners.PlaywrightPin
+	head := "version|" + v + "|done\ncheck|" + v + "|r1|ok|\n"
+	cases := []struct {
+		name, out        string
+		restarted, total int
+	}{
+		{"waiting", head + "runner|r1|1|0|0|" + v + "|0\nrunner|r2|1|1|1|" + v + "|0\n", 1, 2},
+		{"dead runner with marker", head + "runner|r1|1|0|0|" + v + "|0\nrunner|r2|0|0|1|" + v + "|0\n", 2, 2},
+		{"stopped runner", head + "runner|r1|1|0|0|" + v + "|0\nrunner|r2|0|0|0||1\n", 1, 1},
+	}
+	for _, c := range cases {
+		s := &Service{Steps: stepsFunc(func(Step) StepResult { return StepResult{OK: true, Output: c.out} })}
+		st, err := s.Status(context.Background(), "browsers", []string{"m1"})
+		if err != nil || st.RunnersRestarted != c.restarted || st.RunnersTotal != c.total {
+			t.Errorf("%s: %+v %v", c.name, st, err)
+		}
+		if c.restarted == c.total && (st.State != needs.LayerOn || st.Reason != "") {
+			t.Errorf("%s: not ready: %+v", c.name, st)
+		}
 	}
 }
