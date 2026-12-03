@@ -66,13 +66,14 @@ var githubAreaAuth = map[string]string{
 	"completeAppManifest": authPublic, "startSignIn": authPublic, "completeSignIn": authPublic, "redeemSignInHandoff": authPublic, "checkSignInAddress": authAdmin,
 	"redeemTrayLink": authPublic, "getCliLoginConfig": authPublic, "exchangeCliToken": authPublic,
 	"listCliTokens": authUser, "revokeCliToken": authUser,
-	"getTrayLink": authUser, "confirmTrayLink": authUser, "cancelTrayLink": authUser, "listTrayLinks": authUser, "removeTrayLink": authUser, "signOut": authUser, "getSession": authUser,
+	"getTrayLink": authUser, "confirmTrayLink": authUser, "cancelTrayLink": authUser, "listTrayLinks": authUser, "removeTrayLink": authUser, "signOut": authUser, "signOutOthers": authUser, "getSession": authUser,
+	"getSignInSettings": authUser, "putSignInSettings": authOwner,
 	"getPreferences": authUser, "updatePreferences": authUser,
 	"listUsers": authOwner, "addUser": authOwner, "updateUserRole": authOwner, "removeUser": authOwner,
 	"listInstallations": authUser, "listOrgPools": authUser, "setOrgPool": authAdmin, "getAppInstallUrl": authAdmin, "getAppHealth": authUser, "listRepositories": authUser,
 	"planRepositoryChanges": authAdmin, "stopRepositoryPlan": authAdmin, "getRepositoryPlan": authUser, "applyRepositoryChanges": authAdmin,
 	"getRepository": authUser, "updateRepositoryPolicy": authAdmin, "getRepositoryRunsOn": authUser,
-	"getRepositoryNeeds": authUser, "scanRepositoryNeeds": authAdmin, "fixRepositoryNeed": authAdmin,
+	"getRepositoryNeeds": authUser, "scanRepositoryNeeds": authAdmin, "fixRepositoryNeed": authAdmin, "listStuckRuns": authAdmin, "rerunStuckRuns": authAdmin,
 	"previewRunsOnPullRequests": authAdmin, "openRunsOnPullRequests": authAdmin,
 	"getRepositoryExtraPackages": authUser, "setRepositoryExtraPackages": authAdmin,
 	"listImageProfiles": authUser, "getRepositoryImageProfile": authUser, "setRepositoryImageProfile": authAdmin,
@@ -148,7 +149,9 @@ func (a *GitHubArea) Authenticate(ctx context.Context, r *http.Request) (auth.Pr
 	if err != nil {
 		return auth.Principal{}, auth.ErrUnauthenticated
 	}
-	return a.Auth.Authenticate(ctx, c.Value)
+	// Only the person's own use moves the idle clock (D163): a change, or a GET
+	// the console marks after input in the page. Polling and the stream do not.
+	return a.Auth.AuthenticateSession(ctx, c.Value, auth.IsActivity(r))
 }
 
 func (a *GitHubArea) log() *slog.Logger {

@@ -1338,6 +1338,7 @@ type Session struct {
 	CreatedAt    string
 	LastSeenAt   string
 	EndedAt      sql.NullString
+	ActiveAt     string
 }
 
 type Setting struct {

@@ -3365,6 +3365,8 @@ button.ds-jobgraph__node:hover {
      that fits; a longer name breaks anywhere (CRSP495). */
   .ds-table[data-one-line] td[data-kind='fit'] .ds-table__text .ds-link {
     inline-size: max-content;
+    /* A short name (ci.yml) still gives the 44 px target (UX-16, CRSP557). */
+    min-inline-size: var(--ds-target-min);
     max-inline-size: 24ch;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -6690,5 +6692,99 @@ a.ds-stat:focus-visible {
 .ds-wizard [role='status'],
 .ds-wizard .ds-progress {
   min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Component 106: choice chips (CRSP518). A real radio group; the chosen chip has three marks: accent border, filled
+   dot and bold words (UX-17). Chips wrap between chips, never inside one (UX-16, UX-107). */
+.ds-chips {
+  display: grid;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ds-chips__label {
+  padding: 0;
+  margin-block-end: var(--ds-space-1);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-2);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+}
+.ds-chips__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+.ds-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-block-size: max(var(--ds-control-height), var(--ds-target-min));
+  padding-inline: var(--ds-space-3);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ds-chip:hover {
+  border-color: var(--ds-color-text-muted);
+}
+.ds-chip:has(input:focus-visible) {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+.ds-chip[data-selected] {
+  border: var(--ds-border-medium) solid var(--ds-color-primary);
+  padding-inline: calc(
+    var(--ds-space-3) - var(--ds-border-medium) + var(--ds-border-thin)
+  );
+  font-weight: var(--ds-weight-bold);
+}
+.ds-chip[data-disabled] {
+  border-style: dashed;
+  color: var(--ds-color-text-muted);
+  cursor: not-allowed;
+}
+.ds-chips[aria-invalid] .ds-chip:not([data-selected]) {
+  border-color: var(--ds-color-problem);
+}
+
+/* Component 107: fact grid (CRSP518). Two facts to a row; one when the pane is under 30rem (container width). */
+.ds-fact-grid__frame {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+.ds-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-3) var(--ds-space-4);
+  margin: 0;
+}
+@container (max-width: 30rem) {
+  .ds-fact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ds-fact-grid__item {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-1);
+  min-inline-size: 0;
+  padding-inline-start: var(--ds-space-3);
+  border-inline-start: var(--ds-border-medium) solid var(--ds-color-primary);
+}
+.ds-fact-grid__label {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-2);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+}
+.ds-fact-grid__value {
+  margin: 0;
   overflow-wrap: anywhere;
 }

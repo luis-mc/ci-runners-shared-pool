@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github/fake"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/needs"
@@ -22,8 +23,9 @@ func (homeNeedsPool) NeedsPool(context.Context, repos.Repository) (needs.Pool, e
 }
 
 // CRSP505, CRSP502: a stale CI_RUNS_ON is a set_variable need with its fix;
-// Fix sets it, restarts the waiting run and answers the needs ready; the
-// answer carries the repository's Actions page.
+// Fix sets it, starts no run and answers the needs ready; the answer carries
+// the repository's Actions page. Run 7 waits with the old labels: only the
+// press of rerunStuckRuns starts it again, and a run it was not offered is untouched.
 func TestFixRepositoryNeedAPI(t *testing.T) {
 	h := newHarness(t)
 	owner, csrf := h.setup(1, "alice")
@@ -32,7 +34,8 @@ func TestFixRepositoryNeedAPI(t *testing.T) {
 	h.fake.AddRepo(100, 10, "alice", "app", true, 1)
 	h.fake.SetWorkflow("alice/app", ".github/workflows/ci.yml", "jobs:\n  build:\n    runs-on: ${{ fromJSON(vars.CI_RUNS_ON) }}\n")
 	h.fake.SetVariable("alice/app", "CI_RUNS_ON", `["self-hosted","linux","pool-main"]`)
-	h.fake.AddJob(fake.Job{ID: 70, RunID: 7, Repo: "alice/app", Name: "build", Status: "queued"})
+	h.fake.AddJob(fake.Job{ID: 70, RunID: 7, Repo: "alice/app", Name: "build", Status: "queued",
+		Labels: []string{"self-hosted", "linux", "pool-main"}, CreatedAt: time.Now().Add(-time.Hour)})
 	h.repos.SetNeedsPool(homeNeedsPool{})
 	_, _ = h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
 
@@ -69,12 +72,39 @@ func TestFixRepositoryNeedAPI(t *testing.T) {
 	if res.StatusCode != 200 {
 		t.Fatalf("fix: %d %s", res.StatusCode, b)
 	}
-	for _, want := range []string{`"outcome":"fixed"`, `"restarted":1`, `"left":0`, `"status":"ready"`} {
+	for _, want := range []string{`"outcome":"fixed"`, `"status":"ready"`} {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("fix answer lacks %s: %s", want, b)
 		}
 	}
 	if v, _ := h.fake.Variable("alice/app", "CI_RUNS_ON"); v != `["self-hosted","linux","crsp-home"]` {
 		t.Errorf("variable = %s", v)
+	}
+	if strings.Contains(string(b), `"restarted"`) {
+		t.Errorf("the fix answer still counts restarted runs: %s", b)
+	}
+	var cancelled, reran int
+	h.fake.Lock(func() { cancelled, reran = len(h.fake.Cancelled), len(h.fake.Reran) })
+	if cancelled != 0 || reran != 0 {
+		t.Fatalf("the fix touched runs: cancelled %d, reran %d", cancelled, reran)
+	}
+
+	res, b = h.do("GET", "/api/v1/repositories/100/stuck-runs", nil, owner, nil)
+	if res.StatusCode != 200 || !strings.Contains(string(b), `"repository":"alice/app"`) || !strings.Contains(string(b), `"run_id":7`) ||
+		!strings.Contains(string(b), `"limit_hours":24`) {
+		t.Fatalf("stuck runs: %d %s", res.StatusCode, b)
+	}
+	h.fake.Lock(func() { cancelled, reran = len(h.fake.Cancelled), len(h.fake.Reran) })
+	if cancelled != 0 || reran != 0 {
+		t.Fatalf("listing touched runs: cancelled %d, reran %d", cancelled, reran)
+	}
+	res, b = h.do("POST", "/api/v1/repositories/100/stuck-runs/rerun", map[string]any{"run_ids": []int64{7, 99}}, owner, hdr)
+	if res.StatusCode != 200 || !strings.Contains(string(b), `{"result":"started","run_id":7}`) ||
+		!strings.Contains(string(b), `{"result":"not_offered","run_id":99}`) {
+		t.Fatalf("rerun: %d %s", res.StatusCode, b)
+	}
+	h.fake.Lock(func() { cancelled, reran = len(h.fake.Cancelled), len(h.fake.Reran) })
+	if cancelled != 1 || reran != 1 {
+		t.Errorf("after the press: cancelled %d, reran %d; want 1 and 1", cancelled, reran)
 	}
 }

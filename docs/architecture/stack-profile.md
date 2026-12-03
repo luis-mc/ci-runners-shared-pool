@@ -144,7 +144,7 @@ Personal data the controller database keeps (github-integration R6.10). Guard: `
 | `users` | `added_at`, `last_sign_in_at` | Dates | Audit | With the user's removal |
 | `sessions` | `id_hash` | Hash of the random cookie id; the id itself is never stored | Sign-in (R5.13) | At sign-out, user removal or role change |
 | `sessions` | `csrf_hash` | Hash of the CSRF token | Request check | With the session |
-| `sessions` | `github_user_id`, `source`, `created_at`, `last_seen_at`, `ended_at` | Owner of the session, web or tray, dates | Sign-in | With the session |
+| `sessions` | `github_user_id`, `source`, `created_at`, `last_seen_at`, `active_at`, `ended_at` | Owner of the session, web or tray, dates (`active_at` is the last use, for the idle time, D163) | Sign-in | With the session |
 
 No email address, name, avatar or GitHub token is kept in these two tables. Rows that hang off a user and go with them: `user_preferences` (theme), `cli_tokens` (hash and name), `link_codes` (hash), `tray_bindings` (OS user id of a machine).
 
