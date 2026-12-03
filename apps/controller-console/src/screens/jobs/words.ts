@@ -115,10 +115,44 @@ export function jobStatus(j: {
       return { kind: 'failed', word: 'lost' };
     case 'cancelled':
       return { kind: 'off', word: 'cancelled' };
+    case 'skipped':
+      return { kind: 'off', word: 'skipped' };
     default:
       return { kind: 'info', word: 'done' };
   }
 }
+
+/**
+ * "3 jobs: 1 passed, 1 failed, 1 skipped" for a finished run, "3 jobs: 1 passed, 2 running" while it runs. A run whose
+ * jobs the controller never saw says "jobs not known" and why, never zero jobs (CRSP521).
+ */
+export function jobsSummary(r: {
+  jobsTotal?: number | undefined;
+  jobsDone?: number | undefined;
+  jobsPassed?: number | undefined;
+  jobsFailed?: number | undefined;
+  jobsCancelled?: number | undefined;
+  jobsSkipped?: number | undefined;
+}): string {
+  const total = r.jobsTotal;
+  if (total === undefined || total === 0) return JOBS_NOT_KNOWN;
+  const open = total - (r.jobsDone ?? total);
+  const parts: [number | undefined, string][] = [
+    [r.jobsPassed, 'passed'],
+    [r.jobsFailed, 'failed'],
+    [r.jobsCancelled, 'cancelled'],
+    [r.jobsSkipped, 'skipped'],
+    [open, 'not finished'],
+  ];
+  const said = parts.filter(([n]) => (n ?? 0) > 0).map(([n, w]) => `${n} ${w}`);
+  return `${total} ${total === 1 ? 'job' : 'jobs'}${said.length ? `: ${said.join(', ')}` : ''}`;
+}
+
+export const JOBS_NOT_KNOWN = 'jobs not known: crsp did not see them';
+
+/** The line under the page title of Pool > Jobs (content.md, Pool Jobs words). */
+export const RUN_AND_JOB_WORDS =
+  'A run is one workflow on a commit. A job is one piece of it that a runner takes.';
 
 export type FollowUp = Schemas['RunFollowUp'];
 

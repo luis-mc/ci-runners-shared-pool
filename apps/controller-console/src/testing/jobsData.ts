@@ -87,10 +87,14 @@ export function runSummary(over: Over<RunSummary> = {}): RunSummary {
     state: 'done',
     result: 'success',
     created_at: '2026-11-18T09:00:00Z',
+    started_at: '2026-11-18T09:00:12Z',
     completed_at: '2026-11-18T09:08:00Z',
     jobs_total: 3,
     jobs_done: 3,
     jobs_failed: 0,
+    jobs_passed: 3,
+    jobs_cancelled: 0,
+    jobs_skipped: 0,
     total_seconds: 480,
     overall_state: 'done',
     started_next: [],
@@ -310,7 +314,10 @@ export function jobsApi(data: JobsData = {}): MockApi {
     })
     .on('GET', '/api/v1/runs', (c) => {
       const state = c.query.get('state');
-      const items = runs.filter((r) => !state || r.state === state);
+      const result = c.query.get('result');
+      const items = runs
+        .filter((r) => !state || r.state === state)
+        .filter((r) => !result || r.result === result);
       const limit = Number(c.query.get('limit') ?? 25);
       return {
         items: items.slice(0, limit),

@@ -102,6 +102,8 @@ func jobResult(conclusion string) *gen.JobResult {
 		r = gen.JobResultCancelled
 	case "timed_out":
 		r = gen.JobResultTimedOut
+	case "skipped", "neutral", "stale":
+		r = gen.JobResultSkipped
 	case "":
 		return nil
 	default:

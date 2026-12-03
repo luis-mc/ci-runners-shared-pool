@@ -33,6 +33,7 @@ import {
   etaWords,
   followUpWords,
   jobStatus,
+  jobsSummary,
   repoPath,
   sourceWords,
   taskOf,
@@ -44,6 +45,9 @@ export function RunPage() {
   const { runId = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const attempt = Number(params.get('attempt')) || undefined;
+  // The list the reader came from, with its filters (Details keeps them in `back`, CRSP521).
+  const back = params.get('back') ?? '';
+  const list = /^\?[\w=%&.~-]*$/.test(back) ? back : '';
   const { result, reload } = useRun(Number(runId), attempt, true);
   const run = result.state === 'ready' ? result.data : undefined;
   const url = run?.html_url.startsWith('https://') ? run.html_url : undefined;
@@ -51,7 +55,7 @@ export function RunPage() {
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/pool', label: 'Jobs' },
+          { to: `/pool/jobs${list}`, label: 'Jobs' },
           ...(run
             ? [
                 {
@@ -70,7 +74,9 @@ export function RunPage() {
         {(r) => (
           <RunBody
             run={r}
-            onAttempt={(a) => setParams({ attempt: String(a) })}
+            onAttempt={(a) =>
+              setParams({ attempt: String(a), ...(list ? { back: list } : {}) })
+            }
             onChanged={reload}
           />
         )}
@@ -173,7 +179,20 @@ function RunBody({
                 name: 'Pull request',
                 value: run.pull_request ? `#${run.pull_request}` : 'none',
               },
-              { name: 'Started', value: formatDateTime(run.created_at) },
+              {
+                name: 'Started',
+                value: formatDateTime(run.started_at ?? run.created_at),
+              },
+              { name: 'Result', value: <Status kind={kind} word={word} /> },
+              { name: 'Jobs', value: jobsSummary(jobsCounts(run)) },
+              ...(run.attempts.length > 1
+                ? [
+                    {
+                      name: 'Attempts',
+                      value: `${run.attempts.length}: this is attempt ${run.attempt}; the tabs above show the others`,
+                    },
+                  ]
+                : []),
               ...(run.started_next.length > 0
                 ? [
                     {
@@ -244,4 +263,20 @@ function RunBody({
       ) : null}
     </Stack>
   );
+}
+
+/** The counts of a run's jobs by result, for the one line "3 jobs: 1 passed, 1 failed, 1 skipped". */
+function jobsCounts(run: RunItem) {
+  const done = run.jobs.filter((j) => j.state === 'done');
+  const by = (r: string) => done.filter((j) => j.result === r).length;
+  return {
+    jobsTotal: run.jobs.length,
+    jobsDone: done.length,
+    jobsPassed: by('success'),
+    jobsFailed: done.filter((j) =>
+      ['failure', 'timed_out', 'lost'].includes(j.result ?? ''),
+    ).length,
+    jobsCancelled: by('cancelled'),
+    jobsSkipped: by('skipped'),
+  };
 }
