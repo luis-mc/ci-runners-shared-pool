@@ -204,21 +204,26 @@ func (s *Service) addFiles(machineID, layer string, run *filesRun) {
 			return
 		}
 	}
+	// every runner of the container, whatever its pool group, except the ones
+	// stopped on purpose: they read the env file when they start
 	names := make([]string, 0, len(st.runners))
 	for _, r := range st.runners {
-		names = append(names, r.name)
+		if !r.stopped {
+			names = append(names, r.name)
+		}
 	}
 	sort.Strings(names)
 	s.set(run, func(r *filesRun) { r.total = len(names) })
-	for i, n := range names {
-		s.set(run, func(r *filesRun) {
-			r.restarted = i
-			r.reason = fmt.Sprintf("%d of %d runners run with the layer; runner %s starts again after its job", i, len(names), n)
-		})
-		if err := s.restartRunner(ctx, machineID, layer, version, n); err != nil {
-			end(needs.LayerCheckFailed, err.Error())
-			return
-		}
+	// first give every runner the layer's env and its marker, so one busy or
+	// dead runner never keeps the others from being marked; then wait
+	pending, err := s.markRunners(ctx, machineID, layer, version, names)
+	if err != nil {
+		end(needs.LayerCheckFailed, err.Error())
+		return
+	}
+	if err := s.waitRestarts(ctx, machineID, layer, run, names, pending); err != nil {
+		end(needs.LayerCheckFailed, err.Error())
+		return
 	}
 	s.set(run, func(r *filesRun) {
 		r.restarted, r.state, r.reason = len(names), needs.LayerChecking, "checking that the browsers can start"
@@ -232,18 +237,37 @@ func (s *Service) addFiles(machineID, layer string, run *filesRun) {
 	end(state, reason)
 }
 
-// restartRunner gives one runner the layer's environment and waits until the
-// pool started it again with it. The pool's supervisor ends the runner only
-// while it has no job, so a busy runner makes this wait.
-func (s *Service) restartRunner(ctx context.Context, machineID, layer, version, name string) error {
-	res, err := s.Steps.RunStep(ctx, machineID, Step{Action: "runner", Layer: layer, Version: version, Runner: name, Timeout: shortTimeout})
-	if err != nil || !res.OK {
-		return fmt.Errorf("runner %s could not get the layer: %s", name, failText(res, err))
+// markRunners gives each runner the layer's environment and a restart marker
+// and answers the runners whose marker was written (the others had the layer).
+func (s *Service) markRunners(ctx context.Context, machineID, layer, version string, names []string) (map[string]bool, error) {
+	pending := map[string]bool{}
+	for _, n := range names {
+		res, err := s.Steps.RunStep(ctx, machineID, Step{Action: "runner", Layer: layer, Version: version, Runner: n, Timeout: shortTimeout})
+		if err != nil || !res.OK {
+			return nil, fmt.Errorf("runner %s could not get the layer: %s", n, failText(res, err))
+		}
+		if strings.TrimSpace(res.Output) != "already" {
+			pending[n] = true
+		}
 	}
-	if strings.TrimSpace(res.Output) == "already" {
-		return nil
-	}
+	return pending, nil
+}
+
+// waitRestarts waits until every marked runner started again with the layer.
+// The pool's supervisor ends a runner only while it has no job, so a busy
+// runner makes this wait. A runner that is not running needs no wait: its env
+// file has the layer and its next start reads it (the supervisor drops the
+// marker), as one that was stopped or deleted meanwhile.
+func (s *Service) waitRestarts(ctx context.Context, machineID, layer string, run *filesRun, names []string, pending map[string]bool) error {
 	for {
+		left := len(pending)
+		s.set(run, func(r *filesRun) {
+			r.restarted = len(names) - left
+			r.reason = fmt.Sprintf("%d of %d runners run with the layer; the others start again after their job", len(names)-left, len(names))
+		})
+		if left == 0 {
+			return nil
+		}
 		if err := s.wait(ctx); err != nil {
 			return err
 		}
@@ -252,9 +276,11 @@ func (s *Service) restartRunner(ctx context.Context, machineID, layer, version, 
 			s.log("pool layer: state not read", "machine", machineID, "err", err)
 			continue
 		}
-		r, ok := st.runner(name)
-		if !ok || (!r.restart && r.up) {
-			return nil
+		for n := range pending {
+			r, ok := st.runner(n)
+			if !ok || r.stopped || !r.up || !r.restart {
+				delete(pending, n)
+			}
 		}
 	}
 }
@@ -282,7 +308,7 @@ type poolState struct {
 
 type poolRunner struct {
 	name              string
-	up, busy, restart bool
+	up, busy, restart, stopped bool
 	versions          []string
 }
 
@@ -333,8 +359,9 @@ func parseState(out string) poolState {
 			}
 		case len(f) >= 5 && f[0] == "check":
 			p.checks[f[1]] = append(p.checks[f[1]], checkLine{runner: f[2], result: f[3], text: strings.Join(f[4:], "|")})
-		case len(f) == 6 && f[0] == "runner":
-			p.runners = append(p.runners, poolRunner{name: f[1], up: f[2] == "1", busy: f[3] == "1", restart: f[4] == "1", versions: strings.Fields(f[5])})
+		case (len(f) == 6 || len(f) == 7) && f[0] == "runner":
+			p.runners = append(p.runners, poolRunner{name: f[1], up: f[2] == "1", busy: f[3] == "1", restart: f[4] == "1",
+				versions: strings.Fields(f[5]), stopped: len(f) == 7 && f[6] == "1"})
 		}
 	}
 	return p
@@ -430,9 +457,14 @@ func (s *Service) filesStatus(ctx context.Context, r Route, machineID string) (S
 		}
 		return Status{State: needs.LayerOff}, nil
 	}
-	out := Status{PlaywrightVersion: v, RunnersTotal: len(st.runners)}
+	out := Status{PlaywrightVersion: v}
 	for _, pr := range st.runners {
-		if slices.Contains(pr.versions, v) && !pr.restart {
+		if pr.stopped {
+			continue // stopped on purpose: it reads the env file when it starts
+		}
+		out.RunnersTotal++
+		// a runner that is not running has the line and starts with it
+		if slices.Contains(pr.versions, v) && (!pr.restart || !pr.up) {
 			out.RunnersRestarted++
 		}
 	}

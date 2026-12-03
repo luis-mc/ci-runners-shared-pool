@@ -11,7 +11,8 @@
 # A `.restart` marker (CRSP522, a layer added to the running pool) asks for one
 # runner to start again with its new environment: the supervisor ends it only
 # while it has no job (no busy file and no job worker process), so a job is
-# never cut, and the next tick starts it again; any start removes the marker.
+# never cut, and the next tick starts it again; any start removes the marker, and a runner that is not running
+# has it removed at once (its next start reads the env file anyway).
 # The runners register with
 # `config.sh --unattended --replace` (never --ephemeral) when they are added by
 # add-runner.sh, so a restart only runs them.
@@ -112,6 +113,10 @@ tick() {
   for f in "$STATE"/runners.d/*.env; do
     [ -e "$f" ] || continue
     n=$(basename "$f" .env)
+    # a runner that is not running reads its env file when it starts: no marker waits
+    if [ -e "$STATE/runners.d/$n.restart" ] && ! alive "$n"; then
+      rm -f "$STATE/runners.d/$n.restart"
+    fi
     if [ -e "$STATE/runners.d/$n.stopped" ]; then
       end_runner "$n"
       continue
