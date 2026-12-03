@@ -132,7 +132,7 @@ export function SearchTable<T>({
   title: string;
   /** One quiet line under the title: what a row is. */
   hint?: string | undefined;
-  /** A summary drawn under the hint, above the table: a layout's state strip (component 106, CRSP509). */
+  /** A summary drawn under the hint, above the table: a layout's state strip (component 108, CRSP509). */
   summary?: ReactNode;
   searchLabel?: string | undefined;
   placeholder?: string | undefined;

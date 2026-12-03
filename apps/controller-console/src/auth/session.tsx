@@ -9,14 +9,21 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { ApiError, unwrap, useApi, type Schemas } from '../api/api';
+import {
+  ApiError,
+  signedOutReason,
+  unwrap,
+  useApi,
+  type Schemas,
+  type SignedOutReason,
+} from '../api/api';
 
 export type Role = Schemas['Role'];
 const RANK: Record<Role, number> = { viewer: 0, admin: 1, owner: 2 };
 
 export type SessionState =
   | { status: 'loading' }
-  | { status: 'signed-out' }
+  | { status: 'signed-out'; reason?: SignedOutReason | undefined }
   | { status: 'no-access'; login: string }
   | { status: 'failed'; message: string }
   | { status: 'ready'; session: Schemas['Session'] };
@@ -26,6 +33,8 @@ export interface SessionApi {
   /** True when a call found the session ended (R5.11): the dialog shows over the current page. */
   ended: boolean;
   refresh: () => void;
+  /** Asks the controller again without leaving the page; only a "not signed in" answer changes anything (D163). */
+  recheck: () => void;
   signOut: () => Promise<void>;
   /** Does the signed-in role reach this level? */
   can: (level: Role) => boolean;
@@ -50,8 +59,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     api.onSessionEnded.current = () => setEnded(true);
+    // A call that answers "not signed in" sends every page to the sign-in page, with the reason when the
+    // sign-in ended by time (D163): another tab, a live-update drop or the next request finds it.
+    api.onSignedOut.current = (reason) => {
+      api.setCsrf(undefined);
+      setState((was) =>
+        was.status === 'signed-out' && !reason ? was : { status: 'signed-out', reason },
+      );
+    };
     return () => {
       api.onSessionEnded.current = undefined;
+      api.onSignedOut.current = undefined;
     };
   }, [api]);
 
@@ -71,7 +89,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           e instanceof ApiError &&
           (e.code === 'unauthenticated' || e.code === 'session_expired')
         ) {
-          setState({ status: 'signed-out' });
+          setState({ status: 'signed-out', reason: signedOutReason(e.details) });
         } else if (e instanceof ApiError && e.code === 'forbidden') {
           setState({ status: 'no-access', login: e.details[0]?.id ?? '' });
         } else {
@@ -102,6 +120,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       state,
       ended,
       refresh: () => setTick((t) => t + 1),
+      recheck: () => {
+        void unwrap(api.client.GET('/api/v1/me')).catch(() => undefined);
+      },
       signOut,
       can,
       whyNot: (level) =>
@@ -111,7 +132,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             ? 'Only the owner can do this.'
             : 'Only an admin can do this.',
     };
-  }, [state, ended, signOut]);
+  }, [state, ended, signOut, api]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
