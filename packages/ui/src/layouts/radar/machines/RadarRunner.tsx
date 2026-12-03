@@ -21,7 +21,11 @@ export function machineJobs(model: OrbitModel, rawId: string): OrbitModel {
  * are not on a runner yet. */
 export function runnerLanes(model: OrbitModel, unassigned: string): OrbitModel {
   const names = [
-    ...new Set([...model.jobs, ...(model.done ?? [])].map((j) => j.runnerName).filter((n): n is string => !!n)),
+    ...new Set(
+      [...model.jobs, ...(model.done ?? [])]
+        .map((j) => j.runnerName)
+        .filter((n): n is string => !!n),
+    ),
   ].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   const laneOf = (name: string | undefined) => (name ? `runner:${name}` : 'runner:');
   const jobs = model.jobs.map((j) => ({ ...j, repoId: laneOf(j.runnerName) }));
@@ -34,7 +38,8 @@ export function runnerLanes(model: OrbitModel, unassigned: string): OrbitModel {
     finished: 0,
   });
   const repos = names.map((n) => lane(laneOf(n), n));
-  if ([...jobs, ...done].some((j) => !j.runnerName)) repos.push(lane('runner:', unassigned));
+  if ([...jobs, ...done].some((j) => !j.runnerName))
+    repos.push(lane('runner:', unassigned));
   return { ...model, jobs, done, repos };
 }
 

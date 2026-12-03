@@ -34,7 +34,9 @@ describe('RadarRunner', () => {
   });
   it('draws a card for each job of the board', () => {
     const { container } = show('build-1');
-    expect(container.querySelector('.rdr-runner-board .ds-stepboard__card')).not.toBeNull();
+    expect(
+      container.querySelector('.rdr-runner-board .ds-stepboard__card'),
+    ).not.toBeNull();
   });
   it('keeps only the jobs of the machine and their repositories', () => {
     const model = buildOrbit(fixtureData());
