@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "kind": "branch-gate",
+  "branch": "LOOK88-bulletin-guards",
+  "head": "24fb0dc6ee79060417cd6eeec4ee55041194d4b1",
+  "base": "538e16c0f1368989cbd000f082f39b3dd43284f5",
+  "base_ref": "origin/main",
+  "base_fetched": true,
+  "widened": true,
+  "changed_dirs": [
+    "."
+  ],
+  "steps": [
+    {
+      "name": "setup",
+      "outcome": "pass",
+      "seconds": 20.7,
+      "command": "go mod download && go mod verify && go list -mod=readonly -m all && go list -mod=readonly -deps -test ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/setup.log"
+    },
+    {
+      "name": "secret-scan",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "change-notes",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "guards",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "typecheck",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-windows",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-web",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "unit",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "e2e",
+      "outcome": "pass",
+      "seconds": 95.0,
+      "command": "{ [ -n \"${E2E_CHROMIUM_PATH:-}\" ] && [ -x \"$E2E_CHROMIUM_PATH\" ]; } || pnpm exec playwright install chromium && pnpm exec playwright test e2e/tests/design-layout.spec.ts e2e/tests/web-console/flows.spec.ts e2e/tests/web-console/machines-panes.spec.ts e2e/tests/web-console/pool-jobs.spec.ts e2e/tests/web-console/pool-machines.spec.ts e2e/tests/web-console/repositories-panes.spec.ts e2e/tests/web-console/runners-images-doctor.spec.ts e2e/tests/web-console/ux-jobs-rows.spec.ts e2e/tests/web-console/ux-keyboard.spec.ts e2e/tests/web-console/ux-queue-rows.spec.ts e2e/tests/web-console/ux-runners-table.spec.ts e2e/tests/web-console/ux-text-size.spec.ts",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/e2e.log",
+      "selection": "full",
+      "specs": []
+    }
+  ],
+  "required_steps": [
+    "typecheck",
+    "lint"
+  ],
+  "pass": true,
+  "timed_out": false,
+  "partial": true,
+  "e2e_only": true,
+  "ui_changed": true,
+  "e2e": {
+    "required": true,
+    "step": "e2e",
+    "outcome": "pass",
+    "selection": "full",
+    "specs": [],
+    "changed_specs": [
+      "e2e/tests/design-layout.spec.ts",
+      "e2e/tests/web-console/flows.spec.ts",
+      "e2e/tests/web-console/ux-keyboard.spec.ts",
+      "e2e/tests/web-console/ux-text-size.spec.ts"
+    ]
+  },
+  "started_at": "2026-12-03T15:24:24Z",
+  "finished_at": "2026-12-03T15:26:20Z",
+  "tool": "branch_gate.py 2"
+}
