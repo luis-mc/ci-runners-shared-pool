@@ -553,8 +553,38 @@ func prefsOf(t *testing.T, h *harness, c cookies) map[string]any {
 func TestPreferencesDefaultsWithNoRecord(t *testing.T) { // web-console 4.9, CRSP468
 	h := newHarness(t)
 	c, _ := h.setup(1, "alice")
-	want := map[string]any{"layout": "current", "theme": "default", "mode": "system", "textSize": float64(100), "graphs": "blocks"}
+	want := map[string]any{"layout": "bulletin", "theme": "default", "mode": "system", "textSize": float64(100), "graphs": "blocks"}
 	if got := prefsOf(t, h, c); !reflect.DeepEqual(got, want) {
+		t.Fatalf("%v", got)
+	}
+}
+
+func TestPreferencesDefaultLayoutIsBulletinAndAChoiceIsKept(t *testing.T) { // CRSP558
+	h := newHarness(t)
+	c, csrf := h.setup(1, "alice")
+	hdr := map[string]string{"X-CSRF-Token": csrf}
+	put := func(body map[string]any) {
+		t.Helper()
+		if res, b := h.do("PUT", "/api/v1/me/preferences", body, c, hdr); res.StatusCode != 200 {
+			t.Fatalf("%d %s", res.StatusCode, b)
+		}
+	}
+	// No stored choice: Bulletin, and a save of another field does not change it.
+	if got := prefsOf(t, h, c); got["layout"] != "bulletin" {
+		t.Fatalf("no choice must read bulletin: %v", got)
+	}
+	put(map[string]any{"mode": "light"})
+	if got := prefsOf(t, h, c); got["layout"] != "bulletin" {
+		t.Fatalf("%v", got)
+	}
+	// The switch changes it, Terminal included, and the choice is kept across later saves.
+	put(map[string]any{"layout": "current"})
+	put(map[string]any{"graphs": "dots"})
+	if got := prefsOf(t, h, c); got["layout"] != "current" {
+		t.Fatalf("a stored choice must be kept: %v", got)
+	}
+	put(map[string]any{"layout": "bulletin"})
+	if got := prefsOf(t, h, c); got["layout"] != "bulletin" {
 		t.Fatalf("%v", got)
 	}
 }
@@ -603,7 +633,7 @@ func TestPreferencesBadValueIsRefused(t *testing.T) {
 			t.Fatalf("%v: %d %s", bad, res.StatusCode, b)
 		}
 	}
-	if got := prefsOf(t, h, c); got["layout"] != "current" {
+	if got := prefsOf(t, h, c); got["layout"] != "bulletin" {
 		t.Fatalf("a refused save must change nothing: %v", got)
 	}
 }
@@ -632,7 +662,7 @@ func TestPreferencesAreOwnedByTheUser(t *testing.T) {
 	if res, b := h.do("PUT", "/api/v1/me/preferences", map[string]any{"layout": "pulse", "mode": "dark"}, alice, map[string]string{"X-CSRF-Token": acsrf}); res.StatusCode != 200 {
 		t.Fatalf("%d %s", res.StatusCode, b)
 	}
-	if got := prefsOf(t, h, bob); got["layout"] != "current" || got["mode"] != "system" {
+	if got := prefsOf(t, h, bob); got["layout"] != "bulletin" || got["mode"] != "system" {
 		t.Fatalf("bob must not read alice's record: %v", got)
 	}
 	if res, b := h.do("PUT", "/api/v1/me/preferences", map[string]any{"layout": "sheet"}, bob, map[string]string{"X-CSRF-Token": bcsrf}); res.StatusCode != 200 {

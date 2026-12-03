@@ -42,8 +42,8 @@ export const LAYOUT_SLUGS = [
 ] as const;
 export type LayoutSlug = (typeof LAYOUT_SLUGS)[number];
 
-/** The slug of the default layout: Terminal (D150). */
-export const DEFAULT_LAYOUT_SLUG: LayoutSlug = 'current';
+/** The slug of the default layout: Bulletin (owner decision 2 Dec 2026, CRSP558). A saved choice always wins. */
+export const DEFAULT_LAYOUT_SLUG: LayoutSlug = 'bulletin';
 
 /** What a layout's `Preview` takes: the mode to draw its small picture in. */
 export interface LayoutPreviewProps {
@@ -360,12 +360,16 @@ export function isLayoutSlug(value: unknown): value is LayoutSlug {
   return typeof value === 'string' && (LAYOUT_SLUGS as readonly string[]).includes(value);
 }
 
-/** The layout of a slug; Terminal for an unknown, missing or not yet registered slug (D150). */
+/** The layout of a slug; the default layout (Bulletin) for an unknown or missing slug (CRSP558), Terminal when the list holds neither. */
 export function layoutOf(
   slug: unknown,
   layouts: readonly LayoutInfo[] = LAYOUTS,
 ): LayoutInfo {
-  return layouts.find((l) => l.slug === slug) ?? TERMINAL_LAYOUT;
+  return (
+    layouts.find((l) => l.slug === slug) ??
+    layouts.find((l) => l.slug === DEFAULT_LAYOUT_SLUG) ??
+    TERMINAL_LAYOUT
+  );
 }
 
 export type ThemeMode = 'system' | 'dark' | 'light';
@@ -394,7 +398,7 @@ export interface Look {
 const TEXT_SIZES: readonly number[] = TEXT_SIZE_STEPS;
 
 /**
- * The look a record asks for, with the contract defaults (CRSP468): layout `current`, the layout's default theme,
+ * The look a record asks for, with the contract defaults (CRSP468, CRSP558): layout `bulletin`, the layout's default theme,
  * mode `system`, text size 100, graphs `blocks`. A value that is missing, of the wrong type or not known falls back
  * to its default, so an old record never breaks the page. Pure: no server call, no page change.
  */
