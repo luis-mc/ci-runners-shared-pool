@@ -32,10 +32,16 @@ type Store interface {
 
 	InsertSession(ctx context.Context, s Session) error
 	// GetSession returns the session and its user, if the session has not ended.
+	// It does not judge the lifetime: the Service does (D163).
 	GetSession(ctx context.Context, idHash string) (Session, User, error)
 	TouchSession(ctx context.Context, idHash string, at time.Time) error
 	EndSession(ctx context.Context, idHash string) error
 	EndUserSessions(ctx context.Context, userID int64) error
+	// MarkSessionActive moves the idle clock of a session (D163).
+	MarkSessionActive(ctx context.Context, idHash string, at time.Time) error
+	// EndOtherUserSessions ends every live session of the user except keepHash
+	// and returns how many ended.
+	EndOtherUserSessions(ctx context.Context, userID int64, keepHash string) (int, error)
 
 	InsertCLIToken(ctx context.Context, t CLIToken) error
 	// GetCLIToken returns an unrevoked, unexpired token and its user.

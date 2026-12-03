@@ -179,6 +179,8 @@ export function jobsAndDoctor(
               ...runOf(2),
               state: 'running',
               result: undefined,
+              // Relative to the clock: a fixed date would read as "471 h so far" and widen the Took cell.
+              created_at: new Date(Date.now() - 90_000).toISOString(),
               completed_at: undefined,
               total_seconds: undefined,
               jobs_total: 2,
