@@ -7,6 +7,7 @@ import {
   CardGrid,
   LevelBar,
   MeterList,
+  SegMeter,
   LinkButton,
   Chips,
   CheckRow,
@@ -85,7 +86,8 @@ export function poolText(m: Machine): string {
 }
 
 /** One "pool size" card per machine (LOOK64): CPU and memory in the pool against what the machine has. */
-export function PoolSizeCard({ m }: { m: Machine }) {
+/** The CPU and memory bars of a machine's pool, and the plain words when a bar cannot be drawn. */
+function poolMeters(m: Machine) {
   const cpus = m.settings.pool_cpus ?? 0;
   const gib = m.settings.pool_memory_gib ?? 0;
   const cores = m.facts?.cores;
@@ -109,20 +111,60 @@ export function PoolSizeCard({ m }: { m: Machine }) {
       />
     ) : null;
   return (
+    <>
+      {cpuBar || memBar ? (
+        <MeterList>
+          {cpuBar}
+          {memBar}
+        </MeterList>
+      ) : null}
+      {cpuBar ? null : (
+        <Text>{`CPU in the pool: ${cpus > 0 ? `${cpus} CPU` : 'not set'}`}</Text>
+      )}
+      {memBar ? null : (
+        <Text>{`Memory in the pool: ${gib > 0 ? `${Number(gib.toFixed(1))} GiB` : 'not set'}`}</Text>
+      )}
+    </>
+  );
+}
+
+/** The pool as two one-line meters (CPU, memory), the way the Terminal prototype draws it in the list. */
+function poolRows(m: Machine) {
+  const cpus = m.settings.pool_cpus ?? 0;
+  const gib = Number((m.settings.pool_memory_gib ?? 0).toFixed(1));
+  const cores = m.facts?.cores;
+  const total = m.facts?.memory_bytes
+    ? Number((m.facts.memory_bytes / 2 ** 30).toFixed(1))
+    : undefined;
+  return (
+    <>
+      {cpus > 0 && cores ? (
+        <SegMeter
+          label="CPU in the pool"
+          value={(cpus / cores) * 100}
+          text={`CPU in the pool ${cpus} of ${cores} CPU`}
+        />
+      ) : (
+        <Text>{`CPU in the pool ${cpus > 0 ? `${cpus} CPU` : 'not set'}`}</Text>
+      )}
+      {gib > 0 && total ? (
+        <SegMeter
+          label="Memory in the pool"
+          value={(gib / total) * 100}
+          text={`Memory in the pool ${gib} of ${total} GiB`}
+        />
+      ) : (
+        <Text>{`Memory in the pool ${gib > 0 ? `${gib} GiB` : 'not set'}`}</Text>
+      )}
+    </>
+  );
+}
+
+export function PoolSizeCard({ m }: { m: Machine }) {
+  return (
     <Card title={`${m.name}: pool size`}>
       <Stack>
-        {cpuBar || memBar ? (
-          <MeterList>
-            {cpuBar}
-            {memBar}
-          </MeterList>
-        ) : null}
-        {cpuBar ? null : (
-          <Text>{`CPU in the pool: ${cpus > 0 ? `${cpus} CPU` : 'not set'}`}</Text>
-        )}
-        {memBar ? null : (
-          <Text>{`Memory in the pool: ${gib > 0 ? `${Number(gib.toFixed(1))} GiB` : 'not set'}`}</Text>
-        )}
+        {poolMeters(m)}
         <LinkButton to={`/setup/machines/${m.id}`}>Change the pool size</LinkButton>
       </Stack>
     </Card>
@@ -223,6 +265,10 @@ export function MachinesList() {
         ]
       : []),
   ];
+  // CRSP575: the list outside its pane draws the pool as the two bars, like its prototype.
+  const outsideColumns = columns.map((c) =>
+    c.id === 'pool' ? { ...c, cell: (m: Machine) => poolRows(m) } : c,
+  );
 
   // The Action column and the counts on the filters are for a layout that shows them (slot `listWithActions`).
   const actionColumn: Column<Machine> = {
@@ -316,6 +362,101 @@ export function MachinesList() {
       </Load>
     );
   };
+  // CRSP575: a layout that draws the list outside its pane shows the action as a link, like its prototype.
+  const actionLink: Column<Machine> = {
+    id: 'action',
+    header: 'Action',
+    cell: (m) => <TextLink to={`/setup/machines/${m.id}`}>Change the pool size</TextLink>,
+  };
+  const listOfOutside = (extras: boolean, outside = false) => (
+    <Load result={result} what="machines" reload={reload}>
+      {(data) => {
+        const rows = data.items.filter(
+          (m) =>
+            (!state || inState(m, state)) &&
+            m.name.toLowerCase().includes(q.trim().toLowerCase()),
+        );
+        if (data.items.length === 0)
+          return <Empty title="No machines yet. Use Add a machine above to start." />;
+        const head = (
+          <ListToolbar
+            label="Machines"
+            search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
+            filters={
+              <Chips
+                label="State"
+                options={
+                  extras
+                    ? STATES.map((o) => ({
+                        ...o,
+                        label: `${o.label} ${data.items.filter((m) => !!o.value && inState(m, o.value)).length}`,
+                      }))
+                    : stateOptions
+                }
+                value={state}
+                onChange={setState}
+              />
+            }
+            count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
+          />
+        );
+        const body =
+          rows.length === 0 ? (
+            <Message
+              tone="note"
+              action={
+                <Button
+                  onPress={() => {
+                    setQ('');
+                    setState('');
+                  }}
+                >
+                  Clear search and filter
+                </Button>
+              }
+            >
+              {data.items.length} machines are hidden by the search and the filter. Clear
+              them to see all.
+            </Message>
+          ) : (
+            <Table
+              caption="Machines"
+              title={outside ? 'Machines' : undefined}
+              columns={
+                extras
+                  ? [
+                      ...(outside ? outsideColumns : columns).filter(
+                        (c) => c.id !== 'action',
+                      ),
+                      outside ? actionLink : actionColumn,
+                    ]
+                  : columns
+              }
+              rows={rows}
+              rowKey={(m) => m.id}
+            />
+          );
+        // CRSP575: a layout that draws the list outside its pane puts the search and the filter above the table.
+        if (outside)
+          return (
+            <>
+              {head}
+              {body}
+            </>
+          );
+        return (
+          <Pane
+            title="Machines"
+            count={data.items.length}
+            cli={extras ? 'crsp machine list' : undefined}
+          >
+            {head}
+            {body}
+          </Pane>
+        );
+      }}
+    </Load>
+  );
   const list = listOf(false);
   const sizes =
     !unit && !rowActions && result.state === 'ready' && result.data.items.length > 0 ? (
@@ -356,6 +497,7 @@ export function MachinesList() {
         list,
         listWithActions: listOf(true),
         listToolbarOutside: listOf(true, true),
+        listOutside: listOfOutside(true, true),
         sizes,
         actions,
       }}

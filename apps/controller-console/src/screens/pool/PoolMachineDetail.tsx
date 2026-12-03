@@ -693,8 +693,8 @@ export function PoolMachineDetail() {
   const layout = useLayout();
   const Template = layout.screens?.runner;
   // CRSP552: Bulletin draws the machine's own boards inside the loaded page; the other layouts take the pool map.
-  // LOOK91, LOOK103: Classic and Prompt draw the same boards (the layout owns the look).
-  const bulletin = ['bulletin', 'classic', 'prompt'].includes(layout.slug);
+  // LOOK91, LOOK103, CRSP575: Classic, Prompt and Terminal draw the same boards (the layout owns the look).
+  const bulletin = ['bulletin', 'classic', 'prompt', 'current'].includes(layout.slug);
   const live = usePoolMap();
   // The runner board also draws the jobs that finished in the last 24 hours.
   const extras = useOverviewExtras(!!Template && !bulletin);

@@ -8,6 +8,13 @@ import type { FrameProps } from '../components/Shell';
 import { THEME_CHOICES, TEXT_SIZE_DEFAULT, TEXT_SIZE_STEPS } from '../themes';
 import { lazyLayout } from './lazy';
 import { Frame } from './current/Frame';
+import {
+  CurrentAddMachine,
+  CurrentMachine,
+  CurrentMachines,
+  CurrentRunner,
+  CurrentSuggestions,
+} from './current/screens';
 import { Preview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
 import { CurrentJobs } from './current/screens/Jobs';
@@ -377,8 +384,16 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
   theme: CURRENT_THEME_ID,
   Frame,
   Preview,
-  // The page bodies Terminal arranges its own way (LOOK94): Pool > Jobs and the run.
-  screens: { jobs: CurrentJobs, run: CurrentRun },
+  // The page bodies Terminal arranges its own way (LOOK94, CRSP575): Pool > Jobs, the run and the Setup pages.
+  screens: {
+    jobs: CurrentJobs,
+    run: CurrentRun,
+    machines: CurrentMachines,
+    machine: CurrentMachine,
+    runner: CurrentRunner,
+    addMachine: CurrentAddMachine,
+    suggestions: CurrentSuggestions,
+  },
   jobsView: true,
 };
 

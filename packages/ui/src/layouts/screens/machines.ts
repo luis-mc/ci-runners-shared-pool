@@ -22,6 +22,11 @@ export interface MachinesSlots {
    * Absent: use `listWithActions`.
    */
   readonly listToolbarOutside?: ReactNode;
+  /**
+   * The same list as `listWithActions`, with the search and the filter above the table instead of inside its pane, the
+   * table titled in its own pane (CRSP575). Absent: use `listWithActions`.
+   */
+  readonly listOutside?: ReactNode;
   /** The pool size card of each machine. */
   readonly sizes: ReactNode;
   /** The page's one action: Add a machine. */
