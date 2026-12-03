@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"errors"
+	"sync"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
 
@@ -20,6 +22,7 @@ func agentCacheSource() agent.CacheSource {
 	if b, ok := reg.Get(backend.Docker); ok {
 		if pc, ok := b.(persistentContainer); ok {
 			ctr = containerRunners{pc}
+			startPoolReconciler(b)
 		}
 	}
 	return agent.FoundRunners{Container: ctr, Find: func(ctx context.Context) ([]agent.CacheRunner, error) {
@@ -110,4 +113,22 @@ func (c containerRunners) RunPoolLayer(ctx context.Context, script string, args 
 		return -1, "", errors.New("this machine's container backend cannot add a layer to its pool")
 	}
 	return p.RunPoolLayer(ctx, script, args, stdin)
+}
+
+var reconcilerOnce sync.Once
+
+// poolReconciler is the container backend's image reconciler loop (IMG7).
+type poolReconciler interface {
+	ReconcileLoop(ctx context.Context, every time.Duration)
+}
+
+// startPoolReconciler runs the image reconciler of this machine once per
+// process: a crsp update, a pin move or an extras change builds the new pool
+// image aside and swaps it once no job runs.
+func startPoolReconciler(b backend.Backend) {
+	r, ok := b.(poolReconciler)
+	if !ok {
+		return
+	}
+	reconcilerOnce.Do(func() { go r.ReconcileLoop(context.Background(), 10*time.Minute) })
 }

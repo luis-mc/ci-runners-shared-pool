@@ -316,3 +316,28 @@ func TestReconcilePersistentPool(t *testing.T) {
 		t.Fatal("llvm is not in the image")
 	}
 }
+
+// IMG7: after a crsp restart nothing is remembered; the want comes from the
+// image the pool runs, and a new build hash swaps it.
+func TestReconcileKnownFromTheRunningImage(t *testing.T) {
+	r := newRig(t, func(c *Config) { c.BuildHash = "v1" })
+	spec := r.spec("p1", "demo", backend.ImageRef{})
+	spec.Pool.Layers = []string{"node", "browsers"}
+	spec.ExtraPackages = []string{"jq"}
+	if _, err := r.b.StartPersistent(context.Background(), spec, backend.StartConfig{Registration: "reg-token-value"}); err != nil {
+		t.Fatal(err)
+	}
+	// A new process of the new crsp: same engine, no memory, other build files.
+	nu := New(r.b.d, r.f, func() Config { c := r.b.cfg; c.BuildHash = "v2"; return c }())
+	ws := nu.WantsKnown(context.Background())
+	if len(ws) != 1 || !ws[0].Persistent || strings.Join(ws[0].Spec.Layers, ",") != "browsers,node" || strings.Join(ws[0].Spec.Extras, ",") != "jq" {
+		t.Fatalf("wants: %+v", ws)
+	}
+	res := nu.ReconcileKnown(context.Background())
+	if len(res) != 1 || res[0].Action != "swapped" {
+		t.Fatalf("a crsp update must swap the pool: %+v", res)
+	}
+	if again := nu.ReconcileKnown(context.Background()); len(again) != 1 || again[0].Action != "current" {
+		t.Fatalf("%+v", again)
+	}
+}

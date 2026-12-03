@@ -27,6 +27,7 @@ const (
 	labelVersion = "crsp.version"
 	labelBuild   = "crsp.build"
 	labelArch    = "crsp.arch"
+	labelExtras  = "crsp.extras"
 )
 
 // ImageTag is the tag of an image key.
@@ -126,6 +127,7 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 	args := []string{"build", "-t", tag,
 		"--label", LabelImage + "=" + key, "--label", labelLayers + "=" + layers, "--label", labelOS + "=linux",
 		"--label", labelVersion + "=" + ProductVersion, "--label", labelBuild + "=" + b.buildHash, "--label", labelArch + "=" + normArch(spec.Arch),
+		"--label", labelExtras + "=" + strings.Join(runners.NormalizeLayers(spec.Extras), ","),
 		"--build-arg", "CRSP_LAYERS=" + layers, "--build-arg", "EXTRA_PACKAGES=" + strings.Join(runners.NormalizeLayers(spec.Extras), " "), "-f", dockerfile, buildContext}
 	mb, err := b.streamBuild(ctx, spec, key, args)
 	if err != nil {

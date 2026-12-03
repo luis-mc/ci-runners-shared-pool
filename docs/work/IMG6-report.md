@@ -8,7 +8,7 @@ IMG6 (key + cache)
 IMG7 (aside + swap)
 - `backend/container/reconcile.go`: `Reconcile` (current / built / swapped / waiting / skipped / failed), failed-key backoff 1 h, `ReconcileAll`, `Rebuild`, `PersistentBuilt`. `refresh.go` generalised: `RefreshPersistent`, swap with the persistent pool's volumes and last caps; StartPersistent refuses while draining.
 - Wiring: agent `PoolLayer` actions `rebuild` / `built` (`agent.PoolImageRunner`), `cmd/crsp/poollayers_wiring.go` `linkRebuilder` as `poollayers.Rebuilder`.
-- Not done: no scheduled loop calls `ReconcileAll` yet on its own (triggers: console add-layer via Rebuild; first start remembers the want). Scan-result / pin / update triggers need a caller that knows the union of layer sets: owner question below.
+- Triggers: console add-layer calls `Rebuild`; `ReconcileLoop` (agent, every 10 min) names the want from the running image labels (layers, extras, arch), so a crsp update, pin move or extras change swaps the pool. Not done: job pools (per repository) are not in the loop yet, only the persistent pool; a scan result that changes a layer set for job pools has no caller that knows the union (open question).
 
 Tests (go test -race): container, runners, agent, cmd/crsp, poollayers all ok. golangci-lint clean on touched packages.
 Docs: runners R5.32/R5.33/R5.35/R5.154/R6.4, registry R5.77/R5.78, change notes IMG6, IMG7; docs_check strict 0/0.

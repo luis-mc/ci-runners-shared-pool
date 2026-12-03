@@ -275,3 +275,61 @@ func (b *Backend) RebuildPoolImage(ctx context.Context, layers []string) (bool, 
 func (b *Backend) PoolImageHasLayer(ctx context.Context, layer string) (bool, error) {
 	return b.PersistentBuilt(ctx, layer)
 }
+
+// WantsKnown gives the wants this machine can name without being told: the
+// persistent pool's last want, else the layers, extras and arch the running
+// pool's image was built with. A crsp update, a pin move or a new build hash
+// then shows as a key mismatch against the same layers (IMG7).
+func (b *Backend) WantsKnown(ctx context.Context) []Want {
+	if w, ok := b.LastWant(); ok {
+		return []Want{w}
+	}
+	exists, _, key, err := b.poolState(ctx, PersistentPool)
+	if err != nil || !exists || key == "" {
+		return nil
+	}
+	res, err := b.run(ctx, "image", "inspect", "--format",
+		`{{index .Config.Labels "`+labelLayers+`"}}|{{index .Config.Labels "`+labelExtras+`"}}|{{index .Config.Labels "`+labelArch+`"}}`, ImageTag(key))
+	if err != nil || res.ExitCode != 0 {
+		return nil
+	}
+	f := strings.SplitN(strings.TrimSpace(res.Stdout), "|", 3)
+	if len(f) < 3 {
+		return nil
+	}
+	split := func(s string) []string {
+		if s == "" {
+			return nil
+		}
+		return strings.Split(s, ",")
+	}
+	return []Want{{Persistent: true, Spec: backend.ImageSpec{OS: "linux", Arch: f[2], Layers: split(f[0]), Extras: split(f[1])}}}
+}
+
+// ReconcileKnown reconciles the wants of WantsKnown. A drain that has to wait
+// for a job waits up to RebuildDrainTimeout.
+func (b *Backend) ReconcileKnown(ctx context.Context) []ReconcileResult {
+	return b.ReconcileAll(ctx, b.WantsKnown(ctx), runners.Drain{Timeout: RebuildDrainTimeout})
+}
+
+// ReconcileLoop runs ReconcileKnown now and then every `every` until ctx ends:
+// the trigger for a crsp update, a pin move and an extras change.
+func (b *Backend) ReconcileLoop(ctx context.Context, every time.Duration) {
+	if every <= 0 {
+		every = 10 * time.Minute
+	}
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		for _, r := range b.ReconcileKnown(ctx) {
+			if r.Action != "current" && r.Message != "" {
+				b.log("reconcile", r.Pool+": "+r.Message)
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
+}

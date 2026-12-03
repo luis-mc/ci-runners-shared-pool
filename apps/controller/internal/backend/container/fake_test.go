@@ -70,6 +70,8 @@ func (c *fakeC) user() string {
 type fakeImg struct {
 	size   int64
 	layers string
+	extras string
+	arch   string
 	at     time.Time
 }
 
@@ -187,17 +189,23 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		if f.failBuild != "" {
 			return fail1(f.failBuild)
 		}
-		tag, layers := "", ""
+		tag, layers, extras, arch := "", "", "", ""
 		for i, x := range a {
 			if x == "-t" {
 				tag = a[i+1]
+			}
+			if v, ok := strings.CutPrefix(x, "crsp.extras="); ok {
+				extras = v
+			}
+			if v, ok := strings.CutPrefix(x, "crsp.arch="); ok {
+				arch = v
 			}
 			if strings.HasPrefix(x, "crsp.layers=") {
 				layers = strings.TrimPrefix(x, "crsp.layers=")
 			}
 		}
 		f.now = f.now.Add(time.Minute)
-		f.images[tag] = fakeImg{size: 900 << 20, layers: layers, at: f.now}
+		f.images[tag] = fakeImg{size: 900 << 20, layers: layers, extras: extras, arch: arch, at: f.now}
 		return ok0()
 	case "image":
 		return f.image(a)
@@ -439,6 +447,9 @@ func (f *fakeDocker) image(a []string) sys.Result {
 		format := a[3]
 		if strings.Contains(format, "RepoDigests") {
 			return sys.Result{Stdout: f.repoDigests[tag] + " "}
+		}
+		if strings.Contains(format, "crsp.extras") {
+			return sys.Result{Stdout: im.layers + "|" + im.extras + "|" + im.arch + "\n"}
 		}
 		if strings.Contains(format, "crsp.layers") && !strings.Contains(format, "|") {
 			return sys.Result{Stdout: im.layers + "\n"}
