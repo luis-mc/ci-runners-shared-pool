@@ -167,7 +167,12 @@
 
 /* the facts of a box: the name, a dotted lead, then the value on the right (a dotted ground behind the row, the words on the box ground) */
 .layout-bulletin .bulletin-grid .ds-facts__row {
-  background: radial-gradient(circle at center, var(--ds-color-divider) 0 1px, transparent 1.5px) 0 75% / 8px 6px repeat-x;
+  background: radial-gradient(
+      circle at center,
+      var(--ds-color-divider) 0 1px,
+      transparent 1.5px
+    )
+    0 75% / 8px 6px repeat-x;
 }
 .layout-bulletin .bulletin-grid .ds-facts__row > dt,
 .layout-bulletin .bulletin-grid .ds-facts__row > dd {
