@@ -1169,6 +1169,8 @@
   > .ds-choice__row[data-selected] {
   border-color: var(--ds-color-accent);
   outline: var(--ds-border-thin) solid var(--ds-color-accent);
+}
+
 /* ------------------------------------------------------------------------------------------ pool and jobs (CRSP545)
    The tables of the prototype's "wall": a row 54 px high on desk widths (a fine pointer; UX-16 keeps its 44 px target on a
    coarse pointer and a narrow width), the job name bold over its repository, a left bar and a tint on a row that waits
