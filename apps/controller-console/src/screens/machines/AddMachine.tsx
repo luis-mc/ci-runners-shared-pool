@@ -784,7 +784,6 @@ export function AddMachinePage() {
       trail={[{ to: '/setup/machines', label: 'Machines' }, { label: 'Add a machine' }]}
     />
   );
-  const navigate = useNavigate();
   const sections = (
     <Tabs
       label="Setup sections"
