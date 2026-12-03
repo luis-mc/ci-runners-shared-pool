@@ -99,6 +99,9 @@ export interface WizardProps {
   /** The live events of the work step (UX-88 to UX-90): the wizard draws the terminal, the download line and the
    * weighted bar from them, and keeps the terminal after the work ends. `progress` is the fallback without events. */
   live?: readonly LiveEvent[] | undefined;
+  /** Whether the command log of `live` starts open (default true). A wizard whose step words say what runs passes
+   * false: the log starts closed behind its button (CRSP514). */
+  liveOpen?: boolean | undefined;
   canStop?: boolean | undefined;
   /** Stop was pressed and the work has not ended yet. */
   stopping?: boolean | undefined;
@@ -144,12 +147,14 @@ function LivePart({
   events,
   running,
   statusId,
+  startOpen = true,
 }: {
   events: readonly LiveEvent[];
   running: boolean;
   statusId: string;
+  startOpen?: boolean | undefined;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(startOpen);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!running) return;
@@ -343,6 +348,7 @@ export function Wizard(p: WizardProps) {
             events={p.live ?? []}
             running={p.phase === 'running'}
             statusId={`${runId}-line`}
+            startOpen={p.liveOpen ?? true}
           />
         ) : null}
         {p.progressList && p.progressList.length > 0 && p.phase !== 'loading' ? (
