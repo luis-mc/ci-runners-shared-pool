@@ -1074,7 +1074,7 @@
 }
 @media (pointer: fine) and (min-width: 720px) {
   .layout-mission
-    :is([data-screen='jobs'], [data-screen='pool'])
+    [data-screen='jobs']
     .ds-table[data-one-line]
     tbody
     tr:not(.ds-table__expanded) {
