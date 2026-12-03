@@ -241,11 +241,11 @@ func TestLayerRunnerWritesTheLineOnceAndAsksForARestart(t *testing.T) {
 		t.Fatalf("env file changed:\n%s", got)
 	}
 	out, _ = r.sh("", nil, "layer-state.sh", "browsers")
-	if !strings.Contains(out, "version|1.66.0|done") || !strings.Contains(out, "runner|r1|0|0|0|1.66.0") {
+	if !strings.Contains(out, "version|1.66.0|done") || !strings.Contains(out, "runner|r1|0|0|0|1.66.0|0") {
 		t.Fatalf("state:\n%s", out)
 	}
 	r.write(filepath.Join(r.state, "busy", "r1"), "", 0o644)
-	if out, _ = r.sh("", nil, "layer-state.sh", "browsers"); !strings.Contains(out, "runner|r1|0|1|0|1.66.0") {
+	if out, _ = r.sh("", nil, "layer-state.sh", "browsers"); !strings.Contains(out, "runner|r1|0|1|0|1.66.0|0") {
 		t.Fatalf("busy state:\n%s", out)
 	}
 }
@@ -304,5 +304,28 @@ func TestSupervisorRestartsARunnerOnlyWhenIdle(t *testing.T) {
 	}
 	if got := readFile(t, filepath.Join(rd, "started")); got != "\nnew\n" {
 		t.Fatalf("starts saw %q", got)
+	}
+}
+
+// A runner that is not running when it is marked drops its marker at once: its
+// next start reads the env file, so nothing waits for it.
+func TestSupervisorDropsTheRestartMarkerOfARunnerThatIsNotRunning(t *testing.T) {
+	r := newLayerRig(t)
+	r.write(filepath.Join(r.state, "r1", "run.sh"), "#!/bin/sh\nexit 0\n", 0o755)
+	r.write(filepath.Join(r.state, "r2", "run.sh"), "#!/bin/sh\nexit 0\n", 0o755)
+	for _, n := range []string{"r1", "r2"} {
+		r.write(filepath.Join(r.state, "runners.d", n+".env"), "", 0o644)
+		r.write(filepath.Join(r.state, "runners.d", n+".restart"), "", 0o644)
+	}
+	r.write(filepath.Join(r.state, "runners.d", "r2.stopped"), "", 0o644)
+	r.sh("", []string{"CRSP_SUPERVISOR_ONCE=1"}, "pool-supervisor.sh")
+	for _, n := range []string{"r1", "r2"} {
+		if _, err := os.Stat(filepath.Join(r.state, "runners.d", n+".restart")); err == nil {
+			t.Fatalf("the restart marker of %s stayed", n)
+		}
+	}
+	out, _ := r.sh("", nil, "layer-state.sh", "browsers")
+	if !strings.Contains(out, "runner|r2|0|0|0||1") {
+		t.Fatalf("a stopped runner is not marked stopped:\n%s", out)
 	}
 }

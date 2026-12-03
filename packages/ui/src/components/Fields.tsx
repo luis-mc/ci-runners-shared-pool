@@ -2,6 +2,7 @@
 // the box after the action is pressed (UX-20, UX-21). Rows for up to 6 answers, a drop-down for 7 or more
 // (UX-22). Switches save at once; check boxes wait for Save.
 import { useId, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { CaretInput } from './CaretInput';
 import { ThemePreview } from './ThemePreview';
 import { ThemeSwatch } from './ThemeSwatch';
@@ -363,6 +364,8 @@ export function CheckRow({
   asideTone,
   stacked = false,
   changed = false,
+  to,
+  asideTo,
 }: {
   label: string;
   checked: boolean;
@@ -376,10 +379,16 @@ export function CheckRow({
   stacked?: boolean | undefined;
   /** The box differs from what is saved: the row is marked "Changed" (LOOK21). */
   changed?: boolean | undefined;
+  /** The page the row opens: the whole row is the target, the check box still ticks (LOOK113). */
+  to?: string | undefined;
+  /** Where the note at the end goes when it is a link of its own (a need not met: its fix). */
+  asideTo?: string | undefined;
 }) {
+  const name = stacked ? <span className="ds-choice__name">{label}</span> : label;
   return (
     <label
       className="ds-choice__row"
+      data-open={to ? true : undefined}
       data-changed={changed || undefined}
       data-disabled={Boolean(disabledReason) || undefined}
       data-aside={aside ? true : undefined}
@@ -393,7 +402,13 @@ export function CheckRow({
         onChange={(e) => onChange(e.target.checked)}
       />
       <span className="ds-choice__text">
-        {stacked ? <span className="ds-choice__name">{label}</span> : label}
+        {to ? (
+          <Link to={to} className="ds-choice__link">
+            {name}
+          </Link>
+        ) : (
+          name
+        )}
         {help && help !== disabledReason ? (
           <span className="ds-choice__reason"> {help}</span>
         ) : null}
@@ -404,7 +419,13 @@ export function CheckRow({
       {changed ? <ChangedMark /> : null}
       {aside ? (
         <span className="ds-choice__aside" data-tone={asideTone}>
-          {aside}
+          {asideTo ? (
+            <Link to={asideTo} className="ds-choice__asidelink">
+              {aside}
+            </Link>
+          ) : (
+            aside
+          )}
         </span>
       ) : null}
     </label>

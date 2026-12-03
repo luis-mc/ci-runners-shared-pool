@@ -76,11 +76,10 @@ export function ActionBar({
       data-dock={dock === 'foot' ? 'foot' : undefined}
       data-layout-group
     >
-      {status ? (
-        <p className="ds-action-bar__status" aria-live="polite">
-          {status}
-        </p>
-      ) : null}
+      {/* Always drawn, so the buttons keep their place whatever the status says (UX-71). */}
+      <p className="ds-action-bar__status" aria-live="polite">
+        {status}
+      </p>
       {secondary ? (
         <div className="ds-action-bar__side" data-layout-group>
           {secondary}

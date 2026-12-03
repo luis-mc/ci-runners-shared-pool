@@ -48,10 +48,12 @@ export type NeedFixResult = Schemas['RepositoryNeedFixResult'];
 export type NeedAction = RepositoryNeed['action'];
 
 /** The row of one need at the Needs step: its word, and the kind of its status mark. */
-export type CheckRow = 'ready' | 'fixable' | 'missing' | 'not-served' | 'cant-tell';
+export type CheckRow =
+  'ready' | 'adding' | 'fixable' | 'missing' | 'not-served' | 'cant-tell';
 
 export const CHECK_WORDS: Record<CheckRow, { kind: StatusKind; word: string }> = {
   ready: { kind: 'ok', word: 'Ready' },
+  adding: { kind: 'running', word: 'Adding layer' },
   fixable: { kind: 'waiting', word: 'Fixable' },
   missing: { kind: 'failed', word: 'Missing a runner' },
   'not-served': { kind: 'info', word: 'Not served' },
@@ -61,6 +63,8 @@ export const CHECK_WORDS: Record<CheckRow, { kind: StatusKind; word: string }> =
 /** Which row a need is. A runs-on the scan could not read is "Can't tell", never a guess. */
 export function checkRow(n: RepositoryNeed): CheckRow {
   if (n.unresolved && n.labels.length === 0) return 'cant-tell';
+  // crsp is already adding the layer: nothing waits for the user (LOOK115).
+  if (layerBusy(n.layer)) return 'adding';
   switch (n.status) {
     case 'ready':
       return 'ready';
@@ -75,7 +79,11 @@ export function checkRow(n: RepositoryNeed): CheckRow {
 
 /** A need whose jobs cannot start until it is fixed: the repository waits for it (Done is not shown). */
 export const openFix = (n: RepositoryNeed): boolean =>
-  n.status === 'needs_fix' || n.status === 'needs_runner';
+  (n.status === 'needs_fix' || n.status === 'needs_runner') && !layerBusy(n.layer);
+
+/** What is missing, for the Why column: while crsp adds a layer the need says which layer, not the progress. */
+export const whyText = (n: RepositoryNeed): string =>
+  n.layer && layerBusy(n.layer) ? LAYER_WORDS.missing(n.layer.id) : (n.problem ?? '');
 
 /** The words of the next step of each action kind. A Record over the contract enum: a new kind cannot be forgotten. */
 export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
@@ -402,7 +410,7 @@ export function NeedsCheck({
     {
       id: 'why',
       header: 'Why',
-      cell: (n) => n.problem ?? '',
+      cell: (n) => whyText(n),
       kind: 'grow',
       grow: 2,
       secondary: true,

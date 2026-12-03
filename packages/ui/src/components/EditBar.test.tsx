@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, Link, RouterProvider, MemoryRouter } from 'react-router-dom';
 import { CheckRow, ChoiceField, TextAreaField, TextField } from './Fields';
 import { NumberField } from './Controls';
-import { EditBar } from './EditBar';
+import { EditBar, SAVED_MS } from './EditBar';
+import { act } from '@testing-library/react';
 
 afterEach(cleanup);
 
@@ -175,5 +176,54 @@ describe('field marks', () => {
         )
         ?.hasAttribute('data-changed'),
     ).toBe(false);
+  });
+});
+
+describe('EditBar after a save (LOOK114)', () => {
+  function bar(changes: number, busy: boolean) {
+    return (
+      <MemoryRouter>
+        <EditBar changes={changes} busy={busy} onSave={() => {}} onCancel={() => {}} />
+      </MemoryRouter>
+    );
+  }
+
+  it('says Saved once, as a status, then goes quiet; Save stays disabled', () => {
+    vi.useFakeTimers();
+    try {
+      const { rerender } = render(bar(2, false));
+      rerender(bar(2, true));
+      rerender(bar(0, false));
+      expect(
+        within(screen.getByRole('region', { name: 'Actions' })).getByRole('status')
+          .textContent,
+      ).toBe('Saved');
+      expect(
+        screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled,
+      ).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(SAVED_MS + 1);
+      });
+      expect(screen.queryByRole('status')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not say Saved after Cancel', () => {
+    const { rerender } = render(bar(2, false));
+    rerender(bar(0, false));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('keeps the status slot and does not draw "Nothing has changed yet." next to Save', () => {
+    render(bar(0, false));
+    const region = screen.getByRole('region', { name: 'Actions' });
+    expect(region.querySelector('.ds-action-bar__status')).not.toBeNull();
+    const reason = within(region).getByText('Nothing has changed yet.');
+    expect(reason.className).toContain('ds-visually-hidden');
+    expect(
+      screen.getByRole('button', { name: 'Save' }).getAttribute('aria-describedby'),
+    ).toBe(reason.id);
   });
 });

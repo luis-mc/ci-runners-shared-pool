@@ -4,9 +4,10 @@
 #   layer-state.sh browsers
 #   version|VERSION|done or adding            one per version folder
 #   check|VERSION|NAME|ok, fail or skip|TEXT  the last launch check
-#   runner|NAME|UP|BUSY|RESTART|VERSIONS      UP and BUSY are 1 or 0; RESTART is 1
+#   runner|NAME|UP|BUSY|RESTART|VERSIONS|STOPPED  UP and BUSY are 1 or 0; RESTART is 1
 #                                             while a restart waits; VERSIONS are
-#                                             the layer versions its env file reads
+#                                             the layer versions its env file reads;
+#                                             STOPPED is 1 for a runner stopped or lost
 layer=$1
 STATE=${CRSP_STATE_DIR:-/state}
 DEPS=${CRSP_DEPS_DIR:-/deps}
@@ -45,5 +46,7 @@ for e in "$STATE"/runners.d/*.env; do
   restart=0
   [ -e "$STATE/runners.d/$n.restart" ] && restart=1
   vs=$(sed -n "s#^\. $L/\([0-9.]*\)/env\$#\1#p" "$e" | tr '\n' ' ' | sed 's/ $//')
-  echo "runner|$n|$up|$busy|$restart|$vs"
+  stopped=0
+  { [ -e "$STATE/runners.d/$n.stopped" ] || [ -e "$STATE/runners.d/$n.lost" ]; } && stopped=1
+  echo "runner|$n|$up|$busy|$restart|$vs|$stopped"
 done
