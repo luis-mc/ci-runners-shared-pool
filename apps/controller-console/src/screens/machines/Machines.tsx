@@ -34,6 +34,7 @@ import {
   formatPercent,
   formatSize,
   type Column,
+  useMachineListForm,
   ActionBar,
   EditBar,
 } from '@crsp/ui';
@@ -130,6 +131,8 @@ export function MachinesList() {
   const { result, reload } = useMachines();
   const [q, setQ] = useState('');
   const [state, setState] = useState<'' | 'active' | 'draining' | 'drained'>('');
+  // A layout whose prototype lists the pool size on the row (Gate Board) asks for the `actions` form.
+  const rowActions = useMachineListForm() === 'actions';
 
   const columns: Column<Machine>[] = [
     {
@@ -160,6 +163,17 @@ export function MachinesList() {
       },
       sort: (m) => machineStatus(m).word,
     },
+    ...(rowActions
+      ? [
+          {
+            id: 'action',
+            header: 'Action',
+            cell: (m: Machine) => (
+              <LinkButton to={`/setup/machines/${m.id}`}>Change the pool size</LinkButton>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -217,7 +231,7 @@ export function MachinesList() {
           );
         }}
       </Load>
-      {result.state === 'ready' && result.data.items.length > 0 ? (
+      {!rowActions && result.state === 'ready' && result.data.items.length > 0 ? (
         <CardGrid>
           {result.data.items.map((m) => (
             <PoolSizeCard key={m.id} m={m} />

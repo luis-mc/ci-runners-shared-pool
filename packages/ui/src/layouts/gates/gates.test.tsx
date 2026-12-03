@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { TopMenu } from '../../components/Shell';
 import { defaultThemeAlias, layoutOf, resolveLook, TERMINAL_LAYOUT } from '../registry';
+import { useMachineListForm } from '../machineList';
 import { GATES_LAYOUT, GatesFrame, GatesPreview, Rack, RouteStrip, Tag } from './index';
 import {
   GATES_THEME_ID,
@@ -142,9 +143,23 @@ describe('Gate Board frame', () => {
     const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
     expect(order).toEqual(['header', 'banner', 'strip', 'page', 'hints']);
     expect(html).toContain('data-menu="rail"');
-    expect(html).toContain('ds-frame__body');
+    expect(html).toContain('gates-rail');
+    expect(html).toContain('gates-col');
     expect(html).toContain('ds-topmenu--rail');
     expect(html).toContain('id="main"');
+  });
+  it('asks the Machines page for the row form (the pool size on the row)', () => {
+    function Probe() {
+      return <span data-form={useMachineListForm()} />;
+    }
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <GatesFrame header={<header />} menu={<nav />}>
+          <Probe />
+        </GatesFrame>
+      </MemoryRouter>,
+    );
+    expect(html).toContain('data-form="actions"');
   });
   it('keeps the rail when a page asks for the top menu', () => {
     expect(render('/overview', 'top')).toContain('data-menu="rail"');
