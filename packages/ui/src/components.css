@@ -5981,6 +5981,35 @@ a.ds-stat:focus-visible {
 .ds-pooltree__chips {
   display: none;
 }
+.ds-pooltree[data-view] .ds-pooltree__body[data-view='tree'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-pooltree__gate {
+  margin-inline-start: auto;
+  padding-inline: var(--ds-space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 12em;
+  background: var(--ds-color-surface);
+  font-size: var(--ds-size-1);
+}
+.ds-pooltree__gate[data-tone='warn'] {
+  color: var(--ds-color-needs-you);
+}
+.ds-pooltree__gate[data-tone='problem'] {
+  color: var(--ds-color-problem);
+}
+.ds-pooltree__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+.ds-pooltree__table th,
+.ds-pooltree__table td {
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-block-end: var(--ds-border-width) solid var(--ds-color-divider);
+  text-align: start;
+}
 .ds-pooltree__fold {
   display: inline-flex;
   gap: var(--ds-space-1);
@@ -6627,6 +6656,11 @@ a.ds-stat:focus-visible {
 }
 .ds-stat__glyph {
   color: var(--ds-color-text);
+}
+/* The link as a visible line, for a layout that asks for it (LayoutInfo.statTile). */
+.ds-stat__go {
+  overflow-wrap: anywhere;
+  color: var(--ds-color-text-muted);
 }
 .ds-stat[data-size='big'] .ds-stat__value {
   font-size: calc(var(--ds-size-6) * 1.5);

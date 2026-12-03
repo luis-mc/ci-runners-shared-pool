@@ -26,6 +26,7 @@ import {
   Text,
   Stack,
   Wizard,
+  useLayout,
   useNow,
   type WizardPhase,
 } from '@crsp/ui';
@@ -34,6 +35,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { fileNameOf, saveBlob } from '../../api/download';
 import { Ask } from '../common';
+import { usePoolMap } from './poolMap';
 import { TIMING } from '../../timing';
 
 type JoinCode = Schemas['JoinCode'];
@@ -771,15 +773,30 @@ export function AddMachineWizard({ onDone }: Props) {
 }
 
 export function AddMachinePage() {
-  return (
+  // CRSP508: a layout may arrange the page its own way, over the same wizard.
+  const Template = useLayout().screens?.addMachine;
+  const pool = usePoolMap();
+  const crumbs = (
+    <Breadcrumbs
+      trail={[{ to: '/setup/machines', label: 'Machines' }, { label: 'Add a machine' }]}
+    />
+  );
+  const wizard = (
+    <Pane title="New machine">
+      <AddMachineWizard />
+    </Pane>
+  );
+  const page = (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: '/setup/machines', label: 'Machines' }, { label: 'Add a machine' }]}
-      />
+      {crumbs}
       <PageHeader title="Add a machine" />
-      <Pane title="New machine">
-        <AddMachineWizard />
-      </Pane>
+      {wizard}
     </Page>
+  );
+  if (!Template) return page;
+  return (
+    <Template title="Add a machine" lead="" data={{ pool }} slots={{ crumbs, wizard }}>
+      {page}
+    </Template>
   );
 }

@@ -1,6 +1,7 @@
 // Layout primitives. Apps pass data and children; they never write a class or a style (UX-2, R6.8).
 import type { ReactNode } from 'react';
 import { Pane } from './Pane';
+import { CommandLine } from './FrameExtras';
 
 type Gap = 'tight' | 'normal' | 'loose';
 /** A Stack also has the gap between the sections of a page: 32 px, `--ds-space-6` (LOOK16, D35). */
@@ -106,9 +107,12 @@ export function PageHeader({
   lead,
   action,
   hint,
+  cli,
 }: {
   title: string;
   lead?: string | undefined;
+  /** The page's `crsp` command, shown as a prompt line where the frame shows command lines (`FrameExtras`). */
+  cli?: string | undefined;
   action?: ReactNode | undefined;
   hint?: string | undefined;
 }) {
@@ -117,6 +121,7 @@ export function PageHeader({
       <div className="ds-page-header__text">
         <h1 className="ds-h1">{title}</h1>
         {lead ? <p className="ds-page-header__lead">{lead}</p> : null}
+        <CommandLine cli={cli} />
       </div>
       {action ? (
         <div className="ds-page-header__action">
