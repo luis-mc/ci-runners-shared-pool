@@ -120,6 +120,12 @@
   --ds-page-gutter: var(--ds-space-4);
 }
 
+@media (max-width: 700px) {
+  .layout-bulletin .bulletin-frame {
+    --ds-page-gutter: var(--ds-space-3);
+  }
+}
+
 /* the ANSI strip: sixteen bars across the whole window */
 .layout-bulletin .bulletin-ansi {
   display: flex;
