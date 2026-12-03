@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp } from '../../testing/mock';
 import { jobsApi } from '../../testing/jobsData';
+import { confidenceOf } from './words';
 
 afterEach(cleanup);
 
@@ -46,5 +47,31 @@ describe('Do next', () => {
     expect(await screen.findByText(/3 unit tests run over/)).toBeTruthy();
     expect(screen.queryByText(/have no timeout/)).toBeNull();
     expect(screen.getByText(/Weekly digest, 2026-W46/)).toBeTruthy();
+  });
+
+  it('puts an All chip first and marks the number and the confidence of each row', async () => {
+    renderApp(jobsApi(), '/analytics');
+    await screen.findByRole('region', { name: 'Suggestions, best first' });
+    const chips = screen.getByRole('group', { name: 'Project' });
+    const buttons = [...chips.querySelectorAll('button')];
+    expect(buttons[0]?.textContent).toBe('All');
+    expect(buttons[0]?.getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelectorAll('td [data-rank]').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('td [data-confidence]').length).toBeGreaterThan(0);
+    fireEvent.click(await screen.findByRole('button', { name: 'octo/api' }));
+    expect(buttons[0]?.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(buttons[0]!);
+    expect(await screen.findByText(/have no timeout/)).toBeTruthy();
+  });
+
+  it('says sure, likely or a guess from what crsp can do and what it saves', () => {
+    expect(confidenceOf({ action_kind: 'machine_slots', minutes_saved_week: 190 })).toBe(
+      'sure',
+    );
+    expect(confidenceOf({ action_kind: 'machine_slots', minutes_saved_week: 22 })).toBe(
+      'likely',
+    );
+    expect(confidenceOf({ minutes_saved_week: 30 })).toBe('likely');
+    expect(confidenceOf({ minutes_saved_week: 12 })).toBe('a guess');
   });
 });

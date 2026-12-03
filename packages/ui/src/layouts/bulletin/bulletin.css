@@ -206,7 +206,7 @@
 .layout-bulletin .bulletin-top .ds-header {
   justify-self: stretch;
   max-inline-size: 62rem;
-  padding: var(--ds-space-2) var(--ds-space-3);
+  padding: var(--ds-space-2) 14px;
   background: var(--ds-color-surface);
   border: 3px double var(--ds-color-border);
   box-shadow: 6px 6px 0 var(--bulletin-shadow);
@@ -250,11 +250,11 @@
   margin-block-start: calc(var(--ds-space-1) * 2.5);
 }
 .layout-bulletin .ds-topmenu__list {
-  gap: var(--ds-space-1) var(--ds-space-2);
+  gap: var(--ds-space-1) 6px;
 }
 .layout-bulletin .ds-topmenu__link,
 .layout-bulletin .ds-topmenu__sublink {
-  gap: var(--ds-space-2);
+  gap: 6px;
   padding: var(--ds-space-1) var(--ds-space-3);
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
@@ -608,7 +608,7 @@
   display: none;
 }
 .layout-bulletin .bulletin-sections {
-  margin-block-start: var(--ds-space-2);
+  margin-block-start: 6px;
 }
 .layout-bulletin .bulletin-sections .ds-tabs {
   display: flex;
@@ -765,10 +765,14 @@
   box-shadow: none;
 }
 .layout-bulletin .bulletin-frame .ds-action-bar .ds-button[data-kind='primary'] {
-  background: transparent;
-  color: var(--ds-color-text);
-  border-color: var(--ds-color-border);
+  background: var(--ds-color-warm);
+  color: var(--bulletin-on-warm);
+  border-color: var(--ds-color-warm);
   box-shadow: none;
+}
+.layout-bulletin .bulletin-frame .ds-action-bar .ds-button[data-kind='primary']::after {
+  content: '►' / '';
+  margin-inline-start: 6px;
 }
 
 /* a board list's table shares its width by what the cells hold, as the prototype's plain table does */
@@ -890,6 +894,72 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Spacing pass (CRSP554): at a desk (a fine pointer, 600px and wider) the rows, links and controls keep the prototype's
+ * density; the 44px targets stay where UX-16 needs them (coarse pointer, narrow widths). */
+@media (pointer: fine) and (min-width: 600px) {
+  .layout-bulletin .ds-table tbody td .ds-link,
+  .layout-bulletin .ds-table tbody td .ds-button {
+    min-block-size: 0;
+    line-height: var(--ds-line-height);
+  }
+  .layout-bulletin .ds-table tbody td .ds-table__value {
+    gap: var(--ds-space-1);
+  }
+  .layout-bulletin .ds-table tbody td,
+  .layout-bulletin .ds-table tbody th {
+    padding-block: var(--ds-space-2);
+  }
+}
+
+/* the frame's side gutter is the prototype's 16px at every width (CRSP554) */
+.layout-bulletin {
+  --ds-page-gutter: var(--ds-space-4);
+}
+
+/* the boxes and tables of the prototype (CRSP554): a box 26px under its title, 18px at the sides and foot; a table head
+ * 37px high; a row 12px above and below its text, the second line of a suggestion in the small size */
+.layout-bulletin .ds-pane {
+  padding: 26px 18px 18px;
+}
+.layout-bulletin .ds-table thead th {
+  padding: 9px 12px;
+}
+.layout-bulletin .ds-table tbody td {
+  padding-inline: 12px;
+}
+@media (pointer: fine) and (min-width: 600px) {
+  .layout-bulletin .ds-table tbody td,
+  .layout-bulletin .ds-table tbody th {
+    padding-block: 12px;
+    min-block-size: 0;
+    block-size: auto;
+  }
+  .layout-bulletin .ds-table thead .ds-table__sort {
+    min-block-size: 0;
+  }
+  .layout-bulletin .ds-table[data-one-line] tbody tr:not(.ds-table__expanded) {
+    block-size: auto;
+  }
+  .layout-bulletin .ds-table tbody tr:has([data-rank]) .ds-stack > .ds-link {
+    min-block-size: 0;
+    line-height: 18px;
+  }
+  .layout-bulletin .ds-table tbody tr:has([data-rank]) .ds-stack > .ds-text {
+    font-size: 0.8333em;
+    line-height: 15px;
+    margin-block-start: 5px;
+  }
+  .layout-bulletin .ds-chips .ds-chip,
+  .layout-bulletin .ds-segmented__option {
+    padding-inline: 14px;
+  }
+}
+
+/* the page's first box sits 26px under the rows of chips above it, as the prototype's page gap is */
+.layout-bulletin .ds-stack:has(> .ds-segmented) > .ds-stack {
+  margin-block-start: 14px;
 }
 
 /* At desk width the prototype's menu buttons and Commands are 36 px boxes (it turns them to 44 px under 1100 px).

@@ -46,7 +46,7 @@ export const doNextColumns = (items: readonly Finding[]): Column<Finding>[] => [
   {
     id: 'rank',
     header: '#',
-    cell: (f) => String(items.indexOf(f) + 1),
+    cell: (f) => <span data-rank>{String(items.indexOf(f) + 1)}</span>,
     sort: (f) => items.indexOf(f),
     kind: 'fit',
   },
@@ -73,7 +73,11 @@ export const doNextColumns = (items: readonly Finding[]): Column<Finding>[] => [
   {
     id: 'sure',
     header: 'Sure?',
-    cell: (f) => <Tag>{confidenceOf(f)}</Tag>,
+    cell: (f) => (
+      <span data-confidence={CONFIDENCE.indexOf(confidenceOf(f))}>
+        <Tag>{confidenceOf(f)}</Tag>
+      </span>
+    ),
     sort: (f) => CONFIDENCE.indexOf(confidenceOf(f)),
     kind: 'fit',
   },

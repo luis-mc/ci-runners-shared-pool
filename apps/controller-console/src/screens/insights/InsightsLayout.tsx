@@ -45,7 +45,10 @@ export function InsightsLayout() {
       {names.length > 0 ? (
         <Chips
           label="Project"
-          options={names.map((n) => ({ value: n, label: n }))}
+          options={[
+            { value: '', label: 'All' },
+            ...names.map((n) => ({ value: n, label: n })),
+          ]}
           value={repository}
           onChange={(v) => {
             const next = new URLSearchParams(params);

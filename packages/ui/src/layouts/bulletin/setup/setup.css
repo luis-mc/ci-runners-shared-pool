@@ -61,7 +61,7 @@
 }
 .layout-bulletin .ds-stack:has(> .ds-segmented) > .ds-chips .ds-chip {
   min-block-size: 36px;
-  padding: 0 var(--ds-space-3);
+  padding: 0 14px;
   background: transparent;
   color: var(--ds-color-text);
   border: 2px solid var(--ds-color-border);
@@ -107,4 +107,59 @@
   font-weight: var(--ds-weight-bold);
   border: 0;
   padding: var(--ds-space-3) var(--ds-space-4);
+}
+
+/* Suggestions (CRSP554): a compact table, the number on a blue cell, the Sure? column a meter and its word, as the
+ * prototype's list is set. The markers `data-rank` and `data-confidence` are the console's own cell wrappers. */
+.layout-bulletin .ds-table td [data-rank] {
+  display: inline-block;
+  min-inline-size: 2.2em;
+  padding: 0 var(--ds-space-2);
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  font-weight: var(--ds-weight-bold);
+  text-align: center;
+}
+.layout-bulletin .ds-table td [data-confidence] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  white-space: nowrap;
+}
+.layout-bulletin .ds-table td [data-confidence]::before {
+  color: var(--ds-color-done);
+  letter-spacing: 0;
+}
+.layout-bulletin .ds-table td [data-confidence='0']::before {
+  content: '▓▓▓' / '';
+}
+.layout-bulletin .ds-table td [data-confidence='1']::before {
+  content: '▓▓░' / '';
+}
+.layout-bulletin .ds-table td [data-confidence='2']::before {
+  content: '▓░░' / '';
+}
+.layout-bulletin .ds-table td [data-confidence] .ds-tag {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: var(--ds-weight-regular);
+  min-block-size: 0;
+}
+.layout-bulletin .ds-pane:has([data-rank]) {
+  --bulletin-tone: var(--ds-color-done);
+}
+
+/* the table folded to cards at phone width: the labels in the small magenta capitals, the number a bar across its column */
+@media (max-width: 599px) {
+  .layout-bulletin .ds-table td::before {
+    color: var(--ds-color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .layout-bulletin .ds-table td [data-rank] {
+    display: block;
+    text-align: end;
+  }
 }

@@ -33,14 +33,16 @@ export const titleWithRepository = (f: Pick<Finding, 'title' | 'repository'>): s
 /** The minutes of a finding, always an estimate (R5.9). */
 export const minutesWords = (n: number): string => `about ${n} min a week`;
 
-/** How sure a finding is (LOOK65, UX-76). The API has no confidence field: a change crsp can make from measured numbers is
- * *sure*, a finding that saves minutes is *likely*, a finding with no minutes is *a guess*. */
+/** How sure a finding is (LOOK65, UX-76). The API has no confidence field: a change crsp can make from measured numbers
+ * and that saves a good deal (30 minutes a week or more) is *sure*; a change crsp can make, or a finding that saves 20
+ * minutes or more, is *likely*; anything smaller is *a guess*. */
 export const CONFIDENCE = ['sure', 'likely', 'a guess'] as const;
 export function confidenceOf(
   f: Pick<Finding, 'action_kind' | 'minutes_saved_week'>,
 ): (typeof CONFIDENCE)[number] {
-  if (f.action_kind) return 'sure';
-  return f.minutes_saved_week > 0 ? 'likely' : 'a guess';
+  if (f.action_kind && f.minutes_saved_week >= 30) return 'sure';
+  if (f.action_kind || f.minutes_saved_week >= 20) return 'likely';
+  return 'a guess';
 }
 
 /** Who decides a change: crsp makes it after the owner's Review; any other fix is made by the owner outside crsp. */
