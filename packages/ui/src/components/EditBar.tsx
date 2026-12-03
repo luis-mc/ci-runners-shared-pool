@@ -2,7 +2,7 @@
 // before the person leaves with unsaved changes. A page passes the number of changes and what Save and Cancel do;
 // the part draws "Unsaved changes (n)", keeps Save and Cancel disabled until something changed, and asks
 // "Discard changes?" when the person leaves by a link, a tab, Back, or by closing the browser tab.
-import { useContext, useEffect, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { UNSAFE_DataRouterContext, useBlocker } from 'react-router-dom';
 import { ActionBar, unsavedStatus } from './ActionBar';
 import { Button } from './Button';
@@ -87,7 +87,49 @@ export interface EditBarProps {
 
 export const EDIT_WORDS = {
   saveReason: 'Nothing has changed yet.',
+  saved: 'Saved',
 } as const;
+
+/** How long "Saved" stays before the bar goes quiet. */
+export const SAVED_MS = 4000;
+/** How long after a save ended the count may still fall to 0 and show Saved (the screen reloads what it saved). */
+const SAVE_SETTLE_MS = 3000;
+
+/** True for a short while after a save ran and left nothing changed. Cancel also ends at 0 but never ran busy. */
+function useJustSaved(changes: number, busy: boolean): boolean {
+  const [shown, setShown] = useState(false);
+  // When the last save ended. The screen reloads what it saved a moment later, so the count can stay above 0 for a
+  // short while after the save; it is the save that counts, within the window (a failed save never reaches 0).
+  const savedAt = useRef<number | undefined>(undefined);
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (busy) {
+      wasBusy.current = true;
+      savedAt.current = undefined;
+      setShown(false);
+      return;
+    }
+    if (wasBusy.current) {
+      wasBusy.current = false;
+      savedAt.current = Date.now();
+    }
+    const recent =
+      savedAt.current !== undefined && Date.now() - savedAt.current < SAVE_SETTLE_MS;
+    if (changes === 0 && recent) {
+      savedAt.current = undefined;
+      setShown(true);
+    } else if (changes > 0 && !recent) {
+      savedAt.current = undefined;
+      setShown(false);
+    }
+  }, [changes, busy]);
+  useEffect(() => {
+    if (!shown) return;
+    const t = setTimeout(() => setShown(false), SAVED_MS);
+    return () => clearTimeout(t);
+  }, [shown]);
+  return shown;
+}
 
 /** The bar of an edit screen: status, Cancel, Save, and the leave guard. One per screen (UX-71). */
 export function EditBar({
@@ -105,7 +147,11 @@ export function EditBar({
   confirm,
 }: EditBarProps) {
   const clean = changes === 0;
-  const shownStatus = status ?? unsavedStatus(changes);
+  const justSaved = useJustSaved(changes, busy);
+  const shownStatus =
+    status ??
+    unsavedStatus(changes) ??
+    (justSaved ? <span role="status">{EDIT_WORDS.saved}</span> : undefined);
   const reason = blocked ? why : (holdReason ?? EDIT_WORDS.saveReason);
   return (
     <>
@@ -140,6 +186,7 @@ export function EditBar({
             busyLabel={busyLabel}
             disabled={clean || blocked || Boolean(holdReason)}
             reason={reason}
+            reasonQuiet={!blocked && !holdReason}
           >
             {saveLabel}
           </Button>

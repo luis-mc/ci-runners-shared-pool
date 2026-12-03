@@ -27,6 +27,10 @@ export function needsWord(status: NeedsStatus | undefined): {
   return WORDS[status ?? 'not_scanned'];
 }
 
+/** Whether a need is not met: the status then links straight to the needs pane of the repository (LOOK113). */
+export const needNotMet = (r: { needs_status?: NeedsStatus | undefined }): boolean =>
+  r.needs_status === 'needs_fix' || r.needs_status === 'needs_runner';
+
 /** Whether the repository's jobs can really run in the pool. */
 export const canRunJobs = (r: { needs_status?: NeedsStatus | undefined }): boolean =>
   r.needs_status === 'ready';
@@ -94,6 +98,9 @@ export function needsWhyLine(r: {
       return { text, label: WHY_STEP[w?.action ?? 'none'], to: needsPath(r.full_name) };
   }
 }
+
+/** The address of a repository's page. */
+export const repoPath = (fullName: string) => `/setup/pool/${fullName}`;
 
 /** The address of a repository's page, at its needs pane. */
 export const needsPath = (fullName: string) => `/setup/pool/${fullName}#needs`;

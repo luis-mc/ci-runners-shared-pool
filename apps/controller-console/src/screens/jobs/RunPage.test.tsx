@@ -36,7 +36,7 @@ describe('Run page', () => {
     renderApp(jobsApi({ run: runItem() }), '/pool/runs/100');
     await screen.findByText('ci.yml on OPS34-jobs-section');
     expect(
-      screen.getByText(/Arrows come from the workflow file at commit a1b2c3d/),
+      await screen.findByText(/Arrows come from the workflow file at commit a1b2c3d/),
     ).toBeTruthy();
     expect(screen.getAllByText(/expands at run time/).length).toBeGreaterThan(0);
     expect(screen.getAllByText('lint').length).toBeGreaterThan(0);

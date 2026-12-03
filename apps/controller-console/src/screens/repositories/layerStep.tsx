@@ -22,6 +22,9 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const LAYER_WORDS = {
   add: (layer: string) => `Add ${layer} layer`,
   adding: (layer: string) => `Adding ${layer} layer`,
+  noAction: 'No action needed: crsp is adding it.',
+  missing: (layer: string) =>
+    `Jobs of this repository need ${layer} layer, which this pool lacks.`,
   rebuild: (layer: string) => `Rebuild the image with ${layer} layer`,
   rebuilding: 'Starting the rebuild',
   always: 'Always add what jobs need',
@@ -114,6 +117,7 @@ export function LayerStep({
         </Text>
       ) : null}
       {layer.state === 'checking' ? <Text>{LAYER_WORDS.checking}</Text> : null}
+      {working ? <Text tone="muted">{LAYER_WORDS.noAction}</Text> : null}
       {layer.state === 'on' ? <Text>{LAYER_WORDS.done(name)}</Text> : null}
       {layer.state === 'waits_idle' ? <Text>{LAYER_WORDS.waitsIdle}</Text> : null}
       {failed !== undefined ? (

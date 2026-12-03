@@ -262,6 +262,8 @@ body {
   align-items: center;
   gap: var(--ds-space-3);
   padding-block: var(--ds-space-3);
+  /* LOOK114: a phone's home bar never covers the buttons; a foot dock sits above its status line. */
+  padding-block-end: calc(var(--ds-space-3) + env(safe-area-inset-bottom));
   background: var(--ds-color-page);
   border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
 }
@@ -274,6 +276,10 @@ body {
 .ds-action-bar__status {
   flex: 1 1 auto;
   margin: 0;
+  /* Drawn in every state: the buttons never move when the words change (LOOK114). */
+  min-block-size: var(--ds-control-height);
+  display: flex;
+  align-items: center;
   color: var(--ds-color-text-muted);
 }
 .ds-action-bar__side,
@@ -316,6 +322,9 @@ body {
   margin-block-start: calc(-1 * var(--ds-space-4));
 }
 @media (max-width: 599px) {
+  .ds-action-bar__status:empty {
+    display: none;
+  }
   .ds-action-bar {
     flex-direction: column;
     align-items: stretch;
@@ -1600,6 +1609,44 @@ legend > .ds-field__changed {
   align-items: center;
   gap: var(--ds-space-3);
   min-block-size: var(--ds-target-min);
+}
+/* LOOK113: a row that opens a page. The name is the link; it is stretched over the whole row, the check box and the
+   note's own link sit above it, so a press anywhere else opens the page and Enter on the link does too. */
+.ds-choice__row[data-open] {
+  position: relative;
+}
+.ds-choice__link,
+.ds-choice__asidelink {
+  /* The link is a touch target high itself (UX-16), not only the row it stretches over. */
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--ds-target-min);
+  color: var(--ds-color-text);
+  text-underline-offset: var(--ds-space-1);
+}
+.ds-choice__link:visited,
+.ds-choice__asidelink:visited {
+  color: var(--ds-color-text);
+}
+.ds-choice__link:hover,
+.ds-choice__asidelink:hover {
+  color: var(--ds-color-primary);
+}
+.ds-choice__link:focus-visible,
+.ds-choice__asidelink:focus-visible {
+  color: var(--ds-color-primary);
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-medium);
+}
+.ds-choice__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ds-choice__row[data-open] > .ds-checkbox,
+.ds-choice__asidelink {
+  position: relative;
+  z-index: 1;
 }
 .ds-choice__row[data-disabled] {
   color: var(--ds-color-text-muted);
