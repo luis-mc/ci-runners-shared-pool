@@ -409,12 +409,17 @@ const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'look',
 ];
 
+/** The routes Gate Board arranges its own way (LOOK97): the prototype's Setup page bodies. */
+const GATES_SCREENS: readonly ScreenKey[] = ['machines'];
+
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
   CLASSIC_LAYOUT,
   lazyLayout('neon', () => import('./neon/index').then((m) => m.NEON_LAYOUT)),
-  lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT)),
+  lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT), {
+    screens: GATES_SCREENS,
+  }),
   lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT)),
   TREE_LAYOUT,
   lazyLayout(
