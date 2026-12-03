@@ -396,6 +396,7 @@ const RADAR_SCREENS: readonly ScreenKey[] = [
 /** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
 const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'overview',
+  'run',
   'pool',
   'machines',
   'machine',

@@ -200,11 +200,11 @@ function RunBody({
           <Badge>{`${run.attempts.length} attempts`}</Badge>
         ) : null}
       </Cluster>
-      <WaitingForLayer run={run} onChanged={onChanged} />
     </>
   );
   const details = (
     <>
+      <WaitingForLayer run={run} onChanged={onChanged} />
       <Section title="Run">
         <Stack>
           {run.attempts.length > 1 ? (

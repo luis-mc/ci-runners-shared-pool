@@ -3,6 +3,8 @@
  * steps, colours from the theme tokens and the `--bulletin-*` hues of bulletin.css. Positions of the chart bars are
  * data (custom properties set by the page), the only inline style. */
 .layout-bulletin .bov {
+  /* the prototype's 13 px line (cli lines, tile notes, the board), on the same scale as the type steps */
+  --bov-size-13: max(0.6875rem, calc(0.8125rem * var(--bulletin-scale)));
   /* The roles of the prototype board, from the theme tokens. */
   --bov-page: var(--ds-color-page);
   --bov-surface: var(--ds-color-surface);
@@ -82,7 +84,7 @@
 
 .layout-bulletin .bov-cli {
   color: var(--bov-dim);
-  font-size: var(--ds-size-1);
+  font-size: var(--bov-size-13);
 }
 
 .layout-bulletin .bov-cli span {
@@ -301,7 +303,7 @@
 
 .layout-bulletin .bov-tiles__note {
   color: var(--bov-dim);
-  font-size: var(--ds-size-1);
+  font-size: var(--bov-size-13);
 }
 
 /* ------------------------------------------------------------------------------------------ cards, meters */
@@ -1182,4 +1184,159 @@
 
 .layout-bulletin .bov-box > h2 .bov-count {
   color: var(--bov-text);
+}
+
+/* ------------------------------------------------------------------------------------------ run board (CRSP550) */
+
+.layout-bulletin .bov-runboard .ds-stepboard {
+  font-size: var(--bov-size-13);
+  line-height: 1.4;
+}
+
+.layout-bulletin .bov-runboard .ds-stepboard__cells {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+  overflow: visible;
+}
+
+.layout-bulletin .bov-runboard .ds-stepboard__cell {
+  gap: calc(var(--ds-space-1) * 1.5);
+}
+
+.layout-bulletin .bov-runboard .ds-stepboard__cellhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-bottom: 2px solid var(--bov-line);
+  background: var(--bov-surface);
+  font-size: inherit;
+}
+
+.layout-bulletin .bov-runboard .ds-stepboard__cellhead span {
+  color: var(--bov-text);
+  font-weight: 700;
+}
+
+.layout-bulletin
+  .bov-runboard
+  .ds-stepboard__cell[data-step='finding']
+  .ds-stepboard__cellhead,
+.layout-bulletin
+  .bov-runboard
+  .ds-stepboard__cell[data-step='room']
+  .ds-stepboard__cellhead {
+  border-bottom-color: var(--bov-yellow);
+}
+
+.layout-bulletin
+  .bov-runboard
+  .ds-stepboard__cell[data-step='starting']
+  .ds-stepboard__cellhead,
+.layout-bulletin
+  .bov-runboard
+  .ds-stepboard__cell[data-step='running']
+  .ds-stepboard__cellhead {
+  border-bottom-color: var(--bov-magenta);
+}
+
+.layout-bulletin
+  .bov-runboard
+  .ds-stepboard__cell[data-step='finished']
+  .ds-stepboard__cellhead {
+  border-bottom-color: var(--bov-green);
+}
+
+/* a step with nothing in it is an empty column, as in the prototype */
+.layout-bulletin .bov-runboard .ds-stepboard__empty {
+  display: none;
+}
+
+.layout-bulletin .bov-runboard .ds-stepboard__card {
+  gap: calc(var(--ds-space-1) * 0.25);
+  min-height: 0;
+  padding: calc(var(--ds-space-1) * 1.5) var(--ds-space-2);
+  border-color: var(--bov-line);
+  border-inline-start-width: 3px;
+  background: var(--bov-surface);
+}
+
+.layout-bulletin .bov-runboard .ds-stepboard__card[data-tone='ok'] {
+  border-inline-start-color: var(--bov-green);
+}
+
+.layout-bulletin .bov-runboard .ds-stepboard__card[data-tone='info'] {
+  border-inline-start-color: var(--bov-magenta);
+}
+
+.layout-bulletin .bov-runboard .ds-stepboard__card[data-tone='warn'] {
+  border-inline-start-color: var(--bov-yellow);
+}
+
+.layout-bulletin .bov-runboard .ds-stepboard__card[data-tone='problem'] {
+  border-inline-start-color: var(--bov-red);
+}
+
+.layout-bulletin .bov-runboard .ds-stepboard__card[data-tone='off'] {
+  border-inline-start-color: var(--bov-grey);
+}
+
+.layout-bulletin .bov-runboard .ds-stepboard__l2 {
+  white-space: normal;
+  overflow: visible;
+  font-size: var(--ds-size-1);
+}
+
+.layout-bulletin .bov-runboard .bov-board__status {
+  font-size: var(--bov-size-13);
+}
+
+/* the prototype's step board controls: one joined switch, the shown view filled; Pause a quiet button (CRSP550) */
+.layout-bulletin .bov-board__bar .bov-seg {
+  border: 1px solid var(--bov-line);
+}
+
+.layout-bulletin .bov-board__bar .bov-seg .bov-btn {
+  min-height: 36px;
+  padding: calc(var(--ds-space-1) * 0.5) calc(var(--ds-space-1) * 4);
+  border: 0;
+  border-right: 1px solid var(--bov-line);
+  background: var(--bov-surface);
+  color: var(--bov-dim);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.layout-bulletin .bov-board__bar .bov-seg .bov-btn:last-child {
+  border-right: 0;
+}
+
+.layout-bulletin .bov-board__bar .bov-seg .bov-btn[aria-pressed='true'] {
+  background: var(--bov-bar);
+  color: var(--bov-on-bar);
+  font-weight: 700;
+}
+
+.layout-bulletin .bov-board__bar .bov-seg .bov-btn[aria-pressed='true']::before {
+  content: none;
+}
+
+.layout-bulletin .bov-board__bar > .bov-board__ctl > .bov-btn {
+  min-height: 36px;
+  border-width: 1px;
+  background: var(--bov-raise);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.layout-bulletin .bov-board__bar > .bov-board__ctl > .bov-btn[aria-pressed='true'] {
+  border-color: var(--bov-yellow);
+  color: var(--bov-yellow);
+}
+
+.layout-bulletin
+  .bov-board__bar
+  > .bov-board__ctl
+  > .bov-btn[aria-pressed='true']::before {
+  content: none;
 }
