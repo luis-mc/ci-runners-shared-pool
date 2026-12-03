@@ -205,7 +205,7 @@
 .layout-sheet .ds-header {
   min-block-size: 28px;
   border-block-end: 1px solid var(--ds-color-border);
-  font-size: 12px;
+  font-size: var(--ds-size-1);
   line-height: 16px;
 }
 .layout-sheet .ds-header__frame {
@@ -221,7 +221,7 @@
   gap: 16px;
 }
 .layout-sheet .ds-header__product {
-  font-size: 12px;
+  font-size: var(--ds-size-1);
   font-weight: 700;
 }
 .layout-sheet .ds-header .ds-button {
@@ -230,7 +230,7 @@
   padding-inline: 8px;
   border: 0;
   background: transparent;
-  font-size: 12px;
+  font-size: var(--ds-size-1);
   font-weight: 400;
 }
 .layout-sheet .ds-header .ds-kbd {
@@ -256,7 +256,7 @@
   content: counter(sh-menu);
   padding-inline: 12px 4px;
   color: var(--ds-color-text-muted);
-  font-size: 12px;
+  font-size: var(--ds-size-1);
 }
 .layout-sheet .ds-topmenu__list > li:has(> [aria-current='page'])::before {
   display: none;
@@ -292,16 +292,16 @@
   content: '▾';
   align-self: center;
   padding-inline: 12px;
-  font-size: 12px;
+  font-size: var(--ds-size-1);
 }
 .layout-sheet .sh-bar__addr {
   flex: 0 0 88px;
-  font-size: 12px;
+  font-size: var(--ds-size-1);
   inline-size: 88px;
 }
 .layout-sheet .sh-ruler__l {
   padding-block: 2px;
-  font-size: 12px;
+  font-size: var(--ds-size-1);
 }
 .layout-sheet .ds-main {
   padding-inline: 0;
@@ -322,4 +322,75 @@
 }
 .layout-sheet .ds-header .ds-usermenu .ds-button {
   min-block-size: 28px;
+}
+
+/* the area's sections: boxed tabs under the menu, the open one on the page colour and bold (the prototype's tabs row) */
+.layout-sheet .sh-sections:not(:empty) {
+  padding: var(--ds-space-2) var(--ds-space-2) 0;
+  background: var(--ds-color-surface);
+  border-block-end: 1px solid var(--ds-color-border);
+}
+.layout-sheet .sh-sections .ds-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border: 0;
+}
+.layout-sheet .sh-sections .ds-tab {
+  margin-inline-end: -1px;
+  padding-inline: var(--ds-space-4);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-block-end: 0;
+  border-radius: 0;
+  color: var(--ds-color-text-muted);
+}
+.layout-sheet .sh-sections .ds-tab[aria-selected='true'] {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-bold);
+}
+
+/* frame rows land on the prototype's pixel rows: header 41, menu 41, sections 47, bar 41 */
+.layout-sheet .ds-frame {
+  gap: 0;
+  row-gap: 0;
+}
+.layout-sheet .ds-header {
+  min-block-size: 41px;
+  display: flex;
+  align-items: center;
+}
+.layout-sheet .ds-header__frame,
+.layout-sheet .ds-header__group {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.layout-sheet .ds-header__role,
+.layout-sheet .ds-header__asof {
+  color: var(--ds-color-text-muted);
+}
+.layout-sheet .ds-topmenu {
+  min-block-size: 41px;
+}
+.layout-sheet .sh-sections:not(:empty) {
+  box-sizing: border-box;
+  min-block-size: 47px;
+  padding: 6px 8px 0;
+}
+.layout-sheet .sh-bar {
+  min-block-size: 41px;
+}
+.layout-sheet .ds-header__login {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+.layout-sheet .ds-header .ds-usermenu {
+  display: inline-flex;
+}
+.layout-sheet .sh-sections .ds-tab {
+  min-block-size: 41px;
+  block-size: 41px;
 }

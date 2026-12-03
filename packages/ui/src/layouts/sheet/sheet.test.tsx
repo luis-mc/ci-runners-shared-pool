@@ -155,12 +155,12 @@ describe('Sheet frame', () => {
       pages: [{ to: '/pool/machines', label: 'Machines' }],
     },
   ];
-  it('renders the slots of the shared window in order, with the menu as a rail', () => {
+  it('renders the slots of the shared window in order, with the menu on top', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/pool']}>
         <SheetFrame
           header={<header data-s="header" />}
-          menu={<TopMenu items={AREAS} placement="rail" />}
+          menu={<TopMenu items={AREAS} placement="top" />}
           banner={<div data-s="banner" />}
           status={<div data-s="status" />}
           hints={<footer data-s="hints" />}
@@ -171,9 +171,9 @@ describe('Sheet frame', () => {
     );
     const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
     expect(order).toEqual(['header', 'banner', 'page', 'status', 'hints']);
-    expect(html).toContain('data-menu="rail"');
+    expect(html).not.toContain('data-menu="rail"');
     expect(html).toContain('id="main"');
-    expect(html).toContain('ds-topmenu--rail');
+    expect(html).not.toContain('ds-topmenu--rail');
   });
   it('draws a ruler of letters and hides the bar and ruler from assistive technology', () => {
     const { container } = render(
@@ -226,7 +226,8 @@ describe('Sheet frame', () => {
         </SheetFrame>
       </MemoryRouter>,
     );
-    expect(container.querySelector('.sh-bar__addr')?.textContent).toBe('');
+    // the cursor starts in A1 (the page's first row), as in the prototype
+    expect(container.querySelector('.sh-bar__addr')?.textContent).toBe('A1');
     const second = container.querySelectorAll('button')[1] as HTMLElement;
     act(() => {
       fireEvent.focus(second);
@@ -245,5 +246,30 @@ describe('Sheet frame', () => {
       expect(renderToStaticMarkup(<SheetPreview mode={mode} />)).toContain(
         `Sheet, ${mode}`,
       );
+  });
+});
+
+describe('Sheet setup routes (LOOK108)', () => {
+  it('places the Setup sections row above the console page on Add a machine', async () => {
+    const { SheetAddMachine } = await import('./setup/index');
+    const { container } = render(
+      <SheetAddMachine
+        title="Add a machine"
+        lead=""
+        data={undefined}
+        slots={{ crumbs: <i />, wizard: <i />, sections: <nav data-s="sections" /> }}
+      >
+        <main data-s="page" />
+      </SheetAddMachine>,
+    );
+    const order = [...container.querySelectorAll('[data-s]')].map((e) =>
+      e.getAttribute('data-s'),
+    );
+    expect(order).toEqual(['sections', 'page']);
+  });
+  it('registers the Add a machine entry for the Sheet', async () => {
+    const { LAYOUTS } = await import('../registry');
+    const withEntry = LAYOUTS.filter((l) => l.screens?.addMachine);
+    expect(withEntry.map((l) => l.slug)).toContain('sheet');
   });
 });

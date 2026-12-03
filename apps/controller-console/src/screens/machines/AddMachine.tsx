@@ -25,6 +25,7 @@ import {
   formatSize,
   Text,
   Stack,
+  Tabs,
   Wizard,
   useLayout,
   useNow,
@@ -35,6 +36,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { fileNameOf, saveBlob } from '../../api/download';
 import { Ask } from '../common';
+import { SETUP_TABS } from '../setup/SetupLayout';
 import { usePoolMap } from './poolMap';
 import { TIMING } from '../../timing';
 
@@ -781,6 +783,18 @@ export function AddMachinePage() {
       trail={[{ to: '/setup/machines', label: 'Machines' }, { label: 'Add a machine' }]}
     />
   );
+  const navigate = useNavigate();
+  const sections = (
+    <Tabs
+      label="Setup sections"
+      section
+      tabs={SETUP_TABS}
+      current="machines"
+      onChange={(id) =>
+        void navigate(SETUP_TABS.find((t) => t.id === id)?.to ?? '/setup/summary')
+      }
+    />
+  );
   const wizard = (
     <Pane title="New machine">
       <AddMachineWizard />
@@ -795,7 +809,12 @@ export function AddMachinePage() {
   );
   if (!Template) return page;
   return (
-    <Template title="Add a machine" lead="" data={{ pool }} slots={{ crumbs, wizard }}>
+    <Template
+      title="Add a machine"
+      lead=""
+      data={{ pool }}
+      slots={{ crumbs, wizard, sections }}
+    >
       {page}
     </Template>
   );

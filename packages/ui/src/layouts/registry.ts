@@ -409,6 +409,9 @@ const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'look',
 ];
 
+/** The routes the Sheet arranges its own way (LOOK108). */
+const SHEET_SCREENS: readonly ScreenKey[] = ['addMachine'];
+
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
@@ -426,7 +429,10 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('mission', () => import('./mission/index').then((m) => m.MISSION_LAYOUT)),
   lazyLayout('pulse', () => import('./pulse/index').then((m) => m.PULSE_LAYOUT)),
   lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT)),
-  lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT)),
+  lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT), {
+    screens: SHEET_SCREENS,
+    headerNeeds: true,
+  }),
   lazyLayout('ledger', () => import('./ledger/index').then((m) => m.LEDGER_LAYOUT)),
   lazyLayout('greenhouse', () =>
     import('./greenhouse/index').then((m) => m.GREENHOUSE_LAYOUT),
