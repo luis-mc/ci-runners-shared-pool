@@ -75,7 +75,23 @@ export default defineConfig({
   // CRSP201: 4 workers in CI (the runner has 4 cores); locally Playwright picks half the cores.
   ...(process.env.CI ? { workers: 4 } : {}),
   forbidOnly: !!process.env.CI,
-  use: { baseURL: `http://127.0.0.1:${port}` },
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    // CRSP558 made Bulletin the layout of a browser with no saved look. The specs and guards were written for the
+    // Terminal layout (`current`), so every page starts with it mirrored, as a visit leaves it; a spec that saves a
+    // look of its own (the preferences record) still wins once it loads.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://127.0.0.1:${port}`,
+          localStorage: [
+            { name: 'crsp.look', value: JSON.stringify({ layout: 'current' }) },
+          ],
+        },
+      ],
+    },
+  },
   webServer: {
     command: `"${binary}" controller`,
     url: `http://127.0.0.1:${port}/healthz`,

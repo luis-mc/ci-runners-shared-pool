@@ -16,13 +16,16 @@ import {
   Status,
   TextLink,
   formatPercent,
+  useLayout,
   useMachineCardForm,
+  type OverviewScreenData,
+  type OverviewSlots,
 } from '@crsp/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLiveState, useLiveStore } from '../../live/LiveProvider';
 import { useLoad } from '../../api/hooks';
-import { useMachines } from '../../api/machines';
+import { useMachines, useRefreshTick } from '../../api/machines';
 import { Load } from '../common';
 import { BestNextChange } from '../insights/OverviewLine';
 import { SavingsTiles } from '../savings/Tiles';
@@ -36,6 +39,7 @@ import {
   TimerAlert,
 } from './OverviewPanes';
 import { HowCrspWorks } from './HowCrspWorks';
+import { OverviewWithView } from './OverviewWithView';
 import { HelpTerm } from '../help/HelpTerm';
 
 type Machine = Schemas['Machine'];
@@ -208,70 +212,233 @@ export function Overview() {
   const o = store;
   // The machines come from the one machine list the header and the Machines page read (UX-19).
   const machines = useMachines();
-  return (
-    <Page>
-      <PageHeader
-        title="Overview"
-        lead="The pool at a glance. Open a card for the detail."
+  // CRSP508: a layout may arrange the Overview its own way, over the same data and the same parts.
+  const layout = useLayout();
+  const Template = layout.screens?.overview;
+  // Bulletin reads its own extra data (OverviewWithView); Radar reads the lighter extras below.
+  const bulletin = layout.slug === 'bulletin';
+  const extras = useOverviewExtras(Template !== undefined && !bulletin);
+  const title = 'Overview';
+  const lead = 'The pool at a glance. Open a card for the detail.';
+  const loadState =
+    !o && firstPaint !== 'failed' ? (
+      <Section title="The pool">
+        <Loading what="Loading the overview" />
+      </Section>
+    ) : !o && firstPaint === 'failed' ? (
+      <Section title="The pool">
+        <Message tone="problem">
+          Could not load the overview. {why} The console keeps trying.
+        </Message>
+      </Section>
+    ) : null;
+  const slots: OverviewSlots = {
+    notices: (
+      <>
+        <AppGoneBanner />
+        <HowCrspWorks />
+        {loadState}
+      </>
+    ),
+    tiles: o ? <PoolCountTiles counts={poolCounts(o)} /> : null,
+    savings: o ? <SavingsTiles /> : null,
+    alert: o ? <TimerAlert running={o.running} /> : null,
+    bestNext: o ? <BestNextChange /> : null,
+    machines: o ? (
+      <Load result={machines.result} what="machines" reload={machines.reload}>
+        {(data) =>
+          data.items.length === 0 ? (
+            <Empty
+              title="No machine is in the pool yet. Add a machine so jobs have somewhere to run."
+              action={<TextLink to="/setup/machines/add">Add a machine</TextLink>}
+            />
+          ) : (
+            <MachineUnits form={form} count={data.items.length}>
+              <CardGrid>
+                {data.items.map((m) => (
+                  <OverviewMachineCard
+                    key={m.id}
+                    m={withLiveLoad(m, store)}
+                    running={o.running}
+                  />
+                ))}
+              </CardGrid>
+            </MachineUnits>
+          )
+        }
+      </Load>
+    ) : null,
+    nextToStart: o ? (
+      <NextToStart
+        queued={o.queued ?? []}
+        count={o.queued_count}
+        readAt={live.lastEventAt ?? Date.now()}
       />
-      <AppGoneBanner />
-      <HowCrspWorks />
-      {!o && firstPaint !== 'failed' ? (
-        <Section title="The pool">
-          <Loading what="Loading the overview" />
-        </Section>
-      ) : null}
-      {!o && firstPaint === 'failed' ? (
-        <Section title="The pool">
-          <Message tone="problem">
-            Could not load the overview. {why} The console keeps trying.
-          </Message>
-        </Section>
-      ) : null}
+    ) : null,
+    labels: o ? <RoutingLabelsPane jobs={[...o.running, ...(o.queued ?? [])]} /> : null,
+    timeline: o ? (
+      <Section
+        title="Jobs over time"
+        hint="Each row is a slot of a machine. Scroll left for the past, right for the forecast."
+      >
+        <SlotTimeline compact />
+      </Section>
+    ) : null,
+  };
+  const page = (
+    <Page>
+      <PageHeader title={title} lead={lead} />
+      {slots.notices}
       {o ? (
         <>
-          <PoolCountTiles counts={poolCounts(o)} />
-          <SavingsTiles />
-          <TimerAlert running={o.running} />
-          <BestNextChange />
-          <Load result={machines.result} what="machines" reload={machines.reload}>
-            {(data) =>
-              data.items.length === 0 ? (
-                <Empty
-                  title="No machine is in the pool yet. Add a machine so jobs have somewhere to run."
-                  action={<TextLink to="/setup/machines/add">Add a machine</TextLink>}
-                />
-              ) : (
-                <MachineUnits form={form} count={data.items.length}>
-                  <CardGrid>
-                    {data.items.map((m) => (
-                      <OverviewMachineCard
-                        key={m.id}
-                        m={withLiveLoad(m, store)}
-                        running={o.running}
-                      />
-                    ))}
-                  </CardGrid>
-                </MachineUnits>
-              )
-            }
-          </Load>
+          {slots.tiles}
+          {slots.savings}
+          {slots.alert}
+          {slots.bestNext}
+          {slots.machines}
           <CardGrid>
-            <NextToStart
-              queued={o.queued ?? []}
-              count={o.queued_count}
-              readAt={live.lastEventAt ?? Date.now()}
-            />
-            <RoutingLabelsPane jobs={[...o.running, ...(o.queued ?? [])]} />
+            {slots.nextToStart}
+            {slots.labels}
           </CardGrid>
-          <Section
-            title="Jobs over time"
-            hint="Each row is a slot of a machine. Scroll left for the past, right for the forecast."
-          >
-            <SlotTimeline compact />
-          </Section>
+          {slots.timeline}
         </>
       ) : null}
     </Page>
   );
+  if (!Template) return page;
+  if (!bulletin)
+    return (
+      <Template
+        title={title}
+        lead={lead}
+        data={withExtras(overviewData(o, machines.result, live.lastEventAt), extras)}
+        slots={slots}
+      >
+        {page}
+      </Template>
+    );
+  const data = overviewData(o, machines.result, live.lastEventAt);
+  return (
+    <OverviewWithView
+      Template={Template}
+      title={title}
+      lead={lead}
+      data={data}
+      slots={slots}
+      overview={o}
+      machines={(machines.result.state === 'ready'
+        ? machines.result.data.items
+        : (o?.machines ?? [])
+      ).map((m) => withLiveLoad(m, o))}
+      readAt={live.lastEventAt ?? Date.now()}
+    >
+      {page}
+    </OverviewWithView>
+  );
+}
+
+/** The data a layout's Overview reads: the live overview with each machine's live load, or undefined while it loads. */
+export function overviewData(
+  o: Schemas['Overview'] | undefined,
+  list: ReturnType<typeof useMachines>['result'],
+  lastEventAt: number | undefined,
+): OverviewScreenData | undefined {
+  if (!o) return undefined;
+  const items = list.state === 'ready' ? list.data.items : o.machines;
+  return {
+    machines: items.map((m) => withLiveLoad(m, o)),
+    running: o.running,
+    queued: o.queued ?? [],
+    queuedCount: o.queued_count,
+    asOf: lastEventAt ?? Date.now(),
+  };
+}
+
+/** A layout's Overview also reads these (CRSP508 wave 3); each is undefined until it has loaded. */
+export interface OverviewExtras {
+  finished: Schemas['Job'][] | undefined;
+  repositories: string[] | undefined;
+  timeline: Schemas['Timeline'] | undefined;
+  /** The minutes saved today (CRSP508 wave 4), as the savings tile reads them. */
+  savedMinutes: number | undefined;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The jobs that finished in the last 24 hours, the pool's repositories and the jobs over time, loaded only when a
+ * layout arranges the Overview (`on`); the console's own Overview does not ask for them.
+ */
+export function useOverviewExtras(on: boolean): OverviewExtras {
+  const client = useClient();
+  const tick = useRefreshTick();
+  const finished = useLoad(
+    (signal) =>
+      on
+        ? unwrap(
+            client.GET('/api/v1/jobs', {
+              params: {
+                query: {
+                  state: 'done',
+                  from: new Date(Date.now() - DAY_MS).toISOString(),
+                  limit: 100,
+                },
+              },
+              signal,
+            }),
+          ).then((p) => p.items)
+        : Promise.resolve(undefined),
+    [client, on, tick],
+  );
+  const repositories = useLoad(
+    (signal) =>
+      on
+        ? unwrap(client.GET('/api/v1/github/repositories', { signal })).then((p) =>
+            p.items.map((r) => r.full_name),
+          )
+        : Promise.resolve(undefined),
+    [client, on],
+  );
+  const timeline = useLoad(
+    (signal) =>
+      on
+        ? unwrap(client.GET('/api/v1/timeline', { params: { query: {} }, signal }))
+        : Promise.resolve(undefined),
+    [client, on, tick],
+  );
+  const saved = useLoad(
+    (signal) =>
+      on
+        ? unwrap(
+            client.GET('/api/v1/savings', {
+              params: { query: { range: 'today' } },
+              signal,
+            }),
+          ).then((r) => r.total.minutes)
+        : Promise.resolve(undefined),
+    [client, on, tick],
+  );
+  const value = <T,>(r: { result: { state: string; data?: T } }): T | undefined =>
+    r.result.state === 'loading' ? undefined : r.result.data;
+  return {
+    finished: value(finished),
+    repositories: value(repositories),
+    timeline: value(timeline),
+    savedMinutes: value(saved),
+  };
+}
+
+/** The Overview data with the extras a layout reads. */
+export function withExtras(
+  data: OverviewScreenData | undefined,
+  extras: OverviewExtras,
+): OverviewScreenData | undefined {
+  if (!data) return undefined;
+  return {
+    ...data,
+    finished: extras.finished,
+    repositories: extras.repositories,
+    timeline: extras.timeline,
+    savedMinutes: extras.savedMinutes,
+  };
 }
