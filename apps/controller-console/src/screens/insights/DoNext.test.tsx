@@ -1,5 +1,5 @@
 // Analytics > Suggestions (spec 4.1, LOOK56): the first tab of Analytics; ranked by minutes, a tie to the older finding.
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp } from '../../testing/mock';
 import { jobsApi } from '../../testing/jobsData';
@@ -42,10 +42,46 @@ describe('Do next', () => {
   it('keeps the repository filter and names the digest fold', async () => {
     renderApp(jobsApi(), '/analytics');
     await screen.findByRole('region', { name: 'Suggestions, best first' });
+    // CRSP532: the All chip comes first and is pressed until a repository is chosen.
+    const chips = screen.getAllByRole('button', { pressed: true });
+    expect(chips.map((c) => c.textContent)).toContain('All');
     fireEvent.click(await screen.findByRole('button', { name: 'octo/api' }));
     expect(await screen.findByText(/3 unit tests run over/)).toBeTruthy();
     expect(screen.queryByText(/have no timeout/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(await screen.findByText(/wait a median/)).toBeTruthy();
     expect(screen.getByText(/Weekly digest, 2026-W46/)).toBeTruthy();
+  });
+});
+
+describe('Do next in the Radar layout (CRSP508)', () => {
+  it('keeps the list and draws the pool map beside it', async () => {
+    const api = jobsApi().on('GET', '/api/v1/me/preferences', {
+      layout: 'radar',
+      theme: 'radar-default',
+      mode: 'dark',
+      textSize: 100,
+      graphs: 'blocks',
+    });
+    const { container } = renderApp(api, '/analytics');
+    await screen.findByRole('region', { name: 'Suggestions, best first' });
+    await waitFor(() => expect(container.querySelector('.rdr-split')).not.toBeNull());
+    expect(container.querySelector('.rdr-split__list table')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Review the first change' })).toBeTruthy();
+  });
+
+  it('leaves the tab row to the frame, which draws the sub-menu itself', async () => {
+    const api = jobsApi().on('GET', '/api/v1/me/preferences', {
+      layout: 'radar',
+      theme: 'radar-default',
+      mode: 'dark',
+      textSize: 100,
+      graphs: 'blocks',
+    });
+    renderApp(api, '/analytics');
+    await screen.findByRole('region', { name: 'Suggestions, best first' });
+    await waitFor(() => expect(document.querySelector('.rdr-split')).not.toBeNull());
+    expect(screen.queryByRole('tab', { name: 'Insights' })).toBeNull();
   });
 });
 
