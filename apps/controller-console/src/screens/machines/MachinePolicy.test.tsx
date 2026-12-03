@@ -206,7 +206,7 @@ describe('Machines list: takes jobs', () => {
   it('says taking jobs, or why not, in a word (UX-58)', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', {
       items: [
-        machine(),
+        machine({ slots_used: 0 }),
         machine({
           id: 'm2',
           name: 'laptop',
@@ -264,10 +264,18 @@ describe('One state for taking jobs', () => {
   }
 
   it('says Taking jobs in State and Now, with the button Stop new jobs', async () => {
-    renderApp(detail(), '/setup/machines/m1');
+    renderApp(detail(machine({ slots_used: 0 })), '/setup/machines/m1');
     await screen.findByRole('heading', { name: 'build-1' });
     expect(screen.getAllByText('Taking jobs').length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText('Not taking jobs')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Stop new jobs' })).toBeTruthy();
+  });
+
+  it('says Busy in State and Now while the machine runs jobs and still takes new ones (CRSP555)', async () => {
+    renderApp(detail(machine({ slots_used: 2 })), '/setup/machines/m1');
+    await screen.findByRole('heading', { name: 'build-1' });
+    expect(screen.getAllByText('Busy').length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText('Taking jobs')).toBeNull();
     expect(screen.getByRole('button', { name: 'Stop new jobs' })).toBeTruthy();
   });
 

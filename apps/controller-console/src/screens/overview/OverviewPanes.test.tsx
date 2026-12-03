@@ -39,6 +39,9 @@ describe('Overview parts (LOOK61)', () => {
     expect(startWord({ wait_reason: 'no_runner_with_labels' }).word).toBe(
       'No runner fits',
     );
+    expect(startWord({ wait_reason: 'machine_drained' }).word).toBe(
+      'Machine not taking jobs',
+    );
     expect(startWord({ wait_reason: 'free_slot' }).word).toBe('Waiting for room');
     expect(startWord({}).word).toBe('Waiting');
   });
