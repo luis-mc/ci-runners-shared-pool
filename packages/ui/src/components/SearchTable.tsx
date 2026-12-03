@@ -101,6 +101,7 @@ export function SearchTable<T>({
   label,
   title,
   hint,
+  summary,
   searchLabel,
   placeholder = 'Search, or repo: state: runner: branch: job:',
   rows,
@@ -131,6 +132,8 @@ export function SearchTable<T>({
   title: string;
   /** One quiet line under the title: what a row is. */
   hint?: string | undefined;
+  /** A summary drawn under the hint, above the table: a layout's state strip (component 108, CRSP509). */
+  summary?: ReactNode;
   searchLabel?: string | undefined;
   placeholder?: string | undefined;
   rows: readonly T[];
@@ -287,6 +290,7 @@ export function SearchTable<T>({
         <div className="ds-search-table__main">
           <Pane title={title} count={shown.length}>
             {hint ? <Text tone="muted">{hint}</Text> : null}
+            {summary}
             {shown.length === 0 ? (
               <Empty title={empty} />
             ) : (

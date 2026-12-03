@@ -198,6 +198,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	// The runs-on pull request (R5.113): built and opened only by the owner's
 	// explicit call; no loop or webhook of this wiring opens one.
 	rsvc.SetRunsOnPullRequests(&routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now})
+	// Layers from job needs (CRSP522): adding a layer to the running pools.
+	rsvc.SetLayerAdder(newPoolLayers(d.Link, cbSettings, logger))
 	// An App made without a webhook has no webhook secret in the store (R5.3):
 	// no delivery can arrive, so polling finding a job is not a missed delivery.
 	health.HooksOn = func() bool {
@@ -399,6 +401,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	rsvc.SetFleet(runnerSvc)
 	// What each repository's workflows need is matched against these (github-integration R5.119).
 	rsvc.SetNeedsPool(needsPool{machines: d.Machines, runners: rstore, cache: &poolCache{}})
+	// Layers from job needs (CRSP522): the setting; the layer adder is set where the runners are wired.
+	rsvc.SetLayersMode(cbSettings)
 	// The doctor's label check says what the needs pane says (R5.119).
 	checks.SetNeedsSource(repoNeedsSource{svc: rsvc})
 

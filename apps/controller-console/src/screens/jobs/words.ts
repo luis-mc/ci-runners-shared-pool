@@ -18,6 +18,7 @@ const REASON_WORDS: Record<Schemas['WaitReason'], string> = {
   paused: 'waits because its machine is paused',
   on_battery: 'waits because its machine runs on battery',
   over_memory: 'was stopped for going over its memory limit',
+  missing_layer: 'waits for a pool layer',
   unknown: 'waits, the reason is not known yet',
 };
 
@@ -36,6 +37,7 @@ type Waiting = {
   state?: Job['state'] | undefined;
   wait_reason?: Job['wait_reason'] | undefined;
   wait_text?: Job['wait_text'] | undefined;
+  wait_layer?: Job['wait_layer'] | undefined;
   labels?: Job['labels'] | undefined;
 };
 
@@ -43,6 +45,8 @@ export const RESERVED_WORDS = 'waits for the room another job holds on its machi
 
 export function waitWords(j: Waiting): string {
   if (j.wait_reason === 'no_runner_with_labels') return noRunnerWords(j.wait_text);
+  if (j.wait_reason === 'missing_layer' && j.wait_layer)
+    return `Waits for: ${j.wait_layer.layer} layer`;
   if (j.wait_text) return j.wait_text;
   if (isReserved(j)) return RESERVED_WORDS;
   return j.wait_reason ? REASON_WORDS[j.wait_reason] : 'waits to be placed';
@@ -67,6 +71,7 @@ const REASON_SHORT: Record<Schemas['WaitReason'], string> = {
   paused: 'machine paused',
   on_battery: 'machine on battery',
   over_memory: 'over memory',
+  missing_layer: 'waits for a layer',
   unknown: 'reason not known yet',
 };
 

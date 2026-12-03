@@ -182,6 +182,9 @@ message SessionResponse {
     DepsInstall deps_install = 33;
     DepsUndo deps_undo = 34;
     DepsRestartHost deps_restart_host = 35;
+    // CRSP522: one step of adding a layer to the running persistent Linux pool.
+    // The controller sends it only when the machine's report says `pool_layers`.
+    PoolLayer pool_layer = 36;
   }
 }
 
@@ -942,6 +945,8 @@ message MachineReport {
   bool registry = 15;
   // True when this agent understands DepsCheck, DepsInstall, DepsUndo and DepsRestartHost (CRSP248).
   bool dependency_setup = 16;
+  // True when this agent understands PoolLayer (CRSP522).
+  bool pool_layers = 17;
 }
 
 // ---------------------------------------------------------------- runner leftovers (OPS33)
@@ -1652,4 +1657,27 @@ message DepsEvent {
   repeated DepsAdded added = 22;
   // The engine version Verify read, on done.
   string engine_version = 23;
+}
+
+// ---------------------------------------------------------------- pool layers (CRSP522)
+
+// PoolLayer runs one step of adding a layer to the running persistent Linux
+// pool container, as the pool user (runners R5.32, R5.44). action is:
+//   - state: read the layer's versions, last launch check and runners;
+//   - add: unpack the layer's packages for version into the pool's /deps;
+//   - check: the launch check of version;
+//   - runner: give runner the env of version and ask the pool to start it
+//     again once it has no job.
+// The agent runs only the pool's own script of that action, and answers with
+// one RunnerResult (exit_code and output).
+message PoolLayer {
+  string command_id = 1;
+  string action = 2;
+  string layer = 3;
+  string version = 4;
+  // add: the package names, in order.
+  repeated string packages = 5;
+  // runner: the runner's name in the pool.
+  string runner = 6;
+  int32 timeout_seconds = 7;
 }
