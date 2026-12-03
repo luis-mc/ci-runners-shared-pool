@@ -461,3 +461,23 @@
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
   background: var(--ds-color-surface);
 }
+
+/* the title and the lead on one line, as the prototype's bar (LOOK95) */
+.layout-gates .gates-col .ds-page-header__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-4);
+}
+.layout-gates .gates-col .ds-page-header .ds-h1 {
+  font-size: var(--ds-size-3);
+}
+.layout-gates .gates-col .ds-page-header__lead {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+.layout-gates .gates-col .gb-strip {
+  margin-inline: calc(var(--ds-page-gutter) * -1);
+  min-block-size: 0;
+  padding-block: var(--ds-space-2);
+}
