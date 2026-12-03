@@ -36,6 +36,7 @@
 @import './layouts/pixel/pixel.css';
 @import './layouts/pixel/parts.css';
 @import './layouts/pixel/overview/overview.css';
+@import './layouts/pixel/setup/setup.css';
 @import './layouts/sheet/sheet.tokens.css';
 @import './layouts/sheet/sheet.css';
 @import './layouts/sheet/sheet.rows.css';

@@ -25,6 +25,8 @@ const budgets = JSON.parse(
 // every screen loads; the hard budget (307200) is unchanged. PoolTree is a chunk of its own, fetched with the pool map.
 // CRSP575: 275_000, was 274_000 (measured 274 526). Terminal's own page bodies (machines, machine, runner, add a machine,
 // suggestions) are in its frame, which is never a chunk; the hard budget (307200) is unchanged.
+// CRSP581: 275_000, was 274_000 (measured 274 607). The Pixel setup routes add their registry entry and the parts it shares
+// with every screen; the Pixel templates are in the Pixel chunk. The hard budget (307200) is unchanged.
 const FIRST_JAVASCRIPT_TARGET = 275_000;
 const SCREEN_CHUNK_CAP = 40_000;
 // liveLog is the module Settings and the wizards share; the bundler makes it a chunk of its own, off the first page.

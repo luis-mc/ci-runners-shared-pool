@@ -458,7 +458,18 @@ const GATES_SCREENS: readonly ScreenKey[] = [
 ];
 
 /** The routes Pixel arranges its own way (LOOK99, LOOK100): Overview, Pool > Jobs and the run page. */
-const PIXEL_SCREENS: readonly ScreenKey[] = ['overview', 'jobs', 'run'];
+const PIXEL_SCREENS: readonly ScreenKey[] = [
+  'overview',
+  'jobs',
+  'run',
+  'machines',
+  'machine',
+  'addMachine',
+  'runner',
+  'repositories',
+  'suggestions',
+  'look',
+];
 
 /** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
 const BULLETIN_SCREENS: readonly ScreenKey[] = [
