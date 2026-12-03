@@ -396,7 +396,7 @@ const RADAR_SCREENS: readonly ScreenKey[] = [
 ];
 
 /** The routes Gate Board arranges its own way (LOOK95). */
-const GATES_SCREENS: readonly ScreenKey[] = ['overview'];
+const GATES_SCREENS: readonly ScreenKey[] = ['overview', 'pool'];
 
 /** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
 const BULLETIN_SCREENS: readonly ScreenKey[] = [

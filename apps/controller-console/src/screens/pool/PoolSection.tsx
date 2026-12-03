@@ -18,7 +18,8 @@ import type { ComponentType, ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useMachines } from '../../api/machines';
 import { useLiveState } from '../../live/LiveProvider';
-import { overviewData } from '../overview/Overview';
+import { overviewData, useOverviewExtras, withLiveLoad } from '../overview/Overview';
+import { boardCounts, boardLanes, machineCard } from '../overview/overviewView';
 import { poolCounts, poolCountsSentence } from './poolWords';
 
 export const POOL_TABS = [
@@ -100,6 +101,28 @@ function PoolTemplated({
 }) {
   const live = useLiveState();
   const machines = useMachines();
+  // Gate Board draws the board and the rack of the Overview tab, so it reads the repositories and the finished jobs.
+  const gates = useLayout().slug === 'gates';
+  const extras = useOverviewExtras(gates && tab === 'overview');
+  const base = overviewData(live.overview, machines.result, live.lastEventAt);
+  const o = live.overview;
+  let overview = base;
+  if (gates && base && o) {
+    const all = [...o.running, ...(o.queued ?? [])];
+    const finishedBy = new Map<string, number>();
+    for (const j of extras.finished ?? [])
+      finishedBy.set(j.repository, (finishedBy.get(j.repository) ?? 0) + 1);
+    const lanes = boardLanes(extras.repositories ?? [], all, finishedBy);
+    const list = machines.result.state === 'ready' ? machines.result.data.items : o.machines;
+    overview = {
+      ...base,
+      view: {
+        counts: poolCounts(o),
+        board: { lanes, ...boardCounts(lanes) },
+        machineCards: list.map((m) => machineCard(withLiveLoad(m, o), o.running)),
+      },
+    };
+  }
   return (
     <Template
       title="Pool"
@@ -107,7 +130,7 @@ function PoolTemplated({
       data={{
         tab,
         ...(cli ? { cli } : {}),
-        overview: overviewData(live.overview, machines.result, live.lastEventAt),
+        overview,
       }}
       slots={{ tabs, tiles, outlet }}
     >

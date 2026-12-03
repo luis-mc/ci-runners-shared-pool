@@ -5,6 +5,7 @@ import { GatesFrame } from './Frame';
 import { GatesPreview } from './Preview';
 import { GATES_THEME_ID } from './themeData';
 import { GatesOverview } from './overview/GatesOverview';
+import { GatesPool } from './overview/GatesPool';
 
 export { GatesFrame } from './Frame';
 export { GatesPreview } from './Preview';
@@ -29,5 +30,5 @@ export const GATES_LAYOUT: LayoutInfo = {
   Frame: GatesFrame,
   Preview: GatesPreview,
   // The page bodies Gate Board arranges its own way (LOOK95); `registry.ts` GATES_SCREENS names the same keys.
-  screens: { overview: GatesOverview },
+  screens: { overview: GatesOverview, pool: GatesPool },
 };

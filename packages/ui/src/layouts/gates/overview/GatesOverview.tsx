@@ -24,7 +24,7 @@ const TONE_STATE = {
   time: 'info',
 } as const;
 
-function Panel({
+export function Panel({
   id,
   title,
   count,
@@ -53,7 +53,7 @@ function Panel({
   );
 }
 
-interface Counter {
+export interface Counter {
   id: string;
   tone: string;
   label: string;
@@ -64,7 +64,7 @@ interface Counter {
   title: string;
 }
 
-function Counters({ items }: { items: readonly Counter[] }) {
+export function Counters({ items }: { items: readonly Counter[] }) {
   return (
     <ul className="gb-counters" style={{ '--n': items.length } as React.CSSProperties}>
       {items.map((t) => (
@@ -151,28 +151,87 @@ function rackOf(
   });
 }
 
-export function GatesOverview({
-  title,
-  lead,
+/** The board with the machine rack at its right and the one elbow over both: a job pressed lights its route. */
+export function LiveView({
   data,
-  slots,
-  children,
-}: OverviewTemplateProps) {
-  const v = data?.view;
-  const [sel, setSel] = useState<number | null>(null);
+  board,
+  sel,
+  onSelect,
+}: {
+  data: OverviewScreenData;
+  board: BoardData;
+  sel: number | null;
+  onSelect: (id: number | null) => void;
+}) {
   const wrap = useRef<HTMLDivElement>(null);
-  const machineOf = useMemo(() => {
-    const map = new Map<number, string>();
-    for (const j of data?.running ?? []) if (j.machine_id) map.set(j.id, j.machine_id);
-    return map;
-  }, [data?.running]);
-  if (!data || !v) return <>{children}</>;
-  const labels = v.labels ?? [];
-  const board: BoardData | undefined = v.board;
+  const machineOf = useMemo(() => machineByJob(data), [data]);
+  const rack = rackOf(data, sel, machineOf);
+  const lit = sel === null ? null : new Set([sel]);
+  const selMachine = sel === null ? undefined : machineOf.get(sel);
+  return (
+    <div className="gb-live" ref={wrap} data-scope="overview">
+      <div className="gb-panel gb-panel--board">
+        <GatesBoard board={board} sel={{ id: sel, onSelect, lit }} />
+      </div>
+      <Rack title={W.machines} machines={rack} />
+      <Elbow
+        wrap={wrap}
+        card={sel === null ? null : `[data-gb="${sel}"]`}
+        block={selMachine ? `#gb-m-${selMachine}` : null}
+        panel=".gb-panel--board"
+        others=".gb-card"
+      />
+    </div>
+  );
+}
+
+export function machineByJob(data: OverviewScreenData | undefined): Map<number, string> {
+  const map = new Map<number, string>();
+  for (const j of data?.running ?? []) if (j.machine_id) map.set(j.id, j.machine_id);
+  return map;
+}
+
+/** The strip over the page: the chips of the selected job, or the pool's status line. */
+export function boardStrip(
+  board: BoardData | undefined,
+  sel: number | null,
+  onClear: () => void,
+) {
   const chip = board?.lanes
     .flatMap((l) => l.chips.map((c) => ({ c, repo: l.name })))
     .find((x) => x.c.id === sel);
-  const counters: Counter[] = [
+  const status = board
+    ? W.board.status(W.board.pool, board.running, board.waiting, board.finished)
+    : '';
+  return (
+    <RouteStrip
+      label="You are here"
+      idle={status}
+      clearLabel="Clear"
+      chips={
+        chip
+          ? [
+              { key: 'repo', text: chip.repo, title: 'Repository' },
+              {
+                key: 'job',
+                text: chip.c.name,
+                sub: `#${chip.c.id}`,
+                title: chip.c.title,
+              },
+            ]
+          : []
+      }
+      onClear={onClear}
+    />
+  );
+}
+
+/** The counters of the pool: the four counts, then (when `savings`) the minutes and the money saved today. */
+export function countersOf(
+  v: NonNullable<OverviewScreenData['view']>,
+  savings: boolean,
+): Counter[] {
+  return [
     ...(v.counts
       ? [
           {
@@ -209,7 +268,7 @@ export function GatesOverview({
           },
         ]
       : []),
-    ...(v.savings
+    ...(savings && v.savings
       ? [
           {
             id: 'minutes',
@@ -233,35 +292,26 @@ export function GatesOverview({
         ]
       : []),
   ];
-  const status = board
-    ? W.board.status(W.board.pool, board.running, board.waiting, board.finished)
-    : '';
-  const rack = rackOf(data, sel, machineOf);
-  const lit = sel === null ? null : new Set([sel]);
-  const selMachine = sel === null ? undefined : machineOf.get(sel);
+}
+
+export function GatesOverview({
+  title,
+  lead,
+  data,
+  slots,
+  children,
+}: OverviewTemplateProps) {
+  const v = data?.view;
+  const [sel, setSel] = useState<number | null>(null);
+  if (!data || !v) return <>{children}</>;
+  const labels = v.labels ?? [];
+  const board: BoardData | undefined = v.board;
+  const counters = countersOf(v, true);
   return (
     <Page>
       <PageHeader title={title} lead={lead} />
       <div className="gb-stack">
-        <RouteStrip
-          label="You are here"
-          idle={status}
-          clearLabel="Clear"
-          chips={
-            chip
-              ? [
-                  { key: 'repo', text: chip.repo, title: 'Repository' },
-                  {
-                    key: 'job',
-                    text: chip.c.name,
-                    sub: `#${chip.c.id}`,
-                    title: chip.c.title,
-                  },
-                ]
-              : []
-          }
-          onClear={() => setSel(null)}
-        />
+        {boardStrip(board, sel, () => setSel(null))}
         {slots.notices}
         <section className="gb-panel gb-panel--counters" aria-label="The pool">
           <Counters items={counters} />
@@ -290,19 +340,7 @@ export function GatesOverview({
         ) : null}
         {slots.alert}
         {board ? (
-          <div className="gb-live" ref={wrap} data-scope="overview">
-            <div className="gb-panel gb-panel--board">
-              <GatesBoard board={board} sel={{ id: sel, onSelect: setSel, lit }} />
-            </div>
-            <Rack title={`${W.machines}`} machines={rack} />
-            <Elbow
-              wrap={wrap}
-              card={sel === null ? null : `[data-gb="${sel}"]`}
-              block={selMachine ? `#gb-m-${selMachine}` : null}
-              panel=".gb-panel--board"
-              others=".gb-card"
-            />
-          </div>
+          <LiveView data={data} board={board} sel={sel} onSelect={setSel} />
         ) : null}
         <div className="gb-three">
           {v.bestNext ? (
