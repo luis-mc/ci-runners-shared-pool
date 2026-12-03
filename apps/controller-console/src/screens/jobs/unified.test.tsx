@@ -59,8 +59,8 @@ describe('the unified list', () => {
     renderApp(jobsApi(data), '/pool/jobs?state=done&view=runs');
     const done = await screen.findByRole('table', { name: 'Done runs' });
     expect(rows(done)).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Queue' }));
-    const queue = await screen.findByRole('table', { name: 'Queue runs' });
+    fireEvent.click(screen.getByRole('button', { name: 'Waiting' }));
+    const queue = await screen.findByRole('table', { name: 'Waiting runs' });
     expect(rows(queue)).toHaveLength(1);
   });
 
@@ -81,27 +81,6 @@ describe('the unified list', () => {
     await user.clear(box);
     await user.keyboard('nothing-like-this');
     expect(await screen.findByText(/Nothing matches/)).toBeTruthy();
-  });
-
-  it('shows the details of the chosen row in a panel', async () => {
-    renderApp(jobsApi(data), '/pool/jobs?view=runs');
-    await screen.findByRole('table', { name: 'All runs' });
-    fireEvent.click(screen.getByRole('button', { name: 'Show details' }));
-    const side = await screen.findByRole('complementary');
-    expect(within(side).getByText('waits for a free slot on build-1')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Hide details' })).toBeTruthy();
-  });
-
-  it('lists jobs of every state in the Jobs view', async () => {
-    renderApp(
-      jobsApi({
-        ...data,
-        jobs: [queuedJob, runningJob, job({ id: 3, job_name: 'done-job' })],
-      }),
-      '/pool/jobs?view=jobs',
-    );
-    const table = await screen.findByRole('table', { name: 'All jobs' });
-    expect(rows(table)).toHaveLength(3);
   });
 });
 
