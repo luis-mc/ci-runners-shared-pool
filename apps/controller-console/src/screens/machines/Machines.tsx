@@ -168,6 +168,18 @@ export function MachinesList() {
       },
       sort: (m) => machineStatus(m).word,
     },
+    // CRSP541: a layout that folds the pool size cards into the list gets their link as a column (the prototype's Action).
+    ...(Template
+      ? [
+          {
+            id: 'action',
+            header: 'Action',
+            cell: (m: Machine) => (
+              <TextLink to={`/setup/machines/${m.id}`}>Change the pool size</TextLink>
+            ),
+          } satisfies Column<Machine>,
+        ]
+      : []),
   ];
 
   const list = (
