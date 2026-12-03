@@ -113,9 +113,13 @@
 
 /* ------------------------------------------------------------------------------- the frame, top to bottom */
 
+/* the prototype's one gutter: 16 px at every width (the shared token grows to 24 px from 600 px) */
+html.layout-bulletin {
+  --ds-page-gutter: 16px;
+}
 .layout-bulletin .bulletin-frame {
   gap: 0;
-  padding-block-end: var(--ds-space-5);
+  padding-block-end: calc(var(--ds-space-1) * 24);
   /* the prototype frame keeps 16 px at every width; the console's 24 px from 1200 px up shifts every box 8 px */
   --ds-page-gutter: var(--ds-space-4);
 }
@@ -650,12 +654,13 @@
 .layout-bulletin .ds-search-table[data-board] .ds-pane__body {
   display: grid;
   gap: var(--ds-space-3);
+  padding: var(--ds-space-1) 2px 0;
 }
 .layout-bulletin .ds-search-table__tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ds-space-2) var(--ds-space-3);
+  gap: var(--ds-space-3);
 }
 .layout-bulletin .ds-search-table__tools > .ds-segmented[data-board] {
   flex-basis: 100%;
@@ -698,18 +703,24 @@
 .layout-bulletin .ds-segmented__cli {
   color: var(--ds-color-text-muted);
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-1);
+  font-size: var(--ds-size-2);
 }
 .layout-bulletin .ds-search-table[data-board] .ds-search .ds-input {
   inline-size: 100%;
 }
+@media (pointer: fine) {
+  .layout-bulletin .ds-search-table[data-board] .ds-search .ds-input {
+    min-block-size: 36px;
+  }
+}
 .layout-bulletin .ds-filter-fold {
   display: grid;
-  gap: var(--ds-space-2);
+  gap: 0;
   border: 0;
   padding: 0;
 }
 .layout-bulletin .ds-filter-fold > summary {
+  margin-block-end: calc(var(--ds-space-1) * -1);
   color: var(--bulletin-link);
   font-weight: var(--ds-weight-semibold);
   cursor: pointer;
@@ -807,11 +818,20 @@
    target, WCAG 2.5.8) */
 .layout-bulletin .ds-search-table[data-board] .ds-table th,
 .layout-bulletin .ds-search-table[data-board] .ds-table td {
-  padding: var(--ds-space-2) var(--ds-space-3);
+  padding: calc(var(--ds-space-1) * 2.25) var(--ds-space-3)
+    calc(var(--ds-space-1) * 2.246);
   vertical-align: top;
 }
+/* the rows are as tall as their lines (the shared one-line row height is a 44 px control plus padding) */
+.layout-bulletin
+  .ds-search-table[data-board]
+  .ds-table[data-one-line]
+  tbody
+  tr:not(.ds-table__expanded) {
+  block-size: auto;
+}
 .layout-bulletin .ds-search-table[data-board] .ds-table thead th {
-  padding-block: var(--ds-space-1);
+  padding-block: calc(var(--ds-space-1) * 1.576);
   vertical-align: middle;
 }
 .layout-bulletin .ds-table thead .ds-table__sort {
@@ -820,6 +840,153 @@
 }
 .layout-bulletin .ds-search-table[data-board] .ds-table tbody td:first-child .ds-code {
   font-weight: var(--ds-weight-bold);
+}
+.layout-bulletin .ds-status[data-status='running'] {
+  color: var(--bulletin-link);
+}
+/* the second line of a job cell is small print; the Why column shows its head, 101 px wide, as the prototype's */
+.layout-bulletin .ds-search-table[data-board] .ds-table tbody td:first-child .ds-text {
+  font-size: 0.8333em;
+  line-height: 1.86em; /* the line box stays the 21.7 px of the cell, as a small run in the prototype */
+}
+.layout-bulletin
+  .ds-search-table[data-board]
+  .ds-table
+  th.ds-table__action
+  .ds-visually-hidden {
+  position: static;
+  clip: auto;
+  clip-path: none;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+  overflow: visible;
+  white-space: nowrap;
+}
+.layout-bulletin
+  .ds-search-table[data-board]
+  .ds-table
+  .ds-table__action:not([data-wide]) {
+  inline-size: 101px;
+  min-inline-size: 101px;
+  max-inline-size: 101px;
+}
+/* a list toolbar: the search with its name beside it, the choices, then the count on a line of its own */
+.layout-bulletin .ds-list-toolbar {
+  gap: var(--ds-space-3);
+}
+.layout-bulletin .ds-list-toolbar__count {
+  flex-basis: 100%;
+  margin-block-start: var(--ds-space-2);
+  color: var(--ds-color-text-muted);
+}
+/* the machines table: the prototype's six columns by what their cells hold, the action button as wide as its cell */
+@media (min-width: 900px) {
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child) {
+    table-layout: fixed;
+    inline-size: 100%;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(1) {
+    inline-size: 151px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(2) {
+    inline-size: 269px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(3) {
+    inline-size: 139px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(4) {
+    inline-size: 180px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    th:nth-child(5) {
+    inline-size: 263px;
+  }
+  .layout-bulletin
+    .ds-pane:has(.ds-list-toolbar)
+    .ds-table:has(thead th:nth-child(6):last-child)
+    td:last-child
+    .ds-button {
+    inline-size: 100%;
+    white-space: normal;
+    justify-content: space-between;
+    text-align: start;
+  }
+}
+@media (min-width: 900px) {
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) > .ds-pane__body {
+    padding-inline: 2px;
+  }
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) .ds-table tbody td {
+    padding: calc(var(--ds-space-1) * 2.25) var(--ds-space-3)
+      calc(var(--ds-space-1) * 2.246);
+    vertical-align: top;
+  }
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) .ds-table thead th {
+    padding-block: calc(var(--ds-space-1) * 1.576);
+    padding-inline: var(--ds-space-3);
+  }
+  .layout-bulletin .ds-pane:has(.ds-list-toolbar) .ds-table tbody td:first-child {
+    font-weight: var(--ds-weight-bold);
+  }
+}
+/* the phone: the prototype's gutter and pane padding are 12 px */
+@media (max-width: 599px) {
+  html.layout-bulletin {
+    --ds-page-gutter: 12px;
+  }
+  .layout-bulletin .ds-pane {
+    padding-inline: var(--ds-space-3);
+  }
+  .layout-bulletin .ds-filter-fold .ds-filter-pane__grid {
+    row-gap: var(--ds-space-4);
+  }
+}
+/* the phone: a row is a card, the field names in capitals on the left, 2 px rule between cards (prototype) */
+@media (max-width: 599px) {
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody tr {
+    gap: 0;
+    padding: var(--ds-space-2) 0;
+    border-block-end: 2px solid var(--ds-color-divider);
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td {
+    grid-template-columns: minmax(6rem, 34%) minmax(0, 1fr);
+    gap: var(--ds-space-2);
+    align-items: start;
+    padding: 3px var(--ds-space-1);
+    border: 0;
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td::before {
+    color: var(--bulletin-b-magenta);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td[data-lead] {
+    padding-block-end: var(--ds-space-2);
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td[data-lead] {
+    display: grid;
+  }
+  .layout-bulletin .ds-search-table[data-board] .ds-table tbody td[data-lead]::before {
+    content: attr(data-label);
+  }
 }
 /* the shaded rules stop at the page's edges, as the prototype's do */
 .layout-bulletin .bulletin-shade {

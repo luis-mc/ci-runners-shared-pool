@@ -169,7 +169,9 @@ function JobCell({ j }: { j: Job }) {
 
 function StatusCell({ j }: { j: Job }) {
   const s = jobStatus(j);
-  return <Status kind={s.kind} word={s.word} />;
+  // a running job without a start time is still starting (the Pool's "Starting" count)
+  const starting = j.state === 'running' && !j.started_at;
+  return <Status kind={s.kind} word={starting ? 'starting' : s.word} />;
 }
 
 type Kind = 'queue' | 'running' | 'done';
