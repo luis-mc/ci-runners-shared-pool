@@ -11,7 +11,7 @@ export function startsAbout(eta: Eta | undefined, readAt: number): string {
   return `Starts about ${hh}:${mm}`;
 }
 
-/** A waiting job that will not start by itself, or is at risk, is marked "Needs you". The same jobs are the ones "No runner fits". */
+/** A waiting job that will not start by itself, or is at risk, is marked "Needs you" (a job on a machine that is not taking jobs too). */
 export function needsYou(j: Pick<Job, 'state' | 'wait_reason'>): boolean {
   return (
     j.state === 'queued' &&
@@ -19,12 +19,9 @@ export function needsYou(j: Pick<Job, 'state' | 'wait_reason'>): boolean {
   );
 }
 
-/** The one count of "No runner fits": every screen that shows it counts these jobs (the Overview tile, the Pool tile, Queue Analysis). */
+/** The one count of "No runner fits" (the Overview tile, the Pool tile, Queue Analysis): the waiting jobs that no runner with their labels exists for. A job that waits on a machine that is not taking jobs is not in it (CRSP555, as the prototype counts). */
 export function noRunnerFitsCount(queued: readonly Pick<Job, 'wait_reason'>[]): number {
-  return queued.filter(
-    (j) =>
-      j.wait_reason === 'no_runner_with_labels' || j.wait_reason === 'machine_drained',
-  ).length;
+  return queued.filter((j) => j.wait_reason === 'no_runner_with_labels').length;
 }
 
 /** GitHub matches runner labels without regard to case, so "Linux" and "linux" are one label. */

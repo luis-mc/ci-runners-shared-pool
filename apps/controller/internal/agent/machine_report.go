@@ -89,6 +89,7 @@ func (l *link) reportMachine(ctx context.Context, commandID string) {
 	rep.HostCommand = true
 	rep.DependencySetup = true
 	rep.RunnerLeftovers = true
+	rep.PoolLayers = true
 	rep.DockerDisk = dockerDiskReport(ctx, l.cfg.dockerHost())
 	rep.RunnerServices = healServices(ctx, l.cfg.serviceHealer(), l.cfg.Logger, l.cfg.redactor())
 	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_MachineReport{MachineReport: rep}})

@@ -371,6 +371,10 @@ found:
 		if len(rest) == 2 && rest[1] == StateDir+"/bin/list.sh" {
 			return sys.Result{Stdout: c.files[StateDir+"/list.out"]}
 		}
+		if slices.Contains(poolLayerScripts, strings.TrimPrefix(rest[1], StateDir+"/bin/")) {
+			c.files[StateDir+"/layer.call"] = strings.Join(rest[1:], " ") + "\n" + stdin
+			return sys.Result{Stdout: c.files[StateDir+"/layer.out"], ExitCode: len(c.files[StateDir+"/layer.fail"])}
+		}
 		script := rest[2]
 		switch {
 		case strings.HasPrefix(script, "cd \"$1/bin\"") && strings.Contains(script, "sha256sum"):
