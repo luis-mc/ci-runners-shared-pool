@@ -20,7 +20,7 @@ import {
 } from '@crsp/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
-import { useLiveState, useLiveStore } from '../../live/LiveProvider';
+import { useLiveState, useLiveStore, useVersion } from '../../live/LiveProvider';
 import { useLoad } from '../../api/hooks';
 import { useMachines } from '../../api/machines';
 import { Load } from '../common';
@@ -31,6 +31,7 @@ import { poolCounts } from '../pool/poolWords';
 import { SlotTimeline } from '../pool/SlotTimeline';
 import {
   NextToStart,
+  UntrackedBusyNotice,
   OverviewMachineCard,
   RoutingLabelsPane,
   TimerAlert,
@@ -176,6 +177,33 @@ function MachineUnits({
   );
 }
 
+/**
+ * The busy runners no tracked job explains (OPS100). The snapshot carries them; a runner or job event asks for the
+ * Overview again, because the event stream does not move this list.
+ */
+function useUntrackedBusy(
+  o: Schemas['Overview'] | undefined,
+): Schemas['UntrackedBusyRunner'][] {
+  const client = useClient();
+  const runnersAt = useVersion('runners');
+  const jobsAt = useVersion('jobs');
+  const [fresh, setFresh] = useState<Schemas['UntrackedBusyRunner'][] | undefined>();
+  const ready = o !== undefined;
+  useEffect(() => {
+    if (!ready || (runnersAt === 0 && jobsAt === 0)) return;
+    let on = true;
+    unwrap(client.GET('/api/v1/overview'))
+      .then((next) => {
+        if (on) setFresh(next.untracked_busy ?? []);
+      })
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, [client, ready, runnersAt, jobsAt]);
+  return fresh ?? o?.untracked_busy ?? [];
+}
+
 export function Overview() {
   const form = useMachineCardForm();
   const client = useClient();
@@ -206,6 +234,7 @@ export function Overview() {
   }, [client, store, liveStore]);
 
   const o = store;
+  const untracked = useUntrackedBusy(o);
   // The machines come from the one machine list the header and the Machines page read (UX-19).
   const machines = useMachines();
   return (
@@ -233,6 +262,7 @@ export function Overview() {
           <PoolCountTiles counts={poolCounts(o)} />
           <SavingsTiles />
           <TimerAlert running={o.running} />
+          <UntrackedBusyNotice runners={untracked} />
           <BestNextChange />
           <Load result={machines.result} what="machines" reload={machines.reload}>
             {(data) =>

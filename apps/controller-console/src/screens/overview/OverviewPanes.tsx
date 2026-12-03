@@ -295,3 +295,48 @@ export function RoutingLabelsPane({ jobs }: { jobs: readonly Job[] }) {
     </Card>
   );
 }
+
+type Untracked = Schemas['UntrackedBusyRunner'];
+
+/** The words for the busy runners whose job the pool does not track (OPS100): one line for each runner. */
+export function untrackedWords(r: Untracked): string {
+  const where = r.repository ? ` for ${r.repository}` : ', job not known yet';
+  return `${r.runner_name} on ${r.machine_name}${where}`;
+}
+
+/**
+ * A busy runner holds a job that Running, Starting and Queued do not count (OPS100): a job of a repository the pool
+ * does not serve, or one the pool has not heard of yet. The Overview says so and links to the runner to look at.
+ */
+export function UntrackedBusyNotice({ runners }: { runners: readonly Untracked[] }) {
+  if (runners.length === 0) return null;
+  const one = runners.length === 1;
+  const first = runners[0]!;
+  return (
+    <Message
+      tone="needs-you"
+      action={
+        <TextLink to={one ? `/setup/runners/${first.runner_id}` : '/setup/runners'}>
+          {one
+            ? 'Look at the runner in Setup > Runners'
+            : 'Look at the runners in Setup > Runners'}
+        </TextLink>
+      }
+    >
+      <Stack gap="tight">
+        <Text>
+          {one
+            ? 'A busy runner runs a job the pool does not track.'
+            : `${runners.length} busy runners run jobs the pool does not track.`}{' '}
+          The job is not in Running, Starting or Queued: it is of a repository the pool
+          does not serve, or the pool has not heard of it yet.
+        </Text>
+        {runners.map((r) => (
+          <Text key={r.runner_id}>
+            <Code>{untrackedWords(r)}</Code>
+          </Text>
+        ))}
+      </Stack>
+    </Message>
+  );
+}
