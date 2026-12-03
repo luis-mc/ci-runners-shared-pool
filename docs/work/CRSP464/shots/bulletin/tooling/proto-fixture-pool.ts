@@ -26,7 +26,7 @@ const richMachines = proto.machines.map((m: any) => {
     state: drained ? 'drained' : 'active',
     taking: drained
       ? { taking_jobs: false, reason: 'stopped' }
-      : m.overBudget
+      : m.overBudget || m.state === 'busy'
         ? { taking_jobs: false, reason: 'busy' }
         : { taking_jobs: !offline },
     slots_used: m.slotsUsed,

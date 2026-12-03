@@ -28,6 +28,18 @@ const WHY: Record<string, string> = Object.fromEntries(
   proto.jobsList.rows.map((r: { id: string; why: string | null }) => [r.id, r.why ?? '']),
 );
 
+// The prototype writes its Start words by hand ("since 14:29", "finished 04:14"); the app derives them from the times, so
+// the times are set to the minute the prototype prints. A time after the clock is the day before.
+const START: Record<string, number> = Object.fromEntries(
+  proto.jobsList.rows.flatMap((r: { id: string; start: string }) => {
+    const m = /(\d\d):(\d\d)$/.exec(r.start);
+    if (!m || !/^(since|finished)/.test(r.start)) return [];
+    let t = Date.parse(`2026-11-29T${m[1]}:${m[2]}:00Z`);
+    if (t > NOW) t -= 86_400_000;
+    return [[r.id, t]];
+  }),
+);
+
 const machineId = (name: string | null) =>
   proto.machines.find((m: { name: string }) => m.name === name)?.id ?? null;
 
@@ -74,7 +86,7 @@ export const apiJobs = proto.jobs.map((j: any, i: number) => {
       ...runner,
       state: 'running',
       run_seconds: j.ran ?? 0,
-      ...(j.state === 'starting' ? {} : { started_at: iso(NOW - (j.ran ?? 0) * 1000) }),
+      ...(j.state === 'starting' ? {} : { started_at: iso(START[j.id] ?? NOW - (j.ran ?? 0) * 1000) }),
     };
   return {
     ...base,
@@ -82,8 +94,8 @@ export const apiJobs = proto.jobs.map((j: any, i: number) => {
     state: 'done',
     result: RESULT[j.state] ?? 'success',
     backend: 'docker',
-    started_at: iso(started),
-    completed_at: iso(started + (j.ran ?? 0) * 1000),
+    started_at: iso(START[j.id] !== undefined ? START[j.id]! - (j.ran ?? 0) * 1000 : started),
+    completed_at: iso(START[j.id] ?? started + (j.ran ?? 0) * 1000),
     github_wait_seconds: j.waited,
     run_seconds: j.ran ?? 0,
   };

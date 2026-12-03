@@ -50,3 +50,6 @@ Re-shot pool full page. Measure (`tooling/cells.sh`, 8x8 cells with >=8/64 pixel
 
 Runner is now shot at `/pool/machines/m-linux-1` (the app screen that matches the prototype's Runner; `setup/runners/:id` is the runner settings page).
 Cell share (`tooling/cells.py`, 1300/393): runner 0.308/0.683 (was 0.645/0.790), machine 0.365/0.490, add-machine 0.358/0.496.
+## CRSP551 (wave 6), app at CRSP551-bulletin-jobs-machines
+
+Re-shot jobs and machines, full page (tooling/cells.py, same measure as CRSP537). Fixture: Start times are the minutes the prototype prints; machines 01 and 02 are Busy as the prototype lists them.
