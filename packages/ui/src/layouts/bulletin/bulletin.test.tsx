@@ -254,7 +254,7 @@ describe('Bulletin frame rhythm (V.md: the 20 px offset)', () => {
     expect(css).toMatch(/--ds-line-height:\s*1\.55;/);
     expect(css).toMatch(/calc\(2\.75rem \* var\(--bulletin-scale\)\)/);
   });
-  it('spaces the menu, the place bar, the page top and the page sections as the prototype (10, 10, 22, 26 px)', () => {
+  it('spaces the menu, the place bar, the page top and the page sections as the prototype (10, 10, 22 px, then the section gap)', () => {
     const rule = (sel: string) => css.split(`${sel} {`)[1]?.split('}')[0] ?? '';
     expect(rule('.layout-bulletin .bulletin-menu')).toContain(
       'calc(var(--ds-space-1) * 2.5)',
@@ -263,7 +263,8 @@ describe('Bulletin frame rhythm (V.md: the 20 px offset)', () => {
       'margin-block-start: calc(var(--ds-space-1) * 2.5)',
     );
     expect(rule('.layout-bulletin .ds-main')).toContain('calc(var(--ds-space-1) * 5.5)');
-    expect(rule('.layout-bulletin .ds-page')).toContain('calc(var(--ds-space-1) * 6.5)');
+    // LOOK88: the page rhythm is the section gap token, not the prototype's 26 px (the layout guards judge a spacing step).
+    expect(rule('.layout-bulletin .ds-page')).toContain('gap: var(--ds-space-6)');
   });
   it('keeps the prototype phone rhythm: 12 px under the banner, a 14 px banner, an 8 px title stripe', () => {
     const phone = css.split('@media (max-width: 860px) {')[1]?.split('\n}')[0] ?? '';

@@ -441,6 +441,8 @@ type RepositoryView struct {
 	// NeedsStatus is whether the repository's jobs have runners: the status
 	// of its needs (R5.119).
 	NeedsStatus string
+	// NeedsWhy is why the repository is not ready, or nil (OPS99).
+	NeedsWhy *NeedsWhy
 }
 
 func (s *Service) view(ctx context.Context, p auth.Principal, r Repository) (RepositoryView, error) {
@@ -480,7 +482,7 @@ func (s *Service) view(ctx context.Context, p auth.Principal, r Repository) (Rep
 		}
 	}
 	v.Problem = s.problemOf(ctx, r)
-	v.NeedsStatus = s.NeedsStatus(ctx, r)
+	v.NeedsStatus, v.NeedsWhy = s.NeedsSummary(ctx, r)
 	s.mu.Lock()
 	v.UserIsAdmin, v.AdminKnown = s.admin[p.UserID][r.ID]
 	s.mu.Unlock()

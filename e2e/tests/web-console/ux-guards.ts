@@ -235,8 +235,10 @@ export async function openRoute(
   const state = opts.state ?? 'data';
   const mock = insightsApi(jobsAndDoctor(signedIn()));
   mock.on('GET', '/api/v1/me/preferences', {
-    layout: opts.look?.layout ?? 'current',
-    theme: opts.look?.theme ?? 'default',
+    layout: opts.look?.layout ?? process.env.E2E_LAYOUT ?? 'current',
+    theme:
+      opts.look?.theme ??
+      (process.env.E2E_LAYOUT === 'bulletin' ? 'bulletin-default' : 'default'),
     mode,
     textSize: opts.look?.textSize ?? 100,
     graphs: 'blocks',

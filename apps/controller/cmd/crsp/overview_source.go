@@ -11,6 +11,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/history"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/overview"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/store"
 )
 
@@ -25,6 +26,35 @@ type poolOverviewSource struct {
 	Timers func() api.TimerService
 	// open shares one read of the open jobs between the queued and the running question of a snapshot.
 	open singleflight.Group
+	// Runners lists the runners with the state GitHub reports; set once the runner service is wired. It may be nil.
+	Runners interface {
+		ListView(ctx context.Context, f runners.Filter) ([]runners.View, error)
+	}
+}
+
+// BusyRunners lists the runners GitHub reports busy now, one for each pool runner, with the repository they serve.
+func (p *poolOverviewSource) BusyRunners(ctx context.Context) ([]overview.BusyRunner, error) {
+	if p.Runners == nil {
+		return nil, nil
+	}
+	vs, err := p.Runners.ListView(ctx, runners.Filter{})
+	if err != nil {
+		return nil, err
+	}
+	return busyRunners(vs), nil
+}
+
+// busyRunners keeps the views that are busy. A pool runner shows the repository of its job as Serving.
+func busyRunners(vs []runners.View) []overview.BusyRunner {
+	var out []overview.BusyRunner
+	for _, v := range vs {
+		if v.State != runners.Busy {
+			continue
+		}
+		out = append(out, overview.BusyRunner{ID: v.ID, Name: v.Name, MachineName: v.MachineName,
+			Repository: v.Serving, CurrentJob: v.CurrentJob})
+	}
+	return out
 }
 
 type openJobs struct{ queued, running []gen.Job }
