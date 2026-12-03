@@ -45,7 +45,7 @@ export const RUN_WORDS = {
   details: 'The run: facts, job graph, savings, timeline and jobs',
 } as const;
 
-const STEP_WORDS: StepBoardWords = {
+export const STEP_WORDS: StepBoardWords = {
   title: B.title,
   views: B.view,
   view: B.views,

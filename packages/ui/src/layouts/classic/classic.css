@@ -131,4 +131,134 @@
 }
 .layout-classic .ds-topmenu {
   margin-block-start: calc(var(--ds-space-1) * -2);
+/* LOOK90: the prototype's frame rows on the wide page: header 49 px, menu 38 px, so the page starts where the
+   prototype's starts. Narrow pages keep the 44 px hit areas (UX-5). */
+@media (min-width: 900px) and (pointer: fine) {
+  .layout-classic .ds-frame {
+    gap: 0;
+  }
+  .layout-classic .ds-header {
+    padding-block: 0;
+  }
+  .layout-classic .ds-header__frame {
+    min-block-size: 48px;
+  }
+  .layout-classic .ds-topmenu__link,
+  .layout-classic .ds-topmenu__list {
+    min-block-size: 38px;
+    block-size: 38px;
+  }
+  /* a list row is one line, as the prototype's (the row opens by click and by Enter; the link keeps its target) */
+  .layout-classic .ds-table td {
+    padding-block: var(--ds-space-2);
+  }
+  .layout-classic .ds-table td .ds-link,
+  .layout-classic .ds-table .ds-table__sort {
+    min-block-size: 0;
+  }
+  .layout-classic .ds-table[data-one-line] .ds-table__text .ds-link,
+  .layout-classic .ds-table[data-one-line] .ds-cut__head .ds-link {
+    line-height: inherit;
+  }
+  .layout-classic .ds-table td .ds-link {
+    justify-content: flex-start;
+    font-weight: var(--ds-weight-bold);
+    color: var(--ds-color-text);
+  }
+  .layout-classic .ds-table[data-one-line] tbody tr:not(.ds-table__expanded) {
+    block-size: auto;
+  }
+}
+
+/* LOOK90: a list drawn as a board (the Jobs route turns it on): the choices with their counts, the search and the
+   filters in one row-wise block above the table, the `crsp` command as a quiet prompt line. */
+.layout-classic .ds-cmdline {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-classic .ds-cmdline > span {
+  color: var(--ds-color-accent);
+}
+.layout-classic .ds-search-table[data-board] .ds-pane__body {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+.layout-classic .ds-search-table__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.layout-classic .ds-search-table__tools > .ds-search {
+  flex: 1 1 22rem;
+}
+.layout-classic .ds-search-table__tools .ds-search .ds-input {
+  inline-size: 100%;
+}
+.layout-classic .ds-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  border: 0;
+  background: transparent;
+}
+.layout-classic .ds-segmented__option {
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  border-radius: 0;
+}
+.layout-classic .ds-segmented__option[aria-pressed='true'] {
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+}
+.layout-classic .ds-segmented__option[aria-pressed='true']::before {
+  content: '✓ ' / '';
+}
+.layout-classic .ds-segmented__cli {
+  display: none;
+}
+.layout-classic .ds-filter-fold {
+  display: grid;
+  gap: var(--ds-space-2);
+  border: 0;
+  padding: 0;
+}
+.layout-classic .ds-filter-fold > summary {
+  color: var(--ds-color-primary);
+  cursor: pointer;
+}
+.layout-classic .ds-filter-fold .ds-filter-pane__grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-space-2) var(--ds-space-3);
+}
+.layout-classic .ds-filter-fold .ds-field {
+  inline-size: auto;
+}
+.layout-classic .ds-filter-fold select.ds-input {
+  inline-size: auto;
+}
+
+/* LOOK90: the page head is one line, the title and its lead side by side, and the page rows sit close, as the
+   prototype's (wide page only; a phone keeps the stacked head). */
+@media (min-width: 900px) and (pointer: fine) {
+  .layout-classic .ds-page {
+    gap: var(--ds-space-3);
+  }
+  .layout-classic .ds-page-header__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ds-space-3);
+  }
+  .layout-classic .ds-page-header .ds-h1 {
+    font-size: var(--ds-size-3);
+  }
+  .layout-classic .ds-page-header__lead {
+    margin: 0;
+  }
+  .layout-classic .ds-breadcrumbs__list li {
+    min-block-size: 0;
+  }
 }
