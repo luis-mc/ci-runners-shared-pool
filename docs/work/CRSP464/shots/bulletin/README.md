@@ -45,3 +45,8 @@ repositories 0.404/0.539, add-machine 0.358/0.496 (1300/393). Still far over the
 ## CRSP549 (wave 6, Bulletin pool), app at CRSP549-bulletin-pool
 
 Re-shot pool full page. Measure (`tooling/cells.sh`, 8x8 cells with >=8/64 pixels differing >19%): pool 0.347 (1300) / 0.552 (393). Bar 0.10 / 0.16, not met.
+
+## CRSP552 (wave 6, machine, runner, add-machine), app at CRSP552-bulletin-machine-runner
+
+Runner is now shot at `/pool/machines/m-linux-1` (the app screen that matches the prototype's Runner; `setup/runners/:id` is the runner settings page).
+Cell share (`tooling/cells.py`, 1300/393): runner 0.308/0.683 (was 0.645/0.790), machine 0.365/0.490, add-machine 0.358/0.496.

@@ -65,7 +65,7 @@ export const apiJobs = proto.jobs.map((j: any, i: number) => {
     };
   }
   const runner = j.machine
-    ? { runner: { name: `${j.machine}-1`, machine_id: machineId(j.machine), machine_name: j.machine }, machine_id: machineId(j.machine), runner_name: `${j.machine}-1`, isolation: "container" }
+    ? { runner: { name: `${j.machine}-1`, machine_id: machineId(j.machine), machine_name: j.machine }, machine_id: machineId(j.machine), runner_name: `${j.machine}-1` }
     : {};
   const started = queued + j.waited * 1000;
   if (j.state === 'running' || j.state === 'starting')
@@ -73,6 +73,7 @@ export const apiJobs = proto.jobs.map((j: any, i: number) => {
       ...base,
       ...runner,
       state: 'running',
+      run_seconds: j.ran ?? 0,
       ...(j.state === 'starting' ? {} : { started_at: iso(NOW - (j.ran ?? 0) * 1000) }),
     };
   return {
@@ -84,6 +85,7 @@ export const apiJobs = proto.jobs.map((j: any, i: number) => {
     started_at: iso(started),
     completed_at: iso(started + (j.ran ?? 0) * 1000),
     github_wait_seconds: j.waited,
+    run_seconds: j.ran ?? 0,
   };
 }).sort((a: any, b: any) => ORDER.indexOf(`j-${a.id}`) - ORDER.indexOf(`j-${b.id}`));
 
