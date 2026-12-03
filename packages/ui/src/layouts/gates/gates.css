@@ -306,6 +306,30 @@
   stroke-width: 1.5;
 }
 
+/* density (the prototype's rhythm): with a fine pointer on a desk-width window the controls are 1.9 rem high, as the
+   prototype draws them; coarse pointers and narrow windows keep the 44 px targets (UX-16). */
+@media (min-width: 1100px) and (pointer: fine) {
+  :root.layout-gates {
+    --ds-target-min: 1.9rem;
+    --ds-control-height: 1.9rem;
+  }
+  /* the filter chips are one joined row, the prototype's segmented group */
+  .layout-gates .ds-chips__row {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .layout-gates .ds-chips__row .ds-chip {
+    border-radius: 0;
+    padding-inline: var(--ds-space-3);
+  }
+  .layout-gates .ds-chips__row .ds-chip + .ds-chip {
+    margin-inline-start: calc(var(--ds-border-thin) * -1);
+  }
+  .layout-gates .ds-table td.ds-table__action .ds-button {
+    padding-block: 0;
+  }
+}
+
 /* ---- the arrangement (CRSP576, the approved prototype): the rail and the content column. Under 1100 px the rail is a
    band across the top, the content column under it; from 1100 px the rail stands at the left, the full window height. */
 .layout-gates .gates-shell {
