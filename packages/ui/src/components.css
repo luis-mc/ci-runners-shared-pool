@@ -263,7 +263,7 @@ body {
   gap: var(--ds-space-3);
   padding-block: var(--ds-space-3);
   /* LOOK114: a phone's home bar never covers the buttons; a foot dock sits above its status line. */
-  padding-block-end: calc(var(--ds-space-3) + env(safe-area-inset-bottom, 0px));
+  padding-block-end: calc(var(--ds-space-3) + env(safe-area-inset-bottom));
   background: var(--ds-color-page);
   border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
 }
@@ -1617,6 +1617,10 @@ legend > .ds-field__changed {
 }
 .ds-choice__link,
 .ds-choice__asidelink {
+  /* The link is a touch target high itself (UX-16), not only the row it stretches over. */
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--ds-target-min);
   color: var(--ds-color-text);
   text-underline-offset: var(--ds-space-1);
 }
