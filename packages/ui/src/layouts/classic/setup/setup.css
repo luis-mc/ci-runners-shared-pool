@@ -11,3 +11,21 @@
   margin-inline: auto;
   margin-block-start: var(--ds-space-6);
 }
+/* Pool setup: two boxes side by side from a tablet up, one column on a phone */
+.layout-classic .classic-setup-page__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--ds-space-4);
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .layout-classic .classic-setup-page__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.layout-classic .classic-setup-page > * + * {
+  margin-block-start: var(--ds-space-6);
+}
+.layout-classic .classic-setup-page:has(> .classic-setup-page__grid) {
+  padding-block-start: var(--ds-space-3);
+}
