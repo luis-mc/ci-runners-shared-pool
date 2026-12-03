@@ -148,6 +148,17 @@ type Backend struct {
 	buildGate *builds.Gate
 	// psync is the state of the scripts check of the persistent pool (runners R5.154).
 	psync persistentSync
+	// building and failed are what the Images page shows of builds (IMG9): the
+	// builds that run now (key -> start) and the last failure of a key.
+	building map[string]time.Time
+	failed   map[string]failedBuild
+	// forceRebuild is set for the keys the owner asked to rebuild now.
+	forceRebuild map[string]bool
+}
+
+type failedBuild struct {
+	At  time.Time
+	Err string
 }
 
 var _ backend.Backend = (*Backend)(nil)

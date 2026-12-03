@@ -492,6 +492,9 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	c.Options.Runners, c.Options.Doctor = runnerSvc, docSvc
 	overviewSrc.Runners = runnerSvc // the Overview names the busy runners no tracked job explains (OPS100)
 	c.Options.Caches, c.Options.Events = d.Caches, hub
+	if d.Link != nil {
+		c.Options.ImageHost = imageHost{l: d.Link}
+	}
 	if d.Hub != nil {
 		c.Options.CacheHub = d.Hub
 	}

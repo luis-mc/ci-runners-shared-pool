@@ -83,3 +83,29 @@ func (c containerRunners) RunPoolLayer(ctx context.Context, script string, args 
 	}
 	return p.RunPoolLayer(ctx, script, args, stdin)
 }
+
+// imageContainer is the container backend's way to act on the pool images (IMG9).
+type imageContainer interface {
+	RebuildImage(ctx context.Context, spec backend.ImageSpec) error
+	DeleteUnusedImages(ctx context.Context) ([]string, error)
+}
+
+var _ agent.ImageActionRunner = containerRunners{}
+
+// RebuildImage implements agent.ImageActionRunner.
+func (c containerRunners) RebuildImage(ctx context.Context, layers, extras []string, arch string) error {
+	p, ok := c.b.(imageContainer)
+	if !ok {
+		return errors.New("this machine's container backend cannot rebuild its image")
+	}
+	return p.RebuildImage(ctx, backend.ImageSpec{OS: "linux", Arch: arch, Layers: layers, Extras: extras})
+}
+
+// DeleteUnusedImages implements agent.ImageActionRunner.
+func (c containerRunners) DeleteUnusedImages(ctx context.Context) ([]string, error) {
+	p, ok := c.b.(imageContainer)
+	if !ok {
+		return nil, errors.New("this machine's container backend cannot delete its images")
+	}
+	return p.DeleteUnusedImages(ctx)
+}

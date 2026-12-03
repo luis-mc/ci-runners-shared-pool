@@ -154,13 +154,58 @@ func (s *server) buildImage(ctx context.Context, v machines.View, rs []poolRepo)
 			extras = append(extras, gen.ImageExtraPackages{Repository: r.name, Packages: r.packages})
 		}
 	}
-	// The controller does not read the images a machine built yet (open
-	// question 20), so each image shows as not built.
-	return gen.Image{
+	img := gen.Image{
 		Id: imageID(v.Machine.ID, os), MachineId: v.Machine.ID, Os: gen.OS(os), Base: "ubuntu-24.04",
 		BaseTools: genTools(container.BaseTools()), ExtraPackages: extras, Layers: layers,
 		State: gen.ImageStateNotBuilt, Newest: true,
-	}, nil
+	}
+	// The images the machine's agent reported (IMG9). A machine that has not
+	// reported shows as before: not built, without a list.
+	if h := s.opts.ImageHost; h != nil {
+		canAct := v.Machine.Online && h.CanAct(v.Machine.ID)
+		img.CanAct = &canAct
+		if rows, known := h.MachineImages(v.Machine.ID); known {
+			built := builtImages(rows, chosen, s.opts.Version, s.opts.Settings != nil)
+			img.BuiltImages = &built
+			applyBuilt(&img, built)
+		}
+	}
+	return img, nil
+}
+
+// applyBuilt sets the machine-level fields of an image from its newest built
+// image, so the older fields agree with the list: the size and time of the
+// newest image that is there, and the state ready, rebuilding or failed.
+func applyBuilt(img *gen.Image, built []gen.ImageBuilt) {
+	var newest *gen.ImageBuilt
+	building, failed := false, false
+	for i := range built {
+		b := &built[i]
+		switch b.State {
+		case gen.ImageBuiltStateBuilding:
+			building = true
+		case gen.ImageBuiltStateFailed:
+			if failed {
+				continue
+			}
+			failed = true
+			img.Error = b.Error
+		default:
+			if newest == nil || (b.BuiltAt != nil && newest.BuiltAt != nil && b.BuiltAt.After(*newest.BuiltAt)) {
+				newest = b
+			}
+		}
+	}
+	if newest != nil {
+		img.SizeBytes, img.BuiltAt = newest.SizeBytes, newest.BuiltAt
+		img.State = gen.ImageStateReady
+	}
+	switch {
+	case building:
+		img.State = gen.ImageStateRebuilding
+	case failed && newest == nil:
+		img.State = gen.ImageStateFailed
+	}
 }
 
 func addsOf(l container.Layer) []container.Tool {
@@ -285,4 +330,58 @@ func (s *server) RebuildImage(ctx context.Context, req gen.RebuildImageRequestOb
 		return gen.RebuildImagedefaultJSONResponse{StatusCode: imageFail(*e), Body: *e}, nil
 	}
 	return gen.RebuildImagedefaultJSONResponse{StatusCode: http.StatusConflict, Body: errEnvelope(CodeConflict, "The image is not built yet. It is built when the first runner starts.")}, nil
+}
+
+// RunImageAction implements POST /api/v1/images/{imageId}/actions (IMG9): the
+// machine's agent rebuilds the image of the saved layers beside the running
+// one, or deletes the images no pool container runs on except the newest.
+func (s *server) RunImageAction(ctx context.Context, req gen.RunImageActionRequestObject) (gen.RunImageActionResponseObject, error) {
+	fail := func(code int, e gen.ErrorEnvelope) (gen.RunImageActionResponseObject, error) {
+		return gen.RunImageActiondefaultJSONResponse{StatusCode: code, Body: e}, nil
+	}
+	if s.imagesOff() || s.opts.ImageHost == nil {
+		return fail(http.StatusNotImplemented, notImplemented())
+	}
+	img, machineID, os, e := s.findImage(ctx, req.ImageId)
+	if e != nil {
+		return fail(imageFail(*e), *e)
+	}
+	if req.Body == nil || (req.Body.Action != gen.ImageActionRequestActionRebuild && req.Body.Action != gen.ImageActionRequestActionDeleteUnused) {
+		return fail(http.StatusBadRequest, errEnvelope(CodeBadRequest, "action must be rebuild or delete_unused"))
+	}
+	if img.CanAct == nil || !*img.CanAct {
+		return fail(http.StatusConflict, errEnvelope(CodeConflict, "The machine is offline or its agent is too old to do this. Update the agent or try again when the machine is online."))
+	}
+	var layers, extras []string
+	if req.Body.Action == gen.ImageActionRequestActionRebuild {
+		if s.opts.Settings != nil {
+			var err error
+			if layers, err = s.opts.Settings.GetImageLayers(ctx, machineID, os); err != nil {
+				s.opts.Logger.Error("images", "err", err)
+				return fail(http.StatusInternalServerError, errEnvelope(CodeInternal, "internal error"))
+			}
+		}
+		extras = poolExtras(s.poolRepositories(ctx))
+	}
+	if err := s.opts.ImageHost.Send(machineID, string(req.Body.Action), layers, extras); err != nil {
+		s.opts.Logger.Error("images", "err", err)
+		return fail(http.StatusConflict, errEnvelope(CodeConflict, "The machine did not take the request. Try again in a moment."))
+	}
+	return gen.RunImageAction202JSONResponse{MachineId: machineID, Action: gen.ImageActionResultAction(req.Body.Action)}, nil
+}
+
+// poolExtras is the sorted union of the extra packages of the pool's repositories.
+func poolExtras(rs []poolRepo) []string {
+	set := map[string]bool{}
+	for _, r := range rs {
+		for _, p := range r.packages {
+			set[p] = true
+		}
+	}
+	out := make([]string, 0, len(set))
+	for p := range set {
+		out = append(out, p)
+	}
+	sort.Strings(out)
+	return out
 }
