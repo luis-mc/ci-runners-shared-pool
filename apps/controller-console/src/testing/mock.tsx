@@ -318,14 +318,25 @@ export function renderApp(
   opts: {
     stream?: boolean;
     freshInstall?: boolean;
+    /** The layout the user chose; Terminal unless a test names another (LOOK94: Terminal lists jobs, not runs). */
+    layout?: string;
     wrap?: (page: ReactNode) => ReactNode;
   } = {},
 ) {
   FakeEventSource.reset();
+  const layout = opts.layout ?? 'current';
+  if (opts.layout)
+    api.on('GET', '/api/v1/me/preferences', {
+      layout,
+      theme: 'default',
+      mode: 'dark',
+      textSize: 100,
+      graphs: 'blocks',
+    });
   // The default layout is Bulletin (CRSP558). A test of another screen runs as a user who chose Terminal, as
   // `signedIn()` serves, so the first paint is the one the server record gives; `freshInstall` keeps nothing mirrored.
   if (!opts.freshInstall) {
-    window.localStorage.setItem('crsp.look', JSON.stringify({ layout: 'current' }));
+    window.localStorage.setItem('crsp.look', JSON.stringify({ layout }));
     showMirroredLook();
   }
   const client = createApiClient('http://controller.test', api.fetch as typeof fetch);

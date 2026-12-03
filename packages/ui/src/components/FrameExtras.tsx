@@ -13,6 +13,8 @@ export interface FrameExtras {
   readonly commandLines?: boolean | undefined;
   /** Choice rows show the count each choice holds, and a list puts its filters inside its pane, above the table. */
   readonly listBoard?: boolean | undefined;
+  /** A list board keeps its filters folded under one summary line until the reader opens them (LOOK96, Gate Board). */
+  readonly foldFilters?: boolean | undefined;
 }
 
 const NONE: FrameExtras = {};

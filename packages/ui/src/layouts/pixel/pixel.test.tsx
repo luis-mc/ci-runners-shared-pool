@@ -210,3 +210,26 @@ describe('Pixel frame', () => {
     expect(frame()).toMatch(/class="px-cartridge" aria-hidden="true"/);
   });
 });
+
+describe('Pixel arranges Pool > Jobs and the run page (LOOK100)', () => {
+  it('opts in to the job list and its own screens; no other layout does', async () => {
+    const { LAYOUTS } = await import('../registry');
+    const pixel = LAYOUTS.find((l) => l.slug === 'pixel');
+    expect(pixel?.jobsBoard).toBe(true);
+    // LOOK99 (Overview), LOOK100 (jobs and run) and CRSP581 (the Setup routes).
+    expect(Object.keys(pixel?.screens ?? {}).sort()).toEqual([
+      'addMachine',
+      'jobs',
+      'look',
+      'machine',
+      'machines',
+      'overview',
+      'repositories',
+      'run',
+      'runner',
+      'suggestions',
+    ]);
+    const others = LAYOUTS.filter((l) => l.slug !== 'pixel').filter((l) => l.jobsBoard);
+    expect(others).toEqual([]);
+  });
+});

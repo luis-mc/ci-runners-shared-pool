@@ -8,10 +8,19 @@ import { fileURLToPath } from 'node:url';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { TIMING } from '../../timing';
-import { renderApp, repository, signedIn, type MockApi } from '../../testing/mock';
+import {
+  renderApp as baseRenderApp,
+  repository,
+  signedIn,
+  type MockApi,
+} from '../../testing/mock';
 import type { Schemas } from '../../api/api';
 import { NEXT_STEP, leftWords, openFix } from './check';
 import { needVariables, variableStatus } from './Repositories';
+
+// LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
+const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
+  baseRenderApp(api, path, { layout: 'neon', ...opts });
 
 afterEach(cleanup);
 TIMING.planPollMs = 5;

@@ -11,7 +11,7 @@ import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
 import type { PoolTemplateProps } from './screens/pool';
-import type { JobsTemplateProps } from './screens/jobs';
+import type { JobsTemplate } from './screens/jobs';
 import type { RunTemplateProps } from './screens/run';
 import type { MachinesTemplateProps } from './screens/machines';
 import type { MachineTemplateProps } from './screens/machine';
@@ -75,6 +75,21 @@ export interface LayoutInfo {
   readonly statTile?: StatTileLook | undefined;
   /** The header shows how many doctor findings need the user (CRSP508 wave 4, "Needs you n"). Optional, off by default. */
   readonly headerNeeds?: boolean | undefined;
+  /**
+   * Pool > Jobs lists one row per job, with a Jobs | Runs choice (LOOK94, Terminal). Optional, off by default: a layout
+   * without it keeps the list of runs.
+   */
+  readonly jobsView?: boolean | undefined;
+  /**
+   * Pool > Jobs opens on the list of jobs, one row per job, with a Jobs / Runs choice beside the state (LOOK96, Gate
+   * Board). Optional, off by default: every other layout keeps the list of runs and no choice.
+   */
+  readonly jobsFirst?: boolean | undefined;
+  /**
+   * Pool > Jobs opens on the list of jobs (the prototype's default, LOOK100) with a Jobs / Runs switch, where every
+   * other layout opens on runs. Optional, off by default.
+   */
+  readonly jobsBoard?: boolean | undefined;
 }
 
 /** A layout's look of the shared stat tile. */
@@ -334,7 +349,7 @@ export type * from './screens/look';
 export interface ScreenTemplates {
   readonly overview?: ComponentType<OverviewTemplateProps> | undefined;
   readonly pool?: ComponentType<PoolTemplateProps> | undefined;
-  readonly jobs?: ComponentType<JobsTemplateProps> | undefined;
+  readonly jobs?: JobsTemplate | undefined;
   readonly run?: ComponentType<RunTemplateProps> | undefined;
   readonly machines?: ComponentType<MachinesTemplateProps> | undefined;
   readonly machine?: ComponentType<MachineTemplateProps> | undefined;
@@ -360,6 +375,8 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
   theme: CURRENT_THEME_ID,
   Frame,
   Preview,
+  // CRSP575 follow-up (RELEASE-99): Terminal arranges no page body of its own; the shipped pages (Pool > Jobs, the run,
+  // Setup, Suggestions) keep the shipped console's behaviour. Its templates stay in `current/screens*` for a layout to opt in.
 };
 
 // CRSP494 (R6.14): every layout but Terminal is a chunk of its own (`lazy.tsx`). The registry holds its slug; its root
@@ -367,12 +384,30 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
 // chunk). Its Frame and Preview arrive with the chunk (the folder's own entry, `NEON_LAYOUT` and the others) the first
 // time the layout is drawn.
 
+/** The routes Classic arranges its own way (LOOK89), in the order they were done. */
+const CLASSIC_SCREEN_KEYS: readonly ScreenKey[] = [
+  'overview',
+  'jobs',
+  'run',
+  'machines',
+  'machine',
+  'runner',
+];
+
 /** Frames (`classic`, CRSP476): the shipped console with the clutter taken out. Its CSS is `layouts/classic/classic.css` under `layout-classic`. */
-export const CLASSIC_LAYOUT = lazyLayout('classic', () =>
-  import('./classic/index').then((m) => ({
-    Frame: m.ClassicFrame,
-    Preview: m.ClassicPreview,
-  })),
+export const CLASSIC_LAYOUT = lazyLayout(
+  'classic',
+  () =>
+    import('./classic/index').then((m) => ({
+      Frame: m.ClassicFrame,
+      Preview: m.ClassicPreview,
+      screens: {
+        ...m.CLASSIC_SCREENS,
+        ...m.classicScreens,
+        ...m.CLASSIC_SCREEN_TEMPLATES,
+      },
+    })),
+  { screens: [...CLASSIC_SCREEN_KEYS, 'addMachine', 'repositories'], listsJobs: true },
 );
 
 /** Tree (`tree`, CRSP480): a thin re-skin of the shared parts. Its CSS is `layouts/tree/tree.css` under `layout-tree`. */
@@ -384,6 +419,29 @@ export const TREE_LAYOUT = lazyLayout('tree', () =>
 const RADAR_SCREENS: readonly ScreenKey[] = [
   'overview',
   'pool',
+  'jobs',
+  'run',
+  'machines',
+  'machine',
+  'addMachine',
+  'runner',
+  'repositories',
+  'suggestions',
+  'look',
+];
+
+/** The routes Gate Board arranges its own way (LOOK95 to LOOK98). */
+const GATES_SCREENS: readonly ScreenKey[] = [
+  'overview',
+  'pool',
+  'run',
+  'machines',
+  'repositories',
+];
+
+/** The routes Pixel arranges its own way (LOOK99, LOOK100): Overview, Pool > Jobs and the run page. */
+const PIXEL_SCREENS: readonly ScreenKey[] = [
+  'overview',
   'jobs',
   'run',
   'machines',
@@ -409,13 +467,43 @@ const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'look',
 ];
 
+/** The routes Prompt arranges its own way (LOOK101 to LOOK104): the prototype's page bodies, route by route. */
+const PROMPT_SCREENS: readonly ScreenKey[] = [
+  'overview',
+  'pool',
+  'jobs',
+  'run',
+  'machines',
+  'machine',
+  'runner',
+  'repositories',
+];
+
+/** The routes Sheet arranges its own way (LOOK105 on): the prototype's page bodies, route by route. */
+const SHEET_SCREENS: readonly ScreenKey[] = [
+  'overview',
+  'jobs',
+  'run',
+  'machines',
+  'machine',
+  'runner',
+  'addMachine',
+  'repositories',
+  'suggestions',
+];
+
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
   CLASSIC_LAYOUT,
   lazyLayout('neon', () => import('./neon/index').then((m) => m.NEON_LAYOUT)),
-  lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT)),
-  lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT)),
+  lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT), {
+    jobsFirst: true,
+    screens: GATES_SCREENS,
+  }),
+  lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT), {
+    screens: PROMPT_SCREENS,
+  }),
   TREE_LAYOUT,
   lazyLayout(
     'bulletin',
@@ -425,8 +513,14 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('phosphor', () => import('./phosphor/index').then((m) => m.PHOSPHOR_LAYOUT)),
   lazyLayout('mission', () => import('./mission/index').then((m) => m.MISSION_LAYOUT)),
   lazyLayout('pulse', () => import('./pulse/index').then((m) => m.PULSE_LAYOUT)),
-  lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT)),
-  lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT)),
+  lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT), {
+    screens: PIXEL_SCREENS,
+    jobsBoard: true,
+  }),
+  lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT), {
+    screens: SHEET_SCREENS,
+    headerNeeds: true,
+  }),
   lazyLayout('ledger', () => import('./ledger/index').then((m) => m.LEDGER_LAYOUT)),
   lazyLayout('greenhouse', () =>
     import('./greenhouse/index').then((m) => m.GREENHOUSE_LAYOUT),

@@ -3,8 +3,12 @@
 // Jobs API; no fake data reaches the console.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { apiError, renderApp } from '../../testing/mock';
+import { apiError, renderApp as baseRenderApp } from '../../testing/mock';
 import { job, jobsApi, runItem, runSummary } from '../../testing/jobsData';
+
+// LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep (Neon: no page of its own).
+const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
+  baseRenderApp(api, path, { layout: 'neon', ...opts });
 
 afterEach(cleanup);
 
