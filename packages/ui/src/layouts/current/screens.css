@@ -94,3 +94,18 @@
 .layout-terminal .current-page--suggestions {
   padding-block-start: 0;
 }
+
+/* The pool meters of the machines list never widen the page: the words wrap under the bar (CORE-5: the number is the
+ * meaning, so it is never clipped). */
+.layout-terminal .current-page--machines .ds-table td {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.layout-terminal .current-page--machines .ds-segmeter {
+  max-inline-size: 100%;
+  flex-wrap: wrap;
+}
+.layout-terminal .current-page--machines .ds-segmeter__text {
+  white-space: normal;
+  min-inline-size: 0;
+}
