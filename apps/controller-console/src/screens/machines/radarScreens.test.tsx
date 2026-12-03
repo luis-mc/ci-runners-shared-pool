@@ -92,7 +92,9 @@ describe('Machines under Radar', () => {
     expect(within(split).getByRole('table', { name: 'Machines' })).toBeTruthy();
     expect(screen.getByText('Add a machine')).toBeTruthy();
     expect(split.querySelector('svg.rdr-svg .rdr-body')).not.toBeNull();
-    expect(screen.getByRole('region', { name: 'build-1: pool size' })).toBeTruthy();
+    // the pool size link is a column of the list (CRSP541), so no card is drawn again
+    expect(screen.queryByRole('region', { name: 'build-1: pool size' })).toBeNull();
+    expect(within(split).getByText('Change the pool size')).toBeTruthy();
   });
 
   it('draws the plain page in Terminal', async () => {
@@ -104,24 +106,23 @@ describe('Machines under Radar', () => {
 });
 
 describe('Runner under Radar', () => {
-  it('puts the board of the machine beside the health sections', async () => {
+  it('draws the runner page with the health sections folded under the boards', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/me/preferences', radar)
       .on('GET', '/api/v1/machines/:id', machine());
     const { container } = renderApp(api, '/pool/machines/m1');
-    await waitFor(() =>
-      expect(container.querySelector('.rdr-split--runner')).not.toBeNull(),
-    );
-    const split = container.querySelector('.rdr-split--runner') as HTMLElement;
+    await waitFor(() => expect(container.querySelector('.radar-top')).not.toBeNull());
+    // the machine's own sections stay the console's parts, inside the page's disclosure
     expect(
-      await within(split).findByRole('heading', { level: 1, name: 'build-1' }),
+      await screen.findByRole('heading', { level: 1, name: 'build-1' }),
     ).toBeTruthy();
+    expect(container.querySelector('details')).not.toBeNull();
   });
 
   it('draws the plain page in Terminal', async () => {
     const api = signedIn().on('GET', '/api/v1/machines/:id', machine());
     const { container } = renderApp(api, '/pool/machines/m1');
     await screen.findByRole('heading', { level: 1, name: 'build-1' });
-    expect(container.querySelector('.rdr-split--runner')).toBeNull();
+    expect(container.querySelector('.rdr-runner-board')).toBeNull();
   });
 });

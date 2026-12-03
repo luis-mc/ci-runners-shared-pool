@@ -124,12 +124,6 @@ html.layout-bulletin {
   --ds-page-gutter: var(--ds-space-4);
 }
 
-@media (max-width: 700px) {
-  .layout-bulletin .bulletin-frame {
-    --ds-page-gutter: var(--ds-space-3);
-  }
-}
-
 /* the ANSI strip: sixteen bars across the whole window */
 .layout-bulletin .bulletin-ansi {
   display: flex;
@@ -1049,6 +1043,9 @@ html.layout-bulletin {
 /* the phone: the title's stripe narrows to 8 px with 12 px before the words, as the prototype's under 700 px (the
    banner keeps the 14 px step: the prototype renders it at 14 px on a phone too) */
 @media (max-width: 700px) {
+  .layout-bulletin .bulletin-frame {
+    --ds-page-gutter: var(--ds-space-3);
+  }
   .layout-bulletin .ds-page-header {
     padding-inline-start: var(--ds-space-3);
     border-inline-start-width: 8px;
