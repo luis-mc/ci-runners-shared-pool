@@ -13,7 +13,6 @@ import type {
   OverviewTemplateProps,
   OverviewTimeline,
   OverviewTimelineBar,
-  OverviewTone,
 } from '../../registry';
 import {
   STATE_GLYPH,
