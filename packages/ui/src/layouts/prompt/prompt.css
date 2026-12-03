@@ -81,15 +81,26 @@
   margin-inline-end: var(--ds-space-1);
 }
 
-/* the prompt line: the breadcrumbs become path segments with an arrow tip */
-.layout-prompt .ds-breadcrumbs__list {
-  gap: 0;
+/* the prompt line (CRSP569): path segments with an arrow tip, then the caret; sticky under the header words */
+.layout-prompt .prompt-line {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: 3.5rem;
+  padding-inline: var(--ds-space-4);
+  background: color-mix(in srgb, var(--ds-color-page) 50%, var(--ds-color-surface));
+  border-block: 1px solid var(--ds-color-divider);
 }
-.layout-prompt .ds-breadcrumbs__list li {
+.layout-prompt .prompt-path {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.layout-prompt .prompt-seg {
   display: inline-flex;
   align-items: center;
-  min-height: 1.9em;
-  padding: 0 var(--ds-space-3) 0 var(--ds-space-2);
+  height: 1.9rem;
+  padding: 0 var(--ds-space-4) 0 var(--ds-space-3);
   margin-inline-end: calc(var(--ds-space-2) * -1);
   font-size: var(--ds-size-2);
   font-weight: var(--ds-weight-bold);
@@ -99,37 +110,75 @@
   background: var(--prompt-s0);
   clip-path: polygon(
     0 0,
-    calc(100% - 0.7em) 0,
+    calc(100% - 0.7rem) 0,
     100% 50%,
-    calc(100% - 0.7em) 100%,
+    calc(100% - 0.7rem) 100%,
     0 100%
   );
 }
-.layout-prompt .ds-breadcrumbs__list li::before {
-  content: none;
-}
-.layout-prompt .ds-breadcrumbs__list li:nth-child(1) {
+.layout-prompt .prompt-seg[data-i='0'] {
   border-radius: 6px 0 0 6px;
 }
-.layout-prompt .ds-breadcrumbs__list li:nth-child(2) {
+.layout-prompt .prompt-seg[data-i='1'] {
   background: var(--prompt-s1);
 }
-.layout-prompt .ds-breadcrumbs__list li:nth-child(3) {
+.layout-prompt .prompt-seg[data-i='2'] {
   background: var(--prompt-s2);
 }
-.layout-prompt .ds-breadcrumbs__list li:nth-child(4) {
+.layout-prompt .prompt-seg[data-i='3'] {
   background: var(--prompt-s3);
 }
-.layout-prompt .ds-breadcrumbs__list li:nth-child(n + 5) {
+.layout-prompt .prompt-seg[data-i='4'] {
   background: var(--prompt-s4);
 }
-.layout-prompt .ds-breadcrumbs__list li:last-child {
-  padding-inline-end: var(--ds-space-4);
+.layout-prompt .prompt-seg:last-child {
+  padding-inline-end: var(--ds-space-5);
 }
-.layout-prompt .ds-breadcrumbs__list a,
-.layout-prompt .ds-breadcrumbs__list a:visited {
-  color: inherit;
-  text-decoration: none;
+.layout-prompt .prompt-go {
+  color: var(--ds-color-done);
+  font-weight: var(--ds-weight-bold);
+  font-size: 1.1rem;
+}
+.layout-prompt .prompt-caret {
+  width: 0.6rem;
+  height: 1.2rem;
+  background: var(--ds-color-done);
+  animation: prompt-blink 1.1s steps(1) infinite;
+}
+@keyframes prompt-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* the header: small words on one row, like the prototype's top line */
+.layout-prompt .ds-header {
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-header__frame {
+  min-height: 0;
+  padding-block: var(--ds-space-2);
+}
+
+/* the menu: tabs with a surface and a coloured foot on the current one */
+.layout-prompt .ds-topmenu__list {
+  gap: var(--ds-space-1);
+  padding-block: var(--ds-space-2) 0;
+}
+.layout-prompt .ds-topmenu__link {
+  min-height: 2.75rem;
+  padding-inline: var(--ds-space-4);
+  border-radius: 8px;
+  font-weight: var(--ds-weight-semibold, 600);
+  border-block-end: 0;
+}
+.layout-prompt .ds-topmenu__link[aria-current='page'],
+.layout-prompt .ds-topmenu__link[aria-current='page']:visited,
+.layout-prompt .ds-topmenu__link[aria-current='page']:hover,
+.layout-prompt .ds-topmenu__link[aria-current='page']:focus-visible {
+  background: var(--ds-color-surface);
+  box-shadow: inset 0 -3px 0 var(--prompt-s0);
+  border-block-end: 0;
 }
 
 /* panes: the output of a command, a surface with a 1 px edge */
@@ -175,5 +224,16 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* header buttons: plain, small, like the prototype's words (fine pointer only; coarse pointers keep 44 px, UX-16) */
+@media (pointer: fine) {
+  .layout-prompt .ds-header .ds-button {
+    min-height: 1.75rem;
+    padding-block: 0;
+    border-color: transparent;
+    background: transparent;
+    font-size: var(--ds-size-1);
   }
 }
