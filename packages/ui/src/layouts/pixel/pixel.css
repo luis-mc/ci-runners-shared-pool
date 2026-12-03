@@ -140,6 +140,38 @@
   background: var(--ds-color-page);
   border-block-end: 2px solid var(--ds-color-divider);
 }
+/* Desk widths (CRSP567): the cartridge face stands in the header row, left of the product name, as the prototype's
+   one-row HUD does; the header is 48 px high. Under 600 px the strip keeps its own row above the header. */
+@media (min-width: 600px) {
+  .layout-pixel .px-frame {
+    position: relative;
+  }
+  .layout-pixel .px-cartridge {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--ds-space-5);
+    block-size: 48px;
+    padding-block: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .layout-pixel .px-cartridge .px-bot {
+    display: none;
+  }
+  .layout-pixel .ds-header {
+    padding-block: 0;
+    min-block-size: 48px;
+    display: flex;
+    align-items: center;
+  }
+  .layout-pixel .ds-topmenu__list {
+    padding-block: 20px 0;
+  }
+  .layout-pixel .ds-header__frame {
+    inline-size: 100%;
+    padding-inline-start: calc(var(--ds-space-5) + 5rem);
+  }
+}
 .layout-pixel .ds-header__product {
   font-weight: var(--ds-weight-bold);
 }
@@ -272,5 +304,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* A fine pointer at a desk keeps the prototype's density (AC: 44 px targets stay where UX-16 needs them). */
+@media (min-width: 600px) and (pointer: fine) {
+  .layout-pixel .ds-topmenu__link {
+    min-block-size: 40px;
+    block-size: 40px;
   }
 }
