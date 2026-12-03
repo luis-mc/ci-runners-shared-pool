@@ -97,7 +97,9 @@ function SheetGrid({ children }: { children: ReactNode }) {
         </div>
       </div>
       <div className="sh-grid" ref={host} onFocus={onFocus}>
-        <FrameExtrasContext.Provider value={extras}>{children}</FrameExtrasContext.Provider>
+        <FrameExtrasContext.Provider value={extras}>
+          {children}
+        </FrameExtrasContext.Provider>
       </div>
     </div>
   );

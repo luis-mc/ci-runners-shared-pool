@@ -11,7 +11,11 @@ import { Segmented, Tabs } from '../../components/Controls';
 import { PageHeader } from '../../components/layout';
 import { LiveMark, useLiveOptional } from '../../components/Live';
 import { Disclosure } from '../../components/Rows';
-import { STEP_BOARD_WORDS, StepBoard, type StepBoardWords } from '../../components/StepBoard';
+import {
+  STEP_BOARD_WORDS,
+  StepBoard,
+  type StepBoardWords,
+} from '../../components/StepBoard';
 import {
   STEP_VIEWS,
   type StepId,
