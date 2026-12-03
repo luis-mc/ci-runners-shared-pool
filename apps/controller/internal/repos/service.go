@@ -103,6 +103,7 @@ type Service struct {
 	fb fallbackState
 
 	needsMem *memNeeds // needs records when the Store keeps none
+	layers   layerDeps // CRSP522: the layer adder and the setting Layers from job needs
 
 	started time.Time
 	absent  map[string]absence // repository/variable -> when its OS capacity was first and last seen absent

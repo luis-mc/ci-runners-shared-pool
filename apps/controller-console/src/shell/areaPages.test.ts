@@ -34,6 +34,10 @@ describe('the sub-pages of the areas', () => {
       'Analytics',
       'Settings',
     ]);
-    expect(AREAS.some((a) => a.pages)).toBe(false);
+    // The rail's own sub-pages (D161, CRSP509) are the same pages, in the same order.
+    for (const a of areas.filter((x) => x.pages))
+      expect(
+        AREAS.find((x) => x.to === a.to)?.pages?.map((p) => [p.to, p.label]),
+      ).toEqual(a.pages?.map((p) => [p.to, p.label]));
   });
 });

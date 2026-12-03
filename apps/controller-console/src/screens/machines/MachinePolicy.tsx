@@ -91,7 +91,11 @@ export interface TakingState {
 /** The one state of a machine: taking jobs, or why not (UX-58). It reads the field the controller computes. */
 export function takingState(m: Machine): TakingState {
   const reason = m.taking.taking_jobs ? undefined : (m.taking.reason ?? 'stopped');
-  if (!reason) return { taking: true, reason, word: 'Taking jobs', kind: 'ok', note: '' };
+  if (!reason) {
+    // A machine that runs jobs says Busy, one that runs none says Taking jobs (CRSP555, as the prototype).
+    const word = (m.slots_used ?? 0) > 0 ? 'Busy' : 'Taking jobs';
+    return { taking: true, reason, word, kind: 'ok', note: '' };
+  }
   return { taking: false, reason, ...TAKING[reason] };
 }
 
