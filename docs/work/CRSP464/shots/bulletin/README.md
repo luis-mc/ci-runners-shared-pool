@@ -41,3 +41,7 @@ and `sh tooling/pair.sh out jobs-1300`.
 Re-shot machines, machine, repositories, add-machine, full page both sides. Measure: `tooling/cells.py` (share of 8x8 cells
 with at least 8 of 64 pixels differing by more than 19 %, full page): machines 0.368/0.443, machine 0.365/0.490,
 repositories 0.404/0.539, add-machine 0.358/0.496 (1300/393). Still far over the bar (0.10/0.16).
+
+## CRSP549 (wave 6, Bulletin pool), app at CRSP549-bulletin-pool
+
+Re-shot pool full page. Measure (`tooling/cells.sh`, 8x8 cells with >=8/64 pixels differing >19%): pool 0.347 (1300) / 0.552 (393). Bar 0.10 / 0.16, not met.

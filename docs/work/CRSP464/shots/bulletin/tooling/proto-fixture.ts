@@ -65,7 +65,7 @@ export const apiJobs = proto.jobs.map((j: any, i: number) => {
     };
   }
   const runner = j.machine
-    ? { runner: { name: `${j.machine}-1`, machine_id: machineId(j.machine), machine_name: j.machine }, machine_id: machineId(j.machine), runner_name: `${j.machine}-1` }
+    ? { runner: { name: `${j.machine}-1`, machine_id: machineId(j.machine), machine_name: j.machine }, machine_id: machineId(j.machine), runner_name: `${j.machine}-1`, isolation: "container" }
     : {};
   const started = queued + j.waited * 1000;
   if (j.state === 'running' || j.state === 'starting')
