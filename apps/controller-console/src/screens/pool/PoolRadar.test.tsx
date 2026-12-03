@@ -93,7 +93,9 @@ describe('the Radar template of a run', () => {
       /^Run 100 on octo\/app/,
     );
     cleanup();
-    const plain = renderApp(jobsApi({ run: runItem() }), '/pool/runs/100');
+    const plain = renderApp(jobsApi({ run: runItem() }), '/pool/runs/100', {
+      layout: 'classic',
+    });
     await screen.findByText('ci.yml on OPS34-jobs-section');
     expect(plain.container.querySelector('.ds-stepboard')).toBeNull();
   });

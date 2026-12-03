@@ -2,8 +2,12 @@
 // `needs` of the workflow file, "expands at run time" for a matrix, the timing fallback with its note, attempts.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { apiError, renderApp } from '../../testing/mock';
+import { apiError, renderApp as baseRenderApp } from '../../testing/mock';
 import { jobsApi, runItem } from '../../testing/jobsData';
+
+// LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
+const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
+  baseRenderApp(api, path, { layout: 'classic', ...opts });
 
 afterEach(cleanup);
 

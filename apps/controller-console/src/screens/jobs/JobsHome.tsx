@@ -15,6 +15,8 @@ import {
   Message,
   Progress,
   SearchTable,
+  FieldGrid,
+  Section,
   Segmented,
   SelectField,
   Stack,
@@ -361,6 +363,10 @@ const elsewhereColumn: Column<Job> = {
 };
 
 type View = 'runs' | 'jobs';
+const VIEWS: readonly { value: View; label: string }[] = [
+  { value: 'jobs', label: 'Jobs' },
+  { value: 'runs', label: 'Runs' },
+];
 
 /** The Result filter (owner decision 2 Dec 2026): what a run is doing, or how it ended. `done` is an old address. */
 type StateFilter =
@@ -562,8 +568,10 @@ function JobsListTab({ tab }: { tab: Tab }) {
   };
   // Run elsewhere lists jobs: the API has no runner_origin filter, so this one filters in the browser.
   const elsewhere = tab === 'elsewhere';
-  // LOOK90: a layout that lists jobs opens on one row per job; ?view=runs shows the runs. Others: runs, as before.
-  const byJob = Template?.listsJobs === true && params.get('view') !== 'runs';
+  // LOOK90 / LOOK94: a layout that lists jobs (`listsJobs`) or has `jobsView` (Terminal) opens on one row per job; ?view=runs
+  // shows the runs. Others: runs, as before.
+  const jobsView = useLayout().jobsView === true && !elsewhere;
+  const byJob = (Template?.listsJobs === true || jobsView) && params.get('view') !== 'runs';
   const view: View = elsewhere || byJob ? 'jobs' : 'runs';
   const rawState = params.get('state');
   const state: StateFilter =
@@ -794,6 +802,18 @@ function JobsListTab({ tab }: { tab: Tab }) {
         }}
         allLabel={null}
       />
+      {jobsView ? (
+        <Segmented<View>
+          label="Show"
+          options={VIEWS}
+          value={view}
+          onChange={(v) => {
+            change((n) => (v === 'runs' ? n.set('view', 'runs') : n.delete('view')));
+            setShown(DONE_STEP);
+          }}
+          allLabel={null}
+        />
+      ) : null}
       {elsewhere ? <HelpTerm term="elsewhere" /> : null}
     </>
   );
@@ -836,7 +856,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
   );
   const set1 = (key: string) => (v: string) =>
     change((n) => (v ? n.set(key, v) : n.delete(key)));
-  const pane =
+  const paneSpec =
     tab === 'jobs' && !group
       ? {
           summary: [
@@ -898,6 +918,14 @@ function JobsListTab({ tab }: { tab: Tab }) {
           ),
         }
       : undefined;
+  // Terminal (jobsView): the filters are a section of their own under the toolbar, as the prototype draws them.
+  const pane = jobsView ? undefined : paneSpec;
+  const toolbarBelow =
+    jobsView && paneSpec ? (
+      <Section title="Filters" hint={paneSpec.summary.join(' · ')}>
+        <FieldGrid>{paneSpec.children}</FieldGrid>
+      </Section>
+    ) : undefined;
   const caption = `${TITLES[state]} ${unit}`;
   const below = (
     <>
@@ -941,6 +969,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
     empty: q ? undefined : emptyWords,
     expandLabel: 'Details',
     filterPane: pane,
+    toolbarBelow,
     cli: elsewhere ? undefined : STATE_CLI[state],
   };
   const state1 = state === 'all' ? undefined : KIND_OF[state];

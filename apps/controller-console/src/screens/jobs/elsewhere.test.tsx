@@ -2,8 +2,12 @@
 // its own filter naming the runner and labels. The API has no runner_origin filter, so the browser filters.
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { renderApp } from '../../testing/mock';
+import { renderApp as baseRenderApp } from '../../testing/mock';
 import { job, jobsApi } from '../../testing/jobsData';
+
+// LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
+const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
+  baseRenderApp(api, path, { layout: 'classic', ...opts });
 
 afterEach(cleanup);
 

@@ -125,6 +125,7 @@ export function SearchTable<T>({
   below,
   autoFocus = true,
   filterPane,
+  toolbarBelow,
   cli,
   inspect,
 }: {
@@ -166,6 +167,8 @@ export function SearchTable<T>({
   autoFocus?: boolean | undefined;
   /** The filters in a pane at the side of the list, open at first; the search box and `filters` move into it. */
   filterPane?: FilterPaneSpec | undefined;
+  /** Drawn right under the toolbar (LOOK94, Terminal): the filters as a section of their own, in place of the pane. */
+  toolbarBelow?: ReactNode;
   /** The `crsp` command that lists the same rows; shown where the frame shows command lines (`FrameExtras`). */
   cli?: string | undefined;
   /** Rows open the `detail` panel beside the list (a row and its Why button); there is no details toggle. */
@@ -312,6 +315,7 @@ export function SearchTable<T>({
           }
         />
       )}
+      {filterPane ? null : toolbarBelow}
       <div className="ds-search-table__grid" data-open={panel ? true : undefined}>
         {filterPane ? (
           <section

@@ -10,6 +10,8 @@ import { lazyLayout } from './lazy';
 import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
+import { CurrentJobs } from './current/screens/Jobs';
+import { CurrentRun } from './current/screens/lazy';
 import type { PoolTemplateProps } from './screens/pool';
 import type { JobsTemplate } from './screens/jobs';
 import type { RunTemplateProps } from './screens/run';
@@ -75,6 +77,11 @@ export interface LayoutInfo {
   readonly statTile?: StatTileLook | undefined;
   /** The header shows how many doctor findings need the user (CRSP508 wave 4, "Needs you n"). Optional, off by default. */
   readonly headerNeeds?: boolean | undefined;
+  /**
+   * Pool > Jobs lists one row per job, with a Jobs | Runs choice (LOOK94, Terminal). Optional, off by default: a layout
+   * without it keeps the list of runs.
+   */
+  readonly jobsView?: boolean | undefined;
 }
 
 /** A layout's look of the shared stat tile. */
@@ -360,6 +367,9 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
   theme: CURRENT_THEME_ID,
   Frame,
   Preview,
+  // The page bodies Terminal arranges its own way (LOOK94): Pool > Jobs and the run.
+  screens: { jobs: CurrentJobs, run: CurrentRun },
+  jobsView: true,
 };
 
 // CRSP494 (R6.14): every layout but Terminal is a chunk of its own (`lazy.tsx`). The registry holds its slug; its root

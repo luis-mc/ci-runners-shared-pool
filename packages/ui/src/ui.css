@@ -1,6 +1,7 @@
 /* Shared UI stylesheet. Components take every value from the --ds-* tokens (docs/design-system). */
 @import './tokens.css';
 @import './layouts/current/current.css';
+@import './layouts/current/screens.css';
 @import './pickers/picker-base.css';
 @import './pickers/date-picker.css';
 @import './pickers/time-picker.css';

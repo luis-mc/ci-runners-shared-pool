@@ -79,3 +79,80 @@
   > .ds-link[href='/pool'] {
   margin-block: 0;
 }
+
+/* Terminal page bodies (LOOK94): Pool > Jobs and the run, in the arrangement of the approved prototype (LOOK76
+ * `current`). Hand-written; `current.css` is generated token data. Every rule sits under `.layout-terminal`, sizes and
+ * spaces come from the tokens. */
+
+/* The run: the Pool tabs and the board stand where the prototype puts them, so the breadcrumb of the console's own
+ * run page (kept in the fold's head and the Pool tabs, Jobs marked) is not drawn above them. DELIBERATE, LOOK94. */
+.layout-terminal main:has(.cur-run) > .ds-breadcrumbs,
+.layout-terminal main:has(.cur-run) .ds-page > .ds-breadcrumbs {
+  display: none;
+}
+.layout-terminal .cur-run {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+}
+.layout-terminal .cur-run__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2) var(--ds-space-4);
+}
+.layout-terminal .cur-run__title {
+  margin: 0;
+  font-size: var(--ds-size-3);
+  font-weight: 700;
+}
+.layout-terminal .cur-run__line {
+  margin: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-inline-start: 3px solid var(--ds-color-done);
+  background: var(--ds-color-surface);
+}
+.layout-terminal .cur-run > .ds-tabs {
+  margin-block-start: calc(var(--ds-space-3) + 3px);
+}
+.layout-terminal .cur-run__head {
+  margin-block-start: calc(var(--ds-space-4) + 2px);
+}
+.layout-terminal .cur-run__line {
+  margin-block: calc(-1 * var(--ds-space-1)) 0;
+}
+
+/* The step columns as the prototype draws them: the word at the left, the count at the right, a heavier rule in the
+ * colour of the step. An empty step shows its count, 0, and no sentence (DELIBERATE: the count says it). */
+.layout-terminal .cur-run .ds-stepboard__cellhead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  border-block-end-width: 2px;
+}
+.layout-terminal .cur-run .ds-stepboard__cellhead span {
+  color: var(--ds-color-text);
+  font-weight: 700;
+  order: 1;
+}
+.layout-terminal
+  .cur-run
+  .ds-stepboard__cell[data-step='finding']
+  .ds-stepboard__cellhead,
+.layout-terminal .cur-run .ds-stepboard__cell[data-step='room'] .ds-stepboard__cellhead {
+  border-block-end-color: var(--ds-color-warm);
+}
+.layout-terminal
+  .cur-run
+  .ds-stepboard__cell[data-step='starting']
+  .ds-stepboard__cellhead,
+.layout-terminal
+  .cur-run
+  .ds-stepboard__cell[data-step='running']
+  .ds-stepboard__cellhead {
+  border-block-end-color: var(--ds-color-accent);
+}
+.layout-terminal .cur-run .ds-stepboard__empty {
+  display: none;
+}
