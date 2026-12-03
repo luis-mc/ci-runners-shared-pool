@@ -158,7 +158,7 @@ describe('the waiting runs', () => {
     expect(
       within(table).getByText(/^since \d\d? \w{3} \d\d:\d\d, 2 min ago$/),
     ).toBeTruthy();
-    expect(within(table).getByText('waiting for 2 min 5 s')).toBeTruthy();
+    expect(within(table).queryByText('waiting for 2 min 5 s')).toBeNull(); // the time is on the Run page (CRSP557)
     expect(within(table).getByText('waits for a slot')).toBeTruthy();
   });
 
@@ -207,7 +207,7 @@ describe('the running runs', () => {
     expect(
       within(table).getByText('4 jobs: 2 passed, 2 not finished, attempt 1'),
     ).toBeTruthy();
-    expect(within(table).getByText('1 min 30 s so far')).toBeTruthy();
+    expect(within(table).queryByText('1 min 30 s so far')).toBeNull(); // the time is on the Run page (CRSP557)
   });
 
   it('says so when no run is in progress', async () => {
