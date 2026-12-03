@@ -1,6 +1,10 @@
 // LOOK108: the Sheet bodies of Add a machine, Pool setup (repositories) and Suggestions, in the prototype's
 // arrangement. The console's own parts are placed; a template never redraws a step of the wizard.
-import type { AddMachineTemplateProps, RepositoriesTemplateProps } from '../../registry';
+import type {
+  AddMachineTemplateProps,
+  RepositoriesTemplateProps,
+  SuggestionsTemplateProps,
+} from '../../registry';
 
 /**
  * Add a machine: the Setup sections row sits above the sheet (the frame's section slot), then the page as the console
@@ -36,6 +40,20 @@ export function SheetRepositories({ slots, data, children }: RepositoriesTemplat
       {slots.githubApp}
       {slots.runsOnPr}
       {slots.more}
+    </div>
+  );
+}
+
+/**
+ * Suggestions: the console's page inside the sheet's own cell rules (views and projects as rows of outlined buttons,
+ * the list as a band with a compact table). DELIBERATE (U.md 1): the confidence stays a bar and a word; the prototype's
+ * "a guess" cannot occur because the API has no confidence field.
+ */
+export function SheetSuggestions({ slots, data, children }: SuggestionsTemplateProps) {
+  if (!data) return <>{children}</>;
+  return (
+    <div className="sh-page" data-screen="suggestions">
+      {slots.page ?? children}
     </div>
   );
 }

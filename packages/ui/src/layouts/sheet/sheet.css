@@ -495,3 +495,35 @@
 .layout-sheet .sh-page .ds-pane {
   margin-block-start: var(--ds-space-4);
 }
+
+/* Suggestions (LOOK108): rows of outlined buttons across the sheet, the list as a band over a compact table */
+.layout-sheet .ds-page:has(.sh-page[data-screen='suggestions']) .ds-segmented,
+.layout-sheet .ds-page:has(.sh-page[data-screen='suggestions']) .ds-chips {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin-block: var(--ds-space-1);
+  padding-inline: var(--ds-space-2);
+}
+.layout-sheet .ds-page:has(.sh-page[data-screen='suggestions']) .ds-segmented {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.layout-sheet .ds-page:has(.sh-page[data-screen='suggestions']) .ds-chips {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.layout-sheet .ds-page:has(.sh-page[data-screen='suggestions']) .ds-segmented__option,
+.layout-sheet .ds-page:has(.sh-page[data-screen='suggestions']) .ds-chip {
+  min-block-size: 22px;
+  padding-block: 0;
+  justify-content: center;
+  border: 1px solid var(--ds-color-border);
+  border-radius: 0;
+  background: transparent;
+}
+.layout-sheet .sh-page[data-screen='suggestions'] .ds-link {
+  text-decoration: none;
+  color: var(--ds-color-text);
+}
+.layout-sheet .sh-page[data-screen='suggestions'] .ds-table td {
+  padding-block: var(--ds-space-1);
+  vertical-align: top;
+}

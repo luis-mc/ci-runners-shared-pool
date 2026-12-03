@@ -316,3 +316,25 @@ describe('Sheet Pool setup (LOOK108)', () => {
     expect(loading.container.querySelector('[data-s="page"]')).not.toBeNull();
   });
 });
+
+describe('Sheet Suggestions (LOOK108)', () => {
+  it('wraps the console page in the sheet page and falls back to the console page without data', async () => {
+    const { SheetSuggestions } = await import('./setup/index');
+    const slots = { page: <i data-s="list" /> };
+    const data = { rows: [], pool: undefined };
+    const full = render(
+      <SheetSuggestions title="Suggestions" lead="" data={data} slots={slots}>
+        <main data-s="page" />
+      </SheetSuggestions>,
+    );
+    expect(
+      full.container.querySelector('[data-screen="suggestions"] [data-s="list"]'),
+    ).not.toBeNull();
+    const bare = render(
+      <SheetSuggestions title="Suggestions" lead="" data={undefined} slots={slots}>
+        <main data-s="page" />
+      </SheetSuggestions>,
+    );
+    expect(bare.container.querySelector('[data-s="page"]')).not.toBeNull();
+  });
+});
