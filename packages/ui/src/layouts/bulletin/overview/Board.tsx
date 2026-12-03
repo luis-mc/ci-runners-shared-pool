@@ -27,21 +27,23 @@ type Chip = Lane['chips'][number];
 const inStep = (lane: Lane, step: OverviewStep) =>
   lane.chips.filter((c) => c.step === step);
 const countIn = (lane: Lane, step: OverviewStep) =>
-  step === 'finished' ? lane.finished : inStep(lane, step).length;
+  step === 'finished'
+    ? lane.finished + inStep(lane, step).length
+    : inStep(lane, step).length;
 const total = (lanes: readonly Lane[], step: OverviewStep) =>
   lanes.reduce((n, l) => n + countIn(l, step), 0);
 
-function Cell({ lane, step }: { lane: Lane; step: OverviewStep }) {
+function Cell({ lane, step, cards }: { lane: Lane; step: OverviewStep; cards: boolean }) {
   const n = countIn(lane, step);
   const jobs = inStep(lane, step);
-  const shown = jobs.length > CHIPS + 1 ? jobs.slice(0, CHIPS) : jobs;
+  const shown = !cards && jobs.length > CHIPS + 1 ? jobs.slice(0, CHIPS) : jobs;
   const rest = jobs.length - shown.length;
   return (
     <li className="bov-board__cell" data-step={step} data-n={n > 0 ? 'some' : 'none'}>
       <p className="bov-board__cell-h">
         {W.step[step]} <strong>{n}</strong>
       </p>
-      {step === 'finished' ? (
+      {step === 'finished' && !(cards && jobs.length > 0) ? (
         n > 0 ? (
           <span className="bov-board__count">
             <span aria-hidden="true">{GLYPH.ok}</span> {n}
@@ -49,17 +51,34 @@ function Cell({ lane, step }: { lane: Lane; step: OverviewStep }) {
         ) : null
       ) : (
         <>
-          {shown.map((c) => (
-            <Link
-              key={c.id}
-              className="bov-chip"
-              data-tone={c.tone}
-              to={c.to}
-              title={c.title}
-            >
-              <span aria-hidden="true">{GLYPH[c.tone]}</span> {c.name}
-            </Link>
-          ))}
+          {shown.map((c) =>
+            cards && c.update ? (
+              <Link
+                key={c.id}
+                className="bov-card"
+                data-tone={c.tone}
+                to={c.to}
+                title={c.update}
+              >
+                <span className="bov-card__l1">
+                  <span aria-hidden="true">{GLYPH[c.tone]}</span>
+                  <span className="bov-card__name">{c.name}</span>
+                  <span className="bov-dim">#{c.id}</span>
+                </span>
+                <span className="bov-card__l2">{c.update}</span>
+              </Link>
+            ) : (
+              <Link
+                key={c.id}
+                className="bov-chip"
+                data-tone={c.tone}
+                to={c.to}
+                title={c.title}
+              >
+                <span aria-hidden="true">{GLYPH[c.tone]}</span> {c.name}
+              </Link>
+            ),
+          )}
           {rest > 0 ? (
             <span className="bov-chip bov-chip--more" title={W.jobs(jobs.length)}>
               {W.more(rest)}
@@ -71,7 +90,7 @@ function Cell({ lane, step }: { lane: Lane; step: OverviewStep }) {
   );
 }
 
-function BoardView({ lanes }: { lanes: readonly Lane[] }) {
+function BoardView({ lanes, cards }: { lanes: readonly Lane[]; cards: boolean }) {
   return (
     <div className="bov-board__grid">
       <ol className="bov-board__heads">
@@ -89,14 +108,14 @@ function BoardView({ lanes }: { lanes: readonly Lane[] }) {
             className="bov-lane"
             data-empty={all === 0 ? 'true' : undefined}
           >
-            <h3 className="bov-lane__t">
+            <h3 className="bov-lane__t" hidden={lane.name === ''}>
               {lane.to ? <Link to={lane.to}>{lane.name}</Link> : lane.name}{' '}
               {all === 0 ? null : <span className="bov-dim">{W.jobs(all)}</span>}
             </h3>
             {all === 0 ? null : (
               <ul className="bov-board__cells">
                 {STEPS.map((step) => (
-                  <Cell key={step} lane={lane} step={step} />
+                  <Cell key={step} lane={lane} step={step} cards={cards} />
                 ))}
               </ul>
             )}
@@ -170,15 +189,30 @@ function TableView({ lanes }: { lanes: readonly Lane[] }) {
   );
 }
 
-export function BulletinBoard({ board }: { board: BoardData }) {
+export function BulletinBoard({
+  board,
+  subject = W.pool,
+  tone = 'cyan',
+  id = 'bov-board',
+  cards = false,
+}: {
+  board: BoardData;
+  /** Whose jobs these are, for the status line (the pool, a machine or a runner). */
+  subject?: string;
+  tone?: 'cyan' | 'green';
+  /** Prefix of the heading id: one per board on a page. */
+  id?: string;
+  /** Draw each job as a two-line card (its latest update) rather than a chip. */
+  cards?: boolean;
+}) {
   const [view, setView] = useState<View>('board');
   const [held, setHeld] = useState<BoardData | null>(null);
   const shown = held ?? board;
   return (
-    <section className="bov-box bov-part" data-tone="cyan" aria-labelledby="bov-board-h">
+    <section className="bov-box bov-part" data-tone={tone} aria-labelledby={`${id}-h`}>
       <div className="bov-board">
         <div className="bov-board__bar">
-          <h2 id="bov-board-h" className="bov-board__title">
+          <h2 id={`${id}-h`} className="bov-board__title">
             {W.title}
           </h2>
           <div className="bov-board__ctl">
@@ -219,10 +253,10 @@ export function BulletinBoard({ board }: { board: BoardData }) {
           </div>
         </div>
         <p className="bov-board__status" role="status">
-          {W.status(W.pool, shown.running, shown.waiting, shown.finished)}
+          {W.status(subject, shown.running, shown.waiting, shown.finished)}
         </p>
         {view === 'board' ? (
-          <BoardView lanes={shown.lanes} />
+          <BoardView lanes={shown.lanes} cards={cards} />
         ) : view === 'tree' ? (
           <TreeView lanes={shown.lanes} />
         ) : (

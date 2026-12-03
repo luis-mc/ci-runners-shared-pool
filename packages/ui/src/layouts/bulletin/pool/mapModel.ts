@@ -2,6 +2,12 @@
 // stopped, the demand tree (repositories and their jobs) and the supply tree (systems, machines and their slots), all
 // from the live pool the console hands the Pool template. No data is made up: what the console does not know (the
 // runner kind of a slot, the finished jobs of a repository) is not drawn.
+import type {
+  PoolData,
+  PoolGate,
+  PoolLink,
+  PoolNode,
+} from '../../../components/PoolTree';
 import type { OverviewScreenData, ScreenJob, ScreenMachine } from '../../registry';
 
 export type GateKey =
@@ -51,6 +57,10 @@ export interface DemandRepo {
 export interface SupplySlot {
   readonly n: number;
   readonly job?: string | undefined;
+  /** The id of the running job that holds the slot (the wire from that job). */
+  readonly jobId?: number | undefined;
+  /** The kind of the runner that holds the slot: persistent, or a fresh one made for the job. Not known for a free slot. */
+  readonly kind?: 'persistent' | 'ephemeral' | undefined;
 }
 
 export interface SupplyMachine {
@@ -112,10 +122,24 @@ export function poolMap(data: OverviewScreenData): PoolMapModel {
     .map(([name, jobs]) => ({ name, jobs }))
     .sort((a, b) => b.jobs.length - a.jobs.length || a.name.localeCompare(b.name));
 
-  const byMachine = new Map<string, string[]>();
+  const byMachine = new Map<
+    string,
+    { id: number; name: string; kind: 'persistent' | 'ephemeral' | undefined }[]
+  >();
   for (const j of data.running)
     if (j.machine_id)
-      byMachine.set(j.machine_id, [...(byMachine.get(j.machine_id) ?? []), j.job_name]);
+      byMachine.set(j.machine_id, [
+        ...(byMachine.get(j.machine_id) ?? []),
+        {
+          id: j.id,
+          name: j.job_name,
+          kind: j.isolation
+            ? j.isolation === 'persistent'
+              ? 'persistent'
+              : 'ephemeral'
+            : undefined,
+        },
+      ]);
   const machine = (m: ScreenMachine): SupplyMachine => {
     const jobs = byMachine.get(m.id) ?? [];
     const total = Math.max(m.settings.job_slots, jobs.length);
@@ -126,7 +150,12 @@ export function poolMap(data: OverviewScreenData): PoolMapModel {
       used: m.online ? Math.max(m.slots_used, jobs.length) : 0,
       total,
       slots: m.online
-        ? Array.from({ length: total }, (_, i) => ({ n: i + 1, job: jobs[i] }))
+        ? Array.from({ length: total }, (_, i) => ({
+            n: i + 1,
+            job: jobs[i]?.name,
+            jobId: jobs[i]?.id,
+            kind: jobs[i]?.kind,
+          }))
         : [],
     };
   };
@@ -147,4 +176,96 @@ export function poolMap(data: OverviewScreenData): PoolMapModel {
     demand,
     supply,
   };
+}
+
+/** The map as the shared PoolTree reads it: the work side (repository, job), the pool side (pool, system, machine, slot),
+ * one link from each running job to the slot that holds it, and the gate chip of each waiting job. */
+export function poolTreeData(
+  map: PoolMapModel,
+  words: {
+    reason: (w: string) => string;
+    slot: string;
+    free: string;
+    kind: (k: 'persistent' | 'ephemeral') => string;
+    machines: (n: number) => string;
+    os: (o: string) => string;
+  },
+): { data: PoolData; gates: Record<string, PoolGate> } {
+  const nodes: PoolNode[] = [];
+  const links: PoolLink[] = [];
+  const gates: Record<string, PoolGate> = {};
+  for (const r of map.demand) {
+    nodes.push({
+      id: `r:${r.name}`,
+      side: 'work',
+      kind: 'repository',
+      label: r.name,
+      tone: 'ok',
+      parent: null,
+    });
+    for (const j of r.jobs) {
+      nodes.push({
+        id: `j:${j.id}`,
+        side: 'work',
+        kind: 'job',
+        label: j.name,
+        tone: j.tone === 'info' ? 'info' : 'warn',
+        parent: `r:${r.name}`,
+      });
+      if (j.gate)
+        gates[`j:${j.id}`] = {
+          label: `${j.gate} ${words.reason(j.word)}`,
+          tone: 'warn',
+        };
+    }
+  }
+  nodes.push({
+    id: 'pool',
+    side: 'pool',
+    kind: 'pool',
+    label: 'crsp',
+    tone: 'ok',
+    parent: null,
+  });
+  for (const s of map.supply) {
+    const sid = `s:${s.os} ${s.arch}`;
+    nodes.push({
+      id: sid,
+      side: 'pool',
+      kind: 'system',
+      label: `${words.os(s.os)} ${s.arch}`,
+      tone: 'off',
+      parent: 'pool',
+      note: words.machines(s.machines.length),
+    });
+    for (const m of s.machines) {
+      nodes.push({
+        id: `m:${m.id}`,
+        side: 'pool',
+        kind: 'machine',
+        label: m.name,
+        tone: m.online ? 'info' : 'problem',
+        parent: sid,
+        note: m.online ? `${m.used}/${m.total}` : undefined,
+      });
+      for (const sl of m.slots) {
+        const id = `m:${m.id}:${sl.n}`;
+        nodes.push({
+          id,
+          side: 'pool',
+          kind: 'slot',
+          label: `${words.slot} ${sl.n}`,
+          tone: sl.job ? 'info' : 'off',
+          parent: `m:${m.id}`,
+          note: sl.job
+            ? sl.kind
+              ? `${words.kind(sl.kind)} · ${sl.job}`
+              : sl.job
+            : words.free,
+        });
+        if (sl.jobId !== undefined) links.push({ from: `j:${sl.jobId}`, to: id });
+      }
+    }
+  }
+  return { data: { nodes, links }, gates };
 }

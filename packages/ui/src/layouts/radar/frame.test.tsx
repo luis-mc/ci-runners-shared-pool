@@ -1,0 +1,241 @@
+// CRSP508: the Radar frame is the prototype's frame (concept 14): brand mark and product, the real main menu with the
+// sub-menu of the current area, the prompt line with its command field, the page, and the foot line.
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { KeyHints } from '../../components/KeyHints';
+import { Header, type FrameCommand, type NavItem } from '../../components/Shell';
+import { RadarFrame, placeOf } from './Frame';
+
+afterEach(cleanup);
+
+const AREAS: NavItem[] = [
+  { to: '/', label: 'Overview', end: true },
+  {
+    to: '/setup',
+    label: 'Setup',
+    pages: [
+      { to: '/setup/summary', label: 'Summary' },
+      { to: '/setup/machines', label: 'Machines' },
+    ],
+  },
+  {
+    to: '/pool',
+    label: 'Pool',
+    pages: [
+      { to: '/pool', label: 'Overview', end: true },
+      { to: '/pool/jobs', label: 'Jobs' },
+    ],
+  },
+];
+const COMMANDS: FrameCommand[] = [
+  { id: 'area:/setup', label: 'Setup', hint: 'area', to: '/setup' },
+  { id: 'machine:1', label: 'build-1', hint: 'machine', to: '/setup/machines/1' },
+];
+
+function Where() {
+  return <output data-testid="where">{useLocation().pathname}</output>;
+}
+
+function frame(
+  at: string,
+  extra: Partial<Parameters<typeof RadarFrame>[0]> = {},
+  onPalette = () => undefined,
+) {
+  return render(
+    <MemoryRouter initialEntries={[at]}>
+      <RadarFrame
+        header={
+          <Header
+            product="CI Runners Shared Pool"
+            status="1 of 1 machine online"
+            live="live updates"
+            needs="Needs you 2"
+            paletteHint="Ctrl+K"
+            onPalette={onPalette}
+            menu={<button type="button">octo</button>}
+          />
+        }
+        menu={<nav data-s="menu" />}
+        hints={<KeyHints items={[{ keys: '/', does: 'search' }]} />}
+        areas={AREAS}
+        asOf={
+          <>
+            Data as of <b>14:05</b>
+          </>
+        }
+        commands={() => Promise.resolve(COMMANDS)}
+        {...extra}
+      >
+        <p>page</p>
+        <Where />
+      </RadarFrame>
+    </MemoryRouter>,
+  );
+}
+
+describe('Radar frame: the top block', () => {
+  it('draws the brand mark and the product, the pool status and the account', () => {
+    frame('/setup/machines');
+    expect(screen.getByText('◎').getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getByText('CI Runners Shared Pool')).toBeTruthy();
+    const state = document.querySelector('.radar-state')?.textContent;
+    expect(state).toContain('1 of 1 machine online');
+    expect(state).toContain('Needs you 2');
+    expect(screen.getByRole('button', { name: 'octo' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Commands/ })).toBeTruthy();
+  });
+  it('shows the real main menu and the sub-menu of the open area, each marking its open item', () => {
+    frame('/setup/machines');
+    const areas = screen.getByRole('navigation', { name: 'Areas' });
+    expect(areas.querySelector('[aria-current="page"]')?.textContent).toBe('Setup');
+    const sub = screen.getByRole('navigation', { name: 'Setup sections' });
+    expect(sub.querySelector('[aria-current="page"]')?.textContent).toBe('Machines');
+    expect(sub.querySelectorAll('a')).toHaveLength(2);
+  });
+  it('has no sub-menu on an area without sub-pages', () => {
+    frame('/');
+    expect(screen.queryByRole('navigation', { name: /sections/ })).toBeNull();
+  });
+  it('opens the first page of the area by its own address only (end), not every page under it', () => {
+    frame('/pool/jobs');
+    const sub = screen.getByRole('navigation', { name: 'Pool sections' });
+    expect(sub.querySelector('[aria-current="page"]')?.textContent).toBe('Jobs');
+  });
+  it('draws the prompt: crsp, the words of the place and the real address', () => {
+    frame('/setup/machines');
+    const prompt = document.querySelector('.radar-prompt__place');
+    expect(prompt?.textContent).toBe('❯ crsp Setup > Machines /setup/machines');
+  });
+  it('toggles the phone menu with one button that says where you are', () => {
+    frame('/setup/machines');
+    const panel = document.querySelector('.radar-menu__panel');
+    expect(panel?.getAttribute('data-open')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Menu: Setup' }));
+    expect(panel?.getAttribute('data-open')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Close the menu' })).toBeTruthy();
+  });
+});
+
+describe('Radar frame: the command line', () => {
+  const field = () => screen.getByRole('combobox', { name: /Search areas/ });
+  it('Ctrl+K and / reach the field, Escape leaves it', () => {
+    frame('/');
+    fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
+    expect(document.activeElement).toBe(field());
+    fireEvent.keyDown(field(), { key: 'Escape' });
+    expect(document.activeElement).not.toBe(field());
+    fireEvent.keyDown(document.body, { key: '/' });
+    expect(document.activeElement).toBe(field());
+  });
+  it('keeps the shell palette shortcut from firing when the field takes Ctrl+K', () => {
+    const shell = vi.fn();
+    document.addEventListener('keydown', shell);
+    frame('/');
+    fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
+    document.removeEventListener('keydown', shell);
+    expect(shell).not.toHaveBeenCalled();
+  });
+  it('does not take / while typing in another field', () => {
+    render(
+      <MemoryRouter>
+        <input aria-label="other" />
+      </MemoryRouter>,
+    );
+    frame('/');
+    const other = screen.getByLabelText('other');
+    other.focus();
+    fireEvent.keyDown(other, { key: '/' });
+    expect(document.activeElement).toBe(other);
+  });
+  it('lists areas, machines and commands, filters by what is typed and goes to the pick', async () => {
+    frame('/');
+    fireEvent.focus(field());
+    expect(await screen.findAllByRole('option')).toHaveLength(2);
+    fireEvent.change(field(), { target: { value: 'build' } });
+    const hits = screen.getAllByRole('option');
+    expect(hits).toHaveLength(1);
+    expect(hits[0]?.textContent).toContain('build-1');
+    expect(hits[0]?.textContent).toContain('machine');
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe('/setup/machines/1'),
+    );
+  });
+  it('moves the choice with the arrow keys', async () => {
+    frame('/');
+    fireEvent.focus(field());
+    await screen.findAllByRole('option');
+    fireEvent.keyDown(field(), { key: 'ArrowDown' });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe('/setup/machines/1'),
+    );
+  });
+  it('says so when nothing matches', async () => {
+    frame('/');
+    fireEvent.focus(field());
+    await screen.findAllByRole('option');
+    fireEvent.change(field(), { target: { value: 'zzz' } });
+    expect(screen.getByText(/Nothing matches/)).toBeTruthy();
+  });
+  it('the Commands button goes to the field when there is one, else opens the palette', () => {
+    frame('/');
+    fireEvent.click(screen.getByRole('button', { name: /Commands/ }));
+    expect(document.activeElement).toBe(field());
+    cleanup();
+    const onPalette = vi.fn();
+    frame('/', { commands: undefined }, onPalette);
+    expect(screen.queryByRole('combobox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Commands/ }));
+    expect(onPalette).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Radar frame: the foot and the plain window', () => {
+  it('puts the key hints and the time the data is from in one foot line, in the flow', () => {
+    frame('/');
+    const foot = document.querySelector('.radar-foot');
+    expect(foot?.querySelector('.ds-keyhints')?.textContent).toContain('search');
+    expect(foot?.querySelector('.radar-foot__asof')?.textContent).toBe(
+      'Data as of 14:05',
+    );
+  });
+  it('is the plain shared window when it gets no areas', () => {
+    frame('/', { areas: undefined });
+    expect(document.querySelector('[data-s="menu"]')).toBeTruthy();
+    expect(document.querySelector('.radar-top')).toBeNull();
+  });
+});
+
+describe('placeOf', () => {
+  it('picks the longest page address, so /pool/jobs is Jobs and not Overview', () => {
+    expect(placeOf(AREAS, '/pool/jobs').page?.label).toBe('Jobs');
+    expect(placeOf(AREAS, '/pool').page?.label).toBe('Overview');
+    expect(placeOf(AREAS, '/setup/machines/7').page?.label).toBe('Machines');
+    expect(placeOf(AREAS, '/nowhere').area).toBeUndefined();
+  });
+});
+
+describe('frame.css', () => {
+  const css = readFileSync(join(import.meta.dirname, 'frame.css'), 'utf8');
+  const rules = css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('{')
+    .map((s) => s.split('}').pop()?.trim() ?? '')
+    .filter((s) => s && !s.startsWith('@'));
+  it('puts every rule under the layout root class', () => {
+    expect(rules.length).toBeGreaterThan(40);
+    for (const sel of rules)
+      for (const part of sel.split(','))
+        expect(part.trim(), part).toMatch(/layout-radar/);
+  });
+  it('holds no raw colour, sizes its text from the type scale and has its reduced motion block', () => {
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/\b(rgb|rgba|hsl)\(/);
+    expect(css).not.toMatch(/font-size:\s*\d+px/);
+    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+  });
+});

@@ -68,6 +68,19 @@ export interface LayoutInfo {
    * console's own parts as slots, and its `children` is the console's own page (drawn while a chunk loads).
    */
   readonly screens?: ScreenTemplates | undefined;
+  /**
+   * How the shared stat tile draws under this layout (CRSP508 wave 4, component 33): the tone glyph before the label
+   * and the tile's link as a visible line under the value. Optional; a layout without it keeps the tile as it is.
+   */
+  readonly statTile?: StatTileLook | undefined;
+  /** The header shows how many doctor findings need the user (CRSP508 wave 4, "Needs you n"). Optional, off by default. */
+  readonly headerNeeds?: boolean | undefined;
+}
+
+/** A layout's look of the shared stat tile. */
+export interface StatTileLook {
+  readonly glyph?: boolean | undefined;
+  readonly linkLine?: boolean | undefined;
 }
 
 /** A job as a screen template reads it: the fields of the controller's `Job` it may draw (structural, no contract import). */
@@ -82,8 +95,13 @@ export interface ScreenJob {
   readonly wait_text?: string | undefined;
   readonly machine_id?: string | undefined;
   readonly runner_name?: string | undefined;
+  /** `persistent`, `container`, `VM` or `microVM`: persistent says the runner keeps its tools between jobs. */
+  readonly isolation?: string | undefined;
   readonly queued_at?: string | undefined;
   readonly started_at?: string | undefined;
+  /** A finished job's result (`success`, `failure`, `cancelled`, `timed_out`, `lost`). */
+  readonly result?: string | undefined;
+  readonly completed_at?: string | undefined;
 }
 
 /** A machine as a screen template reads it: the fields of the controller's `Machine` it may draw. */
@@ -99,8 +117,45 @@ export interface ScreenMachine {
     readonly job_slots: number;
     readonly budget_cpu_pct?: number | undefined;
     readonly budget_memory_pct?: number | undefined;
+    /** The CPUs and memory the pool may use on the machine; 0 or absent when not set. */
+    readonly pool_cpus?: number | undefined;
+    readonly pool_memory_gib?: number | undefined;
   };
   readonly load?: { readonly cpu_pct?: number; readonly memory_pct?: number } | undefined;
+}
+
+/** One row of the jobs-over-time chart: a slot of a machine, or the machine's `waiting` row (no `slot`). */
+export interface ScreenTimelineRow {
+  readonly key: string;
+  readonly machine_id: string;
+  readonly machine_name: string;
+  readonly slot?: number | undefined;
+  readonly label: string;
+}
+
+/** One bar of the chart: a job on a row, from `start` to `end` (absent while it runs or waits). */
+export interface ScreenTimelineBar {
+  readonly id: string;
+  readonly job_id?: number | undefined;
+  readonly row_id: string;
+  readonly state: string;
+  readonly label: string;
+  readonly repository?: string | undefined;
+  readonly start: string;
+  readonly end?: string | undefined;
+  readonly end_lo?: string | undefined;
+  readonly end_hi?: string | undefined;
+  readonly wait_from?: string | undefined;
+  readonly detail?: string | undefined;
+}
+
+/** The jobs of the pool over time, as the controller's timeline answers it. */
+export interface ScreenTimeline {
+  readonly now: string;
+  readonly from: string;
+  readonly to: string;
+  readonly rows: readonly ScreenTimelineRow[];
+  readonly bars: readonly ScreenTimelineBar[];
 }
 
 /** What the Overview reads (the live overview and the machine list), when it has arrived. */
@@ -111,6 +166,16 @@ export interface OverviewScreenData {
   readonly queuedCount: number;
   /** When the data is from, in ms since the epoch. */
   readonly asOf: number;
+  /**
+   * Read only for a layout that arranges the Overview (CRSP508 wave 3), each undefined until it has loaded: the jobs
+   * that finished in the last 24 hours, the full names of the repositories crsp knows in the console's order, and the
+   * jobs of the pool over time.
+   */
+  readonly finished?: readonly ScreenJob[] | undefined;
+  readonly repositories?: readonly string[] | undefined;
+  readonly timeline?: ScreenTimeline | undefined;
+  /** The minutes crsp saved today (CRSP508 wave 4), undefined until loaded. */
+  readonly savedMinutes?: number | undefined;
   /** The extra data a layout that draws its own Overview reads (CRSP511, all optional). */
   readonly view?: OverviewView | undefined;
 }
@@ -138,6 +203,8 @@ export interface OverviewChip {
   readonly tone: OverviewTone;
   readonly title: string;
   readonly to: string;
+  /** The one latest update line, for a board that draws cards (the runner and machine boards). */
+  readonly update?: string | undefined;
 }
 
 /** One repository of the board: its jobs that wait or run, and how many finished. */
@@ -313,13 +380,30 @@ export const TREE_LAYOUT = lazyLayout('tree', () =>
   import('./tree/index').then((m) => ({ Frame: m.TreeFrame, Preview: m.TreePreview })),
 );
 
+/** The routes Radar arranges its own way (CRSP508). */
+const RADAR_SCREENS: readonly ScreenKey[] = [
+  'overview',
+  'pool',
+  'jobs',
+  'run',
+  'machines',
+  'machine',
+  'addMachine',
+  'runner',
+  'repositories',
+  'suggestions',
+  'look',
+];
+
 /** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
 const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'overview',
+  'run',
   'pool',
   'machines',
   'machine',
   'addMachine',
+  'runner',
   'repositories',
   'suggestions',
   'look',
@@ -347,7 +431,11 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('greenhouse', () =>
     import('./greenhouse/index').then((m) => m.GREENHOUSE_LAYOUT),
   ),
-  lazyLayout('radar', () => import('./radar/index').then((m) => m.RADAR_LAYOUT)),
+  lazyLayout('radar', () => import('./radar/index').then((m) => m.RADAR_LAYOUT), {
+    screens: RADAR_SCREENS,
+    statTile: { glyph: true, linkLine: true },
+    headerNeeds: true,
+  }),
   lazyLayout('poolmap', () => import('./poolmap/index').then((m) => m.POOLMAP_LAYOUT)),
 ];
 
