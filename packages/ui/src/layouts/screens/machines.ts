@@ -17,6 +17,11 @@ export interface MachinesSlots {
    * that reads the list in the head of the pane, for a layout that draws them (CRSP511). Absent: use `list`.
    */
   readonly listWithActions?: ReactNode;
+  /**
+   * `listWithActions` with the search, the filters and the count above the box instead of inside it (Classic, LOOK91).
+   * Absent: use `listWithActions`.
+   */
+  readonly listToolbarOutside?: ReactNode;
   /** The pool size card of each machine. */
   readonly sizes: ReactNode;
   /** The page's one action: Add a machine. */

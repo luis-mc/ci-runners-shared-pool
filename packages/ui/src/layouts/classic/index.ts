@@ -11,3 +11,14 @@ import { ClassicOverview } from './overview/ClassicOverview';
 export const CLASSIC_SCREENS: ScreenTemplates = { overview: ClassicOverview, jobs: ClassicJobs, run: ClassicRun };
 export { ClassicJobs } from './ClassicJobs';
 export { ClassicRun } from './ClassicRun';
+export { ClassicMachines } from './screens';
+
+import { ClassicMachine, ClassicMachines, ClassicRunner } from './screens';
+import type { ScreenTemplates } from '../registry';
+
+/** The page bodies Classic arranges its own way (LOOK91); `registry.ts` CLASSIC_SCREENS names the same keys. */
+export const classicScreens: ScreenTemplates = {
+  machines: ClassicMachines,
+  machine: ClassicMachine,
+  runner: ClassicRunner,
+};

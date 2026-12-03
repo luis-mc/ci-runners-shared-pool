@@ -368,7 +368,7 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
 // time the layout is drawn.
 
 /** The routes Classic arranges its own way (LOOK89), in the order they were done. */
-const CLASSIC_SCREEN_KEYS: readonly ScreenKey[] = ['overview', 'jobs', 'run'];
+const CLASSIC_SCREEN_KEYS: readonly ScreenKey[] = ['overview', 'jobs', 'run', 'machines', 'machine', 'runner'];
 
 /** Frames (`classic`, CRSP476): the shipped console with the clutter taken out. Its CSS is `layouts/classic/classic.css` under `layout-classic`. */
 export const CLASSIC_LAYOUT = lazyLayout(
@@ -377,7 +377,7 @@ export const CLASSIC_LAYOUT = lazyLayout(
     import('./classic/index').then((m) => ({
       Frame: m.ClassicFrame,
       Preview: m.ClassicPreview,
-      screens: m.CLASSIC_SCREENS,
+      screens: { ...m.CLASSIC_SCREENS, ...m.classicScreens },
     })),
   { screens: CLASSIC_SCREEN_KEYS, listsJobs: true },
 );
