@@ -28,12 +28,14 @@ import {
   Status,
   Table,
   Breadcrumbs,
+  useLayout,
   Text,
   TextLink,
   formatPast,
   formatPercent,
   formatSize,
   type Column,
+  useMachineCardForm,
   useMachineListForm,
   ActionBar,
   EditBar,
@@ -53,10 +55,12 @@ import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
 import { machineStatus } from '../overview/Overview';
+import { unitStatus } from '../overview/OverviewPanes';
 import { MachineDockerDiskSection } from './MachineDockerDisk';
 import MachineLeavePool from './MachineLeavePool';
 import { MachineUptimeSection } from './MachineUptime';
 import { MachinePolicySection, PolicyStatus, takingState } from './MachinePolicy';
+import { usePoolMap } from './poolMap';
 import { usePoolSize } from './PoolSize';
 import { RecoverySection } from './Recovery';
 
@@ -125,14 +129,42 @@ export function PoolSizeCard({ m }: { m: Machine }) {
   );
 }
 
+const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
+/** A machine is under Online when it is connected and takes part in the pool; an offline one is under no state chip. */
+function inState(m: Machine, state: string): boolean {
+  return state === 'active' ? m.state === 'active' && m.online : m.state === state;
+}
+
 export function MachinesList() {
   const session = useSession();
   const navigate = useNavigate();
   const { result, reload } = useMachines();
   const [q, setQ] = useState('');
   const [state, setState] = useState<'' | 'active' | 'draining' | 'drained'>('');
-  // A layout whose prototype lists the pool size on the row (Gate Board) asks for the `actions` form.
+  // CRSP508: a layout may arrange the list its own way, over the same parts.
+  const Template = useLayout().screens?.machines;
+  const pool = usePoolMap(
+    result.state === 'ready' || (result.state === 'failed' && result.data)
+      ? result.data?.items
+      : undefined,
+  );
+  // Mission Control (CRSP534): the list draws every machine as a unit row: its state with the second line, the action
+  // in a column of its own and no pool size cards under the list.
+  const unit = useMachineCardForm() === 'unit';
+  // A layout whose prototype lists the pool size on the row (Gate Board) asks for the `actions` form (CRSP576).
   const rowActions = useMachineListForm() === 'actions';
+  const items = result.state === 'ready' ? result.data.items : [];
+  const stateOptions = STATES.map((o) => ({
+    ...o,
+    ...(unit
+      ? {
+          count: items.filter(
+            (m) => m.state === o.value && (o.value !== 'active' || m.online),
+          ).length,
+        }
+      : {}),
+  }));
 
   const columns: Column<Machine>[] = [
     {
@@ -154,103 +186,158 @@ export function MachinesList() {
       header: 'State',
       // One word: offline and the like first, else whether it takes jobs (UX-58).
       cell: (m) => {
+        if (unit) {
+          const u = unitStatus(m);
+          const cpu = m.load?.cpu_known ? m.load.cpu_pct : undefined;
+          const over = m.online && cpu !== undefined && cpu > m.settings.budget_cpu_pct;
+          return (
+            <Stack gap="tight">
+              <Status kind={u.kind} word={capital(u.word)} />
+              {over ? <Status kind="failed" word="over its load budget" /> : null}
+            </Stack>
+          );
+        }
         const s = machineStatus(m);
         return s.kind === 'ok' ? (
           <PolicyStatus m={m} />
         ) : (
-          <Status kind={s.kind} word={s.word} />
+          <Status kind={s.kind} word={s.word.charAt(0).toUpperCase() + s.word.slice(1)} />
         );
       },
       sort: (m) => machineStatus(m).word,
     },
-    ...(rowActions
+    // CRSP541: a layout that folds the pool size cards into the list gets their link as a column (the prototype's Action).
+    ...(Template || unit || rowActions
       ? [
           {
             id: 'action',
             header: 'Action',
             cell: (m: Machine) => (
-              <LinkButton to={`/setup/machines/${m.id}`}>Change the pool size</LinkButton>
+              <TextLink to={`/setup/machines/${m.id}`}>Change the pool size</TextLink>
             ),
-          },
+          } satisfies Column<Machine>,
         ]
       : []),
   ];
 
-  return (
-    <Page>
-      <Load result={result} what="machines" reload={reload}>
-        {(data) => {
-          const rows = data.items.filter(
-            (m) =>
-              (!state || m.state === state) &&
-              m.name.toLowerCase().includes(q.trim().toLowerCase()),
-          );
-          if (data.items.length === 0)
-            return <Empty title="No machines yet. Use Add a machine above to start." />;
-          return (
-            <Pane title="Machines" count={data.items.length}>
-              <ListToolbar
-                label="Machines"
-                search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
-                filters={
-                  <Chips
-                    label="State"
-                    options={STATES}
-                    value={state}
-                    onChange={setState}
-                  />
-                }
-                count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
-              />
-              {rows.length === 0 ? (
-                <Message
-                  tone="note"
-                  action={
-                    <Button
-                      onPress={() => {
-                        setQ('');
-                        setState('');
-                      }}
-                    >
-                      Clear search and filter
-                    </Button>
-                  }
-                >
-                  {data.items.length} machines are hidden by the search and the filter.
-                  Clear them to see all.
-                </Message>
-              ) : (
-                <Table
-                  caption="Machines"
-                  columns={columns}
-                  rows={rows}
-                  rowKey={(m) => m.id}
-                />
-              )}
-            </Pane>
-          );
-        }}
-      </Load>
-      {!rowActions && result.state === 'ready' && result.data.items.length > 0 ? (
-        <CardGrid>
-          {result.data.items.map((m) => (
-            <PoolSizeCard key={m.id} m={m} />
-          ))}
-        </CardGrid>
-      ) : null}
-      <ActionBar
-        primary={
-          <Button
-            kind="primary"
-            disabled={!session.can('admin')}
-            reason={session.can('admin') ? undefined : session.whyNot('admin')}
-            onPress={() => void navigate('/setup/machines/add')}
+  // The Action column and the counts on the filters are for a layout that shows them (slot `listWithActions`).
+  const actionColumn: Column<Machine> = {
+    id: 'action',
+    header: 'Action',
+    cell: (m) => (
+      <LinkButton to={`/setup/machines/${m.id}`}>Change the pool size</LinkButton>
+    ),
+  };
+  const listOf = (extras: boolean) => (
+    <Load result={result} what="machines" reload={reload}>
+      {(data) => {
+        const rows = data.items.filter(
+          (m) =>
+            (!state || inState(m, state)) &&
+            m.name.toLowerCase().includes(q.trim().toLowerCase()),
+        );
+        if (data.items.length === 0)
+          return <Empty title="No machines yet. Use Add a machine above to start." />;
+        return (
+          <Pane
+            title="Machines"
+            count={data.items.length}
+            cli={extras ? 'crsp machine list' : undefined}
           >
-            Add a machine
-          </Button>
-        }
-      />
+            <ListToolbar
+              label="Machines"
+              search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
+              filters={
+                <Chips
+                  label="State"
+                  options={
+                    extras
+                      ? STATES.map((o) => ({
+                          ...o,
+                          label: `${o.label} ${data.items.filter((m) => !!o.value && inState(m, o.value)).length}`,
+                        }))
+                      : stateOptions
+                  }
+                  value={state}
+                  onChange={setState}
+                />
+              }
+              count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
+            />
+            {rows.length === 0 ? (
+              <Message
+                tone="note"
+                action={
+                  <Button
+                    onPress={() => {
+                      setQ('');
+                      setState('');
+                    }}
+                  >
+                    Clear search and filter
+                  </Button>
+                }
+              >
+                {data.items.length} machines are hidden by the search and the filter.
+                Clear them to see all.
+              </Message>
+            ) : (
+              <Table
+                caption="Machines"
+                columns={
+                  extras
+                    ? [...columns.filter((c) => c.id !== 'action'), actionColumn]
+                    : columns
+                }
+                rows={rows}
+                rowKey={(m) => m.id}
+              />
+            )}
+          </Pane>
+        );
+      }}
+    </Load>
+  );
+  const list = listOf(false);
+  const sizes =
+    !unit && !rowActions && result.state === 'ready' && result.data.items.length > 0 ? (
+      <CardGrid>
+        {result.data.items.map((m) => (
+          <PoolSizeCard key={m.id} m={m} />
+        ))}
+      </CardGrid>
+    ) : null;
+  const actions = (
+    <ActionBar
+      primary={
+        <Button
+          kind="primary"
+          disabled={!session.can('admin')}
+          reason={session.can('admin') ? undefined : session.whyNot('admin')}
+          onPress={() => void navigate('/setup/machines/add')}
+        >
+          Add a machine
+        </Button>
+      }
+    />
+  );
+  const page = (
+    <Page>
+      {list}
+      {sizes}
+      {actions}
     </Page>
+  );
+  if (!Template) return page;
+  return (
+    <Template
+      title="Machines"
+      lead=""
+      data={{ pool }}
+      slots={{ list, listWithActions: listOf(true), sizes, actions }}
+    >
+      {page}
+    </Template>
   );
 }
 
@@ -310,6 +397,9 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           word: `Finishing ${finishing} ${finishing === 1 ? 'job' : 'jobs'} (up to ${m.settings.drain_timeout_minutes} min)`,
         }
       : { kind: t.kind, word: t.word };
+  // CRSP508: a layout may arrange the machine its own way, over the same parts.
+  const Template = useLayout().screens?.machine;
+  const pool = usePoolMap();
   const jobs = (m.running_jobs ?? []).map((j) => `${j.repository} ${j.job_name}`);
 
   // Doctor fixes open this page at a field (#gate-max-wait): scroll to it once the page is drawn.
@@ -441,47 +531,39 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
   });
   const untickedUsable = m.backends.filter((b) => b.usable && !allowed.includes(b.name));
   const f = m.facts;
-  return (
+  const hint = stopped
+    ? 'New jobs are stopped. Resume takes jobs again.'
+    : 'Running jobs finish first. Resume takes jobs again.';
+  const action = stopped ? (
+    <Button
+      onPress={() => void resume.run()}
+      busy={resume.busy}
+      busyLabel="Resuming"
+      disabled={!admin}
+      reason={why}
+    >
+      Resume
+    </Button>
+  ) : (
+    <Button
+      onPress={() =>
+        drainQ.ask(
+          [
+            'Running jobs finish first, for up to ' +
+              `${m.settings.drain_timeout_minutes} min.`,
+            'Nothing is removed. Resume undoes it.',
+          ],
+          jobs,
+        )
+      }
+      disabled={!admin}
+      reason={why}
+    >
+      Stop new jobs
+    </Button>
+  );
+  const notices = (
     <>
-      <PageHeader
-        title={m.name}
-        lead={`${m.os} ${m.arch}`}
-        hint={
-          stopped
-            ? 'New jobs are stopped. Resume takes jobs again.'
-            : 'Running jobs finish first. Resume takes jobs again.'
-        }
-        action={
-          stopped ? (
-            <Button
-              onPress={() => void resume.run()}
-              busy={resume.busy}
-              busyLabel="Resuming"
-              disabled={!admin}
-              reason={why}
-            >
-              Resume
-            </Button>
-          ) : (
-            <Button
-              onPress={() =>
-                drainQ.ask(
-                  [
-                    'Running jobs finish first, for up to ' +
-                      `${m.settings.drain_timeout_minutes} min.`,
-                    'Nothing is removed. Resume undoes it.',
-                  ],
-                  jobs,
-                )
-              }
-              disabled={!admin}
-              reason={why}
-            >
-              Stop new jobs
-            </Button>
-          )
-        }
-      />
       {resume.error ? (
         <Message tone="problem">Could not resume. {resume.error}</Message>
       ) : null}
@@ -495,6 +577,10 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           onChanged={onChanged}
         />
       ) : null}
+    </>
+  );
+  const sections = (
+    <>
       <Section title="Facts">
         <FactGrid
           items={[
@@ -711,27 +797,33 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
       {save.error ? (
         <Message tone="problem">Could not save. {save.error} Try again.</Message>
       ) : null}
-      <EditBar
-        changes={changeCount}
-        onSave={() => void save.run()}
-        onCancel={() => {
-          setMem(m.settings.budget_memory_pct);
-          setCpu(m.settings.budget_cpu_pct);
-          setSlots(m.settings.job_slots);
-          setDrain(m.settings.drain_timeout_minutes);
-          setGate(gateSaved);
-          setFloor(floorSaved);
-          setAllowed(m.settings.allowed_backends);
-          setErrors([]);
-          poolSize.reset();
-        }}
-        submit={false}
-        busy={save.busy}
-        blocked={!admin}
-        why={why}
-        holdReason={poolSize.hold}
-        confirm={poolSize.confirm}
-      />
+    </>
+  );
+  const edit = (
+    <EditBar
+      changes={changeCount}
+      onSave={() => void save.run()}
+      onCancel={() => {
+        setMem(m.settings.budget_memory_pct);
+        setCpu(m.settings.budget_cpu_pct);
+        setSlots(m.settings.job_slots);
+        setDrain(m.settings.drain_timeout_minutes);
+        setGate(gateSaved);
+        setFloor(floorSaved);
+        setAllowed(m.settings.allowed_backends);
+        setErrors([]);
+        poolSize.reset();
+      }}
+      submit={false}
+      busy={save.busy}
+      blocked={!admin}
+      why={why}
+      holdReason={poolSize.hold}
+      confirm={poolSize.confirm}
+    />
+  );
+  const dialogs = (
+    <>
       <Ask
         title={`Stop new jobs on ${m.name}?`}
         action="Stop new jobs"
@@ -753,6 +845,26 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
         onConfirm={() => void saveAsk.confirm()}
       />
     </>
+  );
+  const page = (
+    <>
+      <PageHeader title={m.name} lead={`${m.os} ${m.arch}`} hint={hint} action={action} />
+      {notices}
+      {sections}
+      {edit}
+      {dialogs}
+    </>
+  );
+  if (!Template) return page;
+  return (
+    <Template
+      title={m.name}
+      lead={`${m.os} ${m.arch}`}
+      data={{ machineId: m.id, name: m.name, hint, pool }}
+      slots={{ action, notices, sections, edit, dialogs }}
+    >
+      {page}
+    </Template>
   );
 }
 

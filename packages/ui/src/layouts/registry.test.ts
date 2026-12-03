@@ -28,11 +28,11 @@ function goList(name: string): string[] {
 }
 
 describe('layout slugs', () => {
-  it('are the 16, Terminal first', () => {
+  it('are the 16, Terminal first, Bulletin the default (CRSP558)', () => {
     expect(LAYOUT_SLUGS).toHaveLength(16);
     expect(new Set(LAYOUT_SLUGS).size).toBe(16);
     expect(LAYOUT_SLUGS[0]).toBe('current');
-    expect(DEFAULT_LAYOUT_SLUG).toBe('current');
+    expect(DEFAULT_LAYOUT_SLUG).toBe('bulletin');
   });
 
   it('match the server list, in the same order', () => {
@@ -76,11 +76,11 @@ describe('registry', () => {
     expect(LAYOUTS).not.toContain(TEST_LAYOUT);
   });
 
-  it('falls back to Terminal for an unknown, missing or pending slug', () => {
+  it('falls back to Bulletin for an unknown or missing slug, and keeps a chosen one', () => {
     expect(layoutOf('current').slug).toBe('current');
-    expect(layoutOf('nope').slug).toBe('current');
-    expect(layoutOf(undefined).slug).toBe('current');
-    expect(layoutOf(42).slug).toBe('current');
+    expect(layoutOf('nope').slug).toBe('bulletin');
+    expect(layoutOf(undefined).slug).toBe('bulletin');
+    expect(layoutOf(42).slug).toBe('bulletin');
     expect(layoutOf('neon').slug).toBe('neon');
     expect(layoutOf('classic').slug).toBe('classic');
   });
@@ -90,8 +90,8 @@ describe('resolveLook', () => {
   it('gives the contract defaults with no record', () => {
     for (const none of [undefined, null, {}]) {
       const look = resolveLook(none);
-      expect(look.layout.slug).toBe('current');
-      expect(look.themeId).toBe('terminal-dracula');
+      expect(look.layout.slug).toBe('bulletin');
+      expect(look.themeId).toBe('bulletin-default');
       expect(look.mode).toBe('system');
       expect(look.textSize).toBe(100);
       expect(look.graphs).toBe('blocks');
@@ -120,16 +120,26 @@ describe('resolveLook', () => {
       textSize: 75,
       graphs: 'lines',
     });
-    expect(look.layout.slug).toBe('current');
-    expect(look.themeId).toBe('terminal-dracula');
+    expect(look.layout.slug).toBe('bulletin');
+    expect(look.themeId).toBe('bulletin-default');
     expect(look.mode).toBe('system');
     expect(look.textSize).toBe(100);
     expect(look.graphs).toBe('blocks');
   });
 
+  it('keeps a chosen Terminal layout and its own theme (CRSP558)', () => {
+    const look = resolveLook({ layout: 'current', theme: 'default' });
+    expect(look.layout.slug).toBe('current');
+    expect(look.themeId).toBe('terminal-dracula');
+  });
+
   it('paints the layout default theme for the stored word "default"', () => {
-    expect(resolveLook({ theme: 'default' }).themeId).toBe('terminal-dracula');
-    expect(resolveLook({ theme: 'current-default' }).themeId).toBe('terminal-dracula');
+    expect(resolveLook({ layout: 'current', theme: 'default' }).themeId).toBe(
+      'terminal-dracula',
+    );
+    expect(resolveLook({ layout: 'current', theme: 'current-default' }).themeId).toBe(
+      'terminal-dracula',
+    );
     const t = resolveLook({ layout: 'classic', theme: 'default' }, [TEST_LAYOUT]);
     expect(t.themeId).toBe('nord');
   });
