@@ -442,8 +442,8 @@ const BULLETIN_SCREENS: readonly ScreenKey[] = [
   'look',
 ];
 
-/** The routes Prompt arranges its own way (LOOK101): the prototype's page bodies, route by route. */
-const PROMPT_SCREENS: readonly ScreenKey[] = ['overview', 'pool'];
+/** The routes Prompt arranges its own way (LOOK101, LOOK102): the prototype's page bodies, route by route. */
+const PROMPT_SCREENS: readonly ScreenKey[] = ['overview', 'pool', 'jobs', 'run'];
 
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
