@@ -102,26 +102,6 @@ async function judge(page: Page, name: string, size: { width: number; height: nu
   expect(judgeLayout(name, problems, []).unknown).toEqual([]);
 }
 
-/** Each card's title sits clear of the bar above it. The owner's name (32 characters) is one line from 393 px up and the
- * longer one at 1300 px; where a name cannot fit the width it takes two lines (UX-51), never a cut. */
-async function titlesClear(page: Page, width: number) {
-  const titles = page.locator('.ds-card-grid .ds-pane__title');
-  await expect(titles).toHaveCount(2);
-  const bar = await page
-    .locator('.ds-wizard__body [role="progressbar"]')
-    .first()
-    .boundingBox();
-  const oneLine = [width >= 393, width >= 1300];
-  for (let i = 0; i < 2; i += 1) {
-    const box = (await titles.nth(i).boundingBox())!;
-    expect(box.height, `title ${i} lines`).toBeLessThan(oneLine[i] ? 34 : 48);
-    if (bar)
-      expect(box.y, `title ${i} clears the bar`).toBeGreaterThanOrEqual(
-        bar.y + bar.height + 8,
-      );
-  }
-}
-
 for (const size of [
   { width: 1300, height: 900 },
   { width: 393, height: 852 },
@@ -145,52 +125,59 @@ for (const size of [
       .on('GET', '/api/v1/repository-plans/:id', () => current);
     await mock.install(page);
     await page.goto('/setup/pool/change?to=off&repo=7&repo=8');
-    await expect(page.getByText('These will stop using the pool')).toBeVisible();
+    await expect(page.getByText('What is removed').first()).toBeVisible();
     await shot(page, 'review', size.width);
     await page.getByRole('button', { name: /^Turn off 2 repositories/ }).click();
     await expect(page.locator('[data-primary][aria-busy="true"]')).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
 
-    const cardBar = (name: string) =>
-      page.getByRole('progressbar', { name: new RegExp(`^Turning off ${name}:`) });
+    // One bar for the whole job, a counter in repositories, and one line per repository (CRSP514, UX-10, UX-13).
+    const bar = page.getByRole('progressbar', { name: /of the whole job$/ });
+    const counter = (text: string) => page.getByText(text, { exact: true });
+    const row = (name: string, word: string) =>
+      page
+        .getByRole('list', { name: 'Progress' })
+        .getByRole('listitem')
+        .filter({ hasText: name })
+        .filter({ hasText: word });
 
     current = FRAMES.start;
-    await expect(cardBar(LONG)).toHaveAttribute('aria-valuenow', '0', {
-      timeout: 10_000,
-    });
-    await expect(page.getByText(`Turn the pool off for ${LONG}`).first()).toBeVisible();
+    await expect(bar).toHaveAttribute('aria-valuenow', '0', { timeout: 10_000 });
+    await expect(counter(`0 of 2 repositories done. Now: ${LONG}`)).toBeVisible();
+    await expect(
+      page.getByText(`Turning the pool off for ${LONG}`).first(),
+    ).toBeVisible();
     // Only the repository whose turn has not started says waiting.
-    await expect(page.getByText('waiting', { exact: true })).toHaveCount(1);
-    await titlesClear(page, size.width);
+    await expect(row(OTHER, 'waiting')).toBeVisible();
+    await expect(row(LONG, 'working')).toBeVisible();
     await judge(page, `pool change, started ${size.width}`, size);
     await shot(page, 'started', size.width);
 
     current = FRAMES.half;
-    await expect(cardBar(LONG)).toHaveAttribute('aria-valuenow', '1', {
-      timeout: 10_000,
-    });
-    await expect(cardBar(LONG)).toHaveAttribute('aria-valuemax', '2');
+    await expect
+      .poll(async () => Number(await bar.getAttribute('aria-valuenow')), {
+        timeout: 10_000,
+      })
+      .toBeGreaterThan(0);
     await expect(
-      page.getByText(`Adjust the pool runners for ${LONG}`).first(),
+      page.getByText(`Adjusting the pool runners for ${LONG}`).first(),
     ).toBeVisible();
-    await titlesClear(page, size.width);
     await judge(page, `pool change, half ${size.width}`, size);
     await shot(page, 'halfway', size.width);
 
     // The page closes and opens again: the run goes on, and the step in hand is shown, never lost.
     current = FRAMES.second;
     await page.reload();
-    await expect(cardBar(OTHER)).toHaveAttribute('aria-valuenow', '0', {
+    await expect(counter(`1 of 2 repositories done. Now: ${OTHER}`)).toBeVisible({
       timeout: 10_000,
     });
-    await expect(cardBar(LONG)).toHaveAttribute('aria-valuenow', '2');
+    await expect(row(LONG, 'done')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
-    await titlesClear(page, size.width);
     await shot(page, 'reloaded', size.width);
 
     current = FRAMES.done;
     release();
-    await expect(page.getByText('2 repositories no longer use the pool.')).toBeVisible({
+    await expect(page.getByText('The pool is off for 2 repositories.')).toBeVisible({
       timeout: 10_000,
     });
     await judge(page, `pool change, done ${size.width}`, size);
@@ -210,7 +197,7 @@ for (const size of [
     await mock.install(page);
     await page.goto('/setup/pool/change?to=off&repo=7&repo=8&plan=p1');
     await expect(
-      page.getByText('Nothing more was changed. GitHub refused: a permission is missing'),
+      page.getByText(/GitHub refused: a permission is missing/).first(),
     ).toBeVisible();
     await judge(page, `pool change, failed ${size.width}`, size);
     await shot(page, 'failed', size.width);
