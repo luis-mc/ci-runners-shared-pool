@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "shard": "msi",
+  "key": "64e8d4640b6670066170abaf350b46391de8168a51c7cee4a3781fe8cbf961bb",
+  "state": "success",
+  "sha": "4643b3c1381740d2b3fe4a9249b4a67cc30ab81a",
+  "branch": "main",
+  "seconds": 0.0,
+  "at": "2026-12-03T02:23:41Z",
+  "copied_from": "CRSP519-integration"
+}
