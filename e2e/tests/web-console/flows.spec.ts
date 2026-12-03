@@ -190,7 +190,7 @@ test('Agent recovery: the state is shown, Recover is locked while it runs, then 
   await mock.install(page);
   await page.goto('/setup/machines');
   await expect(page.getByRole('row', { name: /build-1/ })).toContainText(
-    'needs recovery',
+    /needs recovery/i,
   );
   await page.getByRole('link', { name: 'build-1' }).click();
   const section = page.getByRole('region', { name: 'Recovery' });

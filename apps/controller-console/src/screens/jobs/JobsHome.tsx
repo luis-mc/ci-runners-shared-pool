@@ -25,6 +25,7 @@ import {
   fileNameOf,
   formatShortDateTime,
   formatDuration,
+  useLayout,
   stateTally,
   useStateStrip,
   type Choice,
@@ -56,6 +57,7 @@ import {
   type RunRow,
 } from './runList';
 import { GroupTab, type GroupBy } from './Groups';
+import { JobsTemplated } from './JobsTemplated';
 import { BranchWords, runColumns, runPath, runStatus } from './RunRows';
 import {
   RETENTION_WORDS,
@@ -167,7 +169,9 @@ function JobCell({ j }: { j: Job }) {
 
 function StatusCell({ j }: { j: Job }) {
   const s = jobStatus(j);
-  return <Status kind={s.kind} word={s.word} />;
+  // a running job without a start time is still starting (the Pool's "Starting" count)
+  const starting = j.state === 'running' && !j.started_at;
+  return <Status kind={s.kind} word={starting ? 'starting' : s.word} />;
 }
 
 type Kind = 'queue' | 'running' | 'done';
@@ -368,6 +372,16 @@ const STATES: readonly { value: StateFilter; label: string }[] = [
   { value: 'failure', label: 'Failed' },
   { value: 'cancelled', label: 'Cancelled' },
 ];
+/** The `crsp` command that lists the same jobs, per state (shown where the layout shows command lines, CRSP511). */
+const STATE_CLI: Record<StateFilter, string> = {
+  all: 'crsp job list',
+  queued: 'crsp job list --state queued',
+  running: 'crsp job list --state running',
+  success: 'crsp job list --result success',
+  failure: 'crsp job list --result failure',
+  cancelled: 'crsp job list --result cancelled',
+  done: 'crsp history',
+};
 const KIND_OF: Record<Exclude<StateFilter, 'all'>, Kind> = {
   queued: 'queue',
   running: 'running',
@@ -535,6 +549,8 @@ const RUNNER_TYPES: Choice[] = [
 type Tab = 'jobs' | 'elsewhere';
 
 function JobsListTab({ tab }: { tab: Tab }) {
+  const own = useLayout().screens?.jobs;
+  const Template = tab === 'jobs' ? own : undefined;
   const f = useFilters();
   const client = useClient();
   const [params, setParams] = useSearchParams();
@@ -733,11 +749,41 @@ function JobsListTab({ tab }: { tab: Tab }) {
     (r) => r.state === 'done',
   ).length;
 
+  const countOf = (r: typeof queued.result, s: 'queued' | 'running') => {
+    const d = dataOf(r, false);
+    return d ? mine(d.items, s).length : undefined;
+  };
+  // How many each state holds, where the list has them (the jobs view; a state not loaded has no count).
+  const counts: Record<Exclude<StateFilter, 'all'>, number | undefined> = {
+    queued: want('queued') ? countOf(queued.result, 'queued') : undefined,
+    running: want('running') ? countOf(runningJobs.result, 'running') : undefined,
+    done:
+      want('done') && view === 'jobs'
+        ? (dataOf(doneJobs.result, false)?.total ?? undefined)
+        : undefined,
+    // A result has its count only while it is the one chosen: the finished list is then that result.
+    success: undefined,
+    failure: undefined,
+    cancelled: undefined,
+  };
+  if (state === 'success' || state === 'failure' || state === 'cancelled')
+    counts[state] = counts.done;
+  if (view !== 'jobs') counts.queued = counts.running = undefined;
+  const allCount =
+    counts.queued !== undefined &&
+    counts.running !== undefined &&
+    counts.done !== undefined
+      ? counts.queued + counts.running + counts.done
+      : undefined;
   const filters = (
     <>
       <Segmented<StateFilter>
         label="Result"
-        options={STATES}
+        options={STATES.map((o) => ({
+          ...o,
+          count: o.value === 'all' ? allCount : counts[o.value],
+          cli: STATE_CLI[o.value],
+        }))}
         value={state}
         onChange={(v) => {
           change((n) => n.set('state', v || 'all'));
@@ -892,6 +938,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
     empty: q ? undefined : emptyWords,
     expandLabel: 'Details',
     filterPane: pane,
+    cli: elsewhere ? undefined : STATE_CLI[state],
   };
   const state1 = state === 'all' ? undefined : KIND_OF[state];
 
@@ -996,32 +1043,41 @@ function JobsListTab({ tab }: { tab: Tab }) {
     );
   };
 
-  return (
+  const list = (
+    <Stack>
+      {tab === 'jobs' && <Text tone="muted">{RUN_AND_JOB_WORDS}</Text>}
+      <FilterNote note={f.note} to={f.clearTo} />
+      {doneBar}
+      {body()}
+    </Stack>
+  );
+  const actions = (
+    <ActionBar
+      primary={
+        tab === 'jobs' ? (
+          <ExportButton
+            what={`done ${unit}`}
+            run={exportRows}
+            label="Export CSV"
+            primary
+          />
+        ) : (
+          <LinkButton to="/setup/runners/add" kind="primary">
+            Add runners
+          </LinkButton>
+        )
+      }
+    />
+  );
+  const page = (
     <>
-      <Stack>
-        {tab === 'jobs' && <Text tone="muted">{RUN_AND_JOB_WORDS}</Text>}
-        <FilterNote note={f.note} to={f.clearTo} />
-        {doneBar}
-        {body()}
-      </Stack>
-      <ActionBar
-        primary={
-          tab === 'jobs' ? (
-            <ExportButton
-              what={`done ${unit}`}
-              run={exportRows}
-              label="Export CSV"
-              primary
-            />
-          ) : (
-            <LinkButton to="/setup/runners/add" kind="primary">
-              Add runners
-            </LinkButton>
-          )
-        }
-      />
+      {list}
+      {actions}
     </>
   );
+  // CRSP508: a layout may arrange the list its own way, over the same list and export.
+  if (!Template) return page;
+  return <JobsTemplated Template={Template} list={list} actions={actions} page={page} />;
 }
 
 /** Run elsewhere names the runner and its labels where a crsp list names the runner and machine. */
