@@ -13,7 +13,7 @@ import {
 } from '@crsp/ui';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
-import { deliveryStatus } from './webhookHealth';
+import { POLLING_SENTENCE, deliveryStatus, noWebhook } from './webhookHealth';
 import type { Repository } from './plans';
 import { canRunJobs } from './needs';
 
@@ -95,7 +95,9 @@ export function PoolHealth({
         changeText={
           missed > 0
             ? `${count(missed, 'repository', 'repositories')} missed a delivery`
-            : 'webhooks delivering'
+            : noWebhook(all)
+              ? POLLING_SENTENCE
+              : 'webhooks delivering'
         }
       />
       <StatTile
