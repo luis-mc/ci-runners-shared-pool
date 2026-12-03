@@ -22,6 +22,8 @@ export interface ButtonProps {
   part?: 'stop' | 'back' | 'pause' | 'other' | 'primary' | undefined;
   /** The reason is the one line that says what the page waits for (UX-38). */
   reasonIsWait?: boolean | undefined;
+  /** The reason is read out (aria-describedby) but not drawn: a steady disabled state such as "Nothing has changed yet.". */
+  reasonQuiet?: boolean | undefined;
   /** The id of a line on the page that says what the button waits for (a busy button points at it). */
   describedBy?: string | undefined;
   /** This button shows or hides the region `controls` (a disclosure button): sets aria-expanded and aria-controls. */
@@ -43,6 +45,7 @@ export function Button({
   title,
   part,
   reasonIsWait = false,
+  reasonQuiet = false,
   describedBy,
   expanded,
   controls,
@@ -76,7 +79,9 @@ export function Button({
       {showReason ? (
         <span
           id={reasonId}
-          className="ds-button-reason"
+          className={
+            reasonQuiet ? 'ds-button-reason ds-visually-hidden' : 'ds-button-reason'
+          }
           data-wait={reasonIsWait || undefined}
         >
           {reason}

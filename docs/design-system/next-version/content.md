@@ -788,7 +788,8 @@ The words of the setting that lets the pool serve public repositories, and of th
 | Discard changes? | Title of the question when the person leaves an edit screen with unsaved changes. Body: You changed this page and did not save. If you leave now, the changes are lost. Answers: Keep editing, Discard. |
 | Changed | The mark on a field whose value differs from what is saved. |
 | Unsaved changes ({n}) | Status line of the action bar on an edit screen while {n} things differ from what is saved. |
-| Nothing has changed yet. | Reason of the disabled Save in the action bar while nothing differs from what is saved. |
+| Nothing has changed yet. | Reason of the disabled Save in the action bar while nothing differs from what is saved. Read out for a screen reader; not drawn beside the button (LOOK114). |
+| Saved | Status of the action bar after a save that left nothing changed; shown a few seconds, then quiet (LOOK114). |
 | Change a setting to save. | Reason of the disabled Save on a machine's page while nothing differs from what is saved. |
 | Public repositories are off. Turn them on in Settings first. | The reason of a disabled Use pool, and of a repository that Add runners cannot choose. |
 | Public repositories are off: {names}. Turn them on in Settings first. | The reason of the disabled Turn on N repositories when the selection holds a public one. |
@@ -2692,6 +2693,10 @@ The words after a label fix at a Needs step (Turn on the pool, Change pool, the 
 | Run them again failed (problem) | Could not run them again. {why} |
 | Fix done (Done) | {variable} is now {value}. |
 
+## Pool setup row link words (LOOK113)
+
+No new word: a repository row of Pool setup opens its repository page (the name is the link, stretched over the row; the check box still ticks). When a need is not met (needs a fix, needs a runner) the status word at the end of the row is its own link to the needs pane of that page.
+
 ## Layers from job needs words (CRSP522)
 
 The words of a Needs row whose jobs need a pool layer the pool lacks (the browsers layer for Playwright first), of the same need on a waiting run, and of the setting Layers from job needs in Settings, Pool. The row uses the Needs part of CRSP512: status, Why, Next step. The server gives the layer title and what the scan found; the page adds no other copy.
@@ -2718,6 +2723,9 @@ The words of a Needs row whose jobs need a pool layer the pool lacks (the browse
 | Automatic mode set from the row | Layers from job needs is now Automatic. Change it in Settings, Pool. |
 | A run that waits, wait reason (run page and the All list) | Waits for: {layer} layer |
 | A run that waits, the line under it | A job of this run needs {layer} layer, which this pool lacks. |
+| Needs row while crsp adds the layer (LOOK115), Status | Adding layer (the Needs banner "Needs you" is not shown: nothing waits for the user) |
+| Needs row while crsp adds the layer, Why | Jobs of this repository need {layer} layer, which this pool lacks. |
+| Needs row while crsp adds the layer, Next step, under the progress | No action needed: crsp is adding it. |
 | Pool history line (Automatic) | Added {layer} layer for {repository}: its jobs need it. |
 | Settings, Pool, section title above the field | Pool layers |
 | Settings, Pool, field label | Layers from job needs |
