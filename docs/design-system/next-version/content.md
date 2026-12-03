@@ -1783,6 +1783,7 @@ The top menu, in this order: Overview, Setup, Pool, Doctor, Analytics, Settings,
 | Overview, Best next change | One line: {title}, Saves about {n} min a week (estimate)., link Open it in Analytics > Suggestions |
 | Overview, machine card | Title {machine} {cpus} CPU / {gib} GiB; bars CPU and Memory, text {used} of {total} and {used} of {total} GiB; the running job names; link Open in Pool > Machines |
 | Overview, timer alert | The job timer's own words (for example Job timer ran out at 30:00; stopping in 20 s); link Open {job} in Pool > Jobs |
+| Overview, busy runner not tracked | Message (needs you) after the timer alert: A busy runner runs a job the pool does not track. / {n} busy runners run jobs the pool does not track. The job is not in Running, Starting or Queued: it is of a repository the pool does not serve, or the pool has not heard of it yet.; one line each: {runner} on {machine} for {owner/repository}, or {runner} on {machine}, job not known yet; link Look at the runner in Setup > Runners / Look at the runners in Setup > Runners (OPS100) |
 | Overview, Next to start | Card title Next to start with the count; each job: its name, one of Waiting for room, Behind another job, No runner fits, Machine not taking jobs, Waiting, and the clock time (starts about {time}); empty: No job is waiting.; link See the whole plan in Pool > Queue Analysis ({n}) |
 | Overview, Routing labels | Card title Routing labels; the labels as tags (first five); empty: No job carries a routing label right now.; link See all {n} labels in Pool > Overview |
 | Overview, Jobs over time | Pane Jobs over time (Each row is a slot of a machine. Scroll left for the past, right for the forecast.) |
@@ -2569,6 +2570,8 @@ The words of what a repository needs: the status of each repository in Pool setu
 | Repair coming from the pane, Done button | Back to the repository |
 | Health tile, repositories | {n} of {m}; can run jobs; {n} not ready; all well (only when every repository that uses the pool is ready) |
 | Setup summary card | {n} of {m} repositories can run jobs. Open Pool setup to see what the others need. |
+| Pool setup, why a repository is not ready (OPS99) | {repository}: {the server's problem sentence}; {n} more need waits too.; {n} more needs wait too.; Its jobs cannot start in the pool yet. (the server named no reason) |
+| Pool setup, link of that note | Fix the labels and variables; Open Runners; Add this runner; Add a machine; Open Switch to crsp runners; Open Hosted fallback; Open what this repository needs (the needs pane, where the button that does it is) |
 | Done of Turn on the pool, pane title | What the pool can run now |
 | Done, every repository ready | This repository can run its jobs.; These repositories can run their jobs. |
 | Done, some not ready | {n} of {m} cannot run all their jobs yet. Open one to see the next step. |

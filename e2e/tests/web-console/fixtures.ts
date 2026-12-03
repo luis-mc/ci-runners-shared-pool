@@ -3,6 +3,10 @@
 import type { Page, Route } from '@playwright/test';
 import { registryApi } from './registry-fixtures';
 
+/** LOOK88: the layout the guards start with (E2E_LAYOUT) and the look name a saved record of that layout holds. */
+const LAYOUT = process.env.E2E_LAYOUT ?? 'current';
+const LOOK_THEME = LAYOUT === 'bulletin' ? { theme: 'bulletin-default' } : {};
+
 export interface Call {
   method: string;
   path: string;
@@ -338,8 +342,8 @@ export class Mock {
       reply =
         old.mode === undefined &&
         (old.theme === 'system' || old.theme === 'dark' || old.theme === 'light')
-          ? { layout: 'current', ...reply, mode: old.theme }
-          : { layout: 'current', ...reply };
+          ? { layout: LAYOUT, ...reply, ...LOOK_THEME, mode: old.theme }
+          : { layout: LAYOUT, ...reply };
     }
     this.handlers.unshift({
       method,
