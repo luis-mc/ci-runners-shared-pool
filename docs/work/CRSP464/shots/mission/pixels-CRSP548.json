@@ -1,0 +1,194 @@
+[
+  {
+    "route": "overview",
+    "width": 1300,
+    "diff": 0.075,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "machines",
+    "width": 1300,
+    "diff": 0.074,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "machine",
+    "width": 1300,
+    "diff": 0.075,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "pool",
+    "width": 1300,
+    "diff": 0.082,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "jobs",
+    "width": 1300,
+    "diff": 0.075,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "repositories",
+    "width": 1300,
+    "diff": 0.084,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "suggestions",
+    "width": 1300,
+    "diff": 0.084,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "add-machine",
+    "width": 1300,
+    "diff": 0.065,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "ux",
+    "width": 1300,
+    "diff": 0.154,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "runner",
+    "width": 1300,
+    "diff": 0.06,
+    "tol": 0.1,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "overview",
+    "width": 393,
+    "diff": 0.111,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "machines",
+    "width": 393,
+    "diff": 0.121,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "machine",
+    "width": 393,
+    "diff": 0.13,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "pool",
+    "width": 393,
+    "diff": 0.092,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "jobs",
+    "width": 393,
+    "diff": 0.1,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "repositories",
+    "width": 393,
+    "diff": 0.132,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "suggestions",
+    "width": 393,
+    "diff": 0.131,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "add-machine",
+    "width": 393,
+    "diff": 0.107,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "ux",
+    "width": 393,
+    "diff": 0.216,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "runner",
+    "width": 393,
+    "diff": 0.124,
+    "tol": 0.16,
+    "exempt": [
+      "status banner"
+    ]
+  },
+  {
+    "route": "overview-timeline",
+    "width": 1300,
+    "diff": 0.063,
+    "tol": 0.08
+  },
+  {
+    "route": "overview-timeline",
+    "width": 393,
+    "diff": 0.089,
+    "tol": 0.09
+  }
+]
