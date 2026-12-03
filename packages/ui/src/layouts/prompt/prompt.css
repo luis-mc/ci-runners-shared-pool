@@ -425,3 +425,82 @@
   color: var(--ds-color-text-muted);
   margin-inline-end: var(--ds-space-1);
 }
+
+/* Runner (LOOK103): the two boards, six step columns, a lane per runner */
+.layout-prompt .prompt-board {
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-color-divider);
+  border-inline-start: 4px solid var(--ds-color-done);
+  border-radius: 10px;
+  background: var(--ds-color-surface);
+  display: grid;
+  gap: var(--ds-space-2);
+}
+.layout-prompt .prompt-board__title {
+  margin: 0;
+  font-size: var(--ds-size-3);
+}
+.layout-prompt .prompt-board__sum {
+  margin: 0;
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-board__head,
+.layout-prompt .prompt-lane {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-prompt .prompt-board__head li {
+  display: flex;
+  justify-content: space-between;
+  padding-block-end: var(--ds-space-1);
+  border-block-end: 2px solid var(--ds-color-border);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-lane li {
+  display: grid;
+  gap: var(--ds-space-2);
+  align-content: start;
+  min-inline-size: 0;
+}
+.layout-prompt .prompt-lane__name {
+  margin: var(--ds-space-2) 0 0;
+}
+.layout-prompt .prompt-card {
+  display: grid;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-2);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 4px;
+  color: var(--ds-color-text);
+  font-size: var(--ds-size-1);
+  text-decoration: none;
+}
+.layout-prompt .prompt-card[data-tone='warn'] {
+  border-color: var(--ds-color-needs-you);
+}
+.layout-prompt .prompt-card[data-tone='ok'] {
+  border-color: var(--ds-color-done);
+}
+.layout-prompt .prompt-card[data-tone='problem'] {
+  border-color: var(--ds-color-problem);
+}
+.layout-prompt .prompt-card__l1 {
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .prompt-card__l2,
+.layout-prompt .prompt-dim {
+  color: var(--ds-color-text-muted);
+}
+.layout-prompt .prompt-fold > summary {
+  cursor: pointer;
+}
+@media (max-width: 899px) {
+  .layout-prompt .prompt-board__head,
+  .layout-prompt .prompt-lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

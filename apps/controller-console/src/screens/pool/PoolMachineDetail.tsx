@@ -692,8 +692,8 @@ export function PoolMachineDetail() {
   // CRSP508: a layout may arrange the page its own way, over the same sections.
   const layout = useLayout();
   const Template = layout.screens?.runner;
-  // CRSP552: Bulletin draws the machine's own boards inside the loaded page; the other layouts take the pool map.
-  const bulletin = layout.slug === 'bulletin';
+  // CRSP552, LOOK103: Bulletin and Prompt draw the machine's own boards inside the loaded page; the other layouts take the pool map.
+  const bulletin = layout.slug === 'bulletin' || layout.slug === 'prompt';
   const live = usePoolMap();
   // The runner board also draws the jobs that finished in the last 24 hours.
   const extras = useOverviewExtras(!!Template && !bulletin);
