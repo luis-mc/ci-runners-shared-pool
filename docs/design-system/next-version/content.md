@@ -2749,7 +2749,7 @@ The words that tell a person where they are in setup, what a step does and what 
 | Repository list, refresh | Checking GitHub for your repositories...; No new repository showed up in 5 minutes. If you added one on GitHub, press Try again.; Try again |
 | Add a repository, before and after | GitHub opens in a new tab. Come back here when you are done: the list updates on its own.; GitHub is open in a new tab. Pick the account and the repositories there, then come back to this tab. The list updates on its own. |
 | Mission Control status banner (CRSP509) | Problem; Needs you; Open; {machine} is offline since {date and time}. Open it to bring it back.; {repository} waits for a runner with the label {labels}. Open the repository to fix its runs-on variable. |
-| Mission Control machine unit (CRSP509) | Machines; Load; Slots; busy; taking jobs; over its load budget; {used} of {total} |
+| Mission Control machine unit (CRSP509) | Machines; Load; Slots; busy; taking jobs; over its load budget; {used} of {total}. In the Machines list the state words start with a capital: Busy (the machine runs a job), Taking jobs, Not taking jobs, Offline. |
 | Mission Control jobs state strip (CRSP509) | {n} jobs |
 
 ## Webhook state words (CRSP513)
@@ -2849,3 +2849,4 @@ The words the Radar layout adds to its frame and to the routes it arranges (D162
 | Runner board (wave 4) | Not on a runner yet (the last lane of a machine's board; a lane for each runner) |
 | Runner board cards (CRSP542) | succeeded after {time}; cancelled after {time}; failed after {time} |
 
+| Mission Control run board (CRSP546) | Run, line Every job of one run, each in its step. Nothing to configure here.; board title Where the jobs are; lanes Queued, Finding a runner, Waiting for room, Starting, Running, Finished; summary Run {id} on {repository}: {n} of {total} jobs finished, {n} running, {n} waiting; card lines waits for a slot on {machine}, starting on {machine}, running {time} on {machine}, {result} after {time} |

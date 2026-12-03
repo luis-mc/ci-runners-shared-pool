@@ -6888,7 +6888,7 @@ a.ds-stat:focus-visible {
 
 /* Component 106: choice chips (CRSP518). A real radio group; the chosen chip has three marks: accent border, filled
    dot and bold words (UX-17). Chips wrap between chips, never inside one (UX-16, UX-107). */
-.ds-chips {
+fieldset.ds-chips {
   display: grid;
   gap: var(--ds-space-2);
   min-inline-size: 0;

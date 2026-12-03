@@ -35,6 +35,7 @@ import {
   formatPercent,
   formatSize,
   type Column,
+  useMachineCardForm,
   ActionBar,
   EditBar,
 } from '@crsp/ui';
@@ -53,6 +54,7 @@ import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
 import { machineStatus } from '../overview/Overview';
+import { unitStatus } from '../overview/OverviewPanes';
 import { MachineDockerDiskSection } from './MachineDockerDisk';
 import MachineLeavePool from './MachineLeavePool';
 import { MachineUptimeSection } from './MachineUptime';
@@ -126,6 +128,8 @@ export function PoolSizeCard({ m }: { m: Machine }) {
   );
 }
 
+const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
 export function MachinesList() {
   const session = useSession();
   const navigate = useNavigate();
@@ -139,6 +143,20 @@ export function MachinesList() {
       ? result.data?.items
       : undefined,
   );
+  // Mission Control (CRSP534): the list draws every machine as a unit row: its state with the second line, the action
+  // in a column of its own and no pool size cards under the list.
+  const unit = useMachineCardForm() === 'unit';
+  const items = result.state === 'ready' ? result.data.items : [];
+  const stateOptions = STATES.map((o) => ({
+    ...o,
+    ...(unit
+      ? {
+          count: items.filter(
+            (m) => m.state === o.value && (o.value !== 'active' || m.online),
+          ).length,
+        }
+      : {}),
+  }));
 
   const columns: Column<Machine>[] = [
     {
@@ -160,6 +178,17 @@ export function MachinesList() {
       header: 'State',
       // One word: offline and the like first, else whether it takes jobs (UX-58).
       cell: (m) => {
+        if (unit) {
+          const u = unitStatus(m);
+          const cpu = m.load?.cpu_known ? m.load.cpu_pct : undefined;
+          const over = m.online && cpu !== undefined && cpu > m.settings.budget_cpu_pct;
+          return (
+            <Stack gap="tight">
+              <Status kind={u.kind} word={capital(u.word)} />
+              {over ? <Status kind="failed" word="over its load budget" /> : null}
+            </Stack>
+          );
+        }
         const s = machineStatus(m);
         return s.kind === 'ok' ? (
           <PolicyStatus m={m} />
@@ -170,7 +199,7 @@ export function MachinesList() {
       sort: (m) => machineStatus(m).word,
     },
     // CRSP541: a layout that folds the pool size cards into the list gets their link as a column (the prototype's Action).
-    ...(Template
+    ...(Template || unit
       ? [
           {
             id: 'action',
@@ -199,7 +228,12 @@ export function MachinesList() {
               label="Machines"
               search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
               filters={
-                <Chips label="State" options={STATES} value={state} onChange={setState} />
+                <Chips
+                  label="State"
+                  options={stateOptions}
+                  value={state}
+                  onChange={setState}
+                />
               }
               count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
             />
@@ -234,7 +268,7 @@ export function MachinesList() {
     </Load>
   );
   const sizes =
-    result.state === 'ready' && result.data.items.length > 0 ? (
+    !unit && result.state === 'ready' && result.data.items.length > 0 ? (
       <CardGrid>
         {result.data.items.map((m) => (
           <PoolSizeCard key={m.id} m={m} />
