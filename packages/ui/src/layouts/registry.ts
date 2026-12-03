@@ -13,6 +13,7 @@ import {
   CurrentMachine,
   CurrentMachines,
   CurrentRunner,
+  CurrentSuggestions,
 } from './current/screens';
 import { Preview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
@@ -372,6 +373,7 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
     machine: CurrentMachine,
     runner: CurrentRunner,
     addMachine: CurrentAddMachine,
+    suggestions: CurrentSuggestions,
   },
 };
 

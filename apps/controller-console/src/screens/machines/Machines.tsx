@@ -287,64 +287,70 @@ export function MachinesList() {
         );
         if (data.items.length === 0)
           return <Empty title="No machines yet. Use Add a machine above to start." />;
+        const head = (
+          <ListToolbar
+            label="Machines"
+            search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
+            filters={
+              <Chips
+                label="State"
+                options={
+                  extras
+                    ? STATES.map((o) => ({
+                        ...o,
+                        label: `${o.label} ${data.items.filter((m) => !!o.value && inState(m, o.value)).length}`,
+                      }))
+                    : stateOptions
+                }
+                value={state}
+                onChange={setState}
+              />
+            }
+            count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
+          />
+        );
+        const body =
+          rows.length === 0 ? (
+            <Message
+              tone="note"
+              action={
+                <Button
+                  onPress={() => {
+                    setQ('');
+                    setState('');
+                  }}
+                >
+                  Clear search and filter
+                </Button>
+              }
+            >
+              {data.items.length} machines are hidden by the search and the filter. Clear
+              them to see all.
+            </Message>
+          ) : (
+            <Table
+              caption="Machines"
+              title={outside ? 'Machines' : undefined}
+              columns={
+                extras
+                  ? [
+                      ...(outside ? outsideColumns : columns).filter(
+                        (c) => c.id !== 'action',
+                      ),
+                      outside ? actionLink : actionColumn,
+                    ]
+                  : columns
+              }
+              rows={rows}
+              rowKey={(m) => m.id}
+            />
+          );
+        // CRSP575: a layout that draws the list outside its pane puts the search and the filter above the table.
         if (outside)
           return (
             <>
-              <ListToolbar
-                label="Machines"
-                search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
-                filters={
-                  <Chips
-                    label="State"
-                    options={
-                      extras
-                        ? STATES.map((o) => ({
-                            ...o,
-                            label: `${o.label} ${data.items.filter((m) => !!o.value && inState(m, o.value)).length}`,
-                          }))
-                        : stateOptions
-                    }
-                    value={state}
-                    onChange={setState}
-                  />
-                }
-                count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
-              />
-              {rows.length === 0 ? (
-                <Message
-                  tone="note"
-                  action={
-                    <Button
-                      onPress={() => {
-                        setQ('');
-                        setState('');
-                      }}
-                    >
-                      Clear search and filter
-                    </Button>
-                  }
-                >
-                  {data.items.length} machines are hidden by the search and the filter.
-                  Clear them to see all.
-                </Message>
-              ) : (
-                <Table
-                  caption="Machines"
-                  title={outside ? 'Machines' : undefined}
-                  columns={
-                    extras
-                      ? [
-                          ...(outside ? outsideColumns : columns).filter(
-                            (c) => c.id !== 'action',
-                          ),
-                          outside ? actionLink : actionColumn,
-                        ]
-                      : columns
-                  }
-                  rows={rows}
-                  rowKey={(m) => m.id}
-                />
-              )}
+              {head}
+              {body}
             </>
           );
         return (
@@ -353,55 +359,8 @@ export function MachinesList() {
             count={data.items.length}
             cli={extras ? 'crsp machine list' : undefined}
           >
-            <ListToolbar
-              label="Machines"
-              search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
-              filters={
-                <Chips
-                  label="State"
-                  options={
-                    extras
-                      ? STATES.map((o) => ({
-                          ...o,
-                          label: `${o.label} ${data.items.filter((m) => !!o.value && inState(m, o.value)).length}`,
-                        }))
-                      : stateOptions
-                  }
-                  value={state}
-                  onChange={setState}
-                />
-              }
-              count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
-            />
-            {rows.length === 0 ? (
-              <Message
-                tone="note"
-                action={
-                  <Button
-                    onPress={() => {
-                      setQ('');
-                      setState('');
-                    }}
-                  >
-                    Clear search and filter
-                  </Button>
-                }
-              >
-                {data.items.length} machines are hidden by the search and the filter.
-                Clear them to see all.
-              </Message>
-            ) : (
-              <Table
-                caption="Machines"
-                columns={
-                  extras
-                    ? [...columns.filter((c) => c.id !== 'action'), actionColumn]
-                    : columns
-                }
-                rows={rows}
-                rowKey={(m) => m.id}
-              />
-            )}
+            {head}
+            {body}
           </Pane>
         );
       }}

@@ -68,3 +68,29 @@
 .layout-terminal .current-page--add-machine .ds-breadcrumbs {
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
+
+/* Suggestions: rows as tight as the prototype's at desk width with a fine pointer; the 44px hit area stays where
+ * UX-16 asks for it (a coarse pointer, a narrow window). */
+@media (min-width: 64rem) and (pointer: fine) {
+  .layout-terminal .current-page--suggestions .ds-table td .ds-stack {
+    gap: 0;
+  }
+  .layout-terminal .current-page--suggestions .ds-table :is(th, td) {
+    padding-block: var(--ds-space-2);
+  }
+  .layout-terminal
+    .current-page--suggestions
+    .ds-table[data-one-line]
+    .ds-table__text
+    :is(a, button, .ds-link, .ds-strong),
+  .layout-terminal
+    .current-page--suggestions
+    .ds-table
+    :is(a, button, .ds-link, .ds-strong) {
+    min-block-size: 0;
+    line-height: inherit;
+  }
+}
+.layout-terminal .current-page--suggestions {
+  padding-block-start: 0;
+}
