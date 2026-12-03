@@ -268,3 +268,15 @@
     transition: none;
   }
 }
+
+/* desk density (CRSP539): with a fine pointer on a wide screen the prototype's 36 px controls and 16 px gutter win; UX-16 keeps 44 px on touch and narrow screens */
+@media (pointer: fine) and (min-width: 700px) {
+  .layout-radar {
+    --ds-target-min: 36px;
+    --ds-control-height: 36px;
+    --ds-page-gutter: 16px;
+  }
+  .layout-radar .radar-menu .ds-topmenu__link {
+    min-block-size: 40px;
+  }
+}
