@@ -68,14 +68,29 @@ const data: OverviewScreenData = {
   view: {
     counts: { running: 1, starting: 0, queued: 0, noRunner: 0 },
     needsYou: [
-      { id: 'n', severity: 'needs-you', text: 'build-2 is offline.', action: 'Open', to: '/pool' },
+      {
+        id: 'n',
+        severity: 'needs-you',
+        text: 'build-2 is offline.',
+        action: 'Open',
+        to: '/pool',
+      },
     ],
     board: {
       lanes: [
         {
           name: 'octo/app',
           finished: 2,
-          chips: [{ id: 7, name: 'build', step: 'running', tone: 'info', title: 'build', to: '/runs/7' }],
+          chips: [
+            {
+              id: 7,
+              name: 'build',
+              step: 'running',
+              tone: 'info',
+              title: 'build',
+              to: '/runs/7',
+            },
+          ],
         },
       ],
       running: 1,

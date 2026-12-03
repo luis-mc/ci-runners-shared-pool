@@ -38,13 +38,7 @@ export interface BoardSelection {
   readonly lit: ReadonlySet<number> | null;
 }
 
-function Chip({
-  c,
-  sel,
-}: {
-  c: Lane['chips'][number];
-  sel: BoardSelection;
-}) {
+function Chip({ c, sel }: { c: Lane['chips'][number]; sel: BoardSelection }) {
   const pressed = sel.id === c.id;
   return (
     <span className="gb-jobchip" data-tone={c.tone}>
@@ -80,7 +74,11 @@ function BoardView({ lanes, sel }: { lanes: readonly Lane[]; sel: BoardSelection
       {lanes.map((lane) => {
         const all = lane.chips.length + lane.finished;
         return (
-          <div key={lane.name} className="gb-lane" data-empty={all === 0 ? 'true' : undefined}>
+          <div
+            key={lane.name}
+            className="gb-lane"
+            data-empty={all === 0 ? 'true' : undefined}
+          >
             <h3 className="gb-lane__t" hidden={lane.name === ''}>
               {lane.to ? <Link to={lane.to}>{lane.name}</Link> : lane.name}{' '}
               {all === 0 ? null : <span className="gb-dim">{W.jobs(all)}</span>}
@@ -117,9 +115,7 @@ function TreeView({ lanes }: { lanes: readonly Lane[] }) {
   return (
     <ul className="gb-tree">
       {STEPS.map((step) => {
-        const rows = lanes.flatMap((l) =>
-          inStep(l, step).map((c) => [l, c] as const),
-        );
+        const rows = lanes.flatMap((l) => inStep(l, step).map((c) => [l, c] as const));
         return (
           <li key={step} data-step={step}>
             <p className="gb-tree__h">
@@ -176,13 +172,7 @@ function TableView({ lanes }: { lanes: readonly Lane[] }) {
   );
 }
 
-export function GatesBoard({
-  board,
-  sel,
-}: {
-  board: BoardData;
-  sel: BoardSelection;
-}) {
+export function GatesBoard({ board, sel }: { board: BoardData; sel: BoardSelection }) {
   const [view, setView] = useState<View>('board');
   const [held, setHeld] = useState<BoardData | null>(null);
   const shown = held ?? board;

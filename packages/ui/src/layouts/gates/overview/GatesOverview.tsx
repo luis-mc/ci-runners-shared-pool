@@ -6,12 +6,23 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Page, PageHeader } from '../../../components/layout';
-import type { OverviewScreenData, OverviewTemplateProps } from '../../registry';
+import type {
+  OverviewMeter,
+  OverviewScreenData,
+  OverviewTemplateProps,
+} from '../../registry';
 import { GLYPH, OVERVIEW_WORDS as W } from '../../bulletin/overview/words';
 import { Elbow, Rack, RouteStrip, type RackMachine } from '../Trace';
 import { GatesBoard, type BoardData } from './Board';
 
-const TONE_STATE = { ok: 'ok', info: 'info', warn: 'waiting', problem: 'problem', off: 'off', time: 'info' } as const;
+const TONE_STATE = {
+  ok: 'ok',
+  info: 'info',
+  warn: 'waiting',
+  problem: 'problem',
+  off: 'off',
+  time: 'info',
+} as const;
 
 function Panel({
   id,
@@ -61,7 +72,9 @@ function Counters({ items }: { items: readonly Counter[] }) {
           <Link to={t.to} title={t.title}>
             <span className="gb-counter__l">{t.label}</span>
             <span className="gb-counter__v">
-              <span aria-hidden="true">{t.tone === 'money' ? '$' : GLYPH[t.tone as keyof typeof GLYPH]}</span>{' '}
+              <span aria-hidden="true">
+                {t.tone === 'money' ? '$' : GLYPH[t.tone as keyof typeof GLYPH]}
+              </span>{' '}
               {t.value}
               {t.unit ? <span className="gb-counter__u"> {t.unit}</span> : null}
             </span>
@@ -70,6 +83,19 @@ function Counters({ items }: { items: readonly Counter[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function Meter({ label, m }: { label: string; m: OverviewMeter }) {
+  return (
+    <div className="gb-bar" data-unknown={m.percent === null ? 'true' : undefined}>
+      <span className="gb-bar__label">
+        {label} {m.text}
+      </span>
+      <span className="gb-bar__track">
+        <span className="gb-bar__fill" style={{ inlineSize: `${m.percent ?? 0}%` }} />
+      </span>
+    </div>
   );
 }
 
@@ -86,7 +112,14 @@ function rackOf(
     const m = data.machines.find((x) => x.id === c.id);
     const jobs = data.running.filter((j) => j.machine_id === c.id);
     const n = m?.settings.job_slots ?? Math.max(jobs.length, 1);
-    const state = c.tone === 'off' ? 'off' : c.tone === 'warn' ? 'drained' : jobs.length > 0 ? 'busy' : 'online';
+    const state =
+      c.tone === 'off'
+        ? 'off'
+        : c.tone === 'warn'
+          ? 'drained'
+          : jobs.length > 0
+            ? 'busy'
+            : 'online';
     return {
       id: c.id,
       name: c.title,
@@ -101,35 +134,30 @@ function rackOf(
           n: i + 1,
           text: cellText(c.title, i + 1),
           held: j
-            ? { id: String(j.id), route: sel === null ? undefined : sel === j.id ? 'on' : 'dim' }
+            ? {
+                id: String(j.id),
+                route: sel === null ? undefined : sel === j.id ? 'on' : 'dim',
+              }
             : undefined,
         };
       }),
       meters: (
         <>
-          {[
-            ['CPU', c.cpu],
-            ['Memory', c.memory],
-          ].map(([label, m]) => (
-            <div key={String(label)} className="gb-bar" data-unknown={m && typeof m === 'object' && m.percent === null ? 'true' : undefined}>
-              <span className="gb-bar__label">
-                {String(label)} {typeof m === 'object' ? m.text : ''}
-              </span>
-              <span className="gb-bar__track">
-                <span
-                  className="gb-bar__fill"
-                  style={{ inlineSize: `${typeof m === 'object' ? (m.percent ?? 0) : 0}%` }}
-                />
-              </span>
-            </div>
-          ))}
+          <Meter label="CPU" m={c.cpu} />
+          <Meter label="Memory" m={c.memory} />
         </>
       ),
     } satisfies RackMachine;
   });
 }
 
-export function GatesOverview({ title, lead, data, slots, children }: OverviewTemplateProps) {
+export function GatesOverview({
+  title,
+  lead,
+  data,
+  slots,
+  children,
+}: OverviewTemplateProps) {
   const v = data?.view;
   const [sel, setSel] = useState<number | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -140,20 +168,58 @@ export function GatesOverview({ title, lead, data, slots, children }: OverviewTe
   }, [data?.running]);
   if (!data || !v) return <>{children}</>;
   const labels = v.labels ?? [];
-  const board = v.board as BoardData | undefined;
-  const chip = board?.lanes.flatMap((l) => l.chips.map((c) => ({ c, repo: l.name }))).find((x) => x.c.id === sel);
+  const board: BoardData | undefined = v.board;
+  const chip = board?.lanes
+    .flatMap((l) => l.chips.map((c) => ({ c, repo: l.name })))
+    .find((x) => x.c.id === sel);
   const counters: Counter[] = [
     ...(v.counts
       ? [
-          { id: 'running', tone: 'ok', label: 'Running', value: String(v.counts.running), to: '/pool/jobs?state=running', title: W.tiles.running },
-          { id: 'starting', tone: 'info', label: 'Starting', value: String(v.counts.starting), to: '/pool/jobs?state=running', title: W.tiles.starting },
-          { id: 'queued', tone: 'warn', label: 'Queued', value: String(v.counts.queued), to: '/pool/queue', title: W.tiles.queued },
-          { id: 'no-runner', tone: 'problem', label: 'No runner fits', value: String(v.counts.noRunner), to: '/pool/queue', title: W.tiles.noRunner },
+          {
+            id: 'running',
+            tone: 'ok',
+            label: 'Running',
+            value: String(v.counts.running),
+            to: '/pool/jobs?state=running',
+            title: W.tiles.running,
+          },
+          {
+            id: 'starting',
+            tone: 'info',
+            label: 'Starting',
+            value: String(v.counts.starting),
+            to: '/pool/jobs?state=running',
+            title: W.tiles.starting,
+          },
+          {
+            id: 'queued',
+            tone: 'warn',
+            label: 'Queued',
+            value: String(v.counts.queued),
+            to: '/pool/queue',
+            title: W.tiles.queued,
+          },
+          {
+            id: 'no-runner',
+            tone: 'problem',
+            label: 'No runner fits',
+            value: String(v.counts.noRunner),
+            to: '/pool/queue',
+            title: W.tiles.noRunner,
+          },
         ]
       : []),
     ...(v.savings
       ? [
-          { id: 'minutes', tone: 'time', label: W.minutesSaved, value: v.savings.minutes, unit: W.minutesUnit, to: '/analytics/savings', title: W.tiles.savings },
+          {
+            id: 'minutes',
+            tone: 'time',
+            label: W.minutesSaved,
+            value: v.savings.minutes,
+            unit: W.minutesUnit,
+            to: '/analytics/savings',
+            title: W.tiles.savings,
+          },
           {
             id: 'money',
             tone: 'money',
@@ -185,7 +251,12 @@ export function GatesOverview({ title, lead, data, slots, children }: OverviewTe
             chip
               ? [
                   { key: 'repo', text: chip.repo, title: 'Repository' },
-                  { key: 'job', text: chip.c.name, sub: `#${chip.c.id}`, title: chip.c.title },
+                  {
+                    key: 'job',
+                    text: chip.c.name,
+                    sub: `#${chip.c.id}`,
+                    title: chip.c.title,
+                  },
                 ]
               : []
           }
@@ -196,7 +267,12 @@ export function GatesOverview({ title, lead, data, slots, children }: OverviewTe
           <Counters items={counters} />
         </section>
         {(v.needsYou?.length ?? 0) > 0 ? (
-          <Panel id="gb-needs" title={W.needsYou} count={v.needsYou?.length} alert="waiting">
+          <Panel
+            id="gb-needs"
+            title={W.needsYou}
+            count={v.needsYou?.length}
+            alert="waiting"
+          >
             <ul className="gb-needs">
               {v.needsYou?.map((a) => (
                 <li key={a.id}>
