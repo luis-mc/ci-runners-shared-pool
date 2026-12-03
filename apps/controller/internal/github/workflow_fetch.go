@@ -26,15 +26,20 @@ func (c *REST) GetRunWorkflowPath(ctx context.Context, installationID int64, own
 
 // GetFileAt reads one file at a commit with the contents API
 // (GET /repos/{owner}/{repo}/contents/{path}?ref={sha}). The shared REST client
-// counts it and backs off on a rate limit like every other call.
+// counts it and backs off on a rate limit like every other call. An empty ref
+// reads the default branch.
 func (c *REST) GetFileAt(ctx context.Context, installationID int64, owner, repo, filePath, ref string) ([]byte, error) {
 	segs := strings.Split(filePath, "/")
 	for i, s := range segs {
 		segs[i] = url.PathEscape(s)
 	}
+	var q url.Values
+	if ref != "" {
+		q = url.Values{"ref": {ref}}
+	}
 	r, err := c.installationReq(ctx, installationID, req{method: "GET",
 		path:  "/repos/" + url.PathEscape(owner) + "/" + url.PathEscape(repo) + "/contents/" + strings.Join(segs, "/"),
-		query: url.Values{"ref": {ref}}})
+		query: q})
 	if err != nil {
 		return nil, err
 	}

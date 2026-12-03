@@ -20,6 +20,7 @@ import {
   useLayout,
   formatAgo,
   formatDateTime,
+  useMenuPlacement,
   useNow,
   type ActivityJob,
   type FramePlace,
@@ -34,6 +35,7 @@ import { signInUrl, useSession } from '../auth/session';
 import { useMachines, useRefreshTick } from '../api/machines';
 import { useUpdateBanner } from './UpdateBannerHost';
 import { useLiveSelect, useLiveState, useVersion } from '../live/LiveProvider';
+import { attentionOf } from './attention';
 import { wipingLabel } from '../screens/images/labels';
 import { allRepositories } from '../screens/repositories/plans';
 import { RunnerProblemBanner, runnerProblems } from './RunnerProblems';
@@ -58,13 +60,19 @@ export function withFirstRepository(
   return { ...setup, steps: { ...steps, first_repository: 'done' } };
 }
 
-/** The areas: a row on a wide screen; on a phone one Menu button that opens the list (UX-15, UX-16). */
+/**
+ * The areas: a row on a wide screen; on a phone one Menu button that opens the list (UX-15, UX-16). A layout that
+ * stands the menu in a rail (CRSP509, `useMenuPlacement`) gets the rail menu at every width: it has its own Menu
+ * button on a phone. A layout that numbers its menu (Bulletin, CRSP511) passes `numberKeys`.
+ */
 function AreaMenu({ numberKeys = false }: { numberKeys?: boolean }) {
   const narrow = useNarrow();
+  const placement = useMenuPlacement();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
-  if (!narrow) return <TopMenu items={AREAS} numberKeys={numberKeys} />;
+  if (!narrow || placement === 'rail')
+    return <TopMenu items={AREAS} numberKeys={numberKeys} />;
   const here = AREAS.find((a) => (a.end ? pathname === a.to : pathname.startsWith(a.to)));
   return (
     <>
@@ -78,13 +86,58 @@ function AreaMenu({ numberKeys = false }: { numberKeys?: boolean }) {
   );
 }
 
+// The sub-pages are the sections each area shows as tabs; only a rail menu draws them, under the open area (D161).
 export const AREAS: readonly NavItem[] = [
   { to: '/', label: 'Overview', end: true },
-  { to: '/setup', label: 'Setup' },
-  { to: '/pool', label: 'Pool' },
+  {
+    to: '/setup',
+    label: 'Setup',
+    pages: [
+      { to: '/setup/summary', label: 'Summary' },
+      { to: '/setup/machines', label: 'Machines' },
+      { to: '/setup/runners', label: 'Runners' },
+      { to: '/setup/images', label: 'Images and caches' },
+      { to: '/setup/size', label: 'Size and backends' },
+      { to: '/setup/pool', label: 'Pool setup' },
+    ],
+  },
+  {
+    to: '/pool',
+    label: 'Pool',
+    pages: [
+      { to: '/pool', label: 'Overview', end: true },
+      { to: '/pool/live', label: 'Live' },
+      { to: '/pool/queue', label: 'Queue Analysis' },
+      { to: '/pool/jobs', label: 'Jobs' },
+      { to: '/pool/machines', label: 'Machines' },
+    ],
+  },
   { to: '/doctor', label: 'Doctor' },
-  { to: '/analytics', label: 'Analytics' },
-  { to: '/settings', label: 'Settings' },
+  {
+    to: '/analytics',
+    label: 'Analytics',
+    pages: [
+      { to: '/analytics', label: 'Suggestions', end: true },
+      { to: '/analytics/insights', label: 'Insights' },
+      { to: '/analytics/savings', label: 'Savings' },
+      { to: '/analytics/compare', label: 'Compare' },
+      { to: '/analytics/charts', label: 'Charts' },
+      { to: '/analytics/elsewhere', label: 'Run elsewhere' },
+    ],
+  },
+  {
+    to: '/settings',
+    label: 'Settings',
+    pages: [
+      { to: '/settings/access', label: 'Access' },
+      { to: '/settings/repositories', label: 'Repositories' },
+      { to: '/settings/themes', label: 'Look' },
+      { to: '/settings/networking', label: 'Networking' },
+      { to: '/settings/updates', label: 'Updates' },
+      { to: '/settings/data', label: 'Data' },
+      { to: '/settings/audit', label: 'Audit log' },
+    ],
+  },
   { to: '/help', label: 'Help' },
 ];
 
@@ -137,7 +190,9 @@ function PoolStatus() {
   if (reconnecting) return <Status kind="waiting" word="reconnecting" />;
   if (!machines) return <Status kind="waiting" word="reading" />;
   if (machines.length === 0) return <Status kind="waiting" word="no machines" />;
-  const online = machines.filter((m) => m.online && m.state === 'active').length;
+  // Online is the heartbeat (machines R5.62, R5.83): a machine that is not taking jobs is still online. Whether it
+  // takes jobs is said by its own state word (UX-58), never by this count.
+  const online = machines.filter((m) => m.online).length;
   if (online === 0) return <Status kind="failed" word="machines offline" />;
   return (
     <Status
@@ -286,6 +341,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const { Frame, numberKeys } = useLayout();
   const session = useSession();
   const live = useLiveSelect((s) => ({ progress: s.progress, status: s.status }));
+  const queued = useLiveSelect((s) => s.overview?.queued);
   const navigate = useNavigate();
   const location = useLocation();
   const [palette, setPalette] = useState(false);
@@ -483,6 +539,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           }
           menu={<AreaMenu numberKeys={numberKeys === true} />}
           banner={<BannerSlot>{banners.length ? banners : undefined}</BannerSlot>}
+          attention={attentionOf(machineItems, queued ?? [])}
           strip={<ActivityStrip jobs={jobs} />}
           hints={<KeyHints items={KEY_HINTS} />}
           place={placeOf(location.pathname, machineName)}
