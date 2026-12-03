@@ -220,14 +220,29 @@
   display: block;
   min-width: 0;
 }
-@media (min-width: 1000px) {
-  .layout-radar .rdr-split.rdr-split--runner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 58%);
-    align-items: start;
+
+/* ------------------------------------------------------------------- the machines list, as the prototype draws it
+ * CRSP541: square chips and search box, a tight table. At a desk (fine pointer) the prototype's density wins; touch keeps
+ * the 44 px targets (UX-16). */
+@media (pointer: fine) {
+  .layout-radar .rdr-split__main .ds-chip {
+    border-radius: 0;
+    padding-block: calc(var(--ds-space-1) * 0.75);
+    padding-inline: var(--ds-space-2);
+    min-height: 0;
+    font-size: var(--ds-size-2);
   }
-  .layout-radar .rdr-runner-board {
-    order: 2;
-    position: sticky;
-    top: var(--ds-size-3);
+  .layout-radar .rdr-split__main .ds-input {
+    border-radius: 0;
+    min-height: 0;
+    padding-block: var(--ds-space-1);
+  }
+  .layout-radar .rdr-split__main .ds-list-toolbar {
+    gap: var(--ds-space-2);
+  }
+  .layout-radar .rdr-split__main table th,
+  .layout-radar .rdr-split__main table td {
+    padding-block: var(--ds-space-1);
+    font-size: var(--ds-size-2);
   }
 }

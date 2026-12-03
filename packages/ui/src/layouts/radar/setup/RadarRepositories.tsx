@@ -2,6 +2,7 @@
 // four tiles, "Repository → Label → Runner" as one card for each repository, the three groups side by side, the
 // action bar, then the App pane and the runs-on pane side by side. The groups, tiles and bars are the console's own
 // parts, drawn by the console as slots; the route reads the repositories and the runners the console already has.
+import { ActionBarSlotContext } from '../../../components/ActionBar';
 import { Page, Section } from '../../../components/layout';
 import type { RepositoriesTemplateProps } from '../../registry';
 import { SETUP_WORDS as W } from './setupWords';
@@ -58,7 +59,10 @@ export function RadarRepositories({ data, slots }: RepositoriesTemplateProps) {
             {slots.using}
             {slots.notUsing}
           </div>
-          {slots.actionBar}
+          {/* The bar sits under the groups, as the prototype draws it, not docked in the frame's slot. */}
+          <ActionBarSlotContext.Provider value={null}>
+            {slots.actionBar}
+          </ActionBarSlotContext.Provider>
         </>
       ) : null}
       {slots.githubApp || slots.runsOnPr ? (
