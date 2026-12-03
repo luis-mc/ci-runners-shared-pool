@@ -107,7 +107,7 @@ export function SettingsLayout() {
       <PageHeader title="Settings" lead="Configuration only." />
       {framed ? null : (
         <Tabs
-          label="Settings"
+          label="Settings sections"
           section
           tabs={TABS}
           current={current}
