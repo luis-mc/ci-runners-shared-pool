@@ -112,9 +112,10 @@ describe('Run them again', () => {
     expect(within(runsTable).getAllByText('octo/app')).toHaveLength(2);
     expect(within(runsTable).getByText('Docs')).toBeTruthy();
     // While runs are offered and not started, the page does not call the repository done.
-    expect(
-      screen.queryByText(/Every job of this repository has a runner/),
-    ).toBeNull();
+    // The page learns how many runs are offered one render after the offer shows, so the check waits for it.
+    await waitFor(() =>
+      expect(screen.queryByText(/Every job of this repository has a runner/)).toBeNull(),
+    );
   });
 
   it('is disabled and says so while it works, then shows a result per run', async () => {
