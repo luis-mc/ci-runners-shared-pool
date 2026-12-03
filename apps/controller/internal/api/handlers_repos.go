@@ -179,6 +179,12 @@ func toRepository(v repos.RepositoryView) gen.Repository {
 		st := gen.RepositoryNeedsStatus(v.NeedsStatus)
 		out.NeedsStatus = &st
 	}
+	if w := v.NeedsWhy; w != nil {
+		out.NeedsWhy = &gen.RepositoryNeedsWhy{NeedId: w.NeedID, Action: gen.RepositoryNeedsWhyAction(w.Action), Problem: w.Problem}
+		if w.More > 0 {
+			out.NeedsWhy.More = &w.More
+		}
+	}
 	if v.LeftInstallation() {
 		why := gen.LeftInstallation
 		out.PoolOffReason = &why

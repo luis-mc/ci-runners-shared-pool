@@ -5,17 +5,20 @@ import {
   Button,
   CheckRow,
   CommandLine,
+  LinkButton,
+  Message,
   Pane,
   Stack,
   StatGrid,
   StatTile,
   Text,
 } from '@crsp/ui';
+import { Fragment } from 'react';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { POLLING_SENTENCE, deliveryStatus, noWebhook } from './webhookHealth';
 import type { Repository } from './plans';
-import { canRunJobs } from './needs';
+import { canRunJobs, needsWhyLine } from './needs';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -132,6 +135,7 @@ export function PoolGroup({
   blocked,
   why,
   aside,
+  saysWhy = false,
   onAct,
   empty = 'Nothing here.',
   cli,
@@ -153,6 +157,8 @@ export function PoolGroup({
   /** A word at the end of the row: what needs the owner, or why the pool is off. */
   aside?:
     ((r: Repository) => { word: string; needsYou: boolean } | undefined) | undefined;
+  /** Say below the row why a repository is not ready and where to fix it (OPS99). */
+  saysWhy?: boolean | undefined;
   onAct: (rows: Repository[]) => void;
 }) {
   const sel = rows.filter((r) => picked.has(r.id));
@@ -184,20 +190,30 @@ export function PoolGroup({
         {rows.map((r) => {
           const locked = why(r);
           const a = aside?.(r);
+          const w = saysWhy ? needsWhyLine(r) : undefined;
           return (
-            <CheckRow
-              key={r.id}
-              label={r.full_name}
-              checked={picked.has(r.id)}
-              onChange={() => toggle(r.id)}
-              {...(locked ? { disabledReason: locked } : {})}
-              {...(a
-                ? {
-                    aside: a.word,
-                    ...(a.needsYou ? { asideTone: 'needs-you' as const } : {}),
-                  }
-                : {})}
-            />
+            <Fragment key={r.id}>
+              <CheckRow
+                label={r.full_name}
+                checked={picked.has(r.id)}
+                onChange={() => toggle(r.id)}
+                {...(locked ? { disabledReason: locked } : {})}
+                {...(a
+                  ? {
+                      aside: a.word,
+                      ...(a.needsYou ? { asideTone: 'needs-you' as const } : {}),
+                    }
+                  : {})}
+              />
+              {w ? (
+                <Message
+                  tone="needs-you"
+                  action={<LinkButton to={w.to}>{w.label}</LinkButton>}
+                >
+                  {w.text}
+                </Message>
+              ) : null}
+            </Fragment>
           );
         })}
       </Stack>

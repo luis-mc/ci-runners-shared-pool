@@ -46,7 +46,7 @@ export const doNextColumns = (items: readonly Finding[]): Column<Finding>[] => [
   {
     id: 'rank',
     header: '#',
-    cell: (f) => String(items.indexOf(f) + 1),
+    cell: (f) => <span data-rank>{String(items.indexOf(f) + 1)}</span>,
     sort: (f) => items.indexOf(f),
     kind: 'fit',
   },
