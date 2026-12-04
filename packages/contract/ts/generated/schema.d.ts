@@ -5969,11 +5969,17 @@ export interface components {
             problem?: string;
             candidates: components["schemas"]["ListenAddressCandidate"][];
         };
+        /** @description Either the one choice `stay_hours` (4, 12, 24 or 168; it sets the idle time and the maximum age to that many hours; LOOK136, D200), or both `idle_minutes` and `max_age_minutes` (the earlier two-value form). */
         SignInLifetime: {
+            /**
+             * @description How long a browser stays signed in. Idle time and maximum age both become this.
+             * @enum {integer}
+             */
+            stay_hours?: 4 | 12 | 24 | 168;
             /** @description Minutes without use after which a session ends. */
-            idle_minutes: number;
+            idle_minutes?: number;
             /** @description Minutes from sign-in after which a session ends, used or not. */
-            max_age_minutes: number;
+            max_age_minutes?: number;
         };
         SignInSettings: {
             idle_minutes: number;
@@ -5984,6 +5990,8 @@ export interface components {
             max_age_max_minutes: number;
             default_idle_minutes: number;
             default_max_age_minutes: number;
+            /** @description The one choice in force (idle time and maximum age equal, 4, 12, 24 or 168 hours); null when the two values were set apart. */
+            stay_hours?: number | null;
         };
         SignedOutOthers: {
             /** @description How many other sessions ended. */
@@ -8980,6 +8988,11 @@ export interface components {
             required: boolean;
             /** @enum {string} */
             policy: "automatic_when_idle" | "ask_first";
+            /**
+             * @description The update window as one choice (LOOK136, D200). night is 02:00 to 05:00 UTC; idle is any time the pool is idle; manual is ask first; custom is another window set earlier.
+             * @enum {string}
+             */
+            choice?: "night" | "idle" | "manual" | "custom";
             /** @description The daily install window in UTC, or null for any time. */
             window: {
                 /** @example 01:00 */
@@ -9058,9 +9071,15 @@ export interface components {
             /** @example 05:00 */
             end: string;
         };
+        /** @description Either `choice` alone (night, idle or manual), or `policy` with an optional `window`. */
         UpdatePolicyRequest: {
+            /**
+             * @description night installs between 02:00 and 05:00 UTC when idle; idle installs whenever the pool is idle; manual asks first.
+             * @enum {string}
+             */
+            choice?: "night" | "idle" | "manual";
             /** @enum {string} */
-            policy: "automatic_when_idle" | "ask_first";
+            policy?: "automatic_when_idle" | "ask_first";
             /** @description The daily install window in UTC, or null for any time. */
             window?: components["schemas"]["UpdateWindow"] | null;
         };

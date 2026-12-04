@@ -9264,8 +9264,15 @@ components:
             $ref: '#/components/schemas/ListenAddressCandidate'
     SignInLifetime:
       type: object
-      required: [idle_minutes, max_age_minutes]
+      description: >-
+        Either the one choice `stay_hours` (4, 12, 24 or 168; it sets the idle time and the
+        maximum age to that many hours; LOOK136, D200), or both `idle_minutes` and
+        `max_age_minutes` (the earlier two-value form).
       properties:
+        stay_hours:
+          type: integer
+          enum: [4, 12, 24, 168]
+          description: How long a browser stays signed in. Idle time and maximum age both become this.
         idle_minutes:
           type: integer
           description: Minutes without use after which a session ends.
@@ -9302,6 +9309,9 @@ components:
           type: integer
         default_max_age_minutes:
           type: integer
+        stay_hours:
+          type: [integer, 'null']
+          description: The one choice in force (idle time and maximum age equal, 4, 12, 24 or 168 hours); null when the two values were set apart.
     SignedOutOthers:
       type: object
       required: [ended]
@@ -14552,6 +14562,10 @@ components:
         policy:
           type: string
           enum: [automatic_when_idle, ask_first]
+        choice:
+          type: string
+          enum: [night, idle, manual, custom]
+          description: The update window as one choice (LOOK136, D200). night is 02:00 to 05:00 UTC; idle is any time the pool is idle; manual is ask first; custom is another window set earlier.
         window:
           type: [object, 'null']
           description: The daily install window in UTC, or null for any time.
@@ -14675,8 +14689,12 @@ components:
           example: '05:00'
     UpdatePolicyRequest:
       type: object
-      required: [policy]
+      description: Either `choice` alone (night, idle or manual), or `policy` with an optional `window`.
       properties:
+        choice:
+          type: string
+          enum: [night, idle, manual]
+          description: night installs between 02:00 and 05:00 UTC when idle; idle installs whenever the pool is idle; manual asks first.
         policy:
           type: string
           enum: [automatic_when_idle, ask_first]
