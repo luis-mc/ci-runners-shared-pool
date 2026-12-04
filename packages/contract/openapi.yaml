@@ -14469,7 +14469,20 @@ components:
     AuditEvent:
       type: object
       description: observability R5.24.
-      required: [id, at, actor, source, action, target_type, target_id, summary, result, sentence, kind]
+      required:
+        [
+          id,
+          at,
+          actor,
+          source,
+          action,
+          target_type,
+          target_id,
+          summary,
+          result,
+          sentence,
+          kind,
+        ]
       properties:
         id:
           type: integer
