@@ -31,3 +31,10 @@ links to it ("See this machine's jobs"); the Pool link and the Setup link open t
 | F19 | Breadcrumbs and "To change it, go to Setup > Machines" | Crumbs and lead |
 
 Details of each row (exact words, rules cited) are in the PR body once the build is done.
+
+## Status: done. Checks
+- Typecheck of the prototype: pass. ESLint on machine7.tsx: clean. The prototype has no unit tests or lint script; no e2e spec added (gate rule).
+- `docs_check.py --strict`: 0 errors, 0 warnings.
+- Screenshots (Radar, presets running/disk/offline/draining), in the commit "LOOK137: screenshots": docs/work/LOOK137-screens/{win-running,linux-disk}-{1300,393}.png, pi-offline-1300.png, winbuild-draining-1300.png. No horizontal scroll at 393 or 1300.
+- Demo data (store.ts `machineHealthAt`): GameRoomPC Windows, system + crsp data + Docker all on C:; Linux server with separate data disk /mnt/data (Disk full preset, fixed by Clean up now); Pi offline (old report, GitHub unknown); Windows build box restart pending then restarted.
+- Known limit: the shared Timeline draws 4 px a minute and the recording is 16 minutes, so the strip is short.

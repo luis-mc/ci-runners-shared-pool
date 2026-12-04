@@ -42,7 +42,15 @@ import {
   runPath,
   timeWord,
 } from './parts';
+import {
+  DisksPane,
+  JobsOverTimePane,
+  MachineFactsPane,
+  ProblemsPane,
+  StatsPane,
+} from './machine7';
 import { NOW_PATH, jobPath } from './pool';
+import { machineHealthAt, useStore } from './store';
 import { SimMoments, useSim } from './sim';
 
 const FINISHED_WINDOW = 15 * 60;
@@ -750,6 +758,8 @@ export function MachineScreen() {
   const state = machineStateAt(m, t);
   const win = machineWindowAt(m, t);
   const load = machineLoadAt(m, t);
+  const store = useStore();
+  const health = machineHealthAt(m.id, t, store);
   const jobs = JOBS.filter((d) => d.machine === m.id).map((d) => jobAt(d, t));
   const here = jobs.filter((j) => j.state === 'running');
   const waits = jobs.filter((j) => j.state === 'waiting');
@@ -778,6 +788,7 @@ export function MachineScreen() {
           </span>
         ))}
       </p>
+      <ProblemsPane m={m} h={health} />
       <div className="p-meters">
         <Meter
           label="Memory"
@@ -850,24 +861,16 @@ export function MachineScreen() {
           })}
         </ul>
       </Pane>
-      <Pane
-        title="Machine facts"
-        fold={{
-          summary: `${m.osLabel}, ${m.arch === 'arm64' ? 'arm64' : 'x64'}, ${m.cores} cores, ${m.memoryGb} GB`,
-        }}
-      >
-        <ul className="p-plain">
-          <li>
-            {m.osLabel}, {m.arch === 'arm64' ? 'arm64' : 'x64'}; {m.hardware};{' '}
-            {m.memoryGb} GB memory
-          </li>
-          <li>Runners live as: {m.backendText}</li>
-          <li>Labels it offers: self-hosted, {m.labels.join(', ')}</li>
-          <li>
-            Budget the pool may use: memory {m.memoryBudget}%, CPU {m.cpuBudget}%
-          </li>
-        </ul>
-      </Pane>
+      <DisksPane h={health} />
+      <StatsPane m={m} t={t} />
+      <JobsOverTimePane m={m} t={t} />
+      <MachineFactsPane
+        m={m}
+        h={health}
+        statusWord={
+          state === 'online' ? 'online' : `${state}${win ? `: ${win.why}` : ''}`
+        }
+      />
     </Page>
   );
 }
