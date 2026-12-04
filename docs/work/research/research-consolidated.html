@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>crsp Runs and Jobs Research</title>
+<style>
+:root{--bg:#0d1110;--fg:#dfe7e3;--mut:#93a39c;--line:#26302c;--acc:#5ee08f;--warn:#f2c94c;--bad:#ff6b6b;--card:#141a18}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 "Segoe UI",system-ui,sans-serif;margin:0;padding:24px max(16px,4vw)}
+main{max-width:1100px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:34px 0 10px;color:var(--acc);border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:16px;margin:18px 0 6px}p,li{max-width:80ch}.mut{color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}.wrap{overflow-x:auto}
+.tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;border:1px solid var(--line)}
+.has{color:var(--acc)}.part{color:var(--warn)}.miss{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0}
+code{background:#1d2522;padding:1px 5px;border-radius:4px;font-size:13px}
+ol li,ul li{margin:4px 0}
+</style></head><body><main>
+<h1>crsp runs and jobs: consolidated research</h1>
+<p class="mut">04 Dec 2026, 23:00 UTC. Four studies merged: what the prototype loses against today's console (LOOK139), avrea (CRSP621), GitHub (CRSP626), runs-on.com (CRSP627). Goal: a crsp user never needs to open GitHub, the screens stay friendlier than GitHub, and every proposal is checked against CORE-1 to CORE-7. Competitor facts come from public docs only; none of their logged-in screens were seen.</p>
+
+<h2>1. The short answer</h2>
+<div class="card">
+<p><b>crsp already beats GitHub</b> on queue place, expected start, which runner and machine, forecasts, test results, savings and insights.</p>
+<p><b>crsp falls short when a run fails.</b> The failure, the log, and the next actions (re-run, stop, get told) are the main reasons a user still opens GitHub.</p>
+<p><b>The prototype loses things the console has today</b> on Doctor, Setup, the machine and repository pages, Analytics and job history. Settings and Help in RELEASE-107 keep everything. Help had three wrong facts; CRSP625 is fixing them.</p>
+</div>
+
+<h2>2. Ranked recommendations (all sources)</h2>
+<div class="wrap"><table>
+<tr><th>#</th><th>What</th><th>Why (source)</th><th>crsp today</th><th>Needs</th></tr>
+<tr><td>1</td><td><b>Failure first</b> on run and job pages: the failed step, its time, the error lines and the end of the log. The full log stays folded.</td><td>GitHub makes you hunt for it; avrea jumps to the failing line. CORE-3, CORE-5</td><td class="miss">missing</td><td>Data already collected (stored logs)</td></tr>
+<tr><td>2</td><td><b>Log viewer</b>: steps folded, noise folded (progress bars, setup and cleanup steps), search across all steps with a match count, link to a line</td><td>GitHub, avrea, runs-on (roc logs)</td><td class="miss">missing; crsp downloads logs but shows none</td><td>Finished jobs: ready now</td></tr>
+<tr><td>3</td><td><b>Live log of the running step</b>; the view never takes the scroll away from you</td><td>GitHub page, avrea live tail</td><td class="miss">missing</td><td>GitHub's API isn't reliable while a job runs; the crsp agent could read the runner's own output on the machine. <b>Needs a test on every backend</b></td></tr>
+<tr><td>4</td><td><b>Why it waits</b>, from a fixed list, on every waiting job (no runner fits, machine busy, fork approval, environment reviewer, concurrency group, layer being built)</td><td>avrea, runs-on; GitHub hides these</td><td class="part">partly (no runner fits, reserved)</td><td>Read pending deployments and concurrency</td></tr>
+<tr><td>5</td><td><b>"Run failed" and "back to green" notifications</b>, linking to the failed step in crsp; few, batched</td><td>GitHub, avrea Slack, runs-on batched alerts</td><td class="miss">no run events</td><td>New event types</td></tr>
+<tr><td>6</td><td><b>Re-run</b>: all jobs, failed jobs or one job, with debug logs as a folded option</td><td>GitHub, avrea</td><td class="miss">missing</td><td><b>App needs Actions write</b> (your call)</td></tr>
+<tr><td>7</td><td><b>Stop a run</b> (and force stop), keeping crsp's "stop only this job"</td><td>GitHub</td><td class="part">cancel-now exists but <b>may fail today</b> with read-only access</td><td>Actions write; check cancel-now</td></tr>
+<tr><td>8</td><td><b>Per-job CPU, memory and disk</b> with peaks, plus a "too big / too small" hint naming the exact label to switch to</td><td>avrea right-size badge, runs-on charts</td><td class="part">per machine, not per job</td><td>Agent already samples machines</td></tr>
+<tr><td>9</td><td><b>Job card</b>: machine, size, boot time, queue / run / end-to-end timers, minutes saved against GitHub-hosted</td><td>runs-on</td><td class="part">partly</td><td>-</td></tr>
+<tr><td>10</td><td><b>Pull request / commit checks page</b> in crsp (every check of a commit, green or red)</td><td>GitHub PR checks</td><td class="part">API exists (<code>/commits/{sha}</code>), console doesn't use it</td><td>-</td></tr>
+<tr><td>11</td><td><b>Annotations</b>: error and warning lines from stored logs, grouped by file</td><td>GitHub</td><td class="miss">missing</td><td>No new permission</td></tr>
+<tr><td>12</td><td><b>Flake and failure trends</b>, failures ranked by repo and workflow</td><td>avrea</td><td class="part">Analytics has flaky tests; no ranking</td><td>-</td></tr>
+<tr><td>13</td><td><b>Artifacts</b>, listed and downloadable, with the expiry in words</td><td>GitHub</td><td class="part">listed via RunArtifacts</td><td>-</td></tr>
+<tr><td>14</td><td><b>Job summaries</b> (the markdown a job writes), folded</td><td>GitHub</td><td class="miss">missing</td><td>Probably not in the REST API; the agent would copy them on the machine (needs check)</td></tr>
+<tr><td>15</td><td><b>Write back to GitHub</b>: when crsp cannot place a job, note it on the GitHub job</td><td>runs-on</td><td class="miss">missing</td><td>Checks write; optional</td></tr>
+<tr><td>16</td><td><b>Run header</b>: attempt, trigger, commit message, "started by"; filters for these in the one list filter</td><td>GitHub, avrea</td><td class="part">attempt shown</td><td>-</td></tr>
+<tr><td>17</td><td><b>Cache detail per run</b> (hit and miss); honest states, never a fake 0 or $0</td><td>avrea, runs-on</td><td class="part">cache totals only</td><td>-</td></tr>
+<tr><td>18</td><td>Later: a manual "run workflow" wizard with inputs; a usage report email</td><td>GitHub, runs-on</td><td class="miss">missing</td><td>Actions write</td></tr>
+</table></div>
+<p class="mut">Not worth doing: deleting runs or logs, status badges, billable minutes (GitHub is retiring that endpoint), custom deployment protection rules, an SSH or browser shell into the runner (a security risk on your own PCs).</p>
+
+<h2>3. What the prototype loses against today's console (LOOK139)</h2>
+<div class="wrap"><table>
+<tr><th>Area</th><th>Lost in the prototype</th><th>Proposed home</th><th>Rides</th></tr>
+<tr><td>Doctor</td><td>About 70 server-side checks shrink to a fixed 14. Lost: the runner-removal fixes and each problem's detail, target and "needs admin" mark</td><td>Keep the server-side list; take only the "problems first" layout; Fix-it rows with a confirm</td><td>RELEASE-109</td></tr>
+<tr><td>Header</td><td>The "runner service did not start" banner with Start, the "Needs you n" count, the update line</td><td>Keep all three</td><td>RELEASE-110</td></tr>
+<tr><td>Machine page</td><td>Stop/Resume, Restart, Remove, Recovery, held drain; limits, schedule, Docker disk compact</td><td>Problems first; folds for "Machine actions" and "Limits and schedule" (D214)</td><td>RELEASE-110 (LOOK137/140)</td></tr>
+<tr><td>Runners</td><td>Failed, offline and unmanaged runners with their reason and a one-click fix</td><td>Broken runners first, each with one fix</td><td>RELEASE-110</td></tr>
+<tr><td>Repository page</td><td>Turn off and Repair; rules (runner type, forks, labels, parallel, priority); vars and webhook status; stuck runs</td><td>Repair inside "Checked live"; folds for Rules and Stop using the pool</td><td>RELEASE-110 (LOOK138)</td></tr>
+<tr><td>Get this machine ready</td><td>The wizard that installs missing dependencies</td><td>Opened from the Doctor Docker fix and from Add machine</td><td>RELEASE-109</td></tr>
+<tr><td>Job history</td><td>Search, filters, group by, CSV (Now keeps only 15 minutes); Analytics links land on nothing</td><td>Now > History</td><td>RELEASE-108</td></tr>
+<tr><td>Suggestions</td><td>The review step (now vs after) before Apply; the page for one suggestion</td><td>A review fold before Apply</td><td>RELEASE-108</td></tr>
+<tr><td>Analytics</td><td>Pass-rate trend, pool busy, waits by label, the test tables, Guardrails G1-G7, forecast charts, CSV</td><td>Top tiles plus folds</td><td>RELEASE-108</td></tr>
+<tr><td>Queue</td><td>Start order and expected start per waiting job</td><td>Shown on each waiting row in Now</td><td>RELEASE-108</td></tr>
+<tr><td>Images, sizes, add machine</td><td>Cache hit rate, failed image builds, Registry, offline downloads; demand per label; "this PC", SSH and installer choices</td><td>Problems first, the rest folded</td><td>RELEASE-110</td></tr>
+<tr><td>Settings, Help</td><td><span class="has">Nothing lost</span> (existing panels reused). Help had 3 wrong facts: queue order, the runs-on setup, the timeout</td><td>CRSP625 fixes Help now</td><td>RELEASE-107</td></tr>
+</table></div>
+
+<h2>4. Bugs found tonight (being fixed)</h2>
+<ul>
+<li><b>CRSP628</b> Windows add-runner fails with "service already exists": an old service of the same name was left behind. Also shows one plain error instead of three. Agent due ~00:00.</li>
+<li><b>CRSP629</b> A layer that is still building shows a red "needs a fix" and a "Scan again" button. Queued.</li>
+<li><b>CRSP630</b> Turn-on Review says "Missing a runner" for Linux even though pool runners exist: it checks the repos before they are on. It also reads <code>ubuntu-latest</code> jobs as "crsp can't serve these" instead of offering Switch to crsp runners. Agent due ~00:05.</li>
+<li><b>Possible</b>: the "cancel now" timer action may fail because the App has read-only Actions access (needs a check).</li>
+</ul>
+
+<h2>5. Sources</h2>
+<p class="mut">Full reports in the session scratchpad folder: info-loss-audit.md, avrea-research.md, github-runs-research.md, runs-on-research.md. Public sources: docs.github.com (Actions), docs.avrea.com (changelog, observability, cache, right-sizing), runs-on.com/docs (observability, alerts, OpenTelemetry, labels, spot pricing).</p>
+</main></body></html>
