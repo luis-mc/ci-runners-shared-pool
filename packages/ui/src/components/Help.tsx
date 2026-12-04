@@ -238,3 +238,12 @@ export function HelpList({
     </ul>
   );
 }
+
+/** Component 117. A muted line under a pane's picture or list: the live line (`Right now ...`) and `Also: ...`. */
+export function HelpNote({ children }: { children: ReactNode }) {
+  return (
+    <p className="ds-text ds-helpnote" data-tone="muted">
+      {children}
+    </p>
+  );
+}

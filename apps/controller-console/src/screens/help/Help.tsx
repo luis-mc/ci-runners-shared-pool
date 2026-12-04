@@ -7,6 +7,7 @@ import {
   HelpAnswer,
   HelpFlow,
   HelpList,
+  HelpNote,
   Page,
   PageHeader,
   Pane,
@@ -28,11 +29,11 @@ function What({ d }: { d: HelpData }) {
       <Pane title={w.title}>
         <Text>{w.text}</Text>
         <HelpFlow label={w.title} boxes={w.flow} />
-        <Text tone="muted">
+        <HelpNote>
           Right now: {d.online} of {d.machines} machines online, {d.running} jobs running,{' '}
           {d.waiting.total} waiting. Every job costs $0 a minute because it runs on your
           hardware.
-        </Text>
+        </HelpNote>
       </Pane>
       <PaneColumns>
         <Pane title="What you do">
@@ -52,7 +53,7 @@ function Decides({ d }: { d: HelpData }) {
     <>
       <Pane title={w.flowTitle} count={w.flow.length}>
         <HelpFlow label={w.flowTitle} boxes={w.flow} />
-        <Text tone="muted">{waitLine(d.waiting)}</Text>
+        <HelpNote>{waitLine(d.waiting)}</HelpNote>
       </Pane>
       <PaneColumns>
         <Pane title="Why a job waits" id="why-waits">
@@ -200,10 +201,10 @@ function Howto({ d }: { d: HelpData }) {
           <Steps label={h.q} steps={h.steps} />
           {h.code?.text ? <CodeBlock label={h.code.label} text={h.code.text} /> : null}
           {h.extra ? (
-            <Text tone="muted">
+            <HelpNote>
               {HELP_WORDS.how.also}
               <TextLink to={h.extra.to}>{h.extra.label}</TextLink>
-            </Text>
+            </HelpNote>
           ) : null}
         </HelpAnswer>
       ))}

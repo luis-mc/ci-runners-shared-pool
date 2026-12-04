@@ -7220,6 +7220,6 @@ fieldset.ds-chips {
 .ds-helplist[data-columns] li {
   break-inside: avoid;
 }
-.ds-helpanswer > :not(summary) {
+.ds-helpnote {
   margin-block-start: var(--ds-space-2);
 }
