@@ -484,7 +484,7 @@ func sameVersion(a, b string) bool { return strings.TrimPrefix(a, "v") == string
 // differs from the running one (first start on this version). It takes the time of the completed
 // update's result when that is for this version, else now.
 func (s *Service) recordInstalled() {
-	if s.o.Current == "" {
+	if s.o.Current == "" || s.o.Dir == "" { // no work folder: nothing to write, never fall back to the working directory
 		return
 	}
 	if rec, ok := s.readInstalled(); ok && sameVersion(rec.Version, s.o.Current) {
