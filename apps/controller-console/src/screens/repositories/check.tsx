@@ -53,7 +53,7 @@ export type CheckRow =
 
 export const CHECK_WORDS: Record<CheckRow, { kind: StatusKind; word: string }> = {
   ready: { kind: 'ok', word: 'Ready' },
-  adding: { kind: 'running', word: 'Adding layer' },
+  adding: { kind: 'running', word: 'Getting ready' },
   fixable: { kind: 'waiting', word: 'Fixable' },
   missing: { kind: 'failed', word: 'Missing a runner' },
   'not-served': { kind: 'info', word: 'Not served' },
@@ -83,7 +83,7 @@ export const openFix = (n: RepositoryNeed): boolean =>
 
 /** What is missing, for the Why column: while crsp adds a layer the need says which layer, not the progress. */
 export const whyText = (n: RepositoryNeed): string =>
-  n.layer && layerBusy(n.layer) ? LAYER_WORDS.missing(n.layer.id) : (n.problem ?? '');
+  n.layer && layerBusy(n.layer) ? LAYER_WORDS.gettingReady(n.layer.id) : (n.problem ?? '');
 
 /** The words of the next step of each action kind. A Record over the contract enum: a new kind cannot be forgotten. */
 export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
@@ -159,6 +159,17 @@ export function NextAction({
   const admin = session.can('admin');
   const word = NEXT_STEP[n.action](n);
   if (n.status === 'ready' && n.action === 'none') return null;
+  // crsp is adding the layer itself: progress and time, no button, never Scan again (CRSP629).
+  if (n.layer && layerBusy(n.layer))
+    return (
+      <LayerStep
+        repositoryId={r.id}
+        needId={n.id}
+        layer={n.layer}
+        blocked={fixing !== undefined ? 'Another fix is running.' : undefined}
+        onNeeds={onNeeds}
+      />
+    );
   switch (n.action) {
     case 'set_variable':
       return (
