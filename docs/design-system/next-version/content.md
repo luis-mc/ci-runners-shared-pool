@@ -3209,7 +3209,7 @@ The Help page in four tabs, each about one screen (`help6.tsx`; CORE-3, CORE-6).
 
 ### How do I…
 
-Pane `How do I` with the count; each question is a fold, the first open; each has numbered steps, an optional code block and an optional line `Also: {link}`. The values (limits, ports, addresses) are the live ones of the pool, not the example values below.
+Pane `How do I` with the count; each question is a fold, the first open; each has numbered steps, an optional code block and an optional line `Also: {link}`. The values (limits, ports, addresses) are the live ones of the pool, not the example values below. Where the pool has none yet, the code block is not drawn and the limit says its words without the number (LOOK132).
 
 | Question | Steps | Code (label) | Also |
 |---|---|---|---|
@@ -3224,7 +3224,7 @@ Pane `How do I` with the count; each question is a fold, the first open; each ha
 
 ### Words
 
-Pane `Words`: **Run**: one start of a workflow, for a push or a pull request. **Job**: one part of a run; it needs one runner. **Runner**: the program that takes one job at a time. **Machine**: a computer in the pool; it has slots. **Slot**: room for one job on a machine. **Label**: a word in runs-on; a job goes to a runner with all its labels. **Limit**: the share of memory and CPU jobs may use. **Drain**: let a runner finish its job, then stop it.
+Pane `Words`: **Run**: one start of a workflow, for a push or a pull request. **Job**: one part of a run; it needs one runner. **Runner**: the program that takes one job at a time. **Machine**: a computer in the pool; it has slots. **Slot**: room for one job on a machine. **Label**: a word in runs-on; a job goes to a runner with all its labels. **Limit**: the share of memory and CPU jobs may use. **Drain**: let a runner finish its job, then stop it. **Run elsewhere**: another runner runs the job, not your pool, for example a GitHub-hosted runner (LOOK132: the word the terms of the console link to; not in the prototype).
 
 ## Analytics words, Part 4 (LOOK126, Part 4 port)
 

@@ -1,9 +1,8 @@
-// Components 64 and 66 (LOOK44, LOOK47): the Help page parts. Job path: the parts a job passes through, in order.
+// Components 64, 66 and 117 (LOOK44, LOOK47, LOOK132): the Help page parts. Job path: the parts a job passes through, in order.
 // Term help: the word itself (dotted underline) opens a short answer and a link to the same card on the Help page.
-// There is no separate ? box (UX-93). Pages pass data only (UX-2, UX-54).
-import { useId, useState, type ReactNode } from 'react';
+// There is no separate ? box (UX-93). Component 117: the flow of boxes, the answer fold and the lead list of the four Help tabs. Pages pass data only (UX-2, UX-54).
+import { Fragment, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Card } from './Card';
 import { usePopoverDismiss } from './Popover';
 
 export interface JobPathPart {
@@ -154,46 +153,88 @@ export function TermHelp({
   );
 }
 
+export interface HelpFlowBox {
+  title: string;
+  text: string;
+  /** The box where the job runs: the done edge. */
+  end?: boolean | undefined;
+  /** A box where the job may stop and wait: the needs-you edge. */
+  stop?: boolean | undefined;
+}
+
 /**
- * Component 69. A question card of the Help page: the card (component 8) with a badge that names the diagram box
- * the question is about (`Box 5: Slot`, with the numbered circle), then the answer and one small picture. The badge
- * is a link to the box in the job path (component 64) and the page lights that box. The page passes data only.
+ * Component 117. A short flow of boxes with an arrow between them: a title and one line in each. The last box
+ * of a way that ends well is `end`; a box where a job may wait is `stop`. Boxes wrap on a phone. Read as a list.
  */
-export function HelpQuestionCard({
-  id,
-  title,
-  box,
-  onBox,
-  picture,
+export function HelpFlow({
+  label,
+  boxes,
+}: {
+  label: string;
+  boxes: readonly HelpFlowBox[];
+}) {
+  return (
+    <div className="ds-helpflow" role="list" aria-label={label} data-layout-group>
+      {boxes.map((b, i) => (
+        <Fragment key={b.title}>
+          {i ? (
+            <span className="ds-helpflow__arrow" aria-hidden="true">
+              →
+            </span>
+          ) : null}
+          <div
+            className="ds-helpflow__box"
+            role="listitem"
+            data-end={b.end || undefined}
+            data-stop={b.stop || undefined}
+          >
+            <b>{b.title}</b>
+            {b.text}
+          </div>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+/** Component 117. One answer of Help as a fold (the native details look, UX-49): the question, then its content. */
+export function HelpAnswer({
+  question,
+  open = false,
   children,
 }: {
-  id: string;
-  title: string;
-  /** The box the card explains: its number in the job path and its name. */
-  box: { id: string; n: number; name: string };
-  /** Called when the badge is pressed; the page lights the box. */
-  onBox: (id: string) => void;
-  /** One small picture of component 69 (`PictureSlots` and the others), or nothing. */
-  picture?: ReactNode;
+  question: string;
+  open?: boolean | undefined;
   children: ReactNode;
 }) {
   return (
-    <Card id={id} title={title}>
-      <a
-        className="ds-boxbadge"
-        href={`#box-${box.id}`}
-        onClick={(e) => {
-          e.preventDefault();
-          onBox(box.id);
-        }}
-      >
-        <span className="ds-boxbadge__n" aria-hidden="true">
-          {box.n}
-        </span>
-        <span>{`Box ${box.n}: ${box.name}`}</span>
-      </a>
+    <details className="ds-details ds-helpanswer" open={open}>
+      <summary>{question}</summary>
       {children}
-      {picture ? <div className="ds-helppic-frame">{picture}</div> : null}
-    </Card>
+    </details>
+  );
+}
+
+/** Component 117. A plain list of short lines; each starts with its word in bold. Items may carry a link. */
+export function HelpList({
+  label,
+  items,
+  columns = false,
+}: {
+  label?: string | undefined;
+  items: readonly { lead?: string | undefined; text: ReactNode }[];
+  /** Fall in columns on a wide screen (the glossary). */
+  columns?: boolean | undefined;
+}) {
+  return (
+    <ul className="ds-helplist" aria-label={label} data-columns={columns || undefined}>
+      {items.map((it, i) => (
+        <li key={i}>
+          {it.lead ? <b>{it.lead}</b> : null}
+          {it.lead ? ': ' : null}
+          {it.text}
+        </li>
+      ))}
+    </ul>
   );
 }

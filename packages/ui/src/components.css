@@ -7177,3 +7177,49 @@ fieldset.ds-chips {
 .ds-breadcrumbs__list li.ds-breadcrumbs__back::before {
   content: '·';
 }
+
+/* Component 117 (LOOK132): the flow of boxes, the answer fold and the lead list of the Help tabs. */
+.ds-helpflow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: stretch;
+}
+.ds-helpflow__box {
+  flex: 1 1 9em;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  overflow-wrap: anywhere;
+}
+.ds-helpflow__box b {
+  display: block;
+}
+.ds-helpflow__box[data-end] {
+  border-color: var(--ds-color-done);
+}
+.ds-helpflow__box[data-stop] {
+  border-color: var(--ds-color-needs-you, var(--ds-color-border));
+}
+.ds-helpflow__arrow {
+  align-self: center;
+  color: var(--ds-color-text-muted);
+}
+.ds-helplist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ds-helplist li {
+  padding: var(--ds-space-1) 0;
+  overflow-wrap: anywhere;
+}
+.ds-helplist[data-columns] {
+  columns: 3 14em;
+  column-gap: var(--ds-space-4, var(--ds-space-3));
+}
+.ds-helplist[data-columns] li {
+  break-inside: avoid;
+}
+.ds-helpanswer > :not(summary) {
+  margin-block-start: var(--ds-space-2);
+}
