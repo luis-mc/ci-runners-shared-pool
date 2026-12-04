@@ -82,6 +82,7 @@ func DetectFacts(_ context.Context, sys Sys, dataDir string, now time.Time) *age
 	if f.OsName == "" {
 		f.OsName = f.Os
 	}
+	applyNetwork(f, sys)
 	return f
 }
 

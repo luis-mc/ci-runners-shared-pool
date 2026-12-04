@@ -1,0 +1,404 @@
+package agent
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+
+	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/load"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
+)
+
+// Doctor fix actions (CRSP609, owner D185, D186). Each action is fixed
+// behaviour: the controller sends no command line, path or free text, only an
+// id and, for CleanDisk, fixed enums. The agent runs as the service account of
+// the agent (root, LocalSystem or the service user) and answers with one
+// FixResult.
+
+// Outcomes of a FixResult.
+const (
+	FixDone         = "done"
+	FixNotSupported = "not_supported"
+	FixFailed       = "failed"
+)
+
+// FixNet is the network access of PeerReconnect; nil uses the real one. Tests
+// give a fake: no packet is sent in a test.
+type FixNet interface {
+	// Wake sends one Wake-on-LAN magic packet for mac.
+	Wake(mac string) error
+	// Answers reports whether ip answers (a TCP connect or refusal on a common
+	// port counts as an answer) within wait.
+	Answers(ctx context.Context, ip string, wait time.Duration) bool
+}
+
+// PeerRestart is the OS service-manager command that restarts the agent service
+// of one machine, approved by an admin on THIS machine (never sent by the
+// controller). Machine id to argv; empty means no machine may be restarted.
+type PeerRestart map[string][]string
+
+func (c Config) fixNet() FixNet {
+	if c.FixNet != nil {
+		return c.FixNet
+	}
+	return osFixNet{}
+}
+
+func (c Config) fixSleep(d time.Duration) {
+	if c.FixSleep != nil {
+		c.FixSleep(d)
+		return
+	}
+	time.Sleep(d)
+}
+
+// answerFix sends one FixResult.
+func (l *link) answerFix(r *agentv1.FixResult) {
+	r.Reason = l.redactor().Redact(r.Reason)
+	r.Ok = r.Outcome == FixDone
+	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_FixResult{FixResult: r}})
+}
+
+// ---------------------------------------------------------------- StartEngine
+
+// engineStart is one fixed start command of an OS, with the reason a missing
+// service gives.
+type engineStart struct {
+	argv []string
+	what string
+}
+
+// chooseEngineStart picks the fixed start command for this machine, or says why
+// there is none (not_supported).
+func chooseEngineStart(sys Sys) (engineStart, string) {
+	has := func(argv ...string) bool { r, ok := sys.Run(argv); return ok && r.Code == 0 }
+	switch sys.GOOS() {
+	case "linux":
+		switch {
+		case has("systemctl", "cat", "docker.service"):
+			return engineStart{[]string{"systemctl", "start", "docker"}, "Docker"}, ""
+		case has("systemctl", "cat", "podman.socket"):
+			return engineStart{[]string{"systemctl", "start", "podman.socket"}, "Podman"}, ""
+		}
+		return engineStart{}, "this Linux machine has no docker or podman service to start"
+	case "darwin":
+		switch {
+		case has("colima", "version"):
+			return engineStart{[]string{"colima", "start"}, "Colima"}, ""
+		case sys.Exists("/Applications/Docker.app"):
+			return engineStart{[]string{"open", "-a", "Docker"}, "Docker Desktop"}, ""
+		}
+		return engineStart{}, "this Mac has neither Colima nor Docker Desktop"
+	case "windows":
+		if has("sc", "query", "docker") {
+			return engineStart{[]string{"sc", "start", "docker"}, "the Docker service"}, ""
+		}
+		return engineStart{}, "Docker Desktop in a user session cannot be started from the agent service; start it by hand"
+	}
+	return engineStart{}, "this operating system is not supported"
+}
+
+// startEngine runs the fixed start command, waits for the engine to answer and
+// sends a fresh MachineReport so the Doctor sees it.
+func (l *link) startEngine(ctx context.Context, m *agentv1.StartEngine) {
+	res := &agentv1.FixResult{CommandId: m.GetCommandId()}
+	sys := l.cfg.sys()
+	if DetectEngine(sys).Usable {
+		res.Outcome = FixDone
+		res.Reason = "the engine already answers"
+		l.answerFix(res)
+		return
+	}
+	st, why := chooseEngineStart(sys)
+	if why != "" {
+		res.Outcome, res.Reason = FixNotSupported, why
+		l.answerFix(res)
+		return
+	}
+	r, ok := sys.Run(st.argv)
+	switch {
+	case !ok:
+		res.Outcome, res.Reason = FixFailed, "the command to start "+st.what+" could not run"
+	case r.Code != 0 && !alreadyRunning(sys.GOOS(), r):
+		res.Outcome, res.Reason = FixFailed, fmt.Sprintf("starting %s failed (code %d): %s", st.what, r.Code, lastLine(r.Out))
+	default:
+		res.Outcome = FixDone
+		for i := 0; i < 12; i++ { // up to about a minute
+			if DetectEngine(sys).Usable {
+				break
+			}
+			l.cfg.fixSleep(5 * time.Second)
+			if ctx.Err() != nil {
+				break
+			}
+		}
+		if !DetectEngine(sys).Usable {
+			res.Outcome, res.Reason = FixFailed, st.what+" was started but the engine does not answer yet"
+		}
+	}
+	l.spawn(func() { l.reportMachine(ctx, "") })
+	l.answerFix(res)
+}
+
+// alreadyRunning is `sc start` answering 1056 (already running).
+func alreadyRunning(goos string, r load.Result) bool {
+	return goos == "windows" && r.Code == 1056
+}
+
+func lastLine(s string) string {
+	s = strings.TrimSpace(s)
+	if i := strings.LastIndexByte(s, '\n'); i >= 0 {
+		s = s[i+1:]
+	}
+	if len(s) > 200 {
+		s = s[:200]
+	}
+	return s
+}
+
+// ---------------------------------------------------------------- CleanDisk
+
+var reclaimedRe = regexp.MustCompile(`(?i)total reclaimed space:\s*([0-9.]+)\s*([kmgt]?i?b)`)
+
+// parseReclaimed reads the "Total reclaimed space: 1.5GB" line of docker prune.
+func parseReclaimed(out string) int64 {
+	m := reclaimedRe.FindStringSubmatch(out)
+	if m == nil {
+		return 0
+	}
+	v, err := strconv.ParseFloat(m[1], 64)
+	if err != nil {
+		return 0
+	}
+	mult := map[string]float64{"b": 1, "kb": 1e3, "mb": 1e6, "gb": 1e9, "tb": 1e12, "kib": 1 << 10, "mib": 1 << 20, "gib": 1 << 30, "tib": 1 << 40}
+	return int64(v * mult[strings.ToLower(m[2])])
+}
+
+// cleanDisk prunes unused images and the build cache with fixed docker commands
+// (never volumes, never an image a container uses) and removes the work folders
+// of runners that run no job. It never touches user data.
+func (l *link) cleanDisk(ctx context.Context, m *agentv1.CleanDisk) {
+	res := &agentv1.FixResult{CommandId: m.GetCommandId(), Outcome: FixDone}
+	want := map[agentv1.CleanTarget]bool{}
+	for _, t := range m.GetTargets() {
+		want[t] = true
+	}
+	if len(want) == 0 {
+		want[agentv1.CleanTarget_CLEAN_TARGET_IMAGES], want[agentv1.CleanTarget_CLEAN_TARGET_BUILD_CACHE], want[agentv1.CleanTarget_CLEAN_TARGET_RUNNER_WORK] = true, true, true
+	}
+	sys := l.cfg.sys()
+	var failed []string
+	docker := func(what string, argv ...string) {
+		r, ok := sys.Run(append([]string{"docker"}, argv...))
+		if !ok || r.Code != 0 {
+			failed = append(failed, what)
+			return
+		}
+		res.BytesFreed += parseReclaimed(r.Out)
+	}
+	var engineUp bool
+	if want[agentv1.CleanTarget_CLEAN_TARGET_IMAGES] || want[agentv1.CleanTarget_CLEAN_TARGET_BUILD_CACHE] {
+		engineUp = DetectEngine(sys).Usable
+	}
+	if want[agentv1.CleanTarget_CLEAN_TARGET_IMAGES] && engineUp {
+		docker("unused images", "image", "prune", "--all", "--force")
+	}
+	if want[agentv1.CleanTarget_CLEAN_TARGET_BUILD_CACHE] && engineUp {
+		docker("build cache", "builder", "prune", "--all", "--force")
+	}
+	if want[agentv1.CleanTarget_CLEAN_TARGET_RUNNER_WORK] {
+		freed, err := l.cleanRunnerWork(ctx)
+		res.BytesFreed += freed
+		if err != nil {
+			failed = append(failed, "runner work folders")
+		}
+	}
+	if (want[agentv1.CleanTarget_CLEAN_TARGET_IMAGES] || want[agentv1.CleanTarget_CLEAN_TARGET_BUILD_CACHE]) && !engineUp &&
+		!want[agentv1.CleanTarget_CLEAN_TARGET_RUNNER_WORK] {
+		res.Outcome, res.Reason = FixFailed, "the container engine does not answer, so images and build cache cannot be cleaned"
+	}
+	if len(failed) > 0 {
+		res.Outcome, res.Reason = FixFailed, "could not clean: "+strings.Join(failed, ", ")
+	}
+	l.spawn(func() { l.reportMachine(ctx, "") })
+	l.answerFix(res)
+}
+
+// workDirName is the work folder under a runner folder; only its contents go.
+const workDirName = "_work"
+
+// cleanRunnerWork empties the work folder of every runner that runs no job now.
+// It holds the gate's check per runner, so a runner that starts a job is skipped.
+func (l *link) cleanRunnerWork(ctx context.Context) (int64, error) {
+	if l.cfg.Caches == nil {
+		return 0, nil
+	}
+	rs, err := l.cfg.Caches.Runners(ctx)
+	if err != nil {
+		return 0, err
+	}
+	fsys := l.cfg.cacheFS()
+	var freed int64
+	var firstErr error
+	for _, r := range rs {
+		if r.Folder == "" || r.Name == "" {
+			continue
+		}
+		// Hold keeps a new job of this runner out while its folder is emptied.
+		if idle, _ := l.cfg.Gate.HoldRunner(r.Name); !idle {
+			l.cfg.Gate.ReleaseRunner(r.Name)
+			continue
+		}
+		dir := strings.TrimRight(r.Folder, `/\`) + "/" + workDirName
+		ents, err := fsys.ReadDir(dir)
+		if err != nil {
+			continue // no work folder
+		}
+		for _, e := range ents {
+			p := dir + "/" + e.Name()
+			size := dirSize(fsys, p)
+			if err := fsys.RemoveAll(p); err != nil {
+				if firstErr == nil {
+					firstErr = err
+				}
+				continue
+			}
+			freed += size
+		}
+		l.cfg.Gate.ReleaseRunner(r.Name)
+	}
+	return freed, firstErr
+}
+
+// dirSize adds the sizes of the files under p (p itself when it is a file).
+func dirSize(fsys runnercache.FS, p string) int64 {
+	fi, err := fsys.Stat(p)
+	if err != nil {
+		return 0
+	}
+	if !fi.IsDir() {
+		return fi.Size()
+	}
+	ents, err := fsys.ReadDir(p)
+	if err != nil {
+		return 0
+	}
+	var n int64
+	for _, e := range ents {
+		n += dirSize(fsys, p+"/"+e.Name())
+	}
+	return n
+}
+
+// ---------------------------------------------------------------- PeerReconnect
+
+// peerReconnect is the peer side of "reconnect via another machine": send
+// Wake-on-LAN, wait for the host to answer, then restart the agent service of the
+// target only when an admin on this machine pre-approved the path.
+func (l *link) peerReconnect(ctx context.Context, m *agentv1.PeerReconnect) {
+	res := &agentv1.FixResult{CommandId: m.GetCommandId()}
+	mac, okMac := NormalizeMAC(m.GetMac())
+	ip, okIP := PrivateIPv4(m.GetIp())
+	if !okMac || !okIP {
+		res.Outcome, res.Reason = FixFailed, "the stored hardware or IP address of the machine is not usable"
+		l.answerFix(res)
+		return
+	}
+	nw := l.cfg.fixNet()
+	if err := nw.Wake(mac); err != nil {
+		res.Outcome, res.Reason = FixFailed, "could not send Wake-on-LAN: "+err.Error()
+		l.answerFix(res)
+		return
+	}
+	res.WakeSent = true
+	wait := time.Duration(m.GetWaitSeconds()) * time.Second
+	if wait <= 0 {
+		wait = 120 * time.Second
+	}
+	if wait > 10*time.Minute {
+		wait = 10 * time.Minute
+	}
+	res.HostAnswered = nw.Answers(ctx, ip, wait)
+	if !res.HostAnswered {
+		res.Outcome = FixFailed
+		res.Reason = "Wake-on-LAN was sent, but the machine did not answer; turn it on by hand"
+		l.answerFix(res)
+		return
+	}
+	argv := l.cfg.PeerRestart[m.GetTargetMachineId()]
+	if len(argv) == 0 {
+		res.Outcome = FixFailed
+		res.Reason = "the machine woke up, but no machine here may restart its agent; the agent starts with the machine, wait a minute or restart it by hand"
+		l.answerFix(res)
+		return
+	}
+	r, ok := l.cfg.sys().Run(argv)
+	if !ok || r.Code != 0 {
+		res.Outcome, res.Reason = FixFailed, "the machine woke up, but restarting its agent service failed"
+		l.answerFix(res)
+		return
+	}
+	res.AgentRestarted = true
+	res.Outcome = FixDone
+	l.answerFix(res)
+}
+
+// ---------------------------------------------------------------- real network
+
+type osFixNet struct{}
+
+// Wake implements FixNet: one magic packet to the limited broadcast address.
+func (osFixNet) Wake(mac string) error {
+	hw, err := net.ParseMAC(mac)
+	if err != nil {
+		return err
+	}
+	pkt := make([]byte, 0, 102)
+	for i := 0; i < 6; i++ {
+		pkt = append(pkt, 0xff)
+	}
+	for i := 0; i < 16; i++ {
+		pkt = append(pkt, hw...)
+	}
+	c, err := net.Dial("udp4", "255.255.255.255:9")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = c.Close() }()
+	_, err = c.Write(pkt)
+	return err
+}
+
+// Answers implements FixNet: it tries the agent link port family and SSH/RDP/SMB
+// ports; a connect or a refusal both mean the host is up.
+func (osFixNet) Answers(ctx context.Context, ip string, wait time.Duration) bool {
+	deadline := time.Now().Add(wait)
+	for {
+		for _, port := range []string{"22", "445", "3389", "135", "8461"} {
+			d := net.Dialer{Timeout: 2 * time.Second}
+			c, err := d.DialContext(ctx, "tcp", net.JoinHostPort(ip, port))
+			if err == nil {
+				_ = c.Close()
+				return true
+			}
+			var op *net.OpError
+			if errors.As(err, &op) && strings.Contains(op.Err.Error(), "refused") {
+				return true
+			}
+		}
+		if time.Now().After(deadline) || ctx.Err() != nil {
+			return false
+		}
+		select {
+		case <-ctx.Done():
+			return false
+		case <-time.After(5 * time.Second):
+		}
+	}
+}

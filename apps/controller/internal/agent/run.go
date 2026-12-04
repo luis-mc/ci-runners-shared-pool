@@ -113,6 +113,16 @@ type Config struct {
 	// (doctor R5.48); nil is the real host. Tests give a fake.
 	Leftovers leftovers.OS
 
+	// FixNet is the network access of PeerReconnect (Wake-on-LAN and the answer
+	// probe); nil is the real one. Tests give a fake.
+	FixNet FixNet
+	// FixSleep waits between engine checks after StartEngine; nil sleeps for real.
+	FixSleep func(time.Duration)
+	// PeerRestart lists the machines this agent may restart, with the fixed
+	// service-manager command for each. An admin sets it on this machine; the
+	// controller never sends one.
+	PeerRestart PeerRestart
+
 	// DockerHost is the OS access of the docker-compact helper (caches R5.51 to R5.54); nil
 	// is the real one. Tests give a fake: the real compact never runs in tests.
 	DockerHost dockercompact.Host
@@ -715,6 +725,12 @@ func (l *link) handle(ctx context.Context, msg *agentv1.SessionResponse) error {
 		l.spawn(func() { l.updateFiles(ctx, m.UpdateRunnerFiles) })
 	case *agentv1.SessionResponse_ImageAction:
 		l.spawn(func() { l.imageAction(ctx, m.ImageAction) })
+	case *agentv1.SessionResponse_StartEngine:
+		l.spawn(func() { l.startEngine(ctx, m.StartEngine) })
+	case *agentv1.SessionResponse_CleanDisk:
+		l.spawn(func() { l.cleanDisk(ctx, m.CleanDisk) })
+	case *agentv1.SessionResponse_PeerReconnect:
+		l.spawn(func() { l.peerReconnect(ctx, m.PeerReconnect) })
 	case *agentv1.SessionResponse_PoolLayer:
 		l.spawn(func() { l.poolLayer(ctx, m.PoolLayer) })
 	case *agentv1.SessionResponse_RunHostCommand:
