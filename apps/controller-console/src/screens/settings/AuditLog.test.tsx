@@ -2,7 +2,13 @@
 // switch, Details, Export and the live refresh. Each test names the prototype detail (settings6.tsx AuditScreen) it checks.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderApp, signedIn, viewer, apiError, FakeEventSource } from '../../testing/mock';
+import {
+  renderApp,
+  signedIn,
+  viewer,
+  apiError,
+  FakeEventSource,
+} from '../../testing/mock';
 
 afterEach(() => {
   cleanup();
