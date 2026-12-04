@@ -331,6 +331,8 @@ var templates = map[string]string{
 	"repository.publicized":                      "{target} became public[: {note}]",
 	"repository.runs_rerun":                      "crsp re-ran runs in {target}[: {note}]",
 	"repository.variable_fixed":                  "crsp fixed a variable in {target}[: {note}]",
+	"run.cancel":                                 "{who} cancelled a run in {target}[: {note}]",
+	"run.rerun":                                  "{who} re-ran the failed jobs of {target}[: {note}]",
 	"runner.add":                                 "{who} added a runner[: {note}]",
 	"runner.add_failed":                          "crsp could not add a runner[: {note}]",
 	"runner.clean":                               "crsp cleaned a runner[: {note}]",

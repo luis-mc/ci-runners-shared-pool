@@ -119,6 +119,8 @@ type Options struct {
 	SizeLabels SizeLabelMachines
 	// RunnerClasses serves the runner size class settings (handlers_runnerclasses.go, scheduling R5.89 to R5.93). Nil answers 501.
 	RunnerClasses RunnerClassService
+	// RunControl re-runs and cancels runs through GitHub (handlers_runcontrol.go, CRSP610). Nil answers 501.
+	RunControl RunControlService
 	// Timers serves the timer settings and the grace actions (handlers_timers.go, scheduling R5.99 to R5.106). Nil answers 501.
 	Timers TimerService
 	// Health serves machine health, job stats and the health thresholds (handlers_machinehealth.go, OPS83). Nil answers 501.
