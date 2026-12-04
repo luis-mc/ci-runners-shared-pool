@@ -335,3 +335,20 @@
 .ds-bars__value {
   overflow-wrap: anywhere;
 }
+/* LOOK124: trend bars, same height and full row width at every range */
+.p-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  inline-size: 100%;
+  block-size: var(--ds-space-5, 2rem);
+  overflow: hidden;
+}
+.p-bars__bar {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  background: var(--ds-color-done);
+}
+.p-bars[data-tone='needs'] .p-bars__bar {
+  background: var(--ds-color-needs-you);
+}

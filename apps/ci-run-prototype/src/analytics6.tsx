@@ -16,7 +16,6 @@ import {
   Pane,
   SelectField,
   Segmented,
-  Spark,
   StatTile,
   Status,
   Table,
@@ -30,7 +29,7 @@ import { Live, jobSecs, median, p90, rand, seedOf, repoPath, runsOnLine } from '
 import { NOW_PATH } from './pool';
 import { useSim } from './sim';
 import { applySuggestion, RANGES, setRange, useStore, type RangeId } from './store';
-import { Crumbs, RowList } from './ui6';
+import { Crumbs, RowList, TrendBars } from './ui6';
 
 // ---------------------------------------------------------------------------------------------------------------
 // The range
@@ -226,7 +225,7 @@ export function AnalyticsScreen() {
                   {r.flaky ? `, ${r.flaky} flaky` : ''}
                 </span>
                 <span className="p-trend__spark">
-                  <Spark label={`${repoShort(r.repo)} run time over ${info.words}`} values={bin(r.series, 24)} unit=" s" tone={r.change > 8 ? 'needs' : 'ok'} />
+                  <TrendBars label={`${repoShort(r.repo)} run time over ${info.words}`} values={r.series} tone={r.change > 8 ? 'needs' : 'ok'} />
                 </span>
               </li>
             ))}
@@ -400,7 +399,9 @@ export function CompareScreen() {
       <div className="p-two">
         <Pane title="Run time">
           <p className="p-fold-line">
-            Median {dur(tr.now)} on crsp; about {dur(Math.round(tr.now * 1.5))} on GitHub-hosted. <Spark label={`${repoShort(repo)} run time`} values={bin(tr.series, 24)} unit=" s" tone="ok" />
+            Median {dur(tr.now)} on crsp; about {dur(Math.round(tr.now * 1.5))} on GitHub-hosted. </p>
+          <p className="p-trend__spark"><TrendBars label={`${repoShort(repo)} run time`} values={tr.series} /></p>
+          <p className="p-fold-line">
           </p>
           <p className="p-fold-line">Waiting for a runner: crsp {dur(18)} at the slow end; GitHub-hosted {dur(6)}. crsp costs {money(0)} a minute.</p>
         </Pane>
