@@ -39,6 +39,7 @@ import { Ask, Load } from '../common';
 import { DownloadsTab } from '../dependencies/Downloads';
 import { RegistryTab } from '../registry/RegistryTab';
 import { useAskFirst } from './askFirst';
+import { BuiltImages } from './BuiltImages';
 import { CacheHub } from './CacheHub';
 import { cacheName, imageTitle, missingOf, wipingLabel } from './labels';
 
@@ -121,41 +122,53 @@ function ImagesTab({ nameOf }: { nameOf: (id: string) => string }) {
             <Empty title="No images yet. A machine shows one here once it can run container jobs." />
           </Section>
         ) : (
-          <Section
-            title="Images"
-            hint="Each machine has one Linux image. Its repositories' jobs run from it."
-          >
-            {data.items.map((img) => {
-              const miss = missingOf(img);
-              const extra = img.layers.filter((l) => l.enabled).length;
-              return (
-                <OpenRow
+          <Stack>
+            <Section
+              title="Images"
+              hint="Each machine has one Linux image. Its repositories' jobs run from it."
+            >
+              {data.items.map((img) => {
+                const miss = missingOf(img);
+                const extra = img.layers.filter((l) => l.enabled).length;
+                return (
+                  <OpenRow
+                    key={img.id}
+                    title={imageTitle(nameOf(img.machine_id), img)}
+                    line={
+                      miss.layers.length > 0 ? (
+                        <Status
+                          kind="waiting"
+                          word={`Missing ${miss.layers.map((l) => l.name).join(', ')} · needed by ${miss.repos.join(', ')}`}
+                        />
+                      ) : img.state === 'not_built' ? (
+                        <Text tone="muted">Not built yet</Text>
+                      ) : (
+                        <Status kind="ok" word="Has what its repositories need" />
+                      )
+                    }
+                    aside={
+                      extra > 0
+                        ? `${extra} extra ${extra === 1 ? 'layer' : 'layers'}`
+                        : 'base only'
+                    }
+                    onOpen={() =>
+                      void navigate(`/setup/images/${encodeURIComponent(img.id)}`)
+                    }
+                  />
+                );
+              })}
+            </Section>
+            {data.items.map((img) =>
+              img.built_images ? (
+                <BuiltImages
                   key={img.id}
-                  title={imageTitle(nameOf(img.machine_id), img)}
-                  line={
-                    miss.layers.length > 0 ? (
-                      <Status
-                        kind="waiting"
-                        word={`Missing ${miss.layers.map((l) => l.name).join(', ')} · needed by ${miss.repos.join(', ')}`}
-                      />
-                    ) : img.state === 'not_built' ? (
-                      <Text tone="muted">Not built yet</Text>
-                    ) : (
-                      <Status kind="ok" word="Has what its repositories need" />
-                    )
-                  }
-                  aside={
-                    extra > 0
-                      ? `${extra} extra ${extra === 1 ? 'layer' : 'layers'}`
-                      : 'base only'
-                  }
-                  onOpen={() =>
-                    void navigate(`/setup/images/${encodeURIComponent(img.id)}`)
-                  }
+                  image={img}
+                  machine={nameOf(img.machine_id)}
+                  onChanged={reload}
                 />
-              );
-            })}
-          </Section>
+              ) : null,
+            )}
+          </Stack>
         )
       }
     </Load>

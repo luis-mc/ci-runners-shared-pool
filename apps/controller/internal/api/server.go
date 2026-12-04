@@ -103,6 +103,9 @@ type Options struct {
 	RegistryMirror RegistryMirrorService
 	// Caches serves the caches routes (handlers_caches.go). Nil answers 501.
 	Caches CachesService
+	// ImageHost reads the images the machines reported and tells their agents to
+	// rebuild or delete (IMG9). Nil: no list, and the actions answer 501.
+	ImageHost ImageHost
 	// CacheHub serves the one hub's routes (handlers_caches_hub.go, caches R5.77). Nil answers 501.
 	CacheHub CacheHubService
 	// Notify serves the notification channel routes (handlers_notify.go). Nil answers 501.

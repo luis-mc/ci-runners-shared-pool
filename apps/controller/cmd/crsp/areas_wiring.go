@@ -404,6 +404,12 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	rsvc.SetNeedsPool(needsPool{machines: d.Machines, runners: rstore, cache: &poolCache{}})
 	// Layers from job needs (CRSP522): the setting; the layer adder is set where the runners are wired.
 	rsvc.SetLayersMode(cbSettings)
+	// IMG8 (D217): every install moves to Automatic once on update; Ask first stays a choice after it.
+	if moved, err := cbSettings.MigrateLayersModeToAutomatic(ctx); err != nil {
+		logger.Warn("move layers from job needs to automatic", "err", err)
+	} else if moved {
+		logger.Info("layers from job needs moved to automatic")
+	}
 	// The doctor's label check says what the needs pane says (R5.119).
 	checks.SetNeedsSource(repoNeedsSource{svc: rsvc})
 
@@ -492,6 +498,9 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	c.Options.Runners, c.Options.Doctor = runnerSvc, docSvc
 	overviewSrc.Runners = runnerSvc // the Overview names the busy runners no tracked job explains (OPS100)
 	c.Options.Caches, c.Options.Events = d.Caches, hub
+	if d.Link != nil {
+		c.Options.ImageHost = imageHost{l: d.Link}
+	}
 	if d.Hub != nil {
 		c.Options.CacheHub = d.Hub
 	}

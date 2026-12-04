@@ -34,7 +34,16 @@ type RefreshResult struct {
 // A pool container that is not running (Exited) is drained at once: no wait,
 // no drain file, no poll (handover lesson 27).
 func (b *Backend) Refresh(ctx context.Context, owner, repo string, spec backend.ImageSpec, drain runners.Drain) (RefreshResult, error) {
-	pool := PoolName(owner, repo)
+	return b.refresh(ctx, PoolName(owner, repo), owner, repo, spec, drain)
+}
+
+// RefreshPersistent is Refresh for the machine's persistent Linux pool (IMG7):
+// the same build aside, drain and swap, with the pool's own volumes kept.
+func (b *Backend) RefreshPersistent(ctx context.Context, spec backend.ImageSpec, drain runners.Drain) (RefreshResult, error) {
+	return b.refresh(ctx, PersistentPool, "", "", spec, drain)
+}
+
+func (b *Backend) refresh(ctx context.Context, pool, owner, repo string, spec backend.ImageSpec, drain runners.Drain) (RefreshResult, error) {
 	res := RefreshResult{To: b.KeyFor(spec)}
 
 	img, err := b.PrepareImage(ctx, spec)
@@ -113,12 +122,35 @@ func (b *Backend) Refresh(ctx context.Context, owner, repo string, spec backend.
 	return res, nil
 }
 
+// poolArgs gives the `docker run` arguments of a pool on an image. A job pool
+// is pinned to its CPUs first; the persistent pool keeps the caps of its last
+// start.
+func (b *Backend) poolArgs(owner, repo, pool string, uid int, tag, key string) ([]string, error) {
+	if IsPersistentPool(pool) {
+		return PersistentRunArgs(PersistentSpec{ImageTag: tag, ImageKey: key, Limits: b.rec.limitsOr(b.cfg.Limits), UID: uid})
+	}
+	nu := PoolSpec{Owner: owner, Repo: repo, Limits: b.cfg.Limits, KVM: b.cfg.KVM, CrspHostPath: b.cfg.CrspHostPath, UID: uid,
+		ImageTag: tag, ImageKey: key}
+	if err := b.pin(&nu); err != nil {
+		return nil, err
+	}
+	return RunArgs(nu)
+}
+
+func (b *Backend) unpinPool(pool string) {
+	if !IsPersistentPool(pool) {
+		b.unpin(pool)
+	}
+}
+
 func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag string, res *RefreshResult) error {
 	uid, err := b.identity(ctx, pool)
 	if err != nil {
 		return err
 	}
-	base := PoolSpec{Owner: owner, Repo: repo, Limits: b.cfg.Limits, KVM: b.cfg.KVM, CrspHostPath: b.cfg.CrspHostPath, UID: uid}
+	if IsPersistentPool(pool) && uid == 0 {
+		uid = JobUID
+	}
 	grace := fmt.Sprintf("%d", int(b.cfg.StopGrace.Seconds()))
 	if err := b.step(ctx, "pool stop", []string{"stop", "-t", grace, pool}, ""); err != nil {
 		return err
@@ -126,39 +158,28 @@ func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag st
 	if err := b.step(ctx, "pool remove", []string{"rm", pool}, ""); err != nil {
 		return err
 	}
-	b.unpin(pool)
-	nu := base
-	nu.ImageTag, nu.ImageKey = newTag, keyOf(newTag)
-	err = b.pin(&nu)
-	var args []string
-	if err == nil {
-		args, err = RunArgs(nu)
-	}
+	b.unpinPool(pool)
+	newKey := keyOf(newTag)
+	args, err := b.poolArgs(owner, repo, pool, uid, newTag, newKey)
 	if err == nil {
 		err = b.step(ctx, "pool create", args, "")
 	}
 	if err != nil {
-		b.unpin(pool)
+		b.unpinPool(pool)
 	}
 	if err == nil {
 		res.Swapped = true
-		res.Message = "the pool now runs image " + nu.ImageKey
+		res.Message = "the pool now runs image " + newKey
 		b.log("swap", res.Message)
 		return nil
 	}
 	// The new container did not start. Put the old image back.
-	old := base
-	old.ImageTag, old.ImageKey = ImageTag(oldKey), oldKey
-	oerr := b.pin(&old)
-	var oargs []string
-	if oerr == nil {
-		oargs, oerr = RunArgs(old)
-	}
+	oargs, oerr := b.poolArgs(owner, repo, pool, uid, ImageTag(oldKey), oldKey)
 	if oerr == nil {
 		oerr = b.step(ctx, "pool create", oargs, "")
 	}
 	if oerr != nil {
-		b.unpin(pool)
+		b.unpinPool(pool)
 		res.Message = "the swap failed and the old image did not start again: " + strings.TrimSpace(err.Error()) + "; " + oerr.Error()
 		return fmt.Errorf("%s", res.Message)
 	}

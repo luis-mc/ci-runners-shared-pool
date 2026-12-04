@@ -87,11 +87,13 @@ func TestStageRefusesBadKey(t *testing.T) {
 	}
 }
 
-// The key depends on base, layers and pins only, so it is the same whether the
-// files come from a folder or from the binary.
+// The key depends on base, layers, pins and the hash of the build files, so it
+// is the same whether the files come from a folder or from the binary, when
+// they hold the same build files.
 func TestKeyUnchangedByAssetSource(t *testing.T) {
 	staged, _ := stagedRig(t)
-	plain := newRig(t)
+	staged.b.buildHash = "same"
+	plain := newRig(t, func(c *Config) { c.BuildHash = "same" })
 	if a, b := staged.b.KeyFor(backend.ImageSpec{Layers: []string{"node"}}), plain.b.KeyFor(backend.ImageSpec{Layers: []string{"node"}}); a != b {
 		t.Fatalf("keys differ: %s %s", a, b)
 	}

@@ -595,7 +595,24 @@ func (s *Service) PatchFor(ctx context.Context, r Repo) (Patch, error) {
 	if err != nil {
 		return Patch{}, err
 	}
-	return MakePatch(files), nil
+	return MakePatchWith(files, s.repoVars(ctx, r)), nil
+}
+
+// repoVars reads the stored variables of a repository as name to value. nil
+// when they cannot be read, so the patch then keeps every routed job.
+func (s *Service) repoVars(ctx context.Context, r Repo) map[string]string {
+	if s.Vars == nil {
+		return nil
+	}
+	have, err := s.Vars.ListVariables(github.Background(ctx), r.Installation, r.Owner, r.Name)
+	if err != nil {
+		return nil
+	}
+	out := make(map[string]string, len(have))
+	for _, v := range have {
+		out[v.Name] = v.Value
+	}
+	return out
 }
 
 // PRResult says what OpenPR did.

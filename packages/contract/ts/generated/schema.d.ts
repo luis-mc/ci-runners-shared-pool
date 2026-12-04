@@ -4033,6 +4033,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/images/{imageId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rebuild the image now or delete the images nothing uses
+         * @description caches R5.55, web-console R5.197 (IMG9). The machine's agent does the work and sends its image list again when it is done; read it with getImage. A rebuild builds beside the running image, which keeps serving until it is idle. 409 when the machine is offline or its agent is too old to do it.
+         */
+        post: operations["runImageAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/caches": {
         parameters: {
             query?: never;
@@ -6607,7 +6627,7 @@ export interface components {
              */
             route: "files" | "image";
             /**
-             * @description off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+             * @description off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: the image has the layer and the pool switches to it when idle.
              * @enum {string}
              */
             state: "off" | "adding" | "checking" | "on" | "check_failed" | "waits_idle";
@@ -6635,7 +6655,7 @@ export interface components {
             needs: components["schemas"]["RepositoryNeeds"];
         };
         /**
-         * @description CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+         * @description CRSP522, IMG8. Layers from job needs. automatic (the default): the controller adds a needed layer itself with no click and records it in the pool's history; an image layer builds aside and the pool switches to it when it is idle; never lowers a pinned Playwright version. offer ("Ask first"): a needed layer is a Needs row with a button.
          * @enum {string}
          */
         LayerNeedsMode: "offer" | "automatic";
@@ -9101,6 +9121,51 @@ export interface components {
             state: "ready" | "rebuilding" | "failed" | "not_built";
             /** @description Why the last build failed; the old image keeps serving. */
             error?: string;
+            /** @description The images this machine holds for the OS, newest first, with the builds that run now or failed last (IMG9). Absent when the machine has not reported its images. */
+            built_images?: components["schemas"]["ImageBuilt"][];
+            /** @description The machine is online and its agent can rebuild and delete images (IMG9). */
+            can_act?: boolean;
+        };
+        /** @description One image the machine holds, or a build of one (IMG9, caches R5.55). */
+        ImageBuilt: {
+            /** @description The image key, the tag of crsp-pool:<key>. */
+            key: string;
+            /** @description The first characters of the key, for the table. */
+            short_id: string;
+            /** @description Layer ids the image was built with. */
+            layers: string[];
+            /** @description The crsp version that built it, from the image's version label; absent when the image has none. */
+            version?: string;
+            /** Format: int64 */
+            size_bytes: number;
+            /** Format: date-time */
+            built_at?: string;
+            /**
+             * Format: date-time
+             * @description When the build that runs now started; set with state building.
+             */
+            building_since?: string;
+            /**
+             * @description in_use: a pool container runs on it. building: a build runs now. ready: the newest build of the saved layers; the pool switches to it when idle. cached: kept, not the newest. stale: its layers or version differ from the saved ones. failed: the last build failed.
+             * @enum {string}
+             */
+            state: "in_use" | "building" | "ready" | "cached" | "stale" | "failed";
+            /** @description True with state ready when another image still runs, so the pool switches when it is idle. */
+            switches_when_idle?: boolean;
+            /** @description Why the build failed. Set with state failed. */
+            error?: string;
+        };
+        ImageActionRequest: {
+            /**
+             * @description rebuild: build the image of the saved layers now, without the cache, beside the running one. delete_unused: delete every image no pool container runs on, except the newest.
+             * @enum {string}
+             */
+            action: "rebuild" | "delete_unused";
+        };
+        ImageActionResult: {
+            machine_id: string;
+            /** @enum {string} */
+            action: "rebuild" | "delete_unused";
         };
         ImageList: {
             items: components["schemas"]["Image"][];
@@ -16214,6 +16279,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineChange"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    runImageAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                imageId: components["parameters"]["ImageId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImageActionRequest"];
+            };
+        };
+        responses: {
+            /** @description The machine was told. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageActionResult"];
                 };
             };
             default: components["responses"]["Error"];

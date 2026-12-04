@@ -102,6 +102,43 @@ describe('Switch to crsp runners', () => {
     });
   });
 
+  // LOOK117: a repository whose runs-on lines all reach crsp (variable-routed) gets no offer.
+  it('on a repository page shows no offer when every job already runs on crsp', async () => {
+    const api = world()
+      .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
+      .on('GET', '/api/v1/runs-on-pr', {
+        items: [{ ...change, state: 'nothing_to_change', files: [], diff: '' }],
+      });
+    renderApp(api, '/setup/pool/octo/app');
+    expect(await screen.findByText('All jobs run on crsp.')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Switch to crsp runners' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Switch to crsp runners' })).toBeNull();
+    expect(api.count('POST', '/api/v1/runs-on-pr')).toBe(0);
+  });
+
+  it('on a repository page offers the switch when a runs-on line is hosted (literal or mixed)', async () => {
+    const api = world()
+      .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
+      .on('GET', '/api/v1/runs-on-pr', { items: [change] });
+    renderApp(api, '/setup/pool/octo/app');
+    const p = await pane();
+    expect(
+      within(p).getByRole('button', { name: 'Switch to crsp runners' }),
+    ).toBeTruthy();
+    expect(screen.queryByText('All jobs run on crsp.')).toBeNull();
+  });
+
+  it('on a repository page keeps the offer when the read fails', async () => {
+    const api = world()
+      .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
+      .on('GET', '/api/v1/runs-on-pr', apiError(502, 'github', 'GitHub did not answer'));
+    renderApp(api, '/setup/pool/octo/app');
+    const p = await pane();
+    expect(
+      within(p).getByRole('button', { name: 'Switch to crsp runners' }),
+    ).toBeTruthy();
+  });
+
   it('says nothing to change and offers no open button', async () => {
     const api = world().on('GET', '/api/v1/runs-on-pr', {
       items: [{ ...change, state: 'nothing_to_change', files: [], diff: '' }],
