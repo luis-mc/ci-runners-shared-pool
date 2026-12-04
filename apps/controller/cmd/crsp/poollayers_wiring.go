@@ -97,7 +97,7 @@ func repairPoolLayers(ctx context.Context, logger *slog.Logger, pl *poollayers.S
 			return
 		}
 		if err := pl.RepairAll(ctx, linuxMachineIDs(views)); err != nil {
-			logger.Debug("pool layer repair", "err", err)
+			logger.Warn("pool layer repair", "err", err)
 		}
 	}
 	pass()

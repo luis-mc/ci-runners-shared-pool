@@ -23,18 +23,19 @@ type fakeDocker struct {
 	images     map[string]fakeImg
 	workers    int // Runner.Worker processes, in whatever pool is asked
 	// onBusyCheck runs at every pgrep, so a test can change the world.
-	onBusyCheck func(n int)
-	busyChecks  int
-	failBuild   string
-	failRunTag  string // `run` of this image fails
-	failStart   string
-	failNetwork string
-	wineLine    string // `wine --version` prints wine-<line>; empty: wine is not there
-	wineBoots   int
-	inspectFail string
-	chowned     []string // owner given to the volumes by a one-shot chown
-	engineDown  bool     // `docker version` fails: the engine does not answer
-	now         time.Time
+	onBusyCheck    func(n int)
+	busyChecks     int
+	failBuild      string
+	failRunTag     string // `run` of this image fails
+	failStart      string
+	failNetwork    string
+	wineLine       string // `wine --version` prints wine-<line>; empty: wine is not there
+	wineBoots      int
+	inspectFail    string
+	chowned        []string // owner given to the volumes by a one-shot chown
+	chownRecursive []bool   // whether each one-shot chown had -R
+	engineDown     bool     // `docker version` fails: the engine does not answer
+	now            time.Time
 	// registry
 	pullFail      int      // the next n pulls fail
 	pullBadSum    string   // the digest a pull really gets, when not the asked one
@@ -55,6 +56,7 @@ type fakeC struct {
 	started  []string          // JIT configs the start script read from stdin
 	owners   map[string]string // path -> uid:gid of the exec that wrote it
 	restarts int               // docker restart calls
+	volOwner string            // uid:gid that owns the volumes; empty means the container's user
 }
 
 // user is the Config.User of the container: the --user of its run arguments.
@@ -269,7 +271,17 @@ func (f *fakeDocker) run(a []string) sys.Result {
 		}
 	}
 	if i := slices.Index(a, "chown"); i > 0 && i+1 < len(a) { // the one-shot volume owner
-		f.chowned = append(f.chowned, a[i+1])
+		j := i + 1
+		recursive := false
+		for j < len(a) && strings.HasPrefix(a[j], "-") {
+			recursive = recursive || a[j] == "-R"
+			j++
+		}
+		f.chowned = append(f.chowned, a[j])
+		f.chownRecursive = append(f.chownRecursive, recursive)
+		if c := f.containers[PersistentPool]; c != nil {
+			c.volOwner = a[j]
+		}
 		return ok0()
 	}
 	c := &fakeC{args: a, running: true, files: map[string]string{}}
@@ -357,6 +369,17 @@ found:
 		return sys.Result{ExitCode: 1}
 	case "pkill":
 		return sys.Result{ExitCode: 1}
+	case "stat": // stat -c %u <dir>...: the uid of each volume
+		owner := c.volOwner
+		if owner == "" {
+			owner = c.user()
+		}
+		uid, _, _ := strings.Cut(owner, ":")
+		var out []string
+		for range rest[3:] {
+			out = append(out, uid)
+		}
+		return sys.Result{Stdout: strings.Join(out, "\n") + "\n"}
 	case "cat":
 		return sys.Result{Stdout: c.files[rest[1]]}
 	case "test":
