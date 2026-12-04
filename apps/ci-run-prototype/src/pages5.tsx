@@ -186,20 +186,31 @@ export function SetupScreen() {
       <div className="p-two">
         <Pane title="Repositories" count={REPOS.length}>
           <ul className="p-plain">
-            {[...states]
-              .sort((a, b) => (a.kind === 'ok' ? 1 : 0) - (b.kind === 'ok' ? 1 : 0))
-              .map((r) => (
-                <li key={r.repo}>
-                  <Status kind={r.kind} word={r.word} />{' '}
+            {fix.map((r) => (
+              <li key={r.repo}>
+                <Status kind={r.kind} word={r.word} />{' '}
+                <Link className="ds-link" to={repoPath(r.repo)}>
+                  {repoShort(r.repo)}
+                </Link>{' '}
+                <span className="p-job__where">{r.missing}</span>
+              </li>
+            ))}
+          </ul>
+          {/* The fine ones are one line (UX-86): a name each, each a link to its own page. */}
+          <p className="p-fold-line">
+            <Status kind="ok" word={`${states.length - fix.length} on the pool`} />{' '}
+            {states
+              .filter((r) => r.kind === 'ok')
+              .map((r, i) => (
+                <span key={r.repo}>
+                  {i ? ', ' : ''}
                   <Link className="ds-link" to={repoPath(r.repo)}>
                     {repoShort(r.repo)}
-                  </Link>{' '}
-                  <span className="p-job__where">
-                    {r.kind === 'ok' ? `runs on ${r.machines || 'no machine yet'}.` : r.missing}
-                  </span>
-                </li>
+                  </Link>
+                </span>
               ))}
-          </ul>
+            .
+          </p>
         </Pane>
         <Pane title="Machines" count={MACHINES.length}>
           <ul className="p-plain">
