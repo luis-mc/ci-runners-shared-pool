@@ -28,7 +28,7 @@ code:
   - apps/controller-console/src/live/store.ts
   - apps/controller-console/src/api/hooks.ts
 design_system: [UX-6, UX-13, UX-22, UX-24, UX-38, UX-17, UX-18, UX-19, UX-28, UX-29, UX-31, UX-33, UX-34, UX-39, UX-41, UX-52, UX-53, UX-58]
-last_verified: 2026-12-02
+last_verified: 2026-12-04
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -245,7 +245,9 @@ Owner decisions of 2026-11-18 (RES15 review). Web screens: `web-console` section
 
 **R5.26** — (M1) The audit log is append-only. No API, CLI or screen edits or deletes a row. Only the retention job deletes rows past their limit, and it writes its own audit row with the count.
 
-**R5.27** — (M1) Settings, Audit log lists rows newest first and filters by who, action, target and time. The CLI gives the same rows (`crsp audit --json`).
+**R5.27** — (M1) Settings, Audit log lists rows newest first and filters by who, action, target, time and kind. The CLI gives the same rows (`crsp audit --json`).
+
+**R5.27a** — Every row also carries a plain `sentence` ("luis-mc set CPU jobs may use to 60% (was 50%)") and a `kind`: `machine` for a row an agent reported, `person` for every other row. `GET /audit` returns people by default and takes `kind=machine` for the machine rows. Each audit action the code emits has one sentence template (`apps/controller/internal/audit/words.go`), and a test fails when an action has none. The ids and codes stay in the row's own fields for a Details view. A machine's report saves a row only when a reported fact changes (Docker stopped, hardware or agent version changed), never for free disk space or the time of a check: its sentence reads like "GameRoomPC: Docker stopped".
 
 **R5.28** — (M8, Built CRSP257; the doctor's own check is the doctor row's part) Each audit row stores the hash of the row before it. The doctor checks the chain and names the first broken row. Built: migration 00047 adds `prev_hash` and `hash` to `audit_log`. Every audit write, from `audit.Record`, `RecordTx`, the auth area and the old `Tx.Audit`, goes through one insert that reads the last hash and writes the row in the same transaction (the database serialises writers, so two rows never chain to the same row). The hash is SHA-256 over the previous hash and the time, actor, actor id, source, action, target, detail and result of the row, each written with its length (`store.AuditHash`). `audit.Log.Verify` (and `store.VerifyAuditChain`) walks the log oldest first and returns a `ChainReport`: how many rows were checked, how many older rows have no hash, and the id and reason of the first broken row ("was changed after it was written", "does not follow the row before it", "has no hash"). Rows written before the chain have no hash, are counted as "older rows with no hash" and are not an error. The retention job deletes the oldest rows, so the oldest row left starts the check: its own hash is checked, its link to a deleted row is not. The doctor hook is `audit.CheckChain(ctx, checker)`: it returns the report and one line of words, and returns a read error instead of hiding it. The doctor package calls it; this row adds no check to the doctor. Limits: a chain cannot show that rows were cut off the end of the log, and a person who can write the database file can rebuild every hash; the chain finds an edit by mistake or a careless one, it is not a signature.
 
@@ -453,6 +455,7 @@ Rows that name a file without "planned" are built (CRSP18, CRSP23, CRSP271c). Pl
 | R5.25 | apps/controller/internal/audit/audit_test.go TestAuditFailureRollsBackChange |
 | R5.26 | apps/controller/internal/audit/audit_test.go TestNoUpdateOrDeletePath, TestRetentionWritesOwnRow; apps/controller/internal/store/ops_test.go TestAuditIsAppendOnly |
 | R5.27 | apps/controller/internal/audit/query_test.go TestNewestFirstAndFilters; apps/controller/internal/api/handlers_ops_test.go TestEveryWriteHandlerRecords |
+| R5.27a | apps/controller/internal/audit/words_scan_test.go TestEveryEmittedActionHasASentence; apps/controller/internal/audit/words_test.go TestListGivesSentenceAndKindFilter; apps/controller/internal/api/handlers_ops_test.go TestAuditSentenceAndKind; apps/controller/internal/machines/state_facts_audit_test.go TestFactsReportWritesARowOnlyOnChange |
 | R5.28 | apps/controller/internal/store/auditchain_test.go TestChainIntactAndLinked, TestChainDetectsFirstBrokenRow, TestChainOldRowsAndRetention; apps/controller/internal/audit/chain_test.go TestChainRecordsAreLinked, TestCheckChainReturnsReadError |
 | R5.29 | apps/controller/internal/logs/slog_test.go TestJSONFieldsAndRotation |
 | R5.30 | apps/controller/internal/logs/crash_test.go TestPanicWritesCrashFile, TestSetCrashOutputFolder |

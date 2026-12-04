@@ -32,7 +32,7 @@ var otherAreaAuth = map[string]string{
 	"getThisPc": authUser, "addThisPc": authAdmin,
 	// CI run insights (CIX8 contract, docs/features/ci-run-insights R5.42).
 	"listInsightFindings": authUser, "getInsightFinding": authUser, "getInsightPlan": authUser, "getInsightSummary": authUser,
-	"getWaitSplit": authUser, "getPoolTimeline": authUser, "getPoolSizing": authUser, "listTestInsights": authUser,
+	"getWaitSplit": authUser, "getInsightTrends": authUser, "getInsightFailureCauses": authUser, "getPoolTimeline": authUser, "getPoolSizing": authUser, "listTestInsights": authUser,
 	"listGuardrailStatus": authUser, "listInsightDigests": authUser, "getRunSavings": authUser, "listWorkflowChecks": authUser,
 	"getJobResources": authUser, "createInsightPlan": authAdmin, "startInsightPlan": authAdmin, "dismissInsightFinding": authAdmin,
 	// The pool image registry (REG10 contract, docs/features/registry).
@@ -79,6 +79,10 @@ var otherAreaAuth = map[string]string{
 	"checkMachineDependencies": authAdmin, "startMachineDependencyJob": authAdmin, "stopMachineDependencyJob": authAdmin, "undoMachineDependencyJob": authAdmin, "restartMachineForDependencyJob": authAdmin,
 	"listMachineDependencyJobs": authUser, "getMachineDependencyJob": authUser,
 	"listDependencyStore": authUser, "fetchDependency": authAdmin, "importDependency": authAdmin,
+
+	// Part 4 port contract (CRSP602): the stubs' roles; the backend tasks keep them.
+	"startDoctorFix": authAdmin, "getDoctorFix": authUser, "removeDoctorLeftovers": authAdmin, "pauseRunner": authAdmin, "resumeRunner": authAdmin, "drainRunner": authAdmin,
+	"rerunJob": authAdmin, "cancelRun": authAdmin, "setRepositoryRunsOnChange": authAdmin,
 
 	"restoreBackup": authOwner, "removeCrsp": authOwner, "runMachineCommand": authOwner, "removeRunnerLeftovers": authAdmin, "removeRegistration": authAdmin, "startDockerCompact": authAdmin, "updateSettings": authOwner,
 }

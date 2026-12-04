@@ -2,12 +2,14 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/history"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights"
 )
 
 // SavingsService is what the savings routes need (observability R5.15 to R5.19). history.Service implements Report.
@@ -57,6 +59,12 @@ func (s *server) GetSavingsReport(ctx context.Context, req gen.GetSavingsReportR
 	name := ""
 	if req.Params.Range != nil {
 		name = string(*req.Params.Range)
+	}
+	if req.Params.Days != nil { // the shared range wins over the older range names (D167)
+		if !insights.ValidDays(int(*req.Params.Days)) {
+			return fail(http.StatusBadRequest, CodeBadRequest, daysMsg)
+		}
+		name = fmt.Sprintf("%dd", int(*req.Params.Days))
 	}
 	var from, to time.Time
 	if req.Params.From != nil {

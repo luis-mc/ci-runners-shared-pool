@@ -1,0 +1,103 @@
+name: Parity
+
+# LOOK128 (port T3, RELEASE-106): the parity harness. Builds the review prototype from the pinned commit d39fc0e8
+# (LOOK119) in a worktree, serves it, serves the console build with its mocks, takes a screenshot of each for the same
+# page, preset, layout and width (scripts/design/parity/presets.ts), and uploads the pairs with an HTML side-by-side
+# page (index.html) and the difference list template (diff-list.md) as one artifact. By hand only: never on a pull
+# request, never on a schedule. A console page that does not exist yet is reported as missing, not as a failure.
+#   gh workflow run parity.yml --ref <branch> [-f scope=radar] [-f pages='^doctor$']
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Scopes, comma separated: radar (full matrix), terminal, bulletin (default preset), smoke (16 layouts at 1300 px)'
+        required: false
+        default: 'radar,terminal,bulletin,smoke'
+      pages:
+        description: 'A regular expression on the page id (default: every page), e.g. ^doctor$'
+        required: false
+        default: '.'
+      sides:
+        description: '`both`, or `proto` to prove the prototype side alone'
+        required: false
+        default: 'both'
+
+concurrency:
+  group: parity-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # The prototype is pinned: the harness compares against the approved review build, not a moving branch.
+  PROTOTYPE_SHA: d39fc0e85579f46927fbedd6fb30d5b8a748baa7
+
+jobs:
+  parity:
+    name: prototype and console pairs
+    runs-on: ${{ fromJSON(vars.CRSP_E2E || vars.CRSP_RUNS_ON_LINUX || '"ubuntu-latest"') }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: ./.github/actions/pnpm-cache
+      - run: pnpm install --frozen-lockfile
+
+      - name: Fetch the pinned prototype commit
+        run: |
+          set -eu
+          git fetch --no-tags origin LOOK119-ci-run-prototype
+          git cat-file -e "$PROTOTYPE_SHA^{commit}"
+          git worktree add "$RUNNER_TEMP/proto" "$PROTOTYPE_SHA"
+      - name: Build the prototype from the worktree
+        working-directory: ${{ runner.temp }}/proto
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter ci-run-prototype exec vite build
+      - name: Build the console
+        run: pnpm --filter controller-console exec vite build
+
+      - name: Serve both builds
+        run: |
+          set -eu
+          (cd "$RUNNER_TEMP/proto" && nohup pnpm --filter ci-run-prototype exec vite preview --host 127.0.0.1 --port 5290 --strictPort > "$RUNNER_TEMP/proto.log" 2>&1 &)
+          (nohup pnpm --filter controller-console exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/console.log" 2>&1 &)
+          for url in http://127.0.0.1:5290/ http://127.0.0.1:4173/; do
+            for _ in $(seq 1 30); do
+              curl -fsS -o /dev/null "$url" && break
+              sleep 1
+            done
+            curl -fsS -o /dev/null "$url"
+          done
+
+      - name: Install the Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Take the pairs
+        env:
+          PARITY_SCOPE: ${{ inputs.scope }}
+          PARITY_PAGES: ${{ inputs.pages }}
+          PARITY_SIDES: ${{ inputs.sides }}
+          PARITY_OUT: parity-out
+        run: pnpm exec playwright test -c scripts/design/parity/playwright.config.ts
+
+      - name: Build the side-by-side page and the difference list
+        if: ${{ always() }}
+        run: |
+          set -eu
+          [ -d parity-out/results ] || { echo "No pairs were taken." >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          node scripts/design/parity/report.mjs parity-out | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload the pairs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: parity
+          path: parity-out
+          if-no-files-found: ignore
+          retention-days: 14
