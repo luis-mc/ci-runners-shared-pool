@@ -693,4 +693,372 @@ export function applySuggestion(id: string, text: string) {
   });
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// LOOK137 (owner D214): what a machine reports about itself, as the live console machine page shows it. Demo values
+// only. A value a system cannot report is left out (undefined) and the page says "unknown on <system>" once.
+
+export interface DemoVolume {
+  role: 'system' | 'data' | 'docker';
+  /** The drive it lives on: volumes with the same drive are one row of the Disks table. */
+  drive: string;
+  path: string;
+  sizeGb: number;
+  freeGb: number;
+  /** Days until it is full at today's pace; absent when free space is not falling. */
+  days?: number | undefined;
+}
+
+export interface MachineHealth {
+  reported: boolean;
+  /** Set when the last report is old: the time it came. */
+  reportAge?: string | undefined;
+  uptime?: string | undefined;
+  lastBoot?: string | undefined;
+  unexpectedRestart: boolean;
+  restartPending?: boolean | undefined;
+  restartReasons: readonly string[];
+  mayRestartNow?: boolean | undefined;
+  mayHitJobs?: boolean | undefined;
+  updatesWaiting?: number | undefined;
+  activeHours?: string | undefined;
+  autoUpdates?: string | undefined;
+  onBattery?: boolean | undefined;
+  sleep?: string | undefined;
+  lastWake?: string | undefined;
+  swapUsedGb?: number | undefined;
+  swapTotalGb?: number | undefined;
+  memoryKills?: number | undefined;
+  memoryKillRecent?: boolean | undefined;
+  lastMemoryKill?: string | undefined;
+  killScopes: readonly { scope: 'Pool' | 'Job'; name: string; kills: number }[];
+  rttMs?: number | undefined;
+  lastHeartbeat?: string | undefined;
+  reconnects24h?: number | undefined;
+  github?:
+    { ok: boolean; ms?: number | undefined; error?: string | undefined } | undefined;
+  dns?: { ok: boolean; error?: string | undefined } | undefined;
+  clockSkewS?: number | undefined;
+  agent?: string | undefined;
+  agentOld?: boolean | undefined;
+  controller?: string | undefined;
+  runnerApp?: string | undefined;
+  runnerAppOld?: boolean | undefined;
+  docker?: string | undefined;
+  wsl?: string | undefined;
+  /** What Docker uses on disk, in GB. */
+  dockerUse?:
+    { images: number; cache: number; volumes: number; containers: number } | undefined;
+  tempC?: number | undefined;
+  throttled?: boolean | undefined;
+  load?: readonly [number, number, number] | undefined;
+  stealPct?: number | undefined;
+  volumes: readonly DemoVolume[];
+}
+
+const GOOD_NET = {
+  rttMs: 14,
+  reconnects24h: 0,
+  github: { ok: true, ms: 62 },
+  dns: { ok: true },
+  clockSkewS: 0.4,
+} as const;
+
+const HEALTH_BASE: Record<string, MachineHealth> = {
+  // Windows, all three disks on C:. Heat, load and CPU taken by the host are not reported by Windows here.
+  gameroompc: {
+    reported: true,
+    uptime: '9 days 4 h',
+    lastBoot: '25 Nov 2026, 03:41',
+    unexpectedRestart: false,
+    restartPending: false,
+    restartReasons: [],
+    mayRestartNow: false,
+    mayHitJobs: false,
+    updatesWaiting: 0,
+    activeHours: '08:00 to 23:00',
+    autoUpdates: 'on',
+    onBattery: false,
+    sleep: 'never goes to sleep',
+    lastWake: '25 Nov 2026, 03:42',
+    swapUsedGb: 2.1,
+    swapTotalGb: 16,
+    killScopes: [],
+    lastHeartbeat: '07:53:30',
+    agent: '1.14.2',
+    controller: '1.14.2',
+    runnerApp: '2.330.0',
+    docker: '27.3.1',
+    wsl: '2.4.8',
+    dockerUse: { images: 21.4, cache: 9.8, volumes: 3.1, containers: 0.7 },
+    ...GOOD_NET,
+    volumes: [
+      { role: 'system', drive: 'C:\\', path: 'C:\\Windows', sizeGb: 1863, freeGb: 702 },
+      {
+        role: 'data',
+        drive: 'C:\\',
+        path: 'C:\\ProgramData\\crsp',
+        sizeGb: 1863,
+        freeGb: 702,
+      },
+      {
+        role: 'docker',
+        drive: 'C:\\',
+        path: 'C:\\Users\\luis\\AppData\\Local\\Docker\\wsl',
+        sizeGb: 1863,
+        freeGb: 702,
+      },
+    ],
+  },
+  macmini: {
+    reported: true,
+    uptime: '21 days 2 h',
+    lastBoot: '13 Nov 2026, 05:12',
+    unexpectedRestart: false,
+    restartPending: false,
+    restartReasons: [],
+    mayRestartNow: false,
+    mayHitJobs: false,
+    updatesWaiting: 1,
+    autoUpdates: 'download only',
+    onBattery: false,
+    sleep: 'never goes to sleep',
+    lastWake: '13 Nov 2026, 05:13',
+    swapUsedGb: 0.4,
+    swapTotalGb: 4,
+    memoryKills: 0,
+    killScopes: [],
+    lastHeartbeat: '07:53:31',
+    agent: '1.14.2',
+    controller: '1.14.2',
+    runnerApp: '2.330.0',
+    tempC: 52.3,
+    throttled: false,
+    load: [1.4, 1.2, 1.1],
+    stealPct: 0,
+    ...GOOD_NET,
+    volumes: [
+      { role: 'system', drive: '/', path: '/', sizeGb: 460, freeGb: 214, days: 61 },
+      {
+        role: 'data',
+        drive: '/',
+        path: '/Users/luis/crsp',
+        sizeGb: 460,
+        freeGb: 214,
+        days: 61,
+      },
+    ],
+  },
+  // Linux with a separate data disk: crsp data and Docker live on /mnt/data, the system on /.
+  linuxsrv: {
+    reported: true,
+    uptime: '48 days 11 h',
+    lastBoot: '16 Oct 2026, 20:30',
+    unexpectedRestart: false,
+    restartPending: false,
+    restartReasons: [],
+    mayRestartNow: false,
+    mayHitJobs: false,
+    updatesWaiting: 3,
+    autoUpdates: 'security updates only',
+    onBattery: false,
+    sleep: 'never goes to sleep',
+    swapUsedGb: 0.2,
+    swapTotalGb: 8,
+    memoryKills: 1,
+    memoryKillRecent: false,
+    lastMemoryKill: '29 Nov 2026, 14:07',
+    killScopes: [{ scope: 'Job', name: 'e2e-web (moobable)', kills: 1 }],
+    lastHeartbeat: '07:53:31',
+    agent: '1.14.2',
+    controller: '1.14.2',
+    runnerApp: '2.330.0',
+    docker: '27.3.1',
+    dockerUse: { images: 18.2, cache: 11.5, volumes: 2.4, containers: 0.4 },
+    tempC: 61.8,
+    throttled: false,
+    load: [3.2, 2.9, 2.4],
+    stealPct: 0,
+    ...GOOD_NET,
+    volumes: [
+      { role: 'system', drive: '/', path: '/', sizeGb: 500, freeGb: 311 },
+      {
+        role: 'data',
+        drive: '/mnt/data',
+        path: '/mnt/data/crsp',
+        sizeGb: 128,
+        freeGb: 71,
+        days: 38,
+      },
+      {
+        role: 'docker',
+        drive: '/mnt/data',
+        path: '/var/lib/docker',
+        sizeGb: 128,
+        freeGb: 71,
+        days: 38,
+      },
+    ],
+  },
+  winbuild: {
+    reported: true,
+    uptime: '6 days 9 h',
+    lastBoot: '28 Nov 2026, 22:40',
+    unexpectedRestart: false,
+    restartPending: false,
+    restartReasons: [],
+    mayRestartNow: false,
+    mayHitJobs: false,
+    updatesWaiting: 0,
+    activeHours: '07:00 to 22:00',
+    autoUpdates: 'on',
+    onBattery: false,
+    sleep: 'never goes to sleep',
+    lastWake: '28 Nov 2026, 22:42',
+    swapUsedGb: 1.2,
+    swapTotalGb: 6,
+    killScopes: [],
+    lastHeartbeat: '07:53:29',
+    agent: '1.14.2',
+    controller: '1.14.2',
+    runnerApp: '2.330.0',
+    ...GOOD_NET,
+    volumes: [
+      {
+        role: 'system',
+        drive: 'C:\\',
+        path: 'C:\\Windows',
+        sizeGb: 476,
+        freeGb: 288,
+        days: 54,
+      },
+      {
+        role: 'data',
+        drive: 'D:\\',
+        path: 'D:\\crsp',
+        sizeGb: 953,
+        freeGb: 612,
+        days: 90,
+      },
+    ],
+  },
+  rpi5: {
+    reported: true,
+    uptime: '33 days 6 h',
+    lastBoot: '01 Nov 2026, 16:20',
+    unexpectedRestart: false,
+    restartPending: false,
+    restartReasons: [],
+    mayRestartNow: false,
+    mayHitJobs: false,
+    updatesWaiting: 0,
+    autoUpdates: 'security updates only',
+    onBattery: false,
+    sleep: 'never goes to sleep',
+    swapUsedGb: 0.9,
+    swapTotalGb: 2,
+    memoryKills: 0,
+    killScopes: [],
+    lastHeartbeat: '07:53:28',
+    agent: '1.14.2',
+    controller: '1.14.2',
+    runnerApp: '2.330.0',
+    tempC: 58.4,
+    throttled: false,
+    load: [0.6, 0.5, 0.5],
+    stealPct: 0,
+    ...GOOD_NET,
+    volumes: [
+      { role: 'system', drive: '/', path: '/', sizeGb: 931, freeGb: 702 },
+      { role: 'data', drive: '/', path: '/mnt/nvme/crsp', sizeGb: 931, freeGb: 702 },
+    ],
+  },
+};
+
+/**
+ * What a machine reports at second `t`. The presets bend it: Disk full (the Linux data disk, until Clean up now),
+ * Offline (the Pi stops reporting), Draining (the Windows box has a restart pending, then restarts), Docker down.
+ */
+export function machineHealthAt(machineId: string, t: number, s: Store): MachineHealth {
+  const b = HEALTH_BASE[machineId] ?? (HEALTH_BASE.gameroompc as MachineHealth);
+  const q = new URLSearchParams(window.location.search).get('problem') ?? '';
+  if (
+    machineId === 'linuxsrv' &&
+    !s.fixed.disk &&
+    (q.includes('disk') || (t >= 300 && t < 325))
+  ) {
+    return {
+      ...b,
+      swapUsedGb: 6.1,
+      volumes: b.volumes.map((v) =>
+        v.drive === '/mnt/data' ? { ...v, freeGb: 8, days: 2 } : v,
+      ),
+    };
+  }
+  if (machineId === 'rpi5' && t >= 450 && t < 780) {
+    return {
+      ...b,
+      reportAge: '07:57',
+      lastHeartbeat: '07:53:28',
+      github: undefined,
+      dns: undefined,
+      rttMs: undefined,
+    };
+  }
+  if (machineId === 'winbuild' && t >= 640 && t < 790) {
+    return {
+      ...b,
+      restartPending: true,
+      restartReasons: ['Windows update'],
+      mayRestartNow: true,
+      mayHitJobs: t < 730,
+      updatesWaiting: 2,
+    };
+  }
+  if (machineId === 'winbuild' && t >= 790) {
+    return {
+      ...b,
+      uptime: '3 min',
+      lastBoot: '04 Dec 2026, 08:06',
+      unexpectedRestart: false,
+    };
+  }
+  if (machineId === 'gameroompc' && t >= 265 && t < 300 && !s.fixed.docker) {
+    return { ...b, docker: undefined };
+  }
+  return b;
+}
+
+/** Job counts before the recording started, per window; the running pool adds its own jobs on top. */
+export const STATS_BEFORE: Record<
+  '24h' | '7d',
+  {
+    ok: number;
+    failed: number;
+    cancelled: number;
+    timedOut: number;
+    overMemory: number;
+    stopped: number;
+    busy: number;
+  }
+> = {
+  '24h': {
+    ok: 31,
+    failed: 2,
+    cancelled: 1,
+    timedOut: 0,
+    overMemory: 0,
+    stopped: 0,
+    busy: 38,
+  },
+  '7d': {
+    ok: 212,
+    failed: 14,
+    cancelled: 6,
+    timedOut: 2,
+    overMemory: 1,
+    stopped: 1,
+    busy: 34,
+  },
+};
+
 export { clock };
