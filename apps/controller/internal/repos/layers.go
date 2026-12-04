@@ -3,12 +3,14 @@ package repos
 // Layers from job needs (CRSP522, runners R5.32, R5.44). The Needs scan finds
 // the optional pool layers a repository's jobs need; this file fills their
 // state from the layer adder, adds a layer on one press (AddNeedLayer), and in
-// the Automatic mode adds it itself: route files at once, route image only
-// while the pool is idle. A scan never turns a layer on.
+// the Automatic mode (the default, IMG8) adds it itself with no click: route
+// files at once, route image by a build aside that the pool switches to when it
+// is idle. A scan never turns a layer on.
 
 import (
 	"context"
 	"errors"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,7 +23,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poollayers"
 )
 
-// Modes of Layers from job needs (settings.LayersOffer, LayersAutomatic).
+// Modes of Layers from job needs (settings.LayersOffer is "Ask first", LayersAutomatic).
 const (
 	LayersOffer     = "offer"
 	LayersAutomatic = "automatic"
@@ -164,8 +166,7 @@ func layerMachines(p needs.Pool) []string {
 }
 
 // fillLayers puts the state of every layer the record's needs ask for on the
-// pool. Without an adder each is off (an offer only). In the Automatic mode an
-// image layer that is off waits for an idle pool while a job runs.
+// pool. Without an adder each is off (an offer only).
 func (s *Service) fillLayers(ctx context.Context, rec needs.Record, pool *needs.Pool) {
 	var ids []string
 	for _, n := range rec.Needs {
@@ -178,7 +179,6 @@ func (s *Service) fillLayers(ctx context.Context, rec needs.Record, pool *needs.
 	}
 	d := s.layerDeps()
 	machines := layerMachines(*pool)
-	auto := d.adder != nil && s.layersMode(ctx) == LayersAutomatic
 	pool.Layers = map[string]needs.LayerNeed{}
 	for _, id := range ids {
 		st := needs.LayerNeed{ID: id, Title: layerTitle(id), Route: poollayers.RouteOf(id).Route, State: needs.LayerOff}
@@ -187,12 +187,34 @@ func (s *Service) fillLayers(ctx context.Context, rec needs.Record, pool *needs.
 				st = withStatus(st, got)
 			}
 		}
-		if auto && st.State == needs.LayerOff && st.Route == needs.RouteImage {
-			if idle, err := d.adder.Idle(ctx, machines); err == nil && !idle {
-				st.State = needs.LayerWaitsIdle
-			}
-		}
 		pool.Layers[id] = st
+	}
+}
+
+// layersWithoutClick, in the Automatic mode, takes the button off every layer
+// need crsp is applying itself (IMG8): the row says what is happening, in the
+// states Building image, Switching when idle and On. Only a failed launch check
+// keeps its action, which the page shows as Retry.
+func (s *Service) layersWithoutClick(ctx context.Context, results []needs.Result) {
+	if s.layerDeps().adder == nil || s.layersMode(ctx) != LayersAutomatic {
+		return
+	}
+	for i := range results {
+		r := &results[i]
+		l := r.Layer
+		if l == nil || l.State == needs.LayerOn || l.State == needs.LayerCheckFailed {
+			continue
+		}
+		r.Action = needs.ActNone
+		name := needs.LayerWord(l.ID)
+		switch {
+		case l.State == needs.LayerWaitsIdle:
+			r.Problem = "Switching when idle: the image has " + name + " layer and the pool moves to it when no job runs."
+		case l.Route == needs.RouteImage:
+			r.Problem = "Building image with " + name + " layer: the pool switches to it when it is idle. No job is stopped."
+		case l.State == needs.LayerChecking:
+			r.Problem = "Checking that a browser starts."
+		}
 	}
 }
 
@@ -304,7 +326,9 @@ func upperFirst(s string) string {
 
 // AutoAddLayers runs the Automatic mode for every repository whose pool is on
 // (the periodic pass; a scan runs it for its repository). It does nothing in
-// the offer mode.
+// the Ask first mode. One image serves a machine, so what a machine gets is
+// the union of the layers every opted-in repository it serves needs (D216):
+// each layer is added once per machine, whichever repositories ask for it.
 func (s *Service) AutoAddLayers(ctx context.Context) error {
 	if s.layerDeps().adder == nil || s.layersMode(ctx) != LayersAutomatic {
 		return nil
@@ -315,42 +339,103 @@ func (s *Service) AutoAddLayers(ctx context.Context) error {
 		return err
 	}
 	var errs []error
+	var wants []layerWant
 	for _, r := range rs {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if err := s.autoLayers(ctx, r.ID); err != nil {
+		w, err := s.wantedLayers(ctx, r.ID)
+		if err != nil {
 			errs = append(errs, err)
+			continue
 		}
+		wants = append(wants, w...)
+	}
+	for _, u := range unionLayers(wants) {
+		s.addUnion(ctx, u)
 	}
 	return errors.Join(errs...)
 }
 
-// autoLayers adds, in the Automatic mode, every layer the repository's jobs
-// need and its pools lack: route files at once, route image only while no
-// job runs on the pools. A failed launch check is left for a person.
-func (s *Service) autoLayers(ctx context.Context, repoID int64) error {
-	a := s.layerDeps().adder
-	if a == nil || s.layersMode(ctx) != LayersAutomatic {
-		return nil
+// layerWant is a layer one repository's jobs need that its machines lack.
+type layerWant struct {
+	repo     Repository
+	layer    needs.LayerNeed
+	machines []string
+}
+
+// layerUnion is a layer one machine needs, with the repositories that ask.
+type layerUnion struct {
+	machine string
+	layer   needs.LayerNeed
+	repos   []string
+}
+
+// unionLayers is the layer set of each machine: every layer any repository it
+// serves needs, once, in a stable order.
+func unionLayers(wants []layerWant) []layerUnion {
+	idx := map[string]*layerUnion{}
+	var keys []string
+	for _, w := range wants {
+		for _, m := range w.machines {
+			k := m + "|" + w.layer.ID
+			u, ok := idx[k]
+			if !ok {
+				u = &layerUnion{machine: m, layer: w.layer}
+				idx[k] = u
+				keys = append(keys, k)
+			}
+			if !slices.Contains(u.repos, w.repo.FullName) {
+				u.repos = append(u.repos, w.repo.FullName)
+			}
+		}
 	}
+	sort.Strings(keys)
+	out := make([]layerUnion, 0, len(keys))
+	for _, k := range keys {
+		out = append(out, *idx[k])
+	}
+	return out
+}
+
+func (s *Service) addUnion(ctx context.Context, u layerUnion) {
+	sort.Strings(u.repos)
+	history := "Added " + needs.LayerWord(u.layer.ID) + " layer for " + strings.Join(u.repos, ", ") + ": its jobs need it."
+	_, _ = s.addLayer(ctx, systemPrincipal, Repository{FullName: strings.Join(u.repos, ", ")}, u.layer, []string{u.machine}, history)
+}
+
+// wantedLayers are the layers the repository's jobs need and its machines
+// lack. The image route has no idle gate: the image builds aside and the pool
+// switches to it when it is idle (IMG7). A failed launch check is left for a
+// person.
+func (s *Service) wantedLayers(ctx context.Context, repoID int64) ([]layerWant, error) {
 	rep, machines, err := s.needsMatched(ctx, repoID)
 	if err != nil {
-		return err
+		return nil, err
 	}
+	var out []layerWant
 	for _, r := range rep.Results {
 		l := r.Layer
 		if l == nil || (l.State != needs.LayerOff && l.State != needs.LayerWaitsIdle) {
 			continue
 		}
-		if l.Route == needs.RouteImage {
-			idle, err := a.Idle(ctx, machines)
-			if err != nil || !idle {
-				continue
-			}
-		}
-		history := "Added " + needs.LayerWord(l.ID) + " layer for " + rep.Repository.FullName + ": its jobs need it."
-		_, _ = s.addLayer(ctx, systemPrincipal, rep.Repository, *l, machines, history)
+		out = append(out, layerWant{repo: rep.Repository, layer: *l, machines: machines})
+	}
+	return out, nil
+}
+
+// autoLayers adds, in the Automatic mode, every layer the repository's jobs
+// need and its pools lack, files route and image route alike.
+func (s *Service) autoLayers(ctx context.Context, repoID int64) error {
+	if s.layerDeps().adder == nil || s.layersMode(ctx) != LayersAutomatic {
+		return nil
+	}
+	w, err := s.wantedLayers(ctx, repoID)
+	if err != nil {
+		return err
+	}
+	for _, u := range unionLayers(w) {
+		s.addUnion(ctx, u)
 	}
 	return nil
 }

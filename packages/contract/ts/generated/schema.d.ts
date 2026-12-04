@@ -6607,7 +6607,7 @@ export interface components {
              */
             route: "files" | "image";
             /**
-             * @description off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+             * @description off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: the image has the layer and the pool switches to it when idle.
              * @enum {string}
              */
             state: "off" | "adding" | "checking" | "on" | "check_failed" | "waits_idle";
@@ -6635,7 +6635,7 @@ export interface components {
             needs: components["schemas"]["RepositoryNeeds"];
         };
         /**
-         * @description CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+         * @description CRSP522, IMG8. Layers from job needs. automatic (the default): the controller adds a needed layer itself with no click and records it in the pool's history; an image layer builds aside and the pool switches to it when it is idle; never lowers a pinned Playwright version. offer ("Ask first"): a needed layer is a Needs row with a button.
          * @enum {string}
          */
         LayerNeedsMode: "offer" | "automatic";

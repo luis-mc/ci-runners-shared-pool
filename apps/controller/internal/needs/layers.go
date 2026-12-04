@@ -264,9 +264,9 @@ func layerProblem(st LayerNeed) string {
 	case LayerCheckFailed:
 		why := strings.TrimSuffix(strings.TrimSpace(st.Reason), ".")
 		return Name + " layer is in place, but the launch check failed: " + why +
-			". Press Add " + name + " layer again, or rebuild the image from Setup, Size and backends."
+			". Press Retry, or rebuild the image from Setup, Size and backends."
 	case LayerWaitsIdle:
-		return "Waits for an idle pool: Automatic mode rebuilds the image only when no job runs."
+		return "Switching when idle: the pool moves to the new image when no job runs."
 	}
 	if st.Route == RouteImage {
 		return Name + " layer is off on this pool, and it needs an image rebuild."

@@ -2717,20 +2717,23 @@ The words of a Needs row whose jobs need a pool layer the pool lacks (the browse
 | Progress, the launch check | Checking that a browser starts. |
 | Done, the row turns Ready | {Layer} layer is on and a browser started. |
 | Rebuild started | The image rebuild started. The row turns Ready when the runners use the new image. |
-| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Add {layer} layer again, or rebuild the image from Setup, Size and backends. |
+| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Retry, or rebuild the image from Setup, Size and backends. |
 | Refused | Could not add {layer} layer. {why} |
-| Automatic mode, waiting for an idle pool | Waits for an idle pool: Automatic mode rebuilds the image only when no job runs. |
+| Automatic mode, the image builds (IMG8) | Building image with {layer} layer: the pool switches to it when it is idle. No job is stopped. |
+| Automatic mode, switching (IMG8) | Switching when idle: the pool moves to the new image when no job runs. |
+| Automatic mode, the retry button after a failed check (IMG8) | Retry |
 | Automatic mode set from the row | Layers from job needs is now Automatic. Change it in Settings, Pool. |
 | A run that waits, wait reason (run page and the All list) | Waits for: {layer} layer |
 | A run that waits, the line under it | A job of this run needs {layer} layer, which this pool lacks. |
 | Needs row while crsp adds the layer (LOOK115), Status | Adding layer (the Needs banner "Needs you" is not shown: nothing waits for the user) |
 | Needs row while crsp adds the layer, Why | Jobs of this repository need {layer} layer, which this pool lacks. |
 | Needs row while crsp adds the layer, Next step, under the progress | No action needed: crsp is adding it. |
-| Pool history line (Automatic) | Added {layer} layer for {repository}: its jobs need it. |
+| Pool history line (Automatic) | Added {layer} layer for {repository}: its jobs need it. With several repositories: for {repository}, {repository}. |
+| Audit line, the one-time move (IMG8) | Layers from job needs moved to Automatic once. Ask first is still a choice in Settings, Repositories. |
 | Settings, Pool, section title above the field | Pool layers |
 | Settings, Pool, field label | Layers from job needs |
-| Settings, Pool, choices | Offer (crsp shows what a repository's jobs need and you press to add it); Automatic (crsp adds what the jobs need itself, rebuilds an image only when the pool is idle, and never lowers a pinned Playwright version) |
-| Settings, Pool, help | crsp reads the workflows of each repository to find the layers its jobs need. It never turns a layer on from a scan alone. |
+| Settings, Pool, choices | Ask first (crsp shows what a repository's jobs need and you press to add it); Automatic (crsp adds what the jobs need itself, with no click. An image builds aside and the pool switches to it when it is idle. It never lowers a pinned Playwright version) |
+| Settings, Pool, help | crsp reads the workflows of each repository to find the layers its jobs need. In Automatic crsp adds what they need itself; in Ask first you press to add it. |
 
 ## Setup guidance words (CRSP497)
 

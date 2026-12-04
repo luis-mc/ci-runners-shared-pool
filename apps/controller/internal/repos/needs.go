@@ -198,6 +198,7 @@ func (s *Service) needsMatched(ctx context.Context, repoID int64) (NeedsReport, 
 	}
 	s.fillLayers(ctx, rec, &pool)
 	rep.Results = needs.Match(rec, pool, repo)
+	s.layersWithoutClick(ctx, rep.Results)
 	rep.Status = needs.Status(true, rep.Results)
 	return rep, layerMachines(pool), nil
 }

@@ -36,14 +36,14 @@ const KEYS: { value: Key; label: string }[] = [
 const LAYER_CHOICES = [
   {
     value: 'offer',
-    label: 'Offer',
+    label: 'Ask first',
     detail: "crsp shows what a repository's jobs need and you press to add it",
   },
   {
     value: 'automatic',
     label: 'Automatic',
     detail:
-      'crsp adds what the jobs need itself, rebuilds an image only when the pool is idle, and never lowers a pinned Playwright version',
+      'crsp adds what the jobs need itself, with no click. An image builds aside and the pool switches to it when it is idle. It never lowers a pinned Playwright version',
   },
 ] as const;
 
@@ -206,11 +206,11 @@ function BudgetsForm({
         <Section title="Pool layers">
           <ChoiceField
             label="Layers from job needs"
-            help="crsp reads the workflows of each repository to find the layers its jobs need. It never turns a layer on from a scan alone."
-            value={p.layers_from_job_needs ?? 'offer'}
+            help="crsp reads the workflows of each repository to find the layers its jobs need. In Automatic crsp adds what they need itself; in Ask first you press to add it."
+            value={p.layers_from_job_needs ?? 'automatic'}
             changed={
-              (pool.layers_from_job_needs ?? 'offer') !==
-              (p.layers_from_job_needs ?? 'offer')
+              (pool.layers_from_job_needs ?? 'automatic') !==
+              (p.layers_from_job_needs ?? 'automatic')
             }
             onChange={(v) =>
               setP({ ...p, layers_from_job_needs: v as 'offer' | 'automatic' })
