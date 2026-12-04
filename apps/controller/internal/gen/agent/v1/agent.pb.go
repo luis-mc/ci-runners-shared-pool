@@ -11105,6 +11105,7 @@ func (x *DepsEvent) GetEngineVersion() string {
 //   - check: the launch check of version;
 //   - runner: give runner the env of version and ask the pool to start it
 //     again once it has no job.
+//
 // The agent runs only the pool's own script of that action, and answers with
 // one RunnerResult (exit_code and output).
 type PoolLayer struct {
