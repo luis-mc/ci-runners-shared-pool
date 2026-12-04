@@ -196,3 +196,10 @@
   padding: var(--ds-space-1) 0;
   overflow-wrap: anywhere;
 }
+/* LOOK121: two panes side by side on a wide screen, one above the other on a phone (Setup: repositories and machines). */
+.p-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--ds-space-3);
+  align-items: start;
+}

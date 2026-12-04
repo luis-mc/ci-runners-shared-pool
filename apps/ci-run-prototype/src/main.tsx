@@ -30,6 +30,15 @@ import '@crsp/ui/mission-font.css';
 import './proto.css';
 import { JobScreen, MachineScreen, NowScreen, RunScreen } from './screens';
 import { VisualScreen } from './visual';
+import {
+  AnalyticsScreen,
+  DoctorScreen,
+  HelpScreen,
+  RepoSetupScreen,
+  SettingScreen,
+  SettingsScreen,
+  SetupScreen,
+} from './pages5';
 import { VISUALS } from './visuals';
 import { SimProvider, useSim } from './sim';
 import { MACHINE, clock, machinesOnline } from './data';
@@ -54,6 +63,8 @@ const AREAS: readonly NavItem[] = [
   { to: '/setup', label: 'Setup' },
   { to: '/doctor', label: 'Doctor' },
   { to: '/analytics', label: 'Analytics' },
+  { to: '/settings', label: 'Settings' },
+  { to: '/help', label: 'Help' },
 ];
 
 /** The layouts whose frame draws the area's pages as its own second menu row (as `useFrameDrawsPages` in the console). */
@@ -140,7 +151,7 @@ function Shell() {
       menu={<AreaMenu />}
       hints={
         <span className="p-demo">
-          Prototype LOOK120, layout {LAYOUT.slug}. Demo data modelled on run #777; log
+          Prototype LOOK121, layout {LAYOUT.slug}. Demo data modelled on run #777; log
           lines are illustrative.
         </span>
       }
@@ -161,6 +172,14 @@ function Shell() {
         <Route path="/pool/runs/:id" element={<To to={(id) => runPath(Number(id))} />} />
         <Route path="/pool/jobs/:id" element={<To to={(id) => jobPath(Number(id))} />} />
         <Route path="/setup/machines/:id" element={<To to={machinePath} />} />
+        {/* LOOK121: Setup, Doctor, Analytics, Settings and Help, redesigned (pages5.tsx). */}
+        <Route path="/setup" element={<SetupScreen />} />
+        <Route path="/setup/repos/:owner/:name" element={<RepoSetupScreen />} />
+        <Route path="/doctor" element={<DoctorScreen />} />
+        <Route path="/analytics" element={<AnalyticsScreen />} />
+        <Route path="/settings" element={<SettingsScreen />} />
+        <Route path="/settings/:key" element={<SettingScreen />} />
+        <Route path="/help" element={<HelpScreen />} />
         <Route path="*" element={<Navigate to={NOW_PATH} replace />} />
       </Routes>
     </Frame>
