@@ -110,15 +110,7 @@ export function SettingPage() {
   );
 }
 
-/** The audit log opens from the list as a page of its own (its content is LOOK131). */
+/** The audit log opens from the list as a page of its own; the page draws its own trail and Back link (LOOK131). */
 export function AuditPage() {
-  return (
-    <Page>
-      <Breadcrumbs
-        trail={[{ to: '/settings', label: 'Settings' }, { label: 'Audit log' }]}
-        back="← Back to {name}"
-      />
-      <AuditLogSettings />
-    </Page>
-  );
+  return <AuditLogSettings />;
 }

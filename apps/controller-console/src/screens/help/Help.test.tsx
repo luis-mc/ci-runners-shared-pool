@@ -135,27 +135,23 @@ describe('Help (LOOK132)', () => {
     expect(within(folds[4]!).queryByText(/^Also:/)).toBeNull();
   });
 
-  it('gives the install command of this pool in Add a machine', async () => {
-    renderApp(
-      signedIn().on('GET', '/api/v1/install-command', {
-        agent_port: 8443,
-        cert_sha256: 'ab',
-        controller_address: 'crsp.local:8443',
-        items: [
-          {
-            os: 'linux',
-            command: 'curl -fsSL https://crsp.local:8443/install.sh | sudo sh',
-          },
-        ],
-      }),
-      '/help?tab=how',
-    );
+  it('Add a machine shows the steps and a link to Setup, with no install command block (D207)', async () => {
+    renderApp(signedIn(), '/help?tab=how');
+    const pane = await screen.findByRole('region', { name: 'How do I' });
+    const fold = within(pane)
+      .getByText('Add a machine')
+      .closest('details') as HTMLElement;
     expect(
-      await screen.findByText('curl -fsSL https://crsp.local:8443/install.sh | sudo sh'),
+      within(fold).getByText('Open Setup > Add a machine and pick its system.'),
     ).toBeTruthy();
+    expect(
+      within(fold).getByRole('link', { name: 'Open Add a machine' }).getAttribute('href'),
+    ).toBe('/setup/machines/add');
+    expect(within(fold).queryByRole('button', { name: 'Copy' })).toBeNull();
+    expect(screen.queryByText(/install\.sh/)).toBeNull();
   });
 
-  it('lists the words, each with its anchor', async () => {
+  it("lists the prototype's eight words, each with its anchor, and no Run elsewhere (D208)", async () => {
     renderApp(signedIn(), '/help?tab=words');
     const pane = await screen.findByRole('region', { name: 'Words' });
     for (const w of [
@@ -170,7 +166,9 @@ describe('Help (LOOK132)', () => {
     ]) {
       expect(within(pane).getByText(w, { selector: 'b' })).toBeTruthy();
     }
-    expect(pane.querySelector('#word-elsewhere')).toBeTruthy();
+    expect(pane.querySelectorAll('b')).toHaveLength(8);
+    expect(within(pane).queryByText('Run elsewhere')).toBeNull();
+    expect(pane.querySelector('#word-elsewhere')).toBeNull();
   });
 
   it('switches tab by a press and keeps the tab in the address', async () => {

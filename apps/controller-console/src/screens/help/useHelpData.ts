@@ -1,5 +1,5 @@
-// The live numbers and values Help shows (LOOK48, LOOK132): the machines, the queue, the limits, the runs-on lines and
-// the install command of this pool, read from the API. Help never fails because of them: a part with no data shows the
+// The live numbers and values Help shows (LOOK48, LOOK132): the machines, the queue, the limits, the runs-on lines
+// of this pool, read from the API. Help never fails because of them: a part with no data shows the
 // words of the prototype and no number (content.md, How do I: the values are the live ones of the pool).
 import type { Schemas } from '../../api/api';
 import { unwrap, useClient } from '../../api/api';
@@ -28,7 +28,6 @@ export interface HelpData {
   linuxRunsOn: string;
   macRunsOn: string;
   /** The one command that adds a Linux machine, without a join code; undefined while unknown. */
-  linuxInstall: string | undefined;
 }
 
 const range = (values: number[]): string | undefined => {
@@ -60,10 +59,6 @@ export function useHelpData(): HelpData {
     (signal) => unwrap(client.GET('/api/v1/timer-settings', { signal })),
     [],
   ).result;
-  const install = useLoad(
-    (signal) => unwrap(client.GET('/api/v1/install-command', { signal })),
-    [],
-  ).result;
 
   const machines: readonly Schemas['Machine'][] =
     machinesList.state === 'ready' ? machinesList.data.items : [];
@@ -90,9 +85,5 @@ export function useHelpData(): HelpData {
     timeoutMinutes: timers.state === 'ready' ? timers.data.timeout_minutes : undefined,
     linuxRunsOn: runsOn(labelsOf('linux'), 'self-hosted, linux, x64'),
     macRunsOn: runsOn(labelsOf('macos'), 'self-hosted, macos, arm64'),
-    linuxInstall:
-      install.state === 'ready'
-        ? install.data.items.find((c) => c.os === 'linux')?.command
-        : undefined,
   };
 }

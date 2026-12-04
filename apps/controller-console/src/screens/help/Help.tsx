@@ -129,10 +129,9 @@ function howTo(d: HelpData): How[] {
       q: 'Add a machine',
       steps: [
         'Open Setup > Add a machine and pick its system.',
-        'Run the one command it shows on that computer, below for Linux.',
+        'Follow the steps it shows on that computer.',
         'Wait about 5 seconds. crsp makes its runners and the machine shows as online.',
       ],
-      code: { label: 'Install on Linux', text: d.linuxInstall },
       extra: { to: '/setup/machines/add', label: 'Open Add a machine' },
     },
     {

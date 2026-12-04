@@ -45,7 +45,7 @@ export const TERMS = {
   },
   elsewhere: {
     term: 'Run elsewhere',
-    to: '/help?tab=words#word-elsewhere',
+    to: '/help?tab=words',
     answer:
       'Another runner runs the job, not your pool, for example a GitHub-hosted runner.',
   },
@@ -148,11 +148,6 @@ export const HELP_WORDS = {
       },
       { id: 'limit', lead: 'Limit', text: 'the share of memory and CPU jobs may use.' },
       { id: 'drain', lead: 'Drain', text: 'let a runner finish its job, then stop it.' },
-      {
-        id: 'elsewhere',
-        lead: 'Run elsewhere',
-        text: 'another runner runs the job, not your pool, for example a GitHub-hosted runner.',
-      },
     ],
   },
 } as const;

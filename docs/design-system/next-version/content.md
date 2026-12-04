@@ -3230,7 +3230,7 @@ Pane `How do I` with the count; each question is a fold, the first open; each ha
 | Question | Steps | Code (label) | Also |
 |---|---|---|---|
 | Make a workflow run on the pool | 1. Open the workflow file of the repository, for example .github/workflows/ci.yml. 2. Replace the job's runs-on line with the one below. 3. Commit and push. The job shows on Now within a second. | runs-on: [self-hosted, crsp-pool, linux, x64] (The runs-on line) | Or let crsp change it with a pull request: Add a repository |
-| Add a machine | 1. Open Setup > Add a machine and pick its system. 2. Run the one command it shows on that computer, below for Linux. 3. Wait about 5 seconds. crsp makes its runners and the machine shows as online. | the install command of this pool (Install on Linux) | Open Add a machine |
+| Add a machine | 1. Open Setup > Add a machine and pick its system. 2. Follow the steps it shows on that computer. 3. Wait about 5 seconds. crsp makes its runners and the machine shows as online. | | Open Add a machine |
 | See why my job waits | 1. Open Now and find the job; its row says why in words. 2. A slot or memory wait ends by itself; the time shows next to it. 3. A label or machine wait needs you: Doctor lists it with the fix. | | Open Now |
 | See why my job failed | 1. Open the job on Now. 2. The failed step is marked and its last lines show. 3. The note says whether it was the code, a flaky test or the runner. | | Open Now |
 | Re-run a failed job | 1. Open the job. 2. Press Re-run this job. 3. If it passes, crsp marks the first failure as flaky. | | |
@@ -3240,7 +3240,7 @@ Pane `How do I` with the count; each question is a fold, the first open; each ha
 
 ### Words
 
-Pane `Words`: **Run**: one start of a workflow, for a push or a pull request. **Job**: one part of a run; it needs one runner. **Runner**: the program that takes one job at a time. **Machine**: a computer in the pool; it has slots. **Slot**: room for one job on a machine. **Label**: a word in runs-on; a job goes to a runner with all its labels. **Limit**: the share of memory and CPU jobs may use. **Drain**: let a runner finish its job, then stop it. **Run elsewhere**: another runner runs the job, not your pool, for example a GitHub-hosted runner (LOOK132: the word the terms of the console link to; not in the prototype).
+Pane `Words`: **Run**: one start of a workflow, for a push or a pull request. **Job**: one part of a run; it needs one runner. **Runner**: the program that takes one job at a time. **Machine**: a computer in the pool; it has slots. **Slot**: room for one job on a machine. **Label**: a word in runs-on; a job goes to a runner with all its labels. **Limit**: the share of memory and CPU jobs may use. **Drain**: let a runner finish its job, then stop it. Eight words, as in the prototype; Run elsewhere is not a word of this tab (owner decision D208), its hover tip links to the Words tab.
 
 ## Analytics words, Part 4 (LOOK126, Part 4 port)
 
