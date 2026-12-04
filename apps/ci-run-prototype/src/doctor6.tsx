@@ -7,6 +7,7 @@ import {
   ActionBar,
   Button,
   CodeBlock,
+  LinkButton,
   Message,
   Page,
   PageHeader,
@@ -178,12 +179,12 @@ function problemsAt(t: number, s: Store): Problem[] {
       kind: 'failed',
       word: 'offline',
       title: `${m.name} is offline since ${clock(w?.from ?? t)}`,
-      detail: `${w?.why ?? 'No heartbeat'}.${waits}`,
+      detail: `${w?.why ?? 'No heartbeat'}.${reachable ? ' crsp can reconnect its agent.' : ' crsp cannot reach it, so it cannot restart the agent from here.'}${waits}`,
       ...(reachable
         ? { fix: { id: `m-${m.id}`, label: 'Reconnect it', busyLabel: 'Reconnecting', ms: 2200, audit: `luis-mc reconnected ${m.name}.` } }
         : {
             outside: {
-              summary: `Steps to bring ${m.name} back (crsp cannot reach it)`,
+              summary: `crsp cannot reach ${m.name}, so it cannot fix this. Steps to bring it back`,
               node: (
                 <div>
                   <Steps label="Bring the machine back" steps={['Check that the power supply and the network cable are plugged in; the lights on the board should blink.', 'From your computer, connect and restart the agent with the command below.', 'Wait up to 30 seconds. If it still shows offline, read the agent log with the second command.']} />
@@ -205,7 +206,7 @@ function problemsAt(t: number, s: Store): Problem[] {
       title: 'Docker is not running on GameRoomPC',
       detail: 'Linux jobs for GameRoomPC cannot start: its 6 runners are containers. Jobs wait for another machine until Docker runs.',
       fix: { id: 'docker', label: 'Start Docker', busyLabel: 'Starting Docker', ms: 2400, audit: 'luis-mc started Docker on GameRoomPC.' },
-      outside: { summary: 'Docker does not start? Steps by system', node: <DockerSteps /> },
+      outside: { summary: "I'll do it myself: steps by system", node: <DockerSteps /> },
     });
   if (diskOn(t) && !s.fixed.disk)
     out.push({
@@ -216,7 +217,7 @@ function problemsAt(t: number, s: Store): Problem[] {
       detail: 'Only 8 GB are free on /var/lib/docker. Below 5 GB crsp stops taking new jobs there.',
       fix: { id: 'disk', label: 'Clean up now', busyLabel: 'Cleaning up', ms: 2600, audit: 'luis-mc cleaned old workspaces and unused images on Linux server (freed 38 GB).' },
       outside: {
-        summary: 'Or free space by hand',
+        summary: "I'll do it myself: free space by hand",
         node: (
           <div>
             <p className="p-fold-line">Clean up removes caches older than 7 days, stopped containers and unused images. By hand, on the Linux server:</p>
@@ -233,14 +234,14 @@ function problemsAt(t: number, s: Store): Problem[] {
       kind: 'waiting',
       word: 'waits',
       title: `macOS jobs wait for the one ${mac.name}`,
-      detail: `${macWait} macOS jobs are in line now. Only 2 Tart VMs run at a time (an Apple limit). The line clears by itself; to shorten it for good, add a Mac.`,
+      detail: `${macWait} macOS jobs are in line now. Only 2 Tart VMs run at a time (an Apple limit). The line clears by itself. crsp cannot add a Mac for you; to shorten it for good, add one.`,
       outside: {
         summary: 'Add capacity: a second Mac',
         node: (
           <div>
             <Steps label="Add a second Mac" steps={['Open Setup > Add a machine and pick macOS.', 'Run the one install command it shows on the new Mac.', 'crsp makes its Tart runners; waiting jobs move over within a minute.']} />
             <p className="p-fold-line">
-              <Link className="ds-link" to="/setup/machines/add">Add a machine</Link>. The trend of the wait is in <Link className="ds-link" to="/analytics">Analytics</Link>.
+              <LinkButton to="/setup/machines/add">Add a machine</LinkButton> The trend of the wait is in <Link className="ds-link" to="/analytics">Analytics</Link>.
             </p>
           </div>
         ),
@@ -256,7 +257,7 @@ function problemsAt(t: number, s: Store): Problem[] {
       detail: 'src/import/dates.test.ts fails only in UTC+13; it passed on the last 5 runs of main. Likely the test, not the runner.',
       fix: { id: 'flaky', label: 'Re-run the failed job', busyLabel: 'Re-running', ms: 2000, audit: 'luis-mc re-ran personal-finances-management test (attempt 2).' },
       outside: {
-        summary: 'Fix the test itself',
+        summary: "I'll do it myself: fix the test",
         node: (
           <div>
             <p className="p-fold-line">Reproduce it on your computer with the time zone that fails, then fix the date handling:</p>
@@ -316,11 +317,12 @@ function ProblemRow({ p, s }: { p: Problem; s: Store }) {
         <span className="p-row__main">
           <Status kind={p.kind} word={p.word} /> <b>{p.title}</b>
           <span className="p-sub">{p.detail}</span>
+          {p.fix ? <span className="p-sub">Fix it: crsp will {p.fix.label.charAt(0).toLowerCase()}{p.fix.label.slice(1)}.</span> : null}
         </span>
         <span className="p-row__act">
           {p.fix ? (
             <Button kind="primary" busy={fixBusy} busyLabel={p.fix.busyLabel} onPress={() => p.fix && runFix(p.fix.id, p.fix.ms, { kind: 'person', who: 'luis-mc', text: p.fix.audit, code: `doctor.fix id=${p.fix.id} actor=luis-mc` })}>
-              {p.fix.label}
+              Fix it
             </Button>
           ) : null}
           {p.leftover ? (

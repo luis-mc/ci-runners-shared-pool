@@ -288,3 +288,48 @@
 .p-prob:last-child {
   border-bottom: 0;
 }
+/* LOOK123 */
+.p-trend {
+  display: grid;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-2) 0;
+  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
+  min-inline-size: 0;
+}
+.p-trend:last-child {
+  border-bottom: 0;
+}
+.p-trend__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  align-items: baseline;
+  min-inline-size: 0;
+}
+.p-trend__name {
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+.p-trend__head .ds-status {
+  flex: none;
+  white-space: nowrap;
+}
+.p-trend__spark {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow: hidden;
+  min-inline-size: 0;
+}
+.p-three > *,
+.p-two > * {
+  min-inline-size: 0;
+}
+.p-three .ds-pane,
+.p-two .ds-pane {
+  overflow: hidden;
+}
+.ds-bars__label,
+.ds-bars__value {
+  overflow-wrap: anywhere;
+}

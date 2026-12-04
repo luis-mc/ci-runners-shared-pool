@@ -19,46 +19,22 @@ import {
   TextField,
 } from '@crsp/ui';
 import { SETTING_DEFS, saveSetting, useStore, type SettingDef, type SettingGroup } from './store';
-import { Crumbs } from './ui6';
+import { Crumbs, RowList, type RowItem } from './ui6';
 
-function Row({ d, value }: { d: SettingDef; value: string }) {
-  return (
-    <li className="p-row">
-      <span className="p-row__main">
-        <b>{d.name}</b>
-        <span className="p-sub">{d.show(value)}</span>
-      </span>
-      <span className="p-row__act">
-        <Link className="ds-link" to={`/settings/${d.key}`} aria-label={`Change ${d.name}`}>
-          Change
-        </Link>
-      </span>
-    </li>
-  );
-}
+const rowOf = (d: SettingDef, value: string): RowItem => ({
+  key: d.key,
+  title: d.name,
+  line: d.show(value),
+  aside: 'Change',
+  to: `/settings/${d.key}`,
+});
 
 function Group({ group, values }: { group: SettingGroup; values: Record<string, string> }) {
-  const items = SETTING_DEFS.filter((d) => d.group === group);
+  const items = SETTING_DEFS.filter((d) => d.group === group).map((d) => rowOf(d, values[d.key] ?? d.value));
+  if (group === 'System') items.push({ key: 'audit', title: 'Audit log', line: 'Who changed what, as sentences', aside: 'Open', to: '/settings/audit' });
   return (
-    <Pane title={group} count={items.length + (group === 'System' ? 1 : 0)}>
-      <ul className="p-plain">
-        {items.map((d) => (
-          <Row key={d.key} d={d} value={values[d.key] ?? d.value} />
-        ))}
-        {group === 'System' ? (
-          <li className="p-row">
-            <span className="p-row__main">
-              <b>Audit log</b>
-              <span className="p-sub">Who changed what, as sentences.</span>
-            </span>
-            <span className="p-row__act">
-              <Link className="ds-link" to="/settings/audit" aria-label="Open the audit log">
-                Open
-              </Link>
-            </span>
-          </li>
-        ) : null}
-      </ul>
+    <Pane title={group} count={items.length}>
+      <RowList items={items} />
     </Pane>
   );
 }
@@ -66,7 +42,7 @@ function Group({ group, values }: { group: SettingGroup; values: Record<string, 
 export function SettingsScreen() {
   const { settings, audit } = useStore();
   const last = audit.find((a) => a.kind === 'person');
-  const adv = SETTING_DEFS.filter((d) => d.group === 'Advanced');
+  const adv = SETTING_DEFS.filter((d) => d.group === 'Advanced').map((d) => rowOf(d, settings[d.key] ?? d.value));
   return (
     <Page>
       <PageHeader title="Settings" lead="One list of values. Click one to change it on its own page." />
@@ -75,13 +51,8 @@ export function SettingsScreen() {
         <Group group="You" values={settings} />
         <Group group="System" values={settings} />
       </div>
-      <Pane title="Advanced" count={adv.length} fold={{ summary: 'Job timeout, log retention, queue order, cloud overflow, network ports, update channel' }}>
-        <ul className="p-plain">
-          {adv.map((d) => (
-            <Row key={d.key} d={d} value={settings[d.key] ?? d.value} />
-          ))}
-        </ul>
-        <p className="p-fold-line">None of these is needed to run jobs. Each opens alone, as the settings above.</p>
+      <Pane title="Advanced" count={adv.length}>
+        <RowList items={adv} />
       </Pane>
       <p className="p-fold-line">
         Last change: {last?.text ?? 'none yet'} <Link className="ds-link" to="/settings/audit">Open the audit log</Link>.

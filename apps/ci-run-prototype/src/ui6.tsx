@@ -1,7 +1,7 @@
 // LOOK122: small shared bits of the redesigned pages: the way back (breadcrumb and back link), a busy line, a stepper.
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { Button, Status, type StatusKind } from '@crsp/ui';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, OpenRow, Status, type StatusKind } from '@crsp/ui';
 
 /** Where you are: the page's parent as a link, then this page; and one back link. Every sub-page has one. */
 export function Crumbs({ trail, here }: { trail: readonly { to: string; label: string }[]; here: string }) {
@@ -45,3 +45,24 @@ export function Bar({ pct, label }: { pct: number; label: string }) {
 }
 
 export { Button };
+
+export interface RowItem {
+  key: string;
+  title: string;
+  /** The value or the one-line summary, on its own line under the title. */
+  line: string;
+  aside?: string;
+  to: string;
+}
+
+/** The one list of rows that open a page: More analytics, Settings groups, Advanced, More setup. Title above, value under it. */
+export function RowList({ items }: { items: readonly RowItem[] }) {
+  const nav = useNavigate();
+  return (
+    <div className="ds-stack p-rowlist" data-gap="tight">
+      {items.map((i) => (
+        <OpenRow key={i.key} title={i.title} line={i.line} aside={i.aside ?? 'Open'} onOpen={() => void nav(i.to)} />
+      ))}
+    </div>
+  );
+}

@@ -56,7 +56,7 @@ import {
   type RunnerPhase,
   type Store,
 } from './store';
-import { Crumbs } from './ui6';
+import { Crumbs, RowList } from './ui6';
 
 const MAX_RUNNERS = 8;
 export const machineSetupPath = (id: string) => `/setup/machines/${id}`;
@@ -568,33 +568,14 @@ export function SetupScreen() {
           </ul>
         </Pane>
       </div>
-      <Pane title="More setup" fold={{ summary: `Runners (${runners}), Images and caches, Size and backends` }}>
-        <ul className="p-plain">
-          <li className="p-row">
-            <span className="p-row__main">
-              <b>Runners</b>: {runners} on {MACHINES.length} machines. Add, pause, drain or remove them per machine.
-            </span>
-            <span className="p-row__act">
-              <LinkButton to="/setup/runners">Open Runners</LinkButton>
-            </span>
-          </li>
-          <li className="p-row">
-            <span className="p-row__main">
-              <b>Images and caches</b>: the Linux image and the macOS VM image, 14 GB of caches.
-            </span>
-            <span className="p-row__act">
-              <LinkButton to="/setup/images">Open Images and caches</LinkButton>
-            </span>
-          </li>
-          <li className="p-row">
-            <span className="p-row__main">
-              <b>Size and backends</b>: small to xl; Docker, Tart, host and native Windows.
-            </span>
-            <span className="p-row__act">
-              <LinkButton to="/setup/sizes">Open Size and backends</LinkButton>
-            </span>
-          </li>
-        </ul>
+      <Pane title="More setup" count={3}>
+        <RowList
+          items={[
+            { key: 'r', title: 'Runners', line: `${runners} on ${MACHINES.length} machines: add, pause, drain or remove`, to: '/setup/runners' },
+            { key: 'i', title: 'Images and caches', line: 'Linux image, macOS VM image, 14 GB of caches', to: '/setup/images' },
+            { key: 'z', title: 'Size and backends', line: 'small to xl; Docker, Tart, host, native Windows', to: '/setup/sizes' },
+          ]}
+        />
       </Pane>
       <ActionBar
         label="Setup"

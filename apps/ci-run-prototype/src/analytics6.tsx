@@ -11,7 +11,6 @@ import {
   Heatmap,
   LinkButton,
   Message,
-  OpenRow,
   Page,
   PageHeader,
   Pane,
@@ -31,7 +30,7 @@ import { Live, jobSecs, median, p90, rand, seedOf, repoPath, runsOnLine } from '
 import { NOW_PATH } from './pool';
 import { useSim } from './sim';
 import { applySuggestion, RANGES, setRange, useStore, type RangeId } from './store';
-import { Crumbs } from './ui6';
+import { Crumbs, RowList } from './ui6';
 
 // ---------------------------------------------------------------------------------------------------------------
 // The range
@@ -40,6 +39,14 @@ const rangeInfo = (id: RangeId) => RANGES.find((r) => r.id === id) ?? (RANGES[2]
 /** How much more or less history than the 14 days the demo numbers were drawn for. */
 const scaleOf = (id: RangeId) => rangeInfo(id).days / 14;
 const scaled = (n: number, id: RangeId) => Math.max(1, Math.round(n * scaleOf(id)));
+/** At most `n` points: a long series is averaged into bars, so a spark never grows with the range. */
+function bin(v: readonly number[], n: number): number[] {
+  if (v.length <= n) return [...v];
+  return Array.from({ length: n }, (_, i) => {
+    const part = v.slice(Math.floor((i * v.length) / n), Math.floor(((i + 1) * v.length) / n));
+    return Math.round(part.reduce((a, b) => a + b, 0) / Math.max(1, part.length));
+  });
+}
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 function RangeBar() {
@@ -207,15 +214,20 @@ export function AnalyticsScreen() {
         <Pane title="Slower?" count={moved.length}>
           <ul className="p-plain">
             {moved.map((r) => (
-              <li key={r.repo} className="p-row">
-                <span className="p-row__main">
-                  <Link className="ds-link" to={repoPath(r.repo)}>
+              <li key={r.repo} className="p-trend">
+                <span className="p-trend__head">
+                  <Link className="ds-link p-trend__name" to={repoPath(r.repo)}>
                     {repoShort(r.repo)}
-                  </Link>{' '}
-                  <Spark label={`${repoShort(r.repo)} run time over ${info.words}`} values={r.series} unit=" s" tone={r.change > 8 ? 'needs' : 'ok'} />
-                  <span className="p-sub">median {dur(r.now)}{r.flaky ? `, ${r.flaky} flaky` : ''}</span>
+                  </Link>
+                  <Status kind={r.change > 8 ? 'waiting' : 'ok'} word={r.change > 0 ? `${r.change}% slower` : r.change < 0 ? `${-r.change}% faster` : 'same'} />
                 </span>
-                <Status kind={r.change > 8 ? 'waiting' : 'ok'} word={r.change > 0 ? `${r.change}% slower` : r.change < 0 ? `${-r.change}% faster` : 'same'} />
+                <span className="p-sub">
+                  median {dur(r.now)}
+                  {r.flaky ? `, ${r.flaky} flaky` : ''}
+                </span>
+                <span className="p-trend__spark">
+                  <Spark label={`${repoShort(r.repo)} run time over ${info.words}`} values={bin(r.series, 24)} unit=" s" tone={r.change > 8 ? 'needs' : 'ok'} />
+                </span>
               </li>
             ))}
           </ul>
@@ -231,13 +243,15 @@ export function AnalyticsScreen() {
         </Pane>
       </div>
       <Pane title="More analytics" count={5}>
-        <div className="ds-stack" data-gap="tight">
-          <OpenRow title="Suggestions" line={`${sugg.length} changes would save about ${sugg.reduce((n, x) => n + x.minutes, 0)} minutes in ${info.words}`} aside="Open" onOpen={() => void nav('/analytics/suggestions')} />
-          <OpenRow title="Savings" line={`${money(sav.total)} and ${sav.totalMin} minutes against GitHub-hosted runners`} aside="Open" onOpen={() => void nav('/analytics/savings')} />
-          <OpenRow title="Compare" line="One repository's jobs on crsp and on GitHub-hosted runners" aside="Open" onOpen={() => void nav('/analytics/compare')} />
-          <OpenRow title="Charts" line="CPU, memory, jobs and waits per day, busiest hours, forecast" aside="Open" onOpen={() => void nav('/analytics/charts')} />
-          <OpenRow title="Run elsewhere" line={`${elsewhere(range).length} jobs ran on another runner instead of the pool`} aside="Open" onOpen={() => void nav('/analytics/elsewhere')} />
-        </div>
+        <RowList
+          items={[
+            { key: 's', title: 'Suggestions', line: `${sugg.length} changes would save about ${sugg.reduce((n, x) => n + x.minutes, 0)} minutes in ${info.words}`, to: '/analytics/suggestions' },
+            { key: 'v', title: 'Savings', line: `${money(sav.total)} and ${sav.totalMin} minutes against GitHub-hosted runners`, to: '/analytics/savings' },
+            { key: 'c', title: 'Compare', line: "One repository's jobs on crsp and on GitHub-hosted runners", to: '/analytics/compare' },
+            { key: 'h', title: 'Charts', line: 'CPU, memory, jobs and waits per day, busiest hours, forecast', to: '/analytics/charts' },
+            { key: 'e', title: 'Run elsewhere', line: `${elsewhere(range).length} jobs ran on another runner instead of the pool`, to: '/analytics/elsewhere' },
+          ]}
+        />
       </Pane>
     </Page>
   );
@@ -386,7 +400,7 @@ export function CompareScreen() {
       <div className="p-two">
         <Pane title="Run time">
           <p className="p-fold-line">
-            Median {dur(tr.now)} on crsp; about {dur(Math.round(tr.now * 1.5))} on GitHub-hosted. <Spark label={`${repoShort(repo)} run time`} values={tr.series} unit=" s" tone="ok" />
+            Median {dur(tr.now)} on crsp; about {dur(Math.round(tr.now * 1.5))} on GitHub-hosted. <Spark label={`${repoShort(repo)} run time`} values={bin(tr.series, 24)} unit=" s" tone="ok" />
           </p>
           <p className="p-fold-line">Waiting for a runner: crsp {dur(18)} at the slow end; GitHub-hosted {dur(6)}. crsp costs {money(0)} a minute.</p>
         </Pane>
