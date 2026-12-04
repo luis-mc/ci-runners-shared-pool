@@ -44,10 +44,10 @@ describe('Overview (R5.20)', () => {
     const card = await screen.findByRole('region', { name: 'build-1 6 CPU / 9 GiB' });
     expect(
       within(card).getByRole('meter', { name: 'CPU' }).getAttribute('aria-valuetext'),
-    ).toBe('3 of 6');
+    ).toBe('CPU 3 of 6');
     expect(
       within(card).getByRole('meter', { name: 'Memory' }).getAttribute('aria-valuetext'),
-    ).toBe('9 of 9 GiB');
+    ).toBe('Memory 9 of 9 GiB');
     expect(within(card).queryByRole('meter', { name: 'Slots' })).toBeNull();
     expect(
       within(card)
@@ -61,7 +61,7 @@ describe('Overview (R5.20)', () => {
     const card = await screen.findByRole('region', { name: 'build-1' });
     expect(
       within(card).getByRole('meter', { name: 'Memory' }).getAttribute('aria-valuetext'),
-    ).toBe('40%');
+    ).toBe('Memory 40%');
   });
 
   it('puts the tiles first, then Best next change, then the machines (LOOK61)', async () => {
@@ -142,7 +142,7 @@ describe('Overview (R5.20)', () => {
     const card = screen.getByRole('region', { name: 'build-1' });
     expect(
       within(card).getByRole('meter', { name: 'Memory' }).getAttribute('aria-valuetext'),
-    ).toBe('60%');
+    ).toBe('Memory 60%');
   });
 
   it('lists the first waiting jobs in start order under Next to start, with a word for why', async () => {
@@ -194,8 +194,14 @@ describe('Overview (R5.20)', () => {
     );
     renderApp(api, '/', { stream: false });
     const pane = await screen.findByRole('region', { name: 'Next to start' });
-    const codes = Array.from(pane.querySelectorAll('code')).map((c) => c.textContent);
-    expect(codes).toEqual(['e2e', 'unit', 'lint']);
+    // Terminal draws the list as facts (LOOK93): the job names, in start order, are the first words of each row.
+    const names = ['e2e', 'unit', 'lint'];
+    const text = pane.textContent ?? '';
+    expect(names.map((n) => text.indexOf(n))).toEqual(
+      names.map((n) => text.indexOf(n)).sort((a, b) => a - b),
+    );
+    expect(names.every((n) => text.includes(n))).toBe(true);
+    expect(text.includes('docs')).toBe(false);
     expect(within(pane).getByText('No runner fits')).toBeTruthy();
     expect(within(pane).getByText('Waiting for room')).toBeTruthy();
     expect(within(pane).getByText('Behind another job')).toBeTruthy();

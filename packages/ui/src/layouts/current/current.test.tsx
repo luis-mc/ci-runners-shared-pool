@@ -6,6 +6,7 @@ import { contrastRatio, parseColor } from '../../../../../scripts/design/contras
 import { TERMINAL_LAYOUT, defaultThemeAlias } from '../registry';
 import { THEME_CHOICES } from '../../themes';
 import { Frame as ShellFrame } from '../../components/Shell';
+import { MachineCardFormContext, useMachineCardForm } from '../machineCard';
 import { Frame } from './Frame';
 import { Preview } from './Preview';
 import { CURRENT_DEFAULT_THEME } from './theme';
@@ -21,6 +22,32 @@ describe('Terminal layout (current)', () => {
     expect(THEME_CHOICES.map((t) => t.id)).toContain(CURRENT_DEFAULT_THEME.themeId);
     expect(CURRENT_DEFAULT_THEME.id).toBe(defaultThemeAlias('current'));
     expect(CURRENT_DEFAULT_THEME.name).toBe('Terminal (Default)');
+  });
+
+  it('arranges its own page bodies and draws the jobs one row per job (LOOK116)', () => {
+    expect(TERMINAL_LAYOUT.jobsView).toBe(true);
+    expect(Object.keys(TERMINAL_LAYOUT.screens ?? {}).sort()).toEqual([
+      'addMachine',
+      'jobs',
+      'machine',
+      'machines',
+      'run',
+      'runner',
+      'suggestions',
+    ]);
+  });
+
+  it('gives its pages the terminal machine card form (LOOK116)', () => {
+    function Form() {
+      return <p>{useMachineCardForm()}</p>;
+    }
+    render(
+      <Frame header={<header>h</header>} menu={<nav>m</nav>}>
+        <Form />
+      </Frame>,
+    );
+    expect(screen.getByText('terminal')).toBeTruthy();
+    expect(MachineCardFormContext).toBeTruthy();
   });
 
   it('places every slot: header, menu, banner, strip, page, bar slot, status, hints', () => {
