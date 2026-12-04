@@ -227,7 +227,10 @@ export function AuditScreen() {
   return (
     <Page>
       <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} here="Audit log" />
-      <PageHeader title="Audit log" lead="What people changed, newest first." />
+      <PageHeader
+        title="Audit log"
+        lead="What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask."
+      />
       <Switch label="Show machine reports" on={machines} onChange={setMachines} />
       <Pane
         title={machines ? 'Changes and machine reports' : 'Changes'}

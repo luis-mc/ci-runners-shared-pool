@@ -750,6 +750,41 @@ export function JobScreen() {
   );
 }
 
+/** The runner lines of a machine: runners that are the same (same labels, same note, same state) are one line with a
+ * count (D217); a busy runner keeps its own line because its job differs. */
+function runnerLines(
+  m: MachineDef,
+  here: readonly JobView[],
+  state: string,
+): { key: string; count: number; text: string; same: string }[] {
+  const out = new Map<
+    string,
+    { key: string; count: number; text: string; same: string }
+  >();
+  for (const r of m.runners) {
+    const j = here.find((x) => x.def.runner === r.name);
+    const what =
+      state === 'offline'
+        ? 'offline'
+        : j
+          ? `busy with ${j.def.name} in #${j.run.number}`
+          : 'idle';
+    const key = j ? r.name : `${r.labels.join()}|${r.note}|${what}`;
+    const e = out.get(key);
+    if (e) {
+      e.count += 1;
+      continue;
+    }
+    out.set(key, {
+      key,
+      count: 1,
+      text: `${runnerShort(r.name, m.id)} (${r.labels.join(', ')}): ${what}. ${r.note}.`,
+      same: `(${r.labels.join(', ')}): ${what}. ${r.note}.`,
+    });
+  }
+  return [...out.values()].map((l) => (l.count > 1 ? { ...l, text: l.same } : l));
+}
+
 /** The machine as a CI user needs it: is it loaded, what runs on it, why a job waits for it. */
 export function MachineScreen() {
   const { t } = useSim();
@@ -845,20 +880,12 @@ export function MachineScreen() {
         }}
       >
         <ul className="p-plain">
-          {m.runners.map((r) => {
-            const j = here.find((x) => x.def.runner === r.name);
-            return (
-              <li key={r.name}>
-                {runnerShort(r.name, m.id)} ({r.labels.join(', ')}):{' '}
-                {state === 'offline'
-                  ? 'offline'
-                  : j
-                    ? `busy with ${j.def.name} in #${j.run.number}`
-                    : 'idle'}
-                . {r.note}.
-              </li>
-            );
-          })}
+          {runnerLines(m, here, state).map((l) => (
+            <li key={l.key}>
+              {l.count > 1 ? <b>{l.count} runners </b> : null}
+              {l.text}
+            </li>
+          ))}
         </ul>
       </Pane>
       <DisksPane h={health} />
