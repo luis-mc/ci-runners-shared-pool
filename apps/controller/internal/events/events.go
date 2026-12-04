@@ -35,6 +35,8 @@ const (
 	ChangeProgress Type = "change.progress"
 	// ImageBuild is a build record that changed (registry R5.72, IMG1).
 	ImageBuild Type = "image.build"
+	// AuditAdded is an audit row that was written (CRSP613); data is the AuditEvent.
+	AuditAdded Type = "audit.added"
 )
 
 // ErrTooManyStreams is returned by Subscribe past the stream cap (default 50,

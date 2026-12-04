@@ -267,7 +267,8 @@ func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f
 	defer cancel()
 	e.update(fx, func(x *Fix) { x.State = Running })
 
-	err := e.do(ctx, actor.Login, f)
+	// The engine writes the one audit row of the fix; the services it calls skip their own (D201).
+	err := e.do(audit.WithCovered(ctx), actor.Login, f)
 	msg, state, manual := "", Done, false
 	switch {
 	case err == nil:
