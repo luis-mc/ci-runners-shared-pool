@@ -91,6 +91,8 @@ export const LIFECYCLE_WORDS = {
   'updates.title': 'Updates',
   'updates.current': 'Version',
   'updates.state': 'State',
+  'updates.installed': 'Installed',
+  'updates.installed_unknown': 'Not recorded',
   'updates.next_check': 'Next check',
   'updates.last_check.manual': 'Last checked {time}, by {who} (manual).',
   'updates.last_check.automatic': 'Last checked {time} (automatic).',

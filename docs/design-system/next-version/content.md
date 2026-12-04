@@ -1775,6 +1775,7 @@ The words of install, update and remove (UX-79 to UX-83, components 70 to 74). T
 | The update to {version} failed its test. Version {previous} is running again. We try again at {time}. | Title after a rollback. |
 | The download for {version} did not pass its signature check. Nothing changed. | Title when the signed manifest or the checksum fails. |
 | Crsp is up to date. Version {version}. | Title when nothing newer is out. |
+| Installed, Not recorded | The row after Version on the Updates card (CRSP598): the row name, and its value when the running version has no recorded install time (an install from before it was recorded). A known time is the date and time in the same format as Next check. |
 | Version {version} is skipped. We look again when a newer version is out. | Title after the third failure. |
 | Pair this machine first. Crsp looks for updates after that. | Title on an unpaired machine; no check runs. |
 | Remove {product}, Keep my data, Delete my data too ({size} GB in {path}), Cancel | The Remove question. The Remove button says `Remove {product}`, stays disabled until one choice is made, and its reason is `Choose what happens to your data first.`. |
