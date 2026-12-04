@@ -59,9 +59,17 @@ func buildMachineReportWith(ctx context.Context, sys Sys, facts *agentv1.Facts, 
 		if ok && err == nil {
 			rep.ImagesKnown = true
 			for _, im := range list {
-				rep.Images = append(rep.Images, &agentv1.ImageReport{
+				ir := &agentv1.ImageReport{
 					Key: im.Key, Tag: im.Tag, Os: im.OS, Layers: im.Layers, SizeMb: im.SizeMB, CreatedUnixMs: im.CreatedAt.UnixMilli(),
-				})
+					Version: im.Version, InUse: im.InUse, BuildState: im.State, BuildError: im.Error,
+				}
+				if im.State == runners.ImageBuilding {
+					ir.BuildingSinceUnixMs = im.Since.UnixMilli()
+				}
+				if im.State != "" {
+					ir.CreatedUnixMs = 0
+				}
+				rep.Images = append(rep.Images, ir)
 			}
 		}
 	}
@@ -90,6 +98,7 @@ func (l *link) reportMachine(ctx context.Context, commandID string) {
 	rep.DependencySetup = true
 	rep.RunnerLeftovers = true
 	rep.PoolLayers = true
+	rep.ImageActions = true
 	rep.DockerDisk = dockerDiskReport(ctx, l.cfg.dockerHost())
 	rep.RunnerServices = healServices(ctx, l.cfg.serviceHealer(), l.cfg.Logger, l.cfg.redactor())
 	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_MachineReport{MachineReport: rep}})

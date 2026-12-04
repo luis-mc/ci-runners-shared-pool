@@ -2,6 +2,7 @@ package routing
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"sort"
@@ -36,6 +37,8 @@ type RoutedJob struct {
 	// FromCI is true when the pool variable was derived from a CI_RUNS_ON name
 	// and the chain holds no CRSP_RUNS_ON_ variable yet, so the patch rewrites it.
 	FromCI bool
+	// Chain is every variable the runs-on reads, in order (the fallback chain).
+	Chain []string
 }
 
 // sizeVarRE is a pool variable: CRSP_RUNS_ON_<OS> or CRSP_RUNS_ON_<OS>_<SIZE>,
@@ -65,11 +68,11 @@ func Routed(files map[string][]byte) []RoutedJob {
 			if j.Kind != runson.Variable {
 				continue
 			}
-			rj := RoutedJob{Path: p, Key: j.Job, Line: j.Line, Default: j.Labels}
 			chain := j.Vars
 			if len(chain) == 0 {
 				chain = []string{j.Var}
 			}
+			rj := RoutedJob{Path: p, Key: j.Job, Line: j.Line, Default: j.Labels, Chain: chain}
 			ciOS, ciBase, poolSeen := "", "", false
 			for _, v := range chain {
 				if m := sizeVarRE.FindStringSubmatch(v); m != nil {
@@ -246,7 +249,50 @@ var runsOnLineRE = regexp.MustCompile(`^(\s*(?:-\s+)?runs-on:\s*)(\S.*?)(\s+#.*)
 // MakePatch builds the patch for the workflow files of a repository. Variable
 // names come from VarNames over every routed job key, so the patch and the
 // variables the sync writes always agree.
-func MakePatch(files map[string][]byte) Patch {
+func MakePatch(files map[string][]byte) Patch { return MakePatchWith(files, nil) }
+
+// Resolve says which labels a routed job asks for, read from the stored
+// repository variables (name to value; names compare without case): the first
+// variable of the chain that is set, else the default. ok is false when the
+// job names no label at all (no variable set, no default) or the value is not
+// a label or a list of labels.
+func (r RoutedJob) Resolve(vars map[string]string) (labels []string, ok bool) {
+	for _, v := range r.Chain {
+		for name, val := range vars {
+			if !strings.EqualFold(name, v) || strings.TrimSpace(val) == "" {
+				continue
+			}
+			var one string
+			if json.Unmarshal([]byte(val), &one) == nil {
+				return []string{one}, one != ""
+			}
+			var many []string
+			if json.Unmarshal([]byte(val), &many) == nil {
+				return many, len(many) > 0
+			}
+			return nil, false
+		}
+	}
+	return r.Default, len(r.Default) > 0
+}
+
+// ReachesCrsp says whether a job that asks for these labels is not on a
+// GitHub-hosted runner: at least one label is not a hosted label, so a self-hosted
+// list such as ["self-hosted","linux","crsp-home"] reaches crsp.
+func ReachesCrsp(labels []string) bool {
+	for _, l := range labels {
+		if !hostedRE.MatchString(l) {
+			return true
+		}
+	}
+	return false
+}
+
+// MakePatchWith is MakePatch for a repository whose variables are known: a
+// routed job whose labels, resolved with vars, already reach crsp is left
+// alone, because there is nothing to switch (LOOK117). nil vars (not read)
+// keeps every routed job in the patch.
+func MakePatchWith(files map[string][]byte, vars map[string]string) Patch {
 	routed := Routed(files)
 	hosted := Hosted(files)
 	keys := make([]string, 0, len(routed)+len(hosted))
@@ -286,6 +332,15 @@ func MakePatch(files map[string][]byte) Patch {
 			if r.PerJob && !r.OldBase && !r.FromCI {
 				continue
 			}
+			// A job that reads only a pre-crsp variable (CI_RUNS_ON) and already
+			// resolves to crsp has nothing to switch. A job that reads a pool
+			// variable keeps the per-job rewrite: the pool needs that form to
+			// give the job its own label.
+			if vars != nil && r.FromCI {
+				if labels, ok := r.Resolve(vars); ok && ReachesCrsp(labels) {
+					continue
+				}
+			}
 			if r.Line < 1 || r.Line > len(lines) {
 				patch.Skipped = append(patch.Skipped, p+": "+r.Key)
 				continue
@@ -305,7 +360,7 @@ func MakePatch(files map[string][]byte) Patch {
 				patch.Skipped = append(patch.Skipped, p+": "+h.Key)
 				continue
 			}
-			ln := strings.TrimRight(lines[h.Line-1], "")
+			ln := strings.TrimRight(lines[h.Line-1], "\r")
 			m := runsOnLineRE.FindStringSubmatch(ln)
 			if m == nil || !isHostedValue(m[2], h.Label) {
 				patch.Skipped = append(patch.Skipped, p+": "+h.Key)

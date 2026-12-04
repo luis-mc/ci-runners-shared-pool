@@ -121,8 +121,13 @@ func (b *Backend) StartPersistent(ctx context.Context, r backend.RunnerSpec, cfg
 	if err != nil {
 		return h, err
 	}
+	lim := b.limitsFor(r)
+	b.remember(Want{Persistent: true, Spec: backend.ImageSpec{OS: r.OS, Arch: r.Arch, Layers: r.Pool.Layers, Extras: r.ExtraPackages}}, &lim)
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	if b.draining[PersistentPool] {
+		return h, ErrDraining
+	}
 	if err := b.ensurePersistentPool(ctx, r); err != nil {
 		return h, err
 	}

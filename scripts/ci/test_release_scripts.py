@@ -99,7 +99,16 @@ class Workflow(unittest.TestCase):
         text = open(WORKFLOW).read()
         self.assertIn("release-guard.sh", text)
         self.assertIn("needs: guard", text)  # version, which build and msi follow
-        self.assertIn("needs: [guard, version, build, msi, installers-unix, agent-installers, agent-pkg]", text)
+        # base-image (IMG9) needs guard directly, so no image is pushed for a refused release.
+        self.assertIn("needs: [guard, version]", text)
+        # publish waits for guard and every build job, base-image included.
+        publish = text.split("\n  publish:\n", 1)[1]
+        needs = publish.split("needs:", 1)[1].split("runs-on:", 1)[0]
+        jobs = [j.strip() for j in needs.replace("[", " ").replace("]", " ").split(",") if j.strip()]
+        self.assertEqual(
+            jobs,
+            ["guard", "version", "build", "msi", "installers-unix", "agent-installers", "agent-pkg", "base-image"],
+        )
         self.assertIn("release-notes-fallback.sh", text)
 
     def test_release_assets_are_named_crsp_version_os_arch(self):

@@ -19,7 +19,7 @@ Each action has one word. The Never use column lists words that must not stand i
 | Clear | Empty a selection or a filter. | Reset, Deselect |
 | Select all N | Select every item in the list. N is the count. | Check all, Pick all |
 | Stop | End work that is running. | Cancel, Abort, Kill |
-| Try again | Repeat something that failed. Also asks once more for a state. | Retry, Redo, Try again, Check now, Recheck |
+| Try again | Repeat something that failed. Also asks once more for a state. | Retry, Redo, Check again, Check now, Recheck |
 | Refresh | Load the shown data again. | Reload, Update |
 | Review | Open what waits for a decision, to look it over. Also the name of every looking-over step, and of the first of the last three steps of a wizard that changes something. | Check, Confirm, Summary |
 | Hide | Stop showing something. It is kept. Also the x on a note. | Dismiss, Close |
@@ -651,6 +651,30 @@ The words of the section on the repositories screen (github-integration R5.21).
 | Failure | Could not change the pool. {reason} |
 | Refusal | you are not an owner of the {organization} organization in GitHub. |
 
+## Images on a machine words (IMG9)
+
+The section *Images on {machine}* of the Images tab (caches R5.55, web-console R5.197). Built from the shared Section, Table, Status, Button, Cluster, Stack, Message, Empty and Text parts; no rule, token or component changed.
+
+| Where | Word |
+|---|---|
+| Section title | Images on {machine} |
+| Column heads | Image, Layers, crsp version, Size, State |
+| Layers cell | {layer names}; base only |
+| Version cell | {version}; unknown |
+| State: in use | In use |
+| State: building | Building · {elapsed} (for example Building · 2 min 5 s) |
+| State: ready | Ready; Ready · switches when idle |
+| State: cached | Cached |
+| State: stale | Stale |
+| State: failed | Failed (the reason opens under the row button Why) |
+| Row button | Why |
+| Buttons | Rebuild now (busy: Rebuilding, or Building while a build runs); Delete unused (busy: Deleting) |
+| Reason, no unused image | Every image is in use or the newest. |
+| Reason, machine | The machine is offline or its agent is too old to do this. |
+| Note while a build runs | The new image builds beside the running one. The pool switches to it when it is idle. |
+| Empty | Nothing built on this machine yet. The first runner builds its image. |
+| Action failed | Could not do that. {why} |
+
 ## Image profile words (CRSP457)
 
 The words of the pane *Image profile* on a repository's page (registry R5.77, R5.78; owner decision D197).
@@ -686,6 +710,7 @@ The words of the pane *Switch to crsp runners* on the Repositories list and on a
 | Skipped | Not changed (runs-on is not on one line): {jobs} |
 | No repository | No repository has the pool on. |
 | Done | Pull request opened on {repository}. / A pull request is already open on {repository}. / Nothing to change in {repository}. / {repository} is not yours, so crsp opens no pull request there. |
+| Nothing to switch (LOOK117) | All jobs run on crsp. (a quiet line on a repository's page, in place of the pane, when no runs-on line is on a GitHub-hosted runner) |
 | Link | Open on GitHub |
 | Failure | Could not read the change. {reason} / Could not open the pull request. {reason} |
 
@@ -2717,20 +2742,23 @@ The words of a Needs row whose jobs need a pool layer the pool lacks (the browse
 | Progress, the launch check | Checking that a browser starts. |
 | Done, the row turns Ready | {Layer} layer is on and a browser started. |
 | Rebuild started | The image rebuild started. The row turns Ready when the runners use the new image. |
-| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Add {layer} layer again, or rebuild the image from Setup, Size and backends. |
+| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Try again, or rebuild the image from Setup, Size and backends. |
 | Refused | Could not add {layer} layer. {why} |
-| Automatic mode, waiting for an idle pool | Waits for an idle pool: Automatic mode rebuilds the image only when no job runs. |
+| Automatic mode, the image builds (IMG8) | Building image with {layer} layer: the pool switches to it when it is idle. No job is stopped. |
+| Automatic mode, switching (IMG8) | Switching when idle: the pool moves to the new image when no job runs. |
+| Automatic mode, the retry button after a failed check (IMG8) | Try again |
 | Automatic mode set from the row | Layers from job needs is now Automatic. Change it in Settings, Pool. |
 | A run that waits, wait reason (run page and the All list) | Waits for: {layer} layer |
 | A run that waits, the line under it | A job of this run needs {layer} layer, which this pool lacks. |
 | Needs row while crsp adds the layer (LOOK115), Status | Adding layer (the Needs banner "Needs you" is not shown: nothing waits for the user) |
 | Needs row while crsp adds the layer, Why | Jobs of this repository need {layer} layer, which this pool lacks. |
 | Needs row while crsp adds the layer, Next step, under the progress | No action needed: crsp is adding it. |
-| Pool history line (Automatic) | Added {layer} layer for {repository}: its jobs need it. |
+| Pool history line (Automatic) | Added {layer} layer for {repository}: its jobs need it. With several repositories: for {repository}, {repository}. |
+| Audit line, the one-time move (IMG8) | Layers from job needs moved to Automatic once. Ask first is still a choice in Settings, Repositories. |
 | Settings, Pool, section title above the field | Pool layers |
 | Settings, Pool, field label | Layers from job needs |
-| Settings, Pool, choices | Offer (crsp shows what a repository's jobs need and you press to add it); Automatic (crsp adds what the jobs need itself, rebuilds an image only when the pool is idle, and never lowers a pinned Playwright version) |
-| Settings, Pool, help | crsp reads the workflows of each repository to find the layers its jobs need. It never turns a layer on from a scan alone. |
+| Settings, Pool, choices | Ask first (crsp shows what a repository's jobs need and you press to add it); Automatic (crsp adds what the jobs need itself, with no click. An image builds aside and the pool switches to it when it is idle. It never lowers a pinned Playwright version) |
+| Settings, Pool, help | crsp reads the workflows of each repository to find the layers its jobs need. In Automatic crsp adds what they need itself; in Ask first you press to add it. |
 
 ## Setup guidance words (CRSP497)
 

@@ -55,3 +55,58 @@ export const usedBy = (i: Schemas['Image']): string[] => [
     ...i.extra_packages.map((e) => e.repository),
   ]),
 ];
+
+// ---------------------------------------------------------------------------------------------- built images (IMG9)
+
+type Built = Schemas['ImageBuilt'];
+type BuiltState = Built['state'];
+
+/** The status word of one image on a machine (content.md, Images on a machine words). */
+export function builtWord(b: Built, now: number): string {
+  switch (b.state) {
+    case 'in_use':
+      return 'In use';
+    case 'building':
+      return b.building_since
+        ? `Building · ${elapsedWord(now - new Date(b.building_since).getTime())}`
+        : 'Building';
+    case 'ready':
+      return b.switches_when_idle ? 'Ready · switches when idle' : 'Ready';
+    case 'cached':
+      return 'Cached';
+    case 'stale':
+      return 'Stale';
+    case 'failed':
+      return 'Failed';
+  }
+}
+
+/** A build that runs for "4 min 12 s"; never negative, whole seconds. */
+function elapsedWord(ms: number): string {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(total / 60);
+  return m === 0 ? `${total} s` : `${m} min ${total % 60} s`;
+}
+
+export const BUILT_KIND: Record<
+  BuiltState,
+  'ok' | 'waiting' | 'failed' | 'running' | 'off'
+> = {
+  in_use: 'running',
+  building: 'running',
+  ready: 'ok',
+  cached: 'off',
+  stale: 'waiting',
+  failed: 'failed',
+};
+
+/** The layers of an image in words; an image with none is the base only. */
+export function builtLayers(b: Built, names: Map<string, string>): string {
+  return b.layers.length === 0
+    ? 'base only'
+    : b.layers.map((l) => names.get(l) ?? l).join(', ');
+}
+
+/** Whether Delete unused has something to delete: an image that is not in use and not the newest ready one. */
+export const hasUnused = (items: readonly Built[]): boolean =>
+  items.some((b) => b.state === 'cached' || b.state === 'stale');
