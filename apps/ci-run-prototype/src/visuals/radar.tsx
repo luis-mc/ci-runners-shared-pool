@@ -1,5 +1,26 @@
-// LOOK120: the visual page of the radar layout (Pool > <name>). Stub: the plain form until the layout's own visual is
-// built here. Contract: `./types.ts`.
-import { plainVisual } from './plain';
+// LOOK120: Radar's visual: the radar map of the Overview workspace (`layouts/radar/Workspace`, OrbitMap with its
+// Map / Tree / Table switch, the gate strip and the details pane), fed by the simulated pool through the console's own
+// orbit model (`buildOrbit`). Its Open button goes to the console addresses, which the prototype sends to its screens.
+import { useMemo } from 'react';
+import { buildOrbit } from '../../../../packages/ui/src/layouts/radar/orbitData';
+import { Workspace } from '../../../../packages/ui/src/layouts/radar/Workspace';
+import type { LayoutVisual, VisualProps } from './types';
 
-export const visual = plainVisual('Stub: not built yet.');
+function RadarVisual({ data }: VisualProps) {
+  const model = useMemo(() => buildOrbit(data), [data]);
+  const n = model.machines.length;
+  return (
+    <Workspace
+      model={model}
+      product="crsp"
+      centre={`${n} ${n === 1 ? 'machine' : 'machines'}`}
+    />
+  );
+}
+
+export const visual: LayoutVisual = {
+  name: 'Radar',
+  path: 'radar',
+  lead: 'The pool as a radar: machines and their slots on the inner ring, repositories on the rim, a waiting job on the ring of the gate that stops it. Pick a node, then Open.',
+  Component: RadarVisual,
+};

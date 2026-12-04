@@ -155,6 +155,8 @@ function Shell() {
           path={MACHINES_PATH}
           element={<Navigate to={machinePath(MACHINE.id)} replace />}
         />
+        {/* A fixed address for the visual page of whichever layout is mounted (scripts, review links). */}
+        <Route path="/pool/visual" element={<Navigate to={VISUAL_PATH} replace />} />
         <Route path="/pool/runs/:id" element={<To to={(id) => runPath(Number(id))} />} />
         <Route path="/pool/jobs/:id" element={<To to={(id) => jobPath(Number(id))} />} />
         <Route path="/setup/machines/:id" element={<To to={machinePath} />} />

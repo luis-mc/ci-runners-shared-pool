@@ -1,5 +1,81 @@
-// LOOK120: the visual page of the mission layout (Pool > <name>). Stub: the plain form until the layout's own visual is
-// built here. Contract: `./types.ts`.
-import { plainVisual } from './plain';
+// LOOK120: Mission Control's visual: the telemetry wall: the counts as segmented numerals (the layout's own `Seg`) in
+// shared panes, then the jobs over time as the shared `Timeline` in the lanes form Mission asks for (one block of thin
+// slot lines per machine, the whole window fits the width). A bar opens its Job screen.
+import { useNavigate } from 'react-router-dom';
+import { Pane, Timeline, type TimelineBarData, type TimelineRowData } from '@crsp/ui';
+import { Seg } from '../../../../packages/ui/src/layouts/mission/parts';
+import { msAt } from '../pool';
+import type { LayoutVisual, VisualProps } from './types';
 
-export const visual = plainVisual('Stub: not built yet.');
+function MissionVisual({ pool, jobPath, machinePath }: VisualProps) {
+  const navigate = useNavigate();
+  const m = pool.machines[0];
+  const running = pool.jobs.filter((j) => j.state === 'running').length;
+  const waiting = pool.jobs.filter((j) => j.state === 'waiting').length;
+  const failed = pool.jobs.filter((j) => j.state === 'failed').length;
+  const rows: TimelineRowData[] = [
+    ...(m?.slots ?? [])
+      .filter((s) => pool.jobs.some((j) => j.slot === s.n))
+      .map((s) => ({ key: `${m?.id}:${s.n}`, label: `slot ${s.n}`, group: m?.name })),
+    { key: `${m?.id}:waiting`, label: 'waiting', group: m?.name },
+  ];
+  const bars: TimelineBarData[] = pool.jobs.map((j) => ({
+    id: String(j.id),
+    rowKey: j.slot === undefined ? `${m?.id}:waiting` : `${m?.id}:${j.slot}`,
+    state:
+      j.state === 'waiting'
+        ? 'waiting_room'
+        : j.state === 'running'
+          ? 'running'
+          : j.state === 'passed'
+            ? 'done'
+            : 'failed',
+    label: j.name,
+    sublabel: `#${j.runNumber}`,
+    startMs: msAt(j.startedAt ?? j.queuedAt),
+    endMs: j.endedAt === undefined ? undefined : msAt(j.endedAt),
+    waitFromMs: msAt(j.queuedAt),
+    detail: `${j.name} in ${j.repo} #${j.runNumber}: ${j.line}`,
+    onOpen: () => void navigate(jobPath(j.id)),
+  }));
+  return (
+    <>
+      <div className="p-meters">
+        <Pane title="Running" to={m ? machinePath(m.id) : undefined}>
+          <Seg value={String(running).padStart(2, '0')} size="l" />
+        </Pane>
+        <Pane title="Waiting">
+          <Seg value={String(waiting).padStart(2, '0')} size="l" />
+        </Pane>
+        <Pane title="Failed, 15 min">
+          <Seg value={String(failed).padStart(2, '0')} size="l" />
+        </Pane>
+        <Pane
+          title={`Slots busy, ${m?.name ?? ''}`}
+          to={m ? machinePath(m.id) : undefined}
+        >
+          <Seg value={`${m?.used ?? 0}/${m?.slots.length ?? 0}`} size="l" />
+        </Pane>
+      </div>
+      <Pane title="Jobs over time">
+        <Timeline
+          label="Jobs of the pool"
+          rows={rows}
+          bars={bars}
+          nowMs={pool.nowMs}
+          fromMs={pool.nowMs - 8 * 60_000}
+          toMs={pool.nowMs + 4 * 60_000}
+          moreBefore={false}
+          emptyText="No job runs or waits."
+        />
+      </Pane>
+    </>
+  );
+}
+
+export const visual: LayoutVisual = {
+  name: 'Telemetry',
+  path: 'telemetry',
+  lead: 'The counts as big numerals, then every slot’s jobs over time in one view. Open a bar for its job.',
+  Component: MissionVisual,
+};
