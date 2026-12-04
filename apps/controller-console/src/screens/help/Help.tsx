@@ -19,7 +19,15 @@ import {
 } from '@crsp/ui';
 import { useEffect, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { HELP_WORDS, TABS, waitLine, type TabId } from './helpContent';
+import {
+  HELP_WORDS,
+  TABS,
+  runsOnExpression,
+  runsOnVariable,
+  timerLine,
+  waitLine,
+  type TabId,
+} from './helpContent';
 import { useHelpData, type HelpData } from './useHelpData';
 
 function What({ d }: { d: HelpData }) {
@@ -76,11 +84,10 @@ function Decides({ d }: { d: HelpData }) {
                 text: 'one job per slot. A Mac runs 2 VMs at a time (an Apple limit).',
               },
               {
-                lead: 'Timeout',
-                text:
-                  d.timeoutMinutes === undefined
-                    ? 'a job is stopped when it runs too long.'
-                    : `a job is stopped after ${d.timeoutMinutes} minutes.`,
+                lead: 'Timers',
+                text: d.timers
+                  ? timerLine(d.timers)
+                  : 'a job timer and a run timer stop a job that runs too long.',
               },
               {
                 text: (
@@ -106,7 +113,7 @@ function Decides({ d }: { d: HelpData }) {
 interface How {
   q: string;
   steps: string[];
-  code?: { label: string; text: string | undefined };
+  code?: { label: string; text: string | undefined }[];
   extra?: { to: string; label: string };
 }
 
@@ -115,14 +122,20 @@ function howTo(d: HelpData): How[] {
     {
       q: 'Make a workflow run on the pool',
       steps: [
-        'Open the workflow file of the repository, for example .github/workflows/ci.yml.',
-        "Replace the job's runs-on line with the one below.",
-        'Commit and push. The job shows on Now within a second.',
+        'Open Repositories and press Switch to crsp runners. crsp opens a pull request that changes each runs-on line to read a repository variable, and you merge it.',
+        `crsp writes the variable ${runsOnVariable('linux')} on the repository (and one for each job, CRSP_<JOB>) with the labels below. A job reads its own variable first, then this one, then a GitHub-hosted runner.`,
+        'Push. The job shows on Now within a second.',
       ],
-      code: { label: 'The runs-on line', text: d.linuxRunsOn },
+      code: [
+        { label: `Value of ${runsOnVariable('linux')}`, text: d.linuxLabels },
+        {
+          label: 'The runs-on line in the workflow',
+          text: runsOnExpression('linux', 'ubuntu-latest'),
+        },
+      ],
       extra: {
         to: '/setup/pool',
-        label: 'Or let crsp change it with a pull request: Add a repository',
+        label: 'Open Repositories',
       },
     },
     {
@@ -165,9 +178,9 @@ function howTo(d: HelpData): How[] {
       steps: [
         'Add a Mac in Setup (Apple silicon).',
         'crsp makes its Tart VM runners.',
-        'Use these labels in the job:',
+        `Switch the repository to crsp runners; crsp writes ${runsOnVariable('macos')} with these labels:`,
       ],
-      code: { label: 'macOS runs-on', text: d.macRunsOn },
+      code: [{ label: `Value of ${runsOnVariable('macos')}`, text: d.macLabels }],
     },
     {
       q: 'Give CI less of my PC',
@@ -176,7 +189,7 @@ function howTo(d: HelpData): How[] {
         'Type a lower value, for example 40.',
         'Press Save. Jobs over the limit wait.',
       ],
-      code: { label: 'Value to enter', text: '40' },
+      code: [{ label: 'Value to enter', text: '40' }],
       extra: { to: '/settings', label: 'Open CPU jobs may use' },
     },
     {
@@ -198,7 +211,9 @@ function Howto({ d }: { d: HelpData }) {
       {list.map((h, i) => (
         <HelpAnswer key={h.q} question={h.q} open={i === 0}>
           <Steps label={h.q} steps={h.steps} />
-          {h.code?.text ? <CodeBlock label={h.code.label} text={h.code.text} /> : null}
+          {(h.code ?? []).map((c) =>
+            c.text ? <CodeBlock key={c.label} label={c.label} text={c.text} /> : null,
+          )}
           {h.extra ? (
             <HelpNote>
               {HELP_WORDS.how.also}

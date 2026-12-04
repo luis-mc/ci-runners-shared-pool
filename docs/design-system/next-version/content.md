@@ -3018,7 +3018,7 @@ The setting Queue order under Advanced (UX-114). The word "Fair share" replaces 
 | Shortest first | Jobs that usually end fast go first. | New. By the job's median duration of the last runs; a job with no history counts as the median of its repository. |
 | Fair share | Each repository gets a turn. | Repositories take turns; inside a repository, oldest first. |
 
-Help and Queue analysis say "Oldest waiting job first, by default. Change it under Settings → Advanced → Queue order."
+Help says the real order (see Help, How crsp decides, Order): repository priority, then ready pull requests and the default branch, then fair share, then the longest wait; Shortest first is named only as the setting that changes it (CRSP625).
 
 ## Audit sentence words (LOOK126, Part 4 port)
 
@@ -3218,10 +3218,10 @@ The Help page in four tabs, each about one screen (`help6.tsx`; CORE-3, CORE-6).
 |---|---|
 | Where a job goes (five boxes) | 1. The job asks: The labels in its runs-on line. 2. A machine has them? No: it waits, "no runner with labels". 3. A slot is free? No: it waits for a slot. 4. Under the limits? No: it waits for memory or CPU. 5. It runs: On a clean runner. Steps show live. |
 | Live line | Right now {n} jobs wait: {n} for a slot, {n} for memory, {n} for a machine that restarts, {n} with no runner that has its labels. |
-| Why a job waits | For a slot: every runner that fits is busy. The oldest job goes first. For memory or CPU: the machine is at your limit (Settings → Pool). It starts the job when another ends. For a machine: it restarts or is offline. Doctor shows it with its fix. For a label: no machine has all the labels. Fix the runs-on line or add a machine. |
-| Limits | Memory jobs may use: {n}% of each machine. CPU: {n}%. Your own work keeps the rest. Slots: one job per slot. A Mac runs 2 VMs at a time (an Apple limit). Timeout: a job is stopped after {n} minutes. Change them in Settings. |
+| Why a job waits | For a slot: every runner that fits is busy. The job first in the order below goes first. For memory or CPU: the machine is at your limit (Settings → Pool). It starts the job when another ends. For a machine: it restarts or is offline. Doctor shows it with its fix. For a label: no machine has all the labels. Fix the runs-on line or add a machine. |
+| Limits | Memory jobs may use: {n}% of each machine. CPU: {n}%. Your own work keeps the rest. Slots: one job per slot. A Mac runs 2 VMs at a time (an Apple limit). Timers: the job timer is {n} minutes from its first step, the run timer {n} minutes from the first job's start. A job or run that passes its timer is stopped. (While timers only report: crsp only reports a timer that runs out; it does not stop the job.) Change them in Settings. |
 | Images | One image per system: Linux (Docker), macOS (a Tart VM) and none for native Windows. crsp finds the tools your workflows install (Node, Go, Xcode) and builds them into the image, so jobs start warm. Every job starts clean: a new container or VM clone, or a wiped folder. |
-| Order | Oldest waiting job first, by default. Change it under Settings → Advanced → Queue order. A newer push to the same branch cancels the older run, so it frees its place. |
+| Order | A job goes first when its repository has the higher priority. Then ready pull requests and the default branch go before other pushes. Then the repository with the fewest jobs running. Then the job that waited longest. Settings → Advanced → Queue order → Shortest first puts jobs that usually end fast ahead of the longest wait. The first three steps stay. A newer push to the same branch cancels the older run, so it frees its place. |
 
 ### How do I…
 
@@ -3229,12 +3229,12 @@ Pane `How do I` with the count; each question is a fold, the first open; each ha
 
 | Question | Steps | Code (label) | Also |
 |---|---|---|---|
-| Make a workflow run on the pool | 1. Open the workflow file of the repository, for example .github/workflows/ci.yml. 2. Replace the job's runs-on line with the one below. 3. Commit and push. The job shows on Now within a second. | runs-on: [self-hosted, crsp-pool, linux, x64] (The runs-on line) | Or let crsp change it with a pull request: Add a repository |
+| Make a workflow run on the pool | 1. Open Repositories and press Switch to crsp runners. crsp opens a pull request that changes each runs-on line to read a repository variable, and you merge it. 2. crsp writes the variable CRSP_RUNS_ON_LINUX on the repository (and one for each job, CRSP_<JOB>) with the labels below. A job reads its own variable first, then this one, then a GitHub-hosted runner. 3. Push. The job shows on Now within a second. | ["self-hosted","linux","x64"] (Value of CRSP_RUNS_ON_LINUX); runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX \|\| '"ubuntu-latest"') }} (The runs-on line in the workflow) | Open Repositories |
 | Add a machine | 1. Open Setup > Add a machine and pick its system. 2. Follow the steps it shows on that computer. 3. Wait about 5 seconds. crsp makes its runners and the machine shows as online. | | Open Add a machine |
 | See why my job waits | 1. Open Now and find the job; its row says why in words. 2. A slot or memory wait ends by itself; the time shows next to it. 3. A label or machine wait needs you: Doctor lists it with the fix. | | Open Now |
 | See why my job failed | 1. Open the job on Now. 2. The failed step is marked and its last lines show. 3. The note says whether it was the code, a flaky test or the runner. | | Open Now |
 | Re-run a failed job | 1. Open the job. 2. Press Re-run this job. 3. If it passes, crsp marks the first failure as flaky. | | |
-| Run macOS jobs | 1. Add a Mac in Setup (Apple silicon). 2. crsp makes its Tart VM runners. 3. Use these labels in the job: | runs-on: [self-hosted, macos, arm64] (macOS runs-on) | |
+| Run macOS jobs | 1. Add a Mac in Setup (Apple silicon). 2. crsp makes its Tart VM runners. 3. Switch the repository to crsp runners; crsp writes CRSP_RUNS_ON_MACOS with these labels: | ["self-hosted","macos","arm64"] (Value of CRSP_RUNS_ON_MACOS) | |
 | Give CI less of my PC | 1. Open Settings > Pool > CPU jobs may use. 2. Type a lower value, for example 40. 3. Press Save. Jobs over the limit wait. | 40 (Value to enter) | Open CPU jobs may use |
 | Fix a problem | 1. Open Doctor. 2. Each problem has its fix: a button that does it, or steps with the exact command. 3. The check turns green by itself when it is fixed. | | Open Doctor |
 

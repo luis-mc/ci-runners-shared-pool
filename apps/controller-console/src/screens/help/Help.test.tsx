@@ -83,7 +83,22 @@ describe('Help (LOOK132)', () => {
     ).toBe('true');
   });
 
-  it('says the limits of this pool: the memory and CPU share and the timeout', async () => {
+  it('states the real queue order of slots.OrderBy: priority, event class, fair share, then longest wait; Shortest first only as the setting', async () => {
+    renderApp(signedIn(), '/help?tab=decides');
+    const order = await screen.findByRole('region', { name: 'Order' });
+    expect(
+      within(order).getByText(
+        /higher priority\. Then ready pull requests and the default branch go before other pushes\. Then the repository with the fewest jobs running\. Then the job that waited longest\./,
+      ),
+    ).toBeTruthy();
+    expect(
+      within(order).getByText(/Settings → Advanced → Queue order → Shortest first/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/oldest job goes first/i)).toBeNull();
+    expect(screen.queryByText(/Oldest waiting job first/)).toBeNull();
+  });
+
+  it('says the limits of this pool: the memory and CPU share and the job and run timers, not timeout_minutes (timers.Settings JobMin, RunMin, Enforce)', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/timer-settings', {
         job_minutes: 30,
@@ -98,8 +113,12 @@ describe('Help (LOOK132)', () => {
     );
     const limits = await screen.findByRole('region', { name: 'Limits' });
     expect(
-      await within(limits).findByText(/a job is stopped after 60 minutes\./),
+      await within(limits).findByText(
+        /the job timer is 30 minutes from its first step, the run timer 45 minutes from the first job's start\. crsp only reports a timer that runs out; it does not stop the job\./,
+      ),
     ).toBeTruthy();
+    // timeout_minutes (60) is GitHub's safety net, never the line Help shows
+    expect(within(limits).queryByText(/60 minutes/)).toBeNull();
     expect(within(limits).getByText(/% of each machine\./)).toBeTruthy();
     expect(within(limits).getByRole('link', { name: 'Settings' })).toBeTruthy();
   });
@@ -125,11 +144,21 @@ describe('Help (LOOK132)', () => {
       false,
     ]);
     expect(within(pane).getByText('Make a workflow run on the pool')).toBeTruthy();
+    // routing.PoolVarPrefix: crsp writes CRSP_RUNS_ON_<OS> with the labels of the pool's runners
+    expect(await within(pane).findByText('["self-hosted","linux","x64"]')).toBeTruthy();
     expect(
-      await within(pane).findByText('runs-on: [self-hosted, linux, x64]'),
+      within(pane).getByText(
+        /^crsp writes the variable CRSP_RUNS_ON_LINUX on the repository/,
+      ),
+    ).toBeTruthy();
+    // routing.Expression: the workflow line reads the variable, then a hosted runner
+    expect(
+      within(pane).getByText(
+        `runs-on: \${{ fromJSON(vars.CRSP_RUNS_ON_LINUX || '"ubuntu-latest"') }}`,
+      ),
     ).toBeTruthy();
     const first = folds[0]!;
-    expect(within(first).getAllByRole('button', { name: 'Copy' })).toHaveLength(1);
+    expect(within(first).getAllByRole('button', { name: 'Copy' })).toHaveLength(2);
     expect(within(first).getByText(/^Also:/)).toBeTruthy();
     // an answer with no extra has no Also line
     expect(within(folds[4]!).queryByText(/^Also:/)).toBeNull();

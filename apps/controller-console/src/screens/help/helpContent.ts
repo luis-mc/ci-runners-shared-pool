@@ -35,7 +35,7 @@ export const TERMS = {
     term: 'Queue',
     to: '/help?tab=decides#why-waits',
     answer:
-      'Jobs wait in a queue, one for each machine, until a slot is free. The first job takes it.',
+      'Jobs wait in a queue, one for each machine, until a slot is free. The job first in the order takes it (Help, How crsp decides, Order).',
   },
   runnerType: {
     term: 'Runner type',
@@ -103,7 +103,7 @@ export const HELP_WORDS = {
     why: [
       {
         lead: 'For a slot',
-        text: 'every runner that fits is busy. The oldest job goes first.',
+        text: 'every runner that fits is busy. The job first in the order below goes first.',
       },
       {
         lead: 'For memory or CPU',
@@ -124,7 +124,8 @@ export const HELP_WORDS = {
       'Every job starts clean: a new container or VM clone, or a wiped folder.',
     ],
     order: [
-      'Oldest waiting job first, by default. Change it under Settings → Advanced → Queue order.',
+      'A job goes first when its repository has the higher priority. Then ready pull requests and the default branch go before other pushes. Then the repository with the fewest jobs running. Then the job that waited longest.',
+      'Settings → Advanced → Queue order → Shortest first puts jobs that usually end fast ahead of the longest wait. The first three steps stay.',
       'A newer push to the same branch cancels the older run, so it frees its place.',
     ],
   },
@@ -162,3 +163,21 @@ export function waitLine(c: {
 }): string {
   return `Right now ${c.total} jobs wait: ${c.slot} for a slot, ${c.memory} for memory, ${c.machine} for a machine that restarts, ${c.labels} with no runner that has its labels.`;
 }
+
+/** The Timeout line of Limits: the job timer and the run timer of the pool (`timer-settings`, scheduling R5.99). */
+export function timerLine(t: {
+  jobMinutes: number;
+  runMinutes: number;
+  enforce: boolean;
+}): string {
+  const clocks = `the job timer is ${t.jobMinutes} minutes from its first step, the run timer ${t.runMinutes} minutes from the first job's start.`;
+  return t.enforce
+    ? `${clocks} A job or run that passes its timer is stopped.`
+    : `${clocks} crsp only reports a timer that runs out; it does not stop the job.`;
+}
+
+/** The `CRSP_RUNS_ON_<OS>` variable crsp writes on a repository, and the line a routed workflow reads. */
+export const runsOnVariable = (os: 'linux' | 'macos'): string =>
+  `CRSP_RUNS_ON_${os.toUpperCase()}`;
+export const runsOnExpression = (os: 'linux' | 'macos', hosted: string): string =>
+  `runs-on: \${{ fromJSON(vars.${runsOnVariable(os)} || '"${hosted}"') }}`;

@@ -22,11 +22,11 @@ export interface HelpData {
   /** The share of each machine jobs may use, as the pool has it; undefined with no machine. */
   memoryPct: string | undefined;
   cpuPct: string | undefined;
-  /** timeout-minutes of the pool, or undefined while unknown. */
-  timeoutMinutes: number | undefined;
-  /** The runs-on line of a Linux and of a macOS job in this pool. */
-  linuxRunsOn: string;
-  macRunsOn: string;
+  /** The job and run timers of the pool (`timer-settings`), or undefined while unknown. */
+  timers: { jobMinutes: number; runMinutes: number; enforce: boolean } | undefined;
+  /** The labels of the Linux and of the macOS runners of this pool: the value of CRSP_RUNS_ON_LINUX and CRSP_RUNS_ON_MACOS. */
+  linuxLabels: string;
+  macLabels: string;
   /** The one command that adds a Linux machine, without a join code; undefined while unknown. */
 }
 
@@ -37,8 +37,9 @@ const range = (values: number[]): string | undefined => {
   return lo === hi ? `${lo}%` : `${lo}% to ${hi}%`;
 };
 
-const runsOn = (labels: readonly string[] | undefined, fallback: string): string =>
-  `runs-on: [${labels && labels.length > 0 ? labels.join(', ') : fallback}]`;
+/** The value crsp writes in a CRSP_RUNS_ON_<OS> variable: a JSON list of labels. */
+const labelList = (labels: readonly string[] | undefined, fallback: string[]): string =>
+  JSON.stringify(labels && labels.length > 0 ? labels : fallback);
 
 export function useHelpData(): HelpData {
   const client = useClient();
@@ -82,8 +83,15 @@ export function useHelpData(): HelpData {
     },
     memoryPct: range(machines.map((m) => m.settings.budget_memory_pct)),
     cpuPct: range(machines.map((m) => m.settings.budget_cpu_pct)),
-    timeoutMinutes: timers.state === 'ready' ? timers.data.timeout_minutes : undefined,
-    linuxRunsOn: runsOn(labelsOf('linux'), 'self-hosted, linux, x64'),
-    macRunsOn: runsOn(labelsOf('macos'), 'self-hosted, macos, arm64'),
+    timers:
+      timers.state === 'ready'
+        ? {
+            jobMinutes: timers.data.job_minutes,
+            runMinutes: timers.data.run_minutes,
+            enforce: timers.data.enforce,
+          }
+        : undefined,
+    linuxLabels: labelList(labelsOf('linux'), ['self-hosted', 'linux', 'x64']),
+    macLabels: labelList(labelsOf('macos'), ['self-hosted', 'macos', 'arm64']),
   };
 }
