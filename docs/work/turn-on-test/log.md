@@ -1,0 +1,29 @@
+# CRSP633 browser turn-on test (live console 127.0.0.1:8460, v0.1.61), 04-05 Dec 2026
+
+Each entry: time UTC, step, what happened, issue id. Issues: T-n.
+
+## Start state 23:48
+- Setup > Pool setup: Machines 1 online; Runners "2 ready, 2 idle, 6 busy"; GitHub App installed (polling 15 s); Repositories "0 of 7 can run jobs, 3 not ready".
+- Using the pool 3: moobable (needs a fix: "Checking that a browser starts"), padevia and shared-product-framework ("runs on GitHub only").
+- Not using 4: comics-organizer, home-automation, lan-link, personal-finances-management. 4 public repos hidden (private only, D227 keep).
+
+## Issues
+- T-1 /setup/repos shows "Page not found" (old address typed by a user; prototype address list /setup/repos/<owner>/<repo>). Needs redirect or real page.
+- T-2 Pool setup first paint shows only "Loading repositories" for ~2-3 s with an empty page.
+- T-3 Runners tile "2 ready, 2 idle, 6 busy": counts do not add up (2 runners, 6 busy).
+- T-4 Repository > Label > Runner map shows "none" for every repo, even moobable that uses the pool.
+- T-5 Repositories tile "0 of 7 can run jobs" while 3 repos use the pool: nothing says why or what to do next.
+
+## Repo 1: luis-mc/comics-organizer (repo id 1378816711)
+- 23:49 Ticked it in "Not using the pool", Turn on 1 -> wizard Pick/Review/Apply/Done. Review took ~5 s ("Reading the repositories", empty page meanwhile).
+- Review "Needs you, 3 fixes": Linux x64 [self-hosted, Linux, X64, crsp-home] 43 jobs Missing a runner "Add one on GameRoomPC"; Windows x64 [.., crsp-home] 8 jobs Missing a runner; [self-hosted, kvm] 1 job Missing a runner; Browsers layer "Adding layer" + Scan again; KVM layer Ready.
+- Followed "Add this runner" (Linux) -> Add runners wizard prefilled Linux, GameRoomPC, persistent, 1, labels "self-hosted, linux, x64, crsp-home". Review -> Add 1 runner.
+- 23:49 FAILED after ~30 s: "runner gameroompc-pool-3 was added but is failed: pool volumes failed (exit 1): chown: cannot read directory '/state/gameroompc-pool-4-r1313926251/externals/node20/...': Bad message; ... '/state/gameroompc-pool-4-r1378816711/_work/comics-organizer/...': Bad message; '/deps/layers/.apt/lists/partial': Permission denied; '/deps/layers/.apt/cache/archives/partial': Permission denied; changing ownership of '/deps/layers/browsers/1.65.1/root/usr/bin/mount|su|umount': Operation not permitted. It stays in Runners as failed; remove it there, fix the cause and add it again."
+
+### Issues
+- T-6 Review lists 43 job names inline ("+40" expands to a wall of text in the page text); fine visually folded, check the fold.
+- T-7 Add runners Review step does not show the labels the runner gets (crsp-home was added silently from the repo's needs).
+- T-8 BLOCKER Linux add on GameRoomPC fails: "pool volumes" step runs chown -R over the whole shared /state (other runners' state, incl. r1313926251, r1450712181) and /deps/layers (apt partial dirs root-only 700, setuid files in browsers layer). "Bad message" (EBADMSG) on 3 dirs in /state = damaged files on the volume. One bad file in another runner's state must never fail a new runner.
+- T-9 The same raw error is shown 3 times (Command log, Problem box, Result list), Problem box is a wall of raw chown text; plain sentence + one next step needed (same as CRSP628 for Windows).
+- T-10 Next step "remove it there, fix the cause and add it again": the user cannot know or fix "the cause" (chown inside crsp's own volumes). crsp must fix its own volumes or offer one button.
+- T-11 Runner named gameroompc-pool-3 while gameroompc-pool-4 already exists (state dirs pool-4-r...): numbering reuse can collide with leftover state of an older pool-3.
