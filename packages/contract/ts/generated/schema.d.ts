@@ -6624,6 +6624,12 @@ export interface components {
             /** @description One line, completes "Pick it when". */
             purpose: string;
         };
+        ImageProfileToolchain: {
+            /** @example go */
+            tool: string;
+            /** @example 1.24.0 */
+            version: string;
+        };
         ImageProfileService: {
             /** @example postgres */
             name: string;
@@ -6642,6 +6648,8 @@ export interface components {
             kind: "standard" | "custom";
             /** @description The layers the profile adds to the base image; empty on the base profile. */
             layers: components["schemas"]["ImageProfileLayer"][];
+            /** @description The tools, with their versions, that the pool image of the profile installs on its own; empty on the base profile. */
+            toolchains: components["schemas"]["ImageProfileToolchain"][];
             /** @description The services started beside each job of a repository on the profile; empty when it lists none. */
             services: components["schemas"]["ImageProfileService"][];
             /** @description Full names of the repositories that chose the profile. */

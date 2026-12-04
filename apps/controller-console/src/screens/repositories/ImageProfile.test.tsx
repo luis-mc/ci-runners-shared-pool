@@ -3,6 +3,7 @@
 // save is off until a choice changes, says why, and is busy while the save runs.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { layersLine } from './ImageProfile';
 import { renderApp as baseRenderApp, repository, signedIn } from '../../testing/mock';
 
 // LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
@@ -17,6 +18,7 @@ const base = {
   title: 'Base',
   kind: 'standard',
   layers: [],
+  toolchains: [],
   services: [],
   repositories: [],
 };
@@ -25,10 +27,42 @@ const rust = {
   title: 'Rust and cross builds',
   kind: 'standard',
   layers: [layer],
+  toolchains: [{ tool: 'rust', version: '1.84.0' }],
   services: [
     { name: 'redis', image: 'redis:7' },
     { name: 'postgres', image: 'postgres:16' },
   ],
+  repositories: [],
+};
+
+const go = {
+  id: 'go',
+  title: 'Go',
+  kind: 'standard',
+  layers: [],
+  toolchains: [{ tool: 'go', version: '1.24.0' }],
+  services: [],
+  repositories: [],
+};
+const node = {
+  id: 'node-web',
+  title: 'Node and web',
+  kind: 'standard',
+  layers: [],
+  toolchains: [
+    { tool: 'node', version: '22.11.0' },
+    { tool: 'pnpm', version: '10.34.5' },
+  ],
+  services: [],
+  repositories: [],
+};
+const python = {
+  id: 'python',
+  title: 'Python',
+  kind: 'standard',
+  layers: [],
+  toolchains: [{ tool: 'python', version: '3.13.0' }],
+  services: [],
   repositories: [],
 };
 
@@ -44,13 +78,23 @@ function world(chosen: string) {
     .on('GET', '/api/v1/repositories/:id/image-profile', {
       chosen,
       profile: chosen === 'rust-cross' ? rust : base,
-      choices: [base, rust],
+      choices: [base, rust, go, node, python],
     });
 }
 const pane = async () =>
   (await screen.findByRole('heading', { level: 2, name: 'Image profile' })).closest(
     '.ds-pane',
   ) as HTMLElement;
+
+describe('layersLine (CRSP620)', () => {
+  it('names the toolchains of Go, Node and Python and never says no layers', () => {
+    expect(layersLine(go)).toBe('Adds Go 1.24.0.');
+    expect(layersLine(node)).toBe('Adds Node 22.11.0, pnpm 10.34.5.');
+    expect(layersLine(python)).toBe('Adds Python 3.13.0.');
+    expect(layersLine(rust)).toBe('Adds Rust 1.84.0, LLVM cross-compiler.');
+    expect(layersLine(base)).toBe('Adds nothing.');
+  });
+});
 
 describe('Image profile pane', () => {
   it('shows the layers of each profile and picks rust-cross for the repository', async () => {
@@ -61,8 +105,8 @@ describe('Image profile pane', () => {
     });
     renderApp(a, '/setup/pool/luis-mc/comics-organizer');
     const p = await pane();
-    expect(within(p).getAllByText('Adds no layers.').length).toBeGreaterThan(0);
-    expect(within(p).getByText('Adds LLVM cross-compiler.')).toBeTruthy();
+    expect(within(p).getAllByText('Adds nothing.').length).toBeGreaterThan(0);
+    expect(within(p).getByText('Adds Rust 1.84.0, LLVM cross-compiler.')).toBeTruthy();
     expect(within(p).getByText('Starts no services.')).toBeTruthy();
     const use = within(p).getByRole<HTMLButtonElement>('button', {
       name: 'Use this profile',

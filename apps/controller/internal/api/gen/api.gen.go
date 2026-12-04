@@ -8209,6 +8209,9 @@ type ImageProfile struct {
 	// Services The services started beside each job of a repository on the profile; empty when it lists none.
 	Services []ImageProfileService `json:"services"`
 	Title    string                `json:"title"`
+
+	// Toolchains The tools, with their versions, that the pool image of the profile installs on its own; empty on the base profile.
+	Toolchains []ImageProfileToolchain `json:"toolchains"`
 }
 
 // ImageProfileKind defines model for ImageProfile.Kind.
@@ -8233,6 +8236,12 @@ type ImageProfileService struct {
 	// Image The container image the service runs from.
 	Image string `json:"image"`
 	Name  string `json:"name"`
+}
+
+// ImageProfileToolchain defines model for ImageProfileToolchain.
+type ImageProfileToolchain struct {
+	Tool    string `json:"tool"`
+	Version string `json:"version"`
 }
 
 // ImagePushState defines model for ImagePushState.
