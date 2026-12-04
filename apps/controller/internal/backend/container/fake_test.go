@@ -68,11 +68,12 @@ func (c *fakeC) user() string {
 }
 
 type fakeImg struct {
-	size   int64
-	layers string
-	extras string
-	arch   string
-	at     time.Time
+	size    int64
+	layers  string
+	extras  string
+	arch    string
+	at      time.Time
+	version string
 }
 
 func newFake() *fakeDocker {
@@ -189,7 +190,7 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		if f.failBuild != "" {
 			return fail1(f.failBuild)
 		}
-		tag, layers, extras, arch := "", "", "", ""
+		tag, layers, extras, arch, version := "", "", "", "", ""
 		for i, x := range a {
 			if x == "-t" {
 				tag = a[i+1]
@@ -200,12 +201,15 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 			if v, ok := strings.CutPrefix(x, "crsp.arch="); ok {
 				arch = v
 			}
+			if v, ok := strings.CutPrefix(x, "crsp.version="); ok {
+				version = v
+			}
 			if strings.HasPrefix(x, "crsp.layers=") {
 				layers = strings.TrimPrefix(x, "crsp.layers=")
 			}
 		}
 		f.now = f.now.Add(time.Minute)
-		f.images[tag] = fakeImg{size: 900 << 20, layers: layers, extras: extras, arch: arch, at: f.now}
+		f.images[tag] = fakeImg{size: 900 << 20, layers: layers, extras: extras, arch: arch, at: f.now, version: version}
 		return ok0()
 	case "image":
 		return f.image(a)
@@ -455,7 +459,10 @@ func (f *fakeDocker) image(a []string) sys.Result {
 			return sys.Result{Stdout: im.layers + "\n"}
 		}
 		if strings.Contains(format, "|") {
-			return sys.Result{Stdout: fmt.Sprintf("%d|%s|%s\n", im.size, im.at.Format(time.RFC3339Nano), im.layers)}
+			if im.version != "" {
+				return sys.Result{Stdout: fmt.Sprintf("%d|%s|%s|%s\n", im.size, im.at.Format(time.RFC3339Nano), im.layers, im.version)}
+			}
+			return sys.Result{Stdout: fmt.Sprintf("%d|%s|%s|<no value>\n", im.size, im.at.Format(time.RFC3339Nano), im.layers)}
 		}
 		return sys.Result{Stdout: fmt.Sprintf("%d\n", im.size)}
 	case "ls":

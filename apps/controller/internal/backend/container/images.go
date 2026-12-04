@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -22,12 +23,14 @@ const ImageRepo = "crsp-pool"
 const (
 	labelLayers = "crsp.layers"
 	labelOS     = "crsp.os"
-	// labelVersion, labelBuild and labelArch say which crsp built the image,
-	// from which build files, for which CPU (IMG6).
-	labelVersion = "crsp.version"
-	labelBuild   = "crsp.build"
-	labelArch    = "crsp.arch"
-	labelExtras  = "crsp.extras"
+	// LabelVersion is the crsp version that built the image (IMG6, IMG9: one
+	// label for the Images page and for the build files).
+	LabelVersion = "crsp.version"
+	// labelBuild and labelArch say from which build files and for which CPU the
+	// image was built (IMG6).
+	labelBuild  = "crsp.build"
+	labelArch   = "crsp.arch"
+	labelExtras = "crsp.extras"
 )
 
 // ImageTag is the tag of an image key.
@@ -52,9 +55,10 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 	key := req.Key
 	tag := ImageTag(key)
 	ctl := b.controller()
+	force := b.takeForce(key)
 	if mb, ok, err := b.imageSize(ctx, tag); err != nil {
 		return backend.ImageRef{}, err
-	} else if ok {
+	} else if ok && !force {
 		b.log("prepare image", "image "+key+" is there; not built again")
 		if ctl != nil {
 			b.pullReport(ctl, nextID("pull"), req, "", agentv1.PullReport_SOURCE_LOCAL, agentv1.PullReport_STATE_DONE, 0, 0, 0, "")
@@ -63,8 +67,9 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 	}
 	// Not here: ask the controller (registry R5.13). A controller that does
 	// not answer is waited for; the build is only for a clear "not found".
+	// A rebuild the owner asked for builds here, without the registry copy.
 	var stage *agentv1.EnsureImageAnswer
-	if ctl != nil {
+	if ctl != nil && !force {
 		ans, err := b.ask(ctx, ctl, req)
 		if err != nil {
 			return backend.ImageRef{}, err
@@ -100,7 +105,7 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 		return backend.ImageRef{}, err
 	}
 	defer release()
-	if mb, ok, err := b.imageSize(ctx, tag); err == nil && ok {
+	if mb, ok, err := b.imageSize(ctx, tag); err == nil && ok && !force {
 		b.log("prepare image", "image "+key+" was built while this one waited")
 		return backend.ImageRef{ID: tag, SizeMB: mb}, nil
 	}
@@ -126,10 +131,24 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 	b.log("prepare image", "building image "+key+" with layers ["+layers+"]")
 	args := []string{"build", "-t", tag,
 		"--label", LabelImage + "=" + key, "--label", labelLayers + "=" + layers, "--label", labelOS + "=linux",
-		"--label", labelVersion + "=" + ProductVersion, "--label", labelBuild + "=" + b.buildHash, "--label", labelArch + "=" + normArch(spec.Arch),
-		"--label", labelExtras + "=" + strings.Join(runners.NormalizeLayers(spec.Extras), ","),
-		"--build-arg", "CRSP_LAYERS=" + layers, "--build-arg", "EXTRA_PACKAGES=" + strings.Join(runners.NormalizeLayers(spec.Extras), " "), "-f", dockerfile, buildContext}
+		"--label", labelBuild + "=" + b.buildHash, "--label", labelArch + "=" + normArch(spec.Arch),
+		"--label", labelExtras + "=" + strings.Join(runners.NormalizeLayers(spec.Extras), ",")}
+	if v := strings.TrimPrefix(strings.TrimSpace(ProductVersion), "v"); v != "" && v != "dev" {
+		args = append(args, "--label", LabelVersion+"="+v)
+	}
+	// The release publishes the base image (IMG9, D218): pull it and build only
+	// the layers on top. A missing image or a failed pull builds the base here.
+	if ref := b.pullPublishedBase(ctx, normArch(spec.Arch)); ref != "" {
+		args = append(args, "--build-arg", "BASE_IMAGE="+ref)
+	}
+	args = append(args,
+		"--build-arg", "CRSP_LAYERS="+layers, "--build-arg", "EXTRA_PACKAGES="+strings.Join(runners.NormalizeLayers(spec.Extras), " "), "-f", dockerfile, buildContext)
+	if force {
+		args = append(args[:1], append([]string{"--no-cache"}, args[1:]...)...)
+	}
+	b.buildStarted(key)
 	mb, err := b.streamBuild(ctx, spec, key, args)
+	b.buildEnded(key, err)
 	if err != nil {
 		return backend.ImageRef{}, err
 	}
@@ -141,6 +160,26 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 		}
 	}
 	return backend.ImageRef{ID: tag, SizeMB: mb}, nil
+}
+
+// pullPublishedBase pulls the base image the release published, and returns its
+// reference, or "" when there is none or the pull fails (the base is then built
+// here, as before).
+func (b *Backend) pullPublishedBase(ctx context.Context, arch string) string {
+	if b.cfg.PublishedBase == nil {
+		return ""
+	}
+	ref := b.cfg.PublishedBase(arch)
+	if ref == "" || ValidateImageRef(ref) != nil {
+		return ""
+	}
+	res, err := b.run(ctx, "pull", ref)
+	if err != nil || res.ExitCode != 0 {
+		b.log("prepare image", "the published base "+ref+" is not available; the base is built here")
+		return ""
+	}
+	b.log("prepare image", "using the published base "+ref)
+	return ref
 }
 
 func (b *Backend) imageSize(ctx context.Context, tag string) (mb int64, ok bool, err error) {
@@ -161,8 +200,9 @@ func (b *Backend) imageSize(ctx context.Context, tag string) (mb int64, ok bool,
 	return n / (1 << 20), true, nil
 }
 
-// ListImages lists the images this backend built, with their layers and size
-// (runners R5.32).
+// ListImages lists the images this backend built, with their layers, size and
+// version label, whether a pool container runs on each, the builds that run now
+// and the last failed build of a key (runners R5.32, IMG9).
 func (b *Backend) ListImages(ctx context.Context) ([]runners.Image, error) {
 	res, err := b.run(ctx, "image", "ls", "--filter", "label="+LabelImage, "--format", "{{.Repository}}:{{.Tag}}")
 	if err != nil {
@@ -171,32 +211,131 @@ func (b *Backend) ListImages(ctx context.Context) ([]runners.Image, error) {
 	if res.ExitCode != 0 {
 		return nil, fmt.Errorf("image ls: %s", b.redact(strings.TrimSpace(res.Stderr)))
 	}
+	inUse := b.keysInUse(ctx)
 	var out []runners.Image
+	have := map[string]bool{}
 	for _, tag := range strings.Fields(res.Stdout) {
 		if !strings.HasPrefix(tag, ImageRepo+":") {
 			continue
 		}
 		r, err := b.run(ctx, "image", "inspect", "--format",
-			`{{.Size}}|{{.Created}}|{{index .Config.Labels "`+labelLayers+`"}}`, tag)
+			`{{.Size}}|{{.Created}}|{{index .Config.Labels "`+labelLayers+`"}}|{{index .Config.Labels "`+LabelVersion+`"}}`, tag)
 		if err != nil {
 			return nil, err
 		}
 		if r.ExitCode != 0 {
 			continue // removed while we looked
 		}
-		f := strings.SplitN(strings.TrimSpace(r.Stdout), "|", 3)
+		f := strings.SplitN(strings.TrimSpace(r.Stdout), "|", 4)
 		if len(f) < 3 {
 			continue
 		}
 		size, _ := strconv.ParseInt(f[0], 10, 64)
 		at, _ := time.Parse(time.RFC3339Nano, f[1])
 		im := runners.Image{Key: keyOf(tag), Tag: tag, OS: "linux", SizeMB: size / (1 << 20), CreatedAt: at}
+		im.InUse = inUse[im.Key]
 		if f[2] != "" {
 			im.Layers = strings.Split(f[2], ",")
 		}
+		if len(f) == 4 && f[3] != "<no value>" {
+			im.Version = f[3]
+		}
+		have[im.Key] = true
 		out = append(out, im)
 	}
-	return out, nil
+	return append(out, b.buildRows(have)...), nil
+}
+
+// keysInUse is the set of image keys a pool container runs on. When the engine
+// cannot say, nothing is marked in use (the page then shows no "In use").
+func (b *Backend) keysInUse(ctx context.Context) map[string]bool {
+	res, err := b.run(ctx, "ps", "-a", "--filter", "label="+LabelPool, "--format", `{{.Image}}`)
+	set := map[string]bool{}
+	if err != nil || res.ExitCode != 0 {
+		return set
+	}
+	for _, tag := range strings.Fields(res.Stdout) {
+		set[keyOf(tag)] = true
+	}
+	return set
+}
+
+// buildRows are the rows of builds that run now and of the last failure of a
+// key that has no image: a build that replaces an image shows beside it.
+func (b *Backend) buildRows(have map[string]bool) []runners.Image {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	var out []runners.Image
+	for k, at := range b.building {
+		out = append(out, runners.Image{Key: k, Tag: ImageTag(k), OS: "linux", State: runners.ImageBuilding, Since: at})
+	}
+	for k, f := range b.failed {
+		if _, running := b.building[k]; running || have[k] {
+			continue
+		}
+		out = append(out, runners.Image{Key: k, Tag: ImageTag(k), OS: "linux", State: runners.ImageFailed, Since: f.At, Error: f.Err})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Key < out[j].Key })
+	return out
+}
+
+func (b *Backend) buildStarted(key string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.building == nil {
+		b.building = map[string]time.Time{}
+	}
+	b.building[key] = b.now()
+}
+
+// buildEnded forgets the running build; a failure is kept (redacted, short) for
+// the page until the key builds again.
+func (b *Backend) buildEnded(key string, err error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	delete(b.building, key)
+	if err == nil {
+		delete(b.failed, key)
+		return
+	}
+	if b.failed == nil {
+		b.failed = map[string]failedBuild{}
+	}
+	msg := b.redact(strings.TrimSpace(err.Error()))
+	if r := []rune(msg); len(r) > 300 {
+		msg = string(r[:300])
+	}
+	b.failed[key] = failedBuild{At: b.now(), Err: msg}
+}
+
+func (b *Backend) takeForce(key string) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	f := b.forceRebuild[key]
+	delete(b.forceRebuild, key)
+	return f
+}
+
+// RebuildImage builds the image of the spec now, without the build cache,
+// beside the running one: a pool container that runs on the old image keeps it
+// and switches when idle (IMG9). A build that fails leaves the old image.
+func (b *Backend) RebuildImage(ctx context.Context, spec backend.ImageSpec) error {
+	key := b.KeyFor(spec)
+	b.mu.Lock()
+	if b.forceRebuild == nil {
+		b.forceRebuild = map[string]bool{}
+	}
+	b.forceRebuild[key] = true
+	b.mu.Unlock()
+	_, err := b.PrepareImage(ctx, spec)
+	b.takeForce(key)
+	return err
+}
+
+// DeleteUnusedImages deletes every image no pool container runs on, except the
+// newest (IMG9). It returns the keys it deleted.
+func (b *Backend) DeleteUnusedImages(ctx context.Context) ([]string, error) {
+	return b.PruneImages(ctx, 1)
 }
 
 // cleanBuilderCache drops the build cache after a build, so the layers of a
@@ -231,9 +370,15 @@ func (b *Backend) PruneImages(ctx context.Context, keep int) ([]string, error) {
 	if keep < 1 {
 		keep = b.cfg.KeepImages
 	}
-	imgs, err := b.ListImages(ctx)
+	listed, err := b.ListImages(ctx)
 	if err != nil {
 		return nil, err
+	}
+	var imgs []runners.Image
+	for _, im := range listed {
+		if im.State == "" { // a build that runs or failed is not an image to delete
+			imgs = append(imgs, im)
+		}
 	}
 	res, err := b.run(ctx, "ps", "-a", "--filter", "label="+LabelPool, "--format", `{{.Image}}`)
 	if err != nil {

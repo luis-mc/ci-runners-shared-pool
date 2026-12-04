@@ -85,7 +85,22 @@ type Image struct {
 	Layers    []string
 	SizeMB    int64
 	CreatedAt time.Time
+	// IMG9: what the Images page shows. Version is the crsp version label (empty
+	// when the image has none); InUse says a pool container runs on it. State is
+	// "building" for a build that runs now and "failed" for the last failed
+	// build of the key; both have no size. Since is when the running build began.
+	Version string
+	InUse   bool
+	State   string
+	Since   time.Time
+	Error   string
 }
+
+// Image build states a machine reports besides an image that is there.
+const (
+	ImageBuilding = "building"
+	ImageFailed   = "failed"
+)
 
 // SelectPrune says which images to delete: for each OS the newest keep images
 // stay, and an older one goes only when no runner uses it (runners R5.33). An

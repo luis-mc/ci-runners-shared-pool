@@ -65,6 +65,11 @@ type Config struct {
 	// DefaultConfig sets it; nil means the agent's own file, which is still
 	// checked to be a Linux ELF of that arch.
 	LinuxCrsp func(ctx context.Context, arch string) (string, error)
+	// PublishedBase gives the reference of the Linux base image the release
+	// published for arch (IMG9, D218), or "" when there is none (a dev build).
+	// The build pulls it and builds only the layers on top; when the pull fails
+	// it builds the base itself. DefaultConfig sets it from ProductVersion.
+	PublishedBase func(arch string) string
 	// VMImageMirror is CRSP_VM_IMAGE_MIRROR: passed to every job so `crsp vm`
 	// downloads from the mirror (operations R5.96). New takes it from the
 	// deps' addresses when empty.
@@ -162,6 +167,17 @@ type Backend struct {
 	protected map[string]int
 	// rec is the image reconciler state of this machine (IMG7).
 	rec reconcileState
+	// building and failed are what the Images page shows of builds (IMG9): the
+	// builds that run now (key -> start) and the last failure of a key.
+	building map[string]time.Time
+	failed   map[string]failedBuild
+	// forceRebuild is set for the keys the owner asked to rebuild now.
+	forceRebuild map[string]bool
+}
+
+type failedBuild struct {
+	At  time.Time
+	Err string
 }
 
 var _ backend.Backend = (*Backend)(nil)
@@ -661,6 +677,7 @@ func DefaultConfig() Config {
 			return secrets.Open(ctx, filepath.Join(root, "crsp"))
 		},
 	}
+	cfg.PublishedBase = func(arch string) string { return PublishedBaseRef(ProductVersion, arch) }
 	cfg.LinuxCrsp = func(ctx context.Context, arch string) (string, error) {
 		return LinuxCrspSource{
 			Version: ProductVersion,
@@ -691,4 +708,18 @@ func defaultPins() map[string]string {
 		return nil
 	}
 	return map[string]string{"actions-runner": p.Version + ":" + p.SHA256}
+}
+
+// PublishedBaseRepo is where the release publishes the Linux base image, one
+// repository per architecture: <repo>-<arch>:<version> (release.yml, IMG9).
+const PublishedBaseRepo = "ghcr.io/luis-mc/ci-runners-shared-pool/linux-base"
+
+// PublishedBaseRef is the published base image of a release version and
+// architecture, or "" for a build that is not a release (dev, or no version).
+func PublishedBaseRef(version, arch string) string {
+	v := strings.TrimPrefix(strings.TrimSpace(version), "v")
+	if v == "" || v == "dev" || (arch != "amd64" && arch != "arm64") {
+		return ""
+	}
+	return PublishedBaseRepo + "-" + arch + ":" + v
 }

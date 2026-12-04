@@ -185,6 +185,9 @@ message SessionResponse {
     // CRSP522: one step of adding a layer to the running persistent Linux pool.
     // The controller sends it only when the machine's report says `pool_layers`.
     PoolLayer pool_layer = 36;
+    // IMG9: rebuild the pool image now, or delete the images nothing uses. The
+    // controller sends it only when the machine's report says `image_actions`.
+    ImageAction image_action = 37;
   }
 }
 
@@ -947,6 +950,8 @@ message MachineReport {
   bool dependency_setup = 16;
   // True when this agent understands PoolLayer (CRSP522).
   bool pool_layers = 17;
+  // True when this agent understands ImageAction (IMG9).
+  bool image_actions = 18;
 }
 
 // ---------------------------------------------------------------- runner leftovers (OPS33)
@@ -1140,6 +1145,33 @@ message ImageReport {
   repeated string layers = 4;
   int64 size_mb = 5;
   int64 created_unix_ms = 6;
+  // The crsp version that built the image, from its version label; empty when
+  // the image has none (IMG9). An older agent leaves the fields below unset.
+  string version = 7;
+  // A pool container runs on this image.
+  bool in_use = 8;
+  // "building" for a build that runs now, "failed" for the last build of this
+  // key that failed, empty for an image that is there.
+  string build_state = 9;
+  // When the running build started; set with build_state "building".
+  int64 building_since_unix_ms = 10;
+  // Why the build failed, redacted; set with build_state "failed".
+  string build_error = 11;
+}
+
+// ImageAction is one action of the Images page on the machine's pool images
+// (IMG9). The agent answers once with a CommandResult and then sends a fresh
+// MachineReport, so the page shows the new list.
+message ImageAction {
+  string command_id = 1;
+  // rebuild: build the image of layers and extras now, without the build
+  // cache, beside the running one; delete_unused: delete every image that no
+  // pool container uses except the newest.
+  string action = 2;
+  repeated string layers = 3;
+  repeated string extras = 4;
+  // The CPU architecture of the build; empty is the machine's own.
+  string arch = 5;
 }
 
 // ---------------------------------------------------------------- machine policy

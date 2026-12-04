@@ -6070,6 +6070,38 @@ paths:
                 $ref: '#/components/schemas/MachineChange'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/images/{imageId}/actions:
+    post:
+      operationId: runImageAction
+      x-cli: none
+      x-cli-reason: 'Later: remaining console screens get commands in their own task (cli open question 7).'
+      tags: [images]
+      summary: Rebuild the image now or delete the images nothing uses
+      description: >-
+        caches R5.55, web-console R5.197 (IMG9). The machine's agent does the
+        work and sends its image list again when it is done; read it with
+        getImage. A rebuild builds beside the running image, which keeps serving
+        until it is idle. 409 when the machine is offline or its agent is too
+        old to do it.
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      parameters:
+        - $ref: '#/components/parameters/ImageId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageActionRequest'
+      responses:
+        '202':
+          description: The machine was told.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageActionResult'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/caches:
     get:
       operationId: listCaches
@@ -14687,6 +14719,17 @@ components:
         error:
           type: string
           description: Why the last build failed; the old image keeps serving.
+        built_images:
+          type: array
+          description: >-
+            The images this machine holds for the OS, newest first, with the
+            builds that run now or failed last (IMG9). Absent when the machine
+            has not reported its images.
+          items:
+            $ref: '#/components/schemas/ImageBuilt'
+        can_act:
+          type: boolean
+          description: The machine is online and its agent can rebuild and delete images (IMG9).
       example:
         id: img_01JCRSP0001
         machine_id: m_01JCRSP0001
@@ -14716,6 +14759,69 @@ components:
         newest: true
         needs_rebuild: false
         state: ready
+    ImageBuilt:
+      type: object
+      description: One image the machine holds, or a build of one (IMG9, caches R5.55).
+      required: [key, short_id, layers, size_bytes, state]
+      properties:
+        key:
+          type: string
+          description: The image key, the tag of crsp-pool:<key>.
+        short_id:
+          type: string
+          description: The first characters of the key, for the table.
+        layers:
+          type: array
+          description: Layer ids the image was built with.
+          items:
+            type: string
+        version:
+          type: string
+          description: The crsp version that built it, from the image's version label; absent when the image has none.
+        size_bytes:
+          type: integer
+          format: int64
+        built_at:
+          type: string
+          format: date-time
+        building_since:
+          type: string
+          format: date-time
+          description: When the build that runs now started; set with state building.
+        state:
+          type: string
+          description: >-
+            in_use: a pool container runs on it. building: a build runs now.
+            ready: the newest build of the saved layers; the pool switches to it
+            when idle. cached: kept, not the newest. stale: its layers or version
+            differ from the saved ones. failed: the last build failed.
+          enum: [in_use, building, ready, cached, stale, failed]
+        switches_when_idle:
+          type: boolean
+          description: True with state ready when another image still runs, so the pool switches when it is idle.
+        error:
+          type: string
+          description: Why the build failed. Set with state failed.
+    ImageActionRequest:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          description: >-
+            rebuild: build the image of the saved layers now, without the cache,
+            beside the running one. delete_unused: delete every image no pool
+            container runs on, except the newest.
+          enum: [rebuild, delete_unused]
+    ImageActionResult:
+      type: object
+      required: [machine_id, action]
+      properties:
+        machine_id:
+          type: string
+        action:
+          type: string
+          enum: [rebuild, delete_unused]
     ImageList:
       type: object
       required: [items]
