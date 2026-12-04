@@ -505,7 +505,9 @@ func TestFindingFromLatestRunIsFixedAndOldOneIsNot(t *testing.T) {
 		return nil
 	}))
 	store := doctor.NewMemStore()
+	clock := time.Now()
 	eng := &doctor.Engine{Registry: reg, Store: store, Env: func(context.Context) (doctor.Env, error) { return doctor.Env{}, nil },
+		Now:      func() time.Time { return clock },
 		Decorate: Decorator(func(string) bool { return true })}
 	ctx := context.Background()
 	reported = true
@@ -519,7 +521,7 @@ func TestFindingFromLatestRunIsFixedAndOldOneIsNot(t *testing.T) {
 	fe.Wait()
 	// A later run covers the check and no longer reports the subject: the stored finding is old.
 	reported = false
-	time.Sleep(2 * time.Millisecond)
+	clock = clock.Add(time.Minute)
 	if _, err := eng.Run(ctx, doctor.Scope{}, doctor.TriggerWeb, "t"); err != nil {
 		t.Fatal(err)
 	}
