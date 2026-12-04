@@ -44,7 +44,7 @@ import { HISTORY_PATH, HistoryScreen } from './history6';
 import { DoctorScreen, problemsAt } from './doctor6';
 import { HeaderNeeds, HeaderUpdate, ServiceBanner } from './ui6';
 import { demoOn } from './demo';
-import { useStore } from './store';
+import { serviceOf, useStore } from './store';
 import {
   AnalyticsScreen,
   ChartsScreen,
@@ -153,7 +153,7 @@ function Shell() {
   const { t } = useSim();
   const on = machinesOnline(t);
   const store = useStore();
-  const needs = problemsAt(t, store).length + (store.service === 'up' ? 0 : 1);
+  const needs = problemsAt(t, store).length;
   const Frame = LAYOUT.Frame;
   return (
     <Frame
@@ -181,7 +181,7 @@ function Shell() {
         </span>
       }
     >
-      <ServiceBanner service={store.service} />
+      <ServiceBanner service={serviceOf(store)} />
       <PoolTabs />
       <Routes>
         <Route path={NOW_PATH} element={<NowScreen />} />

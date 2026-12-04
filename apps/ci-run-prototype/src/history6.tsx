@@ -394,7 +394,7 @@ export function HistoryScreen() {
             title={g.k}
             count={g.rows.length}
             fold={{
-              summary: `${g.rows.length} jobs, ${g.rows.filter((p) => p.result === 'failed').length} failed`,
+              summary: `${g.rows.length} ${g.rows.length === 1 ? 'job' : 'jobs'}, ${g.rows.filter((p) => p.result === 'failed').length} failed`,
               open: groups.length <= 2,
             }}
           >

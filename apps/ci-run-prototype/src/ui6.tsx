@@ -10,7 +10,7 @@ import {
   Status,
   type StatusKind,
 } from '@crsp/ui';
-import { startService, type Store } from './store';
+import { startService } from './store';
 
 /** Where you are: the page's parent as a link, then this page; and one back link. Every sub-page has one. */
 export function Crumbs({
@@ -183,7 +183,7 @@ export function HeaderUpdate({ ready }: { ready: boolean }) {
 }
 
 /** The app-wide banner slot: the Windows runner service did not start, with Start. Empty when it runs. */
-export function ServiceBanner({ service }: { service: Store['service'] }) {
+export function ServiceBanner({ service }: { service: 'down' | 'starting' | 'up' }) {
   return (
     <BannerSlot>
       {service === 'up' ? null : (

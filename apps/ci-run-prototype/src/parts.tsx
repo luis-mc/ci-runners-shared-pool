@@ -79,6 +79,8 @@ export function queueLine(j: JobView, t: number): string {
     j.def.startAt > t
       ? `expected to start about ${clock(j.def.startAt)}, in ${dur(j.def.startAt - t)}`
       : 'starts as soon as a runner is free';
+  if (j.waitText?.includes('Place'))
+    return `Expected to ${start.replace(/^expected to /, '')}`;
   return `${ORDINAL[place - 1] ?? `${place}th`} of ${line.length} in line for ${name}; ${start}`;
 }
 

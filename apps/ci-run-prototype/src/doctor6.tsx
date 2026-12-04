@@ -31,6 +31,7 @@ import {
   removeLeftovers,
   runChecks,
   runFix,
+  serviceOf,
   useStore,
   type Store,
 } from './store';
@@ -479,6 +480,21 @@ export function problemsAt(t: number, s: Store): Problem[] {
         ),
       },
     });
+  if (serviceOf(s) !== 'up')
+    out.push({
+      id: 'service',
+      kind: 'failed',
+      word: 'problem',
+      title: 'The runner service did not start on Windows build box',
+      detail: 'Its 3 runners take no jobs until the service runs.',
+      fix: {
+        id: 'service',
+        label: 'Start the service',
+        busyLabel: 'Starting',
+        ms: 2200,
+        audit: 'luis-mc started the runner service on Windows build box.',
+      },
+    });
   // The two runner-removal fixes of the console: a runner only GitHub knows, and a record only crsp knows.
   if (!s.fixed['gh-only'])
     out.push({
@@ -594,6 +610,12 @@ const INFO: Record<string, Info> = {
     command: 'crsp runner delete-record linux-pool-4',
     admin: false,
     detail: 'The registration was removed on GitHub; the record stayed.',
+  },
+  service: {
+    target: 'Windows build box, service crsp-runner',
+    command: 'Start-Service crsp-runner',
+    admin: true,
+    detail: 'Windows reported the service as stopped after the last restart.',
   },
   webhook: {
     target: 'GitHub App webhook of luis-mc',
@@ -918,7 +940,7 @@ export function DoctorScreen() {
         ) : (
           <p className="p-fold-line">No check has a problem.</p>
         )}
-        {hook ? (
+        {hook?.ok ? (
           <p className="p-fold-line">
             <Status
               kind={hook.ok ? 'ok' : 'waiting'}

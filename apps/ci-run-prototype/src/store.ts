@@ -393,8 +393,6 @@ export interface Store {
   checking: boolean;
   checkedAt: string;
   leftover: { phase: LeftoverPhase; done: number };
-  /** The Windows runner service on the build box: the header banner and its Start button. */
-  service: 'down' | 'starting' | 'up';
   repos: Readonly<Record<string, RepoPool>>;
   runners: Readonly<Record<string, RunnerPhase>>;
   added: readonly AddedRunner[];
@@ -420,7 +418,6 @@ let state: Store = {
   checking: false,
   checkedAt: '',
   leftover: { phase: demoOn('leftovers') ? 'confirm' : 'idle', done: 0 },
-  service: demoOn('service') ? 'down' : 'up',
   repos: {},
   runners: {},
   added: [],
@@ -500,18 +497,19 @@ export function runChecks() {
   after(1400, () => set({ checking: false, checkedAt: now().replace('Today ', '') }));
 }
 
-/** Press Start on the header banner: the service starts, the banner goes. */
+/** The Windows runner service on the build box (demo flag `service`): down until Start is pressed. */
+export function serviceOf(s: Store): 'down' | 'starting' | 'up' {
+  if (!demoOn('service') || s.fixed.service) return 'up';
+  return s.busy.service ? 'starting' : 'down';
+}
+
+/** Press Start on the header banner (or Fix it in Doctor): the service starts, the banner goes. */
 export function startService() {
-  if (state.service !== 'down') return;
-  set({ service: 'starting' });
-  after(2200, () => {
-    set({ service: 'up' });
-    log({
-      kind: 'person',
-      who: 'luis-mc',
-      text: 'luis-mc started the runner service on Windows build box.',
-      code: 'service.start machine=winbuild name=crsp-runner actor=luis-mc',
-    });
+  runFix('service', 2200, {
+    kind: 'person',
+    who: 'luis-mc',
+    text: 'luis-mc started the runner service on Windows build box.',
+    code: 'service.start machine=winbuild name=crsp-runner actor=luis-mc',
   });
 }
 
