@@ -15,7 +15,7 @@ design_system:
   - v1 components 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 24 26 27 28 29 31 33 34 36 37
   - v1 content action vocabulary, wizard step names, wizard state words, message wording, empty failed and waiting states, dates times and numbers
   - v1 tokens themes, breakpoints, motion, focus
-last_verified: 2026-12-03
+last_verified: 2026-12-04
 artifact:
 generator: luismc-docs 2.6.0
 ---
@@ -288,7 +288,7 @@ The states named for every list follow the design system: loading (component 16,
 - **Data:** `listImages`, `getImage`, `updateImageLayers`, `rebuildImage`, `listCaches`, `wipeCache`.
 - **Tabs (component 3):** Images, Caches.
 - **Primary (UX-4):** the page header carries one primary, "Add runners", for an admin; Save, Rebuild and Wipe on the cards are default buttons.
-- **Images:** per machine and OS, the base image, its tool layers (check box rows, component 22, saved with Save), size, built at, and the newest kept.
+- **Images:** per machine and OS, the base image, its tool layers (check box rows, component 22, saved with Save), size, built at, and the newest kept. **Built images (IMG9, caches R5.55):** under each machine, every image it holds, with its key, layers, crsp version, size and state, and *Rebuild now* and *Delete unused* (`screens/images/BuiltImages.tsx`).
 - **Caches:** the Actions cache, git mirrors, the tool cache and the registry mirror, each with its size against its cap (component 31 for sizes over time). **Built by OPS28 (caches R5.56):** each persistent runner's own dependency folder is listed under its machine with its size and **Clear now** (a question card that names the runner and the size, UX-62).
 - **Actions and confirmations:**
   - rebuild an image: a question card that names the machine and the runners and jobs it waits for; the rebuild drains first (UX-62) and shows in the activity strip (component 27);
