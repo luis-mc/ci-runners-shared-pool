@@ -13665,6 +13665,18 @@ type ListRegistryPullsParams struct {
 	MachineId *string `form:"machine_id,omitempty" json:"machine_id,omitempty"`
 }
 
+// GetRepositoryNeedsParams defines parameters for GetRepositoryNeeds.
+type GetRepositoryNeedsParams struct {
+	// AsOn CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on.
+	AsOn *bool `form:"as_on,omitempty" json:"as_on,omitempty"`
+}
+
+// ScanRepositoryNeedsParams defines parameters for ScanRepositoryNeeds.
+type ScanRepositoryNeedsParams struct {
+	// AsOn CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on.
+	AsOn *bool `form:"as_on,omitempty" json:"as_on,omitempty"`
+}
+
 // AddRepositoryNeedLayerJSONBody defines parameters for AddRepositoryNeedLayer.
 type AddRepositoryNeedLayerJSONBody struct {
 	// Always Also set Layers from job needs to automatic.
@@ -14679,10 +14691,10 @@ type ServerInterface interface {
 	SetRepositoryImageProfile(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
 	// GetRepositoryNeeds What a repository's workflows need, and who in the pool serves each need
 	// (GET /api/v1/repositories/{repositoryId}/needs)
-	GetRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	GetRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, params GetRepositoryNeedsParams)
 	// ScanRepositoryNeeds Scan the repository's workflow files again
 	// (POST /api/v1/repositories/{repositoryId}/needs/scan)
-	ScanRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
+	ScanRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, params ScanRepositoryNeedsParams)
 	// AddRepositoryNeedLayer Add the pool layer a need asks for, and optionally always do so
 	// (POST /api/v1/repositories/{repositoryId}/needs/{needId}/add-layer)
 	AddRepositoryNeedLayer(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, needId string)
@@ -20925,8 +20937,24 @@ func (siw *ServerInterfaceWrapper) GetRepositoryNeeds(w http.ResponseWriter, r *
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetRepositoryNeedsParams
+
+	// ------------- Optional query parameter "as_on" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "as_on", r.URL.Query(), &params.AsOn, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "as_on"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "as_on", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetRepositoryNeeds(w, r, repositoryId)
+		siw.Handler.GetRepositoryNeeds(w, r, repositoryId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -20951,8 +20979,24 @@ func (siw *ServerInterfaceWrapper) ScanRepositoryNeeds(w http.ResponseWriter, r 
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ScanRepositoryNeedsParams
+
+	// ------------- Optional query parameter "as_on" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "as_on", r.URL.Query(), &params.AsOn, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "as_on"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "as_on", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ScanRepositoryNeeds(w, r, repositoryId)
+		siw.Handler.ScanRepositoryNeeds(w, r, repositoryId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -31771,6 +31815,7 @@ func (response SetRepositoryImageProfiledefaultJSONResponse) VisitSetRepositoryI
 
 type GetRepositoryNeedsRequestObject struct {
 	RepositoryId RepositoryId `json:"repositoryId"`
+	Params       GetRepositoryNeedsParams
 }
 
 type GetRepositoryNeedsResponseObject interface {
@@ -31810,6 +31855,7 @@ func (response GetRepositoryNeedsdefaultJSONResponse) VisitGetRepositoryNeedsRes
 
 type ScanRepositoryNeedsRequestObject struct {
 	RepositoryId RepositoryId `json:"repositoryId"`
+	Params       ScanRepositoryNeedsParams
 }
 
 type ScanRepositoryNeedsResponseObject interface {
@@ -41963,10 +42009,11 @@ func (sh *strictHandler) SetRepositoryImageProfile(w http.ResponseWriter, r *htt
 }
 
 // GetRepositoryNeeds operation middleware
-func (sh *strictHandler) GetRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+func (sh *strictHandler) GetRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, params GetRepositoryNeedsParams) {
 	var request GetRepositoryNeedsRequestObject
 
 	request.RepositoryId = repositoryId
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
 		return sh.ssi.GetRepositoryNeeds(ctx, request.(GetRepositoryNeedsRequestObject))
@@ -41989,10 +42036,11 @@ func (sh *strictHandler) GetRepositoryNeeds(w http.ResponseWriter, r *http.Reque
 }
 
 // ScanRepositoryNeeds operation middleware
-func (sh *strictHandler) ScanRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
+func (sh *strictHandler) ScanRepositoryNeeds(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId, params ScanRepositoryNeedsParams) {
 	var request ScanRepositoryNeedsRequestObject
 
 	request.RepositoryId = repositoryId
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
 		return sh.ssi.ScanRepositoryNeeds(ctx, request.(ScanRepositoryNeedsRequestObject))

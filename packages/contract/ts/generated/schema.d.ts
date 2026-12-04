@@ -12430,7 +12430,10 @@ export interface operations {
     };
     getRepositoryNeeds: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on. */
+                as_on?: boolean;
+            };
             header?: never;
             path: {
                 /** @description The numeric GitHub repository id. */
@@ -12454,7 +12457,10 @@ export interface operations {
     };
     scanRepositoryNeeds: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on. */
+                as_on?: boolean;
+            };
             header?: never;
             path: {
                 /** @description The numeric GitHub repository id. */

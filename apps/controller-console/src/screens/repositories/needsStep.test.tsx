@@ -262,6 +262,31 @@ describe('Change pool: the Review step before Apply (CRSP514)', () => {
     expect(await screen.findByRole('heading', { name: 'What now?' })).toBeTruthy();
   });
 
+  it('judges the repository as if the pool were on, and says a hosted-only repository changes nothing yet (CRSP630)', async () => {
+    const hosted = need({
+      id: 'h1',
+      status: 'not_served',
+      hosted: true,
+      labels: ['ubuntu-latest'],
+      served_by: [],
+      action: 'change_workflow',
+      problem:
+        "These jobs name GitHub's own runners (ubuntu-latest), so they still run on GitHub.",
+    });
+    const api = world()
+      .on('POST', '/api/v1/repositories/:id/needs/scan', () => needsOf([hosted]))
+      .on('GET', '/api/v1/repositories/:id/needs', () => needsOf([hosted]));
+    renderApp(api, '/setup/pool/change?to=on&repo=7');
+    expect(
+      await screen.findByText(
+        "Every job of octo/app names GitHub's own runners, so turning the pool on changes nothing until the switch pull request is merged.",
+      ),
+    ).toBeTruthy();
+    const scans = api.calls.filter((c) => c.path === '/api/v1/repositories/7/needs/scan');
+    expect(scans.length).toBeGreaterThan(0);
+    expect(scans.every((c) => c.query.get('as_on') === 'true')).toBe(true);
+  });
+
   it('a reload of a finished plan opens Done; an old Needs address opens Done too', async () => {
     renderApp(world(), '/setup/pool/change?to=on&repo=7&plan=p1');
     expect(

@@ -88,7 +88,7 @@ func (s *server) GetRepositoryNeeds(ctx context.Context, req gen.GetRepositoryNe
 	if _, err := a.Repos.Get(ctx, s.principal(ctx), req.RepositoryId); err != nil {
 		return fail(err)
 	}
-	rep, err := a.Repos.Needs(ctx, req.RepositoryId)
+	rep, err := a.Repos.NeedsAsOn(ctx, req.RepositoryId, req.Params.AsOn != nil && *req.Params.AsOn)
 	if err != nil {
 		return fail(err)
 	}
@@ -108,7 +108,7 @@ func (s *server) ScanRepositoryNeeds(ctx context.Context, req gen.ScanRepository
 		return fail(err)
 	}
 	_ = a.Repos.ScanNeeds(ctx, req.RepositoryId) // stored with the record as its error
-	rep, err := a.Repos.Needs(ctx, req.RepositoryId)
+	rep, err := a.Repos.NeedsAsOn(ctx, req.RepositoryId, req.Params.AsOn != nil && *req.Params.AsOn)
 	if err != nil {
 		return fail(err)
 	}

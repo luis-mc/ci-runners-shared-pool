@@ -13666,6 +13666,18 @@ type ListRegistryPullsParams struct {
 	MachineId *string `form:"machine_id,omitempty" json:"machine_id,omitempty"`
 }
 
+// GetRepositoryNeedsParams defines parameters for GetRepositoryNeeds.
+type GetRepositoryNeedsParams struct {
+	// AsOn CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on.
+	AsOn *bool `form:"as_on,omitempty" json:"as_on,omitempty"`
+}
+
+// ScanRepositoryNeedsParams defines parameters for ScanRepositoryNeeds.
+type ScanRepositoryNeedsParams struct {
+	// AsOn CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on.
+	AsOn *bool `form:"as_on,omitempty" json:"as_on,omitempty"`
+}
+
 // AddRepositoryNeedLayerJSONBody defines parameters for AddRepositoryNeedLayer.
 type AddRepositoryNeedLayerJSONBody struct {
 	// Always Also set Layers from job needs to automatic.
@@ -16044,14 +16056,14 @@ type ClientInterface interface {
 	// github-integration R5.118, R5.119. The last scan of the repository's workflow files, matched now against the machines, the runners and the repository's variables. A repository never scanned answers status not_scanned and no items. Reading this never calls GitHub.
 	//
 	// Corresponds with GET /api/v1/repositories/{repositoryId}/needs (the `GetRepositoryNeeds` operationId).
-	GetRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, params *GetRepositoryNeedsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ScanRepositoryNeeds Scan the repository's workflow files again
 	//
 	// github-integration R5.118. Reads the workflow files and the variables through the GitHub App (an unchanged file costs no download), stores the needs and answers them matched. Installs nothing and runs no repository code.
 	//
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
-	ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, params *ScanRepositoryNeedsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddRepositoryNeedLayerWithBody Add the pool layer a need asks for, and optionally always do so
 	//
@@ -21405,8 +21417,8 @@ func (c *Client) SetRepositoryImageProfile(ctx context.Context, repositoryId Rep
 // github-integration R5.118, R5.119. The last scan of the repository's workflow files, matched now against the machines, the runners and the repository's variables. A repository never scanned answers status not_scanned and no items. Reading this never calls GitHub.
 //
 // Corresponds with GET /api/v1/repositories/{repositoryId}/needs (the `GetRepositoryNeeds` operationId).
-func (c *Client) GetRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetRepositoryNeedsRequest(c.Server, repositoryId)
+func (c *Client) GetRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, params *GetRepositoryNeedsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRepositoryNeedsRequest(c.Server, repositoryId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -21422,8 +21434,8 @@ func (c *Client) GetRepositoryNeeds(ctx context.Context, repositoryId Repository
 // github-integration R5.118. Reads the workflow files and the variables through the GitHub App (an unchanged file costs no download), stores the needs and answers them matched. Installs nothing and runs no repository code.
 //
 // Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
-func (c *Client) ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewScanRepositoryNeedsRequest(c.Server, repositoryId)
+func (c *Client) ScanRepositoryNeeds(ctx context.Context, repositoryId RepositoryId, params *ScanRepositoryNeedsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewScanRepositoryNeedsRequest(c.Server, repositoryId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -32762,7 +32774,7 @@ func NewSetRepositoryImageProfileRequestWithBody(server string, repositoryId Rep
 }
 
 // NewGetRepositoryNeedsRequest constructs an http.Request for the GetRepositoryNeeds method
-func NewGetRepositoryNeedsRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
+func NewGetRepositoryNeedsRequest(server string, repositoryId RepositoryId, params *GetRepositoryNeedsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -32787,6 +32799,33 @@ func NewGetRepositoryNeedsRequest(server string, repositoryId RepositoryId) (*ht
 		return nil, err
 	}
 
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.AsOn != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "as_on", *params.AsOn, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
@@ -32796,7 +32835,7 @@ func NewGetRepositoryNeedsRequest(server string, repositoryId RepositoryId) (*ht
 }
 
 // NewScanRepositoryNeedsRequest constructs an http.Request for the ScanRepositoryNeeds method
-func NewScanRepositoryNeedsRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
+func NewScanRepositoryNeedsRequest(server string, repositoryId RepositoryId, params *ScanRepositoryNeedsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -32819,6 +32858,33 @@ func NewScanRepositoryNeedsRequest(server string, repositoryId RepositoryId) (*h
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.AsOn != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "as_on", *params.AsOn, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
@@ -39278,7 +39344,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/repositories/{repositoryId}/needs (the `GetRepositoryNeeds` operationId).
-	GetRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryNeedsResponse, error)
+	GetRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, params *GetRepositoryNeedsParams, reqEditors ...RequestEditorFn) (*GetRepositoryNeedsResponse, error)
 
 	// ScanRepositoryNeedsWithResponse Scan the repository's workflow files again
 	//
@@ -39287,7 +39353,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
-	ScanRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ScanRepositoryNeedsResponse, error)
+	ScanRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, params *ScanRepositoryNeedsParams, reqEditors ...RequestEditorFn) (*ScanRepositoryNeedsResponse, error)
 
 	// AddRepositoryNeedLayerWithBodyWithResponse Add the pool layer a need asks for, and optionally always do so
 	//
@@ -58278,8 +58344,8 @@ func (c *ClientWithResponses) SetRepositoryImageProfileWithResponse(ctx context.
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/repositories/{repositoryId}/needs (the `GetRepositoryNeeds` operationId).
-func (c *ClientWithResponses) GetRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryNeedsResponse, error) {
-	rsp, err := c.GetRepositoryNeeds(ctx, repositoryId, reqEditors...)
+func (c *ClientWithResponses) GetRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, params *GetRepositoryNeedsParams, reqEditors ...RequestEditorFn) (*GetRepositoryNeedsResponse, error) {
+	rsp, err := c.GetRepositoryNeeds(ctx, repositoryId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -58293,8 +58359,8 @@ func (c *ClientWithResponses) GetRepositoryNeedsWithResponse(ctx context.Context
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /api/v1/repositories/{repositoryId}/needs/scan (the `ScanRepositoryNeeds` operationId).
-func (c *ClientWithResponses) ScanRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*ScanRepositoryNeedsResponse, error) {
-	rsp, err := c.ScanRepositoryNeeds(ctx, repositoryId, reqEditors...)
+func (c *ClientWithResponses) ScanRepositoryNeedsWithResponse(ctx context.Context, repositoryId RepositoryId, params *ScanRepositoryNeedsParams, reqEditors ...RequestEditorFn) (*ScanRepositoryNeedsResponse, error) {
+	rsp, err := c.ScanRepositoryNeeds(ctx, repositoryId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}

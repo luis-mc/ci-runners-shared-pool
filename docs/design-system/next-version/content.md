@@ -2657,6 +2657,9 @@ The words of the one Turn on wizard (also Repair) and the one Turn off wizard, b
 | Review (on), nothing to fix | Every job of {repository} has a runner. |
 | Review (on), fixes left (Needs you) | 1 fix is left: {next step} in {repository}. Fix it here before you turn the pool on, or after: the jobs wait for it either way.; {n} fixes are left. Next: {next step} in {repository}. Fix them here ... |
 | Review (on), reading | Reading the workflow files of {repository} |
+| Review (on), a row of jobs on GitHub's own runners | These jobs name GitHub's own runners ({labels}), so they still run on GitHub. To run them on your pool, switch them to crsp runners: crsp opens one pull request that changes these runs-on lines. |
+| Review (on), a row for a repository whose pool is off (Needs page) | Turn the pool on for this repository; then {runners} take these jobs. |
+| Review (on), every job on GitHub's own runners | Every job of {repository} names GitHub's own runners, so turning the pool on changes nothing until the switch pull request is merged.; {n} repositories name only GitHub's own runners, so turning the pool on changes nothing there until the switch pull request is merged. |
 | Details fold, one line per step | Turn the pool on; Turn the pool off; Save {variable}; Remove {variable}; Adjust the pool runners; Read the settings back; Add a runner; Stop the old service; Remove the old runner; Delete the old folder |
 | Details fold, a step that needs a yes | {line} (needs your yes) |
 | Apply, the step in hand | Turning the pool on for {repository}, about 1 s; Saving {variable} in {repository}, about 2 s; Removing {variable} from {repository}, about 2 s; Adjusting the pool runners for {repository}, about 25 s; Reading the settings of {repository} back, about 3 s |

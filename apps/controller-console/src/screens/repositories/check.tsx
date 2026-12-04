@@ -259,6 +259,7 @@ export function NeedsCheck({
   onNeeds,
   onChanged,
   scanOnOpen = false,
+  asOn = false,
 }: {
   repositoryId: number;
   fullName: string;
@@ -267,6 +268,8 @@ export function NeedsCheck({
   page?: boolean | undefined;
   /** Read the workflow files first (the Check step of Turn on, CRSP514): the needs are told once the scan ends. */
   scanOnOpen?: boolean | undefined;
+  /** Judge the repository as if its pool were on (the Review of Turn on, CRSP630). */
+  asOn?: boolean | undefined;
   /** The needs were read or changed. */
   onNeeds?: ((r: NeedsReport) => void) | undefined;
   /** A scan or a fix ran: the page may read the repository again. */
@@ -279,7 +282,7 @@ export function NeedsCheck({
     (signal) =>
       unwrap(
         client.GET('/api/v1/repositories/{repositoryId}/needs', {
-          params: { path: { repositoryId } },
+          params: { path: { repositoryId }, query: { as_on: asOn } },
           signal,
         }),
       ),
@@ -313,7 +316,7 @@ export function NeedsCheck({
   const scan = useCommand(async () => {
     const out = await unwrap(
       client.POST('/api/v1/repositories/{repositoryId}/needs/scan', {
-        params: { path: { repositoryId } },
+        params: { path: { repositoryId }, query: { as_on: asOn } },
       }),
     );
     setAnswer(undefined);
@@ -350,7 +353,7 @@ export function NeedsCheck({
     const t = setTimeout(() => {
       unwrap(
         client.GET('/api/v1/repositories/{repositoryId}/needs', {
-          params: { path: { repositoryId } },
+          params: { path: { repositoryId }, query: { as_on: asOn } },
         }),
       )
         .then((out) => {
@@ -560,6 +563,7 @@ export function RepositoryCheck(props: {
   back: string;
   onNeeds?: ((r: NeedsReport) => void) | undefined;
   scanOnOpen?: boolean | undefined;
+  asOn?: boolean | undefined;
 }) {
   return <NeedsCheck {...props} />;
 }
