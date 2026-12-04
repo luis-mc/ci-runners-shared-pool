@@ -32,7 +32,9 @@ describe('format (content.md)', () => {
     expect(formatDateTime(new Date(2026, 10, 13, 9, 10), now)).toBe('Yesterday 09:10');
     expect(formatDateTime(new Date(2026, 10, 12, 9, 10), now)).toBe('2026-11-12 09:10');
     expect(formatShortDateTime(new Date(2026, 10, 14, 0, 1), now)).toBe('Today 00:01');
-    expect(formatShortDateTime(new Date(2026, 10, 13, 23, 59), now)).toBe('Yesterday 23:59');
+    expect(formatShortDateTime(new Date(2026, 10, 13, 23, 59), now)).toBe(
+      'Yesterday 23:59',
+    );
     expect(formatShortDateTime(new Date(2026, 10, 2, 13, 28), now)).toBe('2 Nov 13:28');
   });
 

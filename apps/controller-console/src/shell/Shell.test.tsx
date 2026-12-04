@@ -418,7 +418,11 @@ describe('sessions (R5.8 to R5.12)', () => {
     await screen.findByRole('heading', { name: 'Overview' });
     expect(screen.queryByRole('img', { name: 'GitHub sign-in ended' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'octo' }));
-    expect(screen.getByText(/GitHub sign-in: active until \d\d:\d\d/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        /GitHub sign-in: active until (Today |Yesterday |\d{4}-\d{2}-\d{2} )\d\d:\d\d/,
+      ),
+    ).toBeTruthy();
     expect(
       screen.queryByRole('button', { name: 'Sign in with GitHub again' }),
     ).toBeNull();

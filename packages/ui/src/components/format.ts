@@ -16,7 +16,10 @@ export function formatTime(v: string | number | Date): string {
 }
 
 /** The day a moment falls on, next to `now`: today, yesterday, or neither. */
-function dayWord(v: string | number | Date, now: number | Date): 'Today' | 'Yesterday' | null {
+function dayWord(
+  v: string | number | Date,
+  now: number | Date,
+): 'Today' | 'Yesterday' | null {
   const d = toDate(v);
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((day(toDate(now)) - day(d)) / 86_400_000);
@@ -26,7 +29,10 @@ function dayWord(v: string | number | Date, now: number | Date): 'Today' | 'Yest
 }
 
 /** "Today 14:05", "Yesterday 09:10", else "2026-11-21 14:08" (D202, UX-18). */
-export function formatDateTime(v: string | number | Date, now: number | Date = Date.now()): string {
+export function formatDateTime(
+  v: string | number | Date,
+  now: number | Date = Date.now(),
+): string {
   const word = dayWord(v, now);
   return word ? `${word} ${formatTime(v)}` : `${formatDate(v)} ${formatTime(v)}`;
 }
@@ -47,7 +53,10 @@ const MONTHS = [
 ];
 
 /** A date and time short enough for one table line: "Today 13:28", "Yesterday 09:10", else "18 Nov 13:28". The detail shows the full date (UX-72). */
-export function formatShortDateTime(v: string | number | Date, now: number | Date = Date.now()): string {
+export function formatShortDateTime(
+  v: string | number | Date,
+  now: number | Date = Date.now(),
+): string {
   const word = dayWord(v, now);
   if (word) return `${word} ${formatTime(v)}`;
   const d = toDate(v);
