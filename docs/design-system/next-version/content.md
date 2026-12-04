@@ -2921,3 +2921,412 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 | Saved so far today | Title of the block with the two saving tiles (Minutes saved today, Money saved today). |
 | crsp doctor | The command line above Doctor. |
 | ✓ 0 / ✗ 1 | The exit mark of a block; hidden from assistive technology, the count and the words carry the state. |
+
+## Settings rows words (LOOK126, Part 4 port)
+
+Every word of the Settings list and of each setting's own page, from the approved prototype (`settings6.tsx`, `store.ts`, pinned `d39fc0e8`) and the settings the prototype did not list. Built from the shared Pane, Row list (component 109), Breadcrumbs with Back (component 112), Fact grid, the field parts and the Action bar (UX-114, UX-112, CORE-1, CORE-3, CORE-5). There is no Update channel row: the channel is not a setting a person changes here.
+
+### The list
+
+| Where | Words |
+|---|---|
+| Page title | Settings |
+| Lead | One list of values. Click one to change it on its own page. |
+| Group titles, in this order | Pool, You, System, Advanced (each with its row count) |
+| End word of a row that holds a value | Change |
+| End word of a row that opens a page without one value (Audit log, Backups, Config export, Agent installers) | Open |
+| Last line under the groups | Last change: {the newest sentence of a person, or "none yet"}. Open the audit log. |
+| A group that cannot be shown | the group is not drawn (no empty box, UX-6) |
+
+### The rows
+
+Each row: the name (title), the value as the list shows it (the value form), why it matters (the lead of its page), and what changes after Save (the line after "After Save"). A value form uses the choice's own label, a number with its unit, or a short sentence.
+
+| Group | Name | Value form (the list) | Why (lead of the page) | After Save |
+|---|---|---|---|---|
+| Pool | Memory jobs may use | {n}% of each machine | The share of each machine's memory that CI jobs may fill. At the limit, new jobs wait for a job to end. | New jobs start only while a machine is under this share. |
+| Pool | CPU jobs may use | {n}% of each machine | The share of each machine's processor that CI jobs may use. At the limit, new jobs wait. | Takes effect for the next job that starts; jobs already running keep going. |
+| Pool | Public repositories | On, or Off | Code from strangers can run on your machines in a public repository. The pool serves private repositories only unless you turn this on. | Public repositories may or may not send jobs to the pool. |
+| You | Look | The layout and theme names of Layout words, for example Radar, dark | The colours of this console on this computer. | The console changes at once for you only. |
+| You | Stay signed in | 4 hours, 12 hours, 24 hours or 7 days | How long this browser stays signed in before crsp asks for your sign-in again. | Applies from your next sign-in. |
+| System | Update window | Nights, 02:00 to 05:00; Whenever the pool is idle; Only when I press Update | When crsp installs a new version. It waits for running jobs to end first. | The next version installs inside this window. |
+| System | Notices | Tray icon; Tray icon and email; Nowhere (I look here) | Where a failed job or an offline machine is told to you. | Notices go to the place you pick. |
+| System | Keep job history | {n} days, backup daily | How many days of finished jobs crsp keeps. Older jobs are removed; Analytics cannot reach back further. | Jobs older than this are removed in the next nightly clean-up. |
+| System | Users | {n} admin(s): {logins} | Who may open this console. One person per line, a GitHub login each. | Only these people can sign in. |
+| System | Sign-in address | The public https address, or "Not set" | The address people type to open this console from outside this network. | The sign-in link and the tray links use the new address. |
+| System | Backups | The time of the last backup, or "No backup yet" | A copy of crsp's own data, kept so a machine can be rebuilt. Back up now makes one at once. | The next daily backup keeps this many copies. |
+| System | Config export | "Export" | The pool's settings as one file, to keep or to set up another controller. It holds no secrets. | Nothing changes; the file is made when you press Export. |
+| System | Agent installers | The versions held, for example "3 systems, v0.1.28" | The installers a new machine downloads from this controller. | New machines get the installers you chose. |
+| System | Audit log | Who changed what, as sentences | What people changed, newest first. | (a page of its own, no Save) |
+| Advanced | Job timeout | {n} minutes | A job that runs longer than this is stopped, so a stuck job cannot hold a slot for ever. | Applies to jobs that start after you save. |
+| Advanced | Log retention | {n} days | How long the full log of a job is kept. The summary line stays as long as the job history. | Older logs are removed in the next clean-up. |
+| Advanced | Queue order | Oldest first; Shortest first; Fair share | Which waiting job gets the next free slot when several wait. | Applies to the jobs that wait from now on. |
+| Advanced | Cloud overflow | Off, never; After 10 minutes of waiting; After 30 minutes of waiting | When a job waits very long, crsp can let GitHub-hosted runners take it (this costs money per minute). Off keeps every job on your machines. | Jobs that wait longer than this go to GitHub-hosted runners. |
+| Advanced | Network ports | Console {port}, agents 8444 | The port this console listens on. The machines connect to the agent port, 8444, set in the installer. | The console restarts on the new port; the address in your browser changes. |
+| Advanced | Budgets | Job slots {n}, longest wait {m} min | The defaults a new machine starts with: how many jobs run at once and the longest a job waits for a slot. | Applies to machines added after you save; a machine keeps its own on its page. |
+| Advanced | CLI tokens | {n} tokens | The tokens the crsp command line uses to sign in. Each has a name and an end date. | A new token is shown once; a revoked token stops working at once. |
+| Advanced | Tray links | {n} trays linked | The trays that may open this console as a user. | An unlinked tray can no longer run actions. |
+| Advanced | Webhooks | on, off or failing | How GitHub tells crsp about a job the moment it is queued. Without it crsp asks GitHub every 15 seconds. | The webhook is changed at GitHub and tested first. |
+| Advanced | GitHub App key | Set, or "Not set" | The private key of the crsp GitHub App. Replace it when GitHub gave you a new one. | The old key stays in use until GitHub accepts the new one. |
+| Advanced | Metrics | On or Off, and the address | Where Prometheus-style numbers of the pool can be read. | The address starts or stops answering. |
+
+The words of the deeper rows (Webhooks, GitHub App key, Budgets, Tray links, Sign-in length, Import agent installers) stay in their own sections: Webhook settings words, GitHub App key words, Budget and slot words, Tray link words, Sign-in length words, Import agent installers words. This section gives only the row (name, value form, why, After Save); the page of the row uses those words as its fields.
+
+### One setting's own page
+
+| Where | Words |
+|---|---|
+| Trail | Settings › {name}, then · ← Back to Settings (component 112) |
+| Title and lead | The name; the Why of the table |
+| Facts | Now: {the value form}. After Save: {the After Save line} |
+| Pane title | Change it |
+| Number field help | From {min} to {max} {unit}. |
+| Text field help | For example {example}. |
+| Switch help | Takes effect when you press Save. |
+| Number out of range | Use a value from {min} to {max} {unit}. |
+| Not a valid text (the Users row) | Use GitHub logins separated by commas, for example luis-mc, sam-t. |
+| Not a valid text (the Network ports row) | Use a number of 4 or 5 digits, for example 8443. |
+| Any other invalid value | This value is not valid. |
+| Action bar status | Nothing changed yet. (Save disabled, the reason is read out, not drawn), Unsaved change, Saving, Saved |
+| Buttons | Cancel (becomes Back to Settings after Save), Save (busy word Saving) |
+| After a save | Saved. The list now says: {the new value form}. |
+| An unknown setting | This setting is not in the list. |
+| Switch labels | Public repositories: On: public repositories may use the pool / Off: private repositories only |
+| Choice labels | Radar, dark; Radar, light; Terminal green (Look, from Layout words); 4 hours, 12 hours, 24 hours, 7 days; Nights, 02:00 to 05:00 (help: Jobs rarely run then.); Whenever the pool is idle; Only when I press Update; Tray icon; Tray icon and email; Nowhere (I look here); Off, never; After 10 minutes of waiting; After 30 minutes of waiting |
+
+## Queue order words (LOOK126, Part 4 port)
+
+The setting Queue order under Advanced (UX-114). The word "Fair share" replaces the prototype's "Fair between repositories" (owner decision of 04 Dec 2026).
+
+| Choice | Help under it | Meaning |
+|---|---|---|
+| Oldest first | The job that waited longest goes first. | The default. |
+| Shortest first | Jobs that usually end fast go first. | New. By the job's median duration of the last runs; a job with no history counts as the median of its repository. |
+| Fair share | Each repository gets a turn. | Repositories take turns; inside a repository, oldest first. |
+
+Help and Queue analysis say "Oldest waiting job first, by default. Change it under Settings → Advanced → Queue order."
+
+## Audit sentence words (LOOK126, Part 4 port)
+
+The audit log page (UX-117) and the line "Last change" on Settings. A sentence says who did what to what, ends with a full stop and holds no ID; the event code, the actor and the event ID sit under Details.
+
+| Where | Words |
+|---|---|
+| Trail | Settings › Audit log, then · ← Back to Settings |
+| Title and lead | Audit log; What people changed, newest first. |
+| Switch | Show machine reports (off at first) |
+| Pane title | Changes (switch off); Changes and machine reports (switch on); each with its count |
+| Each row | the time, then the sentence; a fold named Details holds the code and IDs, in code type |
+| Time | Today 08:02:10; Yesterday 22:10 (UX-18) |
+| Nothing yet | No changes yet. A change somebody makes in the console shows up here. |
+
+Sentence templates, one per action (`{who}` is the login of the person, `crsp` for what crsp did by itself, or the machine's name for a machine report):
+
+| Action | Sentence | Kind |
+|---|---|---|
+| A setting saved | {who} set {setting} from {old value form} to {new value form}. | person |
+| Update installed | crsp installed v{version} in the update window. | person (crsp) |
+| Pool turned on for a repository | {who} turned the pool on for {repository}. | person |
+| Pool turned on, crsp changes runs-on | {who} turned the pool on for {repository} and let crsp change runs-on with a pull request. | person |
+| Pool turned on, by hand | {who} turned the pool on for {repository} and will change runs-on by hand. | person |
+| How runs-on changes | {who} set how runs-on changes for {repository} to crsp, with a pull request. / to by hand. | person |
+| App permission allowed | {who} allowed the crsp App to read Actions settings of {repository}. | person |
+| Runners added | {who} added {n} runner(s) to {machine}. | person |
+| Runner paused, resumed, drained or removed | {who} paused / resumed / drained / removed {runner} on {machine}. | person |
+| Machine added | {machine} joined the pool with {n} runners. | machine |
+| Leftovers removed | {who} removed {n} runner services and folders left by an older install. | person |
+| A fix run in Doctor | The fix's own sentence (Doctor fix words): {who} started Docker on {machine}. / {who} cleaned old workspaces and unused images on {machine} (freed {n} GB). / {who} reconnected {machine}. / {who} stopped draining {machine}. / {who} re-ran {job} ({attempt}). | person |
+| A suggestion applied | {who} applied: {suggestion text}. | person |
+| A machine came back after steps by hand | {machine} came back and reported in. | machine |
+| A machine report | {machine} reported {n} runners online. / {machine} reported its {image} is current. / {machine} reported a restart for {reason}. (saved only when a fact changed) | machine |
+| Re-run or cancel of a run | {who} re-ran / cancelled {job} of {repository}. | person |
+
+## Doctor words (LOOK126, Part 4 port)
+
+The Doctor page of the prototype (`doctor6.tsx`), built from the shared Page header, Live line, Pane, Problem row (component 114), Folded checks (component 115), In-page confirmation (component 113) and Action bar (UX-116, UX-115, UX-13, CORE-5).
+
+### Page and list
+
+| Where | Words |
+|---|---|
+| Title | Doctor |
+| Lead with problems | {n} thing(s) need(s) you. {passing} of {total} checks pass. |
+| Lead with none | Nothing needs you. All {total} checks pass. |
+| Live line | Live. Checks stream from the machines and update as they change ({time}). Last full check {time}. |
+| Nothing to fix | Nothing to fix. Every machine is online and every check passes. |
+| Pane | Needs you ({n}) |
+| Leftovers gone | The {n} leftovers are removed. |
+| Action bar | status: {n} problem(s) crsp can fix for you. Primary: Fix it (one) or Fix all {n} |
+| Checks pane | Checks ({n}); Run checks again (busy word: Checking); fold: {n} checks pass |
+| Status words | problem, ok, draining, offline, waits, flaky, left over |
+
+### Fix labels and busy labels
+
+Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in the line `Fix it: crsp will {label in lower case}.`; the busy word is on the button while it works (UX-13).
+
+| Problem | Label | Busy label |
+|---|---|---|
+| A machine that restarts or drains | Stop draining | Resuming |
+| A machine that is offline and reachable | Reconnect it | Reconnecting |
+| Docker is not running | Start Docker (the agent action Start engine) | Starting Docker |
+| A disk that is nearly full | Clean up now (the agent action Clean disk) | Cleaning up |
+| A flaky test | Re-run the failed job | Re-running |
+| A machine crsp cannot reach | I did this, check again | Checking |
+| Runner services left by an older install | Remove the leftovers (opens the confirmation) | Removing {n} of {total} |
+
+### Problem sentences
+
+| Problem | Title | Detail |
+|---|---|---|
+| Draining | {machine} is draining for a {reason} | It finishes its jobs and takes no new ones.{ n job(s) wait for it.} |
+| Offline, reachable | {machine} is offline since {time} | {reason}. crsp can reconnect its agent.{ n job(s) wait for it.} |
+| Offline, not reachable | {machine} is offline since {time} | {reason}. crsp cannot reach it, so it cannot restart the agent from here.{ n job(s) wait for it.} |
+| Docker | Docker is not running on {machine} | Linux jobs for {machine} cannot start: its {n} runners are containers. Jobs wait for another machine until Docker runs. |
+| Disk | {machine} disk is {n}% full | Only {n} GB are free on /var/lib/docker. Below 5 GB crsp stops taking new jobs there. |
+| Mac queue | macOS jobs wait for the one {machine} | {n} macOS jobs are in line now. Only 2 Tart VMs run at a time (an Apple limit). The line clears by itself. crsp cannot add a Mac for you; to shorten it for good, add one. |
+| Flaky | {repository} failed a time zone test | {file} fails only in UTC+13; it passed on the last 5 runs of main. Likely the test, not the runner. |
+| Leftovers | {n} runner services left by an older install | They take no jobs; removing them frees their names and disk. |
+| Link | Open {machine} (to the machine's page) |
+
+### I'll do it myself (folded, UX-116)
+
+| Where | Words |
+|---|---|
+| Fold summary, a fixable problem | I'll do it myself: steps by system (Docker); I'll do it myself: free space by hand (disk); I'll do it myself: fix the test (flaky) |
+| Fold summary, crsp cannot fix (open first) | crsp cannot reach {machine}, so it cannot fix this. Steps to bring it back |
+| Fold summary, capacity | Add capacity: a second Mac |
+| System switch | System of the machine: Windows, macOS, Linux |
+| Docker, Windows | 1. Open Docker Desktop from the Start menu and wait for "Engine running" at its bottom left. 2. If it stays red, open PowerShell and run the line below, then open Docker Desktop again. 3. Check it worked with docker version in the same PowerShell. Code: wsl --shutdown |
+| Docker, macOS | 1. Open Docker from Applications, or run the line below in Terminal. 2. Wait for the whale in the menu bar to stop moving. 3. Check it worked with docker version. Code: open -a Docker |
+| Docker, Linux | 1. Start the service with the line below. 2. Check it runs with sudo systemctl status docker --no-pager. 3. If it fails, read the last lines with sudo journalctl -u docker -n 30. Code: sudo systemctl start docker |
+| Steps title and code label | Start Docker by hand; Command to copy |
+| Disk | Clean up removes caches older than 7 days, stopped containers and unused images. By hand, on the {machine}: (code, label Free Docker space by hand) docker system prune -af --filter until=168h |
+| Flaky | Reproduce it on your computer with the time zone that fails, then fix the date handling: (code, label Reproduce the flaky test) TZ=Pacific/Auckland pnpm vitest run src/import/dates.test.ts |
+| Machine cannot be reached | 1. Check that the power supply and the network cable are plugged in; the lights on the board should blink. 2. From your computer, connect and restart the agent with the command below. 3. Wait up to 30 seconds. If it still shows offline, read the agent log with the second command. Code labels: Restart the agent; Read the agent log. Button: I did this, check again (busy: Checking) |
+| Add a second Mac | 1. Open Setup > Add a machine and pick macOS. 2. Run the one install command it shows on the new Mac. 3. crsp makes its Tart runners; waiting jobs move over within a minute. Then: Add a machine (button) The trend of the wait is in Analytics. |
+| Manual fallback, Windows Docker Desktop | When crsp cannot start the engine on Windows (Docker Desktop is not installed or is signed out) the problem says so and the fold opens first, with the Windows steps above. |
+
+### Leftovers words (UX-115)
+
+| Where | Words |
+|---|---|
+| Title | Remove {n} leftovers? (while it runs: Removing {n} leftovers) |
+| Intro | These {n} items were made by an older install. No job uses them. Removing them frees their names and about 2.4 GB. |
+| Group | {machine} (one list for each machine) |
+| Item state words | service, folder (before it starts); queued, removing, removed (while it runs) |
+| Progress | {done} of {n} removed. (the bar's text equivalent: {done} of {n} removed) |
+| Note before | Services are stopped, then deleted; folders are deleted. The runners that work now are not touched. |
+| Buttons | Remove {n} items (danger; busy word: Removing {done} of {n}); Cancel (disabled while it runs) |
+
+### The checks
+
+Names and facts, passing and failing:
+
+| Check | Fact when it passes | Fact when it fails |
+|---|---|---|
+| Machines reachable | {n} of {n} | {n} of {total}; {machines} not |
+| Docker running | on every machine that needs it | not on {machine} |
+| Disk on every machine | at least 40 GB free | {machine} {n}% full |
+| Capacity | no job waits for a slot | macOS jobs wait for a slot |
+| Failures caused by the machine | none in the last hour | one flaky test, not the machine |
+| Old runner services | none | {n} left over |
+| Runners registered on GitHub | {n} of {n} | |
+| GitHub App | installed, can read Actions | |
+| Every runs-on line has a runner | yes | not while {machines} is/are offline |
+| New jobs seen | within 1 s from the runners, 15 s from GitHub | |
+| Caches | {n} GB of {m} GB | |
+| Images | Linux and macOS images up to date | |
+| Clocks in step | within 1 s | |
+| crsp itself | v{version}, services running | |
+
+## Runs-on mode words (LOOK126, Part 4 port)
+
+Who changes the runs-on line of a repository: on Add a repository and on a repository's page (`setup6.tsx`; UX-4, UX-13, CORE-5). Any repository admin of a repository in this mode may change it.
+
+| Where | Words |
+|---|---|
+| Choice, the field name | Who changes runs-on in its workflows (on a repository's page: Who changes runs-on in this repository) |
+| Choice 1 | Change runs-on for me with a pull request. Help: crsp opens one pull request that changes the runs-on lines. You merge it. |
+| Choice 2 | I'll change it myself. Help: crsp shows the exact line to copy and the line to change. |
+| Pane on a repository's page | runs-on: who changes it. Fold: crsp changes it with a pull request / You change it yourself |
+| Buttons | Save (disabled with Nothing changed yet., the reason is read out); Open the pull request now (primary, shown when the mode is pull request and none is open) |
+| Pull request steps | Reading its workflow files; Creating the branch crsp/use-the-pool; Changing runs-on on line {n} of {file}; Opening the pull request. Each: done, now, next |
+| Pull request open | Pull request #{n} "Run CI on the crsp pool" is open. Its change: runs-on: {old} becomes {new line}. |
+| Pull request merged | Pull request #{n} is merged. {repository} now asks for the pool. |
+| Buttons on the pull request | Merge it from here (busy word: Merging); Or review it on GitHub |
+| By hand | In your workflow, change the job's runs-on to: (code, label The runs-on line). It is line {n} of {file}. Open that line on GitHub if you want to edit it there. crsp sees the change on the next push. |
+| Add a repository: title, lead | Add a repository. Pick the repository, then choose who changes its runs-on line. crsp checks the rest for you. |
+| Panes and status | 1. Repository; 2. runs-on; status: {repository}: crsp opens a pull request / you change the line; button Add repository; Cancel |
+| After adding | {repository} is on the pool; You can change this later on the repository's page. Open {repository}. |
+| Permission not given for the pull request | The pull request needs the crsp App's optional permission to write contents and pull requests. crsp asks for it the first time, with the button Allow crsp to open pull requests. Until then the mode "by hand" works. The words never call it missing (optional permissions never show as missing). |
+
+## Actions settings words (LOOK126, Part 4 port)
+
+The block Checked live by crsp on a repository's page. The App reads the Actions settings of a repository; if the permission is not given, crsp asks for it (UX-116 style: crsp does it, the manual steps are folded).
+
+| Where | Words |
+|---|---|
+| Pane | Checked live by crsp ({n}) |
+| Actions settings, ok | Actions settings: ok. Self-hosted runners are allowed; the crsp App can read them. |
+| Actions settings, not readable | Actions settings: crsp cannot read them. The crsp App has no "Actions: read" permission on this repository, so crsp cannot see whether self-hosted runners are allowed. |
+| Button | Allow crsp to read Actions settings (busy word: Asking); while it asks the line says Actions settings: checking. |
+| GitHub App | The crsp GitHub App is installed on this repository. |
+| Workflows | Its workflows ask for labels the pool knows. |
+| Fork pull requests | Fork pull requests do not run on the pool. |
+| Footer | Last checked {time}; crsp checks again every 10 seconds. |
+| Where its jobs go | Pane: Where its jobs go ({n}). Each line: served or no runner, the runs-on line in code, in {file} ({jobs}), then Runs on {machines}. / No online machine has these labels: bring one back or change the line. Empty: No job has asked for the pool yet. |
+| Other panes | Its last jobs ({n}), fold: {n} jobs so far; the last is {job} / No job yet. Facts: Repository, Machines used (none yet) |
+
+## Help words, Part 4 (LOOK126, Part 4 port)
+
+The Help page in four tabs, each about one screen (`help6.tsx`; CORE-3, CORE-6). It teaches in plain words, gives the steps and values inline, and uses a link only as an extra.
+
+| Where | Words |
+|---|---|
+| Title and lead | Help. What crsp is, how it decides where a job goes, and how to do the things you do. |
+| Tabs (label: Help sections) | What crsp is; How crsp decides; How do I…; Words |
+
+### What crsp is
+
+| Where | Words |
+|---|---|
+| Pane | What crsp is: crsp turns your own computers into one shared pool of CI runners for all your repositories. A repository sends a job, the job waits in one line, and crsp gives it to a free machine that can run it. You do not tie a runner to a repository. |
+| Picture, three boxes | Your repositories: send jobs when you push → The pool: one line, one set of rules → Your machines: run the jobs, one slot each |
+| Live line | Right now: {n} of {total} machines online, {n} jobs running, {n} waiting. Every job costs $0 a minute because it runs on your hardware. |
+| What you do | 1. Add a machine (Setup > Add a machine). 2. Add a repository and let crsp change its runs-on line. 3. Push. Watch the job on Now. |
+| What crsp does | 1. Makes and registers the runners. 2. Picks the machine and keeps it under your CPU and memory limits. 3. Shows each step live, and says why a job waits. |
+
+### How crsp decides
+
+| Where | Words |
+|---|---|
+| Where a job goes (five boxes) | 1. The job asks: The labels in its runs-on line. 2. A machine has them? No: it waits, "no runner with labels". 3. A slot is free? No: it waits for a slot. 4. Under the limits? No: it waits for memory or CPU. 5. It runs: On a clean runner. Steps show live. |
+| Live line | Right now {n} jobs wait: {n} for a slot, {n} for memory, {n} for a machine that restarts, {n} with no runner that has its labels. |
+| Why a job waits | For a slot: every runner that fits is busy. The oldest job goes first. For memory or CPU: the machine is at your limit (Settings → Pool). It starts the job when another ends. For a machine: it restarts or is offline. Doctor shows it with its fix. For a label: no machine has all the labels. Fix the runs-on line or add a machine. |
+| Limits | Memory jobs may use: {n}% of each machine. CPU: {n}%. Your own work keeps the rest. Slots: one job per slot. A Mac runs 2 VMs at a time (an Apple limit). Timeout: a job is stopped after {n} minutes. Change them in Settings. |
+| Images | One image per system: Linux (Docker), macOS (a Tart VM) and none for native Windows. crsp finds the tools your workflows install (Node, Go, Xcode) and builds them into the image, so jobs start warm. Every job starts clean: a new container or VM clone, or a wiped folder. |
+| Order | Oldest waiting job first, by default. Change it under Settings → Advanced → Queue order. A newer push to the same branch cancels the older run, so it frees its place. |
+
+### How do I…
+
+Pane `How do I` with the count; each question is a fold, the first open; each has numbered steps, an optional code block and an optional line `Also: {link}`. The values (limits, ports, addresses) are the live ones of the pool, not the example values below.
+
+| Question | Steps | Code (label) | Also |
+|---|---|---|---|
+| Make a workflow run on the pool | 1. Open the workflow file of the repository, for example .github/workflows/ci.yml. 2. Replace the job's runs-on line with the one below. 3. Commit and push. The job shows on Now within a second. | runs-on: [self-hosted, crsp-pool, linux, x64] (The runs-on line) | Or let crsp change it with a pull request: Add a repository |
+| Add a machine | 1. Open Setup > Add a machine and pick its system. 2. Run the one command it shows on that computer, below for Linux. 3. Wait about 5 seconds. crsp makes its runners and the machine shows as online. | the install command of this pool (Install on Linux) | Open Add a machine |
+| See why my job waits | 1. Open Now and find the job; its row says why in words. 2. A slot or memory wait ends by itself; the time shows next to it. 3. A label or machine wait needs you: Doctor lists it with the fix. | | Open Now |
+| See why my job failed | 1. Open the job on Now. 2. The failed step is marked and its last lines show. 3. The note says whether it was the code, a flaky test or the runner. | | Open Now |
+| Re-run a failed job | 1. Open the job. 2. Press Re-run this job. 3. If it passes, crsp marks the first failure as flaky. | | |
+| Run macOS jobs | 1. Add a Mac in Setup (Apple silicon). 2. crsp makes its Tart VM runners. 3. Use these labels in the job: | runs-on: [self-hosted, macos, arm64] (macOS runs-on) | |
+| Give CI less of my PC | 1. Open Settings > Pool > CPU jobs may use. 2. Type a lower value, for example 40. 3. Press Save. Jobs over the limit wait. | 40 (Value to enter) | Open CPU jobs may use |
+| Fix a problem | 1. Open Doctor. 2. Each problem has its fix: a button that does it, or steps with the exact command. 3. The check turns green by itself when it is fixed. | | Open Doctor |
+
+### Words
+
+Pane `Words`: **Run**: one start of a workflow, for a push or a pull request. **Job**: one part of a run; it needs one runner. **Runner**: the program that takes one job at a time. **Machine**: a computer in the pool; it has slots. **Slot**: room for one job on a machine. **Label**: a word in runs-on; a job goes to a runner with all its labels. **Limit**: the share of memory and CPU jobs may use. **Drain**: let a runner finish its job, then stop it.
+
+## Analytics words, Part 4 (LOOK126, Part 4 port)
+
+The Analytics page and its sub-pages (`analytics6.tsx`; UX-113, UX-112, UX-118, CORE-3). One range for all of them (component 111).
+
+### Range
+
+| Where | Words |
+|---|---|
+| Control label | Range for all of Analytics |
+| Choices (default 14 days) | 24 h, 7 days, 14 days, 30 days, 90 days |
+| Range in words (used in sentences) | the last 24 hours; the last 7 days; the last 14 days; the last 30 days; the last 90 days |
+| Help beside it | Every number and chart on Analytics and its pages follows this range. |
+| Live line | Today's numbers include every job up to {time}; they move as jobs finish. |
+
+### The three questions
+
+| Where | Words |
+|---|---|
+| Title | Analytics |
+| Lead | {Range in words, first letter capital}. Slower? {repository} is {n}% slower/faster. Waiting why? {system} jobs wait longest. Runner or code? {n} of {total} failures were the runner. |
+| Slower? | Pane Slower? ({n}). Row: the repository (link), a status {n}% slower / {n}% faster / same, then median {time}{, n flaky}, then the trend bars (component 110, label: {repository} run time over {range in words}). Footer: {n} more stayed within 5%. All repositories: Compare. |
+| Waiting why? | Pane Waiting why? ({n}). Bars: {system} ({note}), text: slow end {time}, link name: Jobs for {system}. Bar list label: Slow end of the wait by system, {range in words}. Footer: {system}: {note}. {A second Mac would cut the wait most. / More slots would cut the wait.} (shown only while jobs wait, UX-118) |
+| Runner or code? | Pane Runner or code? ({n}). Bar list label: Failed jobs by cause, {range in words}. Footer: {n} failures were the runner. Open Doctor. |
+| Causes | The code (a test or build step failed); A flaky test (passed when re-run); The runner or machine, not the code; Cancelled by a newer push. Each: {n} jobs. Link names: Failed jobs caused by code; Flaky failures; Failures caused by the runner; Cancelled jobs |
+| System notes | macOS arm64: one Mac mini, {n} slots; Windows x64: 2 machines, {n} slots; Linux x64: 2 machines, {n} slots; Linux arm64: one Raspberry Pi, {n} slots |
+| Trend text equivalent | {label}: from {first} to {last} seconds |
+
+### More analytics (rows, component 109)
+
+Pane `More analytics` with the count. End word: Open.
+
+| Row | Value line |
+|---|---|
+| Suggestions | {n} changes would save about {n} minutes in {range in words} |
+| Savings | ${amount} and {n} minutes against GitHub-hosted runners |
+| Compare | One repository's jobs on crsp and on GitHub-hosted runners |
+| Charts | CPU, memory, jobs and waits per day, busiest hours, forecast |
+| Run elsewhere | {n} jobs ran on another runner instead of the pool |
+| Insights | What changed in the pool this week, in a few sentences |
+| Tests | Which tests fail most, which are flaky, which are slowest |
+| Guardrails | The limits that held jobs back, and how often |
+| Queue analysis | Why jobs waited, gate by gate, over {range in words} |
+
+Insights, Tests, Guardrails, Finding pages and Queue analysis are the existing pages, moved here as rows (owner decision of 04 Dec 2026); they keep their own words (Analytics and reserved job words, Help guide words) and follow the range. "Finding pages" opens the page of one finding from a row of Slower?, Waiting why? or Runner or code?.
+
+### Suggestions
+
+| Where | Words |
+|---|---|
+| Trail, title, lead | Analytics › Suggestions · ← Back to Analytics; Suggestions; Changes that would save the most minutes, ranked, from {range in words}. {n} still open. |
+| Pane | Ranked ({n}). Row: #{rank} or applied, the title, {why} Saves about {n} minutes in {range in words}. |
+| Buttons | the row's own verb (Turn the cache on; Move lint to Linux; Raise it to 70%), busy word Applying; or a link button (Add a machine) |
+| Fold | The exact change; code label Change for {title} |
+| Examples | Add a second Mac (macOS jobs wait longest; one Mac mini runs 2 VMs at a time.); Cache node_modules for {repository} {job} (Every run installs the same packages: 2 min 40 s each time.); Run lint jobs on the Linux server, not the Windows build box (Lint needs no Windows; the build box has 3 slots and a queue.); Let jobs use 70% of the Raspberry Pi CPU, not 60% (Its jobs wait for CPU while it sits at 48%.); Make dates.test.ts time-zone safe (It fails only in UTC+13 and costs a re-run each time.) |
+
+### Savings
+
+| Where | Words |
+|---|---|
+| Title, lead | Savings; Against GitHub-hosted runners, {range in words}: ${amount} and {n} minutes of billed time. |
+| Tiles | Saved (note: {range in words}); Minutes run on your machines (unit min); Jobs |
+| Panes | By repository ({n}), table columns Repository, Minutes, Saved; By machine ({n}), columns Machine, Jobs, Minutes, Saved. Captions: Savings by repository; Savings by machine |
+| Footer | Rates used: Linux $0.008, Windows $0.016, macOS $0.08 a minute. |
+
+### Compare
+
+| Where | Words |
+|---|---|
+| Title, lead | Compare; {repository}: {range in words}, its jobs on crsp and on GitHub-hosted runners. |
+| Panes | Repository (field Repository); Run time; By job ({n}) |
+| Run time | Median {time} on crsp; about {time} on GitHub-hosted. (trend bars, label {repository} run time). Waiting for a runner: crsp {time} at the slow end; GitHub-hosted {time}. crsp costs $0.00 a minute. |
+| Table | Columns Job, On crsp, GitHub-hosted, Runs, Would cost. Caption: Jobs of {repository} on crsp and on GitHub-hosted runners |
+
+### Charts
+
+| Where | Words |
+|---|---|
+| Title, lead | Charts; Jobs, waits and load per {hour or day} over {range in words}, the busiest hours and what comes next. |
+| Panes | Jobs per {hour or day}; Wait per {hour or day}, slow end; CPU and memory, pool average; Forecast: next {n} {hours or days}; Busiest hours (fold: Jobs by weekday and hour of the day) |
+| Series and labels | Jobs; Slow end of the wait; CPU; Memory; Jobs, forecast; Jobs forecast with range; Jobs by weekday and hour; weekdays Mon to Sun |
+| Empty | No jobs in this range.; No waits in this range.; No load data.; Not enough history. |
+
+### Run elsewhere
+
+| Where | Words |
+|---|---|
+| Title, lead | Run elsewhere; {n} jobs ran on another runner instead of the pool in {range in words}. That cost ${amount}. |
+| Pane | Jobs that left the pool ({n}). Row: elsewhere, {job} of {repository}, Ran on {where}, ${cost}. {why}. |
+| Why | Its runs-on has no crsp label, so GitHub gave the job to its own runner. / It waited over 10 minutes and Cloud overflow sent it to GitHub-hosted runners. / The repository is not on the pool yet. |
+| Fold | Move it to the pool (code label runs-on for {job}); Keep it on the pool (Turn Cloud overflow off, or add capacity. Change Cloud overflow.) |
+
+## Setup page words, Part 4 (LOOK126, Part 4 port)
+
+| Where | Words |
+|---|---|
+| Title, lead | Setup; {n} repositories use the pool, {n} need(s) you / all fine. {n} of {total} machines online, {n} runners. |
+| Live line | Live. A repository's state changes here the moment its next job does ({time}). |
+| Panes | Repositories ({n}); Machines ({n}); More setup ({n}) |
+| Repository line | status, the repository (link), what is missing; footer {n} on the pool, then the names |
+| Machine line | status, the machine (link), {system}, {n} runners. {n} of {n} slots busy. / Since {time}: {reason}. / Finishes its jobs, then stops. |
+| A machine being added | joining, Making its runners. / online, 2 runners, 0 slots busy. |
+| More setup rows | Runners ({n} on {n} machines: add, pause, drain or remove); Images and caches (Linux image, macOS VM image, 14 GB of caches); Size and backends (small to xl; Docker, Tart, host, native Windows) |
+| Action bar | secondary Add a machine; primary Add a repository |
+| Addresses (words in the trail) | Setup, Sizes, Add a repository, the repository's name |
