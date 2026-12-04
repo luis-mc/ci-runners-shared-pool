@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/scheduler/**", "apps/controller/internal/timers/**", "apps/controller/internal/api/handlers_timers.go", "apps/controller/internal/github/cancel.go", "apps/controller/internal/store/timers.go", "apps/controller/internal/hooks/**", "apps/controller/internal/api/handlers_jobs.go", "apps/controller/internal/store/schedstore.go", "apps/controller/internal/jobsize/**", "apps/controller/internal/api/handlers_jobsizes.go", "apps/controller/internal/store/jobsizes.go", "apps/controller/internal/scheduler/admit/**", "apps/controller/internal/memcap/**", "apps/controller/internal/runners/sizeclass*.go", "apps/controller/internal/store/schedadmit.go", "apps/controller/internal/api/handlers_runnerclasses.go"]
 design_system: [UX-6, UX-14, UX-17, UX-19, UX-29, UX-34, UX-38, UX-41, UX-52, UX-53, UX-58, UX-62, components 15, components 16, components 17, components 19]
-last_verified: 2026-12-03
+last_verified: 2026-12-04
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -654,6 +654,8 @@ These dev-standards tests touch the same modules but are not ported here, or go 
 | D8 | Gate when the load cannot be measured | Fail open, as in the source. | 2026-11-14 |
 
 ## 11. Not built yet
+
+Contract only (CRSP602, Part 4 port): the queue order gains `shortest_first` (by the job's median duration); `POST /api/v1/jobs/{jobId}/rerun` and `POST /api/v1/runs/{runId}/cancel` answer 409 `needs_permission` with the grant info while the optional `actions: write` permission is missing. Stubs answer 501.
 
 Built in CRSP21 (M1): the slot queue, the gate, the job hooks, the dead-holder and age rules, the slot log, the load probe and the status and free-stale handlers. Still open:
 
