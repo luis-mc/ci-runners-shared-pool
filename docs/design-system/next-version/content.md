@@ -3019,13 +3019,15 @@ The audit log page (UX-117) and the line "Last change" on Settings. A sentence s
 | Each row | the time, then the sentence; a fold named Details holds the code and IDs, in code type |
 | Time | Today 08:02:10; Yesterday 22:10 (UX-18) |
 | Nothing yet | No changes yet. A change somebody makes in the console shows up here. |
+| Kind | person: what a person did. machine: what an agent reported and what crsp did by itself (timers, job reconcile, the listener gate, other `system` actors), shown only with *Show machine reports* (D196). |
+| Machine name | A sentence about one machine names it as it is called now, else by its last known name once removed, else by its id; old rows never hold a name (D197). |
 
 Sentence templates, one per action (`{who}` is the login of the person, `crsp` for what crsp did by itself, or the machine's name for a machine report):
 
 | Action | Sentence | Kind |
 |---|---|---|
 | A setting saved | {who} set {setting} from {old value form} to {new value form}. | person |
-| Update installed | crsp installed v{version} in the update window. | person (crsp) |
+| Update installed | crsp installed v{version} in the update window. | machine (crsp's own work, D196) |
 | Pool turned on for a repository | {who} turned the pool on for {repository}. | person |
 | Pool turned on, crsp changes runs-on | {who} turned the pool on for {repository} and let crsp change runs-on with a pull request. | person |
 | Pool turned on, by hand | {who} turned the pool on for {repository} and will change runs-on by hand. | person |
