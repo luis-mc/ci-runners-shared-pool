@@ -195,6 +195,13 @@ export function NowScreen() {
           ) : null}
         </>
       )}
+      <p className="p-fold-line">
+        Older jobs, with search and CSV export:{' '}
+        <Link className="ds-link" to="/pool/history">
+          History
+        </Link>
+        .
+      </p>
       <Pane
         title="Machines"
         count={MACHINES.length}

@@ -1,7 +1,16 @@
 // LOOK122: small shared bits of the redesigned pages: the way back (breadcrumb and back link), a busy line, a stepper.
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, OpenRow, Status, type StatusKind } from '@crsp/ui';
+import {
+  BannerSlot,
+  Button,
+  Message,
+  NeedsYou,
+  OpenRow,
+  Status,
+  type StatusKind,
+} from '@crsp/ui';
+import { startService } from './store';
 
 /** Where you are: the page's parent as a link, then this page; and one back link. Every sub-page has one. */
 export function Crumbs({
@@ -107,10 +116,12 @@ export function TrendBars({
   label,
   values,
   tone = 'ok',
+  unit = 'seconds',
 }: {
   label: string;
   values: readonly number[];
   tone?: 'ok' | 'needs';
+  unit?: string;
 }) {
   const bars = resample(values, BAR_COUNT);
   const lo = Math.min(...bars);
@@ -119,7 +130,7 @@ export function TrendBars({
     <span
       className="p-bars"
       role="img"
-      aria-label={`${label}: from ${Math.round(values[0] ?? 0)} to ${Math.round(values[values.length - 1] ?? 0)} seconds`}
+      aria-label={`${label}: from ${Math.round(values[0] ?? 0)} to ${Math.round(values[values.length - 1] ?? 0)} ${unit}`}
       data-tone={tone}
     >
       {bars.map((b, i) => (
@@ -130,5 +141,69 @@ export function TrendBars({
         />
       ))}
     </span>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// LOOK141: the header part. The console's frame shows three things the prototype dropped: how many things need you,
+// the banner when a runner service did not start (with a Start button), and one update line that opens Updates.
+
+/** "Needs you n" after the live mark; it opens Doctor, where each item has its fix. Nothing shows at zero. */
+export function HeaderNeeds({ count }: { count: number }) {
+  if (count === 0) return null;
+  const items = Array.from({ length: count }, (_, i) => ({
+    id: String(i),
+    tone: 'needs-you' as const,
+    text: '',
+  }));
+  return <NeedsYou items={items} variant="count" to="/doctor" />;
+}
+
+/** The one update line of the frame: the version that is ready and when it goes in; the link opens Updates. */
+export function HeaderUpdate({ ready }: { ready: boolean }) {
+  return (
+    <span>
+      {ready ? (
+        <>
+          v0.1.29 is ready, installs tonight 02:00.{' '}
+          <Link className="ds-link" to="/settings/updates">
+            Updates
+          </Link>
+        </>
+      ) : (
+        <>
+          v0.1.28, up to date.{' '}
+          <Link className="ds-link" to="/settings/updates">
+            Updates
+          </Link>
+        </>
+      )}
+    </span>
+  );
+}
+
+/** The app-wide banner slot: the Windows runner service did not start, with Start. Empty when it runs. */
+export function ServiceBanner({ service }: { service: 'down' | 'starting' | 'up' }) {
+  return (
+    <BannerSlot>
+      {service === 'up' ? null : (
+        <Message
+          tone="problem"
+          action={
+            <Button
+              kind="primary"
+              busy={service === 'starting'}
+              busyLabel="Starting"
+              onPress={startService}
+            >
+              Start it
+            </Button>
+          }
+        >
+          The runner service did not start on Windows build box. Its 3 runners take no
+          jobs until it runs.
+        </Message>
+      )}
+    </BannerSlot>
   );
 }

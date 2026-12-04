@@ -4,6 +4,7 @@
 // Review only, never shipped; it never calls a controller.
 import { useSyncExternalStore } from 'react';
 import { clock } from './data';
+import { demoOn } from './demo';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Analytics range (D167): one value for Analytics and all its sub-pages.
@@ -402,6 +403,8 @@ export interface Store {
     phase: 'waiting' | 'connected' | 'runners' | 'ready';
   }[];
   applied: Readonly<Record<string, true>>;
+  /** Suggestions the person hid for 7 days. */
+  hidden: Readonly<Record<string, true>>;
   /** Actions settings fixed by asking for the App permission (repo -> phase). */
   perm: Readonly<Record<string, 'asking' | 'ok'>>;
 }
@@ -414,12 +417,13 @@ let state: Store = {
   busy: {},
   checking: false,
   checkedAt: '',
-  leftover: { phase: 'idle', done: 0 },
+  leftover: { phase: demoOn('leftovers') ? 'confirm' : 'idle', done: 0 },
   repos: {},
   runners: {},
   added: [],
   machinesAdded: [],
   applied: {},
+  hidden: {},
   perm: {},
 };
 
@@ -491,6 +495,22 @@ export function runChecks() {
   if (state.checking) return;
   set({ checking: true });
   after(1400, () => set({ checking: false, checkedAt: now().replace('Today ', '') }));
+}
+
+/** The Windows runner service on the build box (demo flag `service`): down until Start is pressed. */
+export function serviceOf(s: Store): 'down' | 'starting' | 'up' {
+  if (!demoOn('service') || s.fixed.service) return 'up';
+  return s.busy.service ? 'starting' : 'down';
+}
+
+/** Press Start on the header banner (or Fix it in Doctor): the service starts, the banner goes. */
+export function startService() {
+  runFix('service', 2200, {
+    kind: 'person',
+    who: 'luis-mc',
+    text: 'luis-mc started the runner service on Windows build box.',
+    code: 'service.start machine=winbuild name=crsp-runner actor=luis-mc',
+  });
 }
 
 export const LEFTOVER_COUNT = 22;
@@ -673,6 +693,23 @@ export function askPermission(repo: string) {
       text: `luis-mc allowed the crsp App to read Actions settings of ${repo.replace(/^[^/]+\//, '')}.`,
       code: `app.permission repo=${repo} actions=read actor=luis-mc`,
     });
+  });
+}
+
+export function hideSuggestion(id: string, title: string) {
+  set((s) => ({ hidden: { ...s.hidden, [id]: true } }));
+  log({
+    kind: 'person',
+    who: 'luis-mc',
+    text: `luis-mc hid the suggestion "${title}" for 7 days.`,
+    code: `suggestion.hide id=${id} days=7 actor=luis-mc`,
+  });
+}
+export function showSuggestion(id: string) {
+  set((s) => {
+    const hidden = { ...s.hidden };
+    delete hidden[id];
+    return { hidden };
   });
 }
 
