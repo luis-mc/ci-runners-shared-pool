@@ -32,6 +32,9 @@ type RunnersService interface {
 	RequestClearCache(ctx context.Context, runnerID, actor string) (runners.View, error)
 	ReregisterRunner(ctx context.Context, runnerID, actor string) (runners.View, error)
 	StartRunner(ctx context.Context, runnerID, actor string) (runners.View, error)
+	PauseRunner(ctx context.Context, runnerID, actor string) (runners.View, error)
+	ResumeRunner(ctx context.Context, runnerID, actor string) (runners.View, error)
+	DrainRunner(ctx context.Context, runnerID, actor string) (runners.View, error)
 	RemoveStrayRegistration(ctx context.Context, in runners.StrayRegistration, prefix string, confirm bool, actor string) error
 	RemoveRecordWithoutRegistration(ctx context.Context, id string, confirm bool, actor string) (runners.Record, error)
 }
