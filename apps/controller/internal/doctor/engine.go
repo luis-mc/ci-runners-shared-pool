@@ -38,6 +38,8 @@ type Engine struct {
 	CheckTimeout time.Duration
 	// Now is the clock; nil means time.Now.
 	Now func() time.Time
+	// Decorate adds what a finding offers beyond its check: the one button, the steps by hand (CRSP608). May be nil.
+	Decorate func(Finding) Finding
 
 	mu      sync.Mutex
 	active  map[string]string // scope key -> run id
@@ -253,7 +255,11 @@ func (e *Engine) stamp(c Check, now time.Time, f Finding) Finding {
 		// R5.4: every finding that is not ok has a fix.
 		f.Fix.Text = "No fix is known for this finding yet."
 	}
-	return redactFinding(f)
+	f = redactFinding(f)
+	if e.Decorate != nil {
+		f = e.Decorate(f)
+	}
+	return f
 }
 
 func (e *Engine) publish(r Run) {
