@@ -199,21 +199,24 @@ function RunBody({
   const open = (j: { id: number }) => void navigate(`/pool/jobs/${j.id}`);
   const view = runRows(run, now, open);
   const { kind, word } = jobStatus(run);
+  const state = (
+    <Cluster>
+      <Status kind={kind} word={word} />
+      {run.overall_state === 'follow_up_running' ? (
+        <Status kind="running" word={FOLLOW_UP_RUNNING} />
+      ) : null}
+      {run.attempts.length > 1 ? (
+        <Badge>{`${run.attempts.length} attempts`}</Badge>
+      ) : null}
+    </Cluster>
+  );
   const head = (
     <>
       <PageHeader
         title={`${run.workflow} on ${run.branch}`}
         lead={`${run.repository}, run ${formatNumber(run.id)}, attempt ${run.attempt}. This run has ${run.jobs.length} ${run.jobs.length === 1 ? 'job' : 'jobs'}; ${run.jobs.length === 1 ? 'the job has steps' : 'each job has steps'}.`}
       />
-      <Cluster>
-        <Status kind={kind} word={word} />
-        {run.overall_state === 'follow_up_running' ? (
-          <Status kind="running" word={FOLLOW_UP_RUNNING} />
-        ) : null}
-        {run.attempts.length > 1 ? (
-          <Badge>{`${run.attempts.length} attempts`}</Badge>
-        ) : null}
-      </Cluster>
+      {state}
     </>
   );
   const details = (
@@ -343,7 +346,7 @@ function RunBody({
       title={`${run.workflow} on ${run.branch}`}
       lead={`${run.repository}, run ${formatNumber(run.id)}`}
       data={runScreenData(run, now)}
-      slots={{ head, details }}
+      slots={{ head, state, details }}
     >
       {page}
     </Template>

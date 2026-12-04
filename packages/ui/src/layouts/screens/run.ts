@@ -32,6 +32,8 @@ export interface RunScreenData {
 export interface RunSlots {
   /** The title and the state of the run. */
   readonly head?: ReactNode;
+  /** The state of the run alone (status and attempts), for a layout that draws its own title; `head` holds the title too. */
+  readonly state?: ReactNode;
   /** The run's facts, graph, savings, timeline and jobs table. */
   readonly details?: ReactNode;
 }
