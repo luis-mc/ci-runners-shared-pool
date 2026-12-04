@@ -114,3 +114,20 @@ func (c *REST) RerunWorkflowRun(ctx context.Context, installationID int64, owner
 	}
 	return err
 }
+
+// RerunFailedJobs starts the failed jobs of a completed run again, and the jobs
+// that depend on them: POST .../actions/runs/{id}/rerun-failed-jobs. It needs
+// the optional Actions permission at write level; without it the error is
+// ErrRerunNeedsWrite. GitHub answers 403 while the run has not completed yet.
+func (c *REST) RerunFailedJobs(ctx context.Context, installationID int64, owner, repo string, runID int64) error {
+	r, err := c.withInstallation(ctx, installationID, req{method: http.MethodPost, write: true,
+		path: fmt.Sprintf("%s/%d/rerun-failed-jobs", runsBase(owner, repo), runID)})
+	if err != nil {
+		return err
+	}
+	_, err = c.do(ctx, r, nil)
+	if errors.Is(err, ErrForbidden) {
+		return fmt.Errorf("%w: %v", ErrRerunNeedsWrite, err)
+	}
+	return err
+}

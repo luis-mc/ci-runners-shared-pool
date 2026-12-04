@@ -15085,7 +15085,7 @@ type ClientInterface interface {
 
 	// RerunJob Re-run one job through GitHub
 	//
-	// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+	// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
 	//
 	// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
 	RerunJob(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -19226,7 +19226,7 @@ func (c *Client) OpenDebugSession(ctx context.Context, jobId JobId, body OpenDeb
 
 // RerunJob Re-run one job through GitHub
 //
-// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
 //
 // Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
 func (c *Client) RerunJob(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -38189,7 +38189,7 @@ type ClientWithResponsesInterface interface {
 
 	// RerunJobWithResponse Re-run one job through GitHub
 	//
-	// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+	// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -56457,7 +56457,7 @@ func (c *ClientWithResponses) OpenDebugSessionWithResponse(ctx context.Context, 
 
 // RerunJobWithResponse Re-run one job through GitHub
 //
-// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
 //
 // Returns a wrapper object for the known response body format(s).
 //
