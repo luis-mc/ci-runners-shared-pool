@@ -1,0 +1,243 @@
+// LOOK121: the machines and runners of the demo pool. Five machines with different systems; times are simulated
+// seconds (t = 0 is 07:53:32). A machine may be offline or draining in a time window. `data.ts` re-exports all of
+// this, so other pages import from './data'.
+
+export type Backend = 'container' | 'tart-vm' | 'host' | 'native';
+export type MachineState = 'online' | 'draining' | 'offline';
+
+export interface RunnerDef {
+  /** The runner name GitHub shows, e.g. `macmini-tart-1-r1298240101`. */
+  name: string;
+  machineId: string;
+  /** 1-based; a job holds the slot that its runner owns. */
+  slot: number;
+  backend: Backend;
+  /** What the runner offers, without `self-hosted`. */
+  labels: readonly string[];
+  /** One line on how crsp prepares it for each job. */
+  note: string;
+}
+
+export interface MachineWindow {
+  from: number;
+  to: number;
+  state: 'offline' | 'draining';
+  why: string;
+}
+
+export interface MachineDef {
+  id: string;
+  name: string;
+  os: 'windows' | 'macos' | 'linux';
+  osLabel: string;
+  arch: 'amd64' | 'arm64';
+  /** One line for a header: system and how the runners live on it. */
+  host: string;
+  hardware: string;
+  cores: number;
+  memoryGb: number;
+  slots: number;
+  memoryBudget: number;
+  cpuBudget: number;
+  backendText: string;
+  labels: readonly string[];
+  runners: readonly RunnerDef[];
+  /** Load without jobs, and added by each running job (percent). */
+  base: { memory: number; cpu: number };
+  perJob: { memory: number; cpu: number };
+  phase: number;
+  windows: readonly MachineWindow[];
+}
+
+const rn = (
+  machineId: string,
+  kind: string,
+  n: number,
+  id: number,
+  backend: Backend,
+  labels: readonly string[],
+  note: string,
+): RunnerDef => ({
+  name: `${machineId}-${kind}-${n}-r${id}`,
+  machineId,
+  slot: n,
+  backend,
+  labels,
+  note,
+});
+
+const GRP_LABELS = ['linux', 'x64', 'crsp-pool'] as const;
+const grpNote = 'Docker container, cleaned before each job';
+const GRP_IDS = [1298238811, 1298239042, 1298230001, 1298239077, 1298239310, 1298239455];
+
+export const MACHINES: readonly MachineDef[] = [
+  {
+    id: 'gameroompc',
+    name: 'GameRoomPC',
+    os: 'windows',
+    osLabel: 'Windows 11',
+    arch: 'amd64',
+    host: 'Windows 11, Linux containers in WSL2',
+    hardware: 'Ryzen 7 7800X3D, 8 cores',
+    cores: 8,
+    memoryGb: 64,
+    slots: 6,
+    memoryBudget: 85,
+    cpuBudget: 60,
+    backendText: 'Docker containers in WSL2',
+    labels: GRP_LABELS,
+    runners: GRP_IDS.map((id, i) =>
+      rn('gameroompc', 'pool', i + 1, id, 'container', GRP_LABELS, grpNote),
+    ),
+    base: { memory: 41, cpu: 8 },
+    perJob: { memory: 7, cpu: 6 },
+    phase: 0,
+    windows: [],
+  },
+  {
+    id: 'macmini',
+    name: 'Mac mini',
+    os: 'macos',
+    osLabel: 'macOS 15 Sequoia',
+    arch: 'arm64',
+    host: 'macOS 15, Apple silicon, Tart VMs and one host runner',
+    hardware: 'Mac mini M4, 10 cores',
+    cores: 10,
+    memoryGb: 24,
+    slots: 3,
+    memoryBudget: 85,
+    cpuBudget: 60,
+    backendText: 'Tart VMs (2 at a time, an Apple limit) and one host runner',
+    labels: ['macos', 'arm64'],
+    runners: [
+      rn('macmini', 'tart', 1, 1298240101, 'tart-vm', ['macos', 'arm64', 'tart'], 'Tart VM cloned from macos15-xcode16, deleted after the job'),
+      rn('macmini', 'tart', 2, 1298240102, 'tart-vm', ['macos', 'arm64', 'tart'], 'Tart VM cloned from macos15-xcode16, deleted after the job'),
+      rn('macmini', 'host', 3, 1298240103, 'host', ['macos', 'arm64', 'host'], 'Runs on the host as a launchd service; workspace wiped before each job'),
+    ],
+    base: { memory: 30, cpu: 5 },
+    perJob: { memory: 17, cpu: 14 },
+    phase: 1.3,
+    windows: [],
+  },
+  {
+    id: 'linuxsrv',
+    name: 'Linux server',
+    os: 'linux',
+    osLabel: 'Ubuntu 24.04 LTS',
+    arch: 'amd64',
+    host: 'Ubuntu 24.04, x64, Docker runners and one GPU runner',
+    hardware: 'EPYC 7443P, 24 cores, RTX 3060',
+    cores: 24,
+    memoryGb: 128,
+    slots: 6,
+    memoryBudget: 85,
+    cpuBudget: 60,
+    backendText: 'Docker containers',
+    labels: ['linux', 'x64'],
+    runners: [1, 2, 3, 4, 5, 6].map((n) =>
+      rn(
+        'linuxsrv',
+        'docker',
+        n,
+        1298240200 + n,
+        'container',
+        n === 6 ? ['linux', 'x64', 'gpu'] : ['linux', 'x64'],
+        n === 6
+          ? 'Docker container with the NVIDIA runtime, cleaned before each job'
+          : 'Docker container, cleaned before each job',
+      ),
+    ),
+    base: { memory: 12, cpu: 6 },
+    perJob: { memory: 10, cpu: 9 },
+    phase: 2.1,
+    windows: [],
+  },
+  {
+    id: 'winbuild',
+    name: 'Windows build box',
+    os: 'windows',
+    osLabel: 'Windows Server 2025',
+    arch: 'amd64',
+    host: 'Windows Server 2025, x64, native Windows runners',
+    hardware: 'Ryzen 9 7900, 12 cores',
+    cores: 12,
+    memoryGb: 32,
+    slots: 3,
+    memoryBudget: 85,
+    cpuBudget: 60,
+    backendText: 'Native Windows services (no containers)',
+    labels: ['windows', 'x64'],
+    runners: [1, 2, 3].map((n) =>
+      rn('winbuild', 'native', n, 1298240300 + n, 'native', ['windows', 'x64', 'msbuild'], 'Windows service; D:\\work wiped before each job'),
+    ),
+    base: { memory: 22, cpu: 6 },
+    perJob: { memory: 20, cpu: 15 },
+    phase: 3.4,
+    windows: [
+      { from: 640, to: 730, state: 'draining', why: 'restart for Windows updates' },
+      { from: 730, to: 790, state: 'offline', why: 'restarting for Windows updates' },
+    ],
+  },
+  {
+    id: 'rpi5',
+    name: 'Raspberry Pi 5',
+    os: 'linux',
+    osLabel: 'Debian 13 (arm64)',
+    arch: 'arm64',
+    host: 'Debian 13, arm64, host runners',
+    hardware: 'Raspberry Pi 5, 4 cores',
+    cores: 4,
+    memoryGb: 8,
+    slots: 2,
+    memoryBudget: 85,
+    cpuBudget: 70,
+    backendText: 'Host runners (systemd)',
+    labels: ['linux', 'arm64', 'rpi'],
+    runners: [1, 2].map((n) =>
+      rn('rpi5', 'host', n, 1298240400 + n, 'host', ['linux', 'arm64', 'rpi'], 'systemd service; workspace on NVMe wiped before each job'),
+    ),
+    base: { memory: 18, cpu: 4 },
+    perJob: { memory: 25, cpu: 24 },
+    phase: 4.2,
+    windows: [{ from: 450, to: 780, state: 'offline', why: 'no heartbeat, probably unplugged' }],
+  },
+];
+
+export const MACHINE = MACHINES[0] as MachineDef;
+
+export function machineById(id: string): MachineDef | undefined {
+  return MACHINES.find((m) => m.id === id);
+}
+
+export function machineWindowAt(m: MachineDef, t: number): MachineWindow | undefined {
+  return m.windows.find((w) => t >= w.from && t < w.to);
+}
+
+export function machineStateAt(m: MachineDef, t: number): MachineState {
+  return machineWindowAt(m, t)?.state ?? 'online';
+}
+
+/** A clock time for a simulated second: the recording started at 07:53:32. */
+export function clock(t: number): string {
+  const base = 7 * 3600 + 53 * 60 + 32 + Math.floor(t);
+  const h = Math.floor(base / 3600) % 24;
+  const m = Math.floor(base / 60) % 60;
+  const s = base % 60;
+  return [h, m, s].map((x) => String(x).padStart(2, '0')).join(':');
+}
+
+/** `pool-2` for `gameroompc-pool-2-r1298239042`. */
+export function runnerShort(name: string, machineId?: string): string {
+  const noId = name.replace(/-r\d+$/, '');
+  return machineId && noId.startsWith(`${machineId}-`)
+    ? noId.slice(machineId.length + 1)
+    : noId;
+}
+
+export function runnerByName(name: string): RunnerDef | undefined {
+  for (const m of MACHINES) {
+    const r = m.runners.find((x) => x.name === name);
+    if (r) return r;
+  }
+  return undefined;
+}

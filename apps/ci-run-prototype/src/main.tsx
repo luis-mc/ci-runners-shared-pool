@@ -32,7 +32,7 @@ import { JobScreen, MachineScreen, NowScreen, RunScreen } from './screens';
 import { VisualScreen } from './visual';
 import { VISUALS } from './visuals';
 import { SimProvider, useSim } from './sim';
-import { MACHINE, clock } from './data';
+import { MACHINE, clock, machinesOnline } from './data';
 import { applyChosenLook } from './look';
 import { MACHINES_PATH, NOW_PATH, jobPath, machinePath, runPath } from './pool';
 
@@ -123,6 +123,7 @@ function To({ to }: { to: (id: string) => string }) {
 
 function Shell() {
   const { t } = useSim();
+  const on = machinesOnline(t);
   const Frame = LAYOUT.Frame;
   return (
     <Frame
@@ -130,7 +131,7 @@ function Shell() {
       header={
         <Header
           product="CI Runners Shared Pool"
-          status="1 of 1 machine online"
+          status={`${on.online} of ${on.all} machines online${on.draining ? `, ${on.draining} draining` : ''}`}
           live={`✓ live, ${clock(t)}`}
           paletteHint="Ctrl+K"
           onPalette={() => undefined}

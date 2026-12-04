@@ -1,11 +1,45 @@
-// Demo data for the LOOK119 prototype, modelled on the recording of 04 Dec 2026: luis-mc/moobable run #777
-// "RELEASE-42 …", PR #374, attempt 4, jobs lint-typecheck-test and web E2E (24 steps, fails in "E2E (gating specs)").
-// Everything is computed from one simulated clock `t` (seconds since the recording started), so a screen can be
-// drawn at any moment and the live updates are the same on every reload. Log lines are illustrative.
+// Demo data for the LOOK119/121 prototype. The first scenario is modelled on the recording of 04 Dec 2026:
+// luis-mc/moobable run #777 "RELEASE-42 …", PR #374, attempt 4 (jobs lint-typecheck-test and web E2E, 24 steps, fails
+// in "E2E (gating specs)"). LOOK121 adds four more machines and eleven more runs along the same clock.
+// Everything is computed from one simulated clock `t` (seconds since the recording started, 07:53:32), so a screen
+// can be drawn at any moment and the live updates are the same on every reload. Log lines are illustrative.
+//
+// EXPORTS FOR OTHER PAGES (read-only data, never mutate)
+//   Machines   MACHINES: MachineDef[]  MACHINE (= GameRoomPC)  machineById(id)  machineStateAt(m, t) -> online|draining|offline
+//              machineLoadAt(m, t) -> {memory, cpu, busy}  loadAt(t) (GameRoomPC)  machinesOnline(t)
+//              MachineDef has id, name, os, osLabel, arch, hardware, cores, memoryGb, slots, budgets, backendText,
+//              labels, runners: RunnerDef[] (name, slot, backend, labels, note), windows (offline/draining spans)
+//   Runs       RUNS: RunDef[] (15 runs)  RUNS_BY_ID  runAt(def, t) -> RunView {state, jobs, startAt, endedAt, elapsed}
+//   Jobs       JOBS: JobDef[] (all jobs)  jobAt(def, t) -> JobView {state, waited, waitText, steps, current, failedStep}
+//   Repos      REPOS: string[] (owner/name, unique, in the order of first run)  repoShort(repo)
+//   Helpers    clock(t) -> 'HH:MM:SS'  dur(secs)  runnerShort(name, machineId)  runnerByName(name)
+// Job states: waiting | running | passed | failed | skipped | cancelled | upcoming (queued later, e.g. needs a job).
+// Run states: upcoming | waiting | running | passed | failed | cancelled.
+// The timeline runs from t = -25 to t = END (960). `pool.ts` draws the same data as `SimPool`; `sim.tsx` has the
+// named moments (`PRESETS`).
+
+import type { MachineDef } from './fleet';
+import { MACHINES, machineStateAt, runnerByName } from './fleet';
+import { NEW_RUNS, schedule } from './scenario';
+
+export * from './fleet';
+export const END = 960;
 
 export type JobState =
-  'waiting' | 'running' | 'passed' | 'failed' | 'skipped' | 'cancelled';
-export type StepState = 'pending' | 'running' | 'passed' | 'failed' | 'skipped';
+  | 'upcoming'
+  | 'waiting'
+  | 'running'
+  | 'passed'
+  | 'failed'
+  | 'skipped'
+  | 'cancelled';
+export type StepState =
+  | 'pending'
+  | 'running'
+  | 'passed'
+  | 'failed'
+  | 'skipped'
+  | 'cancelled';
 
 export interface StepDef {
   name: string;
@@ -21,9 +55,25 @@ export interface JobDef {
   runId: number;
   queuedAt: number;
   startAt: number;
+  /** The machine whose runner takes it, and the labels it asks for (after `self-hosted`). */
+  machine: string;
+  labels: readonly string[];
+  /** '' when it never ran (skipped, or cancelled before a runner took it). */
   runner: string;
   slot: number;
   waitWhy?: string;
+  /** The crsp wait reason: free_slot, over_memory, machine_drained, no_runner_with_labels. */
+  waitReason?: string;
+  /** Second the job was cancelled; the run was cancelled at that moment. */
+  cancelAt?: number;
+  /** Text added to the failure note: what the failure probably is. */
+  failHint?: string;
+  /** Matrix value, e.g. 'macos, arm64'. */
+  matrix?: string;
+  /** What it waits for before it is queued, e.g. 'prepare'. */
+  needsText?: string;
+  /** Skipped (never starts) once the job with this id has failed. */
+  skipWhenFailed?: number;
   steps: readonly StepDef[];
   /** A job that never ran (skipped by an `if:`). */
   skipped?: boolean;
@@ -45,16 +95,11 @@ export interface RunDef {
   sha: string;
   jobs: readonly number[];
   artifacts: readonly { name: string; size: string }[];
+  /** One line on how the run ended, when GitHub says (e.g. cancelled by a newer push). */
+  note?: string;
+  /** The earlier attempt of this run (a re-run has its own run record here). */
+  previousRunId?: number;
 }
-
-export const MACHINE = {
-  id: 'gameroompc',
-  name: 'GameRoomPC',
-  host: 'Windows 11, Linux containers in WSL2',
-  slots: 17,
-  memoryBudget: 85,
-  cpuBudget: 60,
-};
 
 const checkout = (s: number): StepDef => ({
   name: 'Run actions/checkout@v5',
@@ -206,7 +251,7 @@ const SHARD_STEPS: StepDef[] = [
   { name: 'Complete job', secs: 2 },
 ];
 
-export const RUNS: readonly RunDef[] = [
+const FIRST_RUNS: readonly RunDef[] = [
   {
     id: 46929866464,
     number: 777,
@@ -262,9 +307,11 @@ export const RUNS: readonly RunDef[] = [
   },
 ];
 
-export const JOBS: readonly JobDef[] = [
+const FIRST_JOBS: readonly JobDef[] = [
   {
     id: 1000,
+    machine: 'gameroompc',
+    labels: ['linux', 'x64'],
     name: 'decide: skip a tree already tested',
     runId: 46929866464,
     queuedAt: -22,
@@ -276,54 +323,67 @@ export const JOBS: readonly JobDef[] = [
   },
   {
     id: 1001,
+    machine: 'gameroompc',
+    labels: ['linux', 'x64'],
     name: 'lint-typecheck-test',
     runId: 46929866464,
     queuedAt: -20,
     startAt: -17,
     runner: 'gameroompc-pool-2-r1298239042',
-    slot: 1,
+    slot: 2,
     steps: LINT_STEPS,
   },
   {
     id: 1002,
+    machine: 'gameroompc',
+    labels: ['linux', 'x64'],
     name: 'web E2E',
     runId: 46929866464,
     queuedAt: -21,
     startAt: -19,
     runner: 'gameroompc-pool-4-r1298239077',
-    slot: 2,
+    slot: 4,
+    failHint:
+      'Every test failed in about 1 ms on pool-4: probably the runner, not the code. Likely.',
     steps: E2E_STEPS,
   },
   {
     id: 2001,
+    machine: 'gameroompc',
+    labels: ['linux', 'x64'],
     name: 'go test (linux)',
     runId: 46929870120,
     queuedAt: -45,
     startAt: -40,
     runner: 'gameroompc-pool-1-r1298238811',
-    slot: 3,
+    slot: 1,
     steps: GO_STEPS,
   },
   {
     id: 2002,
+    machine: 'gameroompc',
+    labels: ['linux', 'x64'],
     name: 'web e2e (shard 2 of 4)',
     runId: 46929870120,
     queuedAt: -6,
     startAt: 34,
     runner: 'gameroompc-pool-5-r1298239310',
-    slot: 4,
+    slot: 5,
+    waitReason: 'over_memory',
     waitWhy:
       'Waits for memory on GameRoomPC: 63% used of the 85% budget, this job needs about 8 GB more',
     steps: SHARD_STEPS,
   },
   {
     id: 3001,
+    machine: 'gameroompc',
+    labels: ['linux', 'x64'],
     name: 'check',
     runId: 46929811002,
     queuedAt: -330,
     startAt: -326,
     runner: 'gameroompc-pool-3-r1298230001',
-    slot: 5,
+    slot: 3,
     steps: [
       ...setup,
       checkout(6),
@@ -332,6 +392,26 @@ export const JOBS: readonly JobDef[] = [
     ],
   },
 ];
+
+
+const FIRST_RUN_IDS = new Map(FIRST_RUNS.map((r) => [r.id, r.repo]));
+const NEW_REPOS = new Map(NEW_RUNS.map((r) => [r.id, r.repo]));
+const ALL_REPOS = new Map([...FIRST_RUN_IDS, ...NEW_REPOS]);
+
+export const JOBS: readonly JobDef[] = [...FIRST_JOBS, ...schedule(FIRST_JOBS, ALL_REPOS)];
+const JOB_BY_ID = new Map(JOBS.map((j) => [j.id, j]));
+
+const firstQueue = (r: RunDef) =>
+  Math.min(...r.jobs.map((id) => (JOB_BY_ID.get(id) as JobDef).queuedAt));
+export const RUNS: readonly RunDef[] = [
+  ...FIRST_RUNS,
+  ...[...NEW_RUNS].sort((a, b) => firstQueue(a) - firstQueue(b)),
+];
+export const RUNS_BY_ID = new Map(RUNS.map((r) => [r.id, r]));
+
+/** The repositories of the runs (`owner/name`), unique, in the order of the first run. */
+export const REPOS: readonly string[] = [...new Set(RUNS.map((r) => r.repo))];
+export const repoShort = (repo: string) => repo.replace(/^[^/]+\//, '');
 
 export interface StepView {
   n: number;
@@ -345,8 +425,10 @@ export interface JobView {
   def: JobDef;
   run: RunDef;
   state: JobState;
-  /** Seconds waited before the runner took the job. */
+  /** Seconds waited before the runner took the job (so far, while it waits). */
   waited: number;
+  /** The wait in words, with the place in the line when others wait for the same machine. */
+  waitText?: string | undefined;
   /** Seconds since the job started, or its full run time when done. */
   elapsed: number;
   steps: readonly StepView[];
@@ -359,35 +441,65 @@ export interface JobView {
 
 const total = (d: JobDef) => d.steps.reduce((s, x) => s + x.secs, 0);
 
+const pendingSteps = (d: JobDef): StepView[] =>
+  d.steps.map((s, i) => ({
+    n: i + 1,
+    name: s.name,
+    state: 'pending' as const,
+    secs: 0,
+    log: [],
+  }));
+
+function waitTextOf(def: JobDef, t: number): string {
+  const why = def.waitWhy ?? 'Waits for a runner';
+  if (def.waitReason !== 'free_slot') return why;
+  const line = JOBS.filter(
+    (j) =>
+      j.machine === def.machine &&
+      j.waitReason === 'free_slot' &&
+      j.queuedAt <= t &&
+      t < j.startAt &&
+      !(j.cancelAt !== undefined && j.cancelAt <= t),
+  ).sort((a, b) => a.queuedAt - b.queuedAt || a.id - b.id);
+  const pos = line.findIndex((j) => j.id === def.id) + 1;
+  return line.length > 1 && pos > 0 ? `${why} Place ${pos} of ${line.length} in line.` : why;
+}
+
 export function jobAt(def: JobDef, t: number): JobView {
-  const run = RUNS.find((r) => r.id === def.runId) as RunDef;
-  if (def.skipped)
-    return {
-      def,
-      run,
-      state: 'skipped',
-      waited: 0,
-      elapsed: 0,
-      steps: [],
-      seen: 'github',
-    };
+  const run = RUNS_BY_ID.get(def.runId) as RunDef;
+  const view = (state: JobState, extra: Partial<JobView> = {}): JobView => ({
+    def,
+    run,
+    state,
+    waited: 0,
+    elapsed: 0,
+    steps: state === 'skipped' ? [] : pendingSteps(def),
+    seen: 'github',
+    ...extra,
+  });
+  if (def.skipped) return view('skipped');
+  if (def.skipWhenFailed !== undefined) {
+    const dep = jobAt(JOB_BY_ID.get(def.skipWhenFailed) as JobDef, t);
+    if (dep.state === 'failed' || dep.state === 'skipped') return view('skipped');
+  }
+  const cancelAt = def.cancelAt;
+  if (cancelAt !== undefined && t >= cancelAt && cancelAt <= def.startAt)
+    return view('cancelled', {
+      waited: Math.max(0, cancelAt - def.queuedAt),
+      endedAt: cancelAt,
+      seen: t - cancelAt < 4 ? 'runner' : 'github',
+    });
+  if (t < def.queuedAt) return view('upcoming');
   if (t < def.startAt)
-    return {
-      def,
-      run,
-      state: 'waiting',
+    return view('waiting', {
       waited: t - def.queuedAt,
-      elapsed: 0,
-      steps: def.steps.map((s, i) => ({
-        n: i + 1,
-        name: s.name,
-        state: 'pending',
-        secs: 0,
-        log: [],
-      })),
-      seen: 'github',
-    };
-  const since = t - def.startAt;
+      waitText: waitTextOf(def, t),
+    });
+  const cut =
+    cancelAt !== undefined && cancelAt < def.startAt + total(def) && t >= cancelAt
+      ? cancelAt
+      : undefined;
+  const since = (cut ?? t) - def.startAt;
   let at = 0;
   let failed: StepView | undefined;
   let current: StepView | undefined;
@@ -423,33 +535,35 @@ export function jobAt(def: JobDef, t: number): JobView {
       const v: StepView = {
         n,
         name: s.name,
-        state: 'running',
+        state: cut === undefined ? 'running' : 'cancelled',
         secs: since - start,
         log: lines.slice(0, part),
       };
-      current = v;
+      if (cut === undefined) current = v;
       return v;
     }
     return { n, name: s.name, state: 'pending', secs: 0, log: [] };
   });
   const done = since >= total(def);
-  const state: JobState = done ? (failed ? 'failed' : 'passed') : 'running';
+  const state: JobState =
+    cut !== undefined ? 'cancelled' : done ? (failed ? 'failed' : 'passed') : 'running';
   const sinceChange = done ? since - total(def) : since;
   return {
     def,
     run,
     state,
     waited: def.startAt - def.queuedAt,
-    elapsed: done ? total(def) : since,
+    waitText: def.waitWhy,
+    elapsed: cut !== undefined ? since : done ? total(def) : since,
     steps,
     current,
     failedStep: failed,
-    seen: sinceChange < 4 ? 'runner' : 'github',
-    endedAt: done ? def.startAt + total(def) : undefined,
+    seen: cut !== undefined ? (t - cut < 4 ? 'runner' : 'github') : sinceChange < 4 ? 'runner' : 'github',
+    endedAt: cut ?? (done ? def.startAt + total(def) : undefined),
   };
 }
 
-export type RunState = 'waiting' | 'running' | 'passed' | 'failed';
+export type RunState = 'upcoming' | 'waiting' | 'running' | 'passed' | 'failed' | 'cancelled';
 
 export interface RunView {
   def: RunDef;
@@ -461,36 +575,66 @@ export interface RunView {
 }
 
 export function runAt(def: RunDef, t: number): RunView {
-  const jobs = def.jobs.map((id) => jobAt(JOBS.find((j) => j.id === id) as JobDef, t));
+  const jobs = def.jobs.map((id) => jobAt(JOB_BY_ID.get(id) as JobDef, t));
   const real = jobs.filter((j) => j.state !== 'skipped');
   const startAt = Math.min(...real.map((j) => j.def.queuedAt));
-  const open = real.some((j) => j.state === 'running' || j.state === 'waiting');
+  const started = real.some((j) => j.state !== 'upcoming');
+  const open = real.some(
+    (j) => j.state === 'running' || j.state === 'waiting' || j.state === 'upcoming',
+  );
   const anyFail = real.some((j) => j.state === 'failed');
-  const state: RunState = open
-    ? real.every((j) => j.state === 'waiting')
-      ? 'waiting'
-      : 'running'
-    : anyFail
-      ? 'failed'
-      : 'passed';
-  const endedAt = open ? undefined : Math.max(...real.map((j) => j.endedAt ?? 0));
-  return { def, jobs, state, startAt, endedAt, elapsed: (endedAt ?? t) - startAt };
+  const anyCancel = real.some((j) => j.state === 'cancelled');
+  const state: RunState = !started
+    ? 'upcoming'
+    : open
+      ? real.every((j) => j.state === 'waiting' || j.state === 'upcoming')
+        ? 'waiting'
+        : 'running'
+      : anyFail
+        ? 'failed'
+        : anyCancel
+          ? 'cancelled'
+          : 'passed';
+  const endedAt =
+    open || !started ? undefined : Math.max(...real.map((j) => j.endedAt ?? 0));
+  return {
+    def,
+    jobs,
+    state,
+    startAt,
+    endedAt,
+    elapsed: started ? (endedAt ?? t) - startAt : 0,
+  };
 }
 
-/** Memory and CPU of GameRoomPC: a base load plus a share per running job. */
+/** Memory and CPU of a machine: a base load plus a share per running job; nothing while it is offline. */
+export function machineLoadAt(
+  m: MachineDef,
+  t: number,
+): { memory: number; cpu: number; busy: number } {
+  if (machineStateAt(m, t) === 'offline') return { memory: 0, cpu: 0, busy: 0 };
+  const busy = JOBS.filter((j) => j.machine === m.id && jobAt(j, t).state === 'running').length;
+  const wave = Math.round(3 * Math.sin(t / 7 + m.phase));
+  return {
+    memory: Math.max(1, m.base.memory + busy * m.perJob.memory + wave),
+    cpu: Math.max(1, m.base.cpu + busy * m.perJob.cpu + wave),
+    busy,
+  };
+}
+
+/** Memory and CPU of GameRoomPC. */
 export function loadAt(t: number): { memory: number; cpu: number; busy: number } {
-  const busy = JOBS.filter((j) => jobAt(j, t).state === 'running').length;
-  const wave = Math.round(3 * Math.sin(t / 7));
-  return { memory: 41 + busy * 7 + wave, cpu: 8 + busy * 6 + wave, busy };
+  return machineLoadAt(MACHINES[0] as MachineDef, t);
 }
 
-/** A clock time for a simulated second: the recording started at 07:53:32. */
-export function clock(t: number): string {
-  const base = 7 * 3600 + 53 * 60 + 32 + Math.floor(t);
-  const h = Math.floor(base / 3600) % 24;
-  const m = Math.floor(base / 60) % 60;
-  const s = base % 60;
-  return [h, m, s].map((x) => String(x).padStart(2, '0')).join(':');
+/** How many machines take jobs (online) out of all. */
+export function machinesOnline(t: number): { online: number; draining: number; all: number } {
+  const states = MACHINES.map((m) => machineStateAt(m, t));
+  return {
+    online: states.filter((s) => s === 'online').length,
+    draining: states.filter((s) => s === 'draining').length,
+    all: states.length,
+  };
 }
 
 export function dur(secs: number): string {
@@ -500,3 +644,12 @@ export function dur(secs: number): string {
   const r = s % 60;
   return r ? `${m} min ${r} s` : `${m} min`;
 }
+
+/** What kind of thing a runner is, in words. */
+export function backendWord(name: string): string {
+  const r = runnerByName(name);
+  return r
+    ? { container: 'a Docker container', 'tart-vm': 'a Tart macOS VM', host: 'a host service', native: 'a native Windows service' }[r.backend]
+    : 'a runner';
+}
+

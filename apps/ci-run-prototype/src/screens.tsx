@@ -14,20 +14,28 @@ import {
 } from '@crsp/ui';
 import {
   JOBS,
-  MACHINE,
+  MACHINES,
   RUNS,
+  RUNS_BY_ID,
+  backendWord,
   clock,
   dur,
   jobAt,
-  loadAt,
+  machineById,
+  machineLoadAt,
+  machineStateAt,
+  machineWindowAt,
   runAt,
+  runnerByName,
+  runnerShort,
   type JobView,
+  type MachineDef,
   type RunView,
   type StepView,
 } from './data';
-import { Freshness, JobRow, RunBlock, StateWord, jobLine, runPath } from './parts';
+import { Freshness, JobRow, RunBlock, StateWord, jobLine, runPath, timeWord } from './parts';
 import { NOW_PATH, jobPath } from './pool';
-import { useSim } from './sim';
+import { SimMoments, useSim } from './sim';
 
 const FINISHED_WINDOW = 15 * 60;
 
@@ -40,7 +48,7 @@ function lastChange(t: number): { at: string; by: 'runner' | 'github' } {
   let by: 'runner' | 'github' = 'github';
   for (const d of JOBS) {
     const j = jobAt(d, t);
-    const moments = [d.startAt, j.endedAt ?? -Infinity];
+    const moments = [d.queuedAt, d.startAt, j.endedAt ?? -Infinity];
     for (const m of moments)
       if (m <= t && m > best) {
         best = m;
@@ -63,10 +71,17 @@ export function NowScreen() {
   const open = runs.filter((r) => r.state === 'running' || r.state === 'waiting');
   const done = runs.filter(
     (r) =>
-      (r.state === 'passed' || r.state === 'failed') &&
+      (r.state === 'passed' || r.state === 'failed' || r.state === 'cancelled') &&
       t - (r.endedAt ?? 0) < FINISHED_WINDOW,
   );
-  const load = loadAt(t);
+  const fleet = MACHINES.map((m) => ({
+    m,
+    state: machineStateAt(m, t),
+    load: machineLoadAt(m, t),
+  }));
+  const takers = fleet.filter((f) => f.state === 'online');
+  const slotsFree = takers.reduce((n, f) => n + f.m.runners.length - f.load.busy, 0);
+  const slotsAll = takers.reduce((n, f) => n + f.m.runners.length, 0);
   const fresh = lastChange(t);
   const idle = running.length + waiting.length === 0 && failed.length === 0;
   const waitWord =
@@ -81,6 +96,19 @@ export function NowScreen() {
     .filter((r) => r.endedAt !== undefined)
     .sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))
     .slice(0, 3);
+  const waitingFor = Object.entries(
+    waiting.reduce<Record<string, number>>((acc, j) => {
+      const name = machineById(j.def.machine)?.name ?? j.def.machine;
+      acc[name] = (acc[name] ?? 0) + 1;
+      return acc;
+    }, {}),
+  )
+    .map(([name, n]) => `${n} for ${name}`)
+    .join(', ');
+  const shownDone = done.slice(0, 6);
+  const offline = fleet.filter((f) => f.state === 'offline');
+  const draining = fleet.filter((f) => f.state === 'draining');
+  const busiest = [...takers].sort((a, b) => b.load.memory - a.load.memory)[0];
   return (
     <Page>
       <PageHeader title="Now" lead={lead} />
@@ -89,8 +117,9 @@ export function NowScreen() {
         // Idle: no counters of zero and no empty boxes (rule L4). One line says the pool is ready; the last runs follow.
         <>
           <p className="p-empty">
-            The pool is ready: {MACHINE.slots} free slots on {MACHINE.name}. A new job
-            shows here within about a second.
+            The pool is ready: {slotsFree} free runners on {takers.length} machines
+            {offline.length ? ` (${offline.map((f) => f.m.name).join(', ')} offline)` : ''}.
+            A new job shows here within about a second.
           </p>
           <Pane title="Last runs" count={recent.length}>
             {recent.map((r) => (
@@ -108,7 +137,7 @@ export function NowScreen() {
               tone="ok"
               to="#open"
               linkName="See them"
-              note={`${load.busy} of ${MACHINE.slots} slots on ${MACHINE.name}`}
+              note={`${slotsAll - slotsFree} of ${slotsAll} runners busy on ${takers.length} machines`}
             />
             <StatTile
               label="Waiting"
@@ -117,7 +146,7 @@ export function NowScreen() {
               tone="warn"
               to={waiting.length ? '#open' : undefined}
               linkName={waiting.length ? 'See why' : undefined}
-              note={waiting[0] ? 'for memory on GameRoomPC' : 'nothing waits'}
+              note={waiting[0] ? waitingFor : 'nothing waits'}
             />
             <StatTile
               label="Failed, last 15 min"
@@ -144,20 +173,40 @@ export function NowScreen() {
           ) : null}
           {done.length ? (
             <Pane title="Finished in the last 15 minutes" count={done.length}>
-              {done.map((r) => (
+              {shownDone.map((r) => (
                 <RunBlock key={r.def.id} run={r} />
               ))}
+              {done.length > shownDone.length ? (
+                <p className="p-fold-line">
+                  and {done.length - shownDone.length} more finished runs.
+                </p>
+              ) : null}
             </Pane>
           ) : null}
         </>
       )}
-      <p className="p-machine-line">
-        <Link className="ds-link" to={`/pool/machines/${MACHINE.id}`}>
-          {MACHINE.name}
-        </Link>
-        : memory {load.memory}% of {MACHINE.memoryBudget}%, CPU {load.cpu}% of{' '}
-        {MACHINE.cpuBudget}%, {load.busy} of {MACHINE.slots} slots busy.
-      </p>
+      <Pane
+        title="Machines"
+        count={MACHINES.length}
+        fold={{
+          summary: `${takers.length} of ${MACHINES.length} take jobs${draining.length ? `, ${draining.map((f) => f.m.name).join(', ')} draining` : ''}${offline.length ? `, ${offline.map((f) => f.m.name).join(', ')} offline` : ''}.${busiest ? ` Fullest: ${busiest.m.name}, memory ${busiest.load.memory}% of ${busiest.m.memoryBudget}%.` : ''}`,
+        }}
+      >
+        <ul className="p-machine-list">
+          {fleet.map(({ m, state, load }) => (
+            <li key={m.id}>
+              <Link className="ds-link" to={`/pool/machines/${m.id}`}>
+                {m.name}
+              </Link>{' '}
+              ({m.osLabel}, {m.arch === 'arm64' ? 'arm64' : 'x64'}):{' '}
+              {state === 'offline'
+                ? `offline since ${clock(machineWindowAt(m, t)?.from ?? t)}, ${machineWindowAt(m, t)?.why}.`
+                : `${state === 'draining' ? 'draining, ' : ''}memory ${load.memory}% of ${m.memoryBudget}%, CPU ${load.cpu}% of ${m.cpuBudget}%, ${load.busy} of ${m.runners.length} runners busy.`}
+            </li>
+          ))}
+        </ul>
+      </Pane>
+      <SimMoments />
     </Page>
   );
 }
@@ -202,8 +251,9 @@ function runMeta(r: RunView): string {
   const parts = [d.repo, `#${d.number}`];
   if (d.pr) parts.push(`PR #${d.pr.number}`);
   parts.push(d.branch);
-  if (d.attempts > 1)
+  if (d.attempt > 1)
     parts.push(`attempt ${d.attempt} of ${d.attempts}, re-run by ${d.actor}`);
+  else if (d.attempts > 1) parts.push(`attempt 1 of ${d.attempts}, then re-run`);
   else parts.push(`by ${d.actor}`);
   return parts.join(' · ');
 }
@@ -221,7 +271,7 @@ export function RunScreen() {
   const cancel = useAsk(
     'Cancel asked. GitHub stops the run; the jobs show cancelled in about a second.',
   );
-  const counts = (['passed', 'failed', 'running', 'waiting', 'skipped'] as const)
+  const counts = (['passed', 'failed', 'cancelled', 'running', 'waiting', 'upcoming', 'skipped'] as const)
     .map((s) => [s, run.jobs.filter((j) => j.state === s).length] as const)
     .filter(([, n]) => n > 0)
     .map(([s, n]) => `${n} ${s}`)
@@ -238,6 +288,7 @@ export function RunScreen() {
         {open ? `for ${dur(run.elapsed)}` : `after ${dur(run.elapsed)}`} · {counts}
       </p>
       {fail?.failedStep ? <FailureNote job={fail} step={fail.failedStep} /> : null}
+      {run.state === 'cancelled' && def.note ? <Message tone="note">{def.note}</Message> : null}
       <Pane title="Jobs" count={run.jobs.length}>
         <ul className="p-jobs">
           {run.jobs.map((j) => (
@@ -259,12 +310,17 @@ export function RunScreen() {
             .filter((j) => j.state !== 'skipped')
             .map((j) => (
               <li key={j.def.id}>
-                {j.def.name}: queued {clock(j.def.queuedAt)}, a runner took it{' '}
-                {j.state === 'waiting' ? '(not yet)' : clock(j.def.startAt)}
-                {j.def.waitWhy
-                  ? `. ${j.def.waitWhy}`
-                  : `, on ${j.def.runner} (slot ${j.def.slot} of ${MACHINE.name})`}
-                .
+                {j.def.name}: {j.state === 'upcoming' ? 'queues after ' : 'queued '}
+                {j.state === 'upcoming' ? (j.def.needsText ?? 'the jobs before it') : clock(j.def.queuedAt)}
+                {j.state === 'waiting'
+                  ? `. ${j.waitText}`
+                  : j.state === 'upcoming'
+                    ? ' finish.'
+                    : j.state === 'cancelled' && !j.def.runner
+                      ? `, cancelled ${clock(j.endedAt ?? 0)} before a runner took it.`
+                      : j.def.runner
+                        ? `, a runner took it ${clock(j.def.startAt)} (waited ${dur(j.waited)}), on ${runnerShort(j.def.runner, j.def.machine)} of ${machineById(j.def.machine)?.name}.${j.def.waitWhy ? ` ${j.def.waitWhy}` : ''}`
+                        : '.'}
               </li>
             ))}
         </ul>
@@ -303,6 +359,18 @@ export function RunScreen() {
             Event: {def.event}; started by {def.actor}
           </li>
           <li>GitHub run id {def.id}</li>
+          {def.previousRunId ? (
+            <li>
+              Earlier attempt:{' '}
+              <Link className="ds-link" to={runPath(def.previousRunId)}>
+                attempt {def.attempt - 1} of #{def.number}
+              </Link>{' '}
+              ({RUNS_BY_ID.get(def.previousRunId)
+                ? runAt(RUNS_BY_ID.get(def.previousRunId) as (typeof RUNS)[number], t).state
+                : ''}
+              )
+            </li>
+          ) : null}
         </ul>
       </Pane>
       <ActionBar
@@ -313,7 +381,9 @@ export function RunScreen() {
             ? 'The run is still going.'
             : fail
               ? `${fail.def.name} failed.`
-              : 'Every job passed.')
+              : run.state === 'cancelled'
+                ? 'The run was cancelled.'
+                : 'Every job passed.')
         }
         secondary={
           <a
@@ -342,10 +412,10 @@ export function RunScreen() {
               busy={rerun.busy}
               busyLabel="Asking GitHub"
               onPress={rerun.ask}
-              disabled={!fail}
+              disabled={!fail && run.state !== 'cancelled'}
               reason="Every job passed"
             >
-              Re-run failed jobs
+              {run.state === 'cancelled' ? 'Re-run' : 'Re-run failed jobs'}
             </Button>
           )
         }
@@ -374,19 +444,22 @@ function FailureNote({
           {job.def.name}
         </Link>
       )}{' '}
-      failed at step {step.n}, {step.name}. <code className="p-errline">{err}</code> Every
-      test failed in about 1 ms on{' '}
-      {job.def.runner.replace(/^gameroompc-(pool-\d+).*$/, '$1')}: probably the runner,
-      not the code. Likely.
+      failed at step {step.n}, {step.name}. <code className="p-errline">{err}</code>
+      {job.def.failHint ? job.def.failHint : ''}
     </Message>
   );
 }
 
 function StepRow({ s }: { s: StepView }) {
   const open = s.state === 'running' || s.state === 'failed';
-  const glyph = { pending: '·', running: '▶', passed: '✓', failed: '✕', skipped: '–' }[
-    s.state
-  ];
+  const glyph = {
+    pending: '·',
+    running: '▶',
+    passed: '✓',
+    failed: '✕',
+    skipped: '–',
+    cancelled: '⊘',
+  }[s.state];
   return (
     <li className="p-step" data-state={s.state}>
       <div className="p-step__head">
@@ -502,7 +575,11 @@ export function JobScreen() {
     (s) => s.name.startsWith('Post ') || s.name === 'Complete job',
   );
   const postShown = post.some((s) => s.state === 'running' || s.state === 'failed');
-  const open = job.state === 'running' || job.state === 'waiting';
+  const open =
+    job.state === 'running' || job.state === 'waiting' || job.state === 'upcoming';
+  const machine = machineById(def.machine) as MachineDef;
+  const runner = runnerByName(def.runner);
+  const startLoad = machineLoadAt(machine, Math.max(def.startAt - 1, def.queuedAt));
   return (
     <Page>
       <Crumbs
@@ -514,12 +591,14 @@ export function JobScreen() {
       />
       <PageHeader
         title={def.name}
-        lead={`Job in ${run.repo} #${run.number}${run.pr ? `, PR #${run.pr.number}` : ''}`}
+        lead={`Job in ${run.repo} #${run.number}${run.pr ? `, PR #${run.pr.number}` : ''} · ${run.branch} · commit ${run.sha} · by ${run.actor}${def.matrix ? ` · matrix ${def.matrix}` : ''}`}
       />
       <p className="p-result">
         <StateWord state={job.state} /> {job.failedStep ? '' : `${jobLine(job)} · `}
         {job.state === 'waiting'
           ? `waiting ${dur(job.waited)}`
+          : job.state === 'upcoming' || job.state === 'cancelled' || job.state === 'skipped'
+            ? timeWord(job)
           : open
             ? dur(job.elapsed)
             : `took ${dur(job.elapsed)}`}
@@ -540,29 +619,52 @@ export function JobScreen() {
         )}
       </Pane>
       <Pane
-        title="Where it ran"
+        title={def.runner && job.state !== 'waiting' ? 'Where it ran' : 'Where it runs'}
         fold={{
-          summary: def.runner
-            ? `${def.runner} on ${MACHINE.name}, waited ${dur(job.waited)}`
-            : 'Not on the pool',
+          summary:
+            def.runner && job.state !== 'waiting' && job.state !== 'upcoming'
+              ? `${runnerShort(def.runner, def.machine)} on ${machine.name}, waited ${dur(job.waited)}`
+              : `Needs ${['self-hosted', ...def.labels].join(', ')}: ${machine.name}`,
         }}
       >
         <ul className="p-plain">
           <li>
-            Runner {def.runner}, a container on{' '}
-            <Link className="ds-link" to={`/pool/machines/${MACHINE.id}`}>
-              {MACHINE.name}
-            </Link>
-            , slot {def.slot} of {MACHINE.slots}
+            Asks for runner labels: {['self-hosted', ...def.labels].join(', ')}. Matches{' '}
+            <Link className="ds-link" to={`/pool/machines/${machine.id}`}>
+              {machine.name}
+            </Link>{' '}
+            ({machine.osLabel}, {machine.arch === 'arm64' ? 'arm64' : 'x64'}).
           </li>
-          <li>
-            Queued {clock(def.queuedAt)}, taken {clock(def.startAt)}: waited{' '}
-            {dur(job.waited)}
-          </li>
-          <li>
-            Before the job crsp cleaned the runner: removed 3 entries, dependencies kept
-          </li>
-          <li>Machine load when it started: memory 63% of 85%, CPU 15% of 60%</li>
+          {def.runner && job.state !== 'waiting' && job.state !== 'upcoming' ? (
+            <>
+              <li>
+                Runner {def.runner}, {backendWord(def.runner)}, runner {def.slot} of{' '}
+                {machine.runners.length}
+              </li>
+              <li>
+                Queued {clock(def.queuedAt)}, taken {clock(def.startAt)}: waited{' '}
+                {dur(job.waited)}
+                {def.waitWhy ? `. ${def.waitWhy}` : ''}
+              </li>
+              <li>Before the job crsp prepared the runner: {runner?.note}</li>
+              <li>
+                Machine load when it started: memory {startLoad.memory}% of{' '}
+                {machine.memoryBudget}%, CPU {startLoad.cpu}% of {machine.cpuBudget}%
+              </li>
+            </>
+          ) : job.state === 'waiting' ? (
+            <li>
+              Queued {clock(def.queuedAt)}. {job.waitText}
+            </li>
+          ) : job.state === 'upcoming' ? (
+            <li>Not queued yet: {def.needsText ? `starts after ${def.needsText}` : 'later'}.</li>
+          ) : (
+            <li>
+              {job.state === 'cancelled'
+                ? `Cancelled ${clock(job.endedAt ?? 0)} before a runner took it.`
+                : 'It never ran.'}
+            </li>
+          )}
         </ul>
       </Pane>
       <ActionBar
@@ -613,32 +715,57 @@ export function JobScreen() {
 /** The machine as a CI user needs it: is it loaded, what runs on it, why a job waits for it. */
 export function MachineScreen() {
   const { t } = useSim();
-  const load = loadAt(t);
-  const jobs = JOBS.map((d) => jobAt(d, t));
+  const { id } = useParams();
+  const m = machineById(id ?? '') ?? (MACHINES[0] as MachineDef);
+  const state = machineStateAt(m, t);
+  const win = machineWindowAt(m, t);
+  const load = machineLoadAt(m, t);
+  const jobs = JOBS.filter((d) => d.machine === m.id).map((d) => jobAt(d, t));
   const here = jobs.filter((j) => j.state === 'running');
   const waits = jobs.filter((j) => j.state === 'waiting');
+  const lead =
+    state === 'offline'
+      ? `${m.host}. Offline since ${clock(win?.from ?? t)}: ${win?.why}. No job starts here; expected back ${clock(win?.to ?? t)}.`
+      : state === 'draining'
+        ? `${m.host}. Draining (${win?.why}): finishes its ${here.length} ${here.length === 1 ? 'job' : 'jobs'}, takes no new one.`
+        : `${m.host}. Taking jobs.`;
   return (
     <Page>
-      <Crumbs items={[{ to: NOW_PATH, label: 'Now' }, { label: MACHINE.name }]} />
-      <PageHeader title={MACHINE.name} lead={`${MACHINE.host}. Taking jobs.`} />
+      <Crumbs items={[{ to: NOW_PATH, label: 'Now' }, { label: m.name }]} />
+      <PageHeader title={m.name} lead={lead} />
+      <p className="p-machine-line">
+        {MACHINES.map((o, i) => (
+          <span key={o.id}>
+            {i ? ' · ' : 'Machines: '}
+            {o.id === m.id ? (
+              <strong>{o.name}</strong>
+            ) : (
+              <Link className="ds-link" to={`/pool/machines/${o.id}`}>
+                {o.name}
+              </Link>
+            )}
+            {machineStateAt(o, t) === 'online' ? '' : ` (${machineStateAt(o, t)})`}
+          </span>
+        ))}
+      </p>
       <div className="p-meters">
         <Meter
           label="Memory"
           value={load.memory}
-          text={`Memory ${load.memory}% of the ${MACHINE.memoryBudget}% budget`}
-          budget={MACHINE.memoryBudget}
+          text={`Memory ${load.memory}% of the ${m.memoryBudget}% budget`}
+          budget={m.memoryBudget}
         />
         <Meter
           label="CPU"
           value={load.cpu}
-          text={`CPU ${load.cpu}% of the ${MACHINE.cpuBudget}% budget`}
-          budget={MACHINE.cpuBudget}
+          text={`CPU ${load.cpu}% of the ${m.cpuBudget}% budget`}
+          budget={m.cpuBudget}
         />
         <Meter
-          label="Slots"
+          label="Runners"
           value={load.busy}
-          max={MACHINE.slots}
-          text={`Slots ${load.busy} of ${MACHINE.slots} busy`}
+          max={m.runners.length}
+          text={`Runners ${load.busy} of ${m.runners.length} busy`}
         />
       </div>
       <Pane title="Running here" count={here.length}>
@@ -649,9 +776,15 @@ export function MachineScreen() {
             ))}
           </ul>
         ) : (
-          <p className="p-empty">Nothing runs here now.</p>
+          <p className="p-empty">
+            {state === 'offline' ? 'The machine is offline.' : 'Nothing runs here now.'}
+          </p>
         )}
-        <p className="p-fold-line">{MACHINE.slots - here.length} idle slots.</p>
+        {state === 'offline' ? null : (
+          <p className="p-fold-line">
+            {m.runners.length - here.length} idle {m.runners.length - here.length === 1 ? 'runner' : 'runners'}.
+          </p>
+        )}
       </Pane>
       {waits.length ? (
         <Pane title="Waiting for this machine" count={waits.length}>
@@ -664,13 +797,43 @@ export function MachineScreen() {
       ) : null}
       <Pane
         title="Runners"
-        count={5}
-        fold={{ summary: '5 container runners, pool-1 to pool-5, all healthy' }}
+        count={m.runners.length}
+        fold={{
+          summary: `${m.runners.length} ${m.backendText.toLowerCase()}, ${state === 'offline' ? 'offline' : state === 'draining' ? 'draining' : 'all healthy'}`,
+        }}
       >
         <ul className="p-plain">
-          {['pool-1', 'pool-2', 'pool-3', 'pool-4', 'pool-5'].map((p) => (
-            <li key={p}>gameroompc-{p}: container, cleaned before each job</li>
-          ))}
+          {m.runners.map((r) => {
+            const j = here.find((x) => x.def.runner === r.name);
+            return (
+              <li key={r.name}>
+                {runnerShort(r.name, m.id)} ({r.labels.join(', ')}):{' '}
+                {state === 'offline'
+                  ? 'offline'
+                  : j
+                    ? `busy with ${j.def.name} in #${j.run.number}`
+                    : 'idle'}
+                . {r.note}.
+              </li>
+            );
+          })}
+        </ul>
+      </Pane>
+      <Pane
+        title="Machine facts"
+        fold={{
+          summary: `${m.osLabel}, ${m.arch === 'arm64' ? 'arm64' : 'x64'}, ${m.cores} cores, ${m.memoryGb} GB`,
+        }}
+      >
+        <ul className="p-plain">
+          <li>
+            {m.osLabel}, {m.arch === 'arm64' ? 'arm64' : 'x64'}; {m.hardware}; {m.memoryGb} GB memory
+          </li>
+          <li>Runners live as: {m.backendText}</li>
+          <li>Labels it offers: self-hosted, {m.labels.join(', ')}</li>
+          <li>
+            Budget the pool may use: memory {m.memoryBudget}%, CPU {m.cpuBudget}%
+          </li>
         </ul>
       </Pane>
     </Page>

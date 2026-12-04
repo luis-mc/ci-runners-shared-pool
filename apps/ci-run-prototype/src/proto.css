@@ -182,3 +182,17 @@
     display: none;
   }
 }
+.p-moments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+.p-machine-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.p-machine-list li {
+  padding: var(--ds-space-1) 0;
+  overflow-wrap: anywhere;
+}

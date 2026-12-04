@@ -1,6 +1,8 @@
 // LOOK120: the simulated pool at one second of the clock, in two shapes. `SimPool` is plain (machines, slots, jobs)
 // for a visual that draws from scratch; `OverviewScreenData` is the shape the console hands a layout's own Overview and
 // Pool templates, so a layout's own board, rack, map or tree draws from it unchanged. Both come from `data.ts` only.
+// LOOK121: the pool has five machines (`SimPool.machines`, the first is GameRoomPC) and about 45 jobs along the timeline.
+// A cancelled job is left out of `SimPool.jobs` (the visuals have no cancelled state); the Run and Job screens show it.
 import type {
   OverviewCardData,
   OverviewChip,
@@ -12,7 +14,17 @@ import type {
   ScreenJob,
   ScreenMachine,
 } from '@crsp/ui';
-import { JOBS, MACHINE, RUNS, clock, jobAt, loadAt, type JobView } from './data';
+import {
+  JOBS,
+  MACHINES,
+  REPOS,
+  clock,
+  jobAt,
+  machineLoadAt,
+  machineStateAt,
+  machineWindowAt,
+  type JobView,
+} from './data';
 
 /** Where the routes of the prototype live. Run and Job are under Now, so the Now tab stays marked on them. */
 export const NOW_PATH = '/pool/now';
@@ -36,6 +48,13 @@ export interface SimJob {
   runId: number;
   runNumber: number;
   runTitle: string;
+  workflow: string;
+  /** The labels it asks for in `runs-on`, `self-hosted` first. */
+  labels: readonly string[];
+  /** The machine whose runner the job needs, also while it waits. */
+  targetMachineId: string;
+  /** crsp's wait reason while it waits: free_slot, over_memory, machine_drained, no_runner_with_labels. */
+  waitReason?: string | undefined;
   /** The machine and slot that hold it (running or finished); undefined while it waits. */
   machineId?: string | undefined;
   slot?: number | undefined;
@@ -61,7 +80,16 @@ export interface SimMachine {
   id: string;
   name: string;
   os: string;
+  /** `online`, `draining` (finishes its jobs, takes none) or `offline`. */
+  state: 'online' | 'draining' | 'offline';
+  /** Why it is draining or offline, with the clock time it began. */
+  stateNote?: string | undefined;
+  /** False when offline. A draining machine is online. */
   online: boolean;
+  arch: string;
+  osLabel: string;
+  hardware: string;
+  labels: readonly string[];
   slots: readonly SimSlot[];
   used: number;
   cpu: number;
@@ -82,12 +110,10 @@ export interface SimPool {
 }
 
 const FINISHED_WINDOW = 15 * 60;
-const LABELS = ['self-hosted', 'crsp-pool'] as const;
-const REPOS = RUNS.map((r) => r.repo);
 
 function lineOf(j: JobView): string {
   const n = j.steps.length;
-  if (j.state === 'waiting') return j.def.waitWhy ?? 'Waits for a runner';
+  if (j.state === 'waiting') return j.waitText ?? 'Waits for a runner';
   if (j.state === 'failed' && j.failedStep)
     return `Failed at step ${j.failedStep.n} of ${n}: ${j.failedStep.name}`;
   if (j.state === 'passed') return `All ${n} steps passed`;
@@ -96,7 +122,8 @@ function lineOf(j: JobView): string {
 }
 
 function simJob(j: JobView): SimJob | undefined {
-  if (j.state === 'skipped' || j.state === 'cancelled') return undefined;
+  if (j.state === 'skipped' || j.state === 'cancelled' || j.state === 'upcoming')
+    return undefined;
   const done = j.steps.filter(
     (s) => s.state !== 'pending' && s.state !== 'running',
   ).length;
@@ -109,11 +136,15 @@ function simJob(j: JobView): SimJob | undefined {
     runId: j.run.id,
     runNumber: j.run.number,
     runTitle: j.run.title,
-    machineId: held ? MACHINE.id : undefined,
+    workflow: j.run.workflow,
+    labels: ['self-hosted', ...j.def.labels],
+    targetMachineId: j.def.machine,
+    waitReason: j.state === 'waiting' ? j.def.waitReason : undefined,
+    machineId: held ? j.def.machine : undefined,
     slot: held ? j.def.slot : undefined,
     runner: held ? j.def.runner : undefined,
     line: lineOf(j),
-    waitWhy: j.state === 'waiting' ? j.def.waitWhy : undefined,
+    waitWhy: j.state === 'waiting' ? j.waitText : undefined,
     progress:
       j.state === 'running'
         ? Math.round((100 * done) / Math.max(1, j.steps.length))
@@ -136,32 +167,39 @@ export function poolAt(t: number): SimPool {
         j.state === 'waiting' ||
         t - (j.endedAt ?? t) < FINISHED_WINDOW,
     );
-  const load = loadAt(t);
-  const bySlot = new Map(
-    jobs.filter((j) => j.state === 'running').map((j) => [j.slot ?? 0, j.id]),
-  );
-  const slots: SimSlot[] = Array.from({ length: MACHINE.slots }, (_, i) => ({
-    n: i + 1,
-    jobId: bySlot.get(i + 1),
-  }));
+  const machines: SimMachine[] = MACHINES.map((m) => {
+    const load = machineLoadAt(m, t);
+    const win = machineWindowAt(m, t);
+    const bySlot = new Map(
+      jobs
+        .filter((j) => j.state === 'running' && j.machineId === m.id)
+        .map((j) => [j.slot ?? 0, j.id]),
+    );
+    const state = machineStateAt(m, t);
+    return {
+      id: m.id,
+      name: m.name,
+      os: m.os === 'windows' ? 'Windows' : m.os === 'macos' ? 'macOS' : 'Linux',
+      state,
+      stateNote: win ? `${win.why}, since ${clock(win.from)}` : undefined,
+      online: state !== 'offline',
+      arch: m.arch,
+      osLabel: m.osLabel,
+      hardware: m.hardware,
+      labels: m.labels,
+      slots: m.runners.map((r) => ({ n: r.slot, jobId: bySlot.get(r.slot) })),
+      used: bySlot.size,
+      cpu: load.cpu,
+      cpuBudget: m.cpuBudget,
+      memory: load.memory,
+      memoryBudget: m.memoryBudget,
+    };
+  });
   return {
     t,
     clock: clock(t),
     nowMs: msAt(t),
-    machines: [
-      {
-        id: MACHINE.id,
-        name: MACHINE.name,
-        os: 'Windows',
-        online: true,
-        slots,
-        used: bySlot.size,
-        cpu: load.cpu,
-        cpuBudget: MACHINE.cpuBudget,
-        memory: load.memory,
-        memoryBudget: MACHINE.memoryBudget,
-      },
-    ],
+    machines,
     jobs,
     repos: REPOS,
   };
@@ -174,15 +212,15 @@ function screenJob(j: SimJob): ScreenJob {
     id: j.id,
     repository: j.repo,
     job_name: j.name,
-    workflow: 'CI',
-    labels: LABELS,
+    workflow: j.workflow,
+    labels: j.labels,
     queued_at: iso(j.queuedAt),
   };
   if (j.state === 'waiting')
     return {
       ...base,
       state: 'queued',
-      wait_reason: 'over_memory',
+      wait_reason: j.waitReason ?? 'free_slot',
       wait_text: j.waitWhy,
     };
   const held = {
@@ -205,9 +243,9 @@ function screenMachine(m: SimMachine): ScreenMachine {
   return {
     id: m.id,
     name: m.name,
-    os: 'windows',
-    arch: 'amd64',
-    state: 'online',
+    os: m.os.toLowerCase(),
+    arch: m.arch,
+    state: m.state,
     online: m.online,
     slots_used: m.used,
     settings: {
@@ -245,21 +283,28 @@ function chipOf(j: SimJob): OverviewChip {
 }
 
 function timelineOf(p: SimPool): OverviewTimeline {
-  const m = p.machines[0] as SimMachine;
-  const rows = [
-    ...m.slots
-      .filter((s) => p.jobs.some((j) => j.slot === s.n))
-      .map((s) => ({
-        key: `${m.id}:${s.n}`,
-        machine: m.name,
-        label: `slot ${s.n}`,
-        waiting: false,
-      })),
-    { key: `${m.id}:waiting`, machine: m.name, label: 'waiting', waiting: true },
-  ];
+  const rows = p.machines.flatMap((m, i) => {
+    const waiting = p.jobs.some((j) => j.state === 'waiting' && j.targetMachineId === m.id);
+    return [
+      ...m.slots
+        .filter((s) => p.jobs.some((j) => j.machineId === m.id && j.slot === s.n))
+        .map((s) => ({
+          key: `${m.id}:${s.n}`,
+          machine: m.name,
+          label: `slot ${s.n}`,
+          waiting: false,
+        })),
+      ...(waiting || i === 0
+        ? [{ key: `${m.id}:waiting`, machine: m.name, label: 'waiting', waiting: true }]
+        : []),
+    ];
+  });
   const bars = p.jobs.map((j) => ({
     id: String(j.id),
-    rowKey: j.slot === undefined ? `${m.id}:waiting` : `${m.id}:${j.slot}`,
+    rowKey:
+      j.slot === undefined
+        ? `${j.targetMachineId}:waiting`
+        : `${j.machineId}:${j.slot}`,
     state:
       j.state === 'waiting'
         ? 'waiting_room'
@@ -296,8 +341,8 @@ export function overviewOf(p: SimPool): OverviewScreenData {
   const cards: OverviewCardData[] = p.machines.map((m) => ({
     id: m.id,
     title: m.name,
-    tone: m.online ? (m.used > 0 ? 'info' : 'ok') : 'off',
-    status: m.online ? 'taking jobs' : 'offline',
+    tone: m.state === 'offline' ? 'off' : m.state === 'draining' ? 'warn' : m.used > 0 ? 'info' : 'ok',
+    status: m.state === 'offline' ? 'offline' : m.state === 'draining' ? 'draining' : 'taking jobs',
     cpu: { text: `${m.cpu}% of ${m.cpuBudget}%`, percent: m.cpu },
     memory: { text: `${m.memory}% of ${m.memoryBudget}%`, percent: m.memory },
     over: m.cpu > m.cpuBudget,
@@ -320,7 +365,7 @@ export function overviewOf(p: SimPool): OverviewScreenData {
         running: running.length,
         starting: 0,
         queued: waiting.length,
-        noRunner: 0,
+        noRunner: waiting.filter((j) => j.waitReason === 'no_runner_with_labels').length,
       },
       board: {
         lanes,
@@ -333,13 +378,18 @@ export function overviewOf(p: SimPool): OverviewScreenData {
       nextRows: waiting.map((j) => ({
         id: j.id,
         job: j.name,
-        status: 'Waiting for room',
+        status:
+        j.waitReason === 'no_runner_with_labels'
+          ? 'No runner online'
+          : j.waitReason === 'machine_drained'
+            ? 'Machine draining'
+            : 'Waiting for room',
         tone: 'warn' as const,
         when: 'start not known',
       })),
       needsYou: [],
       findings: [],
-      labels: [...LABELS],
+      labels: [...new Set(p.jobs.flatMap((j) => j.labels))],
     },
   };
 }

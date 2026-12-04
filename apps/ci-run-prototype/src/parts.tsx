@@ -3,12 +3,14 @@
 import { Link } from 'react-router-dom';
 import { Status, type StatusKind } from '@crsp/ui';
 import {
-  MACHINE,
+  machineById,
   dur,
+  runnerShort,
   type JobState,
   type JobView,
   type RunState,
   type RunView,
+  type StepView,
 } from './data';
 import { jobPath, runPath } from './pool';
 
@@ -19,6 +21,7 @@ const KIND: Record<JobState | RunState, StatusKind> = {
   failed: 'failed',
   skipped: 'off',
   cancelled: 'off',
+  upcoming: 'off',
 };
 
 export function StateWord({ state }: { state: JobState | RunState }) {
@@ -30,8 +33,15 @@ export { runPath, jobPath } from './pool';
 /** Where the job is, in one line: the step it is on, the step that failed, or why it waits. */
 export function jobLine(j: JobView): string {
   const n = j.steps.length;
-  if (j.state === 'waiting') return j.def.waitWhy ?? 'Waits for a runner';
-  if (j.state === 'skipped') return 'Skipped by its if: condition';
+  if (j.state === 'waiting') return j.waitText ?? 'Waits for a runner';
+  if (j.state === 'upcoming')
+    return j.def.needsText ? `Not queued yet: starts after ${j.def.needsText}` : 'Not queued yet';
+  if (j.state === 'skipped')
+    return j.def.skipWhenFailed ? 'Skipped: a job it needs failed' : 'Skipped by its if: condition';
+  if (j.state === 'cancelled')
+    return j.steps.some((s) => s.state === 'cancelled')
+      ? `Cancelled at step ${(j.steps.find((s) => s.state === 'cancelled') as StepView).n} of ${n}`
+      : 'Cancelled before a runner took it';
   if (j.state === 'failed' && j.failedStep)
     return `Failed at step ${j.failedStep.n} of ${n}: ${j.failedStep.name}`;
   if (j.state === 'passed') return `All ${n} steps passed`;
@@ -41,7 +51,8 @@ export function jobLine(j: JobView): string {
 
 export function timeWord(j: JobView): string {
   if (j.state === 'waiting') return `waiting ${dur(j.waited)}`;
-  if (j.state === 'skipped') return '';
+  if (j.state === 'skipped' || j.state === 'upcoming') return '';
+  if (j.state === 'cancelled') return j.elapsed ? `after ${dur(j.elapsed)}` : `after ${dur(j.waited)} in line`;
   if (j.state === 'running') return dur(j.elapsed);
   return `took ${dur(j.elapsed)}`;
 }
@@ -55,7 +66,8 @@ export function JobRow({
   showRun?: boolean;
   onMachine?: boolean;
 }) {
-  const pool = job.def.runner.replace(/^gameroompc-(pool-\d+).*$/, '$1');
+  const pool = runnerShort(job.def.runner, job.def.machine);
+  const machine = machineById(job.def.machine)?.name ?? job.def.machine;
   return (
     <li className="p-job" data-state={job.state}>
       <span className="p-job__state">
@@ -74,11 +86,17 @@ export function JobRow({
         </span>
       </span>
       <span className="p-job__where">
-        {job.state === 'running' || job.state === 'passed' || job.state === 'failed'
-          ? onMachine
-            ? pool
-            : `${pool} on ${MACHINE.name}`
-          : ''}
+        {job.state === 'waiting' && !onMachine
+          ? `for ${machine}`
+          : job.def.runner &&
+              (job.state === 'running' ||
+                job.state === 'passed' ||
+                job.state === 'failed' ||
+                job.state === 'cancelled')
+            ? onMachine
+              ? pool
+              : `${pool} on ${machine}`
+            : ''}
       </span>
       <span className="p-job__time">{timeWord(job)}</span>
     </li>
