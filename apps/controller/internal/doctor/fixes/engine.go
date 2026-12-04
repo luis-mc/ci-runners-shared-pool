@@ -6,9 +6,11 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"log/slog"
 	"sync"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/leftovers"
@@ -34,8 +36,8 @@ type Backend interface {
 
 // Findings is the doctor as the fix engine uses it.
 type Findings interface {
-	// Latest returns the latest finding of a check and subject.
-	Latest(ctx context.Context, check, subjectID string) (doctor.Finding, bool, error)
+	// Latest returns the latest finding of a check, subject kind and subject; ErrStale when the latest run that covered the check did not report it.
+	Latest(ctx context.Context, check, kind, subjectID string) (doctor.Finding, bool, error)
 	// Recheck runs the finding's check again for its subject and returns the new finding;
 	// ok is false when the check no longer reports it (the problem is gone).
 	Recheck(ctx context.Context, f doctor.Finding) (doctor.Finding, bool, error)
@@ -83,8 +85,11 @@ type Engine struct {
 	// zero means 30 and 5 per minute.
 	PerActor, PerSubject int
 	Window               time.Duration
-	// Timeout is how long one fix may run; zero means 3 minutes.
+	// Timeout raises how long one fix may run above the per-action least (clean disk 30 minutes,
+	// reconnect 12, others 3: never less than the agent's own wait).
 	Timeout time.Duration
+	// ActionTimeout replaces the per-action least; tests only.
+	ActionTimeout func(action string) time.Duration
 
 	mu    sync.Mutex
 	fixes map[string]*Fix
@@ -142,6 +147,12 @@ func (e *Engine) limits() (int, int) {
 	return a, s
 }
 
+// auditTimeout bounds the audit write of a fix.
+const auditTimeout = 10 * time.Second
+
+// maxFindingAge is how old a finding may be and still get a fix.
+const maxFindingAge = time.Hour
+
 // Start checks the request and starts the fix in the background. The caller
 // has checked that the user is an admin (the API's auth layer does).
 func (e *Engine) Start(ctx context.Context, actor audit.Actor, req Request) (Fix, error) {
@@ -153,12 +164,22 @@ func (e *Engine) Start(ctx context.Context, actor audit.Actor, req Request) (Fix
 	if !ok {
 		return Fix{}, fmt.Errorf("%w: finding id", ErrInvalid)
 	}
-	f, found, err := e.Findings.Latest(ctx, check, subjectID)
-	if err != nil {
-		return Fix{}, err
+	var f doctor.Finding
+	var found bool
+	for _, kind := range sp.kinds {
+		var err error
+		if f, found, err = e.Findings.Latest(ctx, check, kind, subjectID); err != nil {
+			return Fix{}, err
+		}
+		if found {
+			break
+		}
 	}
 	if !found || f.Severity == doctor.OK {
 		return Fix{}, ErrNotLatest
+	}
+	if e.now().Sub(f.CheckedAt) > maxFindingAge {
+		return Fix{}, ErrStale
 	}
 	// The finding must offer exactly this action; a registered check alone is not enough.
 	if f.Action == nil || f.Action.ID != req.ActionID || !sp.coversCheck(f.Check) {
@@ -217,10 +238,24 @@ func (e *Engine) update(fx *Fix, f func(*Fix)) {
 	e.mu.Unlock()
 }
 
+// fixTimeout is the least time an action may run: the agent's own wait for it (agentlink/fixes.go).
+func fixTimeout(action string) time.Duration {
+	switch action {
+	case CleanDisk:
+		return agentlink.CleanDiskTimeout
+	case ReconnectViaPeer:
+		return agentlink.ReconnectTimeout
+	}
+	return 3 * time.Minute
+}
+
 func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f doctor.Finding) {
-	to := e.Timeout
-	if to <= 0 {
-		to = 3 * time.Minute
+	to := fixTimeout(f.Action.ID)
+	if e.ActionTimeout != nil {
+		to = e.ActionTimeout(f.Action.ID)
+	}
+	if e.Timeout > to {
+		to = e.Timeout
 	}
 	ctx, cancel := context.WithTimeout(ctx, to)
 	defer cancel()
@@ -325,11 +360,16 @@ func (e *Engine) audit(ctx context.Context, actor audit.Actor, sp spec, f doctor
 	}
 	target := audit.Target{Type: f.Subject.Kind, ID: f.Subject.ID}
 	details := map[string]any{"finding_id": doctor.FindingID(f.Check, f.Subject.ID), "check": f.Check, "subject": f.Subject.Name, "note": note}
+	// The row must survive a fix that timed out or was cancelled: its own context, its own 10 s.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), auditTimeout)
+	defer cancel()
 	var err error
 	if result == audit.ResultRefused {
 		err = e.Audit.RecordRefused(ctx, actor, sp.audit, target, details)
 	} else {
 		err = e.Audit.Record(ctx, actor, sp.audit, target, details)
 	}
-	_ = err // the fix is done either way; a lost audit row is the audit log's own alert
+	if err != nil {
+		slog.ErrorContext(ctx, "doctor fix: the audit row was not written", "action", sp.audit, "subject", f.Subject.ID, "err", err)
+	}
 }

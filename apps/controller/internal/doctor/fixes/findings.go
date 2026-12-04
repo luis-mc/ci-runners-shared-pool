@@ -12,16 +12,21 @@ type DoctorFindings struct{ Engine *doctor.Engine }
 
 var _ Findings = DoctorFindings{}
 
-// Latest implements Findings: the finding of the latest run for a check and subject.
-func (d DoctorFindings) Latest(ctx context.Context, check, subjectID string) (doctor.Finding, bool, error) {
+// Latest implements Findings: the finding of the latest run for a check, subject kind and subject.
+// A finding the latest run that covered its check did not report is old: ErrStale.
+func (d DoctorFindings) Latest(ctx context.Context, check, kind, subjectID string) (doctor.Finding, bool, error) {
 	fs, _, err := d.Engine.Store.Latest(ctx, "", "")
 	if err != nil {
 		return doctor.Finding{}, false, err
 	}
 	for _, f := range fs {
-		if f.Check == check && f.Subject.ID == subjectID {
-			return f, true, nil
+		if f.Check != check || f.Subject.Kind != kind || f.Subject.ID != subjectID {
+			continue
 		}
+		if c, ok := d.Engine.Store.(doctor.Coverer); ok && f.CheckedAt.Before(c.CoveredSince(ctx, check, kind, subjectID)) {
+			return doctor.Finding{}, false, ErrStale
+		}
+		return f, true, nil
 	}
 	return doctor.Finding{}, false, nil
 }

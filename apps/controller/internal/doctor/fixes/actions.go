@@ -25,6 +25,9 @@ const (
 	RemoveRunnerRecord    = "remove_runner_record"
 )
 
+// StaleWords is what the person sees for ErrStale.
+const StaleWords = "Run the check again; this finding is old."
+
 // Audit actions, one per fix kind (sentences in internal/audit/words.go).
 const (
 	ActionAuditResume    = "doctor.fix_resume_machine"
@@ -48,19 +51,21 @@ type spec struct {
 	doing string
 	// checks are the check ids (prefix match) the action may be started for.
 	checks []string
+	// kinds are the subject kinds a finding of this action may have.
+	kinds []string
 }
 
 var allowlist = map[string]spec{
-	ResumeMachine:    {audit: ActionAuditResume, doing: "Taking jobs again on %s", checks: []string{"machine.gate", "machine.drain"}},
-	RestartAgent:     {destructive: true, audit: ActionAuditRestart, doing: "Restarting the agent on %s", checks: []string{"machine.load.fresh", "machine.load.measured", "machine.health"}},
-	ReconnectViaPeer: {audit: ActionAuditReconnect, doing: "Reconnecting %s through another machine", checks: []string{"machine.online"}},
-	StartEngine:      {audit: ActionAuditEngine, doing: "Starting the container engine on %s", checks: []string{"machine.engine"}},
-	CleanDisk:        {destructive: true, audit: ActionAuditDisk, doing: "Cleaning up %s", checks: []string{"machine.disk", "machine.guard.disk", "machine.floor.disk", "machine.health.disk"}},
-	RerunJob:         {audit: ActionAuditRerun, doing: "Re-running %s", checks: []string{"job."}},
+	ResumeMachine:    {audit: ActionAuditResume, doing: "Taking jobs again on %s", checks: []string{"machine.gate", "machine.drain"}, kinds: []string{"machine"}},
+	RestartAgent:     {destructive: true, audit: ActionAuditRestart, doing: "Restarting the agent on %s", checks: []string{"machine.load.fresh", "machine.load.measured", "machine.health"}, kinds: []string{"machine"}},
+	ReconnectViaPeer: {audit: ActionAuditReconnect, doing: "Reconnecting %s through another machine", checks: []string{"machine.online"}, kinds: []string{"machine"}},
+	StartEngine:      {audit: ActionAuditEngine, doing: "Starting the container engine on %s", checks: []string{"machine.engine"}, kinds: []string{"machine"}},
+	CleanDisk:        {destructive: true, audit: ActionAuditDisk, doing: "Cleaning up %s", checks: []string{"machine.disk", "machine.guard.disk", "machine.floor.disk", "machine.health.disk"}, kinds: []string{"machine"}},
+	RerunJob:         {audit: ActionAuditRerun, doing: "Re-running %s", checks: []string{"job."}, kinds: []string{"job"}},
 	RemoveRunnerLeftovers: {destructive: true, audit: ActionAuditLeftovers, doing: "Removing leftovers on %s",
-		checks: []string{"machine.runner_leftovers", "runner.light_leftover"}},
-	RemoveGitHubRunner: {destructive: true, audit: ActionAuditGitHub, doing: "Removing the GitHub runner %s", checks: []string{"runner.registrations", "runner.orphan"}},
-	RemoveRunnerRecord: {destructive: true, audit: ActionAuditRecord, doing: "Removing the runner record %s", checks: []string{"runner.registrations", "runner.orphan"}},
+		checks: []string{"machine.runner_leftovers", "runner.light_leftover"}, kinds: []string{"machine", "runner"}},
+	RemoveGitHubRunner: {destructive: true, audit: ActionAuditGitHub, doing: "Removing the GitHub runner %s", checks: []string{"runner.registrations", "runner.orphan"}, kinds: []string{"machine", "github_runner"}},
+	RemoveRunnerRecord: {destructive: true, audit: ActionAuditRecord, doing: "Removing the runner record %s", checks: []string{"runner.registrations", "runner.orphan"}, kinds: []string{"machine", "runner", "github_runner"}},
 }
 
 // Allowed says whether id is on the allowlist.
@@ -87,6 +92,9 @@ var (
 	ErrNotAllowed = errors.New("this action is not offered for that finding")
 	// ErrNotLatest: the finding is not part of the latest check any more.
 	ErrNotLatest = errors.New("that finding is not in the latest check; run the check again")
+	// ErrStale: the latest run that covered the check did not report the finding, or it is over an hour old.
+	// The API answers it with StaleWords.
+	ErrStale = errors.New("that finding is old; run the check again")
 	// ErrFixNotFound: no such fix id.
 	ErrFixNotFound = errors.New("no such fix")
 	// ErrNotSupported: the machine's agent cannot do it; the manual steps remain.

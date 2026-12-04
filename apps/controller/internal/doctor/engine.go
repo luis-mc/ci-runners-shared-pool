@@ -165,6 +165,9 @@ func (e *Engine) execute(ctx context.Context, run Run) {
 	env.Now = run.StartedAt
 	env.memo = &memo{m: map[string]*memoEntry{}}
 	checks := e.Registry.Selected(run.Scope)
+	for _, c := range checks {
+		run.Checks = append(run.Checks, c.ID())
+	}
 
 	var (
 		mu  sync.Mutex

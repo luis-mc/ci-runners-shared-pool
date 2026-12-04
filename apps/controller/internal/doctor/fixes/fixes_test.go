@@ -48,8 +48,11 @@ type fakeFindings struct {
 	mu       sync.Mutex
 }
 
-func (f *fakeFindings) Latest(_ context.Context, check, id string) (doctor.Finding, bool, error) {
+func (f *fakeFindings) Latest(_ context.Context, check, kind, id string) (doctor.Finding, bool, error) {
 	x, ok := f.latest[check+":"+id]
+	if ok && x.Subject.Kind != kind {
+		return doctor.Finding{}, false, nil
+	}
 	return x, ok, nil
 }
 
@@ -114,6 +117,9 @@ func offline() doctor.Finding {
 }
 
 func setup(f doctor.Finding) (*Engine, *fakeFindings, *fakeBackend, *fakeAudit) {
+	if f.CheckedAt.IsZero() {
+		f.CheckedAt = time.Now()
+	}
 	fd := &fakeFindings{latest: map[string]doctor.Finding{doctor.FindingID(f.Check, f.Subject.ID): f}, after: f, still: false}
 	be, au := &fakeBackend{}, &fakeAudit{}
 	return &Engine{Findings: fd, Backend: be, Audit: au}, fd, be, au
@@ -414,3 +420,112 @@ func TestRecheckThroughRealDoctor(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestFindingOlderThanAnHourIsRefused(t *testing.T) {
+	f := offline()
+	f.CheckedAt = time.Now().Add(-61 * time.Minute)
+	e, _, be, au := setup(f)
+	_, err := e.Start(context.Background(), admin, Request{FindingID: "machine.online:m1", ActionID: ReconnectViaPeer})
+	if !errors.Is(err, ErrStale) || StaleWords != "Run the check again; this finding is old." {
+		t.Fatalf("err = %v", err)
+	}
+	if len(be.calls) != 0 || len(au.rows) != 0 {
+		t.Fatalf("an old finding reached the backend: %v %v", be.calls, au.rows)
+	}
+}
+
+func TestKindMismatchIsRefused(t *testing.T) {
+	f := offline()
+	f.Subject.Kind = "runner"
+	e, _, be, _ := setup(f)
+	if _, err := e.Start(context.Background(), admin, Request{FindingID: "machine.online:m1", ActionID: ReconnectViaPeer}); !errors.Is(err, ErrNotLatest) {
+		t.Fatalf("err = %v", err)
+	}
+	if len(be.calls) != 0 {
+		t.Fatalf("calls = %v", be.calls)
+	}
+}
+
+type pastCancelAudit struct {
+	fakeAudit
+	ctxErr   error
+	hasLimit bool
+}
+
+func (a *pastCancelAudit) Record(ctx context.Context, actor audit.Actor, action string, t audit.Target, d map[string]any) error {
+	a.ctxErr = ctx.Err()
+	_, a.hasLimit = ctx.Deadline()
+	return a.fakeAudit.Record(ctx, actor, action, t, d)
+}
+
+func (a *pastCancelAudit) RecordRefused(ctx context.Context, actor audit.Actor, action string, t audit.Target, d map[string]any) error {
+	a.ctxErr = ctx.Err()
+	_, a.hasLimit = ctx.Deadline()
+	return a.fakeAudit.RecordRefused(ctx, actor, action, t, d)
+}
+
+type slowBackend struct{ fakeBackend }
+
+func (b *slowBackend) ReconnectViaPeer(ctx context.Context, _, _ string) error {
+	<-ctx.Done()
+	return ctx.Err()
+}
+
+func TestAuditIsWrittenAfterTimedOutFix(t *testing.T) {
+	f := offline()
+	f.CheckedAt = time.Now()
+	fd := &fakeFindings{latest: map[string]doctor.Finding{doctor.FindingID(f.Check, f.Subject.ID): f}, after: f}
+	au := &pastCancelAudit{}
+	e := &Engine{Findings: fd, Backend: &slowBackend{}, Audit: au, ActionTimeout: func(string) time.Duration { return 20 * time.Millisecond }}
+	fx, err := e.Start(context.Background(), admin, Request{FindingID: "machine.online:m1", ActionID: ReconnectViaPeer})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.Wait()
+	if got, _ := e.Get(fx.ID); got.State != Failed {
+		t.Fatalf("fix = %+v", got)
+	}
+	if len(au.rows) != 1 || au.ctxErr != nil || !au.hasLimit {
+		t.Fatalf("rows %d, ctx err %v, deadline %v", len(au.rows), au.ctxErr, au.hasLimit)
+	}
+}
+
+func TestActionTimeoutsMatchTheAgentWait(t *testing.T) {
+	if fixTimeout(CleanDisk) != 30*time.Minute || fixTimeout(ReconnectViaPeer) != 12*time.Minute || fixTimeout(StartEngine) != 3*time.Minute {
+		t.Fatal("timeouts differ from agentlink")
+	}
+}
+
+func TestFindingFromLatestRunIsFixedAndOldOneIsNot(t *testing.T) {
+	reg := doctor.NewRegistry()
+	reg.Register(doctor.NewCheck("machine.engine", doctor.GroupMachine, 1, false, func(_ context.Context, env doctor.Env) []doctor.Finding {
+		if reported {
+			return []doctor.Finding{{Subject: doctor.Subject{Kind: "machine", ID: "m1", Name: "GameRoomPC"}, Severity: doctor.Warn, Title: "Docker is not running", Fix: doctor.Fix{Text: "x"}}}
+		}
+		return nil
+	}))
+	store := doctor.NewMemStore()
+	eng := &doctor.Engine{Registry: reg, Store: store, Env: func(context.Context) (doctor.Env, error) { return doctor.Env{}, nil },
+		Decorate: Decorator(func(string) bool { return true })}
+	ctx := context.Background()
+	reported = true
+	if _, err := eng.Run(ctx, doctor.Scope{}, doctor.TriggerWeb, "t"); err != nil {
+		t.Fatal(err)
+	}
+	fe := &Engine{Findings: DoctorFindings{Engine: eng}, Backend: &fakeBackend{}, Audit: &fakeAudit{}}
+	if _, err := fe.Start(ctx, admin, Request{FindingID: "machine.engine:m1", ActionID: StartEngine}); err != nil {
+		t.Fatalf("finding of the latest run: %v", err)
+	}
+	fe.Wait()
+	// A later run covers the check and no longer reports the subject: the stored finding is old.
+	reported = false
+	time.Sleep(2 * time.Millisecond)
+	if _, err := eng.Run(ctx, doctor.Scope{}, doctor.TriggerWeb, "t"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fe.Start(ctx, admin, Request{FindingID: "machine.engine:m1", ActionID: StartEngine}); !errors.Is(err, ErrStale) {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+var reported bool

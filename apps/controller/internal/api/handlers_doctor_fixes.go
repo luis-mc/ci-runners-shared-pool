@@ -38,6 +38,8 @@ func fixFail(err error) (int, gen.ErrorEnvelope) {
 		e := errEnvelope(CodeNeedsConfirmation, nc.Message)
 		e.Error.Details = &details
 		return http.StatusConflict, e
+	case errors.Is(err, fixes.ErrStale):
+		return http.StatusConflict, errEnvelope(CodeConflict, fixes.StaleWords)
 	case errors.Is(err, fixes.ErrFixNotFound):
 		return http.StatusNotFound, errEnvelope(CodeNotFound, "no such fix")
 	case errors.Is(err, fixes.ErrNotLatest), errors.Is(err, fixes.ErrNotAllowed):

@@ -27,9 +27,9 @@ func manualEngine() []doctor.ManualSteps {
 
 func manualDisk() []doctor.ManualSteps {
 	steps := []string{
-		"Clean up removes caches older than 7 days, stopped containers and unused images. By hand, on the machine, run the line below.",
+		"Clean up removes all unused images and the build cache, never volumes. By hand, on the machine, run the two lines below.",
 	}
-	cmd := []string{"docker system prune -af --filter until=168h"}
+	cmd := []string{"docker image prune -af", "docker builder prune -af"}
 	return []doctor.ManualSteps{
 		{OS: "windows", Steps: steps, Commands: cmd},
 		{OS: "macos", Steps: steps, Commands: cmd},

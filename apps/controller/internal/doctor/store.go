@@ -3,6 +3,7 @@ package doctor
 import (
 	"context"
 	"sort"
+	"strconv"
 	"sync"
 	"time"
 )
@@ -40,6 +41,9 @@ type Run struct {
 	Worst      Severity
 	Counts     map[Severity]int
 	Findings   []Finding
+	// Checks are the ids of the checks the run covered (the scope's selection), so
+	// a store can tell a check that reported nothing from one that was not run.
+	Checks []string
 }
 
 // Store keeps runs and the latest finding per check and subject (spec 7.5).
@@ -63,11 +67,14 @@ type MemStore struct {
 	runs   map[string]Run
 	latest map[[3]string]Finding
 	last   time.Time
+	// covered is when the newest done run that covered a check began: per check
+	// for a run of the whole fleet, per check and subject for a run limited to machines or repositories.
+	covered map[[3]string]time.Time
 }
 
 // NewMemStore makes an empty MemStore.
 func NewMemStore() *MemStore {
-	return &MemStore{runs: map[string]Run{}, latest: map[[3]string]Finding{}}
+	return &MemStore{runs: map[string]Run{}, latest: map[[3]string]Finding{}, covered: map[[3]string]time.Time{}}
 }
 
 var _ Store = (*MemStore)(nil)
@@ -82,6 +89,7 @@ func (m *MemStore) SaveRun(_ context.Context, r Run) error {
 		for _, f := range r.Findings {
 			m.latest[[3]string{f.Check, f.Subject.Kind, f.Subject.ID}] = f
 		}
+		m.markCovered(r)
 		if r.FinishedAt.After(m.last) {
 			m.last = r.FinishedAt
 		}
@@ -154,4 +162,41 @@ func (m *MemStore) Forget(_ context.Context, check, kind, id string) {
 // Forgetter is the optional part of a Store that can drop a stale finding.
 type Forgetter interface {
 	Forget(ctx context.Context, check, kind, id string)
+}
+
+func (m *MemStore) markCovered(r Run) {
+	set := func(k [3]string) {
+		if r.StartedAt.After(m.covered[k]) {
+			m.covered[k] = r.StartedAt
+		}
+	}
+	for _, c := range r.Checks {
+		if len(r.Scope.Machines) == 0 && len(r.Scope.Repositories) == 0 {
+			set([3]string{c})
+			continue
+		}
+		for _, id := range r.Scope.Machines {
+			set([3]string{c, "machine", id})
+		}
+		for _, id := range r.Scope.Repositories {
+			set([3]string{c, "repository", strconv.FormatInt(id, 10)})
+		}
+	}
+}
+
+// CoveredSince says when the newest done run that covered the check and subject began;
+// the zero time means no run did.
+func (m *MemStore) CoveredSince(_ context.Context, check, kind, id string) time.Time {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	a, b := m.covered[[3]string{check}], m.covered[[3]string{check, kind, id}]
+	if b.After(a) {
+		return b
+	}
+	return a
+}
+
+// Coverer is the optional part of a Store that knows which runs covered a check (CRSP618).
+type Coverer interface {
+	CoveredSince(ctx context.Context, check, kind, id string) time.Time
 }
