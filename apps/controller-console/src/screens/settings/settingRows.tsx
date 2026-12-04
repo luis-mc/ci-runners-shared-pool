@@ -269,7 +269,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     effect: 'Applies to the jobs that wait from now on.',
     aside: 'Change',
     fallback: 'Oldest first',
-    form: (r) => <QueueOrderSetting shortest={false} onSaved={r} />,
+    form: (r) => <QueueOrderSetting shortest onSaved={r} />,
   },
   {
     key: 'cloud',

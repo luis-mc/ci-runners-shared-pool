@@ -37,7 +37,8 @@ var DefaultPool = PoolSettings{
 	BudgetMemoryPct: 85, BudgetCPUPct: 60, SizeSlotsFromMachine: true, DefaultJobSlots: 2, DrainTimeoutMinutes: 60,
 }
 
-// QueueKeys are the four keys of the order of service (scheduling R5.8).
+// QueueKeys are the four keys of the order of service (scheduling R5.8). fair_share is optional in a saved
+// order: Oldest first and Shortest first leave it out, Fair share lists it.
 var QueueKeys = []string{"priority", "event_class", "fair_share", "queued_at"}
 
 // QueueShortestFirst is the optional fifth key: waiting jobs are ordered by the
@@ -103,12 +104,13 @@ func (q QueueSettings) problems() []string {
 		}
 		seen[k] = true
 	}
-	want := len(QueueKeys)
-	if seen[QueueShortestFirst] {
-		want++
-	}
-	if len(out) == 0 && len(q.Order) != want {
-		out = append(out, "order must name each of "+strings.Join(QueueKeys, ", ")+" once, and may name "+QueueShortestFirst)
+	// priority, event_class and queued_at are always named; fair_share and shortest_first are the choices.
+	if len(out) == 0 {
+		for _, k := range []string{"priority", "event_class", "queued_at"} {
+			if !seen[k] {
+				out = append(out, "order must name "+k)
+			}
+		}
 	}
 	if !NoRunnerRange.has(q.NoRunnerWaitMinutes) {
 		out = append(out, fmt.Sprintf("no_runner_wait_minutes must be between %d and %d", NoRunnerRange.Min, NoRunnerRange.Max))

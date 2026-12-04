@@ -68,6 +68,7 @@ func TestQueueOrderMustBeAPermutation(t *testing.T) {
 		"duplicate": {"priority", "priority", "fair_share", "queued_at"},
 		"unknown":   {"priority", "event_class", "fair_share", "nope"},
 		"short":     {"priority", "queued_at"},
+		"no age":    {"priority", "event_class", "fair_share"},
 		"empty":     {},
 	} {
 		q := DefaultQueue()
@@ -117,13 +118,33 @@ func TestQueueOrderAcceptsShortestFirst(t *testing.T) {
 	}
 	for name, order := range map[string][]string{
 		"twice":         {"priority", "event_class", "fair_share", QueueShortestFirst, QueueShortestFirst, "queued_at"},
-		"without one":   {"priority", "event_class", QueueShortestFirst, "queued_at"},
+		"no queued_at":  {"priority", "event_class", "fair_share", QueueShortestFirst},
 		"only shortest": {QueueShortestFirst},
 	} {
 		bad := DefaultQueue()
 		bad.Order = order
 		if _, err := s.UpdateQueue(ctx, owner, bad); err == nil {
 			t.Fatalf("%s accepted", name)
+		}
+	}
+}
+
+// The three choices of Settings > Queue order are all saved: fair_share and shortest_first are optional keys.
+func TestQueueOrderAcceptsTheThreeChoices(t *testing.T) {
+	ctx := context.Background()
+	s, _ := setup(t)
+	for name, order := range map[string][]string{
+		"oldest first":   {"priority", "event_class", "queued_at"},
+		"shortest first": {"priority", "event_class", QueueShortestFirst, "queued_at"},
+		"fair share":     {"priority", "event_class", "fair_share", "queued_at"},
+	} {
+		q := DefaultQueue()
+		q.Order = order
+		if _, err := s.UpdateQueue(ctx, owner, q); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if got, _ := s.GetQueue(ctx); strings.Join(got.Order, ",") != strings.Join(order, ",") {
+			t.Fatalf("%s not stored: %+v", name, got)
 		}
 	}
 }
