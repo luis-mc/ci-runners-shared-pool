@@ -37,3 +37,15 @@ Each entry: time UTC, step, what happened, issue id. Issues: T-n.
 - T-17 Runners table shows pool-1/pool-2 "✓ idle" while their page says GitHub does not list them: two pages disagree; the Review says "Missing a runner" although both runners have exactly the wanted labels (crsp-home, linux, self-hosted, x64).
 - T-19 Runner page contradicts itself: banner "GitHub does not list this runner" + its own button answers "GitHub lists every registration ... nothing to register again". Dead end for the user. Likely: pool runners register per repository (r<id>) only for repos with the pool on, so before turn-on there is no registration for comics-organizer; banner and Review must say "registers when you turn the pool on" (CRSP630 Part 1).
 - T-18 Runner page shows Cancel/Save at the bottom with nothing edited.
+- 23:55 Back to the turn-on Review (fixes "before or after" allowed). First click on "Turn on 1 repository" while the page said "Reading the workflow files" did nothing; second click worked.
+- 23:56 Apply: turn on, save CRSP_RUNS_ON_LINUX / _WINDOWS / _WINDOWS_SMALL, "Adjust the pool runners ... about 25 s" took ~70 s at 67% with no change, then Read settings back. Done.
+- 23:57 Done page: Linux row now "Ready, served by gameroompc-pool-1, gameroompc-pool-2" (so the Review's "Missing a runner" was false: CRSP630). Windows row "Ready, served by gameroompc-win-1" although win-1 is FAILED (register service). kvm row "Fixable: this system runners exist, but none carries kvm ... Open Switch to crsp runners". Browsers layer still "Adding layer".
+- 23:58 Switch to crsp runners: shows a 17-file diff (runs-on: fromJSON(vars.CI_RUNS_ON) -> fromJSON(vars.CRSP_<JOB> || vars.CRSP_RUNS_ON_LINUX || vars.CI_RUNS_ON)). "Open the pull request" -> "Problem: Could not open the pull request. GitHub refused: a permission is missing". No name of the permission, no button to grant it.
+
+### Issues
+- T-20 "Turn on" is pressable while the Review is still reading; the first press is lost (no busy state, no message).
+- T-21 Apply step "about 25 s" ran ~70 s; bar frozen at 67%; no live detail of what it waits on.
+- T-22 BLOCKER-ish: Done page says Windows jobs "Ready" served by gameroompc-win-1, which is failed (register service). Jobs would queue forever. Needs-matcher must ignore failed/offline runners.
+- T-23 Words: "this system runners exist, but none carries kvm" (broken sentence; name the system). kvm row offers "Switch to crsp runners" although the switch diff does not obviously route the kvm job; check that the PR fixes that row or say what will.
+- T-24 BLOCKER Switch PR fails "a permission is missing": a PR that edits .github/workflows needs the App's Workflows write (and Contents + Pull requests write). Name the permission and give the grant button (D218 grant flow, CRSP607/CRSP632); Doctor should find it before the user presses.
+- T-25 Done page repeats "Needs you" 3 times (Result, What now, the repo box) for one fix.
