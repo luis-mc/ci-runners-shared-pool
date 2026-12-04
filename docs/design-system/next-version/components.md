@@ -18,6 +18,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Looks:** a row of the main areas, starting on the frame edge, with the current one marked as a tab is marked: bold primary text and a 3 px underline, never a box (UX-69). A quiet trail of links shows the path back up. The top bar above it holds the product name and status on the left and Commands and the login on the right inside the same frame; at phone width it is two lines, name and login, then status and Commands. On a phone the areas are one Menu button (`TopMenuButton`), its box on the same frame edge as the title and the tab row; it opens the list under it (UX-15, UX-69). LOOK36.
 - **Rail menu (CRSP472, D161):** `TopMenu placement="rail"`. Wide (1024 px and up) it is a column at the left (`Frame menuPlacement="rail"`), each area a number, an optional glyph and its label, with the sub-pages (`NavItem.pages`) listed under the current area only. On a tablet (768 to 1023 px) it is one row of tabs and the sub-pages a second row. On a phone (under 768 px) it is one Menu button that opens the list; Esc closes it and the focus goes back to the button, and following a link closes it. The open area is marked by `aria-current` only. Keys: Up and Down (Left and Right on a row) move along it, Home and End jump, and the digits 1 to 9 open that area unless the user is typing; `numberKeys` turns the digits off, and they are off by default for `placement="top"`. `NavItem.glyph` and `numberKeys` also work in the top row. The top row without them is as before. A layout restyles the rail with its own CSS.
 - **Place (CRSP511):** `Frame` takes an optional `place`: the trail of the page (area first, each step up a link, the page itself last) and its address. A layout that draws a place bar or a breadcrumb reads it (Bulletin: a blue bar under the menu and the shared `Breadcrumbs` over the page, left out when the page draws its own); a layout that does not leaves it unused. A layout entry may set `numberKeys`, and the shell then passes `TopMenu numberKeys` in the top row.
+- **Back link (LOOK127, component 112, UX-112):** `Breadcrumbs` takes `back`, one "← Back to {parent}" link after the trail on a sub-page.
 - **Source:** `packages/ui/src/components/Shell.tsx` (`Header`, `TopMenu`, `TopMenuButton`, `Frame`)
 - **Sub-pages (LOOK126):** a page below an area shows the trail and one Back link drawn by component 112 Breadcrumbs with Back (UX-112); the top row is unchanged.
 - **Rules:** UX-1, UX-3, UX-16, UX-17, UX-69.
@@ -797,6 +798,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 
 - **Used for:** cards side by side. It wraps from one column on a phone to as many as fit. The form role of a layout is the field grid (component 43), not a new part.
 - **Looks:** equal columns with the card gap `--ds-space-5`. `columns={1}` is one card per row at the full width of the page, for a card whose title is a long name that must stay on one line (the work of the Turn on, Turn off and Repair wizard, CRSP405); the grid's row gap and the wizard's section gap keep a card title clear of the bar above it.
+- **Pane columns (LOOK127, component 116):** panes side by side in columns of at least 26 rem (two) or 17 rem (three), one on a phone.
 - **Source:** `packages/ui/src/components` (`CardGrid`)
 - **Panes with their own lists (LOOK126):** panes that hold lists of different length use component 116 Pane columns, which does not stretch a pane to the height of its neighbour.
 - **Rules:** UX-81, UX-16, CORE-2, CORE-7.
@@ -1308,8 +1310,8 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **States:** default, hover, focus (the focus ring of the row, UX-17), pressed. A row has no disabled state: a setting that cannot change is not listed.
 - **Keyboard and screen reader:** the row is one link named by its title and value, Enter opens it, `j` and `k` move between rows (UX-57). The list is a list.
 - **Narrow screens:** at 360 and 393 px the end word sits on the title line and the value wraps under it; touch target 44 px (UX-16).
-- **Props:** `items` (`{ key, title, line, aside?, to }[]`). Props only. Words for each row are in content.md (Settings rows words, Analytics More rows words).
-- **Source:** `packages/ui/src/components/RowList.tsx` (`RowList`), built on `OpenRow`.
+- **Props:** `items` (`{ key, title, line, aside?, to }[]`), `openWord?` (the end word, `Open` at first; a setting passes `Change`). Props only. Words for each row are in content.md (Settings rows words, Analytics More rows words).
+- **Source:** `packages/ui/src/components/RowList.tsx` (`RowList`), `components.css` (`.ds-row-list`), built on the open row (UX-72).
 - **Rules:** CORE-1, CORE-2, CORE-4, UX-8, UX-16, UX-17, UX-49, UX-57, UX-114.
 - **Guard:** `packages/ui/src/components/RowList.test.tsx` (title, value, end word, one target per row); the parity pairs of LOOK128.
 
@@ -1323,10 +1325,10 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **States:** a picture; no hover, focus or press state.
 - **Keyboard and screen reader:** `role="img"` with a text equivalent that names the series and its first and last value (UX-17, UX-41): `{label}: from {first} to {last} seconds`.
 - **Narrow screens:** the bars take the row width at 360, 393 and 1300 px; the height does not change (UX-16).
-- **Props:** `label`, `values`, `tone` (`ok` or `needs`). A page passes data only; no `style=` (CORE-2). The shared part computes bar heights.
-- **Source:** `packages/ui/src/components/TrendBars.tsx` (`TrendBars`, `resample`).
+- **Props:** `label`, `values`, `tone?` (`ok` or `needs`), `unit?` (the word after the numbers in the text equivalent). A page passes data only; no `style=` (CORE-2). The shared part computes bar heights.
+- **Source:** `packages/ui/src/components/TrendBars.tsx` (`TrendBars`, `resample`, `BAR_COUNT`), `components.css` (`.ds-trend-bars`).
 - **Rules:** CORE-1, CORE-2, UX-17, UX-41, UX-58, UX-113.
-- **Guard:** `packages/ui/src/components/TrendBars.test.tsx` (32 bars for 5, 32 and 90 values; same height; text equivalent); the DOM layout checks at 360, 393 and 1300 px.
+- **Guard:** `packages/ui/src/components/TrendBars.test.tsx` (32 bars at 0, 1, 5, 14, 32, 90 and 500 values; full width and fixed height; text equivalent); the DOM layout checks at 360, 393 and 1300 px.
 
 ## 111. Range control
 
@@ -1335,11 +1337,11 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **When not:** a filter of a list (component 12 Segmented choices); a date range picked by the user (the date picker, UX-56).
 - **Anatomy:** one row: a set of five segmented choices (`24 h`, `7 days`, `14 days`, `30 days`, `90 days`) and one line of help beside it that says what the range changes.
 - **Looks:** the Segmented choices of component 12 without an All choice; the help line is muted text (`--ds-color-text-muted`) and wraps under the choices on a narrow screen. The chosen range is marked by weight, an underline and the pressed state, never colour alone (UX-17).
-- **States:** default (14 days chosen at first); one chosen at a time; focus (UX-17). Pressing a choice changes the one shared range value at once; every number, sentence and chart of the area follows it in the same frame, and each says the range in words (`the last 14 days`).
+- **States:** default (14 days chosen at first); one is always chosen and pressing the chosen one keeps it; focus (UX-17). Pressing a choice changes the one shared range value at once; every number, sentence and chart of the area follows it in the same frame, and each says the range in words (`the last 14 days`).
 - **Keyboard and screen reader:** a radio group named `Range for all of {area}`; arrows move and choose (as component 12).
 - **Narrow screens:** the choices wrap whole (UX-16); the help line sits under them.
-- **Props:** `label`, `value`, `onChange`, `ranges` (`{ id, label, words }[]`), `help`. The range value lives in one shared store of the area; a page never keeps its own.
-- **Source:** `packages/ui/src/components/RangeControl.tsx` (`RangeControl`), built on Segmented choices.
+- **Props:** `label`, `note` (the help line), `value`, `onChange`, `options?` (`{ id, label, words }[]`; the five ranges at first). `RANGE_OPTIONS`, `DEFAULT_RANGE` and `rangeDays` are exported. The range value lives in one shared store of the area; a page never keeps its own.
+- **Source:** `packages/ui/src/components/RangeControl.tsx` (`RangeControl`), `components.css` (`.ds-range`), built on Segmented choices.
 - **Rules:** CORE-1, CORE-2, CORE-4, UX-13, UX-16, UX-17, UX-113.
 - **Guard:** `packages/ui/src/components/RangeControl.test.tsx` (five choices, 14 days first, one shared value); the parity pairs of LOOK128 (every Analytics page follows the range).
 
@@ -1353,8 +1355,8 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **States:** default; link hover and focus (component 7); the current page carries `aria-current="page"`.
 - **Keyboard and screen reader:** Tab reaches each link in order; the arrow and the dot are `aria-hidden`.
 - **Narrow screens:** the Back link wraps under the trail; a touch target of 44 px for each link (UX-16).
-- **Props:** `trail` (`{ to, label }[]`), `here`. The component 2 trail of the Frame (`place`) is built from the same data; a layout that draws its own place bar reads it and keeps the `Back to` link.
-- **Source:** `packages/ui/src/components/Breadcrumbs.tsx` (`Breadcrumbs`).
+- **Props:** `trail` (`{ to?, label }[]`), `back?` (the sentence, `{name}` is the parent; without it the trail is as before). The Back link goes to the nearest step of the trail that has an address. A layout restyles the trail under its root class (UX-105).
+- **Source:** `packages/ui/src/components/Shell.tsx` (`Breadcrumbs`), `components.css` (`.ds-breadcrumbs__back`).
 - **Rules:** CORE-3, CORE-4, UX-3, UX-16, UX-17, UX-112.
 - **Guard:** `packages/ui/src/components/Breadcrumbs.test.tsx` (trail links, current page, one Back link to the last parent); the parity pairs of LOOK128.
 
@@ -1365,13 +1367,13 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **When not:** one item (component 9 question card); a destructive step that stops running jobs (UX-62, with the drain).
 - **Anatomy:** a pane in the `needs` tone with the count in its title; one line that says what the items are and what removing them frees; the items grouped by machine, each with its state word and its name in code; a progress bar; a status line (`role="status"`); and Cancel and the danger button.
 - **Looks:** the shared Pane with its Needs you edge, the lists in columns by machine (component 116, three columns on a wide screen), the Bar of component 16. The danger button is the one primary of the area and says the count (`Remove 22 items`, UX-4).
-- **States:** `confirm` (items marked by their kind; Cancel and Remove pressable); `running` (each item queued, removing, removed; the bar shows `n of N removed`; Remove busy with `Removing n of N`; Cancel disabled); `gone` (the pane closes and a Done message says how many went). The state comes from one source (UX-19).
+- **States:** `confirm` (items marked by their kind; Cancel and Remove pressable); `running` (each item queued, removing, removed; the bar shows `n of N removed`; Remove busy with `Removing n of N`; Cancel disabled). When the last item is removed the page closes the pane and a Done message says how many went. The state comes from one source (UX-19).
 - **Keyboard and screen reader:** focus moves to Cancel when the pane opens (UX-35); the status line is read out as it changes; the bar has a text equivalent (UX-17).
 - **Narrow screens:** the machine lists stack into one column at 360 and 393 px (UX-16).
-- **Props:** `title`, `intro`, `groups` (`{ name, items: { name, kind }[] }[]`), `phase`, `done`, `total`, `onConfirm`, `onCancel`, `confirmLabel`, `busyLabel`, `note`.
-- **Source:** `packages/ui/src/components/InlineConfirm.tsx` (`InlineConfirm`).
+- **Props:** `groups` (`{ name, items }[]`), `phase` (`confirm` or `running`), `done`, `words` (title, intro, buttons, progress and note; every word comes from content.md), `onConfirm`, `onCancel`.
+- **Source:** `packages/ui/src/components/InlineConfirm.tsx` (`InlineConfirm`), `components.css`.
 - **Rules:** CORE-4, CORE-5, UX-4, UX-7, UX-13, UX-19, UX-29, UX-35, UX-62, UX-115.
-- **Guard:** `packages/ui/src/components/InlineConfirm.test.tsx` (the three states, per-item words, busy and disabled while it runs).
+- **Guard:** `packages/ui/src/components/InlineConfirm.test.tsx` (the two phases, per-item words, busy and disabled while it runs).
 
 ## 114. Problem row
 
@@ -1383,25 +1385,25 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **States:** default; busy (the button says its busy word, for example `Starting Docker`, and cannot be pressed again, UX-13); done (the row leaves the list and its check turns green); blocked (the button disabled with its reason, UX-38).
 - **Keyboard and screen reader:** the status word is read with the title (UX-58); the fold is a native `details`; the busy state is read out.
 - **Narrow screens:** text first, buttons under it at full width, the primary on top (UX-71).
-- **Props:** `status`, `title`, `detail`, `fix` (`{ label, busyLabel, onPress, busy }`), `link`, `manual` (a node), `manualFirst`, `confirm`.
-- **Source:** `packages/ui/src/components/ProblemRow.tsx` (`ProblemRow`).
+- **Props:** `kind`, `word`, `title`, `detail`, `extra?`, `fix?` (`{ label, busyLabel, onPress, busy }`), `action?` (a one-press opener such as the leftovers, `{ label, disabled?, onPress }`, shown instead of Fix it; it can be disabled while another confirmation is open), `link?`, `manual?` (the fold, or the open steps with `done` for `I did this, check again` when crsp cannot fix).
+- **Source:** `packages/ui/src/components/ProblemRow.tsx` (`ProblemRow`), `components.css` (`.ds-problem`, `.ds-row`).
 - **Rules:** CORE-4, CORE-5, CORE-6, UX-13, UX-38, UX-58, UX-116.
 - **Guard:** `packages/ui/src/components/ProblemRow.test.tsx` (Fix it first, manual folded, manual first when crsp cannot fix, busy state).
 
 ## 115. Folded checks
 
-- **Status:** proposed (LOOK126, prototype `doctor6.tsx` Checks pane); built in `packages/ui` by LOOK127; the owner approves this entry.
-- **Used for:** a list of checks where the failing ones are shown and the passing ones are folded: Doctor's Checks.
+- **Status:** proposed (LOOK126, prototype `doctor6.tsx`); built in `packages/ui` by LOOK127 as the fold of the manual steps; the owner approves this entry.
+- **Used for:** the fold that holds what a person does by hand, per operating system (`FoldedChecksOs`: the system's name, then the steps in order): `I'll do it myself` under a problem (UX-116). Closed when crsp can fix the problem; open and first only when it cannot. The failing and passing checks list of Doctor's Checks pane (failing shown, passing folded under `{n} checks pass`) is drawn with the native Details part (UX-49) and the status words of UX-58; it has no part of its own.
 - **When not:** a list where every row matters (a table or rows).
-- **Anatomy:** a pane titled `Checks` with the count, a secondary button `Run checks again` in the pane's actions, the failing checks as lines (`problem`, the name, the fact), then one fold `{n} checks pass` that holds every passing check as `ok`, the name and the fact.
-- **Looks:** status words with glyphs (UX-58); the fold is closed at first. A page with no failing check shows only the fold.
-- **States:** default; checking (the button is busy and says `Checking`, UX-13); the fold open or closed.
-- **Keyboard and screen reader:** native `details`; the result of a check run is read out as a status line.
-- **Narrow screens:** the button sits under the title; facts wrap.
-- **Props:** `checks` (`{ id, name, ok, fact }[]`), `onRun`, `running`.
-- **Source:** `packages/ui/src/components/FoldedChecks.tsx` (`FoldedChecks`).
-- **Rules:** CORE-3, CORE-5, UX-13, UX-49, UX-58.
-- **Guard:** `packages/ui/src/components/FoldedChecks.test.tsx` (failing shown, passing folded with the count, busy button).
+- **Anatomy:** one summary line that opens the fold; inside, one block per operating system: its name in bold, then an ordered list of steps with the exact values to copy.
+- **Looks:** the shared Details look (`ds-details`); the fold is closed at first, except when crsp cannot fix the problem.
+- **States:** closed, open.
+- **Keyboard and screen reader:** native `details`.
+- **Narrow screens:** steps wrap; no sideways scroll (UX-49).
+- **Props:** `FoldedChecks`: `summary`, `open?`, children. `FoldedChecksOs`: `os`, `steps`. The part never invents a word: the steps come from content.md.
+- **Source:** `packages/ui/src/components/FoldedChecks.tsx`, `components.css` (`.ds-folded-checks`).
+- **Rules:** CORE-3, CORE-5, CORE-6, UX-13, UX-49, UX-58, UX-116.
+- **Guard:** `packages/ui/src/components/FoldedChecks.test.tsx` (closed and open, one block per system).
 
 ## 116. Pane columns
 
@@ -1413,6 +1415,6 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **States:** a layout only; no state of its own.
 - **Narrow screens:** one column at 360 and 393 px; the order of the panes is the reading order (UX-14).
 - **Props:** `columns` (2 or 3), children (panes).
-- **Source:** `packages/ui/src/components/PaneColumns.tsx` (`PaneColumns`).
+- **Source:** `packages/ui/src/components/PaneColumns.tsx` (`PaneColumns`), `components.css` (`.ds-pane-columns`).
 - **Rules:** CORE-2, CORE-7, UX-10, UX-14, UX-15, UX-16, UX-49, UX-81.
-- **Guard:** the DOM layout checks at 360, 393 and 1300 px on the routes that use it.
+- **Guard:** `packages/ui/src/components/PaneColumns.test.tsx`; the DOM layout check of the parts at 360, 393 and 1300 px under all 16 layout root classes (run once in LOOK127: no sideways scroll, no part outside the page, 32 bars of full row width at 0 to 500 values) and on the routes that use it.

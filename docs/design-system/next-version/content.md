@@ -3330,3 +3330,12 @@ Insights, Tests, Guardrails, Finding pages and Queue analysis are the existing p
 | More setup rows | Runners ({n} on {n} machines: add, pause, drain or remove); Images and caches (Linux image, macOS VM image, 14 GB of caches); Size and backends (small to xl; Docker, Tart, host, native Windows) |
 | Action bar | secondary Add a machine; primary Add a repository |
 | Addresses (words in the trail) | Setup, Sizes, Add a repository, the repository's name |
+
+## Shared page parts words (LOOK127)
+
+The shared parts of the Part 4 pages take their words from the pages; the parts hold only the defaults below. Every other word of these parts (trail and Back link, range choice, Fix it, I'll do it myself, the bulk removal) is in the LOOK126 sections above, and a word is listed once.
+
+| Word | Where |
+|---|---|
+| Open › | The quiet end of a row in a row list (component 109) when the row gives no word of its own; a setting gives `Change`. |
+| seconds | The default unit a trend picture (component 110) reads out: `{label}: from {first} to {last} seconds`. |
