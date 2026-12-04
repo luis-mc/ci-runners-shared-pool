@@ -39,10 +39,10 @@ export const LAYER_WORDS = {
   rebuildStarted:
     'The image rebuild started. The row turns Ready when the runners use the new image.',
   checkFailed: (layer: string, why: string) =>
-    `${cap(layer)} layer is in place, but the launch check failed: ${why}. Press Add ${layer} layer again, or rebuild the image from Setup, Size and backends.`,
+    `${cap(layer)} layer is in place, but the launch check failed: ${why}. Press Try again, or rebuild the image from Setup, Size and backends.`,
   refused: (layer: string, why: string) => `Could not add ${layer} layer. ${why}`,
-  waitsIdle:
-    'Waits for an idle pool: Automatic mode rebuilds the image only when no job runs.',
+  waitsIdle: 'Switching when idle: the pool moves to the new image when no job runs.',
+  retry: 'Try again',
   automatic: 'Layers from job needs is now Automatic. Change it in Settings, Pool.',
   waitsFor: (layer: string) => `Waits for: ${layer} layer`,
   runNeeds: (layer: string) =>
@@ -100,6 +100,7 @@ export function LayerStep({
   const working = layerBusy(layer) || answer?.outcome === 'adding';
   const why = admin ? blocked : session.whyNot('admin');
   const off = layer.state === 'off' || layer.state === 'check_failed';
+  const retry = layer.state === 'check_failed';
   const failed =
     layer.state === 'check_failed' ? (layer.reason ?? answer?.reason) : undefined;
   const lock = why ?? (add.busy ? 'Another step is running.' : undefined);
@@ -146,20 +147,26 @@ export function LayerStep({
             disabled={lock !== undefined}
             reason={lock}
           >
-            {image ? LAYER_WORDS.rebuild(name) : LAYER_WORDS.add(name)}
+            {retry
+              ? LAYER_WORDS.retry
+              : image
+                ? LAYER_WORDS.rebuild(name)
+                : LAYER_WORDS.add(name)}
           </Button>
           <Text tone="muted">
             {image ? LAYER_WORDS.underImage : LAYER_WORDS.underFiles}
           </Text>
-          <Button
-            onPress={() => void add.run(true)}
-            busy={add.busy && pressed === 'always'}
-            busyLabel={LAYER_WORDS.adding(name)}
-            disabled={lock !== undefined}
-            reason={lock}
-          >
-            {LAYER_WORDS.always}
-          </Button>
+          {retry ? null : (
+            <Button
+              onPress={() => void add.run(true)}
+              busy={add.busy && pressed === 'always'}
+              busyLabel={LAYER_WORDS.adding(name)}
+              disabled={lock !== undefined}
+              reason={lock}
+            >
+              {LAYER_WORDS.always}
+            </Button>
+          )}
         </Stack>
       ) : null}
     </Stack>

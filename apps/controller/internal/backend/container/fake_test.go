@@ -36,12 +36,13 @@ type fakeDocker struct {
 	engineDown  bool     // `docker version` fails: the engine does not answer
 	now         time.Time
 	// registry
-	pullFail    int      // the next n pulls fail
-	pullBadSum  string   // the digest a pull really gets, when not the asked one
-	pushFail    int      // the next n pushes fail
-	pullLines   []string // output lines of a pull, given to a streaming caller
-	repoDigests map[string]string
-	pulledSize  int64
+	pullFail      int      // the next n pulls fail
+	pullBadSum    string   // the digest a pull really gets, when not the asked one
+	pushFail      int      // the next n pushes fail
+	pullLines     []string // output lines of a pull, given to a streaming caller
+	repoDigests   map[string]string
+	pulledSize    int64
+	builderPrunes int
 }
 
 type fakeC struct {
@@ -67,9 +68,12 @@ func (c *fakeC) user() string {
 }
 
 type fakeImg struct {
-	size   int64
-	layers string
-	at     time.Time
+	size    int64
+	layers  string
+	extras  string
+	arch    string
+	at      time.Time
+	version string
 }
 
 func newFake() *fakeDocker {
@@ -115,7 +119,7 @@ func (f *fakeDocker) text() string { return strings.Join(f.calls, "\n") }
 func (f *fakeDocker) count(prefix string) int {
 	n := 0
 	for _, c := range f.calls {
-		if strings.HasPrefix(c, "docker "+prefix) {
+		if strings.HasPrefix(c, "docker "+prefix) && !strings.HasPrefix(c, "docker builder") {
 			n++
 		}
 	}
@@ -186,17 +190,26 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		if f.failBuild != "" {
 			return fail1(f.failBuild)
 		}
-		tag, layers := "", ""
+		tag, layers, extras, arch, version := "", "", "", "", ""
 		for i, x := range a {
 			if x == "-t" {
 				tag = a[i+1]
+			}
+			if v, ok := strings.CutPrefix(x, "crsp.extras="); ok {
+				extras = v
+			}
+			if v, ok := strings.CutPrefix(x, "crsp.arch="); ok {
+				arch = v
+			}
+			if v, ok := strings.CutPrefix(x, "crsp.version="); ok {
+				version = v
 			}
 			if strings.HasPrefix(x, "crsp.layers=") {
 				layers = strings.TrimPrefix(x, "crsp.layers=")
 			}
 		}
 		f.now = f.now.Add(time.Minute)
-		f.images[tag] = fakeImg{size: 900 << 20, layers: layers, at: f.now}
+		f.images[tag] = fakeImg{size: 900 << 20, layers: layers, extras: extras, arch: arch, at: f.now, version: version}
 		return ok0()
 	case "image":
 		return f.image(a)
@@ -206,6 +219,9 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 			out = append(out, c.image)
 		}
 		return sys.Result{Stdout: strings.Join(out, "\n")}
+	case "builder":
+		f.builderPrunes++
+		return ok0()
 	case "rmi":
 		delete(f.images, a[1])
 		return ok0()
@@ -436,8 +452,17 @@ func (f *fakeDocker) image(a []string) sys.Result {
 		if strings.Contains(format, "RepoDigests") {
 			return sys.Result{Stdout: f.repoDigests[tag] + " "}
 		}
+		if strings.Contains(format, "crsp.extras") {
+			return sys.Result{Stdout: im.layers + "|" + im.extras + "|" + im.arch + "\n"}
+		}
+		if strings.Contains(format, "crsp.layers") && !strings.Contains(format, "|") {
+			return sys.Result{Stdout: im.layers + "\n"}
+		}
 		if strings.Contains(format, "|") {
-			return sys.Result{Stdout: fmt.Sprintf("%d|%s|%s\n", im.size, im.at.Format(time.RFC3339Nano), im.layers)}
+			if im.version != "" {
+				return sys.Result{Stdout: fmt.Sprintf("%d|%s|%s|%s\n", im.size, im.at.Format(time.RFC3339Nano), im.layers, im.version)}
+			}
+			return sys.Result{Stdout: fmt.Sprintf("%d|%s|%s|<no value>\n", im.size, im.at.Format(time.RFC3339Nano), im.layers)}
 		}
 		return sys.Result{Stdout: fmt.Sprintf("%d\n", im.size)}
 	case "ls":

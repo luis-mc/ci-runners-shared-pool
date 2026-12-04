@@ -1267,6 +1267,42 @@ func (e ImageState) Valid() bool {
 	}
 }
 
+// Defines values for ImageActionRequestAction.
+const (
+	ImageActionRequestActionDeleteUnused ImageActionRequestAction = "delete_unused"
+	ImageActionRequestActionRebuild      ImageActionRequestAction = "rebuild"
+)
+
+// Valid indicates whether the value is a known member of the ImageActionRequestAction enum.
+func (e ImageActionRequestAction) Valid() bool {
+	switch e {
+	case ImageActionRequestActionDeleteUnused:
+		return true
+	case ImageActionRequestActionRebuild:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ImageActionResultAction.
+const (
+	ImageActionResultActionDeleteUnused ImageActionResultAction = "delete_unused"
+	ImageActionResultActionRebuild      ImageActionResultAction = "rebuild"
+)
+
+// Valid indicates whether the value is a known member of the ImageActionResultAction enum.
+func (e ImageActionResultAction) Valid() bool {
+	switch e {
+	case ImageActionResultActionDeleteUnused:
+		return true
+	case ImageActionResultActionRebuild:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ImageBuildFailureClass.
 const (
 	ImageBuildFailureClassApt      ImageBuildFailureClass = "apt"
@@ -1351,6 +1387,36 @@ func (e ImageBuildState) Valid() bool {
 	case ImageBuildStateFailed:
 		return true
 	case ImageBuildStateQueued:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ImageBuiltState.
+const (
+	ImageBuiltStateBuilding ImageBuiltState = "building"
+	ImageBuiltStateCached   ImageBuiltState = "cached"
+	ImageBuiltStateFailed   ImageBuiltState = "failed"
+	ImageBuiltStateInUse    ImageBuiltState = "in_use"
+	ImageBuiltStateReady    ImageBuiltState = "ready"
+	ImageBuiltStateStale    ImageBuiltState = "stale"
+)
+
+// Valid indicates whether the value is a known member of the ImageBuiltState enum.
+func (e ImageBuiltState) Valid() bool {
+	switch e {
+	case ImageBuiltStateBuilding:
+		return true
+	case ImageBuiltStateCached:
+		return true
+	case ImageBuiltStateFailed:
+		return true
+	case ImageBuiltStateInUse:
+		return true
+	case ImageBuiltStateReady:
+		return true
+	case ImageBuiltStateStale:
 		return true
 	default:
 		return false
@@ -7468,6 +7534,12 @@ type Image struct {
 	BaseTools []ImageTool `json:"base_tools"`
 	BuiltAt   *time.Time  `json:"built_at,omitempty"`
 
+	// BuiltImages The images this machine holds for the OS, newest first, with the builds that run now or failed last (IMG9). Absent when the machine has not reported its images.
+	BuiltImages *[]ImageBuilt `json:"built_images,omitempty"`
+
+	// CanAct The machine is online and its agent can rebuild and delete images (IMG9).
+	CanAct *bool `json:"can_act,omitempty"`
+
 	// Error Why the last build failed; the old image keeps serving.
 	Error *string `json:"error,omitempty"`
 
@@ -7489,6 +7561,24 @@ type Image struct {
 
 // ImageState defines model for Image.State.
 type ImageState string
+
+// ImageActionRequest defines model for ImageActionRequest.
+type ImageActionRequest struct {
+	// Action rebuild: build the image of the saved layers now, without the cache, beside the running one. delete_unused: delete every image no pool container runs on, except the newest.
+	Action ImageActionRequestAction `json:"action"`
+}
+
+// ImageActionRequestAction rebuild: build the image of the saved layers now, without the cache, beside the running one. delete_unused: delete every image no pool container runs on, except the newest.
+type ImageActionRequestAction string
+
+// ImageActionResult defines model for ImageActionResult.
+type ImageActionResult struct {
+	Action    ImageActionResultAction `json:"action"`
+	MachineId string                  `json:"machine_id"`
+}
+
+// ImageActionResultAction defines model for ImageActionResult.Action.
+type ImageActionResultAction string
 
 // ImageBuild defines model for ImageBuild.
 type ImageBuild struct {
@@ -7535,6 +7625,38 @@ type ImageBuildList struct {
 
 // ImageBuildState defines model for ImageBuildState.
 type ImageBuildState string
+
+// ImageBuilt One image the machine holds, or a build of one (IMG9, caches R5.55).
+type ImageBuilt struct {
+	// BuildingSince When the build that runs now started; set with state building.
+	BuildingSince *time.Time `json:"building_since,omitempty"`
+	BuiltAt       *time.Time `json:"built_at,omitempty"`
+
+	// Error Why the build failed. Set with state failed.
+	Error *string `json:"error,omitempty"`
+
+	// Key The image key, the tag of crsp-pool:<key>.
+	Key string `json:"key"`
+
+	// Layers Layer ids the image was built with.
+	Layers []string `json:"layers"`
+
+	// ShortId The first characters of the key, for the table.
+	ShortId   string `json:"short_id"`
+	SizeBytes int64  `json:"size_bytes"`
+
+	// State in_use: a pool container runs on it. building: a build runs now. ready: the newest build of the saved layers; the pool switches to it when idle. cached: kept, not the newest. stale: its layers or version differ from the saved ones. failed: the last build failed.
+	State ImageBuiltState `json:"state"`
+
+	// SwitchesWhenIdle True with state ready when another image still runs, so the pool switches when it is idle.
+	SwitchesWhenIdle *bool `json:"switches_when_idle,omitempty"`
+
+	// Version The crsp version that built it, from the image's version label; absent when the image has none.
+	Version *string `json:"version,omitempty"`
+}
+
+// ImageBuiltState in_use: a pool container runs on it. building: a build runs now. ready: the newest build of the saved layers; the pool switches to it when idle. cached: kept, not the newest. stale: its layers or version differ from the saved ones. failed: the last build failed.
+type ImageBuiltState string
 
 // ImageExtraPackages defines model for ImageExtraPackages.
 type ImageExtraPackages struct {
@@ -8416,7 +8538,7 @@ type LayerNeededBy struct {
 	Repositories []string `json:"repositories"`
 }
 
-// LayerNeedsMode CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+// LayerNeedsMode CRSP522, IMG8. Layers from job needs. automatic (the default): the controller adds a needed layer itself with no click and records it in the pool's history; an image layer builds aside and the pool switches to it when it is idle; never lowers a pinned Playwright version. offer ("Ask first"): a needed layer is a Needs row with a button.
 type LayerNeedsMode string
 
 // LifecycleStatus The update state by the lifecycle standard.
@@ -9446,7 +9568,7 @@ type PoolSettings struct {
 	DefaultJobSlots     int `json:"default_job_slots"`
 	DrainTimeoutMinutes int `json:"drain_timeout_minutes"`
 
-	// LayersFromJobNeeds CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+	// LayersFromJobNeeds CRSP522, IMG8. Layers from job needs. automatic (the default): the controller adds a needed layer itself with no click and records it in the pool's history; an image layer builds aside and the pool switches to it when it is idle; never lowers a pinned Playwright version. offer ("Ask first"): a needed layer is a Needs row with a button.
 	LayersFromJobNeeds *LayerNeedsMode `json:"layers_from_job_needs,omitempty"`
 
 	// SizeSlotsFromMachine Size a new machine's slots from its cores and memory within the budget.
@@ -10378,7 +10500,7 @@ type RepositoryNeedLayer struct {
 	// RunnersTotal Runners that need the new environment (route files).
 	RunnersTotal *int `json:"runners_total,omitempty"`
 
-	// State off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+	// State off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: the image has the layer and the pool switches to it when idle.
 	State RepositoryNeedLayerState `json:"state"`
 	Title string                   `json:"title"`
 }
@@ -10386,12 +10508,12 @@ type RepositoryNeedLayer struct {
 // RepositoryNeedLayerRoute files: the layer is files in the pool's dependency volume and is added to a running pool, restarting only the runners that need the new environment, one at a time after their job. image: the layer needs the pool image rebuilt with drain (runners R5.35).
 type RepositoryNeedLayerRoute string
 
-// RepositoryNeedLayerState off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: Automatic mode waits for an idle pool before an image rebuild.
+// RepositoryNeedLayerState off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: the image has the layer and the pool switches to it when idle.
 type RepositoryNeedLayerState string
 
 // RepositoryNeedLayerResult defines model for RepositoryNeedLayerResult.
 type RepositoryNeedLayerResult struct {
-	// Mode CRSP522. Layers from job needs. offer (the default): a needed layer is a Needs row with a button. automatic: the controller adds it itself and records it in the pool's history; an image rebuild only while the pool is idle; never lowers a pinned Playwright version.
+	// Mode CRSP522, IMG8. Layers from job needs. automatic (the default): the controller adds a needed layer itself with no click and records it in the pool's history; an image layer builds aside and the pool switches to it when it is idle; never lowers a pinned Playwright version. offer ("Ask first"): a needed layer is a Needs row with a button.
 	Mode  LayerNeedsMode  `json:"mode"`
 	Needs RepositoryNeeds `json:"needs"`
 
@@ -13066,6 +13188,9 @@ type SetOrgPoolJSONRequestBody = OrgPoolSet
 // PutHealthThresholdsJSONRequestBody defines body for PutHealthThresholds for application/json ContentType.
 type PutHealthThresholdsJSONRequestBody = HealthThresholds
 
+// RunImageActionJSONRequestBody defines body for RunImageAction for application/json ContentType.
+type RunImageActionJSONRequestBody = ImageActionRequest
+
 // UpdateImageLayersJSONRequestBody defines body for UpdateImageLayers for application/json ContentType.
 type UpdateImageLayersJSONRequestBody = UpdateImageLayersRequest
 
@@ -13467,6 +13592,9 @@ type ServerInterface interface {
 	// GetImage One image with its layers
 	// (GET /api/v1/images/{imageId})
 	GetImage(w http.ResponseWriter, r *http.Request, imageId ImageId)
+	// RunImageAction Rebuild the image now or delete the images nothing uses
+	// (POST /api/v1/images/{imageId}/actions)
+	RunImageAction(w http.ResponseWriter, r *http.Request, imageId ImageId)
 	// UpdateImageLayers Turn tool layers on or off for an image
 	// (PUT /api/v1/images/{imageId}/layers)
 	UpdateImageLayers(w http.ResponseWriter, r *http.Request, imageId ImageId)
@@ -16131,6 +16259,32 @@ func (siw *ServerInterfaceWrapper) GetImage(w http.ResponseWriter, r *http.Reque
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetImage(w, r, imageId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RunImageAction operation middleware
+func (siw *ServerInterfaceWrapper) RunImageAction(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "imageId" -------------
+	var imageId ImageId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "imageId", r.PathValue("imageId"), &imageId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "imageId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RunImageAction(w, r, imageId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -22684,6 +22838,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/images/{imageId}", wrapper.GetImage)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/images/{imageId}/layers", wrapper.UpdateImageLayers)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/images/{imageId}/rebuild", wrapper.RebuildImage)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/images/{imageId}/actions", wrapper.RunImageAction)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/caches", wrapper.ListCaches)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/caches/{cacheId}/wipe", wrapper.WipeCache)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/caches/hub", wrapper.GetCacheHub)
@@ -25621,6 +25776,46 @@ type GetImagedefaultJSONResponse struct {
 }
 
 func (response GetImagedefaultJSONResponse) VisitGetImageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RunImageActionRequestObject struct {
+	ImageId ImageId `json:"imageId"`
+	Body    *RunImageActionJSONRequestBody
+}
+
+type RunImageActionResponseObject interface {
+	VisitRunImageActionResponse(w http.ResponseWriter) error
+}
+
+type RunImageAction202JSONResponse ImageActionResult
+
+func (response RunImageAction202JSONResponse) VisitRunImageActionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RunImageActiondefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response RunImageActiondefaultJSONResponse) VisitRunImageActionResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -34215,6 +34410,9 @@ type StrictServerInterface interface {
 	// GetImage One image with its layers
 	// (GET /api/v1/images/{imageId})
 	GetImage(ctx context.Context, request GetImageRequestObject) (GetImageResponseObject, error)
+	// RunImageAction Rebuild the image now or delete the images nothing uses
+	// (POST /api/v1/images/{imageId}/actions)
+	RunImageAction(ctx context.Context, request RunImageActionRequestObject) (RunImageActionResponseObject, error)
 	// UpdateImageLayers Turn tool layers on or off for an image
 	// (PUT /api/v1/images/{imageId}/layers)
 	UpdateImageLayers(ctx context.Context, request UpdateImageLayersRequestObject) (UpdateImageLayersResponseObject, error)
@@ -36727,6 +36925,39 @@ func (sh *strictHandler) GetImage(w http.ResponseWriter, r *http.Request, imageI
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetImageResponseObject); ok {
 		if err := validResponse.VisitGetImageResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RunImageAction operation middleware
+func (sh *strictHandler) RunImageAction(w http.ResponseWriter, r *http.Request, imageId ImageId) {
+	var request RunImageActionRequestObject
+
+	request.ImageId = imageId
+
+	var body RunImageActionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RunImageAction(ctx, request.(RunImageActionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RunImageAction")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RunImageActionResponseObject); ok {
+		if err := validResponse.VisitRunImageActionResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

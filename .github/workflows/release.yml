@@ -86,6 +86,75 @@ jobs:
             echo "value=edge-${SHA:0:7}" >> "$GITHUB_OUTPUT"
           fi
 
+  # IMG9 (D218): the Linux base image is published with the release, one image per
+  # architecture, tagged with the release version and pinned by its digest:
+  #   ghcr.io/<owner>/<repo>/linux-base-<arch>:<version>
+  # A machine pulls it and builds only the layers on top; when it is not there
+  # (a dev build, or a pull that fails) the machine builds the base itself.
+  # It is the `tools` stage of images/linux-base/Dockerfile, which does not
+  # hold the crsp binary. Only the workflow GITHUB_TOKEN is used, on this job.
+  base-image:
+    name: base image ${{ matrix.arch }}
+    needs: [guard, version]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    env:
+      VERSION: ${{ needs.version.outputs.value }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Image name
+        id: name
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}/linux-base-${ARCH}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push the base image
+        id: push
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        with:
+          context: images/linux-base
+          target: tools
+          build-args: TARGETARCH=${{ matrix.arch }}
+          provenance: false
+          sbom: false
+          push: true
+          cache-from: type=gha,scope=base-${{ matrix.arch }}
+          cache-to: type=gha,scope=base-${{ matrix.arch }},mode=max
+          tags: ${{ steps.name.outputs.repo }}:${{ env.VERSION }}
+          labels: |
+            org.crsp.version=${{ env.VERSION }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+      - name: Record the tag and digest
+        env:
+          REPO: ${{ steps.name.outputs.repo }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          test -n "$DIGEST"
+          echo "- ${ARCH}: \`${REPO}:${VERSION}@${DIGEST}\`" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p base-image
+          echo "${REPO}:${VERSION}@${DIGEST}" > "base-image/linux-base-${ARCH}.ref"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: base-image-${{ matrix.arch }}
+          path: base-image/
+          if-no-files-found: error
+
   build:
     name: build
     needs: version
@@ -330,7 +399,17 @@ jobs:
 
   publish:
     name: publish
-    needs: [guard, version, build, msi, installers-unix, agent-installers, agent-pkg]
+    needs:
+      [
+        guard,
+        version,
+        build,
+        msi,
+        installers-unix,
+        agent-installers,
+        agent-pkg,
+        base-image,
+      ]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

@@ -2,7 +2,7 @@
 // the Repositories list. It shows the files and the diff of the runs-on change, opens the pull request only when
 // the owner presses the button, then links to it. Nothing here merges, and nothing opens a pull request by itself.
 import { Button, CodeBlock, ExternalButton, Message, Pane, Stack, Text } from '@crsp/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -76,10 +76,43 @@ export function RunsOnPrPane({
     setResults(r.items);
   });
 
+  // A repository's page asks first, and offers the switch only when a runs-on line does not reach crsp (LOOK117).
+  // A read that fails leaves the offer in place.
+  const probes = !all && !needed;
+  const [probe, setProbe] = useState<'reading' | 'offer' | 'none'>(
+    probes ? 'reading' : 'offer',
+  );
+  useEffect(() => {
+    if (!probes) return;
+    let live = true;
+    unwrap(
+      client.GET('/api/v1/runs-on-pr', {
+        params: { query: { repository_id: repositoryId } },
+      }),
+    )
+      .then((r) => {
+        const p = r.items[0];
+        if (live)
+          setProbe(
+            p?.state === 'nothing_to_change' && p.skipped.length === 0 ? 'none' : 'offer',
+          );
+      })
+      .catch(() => {
+        if (live) setProbe('offer');
+      });
+    return () => {
+      live = false;
+    };
+  }, [client, probes, repositoryId]);
+
   const why = session.whyNot('admin');
   const changing = (previews ?? []).filter((p) => p.state === 'change');
   const busy = preview.busy || open.busy;
   const action = all ? 'Switch all to crsp runners' : 'Switch to crsp runners';
+
+  if (probe === 'reading') return null;
+  if (probe === 'none' && results === undefined)
+    return <Text>All jobs run on crsp.</Text>;
 
   return (
     <Pane title="Switch to crsp runners" {...(all ? {} : { id: id ?? 'runs-on-pr' })}>

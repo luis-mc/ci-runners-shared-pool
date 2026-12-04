@@ -65,6 +65,11 @@ type Config struct {
 	// DefaultConfig sets it; nil means the agent's own file, which is still
 	// checked to be a Linux ELF of that arch.
 	LinuxCrsp func(ctx context.Context, arch string) (string, error)
+	// PublishedBase gives the reference of the Linux base image the release
+	// published for arch (IMG9, D218), or "" when there is none (a dev build).
+	// The build pulls it and builds only the layers on top; when the pull fails
+	// it builds the base itself. DefaultConfig sets it from ProductVersion.
+	PublishedBase func(arch string) string
 	// VMImageMirror is CRSP_VM_IMAGE_MIRROR: passed to every job so `crsp vm`
 	// downloads from the mirror (operations R5.96). New takes it from the
 	// deps' addresses when empty.
@@ -123,6 +128,17 @@ type Config struct {
 	// BuildCores is the logical cores of the machine; a build uses half of them
 	// while jobs run (RES19 decision D20). 0 takes the count of the host.
 	BuildCores int
+	// BuildHash is the hash of the image build files; empty takes it from
+	// Assets (or Dockerfile) when the backend is made (IMG6).
+	BuildHash string
+	// DiskFree gives the free disk of the machine in MB; nil applies no disk
+	// rule. DiskFloorMB: no image is built below it (default 8 GiB).
+	// DiskBudgetPercent: the images take at most this share of the disk
+	// (default 20). KeepImages is how many images per OS stay (default 3).
+	DiskFree          func(ctx context.Context) (int64, error)
+	DiskFloorMB       int64
+	DiskBudgetPercent int
+	KeepImages        int
 }
 
 // Backend is the container backend. One pool container per repository holds
@@ -143,6 +159,25 @@ type Backend struct {
 	buildGate *builds.Gate
 	// psync is the state of the scripts check of the persistent pool (runners R5.154).
 	psync persistentSync
+	// buildHash is the hash of the build files, part of every image key (IMG6).
+	buildHash string
+	// protMu guards protected: image keys a prune must not delete, such as a
+	// build aside that waits for its swap (IMG7).
+	protMu    sync.Mutex
+	protected map[string]int
+	// rec is the image reconciler state of this machine (IMG7).
+	rec reconcileState
+	// building and failed are what the Images page shows of builds (IMG9): the
+	// builds that run now (key -> start) and the last failure of a key.
+	building map[string]time.Time
+	failed   map[string]failedBuild
+	// forceRebuild is set for the keys the owner asked to rebuild now.
+	forceRebuild map[string]bool
+}
+
+type failedBuild struct {
+	At  time.Time
+	Err string
 }
 
 var _ backend.Backend = (*Backend)(nil)
@@ -155,7 +190,8 @@ func New(d sys.Deps, eng Engine, cfg Config) *Backend {
 	if cfg.VMImageMirror == "" {
 		cfg.VMImageMirror = d.Addresses.VMImageMirror
 	}
-	b := &Backend{d: d, eng: eng, cfg: cfg, draining: map[string]bool{}, dbRunners: map[string]string{}, buildGate: builds.NewGate()}
+	b := &Backend{d: d, eng: eng, cfg: cfg, draining: map[string]bool{}, dbRunners: map[string]string{}, buildGate: builds.NewGate(), protected: map[string]int{}}
+	b.buildHash = buildHashOf(cfg)
 	if cfg.CPUBudget > 0 {
 		b.cpus = NewCPUAllocator(cfg.CPUBudget)
 	}
@@ -633,6 +669,7 @@ func DefaultConfig() Config {
 		Limits:    Limits{},
 		CacheRoot: filepath.Join(root, "crsp", "cache"),
 		KVMProbe:  ProbeKVM,
+		DiskFree:  HostDiskFree(filepath.Join(root, "crsp")),
 		// The default CPU budget of a machine is 60% of its CPUs (machines
 		// R5.22a), at least 1.
 		CPUBudget: max(1, runtime.NumCPU()*60/100),
@@ -640,6 +677,7 @@ func DefaultConfig() Config {
 			return secrets.Open(ctx, filepath.Join(root, "crsp"))
 		},
 	}
+	cfg.PublishedBase = func(arch string) string { return PublishedBaseRef(ProductVersion, arch) }
 	cfg.LinuxCrsp = func(ctx context.Context, arch string) (string, error) {
 		return LinuxCrspSource{
 			Version: ProductVersion,
@@ -670,4 +708,18 @@ func defaultPins() map[string]string {
 		return nil
 	}
 	return map[string]string{"actions-runner": p.Version + ":" + p.SHA256}
+}
+
+// PublishedBaseRepo is where the release publishes the Linux base image, one
+// repository per architecture: <repo>-<arch>:<version> (release.yml, IMG9).
+const PublishedBaseRepo = "ghcr.io/luis-mc/ci-runners-shared-pool/linux-base"
+
+// PublishedBaseRef is the published base image of a release version and
+// architecture, or "" for a build that is not a release (dev, or no version).
+func PublishedBaseRef(version, arch string) string {
+	v := strings.TrimPrefix(strings.TrimSpace(version), "v")
+	if v == "" || v == "dev" || (arch != "amd64" && arch != "arm64") {
+		return ""
+	}
+	return PublishedBaseRepo + "-" + arch + ":" + v
 }
