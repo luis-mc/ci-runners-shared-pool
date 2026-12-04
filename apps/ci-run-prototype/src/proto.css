@@ -238,6 +238,7 @@
   align-items: center;
 }
 .p-sub {
+  display: block;
   margin: var(--ds-space-1) 0 0;
   color: var(--ds-color-text-muted);
   font-size: var(--ds-size-1);
@@ -325,9 +326,10 @@
 .p-two > * {
   min-inline-size: 0;
 }
-.p-three .ds-pane,
-.p-two .ds-pane {
+.p-three .ds-pane__body,
+.p-two .ds-pane__body {
   overflow: hidden;
+  min-inline-size: 0;
 }
 .ds-bars__label,
 .ds-bars__value {
