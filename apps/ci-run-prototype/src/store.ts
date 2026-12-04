@@ -1,0 +1,340 @@
+// LOOK122: the prototype's own memory. The simulated clock (sim.tsx) says what the pool does; this store says what the
+// person did to it in this session: settings saved, fixes run, runners added or paused, repositories added, the
+// Analytics range. Every action takes a moment (a timer) so the page can show its busy state and then its result.
+// Review only, never shipped; it never calls a controller.
+import { useSyncExternalStore } from 'react';
+import { clock } from './data';
+
+// ---------------------------------------------------------------------------------------------------------------
+// Analytics range (D167): one value for Analytics and all its sub-pages.
+
+export type RangeId = '24h' | '7d' | '14d' | '30d' | '90d';
+export const RANGES: readonly { id: RangeId; label: string; days: number; words: string }[] = [
+  { id: '24h', label: '24 h', days: 1, words: 'the last 24 hours' },
+  { id: '7d', label: '7 days', days: 7, words: 'the last 7 days' },
+  { id: '14d', label: '14 days', days: 14, words: 'the last 14 days' },
+  { id: '30d', label: '30 days', days: 30, words: 'the last 30 days' },
+  { id: '90d', label: '90 days', days: 90, words: 'the last 90 days' },
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// Settings (D168)
+
+export type SettingGroup = 'Pool' | 'You' | 'System' | 'Advanced';
+export type SettingField =
+  | { t: 'number'; unit: string; min: number; max: number }
+  | { t: 'choice'; options: readonly { value: string; label: string; description?: string }[] }
+  | { t: 'text'; mono?: boolean; hint: string; pattern?: RegExp; error?: string }
+  | { t: 'switch'; on: string; off: string };
+
+export interface SettingDef {
+  key: string;
+  group: SettingGroup;
+  name: string;
+  why: string;
+  /** What changes after Save, in one sentence. */
+  effect: string;
+  field: SettingField;
+  value: string;
+  /** The value as the list shows it. */
+  show: (v: string) => string;
+}
+
+const pct = (v: string) => `${v}% of each machine`;
+const choiceLabel = (f: SettingField, v: string) =>
+  f.t === 'choice' ? (f.options.find((o) => o.value === v)?.label ?? v) : v;
+
+function def(d: Omit<SettingDef, 'show'> & { show?: (v: string) => string }): SettingDef {
+  return { ...d, show: d.show ?? ((v) => choiceLabel(d.field, v)) };
+}
+
+export const SETTING_DEFS: readonly SettingDef[] = [
+  def({ key: 'memory', group: 'Pool', name: 'Memory jobs may use', why: 'The share of each machine\'s memory that CI jobs may fill. At the limit, new jobs wait for a job to end.', effect: 'New jobs start only while a machine is under this share.', field: { t: 'number', unit: '%', min: 30, max: 95 }, value: '85', show: pct }),
+  def({ key: 'cpu', group: 'Pool', name: 'CPU jobs may use', why: 'The share of each machine\'s processor that CI jobs may use. At the limit, new jobs wait.', effect: 'Takes effect for the next job that starts; jobs already running keep going.', field: { t: 'number', unit: '%', min: 20, max: 95 }, value: '60', show: pct }),
+  def({ key: 'public', group: 'Pool', name: 'Public repositories', why: 'Code from strangers can run on your machines in a public repository. The pool serves private repositories only unless you turn this on.', effect: 'Public repositories may or may not send jobs to the pool.', field: { t: 'switch', on: 'On: public repositories may use the pool', off: 'Off: private repositories only' }, value: 'off', show: (v) => (v === 'on' ? 'On' : 'Off') }),
+  def({ key: 'look', group: 'You', name: 'Look', why: 'The colours of this console on this computer.', effect: 'The console changes at once for you only.', field: { t: 'choice', options: [{ value: 'radar-dark', label: 'Radar, dark' }, { value: 'radar-light', label: 'Radar, light' }, { value: 'terminal', label: 'Terminal green' }] }, value: 'radar-dark' }),
+  def({ key: 'signin', group: 'You', name: 'Stay signed in', why: 'How long this browser stays signed in before crsp asks for your sign-in again.', effect: 'Applies from your next sign-in.', field: { t: 'choice', options: [{ value: '4', label: '4 hours' }, { value: '12', label: '12 hours' }, { value: '24', label: '24 hours' }, { value: '168', label: '7 days' }] }, value: '12' }),
+  def({ key: 'updates', group: 'System', name: 'Update window', why: 'When crsp installs a new version. It waits for running jobs to end first.', effect: 'The next version installs inside this window.', field: { t: 'choice', options: [{ value: 'night', label: 'Nights, 02:00 to 05:00', description: 'Jobs rarely run then.' }, { value: 'idle', label: 'Whenever the pool is idle' }, { value: 'manual', label: 'Only when I press Update' }] }, value: 'night' }),
+  def({ key: 'notify', group: 'System', name: 'Notices', why: 'Where a failed job or an offline machine is told to you.', effect: 'Notices go to the place you pick.', field: { t: 'choice', options: [{ value: 'tray', label: 'Tray icon' }, { value: 'tray-mail', label: 'Tray icon and email' }, { value: 'none', label: 'Nowhere (I look here)' }] }, value: 'tray' }),
+  def({ key: 'history', group: 'System', name: 'Keep job history', why: 'How many days of finished jobs crsp keeps. Older jobs are removed; Analytics cannot reach back further.', effect: 'Jobs older than this are removed in the next nightly clean-up.', field: { t: 'number', unit: 'days', min: 7, max: 365 }, value: '90', show: (v) => `${v} days, backup daily` }),
+  def({ key: 'users', group: 'System', name: 'Users', why: 'Who may open this console. One person per line, a GitHub login each.', effect: 'Only these people can sign in.', field: { t: 'text', mono: true, hint: 'luis-mc', pattern: /^[A-Za-z0-9-]+(, ?[A-Za-z0-9-]+)*$/, error: 'Use GitHub logins separated by commas, for example luis-mc, sam-t.' }, value: 'luis-mc', show: (v) => `${v.split(',').length} admin${v.includes(',') ? 's' : ''}: ${v}` }),
+  def({ key: 'timeout', group: 'Advanced', name: 'Job timeout', why: 'A job that runs longer than this is stopped, so a stuck job cannot hold a slot for ever.', effect: 'Applies to jobs that start after you save.', field: { t: 'number', unit: 'min', min: 10, max: 1440 }, value: '360', show: (v) => `${v} minutes` }),
+  def({ key: 'logs', group: 'Advanced', name: 'Log retention', why: 'How long the full log of a job is kept. The summary line stays as long as the job history.', effect: 'Older logs are removed in the next clean-up.', field: { t: 'number', unit: 'days', min: 1, max: 90 }, value: '30', show: (v) => `${v} days` }),
+  def({ key: 'order', group: 'Advanced', name: 'Queue order', why: 'Which waiting job gets the next free slot when several wait.', effect: 'Applies to the jobs that wait from now on.', field: { t: 'choice', options: [{ value: 'oldest', label: 'Oldest first', description: 'The job that waited longest goes first.' }, { value: 'short', label: 'Shortest first', description: 'Jobs that usually end fast go first.' }, { value: 'fair', label: 'Fair between repositories', description: 'Each repository gets a turn.' }] }, value: 'oldest' }),
+  def({ key: 'cloud', group: 'Advanced', name: 'Cloud overflow', why: 'When a job waits very long, crsp can let GitHub-hosted runners take it (this costs money per minute). Off keeps every job on your machines.', effect: 'Jobs that wait longer than this go to GitHub-hosted runners.', field: { t: 'choice', options: [{ value: 'off', label: 'Off, never' }, { value: '10', label: 'After 10 minutes of waiting' }, { value: '30', label: 'After 30 minutes of waiting' }] }, value: 'off' }),
+  def({ key: 'port', group: 'Advanced', name: 'Network ports', why: 'The port this console listens on. The machines connect to the agent port, 8444, set in the installer.', effect: 'The console restarts on the new port; the address in your browser changes.', field: { t: 'text', mono: true, hint: '8443', pattern: /^\d{4,5}$/, error: 'Use a number of 4 or 5 digits, for example 8443.' }, value: '8443', show: (v) => `Console ${v}, agents 8444` }),
+  def({ key: 'channel', group: 'Advanced', name: 'Update channel', why: 'Stable gets a version after it has run elsewhere for a week. Beta gets it first and may have rough edges.', effect: 'You see versions of this channel in Updates.', field: { t: 'choice', options: [{ value: 'stable', label: 'Stable' }, { value: 'beta', label: 'Beta' }] }, value: 'stable', show: (v) => (v === 'beta' ? 'Beta, v0.1.29-beta.2' : 'Stable, v0.1.28 up to date') }),
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// Audit log (D173)
+
+export interface AuditEntry {
+  id: string;
+  at: string;
+  who: string;
+  /** A person's change, or a report from a machine. */
+  kind: 'person' | 'machine';
+  text: string;
+  /** The code and IDs; shown only under Details. */
+  code: string;
+}
+
+const INITIAL_AUDIT: readonly AuditEntry[] = [
+  { id: 'evt_9a31', at: 'Today 08:02:10', who: 'luis-mc', kind: 'person', text: 'luis-mc set CPU jobs may use from 50% to 60%.', code: 'settings.set key=cpu old=50 new=60 actor=luis-mc evt=evt_9a31' },
+  { id: 'evt_9a2f', at: 'Today 07:58:44', who: 'GameRoomPC', kind: 'machine', text: 'GameRoomPC reported 6 runners online.', code: 'agent.report machine=gameroompc runners=6 version=0.1.28 evt=evt_9a2f' },
+  { id: 'evt_9a20', at: 'Today 07:41:55', who: 'crsp', kind: 'person', text: 'crsp installed v0.1.28 in the update window.', code: 'update.install version=0.1.28 window=night actor=system evt=evt_9a20' },
+  { id: 'evt_9a1c', at: 'Today 07:41:50', who: 'Mac mini', kind: 'machine', text: 'Mac mini reported its Tart VM image is current.', code: 'agent.report machine=macmini image=macos15-xcode16 digest=sha256:3be1 evt=evt_9a1c' },
+  { id: 'evt_98c4', at: 'Yesterday 22:10', who: 'luis-mc', kind: 'person', text: 'luis-mc turned the pool on for lan-link.', code: 'repo.enable repo=luis-mc/lan-link mode=self actor=luis-mc evt=evt_98c4' },
+  { id: 'evt_98b0', at: 'Yesterday 21:55', who: 'Windows build box', kind: 'machine', text: 'Windows build box reported a restart for Windows updates.', code: 'agent.report machine=winbuild reason=reboot kb=KB5048652 evt=evt_98b0' },
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// State
+
+export type RunnerPhase = 'creating' | 'registering' | 'online' | 'paused' | 'draining' | 'drained' | 'removing' | 'removed';
+
+export interface AddedRunner {
+  name: string;
+  machineId: string;
+  labels: readonly string[];
+  phase: RunnerPhase;
+}
+
+export interface RepoPool {
+  repo: string;
+  /** How runs-on gets changed: by crsp with a pull request, or by the person. */
+  how: 'pr' | 'self';
+  pr?: { n: number; phase: 'reading' | 'branch' | 'commit' | 'opening' | 'open' | 'merging' | 'merged' };
+  added: boolean;
+}
+
+export type LeftoverPhase = 'idle' | 'confirm' | 'running' | 'gone';
+
+export interface Store {
+  range: RangeId;
+  settings: Record<string, string>;
+  audit: readonly AuditEntry[];
+  /** Fix ids that were run (a fix is done when its id is here). */
+  fixed: Readonly<Record<string, true>>;
+  busy: Readonly<Record<string, true>>;
+  checking: boolean;
+  checkedAt: string;
+  leftover: { phase: LeftoverPhase; done: number };
+  repos: Readonly<Record<string, RepoPool>>;
+  runners: Readonly<Record<string, RunnerPhase>>;
+  added: readonly AddedRunner[];
+  machinesAdded: readonly { id: string; name: string; os: string; phase: 'waiting' | 'connected' | 'runners' | 'ready' }[];
+  applied: Readonly<Record<string, true>>;
+  /** Actions settings fixed by asking for the App permission (repo -> phase). */
+  perm: Readonly<Record<string, 'asking' | 'ok'>>;
+}
+
+let state: Store = {
+  range: '14d',
+  settings: Object.fromEntries(SETTING_DEFS.map((d) => [d.key, d.value])),
+  audit: INITIAL_AUDIT,
+  fixed: {},
+  busy: {},
+  checking: false,
+  checkedAt: '',
+  leftover: { phase: 'idle', done: 0 },
+  repos: {},
+  runners: {},
+  added: [],
+  machinesAdded: [],
+  applied: {},
+  perm: {},
+};
+
+const listeners = new Set<() => void>();
+function set(patch: Partial<Store> | ((s: Store) => Partial<Store>)) {
+  state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) };
+  listeners.forEach((l) => l());
+}
+const after = (ms: number, fn: () => void) => void window.setTimeout(fn, ms);
+
+export function useStore(): Store {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => state,
+  );
+}
+
+let evt = 0x9b00;
+/** The simulated clock is not known to the store, so the audit time is the browser's own. */
+function now(): string {
+  const d = new Date();
+  return `Today ${[d.getHours(), d.getMinutes(), d.getSeconds()].map((x) => String(x).padStart(2, '0')).join(':')}`;
+}
+export function log(entry: Omit<AuditEntry, 'id' | 'at'>) {
+  evt += 1;
+  const id = `evt_${evt.toString(16)}`;
+  set((s) => ({ audit: [{ ...entry, id, at: now(), code: `${entry.code} evt=${id}` }, ...s.audit] }));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Actions
+
+export const setRange = (range: RangeId) => set({ range });
+
+export function saveSetting(key: string, value: string) {
+  const d = SETTING_DEFS.find((x) => x.key === key);
+  if (!d) return;
+  const old = state.settings[key] ?? '';
+  set((s) => ({ settings: { ...s.settings, [key]: value } }));
+  if (old !== value)
+    log({
+      kind: 'person',
+      who: 'luis-mc',
+      text: `luis-mc set ${d.name} from ${d.show(old)} to ${d.show(value)}.`,
+      code: `settings.set key=${key} old=${old} new=${value} actor=luis-mc`,
+    });
+}
+
+/** Run a fix: busy for a moment, then it is done and its check is green. */
+export function runFix(id: string, ms: number, audit?: Omit<AuditEntry, 'id' | 'at'>) {
+  if (state.busy[id] || state.fixed[id]) return;
+  set((s) => ({ busy: { ...s.busy, [id]: true } }));
+  after(ms, () => {
+    set((s) => {
+      const busy = { ...s.busy };
+      delete busy[id];
+      return { busy, fixed: { ...s.fixed, [id]: true } };
+    });
+    if (audit) log(audit);
+  });
+}
+
+export function runChecks() {
+  if (state.checking) return;
+  set({ checking: true });
+  after(1400, () => set({ checking: false, checkedAt: now().replace('Today ', '') }));
+}
+
+export const LEFTOVER_COUNT = 22;
+export function leftoverStep(phase: LeftoverPhase) {
+  set((s) => ({ leftover: { ...s.leftover, phase } }));
+}
+export function removeLeftovers() {
+  set({ leftover: { phase: 'running', done: 0 } });
+  const tick = () => {
+    if (state.leftover.phase !== 'running') return;
+    const done = state.leftover.done + 1;
+    if (done >= LEFTOVER_COUNT) {
+      set({ leftover: { phase: 'gone', done } });
+      log({ kind: 'person', who: 'luis-mc', text: `luis-mc removed ${LEFTOVER_COUNT} runner services and folders left by an older install.`, code: `runner.cleanup items=${LEFTOVER_COUNT} actor=luis-mc` });
+      return;
+    }
+    set({ leftover: { phase: 'running', done } });
+    after(230, tick);
+  };
+  after(300, tick);
+}
+
+// runners ------------------------------------------------------------------------------------------------------
+
+export function setRunnerPhase(name: string, phase: RunnerPhase) {
+  const isAdded = state.added.some((r) => r.name === name);
+  const apply = (p: RunnerPhase) =>
+    set((s) =>
+      isAdded
+        ? { added: s.added.map((r) => (r.name === name ? { ...r, phase: p } : r)) }
+        : { runners: { ...s.runners, [name]: p } },
+    );
+  apply(phase);
+  if (phase === 'draining') after(2600, () => apply('drained'));
+  if (phase === 'removing')
+    after(1100, () => {
+      apply('removed');
+    });
+}
+
+let runnerSeq = 7;
+export function addRunners(machineId: string, count: number, labels: readonly string[]) {
+  const made: AddedRunner[] = Array.from({ length: count }, () => {
+    runnerSeq += 1;
+    return { name: `${machineId}-pool-${runnerSeq}-r${1298241000 + runnerSeq * 17}`, machineId, labels, phase: 'creating' as const };
+  });
+  set((s) => ({ added: [...s.added, ...made] }));
+  made.forEach((r, i) => {
+    after(700 * (i + 1), () => setRunnerPhase(r.name, 'registering'));
+    after(700 * (i + 1) + 800, () => setRunnerPhase(r.name, 'online'));
+  });
+  log({ kind: 'person', who: 'luis-mc', text: `luis-mc added ${count} runner${count > 1 ? 's' : ''} to ${machineId}.`, code: `runner.create machine=${machineId} count=${count} labels=${labels.join('+')} actor=luis-mc` });
+}
+
+export function addMachine(id: string, name: string, os: string) {
+  set((s) => ({ machinesAdded: [...s.machinesAdded.filter((m) => m.id !== id), { id, name, os, phase: 'waiting' as const }] }));
+  const go = (phase: 'connected' | 'runners' | 'ready', ms: number) =>
+    after(ms, () => set((s) => ({ machinesAdded: s.machinesAdded.map((m) => (m.id === id ? { ...m, phase } : m)) })));
+  go('connected', 1600);
+  go('runners', 3000);
+  go('ready', 4600);
+  after(4700, () => log({ kind: 'machine', who: name, text: `${name} joined the pool with 2 runners.`, code: `agent.join machine=${id} os=${os} runners=2` }));
+}
+
+// repositories -------------------------------------------------------------------------------------------------
+
+let prSeq = 30;
+export function addRepo(repo: string, how: 'pr' | 'self') {
+  const n = how === 'pr' ? ++prSeq : undefined;
+  set((s) => ({ repos: { ...s.repos, [repo]: { repo, how, added: true, ...(n ? { pr: { n, phase: 'reading' as const } } : {}) } } }));
+  log({ kind: 'person', who: 'luis-mc', text: `luis-mc turned the pool on for ${repo.replace(/^[^/]+\//, '')}${how === 'pr' ? ' and let crsp change runs-on with a pull request' : ' and will change runs-on by hand'}.`, code: `repo.enable repo=${repo} mode=${how} actor=luis-mc` });
+  if (how !== 'pr') return;
+  const phases = ['branch', 'commit', 'opening', 'open'] as const;
+  phases.forEach((p, i) => after(800 * (i + 1), () => setPr(repo, p)));
+}
+function setPr(repo: string, phase: NonNullable<RepoPool['pr']>['phase']) {
+  set((s) => {
+    const r = s.repos[repo];
+    if (!r?.pr) return {};
+    return { repos: { ...s.repos, [repo]: { ...r, pr: { ...r.pr, phase } } } };
+  });
+}
+export function mergePr(repo: string) {
+  setPr(repo, 'merging');
+  after(1400, () => setPr(repo, 'merged'));
+}
+export function setHow(repo: string, how: 'pr' | 'self') {
+  set((s) => {
+    const r = s.repos[repo];
+    return { repos: { ...s.repos, [repo]: { repo, added: r?.added ?? false, ...(r?.pr ? { pr: r.pr } : {}), how } } };
+  });
+  log({ kind: 'person', who: 'luis-mc', text: `luis-mc set how runs-on changes for ${repo.replace(/^[^/]+\//, '')} to ${how === 'pr' ? 'crsp, with a pull request' : 'by hand'}.`, code: `repo.runs_on_mode repo=${repo} mode=${how} actor=luis-mc` });
+}
+/** Open the pull request for a repository that was set to "by hand" earlier, from its page. */
+export function openPrFor(repo: string) {
+  setHow(repo, 'pr');
+  const n = ++prSeq;
+  set((s) => {
+    const r = s.repos[repo];
+    return { repos: { ...s.repos, [repo]: { repo, added: r?.added ?? false, how: 'pr' as const, pr: { n, phase: 'reading' as const } } } };
+  });
+  (['branch', 'commit', 'opening', 'open'] as const).forEach((p, i) => after(800 * (i + 1), () => setPr(repo, p)));
+}
+
+export function askPermission(repo: string) {
+  set((s) => ({ perm: { ...s.perm, [repo]: 'asking' as const } }));
+  after(1800, () => {
+    set((s) => ({ perm: { ...s.perm, [repo]: 'ok' as const } }));
+    log({ kind: 'person', who: 'luis-mc', text: `luis-mc allowed the crsp App to read Actions settings of ${repo.replace(/^[^/]+\//, '')}.`, code: `app.permission repo=${repo} actions=read actor=luis-mc` });
+  });
+}
+
+export function applySuggestion(id: string, text: string) {
+  set((s) => ({ busy: { ...s.busy, [id]: true } }));
+  after(1500, () => {
+    set((s) => {
+      const busy = { ...s.busy };
+      delete busy[id];
+      return { busy, applied: { ...s.applied, [id]: true } };
+    });
+    log({ kind: 'person', who: 'luis-mc', text: `luis-mc applied: ${text}`, code: `suggestion.apply id=${id} actor=luis-mc` });
+  });
+}
+
+export { clock };

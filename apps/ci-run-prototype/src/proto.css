@@ -203,3 +203,81 @@
   gap: var(--ds-space-3);
   align-items: start;
 }
+/* LOOK122: round 2 */
+.p-bar {
+  inline-size: 100%;
+  block-size: var(--ds-space-2);
+  accent-color: var(--ds-color-primary);
+}
+.p-three {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--ds-space-3);
+  align-items: start;
+}
+.p-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: baseline;
+  padding: var(--ds-space-2) 0;
+  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.p-row:last-child {
+  border-bottom: 0;
+}
+.p-row__main {
+  flex: 1 1 18em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.p-row__act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: center;
+}
+.p-sub {
+  margin: var(--ds-space-1) 0 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  overflow-wrap: anywhere;
+}
+.p-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: center;
+}
+.p-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: stretch;
+}
+.p-flow__box {
+  flex: 1 1 9em;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  overflow-wrap: anywhere;
+}
+.p-flow__box b {
+  display: block;
+}
+.p-flow__arrow {
+  align-self: center;
+  color: var(--ds-color-text-muted);
+}
+.p-flow__box[data-end] {
+  border-color: var(--ds-color-done);
+}
+.p-flow__box[data-stop] {
+  border-color: var(--ds-color-needs-you, var(--ds-color-border));
+}
+.p-cols {
+  columns: 3 14em;
+  column-gap: var(--ds-space-4, var(--ds-space-3));
+}
+.p-cols li {
+  break-inside: avoid;
+}

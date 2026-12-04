@@ -49,13 +49,13 @@ import { useSim } from './sim';
 // ---------------------------------------------------------------------------------------------------------------
 // Shared bits of the five pages
 
-const MACHINE_KIND: Record<string, StatusKind> = {
+export const MACHINE_KIND: Record<string, StatusKind> = {
   online: 'ok',
   draining: 'waiting',
   offline: 'failed',
 };
 
-function Live({ text }: { text: string }) {
+export function Live({ text }: { text: string }) {
   return (
     <p className="p-fresh" aria-live="polite">
       <span className="p-fresh__dot" aria-hidden="true">
@@ -67,7 +67,7 @@ function Live({ text }: { text: string }) {
 }
 
 /** A small deterministic random source, so the demo history is the same on every reload. */
-function rand(seed: number): () => number {
+export function rand(seed: number): () => number {
   let s = seed >>> 0 || 1;
   return () => {
     s = (s * 1664525 + 1013904223) >>> 0;
@@ -75,30 +75,30 @@ function rand(seed: number): () => number {
   };
 }
 
-function seedOf(text: string): number {
+export function seedOf(text: string): number {
   let h = 2166136261;
   for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return h >>> 0;
 }
 
-function p90(values: readonly number[]): number {
+export function p90(values: readonly number[]): number {
   if (!values.length) return 0;
   const s = [...values].sort((a, b) => a - b);
   return s[Math.min(s.length - 1, Math.floor(s.length * 0.9))] as number;
 }
 
-function median(values: readonly number[]): number {
+export function median(values: readonly number[]): number {
   if (!values.length) return 0;
   const s = [...values].sort((a, b) => a - b);
   return s[Math.floor(s.length / 2)] as number;
 }
 
-const jobSecs = (d: JobDef) => d.steps.reduce((s, x) => s + x.secs, 0);
-const repoPath = (repo: string) => `/setup/repos/${repo}`;
-const runsOnLine = (labels: readonly string[]) => `runs-on: [self-hosted, ${labels.join(', ')}]`;
+export const jobSecs = (d: JobDef) => d.steps.reduce((s, x) => s + x.secs, 0);
+export const repoPath = (repo: string) => `/setup/repos/${repo}`;
+export const runsOnLine = (labels: readonly string[]) => `runs-on: [self-hosted, ${labels.join(', ')}]`;
 
 /** Every job a repository sent so far, at the moment `t`. */
-function repoJobs(repo: string, t: number) {
+export function repoJobs(repo: string, t: number) {
   const ids = new Set(RUNS.filter((r) => r.repo === repo).flatMap((r) => r.jobs));
   return JOBS.filter((j) => ids.has(j.id) && j.queuedAt <= t).map((d) => jobAt(d, t));
 }
@@ -106,7 +106,7 @@ function repoJobs(repo: string, t: number) {
 // ---------------------------------------------------------------------------------------------------------------
 // Setup: "is my repository using crsp, and what is missing?"
 
-interface RepoState {
+export interface RepoState {
   repo: string;
   kind: StatusKind;
   word: string;
@@ -115,7 +115,7 @@ interface RepoState {
   jobs: number;
 }
 
-function repoStateAt(repo: string, t: number): RepoState {
+export function repoStateAt(repo: string, t: number): RepoState {
   const jobs = repoJobs(repo, t);
   const stuck = jobs.find(
     (j) => j.state === 'waiting' && j.def.waitReason === 'no_runner_with_labels',
