@@ -1,0 +1,14 @@
+```delivery
+task: CRSP628 Windows add runner: a leftover service of the same name no longer fails the add; one plain error
+branch: CRSP628-win-service-exists off origin/main, draft PR into main
+eta: 00:00 UTC (setup 10, code 20, tests 15, checks 15)
+```
+STEP ZERO: `git fetch origin CRSP590-work-notes && git show origin/CRSP590-work-notes:docs/work/agent-common.md` and follow it. Push the branch and open the draft PR before the work.
+
+Bug (owner screen, 22:49): Setup > Runners > Add, Windows persistent runner on a machine. Result: "register service: powershell exited 1: Service 'CRSP runner gameroompc-win-1-r<repoId>' cannot be created ... The specified service already exists". The service name is `actions.runner.<owner>-<repo>.<runner>-r<repositoryID>` (apps/controller/internal/runners/pool.go:55), so it is the SAME on every add of that runner name; a service left by an earlier add/remove of that runner makes every new add fail. apps/controller/internal/backend/windows/windows.go:427 runs scriptRegisterService (scripts.go:121) with New-Service and no check.
+Fix:
+1. Before New-Service: if a service with that exact name exists AND it is crsp's own (its binary path is under the crsp runners folder for this runner, or its display name starts with 'CRSP runner '), stop and delete it (reuse scriptDeleteService), log one line "removed an old service of the same name", then create. If it exists and is NOT crsp's (other binary path), fail with a plain sentence naming the service and its path; never delete it. Handle "marked for deletion" (wait up to 30 s, then a plain error).
+2. Find why the old service was left: check the runner remove/cleanup paths (cleanup.go, scriptDeleteService) for a path where the runner record goes but the service stays (e.g. delete failed silently, remove while the service runs). Fix it if found; say what you found.
+3. Error text in the add wizard (Registering step, Result box): today the same raw error is printed three times (Command log, Problem box, Result text). Show it once: Problem box = one plain sentence ("Windows already had a runner service with this name. crsp removed ..."/"... belongs to another program: <name>") + the one next action; the raw text only in the Command log. Follow the shared wizard part; no app CSS. Read docs/design-system (highest v folder) CORE-1..7 and the wizard checklist in AGENTS.md.
+Tests: Go unit tests for the 3 cases (no service, crsp's own leftover, foreign service) with the script fake; vitest for the one-message result. Update runners feature spec + docs_fold.py change note. Checks: go vet/test for touched packages, console typecheck/lint/vitest, docs_check.py --strict, pre-push hook. Never --no-verify, never touch .gitleaksignore/.gitleaks.toml, no AI attribution; repo is public.
+Final message: READY or NOT READY, head sha, PR number, cause of the leftover, tests run.
