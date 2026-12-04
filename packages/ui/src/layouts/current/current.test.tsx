@@ -42,7 +42,7 @@ describe('Terminal layout (current)', () => {
       return <p>{useMachineCardForm()}</p>;
     }
     render(
-      <Frame header={<header>h</header>}>
+      <Frame header={<header>h</header>} menu={<nav>m</nav>}>
         <Form />
       </Frame>,
     );
