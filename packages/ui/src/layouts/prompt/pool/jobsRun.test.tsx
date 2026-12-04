@@ -104,7 +104,6 @@ describe('Prompt jobs and run', () => {
     expect(own.sort()).toEqual([
       'bulletin',
       'classic',
-      'current',
       'gates',
       'pixel',
       'prompt',

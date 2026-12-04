@@ -93,7 +93,19 @@
 .layout-terminal .cur-run {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-space-6);
+  gap: var(--ds-space-3);
+}
+.layout-terminal .cur-run__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2) var(--ds-space-4);
+}
+.layout-terminal .cur-run__title {
+  margin: 0;
+  font-size: var(--ds-size-3);
+  font-weight: 700;
 }
 .layout-terminal .cur-run__line {
   margin: 0;
@@ -103,11 +115,12 @@
 }
 .layout-terminal .cur-run > .ds-tabs {
   margin-block-start: calc(var(--ds-space-1) * 3.75);
-  margin-block-end: calc(-1 * var(--ds-space-2));
 }
-/* The fold's panes stand one section gap apart, as the page's own panes do (UX-5). */
-.layout-terminal .cur-run .ds-disclosure__body {
-  gap: var(--ds-space-6);
+.layout-terminal .cur-run__head {
+  margin-block-start: calc(var(--ds-space-1) * 4.5);
+}
+.layout-terminal .cur-run__line {
+  margin-block: calc(-1 * var(--ds-space-1)) 0;
 }
 
 /* The step columns as the prototype draws them: the word at the left, the count at the right, a heavier rule in the
@@ -215,14 +228,26 @@
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
 
-/* Suggestions: rows as tight as the prototype's at desk width with a fine pointer; every link and button keeps its
- * touch size (UX-16), so only the cell padding is tightened. */
+/* Suggestions: rows as tight as the prototype's at desk width with a fine pointer; the 44px hit area stays where
+ * UX-16 asks for it (a coarse pointer, a narrow window). */
 @media (min-width: 64rem) and (pointer: fine) {
   .layout-terminal .current-page--suggestions .ds-table td .ds-stack {
     gap: 0;
   }
   .layout-terminal .current-page--suggestions .ds-table :is(th, td) {
     padding-block: var(--ds-space-2);
+  }
+  .layout-terminal
+    .current-page--suggestions
+    .ds-table[data-one-line]
+    .ds-table__text
+    :is(a, button, .ds-link, .ds-strong),
+  .layout-terminal
+    .current-page--suggestions
+    .ds-table
+    :is(a, button, .ds-link, .ds-strong) {
+    min-block-size: 0;
+    line-height: inherit;
   }
 }
 .layout-terminal .current-page--suggestions {
@@ -235,17 +260,11 @@
   min-inline-size: 0;
   max-inline-size: 100%;
 }
-.layout-terminal .ds-segmeter {
+.layout-terminal .current-page--machines .ds-segmeter {
   max-inline-size: 100%;
   flex-wrap: wrap;
 }
-.layout-terminal .ds-segmeter__text {
+.layout-terminal .current-page--machines .ds-segmeter__text {
   white-space: normal;
   min-inline-size: 0;
-}
-
-/* The machine's own sections follow the boards as the page's own children, so every pane stands one section gap
- * (--ds-space-6, the page grid's gap) from the next, with the health line between them. */
-.layout-terminal .current-page--runner > .ds-stack {
-  display: contents;
 }

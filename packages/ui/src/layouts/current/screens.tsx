@@ -1,22 +1,16 @@
 // CRSP575: the page bodies Terminal arranges the way its prototype draws them. Opt-in for this layout only (the
 // registry names them under `screens`); every other layout and the console's own pages stay as they were.
-import { useState } from 'react';
-import { Segmented } from '../../components/Controls';
 import { PageHeader } from '../../components/layout';
-import { Pane } from '../../components/Pane';
+import { Disclosure } from '../../components/Rows';
 import { StepBoard, type StepBoardWords } from '../../components/StepBoard';
-import {
-  STEP_VIEWS,
-  type StepJob,
-  type StepView,
-} from '../../components/StepBoard.model';
+import type { StepJob } from '../../components/StepBoard.model';
 import type { OverviewLane } from '../registry';
 
 /** The words of the runner page and its boards, the ones the Radar and Bulletin runner pages say (content.md). */
 const RUNNER = {
   title: 'Runner',
   lead: 'The jobs of one runner, each in its step. Nothing to configure here.',
-  machineBoard: "Where the machine's jobs are",
+  health: 'Health, job stats and timeline of this machine',
 } as const;
 
 /** The step board's words, as the prototype's board says them. */
@@ -87,33 +81,8 @@ const jobsOf = (lanes: readonly OverviewLane[]): StepJob[] =>
     })),
   );
 
-/** One board in its own pane (UX-5: a section of a page is a pane): the view choice, then the shared Step board. */
-function BoardPane({
-  title,
-  id,
-  jobs,
-}: {
-  title: string;
-  id: string;
-  jobs: readonly StepJob[];
-}) {
-  const [view, setView] = useState<StepView>('board');
-  return (
-    <Pane title={title}>
-      <Segmented<StepView>
-        label={STEP_WORDS.views}
-        options={STEP_VIEWS.map((v) => ({ value: v, label: STEP_WORDS.view[v] }))}
-        value={view}
-        onChange={(v) => setView(v || 'board')}
-        allLabel={null}
-      />
-      <StepBoard id={id} words={{ ...STEP_WORDS, title }} jobs={jobs} bare view={view} />
-    </Pane>
-  );
-}
-
 /** Runner: the jobs of one runner and of its machine, each in its step (the shared Step board), then the machine's
- * health panes. */
+ * health, kept under a fold. */
 export function CurrentRunner({ data, slots, children }: RunnerTemplateProps) {
   // While the machine has not arrived (or has failed) the console's own page carries the loading and failed state.
   const boards = data?.boards;
@@ -129,18 +98,20 @@ export function CurrentRunner({ data, slots, children }: RunnerTemplateProps) {
       {slots.crumbs}
       <PageHeader title={RUNNER.title} lead={RUNNER.lead} />
       {boards.runner ? (
-        <BoardPane
+        <StepBoard
           id="current-runner-board"
-          title={STEP_WORDS.title}
+          words={STEP_WORDS}
           jobs={jobsOf([boards.runner])}
+          storeKey="current-runner-view"
         />
       ) : null}
-      <BoardPane
+      <StepBoard
         id="current-machine-board"
-        title={RUNNER.machineBoard}
+        words={STEP_WORDS}
         jobs={jobsOf(boards.machine)}
+        storeKey="current-machine-view"
       />
-      {slots.content}
+      <Disclosure summary={RUNNER.health}>{slots.content}</Disclosure>
     </div>
   );
 }

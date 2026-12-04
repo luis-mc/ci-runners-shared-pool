@@ -1,14 +1,14 @@
 // The Terminal arrangement of a run (LOOK94, from the approved prototype's `current` run screen): the Pool tabs, the
 // title "Run" with its one line, then "Where the jobs are" for this run alone and its summary line. The prototype shows
-// the board only; the console's own facts, graph, savings, timeline and jobs table follow it as panes one section gap
-// apart (DELIBERATE: the shipped console shows them, nothing is dropped; its own title is the one h1 "Run" here, UX-17).
-// Only Terminal opts in; every other layout keeps its own run page.
+// the board only; the console's own head, facts, graph, savings, timeline and jobs table stay one fold below it
+// (DELIBERATE: the shipped console shows them, nothing is dropped). Only Terminal opts in; every other layout keeps
+// its own run page.
 import { useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LinkButton } from '../../../components/Button';
 import { Segmented, Tabs } from '../../../components/Controls';
-import { Pane } from '../../../components/Pane';
-import { PageHeader, Text } from '../../../components/layout';
+import { PageHeader } from '../../../components/layout';
+import { Disclosure } from '../../../components/Rows';
 import {
   STEP_BOARD_WORDS,
   StepBoard,
@@ -40,6 +40,7 @@ export const CURRENT_RUN_WORDS = {
   room: 'Waiting for room',
   open: 'Open',
   joined: 'joined the queue',
+  details: 'The run: facts, job graph, savings, timeline and jobs',
   finished: (done: number, total: number) =>
     `${done} of ${total} ${total === 1 ? 'job' : 'jobs'} finished`,
 } as const;
@@ -94,7 +95,7 @@ export function currentRunLine(data: RunScreenData): string {
   return `Run ${data.id} on ${data.repository}: ${data.jobs.length === 0 ? 'no jobs' : parts.join(', ')}`;
 }
 
-export default function CurrentRun({ title, data, slots }: RunTemplateProps) {
+export default function CurrentRun({ data, slots }: RunTemplateProps) {
   const id = useId();
   const navigate = useNavigate();
   const [view, setView] = useState<StepView>('board');
@@ -111,7 +112,10 @@ export default function CurrentRun({ title, data, slots }: RunTemplateProps) {
       />
       {data ? (
         <>
-          <Pane title={CURRENT_RUN_WORDS.board}>
+          <div className="cur-run__head">
+            <h2 id={`${id}-title`} className="cur-run__title">
+              {CURRENT_RUN_WORDS.board}
+            </h2>
             <Segmented<StepView>
               label={WORDS.views}
               options={STEP_VIEWS.map((v) => ({ value: v, label: WORDS.view[v] }))}
@@ -119,27 +123,28 @@ export default function CurrentRun({ title, data, slots }: RunTemplateProps) {
               onChange={(v) => setView(v || 'board')}
               allLabel={null}
             />
-            <Text>{title}</Text>
-            <p className="cur-run__line" role="status">
-              {currentRunLine(data)}
-            </p>
-            {slots.state}
-            <StepBoard
-              jobs={jobs}
-              words={WORDS}
-              bare
-              view={view}
-              id={`${id}-steps`}
-              action={(job) => (
-                <LinkButton to={`/pool/jobs/${job.id}`} kind="primary">
-                  {CURRENT_RUN_WORDS.open}
-                </LinkButton>
-              )}
-            />
-          </Pane>
+          </div>
+          <p className="cur-run__line" role="status">
+            {currentRunLine(data)}
+          </p>
+          <StepBoard
+            jobs={jobs}
+            words={WORDS}
+            bare
+            view={view}
+            id={`${id}-steps`}
+            action={(job) => (
+              <LinkButton to={`/pool/jobs/${job.id}`} kind="primary">
+                {CURRENT_RUN_WORDS.open}
+              </LinkButton>
+            )}
+          />
         </>
       ) : null}
-      {slots.details}
+      <Disclosure summary={CURRENT_RUN_WORDS.details}>
+        {slots.head}
+        {slots.details}
+      </Disclosure>
     </div>
   );
 }

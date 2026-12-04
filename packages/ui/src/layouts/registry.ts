@@ -10,15 +10,6 @@ import { lazyLayout } from './lazy';
 import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
-import {
-  CurrentAddMachine,
-  CurrentMachine,
-  CurrentMachines,
-  CurrentRunner,
-  CurrentSuggestions,
-} from './current/screens';
-import { CurrentJobs } from './current/screens/Jobs';
-import { CurrentRun } from './current/screens/lazy';
 import type { PoolTemplateProps } from './screens/pool';
 import type { JobsTemplate } from './screens/jobs';
 import type { RunTemplateProps } from './screens/run';
@@ -384,18 +375,8 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
   theme: CURRENT_THEME_ID,
   Frame,
   Preview,
-  // LOOK116: Terminal arranges its own page bodies again (Pool > Jobs one row per job, the run, Machines, a machine, a
-  // runner, Add a machine, Suggestions); the templates live in `current/screens*`.
-  jobsView: true,
-  screens: {
-    jobs: CurrentJobs,
-    run: CurrentRun,
-    machines: CurrentMachines,
-    machine: CurrentMachine,
-    addMachine: CurrentAddMachine,
-    runner: CurrentRunner,
-    suggestions: CurrentSuggestions,
-  },
+  // CRSP575 follow-up (RELEASE-99): Terminal arranges no page body of its own; the shipped pages (Pool > Jobs, the run,
+  // Setup, Suggestions) keep the shipped console's behaviour. Its templates stay in `current/screens*` for a layout to opt in.
 };
 
 // CRSP494 (R6.14): every layout but Terminal is a chunk of its own (`lazy.tsx`). The registry holds its slug; its root

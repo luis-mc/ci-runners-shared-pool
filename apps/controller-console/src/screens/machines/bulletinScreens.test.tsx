@@ -39,12 +39,13 @@ describe('Machines under Bulletin', () => {
     expect(screen.getByRole('button', { name: 'Add a machine' })).toBeTruthy();
   });
 
-  it("draws Terminal's own list: its page, no Action column, the pool size cards kept", async () => {
+  it('draws the shipped list in Terminal: no Action column, the pool size cards kept', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
     const { container } = renderApp(api, '/setup/machines');
     await screen.findByRole('button', { name: /^Online/ });
     expect(container.querySelector('.bulletin-page--machines')).toBeNull();
-    expect(container.querySelector('.current-page--machines')).not.toBeNull();
+    expect(container.querySelector('.current-page--machines')).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'Action' })).toBeNull();
     expect(screen.queryByText('crsp machine list')).toBeNull();
     expect(screen.getByText('build-1: pool size')).toBeTruthy();
   });
