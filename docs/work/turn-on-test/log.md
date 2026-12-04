@@ -27,3 +27,13 @@ Each entry: time UTC, step, what happened, issue id. Issues: T-n.
 - T-9 The same raw error is shown 3 times (Command log, Problem box, Result list), Problem box is a wall of raw chown text; plain sentence + one next step needed (same as CRSP628 for Windows).
 - T-10 Next step "remove it there, fix the cause and add it again": the user cannot know or fix "the cause" (chown inside crsp's own volumes). crsp must fix its own volumes or offer one button.
 - T-11 Runner named gameroompc-pool-3 while gameroompc-pool-4 already exists (state dirs pool-4-r...): numbering reuse can collide with leftover state of an older pool-3.
+- 23:53 Runners page: pool-3 "failed: could not be set up again" (real cause was chown); win-1 "failed: register service". Ticked pool-3 -> "Delete 1 runner" -> in-page confirm -> Delete. Row stayed 20 s with no busy state; gone only after reload.
+- 23:54 Opened gameroompc-pool-1 (table says "✓ idle"): page says "Needs you: GitHub does not list this runner. Register again"; labels crsp-home, linux, self-hosted, x64. Register again -> "Could not register again. GitHub lists every registration of runner gameroompc-pool-1; there is nothing to register again".
+
+### Issues
+- T-12 Needs-you text says "Remove a failed runner with Remove"; the control is "Delete 1 runner" after ticking a row; no Remove in the row. Words differ (content rule).
+- T-13 Failed state text "could not be set up again" hides the real reason (pool volumes chown).
+- T-16 Delete: no busy/progress state on the row, list not updated by live updates; needs reload.
+- T-17 Runners table shows pool-1/pool-2 "✓ idle" while their page says GitHub does not list them: two pages disagree; the Review says "Missing a runner" although both runners have exactly the wanted labels (crsp-home, linux, self-hosted, x64).
+- T-19 Runner page contradicts itself: banner "GitHub does not list this runner" + its own button answers "GitHub lists every registration ... nothing to register again". Dead end for the user. Likely: pool runners register per repository (r<id>) only for repos with the pool on, so before turn-on there is no registration for comics-organizer; banner and Review must say "registers when you turn the pool on" (CRSP630 Part 1).
+- T-18 Runner page shows Cancel/Save at the bottom with nothing edited.
