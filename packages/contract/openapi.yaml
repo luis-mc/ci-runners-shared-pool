@@ -16313,11 +16313,22 @@ components:
       required: [at, median_seconds, jobs]
       properties:
         at: { type: string, format: date-time, description: Start of the slice. }
-        median_seconds: { type: integer, description: 0 when no job finished in the slice. }
+        median_seconds:
+          { type: integer, description: 0 when no job finished in the slice. }
         jobs: { type: integer }
     InsightTrendRepository:
       type: object
-      required: [repository_id, repository, jobs, median_seconds, previous_jobs, previous_median_seconds, flaky, points]
+      required:
+        [
+          repository_id,
+          repository,
+          jobs,
+          median_seconds,
+          previous_jobs,
+          previous_median_seconds,
+          flaky,
+          points,
+        ]
       properties:
         repository_id: { type: integer, format: int64 }
         repository: { type: string }
@@ -16338,7 +16349,8 @@ components:
       required: [days, covered_days, repositories]
       properties:
         days: { type: integer }
-        covered_days: { type: integer, description: Days of job history that exist, at most days. }
+        covered_days:
+          { type: integer, description: Days of job history that exist, at most days. }
         repositories:
           type: array
           items: { $ref: '#/components/schemas/InsightTrendRepository' }
@@ -16347,7 +16359,8 @@ components:
       required: [days, covered_days, total, code, flaky, runner, cancelled]
       properties:
         days: { type: integer }
-        covered_days: { type: integer, description: Days of job history that exist, at most days. }
+        covered_days:
+          { type: integer, description: Days of job history that exist, at most days. }
         total: { type: integer }
         code: { type: integer }
         flaky: { type: integer }
