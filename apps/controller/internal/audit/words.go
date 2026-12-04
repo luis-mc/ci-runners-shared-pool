@@ -25,6 +25,9 @@ func Sentence(in WordsInput) string {
 		tpl = "{who} did " + humanize(strings.ReplaceAll(in.Action, ".", " ")) + "[: {note}]"
 	}
 	s := render(tpl, ctx)
+	if s == "" {
+		s = render("{who} did "+humanize(strings.ReplaceAll(in.Action, ".", " ")), ctx)
+	}
 	if in.Result == ResultRefused {
 		s += " (refused)"
 	}
@@ -112,11 +115,7 @@ func render(tpl string, c wordCtx) string {
 		return s
 	})
 	s, _ := sub(tpl)
-	s = strings.TrimSpace(s)
-	if s != "" && !strings.HasSuffix(s, ".") && !strings.HasSuffix(s, ")") && !strings.HasSuffix(s, "%") {
-		return s
-	}
-	return s
+	return strings.TrimSpace(s)
 }
 
 func humanize(s string) string { return strings.ReplaceAll(s, "_", " ") }
@@ -124,8 +123,8 @@ func humanize(s string) string { return strings.ReplaceAll(s, "_", " ") }
 // keyLabels name the settings the console shows, in the words of its pages.
 // unit is added after the value.
 var keyLabels = map[string]struct{ label, unit string }{
-	"budget_cpu_pct":             {"CPU jobs may use to", "%"},
-	"budget_memory_pct":          {"memory jobs may use to", "%"},
+	"budget_cpu_pct":             {"CPU jobs may use", "%"},
+	"budget_memory_pct":          {"memory jobs may use", "%"},
 	"size_slots_from_machine":    {"size job slots from the machine", ""},
 	"default_job_slots":          {"job slots per machine", ""},
 	"drain_timeout_minutes":      {"drain time limit", " minutes"},

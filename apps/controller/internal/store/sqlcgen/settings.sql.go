@@ -243,9 +243,10 @@ WHERE (?1 IS NULL OR actor = ?1)
   AND (?4 IS NULL OR subject = ?4)
   AND (?5 IS NULL OR at >= ?5)
   AND (?6 IS NULL OR at <= ?6)
-  AND id < ?7
+  AND (?7 IS NULL OR (?7 = 'machine') = (source = 'agent'))
+  AND id < ?8
 ORDER BY id DESC
-LIMIT ?8
+LIMIT ?9
 `
 
 type ListAuditEventsParams struct {
@@ -255,6 +256,7 @@ type ListAuditEventsParams struct {
 	TargetID   interface{}
 	FromAt     interface{}
 	ToAt       interface{}
+	Kind       interface{}
 	BeforeID   int64
 	PageSize   int64
 }
@@ -267,6 +269,7 @@ func (q *Queries) ListAuditEvents(ctx context.Context, arg ListAuditEventsParams
 		arg.TargetID,
 		arg.FromAt,
 		arg.ToAt,
+		arg.Kind,
 		arg.BeforeID,
 		arg.PageSize,
 	)

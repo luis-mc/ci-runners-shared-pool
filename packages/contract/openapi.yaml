@@ -5533,6 +5533,16 @@ paths:
           required: false
           schema:
             type: string
+        - name: kind
+          in: query
+          required: false
+          description: >-
+            `person` (the default) keeps what people and crsp itself did.
+            `machine` keeps what the machines' agents reported.
+          schema:
+            type: string
+            enum: [person, machine]
+            default: person
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
         - $ref: '#/components/parameters/Cursor'
@@ -14459,7 +14469,7 @@ components:
     AuditEvent:
       type: object
       description: observability R5.24.
-      required: [id, at, actor, source, action, target_type, target_id, summary, result]
+      required: [id, at, actor, source, action, target_type, target_id, summary, result, sentence, kind]
       properties:
         id:
           type: integer
@@ -14467,6 +14477,17 @@ components:
         at:
           type: string
           format: date-time
+        sentence:
+          type: string
+          description: >-
+            The row as one plain sentence, with the old and new value where
+            there is one. Ids and codes stay in the other fields (the console
+            shows them under Details).
+          example: luis-mc set CPU jobs may use to 60% (was 50%)
+        kind:
+          type: string
+          enum: [person, machine]
+          description: '`machine` for a row an agent reported, `person` for every other row.'
         actor:
           type: string
           description: GitHub login, `system`, or the machine for agent actions.

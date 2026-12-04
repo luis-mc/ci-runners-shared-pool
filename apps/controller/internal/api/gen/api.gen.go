@@ -244,6 +244,24 @@ func (e AttemptRefState) Valid() bool {
 	}
 }
 
+// Defines values for AuditEventKind.
+const (
+	AuditEventKindMachine AuditEventKind = "machine"
+	AuditEventKindPerson  AuditEventKind = "person"
+)
+
+// Valid indicates whether the value is a known member of the AuditEventKind enum.
+func (e AuditEventKind) Valid() bool {
+	switch e {
+	case AuditEventKindMachine:
+		return true
+	case AuditEventKindPerson:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AuditEventResult.
 const (
 	AuditEventResultDone    AuditEventResult = "done"
@@ -5635,6 +5653,24 @@ func (e StatsWindow) Valid() bool {
 	}
 }
 
+// Defines values for ListAuditEventsParamsKind.
+const (
+	ListAuditEventsParamsKindMachine ListAuditEventsParamsKind = "machine"
+	ListAuditEventsParamsKindPerson  ListAuditEventsParamsKind = "person"
+)
+
+// Valid indicates whether the value is a known member of the ListAuditEventsParamsKind enum.
+func (e ListAuditEventsParamsKind) Valid() bool {
+	switch e {
+	case ListAuditEventsParamsKindMachine:
+		return true
+	case ListAuditEventsParamsKindPerson:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExportAuditEventsParamsFormat.
 const (
 	ExportAuditEventsParamsFormatCsv  ExportAuditEventsParamsFormat = "csv"
@@ -6238,18 +6274,27 @@ type AuditEvent struct {
 	Action string `json:"action"`
 
 	// Actor GitHub login, `system`, or the machine for agent actions.
-	Actor   string           `json:"actor"`
-	ActorId *string          `json:"actor_id,omitempty"`
-	At      time.Time        `json:"at"`
-	Id      int64            `json:"id"`
-	Result  AuditEventResult `json:"result"`
-	Source  AuditEventSource `json:"source"`
+	Actor   string    `json:"actor"`
+	ActorId *string   `json:"actor_id,omitempty"`
+	At      time.Time `json:"at"`
+	Id      int64     `json:"id"`
+
+	// Kind `machine` for a row an agent reported, `person` for every other row.
+	Kind   AuditEventKind   `json:"kind"`
+	Result AuditEventResult `json:"result"`
+
+	// Sentence The row as one plain sentence, with the old and new value where there is one. Ids and codes stay in the other fields (the console shows them under Details).
+	Sentence string           `json:"sentence"`
+	Source   AuditEventSource `json:"source"`
 
 	// Summary Short before-and-after summary; redacted.
 	Summary    string `json:"summary"`
 	TargetId   string `json:"target_id"`
 	TargetType string `json:"target_type"`
 }
+
+// AuditEventKind `machine` for a row an agent reported, `person` for every other row.
+type AuditEventKind string
 
 // AuditEventResult defines model for AuditEvent.Result.
 type AuditEventResult string
@@ -12566,13 +12611,19 @@ type ListAuditEventsParams struct {
 	Action     *string `form:"action,omitempty" json:"action,omitempty"`
 	TargetType *string `form:"target_type,omitempty" json:"target_type,omitempty"`
 	TargetId   *string `form:"target_id,omitempty" json:"target_id,omitempty"`
-	From       *From   `form:"from,omitempty" json:"from,omitempty"`
-	To         *To     `form:"to,omitempty" json:"to,omitempty"`
+
+	// Kind `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported.
+	Kind *ListAuditEventsParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
+	From *From                      `form:"from,omitempty" json:"from,omitempty"`
+	To   *To                        `form:"to,omitempty" json:"to,omitempty"`
 
 	// Cursor Opaque cursor from the previous page's `next_cursor`.
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
 }
+
+// ListAuditEventsParamsKind defines parameters for ListAuditEvents.
+type ListAuditEventsParamsKind string
 
 // GetTrayLinkParams defines parameters for GetTrayLink.
 type GetTrayLinkParams struct {
@@ -14440,6 +14491,19 @@ func (siw *ServerInterfaceWrapper) ListAuditEvents(w http.ResponseWriter, r *htt
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "target_id"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "target_id", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
 		}
 		return
 	}
