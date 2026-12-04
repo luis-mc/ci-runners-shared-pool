@@ -9,7 +9,7 @@ import (
 
 // The scripts that add a layer to the running persistent pool (CRSP522,
 // runners R5.32): the only ones RunPoolLayer runs.
-var poolLayerScripts = []string{"add-layer.sh", "check-layer.sh", "layer-state.sh", "layer-runner.sh"}
+var poolLayerScripts = []string{"add-layer.sh", "check-layer.sh", "layer-state.sh", "layer-runner.sh", "layers-sync.sh"}
 
 // RunPoolLayer runs one pool layer script in the persistent pool container, as
 // the pool user (the exec names no user), with stdin. A script that ran and

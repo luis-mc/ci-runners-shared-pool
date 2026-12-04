@@ -46,7 +46,7 @@ type RemoveService interface {
 func toGenLifecycle(st update.LifecycleStatus) gen.LifecycleStatus {
 	out := gen.LifecycleStatus{
 		State: gen.LifecycleStatusState(st.State), Current: st.Current, Required: st.Required,
-		Policy: gen.LifecycleStatusPolicy(st.Policy), NextCheckAt: st.NextCheckAt, WaitingForJobs: st.WaitingForJobs,
+		Policy: gen.LifecycleStatusPolicy(st.Policy), NextCheckAt: st.NextCheckAt, InstalledAt: st.InstalledAt, WaitingForJobs: st.WaitingForJobs,
 	}
 	if st.Available != "" {
 		v := st.Available

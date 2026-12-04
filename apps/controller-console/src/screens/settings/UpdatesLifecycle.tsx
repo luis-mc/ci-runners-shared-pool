@@ -98,6 +98,7 @@ export function UpdatesSettings() {
             refusal={s.refusal}
             cause={s.cause}
             logLines={s.log_lines}
+            installed={s.installed_at ? fmtTime(s.installed_at) : null}
             nextCheck={fmtTime(s.next_check_at)}
             checking={check.busy}
             percent={s.percent}

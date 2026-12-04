@@ -79,20 +79,22 @@ func PersistentRunArgs(p PersistentSpec) ([]string, error) {
 	return a, nil
 }
 
-// ownVolumesArgs makes the two named volumes the pool user's. It is a one-shot
-// container that only changes the owner: no network, a read-only root, and the
-// one capability CHOWN. It is not a job container and never runs a job.
+// ownVolumesArgs makes the two named volumes, and everything in them, the pool
+// user's (chown -R: a swap or a repair must reach the runner folders and the
+// run logs, not only the two top folders). It is a one-shot container that
+// only changes the owner: no network, a read-only root, and the one capability
+// CHOWN. It is not a job container and never runs a job.
 func ownVolumesArgs(image string, uid int) []string {
 	own := fmt.Sprintf("%d:%d", uid, uid)
 	return []string{"run", "--rm", "--network", "none", "--read-only", "--cap-drop", CapDrop, "--cap-add", "CHOWN",
 		"--security-opt", "no-new-privileges", "--user", "0:0",
 		"-v", PersistentPool + "-state:" + StateDir, "-v", PersistentPool + "-deps:" + DepsDir,
-		image, "chown", own, StateDir, DepsDir}
+		image, "chown", "-R", own, StateDir, DepsDir}
 }
 
 // persistentFiles are the scripts written into the state volume.
 var persistentFiles = []string{"clean.sh", "job-started.sh", "job-completed.sh", "pool-supervisor.sh", "add-runner.sh", "report.sh", "list.sh",
-	"add-layer.sh", "check-layer.sh", "layer-state.sh", "layer-runner.sh"}
+	"add-layer.sh", "check-layer.sh", "layer-state.sh", "layer-runner.sh", "layers-sync.sh"}
 
 // IsPersistentPool tells the persistent pool's ref from a job pool's.
 func IsPersistentPool(pool string) bool { return pool == PersistentPool }
@@ -206,26 +208,78 @@ func (b *Backend) ensurePersistentPool(ctx context.Context, r backend.RunnerSpec
 // the container was made with (its Config.User), the user every exec runs as.
 // A volume left with another owner is repaired here, never left broken (OPS62).
 func (b *Backend) repairPersistentVolumes(ctx context.Context) error {
-	res, err := b.run(ctx, "inspect", "--format", "{{.Config.User}} {{.Config.Image}}", PersistentPool)
-	if err != nil {
+	uid, image, ok, err := b.persistentConfigUser(ctx)
+	if err != nil || !ok {
 		return err
 	}
+	return b.step(ctx, "pool volumes", ownVolumesArgs(image, uid), "")
+}
+
+// persistentConfigUser reads the uid and the image of the existing pool
+// container. ok is false when there is no usable user or image to go by.
+func (b *Backend) persistentConfigUser(ctx context.Context) (uid int, image string, ok bool, err error) {
+	res, err := b.run(ctx, "inspect", "--format", "{{.Config.User}} {{.Config.Image}}", PersistentPool)
+	if err != nil {
+		return 0, "", false, err
+	}
 	if res.ExitCode != 0 {
-		return fmt.Errorf("inspect %s: %s", PersistentPool, b.redact(strings.TrimSpace(res.Stderr)))
+		return 0, "", false, fmt.Errorf("inspect %s: %s", PersistentPool, b.redact(strings.TrimSpace(res.Stderr)))
 	}
 	f := strings.Fields(res.Stdout)
 	if len(f) != 2 {
-		return nil // no user or image to go by: nothing to repair
+		return 0, "", false, nil // no user or image to go by: nothing to repair
 	}
 	uidText, _, _ := strings.Cut(f[0], ":")
-	uid, err := strconv.Atoi(uidText)
+	uid, err = strconv.Atoi(uidText)
 	if err != nil || uid <= 0 {
-		return nil
+		return 0, "", false, nil
 	}
 	if err := ValidateImageRef(f[1]); err != nil {
-		return nil
+		return 0, "", false, nil
 	}
-	return b.step(ctx, "pool volumes", ownVolumesArgs(f[1], uid), "")
+	return uid, f[1], true, nil
+}
+
+// HealPersistentVolumes finds a running persistent pool whose volumes belong
+// to another uid than its Config.User (a swap that changed the uid, or one
+// made before the swap kept it) and gives them back to the pool user, all of
+// it, with the one-shot chown. The supervisor inside then starts the runners
+// again by itself; no runner is restarted and no job is cut (ownership only).
+// It returns true when it repaired something. A pool that is not there or not
+// running is left to its next start (CRSP597).
+func (b *Backend) HealPersistentVolumes(ctx context.Context) (bool, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	exists, running, _, err := b.poolState(ctx, PersistentPool)
+	if err != nil || !exists || !running {
+		return false, err
+	}
+	uid, image, ok, err := b.persistentConfigUser(ctx)
+	if err != nil || !ok {
+		return false, err
+	}
+	res, err := b.run(ctx, "exec", PersistentPool, "stat", "-c", "%u", StateDir, DepsDir)
+	if err != nil {
+		return false, err
+	}
+	if res.ExitCode != 0 {
+		return false, fmt.Errorf("stat the pool volumes: %s", b.redact(strings.TrimSpace(res.Stderr)))
+	}
+	var wrong []string
+	for _, o := range strings.Fields(res.Stdout) {
+		if o != strconv.Itoa(uid) {
+			wrong = append(wrong, o)
+		}
+	}
+	if len(wrong) == 0 {
+		return false, nil
+	}
+	b.log("heal", fmt.Sprintf("the pool volumes belong to uid %s, the pool runs as %d; giving them back, recursively", strings.Join(wrong, ","), uid))
+	if err := b.step(ctx, "pool volumes", ownVolumesArgs(image, uid), ""); err != nil {
+		return false, err
+	}
+	b.log("heal", fmt.Sprintf("the pool volumes now belong to uid %d; the supervisor starts the runners again", uid))
+	return true, nil
 }
 
 // persistentImage is the base image of the machine (the same one as a job

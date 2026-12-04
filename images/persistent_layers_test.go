@@ -302,6 +302,10 @@ func TestSupervisorRestartsARunnerOnlyWhenIdle(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(r.state, "runners.d", "r1.restart")); err == nil {
 		t.Fatal("the restart marker stayed after the start")
 	}
+	// the runner writes its line a moment after its pid exists (bounded)
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end) && readFile(t, filepath.Join(rd, "started")) != "\nnew\n"; {
+		time.Sleep(10 * time.Millisecond)
+	}
 	if got := readFile(t, filepath.Join(rd, "started")); got != "\nnew\n" {
 		t.Fatalf("starts saw %q", got)
 	}
@@ -327,5 +331,77 @@ func TestSupervisorDropsTheRestartMarkerOfARunnerThatIsNotRunning(t *testing.T) 
 	out, _ := r.sh("", nil, "layer-state.sh", "browsers")
 	if !strings.Contains(out, "runner|r2|0|0|0||1") {
 		t.Fatalf("a stopped runner is not marked stopped:\n%s", out)
+	}
+}
+
+// IMG10: a runner added or registered again after a layer was added starts
+// with every layer on the machine, in any group.
+func TestAddRunnerWithAnExistingLayerKeepsTheLayerLine(t *testing.T) {
+	r := newLayerRig(t)
+	r.shim()
+	if _, code := r.add("1.65.1", "libnss3\n"); code != 0 {
+		t.Fatal("add")
+	}
+	src := filepath.Join(r.dir, "src")
+	r.write(filepath.Join(src, "config.sh"), "#!/bin/sh\nexit 0\n", 0o755)
+	line := ". " + r.deps + "/layers/browsers/1.65.1/env\n"
+	addRunner := func(name string) {
+		t.Helper()
+		out, code := r.sh("tok\n", []string{"CRSP_RUNNER_SRC=" + src, "CRSP_ADD_WAIT=0"}, "add-runner.sh", name, "https://github.com/o/r", "self-hosted,linux", "pool-4", "1")
+		if code != 0 {
+			t.Fatalf("add-runner %s: %d %s", name, code, out)
+		}
+	}
+	for _, n := range []string{"gameroompc-pool-2-r1", "gameroompc-pool-4-r2"} {
+		addRunner(n)
+		if got := readFile(t, filepath.Join(r.state, "runners.d", n+".env")); got != line {
+			t.Fatalf("%s: new runner env file %q", n, got)
+		}
+	}
+	// registered again (the add truncated the file before): the line is back
+	r.write(filepath.Join(r.state, "runners.d", "gameroompc-pool-4-r2.env"), "FOO=1\n", 0o644)
+	addRunner("gameroompc-pool-4-r2")
+	if got := readFile(t, filepath.Join(r.state, "runners.d", "gameroompc-pool-4-r2.env")); got != line {
+		t.Fatalf("re-added runner env file %q", got)
+	}
+}
+
+// A runner with no layer line gets one, the newest finished version replaces an
+// older one, and a runner that has it is left alone. Restart markers only on request.
+func TestLayersSyncRepairsEveryRunnerOfEveryGroup(t *testing.T) {
+	r := newLayerRig(t)
+	r.shim()
+	for _, v := range []string{"1.65.1", "1.66.0"} {
+		if _, code := r.add(v, "libnss3\n"); code != 0 {
+			t.Fatal("add")
+		}
+	}
+	// a version still being added is never used
+	if err := os.MkdirAll(filepath.Join(r.deps, "layers", "browsers", "1.70.0"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	l := func(v string) string { return ". " + r.deps + "/layers/browsers/" + v + "/env\n" }
+	envs := map[string]string{"pool-1-r1": "FOO=1\n" + l("1.65.1"), "pool-2-r1": "", "pool-4-r1": "", "pool-4-r2": l("1.66.0")}
+	for n, body := range envs {
+		r.write(filepath.Join(r.state, "runners.d", n+".env"), body, 0o644)
+	}
+	out, code := r.sh("", []string{"CRSP_LAYERS_RESTART=1"}, "layers-sync.sh")
+	if code != 0 || strings.Contains(out, "pool-4-r2") || strings.Count(out, "changed ") != 3 {
+		t.Fatalf("sync: %d %s", code, out)
+	}
+	want := map[string]string{"pool-1-r1": "FOO=1\n" + l("1.66.0"), "pool-2-r1": l("1.66.0"), "pool-4-r1": l("1.66.0"), "pool-4-r2": l("1.66.0")}
+	for n, w := range want {
+		if got := readFile(t, filepath.Join(r.state, "runners.d", n+".env")); got != w {
+			t.Fatalf("%s: %q want %q", n, got, w)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(r.state, "runners.d", "pool-2-r1.restart")); err != nil {
+		t.Fatal("no restart marker for a repaired runner")
+	}
+	if _, err := os.Stat(filepath.Join(r.state, "runners.d", "pool-4-r2.restart")); err == nil {
+		t.Fatal("a runner that had the line was asked to restart")
+	}
+	if out, _ := r.sh("", nil, "layers-sync.sh"); strings.TrimSpace(out) != "" {
+		t.Fatalf("second sync changed %s", out)
 	}
 }
