@@ -366,7 +366,7 @@ func (osFixNet) Wake(mac string) error {
 	for i := 0; i < 16; i++ {
 		pkt = append(pkt, hw...)
 	}
-	c, err := net.Dial("udp4", "255.255.255.255:9")
+	c, err := (&net.Dialer{Timeout: 5 * time.Second}).DialContext(context.Background(), "udp4", "255.255.255.255:9")
 	if err != nil {
 		return err
 	}

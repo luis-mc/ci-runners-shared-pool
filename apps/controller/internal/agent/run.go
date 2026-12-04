@@ -422,6 +422,8 @@ type link struct {
 	cfg    Config
 	stream *connect.BidiStreamForClient[agentv1.SessionRequest, agentv1.SessionResponse]
 	sendMu sync.Mutex
+	// out replaces the stream when set; tests use it to read what the agent sends.
+	out    func(*agentv1.SessionRequest) error
 	facts  *agentv1.Facts
 	factMu sync.Mutex
 	bg     sync.WaitGroup // the goroutines of one session
@@ -453,6 +455,9 @@ type link struct {
 func (l *link) send(m *agentv1.SessionRequest) error {
 	l.sendMu.Lock()
 	defer l.sendMu.Unlock()
+	if l.out != nil {
+		return l.out(m)
+	}
 	return l.stream.Send(m)
 }
 
