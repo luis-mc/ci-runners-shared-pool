@@ -369,7 +369,7 @@ func TestOwnVolumesIsRecursive(t *testing.T) {
 // CRSP597: a swap with no id source (the agent) keeps the old container's user
 // and does not touch the volumes.
 func TestSwapKeepsThePoolUser(t *testing.T) {
-	r := newRig(t, nil) // no id source: identity() is 0
+	r := newRig(t, func(*Config) {}) // no id source: identity() is 0
 	if _, err := r.b.PrepareImage(ctx, backend.ImageSpec{OS: "linux"}); err != nil {
 		t.Fatal(err)
 	}
@@ -392,7 +392,7 @@ func TestSwapKeepsThePoolUser(t *testing.T) {
 // CRSP597: when the uid really changes, the volumes follow it, recursively,
 // before the new pool is created.
 func TestSwapChownsVolumesRecursivelyWhenTheUIDChanges(t *testing.T) {
-	r := newRig(t, nil)
+	r := newRig(t, func(*Config) {})
 	r.f.containers[PersistentPool] = &fakeC{running: true, key: "old", image: "crsp-pool:old", files: map[string]string{},
 		args: []string{"run", "--user", "64000:64000"}}
 	// An old container with an unusable user (root) forces the fallback uid.
