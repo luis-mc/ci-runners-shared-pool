@@ -194,7 +194,7 @@ func (s *Service) fillLayers(ctx context.Context, rec needs.Record, pool *needs.
 // layersWithoutClick, in the Automatic mode, takes the button off every layer
 // need crsp is applying itself (IMG8): the row says what is happening, in the
 // states Building image, Switching when idle and On. Only a failed launch check
-// keeps its action, which the page shows as Retry.
+// keeps its action, which the page shows as Try again.
 func (s *Service) layersWithoutClick(ctx context.Context, results []needs.Result) {
 	if s.layerDeps().adder == nil || s.layersMode(ctx) != LayersAutomatic {
 		return

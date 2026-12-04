@@ -264,7 +264,7 @@ func layerProblem(st LayerNeed) string {
 	case LayerCheckFailed:
 		why := strings.TrimSuffix(strings.TrimSpace(st.Reason), ".")
 		return Name + " layer is in place, but the launch check failed: " + why +
-			". Press Retry, or rebuild the image from Setup, Size and backends."
+			". Press Try again, or rebuild the image from Setup, Size and backends."
 	case LayerWaitsIdle:
 		return "Switching when idle: the pool moves to the new image when no job runs."
 	}

@@ -39,10 +39,10 @@ export const LAYER_WORDS = {
   rebuildStarted:
     'The image rebuild started. The row turns Ready when the runners use the new image.',
   checkFailed: (layer: string, why: string) =>
-    `${cap(layer)} layer is in place, but the launch check failed: ${why}. Press Retry, or rebuild the image from Setup, Size and backends.`,
+    `${cap(layer)} layer is in place, but the launch check failed: ${why}. Press Try again, or rebuild the image from Setup, Size and backends.`,
   refused: (layer: string, why: string) => `Could not add ${layer} layer. ${why}`,
   waitsIdle: 'Switching when idle: the pool moves to the new image when no job runs.',
-  retry: 'Retry',
+  retry: 'Try again',
   automatic: 'Layers from job needs is now Automatic. Change it in Settings, Pool.',
   waitsFor: (layer: string) => `Waits for: ${layer} layer`,
   runNeeds: (layer: string) =>

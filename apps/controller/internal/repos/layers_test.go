@@ -296,7 +296,7 @@ func TestAutomaticImageLayerQueuesWhileBusy(t *testing.T) {
 	}
 }
 
-// IMG8: in Automatic a failed launch check keeps its action (Retry); the
+// IMG8: in Automatic a failed launch check keeps its action (Try again); the
 // other states have no action. Ask first keeps the button.
 func TestAutomaticRowActions(t *testing.T) {
 	e, a, m := layerEnv(t, playwrightWF, true)

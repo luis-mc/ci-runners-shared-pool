@@ -19,7 +19,7 @@ Each action has one word. The Never use column lists words that must not stand i
 | Clear | Empty a selection or a filter. | Reset, Deselect |
 | Select all N | Select every item in the list. N is the count. | Check all, Pick all |
 | Stop | End work that is running. | Cancel, Abort, Kill |
-| Try again | Repeat something that failed. Also asks once more for a state. | Retry, Redo, Try again, Check now, Recheck |
+| Try again | Repeat something that failed. Also asks once more for a state. | Retry, Redo, Check again, Check now, Recheck |
 | Refresh | Load the shown data again. | Reload, Update |
 | Review | Open what waits for a decision, to look it over. Also the name of every looking-over step, and of the first of the last three steps of a wizard that changes something. | Check, Confirm, Summary |
 | Hide | Stop showing something. It is kept. Also the x on a note. | Dismiss, Close |
@@ -2742,11 +2742,11 @@ The words of a Needs row whose jobs need a pool layer the pool lacks (the browse
 | Progress, the launch check | Checking that a browser starts. |
 | Done, the row turns Ready | {Layer} layer is on and a browser started. |
 | Rebuild started | The image rebuild started. The row turns Ready when the runners use the new image. |
-| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Retry, or rebuild the image from Setup, Size and backends. |
+| Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Try again, or rebuild the image from Setup, Size and backends. |
 | Refused | Could not add {layer} layer. {why} |
 | Automatic mode, the image builds (IMG8) | Building image with {layer} layer: the pool switches to it when it is idle. No job is stopped. |
 | Automatic mode, switching (IMG8) | Switching when idle: the pool moves to the new image when no job runs. |
-| Automatic mode, the retry button after a failed check (IMG8) | Retry |
+| Automatic mode, the retry button after a failed check (IMG8) | Try again |
 | Automatic mode set from the row | Layers from job needs is now Automatic. Change it in Settings, Pool. |
 | A run that waits, wait reason (run page and the All list) | Waits for: {layer} layer |
 | A run that waits, the line under it | A job of this run needs {layer} layer, which this pool lacks. |
