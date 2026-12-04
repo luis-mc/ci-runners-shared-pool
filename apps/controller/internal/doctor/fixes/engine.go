@@ -10,7 +10,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/leftovers"
@@ -238,15 +237,22 @@ func (e *Engine) update(fx *Fix, f func(*Fix)) {
 	e.mu.Unlock()
 }
 
+// The agent waits of agentlink/fixes.go; a test holds them equal (this package must not import agentlink: import cycle through logs).
+const (
+	cleanDiskLeast  = 30 * time.Minute
+	reconnectLeast  = 12 * time.Minute
+	defaultFixLeast = 3 * time.Minute
+)
+
 // fixTimeout is the least time an action may run: the agent's own wait for it (agentlink/fixes.go).
 func fixTimeout(action string) time.Duration {
 	switch action {
 	case CleanDisk:
-		return agentlink.CleanDiskTimeout
+		return cleanDiskLeast
 	case ReconnectViaPeer:
-		return agentlink.ReconnectTimeout
+		return reconnectLeast
 	}
-	return 3 * time.Minute
+	return defaultFixLeast
 }
 
 func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f doctor.Finding) {

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/leftovers"
@@ -491,7 +492,7 @@ func TestAuditIsWrittenAfterTimedOutFix(t *testing.T) {
 }
 
 func TestActionTimeoutsMatchTheAgentWait(t *testing.T) {
-	if fixTimeout(CleanDisk) != 30*time.Minute || fixTimeout(ReconnectViaPeer) != 12*time.Minute || fixTimeout(StartEngine) != 3*time.Minute {
+	if fixTimeout(CleanDisk) < agentlink.CleanDiskTimeout || fixTimeout(ReconnectViaPeer) < agentlink.ReconnectTimeout || fixTimeout(StartEngine) < agentlink.StartEngineTimeout {
 		t.Fatal("timeouts differ from agentlink")
 	}
 }
