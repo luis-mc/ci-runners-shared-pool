@@ -9238,6 +9238,16 @@ export interface components {
             id: number;
             /** Format: date-time */
             at: string;
+            /**
+             * @description The row as one plain sentence, with the old and new value where there is one. Ids and codes stay in the other fields (the console shows them under Details).
+             * @example luis-mc set CPU jobs may use to 60% (was 50%)
+             */
+            sentence: string;
+            /**
+             * @description `machine` for a row an agent reported, `person` for every other row.
+             * @enum {string}
+             */
+            kind: "person" | "machine";
             /** @description GitHub login, `system`, or the machine for agent actions. */
             actor: string;
             actor_id?: string;
@@ -16379,6 +16389,8 @@ export interface operations {
                 action?: string;
                 target_type?: string;
                 target_id?: string;
+                /** @description `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported. */
+                kind?: "person" | "machine";
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
                 /** @description Opaque cursor from the previous page's `next_cursor`. */

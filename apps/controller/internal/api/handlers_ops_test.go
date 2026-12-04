@@ -130,6 +130,49 @@ func TestEveryWriteHandlerRecords(t *testing.T) {
 	}
 }
 
+func TestAuditSentenceAndKind(t *testing.T) {
+	e := newOpsEnv(t)
+	e.do("PATCH", "/api/v1/settings", `{"max_event_streams":60}`)
+	if err := e.ops.Audit.Record(context.Background(), audit.Actor{Login: "agent", Source: audit.SourceAgent}, "machine.facts.change",
+		audit.Target{Type: "machine", ID: "m1"}, map[string]any{"summary": "GameRoomPC: Docker stopped"}); err != nil {
+		t.Fatal(err)
+	}
+	type page struct {
+		Items []struct {
+			Action, Kind, Sentence, Summary string
+			TargetID                        string `json:"target_id"`
+		}
+	}
+	get := func(q string) page {
+		t.Helper()
+		rec := e.do("GET", "/api/v1/audit"+q, "")
+		if rec.Code != 200 {
+			t.Fatalf("%s: %d %s", q, rec.Code, rec.Body)
+		}
+		var p page
+		if err := json.Unmarshal(rec.Body.Bytes(), &p); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	// People by default: the machine row is not there.
+	for _, q := range []string{"", "?kind=person"} {
+		p := get(q)
+		if len(p.Items) != 1 || p.Items[0].Action != "settings.update" || p.Items[0].Kind != "person" ||
+			p.Items[0].Sentence != "octo set max event streams to 60 (was 50)" {
+			t.Errorf("%q: %+v", q, p.Items)
+		}
+	}
+	m := get("?kind=machine")
+	if len(m.Items) != 1 || m.Items[0].Kind != "machine" || m.Items[0].Sentence != "GameRoomPC: Docker stopped" ||
+		m.Items[0].TargetID != "m1" || m.Items[0].Action != "machine.facts.change" {
+		t.Errorf("machine: %+v", m.Items)
+	}
+	if rec := e.do("GET", "/api/v1/audit?kind=robot", ""); rec.Code != 400 {
+		t.Errorf("bad kind: %d", rec.Code)
+	}
+}
+
 func TestBackupsListRunDrillRestore(t *testing.T) {
 	e := newOpsEnv(t)
 	rec := e.do("POST", "/api/v1/backups", "")
