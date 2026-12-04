@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -130,7 +131,43 @@ func startPoolReconciler(b backend.Backend) {
 	if !ok {
 		return
 	}
-	reconcilerOnce.Do(func() { go r.ReconcileLoop(context.Background(), 10*time.Minute) })
+	reconcilerOnce.Do(func() {
+		go r.ReconcileLoop(context.Background(), 10*time.Minute)
+		if h, ok := b.(poolVolumeHealer); ok {
+			go healPoolVolumes(context.Background(), slog.Default(), h, poolHealEvery)
+		}
+	})
+}
+
+// poolHealEvery is how often the agent looks at the owner of the pool volumes.
+const poolHealEvery = 5 * time.Minute
+
+// poolVolumeHealer gives the persistent pool's volumes back to the pool's uid
+// (CRSP597).
+type poolVolumeHealer interface {
+	HealPersistentVolumes(ctx context.Context) (bool, error)
+}
+
+// healPoolVolumes checks the volume owner at start and then every `every`. A
+// repair is logged at Info and a failure at Warn, so a stuck repair is seen.
+// The supervisor in the pool starts the runners again by itself.
+func healPoolVolumes(ctx context.Context, logger *slog.Logger, h poolVolumeHealer, every time.Duration) {
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		repaired, err := h.HealPersistentVolumes(ctx)
+		switch {
+		case err != nil:
+			logger.Warn("the pool volume owner was not repaired", "err", err)
+		case repaired:
+			logger.Info("the pool volumes were given back to the pool user")
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
 }
 
 // imageContainer is the container backend's way to act on the pool images (IMG9).

@@ -148,8 +148,18 @@ func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag st
 	if err != nil {
 		return err
 	}
-	if IsPersistentPool(pool) && uid == 0 {
-		uid = JobUID
+	// The persistent pool keeps the user of the container it replaces: its
+	// volumes belong to that uid, and the id source may be absent in this
+	// process (CRSP597). Read it before the old container is removed.
+	oldUID, oldImage := 0, ""
+	if IsPersistentPool(pool) {
+		if u, img, ok, err := b.persistentConfigUser(ctx); err == nil && ok {
+			oldUID, oldImage = u, img
+			uid = u
+		}
+		if uid == 0 {
+			uid = JobUID
+		}
 	}
 	grace := fmt.Sprintf("%d", int(b.cfg.StopGrace.Seconds()))
 	if err := b.step(ctx, "pool stop", []string{"stop", "-t", grace, pool}, ""); err != nil {
@@ -159,6 +169,17 @@ func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag st
 		return err
 	}
 	b.unpinPool(pool)
+	if IsPersistentPool(pool) && uid != oldUID {
+		// The uid really changes (or the old one was unknown): the volumes go to
+		// the new uid, all of them, before the new pool starts.
+		img := newTag
+		if ValidateImageRef(newTag) != nil && oldImage != "" {
+			img = oldImage
+		}
+		if err := b.step(ctx, "pool volumes", ownVolumesArgs(img, uid), ""); err != nil {
+			return err
+		}
+	}
 	newKey := keyOf(newTag)
 	args, err := b.poolArgs(owner, repo, pool, uid, newTag, newKey)
 	if err == nil {
