@@ -3185,6 +3185,9 @@ The block Checked live by crsp on a repository's page. The App reads the Actions
 | Pane | Checked live by crsp ({n}) |
 | Actions settings, ok | Actions settings: ok. Self-hosted runners are allowed; the crsp App can read them. |
 | Actions settings, not readable | Actions settings: crsp cannot read them. The crsp App has no "Actions: read" permission on this repository, so crsp cannot see whether self-hosted runners are allowed. |
+| Organization blocks crsp | Problem: {organization} does not let {repository} run jobs, so crsp cannot serve it. An organization owner can allow it in the organization's Actions settings. Action: Open the organization's Actions settings (opens GitHub). |
+| Runner group not open | Problem: The runner group {group} of {organization} is not open to {repository}, so its jobs wait for a runner. Action: Repair the pool. |
+| Personal account, or the organization's policy not readable | Nothing is said. |
 | Button | Allow crsp to read Actions settings (busy word: Asking); while it asks the line says Actions settings: checking. |
 | GitHub App | The crsp GitHub App is installed on this repository. |
 | Workflows | Its workflows ask for labels the pool knows. |

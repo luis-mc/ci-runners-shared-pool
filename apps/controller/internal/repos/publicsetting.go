@@ -17,6 +17,12 @@ const (
 	ProblemPublicPoolOnWhileOff = "public_pool_on_while_off"
 	ActionTurnOnPublic          = "turn_on_public_repositories"
 	ActionTurnOffPool           = "turn_off_pool"
+
+	// The organization's policy blocks crsp (CRSP614).
+	ProblemOrgBlocksSelfHosted = "org_blocks_self_hosted"
+	ProblemRunnerGroupNotOpen  = "runner_group_not_granted"
+	ActionOpenOrgActions       = "open_org_actions_settings"
+	ActionRepairPool           = "repair_pool"
 )
 
 // ProblemAction is one thing the owner can do about a Problem.
@@ -125,6 +131,9 @@ func (s *Service) StopPublicOnPool(ctx context.Context, p auth.Principal, why st
 // problemOf is the fault of a repository, or nil: a public repository on the
 // pool while public repositories are off (R5.56).
 func (s *Service) problemOf(ctx context.Context, r Repository) *Problem {
+	if p := orgProblem(r, s.ActionsSettingsOf(ctx, r, false)); p != nil {
+		return p
+	}
 	if r.Visibility != "public" || !r.PoolOn {
 		return nil
 	}
@@ -139,4 +148,28 @@ func (s *Service) problemOf(ctx context.Context, r Repository) *Problem {
 			{ID: ActionTurnOffPool, Label: "Turn off the pool"},
 		},
 	}
+}
+
+// orgProblem is the fault the organization's policy puts on a repository, or
+// nil: one plain sentence and one next action (CRSP614). It reads only the
+// answer already kept; the single-repository read has just refreshed it.
+func orgProblem(r Repository, a *ActionsSettings) *Problem {
+	if a == nil {
+		return nil
+	}
+	switch a.OrgPolicy {
+	case OrgBlocked:
+		return &Problem{
+			Code:    ProblemOrgBlocksSelfHosted,
+			Text:    a.Organization + " does not let " + r.FullName + " run jobs, so crsp cannot serve it. An organization owner can allow it in the organization's Actions settings.",
+			Actions: []ProblemAction{{ID: ActionOpenOrgActions, Label: "Open the organization's Actions settings"}},
+		}
+	case OrgGroupNotGranted:
+		return &Problem{
+			Code:    ProblemRunnerGroupNotOpen,
+			Text:    "The runner group " + a.GroupName + " of " + a.Organization + " is not open to " + r.FullName + ", so its jobs wait for a runner.",
+			Actions: []ProblemAction{{ID: ActionRepairPool, Label: "Repair the pool"}},
+		}
+	}
+	return nil
 }
