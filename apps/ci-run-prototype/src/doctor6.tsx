@@ -7,6 +7,7 @@ import {
   ActionBar,
   Button,
   CodeBlock,
+  Disclosure,
   LinkButton,
   Message,
   Page,
@@ -18,7 +19,10 @@ import {
   type StatusKind,
 } from '@crsp/ui';
 import { JOBS, MACHINES, clock, jobAt, machineWindowAt, type MachineDef } from './data';
+import { CHECK_GROUPS, serverChecks, webhookCheck, type ServerCheck } from './checks';
+import { demoOn, demoValue } from './demo';
 import { Live } from './pages5';
+import { ReadyWizard } from './ready6';
 import { effState, machineSetupPath } from './setup6';
 import { useSim } from './sim';
 import {
@@ -39,6 +43,22 @@ interface Leftover {
   machine: string;
   kind: 'service' | 'folder';
   name: string;
+}
+
+/** What each item is worth and why it is left over, for the result line (the console shows size, reason, result). */
+function leftoverFact(
+  l: Leftover,
+  i: number,
+): { size: string; why: string; kept?: string } {
+  const mb = l.kind === 'folder' ? 90 + ((i * 37) % 130) : 1;
+  const size = l.kind === 'folder' ? `${mb} MB` : 'a service entry';
+  const why =
+    l.kind === 'folder'
+      ? 'work folder of a runner that is no longer registered'
+      : 'service of a runner that is no longer registered';
+  return i === 14
+    ? { size, why, kept: 'kept: a file in it is open, removed after the next restart' }
+    : { size, why };
 }
 
 function makeLeftovers(): Leftover[] {
@@ -80,18 +100,23 @@ function LeftoverPane({ s }: { s: Store }) {
   const { phase, done } = s.leftover;
   const machines = [...new Set(LEFTOVERS.map((l) => l.machine))];
   const running = phase === 'running';
+  const gone = phase === 'gone';
+  const kept = LEFTOVERS.filter((_, i) => leftoverFact(LEFTOVERS[i] as Leftover, i).kept);
   return (
     <Pane
       title={
-        running
-          ? `Removing ${LEFTOVER_COUNT} leftovers`
-          : `Remove ${LEFTOVER_COUNT} leftovers?`
+        gone
+          ? `Leftovers: ${LEFTOVER_COUNT - kept.length} of ${LEFTOVER_COUNT} removed`
+          : running
+            ? `Removing ${LEFTOVER_COUNT} leftovers`
+            : `Remove ${LEFTOVER_COUNT} leftovers?`
       }
-      tone="needs"
+      tone={gone ? undefined : 'needs'}
     >
       <p className="p-fold-line">
-        These {LEFTOVER_COUNT} items were made by an older install. No job uses them.
-        Removing them frees their names and about 2.4 GB.
+        {gone
+          ? `Freed about 2.3 GB. ${kept.length} ${kept.length === 1 ? 'item was' : 'items were'} kept, see its line below. The runners that work were not touched.`
+          : `These ${LEFTOVER_COUNT} items were made by an older install. No job uses them. Removing them frees their names and about 2.4 GB.`}
       </p>
       <div className="p-three">
         {machines.map((m) => (
@@ -101,23 +126,31 @@ function LeftoverPane({ s }: { s: Store }) {
               {LEFTOVERS.map((l, i) => ({ l, i }))
                 .filter((x) => x.l.machine === m)
                 .map(({ l, i }) => {
-                  const kind: StatusKind = !running
-                    ? 'off'
-                    : i < done
-                      ? 'ok'
-                      : i === done
-                        ? 'waiting'
-                        : 'off';
-                  const word = !running
-                    ? l.kind
-                    : i < done
-                      ? 'removed'
-                      : i === done
-                        ? 'removing'
-                        : 'queued';
+                  const fact = leftoverFact(l, i);
+                  const finished = gone || (running && i < done);
+                  const kind: StatusKind = finished
+                    ? fact.kept
+                      ? 'waiting'
+                      : 'ok'
+                    : running && i === done
+                      ? 'waiting'
+                      : 'off';
+                  const word = finished
+                    ? fact.kept
+                      ? 'kept'
+                      : 'removed'
+                    : running && i === done
+                      ? 'removing'
+                      : running
+                        ? 'queued'
+                        : l.kind;
                   return (
                     <li key={`${l.kind}${l.name}`}>
                       <Status kind={kind} word={word} /> <code>{l.name}</code>
+                      <span className="p-sub">
+                        {fact.size}; {fact.why}.
+                        {finished && fact.kept ? ` Result: ${fact.kept}.` : ''}
+                      </span>
                     </li>
                   );
                 })}
@@ -134,21 +167,25 @@ function LeftoverPane({ s }: { s: Store }) {
       <p className="p-fold-line" role="status">
         {running
           ? `${done} of ${LEFTOVER_COUNT} removed.`
-          : 'Services are stopped, then deleted; folders are deleted. The runners that work now are not touched.'}
+          : gone
+            ? 'Done. This list stays until you leave the page.'
+            : 'Services are stopped, then deleted; folders are deleted. The runners that work now are not touched.'}
       </p>
-      <div className="p-row__act">
-        <Button
-          kind="danger"
-          busy={running}
-          busyLabel={`Removing ${done} of ${LEFTOVER_COUNT}`}
-          onPress={removeLeftovers}
-        >
-          {`Remove ${LEFTOVER_COUNT} items`}
-        </Button>
-        <Button disabled={running} onPress={() => leftoverStep('idle')}>
-          Cancel
-        </Button>
-      </div>
+      {gone ? null : (
+        <div className="p-row__act">
+          <Button
+            kind="danger"
+            busy={running}
+            busyLabel={`Removing ${done} of ${LEFTOVER_COUNT}`}
+            onPress={removeLeftovers}
+          >
+            {`Remove ${LEFTOVER_COUNT} items`}
+          </Button>
+          <Button disabled={running} onPress={() => leftoverStep('idle')}>
+            Cancel
+          </Button>
+        </div>
+      )}
     </Pane>
   );
 }
@@ -164,6 +201,16 @@ interface Fix {
   busyLabel: string;
   ms: number;
   audit: string;
+  /** A fix that removes something asks first, in the page: this says what will go. */
+  confirm?: { text: string; button: string };
+}
+
+/** The Details fold of a problem: what crsp looked at, the command, and whether it needs an administrator. */
+interface Info {
+  target: string;
+  command: string;
+  admin: boolean;
+  detail: string;
 }
 
 interface Problem {
@@ -177,12 +224,14 @@ interface Problem {
   outside?: { summary: string; node: ReactNode; confirm?: Fix };
   /** The leftovers line opens a confirmation instead of a one-press fix. */
   leftover?: boolean;
+  info?: Info;
+  /** The problem also has the Get this machine ready wizard. */
+  ready?: boolean;
   link?: { to: string; label: string };
 }
 
-const urlProblems = new URLSearchParams(window.location.search).get('problem') ?? '';
-const dockerOn = (t: number) => urlProblems.includes('docker') || (t >= 265 && t < 300);
-const diskOn = (t: number) => urlProblems.includes('disk') || (t >= 300 && t < 325);
+const dockerOn = (t: number) => demoOn('docker') || (t >= 265 && t < 300);
+const diskOn = (t: number) => demoOn('disk') || (t >= 300 && t < 325);
 
 function DockerSteps() {
   const [os, setOs] = useState<OsId>('windows');
@@ -231,7 +280,7 @@ function DockerSteps() {
   );
 }
 
-function problemsAt(t: number, s: Store): Problem[] {
+export function problemsAt(t: number, s: Store): Problem[] {
   const out: Problem[] = [];
   for (const m of MACHINES) {
     const st = effState(m, t, s);
@@ -329,6 +378,7 @@ function problemsAt(t: number, s: Store): Problem[] {
         audit: 'luis-mc started Docker on GameRoomPC.',
       },
       outside: { summary: "I'll do it myself: steps by system", node: <DockerSteps /> },
+      ready: true,
     });
   if (diskOn(t) && !s.fixed.disk)
     out.push({
@@ -429,6 +479,62 @@ function problemsAt(t: number, s: Store): Problem[] {
         ),
       },
     });
+  // The two runner-removal fixes of the console: a runner only GitHub knows, and a record only crsp knows.
+  if (!s.fixed['gh-only'])
+    out.push({
+      id: 'gh-only',
+      kind: 'waiting',
+      word: 'GitHub only',
+      title: 'A runner is on GitHub but crsp has no record of it: old-win-9',
+      detail:
+        'It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.',
+      fix: {
+        id: 'gh-only',
+        label: 'Remove it from GitHub',
+        busyLabel: 'Removing',
+        ms: 1800,
+        audit: 'luis-mc removed the runner old-win-9 from GitHub.',
+        confirm: {
+          text: 'Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.',
+          button: 'Remove old-win-9',
+        },
+      },
+    });
+  if (!s.fixed['crsp-only'])
+    out.push({
+      id: 'crsp-only',
+      kind: 'waiting',
+      word: 'crsp only',
+      title: 'crsp has a record of a runner that GitHub does not know: linux-pool-4',
+      detail:
+        'The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.',
+      fix: {
+        id: 'crsp-only',
+        label: 'Delete the record',
+        busyLabel: 'Deleting',
+        ms: 1600,
+        audit: 'luis-mc deleted the crsp record of runner linux-pool-4.',
+        confirm: {
+          text: 'Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.',
+          button: 'Delete the record',
+        },
+      },
+    });
+  if (demoOn('webhook') && !s.fixed.webhook)
+    out.push({
+      id: 'webhook',
+      kind: 'waiting',
+      word: 'late',
+      title: 'GitHub does not answer the webhook: last delivery 3 h ago',
+      detail: 'New jobs are found by polling for now, up to 15 s late. Runs still start.',
+      fix: {
+        id: 'webhook',
+        label: 'Send a test delivery',
+        busyLabel: 'Sending',
+        ms: 1800,
+        audit: 'luis-mc redelivered the last 2 webhook events; GitHub answered 200.',
+      },
+    });
   if (s.leftover.phase !== 'gone')
     out.push({
       id: 'leftovers',
@@ -438,7 +544,87 @@ function problemsAt(t: number, s: Store): Problem[] {
       detail: 'They take no jobs; removing them frees their names and disk.',
       leftover: true,
     });
+  for (const p of out) {
+    const i = p.info ?? infoOf(p);
+    if (i) p.info = i;
+  }
   return out;
+}
+
+const INFO: Record<string, Info> = {
+  docker: {
+    target: 'GameRoomPC, Docker Desktop service',
+    command: 'Start-Service com.docker.service',
+    admin: true,
+    detail:
+      'The Docker engine did not answer for 40 s. Its 6 Linux runners are containers.',
+  },
+  disk: {
+    target: 'Linux server, /var/lib/docker',
+    command: 'docker system prune -af --filter until=168h',
+    admin: true,
+    detail: '8 GB free of 128 GB. crsp stops new jobs below 5 GB.',
+  },
+  'mac-queue': {
+    target: 'Mac mini, Tart VM slots',
+    command: 'crsp machine add --os macos',
+    admin: false,
+    detail: 'Two VMs at a time is an Apple limit, not a crsp setting.',
+  },
+  flaky: {
+    target: 'luis-mc/personal-finances-management, job test',
+    command: 'crsp job rerun 4241',
+    admin: false,
+    detail: 'The same test failed in UTC+13 only; it passed on the last 5 runs of main.',
+  },
+  leftovers: {
+    target: '3 machines, 11 services and 11 folders',
+    command: 'crsp runner cleanup --old-install',
+    admin: true,
+    detail: 'Services and folders made by an older install, with no runner behind them.',
+  },
+  'gh-only': {
+    target: 'GitHub runner list of luis-mc, runner old-win-9',
+    command: 'crsp runner delete-github old-win-9',
+    admin: false,
+    detail: 'GitHub shows it offline since 27 Nov; crsp has no machine or record for it.',
+  },
+  'crsp-only': {
+    target: 'crsp record linux-pool-4 on Linux server',
+    command: 'crsp runner delete-record linux-pool-4',
+    admin: false,
+    detail: 'The registration was removed on GitHub; the record stayed.',
+  },
+  webhook: {
+    target: 'GitHub App webhook of luis-mc',
+    command: 'crsp webhook test --redeliver last-2',
+    admin: false,
+    detail: 'The last 2 deliveries got no answer within 10 s.',
+  },
+};
+
+function infoOf(p: Problem): Info | undefined {
+  const known = INFO[p.id];
+  if (known) return known;
+  const id = p.id.replace(/^(m|drain)-/, '');
+  const m = MACHINES.find((x) => x.id === id);
+  if (!m) return undefined;
+  return p.id.startsWith('drain-')
+    ? {
+        target: m.name,
+        command: `crsp machine resume ${m.id}`,
+        admin: false,
+        detail: 'The machine takes no new jobs until it is resumed or restarted.',
+      }
+    : {
+        target: m.name,
+        command:
+          m.id === 'rpi5'
+            ? "ssh pi@rpi5.local 'sudo systemctl restart crsp-agent'"
+            : `crsp machine reconnect ${m.id}`,
+        admin: m.id === 'rpi5',
+        detail: 'No heartbeat from the agent of this machine.',
+      };
 }
 
 interface Check {
@@ -519,10 +705,19 @@ function checksAt(t: number, s: Store, problems: readonly Problem[]): Check[] {
   ];
 }
 
-function ProblemRow({ p, s }: { p: Problem; s: Store }) {
+function ProblemRow({ p, s, onReady }: { p: Problem; s: Store; onReady: () => void }) {
+  const [asking, setAsking] = useState(false);
   const fixBusy = p.fix ? Boolean(s.busy[p.fix.id]) : false;
   const confirmBusy = p.outside?.confirm ? Boolean(s.busy[p.outside.confirm.id]) : false;
   const open = s.leftover.phase;
+  const doFix = () =>
+    p.fix &&
+    runFix(p.fix.id, p.fix.ms, {
+      kind: 'person',
+      who: 'luis-mc',
+      text: p.fix.audit,
+      code: `doctor.fix id=${p.fix.id} actor=luis-mc`,
+    });
   return (
     <li className="p-prob">
       <div className="p-row">
@@ -542,19 +737,13 @@ function ProblemRow({ p, s }: { p: Problem; s: Store }) {
               kind="primary"
               busy={fixBusy}
               busyLabel={p.fix.busyLabel}
-              onPress={() =>
-                p.fix &&
-                runFix(p.fix.id, p.fix.ms, {
-                  kind: 'person',
-                  who: 'luis-mc',
-                  text: p.fix.audit,
-                  code: `doctor.fix id=${p.fix.id} actor=luis-mc`,
-                })
-              }
+              disabled={asking}
+              onPress={() => (p.fix?.confirm ? setAsking(true) : doFix())}
             >
               Fix it
             </Button>
           ) : null}
+          {p.ready ? <Button onPress={onReady}>Get this machine ready</Button> : null}
           {p.leftover ? (
             <Button
               kind="primary"
@@ -571,6 +760,40 @@ function ProblemRow({ p, s }: { p: Problem; s: Store }) {
           ) : null}
         </span>
       </div>
+      {asking && p.fix?.confirm ? (
+        <Message tone="needs-you">
+          {p.fix.confirm.text}{' '}
+          <Button
+            kind="danger"
+            onPress={() => {
+              setAsking(false);
+              doFix();
+            }}
+          >
+            {p.fix.confirm.button}
+          </Button>{' '}
+          <Button onPress={() => setAsking(false)}>Cancel</Button>
+        </Message>
+      ) : null}
+      {p.info ? (
+        <Disclosure summary="Details">
+          <ul className="p-plain">
+            <li>
+              <b>What crsp saw:</b> {p.info.detail}
+            </li>
+            <li>
+              <b>Target:</b> {p.info.target}
+            </li>
+            <li>
+              <b>Needs an administrator:</b>{' '}
+              {p.info.admin
+                ? 'yes, the person who signs in on that machine'
+                : 'no, crsp does it with its own access'}
+            </li>
+          </ul>
+          <CodeBlock label={`Fix command for ${p.id}`} text={p.info.command} />
+        </Disclosure>
+      ) : null}
       {p.outside ? (
         <details className="ds-details" open={!p.fix && !p.leftover}>
           <summary>{p.outside.summary}</summary>
@@ -602,25 +825,69 @@ function ProblemRow({ p, s }: { p: Problem; s: Store }) {
   );
 }
 
+/** Every check of the pool: the ones computed from the clock first, then the server's list with the webhook. */
+function allChecks(t: number, s: Store, problems: readonly Problem[]): ServerCheck[] {
+  const live: ServerCheck[] = checksAt(t, s, problems).map((c) => ({
+    id: c.id,
+    group: 'Pool',
+    name: c.name,
+    ok: c.ok,
+    fact: c.fact,
+  }));
+  const hook = webhookCheck(problems.some((p) => p.id === 'webhook'));
+  const reg: ServerCheck[] = [
+    {
+      id: 'orphan-gh',
+      group: 'Runners',
+      name: 'Runners on GitHub that crsp does not know',
+      ok: !problems.some((p) => p.id === 'gh-only'),
+      fact: problems.some((p) => p.id === 'gh-only') ? 'old-win-9' : 'none',
+    },
+    {
+      id: 'orphan-crsp',
+      group: 'Runners',
+      name: 'crsp records that GitHub does not know',
+      ok: !problems.some((p) => p.id === 'crsp-only'),
+      fact: problems.some((p) => p.id === 'crsp-only') ? 'linux-pool-4' : 'none',
+    },
+  ];
+  return [...live, hook, ...reg, ...serverChecks()];
+}
+
+function CheckList({ checks, group }: { checks: readonly ServerCheck[]; group: string }) {
+  return (
+    <ul className="p-plain" aria-label={group}>
+      {checks.map((c) => (
+        <li key={c.id}>
+          <Status kind={c.ok ? 'ok' : 'failed'} word={c.ok ? 'ok' : 'problem'} /> {c.name}
+          : {c.fact}.
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function DoctorScreen() {
   const { t } = useSim();
   const s = useStore();
+  const [ready, setReady] = useState(() => demoValue('ready') !== '');
   const problems = problemsAt(t, s);
-  const checks = checksAt(t, s, problems);
+  const checks = allChecks(t, s, problems);
   const bad = checks.filter((c) => !c.ok);
   const good = checks.filter((c) => c.ok);
-  const fixable = problems.filter((p) => p.fix && !s.busy[p.fix.id]);
+  const fixable = problems.filter((p) => p.fix && !p.fix.confirm && !s.busy[p.fix.id]);
   const lead = problems.length
     ? `${problems.length} ${problems.length === 1 ? 'thing needs' : 'things need'} you. ${good.length} of ${checks.length} checks pass.`
     : `Nothing needs you. All ${checks.length} checks pass.`;
+  const hook = checks.find((c) => c.id === 'webhook');
   return (
     <Page>
       <PageHeader title="Doctor" lead={lead} />
       <Live
-        text={`Live. Checks stream from the machines and update as they change (${clock(t)}).${s.checkedAt ? ` Last full check ${s.checkedAt}.` : ''}`}
+        text={`Live. ${checks.length} checks stream from the controller and the machines and update as they change (${clock(t)}).${s.checkedAt ? ` Last full check ${s.checkedAt}.` : ''}`}
       />
       {s.leftover.phase === 'gone' ? (
-        <Message tone="done">The {LEFTOVER_COUNT} leftovers are removed.</Message>
+        <Message tone="done">The {LEFTOVER_COUNT} leftovers are handled.</Message>
       ) : null}
       {problems.length === 0 ? (
         <Message tone="done">
@@ -630,14 +897,13 @@ export function DoctorScreen() {
         <Pane title="Needs you" count={problems.length}>
           <ul className="p-plain">
             {problems.map((p) => (
-              <ProblemRow key={p.id} p={p} s={s} />
+              <ProblemRow key={p.id} p={p} s={s} onReady={() => setReady(true)} />
             ))}
           </ul>
         </Pane>
       )}
-      {s.leftover.phase === 'confirm' || s.leftover.phase === 'running' ? (
-        <LeftoverPane s={s} />
-      ) : null}
+      {ready && !s.fixed.docker ? <ReadyWizard onClose={() => setReady(false)} /> : null}
+      {s.leftover.phase !== 'idle' ? <LeftoverPane s={s} /> : null}
       <Pane
         title="Checks"
         count={checks.length}
@@ -648,24 +914,41 @@ export function DoctorScreen() {
         }
       >
         {bad.length ? (
-          <ul className="p-plain">
-            {bad.map((c) => (
-              <li key={c.id}>
-                <Status kind="failed" word="problem" /> <b>{c.name}</b>: {c.fact}.
-              </li>
-            ))}
-          </ul>
+          <CheckList checks={bad} group="Checks with a problem" />
+        ) : (
+          <p className="p-fold-line">No check has a problem.</p>
+        )}
+        {hook ? (
+          <p className="p-fold-line">
+            <Status
+              kind={hook.ok ? 'ok' : 'waiting'}
+              word={hook.ok ? 'webhook ok' : 'webhook late'}
+            />{' '}
+            {hook.name}: {hook.fact}.
+          </p>
         ) : null}
-        <details className="ds-details">
-          <summary>{good.length} checks pass</summary>
+        {CHECK_GROUPS.map((g) => {
+          const mine = good.filter((c) => c.group === g);
+          const bads = bad.filter((c) => c.group === g).length;
+          return mine.length ? (
+            <details className="ds-details" key={g}>
+              <summary>
+                {g}: {mine.length} pass{bads ? `, ${bads} with a problem above` : ''}
+              </summary>
+              <CheckList checks={mine} group={g} />
+            </details>
+          ) : null;
+        })}
+        <Disclosure summary="Advanced: where GitHub sends events">
           <ul className="p-plain">
-            {good.map((c) => (
-              <li key={c.id}>
-                <Status kind="ok" word="ok" /> {c.name}: {c.fact}.
-              </li>
-            ))}
+            <li>
+              <b>Public address:</b> <code>https://crsp.example.net/webhook</code>
+            </li>
+            <li>
+              <b>Real webhooks:</b> on. <b>Polling fallback:</b> every 15 s.
+            </li>
           </ul>
-        </details>
+        </Disclosure>
       </Pane>
       {fixable.length ? (
         <ActionBar

@@ -6,6 +6,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Button, Pane } from '@crsp/ui';
 import { END } from './data';
+import { DEMO_T } from './demo';
 
 /** Named moments of the timeline; `jump(t)` or `?preset=<id>` goes there. Documented for the other pages. */
 export const PRESETS = [
@@ -115,7 +116,7 @@ const SimContext = createContext<Sim>({
 function initial(): { t: number; paused: boolean } {
   const q = new URLSearchParams(window.location.search);
   const preset = PRESETS.find((p) => p.id === q.get('preset'));
-  const t = preset ? preset.t : Number(q.get('t') ?? '30');
+  const t = preset ? preset.t : (DEMO_T ?? Number(q.get('t') ?? '30'));
   return { t: Number.isFinite(t) ? t : 30, paused: q.get('pause') === '1' };
 }
 

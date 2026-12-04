@@ -3,6 +3,9 @@
 import { Link } from 'react-router-dom';
 import { Status, type StatusKind } from '@crsp/ui';
 import {
+  JOBS,
+  clock,
+  jobAt,
   machineById,
   dur,
   runnerShort,
@@ -13,6 +16,7 @@ import {
   type StepView,
 } from './data';
 import { jobPath, runPath } from './pool';
+import { useSim } from './sim';
 
 const KIND: Record<JobState | RunState, StatusKind> = {
   waiting: 'waiting',
@@ -62,6 +66,22 @@ export function timeWord(j: JobView): string {
   return `took ${dur(j.elapsed)}`;
 }
 
+const ORDINAL = ['1st', '2nd', '3rd'];
+
+/** Where a waiting job stands: its place in the line for its machine and when crsp expects it to start. */
+export function queueLine(j: JobView, t: number): string {
+  const line = JOBS.filter(
+    (d) => d.machine === j.def.machine && !d.skipped && jobAt(d, t).state === 'waiting',
+  ).sort((a, b) => a.queuedAt - b.queuedAt || a.id - b.id);
+  const place = Math.max(1, line.findIndex((d) => d.id === j.def.id) + 1);
+  const name = machineById(j.def.machine)?.name ?? j.def.machine;
+  const start =
+    j.def.startAt > t
+      ? `expected to start about ${clock(j.def.startAt)}, in ${dur(j.def.startAt - t)}`
+      : 'starts as soon as a runner is free';
+  return `${ORDINAL[place - 1] ?? `${place}th`} of ${line.length} in line for ${name}; ${start}`;
+}
+
 export function JobRow({
   job,
   showRun = false,
@@ -71,6 +91,7 @@ export function JobRow({
   showRun?: boolean;
   onMachine?: boolean;
 }) {
+  const { t } = useSim();
   const pool = runnerShort(job.def.runner, job.def.machine);
   const machine = machineById(job.def.machine)?.name ?? job.def.machine;
   return (
@@ -89,6 +110,9 @@ export function JobRow({
         >
           {jobLine(job)}
         </span>
+        {job.state === 'waiting' ? (
+          <span className="p-job__line">{queueLine(job, t)}</span>
+        ) : null}
       </span>
       <span className="p-job__where">
         {job.state === 'waiting' && !onMachine
