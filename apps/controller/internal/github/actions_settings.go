@@ -132,4 +132,3 @@ func ParsePullRequestEvent(body []byte) (PullRequestEvent, error) {
 		URL: ev.PullRequest.HTMLURL, Merged: ev.PullRequest.Merged, Closed: ev.PullRequest.State == "closed",
 		Branch: ev.PullRequest.Head.Ref}, nil
 }
-
