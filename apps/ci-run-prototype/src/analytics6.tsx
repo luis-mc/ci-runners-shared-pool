@@ -867,13 +867,11 @@ function elsewhere(range: RangeId): Away[] {
     },
   ];
   const keep = Math.max(2, Math.min(base.length, scaled(4, range)));
-  return base
-    .slice(0, keep)
-    .map((b, i) => ({
-      ...b,
-      id: `${b.repo}${b.job}`,
-      cost: Math.round(r() * 400 * scaleOf(range) + 40 * (i + 1)) / 100,
-    }));
+  return base.slice(0, keep).map((b, i) => ({
+    ...b,
+    id: `${b.repo}${b.job}`,
+    cost: Math.round(r() * 400 * scaleOf(range) + 40 * (i + 1)) / 100,
+  }));
 }
 
 const WHY: Record<Away['why'], string> = {
