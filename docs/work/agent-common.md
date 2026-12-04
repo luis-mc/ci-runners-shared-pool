@@ -23,3 +23,8 @@
 - Your branch and draft PR already exist (named in your brief): `git fetch origin <branch> && git checkout -b <branch> origin/<branch>`; it is based on CRSP590-integration. Push your first commit within 10 minutes (the report file), then after every step.
 - If one action is refused (a PR call, a tool), skip it and keep working; say so in the final message.
 - The repo is public: no security detail (tokens, paths of secrets, attack notes) in commits or PR bodies.
+
+## Push problems (added 04 Dec 23:46)
+- `test_guardrails.py` (G1-G7) runs in mode `warn`: its list of breaks already on main never blocks a push. If `git push` fails, read the whole output (`2>&1 | tail -80`) and fix the step that really failed.
+- Install gitleaks and Node 24 + `pnpm install --frozen-lockfile` BEFORE the first push; the pre-push hook needs both.
+- Never end NOT READY with unpushed work: push to your branch (even WIP) so nothing is lost, then report.
