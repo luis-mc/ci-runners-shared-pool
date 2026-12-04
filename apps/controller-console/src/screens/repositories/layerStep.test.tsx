@@ -188,7 +188,9 @@ describe('a Needs row for a layer', () => {
         'Browsers layer is in place, but the launch check failed: chromium exited with code 127. Press Try again, or rebuild the image from Setup, Size and backends.',
       ),
     ).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Try again' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: 'Try again' }).length).toBeGreaterThan(
+      0,
+    );
   });
 
   it('Automatic mode waiting for an idle pool has its line and no button', async () => {
