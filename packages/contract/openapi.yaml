@@ -14171,7 +14171,15 @@ components:
           type: string
         action_id:
           type: string
-          enum: [resume_machine, restart_agent, reconnect_via_peer, start_engine, clean_disk, rerun_job]
+          enum:
+            [
+              resume_machine,
+              restart_agent,
+              reconnect_via_peer,
+              start_engine,
+              clean_disk,
+              rerun_job,
+            ]
         confirm:
           type: boolean
           default: false
@@ -14208,7 +14216,7 @@ components:
       example:
         id: 01JDOCTORFIX0001
         state: running
-        progress: {done: 1, total: 4}
+        progress: { done: 1, total: 4 }
         message: Removing leftovers on box-1
     RemoveDoctorLeftoversRequest:
       type: object
