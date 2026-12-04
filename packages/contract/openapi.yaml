@@ -1728,6 +1728,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RunsOnPullRequestResultList'
+        '409':
+          description: >-
+            The GitHub App lacks the optional permissions `contents: write` and
+            `pull_requests: write` (`error.code` is `needs_permission`); `grant`
+            shows the steps to give them. Asked on first use (CRSP607).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionalPermissionGrantError'
         default:
           $ref: '#/components/responses/Error'
   /api/v1/settings/queue:

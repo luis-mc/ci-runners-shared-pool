@@ -12630,6 +12630,15 @@ export interface operations {
                     "application/json": components["schemas"]["RunsOnPullRequestResultList"];
                 };
             };
+            /** @description The GitHub App lacks the optional permissions `contents: write` and `pull_requests: write` (`error.code` is `needs_permission`); `grant` shows the steps to give them. Asked on first use (CRSP607). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
+                };
+            };
             default: components["responses"]["Error"];
         };
     };

@@ -47,6 +47,9 @@ func NeedLevel(name string) string {
 }
 
 func holds(m map[string]string, name string) bool {
+	if o, ok := OptionalPermissions[name]; ok {
+		return accessRank[m[o.GitHub]] >= accessRank[o.Level]
+	}
 	return accessRank[m[name]] >= accessRank[NeedLevel(name)]
 }
 
