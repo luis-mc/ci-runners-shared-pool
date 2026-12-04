@@ -101,6 +101,7 @@ describe('Audit log', () => {
     const time = first?.querySelector('time.ds-datetime');
     expect(time?.getAttribute('datetime')).toBe('2026-11-14T10:00:00.000Z');
     expect(first?.textContent?.indexOf(time?.textContent ?? '?')).toBe(0);
+    expect(time?.parentElement?.className).toContain('ds-sub');
   });
 
   it('prototype: "Show machine reports" is off at first; on adds the machine rows and renames the pane', async () => {

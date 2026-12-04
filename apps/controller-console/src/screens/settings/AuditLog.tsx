@@ -47,11 +47,18 @@ function detailsOf(e: Event): string {
 /** One change: the time, then the sentence, and the code and ids folded under Details (UX-117, UX-78). */
 function AuditRow({ e }: { e: Event }) {
   return (
-    <li>
-      <DateTime value={e.at} /> {e.sentence}
-      <Disclosure summary="Details">
-        <Code>{detailsOf(e)}</Code>
-      </Disclosure>
+    <li className="ds-problem">
+      <div className="ds-row">
+        <span className="ds-row__main">
+          <span className="ds-sub">
+            <DateTime value={e.at} />
+          </span>
+          {e.sentence}
+          <Disclosure summary="Details">
+            <Code>{detailsOf(e)}</Code>
+          </Disclosure>
+        </span>
+      </div>
     </li>
   );
 }
