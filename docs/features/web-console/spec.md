@@ -812,7 +812,7 @@ A row with a path has that test. A row that says NOT YET IMPLEMENTED names the p
 | R6.3 | Go test, Playwright e2e | `apps/controller/internal/webui/headers_test.go`; NOT YET IMPLEMENTED: `e2e/tests/web-console/no-external-requests.spec.ts` |
 | R6.4 | Go test, Playwright e2e | `apps/controller/internal/api/no_secrets_test.go` (the contract's response schemas, and the answers of a signed-in console against the stored secrets); NOT YET IMPLEMENTED: `e2e/tests/web-console/no-secrets.spec.ts` |
 | R6.5 | Go test | `apps/controller/internal/api/route_coverage_test.go` (x-auth on every route) and `apps/controller/internal/api/roles_test.go` (every operation of the contract against every role) |
-| R6.6 | Playwright e2e | `e2e/tests/web-console/a11y.spec.ts` (axe, both themes, every screen of the route table in `apps/controller-console/src/App.tsx`, read by `e2e/tests/web-console/routes.ts`) |
+| R6.6 | Playwright e2e | `e2e/tests/web-console/a11y.spec.ts` (axe, both themes, every screen of the route table in `apps/controller-console/src/App.tsx` and the `screens/<area>/routes.tsx` modules it places, read by `e2e/tests/web-console/routes.ts`) |
 | R6.7 | design kit guard (Playwright) | `e2e/tests/design-layout.spec.ts` on `scripts/design/dom-layout.ts` at 360, 393 and 1300 px |
 | R6.8 | design kit guard | `scripts/design/raw-controls.test.ts`, `scripts/design/no-app-css.test.ts`, `scripts/design/raw-inputs.test.ts` |
 | R6.9 | design kit guard | `scripts/design/contrast.test.ts` |
@@ -963,6 +963,11 @@ Source: apps/controller-console/src/screens/runners/Runners.tsx
 Source: apps/controller-console/src/screens/runners/AddRunners.tsx
 Source: apps/controller-console/src/screens/jobs/JobsHome.tsx
 Source: apps/controller-console/src/screens/jobs/routes.tsx
+Source: apps/controller-console/src/screens/setup/routes.tsx
+Source: apps/controller-console/src/screens/settings/routes.tsx
+Source: apps/controller-console/src/screens/doctor/routes.tsx
+Source: apps/controller-console/src/screens/help/routes.tsx
+Source: apps/controller-console/src/screens/analytics/routes.tsx
 Source: apps/controller-console/src/screens/pool/PoolSection.tsx
 Source: apps/controller-console/src/screens/pool/PoolOverview.tsx
 Source: apps/controller-console/src/screens/pool/PoolLive.tsx

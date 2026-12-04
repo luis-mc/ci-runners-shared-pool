@@ -1,12 +1,16 @@
-// The sub-pages of each area, for a layout that draws the second menu row itself (Radar, CRSP508). They are the tabs
+// The sub-pages of each area (listed in `areas/<area>.ts`), for a layout that draws the second menu row itself (Radar, CRSP508). They are the tabs
 // the area's own pages show (`SETUP_TABS`, `POOL_TABS`, `ANALYTICS_TABS` and the Settings tabs); the screens load on
 // demand, so the lists are written here and `areaPages.test.ts` fails when one drifts from its screen.
 import { useLayout, type NavItem } from '@crsp/ui';
+import { analyticsArea } from './areas/analytics';
+import { poolArea } from './areas/pool';
+import { settingsArea } from './areas/settings';
+import { setupArea } from './areas/setup';
 
 interface Page {
   to: string;
   label: string;
-  end?: boolean;
+  end?: boolean | undefined;
 }
 
 /** A page whose address is the start of another page's (`/pool` before `/pool/jobs`) is open only on its own address. */
@@ -18,40 +22,14 @@ function withEnds(pages: readonly Page[]): Page[] {
   );
 }
 
-export const AREA_PAGES: Readonly<Record<string, readonly Page[]>> = {
-  '/setup': withEnds([
-    { to: '/setup/summary', label: 'Summary' },
-    { to: '/setup/machines', label: 'Machines' },
-    { to: '/setup/runners', label: 'Runners' },
-    { to: '/setup/images', label: 'Images and caches' },
-    { to: '/setup/size', label: 'Size and backends' },
-    { to: '/setup/pool', label: 'Pool setup' },
-  ]),
-  '/pool': withEnds([
-    { to: '/pool', label: 'Overview' },
-    { to: '/pool/live', label: 'Live' },
-    { to: '/pool/queue', label: 'Queue Analysis' },
-    { to: '/pool/jobs', label: 'Jobs' },
-    { to: '/pool/machines', label: 'Machines' },
-  ]),
-  '/analytics': withEnds([
-    { to: '/analytics', label: 'Suggestions' },
-    { to: '/analytics/insights', label: 'Insights' },
-    { to: '/analytics/savings', label: 'Savings' },
-    { to: '/analytics/compare', label: 'Compare' },
-    { to: '/analytics/charts', label: 'Charts' },
-    { to: '/analytics/elsewhere', label: 'Run elsewhere' },
-  ]),
-  '/settings': withEnds([
-    { to: '/settings/access', label: 'Access' },
-    { to: '/settings/repositories', label: 'Repositories' },
-    { to: '/settings/themes', label: 'Look' },
-    { to: '/settings/networking', label: 'Networking' },
-    { to: '/settings/updates', label: 'Updates' },
-    { to: '/settings/data', label: 'Data' },
-    { to: '/settings/audit', label: 'Audit log' },
-  ]),
-};
+const pagesOf = (area: NavItem): [string, Page[]] => [
+  area.to,
+  withEnds(area.pages ?? []),
+];
+
+export const AREA_PAGES: Readonly<Record<string, readonly Page[]>> = Object.fromEntries(
+  [setupArea, poolArea, analyticsArea, settingsArea].map(pagesOf),
+);
 
 /** The areas of the window with their sub-pages. */
 export function areasWithPages(areas: readonly NavItem[]): NavItem[] {
