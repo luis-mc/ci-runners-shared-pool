@@ -277,7 +277,7 @@ function paletteItems(
       id: 'cmd:users',
       label: 'Add a user',
       hint: 'command',
-      to: '/settings/access#users',
+      to: '/settings/users',
     });
   return items;
 }

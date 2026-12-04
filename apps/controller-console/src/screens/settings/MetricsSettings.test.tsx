@@ -25,9 +25,9 @@ describe('Settings > Console > Metrics', () => {
   it('is off by default and shows no scrape text', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/settings/metrics', metrics()),
-      '/settings/networking',
+      '/settings/metrics',
     );
-    expect(await screen.findByText('Metrics')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Metrics', level: 2 })).toBeTruthy();
     expect(
       await screen.findByRole<HTMLInputElement>('checkbox', {
         name: /Prometheus page/,
@@ -43,7 +43,7 @@ describe('Settings > Console > Metrics', () => {
         '/api/v1/settings/metrics',
         metrics({ push_enabled: true, push_endpoint: 'https://m.example.com' }),
       ),
-      '/settings/networking',
+      '/settings/metrics',
     );
     const address = await screen.findByLabelText('Collector address');
     expect(address.closest('.ds-field-grid')).toBeNull();
@@ -57,7 +57,7 @@ describe('Settings > Console > Metrics', () => {
         '/api/v1/settings/metrics',
         metrics({ enabled: true, running: true, address: '127.0.0.1:9464' }),
       ),
-      '/settings/networking',
+      '/settings/metrics',
     );
     expect(await screen.findByLabelText('Prometheus scrape configuration')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy();
@@ -68,7 +68,7 @@ describe('Settings > Console > Metrics', () => {
     const a = signedIn()
       .on('GET', '/api/v1/settings/metrics', metrics({ enabled: true }))
       .on('POST', '/api/v1/settings/metrics/token', () => ({ key: 'abc123key' }));
-    renderApp(a, '/settings/networking');
+    renderApp(a, '/settings/metrics');
     fireEvent.click(await screen.findByRole('button', { name: 'Make a key' }));
     expect(await screen.findByLabelText('The metrics key')).toBeTruthy();
     await waitFor(() => expect(screen.getByText('abc123key')).toBeTruthy());
@@ -78,7 +78,7 @@ describe('Settings > Console > Metrics', () => {
     const a = signedIn()
       .on('GET', '/api/v1/settings/metrics', metrics())
       .on('PUT', '/api/v1/settings/metrics', (c) => metrics(c.body as object));
-    renderApp(a, '/settings/networking');
+    renderApp(a, '/settings/metrics');
     fireEvent.click(await screen.findByRole('checkbox', { name: /Prometheus page/ }));
     fireEvent.click(await screen.findByRole('button', { name: /^Save/ }));
     await waitFor(() =>
@@ -93,7 +93,7 @@ describe('Settings > Console > Metrics', () => {
   it('keeps the switches off for a viewer, with the reason', async () => {
     renderApp(
       signedIn(viewer).on('GET', '/api/v1/settings/metrics', metrics()),
-      '/settings/networking',
+      '/settings/metrics',
     );
     const box = await screen.findByRole<HTMLInputElement>('checkbox', {
       name: /Prometheus page/,

@@ -16,7 +16,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
-import { useTabPart } from './TabForm';
+import { useTabPart } from './SettingHost';
 
 const toHours = (minutes: number) => Math.round((minutes / 60) * 100) / 100;
 const toMinutes = (hours: number) => Math.round(hours * 60);

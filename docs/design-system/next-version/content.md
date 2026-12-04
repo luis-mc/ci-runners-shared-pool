@@ -2994,6 +2994,20 @@ The words of the deeper rows (Webhooks, GitHub App key, Budgets, Tray links, Sig
 | Switch labels | Public repositories: On: public repositories may use the pool / Off: private repositories only |
 | Choice labels | Radar, dark; Radar, light; Terminal green (Look, from Layout words); 4 hours, 12 hours, 24 hours, 7 days; Nights, 02:00 to 05:00 (help: Jobs rarely run then.); Whenever the pool is idle; Only when I press Update; Tray icon; Tray icon and email; Nowhere (I look here); Off, never; After 10 minutes of waiting; After 30 minutes of waiting |
 
+### CLI tokens page words (LOOK130)
+
+The page of the row CLI tokens (Advanced). Built from the shared Section, Table, Button, Empty and the question dialog (UX-8, UX-9). The token value is never shown here.
+
+| Where | Words |
+|---|---|
+| Section title and hint | CLI tokens. The tokens the crsp command line uses to sign in. Each has a name and an end date. |
+| Columns | Name, Console user, Ends, Actions |
+| Row action | Revoke (busy word Revoking); a token already revoked says Revoked |
+| Question | Revoke the token {name}? Line: The token {name} stops working at once. Buttons: Revoke, Cancel |
+| Empty | No CLI token yet. |
+| Failed to load | the shared words: Could not load the CLI tokens. |
+| Agent installers page | Agent installers. The installers a new machine downloads from this controller. Button: Import agent installers |
+
 ## Queue order words (LOOK126, Part 4 port)
 
 The setting Queue order under Advanced (UX-114). The word "Fair share" replaces the prototype's "Fair between repositories" (owner decision of 04 Dec 2026).
