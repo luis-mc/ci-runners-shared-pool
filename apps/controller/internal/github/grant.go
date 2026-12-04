@@ -60,9 +60,13 @@ func NeedLevel(name string) string {
 	return "write"
 }
 
-// holds says the map grants a need: "name" at the level the App is made with,
-// or "name:level" at that level (an optional permission).
+// holds says the map grants a need: a contract name of OptionalPermissions
+// ("actions_write"), "name:level" at that level, or "name" at the level the App
+// is made with.
 func holds(m map[string]string, need string) bool {
+	if o, ok := OptionalPermissions[need]; ok {
+		return accessRank[m[o.GitHub]] >= accessRank[o.Level]
+	}
 	name, level := splitNeed(need)
 	return accessRank[m[name]] >= accessRank[level]
 }

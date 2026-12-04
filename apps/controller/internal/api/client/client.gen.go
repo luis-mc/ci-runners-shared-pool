@@ -51625,6 +51625,8 @@ type OpenRunsOnPullRequestsResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *RunsOnPullRequestResultList
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OptionalPermissionGrantError
 	// JSONDefault the response for an HTTP default `application/json` response
 	JSONDefault *Error
 }
@@ -51632,6 +51634,11 @@ type OpenRunsOnPullRequestsResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r OpenRunsOnPullRequestsResponse) GetJSON200() *RunsOnPullRequestResultList {
 	return r.JSON200
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r OpenRunsOnPullRequestsResponse) GetJSON409() *OptionalPermissionGrantError {
+	return r.JSON409
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
@@ -68052,6 +68059,13 @@ func ParseOpenRunsOnPullRequestsResponse(rsp *http.Response) (*OpenRunsOnPullReq
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OptionalPermissionGrantError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

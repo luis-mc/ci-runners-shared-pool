@@ -758,6 +758,11 @@ func githubLoopTasks(gh *github.REST, rsvc *repos.Service, runnerSvc lightRemove
 			func(ctx context.Context) (string, error) {
 				return "remove light runners", removeLightRunners(ctx, runnerSvc)
 			},
+			// The poll that backs up the pull_request webhook: a runs-on pull
+			// request merged or closed while the event was not delivered (CRSP607).
+			func(ctx context.Context) (string, error) {
+				return "poll runs-on pull requests", rsvc.PollRunsOnPRs(ctx)
+			},
 		},
 		Check:    rsvc.CheckAllRunsOn,
 		Fallback: rsvc.EvaluateFallback,
@@ -834,6 +839,16 @@ func (w webhookEvents) Repository(action, fullName string) {
 	go func() {
 		if err := w.repos.Publicized(github.Background(w.ctx), fullName); err != nil && w.ctx.Err() == nil {
 			w.logger.Warn("stop serving a public repository", "repository", fullName, "err", err)
+		}
+	}()
+}
+
+// PullRequest keeps the state of the runs-on pull request crsp opened: merged
+// or closed (CRSP607). A pull request that is not crsp's is ignored.
+func (w webhookEvents) PullRequest(ev github.PullRequestEvent) {
+	go func() {
+		if err := w.repos.PullRequestEvent(github.Background(w.ctx), ev); err != nil && w.ctx.Err() == nil {
+			w.logger.Warn("runs-on pull request event", "repository", ev.Repository, "err", err)
 		}
 	}()
 }
