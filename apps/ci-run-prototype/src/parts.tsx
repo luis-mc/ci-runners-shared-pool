@@ -35,9 +35,13 @@ export function jobLine(j: JobView): string {
   const n = j.steps.length;
   if (j.state === 'waiting') return j.waitText ?? 'Waits for a runner';
   if (j.state === 'upcoming')
-    return j.def.needsText ? `Not queued yet: starts after ${j.def.needsText}` : 'Not queued yet';
+    return j.def.needsText
+      ? `Not queued yet: starts after ${j.def.needsText}`
+      : 'Not queued yet';
   if (j.state === 'skipped')
-    return j.def.skipWhenFailed ? 'Skipped: a job it needs failed' : 'Skipped by its if: condition';
+    return j.def.skipWhenFailed
+      ? 'Skipped: a job it needs failed'
+      : 'Skipped by its if: condition';
   if (j.state === 'cancelled')
     return j.steps.some((s) => s.state === 'cancelled')
       ? `Cancelled at step ${(j.steps.find((s) => s.state === 'cancelled') as StepView).n} of ${n}`
@@ -52,7 +56,8 @@ export function jobLine(j: JobView): string {
 export function timeWord(j: JobView): string {
   if (j.state === 'waiting') return `waiting ${dur(j.waited)}`;
   if (j.state === 'skipped' || j.state === 'upcoming') return '';
-  if (j.state === 'cancelled') return j.elapsed ? `after ${dur(j.elapsed)}` : `after ${dur(j.waited)} in line`;
+  if (j.state === 'cancelled')
+    return j.elapsed ? `after ${dur(j.elapsed)}` : `after ${dur(j.waited)} in line`;
   if (j.state === 'running') return dur(j.elapsed);
   return `took ${dur(j.elapsed)}`;
 }

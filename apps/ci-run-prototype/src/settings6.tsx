@@ -18,7 +18,13 @@ import {
   Switch,
   TextField,
 } from '@crsp/ui';
-import { SETTING_DEFS, saveSetting, useStore, type SettingDef, type SettingGroup } from './store';
+import {
+  SETTING_DEFS,
+  saveSetting,
+  useStore,
+  type SettingDef,
+  type SettingGroup,
+} from './store';
 import { Crumbs, RowList, type RowItem } from './ui6';
 
 const rowOf = (d: SettingDef, value: string): RowItem => ({
@@ -29,9 +35,24 @@ const rowOf = (d: SettingDef, value: string): RowItem => ({
   to: `/settings/${d.key}`,
 });
 
-function Group({ group, values }: { group: SettingGroup; values: Record<string, string> }) {
-  const items = SETTING_DEFS.filter((d) => d.group === group).map((d) => rowOf(d, values[d.key] ?? d.value));
-  if (group === 'System') items.push({ key: 'audit', title: 'Audit log', line: 'Who changed what, as sentences', aside: 'Open', to: '/settings/audit' });
+function Group({
+  group,
+  values,
+}: {
+  group: SettingGroup;
+  values: Record<string, string>;
+}) {
+  const items = SETTING_DEFS.filter((d) => d.group === group).map((d) =>
+    rowOf(d, values[d.key] ?? d.value),
+  );
+  if (group === 'System')
+    items.push({
+      key: 'audit',
+      title: 'Audit log',
+      line: 'Who changed what, as sentences',
+      aside: 'Open',
+      to: '/settings/audit',
+    });
   return (
     <Pane title={group} count={items.length}>
       <RowList items={items} />
@@ -42,10 +63,15 @@ function Group({ group, values }: { group: SettingGroup; values: Record<string, 
 export function SettingsScreen() {
   const { settings, audit } = useStore();
   const last = audit.find((a) => a.kind === 'person');
-  const adv = SETTING_DEFS.filter((d) => d.group === 'Advanced').map((d) => rowOf(d, settings[d.key] ?? d.value));
+  const adv = SETTING_DEFS.filter((d) => d.group === 'Advanced').map((d) =>
+    rowOf(d, settings[d.key] ?? d.value),
+  );
   return (
     <Page>
-      <PageHeader title="Settings" lead="One list of values. Click one to change it on its own page." />
+      <PageHeader
+        title="Settings"
+        lead="One list of values. Click one to change it on its own page."
+      />
       <div className="p-three">
         <Group group="Pool" values={settings} />
         <Group group="You" values={settings} />
@@ -55,7 +81,11 @@ export function SettingsScreen() {
         <RowList items={adv} />
       </Pane>
       <p className="p-fold-line">
-        Last change: {last?.text ?? 'none yet'} <Link className="ds-link" to="/settings/audit">Open the audit log</Link>.
+        Last change: {last?.text ?? 'none yet'}{' '}
+        <Link className="ds-link" to="/settings/audit">
+          Open the audit log
+        </Link>
+        .
       </p>
     </Page>
   );
@@ -101,24 +131,86 @@ export function SettingScreen() {
     <Page>
       <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} here={d.name} />
       <PageHeader title={d.name} lead={d.why} />
-      <FactGrid items={[{ name: 'Now', value: d.show(saved) }, { name: 'After Save', value: d.effect }]} />
+      <FactGrid
+        items={[
+          { name: 'Now', value: d.show(saved) },
+          { name: 'After Save', value: d.effect },
+        ]}
+      />
       <Pane title="Change it">
         {f.t === 'number' ? (
-          <NumberField label={d.name} value={Number(value)} unit={f.unit} min={f.min} max={f.max} changed={changed} error={error || undefined} onChange={(n) => edit(String(n))} help={`From ${f.min} to ${f.max} ${f.unit}.`} />
+          <NumberField
+            label={d.name}
+            value={Number(value)}
+            unit={f.unit}
+            min={f.min}
+            max={f.max}
+            changed={changed}
+            error={error || undefined}
+            onChange={(n) => edit(String(n))}
+            help={`From ${f.min} to ${f.max} ${f.unit}.`}
+          />
         ) : null}
-        {f.t === 'choice' ? <ChoiceField label={d.name} value={value} changed={changed} choices={f.options.map((o) => ({ ...o }))} onChange={edit} /> : null}
-        {f.t === 'text' ? <TextField label={d.name} value={value} mono={f.mono} changed={changed} error={error || undefined} help={`For example ${f.hint}.`} onChange={edit} width="short" /> : null}
+        {f.t === 'choice' ? (
+          <ChoiceField
+            label={d.name}
+            value={value}
+            changed={changed}
+            choices={f.options.map((o) => ({ ...o }))}
+            onChange={edit}
+          />
+        ) : null}
+        {f.t === 'text' ? (
+          <TextField
+            label={d.name}
+            value={value}
+            mono={f.mono}
+            changed={changed}
+            error={error || undefined}
+            help={`For example ${f.hint}.`}
+            onChange={edit}
+            width="short"
+          />
+        ) : null}
         {f.t === 'switch' ? (
-          <CheckRow label={value === 'on' ? f.on : f.off} checked={value === 'on'} changed={changed} onChange={(on) => edit(on ? 'on' : 'off')} help="Takes effect when you press Save." />
+          <CheckRow
+            label={value === 'on' ? f.on : f.off}
+            checked={value === 'on'}
+            changed={changed}
+            onChange={(on) => edit(on ? 'on' : 'off')}
+            help="Takes effect when you press Save."
+          />
         ) : null}
       </Pane>
-      {phase === 'saved' ? <Message tone="done">Saved. The list now says: {d.show(saved)}.</Message> : null}
+      {phase === 'saved' ? (
+        <Message tone="done">Saved. The list now says: {d.show(saved)}.</Message>
+      ) : null}
       <ActionBar
         label={d.name}
-        status={phase === 'saving' ? 'Saving' : phase === 'saved' ? 'Saved' : changed ? 'Unsaved change' : 'Nothing changed yet.'}
-        secondary={<Button onPress={() => void nav('/settings')}>{phase === 'saved' ? 'Back to Settings' : 'Cancel'}</Button>}
+        status={
+          phase === 'saving'
+            ? 'Saving'
+            : phase === 'saved'
+              ? 'Saved'
+              : changed
+                ? 'Unsaved change'
+                : 'Nothing changed yet.'
+        }
+        secondary={
+          <Button onPress={() => void nav('/settings')}>
+            {phase === 'saved' ? 'Back to Settings' : 'Cancel'}
+          </Button>
+        }
         primary={
-          <Button kind="primary" busy={phase === 'saving'} busyLabel="Saving" disabled={!changed} reason="Nothing changed yet." reasonQuiet onPress={save}>
+          <Button
+            kind="primary"
+            busy={phase === 'saving'}
+            busyLabel="Saving"
+            disabled={!changed}
+            reason="Nothing changed yet."
+            reasonQuiet
+            onPress={save}
+          >
             Save
           </Button>
         }
@@ -137,7 +229,10 @@ export function AuditScreen() {
       <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} here="Audit log" />
       <PageHeader title="Audit log" lead="What people changed, newest first." />
       <Switch label="Show machine reports" on={machines} onChange={setMachines} />
-      <Pane title={machines ? 'Changes and machine reports' : 'Changes'} count={shown.length}>
+      <Pane
+        title={machines ? 'Changes and machine reports' : 'Changes'}
+        count={shown.length}
+      >
         <ul className="p-plain">
           {shown.map((a) => (
             <li key={a.id} className="p-prob">

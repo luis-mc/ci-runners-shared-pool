@@ -284,7 +284,9 @@ function chipOf(j: SimJob): OverviewChip {
 
 function timelineOf(p: SimPool): OverviewTimeline {
   const rows = p.machines.flatMap((m, i) => {
-    const waiting = p.jobs.some((j) => j.state === 'waiting' && j.targetMachineId === m.id);
+    const waiting = p.jobs.some(
+      (j) => j.state === 'waiting' && j.targetMachineId === m.id,
+    );
     return [
       ...m.slots
         .filter((s) => p.jobs.some((j) => j.machineId === m.id && j.slot === s.n))
@@ -302,9 +304,7 @@ function timelineOf(p: SimPool): OverviewTimeline {
   const bars = p.jobs.map((j) => ({
     id: String(j.id),
     rowKey:
-      j.slot === undefined
-        ? `${j.targetMachineId}:waiting`
-        : `${j.machineId}:${j.slot}`,
+      j.slot === undefined ? `${j.targetMachineId}:waiting` : `${j.machineId}:${j.slot}`,
     state:
       j.state === 'waiting'
         ? 'waiting_room'
@@ -341,8 +341,20 @@ export function overviewOf(p: SimPool): OverviewScreenData {
   const cards: OverviewCardData[] = p.machines.map((m) => ({
     id: m.id,
     title: m.name,
-    tone: m.state === 'offline' ? 'off' : m.state === 'draining' ? 'warn' : m.used > 0 ? 'info' : 'ok',
-    status: m.state === 'offline' ? 'offline' : m.state === 'draining' ? 'draining' : 'taking jobs',
+    tone:
+      m.state === 'offline'
+        ? 'off'
+        : m.state === 'draining'
+          ? 'warn'
+          : m.used > 0
+            ? 'info'
+            : 'ok',
+    status:
+      m.state === 'offline'
+        ? 'offline'
+        : m.state === 'draining'
+          ? 'draining'
+          : 'taking jobs',
     cpu: { text: `${m.cpu}% of ${m.cpuBudget}%`, percent: m.cpu },
     memory: { text: `${m.memory}% of ${m.memoryBudget}%`, percent: m.memory },
     over: m.cpu > m.cpuBudget,
@@ -379,11 +391,11 @@ export function overviewOf(p: SimPool): OverviewScreenData {
         id: j.id,
         job: j.name,
         status:
-        j.waitReason === 'no_runner_with_labels'
-          ? 'No runner online'
-          : j.waitReason === 'machine_drained'
-            ? 'Machine draining'
-            : 'Waiting for room',
+          j.waitReason === 'no_runner_with_labels'
+            ? 'No runner online'
+            : j.waitReason === 'machine_drained'
+              ? 'Machine draining'
+              : 'Waiting for room',
         tone: 'warn' as const,
         when: 'start not known',
       })),

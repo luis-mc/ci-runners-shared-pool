@@ -4,7 +4,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button, OpenRow, Status, type StatusKind } from '@crsp/ui';
 
 /** Where you are: the page's parent as a link, then this page; and one back link. Every sub-page has one. */
-export function Crumbs({ trail, here }: { trail: readonly { to: string; label: string }[]; here: string }) {
+export function Crumbs({
+  trail,
+  here,
+}: {
+  trail: readonly { to: string; label: string }[];
+  here: string;
+}) {
   const last = trail[trail.length - 1];
   return (
     <nav aria-label="Where you are" className="p-crumbs">
@@ -31,7 +37,15 @@ export function Crumbs({ trail, here }: { trail: readonly { to: string; label: s
 }
 
 /** A line with a state word and the rest of the sentence. */
-export function Line({ kind, word, children }: { kind: StatusKind; word: string; children: ReactNode }) {
+export function Line({
+  kind,
+  word,
+  children,
+}: {
+  kind: StatusKind;
+  word: string;
+  children: ReactNode;
+}) {
   return (
     <li>
       <Status kind={kind} word={word} /> {children}
@@ -61,7 +75,13 @@ export function RowList({ items }: { items: readonly RowItem[] }) {
   return (
     <div className="ds-stack p-rowlist" data-gap="tight">
       {items.map((i) => (
-        <OpenRow key={i.key} title={i.title} line={i.line} aside={i.aside ?? 'Open'} onOpen={() => void nav(i.to)} />
+        <OpenRow
+          key={i.key}
+          title={i.title}
+          line={i.line}
+          aside={i.aside ?? 'Open'}
+          onOpen={() => void nav(i.to)}
+        />
       ))}
     </div>
   );
@@ -83,14 +103,31 @@ export function resample(v: readonly number[], n: number): number[] {
 }
 
 /** A trend as exactly BAR_COUNT bars that fill the full width of their row at a fixed height, at every range. */
-export function TrendBars({ label, values, tone = 'ok' }: { label: string; values: readonly number[]; tone?: 'ok' | 'needs' }) {
+export function TrendBars({
+  label,
+  values,
+  tone = 'ok',
+}: {
+  label: string;
+  values: readonly number[];
+  tone?: 'ok' | 'needs';
+}) {
   const bars = resample(values, BAR_COUNT);
   const lo = Math.min(...bars);
   const hi = Math.max(...bars);
   return (
-    <span className="p-bars" role="img" aria-label={`${label}: from ${Math.round(values[0] ?? 0)} to ${Math.round(values[values.length - 1] ?? 0)} seconds`} data-tone={tone}>
+    <span
+      className="p-bars"
+      role="img"
+      aria-label={`${label}: from ${Math.round(values[0] ?? 0)} to ${Math.round(values[values.length - 1] ?? 0)} seconds`}
+      data-tone={tone}
+    >
       {bars.map((b, i) => (
-        <span key={i} className="p-bars__bar" style={{ blockSize: `${hi > lo ? 20 + ((b - lo) / (hi - lo)) * 80 : 60}%` }} />
+        <span
+          key={i}
+          className="p-bars__bar"
+          style={{ blockSize: `${hi > lo ? 20 + ((b - lo) / (hi - lo)) * 80 : 60}%` }}
+        />
       ))}
     </span>
   );

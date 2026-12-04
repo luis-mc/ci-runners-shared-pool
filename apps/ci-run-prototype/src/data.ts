@@ -26,20 +26,9 @@ export * from './fleet';
 export const END = 960;
 
 export type JobState =
-  | 'upcoming'
-  | 'waiting'
-  | 'running'
-  | 'passed'
-  | 'failed'
-  | 'skipped'
-  | 'cancelled';
+  'upcoming' | 'waiting' | 'running' | 'passed' | 'failed' | 'skipped' | 'cancelled';
 export type StepState =
-  | 'pending'
-  | 'running'
-  | 'passed'
-  | 'failed'
-  | 'skipped'
-  | 'cancelled';
+  'pending' | 'running' | 'passed' | 'failed' | 'skipped' | 'cancelled';
 
 export interface StepDef {
   name: string;
@@ -393,12 +382,14 @@ const FIRST_JOBS: readonly JobDef[] = [
   },
 ];
 
-
 const FIRST_RUN_IDS = new Map(FIRST_RUNS.map((r) => [r.id, r.repo]));
 const NEW_REPOS = new Map(NEW_RUNS.map((r) => [r.id, r.repo]));
 const ALL_REPOS = new Map([...FIRST_RUN_IDS, ...NEW_REPOS]);
 
-export const JOBS: readonly JobDef[] = [...FIRST_JOBS, ...schedule(FIRST_JOBS, ALL_REPOS)];
+export const JOBS: readonly JobDef[] = [
+  ...FIRST_JOBS,
+  ...schedule(FIRST_JOBS, ALL_REPOS),
+];
 const JOB_BY_ID = new Map(JOBS.map((j) => [j.id, j]));
 
 const firstQueue = (r: RunDef) =>
@@ -462,7 +453,9 @@ function waitTextOf(def: JobDef, t: number): string {
       !(j.cancelAt !== undefined && j.cancelAt <= t),
   ).sort((a, b) => a.queuedAt - b.queuedAt || a.id - b.id);
   const pos = line.findIndex((j) => j.id === def.id) + 1;
-  return line.length > 1 && pos > 0 ? `${why} Place ${pos} of ${line.length} in line.` : why;
+  return line.length > 1 && pos > 0
+    ? `${why} Place ${pos} of ${line.length} in line.`
+    : why;
 }
 
 export function jobAt(def: JobDef, t: number): JobView {
@@ -558,12 +551,20 @@ export function jobAt(def: JobDef, t: number): JobView {
     steps,
     current,
     failedStep: failed,
-    seen: cut !== undefined ? (t - cut < 4 ? 'runner' : 'github') : sinceChange < 4 ? 'runner' : 'github',
+    seen:
+      cut !== undefined
+        ? t - cut < 4
+          ? 'runner'
+          : 'github'
+        : sinceChange < 4
+          ? 'runner'
+          : 'github',
     endedAt: cut ?? (done ? def.startAt + total(def) : undefined),
   };
 }
 
-export type RunState = 'upcoming' | 'waiting' | 'running' | 'passed' | 'failed' | 'cancelled';
+export type RunState =
+  'upcoming' | 'waiting' | 'running' | 'passed' | 'failed' | 'cancelled';
 
 export interface RunView {
   def: RunDef;
@@ -613,7 +614,9 @@ export function machineLoadAt(
   t: number,
 ): { memory: number; cpu: number; busy: number } {
   if (machineStateAt(m, t) === 'offline') return { memory: 0, cpu: 0, busy: 0 };
-  const busy = JOBS.filter((j) => j.machine === m.id && jobAt(j, t).state === 'running').length;
+  const busy = JOBS.filter(
+    (j) => j.machine === m.id && jobAt(j, t).state === 'running',
+  ).length;
   const wave = Math.round(3 * Math.sin(t / 7 + m.phase));
   return {
     memory: Math.max(1, m.base.memory + busy * m.perJob.memory + wave),
@@ -628,7 +631,11 @@ export function loadAt(t: number): { memory: number; cpu: number; busy: number }
 }
 
 /** How many machines take jobs (online) out of all. */
-export function machinesOnline(t: number): { online: number; draining: number; all: number } {
+export function machinesOnline(t: number): {
+  online: number;
+  draining: number;
+  all: number;
+} {
   const states = MACHINES.map((m) => machineStateAt(m, t));
   return {
     online: states.filter((s) => s === 'online').length,
@@ -649,7 +656,11 @@ export function dur(secs: number): string {
 export function backendWord(name: string): string {
   const r = runnerByName(name);
   return r
-    ? { container: 'a Docker container', 'tart-vm': 'a Tart macOS VM', host: 'a host service', native: 'a native Windows service' }[r.backend]
+    ? {
+        container: 'a Docker container',
+        'tart-vm': 'a Tart macOS VM',
+        host: 'a host service',
+        native: 'a native Windows service',
+      }[r.backend]
     : 'a runner';
 }
-

@@ -33,7 +33,15 @@ import {
   type RunView,
   type StepView,
 } from './data';
-import { Freshness, JobRow, RunBlock, StateWord, jobLine, runPath, timeWord } from './parts';
+import {
+  Freshness,
+  JobRow,
+  RunBlock,
+  StateWord,
+  jobLine,
+  runPath,
+  timeWord,
+} from './parts';
 import { NOW_PATH, jobPath } from './pool';
 import { SimMoments, useSim } from './sim';
 
@@ -118,8 +126,10 @@ export function NowScreen() {
         <>
           <p className="p-empty">
             The pool is ready: {slotsFree} free runners on {takers.length} machines
-            {offline.length ? ` (${offline.map((f) => f.m.name).join(', ')} offline)` : ''}.
-            A new job shows here within about a second.
+            {offline.length
+              ? ` (${offline.map((f) => f.m.name).join(', ')} offline)`
+              : ''}
+            . A new job shows here within about a second.
           </p>
           <Pane title="Last runs" count={recent.length}>
             {recent.map((r) => (
@@ -271,7 +281,17 @@ export function RunScreen() {
   const cancel = useAsk(
     'Cancel asked. GitHub stops the run; the jobs show cancelled in about a second.',
   );
-  const counts = (['passed', 'failed', 'cancelled', 'running', 'waiting', 'upcoming', 'skipped'] as const)
+  const counts = (
+    [
+      'passed',
+      'failed',
+      'cancelled',
+      'running',
+      'waiting',
+      'upcoming',
+      'skipped',
+    ] as const
+  )
     .map((s) => [s, run.jobs.filter((j) => j.state === s).length] as const)
     .filter(([, n]) => n > 0)
     .map(([s, n]) => `${n} ${s}`)
@@ -288,7 +308,9 @@ export function RunScreen() {
         {open ? `for ${dur(run.elapsed)}` : `after ${dur(run.elapsed)}`} · {counts}
       </p>
       {fail?.failedStep ? <FailureNote job={fail} step={fail.failedStep} /> : null}
-      {run.state === 'cancelled' && def.note ? <Message tone="note">{def.note}</Message> : null}
+      {run.state === 'cancelled' && def.note ? (
+        <Message tone="note">{def.note}</Message>
+      ) : null}
       <Pane title="Jobs" count={run.jobs.length}>
         <ul className="p-jobs">
           {run.jobs.map((j) => (
@@ -311,7 +333,9 @@ export function RunScreen() {
             .map((j) => (
               <li key={j.def.id}>
                 {j.def.name}: {j.state === 'upcoming' ? 'queues after ' : 'queued '}
-                {j.state === 'upcoming' ? (j.def.needsText ?? 'the jobs before it') : clock(j.def.queuedAt)}
+                {j.state === 'upcoming'
+                  ? (j.def.needsText ?? 'the jobs before it')
+                  : clock(j.def.queuedAt)}
                 {j.state === 'waiting'
                   ? `. ${j.waitText}`
                   : j.state === 'upcoming'
@@ -365,8 +389,10 @@ export function RunScreen() {
               <Link className="ds-link" to={runPath(def.previousRunId)}>
                 attempt {def.attempt - 1} of #{def.number}
               </Link>{' '}
-              ({RUNS_BY_ID.get(def.previousRunId)
-                ? runAt(RUNS_BY_ID.get(def.previousRunId) as (typeof RUNS)[number], t).state
+              (
+              {RUNS_BY_ID.get(def.previousRunId)
+                ? runAt(RUNS_BY_ID.get(def.previousRunId) as (typeof RUNS)[number], t)
+                    .state
                 : ''}
               )
             </li>
@@ -597,11 +623,13 @@ export function JobScreen() {
         <StateWord state={job.state} /> {job.failedStep ? '' : `${jobLine(job)} · `}
         {job.state === 'waiting'
           ? `waiting ${dur(job.waited)}`
-          : job.state === 'upcoming' || job.state === 'cancelled' || job.state === 'skipped'
+          : job.state === 'upcoming' ||
+              job.state === 'cancelled' ||
+              job.state === 'skipped'
             ? timeWord(job)
-          : open
-            ? dur(job.elapsed)
-            : `took ${dur(job.elapsed)}`}
+            : open
+              ? dur(job.elapsed)
+              : `took ${dur(job.elapsed)}`}
       </p>
       {job.failedStep ? <FailureNote job={job} step={job.failedStep} self /> : null}
       <Pane title="Steps" count={job.steps.length}>
@@ -657,7 +685,9 @@ export function JobScreen() {
               Queued {clock(def.queuedAt)}. {job.waitText}
             </li>
           ) : job.state === 'upcoming' ? (
-            <li>Not queued yet: {def.needsText ? `starts after ${def.needsText}` : 'later'}.</li>
+            <li>
+              Not queued yet: {def.needsText ? `starts after ${def.needsText}` : 'later'}.
+            </li>
           ) : (
             <li>
               {job.state === 'cancelled'
@@ -782,7 +812,8 @@ export function MachineScreen() {
         )}
         {state === 'offline' ? null : (
           <p className="p-fold-line">
-            {m.runners.length - here.length} idle {m.runners.length - here.length === 1 ? 'runner' : 'runners'}.
+            {m.runners.length - here.length} idle{' '}
+            {m.runners.length - here.length === 1 ? 'runner' : 'runners'}.
           </p>
         )}
       </Pane>
@@ -827,7 +858,8 @@ export function MachineScreen() {
       >
         <ul className="p-plain">
           <li>
-            {m.osLabel}, {m.arch === 'arm64' ? 'arm64' : 'x64'}; {m.hardware}; {m.memoryGb} GB memory
+            {m.osLabel}, {m.arch === 'arm64' ? 'arm64' : 'x64'}; {m.hardware};{' '}
+            {m.memoryGb} GB memory
           </li>
           <li>Runners live as: {m.backendText}</li>
           <li>Labels it offers: self-hosted, {m.labels.join(', ')}</li>

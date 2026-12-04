@@ -95,7 +95,8 @@ export function median(values: readonly number[]): number {
 
 export const jobSecs = (d: JobDef) => d.steps.reduce((s, x) => s + x.secs, 0);
 export const repoPath = (repo: string) => `/setup/repos/${repo}`;
-export const runsOnLine = (labels: readonly string[]) => `runs-on: [self-hosted, ${labels.join(', ')}]`;
+export const runsOnLine = (labels: readonly string[]) =>
+  `runs-on: [self-hosted, ${labels.join(', ')}]`;
 
 /** Every job a repository sent so far, at the moment `t`. */
 export function repoJobs(repo: string, t: number) {
@@ -144,7 +145,14 @@ export function repoStateAt(repo: string, t: number): RepoState {
       machines,
       jobs: jobs.length,
     };
-  return { repo, kind: 'ok', word: 'on the pool', missing: 'Nothing.', machines, jobs: jobs.length };
+  return {
+    repo,
+    kind: 'ok',
+    word: 'on the pool',
+    missing: 'Nothing.',
+    machines,
+    jobs: jobs.length,
+  };
 }
 
 function MachineLine({ m, t }: { m: MachineDef; t: number }) {
@@ -182,7 +190,9 @@ export function SetupScreen() {
         title="Setup"
         lead={`${REPOS.length} repositories use the pool${fix.length ? `, ${fix.length} ${fix.length === 1 ? 'needs' : 'need'} you` : ', all fine'}. ${online} of ${MACHINES.length} machines take jobs.`}
       />
-      <Live text={`Live. A repository's state changes here the moment its next job does (${clock(t)}).`} />
+      <Live
+        text={`Live. A repository's state changes here the moment its next job does (${clock(t)}).`}
+      />
       <div className="p-two">
         <Pane title="Repositories" count={REPOS.length}>
           <ul className="p-plain">
@@ -228,16 +238,16 @@ export function SetupScreen() {
       >
         <ul className="p-plain">
           <li>
-            <b>Runners</b>: {runners} on {MACHINES.length} machines (containers, Tart VMs, host
-            services). Add or remove runners per machine.
+            <b>Runners</b>: {runners} on {MACHINES.length} machines (containers, Tart VMs,
+            host services). Add or remove runners per machine.
           </li>
           <li>
-            <b>Images and caches</b>: the Linux image and the macOS VM image, built and cached
-            on their own; 2 caches, 14 GB.
+            <b>Images and caches</b>: the Linux image and the macOS VM image, built and
+            cached on their own; 2 caches, 14 GB.
           </li>
           <li>
-            <b>Size and backends</b>: small, medium, large and xl; Docker, Tart, host and native
-            Windows allowed.
+            <b>Size and backends</b>: small, medium, large and xl; Docker, Tart, host and
+            native Windows allowed.
           </li>
           <li>
             <b>Pool name</b>: crsp-home.
@@ -247,9 +257,16 @@ export function SetupScreen() {
       <ActionBar
         label="Setup"
         status={said || undefined}
-        secondary={<Button onPress={() => setSaid('Prototype: Add a machine opens its wizard.')}>Add a machine</Button>}
+        secondary={
+          <Button onPress={() => setSaid('Prototype: Add a machine opens its wizard.')}>
+            Add a machine
+          </Button>
+        }
         primary={
-          <Button kind="primary" onPress={() => setSaid('Prototype: Add a repository opens its wizard.')}>
+          <Button
+            kind="primary"
+            onPress={() => setSaid('Prototype: Add a repository opens its wizard.')}
+          >
             Add a repository
           </Button>
         }
@@ -267,7 +284,10 @@ export function RepoSetupScreen() {
   const runs = RUNS.filter((r) => r.repo === repo);
   const jobs = repoJobs(repo, t);
   // One line per workflow file and runs-on line, with who serves it now.
-  const lines = new Map<string, { file: string; labels: readonly string[]; jobs: string[] }>();
+  const lines = new Map<
+    string,
+    { file: string; labels: readonly string[]; jobs: string[] }
+  >();
   for (const r of runs)
     for (const id of r.jobs) {
       const d = JOBS.find((j) => j.id === id);
@@ -294,15 +314,21 @@ export function RepoSetupScreen() {
         › {repoShort(repo)}
       </nav>
       <PageHeader title={repoShort(repo)} lead={`${repo}: ${st.word}. ${st.missing}`} />
-      <Live text={`Live. Checked against the machines that are online now (${clock(t)}).`} />
+      <Live
+        text={`Live. Checked against the machines that are online now (${clock(t)}).`}
+      />
       <Pane title="Where its jobs go" count={lines.size}>
         <ul className="p-plain">
           {[...lines.values()].map((l) => {
             const who = servedBy(l.labels);
             return (
               <li key={`${l.file}${l.labels.join()}`}>
-                <Status kind={who.length ? 'ok' : 'failed'} word={who.length ? 'served' : 'no runner'} />{' '}
-                <code>{runsOnLine(l.labels)}</code> in {l.file.replace('.github/workflows/', '')} (
+                <Status
+                  kind={who.length ? 'ok' : 'failed'}
+                  word={who.length ? 'served' : 'no runner'}
+                />{' '}
+                <code>{runsOnLine(l.labels)}</code> in{' '}
+                {l.file.replace('.github/workflows/', '')} (
                 {l.jobs.slice(0, 3).join(', ')}
                 {l.jobs.length > 3 ? `, ${l.jobs.length - 3} more` : ''}).{' '}
                 <span className="p-job__where">
@@ -318,7 +344,8 @@ export function RepoSetupScreen() {
       <Pane title="GitHub, checked for you" count={4}>
         <ul className="p-plain">
           <li>
-            <Status kind="ok" word="ok" /> The crsp GitHub App is installed on this repository.
+            <Status kind="ok" word="ok" /> The crsp GitHub App is installed on this
+            repository.
           </li>
           <li>
             <Status kind="ok" word="ok" /> Actions may use self-hosted runners here.
@@ -327,8 +354,8 @@ export function RepoSetupScreen() {
             <Status kind="ok" word="ok" /> Its workflows ask for labels the pool knows.
           </li>
           <li>
-            <Status kind="ok" word="ok" /> Fork pull requests do not run on the pool (private
-            repository).
+            <Status kind="ok" word="ok" /> Fork pull requests do not run on the pool
+            (private repository).
           </li>
         </ul>
       </Pane>
@@ -342,7 +369,17 @@ export function RepoSetupScreen() {
       <ActionBar
         label="Repository"
         status={said || undefined}
-        secondary={<Button onPress={() => setSaid('Prototype: turns the pool off for this repository after a question.')}>Turn off</Button>}
+        secondary={
+          <Button
+            onPress={() =>
+              setSaid(
+                'Prototype: turns the pool off for this repository after a question.',
+              )
+            }
+          >
+            Turn off
+          </Button>
+        }
         primary={
           <Button
             kind="primary"
@@ -377,7 +414,9 @@ function doctorAt(t: number): { items: NeedsYouItem[]; checks: Check[]; since: n
     const w = machineWindowAt(m, t);
     if (s === 'online') continue;
     since = Math.max(since, w?.from ?? 0);
-    const waiting = JOBS.filter((j) => j.machine === m.id && jobAt(j, t).state === 'waiting');
+    const waiting = JOBS.filter(
+      (j) => j.machine === m.id && jobAt(j, t).state === 'waiting',
+    );
     items.push({
       id: `m-${m.id}`,
       tone: s === 'offline' ? 'problem' : 'note',
@@ -427,15 +466,27 @@ function doctorAt(t: number): { items: NeedsYouItem[]; checks: Check[]; since: n
       id: 'labels',
       name: 'Every runs-on line has a runner',
       ok: offline.length === 0,
-      fact: offline.length ? `not while ${offline.map((m) => m.name).join(' and ')} ${offline.length === 1 ? 'is' : 'are'} offline` : 'yes',
+      fact: offline.length
+        ? `not while ${offline.map((m) => m.name).join(' and ')} ${offline.length === 1 ? 'is' : 'are'} offline`
+        : 'yes',
     },
-    { id: 'demand', name: 'New jobs seen', ok: true, fact: 'within 1 s from the runners, 15 s from GitHub' },
+    {
+      id: 'demand',
+      name: 'New jobs seen',
+      ok: true,
+      fact: 'within 1 s from the runners, 15 s from GitHub',
+    },
     { id: 'cache', name: 'Caches', ok: true, fact: '14 GB of 60 GB' },
     { id: 'images', name: 'Images', ok: true, fact: 'Linux and macOS images up to date' },
     { id: 'disk', name: 'Disk on every machine', ok: true, fact: 'at least 40 GB free' },
     { id: 'clock', name: 'Clocks in step', ok: true, fact: 'within 1 s' },
     { id: 'install', name: 'crsp itself', ok: true, fact: 'v0.1.28, services running' },
-    { id: 'leftover', name: 'Old runner services', ok: false, fact: '3 left on GameRoomPC' },
+    {
+      id: 'leftover',
+      name: 'Old runner services',
+      ok: false,
+      fact: '3 left on GameRoomPC',
+    },
   ];
   return { items, checks, since };
 }
@@ -529,7 +580,12 @@ function repoTrends(): RepoTrend[] {
       days,
       now: last,
       change: Math.round(((last - first) / first) * 100),
-      flaky: repoShort(repo) === 'personal-finances-management' ? 2 : repoShort(repo) === 'moobable' ? 1 : 0,
+      flaky:
+        repoShort(repo) === 'personal-finances-management'
+          ? 2
+          : repoShort(repo) === 'moobable'
+            ? 1
+            : 0,
       runs: 20 + Math.round(r() * 60),
     };
   }).sort((a, b) => b.change - a.change);
@@ -545,21 +601,62 @@ interface OsWait {
 
 /** Wait before a runner took the job, by system: 14 days of history plus every job the pool started so far today. */
 function waitBySystem(t: number): OsWait[] {
-  const groups: { key: string; label: string; ids: string[]; history: number; note: (n: number) => string }[] = [
-    { key: 'macos', label: 'macOS arm64', ids: ['macmini'], history: 170, note: (n) => `one Mac mini, ${n} slots` },
-    { key: 'win', label: 'Windows x64', ids: ['gameroompc', 'winbuild'], history: 35, note: (n) => `2 machines, ${n} slots` },
-    { key: 'linux', label: 'Linux x64', ids: ['linuxsrv', 'gameroompc'], history: 9, note: (n) => `2 machines, ${n} slots` },
-    { key: 'arm', label: 'Linux arm64', ids: ['rpi5'], history: 55, note: (n) => `one Raspberry Pi, ${n} slots` },
+  const groups: {
+    key: string;
+    label: string;
+    ids: string[];
+    history: number;
+    note: (n: number) => string;
+  }[] = [
+    {
+      key: 'macos',
+      label: 'macOS arm64',
+      ids: ['macmini'],
+      history: 170,
+      note: (n) => `one Mac mini, ${n} slots`,
+    },
+    {
+      key: 'win',
+      label: 'Windows x64',
+      ids: ['gameroompc', 'winbuild'],
+      history: 35,
+      note: (n) => `2 machines, ${n} slots`,
+    },
+    {
+      key: 'linux',
+      label: 'Linux x64',
+      ids: ['linuxsrv', 'gameroompc'],
+      history: 9,
+      note: (n) => `2 machines, ${n} slots`,
+    },
+    {
+      key: 'arm',
+      label: 'Linux arm64',
+      ids: ['rpi5'],
+      history: 55,
+      note: (n) => `one Raspberry Pi, ${n} slots`,
+    },
   ];
   return groups
     .map((g) => {
       const r = rand(seedOf(g.key));
-      const hist = Array.from({ length: 60 }, () => Math.round(g.history * (0.2 + r() * 1.6)));
+      const hist = Array.from({ length: 60 }, () =>
+        Math.round(g.history * (0.2 + r() * 1.6)),
+      );
       const live = JOBS.filter(
         (j) => g.ids.includes(j.machine) && j.startAt <= t && j.runner,
       ).map((j) => j.startAt - j.queuedAt);
-      const slots = MACHINES.filter((m) => g.ids.includes(m.id)).reduce((n, m) => n + m.slots, 0);
-      return { key: g.key, label: g.label, p90: p90([...hist, ...live]), waits: hist.length + live.length, note: g.note(slots) };
+      const slots = MACHINES.filter((m) => g.ids.includes(m.id)).reduce(
+        (n, m) => n + m.slots,
+        0,
+      );
+      return {
+        key: g.key,
+        label: g.label,
+        p90: p90([...hist, ...live]),
+        waits: hist.length + live.length,
+        note: g.note(slots),
+      };
     })
     .sort((a, b) => b.p90 - a.p90);
 }
@@ -569,18 +666,52 @@ export function AnalyticsScreen() {
   const trends = repoTrends();
   const waits = waitBySystem(t);
   const liveFails = JOBS.map((d) => jobAt(d, t)).filter((j) => j.state === 'failed');
-  const runnerFails = 3 + liveFails.filter((j) => /runner/.test(j.def.failHint ?? '')).length;
-  const flakyFails = 5 + liveFails.filter((j) => /time zone|flaky/.test(j.def.failHint ?? '')).length;
+  const runnerFails =
+    3 + liveFails.filter((j) => /runner/.test(j.def.failHint ?? '')).length;
+  const flakyFails =
+    5 + liveFails.filter((j) => /time zone|flaky/.test(j.def.failHint ?? '')).length;
   const causes: BarItem[] = [
-    { key: 'code', label: 'The code (a test or a build step failed)', value: 14, text: '14 jobs', linkName: 'Failed jobs caused by code', to: NOW_PATH },
-    { key: 'flaky', label: 'A flaky test (passed when re-run)', value: flakyFails, text: `${flakyFails} jobs`, linkName: 'Flaky failures', to: NOW_PATH },
-    { key: 'runner', label: 'The runner or machine, not the code', value: runnerFails, text: `${runnerFails} jobs`, linkName: 'Failures caused by the runner', to: '/doctor' },
-    { key: 'cancel', label: 'Cancelled by a newer push', value: 6, text: '6 jobs', linkName: 'Cancelled jobs', to: NOW_PATH },
+    {
+      key: 'code',
+      label: 'The code (a test or a build step failed)',
+      value: 14,
+      text: '14 jobs',
+      linkName: 'Failed jobs caused by code',
+      to: NOW_PATH,
+    },
+    {
+      key: 'flaky',
+      label: 'A flaky test (passed when re-run)',
+      value: flakyFails,
+      text: `${flakyFails} jobs`,
+      linkName: 'Flaky failures',
+      to: NOW_PATH,
+    },
+    {
+      key: 'runner',
+      label: 'The runner or machine, not the code',
+      value: runnerFails,
+      text: `${runnerFails} jobs`,
+      linkName: 'Failures caused by the runner',
+      to: '/doctor',
+    },
+    {
+      key: 'cancel',
+      label: 'Cancelled by a newer push',
+      value: 6,
+      text: '6 jobs',
+      linkName: 'Cancelled jobs',
+      to: NOW_PATH,
+    },
   ];
-  const dayMedian = Array.from({ length: DAYS }, (_, i) => median(trends.map((x) => x.days[i] as number)));
+  const dayMedian = Array.from({ length: DAYS }, (_, i) =>
+    median(trends.map((x) => x.days[i] as number)),
+  );
   const worst = trends[0] as RepoTrend;
   const allChange = Math.round(
-    ((median(dayMedian.slice(-4)) - median(dayMedian.slice(0, 4))) / median(dayMedian.slice(0, 4))) * 100,
+    ((median(dayMedian.slice(-4)) - median(dayMedian.slice(0, 4))) /
+      median(dayMedian.slice(0, 4))) *
+      100,
   );
   const moved = trends.filter((r) => Math.abs(r.change) >= 5 || r.flaky > 0);
   const steady = trends.filter((r) => !moved.includes(r));
@@ -594,11 +725,26 @@ export function AnalyticsScreen() {
     to: NOW_PATH,
   }));
   const columns: Column<RepoTrend>[] = [
-    { id: 'repo', header: 'Repository', cell: (r) => <Link className="ds-link" to={repoPath(r.repo)}>{repoShort(r.repo)}</Link> },
+    {
+      id: 'repo',
+      header: 'Repository',
+      cell: (r) => (
+        <Link className="ds-link" to={repoPath(r.repo)}>
+          {repoShort(r.repo)}
+        </Link>
+      ),
+    },
     {
       id: 'trend',
       header: '14 days',
-      cell: (r) => <Spark label={`${repoShort(r.repo)} run time`} values={r.days} unit=" s" tone={r.change > 8 ? 'needs' : 'ok'} />,
+      cell: (r) => (
+        <Spark
+          label={`${repoShort(r.repo)} run time`}
+          values={r.days}
+          unit=" s"
+          tone={r.change > 8 ? 'needs' : 'ok'}
+        />
+      ),
     },
     { id: 'now', header: 'Run time now', cell: (r) => dur(r.now) },
     {
@@ -607,11 +753,21 @@ export function AnalyticsScreen() {
       cell: (r) => (
         <Status
           kind={r.change > 8 ? 'waiting' : 'ok'}
-          word={r.change > 0 ? `${r.change}% slower` : r.change < 0 ? `${-r.change}% faster` : 'same'}
+          word={
+            r.change > 0
+              ? `${r.change}% slower`
+              : r.change < 0
+                ? `${-r.change}% faster`
+                : 'same'
+          }
         />
       ),
     },
-    { id: 'flaky', header: 'Flaky tests', cell: (r) => (r.flaky ? String(r.flaky) : 'none') },
+    {
+      id: 'flaky',
+      header: 'Flaky tests',
+      cell: (r) => (r.flaky ? String(r.flaky) : 'none'),
+    },
   ];
   return (
     <Page>
@@ -619,20 +775,57 @@ export function AnalyticsScreen() {
         title="Analytics"
         lead={`Last 14 days. ${repoShort(worst.repo)} got ${worst.change}% slower. ${slowWait.label} jobs wait longest (slow end ${dur(slowWait.p90)}). ${runnerFails} failures were the runner, not the code.`}
       />
-      <Live text={`Today's numbers include every job up to ${clock(t)}; they move as jobs finish.`} />
+      <Live
+        text={`Today's numbers include every job up to ${clock(t)}; they move as jobs finish.`}
+      />
       <div className="p-tiles">
-        <StatTile label="Run time, median" value={dur(dayMedian[DAYS - 1] as number)} trend={dayMedian} trendUnit="seconds" change={allChange > 2 ? 'worse' : allChange < -2 ? 'better' : 'same'} changeText={allChange >= 0 ? `up ${allChange}% in 14 days` : `down ${-allChange}% in 14 days`} tone="time" />
-        <StatTile label="Wait, slow end" value={dur(slowWait.p90)} tone="warn" note={`for ${slowWait.label}`} to="#wait" linkName="See wait by system" />
-        <StatTile label="Flaky failures" value={String(flakyFails)} unit="jobs" tone="warn" note="passed when re-run" to="#why" linkName="See why jobs failed" />
-        <StatTile label="Runner failures" value={String(runnerFails)} unit="jobs" tone="problem" note="the machine, not the code" to="/doctor" linkName="Open Doctor" />
+        <StatTile
+          label="Run time, median"
+          value={dur(dayMedian[DAYS - 1] as number)}
+          trend={dayMedian}
+          trendUnit="seconds"
+          change={allChange > 2 ? 'worse' : allChange < -2 ? 'better' : 'same'}
+          changeText={
+            allChange >= 0
+              ? `up ${allChange}% in 14 days`
+              : `down ${-allChange}% in 14 days`
+          }
+          tone="time"
+        />
+        <StatTile
+          label="Wait, slow end"
+          value={dur(slowWait.p90)}
+          tone="warn"
+          note={`for ${slowWait.label}`}
+          to="#wait"
+          linkName="See wait by system"
+        />
+        <StatTile
+          label="Flaky failures"
+          value={String(flakyFails)}
+          unit="jobs"
+          tone="warn"
+          note="passed when re-run"
+          to="#why"
+          linkName="See why jobs failed"
+        />
+        <StatTile
+          label="Runner failures"
+          value={String(runnerFails)}
+          unit="jobs"
+          tone="problem"
+          note="the machine, not the code"
+          to="/doctor"
+          linkName="Open Doctor"
+        />
       </div>
       <div className="p-two">
         <div id="wait">
           <Pane title="Wait for a runner, by system" count={waits.length}>
             <BarList label="Slow end of the wait (p90) by system" items={waitItems} />
             <p className="p-fold-line">
-              One Mac mini serves every macOS job. A second Mac, or a third VM slot on this one,
-              would cut the wait most.
+              One Mac mini serves every macOS job. A second Mac, or a third VM slot on
+              this one, would cut the wait most.
             </p>
           </Pane>
         </div>
@@ -643,21 +836,41 @@ export function AnalyticsScreen() {
         </div>
       </div>
       <Pane title="Run time per repository" count={trends.length}>
-        <Table<RepoTrend> caption="Repositories whose run time moved, last 14 days" columns={columns} rows={moved} rowKey={(r) => r.repo} />
+        <Table<RepoTrend>
+          caption="Repositories whose run time moved, last 14 days"
+          columns={columns}
+          rows={moved}
+          rowKey={(r) => r.repo}
+        />
         <p className="p-fold-line">
-          {steady.length} more stayed within 5%: {steady.map((r) => repoShort(r.repo)).join(', ')}.
+          {steady.length} more stayed within 5%:{' '}
+          {steady.map((r) => repoShort(r.repo)).join(', ')}.
         </p>
       </Pane>
       <Pane
         title="More analytics"
-        fold={{ summary: 'Suggestions, savings, crsp against GitHub-hosted, charts, run elsewhere' }}
+        fold={{
+          summary:
+            'Suggestions, savings, crsp against GitHub-hosted, charts, run elsewhere',
+        }}
       >
         <ul className="p-plain">
-          <li><b>Suggestions</b>: changes that would save the most minutes, ranked.</li>
-          <li><b>Savings</b>: minutes and money against GitHub-hosted runners, by repository and machine.</li>
-          <li><b>Compare</b>: one repository's jobs on crsp and on GitHub-hosted runners.</li>
-          <li><b>Charts</b>: CPU, memory, jobs and waits per day, busiest hours, forecast.</li>
-          <li><b>Run elsewhere</b>: jobs another runner took instead of the pool.</li>
+          <li>
+            <b>Suggestions</b>: changes that would save the most minutes, ranked.
+          </li>
+          <li>
+            <b>Savings</b>: minutes and money against GitHub-hosted runners, by repository
+            and machine.
+          </li>
+          <li>
+            <b>Compare</b>: one repository's jobs on crsp and on GitHub-hosted runners.
+          </li>
+          <li>
+            <b>Charts</b>: CPU, memory, jobs and waits per day, busiest hours, forecast.
+          </li>
+          <li>
+            <b>Run elsewhere</b>: jobs another runner took instead of the pool.
+          </li>
         </ul>
       </Pane>
     </Page>
@@ -678,26 +891,76 @@ const SETTINGS: readonly { group: string; items: readonly Setting[] }[] = [
   {
     group: 'Pool',
     items: [
-      { key: 'memory', name: 'Memory jobs may use', value: '85% of each machine', why: 'At the limit, new jobs wait.' },
-      { key: 'cpu', name: 'CPU jobs may use', value: '60% of each machine', why: 'At the limit, new jobs wait.' },
-      { key: 'public', name: 'Public repositories', value: 'Off', why: 'The pool serves private repositories only.' },
-      { key: 'order', name: 'Queue order', value: 'Oldest first', why: 'Which waiting job gets the next free slot.' },
+      {
+        key: 'memory',
+        name: 'Memory jobs may use',
+        value: '85% of each machine',
+        why: 'At the limit, new jobs wait.',
+      },
+      {
+        key: 'cpu',
+        name: 'CPU jobs may use',
+        value: '60% of each machine',
+        why: 'At the limit, new jobs wait.',
+      },
+      {
+        key: 'public',
+        name: 'Public repositories',
+        value: 'Off',
+        why: 'The pool serves private repositories only.',
+      },
+      {
+        key: 'order',
+        name: 'Queue order',
+        value: 'Oldest first',
+        why: 'Which waiting job gets the next free slot.',
+      },
     ],
   },
   {
     group: 'You',
     items: [
-      { key: 'look', name: 'Look', value: 'Radar, dark, text 100%', why: 'Layout, colours and text size.' },
-      { key: 'signin', name: 'Stay signed in', value: '12 hours', why: 'Then crsp asks you to sign in again.' },
+      {
+        key: 'look',
+        name: 'Look',
+        value: 'Radar, dark, text 100%',
+        why: 'Layout, colours and text size.',
+      },
+      {
+        key: 'signin',
+        name: 'Stay signed in',
+        value: '12 hours',
+        why: 'Then crsp asks you to sign in again.',
+      },
     ],
   },
   {
     group: 'System',
     items: [
-      { key: 'updates', name: 'Updates', value: 'v0.1.28, up to date; installs 02:00 to 05:00', why: 'crsp waits for running jobs.' },
-      { key: 'notify', name: 'Notices', value: 'Tray, 1 channel', why: 'Where a failed job or an offline machine is told.' },
-      { key: 'data', name: 'Keep job history', value: '90 days, backup daily', why: 'Older jobs are removed.' },
-      { key: 'access', name: 'Users', value: '1 admin', why: 'Who may open this console.' },
+      {
+        key: 'updates',
+        name: 'Updates',
+        value: 'v0.1.28, up to date; installs 02:00 to 05:00',
+        why: 'crsp waits for running jobs.',
+      },
+      {
+        key: 'notify',
+        name: 'Notices',
+        value: 'Tray, 1 channel',
+        why: 'Where a failed job or an offline machine is told.',
+      },
+      {
+        key: 'data',
+        name: 'Keep job history',
+        value: '90 days, backup daily',
+        why: 'Older jobs are removed.',
+      },
+      {
+        key: 'access',
+        name: 'Users',
+        value: '1 admin',
+        why: 'Who may open this console.',
+      },
     ],
   },
 ];
@@ -705,7 +968,10 @@ const SETTINGS: readonly { group: string; items: readonly Setting[] }[] = [
 export function SettingsScreen() {
   return (
     <Page>
-      <PageHeader title="Settings" lead="The settings people change, with their value now. Each one opens alone." />
+      <PageHeader
+        title="Settings"
+        lead="The settings people change, with their value now. Each one opens alone."
+      />
       {SETTINGS.map((g) => (
         <Pane key={g.group} title={g.group} count={g.items.length}>
           <FactGrid
@@ -714,7 +980,11 @@ export function SettingsScreen() {
               value: (
                 <>
                   {s.value}.{' '}
-                  <Link className="ds-link" to={`/settings/${s.key}`} aria-label={`Change ${s.name}`}>
+                  <Link
+                    className="ds-link"
+                    to={`/settings/${s.key}`}
+                    aria-label={`Change ${s.name}`}
+                  >
                     Change
                   </Link>
                 </>
@@ -723,15 +993,26 @@ export function SettingsScreen() {
           />
         </Pane>
       ))}
-      <Pane title="Audit log" fold={{ summary: 'Last change 08:02:10: luis-mc set CPU jobs may use to 60%' }}>
+      <Pane
+        title="Audit log"
+        fold={{ summary: 'Last change 08:02:10: luis-mc set CPU jobs may use to 60%' }}
+      >
         <ul className="p-plain">
           <li>08:02:10, luis-mc: CPU jobs may use, 50% to 60%.</li>
           <li>07:41:55, crsp: installed v0.1.28.</li>
           <li>Yesterday 22:10, luis-mc: turned the pool on for lan-link.</li>
         </ul>
       </Pane>
-      <Pane title="Advanced" fold={{ summary: 'Network address, metrics, webhooks, GitHub App key, config as code, backups, cloud overflow' }}>
-        <p className="p-fold-line">Each opens alone, as the settings above. None is needed to run jobs.</p>
+      <Pane
+        title="Advanced"
+        fold={{
+          summary:
+            'Network address, metrics, webhooks, GitHub App key, config as code, backups, cloud overflow',
+        }}
+      >
+        <p className="p-fold-line">
+          Each opens alone, as the settings above. None is needed to run jobs.
+        </p>
       </Pane>
     </Page>
   );
@@ -770,30 +1051,74 @@ export function SettingScreen() {
 // ---------------------------------------------------------------------------------------------------------------
 // Help: "how do I …?"
 
-const HOW: readonly { q: string; a: string; to: string; link: string; code?: string }[] = [
-  {
-    q: 'Make a workflow run on the pool',
-    a: 'Turn the repository on in Setup, then put this line in the job. crsp checks that a machine has the labels.',
-    code: 'runs-on: [self-hosted, crsp-pool, linux, x64]',
-    to: '/setup',
-    link: 'Open Setup',
-  },
-  { q: 'See why my job waits', a: 'Pool > Now shows the reason on the job row: a busy Mac, memory, an offline machine.', to: NOW_PATH, link: 'Open Now' },
-  { q: 'See why my job failed', a: 'Open the job: the failed step, its error line, and whether it was the code or the runner.', to: NOW_PATH, link: 'Open Now' },
-  { q: 'Re-run a failed job', a: 'On the job page, Re-run this job. A flaky test shows as flaky after it passes.', to: NOW_PATH, link: 'Open Now' },
-  { q: 'Run macOS jobs', a: 'Add a Mac in Setup. crsp makes its VM runners; use the macos and arm64 labels.', to: '/setup', link: 'Open Setup' },
-  { q: 'Give CI less of my PC', a: 'Change memory and CPU jobs may use. Jobs past the limit wait.', to: '/settings/cpu', link: 'Change CPU jobs may use' },
-  { q: 'Find slow or flaky builds', a: 'Analytics shows run time per repository and the flaky tests.', to: '/analytics', link: 'Open Analytics' },
-  { q: 'Fix a problem', a: 'Doctor lists what needs you, each with its fix.', to: '/doctor', link: 'Open Doctor' },
-];
+const HOW: readonly { q: string; a: string; to: string; link: string; code?: string }[] =
+  [
+    {
+      q: 'Make a workflow run on the pool',
+      a: 'Turn the repository on in Setup, then put this line in the job. crsp checks that a machine has the labels.',
+      code: 'runs-on: [self-hosted, crsp-pool, linux, x64]',
+      to: '/setup',
+      link: 'Open Setup',
+    },
+    {
+      q: 'See why my job waits',
+      a: 'Pool > Now shows the reason on the job row: a busy Mac, memory, an offline machine.',
+      to: NOW_PATH,
+      link: 'Open Now',
+    },
+    {
+      q: 'See why my job failed',
+      a: 'Open the job: the failed step, its error line, and whether it was the code or the runner.',
+      to: NOW_PATH,
+      link: 'Open Now',
+    },
+    {
+      q: 'Re-run a failed job',
+      a: 'On the job page, Re-run this job. A flaky test shows as flaky after it passes.',
+      to: NOW_PATH,
+      link: 'Open Now',
+    },
+    {
+      q: 'Run macOS jobs',
+      a: 'Add a Mac in Setup. crsp makes its VM runners; use the macos and arm64 labels.',
+      to: '/setup',
+      link: 'Open Setup',
+    },
+    {
+      q: 'Give CI less of my PC',
+      a: 'Change memory and CPU jobs may use. Jobs past the limit wait.',
+      to: '/settings/cpu',
+      link: 'Change CPU jobs may use',
+    },
+    {
+      q: 'Find slow or flaky builds',
+      a: 'Analytics shows run time per repository and the flaky tests.',
+      to: '/analytics',
+      link: 'Open Analytics',
+    },
+    {
+      q: 'Fix a problem',
+      a: 'Doctor lists what needs you, each with its fix.',
+      to: '/doctor',
+      link: 'Open Doctor',
+    },
+  ];
 
 export function HelpScreen() {
   return (
     <Page>
-      <PageHeader title="Help" lead="Pick what you want to do. Each answer is short and links to the page that does it." />
+      <PageHeader
+        title="Help"
+        lead="Pick what you want to do. Each answer is short and links to the page that does it."
+      />
       <Steps
         label="How a job gets run"
-        steps={['GitHub starts a run', 'crsp finds a machine with the labels', 'A runner takes the job', 'crsp shows each step live']}
+        steps={[
+          'GitHub starts a run',
+          'crsp finds a machine with the labels',
+          'A runner takes the job',
+          'crsp shows each step live',
+        ]}
       />
       <Pane title="How do I" count={HOW.length}>
         {HOW.map((h) => (
@@ -809,18 +1134,34 @@ export function HelpScreen() {
           </details>
         ))}
       </Pane>
-      <Pane title="Words" fold={{ summary: 'Run, job, runner, machine, slot, label, budget' }}>
+      <Pane
+        title="Words"
+        fold={{ summary: 'Run, job, runner, machine, slot, label, budget' }}
+      >
         <ul className="p-plain">
-          <li><b>Run</b>: one start of a workflow, for a push or a pull request.</li>
-          <li><b>Job</b>: one part of a run; it needs one runner.</li>
-          <li><b>Runner</b>: the program that takes one job at a time.</li>
-          <li><b>Machine</b>: a computer in the pool; it has slots.</li>
-          <li><b>Slot</b>: room for one job on a machine.</li>
-          <li><b>Label</b>: a word in runs-on; a job goes to a runner with all its labels.</li>
-          <li><b>Budget</b>: the share of memory and CPU jobs may use.</li>
+          <li>
+            <b>Run</b>: one start of a workflow, for a push or a pull request.
+          </li>
+          <li>
+            <b>Job</b>: one part of a run; it needs one runner.
+          </li>
+          <li>
+            <b>Runner</b>: the program that takes one job at a time.
+          </li>
+          <li>
+            <b>Machine</b>: a computer in the pool; it has slots.
+          </li>
+          <li>
+            <b>Slot</b>: room for one job on a machine.
+          </li>
+          <li>
+            <b>Label</b>: a word in runs-on; a job goes to a runner with all its labels.
+          </li>
+          <li>
+            <b>Budget</b>: the share of memory and CPU jobs may use.
+          </li>
         </ul>
       </Pane>
     </Page>
   );
 }
-

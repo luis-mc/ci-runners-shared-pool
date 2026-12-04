@@ -3,11 +3,22 @@
 // runner of that machine that is free and the machine is taking jobs, so queues and waits come out true. Nothing here
 // is drawn; `data.ts` imports `NEW_RUNS` and `NEW_JOBS`. Times are simulated seconds, t = 0 is 07:53:32.
 import type { JobDef, RunDef, StepDef } from './data';
-import { MACHINES, clock, machineStateAt, machineWindowAt, type MachineDef } from './fleet';
+import {
+  MACHINES,
+  clock,
+  machineStateAt,
+  machineWindowAt,
+  type MachineDef,
+} from './fleet';
 
 // ------------------------------------------------------------------------------------------ step helpers
 
-const st = (name: string, secs: number, log?: readonly string[], fail = false): StepDef => ({
+const st = (
+  name: string,
+  secs: number,
+  log?: readonly string[],
+  fail = false,
+): StepDef => ({
   name,
   secs,
   ...(log ? { log } : {}),
@@ -81,7 +92,10 @@ const body = (
 const pnpmNode = (secs: number): StepDef[] => [
   st('Set up pnpm', 3),
   st('Set up Node 24', 5),
-  st('Install dependencies', secs, ['Lockfile is up to date', 'Done in ' + (secs - 1) + '.4s']),
+  st('Install dependencies', secs, [
+    'Lockfile is up to date',
+    'Done in ' + (secs - 1) + '.4s',
+  ]),
 ];
 
 // ------------------------------------------------------------------------------------------ the runs
@@ -300,9 +314,15 @@ const SPECS: readonly Spec[] = [
     queuedAt: 280,
     steps: body('rpi5', 'home-automation', 'b71c4e2', 6, [
       st('Set up Python 3.13', 9),
-      st('Install Home Assistant core', 41, ['Collecting homeassistant==2026.11.4', 'Successfully installed homeassistant-2026.11.4']),
+      st('Install Home Assistant core', 41, [
+        'Collecting homeassistant==2026.11.4',
+        'Successfully installed homeassistant-2026.11.4',
+      ]),
       st('yamllint', 4, ['0 problems']),
-      st('Check configuration', 28, ['Testing configuration at /config', 'Configuration valid!']),
+      st('Check configuration', 28, [
+        'Testing configuration at /config',
+        'Configuration valid!',
+      ]),
     ]),
   },
   // ---------------------------------------------------------------- moobable release, a matrix over three systems
@@ -315,7 +335,10 @@ const SPECS: readonly Spec[] = [
     queuedAt: 470,
     steps: body('gameroompc', 'moobable', 'a93e5d1', 9, [
       ...pnpmNode(18),
-      st('Compute version', 2, ['version=0.43.0', 'matrix=linux-x64,windows-x64,macos-arm64']),
+      st('Compute version', 2, [
+        'version=0.43.0',
+        'matrix=linux-x64,windows-x64,macos-arm64',
+      ]),
     ]),
   },
   {
@@ -346,7 +369,10 @@ const SPECS: readonly Spec[] = [
     steps: body('winbuild', 'moobable', 'a93e5d1', 14, [
       ...pnpmNode(24),
       st('Build web', 28),
-      st('Package MSIX', 96, ['MakeAppx pack /d out /p moobable-windows-x64.msix', 'Package created, 71 MB']),
+      st('Package MSIX', 96, [
+        'MakeAppx pack /d out /p moobable-windows-x64.msix',
+        'Package created, 71 MB',
+      ]),
       st('Upload artifact', 6),
     ]),
   },
@@ -362,8 +388,15 @@ const SPECS: readonly Spec[] = [
     steps: body('macmini', 'moobable', 'a93e5d1', 9, [
       ...pnpmNode(21),
       st('Build web', 25),
-      st('Archive with Xcode', 62, ['xcodebuild archive -scheme Moobable', '** ARCHIVE SUCCEEDED **']),
-      st('Notarize', 70, ['Submitting moobable-macos-arm64.dmg', 'Status: In Progress', 'Status: Accepted']),
+      st('Archive with Xcode', 62, [
+        'xcodebuild archive -scheme Moobable',
+        '** ARCHIVE SUCCEEDED **',
+      ]),
+      st('Notarize', 70, [
+        'Submitting moobable-macos-arm64.dmg',
+        'Status: In Progress',
+        'Status: Accepted',
+      ]),
       st('Upload artifact', 5),
     ]),
   },
@@ -406,23 +439,24 @@ const SPECS: readonly Spec[] = [
       st('Unit tests', 44, ['Test Files  38 passed (38)', 'Tests  402 passed (402)']),
     ]),
   },
-  ...[1, 2].map(
-    (n): Spec => ({
-      id: 4212 + n,
-      name: `e2e (shard ${n} of 2)`,
-      runId: R(200002),
-      machine: 'linuxsrv',
-      labels: ['linux', 'x64'],
-      queuedAt: 478,
-      matrix: `shard ${n}`,
-      steps: body('linuxsrv', 'padevia', 'c40f8b3', 6, [
-        ...pnpmNode(15),
-        st('Install Playwright browsers', 21, ['Downloading Chromium 1.58.0']),
-        st(`Playwright (shard ${n} of 2)`, 92, [`Running 74 tests using 2 workers`, '  ✓  74 passed']),
-        st('Upload playwright-report', 3),
+  ...[1, 2].map((n): Spec => ({
+    id: 4212 + n,
+    name: `e2e (shard ${n} of 2)`,
+    runId: R(200002),
+    machine: 'linuxsrv',
+    labels: ['linux', 'x64'],
+    queuedAt: 478,
+    matrix: `shard ${n}`,
+    steps: body('linuxsrv', 'padevia', 'c40f8b3', 6, [
+      ...pnpmNode(15),
+      st('Install Playwright browsers', 21, ['Downloading Chromium 1.58.0']),
+      st(`Playwright (shard ${n} of 2)`, 92, [
+        `Running 74 tests using 2 workers`,
+        '  ✓  74 passed',
       ]),
-    }),
-  ),
+      st('Upload playwright-report', 3),
+    ]),
+  })),
   {
     id: 4215,
     name: 'e2e (webkit, macOS)',
@@ -434,7 +468,10 @@ const SPECS: readonly Spec[] = [
     steps: body('macmini', 'padevia', 'c40f8b3', 6, [
       ...pnpmNode(19),
       st('Install Playwright browsers', 16, ['Downloading WebKit 26.0']),
-      st('Playwright (webkit)', 112, ['Running 74 tests using 2 workers', '  ✓  74 passed']),
+      st('Playwright (webkit)', 112, [
+        'Running 74 tests using 2 workers',
+        '  ✓  74 passed',
+      ]),
     ]),
   },
   // ---------------------------------------------------------------- lan-link: one job per system
@@ -448,7 +485,10 @@ const SPECS: readonly Spec[] = [
     matrix: 'linux',
     steps: body('gameroompc', 'lan-link', '5d2e7a9', 5, [
       st('Set up Go 1.27', 7),
-      st('go test ./...', 52, ['ok  internal/discovery  4.1s', 'ok  internal/mdns  2.2s']),
+      st('go test ./...', 52, [
+        'ok  internal/discovery  4.1s',
+        'ok  internal/mdns  2.2s',
+      ]),
     ]),
   },
   {
@@ -461,7 +501,10 @@ const SPECS: readonly Spec[] = [
     matrix: 'windows',
     steps: body('winbuild', 'lan-link', '5d2e7a9', 11, [
       st('Set up Go 1.27', 14),
-      st('go test ./...', 76, ['ok  internal/discovery  6.8s', 'ok  internal/mdns  3.4s']),
+      st('go test ./...', 76, [
+        'ok  internal/discovery  6.8s',
+        'ok  internal/mdns  3.4s',
+      ]),
     ]),
   },
   {
@@ -474,7 +517,10 @@ const SPECS: readonly Spec[] = [
     matrix: 'macos',
     steps: body('macmini', 'lan-link', '5d2e7a9', 6, [
       st('Set up Go 1.27', 8),
-      st('go test ./...', 104, ['ok  internal/discovery  5.0s', 'ok  internal/mdns  2.9s']),
+      st('go test ./...', 104, [
+        'ok  internal/discovery  5.0s',
+        'ok  internal/mdns  2.9s',
+      ]),
     ]),
   },
   // ---------------------------------------------------------------- comics-organizer: a Mac app, UI tests after the build
@@ -487,7 +533,10 @@ const SPECS: readonly Spec[] = [
     queuedAt: 486,
     steps: body('macmini', 'comics-organizer', '19ab3c6', 7, [
       st('Resolve Swift packages', 24),
-      st('xcodebuild build', 128, ['Compiling ComicsOrganizer (86 files)', '** BUILD SUCCEEDED **']),
+      st('xcodebuild build', 128, [
+        'Compiling ComicsOrganizer (86 files)',
+        '** BUILD SUCCEEDED **',
+      ]),
       st('Upload app bundle', 6),
     ]),
   },
@@ -513,7 +562,10 @@ const SPECS: readonly Spec[] = [
     needsText: 'build macOS app',
     steps: body('macmini', 'comics-organizer', '19ab3c6', 6, [
       st('Download app bundle', 8),
-      st('xcodebuild test (UI)', 96, ['Test Suite UITests passed', 'Executed 34 tests, with 0 failures']),
+      st('xcodebuild test (UI)', 96, [
+        'Test Suite UITests passed',
+        'Executed 34 tests, with 0 failures',
+      ]),
     ]),
   },
   // ---------------------------------------------------------------- personal-finances: a flaky failure, then the retry
@@ -582,7 +634,10 @@ const SPECS: readonly Spec[] = [
     cancelAt: 566,
     steps: body('linuxsrv', 'shared-product-framework', 'e8b1f20', 6, [
       ...pnpmNode(15),
-      st('Build storybook', 74, ['info => Building manager and preview', '✓ 612 stories']),
+      st('Build storybook', 74, [
+        'info => Building manager and preview',
+        '✓ 612 stories',
+      ]),
     ]),
   },
   {
@@ -595,7 +650,9 @@ const SPECS: readonly Spec[] = [
     cancelAt: 566,
     steps: body('linuxsrv', 'shared-product-framework', 'e8b1f20', 6, [
       ...pnpmNode(15),
-      st('Render 612 stories on the GPU', 128, ['Rendering 612 stories with Chromium (GPU raster)']),
+      st('Render 612 stories on the GPU', 128, [
+        'Rendering 612 stories with Chromium (GPU raster)',
+      ]),
       st('Compare with the baseline', 14),
     ]),
   },
@@ -621,7 +678,10 @@ const SPECS: readonly Spec[] = [
     queuedAt: 567,
     steps: body('linuxsrv', 'shared-product-framework', 'd2c7a90', 6, [
       ...pnpmNode(15),
-      st('Build storybook', 74, ['info => Building manager and preview', '✓ 612 stories']),
+      st('Build storybook', 74, [
+        'info => Building manager and preview',
+        '✓ 612 stories',
+      ]),
     ]),
   },
   {
@@ -633,7 +693,9 @@ const SPECS: readonly Spec[] = [
     queuedAt: 567,
     steps: body('linuxsrv', 'shared-product-framework', 'd2c7a90', 6, [
       ...pnpmNode(15),
-      st('Render 612 stories on the GPU', 128, ['Rendering 612 stories with Chromium (GPU raster)']),
+      st('Render 612 stories on the GPU', 128, [
+        'Rendering 612 stories with Chromium (GPU raster)',
+      ]),
       st('Compare with the baseline', 14, ['612 stories, 0 differences']),
     ]),
   },
@@ -660,7 +722,10 @@ const SPECS: readonly Spec[] = [
     steps: body('gameroompc', 'ci-runners-shared-pool', '3f6a8d1', 12, [
       st('Set up Go 1.27', 8),
       st('go vet', 36),
-      st('go test ./... (short)', 118, ['ok  internal/assign  3.0s', 'ok  internal/scheduler  12.1s']),
+      st('go test ./... (short)', 118, [
+        'ok  internal/assign  3.0s',
+        'ok  internal/scheduler  12.1s',
+      ]),
     ]),
   },
   {
@@ -673,7 +738,10 @@ const SPECS: readonly Spec[] = [
     steps: body('winbuild', 'ci-runners-shared-pool', '3f6a8d1', 16, [
       st('Set up Go 1.27', 15),
       st('go build ./cmd/crsp-agent', 44),
-      st('Sign the installer', 38, ['signtool sign /fd SHA256 CrspAgent.msi', 'Successfully signed']),
+      st('Sign the installer', 38, [
+        'signtool sign /fd SHA256 CrspAgent.msi',
+        'Successfully signed',
+      ]),
       st('Upload installer', 8),
     ]),
   },
@@ -741,7 +809,9 @@ const SPECS: readonly Spec[] = [
     steps: body('rpi5', 'home-automation', '0c9d5e8', 6, [
       st('Set up Python 3.13', 9),
       st('Check configuration', 34, ['Configuration valid!']),
-      st('Dry-run the heating schedule', 21, ['guest_room: 18 C at 06:30, 21 C at 17:00']),
+      st('Dry-run the heating schedule', 21, [
+        'guest_room: 18 C at 06:30, 21 C at 17:00',
+      ]),
     ]),
   },
 ];
@@ -761,7 +831,10 @@ const GAP = 2;
 const short = (s: string) => s.replace('luis-mc/', '');
 
 /** Occupancies the hand-written jobs of the first scenario already hold; filled by `data.ts`. */
-export function schedule(fixed: readonly JobDef[], repos: ReadonlyMap<number, string>): JobDef[] {
+export function schedule(
+  fixed: readonly JobDef[],
+  repos: ReadonlyMap<number, string>,
+): JobDef[] {
   const holds = new Map<string, Hold[]>();
   const add = (machineId: string, h: Hold) =>
     holds.set(machineId, [...(holds.get(machineId) ?? []), h]);
@@ -784,7 +857,10 @@ export function schedule(fixed: readonly JobDef[], repos: ReadonlyMap<number, st
       .filter((s) => (s.needs ?? []).every((n) => done.has(n)))
       .map((s) => ({
         s,
-        q: s.queuedAt ?? Math.max(...(s.needs ?? []).map((n) => (done.get(n) as { end: number }).end)) + GAP,
+        q:
+          s.queuedAt ??
+          Math.max(...(s.needs ?? []).map((n) => (done.get(n) as { end: number }).end)) +
+            GAP,
       }))
       .sort((a, b) => a.q - b.q || a.s.id - b.s.id);
     const next = ready[0];
@@ -858,9 +934,18 @@ export function schedule(fixed: readonly JobDef[], repos: ReadonlyMap<number, st
         waitWhy = `${m.name} is draining (${win.why}): it finishes its jobs and takes no new one. The job starts when it is back.`;
       } else {
         waitReason = 'free_slot';
-        const busy = mine.filter((h) => h.from <= q && h.to > q && runners.some((r) => r.name === h.runner));
+        const busy = mine.filter(
+          (h) => h.from <= q && h.to > q && runners.some((r) => r.name === h.runner),
+        );
         const kinds = runners.length;
-        waitWhy = `Waits for a free runner on ${m.name}: all ${kinds} ${kinds === 1 ? 'runner is' : 'runners are'} busy${busy.length ? ` (${busy.slice(0, 2).map((h) => h.who).join(', ')}${busy.length > 2 ? ', …' : ''})` : ''}.`;
+        waitWhy = `Waits for a free runner on ${m.name}: all ${kinds} ${kinds === 1 ? 'runner is' : 'runners are'} busy${
+          busy.length
+            ? ` (${busy
+                .slice(0, 2)
+                .map((h) => h.who)
+                .join(', ')}${busy.length > 2 ? ', …' : ''})`
+            : ''
+        }.`;
       }
     }
     const cut =
@@ -882,7 +967,10 @@ export function schedule(fixed: readonly JobDef[], repos: ReadonlyMap<number, st
       slot: runner.slot,
       ...(waitWhy && waitReason ? { waitWhy, waitReason } : {}),
     });
-    done.set(s.id, { end: cut ?? start + dur, ok: !fails && cut === undefined && !cancelledInQueue });
+    done.set(s.id, {
+      end: cut ?? start + dur,
+      ok: !fails && cut === undefined && !cancelledInQueue,
+    });
   }
   return out;
 }
