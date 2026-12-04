@@ -4950,14 +4950,7 @@ paths:
             missing or not in that form.
           schema:
             type: string
-        - name: days
-          in: query
-          required: false
-          description: How many days back; 14 when absent, at most 90.
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 90
+        - $ref: '#/components/parameters/Days'
       responses:
         '200':
           description: The comparison.
@@ -4984,10 +4977,11 @@ paths:
         - name: range
           in: query
           required: false
-          description: today (default), 7d, 30d or custom.
+          description: >-
+            today (default), 1d, 7d, 14d, 30d, 90d or custom. `days` names the same ranges and wins when both are given.
           schema:
             type: string
-            enum: [today, 7d, 30d, custom]
+            enum: [today, 1d, 7d, 14d, 30d, 90d, custom]
         - name: from
           in: query
           required: false
@@ -5002,6 +4996,7 @@ paths:
           schema:
             type: string
             format: date
+        - $ref: '#/components/parameters/Days'
       responses:
         '200':
           description: The report.
@@ -5116,13 +5111,7 @@ paths:
       x-auth: user
       x-rate-limit: 600/minute/user
       parameters:
-        - name: days
-          in: query
-          required: false
-          schema:
-            type: integer
-            enum: [7, 14, 30]
-            default: 14
+        - $ref: '#/components/parameters/Days'
         - name: state
           in: query
           required: false
@@ -7342,6 +7331,58 @@ paths:
                 $ref: '#/components/schemas/InsightPlan'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/insights/trends:
+    get:
+      operationId: getInsightTrends
+      x-cli: none
+      x-cli-reason: 'Later: the insights commands come in their own task (cli open question 7).'
+      tags: [insights]
+      summary: Median job duration per repository now against the period before
+      description: >-
+        ci-run-insights (CRSP604, D167). Per repository: the median duration of the jobs that finished in the
+        last `days` days, the same for the equal period before it, the change in percent, the number of flaky
+        failures (see getInsightFailureCauses) and 32 equal slices of the period for the trend bars. A job
+        counts when it started and finished and did not end cancelled, lost or skipped. `covered_days` is how
+        many of the days the kept job history reaches back; it is smaller than `days` when history is shorter,
+        so the page can say why a long range shows little.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/Days'
+      responses:
+        '200':
+          description: One row per repository that has a job in the two periods.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsightTrends'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/insights/failure-causes:
+    get:
+      operationId: getInsightFailureCauses
+      x-cli: none
+      x-cli-reason: 'Later: the insights commands come in their own task (cli open question 7).'
+      tags: [insights]
+      summary: Failed jobs of the range, counted by cause
+      description: >-
+        ci-run-insights (CRSP604, D177). One cause per failed job, the first rule that fits. cancelled: the job
+        ended cancelled. runner: the job was lost, or timed out before it started, or its wait reason says the
+        runner was offline or lost. flaky: the job failed and a later attempt of the same job on the same commit
+        passed. code: every other failure. `covered_days` is as in getInsightTrends.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/Days'
+      responses:
+        '200':
+          description: The counts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsightFailureCauses'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/insights/summary:
     get:
       operationId: getInsightSummary
@@ -7372,10 +7413,7 @@ paths:
       x-auth: user
       x-rate-limit: 600/minute/user
       parameters:
-        - name: days
-          in: query
-          required: false
-          schema: { type: integer, enum: [7, 14, 30], default: 7 }
+        - $ref: '#/components/parameters/Days'
         - name: group
           in: query
           required: false
@@ -7435,10 +7473,7 @@ paths:
       x-auth: user
       x-rate-limit: 600/minute/user
       parameters:
-        - name: days
-          in: query
-          required: false
-          schema: { type: integer, enum: [7, 14, 30], default: 7 }
+        - $ref: '#/components/parameters/Days'
       responses:
         '200':
           description: The sizing.
@@ -7470,10 +7505,7 @@ paths:
           in: query
           required: false
           schema: { type: integer, format: int64 }
-        - name: days
-          in: query
-          required: false
-          schema: { type: integer, enum: [7, 14, 30], default: 7 }
+        - $ref: '#/components/parameters/Days'
         - name: limit
           in: query
           required: false
@@ -7498,10 +7530,11 @@ paths:
       x-cli-reason: 'Later: the insights commands come in their own task (cli open question 7).'
       tags: [insights]
       summary: G1 to G7 per project
-      description: ci-run-insights R5.31, R5.32 (CIX).
+      description: ci-run-insights R5.31, R5.32 (CIX). `days` is the range the page shows; the state of a guardrail is the latest one, so it does not change with `days`.
       x-auth: user
       x-rate-limit: 600/minute/user
       parameters:
+        - $ref: '#/components/parameters/Days'
         - name: repository_id
           in: query
           required: false
@@ -7608,6 +7641,17 @@ paths:
           $ref: '#/components/responses/Error'
 components:
   parameters:
+    Days:
+      name: days
+      in: query
+      required: false
+      description: >-
+        The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177,
+        D186). 14 when absent. Any other value answers 400.
+      schema:
+        type: integer
+        enum: [1, 7, 14, 30, 90]
+        default: 14
     OAuthCode:
       name: code
       in: query
@@ -7974,7 +8018,7 @@ components:
           rates_changed,
         ]
       properties:
-        range: { type: string, enum: [today, 7d, 30d, custom] }
+        range: { type: string, enum: [today, 1d, 7d, 14d, 30d, 90d, custom] }
         from: { type: string, format: date-time }
         to: { type: string, format: date-time }
         total: { $ref: '#/components/schemas/SavingsRow' }
@@ -16763,6 +16807,64 @@ components:
         p95_wait_by_day:
           type: array
           items: { $ref: '#/components/schemas/DayValue' }
+    InsightTrendPoint:
+      type: object
+      required: [at, median_seconds, jobs]
+      properties:
+        at: { type: string, format: date-time, description: Start of the slice. }
+        median_seconds:
+          { type: integer, description: 0 when no job finished in the slice. }
+        jobs: { type: integer }
+    InsightTrendRepository:
+      type: object
+      required:
+        [
+          repository_id,
+          repository,
+          jobs,
+          median_seconds,
+          previous_jobs,
+          previous_median_seconds,
+          flaky,
+          points,
+        ]
+      properties:
+        repository_id: { type: integer, format: int64 }
+        repository: { type: string }
+        jobs: { type: integer, description: Jobs counted in the period. }
+        median_seconds: { type: integer, description: 0 when jobs is 0. }
+        previous_jobs: { type: integer }
+        previous_median_seconds: { type: integer }
+        change_percent:
+          type: number
+          description: Absent when either period has no counted job. Negative is faster.
+        flaky: { type: integer, description: Flaky failures of the period. }
+        points:
+          type: array
+          description: Always 32 slices, oldest first.
+          items: { $ref: '#/components/schemas/InsightTrendPoint' }
+    InsightTrends:
+      type: object
+      required: [days, covered_days, repositories]
+      properties:
+        days: { type: integer }
+        covered_days:
+          { type: integer, description: Days of job history that exist, at most days. }
+        repositories:
+          type: array
+          items: { $ref: '#/components/schemas/InsightTrendRepository' }
+    InsightFailureCauses:
+      type: object
+      required: [days, covered_days, total, code, flaky, runner, cancelled]
+      properties:
+        days: { type: integer }
+        covered_days:
+          { type: integer, description: Days of job history that exist, at most days. }
+        total: { type: integer }
+        code: { type: integer }
+        flaky: { type: integer }
+        runner: { type: integer }
+        cancelled: { type: integer }
     DayValue:
       type: object
       required: [day, value]

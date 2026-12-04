@@ -32,7 +32,7 @@ var otherAreaAuth = map[string]string{
 	"getThisPc": authUser, "addThisPc": authAdmin,
 	// CI run insights (CIX8 contract, docs/features/ci-run-insights R5.42).
 	"listInsightFindings": authUser, "getInsightFinding": authUser, "getInsightPlan": authUser, "getInsightSummary": authUser,
-	"getWaitSplit": authUser, "getPoolTimeline": authUser, "getPoolSizing": authUser, "listTestInsights": authUser,
+	"getWaitSplit": authUser, "getInsightTrends": authUser, "getInsightFailureCauses": authUser, "getPoolTimeline": authUser, "getPoolSizing": authUser, "listTestInsights": authUser,
 	"listGuardrailStatus": authUser, "listInsightDigests": authUser, "getRunSavings": authUser, "listWorkflowChecks": authUser,
 	"getJobResources": authUser, "createInsightPlan": authAdmin, "startInsightPlan": authAdmin, "dismissInsightFinding": authAdmin,
 	// The pool image registry (REG10 contract, docs/features/registry).

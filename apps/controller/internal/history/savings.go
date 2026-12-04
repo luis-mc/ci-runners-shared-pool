@@ -95,10 +95,16 @@ func (s *Service) Window(name string, from, to time.Time) (time.Time, time.Time,
 	switch name {
 	case RangeToday, "":
 		return start, now, nil
+	case "1d":
+		return start, now, nil
 	case Range7Days:
 		return start.AddDate(0, 0, -6), now, nil
+	case "14d":
+		return start.AddDate(0, 0, -13), now, nil
 	case Range30Days:
 		return start.AddDate(0, 0, -29), now, nil
+	case "90d":
+		return start.AddDate(0, 0, -89), now, nil
 	case RangeCustom:
 		if from.IsZero() || to.IsZero() {
 			return from, to, fmt.Errorf("a custom range needs a start day and an end day")
@@ -111,7 +117,7 @@ func (s *Service) Window(name string, from, to time.Time) (time.Time, time.Time,
 		}
 		return StartOfDay(from, loc), StartOfDay(to, loc).AddDate(0, 0, 1), nil
 	}
-	return from, to, fmt.Errorf("the range must be today, 7d, 30d or custom")
+	return from, to, fmt.Errorf("the range must be today, 1d, 7d, 14d, 30d, 90d or custom")
 }
 
 // StartOfDay is midnight of t's day in loc.

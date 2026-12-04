@@ -83,12 +83,12 @@ func TestPublicRepoSavesNoMoney(t *testing.T) {
 
 func TestReportRangesAndGroups(t *testing.T) {
 	s := svc()
-	for name, days := range map[string]int{RangeToday: 0, Range7Days: 6, Range30Days: 29} {
+	for name, days := range map[string]int{RangeToday: 0, "1d": 0, Range7Days: 6, "14d": 13, Range30Days: 29, "90d": 89} {
 		f, to, err := s.Window(name, time.Time{}, time.Time{})
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := time.Date(2026, 11, 25-days, 0, 0, 0, 0, time.UTC)
+		want := time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC).AddDate(0, 0, -days)
 		if !f.Equal(want) || !to.Equal(s.Now()) {
 			t.Errorf("%s: %v to %v", name, f, to)
 		}

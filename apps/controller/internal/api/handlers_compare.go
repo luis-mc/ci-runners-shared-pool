@@ -9,6 +9,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/compare"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights"
 )
 
 // CompareService is what the speed comparison route needs.
@@ -36,7 +37,10 @@ func (s *server) GetSpeedComparison(ctx context.Context, req gen.GetSpeedCompari
 	}
 	days := 0
 	if req.Params.Days != nil {
-		days = *req.Params.Days
+		days = int(*req.Params.Days)
+		if !insights.ValidDays(days) {
+			return fail(http.StatusBadRequest, CodeBadRequest, daysMsg)
+		}
 	}
 	rep, err := s.opts.Compare.Compare(ctx, owner, repo, days)
 	if errors.Is(err, compare.ErrNotFound) {

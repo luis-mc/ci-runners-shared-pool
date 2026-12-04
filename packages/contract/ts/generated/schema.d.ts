@@ -4901,6 +4901,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/insights/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Median job duration per repository now against the period before
+         * @description ci-run-insights (CRSP604, D167). Per repository: the median duration of the jobs that finished in the last `days` days, the same for the equal period before it, the change in percent, the number of flaky failures (see getInsightFailureCauses) and 32 equal slices of the period for the trend bars. A job counts when it started and finished and did not end cancelled, lost or skipped. `covered_days` is how many of the days the kept job history reaches back; it is smaller than `days` when history is shorter, so the page can say why a long range shows little.
+         */
+        get: operations["getInsightTrends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/failure-causes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Failed jobs of the range, counted by cause
+         * @description ci-run-insights (CRSP604, D177). One cause per failed job, the first rule that fits. cancelled: the job ended cancelled. runner: the job was lost, or timed out before it started, or its wait reason says the runner was offline or lost. flaky: the job failed and a later attempt of the same job on the same commit passed. code: every other failure. `covered_days` is as in getInsightTrends.
+         */
+        get: operations["getInsightFailureCauses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/insights/summary": {
         parameters: {
             query?: never;
@@ -5010,7 +5050,7 @@ export interface paths {
         };
         /**
          * G1 to G7 per project
-         * @description ci-run-insights R5.31, R5.32 (CIX).
+         * @description ci-run-insights R5.31, R5.32 (CIX). `days` is the range the page shows; the state of a guardrail is the latest one, so it does not change with `days`.
          */
         get: operations["listGuardrailStatus"];
         put?: never;
@@ -5135,7 +5175,7 @@ export interface components {
         };
         SavingsReport: {
             /** @enum {string} */
-            range: "today" | "7d" | "30d" | "custom";
+            range: "today" | "1d" | "7d" | "14d" | "30d" | "90d" | "custom";
             /** Format: date-time */
             from: string;
             /** Format: date-time */
@@ -10411,6 +10451,49 @@ export interface components {
             estimates: components["schemas"]["SlotEstimate"][];
             p95_wait_by_day?: components["schemas"]["DayValue"][];
         };
+        InsightTrendPoint: {
+            /**
+             * Format: date-time
+             * @description Start of the slice.
+             */
+            at: string;
+            /** @description 0 when no job finished in the slice. */
+            median_seconds: number;
+            jobs: number;
+        };
+        InsightTrendRepository: {
+            /** Format: int64 */
+            repository_id: number;
+            repository: string;
+            /** @description Jobs counted in the period. */
+            jobs: number;
+            /** @description 0 when jobs is 0. */
+            median_seconds: number;
+            previous_jobs: number;
+            previous_median_seconds: number;
+            /** @description Absent when either period has no counted job. Negative is faster. */
+            change_percent?: number;
+            /** @description Flaky failures of the period. */
+            flaky: number;
+            /** @description Always 32 slices, oldest first. */
+            points: components["schemas"]["InsightTrendPoint"][];
+        };
+        InsightTrends: {
+            days: number;
+            /** @description Days of job history that exist */
+            covered_days: number;
+            repositories: components["schemas"]["InsightTrendRepository"][];
+        };
+        InsightFailureCauses: {
+            days: number;
+            /** @description Days of job history that exist */
+            covered_days: number;
+            total: number;
+            code: number;
+            flaky: number;
+            runner: number;
+            cancelled: number;
+        };
         DayValue: {
             /** Format: date */
             day: string;
@@ -10921,6 +11004,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+        Days: 1 | 7 | 14 | 30 | 90;
         OAuthCode: string;
         OAuthState: string;
         /** @description Opaque cursor from the previous page's `next_cursor`. */
@@ -15640,8 +15725,8 @@ export interface operations {
             query?: {
                 /** @description The repository as owner/repo. The handler answers 400 when it is missing or not in that form. */
                 repository?: string;
-                /** @description How many days back; 14 when absent, at most 90. */
-                days?: number;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
             };
             header?: never;
             path?: never;
@@ -15664,12 +15749,14 @@ export interface operations {
     getSavingsReport: {
         parameters: {
             query?: {
-                /** @description today (default), 7d, 30d or custom. */
-                range?: "today" | "7d" | "30d" | "custom";
+                /** @description today (default), 1d, 7d, 14d, 30d, 90d or custom. `days` names the same ranges and wins when both are given. */
+                range?: "today" | "1d" | "7d" | "14d" | "30d" | "90d" | "custom";
                 /** @description First day of a custom range (YYYY-MM-DD). */
                 from?: string;
                 /** @description Last day of a custom range (YYYY-MM-DD), included. */
                 to?: string;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
             };
             header?: never;
             path?: never;
@@ -15783,7 +15870,8 @@ export interface operations {
     getJobStats: {
         parameters: {
             query?: {
-                days?: 7 | 14 | 30;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
                 state?: "queued" | "running" | "done";
                 repository_id?: number;
                 machine_id?: string;
@@ -17781,6 +17869,54 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getInsightTrends: {
+        parameters: {
+            query?: {
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One row per repository that has a job in the two periods. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightTrends"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getInsightFailureCauses: {
+        parameters: {
+            query?: {
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightFailureCauses"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     getInsightSummary: {
         parameters: {
             query?: never;
@@ -17805,7 +17941,8 @@ export interface operations {
     getWaitSplit: {
         parameters: {
             query?: {
-                days?: 7 | 14 | 30;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
                 group?: "repository" | "job_key" | "label" | "day";
                 repository_id?: number;
             };
@@ -17854,7 +17991,8 @@ export interface operations {
     getPoolSizing: {
         parameters: {
             query?: {
-                days?: 7 | 14 | 30;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
             };
             header?: never;
             path?: never;
@@ -17879,7 +18017,8 @@ export interface operations {
             query?: {
                 view?: "slowest" | "flaky" | "duplicated" | "no_assertions";
                 repository_id?: number;
-                days?: 7 | 14 | 30;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
                 limit?: number;
                 cursor?: string;
             };
@@ -17904,6 +18043,8 @@ export interface operations {
     listGuardrailStatus: {
         parameters: {
             query?: {
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
                 repository_id?: number;
             };
             header?: never;

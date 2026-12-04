@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -77,4 +78,19 @@ ORDER BY j.created_at ASC, j.id ASC`, boundText(w.From), boundText(w.To), reposi
 		return nil, fmt.Errorf("insight jobs rows: %w", err)
 	}
 	return out, nil
+}
+
+// OldestJob returns when the oldest kept job was created; the zero time when there is none. The trends route
+// uses it to say how many days of history exist (D186).
+func (j *InsightJobSource) OldestJob(ctx context.Context) (time.Time, error) {
+	ctx, cancel := withDeadline(ctx)
+	defer cancel()
+	var created sql.NullString
+	if err := j.s.rdb.QueryRowContext(ctx, `SELECT MIN(created_at) FROM jobs`).Scan(&created); err != nil {
+		return time.Time{}, fmt.Errorf("insight oldest job: %w", err)
+	}
+	if !created.Valid {
+		return time.Time{}, nil
+	}
+	return parseTimeOpt(created.String), nil
 }

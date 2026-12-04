@@ -4846,8 +4846,11 @@ func (e SavingsRateOs) Valid() bool {
 // Defines values for SavingsReportRange.
 const (
 	SavingsReportRangeCustom SavingsReportRange = "custom"
+	SavingsReportRangeN14d   SavingsReportRange = "14d"
+	SavingsReportRangeN1d    SavingsReportRange = "1d"
 	SavingsReportRangeN30d   SavingsReportRange = "30d"
 	SavingsReportRangeN7d    SavingsReportRange = "7d"
+	SavingsReportRangeN90d   SavingsReportRange = "90d"
 	SavingsReportRangeToday  SavingsReportRange = "today"
 )
 
@@ -4856,9 +4859,15 @@ func (e SavingsReportRange) Valid() bool {
 	switch e {
 	case SavingsReportRangeCustom:
 		return true
+	case SavingsReportRangeN14d:
+		return true
+	case SavingsReportRangeN1d:
+		return true
 	case SavingsReportRangeN30d:
 		return true
 	case SavingsReportRangeN7d:
+		return true
+	case SavingsReportRangeN90d:
 		return true
 	case SavingsReportRangeToday:
 		return true
@@ -5842,6 +5851,33 @@ func (e WorkflowCheckStatus) Valid() bool {
 	}
 }
 
+// Defines values for Days.
+const (
+	DaysN1  Days = 1
+	DaysN14 Days = 14
+	DaysN30 Days = 30
+	DaysN7  Days = 7
+	DaysN90 Days = 90
+)
+
+// Valid indicates whether the value is a known member of the Days enum.
+func (e Days) Valid() bool {
+	switch e {
+	case DaysN1:
+		return true
+	case DaysN14:
+		return true
+	case DaysN30:
+		return true
+	case DaysN7:
+		return true
+	case DaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StatsWindow.
 const (
 	StatsWindowN24h StatsWindow = "24h"
@@ -5872,6 +5908,33 @@ func (e ListAuditEventsParamsKind) Valid() bool {
 	case ListAuditEventsParamsKindMachine:
 		return true
 	case ListAuditEventsParamsKindPerson:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetSpeedComparisonParamsDays.
+const (
+	GetSpeedComparisonParamsDaysN1  GetSpeedComparisonParamsDays = 1
+	GetSpeedComparisonParamsDaysN14 GetSpeedComparisonParamsDays = 14
+	GetSpeedComparisonParamsDaysN30 GetSpeedComparisonParamsDays = 30
+	GetSpeedComparisonParamsDaysN7  GetSpeedComparisonParamsDays = 7
+	GetSpeedComparisonParamsDaysN90 GetSpeedComparisonParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetSpeedComparisonParamsDays enum.
+func (e GetSpeedComparisonParamsDays) Valid() bool {
+	switch e {
+	case GetSpeedComparisonParamsDaysN1:
+		return true
+	case GetSpeedComparisonParamsDaysN14:
+		return true
+	case GetSpeedComparisonParamsDaysN30:
+		return true
+	case GetSpeedComparisonParamsDaysN7:
+		return true
+	case GetSpeedComparisonParamsDaysN90:
 		return true
 	default:
 		return false
@@ -5953,6 +6016,33 @@ func (e ListRepositoriesParamsPool) Valid() bool {
 	}
 }
 
+// Defines values for GetInsightFailureCausesParamsDays.
+const (
+	GetInsightFailureCausesParamsDaysN1  GetInsightFailureCausesParamsDays = 1
+	GetInsightFailureCausesParamsDaysN14 GetInsightFailureCausesParamsDays = 14
+	GetInsightFailureCausesParamsDaysN30 GetInsightFailureCausesParamsDays = 30
+	GetInsightFailureCausesParamsDaysN7  GetInsightFailureCausesParamsDays = 7
+	GetInsightFailureCausesParamsDaysN90 GetInsightFailureCausesParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetInsightFailureCausesParamsDays enum.
+func (e GetInsightFailureCausesParamsDays) Valid() bool {
+	switch e {
+	case GetInsightFailureCausesParamsDaysN1:
+		return true
+	case GetInsightFailureCausesParamsDaysN14:
+		return true
+	case GetInsightFailureCausesParamsDaysN30:
+		return true
+	case GetInsightFailureCausesParamsDaysN7:
+		return true
+	case GetInsightFailureCausesParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListInsightFindingsParamsState.
 const (
 	ListInsightFindingsParamsStateOpen     ListInsightFindingsParamsState = "open"
@@ -5971,21 +6061,54 @@ func (e ListInsightFindingsParamsState) Valid() bool {
 	}
 }
 
+// Defines values for ListGuardrailStatusParamsDays.
+const (
+	ListGuardrailStatusParamsDaysN1  ListGuardrailStatusParamsDays = 1
+	ListGuardrailStatusParamsDaysN14 ListGuardrailStatusParamsDays = 14
+	ListGuardrailStatusParamsDaysN30 ListGuardrailStatusParamsDays = 30
+	ListGuardrailStatusParamsDaysN7  ListGuardrailStatusParamsDays = 7
+	ListGuardrailStatusParamsDaysN90 ListGuardrailStatusParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the ListGuardrailStatusParamsDays enum.
+func (e ListGuardrailStatusParamsDays) Valid() bool {
+	switch e {
+	case ListGuardrailStatusParamsDaysN1:
+		return true
+	case ListGuardrailStatusParamsDaysN14:
+		return true
+	case ListGuardrailStatusParamsDaysN30:
+		return true
+	case ListGuardrailStatusParamsDaysN7:
+		return true
+	case ListGuardrailStatusParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetPoolSizingParamsDays.
 const (
+	GetPoolSizingParamsDaysN1  GetPoolSizingParamsDays = 1
 	GetPoolSizingParamsDaysN14 GetPoolSizingParamsDays = 14
 	GetPoolSizingParamsDaysN30 GetPoolSizingParamsDays = 30
 	GetPoolSizingParamsDaysN7  GetPoolSizingParamsDays = 7
+	GetPoolSizingParamsDaysN90 GetPoolSizingParamsDays = 90
 )
 
 // Valid indicates whether the value is a known member of the GetPoolSizingParamsDays enum.
 func (e GetPoolSizingParamsDays) Valid() bool {
 	switch e {
+	case GetPoolSizingParamsDaysN1:
+		return true
 	case GetPoolSizingParamsDaysN14:
 		return true
 	case GetPoolSizingParamsDaysN30:
 		return true
 	case GetPoolSizingParamsDaysN7:
+		return true
+	case GetPoolSizingParamsDaysN90:
 		return true
 	default:
 		return false
@@ -6018,19 +6141,52 @@ func (e ListTestInsightsParamsView) Valid() bool {
 
 // Defines values for ListTestInsightsParamsDays.
 const (
+	ListTestInsightsParamsDaysN1  ListTestInsightsParamsDays = 1
 	ListTestInsightsParamsDaysN14 ListTestInsightsParamsDays = 14
 	ListTestInsightsParamsDaysN30 ListTestInsightsParamsDays = 30
 	ListTestInsightsParamsDaysN7  ListTestInsightsParamsDays = 7
+	ListTestInsightsParamsDaysN90 ListTestInsightsParamsDays = 90
 )
 
 // Valid indicates whether the value is a known member of the ListTestInsightsParamsDays enum.
 func (e ListTestInsightsParamsDays) Valid() bool {
 	switch e {
+	case ListTestInsightsParamsDaysN1:
+		return true
 	case ListTestInsightsParamsDaysN14:
 		return true
 	case ListTestInsightsParamsDaysN30:
 		return true
 	case ListTestInsightsParamsDaysN7:
+		return true
+	case ListTestInsightsParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetInsightTrendsParamsDays.
+const (
+	GetInsightTrendsParamsDaysN1  GetInsightTrendsParamsDays = 1
+	GetInsightTrendsParamsDaysN14 GetInsightTrendsParamsDays = 14
+	GetInsightTrendsParamsDaysN30 GetInsightTrendsParamsDays = 30
+	GetInsightTrendsParamsDaysN7  GetInsightTrendsParamsDays = 7
+	GetInsightTrendsParamsDaysN90 GetInsightTrendsParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetInsightTrendsParamsDays enum.
+func (e GetInsightTrendsParamsDays) Valid() bool {
+	switch e {
+	case GetInsightTrendsParamsDaysN1:
+		return true
+	case GetInsightTrendsParamsDaysN14:
+		return true
+	case GetInsightTrendsParamsDaysN30:
+		return true
+	case GetInsightTrendsParamsDaysN7:
+		return true
+	case GetInsightTrendsParamsDaysN90:
 		return true
 	default:
 		return false
@@ -6039,19 +6195,25 @@ func (e ListTestInsightsParamsDays) Valid() bool {
 
 // Defines values for GetWaitSplitParamsDays.
 const (
+	GetWaitSplitParamsDaysN1  GetWaitSplitParamsDays = 1
 	GetWaitSplitParamsDaysN14 GetWaitSplitParamsDays = 14
 	GetWaitSplitParamsDaysN30 GetWaitSplitParamsDays = 30
 	GetWaitSplitParamsDaysN7  GetWaitSplitParamsDays = 7
+	GetWaitSplitParamsDaysN90 GetWaitSplitParamsDays = 90
 )
 
 // Valid indicates whether the value is a known member of the GetWaitSplitParamsDays enum.
 func (e GetWaitSplitParamsDays) Valid() bool {
 	switch e {
+	case GetWaitSplitParamsDaysN1:
+		return true
 	case GetWaitSplitParamsDaysN14:
 		return true
 	case GetWaitSplitParamsDaysN30:
 		return true
 	case GetWaitSplitParamsDaysN7:
+		return true
+	case GetWaitSplitParamsDaysN90:
 		return true
 	default:
 		return false
@@ -6132,19 +6294,25 @@ func (e ListJobGroupsParamsBy) Valid() bool {
 
 // Defines values for GetJobStatsParamsDays.
 const (
+	GetJobStatsParamsDaysN1  GetJobStatsParamsDays = 1
 	GetJobStatsParamsDaysN14 GetJobStatsParamsDays = 14
 	GetJobStatsParamsDaysN30 GetJobStatsParamsDays = 30
 	GetJobStatsParamsDaysN7  GetJobStatsParamsDays = 7
+	GetJobStatsParamsDaysN90 GetJobStatsParamsDays = 90
 )
 
 // Valid indicates whether the value is a known member of the GetJobStatsParamsDays enum.
 func (e GetJobStatsParamsDays) Valid() bool {
 	switch e {
+	case GetJobStatsParamsDaysN1:
+		return true
 	case GetJobStatsParamsDaysN14:
 		return true
 	case GetJobStatsParamsDaysN30:
 		return true
 	case GetJobStatsParamsDaysN7:
+		return true
+	case GetJobStatsParamsDaysN90:
 		return true
 	default:
 		return false
@@ -6277,8 +6445,11 @@ func (e ListRunsParamsState) Valid() bool {
 // Defines values for GetSavingsReportParamsRange.
 const (
 	GetSavingsReportParamsRangeCustom GetSavingsReportParamsRange = "custom"
+	GetSavingsReportParamsRangeN14d   GetSavingsReportParamsRange = "14d"
+	GetSavingsReportParamsRangeN1d    GetSavingsReportParamsRange = "1d"
 	GetSavingsReportParamsRangeN30d   GetSavingsReportParamsRange = "30d"
 	GetSavingsReportParamsRangeN7d    GetSavingsReportParamsRange = "7d"
+	GetSavingsReportParamsRangeN90d   GetSavingsReportParamsRange = "90d"
 	GetSavingsReportParamsRangeToday  GetSavingsReportParamsRange = "today"
 )
 
@@ -6287,11 +6458,44 @@ func (e GetSavingsReportParamsRange) Valid() bool {
 	switch e {
 	case GetSavingsReportParamsRangeCustom:
 		return true
+	case GetSavingsReportParamsRangeN14d:
+		return true
+	case GetSavingsReportParamsRangeN1d:
+		return true
 	case GetSavingsReportParamsRangeN30d:
 		return true
 	case GetSavingsReportParamsRangeN7d:
 		return true
+	case GetSavingsReportParamsRangeN90d:
+		return true
 	case GetSavingsReportParamsRangeToday:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetSavingsReportParamsDays.
+const (
+	GetSavingsReportParamsDaysN1  GetSavingsReportParamsDays = 1
+	GetSavingsReportParamsDaysN14 GetSavingsReportParamsDays = 14
+	GetSavingsReportParamsDaysN30 GetSavingsReportParamsDays = 30
+	GetSavingsReportParamsDaysN7  GetSavingsReportParamsDays = 7
+	GetSavingsReportParamsDaysN90 GetSavingsReportParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetSavingsReportParamsDays enum.
+func (e GetSavingsReportParamsDays) Valid() bool {
+	switch e {
+	case GetSavingsReportParamsDaysN1:
+		return true
+	case GetSavingsReportParamsDaysN14:
+		return true
+	case GetSavingsReportParamsDaysN30:
+		return true
+	case GetSavingsReportParamsDaysN7:
+		return true
+	case GetSavingsReportParamsDaysN90:
 		return true
 	default:
 		return false
@@ -8065,6 +8269,19 @@ type InsightDigestList struct {
 	Items []InsightDigest `json:"items"`
 }
 
+// InsightFailureCauses defines model for InsightFailureCauses.
+type InsightFailureCauses struct {
+	Cancelled int `json:"cancelled"`
+	Code      int `json:"code"`
+
+	// CoveredDays Days of job history that exist
+	CoveredDays int `json:"covered_days"`
+	Days        int `json:"days"`
+	Flaky       int `json:"flaky"`
+	Runner      int `json:"runner"`
+	Total       int `json:"total"`
+}
+
 // InsightFinding ci-run-insights R5.7. Text fields are plain words, shown as text, never as markup.
 type InsightFinding struct {
 	// ActionKind ci-run-insights R5.10. A setup change crsp can make after Review; absent when the fix is outside crsp.
@@ -8171,6 +8388,46 @@ type InsightSummary struct {
 	EnoughData       *bool `json:"enough_data,omitempty"`
 	MinutesSavedWeek int   `json:"minutes_saved_week"`
 	Open             int   `json:"open"`
+}
+
+// InsightTrendPoint defines model for InsightTrendPoint.
+type InsightTrendPoint struct {
+	// At Start of the slice.
+	At   time.Time `json:"at"`
+	Jobs int       `json:"jobs"`
+
+	// MedianSeconds 0 when no job finished in the slice.
+	MedianSeconds int `json:"median_seconds"`
+}
+
+// InsightTrendRepository defines model for InsightTrendRepository.
+type InsightTrendRepository struct {
+	// ChangePercent Absent when either period has no counted job. Negative is faster.
+	ChangePercent *float32 `json:"change_percent,omitempty"`
+
+	// Flaky Flaky failures of the period.
+	Flaky int `json:"flaky"`
+
+	// Jobs Jobs counted in the period.
+	Jobs int `json:"jobs"`
+
+	// MedianSeconds 0 when jobs is 0.
+	MedianSeconds int `json:"median_seconds"`
+
+	// Points Always 32 slices, oldest first.
+	Points                []InsightTrendPoint `json:"points"`
+	PreviousJobs          int                 `json:"previous_jobs"`
+	PreviousMedianSeconds int                 `json:"previous_median_seconds"`
+	Repository            string              `json:"repository"`
+	RepositoryId          int64               `json:"repository_id"`
+}
+
+// InsightTrends defines model for InsightTrends.
+type InsightTrends struct {
+	// CoveredDays Days of job history that exist
+	CoveredDays  int                      `json:"covered_days"`
+	Days         int                      `json:"days"`
+	Repositories []InsightTrendRepository `json:"repositories"`
 }
 
 // InstallCommands defines model for InstallCommands.
@@ -12841,6 +13098,9 @@ type Confirmed = bool
 // Cursor defines model for Cursor.
 type Cursor = string
 
+// Days defines model for Days.
+type Days int
+
 // DebugSessionId defines model for DebugSessionId.
 type DebugSessionId = string
 
@@ -13002,9 +13262,12 @@ type GetSpeedComparisonParams struct {
 	// Repository The repository as owner/repo. The handler answers 400 when it is missing or not in that form.
 	Repository *string `form:"repository,omitempty" json:"repository,omitempty"`
 
-	// Days How many days back; 14 when absent, at most 90.
-	Days *int `form:"days,omitempty" json:"days,omitempty"`
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetSpeedComparisonParamsDays `form:"days,omitempty" json:"days,omitempty"`
 }
+
+// GetSpeedComparisonParamsDays defines parameters for GetSpeedComparison.
+type GetSpeedComparisonParamsDays int
 
 // ListDoctorFindingsParams defines parameters for ListDoctorFindings.
 type ListDoctorFindingsParams struct {
@@ -13122,6 +13385,15 @@ type RebuildImageParams struct {
 	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
 }
 
+// GetInsightFailureCausesParams defines parameters for GetInsightFailureCauses.
+type GetInsightFailureCausesParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetInsightFailureCausesParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetInsightFailureCausesParamsDays defines parameters for GetInsightFailureCauses.
+type GetInsightFailureCausesParamsDays int
+
 // ListInsightFindingsParams defines parameters for ListInsightFindings.
 type ListInsightFindingsParams struct {
 	RepositoryId *int64                          `form:"repository_id,omitempty" json:"repository_id,omitempty"`
@@ -13137,11 +13409,17 @@ type ListInsightFindingsParamsState string
 
 // ListGuardrailStatusParams defines parameters for ListGuardrailStatus.
 type ListGuardrailStatusParams struct {
-	RepositoryId *int64 `form:"repository_id,omitempty" json:"repository_id,omitempty"`
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days         *ListGuardrailStatusParamsDays `form:"days,omitempty" json:"days,omitempty"`
+	RepositoryId *int64                         `form:"repository_id,omitempty" json:"repository_id,omitempty"`
 }
+
+// ListGuardrailStatusParamsDays defines parameters for ListGuardrailStatus.
+type ListGuardrailStatusParamsDays int
 
 // GetPoolSizingParams defines parameters for GetPoolSizing.
 type GetPoolSizingParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
 	Days *GetPoolSizingParamsDays `form:"days,omitempty" json:"days,omitempty"`
 }
 
@@ -13152,9 +13430,11 @@ type GetPoolSizingParamsDays int
 type ListTestInsightsParams struct {
 	View         *ListTestInsightsParamsView `form:"view,omitempty" json:"view,omitempty"`
 	RepositoryId *int64                      `form:"repository_id,omitempty" json:"repository_id,omitempty"`
-	Days         *ListTestInsightsParamsDays `form:"days,omitempty" json:"days,omitempty"`
-	Limit        *int                        `form:"limit,omitempty" json:"limit,omitempty"`
-	Cursor       *string                     `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days   *ListTestInsightsParamsDays `form:"days,omitempty" json:"days,omitempty"`
+	Limit  *int                        `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string                     `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListTestInsightsParamsView defines parameters for ListTestInsights.
@@ -13169,8 +13449,18 @@ type GetPoolTimelineParams struct {
 	To   *time.Time `form:"to,omitempty" json:"to,omitempty"`
 }
 
+// GetInsightTrendsParams defines parameters for GetInsightTrends.
+type GetInsightTrendsParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetInsightTrendsParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetInsightTrendsParamsDays defines parameters for GetInsightTrends.
+type GetInsightTrendsParamsDays int
+
 // GetWaitSplitParams defines parameters for GetWaitSplit.
 type GetWaitSplitParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
 	Days         *GetWaitSplitParamsDays  `form:"days,omitempty" json:"days,omitempty"`
 	Group        *GetWaitSplitParamsGroup `form:"group,omitempty" json:"group,omitempty"`
 	RepositoryId *int64                   `form:"repository_id,omitempty" json:"repository_id,omitempty"`
@@ -13235,6 +13525,7 @@ type ListJobGroupsParamsBy string
 
 // GetJobStatsParams defines parameters for GetJobStats.
 type GetJobStatsParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
 	Days         *GetJobStatsParamsDays  `form:"days,omitempty" json:"days,omitempty"`
 	State        *GetJobStatsParamsState `form:"state,omitempty" json:"state,omitempty"`
 	RepositoryId *int64                  `form:"repository_id,omitempty" json:"repository_id,omitempty"`
@@ -13470,7 +13761,7 @@ type ExtendRunTimerParams struct {
 
 // GetSavingsReportParams defines parameters for GetSavingsReport.
 type GetSavingsReportParams struct {
-	// Range today (default), 7d, 30d or custom.
+	// Range today (default), 1d, 7d, 14d, 30d, 90d or custom. `days` names the same ranges and wins when both are given.
 	Range *GetSavingsReportParamsRange `form:"range,omitempty" json:"range,omitempty"`
 
 	// From First day of a custom range (YYYY-MM-DD).
@@ -13478,10 +13769,16 @@ type GetSavingsReportParams struct {
 
 	// To Last day of a custom range (YYYY-MM-DD), included.
 	To *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
+
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetSavingsReportParamsDays `form:"days,omitempty" json:"days,omitempty"`
 }
 
 // GetSavingsReportParamsRange defines parameters for GetSavingsReport.
 type GetSavingsReportParamsRange string
+
+// GetSavingsReportParamsDays defines parameters for GetSavingsReport.
+type GetSavingsReportParamsDays int
 
 // RestartServiceParams defines parameters for RestartService.
 type RestartServiceParams struct {
@@ -14026,6 +14323,9 @@ type ServerInterface interface {
 	// ListInsightDigests The last weekly digests, with their text
 	// (GET /api/v1/insights/digests)
 	ListInsightDigests(w http.ResponseWriter, r *http.Request)
+	// GetInsightFailureCauses Failed jobs of the range, counted by cause
+	// (GET /api/v1/insights/failure-causes)
+	GetInsightFailureCauses(w http.ResponseWriter, r *http.Request, params GetInsightFailureCausesParams)
 	// ListInsightFindings The Do next list across projects
 	// (GET /api/v1/insights/findings)
 	ListInsightFindings(w http.ResponseWriter, r *http.Request, params ListInsightFindingsParams)
@@ -14059,6 +14359,9 @@ type ServerInterface interface {
 	// GetPoolTimeline Which project held which runner when
 	// (GET /api/v1/insights/timeline)
 	GetPoolTimeline(w http.ResponseWriter, r *http.Request, params GetPoolTimelineParams)
+	// GetInsightTrends Median job duration per repository now against the period before
+	// (GET /api/v1/insights/trends)
+	GetInsightTrends(w http.ResponseWriter, r *http.Request, params GetInsightTrendsParams)
 	// GetWaitSplit Wait, hold and run per repository, job key, runner label or day
 	// (GET /api/v1/insights/waits)
 	GetWaitSplit(w http.ResponseWriter, r *http.Request, params GetWaitSplitParams)
@@ -16902,6 +17205,39 @@ func (siw *ServerInterfaceWrapper) ListInsightDigests(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// GetInsightFailureCauses operation middleware
+func (siw *ServerInterfaceWrapper) GetInsightFailureCauses(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetInsightFailureCausesParams
+
+	// ------------- Optional query parameter "days" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days", r.URL.Query(), &params.Days, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetInsightFailureCauses(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListInsightFindings operation middleware
 func (siw *ServerInterfaceWrapper) ListInsightFindings(w http.ResponseWriter, r *http.Request) {
 
@@ -17086,6 +17422,19 @@ func (siw *ServerInterfaceWrapper) ListGuardrailStatus(w http.ResponseWriter, r 
 
 	// Parameter object where we will unmarshal all parameters from the context
 	var params ListGuardrailStatusParams
+
+	// ------------- Optional query parameter "days" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days", r.URL.Query(), &params.Days, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
 
 	// ------------- Optional query parameter "repository_id" -------------
 
@@ -17332,6 +17681,39 @@ func (siw *ServerInterfaceWrapper) GetPoolTimeline(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetPoolTimeline(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetInsightTrends operation middleware
+func (siw *ServerInterfaceWrapper) GetInsightTrends(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetInsightTrendsParams
+
+	// ------------- Optional query parameter "days" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days", r.URL.Query(), &params.Days, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetInsightTrends(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -22025,6 +22407,19 @@ func (siw *ServerInterfaceWrapper) GetSavingsReport(w http.ResponseWriter, r *ht
 		return
 	}
 
+	// ------------- Optional query parameter "days" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days", r.URL.Query(), &params.Days, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetSavingsReport(w, r, params)
 	}))
@@ -23569,6 +23964,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/insights/findings/{findingId}/plans", wrapper.CreateInsightPlan)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/insights/plans/{planId}", wrapper.GetInsightPlan)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/insights/plans/{planId}/start", wrapper.StartInsightPlan)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/insights/trends", wrapper.GetInsightTrends)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/insights/failure-causes", wrapper.GetInsightFailureCauses)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/insights/summary", wrapper.GetInsightSummary)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/insights/waits", wrapper.GetWaitSplit)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/insights/timeline", wrapper.GetPoolTimeline)
@@ -26754,6 +27151,45 @@ func (response ListInsightDigestsdefaultJSONResponse) VisitListInsightDigestsRes
 	return err
 }
 
+type GetInsightFailureCausesRequestObject struct {
+	Params GetInsightFailureCausesParams
+}
+
+type GetInsightFailureCausesResponseObject interface {
+	VisitGetInsightFailureCausesResponse(w http.ResponseWriter) error
+}
+
+type GetInsightFailureCauses200JSONResponse InsightFailureCauses
+
+func (response GetInsightFailureCauses200JSONResponse) VisitGetInsightFailureCausesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetInsightFailureCausesdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetInsightFailureCausesdefaultJSONResponse) VisitGetInsightFailureCausesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListInsightFindingsRequestObject struct {
 	Params ListInsightFindingsParams
 }
@@ -27171,6 +27607,45 @@ type GetPoolTimelinedefaultJSONResponse struct {
 }
 
 func (response GetPoolTimelinedefaultJSONResponse) VisitGetPoolTimelineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetInsightTrendsRequestObject struct {
+	Params GetInsightTrendsParams
+}
+
+type GetInsightTrendsResponseObject interface {
+	VisitGetInsightTrendsResponse(w http.ResponseWriter) error
+}
+
+type GetInsightTrends200JSONResponse InsightTrends
+
+func (response GetInsightTrends200JSONResponse) VisitGetInsightTrendsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetInsightTrendsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetInsightTrendsdefaultJSONResponse) VisitGetInsightTrendsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -35503,6 +35978,9 @@ type StrictServerInterface interface {
 	// ListInsightDigests The last weekly digests, with their text
 	// (GET /api/v1/insights/digests)
 	ListInsightDigests(ctx context.Context, request ListInsightDigestsRequestObject) (ListInsightDigestsResponseObject, error)
+	// GetInsightFailureCauses Failed jobs of the range, counted by cause
+	// (GET /api/v1/insights/failure-causes)
+	GetInsightFailureCauses(ctx context.Context, request GetInsightFailureCausesRequestObject) (GetInsightFailureCausesResponseObject, error)
 	// ListInsightFindings The Do next list across projects
 	// (GET /api/v1/insights/findings)
 	ListInsightFindings(ctx context.Context, request ListInsightFindingsRequestObject) (ListInsightFindingsResponseObject, error)
@@ -35536,6 +36014,9 @@ type StrictServerInterface interface {
 	// GetPoolTimeline Which project held which runner when
 	// (GET /api/v1/insights/timeline)
 	GetPoolTimeline(ctx context.Context, request GetPoolTimelineRequestObject) (GetPoolTimelineResponseObject, error)
+	// GetInsightTrends Median job duration per repository now against the period before
+	// (GET /api/v1/insights/trends)
+	GetInsightTrends(ctx context.Context, request GetInsightTrendsRequestObject) (GetInsightTrendsResponseObject, error)
 	// GetWaitSplit Wait, hold and run per repository, job key, runner label or day
 	// (GET /api/v1/insights/waits)
 	GetWaitSplit(ctx context.Context, request GetWaitSplitRequestObject) (GetWaitSplitResponseObject, error)
@@ -38238,6 +38719,32 @@ func (sh *strictHandler) ListInsightDigests(w http.ResponseWriter, r *http.Reque
 	}
 }
 
+// GetInsightFailureCauses operation middleware
+func (sh *strictHandler) GetInsightFailureCauses(w http.ResponseWriter, r *http.Request, params GetInsightFailureCausesParams) {
+	var request GetInsightFailureCausesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetInsightFailureCauses(ctx, request.(GetInsightFailureCausesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetInsightFailureCauses")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetInsightFailureCausesResponseObject); ok {
+		if err := validResponse.VisitGetInsightFailureCausesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListInsightFindings operation middleware
 func (sh *strictHandler) ListInsightFindings(w http.ResponseWriter, r *http.Request, params ListInsightFindingsParams) {
 	var request ListInsightFindingsRequestObject
@@ -38515,6 +39022,32 @@ func (sh *strictHandler) GetPoolTimeline(w http.ResponseWriter, r *http.Request,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetPoolTimelineResponseObject); ok {
 		if err := validResponse.VisitGetPoolTimelineResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetInsightTrends operation middleware
+func (sh *strictHandler) GetInsightTrends(w http.ResponseWriter, r *http.Request, params GetInsightTrendsParams) {
+	var request GetInsightTrendsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetInsightTrends(ctx, request.(GetInsightTrendsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetInsightTrends")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetInsightTrendsResponseObject); ok {
+		if err := validResponse.VisitGetInsightTrendsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
