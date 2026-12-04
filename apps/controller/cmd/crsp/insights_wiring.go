@@ -14,6 +14,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/digest"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/tests"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/trends"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/waits"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/settings"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/store"
@@ -38,7 +39,8 @@ type insightsDeps struct {
 func newInsightsArea(db *store.Store) *api.InsightsArea {
 	return &api.InsightsArea{
 		Resources: db.Resources(), Peaks: db.Resources(),
-		Waits: waits.NewReader(db.InsightJobSource(), nil, time.Now),
+		Waits:  waits.NewReader(db.InsightJobSource(), nil, time.Now),
+		Trends: trends.NewReader(db.InsightJobSource(), time.Now),
 		// The findings, the guardrail states, the workflow file checks and the test insights are read from the
 		// tables the analysers write, so the repository page panes answer from the store.
 		Findings: db.InsightFindings(), Dismiss: db.InsightFindings(),

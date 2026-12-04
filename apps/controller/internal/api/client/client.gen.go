@@ -4622,8 +4622,11 @@ func (e SavingsRateOs) Valid() bool {
 // Defines values for SavingsReportRange.
 const (
 	SavingsReportRangeCustom SavingsReportRange = "custom"
+	SavingsReportRangeN14d   SavingsReportRange = "14d"
+	SavingsReportRangeN1d    SavingsReportRange = "1d"
 	SavingsReportRangeN30d   SavingsReportRange = "30d"
 	SavingsReportRangeN7d    SavingsReportRange = "7d"
+	SavingsReportRangeN90d   SavingsReportRange = "90d"
 	SavingsReportRangeToday  SavingsReportRange = "today"
 )
 
@@ -4632,9 +4635,15 @@ func (e SavingsReportRange) Valid() bool {
 	switch e {
 	case SavingsReportRangeCustom:
 		return true
+	case SavingsReportRangeN14d:
+		return true
+	case SavingsReportRangeN1d:
+		return true
 	case SavingsReportRangeN30d:
 		return true
 	case SavingsReportRangeN7d:
+		return true
+	case SavingsReportRangeN90d:
 		return true
 	case SavingsReportRangeToday:
 		return true
@@ -5618,6 +5627,33 @@ func (e WorkflowCheckStatus) Valid() bool {
 	}
 }
 
+// Defines values for Days.
+const (
+	DaysN1  Days = 1
+	DaysN14 Days = 14
+	DaysN30 Days = 30
+	DaysN7  Days = 7
+	DaysN90 Days = 90
+)
+
+// Valid indicates whether the value is a known member of the Days enum.
+func (e Days) Valid() bool {
+	switch e {
+	case DaysN1:
+		return true
+	case DaysN14:
+		return true
+	case DaysN30:
+		return true
+	case DaysN7:
+		return true
+	case DaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StatsWindow.
 const (
 	StatsWindowN24h StatsWindow = "24h"
@@ -5630,6 +5666,33 @@ func (e StatsWindow) Valid() bool {
 	case StatsWindowN24h:
 		return true
 	case StatsWindowN7d:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetSpeedComparisonParamsDays.
+const (
+	GetSpeedComparisonParamsDaysN1  GetSpeedComparisonParamsDays = 1
+	GetSpeedComparisonParamsDaysN14 GetSpeedComparisonParamsDays = 14
+	GetSpeedComparisonParamsDaysN30 GetSpeedComparisonParamsDays = 30
+	GetSpeedComparisonParamsDaysN7  GetSpeedComparisonParamsDays = 7
+	GetSpeedComparisonParamsDaysN90 GetSpeedComparisonParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetSpeedComparisonParamsDays enum.
+func (e GetSpeedComparisonParamsDays) Valid() bool {
+	switch e {
+	case GetSpeedComparisonParamsDaysN1:
+		return true
+	case GetSpeedComparisonParamsDaysN14:
+		return true
+	case GetSpeedComparisonParamsDaysN30:
+		return true
+	case GetSpeedComparisonParamsDaysN7:
+		return true
+	case GetSpeedComparisonParamsDaysN90:
 		return true
 	default:
 		return false
@@ -5711,6 +5774,33 @@ func (e ListRepositoriesParamsPool) Valid() bool {
 	}
 }
 
+// Defines values for GetInsightFailureCausesParamsDays.
+const (
+	GetInsightFailureCausesParamsDaysN1  GetInsightFailureCausesParamsDays = 1
+	GetInsightFailureCausesParamsDaysN14 GetInsightFailureCausesParamsDays = 14
+	GetInsightFailureCausesParamsDaysN30 GetInsightFailureCausesParamsDays = 30
+	GetInsightFailureCausesParamsDaysN7  GetInsightFailureCausesParamsDays = 7
+	GetInsightFailureCausesParamsDaysN90 GetInsightFailureCausesParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetInsightFailureCausesParamsDays enum.
+func (e GetInsightFailureCausesParamsDays) Valid() bool {
+	switch e {
+	case GetInsightFailureCausesParamsDaysN1:
+		return true
+	case GetInsightFailureCausesParamsDaysN14:
+		return true
+	case GetInsightFailureCausesParamsDaysN30:
+		return true
+	case GetInsightFailureCausesParamsDaysN7:
+		return true
+	case GetInsightFailureCausesParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListInsightFindingsParamsState.
 const (
 	ListInsightFindingsParamsStateOpen     ListInsightFindingsParamsState = "open"
@@ -5729,21 +5819,54 @@ func (e ListInsightFindingsParamsState) Valid() bool {
 	}
 }
 
+// Defines values for ListGuardrailStatusParamsDays.
+const (
+	ListGuardrailStatusParamsDaysN1  ListGuardrailStatusParamsDays = 1
+	ListGuardrailStatusParamsDaysN14 ListGuardrailStatusParamsDays = 14
+	ListGuardrailStatusParamsDaysN30 ListGuardrailStatusParamsDays = 30
+	ListGuardrailStatusParamsDaysN7  ListGuardrailStatusParamsDays = 7
+	ListGuardrailStatusParamsDaysN90 ListGuardrailStatusParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the ListGuardrailStatusParamsDays enum.
+func (e ListGuardrailStatusParamsDays) Valid() bool {
+	switch e {
+	case ListGuardrailStatusParamsDaysN1:
+		return true
+	case ListGuardrailStatusParamsDaysN14:
+		return true
+	case ListGuardrailStatusParamsDaysN30:
+		return true
+	case ListGuardrailStatusParamsDaysN7:
+		return true
+	case ListGuardrailStatusParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetPoolSizingParamsDays.
 const (
+	GetPoolSizingParamsDaysN1  GetPoolSizingParamsDays = 1
 	GetPoolSizingParamsDaysN14 GetPoolSizingParamsDays = 14
 	GetPoolSizingParamsDaysN30 GetPoolSizingParamsDays = 30
 	GetPoolSizingParamsDaysN7  GetPoolSizingParamsDays = 7
+	GetPoolSizingParamsDaysN90 GetPoolSizingParamsDays = 90
 )
 
 // Valid indicates whether the value is a known member of the GetPoolSizingParamsDays enum.
 func (e GetPoolSizingParamsDays) Valid() bool {
 	switch e {
+	case GetPoolSizingParamsDaysN1:
+		return true
 	case GetPoolSizingParamsDaysN14:
 		return true
 	case GetPoolSizingParamsDaysN30:
 		return true
 	case GetPoolSizingParamsDaysN7:
+		return true
+	case GetPoolSizingParamsDaysN90:
 		return true
 	default:
 		return false
@@ -5776,19 +5899,52 @@ func (e ListTestInsightsParamsView) Valid() bool {
 
 // Defines values for ListTestInsightsParamsDays.
 const (
+	ListTestInsightsParamsDaysN1  ListTestInsightsParamsDays = 1
 	ListTestInsightsParamsDaysN14 ListTestInsightsParamsDays = 14
 	ListTestInsightsParamsDaysN30 ListTestInsightsParamsDays = 30
 	ListTestInsightsParamsDaysN7  ListTestInsightsParamsDays = 7
+	ListTestInsightsParamsDaysN90 ListTestInsightsParamsDays = 90
 )
 
 // Valid indicates whether the value is a known member of the ListTestInsightsParamsDays enum.
 func (e ListTestInsightsParamsDays) Valid() bool {
 	switch e {
+	case ListTestInsightsParamsDaysN1:
+		return true
 	case ListTestInsightsParamsDaysN14:
 		return true
 	case ListTestInsightsParamsDaysN30:
 		return true
 	case ListTestInsightsParamsDaysN7:
+		return true
+	case ListTestInsightsParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetInsightTrendsParamsDays.
+const (
+	GetInsightTrendsParamsDaysN1  GetInsightTrendsParamsDays = 1
+	GetInsightTrendsParamsDaysN14 GetInsightTrendsParamsDays = 14
+	GetInsightTrendsParamsDaysN30 GetInsightTrendsParamsDays = 30
+	GetInsightTrendsParamsDaysN7  GetInsightTrendsParamsDays = 7
+	GetInsightTrendsParamsDaysN90 GetInsightTrendsParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetInsightTrendsParamsDays enum.
+func (e GetInsightTrendsParamsDays) Valid() bool {
+	switch e {
+	case GetInsightTrendsParamsDaysN1:
+		return true
+	case GetInsightTrendsParamsDaysN14:
+		return true
+	case GetInsightTrendsParamsDaysN30:
+		return true
+	case GetInsightTrendsParamsDaysN7:
+		return true
+	case GetInsightTrendsParamsDaysN90:
 		return true
 	default:
 		return false
@@ -5797,19 +5953,25 @@ func (e ListTestInsightsParamsDays) Valid() bool {
 
 // Defines values for GetWaitSplitParamsDays.
 const (
+	GetWaitSplitParamsDaysN1  GetWaitSplitParamsDays = 1
 	GetWaitSplitParamsDaysN14 GetWaitSplitParamsDays = 14
 	GetWaitSplitParamsDaysN30 GetWaitSplitParamsDays = 30
 	GetWaitSplitParamsDaysN7  GetWaitSplitParamsDays = 7
+	GetWaitSplitParamsDaysN90 GetWaitSplitParamsDays = 90
 )
 
 // Valid indicates whether the value is a known member of the GetWaitSplitParamsDays enum.
 func (e GetWaitSplitParamsDays) Valid() bool {
 	switch e {
+	case GetWaitSplitParamsDaysN1:
+		return true
 	case GetWaitSplitParamsDaysN14:
 		return true
 	case GetWaitSplitParamsDaysN30:
 		return true
 	case GetWaitSplitParamsDaysN7:
+		return true
+	case GetWaitSplitParamsDaysN90:
 		return true
 	default:
 		return false
@@ -5890,19 +6052,25 @@ func (e ListJobGroupsParamsBy) Valid() bool {
 
 // Defines values for GetJobStatsParamsDays.
 const (
+	GetJobStatsParamsDaysN1  GetJobStatsParamsDays = 1
 	GetJobStatsParamsDaysN14 GetJobStatsParamsDays = 14
 	GetJobStatsParamsDaysN30 GetJobStatsParamsDays = 30
 	GetJobStatsParamsDaysN7  GetJobStatsParamsDays = 7
+	GetJobStatsParamsDaysN90 GetJobStatsParamsDays = 90
 )
 
 // Valid indicates whether the value is a known member of the GetJobStatsParamsDays enum.
 func (e GetJobStatsParamsDays) Valid() bool {
 	switch e {
+	case GetJobStatsParamsDaysN1:
+		return true
 	case GetJobStatsParamsDaysN14:
 		return true
 	case GetJobStatsParamsDaysN30:
 		return true
 	case GetJobStatsParamsDaysN7:
+		return true
+	case GetJobStatsParamsDaysN90:
 		return true
 	default:
 		return false
@@ -6035,8 +6203,11 @@ func (e ListRunsParamsState) Valid() bool {
 // Defines values for GetSavingsReportParamsRange.
 const (
 	GetSavingsReportParamsRangeCustom GetSavingsReportParamsRange = "custom"
+	GetSavingsReportParamsRangeN14d   GetSavingsReportParamsRange = "14d"
+	GetSavingsReportParamsRangeN1d    GetSavingsReportParamsRange = "1d"
 	GetSavingsReportParamsRangeN30d   GetSavingsReportParamsRange = "30d"
 	GetSavingsReportParamsRangeN7d    GetSavingsReportParamsRange = "7d"
+	GetSavingsReportParamsRangeN90d   GetSavingsReportParamsRange = "90d"
 	GetSavingsReportParamsRangeToday  GetSavingsReportParamsRange = "today"
 )
 
@@ -6045,11 +6216,44 @@ func (e GetSavingsReportParamsRange) Valid() bool {
 	switch e {
 	case GetSavingsReportParamsRangeCustom:
 		return true
+	case GetSavingsReportParamsRangeN14d:
+		return true
+	case GetSavingsReportParamsRangeN1d:
+		return true
 	case GetSavingsReportParamsRangeN30d:
 		return true
 	case GetSavingsReportParamsRangeN7d:
 		return true
+	case GetSavingsReportParamsRangeN90d:
+		return true
 	case GetSavingsReportParamsRangeToday:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetSavingsReportParamsDays.
+const (
+	GetSavingsReportParamsDaysN1  GetSavingsReportParamsDays = 1
+	GetSavingsReportParamsDaysN14 GetSavingsReportParamsDays = 14
+	GetSavingsReportParamsDaysN30 GetSavingsReportParamsDays = 30
+	GetSavingsReportParamsDaysN7  GetSavingsReportParamsDays = 7
+	GetSavingsReportParamsDaysN90 GetSavingsReportParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetSavingsReportParamsDays enum.
+func (e GetSavingsReportParamsDays) Valid() bool {
+	switch e {
+	case GetSavingsReportParamsDaysN1:
+		return true
+	case GetSavingsReportParamsDaysN14:
+		return true
+	case GetSavingsReportParamsDaysN30:
+		return true
+	case GetSavingsReportParamsDaysN7:
+		return true
+	case GetSavingsReportParamsDaysN90:
 		return true
 	default:
 		return false
@@ -7760,6 +7964,19 @@ type InsightDigestList struct {
 	Items []InsightDigest `json:"items"`
 }
 
+// InsightFailureCauses defines model for InsightFailureCauses.
+type InsightFailureCauses struct {
+	Cancelled int `json:"cancelled"`
+	Code      int `json:"code"`
+
+	// CoveredDays Days of job history that exist
+	CoveredDays int `json:"covered_days"`
+	Days        int `json:"days"`
+	Flaky       int `json:"flaky"`
+	Runner      int `json:"runner"`
+	Total       int `json:"total"`
+}
+
 // InsightFinding ci-run-insights R5.7. Text fields are plain words, shown as text, never as markup.
 type InsightFinding struct {
 	// ActionKind ci-run-insights R5.10. A setup change crsp can make after Review; absent when the fix is outside crsp.
@@ -7866,6 +8083,46 @@ type InsightSummary struct {
 	EnoughData       *bool `json:"enough_data,omitempty"`
 	MinutesSavedWeek int   `json:"minutes_saved_week"`
 	Open             int   `json:"open"`
+}
+
+// InsightTrendPoint defines model for InsightTrendPoint.
+type InsightTrendPoint struct {
+	// At Start of the slice.
+	At   time.Time `json:"at"`
+	Jobs int       `json:"jobs"`
+
+	// MedianSeconds 0 when no job finished in the slice.
+	MedianSeconds int `json:"median_seconds"`
+}
+
+// InsightTrendRepository defines model for InsightTrendRepository.
+type InsightTrendRepository struct {
+	// ChangePercent Absent when either period has no counted job. Negative is faster.
+	ChangePercent *float32 `json:"change_percent,omitempty"`
+
+	// Flaky Flaky failures of the period.
+	Flaky int `json:"flaky"`
+
+	// Jobs Jobs counted in the period.
+	Jobs int `json:"jobs"`
+
+	// MedianSeconds 0 when jobs is 0.
+	MedianSeconds int `json:"median_seconds"`
+
+	// Points Always 32 slices, oldest first.
+	Points                []InsightTrendPoint `json:"points"`
+	PreviousJobs          int                 `json:"previous_jobs"`
+	PreviousMedianSeconds int                 `json:"previous_median_seconds"`
+	Repository            string              `json:"repository"`
+	RepositoryId          int64               `json:"repository_id"`
+}
+
+// InsightTrends defines model for InsightTrends.
+type InsightTrends struct {
+	// CoveredDays Days of job history that exist
+	CoveredDays  int                      `json:"covered_days"`
+	Days         int                      `json:"days"`
+	Repositories []InsightTrendRepository `json:"repositories"`
 }
 
 // InstallCommands defines model for InstallCommands.
@@ -12453,6 +12710,9 @@ type Confirmed = bool
 // Cursor defines model for Cursor.
 type Cursor = string
 
+// Days defines model for Days.
+type Days int
+
 // DebugSessionId defines model for DebugSessionId.
 type DebugSessionId = string
 
@@ -12608,9 +12868,12 @@ type GetSpeedComparisonParams struct {
 	// Repository The repository as owner/repo. The handler answers 400 when it is missing or not in that form.
 	Repository *string `form:"repository,omitempty" json:"repository,omitempty"`
 
-	// Days How many days back; 14 when absent, at most 90.
-	Days *int `form:"days,omitempty" json:"days,omitempty"`
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetSpeedComparisonParamsDays `form:"days,omitempty" json:"days,omitempty"`
 }
+
+// GetSpeedComparisonParamsDays defines parameters for GetSpeedComparison.
+type GetSpeedComparisonParamsDays int
 
 // ListDoctorFindingsParams defines parameters for ListDoctorFindings.
 type ListDoctorFindingsParams struct {
@@ -12722,6 +12985,15 @@ type RebuildImageParams struct {
 	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
 }
 
+// GetInsightFailureCausesParams defines parameters for GetInsightFailureCauses.
+type GetInsightFailureCausesParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetInsightFailureCausesParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetInsightFailureCausesParamsDays defines parameters for GetInsightFailureCauses.
+type GetInsightFailureCausesParamsDays int
+
 // ListInsightFindingsParams defines parameters for ListInsightFindings.
 type ListInsightFindingsParams struct {
 	RepositoryId *int64                          `form:"repository_id,omitempty" json:"repository_id,omitempty"`
@@ -12737,11 +13009,17 @@ type ListInsightFindingsParamsState string
 
 // ListGuardrailStatusParams defines parameters for ListGuardrailStatus.
 type ListGuardrailStatusParams struct {
-	RepositoryId *int64 `form:"repository_id,omitempty" json:"repository_id,omitempty"`
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days         *ListGuardrailStatusParamsDays `form:"days,omitempty" json:"days,omitempty"`
+	RepositoryId *int64                         `form:"repository_id,omitempty" json:"repository_id,omitempty"`
 }
+
+// ListGuardrailStatusParamsDays defines parameters for ListGuardrailStatus.
+type ListGuardrailStatusParamsDays int
 
 // GetPoolSizingParams defines parameters for GetPoolSizing.
 type GetPoolSizingParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
 	Days *GetPoolSizingParamsDays `form:"days,omitempty" json:"days,omitempty"`
 }
 
@@ -12752,9 +13030,11 @@ type GetPoolSizingParamsDays int
 type ListTestInsightsParams struct {
 	View         *ListTestInsightsParamsView `form:"view,omitempty" json:"view,omitempty"`
 	RepositoryId *int64                      `form:"repository_id,omitempty" json:"repository_id,omitempty"`
-	Days         *ListTestInsightsParamsDays `form:"days,omitempty" json:"days,omitempty"`
-	Limit        *int                        `form:"limit,omitempty" json:"limit,omitempty"`
-	Cursor       *string                     `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days   *ListTestInsightsParamsDays `form:"days,omitempty" json:"days,omitempty"`
+	Limit  *int                        `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string                     `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListTestInsightsParamsView defines parameters for ListTestInsights.
@@ -12769,8 +13049,18 @@ type GetPoolTimelineParams struct {
 	To   *time.Time `form:"to,omitempty" json:"to,omitempty"`
 }
 
+// GetInsightTrendsParams defines parameters for GetInsightTrends.
+type GetInsightTrendsParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetInsightTrendsParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetInsightTrendsParamsDays defines parameters for GetInsightTrends.
+type GetInsightTrendsParamsDays int
+
 // GetWaitSplitParams defines parameters for GetWaitSplit.
 type GetWaitSplitParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
 	Days         *GetWaitSplitParamsDays  `form:"days,omitempty" json:"days,omitempty"`
 	Group        *GetWaitSplitParamsGroup `form:"group,omitempty" json:"group,omitempty"`
 	RepositoryId *int64                   `form:"repository_id,omitempty" json:"repository_id,omitempty"`
@@ -12835,6 +13125,7 @@ type ListJobGroupsParamsBy string
 
 // GetJobStatsParams defines parameters for GetJobStats.
 type GetJobStatsParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
 	Days         *GetJobStatsParamsDays  `form:"days,omitempty" json:"days,omitempty"`
 	State        *GetJobStatsParamsState `form:"state,omitempty" json:"state,omitempty"`
 	RepositoryId *int64                  `form:"repository_id,omitempty" json:"repository_id,omitempty"`
@@ -13070,7 +13361,7 @@ type ExtendRunTimerParams struct {
 
 // GetSavingsReportParams defines parameters for GetSavingsReport.
 type GetSavingsReportParams struct {
-	// Range today (default), 7d, 30d or custom.
+	// Range today (default), 1d, 7d, 14d, 30d, 90d or custom. `days` names the same ranges and wins when both are given.
 	Range *GetSavingsReportParamsRange `form:"range,omitempty" json:"range,omitempty"`
 
 	// From First day of a custom range (YYYY-MM-DD).
@@ -13078,10 +13369,16 @@ type GetSavingsReportParams struct {
 
 	// To Last day of a custom range (YYYY-MM-DD), included.
 	To *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
+
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetSavingsReportParamsDays `form:"days,omitempty" json:"days,omitempty"`
 }
 
 // GetSavingsReportParamsRange defines parameters for GetSavingsReport.
 type GetSavingsReportParamsRange string
+
+// GetSavingsReportParamsDays defines parameters for GetSavingsReport.
+type GetSavingsReportParamsDays int
 
 // RestartServiceParams defines parameters for RestartService.
 type RestartServiceParams struct {
@@ -14140,6 +14437,13 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/insights/digests (the `ListInsightDigests` operationId).
 	ListInsightDigests(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetInsightFailureCauses Failed jobs of the range, counted by cause
+	//
+	// ci-run-insights (CRSP604, D177). One cause per failed job, the first rule that fits. cancelled: the job ended cancelled. runner: the job was lost, or timed out before it started, or its wait reason says the runner was offline or lost. flaky: the job failed and a later attempt of the same job on the same commit passed. code: every other failure. `covered_days` is as in getInsightTrends.
+	//
+	// Corresponds with GET /api/v1/insights/failure-causes (the `GetInsightFailureCauses` operationId).
+	GetInsightFailureCauses(ctx context.Context, params *GetInsightFailureCausesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListInsightFindings The Do next list across projects
 	//
 	// ci-run-insights R5.11 (CIX). Open findings ranked by minutes saved a week, then by first seen. No route dismisses a finding (R5.8).
@@ -14170,7 +14474,7 @@ type ClientInterface interface {
 
 	// ListGuardrailStatus G1 to G7 per project
 	//
-	// ci-run-insights R5.31, R5.32 (CIX).
+	// ci-run-insights R5.31, R5.32 (CIX). `days` is the range the page shows; the state of a guardrail is the latest one, so it does not change with `days`.
 	//
 	// Corresponds with GET /api/v1/insights/guardrails (the `ListGuardrailStatus` operationId).
 	ListGuardrailStatus(ctx context.Context, params *ListGuardrailStatusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -14216,6 +14520,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/insights/timeline (the `GetPoolTimeline` operationId).
 	GetPoolTimeline(ctx context.Context, params *GetPoolTimelineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetInsightTrends Median job duration per repository now against the period before
+	//
+	// ci-run-insights (CRSP604, D167). Per repository: the median duration of the jobs that finished in the last `days` days, the same for the equal period before it, the change in percent, the number of flaky failures (see getInsightFailureCauses) and 32 equal slices of the period for the trend bars. A job counts when it started and finished and did not end cancelled, lost or skipped. `covered_days` is how many of the days the kept job history reaches back; it is smaller than `days` when history is shorter, so the page can say why a long range shows little.
+	//
+	// Corresponds with GET /api/v1/insights/trends (the `GetInsightTrends` operationId).
+	GetInsightTrends(ctx context.Context, params *GetInsightTrendsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetWaitSplit Wait, hold and run per repository, job key, runner label or day
 	//
@@ -17851,6 +18162,23 @@ func (c *Client) ListInsightDigests(ctx context.Context, reqEditors ...RequestEd
 	return c.Client.Do(req)
 }
 
+// GetInsightFailureCauses Failed jobs of the range, counted by cause
+//
+// ci-run-insights (CRSP604, D177). One cause per failed job, the first rule that fits. cancelled: the job ended cancelled. runner: the job was lost, or timed out before it started, or its wait reason says the runner was offline or lost. flaky: the job failed and a later attempt of the same job on the same commit passed. code: every other failure. `covered_days` is as in getInsightTrends.
+//
+// Corresponds with GET /api/v1/insights/failure-causes (the `GetInsightFailureCauses` operationId).
+func (c *Client) GetInsightFailureCauses(ctx context.Context, params *GetInsightFailureCausesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInsightFailureCausesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListInsightFindings The Do next list across projects
 //
 // ci-run-insights R5.11 (CIX). Open findings ranked by minutes saved a week, then by first seen. No route dismisses a finding (R5.8).
@@ -17921,7 +18249,7 @@ func (c *Client) CreateInsightPlan(ctx context.Context, findingId FindingId, req
 
 // ListGuardrailStatus G1 to G7 per project
 //
-// ci-run-insights R5.31, R5.32 (CIX).
+// ci-run-insights R5.31, R5.32 (CIX). `days` is the range the page shows; the state of a guardrail is the latest one, so it does not change with `days`.
 //
 // Corresponds with GET /api/v1/insights/guardrails (the `ListGuardrailStatus` operationId).
 func (c *Client) ListGuardrailStatus(ctx context.Context, params *ListGuardrailStatusParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -18028,6 +18356,23 @@ func (c *Client) ListTestInsights(ctx context.Context, params *ListTestInsightsP
 // Corresponds with GET /api/v1/insights/timeline (the `GetPoolTimeline` operationId).
 func (c *Client) GetPoolTimeline(ctx context.Context, params *GetPoolTimelineParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetPoolTimelineRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetInsightTrends Median job duration per repository now against the period before
+//
+// ci-run-insights (CRSP604, D167). Per repository: the median duration of the jobs that finished in the last `days` days, the same for the equal period before it, the change in percent, the number of flaky failures (see getInsightFailureCauses) and 32 equal slices of the period for the trend bars. A job counts when it started and finished and did not end cancelled, lost or skipped. `covered_days` is how many of the days the kept job history reaches back; it is smaller than `days` when history is shorter, so the page can say why a long range shows little.
+//
+// Corresponds with GET /api/v1/insights/trends (the `GetInsightTrends` operationId).
+func (c *Client) GetInsightTrends(ctx context.Context, params *GetInsightTrendsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInsightTrendsRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -26029,6 +26374,60 @@ func NewListInsightDigestsRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetInsightFailureCausesRequest constructs an http.Request for the GetInsightFailureCauses method
+func NewGetInsightFailureCausesRequest(server string, params *GetInsightFailureCausesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/insights/failure-causes")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListInsightFindingsRequest constructs an http.Request for the ListInsightFindings method
 func NewListInsightFindingsRequest(server string, params *ListInsightFindingsParams) (*http.Request, error) {
 	var err error
@@ -26272,6 +26671,18 @@ func NewListGuardrailStatusRequest(server string, params *ListGuardrailStatusPar
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.RepositoryId != nil {
 
@@ -26593,6 +27004,60 @@ func NewGetPoolTimelineRequest(server string, params *GetPoolTimelineParams) (*h
 		if params.To != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "to", *params.To, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetInsightTrendsRequest constructs an http.Request for the GetInsightTrends method
+func NewGetInsightTrendsRequest(server string, params *GetInsightTrendsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/insights/trends")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -33403,6 +33868,18 @@ func NewGetSavingsReportRequest(server string, params *GetSavingsReportParams) (
 
 		}
 
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -36334,6 +36811,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/insights/digests (the `ListInsightDigests` operationId).
 	ListInsightDigestsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListInsightDigestsResponse, error)
 
+	// GetInsightFailureCausesWithResponse Failed jobs of the range, counted by cause
+	//
+	// ci-run-insights (CRSP604, D177). One cause per failed job, the first rule that fits. cancelled: the job ended cancelled. runner: the job was lost, or timed out before it started, or its wait reason says the runner was offline or lost. flaky: the job failed and a later attempt of the same job on the same commit passed. code: every other failure. `covered_days` is as in getInsightTrends.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/insights/failure-causes (the `GetInsightFailureCauses` operationId).
+	GetInsightFailureCausesWithResponse(ctx context.Context, params *GetInsightFailureCausesParams, reqEditors ...RequestEditorFn) (*GetInsightFailureCausesResponse, error)
+
 	// ListInsightFindingsWithResponse The Do next list across projects
 	//
 	// ci-run-insights R5.11 (CIX). Open findings ranked by minutes saved a week, then by first seen. No route dismisses a finding (R5.8).
@@ -36372,7 +36858,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListGuardrailStatusWithResponse G1 to G7 per project
 	//
-	// ci-run-insights R5.31, R5.32 (CIX).
+	// ci-run-insights R5.31, R5.32 (CIX). `days` is the range the page shows; the state of a guardrail is the latest one, so it does not change with `days`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -36432,6 +36918,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/insights/timeline (the `GetPoolTimeline` operationId).
 	GetPoolTimelineWithResponse(ctx context.Context, params *GetPoolTimelineParams, reqEditors ...RequestEditorFn) (*GetPoolTimelineResponse, error)
+
+	// GetInsightTrendsWithResponse Median job duration per repository now against the period before
+	//
+	// ci-run-insights (CRSP604, D167). Per repository: the median duration of the jobs that finished in the last `days` days, the same for the equal period before it, the change in percent, the number of flaky failures (see getInsightFailureCauses) and 32 equal slices of the period for the trend bars. A job counts when it started and finished and did not end cancelled, lost or skipped. `covered_days` is how many of the days the kept job history reaches back; it is smaller than `days` when history is shorter, so the page can say why a long range shows little.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/insights/trends (the `GetInsightTrends` operationId).
+	GetInsightTrendsWithResponse(ctx context.Context, params *GetInsightTrendsParams, reqEditors ...RequestEditorFn) (*GetInsightTrendsResponse, error)
 
 	// GetWaitSplitWithResponse Wait, hold and run per repository, job key, runner label or day
 	//
@@ -42289,6 +42784,54 @@ func (r ListInsightDigestsResponse) ContentType() string {
 	return ""
 }
 
+type GetInsightFailureCausesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InsightFailureCauses
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetInsightFailureCausesResponse) GetJSON200() *InsightFailureCauses {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetInsightFailureCausesResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetInsightFailureCausesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetInsightFailureCausesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetInsightFailureCausesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetInsightFailureCausesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListInsightFindingsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -42811,6 +43354,54 @@ func (r GetPoolTimelineResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetPoolTimelineResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetInsightTrendsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InsightTrends
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetInsightTrendsResponse) GetJSON200() *InsightTrends {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetInsightTrendsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetInsightTrendsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetInsightTrendsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetInsightTrendsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetInsightTrendsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -53742,6 +54333,21 @@ func (c *ClientWithResponses) ListInsightDigestsWithResponse(ctx context.Context
 	return ParseListInsightDigestsResponse(rsp)
 }
 
+// GetInsightFailureCausesWithResponse Failed jobs of the range, counted by cause
+//
+// ci-run-insights (CRSP604, D177). One cause per failed job, the first rule that fits. cancelled: the job ended cancelled. runner: the job was lost, or timed out before it started, or its wait reason says the runner was offline or lost. flaky: the job failed and a later attempt of the same job on the same commit passed. code: every other failure. `covered_days` is as in getInsightTrends.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/insights/failure-causes (the `GetInsightFailureCauses` operationId).
+func (c *ClientWithResponses) GetInsightFailureCausesWithResponse(ctx context.Context, params *GetInsightFailureCausesParams, reqEditors ...RequestEditorFn) (*GetInsightFailureCausesResponse, error) {
+	rsp, err := c.GetInsightFailureCauses(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetInsightFailureCausesResponse(rsp)
+}
+
 // ListInsightFindingsWithResponse The Do next list across projects
 //
 // ci-run-insights R5.11 (CIX). Open findings ranked by minutes saved a week, then by first seen. No route dismisses a finding (R5.8).
@@ -53804,7 +54410,7 @@ func (c *ClientWithResponses) CreateInsightPlanWithResponse(ctx context.Context,
 
 // ListGuardrailStatusWithResponse G1 to G7 per project
 //
-// ci-run-insights R5.31, R5.32 (CIX).
+// ci-run-insights R5.31, R5.32 (CIX). `days` is the range the page shows; the state of a guardrail is the latest one, so it does not change with `days`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -53905,6 +54511,21 @@ func (c *ClientWithResponses) GetPoolTimelineWithResponse(ctx context.Context, p
 		return nil, err
 	}
 	return ParseGetPoolTimelineResponse(rsp)
+}
+
+// GetInsightTrendsWithResponse Median job duration per repository now against the period before
+//
+// ci-run-insights (CRSP604, D167). Per repository: the median duration of the jobs that finished in the last `days` days, the same for the equal period before it, the change in percent, the number of flaky failures (see getInsightFailureCauses) and 32 equal slices of the period for the trend bars. A job counts when it started and finished and did not end cancelled, lost or skipped. `covered_days` is how many of the days the kept job history reaches back; it is smaller than `days` when history is shorter, so the page can say why a long range shows little.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/insights/trends (the `GetInsightTrends` operationId).
+func (c *ClientWithResponses) GetInsightTrendsWithResponse(ctx context.Context, params *GetInsightTrendsParams, reqEditors ...RequestEditorFn) (*GetInsightTrendsResponse, error) {
+	rsp, err := c.GetInsightTrends(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetInsightTrendsResponse(rsp)
 }
 
 // GetWaitSplitWithResponse Wait, hold and run per repository, job key, runner label or day
@@ -60315,6 +60936,39 @@ func ParseListInsightDigestsResponse(rsp *http.Response) (*ListInsightDigestsRes
 	return response, nil
 }
 
+// ParseGetInsightFailureCausesResponse parses an HTTP response from a GetInsightFailureCausesWithResponse call
+func ParseGetInsightFailureCausesResponse(rsp *http.Response) (*GetInsightFailureCausesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetInsightFailureCausesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InsightFailureCauses
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListInsightFindingsResponse parses an HTTP response from a ListInsightFindingsWithResponse call
 func ParseListInsightFindingsResponse(rsp *http.Response) (*ListInsightFindingsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -60661,6 +61315,39 @@ func ParseGetPoolTimelineResponse(rsp *http.Response) (*GetPoolTimelineResponse,
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest PoolTimeline
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetInsightTrendsResponse parses an HTTP response from a GetInsightTrendsWithResponse call
+func ParseGetInsightTrendsResponse(rsp *http.Response) (*GetInsightTrendsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetInsightTrendsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InsightTrends
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
