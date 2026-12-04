@@ -26,6 +26,8 @@ export const PRESETS = [
   { id: 'flaky', label: 'Flaky fail', t: 610, note: 'personal-finances-management fails a time zone test' },
   { id: 'draining', label: 'Draining', t: 690, note: 'Windows build box drains for a restart; a Windows job waits' },
   { id: 'retry', label: 'Retry', t: 700, note: 'The finance run, attempt 2, re-run after the flaky failure' },
+  { id: 'docker', label: 'Docker down', t: 270, note: 'Docker is not running on GameRoomPC (Doctor shows the fix)' },
+  { id: 'disk', label: 'Disk full', t: 305, note: 'The Linux server disk is 94% full (Doctor shows the fix)' },
   { id: 'offline', label: 'Offline', t: 755, note: 'Windows box restarting and the Raspberry Pi offline; jobs wait for them' },
 ] as const;
 

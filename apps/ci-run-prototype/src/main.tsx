@@ -31,14 +31,26 @@ import './proto.css';
 import { JobScreen, MachineScreen, NowScreen, RunScreen } from './screens';
 import { VisualScreen } from './visual';
 import {
-  AnalyticsScreen,
-  DoctorScreen,
-  HelpScreen,
+  AddMachineScreen,
+  AddRepoScreen,
+  ImagesScreen,
+  MachineSetupScreen,
   RepoSetupScreen,
-  SettingScreen,
-  SettingsScreen,
+  RunnersScreen,
   SetupScreen,
-} from './pages5';
+  SizesScreen,
+} from './setup6';
+import { DoctorScreen } from './doctor6';
+import {
+  AnalyticsScreen,
+  ChartsScreen,
+  CompareScreen,
+  ElsewhereScreen,
+  SavingsScreen,
+  SuggestionsScreen,
+} from './analytics6';
+import { AuditScreen, SettingScreen, SettingsScreen } from './settings6';
+import { HelpScreen } from './help6';
 import { VISUALS } from './visuals';
 import { SimProvider, useSim } from './sim';
 import { MACHINE, clock, machinesOnline } from './data';
@@ -58,8 +70,7 @@ const POOL_PAGES = [
 ] as const;
 
 const AREAS: readonly NavItem[] = [
-  { to: '/overview', label: 'Overview' },
-  { to: '/pool', label: 'Pool', pages: POOL_PAGES },
+  { to: '/pool', label: 'Now', pages: POOL_PAGES },
   { to: '/setup', label: 'Setup' },
   { to: '/doctor', label: 'Doctor' },
   { to: '/analytics', label: 'Analytics' },
@@ -151,7 +162,7 @@ function Shell() {
       menu={<AreaMenu />}
       hints={
         <span className="p-demo">
-          Prototype LOOK121, layout {LAYOUT.slug}. Demo data modelled on run #777; log
+          Prototype LOOK122, layout {LAYOUT.slug}. Demo data modelled on run #777; log
           lines are illustrative.
         </span>
       }
@@ -171,13 +182,24 @@ function Shell() {
         <Route path="/pool/visual" element={<Navigate to={VISUAL_PATH} replace />} />
         <Route path="/pool/runs/:id" element={<To to={(id) => runPath(Number(id))} />} />
         <Route path="/pool/jobs/:id" element={<To to={(id) => jobPath(Number(id))} />} />
-        <Route path="/setup/machines/:id" element={<To to={machinePath} />} />
-        {/* LOOK121: Setup, Doctor, Analytics, Settings and Help, redesigned (pages5.tsx). */}
+        {/* LOOK122: Setup, Doctor, Analytics, Settings and Help, round 2 (setup6, doctor6, analytics6, settings6, help6). */}
         <Route path="/setup" element={<SetupScreen />} />
+        <Route path="/setup/machines/add" element={<AddMachineScreen />} />
+        <Route path="/setup/machines/:id" element={<MachineSetupScreen />} />
+        <Route path="/setup/runners" element={<RunnersScreen />} />
+        <Route path="/setup/images" element={<ImagesScreen />} />
+        <Route path="/setup/sizes" element={<SizesScreen />} />
+        <Route path="/setup/repos/add" element={<AddRepoScreen />} />
         <Route path="/setup/repos/:owner/:name" element={<RepoSetupScreen />} />
         <Route path="/doctor" element={<DoctorScreen />} />
         <Route path="/analytics" element={<AnalyticsScreen />} />
+        <Route path="/analytics/suggestions" element={<SuggestionsScreen />} />
+        <Route path="/analytics/savings" element={<SavingsScreen />} />
+        <Route path="/analytics/compare" element={<CompareScreen />} />
+        <Route path="/analytics/charts" element={<ChartsScreen />} />
+        <Route path="/analytics/elsewhere" element={<ElsewhereScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
+        <Route path="/settings/audit" element={<AuditScreen />} />
         <Route path="/settings/:key" element={<SettingScreen />} />
         <Route path="/help" element={<HelpScreen />} />
         <Route path="*" element={<Navigate to={NOW_PATH} replace />} />

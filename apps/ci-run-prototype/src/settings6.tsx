@@ -1,0 +1,184 @@
+// LOOK122: Settings, round 2 (D168, D173). One list of values in the groups Pool, You and System; Advanced is a real
+// collapsible group of the same kind of rows. A click opens one setting alone: its field, why it matters, what Save
+// does, and Save and Cancel. Save shows the saved state and the list value updates. The audit log is under System:
+// people's changes as sentences, machine reports behind a switch, codes only under Details.
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  ActionBar,
+  Button,
+  CheckRow,
+  ChoiceField,
+  FactGrid,
+  Message,
+  NumberField,
+  Page,
+  PageHeader,
+  Pane,
+  Switch,
+  TextField,
+} from '@crsp/ui';
+import { SETTING_DEFS, saveSetting, useStore, type SettingDef, type SettingGroup } from './store';
+import { Crumbs } from './ui6';
+
+function Row({ d, value }: { d: SettingDef; value: string }) {
+  return (
+    <li className="p-row">
+      <span className="p-row__main">
+        <b>{d.name}</b>
+        <span className="p-sub">{d.show(value)}</span>
+      </span>
+      <span className="p-row__act">
+        <Link className="ds-link" to={`/settings/${d.key}`} aria-label={`Change ${d.name}`}>
+          Change
+        </Link>
+      </span>
+    </li>
+  );
+}
+
+function Group({ group, values }: { group: SettingGroup; values: Record<string, string> }) {
+  const items = SETTING_DEFS.filter((d) => d.group === group);
+  return (
+    <Pane title={group} count={items.length + (group === 'System' ? 1 : 0)}>
+      <ul className="p-plain">
+        {items.map((d) => (
+          <Row key={d.key} d={d} value={values[d.key] ?? d.value} />
+        ))}
+        {group === 'System' ? (
+          <li className="p-row">
+            <span className="p-row__main">
+              <b>Audit log</b>
+              <span className="p-sub">Who changed what, as sentences.</span>
+            </span>
+            <span className="p-row__act">
+              <Link className="ds-link" to="/settings/audit" aria-label="Open the audit log">
+                Open
+              </Link>
+            </span>
+          </li>
+        ) : null}
+      </ul>
+    </Pane>
+  );
+}
+
+export function SettingsScreen() {
+  const { settings, audit } = useStore();
+  const last = audit.find((a) => a.kind === 'person');
+  const adv = SETTING_DEFS.filter((d) => d.group === 'Advanced');
+  return (
+    <Page>
+      <PageHeader title="Settings" lead="One list of values. Click one to change it on its own page." />
+      <div className="p-three">
+        <Group group="Pool" values={settings} />
+        <Group group="You" values={settings} />
+        <Group group="System" values={settings} />
+      </div>
+      <Pane title="Advanced" count={adv.length} fold={{ summary: 'Job timeout, log retention, queue order, cloud overflow, network ports, update channel' }}>
+        <ul className="p-plain">
+          {adv.map((d) => (
+            <Row key={d.key} d={d} value={settings[d.key] ?? d.value} />
+          ))}
+        </ul>
+        <p className="p-fold-line">None of these is needed to run jobs. Each opens alone, as the settings above.</p>
+      </Pane>
+      <p className="p-fold-line">
+        Last change: {last?.text ?? 'none yet'} <Link className="ds-link" to="/settings/audit">Open the audit log</Link>.
+      </p>
+    </Page>
+  );
+}
+
+/** One setting alone: the value, why it matters, what Save does, Save and Cancel. */
+export function SettingScreen() {
+  const { key = '' } = useParams();
+  const nav = useNavigate();
+  const { settings } = useStore();
+  const d = SETTING_DEFS.find((x) => x.key === key);
+  const saved = d ? (settings[d.key] ?? d.value) : '';
+  const [draft, setDraft] = useState<string | null>(null);
+  const [phase, setPhase] = useState<'edit' | 'saving' | 'saved'>('edit');
+  const [error, setError] = useState('');
+  if (!d) return <Message tone="note">This setting is not in the prototype.</Message>;
+  const value = draft ?? saved;
+  const changed = value !== saved;
+  const f = d.field;
+  const save = () => {
+    if (f.t === 'text' && f.pattern && !f.pattern.test(value)) {
+      setError(f.error ?? 'This value is not valid.');
+      return;
+    }
+    if (f.t === 'number' && (Number(value) < f.min || Number(value) > f.max)) {
+      setError(`Use a value from ${f.min} to ${f.max} ${f.unit}.`);
+      return;
+    }
+    setError('');
+    setPhase('saving');
+    window.setTimeout(() => {
+      saveSetting(d.key, value);
+      setDraft(null);
+      setPhase('saved');
+    }, 700);
+  };
+  const edit = (v: string) => {
+    setDraft(v);
+    setPhase('edit');
+    setError('');
+  };
+  return (
+    <Page>
+      <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} here={d.name} />
+      <PageHeader title={d.name} lead={d.why} />
+      <FactGrid items={[{ name: 'Now', value: d.show(saved) }, { name: 'After Save', value: d.effect }]} />
+      <Pane title="Change it">
+        {f.t === 'number' ? (
+          <NumberField label={d.name} value={Number(value)} unit={f.unit} min={f.min} max={f.max} changed={changed} error={error || undefined} onChange={(n) => edit(String(n))} help={`From ${f.min} to ${f.max} ${f.unit}.`} />
+        ) : null}
+        {f.t === 'choice' ? <ChoiceField label={d.name} value={value} changed={changed} choices={f.options.map((o) => ({ ...o }))} onChange={edit} /> : null}
+        {f.t === 'text' ? <TextField label={d.name} value={value} mono={f.mono} changed={changed} error={error || undefined} help={`For example ${f.hint}.`} onChange={edit} width="short" /> : null}
+        {f.t === 'switch' ? (
+          <CheckRow label={value === 'on' ? f.on : f.off} checked={value === 'on'} changed={changed} onChange={(on) => edit(on ? 'on' : 'off')} help="Takes effect when you press Save." />
+        ) : null}
+      </Pane>
+      {phase === 'saved' ? <Message tone="done">Saved. The list now says: {d.show(saved)}.</Message> : null}
+      <ActionBar
+        label={d.name}
+        status={phase === 'saving' ? 'Saving' : phase === 'saved' ? 'Saved' : changed ? 'Unsaved change' : 'Nothing changed yet.'}
+        secondary={<Button onPress={() => void nav('/settings')}>{phase === 'saved' ? 'Back to Settings' : 'Cancel'}</Button>}
+        primary={
+          <Button kind="primary" busy={phase === 'saving'} busyLabel="Saving" disabled={!changed} reason="Nothing changed yet." reasonQuiet onPress={save}>
+            Save
+          </Button>
+        }
+      />
+    </Page>
+  );
+}
+
+/** Settings > System > Audit log: people's changes as sentences; machine reports behind a switch; codes under Details. */
+export function AuditScreen() {
+  const { audit } = useStore();
+  const [machines, setMachines] = useState(false);
+  const shown = audit.filter((a) => machines || a.kind === 'person');
+  return (
+    <Page>
+      <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} here="Audit log" />
+      <PageHeader title="Audit log" lead="What people changed, newest first." />
+      <Switch label="Show machine reports" on={machines} onChange={setMachines} />
+      <Pane title={machines ? 'Changes and machine reports' : 'Changes'} count={shown.length}>
+        <ul className="p-plain">
+          {shown.map((a) => (
+            <li key={a.id} className="p-prob">
+              <span className="p-sub">{a.at}</span> {a.text}
+              <details className="ds-details">
+                <summary>Details</summary>
+                <code className="p-errline">{a.code}</code>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </Pane>
+    </Page>
+  );
+}

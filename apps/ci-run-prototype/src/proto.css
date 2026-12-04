@@ -281,3 +281,10 @@
 .p-cols li {
   break-inside: avoid;
 }
+.p-prob {
+  padding: 0;
+  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.p-prob:last-child {
+  border-bottom: 0;
+}

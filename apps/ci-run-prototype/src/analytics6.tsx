@@ -1,0 +1,525 @@
+// LOOK122: Analytics, round 2 (D167). One page answers "slower? waiting why? runner or code?". ONE range control sits at
+// the top (default 14 days); it is shared state (store.range), so every number and chart on Analytics and on each
+// sub-page (Suggestions, Savings, Compare, Charts, Run elsewhere) follows it at once. All data is generated from the
+// pool's own repos and machines; it is demo data and is the same on every reload.
+import { useState, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  BarList,
+  Button,
+  CodeBlock,
+  Heatmap,
+  LinkButton,
+  Message,
+  OpenRow,
+  Page,
+  PageHeader,
+  Pane,
+  SelectField,
+  Segmented,
+  Spark,
+  StatTile,
+  Status,
+  Table,
+  TrendChart,
+  type BarItem,
+  type Column,
+  type Series,
+} from '@crsp/ui';
+import { JOBS, MACHINES, REPOS, RUNS, clock, dur, jobAt, repoShort } from './data';
+import { Live, jobSecs, median, p90, rand, seedOf, repoPath, runsOnLine } from './pages5';
+import { NOW_PATH } from './pool';
+import { useSim } from './sim';
+import { applySuggestion, RANGES, setRange, useStore, type RangeId } from './store';
+import { Crumbs } from './ui6';
+
+// ---------------------------------------------------------------------------------------------------------------
+// The range
+
+const rangeInfo = (id: RangeId) => RANGES.find((r) => r.id === id) ?? (RANGES[2] as (typeof RANGES)[number]);
+/** How much more or less history than the 14 days the demo numbers were drawn for. */
+const scaleOf = (id: RangeId) => rangeInfo(id).days / 14;
+const scaled = (n: number, id: RangeId) => Math.max(1, Math.round(n * scaleOf(id)));
+const money = (n: number) => `$${n.toFixed(2)}`;
+
+function RangeBar() {
+  const { range } = useStore();
+  return (
+    <div className="p-range">
+      <Segmented<RangeId>
+        label="Range for all of Analytics"
+        allLabel={null}
+        value={range}
+        onChange={(v) => v && setRange(v)}
+        options={RANGES.map((r) => ({ value: r.id, label: r.label }))}
+      />
+      <span className="p-sub">Every number and chart on Analytics and its pages follows this range.</span>
+    </div>
+  );
+}
+
+function Head({ title, lead, trail }: { title: string; lead: string; trail?: boolean }) {
+  return (
+    <>
+      {trail ? <Crumbs trail={[{ to: '/analytics', label: 'Analytics' }]} here={title} /> : null}
+      <PageHeader title={title} lead={lead} />
+      <RangeBar />
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Data for the range
+
+interface RepoTrend {
+  repo: string;
+  series: number[];
+  now: number;
+  change: number;
+  flaky: number;
+  runs: number;
+}
+
+const DRIFT: Record<string, number> = { moobable: 0.22, padevia: 0.09, 'comics-organizer': -0.12, 'personal-finances-management': 0.04 };
+
+function repoTrends(range: RangeId): RepoTrend[] {
+  const info = rangeInfo(range);
+  const n = range === '24h' ? 24 : info.days;
+  return REPOS.map((repo) => {
+    const secs = JOBS.filter((j) => !j.skipped && j.steps.length && JOB_REPO.get(j.id) === repo).map(jobSecs);
+    const base = Math.max(60, Math.max(...secs, 60));
+    const r = rand(seedOf(repo + range));
+    const d0 = DRIFT[repoShort(repo)] ?? (rand(seedOf(repo))() - 0.5) * 0.06;
+    const d = d0 * Math.min(1.6, Math.sqrt(info.days / 14));
+    const series = Array.from({ length: n }, (_, i) => Math.round(base * (1 - d + (d * 2 * i) / Math.max(1, n - 1)) * (0.94 + r() * 0.12)));
+    const q = Math.max(1, Math.floor(n / 4));
+    const first = median(series.slice(0, q));
+    const last = median(series.slice(-q));
+    return {
+      repo,
+      series,
+      now: last,
+      change: Math.round(((last - first) / first) * 100),
+      flaky: repoShort(repo) === 'personal-finances-management' ? scaled(2, range) : repoShort(repo) === 'moobable' ? scaled(1, range) : 0,
+      runs: scaled(20 + Math.round(rand(seedOf(repo))() * 60), range),
+    };
+  }).sort((a, b) => b.change - a.change);
+}
+
+const JOB_REPO = new Map(RUNS.flatMap((r) => r.jobs.map((id) => [id, r.repo] as const)));
+
+interface OsWait {
+  key: string;
+  label: string;
+  p90: number;
+  waits: number;
+  note: string;
+}
+
+function waitBySystem(t: number, range: RangeId): OsWait[] {
+  const groups = [
+    { key: 'macos', label: 'macOS arm64', ids: ['macmini'], history: 170, note: (n: number) => `one Mac mini, ${n} slots` },
+    { key: 'win', label: 'Windows x64', ids: ['gameroompc', 'winbuild'], history: 35, note: (n: number) => `2 machines, ${n} slots` },
+    { key: 'linux', label: 'Linux x64', ids: ['linuxsrv', 'gameroompc'], history: 9, note: (n: number) => `2 machines, ${n} slots` },
+    { key: 'arm', label: 'Linux arm64', ids: ['rpi5'], history: 55, note: (n: number) => `one Raspberry Pi, ${n} slots` },
+  ];
+  return groups
+    .map((g) => {
+      const r = rand(seedOf(g.key + range));
+      const hist = Array.from({ length: Math.max(8, Math.round(60 * scaleOf(range))) }, () => Math.round(g.history * (0.2 + r() * 1.6)));
+      const live = JOBS.filter((j) => g.ids.includes(j.machine) && j.startAt <= t && j.runner).map((j) => j.startAt - j.queuedAt);
+      const slots = MACHINES.filter((m) => g.ids.includes(m.id)).reduce((n, m) => n + m.slots, 0);
+      return { key: g.key, label: g.label, p90: p90([...hist, ...live]), waits: hist.length + live.length, note: g.note(slots) };
+    })
+    .sort((a, b) => b.p90 - a.p90);
+}
+
+function failuresFor(t: number, range: RangeId) {
+  const live = JOBS.map((d) => jobAt(d, t)).filter((j) => j.state === 'failed');
+  const runner = scaled(3, range) + live.filter((j) => /runner/.test(j.def.failHint ?? '')).length;
+  const flaky = scaled(5, range) + live.filter((j) => /time zone|flaky/.test(j.def.failHint ?? '')).length;
+  const code = scaled(14, range);
+  const cancel = scaled(6, range);
+  return { runner, flaky, code, cancel, total: runner + flaky + code + cancel };
+}
+
+const RATE: Record<string, number> = { macos: 0.08, win: 0.016, linux: 0.008, arm: 0.005 };
+
+function savings(range: RangeId) {
+  const f = scaleOf(range);
+  const byMachine = MACHINES.map((m) => {
+    const r = rand(seedOf(m.id));
+    const jobsPerDay = Math.round(8 + r() * 30);
+    const jobs = Math.max(1, Math.round(jobsPerDay * rangeInfo(range).days));
+    const minutes = Math.round(jobs * (4 + r() * 6));
+    const rate = m.os === 'macos' ? RATE.macos : m.os === 'windows' ? RATE.win : m.arch === 'arm64' ? RATE.arm : RATE.linux;
+    return { id: m.id, name: m.name, jobs, minutes, saved: minutes * (rate as number) };
+  });
+  const totalMin = byMachine.reduce((n, m) => n + m.minutes, 0);
+  const total = byMachine.reduce((n, m) => n + m.saved, 0);
+  const byRepo = REPOS.map((repo) => {
+    const r = rand(seedOf(repo + 'sav'));
+    const share = 0.05 + r() * 0.2;
+    return { repo, minutes: Math.round(totalMin * share), saved: total * share };
+  }).sort((a, b) => b.saved - a.saved);
+  return { byMachine, byRepo, totalMin, total, f };
+}
+
+function dayLabels(range: RangeId, count = rangeInfo(range).days, ahead = 0): string[] {
+  if (range === '24h') return Array.from({ length: 24 }, (_, i) => `${String((8 + i + 1) % 24).padStart(2, '0')}:00`);
+  return Array.from({ length: count + ahead }, (_, i) => {
+    const d = new Date(2026, 11, 4 - (count - 1 - i));
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Analytics
+
+export function AnalyticsScreen() {
+  const { t } = useSim();
+  const { range } = useStore();
+  const info = rangeInfo(range);
+  const nav = useNavigate();
+  const trends = repoTrends(range);
+  const waits = waitBySystem(t, range);
+  const fails = failuresFor(t, range);
+  const worst = trends[0] as RepoTrend;
+  const slow = waits[0] as OsWait;
+  const moved = trends.filter((r) => Math.abs(r.change) >= 5 || r.flaky > 0).slice(0, 4);
+  const sugg = suggestions(range);
+  const sav = savings(range);
+  const waitItems: BarItem[] = waits.map((w) => ({ key: w.key, label: `${w.label} (${w.note})`, value: w.p90, text: `slow end ${dur(w.p90)}`, linkName: `Jobs for ${w.label}`, to: NOW_PATH }));
+  const causes: BarItem[] = [
+    { key: 'code', label: 'The code (a test or build step failed)', value: fails.code, text: `${fails.code} jobs`, linkName: 'Failed jobs caused by code', to: NOW_PATH },
+    { key: 'flaky', label: 'A flaky test (passed when re-run)', value: fails.flaky, text: `${fails.flaky} jobs`, linkName: 'Flaky failures', to: NOW_PATH },
+    { key: 'runner', label: 'The runner or machine, not the code', value: fails.runner, text: `${fails.runner} jobs`, linkName: 'Failures caused by the runner', to: '/doctor' },
+    { key: 'cancel', label: 'Cancelled by a newer push', value: fails.cancel, text: `${fails.cancel} jobs`, linkName: 'Cancelled jobs', to: NOW_PATH },
+  ];
+  return (
+    <Page>
+      <Head
+        title="Analytics"
+        lead={`${info.words[0]?.toUpperCase()}${info.words.slice(1)}. Slower? ${repoShort(worst.repo)} is ${worst.change}% ${worst.change >= 0 ? 'slower' : 'faster'}. Waiting why? ${slow.label} jobs wait longest. Runner or code? ${fails.runner} of ${fails.total} failures were the runner.`}
+      />
+      <Live text={`Today's numbers include every job up to ${clock(t)}; they move as jobs finish.`} />
+      <div className="p-three">
+        <Pane title="Slower?" count={moved.length}>
+          <ul className="p-plain">
+            {moved.map((r) => (
+              <li key={r.repo} className="p-row">
+                <span className="p-row__main">
+                  <Link className="ds-link" to={repoPath(r.repo)}>
+                    {repoShort(r.repo)}
+                  </Link>{' '}
+                  <Spark label={`${repoShort(r.repo)} run time over ${info.words}`} values={r.series} unit=" s" tone={r.change > 8 ? 'needs' : 'ok'} />
+                  <span className="p-sub">median {dur(r.now)}{r.flaky ? `, ${r.flaky} flaky` : ''}</span>
+                </span>
+                <Status kind={r.change > 8 ? 'waiting' : 'ok'} word={r.change > 0 ? `${r.change}% slower` : r.change < 0 ? `${-r.change}% faster` : 'same'} />
+              </li>
+            ))}
+          </ul>
+          <p className="p-fold-line">{trends.length - moved.length} more stayed within 5%. All repositories: <Link className="ds-link" to="/analytics/compare">Compare</Link>.</p>
+        </Pane>
+        <Pane title="Waiting why?" count={waits.length}>
+          <BarList label={`Slow end of the wait by system, ${info.words}`} items={waitItems} />
+          <p className="p-fold-line">{slow.label}: {slow.note}. {slow.key === 'macos' ? 'A second Mac would cut the wait most.' : 'More slots would cut the wait.'}</p>
+        </Pane>
+        <Pane title="Runner or code?" count={fails.total}>
+          <BarList label={`Failed jobs by cause, ${info.words}`} items={causes} />
+          <p className="p-fold-line">{fails.runner} failures were the runner. <Link className="ds-link" to="/doctor">Open Doctor</Link>.</p>
+        </Pane>
+      </div>
+      <Pane title="More analytics" count={5}>
+        <div className="ds-stack" data-gap="tight">
+          <OpenRow title="Suggestions" line={`${sugg.length} changes would save about ${sugg.reduce((n, x) => n + x.minutes, 0)} minutes in ${info.words}`} aside="Open" onOpen={() => void nav('/analytics/suggestions')} />
+          <OpenRow title="Savings" line={`${money(sav.total)} and ${sav.totalMin} minutes against GitHub-hosted runners`} aside="Open" onOpen={() => void nav('/analytics/savings')} />
+          <OpenRow title="Compare" line="One repository's jobs on crsp and on GitHub-hosted runners" aside="Open" onOpen={() => void nav('/analytics/compare')} />
+          <OpenRow title="Charts" line="CPU, memory, jobs and waits per day, busiest hours, forecast" aside="Open" onOpen={() => void nav('/analytics/charts')} />
+          <OpenRow title="Run elsewhere" line={`${elsewhere(range).length} jobs ran on another runner instead of the pool`} aside="Open" onOpen={() => void nav('/analytics/elsewhere')} />
+        </div>
+      </Pane>
+    </Page>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Suggestions
+
+interface Suggestion {
+  id: string;
+  title: string;
+  why: string;
+  minutes: number;
+  apply?: { label: string; text: string };
+  to?: { to: string; label: string };
+  code?: string;
+}
+
+function suggestions(range: RangeId): Suggestion[] {
+  const f = scaleOf(range);
+  const list: Suggestion[] = [
+    { id: 'second-mac', title: 'Add a second Mac', why: 'macOS jobs wait longest; one Mac mini runs 2 VMs at a time.', minutes: Math.round(310 * f), to: { to: '/setup/machines/add', label: 'Add a machine' } },
+    { id: 'cache-node', title: 'Cache node_modules for moobable build', why: 'Every run installs the same packages: 2 min 40 s each time.', minutes: Math.round(190 * f), apply: { label: 'Turn the cache on', text: 'cache for moobable build' } },
+    { id: 'lint-linux', title: 'Run lint jobs on the Linux server, not the Windows build box', why: 'Lint needs no Windows; the build box has 3 slots and a queue.', minutes: Math.round(120 * f), apply: { label: 'Move lint to Linux', text: 'moved lint jobs to Linux server' }, code: 'runs-on: [self-hosted, crsp-pool, linux, x64]' },
+    { id: 'cpu-70', title: 'Let jobs use 70% of the Raspberry Pi CPU, not 60%', why: 'Its jobs wait for CPU while it sits at 48%.', minutes: Math.round(55 * f), apply: { label: 'Raise it to 70%', text: 'raised the Raspberry Pi CPU limit to 70%' } },
+    { id: 'tz-test', title: 'Make dates.test.ts time-zone safe', why: 'It fails only in UTC+13 and costs a re-run each time.', minutes: Math.round(25 * f), code: 'vi.useFakeTimers({ now: new Date("2026-12-31T12:00:00Z") })' },
+  ];
+  return list.sort((a, b) => b.minutes - a.minutes);
+}
+
+export function SuggestionsScreen() {
+  const s = useStore();
+  const info = rangeInfo(s.range);
+  const list = suggestions(s.range);
+  const open = list.filter((x) => !s.applied[x.id]);
+  return (
+    <Page>
+      <Head title="Suggestions" lead={`Changes that would save the most minutes, ranked, from ${info.words}. ${open.length} still open.`} trail />
+      <Pane title="Ranked" count={list.length}>
+        <ul className="p-plain">
+          {list.map((x, i) => (
+            <li key={x.id} className="p-prob">
+              <div className="p-row">
+                <span className="p-row__main">
+                  <Status kind={s.applied[x.id] ? 'ok' : 'info'} word={s.applied[x.id] ? 'applied' : `#${i + 1}`} /> <b>{x.title}</b>
+                  <span className="p-sub">
+                    {x.why} Saves about {x.minutes} minutes in {info.words}.
+                  </span>
+                </span>
+                <span className="p-row__act">
+                  {x.apply && !s.applied[x.id] ? (
+                    <Button kind="primary" busy={Boolean(s.busy[x.id])} busyLabel="Applying" onPress={() => x.apply && applySuggestion(x.id, x.apply.text)}>
+                      {x.apply.label}
+                    </Button>
+                  ) : null}
+                  {x.to ? <LinkButton to={x.to.to}>{x.to.label}</LinkButton> : null}
+                </span>
+              </div>
+              {x.code ? (
+                <details className="ds-details">
+                  <summary>The exact change</summary>
+                  <CodeBlock label={`Change for ${x.title}`} text={x.code} />
+                </details>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </Pane>
+    </Page>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Savings
+
+export function SavingsScreen() {
+  const { range } = useStore();
+  const info = rangeInfo(range);
+  const sav = savings(range);
+  type M = (typeof sav.byMachine)[number];
+  type R = (typeof sav.byRepo)[number];
+  const mc: Column<M>[] = [
+    { id: 'm', header: 'Machine', cell: (r) => r.name },
+    { id: 'j', header: 'Jobs', cell: (r) => String(r.jobs) },
+    { id: 'min', header: 'Minutes', cell: (r) => String(r.minutes) },
+    { id: 's', header: 'Saved', cell: (r) => money(r.saved) },
+  ];
+  const rc: Column<R>[] = [
+    { id: 'r', header: 'Repository', cell: (r) => <Link className="ds-link" to={repoPath(r.repo)}>{repoShort(r.repo)}</Link> },
+    { id: 'min', header: 'Minutes', cell: (r) => String(r.minutes) },
+    { id: 's', header: 'Saved', cell: (r) => money(r.saved) },
+  ];
+  return (
+    <Page>
+      <Head title="Savings" lead={`Against GitHub-hosted runners, ${info.words}: ${money(sav.total)} and ${sav.totalMin} minutes of billed time.`} trail />
+      <div className="p-tiles">
+        <StatTile label="Saved" value={money(sav.total)} tone="money" note={info.words} />
+        <StatTile label="Minutes run on your machines" value={String(sav.totalMin)} unit="min" tone="time" />
+        <StatTile label="Jobs" value={String(sav.byMachine.reduce((n, m) => n + m.jobs, 0))} tone="info" />
+      </div>
+      <div className="p-two">
+        <Pane title="By repository" count={sav.byRepo.length}>
+          <Table<R> caption="Savings by repository" columns={rc} rows={sav.byRepo} rowKey={(r) => r.repo} />
+        </Pane>
+        <Pane title="By machine" count={sav.byMachine.length}>
+          <Table<M> caption="Savings by machine" columns={mc} rows={sav.byMachine} rowKey={(r) => r.id} />
+          <p className="p-fold-line">Rates used: Linux $0.008, Windows $0.016, macOS $0.08 a minute.</p>
+        </Pane>
+      </div>
+    </Page>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Compare
+
+export function CompareScreen() {
+  const { range } = useStore();
+  const info = rangeInfo(range);
+  const trends = repoTrends(range);
+  const [repo, setRepo] = useState<string>((trends[0] as RepoTrend).repo);
+  const tr = trends.find((x) => x.repo === repo) as RepoTrend;
+  const names = [...new Set(JOBS.filter((j) => !j.skipped && JOB_REPO.get(j.id) === repo).map((j) => j.name))].slice(0, 6);
+  const rows = names.map((name, i) => {
+    const d = JOBS.find((j) => j.name === name && JOB_REPO.get(j.id) === repo);
+    const secs = d ? jobSecs(d) : 60;
+    const os = d?.machine === 'macmini' ? 'macos' : d?.machine === 'winbuild' ? 'win' : 'linux';
+    const hosted = Math.round(secs * (os === 'macos' ? 1.1 : os === 'win' ? 1.7 : 1.5) + 8);
+    const runs = Math.max(1, Math.round(tr.runs * (1 - i * 0.1)));
+    return { name, crsp: secs, hosted, runs, cost: ((hosted / 60) * runs * (RATE[os] as number)) };
+  });
+  type Row = (typeof rows)[number];
+  const cols: Column<Row>[] = [
+    { id: 'job', header: 'Job', cell: (r) => r.name },
+    { id: 'crsp', header: 'On crsp', cell: (r) => dur(r.crsp) },
+    { id: 'gh', header: 'GitHub-hosted', cell: (r) => dur(r.hosted) },
+    { id: 'runs', header: 'Runs', cell: (r) => String(r.runs) },
+    { id: 'cost', header: 'Would cost', cell: (r) => money(r.cost) },
+  ];
+  return (
+    <Page>
+      <Head title="Compare" lead={`${repoShort(repo)}: ${info.words}, its jobs on crsp and on GitHub-hosted runners.`} trail />
+      <Pane title="Repository">
+        <SelectField label="Repository" value={repo} onChange={setRepo} choices={trends.map((x) => ({ value: x.repo, label: repoShort(x.repo) }))} />
+      </Pane>
+      <div className="p-two">
+        <Pane title="Run time">
+          <p className="p-fold-line">
+            Median {dur(tr.now)} on crsp; about {dur(Math.round(tr.now * 1.5))} on GitHub-hosted. <Spark label={`${repoShort(repo)} run time`} values={tr.series} unit=" s" tone="ok" />
+          </p>
+          <p className="p-fold-line">Waiting for a runner: crsp {dur(18)} at the slow end; GitHub-hosted {dur(6)}. crsp costs {money(0)} a minute.</p>
+        </Pane>
+        <Pane title="By job" count={rows.length}>
+          <Table<Row> caption={`Jobs of ${repoShort(repo)} on crsp and on GitHub-hosted runners`} columns={cols} rows={rows} rowKey={(r) => r.name} />
+        </Pane>
+      </div>
+    </Page>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Charts
+
+export function ChartsScreen() {
+  const { range } = useStore();
+  const info = rangeInfo(range);
+  const n = range === '24h' ? 24 : info.days;
+  const labels = dayLabels(range);
+  const r = rand(seedOf('charts' + range));
+  const jobs = labels.map((x, i) => ({ x, y: Math.round((range === '24h' ? 4 : 60) * (0.6 + r() * 0.8) * (1 + Math.sin(i / 2) * 0.2)) }));
+  const wait = labels.map((x) => ({ x, y: Math.round(10 + r() * 50) }));
+  const cpu = labels.map((x, i) => ({ x, y: Math.round(34 + Math.sin(i / 1.7) * 12 + r() * 8) }));
+  const mem = labels.map((x, i) => ({ x, y: Math.round(52 + Math.cos(i / 2.3) * 9 + r() * 6) }));
+  const last = jobs[jobs.length - 1]?.y ?? 40;
+  const ahead = range === '24h' ? 6 : 7;
+  const fLabels = Array.from({ length: ahead }, (_, i) => (range === '24h' ? `${String((9 + n + i) % 24).padStart(2, '0')}:00` : new Date(2026, 11, 5 + i).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })));
+  const forecast = fLabels.map((x) => ({ x, y: last, lo: Math.round(last * 0.8), hi: Math.round(last * 1.2) }));
+  const hrs = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, di) => ({
+    label: d,
+    values: Array.from({ length: 24 }, (_, h) => Math.round(Math.max(0, (di < 5 ? 1 : 0.35) * 10 * Math.exp(-((h - 14) ** 2) / 40) * (0.7 + r() * 0.6)))),
+  }));
+  const jobSeries: Series[] = [{ id: 'jobs', label: 'Jobs', kind: 'column', points: jobs }];
+  const waitSeries: Series[] = [{ id: 'wait', label: 'Slow end of the wait', points: wait }];
+  const loadSeries: Series[] = [{ id: 'cpu', label: 'CPU', points: cpu }, { id: 'mem', label: 'Memory', points: mem }];
+  const fSeries: Series[] = [{ id: 'f', label: 'Jobs, forecast', points: forecast }];
+  const per = range === '24h' ? 'hour' : 'day';
+  return (
+    <Page>
+      <Head title="Charts" lead={`Jobs, waits and load per ${per} over ${info.words}, the busiest hours and what comes next.`} trail />
+      <div className="p-two">
+        <Pane title={`Jobs per ${per}`}>
+          <TrendChart label={`Jobs per ${per}`} series={jobSeries} unit="count" emptyText="No jobs in this range." />
+        </Pane>
+        <Pane title={`Wait per ${per}, slow end`}>
+          <TrendChart label={`Wait per ${per}`} series={waitSeries} unit="seconds" emptyText="No waits in this range." />
+        </Pane>
+        <Pane title="CPU and memory, pool average">
+          <TrendChart label="CPU and memory" series={loadSeries} unit="percent" emptyText="No load data." />
+        </Pane>
+        <Pane title={`Forecast: next ${ahead} ${per}s`}>
+          <TrendChart label="Jobs forecast with range" series={fSeries} unit="count" emptyText="Not enough history." />
+        </Pane>
+      </div>
+      <Pane title="Busiest hours" fold={{ summary: 'Jobs by weekday and hour of the day' }}>
+        <Heatmap label="Jobs by weekday and hour" rows={hrs} unit="count" />
+      </Pane>
+    </Page>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Run elsewhere
+
+interface Away {
+  id: string;
+  repo: string;
+  job: string;
+  where: string;
+  why: 'labels' | 'cloud' | 'new';
+  cost: number;
+}
+
+function elsewhere(range: RangeId): Away[] {
+  const r = rand(seedOf('away' + range));
+  const base: Omit<Away, 'id' | 'cost'>[] = [
+    { repo: 'luis-mc/lan-link', job: 'build (ubuntu-latest)', where: 'GitHub-hosted ubuntu-latest', why: 'labels' },
+    { repo: 'luis-mc/comics-organizer', job: 'e2e', where: 'GitHub-hosted ubuntu-latest', why: 'labels' },
+    { repo: 'luis-mc/moobable', job: 'release (macOS)', where: 'GitHub-hosted macos-14', why: 'cloud' },
+    { repo: 'luis-mc/padevia', job: 'test', where: 'GitHub-hosted windows-latest', why: 'labels' },
+    { repo: 'luis-mc/home-automation', job: 'lint', where: 'GitHub-hosted ubuntu-latest', why: 'new' },
+    { repo: 'luis-mc/dev-standards', job: 'docs check', where: 'GitHub-hosted ubuntu-latest', why: 'labels' },
+  ];
+  const keep = Math.max(2, Math.min(base.length, scaled(4, range)));
+  return base.slice(0, keep).map((b, i) => ({ ...b, id: `${b.repo}${b.job}`, cost: Math.round(r() * 400 * scaleOf(range) + 40 * (i + 1)) / 100 }));
+}
+
+const WHY: Record<Away['why'], string> = {
+  labels: 'Its runs-on has no crsp label, so GitHub gave the job to its own runner.',
+  cloud: 'It waited over 10 minutes and Cloud overflow sent it to GitHub-hosted runners.',
+  new: 'The repository is not on the pool yet.',
+};
+
+export function ElsewhereScreen() {
+  const { range } = useStore();
+  const info = rangeInfo(range);
+  const list = elsewhere(range);
+  const total = list.reduce((n, x) => n + x.cost, 0);
+  return (
+    <Page>
+      <Head title="Run elsewhere" lead={`${list.length} jobs ran on another runner instead of the pool in ${info.words}. That cost ${money(total)}.`} trail />
+      <Pane title="Jobs that left the pool" count={list.length}>
+        <ul className="p-plain">
+          {list.map((x) => (
+            <li key={x.id} className="p-prob">
+              <div className="p-row">
+                <span className="p-row__main">
+                  <Status kind="waiting" word="elsewhere" /> <b>{x.job}</b> of{' '}
+                  <Link className="ds-link" to={repoPath(x.repo)}>
+                    {repoShort(x.repo)}
+                  </Link>
+                  <span className="p-sub">
+                    Ran on {x.where}, {money(x.cost)}. {WHY[x.why]}
+                  </span>
+                </span>
+              </div>
+              <details className="ds-details">
+                <summary>{x.why === 'cloud' ? 'Keep it on the pool' : 'Move it to the pool'}</summary>
+                {x.why === 'cloud' ? (
+                  <p className="p-fold-line">
+                    Turn Cloud overflow off, or add capacity. <Link className="ds-link" to="/settings/cloud">Change Cloud overflow</Link>.
+                  </p>
+                ) : (
+                  <CodeBlock label={`runs-on for ${x.job}`} text={runsOnLine(['crsp-pool', 'linux', 'x64'])} />
+                )}
+              </details>
+            </li>
+          ))}
+        </ul>
+      </Pane>
+    </Page>
+  );
+}
+
+export type { ReactNode };
+export { Message };
