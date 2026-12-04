@@ -56,6 +56,9 @@ func TestBuildHashAndKey(t *testing.T) {
 
 // IMG6: the image carries its key, the crsp version and the build hash.
 func TestBuildLabelsCarryKeyVersionAndBuild(t *testing.T) {
+	old := ProductVersion
+	ProductVersion = "1.4.2"
+	t.Cleanup(func() { ProductVersion = old })
 	r := newRig(t, func(c *Config) { c.BuildHash = "h1" })
 	r.image("node")
 	var build string
@@ -64,7 +67,7 @@ func TestBuildLabelsCarryKeyVersionAndBuild(t *testing.T) {
 			build = c
 		}
 	}
-	for _, want := range []string{"crsp.image-key=" + r.b.KeyFor(backend.ImageSpec{Layers: []string{"node"}}), "crsp.version=" + ProductVersion, "crsp.build=h1", "crsp.arch="} {
+	for _, want := range []string{"crsp.image-key=" + r.b.KeyFor(backend.ImageSpec{Layers: []string{"node"}}), "crsp.version=1.4.2", "crsp.build=h1", "crsp.arch="} {
 		if !strings.Contains(build, want) {
 			t.Errorf("label %q missing in %s", want, build)
 		}

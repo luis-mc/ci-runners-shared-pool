@@ -64,12 +64,12 @@ func TestFailedBuildShowsAndRebuildIsForced(t *testing.T) {
 	if len(imgs) != 1 || imgs[0].State != "" {
 		t.Fatalf("after the rebuild the image is there: %+v", imgs)
 	}
-	before := strings.Count(r.f.text(), "docker build")
+	before := strings.Count(r.f.text(), "docker build --")
 	if err := r.b.RebuildImage(ctx, spec("node")); err != nil {
 		t.Fatal(err)
 	}
 	text := r.f.text()
-	if strings.Count(text, "docker build") != before+1 || !strings.Contains(text, "--no-cache") {
+	if strings.Count(text, "docker build --") != before+1 || !strings.Contains(text, "--no-cache") {
 		t.Fatalf("a rebuild of an image that is there builds again, without the cache:\n%s", text)
 	}
 }
