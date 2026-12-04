@@ -14038,6 +14038,10 @@ components:
         next_check_at:
           type: [string, 'null']
           format: date-time
+        installed_at:
+          type: [string, 'null']
+          format: date-time
+          description: When the running version was installed (first start on this version). Absent or null when nothing recorded it.
         failures:
           type: [object, 'null']
           description: The failed installs of the version on offer, or null.

@@ -188,6 +188,8 @@ export interface UpdatesCardProps {
   failure?: UpdateFailure | null | undefined;
   /** When the next check is, already formatted. */
   nextCheck?: string | undefined;
+  /** When the running version was installed, already formatted; null says it was not recorded; undefined hides the row (CRSP598). */
+  installed?: string | null | undefined;
   /** The Check request is open. */
   checking?: boolean | undefined;
   /** The last check, already formatted (CRSP368): when, who asked and whether a person or crsp did. */
@@ -512,6 +514,14 @@ export function UpdatesCard(p: UpdatesCardProps) {
           <Facts
             items={[
               { name: lw('updates.current'), value: p.current },
+              ...(p.installed !== undefined
+                ? [
+                    {
+                      name: lw('updates.installed'),
+                      value: p.installed ?? lw('updates.installed_unknown'),
+                    },
+                  ]
+                : []),
               ...(p.nextCheck
                 ? [{ name: lw('updates.next_check'), value: p.nextCheck }]
                 : []),

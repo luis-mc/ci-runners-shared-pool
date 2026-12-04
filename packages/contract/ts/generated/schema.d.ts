@@ -8659,6 +8659,11 @@ export interface components {
             } | null;
             /** Format: date-time */
             next_check_at: string | null;
+            /**
+             * Format: date-time
+             * @description When the running version was installed (first start on this version). Absent or null when nothing recorded it.
+             */
+            installed_at?: string | null;
             /** @description The failed installs of the version on offer, or null. */
             failures: {
                 version: string;

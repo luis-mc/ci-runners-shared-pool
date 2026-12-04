@@ -8558,6 +8558,9 @@ type LifecycleStatus struct {
 		Version string     `json:"version"`
 	} `json:"failures"`
 
+	// InstalledAt When the running version was installed (first start on this version). Absent or null when nothing recorded it.
+	InstalledAt *time.Time `json:"installed_at,omitempty"`
+
 	// LastCheck The last time crsp looked for an update (CRSP368), read from the update audit rows; null when it never did. Absent from the answers to a policy change, a check or an install.
 	LastCheck *struct {
 		At time.Time `json:"at"`

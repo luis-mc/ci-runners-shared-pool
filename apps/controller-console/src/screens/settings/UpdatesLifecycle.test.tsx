@@ -14,6 +14,7 @@ const status = (extra: Record<string, unknown> = {}) => ({
   policy: 'automatic_when_idle',
   window: null,
   next_check_at: null,
+  installed_at: null,
   failures: null,
   waiting_for_jobs: false,
   notes: null,
@@ -42,6 +43,24 @@ const api = (s: Record<string, unknown> = status()) =>
     .on('POST', '/api/v1/remove', {});
 
 describe('Settings > Updates (lifecycle)', () => {
+  it('shows when the running version was installed (CRSP598)', async () => {
+    renderApp(
+      api(status({ installed_at: '2026-11-27T13:49:13.637Z' })),
+      '/settings/updates',
+    );
+    const name = await screen.findByText('Installed');
+    const row = name.parentElement as HTMLElement;
+    expect(row.textContent).not.toMatch(/Not recorded/);
+    expect(row.textContent).not.toMatch(/T\d\d:\d\d|Z$/);
+    expect(row.textContent).toMatch(/2026/);
+  });
+
+  it('says Not recorded when no install time is known (CRSP598)', async () => {
+    renderApp(api(status({ installed_at: null })), '/settings/updates');
+    const name = await screen.findByText('Installed');
+    expect((name.parentElement as HTMLElement).textContent).toMatch(/Not recorded/);
+  });
+
   it('shows the Updates card, the last check and the machines, no history table (CRSP368)', async () => {
     renderApp(
       api(

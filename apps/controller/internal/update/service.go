@@ -37,13 +37,15 @@ type HistoryRow struct {
 
 // LifecycleStatus is the contract's status object (GET /api/v1/update/status).
 type LifecycleStatus struct {
-	State          string
-	Current        string
-	Available      string // the offered version, empty when none
-	Required       bool
-	Policy         string
-	Window         *lifecycle.Window
-	NextCheckAt    *time.Time
+	State       string
+	Current     string
+	Available   string // the offered version, empty when none
+	Required    bool
+	Policy      string
+	Window      *lifecycle.Window
+	NextCheckAt *time.Time
+	// InstalledAt is when the running version was installed (CRSP598); nil when nothing recorded it.
+	InstalledAt    *time.Time
 	Failures       *FailureView
 	WaitingForJobs bool
 	// Notes is the owner-facing note of the offered release; empty when it has none.
@@ -159,6 +161,7 @@ type installRecord struct {
 }
 
 const (
+	installedFile = "installed.json"
 	lifecycleFile = "lifecycle.json"
 	installFile   = "install-actor.json"
 )
@@ -190,6 +193,7 @@ func NewService(ctx context.Context, o ServiceOptions) *Service {
 	s.u = lifecycle.New(o.Current, paired, p.Policy, p.Window, o.Channel, idle, now, "", o.Key, seed, &serviceEnv{s: s}, rowSink{s})
 	s.u.Target = o.Target
 	s.restore()
+	s.recordInstalled()
 	return s
 }
 
@@ -403,7 +407,7 @@ func (s *Service) Status(ctx context.Context) LifecycleStatus {
 func (s *Service) statusLocked() LifecycleStatus {
 	u := s.u
 	st := LifecycleStatus{State: u.State, Current: u.Version, Policy: u.Policy, Window: u.Window,
-		NextCheckAt: epoch(u.NextCheckAt), WaitingForJobs: u.WaitingForJobs(), Updated: s.updatedNotes()}
+		NextCheckAt: epoch(u.NextCheckAt), InstalledAt: s.installedAt(), WaitingForJobs: u.WaitingForJobs(), Updated: s.updatedNotes()}
 	if u.State == "refused" {
 		st.Refusal, st.Why = u.Refusal, u.Why
 	}
@@ -466,4 +470,56 @@ func (s *Service) saveWhatsNew(m lifecycle.Manifest) {
 	}
 	b, _ := json.Marshal(WhatsNew{Version: m.Version, Notes: m.Notes})
 	_ = os.WriteFile(path, b, 0o600)
+}
+
+// installedRecord is the saved fact of when the running version was first installed (CRSP598).
+type installedRecord struct {
+	Version     string    `json:"version"`
+	InstalledAt time.Time `json:"installed_at"`
+}
+
+func sameVersion(a, b string) bool { return strings.TrimPrefix(a, "v") == strings.TrimPrefix(b, "v") }
+
+// recordInstalled saves when the running version was installed, only when the saved version
+// differs from the running one (first start on this version). It takes the time of the completed
+// update's result when that is for this version, else now.
+func (s *Service) recordInstalled() {
+	if s.o.Current == "" || s.o.Dir == "" { // no work folder: nothing to write, never fall back to the working directory
+		return
+	}
+	if rec, ok := s.readInstalled(); ok && sameVersion(rec.Version, s.o.Current) {
+		return
+	}
+	at := s.o.Now().UTC()
+	if r, ok := ReadResult(s.o.Dir); ok && r.Kind == string(KindUpdate) && r.OK && sameVersion(r.To, s.o.Current) && !r.At.IsZero() {
+		at = r.At.UTC()
+	}
+	b, err := json.Marshal(installedRecord{Version: s.o.Current, InstalledAt: at})
+	if err == nil {
+		err = os.MkdirAll(s.o.Dir, 0o750)
+	}
+	if err == nil {
+		err = os.WriteFile(filepath.Join(s.o.Dir, installedFile), b, 0o600)
+	}
+	if err != nil {
+		s.o.Logger.Warn("update: could not record the install time", "err", err)
+	}
+}
+
+func (s *Service) readInstalled() (installedRecord, bool) {
+	var rec installedRecord
+	b, err := os.ReadFile(filepath.Join(s.o.Dir, installedFile)) //nolint:gosec // work folder
+	if err != nil || json.Unmarshal(b, &rec) != nil || rec.InstalledAt.IsZero() {
+		return rec, false
+	}
+	return rec, true
+}
+
+// installedAt is when the running version was installed; nil when it was not recorded.
+func (s *Service) installedAt() *time.Time {
+	rec, ok := s.readInstalled()
+	if !ok || !sameVersion(rec.Version, s.o.Current) {
+		return nil
+	}
+	return &rec.InstalledAt
 }

@@ -101,6 +101,7 @@ export function statusFromWire(w: WireStatus): UpdateStatusV2 {
     policy: pick(POLICY_FROM_WIRE, w.policy, 'automatic_when_idle', 'policy'),
     window: w.window,
     next_check_at: w.next_check_at,
+    installed_at: w.installed_at ?? null,
     failures: w.failures,
     waiting_for_jobs: w.waiting_for_jobs,
     notes: w.notes ?? null,
@@ -135,6 +136,8 @@ export interface UpdateStatusV2 {
   policy: UpdatePolicy;
   window: { start: string; end: string } | null;
   next_check_at: string | null;
+  /** When the version that runs now was installed (CRSP598); null when nothing recorded it. */
+  installed_at: string | null;
   failures: { version: string; count: number; retry_at: string | null } | null;
   waiting_for_jobs: boolean;
   /** The note of the offered version (signed in the manifest), or null when the release has none. */
