@@ -1,7 +1,15 @@
 // Settings, Advanced, CLI tokens (LOOK130): the tokens the crsp command line signs in with, each with a name and an end
 // date; a person revokes one at once. The token value is never shown here (it is shown once, when the command line
 // makes it). Shared parts only (UX-8, UX-9). Words: content.md "Settings rows words".
-import { Button, Empty, Section, Stack, Table, formatDateTime, type Column } from '@crsp/ui';
+import {
+  Button,
+  Empty,
+  Section,
+  Stack,
+  Table,
+  formatDateTime,
+  type Column,
+} from '@crsp/ui';
 import { useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad, useQuestion } from '../../api/hooks';

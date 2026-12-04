@@ -256,10 +256,7 @@ export function ConfigApplyPage() {
   return (
     <Page>
       <Breadcrumbs
-        trail={[
-          { to: '/settings', label: 'Settings' },
-          { label: 'Apply a config file' },
-        ]}
+        trail={[{ to: '/settings', label: 'Settings' }, { label: 'Apply a config file' }]}
       />
       <PageHeader title="Apply a config file" />
       <ConfigApplyWizard />

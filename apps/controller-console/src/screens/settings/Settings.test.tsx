@@ -373,7 +373,8 @@ describe('Retention and backups', () => {
     const a = signedIn()
       .on('GET', '/api/v1/settings', () => ({ retention_job_history_days: kept }))
       .on('PATCH', '/api/v1/settings', (c) => {
-        kept = (c.body as { retention_job_history_days: number }).retention_job_history_days;
+        kept = (c.body as { retention_job_history_days: number })
+          .retention_job_history_days;
         return c.body;
       });
     renderApp(a, '/settings/history');
@@ -381,7 +382,9 @@ describe('Retention and backups', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(
       true,
     );
-    fireEvent.click(section('retention').getByRole('button', { name: /^Keep job history/ }));
+    fireEvent.click(
+      section('retention').getByRole('button', { name: /^Keep job history/ }),
+    );
     const keypad = await screen.findByRole('dialog');
     fireEvent.click(within(keypad).getByRole('button', { name: '8' }));
     fireEvent.click(within(keypad).getByRole('button', { name: 'Done' }));

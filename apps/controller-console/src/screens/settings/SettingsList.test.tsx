@@ -55,10 +55,18 @@ describe('Settings list (settings6.tsx SettingsScreen)', () => {
   });
 
   it('puts the owner split of D194 in System and Advanced, and has no Update channel row', () => {
-    const names = (g: string) => SETTING_ROWS.filter((r) => r.group === g).map((r) => r.name);
+    const names = (g: string) =>
+      SETTING_ROWS.filter((r) => r.group === g).map((r) => r.name);
     for (const n of ['Sign-in address', 'Backups', 'Config export', 'Agent installers'])
       expect(names('System')).toContain(n);
-    for (const n of ['Budgets', 'CLI tokens', 'Tray links', 'Webhooks', 'GitHub App key', 'Metrics'])
+    for (const n of [
+      'Budgets',
+      'CLI tokens',
+      'Tray links',
+      'Webhooks',
+      'GitHub App key',
+      'Metrics',
+    ])
       expect(names('Advanced')).toContain(n);
     expect(SETTING_ROWS.some((r) => /Update channel/i.test(r.name))).toBe(false);
   });
@@ -124,7 +132,9 @@ describe('One setting alone (settings6.tsx SettingScreen)', () => {
       budget_memory_pct: 70,
       budget_cpu_pct: 60,
     });
-    expect(await screen.findByText(/^Saved\. The list now says: 70% of each machine/)).toBeTruthy();
+    expect(
+      await screen.findByText(/^Saved\. The list now says: 70% of each machine/),
+    ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Back to Settings' })).toBeTruthy();
   });
 
@@ -137,7 +147,9 @@ describe('One setting alone (settings6.tsx SettingScreen)', () => {
     fireEvent.click(within(keypad).getByRole('button', { name: '9' }));
     fireEvent.click(within(keypad).getByRole('button', { name: 'Done' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(a.count('PUT', '/api/v1/settings/pool')).toBeLessThanOrEqual(1));
+    await waitFor(() =>
+      expect(a.count('PUT', '/api/v1/settings/pool')).toBeLessThanOrEqual(1),
+    );
   });
 
   it('says an unknown setting is not in the list', async () => {
@@ -147,7 +159,9 @@ describe('One setting alone (settings6.tsx SettingScreen)', () => {
 
   it('sends an old tab address to the setting that held its first section', async () => {
     renderApp(api(), '/settings/networking');
-    expect(await screen.findByRole('heading', { name: 'Notices', level: 1 })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Notices', level: 1 }),
+    ).toBeTruthy();
   });
 });
 

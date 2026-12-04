@@ -11,7 +11,10 @@ import { useSettingPart } from './SettingHost';
 
 export type FieldDef =
   | { t: 'number'; unit: string; min: number; max: number }
-  | { t: 'choice'; options: readonly { value: string; label: string; description?: string }[] }
+  | {
+      t: 'choice';
+      options: readonly { value: string; label: string; description?: string }[];
+    }
   | { t: 'switch'; on: string; off: string };
 
 export const outOfRange = (f: { min: number; max: number; unit: string }) =>
@@ -115,7 +118,10 @@ export function PoolShareSetting({
   onSaved: () => void;
 }) {
   const client = useClient();
-  const { result, reload } = useLoad(() => unwrap(client.GET('/api/v1/settings/pool')), []);
+  const { result, reload } = useLoad(
+    () => unwrap(client.GET('/api/v1/settings/pool')),
+    [],
+  );
   const key = which === 'memory' ? 'budget_memory_pct' : 'budget_cpu_pct';
   const field: FieldDef =
     which === 'memory'
@@ -153,9 +159,15 @@ export const queueChoiceOf = (q: Pick<Queue, 'order' | 'fair_share'>): string =>
 
 export function queueBodyOf(choice: string): Pick<Queue, 'order' | 'fair_share'> {
   if (choice === 'short')
-    return { order: ['priority', 'event_class', 'shortest_first', 'queued_at'], fair_share: false };
+    return {
+      order: ['priority', 'event_class', 'shortest_first', 'queued_at'],
+      fair_share: false,
+    };
   if (choice === 'fair')
-    return { order: ['priority', 'event_class', 'fair_share', 'queued_at'], fair_share: true };
+    return {
+      order: ['priority', 'event_class', 'fair_share', 'queued_at'],
+      fair_share: true,
+    };
   return { order: ['priority', 'event_class', 'queued_at'], fair_share: false };
 }
 
@@ -168,13 +180,20 @@ export function QueueOrderSetting({
   onSaved: () => void;
 }) {
   const client = useClient();
-  const { result, reload } = useLoad(() => unwrap(client.GET('/api/v1/settings/queue')), []);
+  const { result, reload } = useLoad(
+    () => unwrap(client.GET('/api/v1/settings/queue')),
+    [],
+  );
   return (
     <Load result={result} what="the queue order" reload={reload}>
       {(q: Queue) => {
         const now = queueChoiceOf(q);
         const options = [
-          { value: 'oldest', label: 'Oldest first', description: 'The job that waited longest goes first.' },
+          {
+            value: 'oldest',
+            label: 'Oldest first',
+            description: 'The job that waited longest goes first.',
+          },
           ...(shortest || now === 'short'
             ? [
                 {
@@ -184,7 +203,11 @@ export function QueueOrderSetting({
                 },
               ]
             : []),
-          { value: 'fair', label: 'Fair share', description: 'Each repository gets a turn.' },
+          {
+            value: 'fair',
+            label: 'Fair share',
+            description: 'Each repository gets a turn.',
+          },
         ];
         return (
           <ValueForm
@@ -268,7 +291,9 @@ export function RetentionSetting({
           saved={String(s[key] ?? (which === 'history' ? 90 : 14))}
           role="owner"
           write={async (v) => {
-            await unwrap(client.PATCH('/api/v1/settings', { body: { [key]: Number(v) } }));
+            await unwrap(
+              client.PATCH('/api/v1/settings', { body: { [key]: Number(v) } }),
+            );
           }}
           onSaved={() => {
             reload();

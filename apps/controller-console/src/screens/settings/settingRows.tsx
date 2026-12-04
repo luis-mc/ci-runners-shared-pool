@@ -7,7 +7,12 @@ import { useLifecycle } from '../../api/lifecycle';
 import { useLoad } from '../../api/hooks';
 import { useLook } from '../../shell/lookPreferences';
 import { Cluster, LinkButton, Section, Stack, Text } from '@crsp/ui';
-import { AppKeySettings, BackupsSettings, LookPageSettings, UsersSettings } from './Settings';
+import {
+  AppKeySettings,
+  BackupsSettings,
+  LookPageSettings,
+  UsersSettings,
+} from './Settings';
 import { BudgetsSettings } from './Budgets';
 import { CliTokensSettings } from './CliTokens';
 import { ConfigExportSettings } from './AuditLog';
@@ -294,7 +299,8 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     group: 'Advanced',
     name: 'Budgets',
     why: 'The defaults a new machine starts with: how many jobs run at once and the longest a job waits for a slot.',
-    effect: 'Applies to machines added after you save; a machine keeps its own on its page.',
+    effect:
+      'Applies to machines added after you save; a machine keeps its own on its page.',
     aside: 'Change',
     fallback: 'Open to see',
     form: () => (
@@ -376,22 +382,35 @@ export function useSettingValues(): { values: Values; reload: () => void } {
   const lifecycle = useLifecycle();
   const look = useLook();
   const { result, reload } = useLoad(async () => {
-    const [pool, queue, settings, signIn, status, pub, backups, tokens, trays, metrics, timers, users, audit] =
-      await Promise.allSettled([
-        unwrap(client.GET('/api/v1/settings/pool')),
-        unwrap(client.GET('/api/v1/settings/queue')),
-        unwrap(client.GET('/api/v1/settings')),
-        unwrap(client.GET('/api/v1/settings/sign-in')),
-        lifecycle.status(),
-        unwrap(client.GET('/api/v1/settings/public-repositories')),
-        unwrap(client.GET('/api/v1/backups')),
-        unwrap(client.GET('/api/v1/auth/cli/tokens')),
-        unwrap(client.GET('/api/v1/auth/tray-links')),
-        unwrap(client.GET('/api/v1/settings/metrics')),
-        unwrap(client.GET('/api/v1/timer-settings')),
-        unwrap(client.GET('/api/v1/users')),
-        unwrap(client.GET('/api/v1/audit', { params: { query: { limit: 1 } } })),
-      ]);
+    const [
+      pool,
+      queue,
+      settings,
+      signIn,
+      status,
+      pub,
+      backups,
+      tokens,
+      trays,
+      metrics,
+      timers,
+      users,
+      audit,
+    ] = await Promise.allSettled([
+      unwrap(client.GET('/api/v1/settings/pool')),
+      unwrap(client.GET('/api/v1/settings/queue')),
+      unwrap(client.GET('/api/v1/settings')),
+      unwrap(client.GET('/api/v1/settings/sign-in')),
+      lifecycle.status(),
+      unwrap(client.GET('/api/v1/settings/public-repositories')),
+      unwrap(client.GET('/api/v1/backups')),
+      unwrap(client.GET('/api/v1/auth/cli/tokens')),
+      unwrap(client.GET('/api/v1/auth/tray-links')),
+      unwrap(client.GET('/api/v1/settings/metrics')),
+      unwrap(client.GET('/api/v1/timer-settings')),
+      unwrap(client.GET('/api/v1/users')),
+      unwrap(client.GET('/api/v1/audit', { params: { query: { limit: 1 } } })),
+    ]);
     const v: Values = {};
     const ok = <T,>(r: PromiseSettledResult<T>) =>
       r.status === 'fulfilled' ? r.value : undefined;
@@ -399,12 +418,14 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     if (p) {
       v['memory'] = `${p.budget_memory_pct}% of each machine`;
       v['cpu'] = `${p.budget_cpu_pct}% of each machine`;
-      v['budgets'] = `Job slots ${p.default_job_slots}, longest wait ${ok(queue)?.no_runner_wait_minutes ?? '?'} min`;
+      v['budgets'] =
+        `Job slots ${p.default_job_slots}, longest wait ${ok(queue)?.no_runner_wait_minutes ?? '?'} min`;
     }
     const q = ok(queue);
     if (q) {
       const c = queueChoiceOf(q);
-      v['order'] = c === 'short' ? 'Shortest first' : c === 'fair' ? 'Fair share' : 'Oldest first';
+      v['order'] =
+        c === 'short' ? 'Shortest first' : c === 'fair' ? 'Fair share' : 'Oldest first';
     }
     const s = ok(settings);
     if (s) {
@@ -414,18 +435,26 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     const si = ok(signIn);
     if (si) {
       const h = si.idle_minutes / 60;
-      v['sign-in'] = h >= 48 ? `${Math.round(h / 24)} days` : `${Math.round(h * 100) / 100} hours`;
+      v['sign-in'] =
+        h >= 48 ? `${Math.round(h / 24)} days` : `${Math.round(h * 100) / 100} hours`;
     }
     const st = ok(status);
     if (st) {
       const c = updateChoiceOf(st);
       v['updates'] =
-        c === 'night' ? 'Nights, 02:00 to 05:00' : c === 'idle' ? 'Whenever the pool is idle' : 'Only when I press Update';
+        c === 'night'
+          ? 'Nights, 02:00 to 05:00'
+          : c === 'idle'
+            ? 'Whenever the pool is idle'
+            : 'Only when I press Update';
     }
     const pr = ok(pub);
     if (pr) v['public'] = pr.enabled ? 'On' : 'Off';
     const b = ok(backups);
-    if (b) v['backups'] = b.items[0] ? `Last backup ${b.items[0].created_at.slice(0, 16).replace('T', ' ')}` : 'No backup yet';
+    if (b)
+      v['backups'] = b.items[0]
+        ? `Last backup ${b.items[0].created_at.slice(0, 16).replace('T', ' ')}`
+        : 'No backup yet';
     const tk = ok(tokens);
     if (tk) v['cli-tokens'] = `${tk.items.filter((t) => !t.revoked_at).length} tokens`;
     const tl = ok(trays);
@@ -437,12 +466,16 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     const u = ok(users);
     if (u) {
       const admins = u.items.filter((x) => x.role !== 'viewer');
-      v['users'] = `${admins.length} admin${admins.length === 1 ? '' : 's'}: ${admins.map((x) => x.login).join(', ')}`;
+      v['users'] =
+        `${admins.length} admin${admins.length === 1 ? '' : 's'}: ${admins.map((x) => x.login).join(', ')}`;
     }
     const last = ok(audit)?.items[0];
     if (last) v['last-change'] = `${last.actor}: ${last.summary}`;
     return v;
   }, []);
-  const values: Values = { look: `${cap(look.layout.slug)}, ${look.mode}`, ...(result.state === 'ready' ? result.data : {}) };
+  const values: Values = {
+    look: `${cap(look.layout.slug)}, ${look.mode}`,
+    ...(result.state === 'ready' ? result.data : {}),
+  };
   return { values, reload };
 }

@@ -27,7 +27,9 @@ describe('Settings > Console > Metrics', () => {
       signedIn().on('GET', '/api/v1/settings/metrics', metrics()),
       '/settings/metrics',
     );
-    expect(await screen.findByRole('heading', { name: 'Metrics', level: 2 })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Metrics', level: 2 }),
+    ).toBeTruthy();
     expect(
       await screen.findByRole<HTMLInputElement>('checkbox', {
         name: /Prometheus page/,

@@ -35,7 +35,9 @@ const itemOf = (r: SettingRow, values: Values): RowItem => ({
 });
 
 function Group({ group, values }: { group: SettingGroup; values: Values }) {
-  const items = SETTING_ROWS.filter((r) => r.group === group).map((r) => itemOf(r, values));
+  const items = SETTING_ROWS.filter((r) => r.group === group).map((r) =>
+    itemOf(r, values),
+  );
   if (group === 'System')
     items.push({
       key: 'audit',
