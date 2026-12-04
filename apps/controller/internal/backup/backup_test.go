@@ -47,7 +47,7 @@ func healthy(db *store.Store) http.Handler {
 func setup(t *testing.T) *env {
 	t.Helper()
 	dir := t.TempDir()
-	db, err := store.Open(context.Background(), dir)
+	db, err := store.OpenForTests(context.Background(), dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -307,7 +307,7 @@ func TestRestoreChecksManifestAndBacksUpFirst(t *testing.T) {
 	if again, _ := ApplyPending(e.dir, e.cfg); again {
 		t.Fatal("applied twice")
 	}
-	db2, err := store.Open(ctx, e.dir)
+	db2, err := store.OpenForTests(ctx, e.dir)
 	if err != nil {
 		t.Fatal(err)
 	}

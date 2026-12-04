@@ -351,3 +351,104 @@ func TestFindPersistentSyncsTheScriptsOnceAfterStart(t *testing.T) {
 		t.Errorf("the scripts were compared %d times, want once", n)
 	}
 }
+
+func runArgsOf(t *testing.T, c *fakeC) string {
+	t.Helper()
+	return strings.Join(c.args, " ")
+}
+
+// CRSP597: the volume owner chown is recursive, so runner folders and logs follow.
+func TestOwnVolumesIsRecursive(t *testing.T) {
+	a := ownVolumesArgs("img", 1001)
+	i := slices.Index(a, "chown")
+	if i < 0 || a[i+1] != "-R" || a[i+2] != "1001:1001" {
+		t.Fatalf("not a recursive chown: %v", a)
+	}
+}
+
+// CRSP597: a swap with no id source (the agent) keeps the old container's user
+// and does not touch the volumes.
+func TestSwapKeepsThePoolUser(t *testing.T) {
+	r := newRig(t, func(*Config) {}) // no id source: identity() is 0
+	if _, err := r.b.PrepareImage(ctx, backend.ImageSpec{OS: "linux"}); err != nil {
+		t.Fatal(err)
+	}
+	r.f.containers[PersistentPool] = &fakeC{running: true, key: "old", image: "crsp-pool:old", files: map[string]string{},
+		args: []string{"run", "--user", "64000:64000"}}
+	r.f.chowned = nil
+	var res RefreshResult
+	if err := r.b.swap(ctx, "", "", PersistentPool, "old", "crsp-pool:new0001", &res); err != nil {
+		t.Fatal(err)
+	}
+	c := r.f.containers[PersistentPool]
+	if got := c.user(); got != "64000:64000" {
+		t.Fatalf("the swapped pool runs as %q, want 64000:64000: %s", got, runArgsOf(t, c))
+	}
+	if len(r.f.chowned) != 0 {
+		t.Errorf("volumes chowned though the uid is kept: %v", r.f.chowned)
+	}
+}
+
+// CRSP597: when the uid really changes, the volumes follow it, recursively,
+// before the new pool is created.
+func TestSwapChownsVolumesRecursivelyWhenTheUIDChanges(t *testing.T) {
+	r := newRig(t, func(*Config) {})
+	r.f.containers[PersistentPool] = &fakeC{running: true, key: "old", image: "crsp-pool:old", files: map[string]string{},
+		args: []string{"run", "--user", "64000:64000"}}
+	// An old container with an unusable user (root) forces the fallback uid.
+	r.f.containers[PersistentPool].args = []string{"run", "--user", "0:0"}
+	var res RefreshResult
+	if err := r.b.swap(ctx, "", "", PersistentPool, "old", "crsp-pool:new0001", &res); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.f.chowned) != 1 || r.f.chowned[0] != "1001:1001" || !r.f.chownRecursive[0] {
+		t.Fatalf("chowned %v recursive %v", r.f.chowned, r.f.chownRecursive)
+	}
+	if got := r.f.containers[PersistentPool].user(); got != "1001:1001" {
+		t.Errorf("pool runs as %q", got)
+	}
+}
+
+// CRSP597: a running pool whose volumes belong to another uid is repaired
+// recursively; a healthy one is left alone.
+func TestHealPersistentVolumes(t *testing.T) {
+	r := newPersistentRig(t, 1001)
+	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatal(err)
+	}
+	r.f.chowned, r.f.chownRecursive = nil, nil
+	if fixed, err := r.b.HealPersistentVolumes(ctx); err != nil || fixed {
+		t.Fatalf("healthy pool: fixed=%v err=%v", fixed, err)
+	}
+	if len(r.f.chowned) != 0 {
+		t.Fatalf("healthy pool chowned: %v", r.f.chowned)
+	}
+	r.f.containers[PersistentPool].volOwner = "64000:64000"
+	fixed, err := r.b.HealPersistentVolumes(ctx)
+	if err != nil || !fixed {
+		t.Fatalf("broken pool: fixed=%v err=%v", fixed, err)
+	}
+	if len(r.f.chowned) != 1 || r.f.chowned[0] != "1001:1001" || !r.f.chownRecursive[0] {
+		t.Fatalf("chowned %v recursive %v", r.f.chowned, r.f.chownRecursive)
+	}
+	if fixed, err := r.b.HealPersistentVolumes(ctx); err != nil || fixed {
+		t.Fatalf("after repair: fixed=%v err=%v", fixed, err)
+	}
+}
+
+// CRSP597: no pool, or a stopped one, is left to its next start.
+func TestHealPersistentVolumesSkipsNoPoolAndStoppedPool(t *testing.T) {
+	r := newPersistentRig(t, 1001)
+	if fixed, err := r.b.HealPersistentVolumes(ctx); err != nil || fixed {
+		t.Fatalf("no pool: fixed=%v err=%v", fixed, err)
+	}
+	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatal(err)
+	}
+	c := r.f.containers[PersistentPool]
+	c.running, c.volOwner = false, "64000:64000"
+	r.f.chowned = nil
+	if fixed, err := r.b.HealPersistentVolumes(ctx); err != nil || fixed || len(r.f.chowned) != 0 {
+		t.Fatalf("stopped pool: fixed=%v err=%v chowned=%v", fixed, err, r.f.chowned)
+	}
+}

@@ -64,8 +64,14 @@ func TestLinkServesStoredDependencyOverPinnedTLS(t *testing.T) {
 	if code, b := get(); code != http.StatusOK || string(b) != string(body) {
 		t.Fatalf("stored: %d %q", code, b)
 	}
-	// a client with another pin never gets the file
-	other := &http.Client{Transport: &http.Transport{ForceAttemptHTTP2: true, TLSClientConfig: tlsca.ClientTLS("00" + ca.Fingerprint()[2:])}}
+	// a client with another pin never gets the file. The wrong pin changes the first hex digit, so it differs
+	// from the real one for every generated certificate (a fixed "00" prefix equals the real pin 1 run in 256).
+	fp := ca.Fingerprint()
+	first := "0"
+	if fp[0] == '0' {
+		first = "1"
+	}
+	other := &http.Client{Transport: &http.Transport{ForceAttemptHTTP2: true, TLSClientConfig: tlsca.ClientTLS(first + fp[1:])}}
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "https://"+ln.Addr().String()+machines.DepFilesPath+"docker-desktop-windows", nil)
 	if resp, err := other.Do(req); err == nil {
 		_ = resp.Body.Close()
