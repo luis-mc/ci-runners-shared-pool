@@ -1,0 +1,9 @@
+```delivery
+task: CRSP629 A layer being built shows 'Getting ready' with progress and time, never a red 'needs a fix' with Scan again
+branch: CRSP629-layer-getting-ready off origin/main
+eta: 01:00 UTC
+```
+STEP ZERO: `git fetch origin CRSP590-work-notes CRSP605-integration main && git show origin/CRSP590-work-notes:docs/work/agent-common.md` and follow it. Push the branch and open the DRAFT PR before the work (base: main). Keep docs/work/<TASK>-report.md on the branch current.
+Rules: repo is PUBLIC (no security detail beyond what the code needs); never --no-verify; never touch .gitleaksignore/.gitleaks.toml; no AI attribution; never force-push. Feature spec update + `docs_fold.py note` change note for behaviour changes. Checks for what you touch: go vet/test, console typecheck/lint/vitest, e2e for touched flows if cheap, docs_check.py --strict, pre-push hook. UI work: AGENTS.md design-system checklist, CORE-1..7, shared parts only, no app CSS, words in content.
+Final message: READY or NOT READY, head sha, PR number, what changed, tests run.
+Owner screen 22:53 (repo page luis-mc/moobable, What this repository needs): row 'Browsers for Playwright layer', status 'Adding layer', why 'which this pool lacks', next step 'Scan again', and the header says red 'needs a fix'. The layer is being built by crsp itself; nothing is asked of the user. Fix: a need whose layer is building is a 'Getting ready' state (neutral, not a fix): words 'crsp is adding the browsers layer; jobs that need it wait until it is ready', progress and expected time from the image build (image_builds step/steps_total/typical_seconds), no Scan again; the header only says 'needs a fix' when a row truly needs the user. A failed build is a real problem with its reason and Retry. Same on the turn-on Review. Note: CRSP630 (another agent) edits apps/controller/internal/needs/match.go and the review callers; keep your change to the layer state and its words, rebase before push.
