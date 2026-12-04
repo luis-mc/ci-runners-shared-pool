@@ -16,6 +16,25 @@ func (f Finding) API() gen.DoctorFinding {
 		Severity: gen.Severity(f.Severity), Title: f.Title,
 	}
 	out.Subject.Kind, out.Subject.Id, out.Subject.Name = f.Subject.Kind, f.Subject.ID, f.Subject.Name
+	if f.Subject.ID != "" {
+		id := FindingID(f.Check, f.Subject.ID)
+		out.FindingId = &id
+	}
+	if len(f.Manual) > 0 {
+		ms := make([]gen.DoctorManualSteps, 0, len(f.Manual))
+		for _, m := range f.Manual {
+			ms = append(ms, gen.DoctorManualSteps{Os: gen.DoctorManualStepsOs(m.OS), Steps: append([]string{}, m.Steps...), Commands: append([]string{}, m.Commands...)})
+		}
+		out.Manual = &ms
+	}
+	if h := f.CapacityHint; h != nil && h.WaitingJobs > 0 {
+		ch := &gen.DoctorCapacityHint{WaitingJobs: h.WaitingJobs}
+		if h.Text != "" {
+			t := h.Text
+			ch.Text = &t
+		}
+		out.CapacityHint = ch
+	}
 	if f.Detail != "" {
 		d := f.Detail
 		out.Detail = &d

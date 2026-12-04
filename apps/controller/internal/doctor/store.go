@@ -142,3 +142,16 @@ func SortFindings(fs []Finding) {
 		return a.Subject.ID < b.Subject.ID
 	})
 }
+
+// Forget drops the latest finding of a check and subject, for a check that no
+// longer reports it after a fix (CRSP608). Other stores may leave it to the next full run.
+func (m *MemStore) Forget(_ context.Context, check, kind, id string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	delete(m.latest, [3]string{check, kind, id})
+}
+
+// Forgetter is the optional part of a Store that can drop a stale finding.
+type Forgetter interface {
+	Forget(ctx context.Context, check, kind, id string)
+}

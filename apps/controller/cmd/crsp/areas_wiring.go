@@ -29,6 +29,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/depstore"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/checks"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/fixes"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/wire"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/events"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
@@ -454,7 +455,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 
 	// Doctor: the M1 check registry over the controller's own data.
 	fleet := doctorFleet{machines: d.Machines, runners: rstore, repos: repoStore, rsvc: rsvc, health: d.Health}
-	_, docSvc := wire.NewDoctor(wire.DoctorDeps{
+	docEng, docSvc := wire.NewDoctor(wire.DoctorDeps{
 		Fleet: fleet,
 		GitHub: func(context.Context) (doctor.GitHub, error) {
 			if gh.AppID() == 0 {
@@ -465,7 +466,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		Store: doctor.NewMemStore(), Events: hub, Logger: logger, PoolName: pool, PoolNameFn: poolNow,
 		KVM:           reportSources{fleet: fleet, link: d.Link},
 		Engines:       reportSources{fleet: fleet, link: d.Link},
-		Extra:         append(checks.KVMReportedChecks(), checks.HealthChecks()...),
+		Extra:         append(append(checks.KVMReportedChecks(), checks.HealthChecks()...), checks.CapacityChecks(waitSource{src: overviewSrc})...),
 		Demand:        quietSource{wd: quietDemand},
 		Ephemeral:     runnerSvc,
 		Timers:        timerSvc,
@@ -473,6 +474,11 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		RunnerPin:     pinStatus{m: pinMgr},
 		AgentPackages: agentPackageStatus(d.AgentStore),
 	})
+
+	// The Doctor fix engine (CRSP608): the button of a finding, with its audit row and re-check.
+	fixBack := fixBackend{machines: d.Machines, runners: runnerSvc}
+	docEng.Decorate = fixes.Decorator(fixBack.Supports)
+	c.Options.DoctorFixes = &fixes.Engine{Findings: fixes.DoctorFindings{Engine: docEng}, Backend: fixBack, Audit: d.Ops.Audit}
 
 	c.Options.Version, c.Options.DB, c.Options.Logger = version, d.DB, logger
 	c.Options.Settings, c.Options.Audit, c.Options.Backup = d.Ops.Settings, d.Ops.Audit, d.Ops.Backup

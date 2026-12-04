@@ -198,6 +198,16 @@ var families = map[string]string{
 // {changes} the old and new values. A [part] is dropped when a value in it is
 // empty. A test fails when the code emits an action that is missing here.
 var templates = map[string]string{
+	"doctor.fix_clean_disk":                      "{who} cleaned up a machine from the Doctor[: {note}]",
+	"doctor.fix_reconnect_via_peer":              "{who} reconnected a machine from the Doctor[: {note}]",
+	"doctor.fix_remove_github_runner":            "{who} removed a GitHub runner from the Doctor[: {note}]",
+	"doctor.fix_remove_runner_leftovers":         "{who} removed runner leftovers from the Doctor[: {note}]",
+	"doctor.fix_remove_runner_record":            "{who} removed a runner record from the Doctor[: {note}]",
+	"doctor.fix_restart_agent":                   "{who} restarted a machine's agent from the Doctor[: {note}]",
+	"doctor.fix_resume_machine":                  "{who} made a machine take jobs again from the Doctor[: {note}]",
+	"doctor.fix_rerun_job":                       "{who} re-ran a job from the Doctor[: {note}]",
+	"doctor.fix_start_engine":                    "{who} started the container engine on a machine from the Doctor[: {note}]",
+	"doctor.leftovers_removed":                   "{who} removed runner leftovers on every machine at once[: {note}]",
 	"agent_installer.import":                     "{who} imported an agent installer[: {target}]",
 	"app.key_rotation_failed":                    "crsp could not rotate the GitHub App key[: {note}]",
 	"app.webhook_failed":                         "crsp could not update the GitHub App webhook[: {note}]",

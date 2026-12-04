@@ -99,6 +99,8 @@ type Options struct {
 	Live LiveService
 	// Doctor serves the doctor routes (handlers_doctor.go). Nil answers 501.
 	Doctor DoctorService
+	// DoctorFixes serves the Doctor fix routes (handlers_doctor_fixes.go, CRSP608). Nil answers 501.
+	DoctorFixes DoctorFixService
 	// RegistryMirror serves the pull-through mirror settings routes (handlers_registry_reg9.go). Nil answers 501.
 	RegistryMirror RegistryMirrorService
 	// Caches serves the caches routes (handlers_caches.go). Nil answers 501.
