@@ -44,7 +44,10 @@ const api = (s: Record<string, unknown> = status()) =>
 
 describe('Settings > Updates (lifecycle)', () => {
   it('shows when the running version was installed (CRSP598)', async () => {
-    renderApp(api(status({ installed_at: '2026-11-27T13:49:13.637Z' })), '/settings/updates');
+    renderApp(
+      api(status({ installed_at: '2026-11-27T13:49:13.637Z' })),
+      '/settings/updates',
+    );
     const name = await screen.findByText('Installed');
     const row = name.parentElement as HTMLElement;
     expect(row.textContent).not.toMatch(/Not recorded/);
