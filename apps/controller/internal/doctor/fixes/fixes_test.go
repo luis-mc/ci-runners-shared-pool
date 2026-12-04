@@ -45,6 +45,7 @@ type fakeFindings struct {
 	still    bool
 	err      error
 	rechecks int
+	mu       sync.Mutex
 }
 
 func (f *fakeFindings) Latest(_ context.Context, check, id string) (doctor.Finding, bool, error) {
@@ -53,6 +54,8 @@ func (f *fakeFindings) Latest(_ context.Context, check, id string) (doctor.Findi
 }
 
 func (f *fakeFindings) Recheck(context.Context, doctor.Finding) (doctor.Finding, bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.rechecks++
 	return f.after, f.still, f.err
 }
