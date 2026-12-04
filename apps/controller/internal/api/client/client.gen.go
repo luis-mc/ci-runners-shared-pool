@@ -943,19 +943,112 @@ func (e DockerCompactMode) Valid() bool {
 
 // Defines values for DoctorFindingActionId.
 const (
+	DoctorFindingActionIdCleanDisk             DoctorFindingActionId = "clean_disk"
+	DoctorFindingActionIdReconnectViaPeer      DoctorFindingActionId = "reconnect_via_peer"
 	DoctorFindingActionIdRemoveGithubRunner    DoctorFindingActionId = "remove_github_runner"
 	DoctorFindingActionIdRemoveRunnerLeftovers DoctorFindingActionId = "remove_runner_leftovers"
 	DoctorFindingActionIdRemoveRunnerRecord    DoctorFindingActionId = "remove_runner_record"
+	DoctorFindingActionIdRerunJob              DoctorFindingActionId = "rerun_job"
+	DoctorFindingActionIdRestartAgent          DoctorFindingActionId = "restart_agent"
+	DoctorFindingActionIdResumeMachine         DoctorFindingActionId = "resume_machine"
+	DoctorFindingActionIdStartEngine           DoctorFindingActionId = "start_engine"
 )
 
 // Valid indicates whether the value is a known member of the DoctorFindingActionId enum.
 func (e DoctorFindingActionId) Valid() bool {
 	switch e {
+	case DoctorFindingActionIdCleanDisk:
+		return true
+	case DoctorFindingActionIdReconnectViaPeer:
+		return true
 	case DoctorFindingActionIdRemoveGithubRunner:
 		return true
 	case DoctorFindingActionIdRemoveRunnerLeftovers:
 		return true
 	case DoctorFindingActionIdRemoveRunnerRecord:
+		return true
+	case DoctorFindingActionIdRerunJob:
+		return true
+	case DoctorFindingActionIdRestartAgent:
+		return true
+	case DoctorFindingActionIdResumeMachine:
+		return true
+	case DoctorFindingActionIdStartEngine:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DoctorFixRequestActionId.
+const (
+	DoctorFixRequestActionIdCleanDisk        DoctorFixRequestActionId = "clean_disk"
+	DoctorFixRequestActionIdReconnectViaPeer DoctorFixRequestActionId = "reconnect_via_peer"
+	DoctorFixRequestActionIdRerunJob         DoctorFixRequestActionId = "rerun_job"
+	DoctorFixRequestActionIdRestartAgent     DoctorFixRequestActionId = "restart_agent"
+	DoctorFixRequestActionIdResumeMachine    DoctorFixRequestActionId = "resume_machine"
+	DoctorFixRequestActionIdStartEngine      DoctorFixRequestActionId = "start_engine"
+)
+
+// Valid indicates whether the value is a known member of the DoctorFixRequestActionId enum.
+func (e DoctorFixRequestActionId) Valid() bool {
+	switch e {
+	case DoctorFixRequestActionIdCleanDisk:
+		return true
+	case DoctorFixRequestActionIdReconnectViaPeer:
+		return true
+	case DoctorFixRequestActionIdRerunJob:
+		return true
+	case DoctorFixRequestActionIdRestartAgent:
+		return true
+	case DoctorFixRequestActionIdResumeMachine:
+		return true
+	case DoctorFixRequestActionIdStartEngine:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DoctorFixState.
+const (
+	DoctorFixStateDone    DoctorFixState = "done"
+	DoctorFixStateFailed  DoctorFixState = "failed"
+	DoctorFixStateQueued  DoctorFixState = "queued"
+	DoctorFixStateRunning DoctorFixState = "running"
+)
+
+// Valid indicates whether the value is a known member of the DoctorFixState enum.
+func (e DoctorFixState) Valid() bool {
+	switch e {
+	case DoctorFixStateDone:
+		return true
+	case DoctorFixStateFailed:
+		return true
+	case DoctorFixStateQueued:
+		return true
+	case DoctorFixStateRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DoctorManualStepsOs.
+const (
+	DoctorManualStepsOsLinux   DoctorManualStepsOs = "linux"
+	DoctorManualStepsOsMacos   DoctorManualStepsOs = "macos"
+	DoctorManualStepsOsWindows DoctorManualStepsOs = "windows"
+)
+
+// Valid indicates whether the value is a known member of the DoctorManualStepsOs enum.
+func (e DoctorManualStepsOs) Valid() bool {
+	switch e {
+	case DoctorManualStepsOsLinux:
+		return true
+	case DoctorManualStepsOsMacos:
+		return true
+	case DoctorManualStepsOsWindows:
 		return true
 	default:
 		return false
@@ -2633,6 +2726,27 @@ func (e OS) Valid() bool {
 	}
 }
 
+// Defines values for OptionalPermissionGrantPermission.
+const (
+	ActionsWrite      OptionalPermissionGrantPermission = "actions_write"
+	ContentsWrite     OptionalPermissionGrantPermission = "contents_write"
+	PullRequestsWrite OptionalPermissionGrantPermission = "pull_requests_write"
+)
+
+// Valid indicates whether the value is a known member of the OptionalPermissionGrantPermission enum.
+func (e OptionalPermissionGrantPermission) Valid() bool {
+	switch e {
+	case ActionsWrite:
+		return true
+	case ContentsWrite:
+		return true
+	case PullRequestsWrite:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OverflowTargetKind.
 const (
 	OverflowTargetKindAwsEc2       OverflowTargetKind = "aws_ec2"
@@ -3007,10 +3121,11 @@ func (e PoolSizeCheckShort) Valid() bool {
 
 // Defines values for QueueSettingsOrder.
 const (
-	EventClass QueueSettingsOrder = "event_class"
-	FairShare  QueueSettingsOrder = "fair_share"
-	Priority   QueueSettingsOrder = "priority"
-	QueuedAt   QueueSettingsOrder = "queued_at"
+	EventClass    QueueSettingsOrder = "event_class"
+	FairShare     QueueSettingsOrder = "fair_share"
+	Priority      QueueSettingsOrder = "priority"
+	QueuedAt      QueueSettingsOrder = "queued_at"
+	ShortestFirst QueueSettingsOrder = "shortest_first"
 )
 
 // Valid indicates whether the value is a known member of the QueueSettingsOrder enum.
@@ -3023,6 +3138,8 @@ func (e QueueSettingsOrder) Valid() bool {
 	case Priority:
 		return true
 	case QueuedAt:
+		return true
+	case ShortestFirst:
 		return true
 	default:
 		return false
@@ -3488,6 +3605,27 @@ func (e RepositoryVisibility) Valid() bool {
 	case Private:
 		return true
 	case Public:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryActionsSettingsState.
+const (
+	RepositoryActionsSettingsStateCannotRead RepositoryActionsSettingsState = "cannot_read"
+	RepositoryActionsSettingsStateNotAllowed RepositoryActionsSettingsState = "not_allowed"
+	RepositoryActionsSettingsStateOk         RepositoryActionsSettingsState = "ok"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryActionsSettingsState enum.
+func (e RepositoryActionsSettingsState) Valid() bool {
+	switch e {
+	case RepositoryActionsSettingsStateCannotRead:
+		return true
+	case RepositoryActionsSettingsStateNotAllowed:
+		return true
+	case RepositoryActionsSettingsStateOk:
 		return true
 	default:
 		return false
@@ -4487,6 +4625,7 @@ const (
 	RunnerStateIdle          RunnerState = "idle"
 	RunnerStateNotRegistered RunnerState = "not_registered"
 	RunnerStateOffline       RunnerState = "offline"
+	RunnerStatePaused        RunnerState = "paused"
 	RunnerStateRemoving      RunnerState = "removing"
 	RunnerStateStopped       RunnerState = "stopped"
 	RunnerStateUnknown       RunnerState = "unknown"
@@ -4510,6 +4649,8 @@ func (e RunnerState) Valid() bool {
 		return true
 	case RunnerStateOffline:
 		return true
+	case RunnerStatePaused:
+		return true
 	case RunnerStateRemoving:
 		return true
 	case RunnerStateStopped:
@@ -4517,6 +4658,24 @@ func (e RunnerState) Valid() bool {
 	case RunnerStateUnknown:
 		return true
 	case RunnerStateUpdating:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunsOnChangeMode.
+const (
+	Copy RunsOnChangeMode = "copy"
+	Pr   RunsOnChangeMode = "pr"
+)
+
+// Valid indicates whether the value is a known member of the RunsOnChangeMode enum.
+func (e RunsOnChangeMode) Valid() bool {
+	switch e {
+	case Copy:
+		return true
+	case Pr:
 		return true
 	default:
 		return false
@@ -4541,6 +4700,33 @@ func (e RunsOnFindingKind) Valid() bool {
 	case RunsOnFindingKindNotGeneric:
 		return true
 	case RunsOnFindingKindUsesVariable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunsOnPullRequestPhaseId.
+const (
+	RunsOnPullRequestPhaseIdBranch RunsOnPullRequestPhaseId = "branch"
+	RunsOnPullRequestPhaseIdChecks RunsOnPullRequestPhaseId = "checks"
+	RunsOnPullRequestPhaseIdCommit RunsOnPullRequestPhaseId = "commit"
+	RunsOnPullRequestPhaseIdMerge  RunsOnPullRequestPhaseId = "merge"
+	RunsOnPullRequestPhaseIdOpen   RunsOnPullRequestPhaseId = "open"
+)
+
+// Valid indicates whether the value is a known member of the RunsOnPullRequestPhaseId enum.
+func (e RunsOnPullRequestPhaseId) Valid() bool {
+	switch e {
+	case RunsOnPullRequestPhaseIdBranch:
+		return true
+	case RunsOnPullRequestPhaseIdChecks:
+		return true
+	case RunsOnPullRequestPhaseIdCommit:
+		return true
+	case RunsOnPullRequestPhaseIdMerge:
+		return true
+	case RunsOnPullRequestPhaseIdOpen:
 		return true
 	default:
 		return false
@@ -4592,6 +4778,27 @@ func (e RunsOnPullRequestResultState) Valid() bool {
 	case RunsOnPullRequestResultStateNothingToChange:
 		return true
 	case RunsOnPullRequestResultStateOpened:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunsOnPullRequestStateState.
+const (
+	RunsOnPullRequestStateStateClosed RunsOnPullRequestStateState = "closed"
+	RunsOnPullRequestStateStateMerged RunsOnPullRequestStateState = "merged"
+	RunsOnPullRequestStateStateOpened RunsOnPullRequestStateState = "opened"
+)
+
+// Valid indicates whether the value is a known member of the RunsOnPullRequestStateState enum.
+func (e RunsOnPullRequestStateState) Valid() bool {
+	switch e {
+	case RunsOnPullRequestStateStateClosed:
+		return true
+	case RunsOnPullRequestStateStateMerged:
+		return true
+	case RunsOnPullRequestStateStateOpened:
 		return true
 	default:
 		return false
@@ -6963,18 +7170,30 @@ type DockerCompactStatus struct {
 	UsedBytes        *int64  `json:"used_bytes,omitempty"`
 }
 
+// DoctorCapacityHint Present only while jobs wait. Says what the finding costs in waiting jobs.
+type DoctorCapacityHint struct {
+	Text        *string `json:"text,omitempty"`
+	WaitingJobs int     `json:"waiting_jobs"`
+}
+
 // DoctorFinding defines model for DoctorFinding.
 type DoctorFinding struct {
-	// Action The one button the finding offers. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes.
+	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes.
 	Action *struct {
 		// Args What a registration action needs back (doctor R5.50).
 		Args  *RegistrationActionArgs `json:"args,omitempty"`
 		Id    DoctorFindingActionId   `json:"id"`
 		Label string                  `json:"label"`
 	} `json:"action,omitempty"`
-	Check     string    `json:"check"`
-	CheckedAt time.Time `json:"checked_at"`
-	Detail    *string   `json:"detail,omitempty"`
+
+	// CapacityHint Present only while jobs wait. Says what the finding costs in waiting jobs.
+	CapacityHint *DoctorCapacityHint `json:"capacity_hint,omitempty"`
+	Check        string              `json:"check"`
+	CheckedAt    time.Time           `json:"checked_at"`
+	Detail       *string             `json:"detail,omitempty"`
+
+	// FindingId The id POST /api/v1/doctor/fixes takes (`check` and `subject.id` joined by `:`).
+	FindingId *string `json:"finding_id,omitempty"`
 	Fix       struct {
 		Command *string `json:"command,omitempty"`
 		Link    *string `json:"link,omitempty"`
@@ -6982,10 +7201,13 @@ type DoctorFinding struct {
 	} `json:"fix"`
 
 	// Items The things the finding lists, for example the runner leftovers of a machine (doctor R5.48).
-	Items      *[]RunnerLeftover `json:"items,omitempty"`
-	Milestone  int               `json:"milestone"`
-	NeedsAdmin bool              `json:"needs_admin"`
-	Severity   Severity          `json:"severity"`
+	Items *[]RunnerLeftover `json:"items,omitempty"`
+
+	// Manual The steps to do by hand, one entry per operating system. Shown under "I'll do it myself"; first only when crsp cannot fix the finding.
+	Manual     *[]DoctorManualSteps `json:"manual,omitempty"`
+	Milestone  int                  `json:"milestone"`
+	NeedsAdmin bool                 `json:"needs_admin"`
+	Severity   Severity             `json:"severity"`
 	Subject    struct {
 		Id   string `json:"id"`
 		Kind string `json:"kind"`
@@ -7002,6 +7224,45 @@ type DoctorFindingList struct {
 	Items     []DoctorFinding `json:"items"`
 	LastRunAt *time.Time      `json:"last_run_at,omitempty"`
 }
+
+// DoctorFix defines model for DoctorFix.
+type DoctorFix struct {
+	Id string `json:"id"`
+
+	// Message In words for people; the reason when the state is failed.
+	Message  string            `json:"message"`
+	Progress DoctorFixProgress `json:"progress"`
+	State    DoctorFixState    `json:"state"`
+}
+
+// DoctorFixProgress defines model for DoctorFixProgress.
+type DoctorFixProgress struct {
+	Done  int `json:"done"`
+	Total int `json:"total"`
+}
+
+// DoctorFixRequest defines model for DoctorFixRequest.
+type DoctorFixRequest struct {
+	ActionId  DoctorFixRequestActionId `json:"action_id"`
+	Confirm   *bool                    `json:"confirm,omitempty"`
+	FindingId string                   `json:"finding_id"`
+}
+
+// DoctorFixRequestActionId defines model for DoctorFixRequest.ActionId.
+type DoctorFixRequestActionId string
+
+// DoctorFixState defines model for DoctorFixState.
+type DoctorFixState string
+
+// DoctorManualSteps The manual steps of a finding for one operating system.
+type DoctorManualSteps struct {
+	Commands []string            `json:"commands"`
+	Os       DoctorManualStepsOs `json:"os"`
+	Steps    []string            `json:"steps"`
+}
+
+// DoctorManualStepsOs defines model for DoctorManualSteps.Os.
+type DoctorManualStepsOs string
 
 // DoctorRun doctor 7.4.
 type DoctorRun struct {
@@ -9333,6 +9594,24 @@ type OpenRunsOnPullRequestsRequest struct {
 	RepositoryId *int64 `json:"repository_id,omitempty"`
 }
 
+// OptionalPermissionGrant What an optional App permission still needs, shared by re-run, cancel and the runs-on pull request. An optional permission is never shown as missing; it is asked on first use.
+type OptionalPermissionGrant struct {
+	// Grant github-integration R5.86.
+	Grant      GithubGrant                       `json:"grant"`
+	Permission OptionalPermissionGrantPermission `json:"permission"`
+}
+
+// OptionalPermissionGrantPermission defines model for OptionalPermissionGrant.Permission.
+type OptionalPermissionGrantPermission string
+
+// OptionalPermissionGrantError defines model for OptionalPermissionGrantError.
+type OptionalPermissionGrantError struct {
+	Error ErrorBody `json:"error"`
+
+	// Grant What an optional App permission still needs, shared by re-run, cancel and the runs-on pull request. An optional permission is never shown as missing; it is asked on first use.
+	Grant OptionalPermissionGrant `json:"grant"`
+}
+
 // OrgPool defines model for OrgPool.
 type OrgPool struct {
 	ChangedAt *time.Time `json:"changed_at,omitempty"`
@@ -9753,7 +10032,7 @@ type QueueSettings struct {
 	// NoRunnerWaitMinutes Minutes before "no runner with the labels" is raised (observability R5.5).
 	NoRunnerWaitMinutes int `json:"no_runner_wait_minutes"`
 
-	// Order The order of service keys, first decides first (scheduling R5.8). Default priority, event_class, fair_share, queued_at.
+	// Order The order of service keys, first decides first (scheduling R5.8). Default priority, event_class, fair_share, queued_at. `shortest_first` orders by the job's median duration, shortest first (Part 4 port); the console offers Oldest first, Shortest first and Fair share.
 	Order []QueueSettingsOrder `json:"order"`
 }
 
@@ -10276,6 +10555,15 @@ type RegistryWhere struct {
 	WhyNot *string `json:"why_not,omitempty"`
 }
 
+// RemoveDoctorLeftoversRequest defines model for RemoveDoctorLeftoversRequest.
+type RemoveDoctorLeftoversRequest struct {
+	Items []struct {
+		Kind      RunnerLeftoverKind `json:"kind"`
+		MachineId string             `json:"machine_id"`
+		Name      string             `json:"name"`
+	} `json:"items"`
+}
+
 // RemoveRegistrationRequest defines model for RemoveRegistrationRequest.
 type RemoveRegistrationRequest struct {
 	Action RemoveRegistrationRequestAction `json:"action"`
@@ -10326,7 +10614,9 @@ type RemoveRunnerLeftoversResultResultsOutcome string
 
 // Repository defines model for Repository.
 type Repository struct {
-	DefaultBranch *string `json:"default_branch,omitempty"`
+	// ActionsSettings What the repository's Actions settings say about self-hosted runners.
+	ActionsSettings *RepositoryActionsSettings `json:"actions_settings,omitempty"`
+	DefaultBranch   *string                    `json:"default_branch,omitempty"`
 
 	// EphemeralCapacity False when the repository's jobs go to ephemeral runners only and the pool has no machine that can make an ephemeral runner, so its jobs would wait (github-integration R5.60). Absent while the pool is off for the repository.
 	EphemeralCapacity *bool  `json:"ephemeral_capacity,omitempty"`
@@ -10351,7 +10641,11 @@ type Repository struct {
 	Problem *RepositoryProblem `json:"problem,omitempty"`
 
 	// Routing Where the jobs of a repository go now and why (github-integration R5.44). Absent while the pool is off for the repository.
-	Routing *RepositoryRouting `json:"routing,omitempty"`
+	Routing      *RepositoryRouting `json:"routing,omitempty"`
+	RunsOnChange *RunsOnChangeMode  `json:"runs_on_change,omitempty"`
+
+	// RunsOnPr The runs-on pull request of a repository in `pr` mode.
+	RunsOnPr *RunsOnPullRequestState `json:"runs_on_pr,omitempty"`
 
 	// UserAdminKnown False when the controller could not read the user's admin rights (no GitHub sign-in in memory and the App could not say). Then user_is_github_admin means "not checked", not "not admin" (github-integration R5.19).
 	UserAdminKnown bool `json:"user_admin_known"`
@@ -10370,6 +10664,17 @@ type RepositoryPoolOffReason string
 
 // RepositoryVisibility defines model for Repository.Visibility.
 type RepositoryVisibility string
+
+// RepositoryActionsSettings What the repository's Actions settings say about self-hosted runners.
+type RepositoryActionsSettings struct {
+	// MissingPermission The GitHub permission that blocks the read, when state is cannot_read.
+	MissingPermission *string                        `json:"missing_permission,omitempty"`
+	SelfHostedAllowed bool                           `json:"self_hosted_allowed"`
+	State             RepositoryActionsSettingsState `json:"state"`
+}
+
+// RepositoryActionsSettingsState defines model for RepositoryActionsSettings.State.
+type RepositoryActionsSettingsState string
 
 // RepositoryImageProfile defines model for RepositoryImageProfile.
 type RepositoryImageProfile struct {
@@ -10719,6 +11024,11 @@ type RepositoryRoutingWhere string
 // RepositoryRoutingWhy A code the console turns into words. machine_up, fallback_on, fallback_off, grace, cap_reached or public_repository.
 type RepositoryRoutingWhy string
 
+// RepositoryRunsOnChangeUpdate defines model for RepositoryRunsOnChangeUpdate.
+type RepositoryRunsOnChangeUpdate struct {
+	RunsOnChange RunsOnChangeMode `json:"runs_on_change"`
+}
+
 // RepositoryVariable defines model for RepositoryVariable.
 type RepositoryVariable struct {
 	Name   RepositoryVariableName `json:"name"`
@@ -10731,6 +11041,13 @@ type RepositoryVariable struct {
 
 // RepositoryVariableName defines model for RepositoryVariable.Name.
 type RepositoryVariableName string
+
+// RerunResult defines model for RerunResult.
+type RerunResult struct {
+	Accepted bool   `json:"accepted"`
+	JobId    *int64 `json:"job_id,omitempty"`
+	RunId    *int64 `json:"run_id,omitempty"`
+}
 
 // RerunStuckRunResult defines model for RerunStuckRunResult.
 type RerunStuckRunResult struct {
@@ -11219,6 +11536,9 @@ type RunnerSettingsUpdate struct {
 // RunnerState What the runner really is (web-console UX-19). idle only when GitHub reports it online and not busy and its service runs; not_registered, stopped and unknown say why it is not.
 type RunnerState string
 
+// RunsOnChangeMode defines model for RunsOnChangeMode.
+type RunsOnChangeMode string
+
 // RunsOnFinding defines model for RunsOnFinding.
 type RunsOnFinding struct {
 	Kind   RunsOnFindingKind `json:"kind"`
@@ -11244,6 +11564,16 @@ type RunsOnPullRequestFile struct {
 	Path    string `json:"path"`
 }
 
+// RunsOnPullRequestPhase defines model for RunsOnPullRequestPhase.
+type RunsOnPullRequestPhase struct {
+	Done    bool                     `json:"done"`
+	Id      RunsOnPullRequestPhaseId `json:"id"`
+	Message *string                  `json:"message,omitempty"`
+}
+
+// RunsOnPullRequestPhaseId defines model for RunsOnPullRequestPhase.Id.
+type RunsOnPullRequestPhaseId string
+
 // RunsOnPullRequestPreview defines model for RunsOnPullRequestPreview.
 type RunsOnPullRequestPreview struct {
 	// Diff The whole change as a unified diff.
@@ -11266,9 +11596,12 @@ type RunsOnPullRequestPreviewList struct {
 
 // RunsOnPullRequestResult defines model for RunsOnPullRequestResult.
 type RunsOnPullRequestResult struct {
-	FullName     string                       `json:"full_name"`
-	Message      *string                      `json:"message,omitempty"`
-	Number       *int                         `json:"number,omitempty"`
+	FullName string  `json:"full_name"`
+	Message  *string `json:"message,omitempty"`
+	Number   *int    `json:"number,omitempty"`
+
+	// Pr The runs-on pull request of a repository in `pr` mode.
+	Pr           *RunsOnPullRequestState      `json:"pr,omitempty"`
 	RepositoryId int64                        `json:"repository_id"`
 	State        RunsOnPullRequestResultState `json:"state"`
 	Url          *string                      `json:"url,omitempty"`
@@ -11281,6 +11614,17 @@ type RunsOnPullRequestResultState string
 type RunsOnPullRequestResultList struct {
 	Items []RunsOnPullRequestResult `json:"items"`
 }
+
+// RunsOnPullRequestState The runs-on pull request of a repository in `pr` mode.
+type RunsOnPullRequestState struct {
+	Number *int                        `json:"number,omitempty"`
+	Phases []RunsOnPullRequestPhase    `json:"phases"`
+	State  RunsOnPullRequestStateState `json:"state"`
+	Url    *string                     `json:"url,omitempty"`
+}
+
+// RunsOnPullRequestStateState defines model for RunsOnPullRequestState.State.
+type RunsOnPullRequestStateState string
 
 // SavingsRate defines model for SavingsRate.
 type SavingsRate struct {
@@ -12618,6 +12962,12 @@ type ListDoctorFindingsParams struct {
 	Group    *string   `form:"group,omitempty" json:"group,omitempty"`
 }
 
+// RemoveDoctorLeftoversParams defines parameters for RemoveDoctorLeftovers.
+type RemoveDoctorLeftoversParams struct {
+	// Confirm The yes to a question card that named what goes (UX-62).
+	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
+}
+
 // RemoveRegistrationParams defines parameters for RemoveRegistration.
 type RemoveRegistrationParams struct {
 	// Confirm The yes to a question card that named what goes (UX-62).
@@ -13177,6 +13527,12 @@ type ApplyConfigPlanJSONRequestBody = ConfigApplyRequest
 // PutDebugPoolSettingsJSONRequestBody defines body for PutDebugPoolSettings for application/json ContentType.
 type PutDebugPoolSettingsJSONRequestBody = DebugPoolSettingsInput
 
+// StartDoctorFixJSONRequestBody defines body for StartDoctorFix for application/json ContentType.
+type StartDoctorFixJSONRequestBody = DoctorFixRequest
+
+// RemoveDoctorLeftoversJSONRequestBody defines body for RemoveDoctorLeftovers for application/json ContentType.
+type RemoveDoctorLeftoversJSONRequestBody = RemoveDoctorLeftoversRequest
+
 // RemoveRegistrationJSONRequestBody defines body for RemoveRegistration for application/json ContentType.
 type RemoveRegistrationJSONRequestBody = RemoveRegistrationRequest
 
@@ -13296,6 +13652,9 @@ type AddRepositoryNeedLayerJSONRequestBody AddRepositoryNeedLayerJSONBody
 
 // UpdateRepositoryPolicyJSONRequestBody defines body for UpdateRepositoryPolicy for application/json ContentType.
 type UpdateRepositoryPolicyJSONRequestBody = RepositoryPolicyUpdate
+
+// SetRepositoryRunsOnChangeJSONRequestBody defines body for SetRepositoryRunsOnChange for application/json ContentType.
+type SetRepositoryRunsOnChangeJSONRequestBody = RepositoryRunsOnChangeUpdate
 
 // RerunStuckRunsJSONRequestBody defines body for RerunStuckRuns for application/json ContentType.
 type RerunStuckRunsJSONRequestBody = RerunStuckRunsRequest
@@ -13875,6 +14234,49 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/doctor/findings (the `ListDoctorFindings` operationId).
 	ListDoctorFindings(ctx context.Context, params *ListDoctorFindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// StartDoctorFixWithBody Let crsp fix one finding
+	//
+	// doctor (Part 4 port). Starts the one fix a finding of the latest check offers (`DoctorFinding.action.id`). Only a finding of the latest check is fixed, by an admin, and each fix writes one audit row. Answers 202 with the fix id; read progress with GET /api/v1/doctor/fixes/{fixId}. Without `confirm` a fix that stops or removes something answers 409 needs_confirmation naming what goes. Stub: answers 501 until built.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/doctor/fixes (the `StartDoctorFix` operationId).
+	StartDoctorFixWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartDoctorFix Let crsp fix one finding
+	//
+	// doctor (Part 4 port). Starts the one fix a finding of the latest check offers (`DoctorFinding.action.id`). Only a finding of the latest check is fixed, by an admin, and each fix writes one audit row. Answers 202 with the fix id; read progress with GET /api/v1/doctor/fixes/{fixId}. Without `confirm` a fix that stops or removes something answers 409 needs_confirmation naming what goes. Stub: answers 501 until built.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/doctor/fixes (the `StartDoctorFix` operationId).
+	StartDoctorFix(ctx context.Context, body StartDoctorFixJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetDoctorFix Read the progress of one Doctor fix
+	//
+	// Doctor (Part 4 port). The state, the progress and the message of a fix started with POST /api/v1/doctor/fixes.
+	//
+	// Corresponds with GET /api/v1/doctor/fixes/{fixId} (the `GetDoctorFix` operationId).
+	GetDoctorFix(ctx context.Context, fixId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveDoctorLeftoversWithBody Remove runner leftovers of every machine at once
+	//
+	// doctor (Part 4 port). The pool-wide form of the per-machine leftovers remove: one call names the items of any machine, each is removed through its agent under the same rules (only items of the latest scan that no runner owns), and the whole call writes one audit row. Answers 202 with a fix whose `progress` counts done and total items.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/doctor/leftovers/remove (the `RemoveDoctorLeftovers` operationId).
+	RemoveDoctorLeftoversWithBody(ctx context.Context, params *RemoveDoctorLeftoversParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveDoctorLeftovers Remove runner leftovers of every machine at once
+	//
+	// doctor (Part 4 port). The pool-wide form of the per-machine leftovers remove: one call names the items of any machine, each is removed through its agent under the same rules (only items of the latest scan that no runner owns), and the whole call writes one audit row. Answers 202 with a fix whose `progress` counts done and total items.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/doctor/leftovers/remove (the `RemoveDoctorLeftovers` operationId).
+	RemoveDoctorLeftovers(ctx context.Context, params *RemoveDoctorLeftoversParams, body RemoveDoctorLeftoversJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RemoveRegistrationWithBody Remove one half of a half-registered runner
 	//
 	// doctor R5.50, runners R5.94. `remove_github_runner` deletes a GitHub runner with the pool's name prefix that no local record owns; `remove_runner_record` removes the local record (and its service, account and folder when the machine answers) of a runner GitHub does not list. The server reads GitHub and the records again and refuses when the state changed. Without `confirm=true` it answers 409 needs_confirmation naming what goes.
@@ -14318,6 +14720,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/jobs/{jobId}/debug-sessions (the `OpenDebugSession` operationId).
 	OpenDebugSession(ctx context.Context, jobId JobId, body OpenDebugSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RerunJob Re-run one job through GitHub
+	//
+	// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+	//
+	// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
+	RerunJob(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetJobResources CPU and memory of one job
 	//
@@ -15332,6 +15741,24 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/repositories/{repositoryId}/runs-on (the `GetRepositoryRunsOn` operationId).
 	GetRepositoryRunsOn(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SetRepositoryRunsOnChangeWithBody Choose how the runs-on change reaches a repository
+	//
+	// Part 4 port. `pr` lets crsp open a pull request with the runs-on change (needs the optional App permissions `contents: write` and `pull_requests: write`, and the `pull_request` event); `copy` shows the change to copy by hand. Any admin of the repository may set it. One audit row.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/runs-on-change (the `SetRepositoryRunsOnChange` operationId).
+	SetRepositoryRunsOnChangeWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetRepositoryRunsOnChange Choose how the runs-on change reaches a repository
+	//
+	// Part 4 port. `pr` lets crsp open a pull request with the runs-on change (needs the optional App permissions `contents: write` and `pull_requests: write`, and the `pull_request` event); `copy` shows the change to copy by hand. Any admin of the repository may set it. One audit row.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/runs-on-change (the `SetRepositoryRunsOnChange` operationId).
+	SetRepositoryRunsOnChange(ctx context.Context, repositoryId RepositoryId, body SetRepositoryRunsOnChangeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListStuckRuns List the runs that waited for labels no runner carries
 	//
 	// github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
@@ -15556,6 +15983,13 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/runners/{runnerId}/clear-cache (the `ClearRunnerCache` operationId).
 	ClearRunnerCache(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// DrainRunner Drain a runner
+	//
+	// runners (Part 4 port). The runner takes no new job and goes away when its running job ends. State `draining`. One audit row.
+	//
+	// Corresponds with POST /api/v1/runners/{runnerId}/drain (the `DrainRunner` operationId).
+	DrainRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetRunnerEnv The merged environment of a runner, sensitive values masked
 	//
 	// runners R5.75, R5.76. Order: machine, then each applied set in the order the runner lists them, then the runner's own values; a later layer wins. Each value names its source.
@@ -15569,6 +16003,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/runners/{runnerId}/job-stats (the `GetRunnerJobStats` operationId).
 	GetRunnerJobStats(ctx context.Context, runnerId RunnerId, params *GetRunnerJobStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PauseRunner Pause a runner
+	//
+	// runners (Part 4 port). The runner takes no new job; a running job finishes. State `paused`. One audit row.
+	//
+	// Corresponds with POST /api/v1/runners/{runnerId}/pause (the `PauseRunner` operationId).
+	PauseRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteRunnerRegistration Delete the registration of an offline runner whose agent cannot remove it
 	//
@@ -15590,6 +16031,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/runners/{runnerId}/reregister (the `ReregisterRunner` operationId).
 	ReregisterRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ResumeRunner Resume a paused runner
+	//
+	// runners (Part 4 port). A paused runner takes jobs again. One audit row.
+	//
+	// Corresponds with POST /api/v1/runners/{runnerId}/resume (the `ResumeRunner` operationId).
+	ResumeRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateRunnerSettingsWithBody Change a persistent runner's settings
 	//
@@ -15654,6 +16102,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/runs/{runId} (the `GetRun` operationId).
 	GetRun(ctx context.Context, runId int64, params *GetRunParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelRun Cancel a run through GitHub
+	//
+	// Part 4 port. Asks GitHub to cancel the whole run (POST /repos/{owner}/{repo}/actions/runs/{id}/cancel). Needs the optional App permission `actions: write`; without it the call answers 409 `needs_permission` with the grant info. One audit row.
+	//
+	// Corresponds with POST /api/v1/runs/{runId}/cancel (the `CancelRun` operationId).
+	CancelRun(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetRunSavings How much sooner the run could have ended
 	//
@@ -17236,6 +17691,99 @@ func (c *Client) ListDoctorFindings(ctx context.Context, params *ListDoctorFindi
 	return c.Client.Do(req)
 }
 
+// StartDoctorFixWithBody Let crsp fix one finding
+//
+// doctor (Part 4 port). Starts the one fix a finding of the latest check offers (`DoctorFinding.action.id`). Only a finding of the latest check is fixed, by an admin, and each fix writes one audit row. Answers 202 with the fix id; read progress with GET /api/v1/doctor/fixes/{fixId}. Without `confirm` a fix that stops or removes something answers 409 needs_confirmation naming what goes. Stub: answers 501 until built.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/doctor/fixes (the `StartDoctorFix` operationId).
+func (c *Client) StartDoctorFixWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartDoctorFixRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartDoctorFix Let crsp fix one finding
+//
+// doctor (Part 4 port). Starts the one fix a finding of the latest check offers (`DoctorFinding.action.id`). Only a finding of the latest check is fixed, by an admin, and each fix writes one audit row. Answers 202 with the fix id; read progress with GET /api/v1/doctor/fixes/{fixId}. Without `confirm` a fix that stops or removes something answers 409 needs_confirmation naming what goes. Stub: answers 501 until built.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/doctor/fixes (the `StartDoctorFix` operationId).
+func (c *Client) StartDoctorFix(ctx context.Context, body StartDoctorFixJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartDoctorFixRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetDoctorFix Read the progress of one Doctor fix
+//
+// Doctor (Part 4 port). The state, the progress and the message of a fix started with POST /api/v1/doctor/fixes.
+//
+// Corresponds with GET /api/v1/doctor/fixes/{fixId} (the `GetDoctorFix` operationId).
+func (c *Client) GetDoctorFix(ctx context.Context, fixId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDoctorFixRequest(c.Server, fixId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveDoctorLeftoversWithBody Remove runner leftovers of every machine at once
+//
+// doctor (Part 4 port). The pool-wide form of the per-machine leftovers remove: one call names the items of any machine, each is removed through its agent under the same rules (only items of the latest scan that no runner owns), and the whole call writes one audit row. Answers 202 with a fix whose `progress` counts done and total items.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/doctor/leftovers/remove (the `RemoveDoctorLeftovers` operationId).
+func (c *Client) RemoveDoctorLeftoversWithBody(ctx context.Context, params *RemoveDoctorLeftoversParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveDoctorLeftoversRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveDoctorLeftovers Remove runner leftovers of every machine at once
+//
+// doctor (Part 4 port). The pool-wide form of the per-machine leftovers remove: one call names the items of any machine, each is removed through its agent under the same rules (only items of the latest scan that no runner owns), and the whole call writes one audit row. Answers 202 with a fix whose `progress` counts done and total items.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/doctor/leftovers/remove (the `RemoveDoctorLeftovers` operationId).
+func (c *Client) RemoveDoctorLeftovers(ctx context.Context, params *RemoveDoctorLeftoversParams, body RemoveDoctorLeftoversJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveDoctorLeftoversRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // RemoveRegistrationWithBody Remove one half of a half-registered runner
 //
 // doctor R5.50, runners R5.94. `remove_github_runner` deletes a GitHub runner with the pool's name prefix that no local record owns; `remove_runner_record` removes the local record (and its service, account and folder when the machine answers) of a runner GitHub does not list. The server reads GitHub and the records again and refuses when the state changed. Without `confirm=true` it answers 409 needs_confirmation naming what goes.
@@ -18270,6 +18818,23 @@ func (c *Client) OpenDebugSessionWithBody(ctx context.Context, jobId JobId, cont
 // Corresponds with POST /api/v1/jobs/{jobId}/debug-sessions (the `OpenDebugSession` operationId).
 func (c *Client) OpenDebugSession(ctx context.Context, jobId JobId, body OpenDebugSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewOpenDebugSessionRequest(c.Server, jobId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RerunJob Re-run one job through GitHub
+//
+// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+//
+// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
+func (c *Client) RerunJob(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRerunJobRequest(c.Server, jobId)
 	if err != nil {
 		return nil, err
 	}
@@ -20583,6 +21148,44 @@ func (c *Client) GetRepositoryRunsOn(ctx context.Context, repositoryId Repositor
 	return c.Client.Do(req)
 }
 
+// SetRepositoryRunsOnChangeWithBody Choose how the runs-on change reaches a repository
+//
+// Part 4 port. `pr` lets crsp open a pull request with the runs-on change (needs the optional App permissions `contents: write` and `pull_requests: write`, and the `pull_request` event); `copy` shows the change to copy by hand. Any admin of the repository may set it. One audit row.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/runs-on-change (the `SetRepositoryRunsOnChange` operationId).
+func (c *Client) SetRepositoryRunsOnChangeWithBody(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetRepositoryRunsOnChangeRequestWithBody(c.Server, repositoryId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetRepositoryRunsOnChange Choose how the runs-on change reaches a repository
+//
+// Part 4 port. `pr` lets crsp open a pull request with the runs-on change (needs the optional App permissions `contents: write` and `pull_requests: write`, and the `pull_request` event); `copy` shows the change to copy by hand. Any admin of the repository may set it. One audit row.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/runs-on-change (the `SetRepositoryRunsOnChange` operationId).
+func (c *Client) SetRepositoryRunsOnChange(ctx context.Context, repositoryId RepositoryId, body SetRepositoryRunsOnChangeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetRepositoryRunsOnChangeRequest(c.Server, repositoryId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListStuckRuns List the runs that waited for labels no runner carries
 //
 // github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
@@ -21087,6 +21690,23 @@ func (c *Client) ClearRunnerCache(ctx context.Context, runnerId RunnerId, reqEdi
 	return c.Client.Do(req)
 }
 
+// DrainRunner Drain a runner
+//
+// runners (Part 4 port). The runner takes no new job and goes away when its running job ends. State `draining`. One audit row.
+//
+// Corresponds with POST /api/v1/runners/{runnerId}/drain (the `DrainRunner` operationId).
+func (c *Client) DrainRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDrainRunnerRequest(c.Server, runnerId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetRunnerEnv The merged environment of a runner, sensitive values masked
 //
 // runners R5.75, R5.76. Order: machine, then each applied set in the order the runner lists them, then the runner's own values; a later layer wins. Each value names its source.
@@ -21111,6 +21731,23 @@ func (c *Client) GetRunnerEnv(ctx context.Context, runnerId RunnerId, reqEditors
 // Corresponds with GET /api/v1/runners/{runnerId}/job-stats (the `GetRunnerJobStats` operationId).
 func (c *Client) GetRunnerJobStats(ctx context.Context, runnerId RunnerId, params *GetRunnerJobStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetRunnerJobStatsRequest(c.Server, runnerId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PauseRunner Pause a runner
+//
+// runners (Part 4 port). The runner takes no new job; a running job finishes. State `paused`. One audit row.
+//
+// Corresponds with POST /api/v1/runners/{runnerId}/pause (the `PauseRunner` operationId).
+func (c *Client) PauseRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPauseRunnerRequest(c.Server, runnerId)
 	if err != nil {
 		return nil, err
 	}
@@ -21162,6 +21799,23 @@ func (c *Client) PlanRunnerReplacement(ctx context.Context, runnerId RunnerId, r
 // Corresponds with POST /api/v1/runners/{runnerId}/reregister (the `ReregisterRunner` operationId).
 func (c *Client) ReregisterRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewReregisterRunnerRequest(c.Server, runnerId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ResumeRunner Resume a paused runner
+//
+// runners (Part 4 port). A paused runner takes jobs again. One audit row.
+//
+// Corresponds with POST /api/v1/runners/{runnerId}/resume (the `ResumeRunner` operationId).
+func (c *Client) ResumeRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewResumeRunnerRequest(c.Server, runnerId)
 	if err != nil {
 		return nil, err
 	}
@@ -21306,6 +21960,23 @@ func (c *Client) OpenRunsOnPullRequests(ctx context.Context, body OpenRunsOnPull
 // Corresponds with GET /api/v1/runs/{runId} (the `GetRun` operationId).
 func (c *Client) GetRun(ctx context.Context, runId int64, params *GetRunParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetRunRequest(c.Server, runId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelRun Cancel a run through GitHub
+//
+// Part 4 port. Asks GitHub to cancel the whole run (POST /repos/{owner}/{repo}/actions/runs/{id}/cancel). Needs the optional App permission `actions: write`; without it the call answers 409 `needs_permission` with the grant info. One audit row.
+//
+// Corresponds with POST /api/v1/runs/{runId}/cancel (the `CancelRun` operationId).
+func (c *Client) CancelRun(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelRunRequest(c.Server, runId)
 	if err != nil {
 		return nil, err
 	}
@@ -24532,6 +25203,147 @@ func NewListDoctorFindingsRequest(server string, params *ListDoctorFindingsParam
 	return req, nil
 }
 
+// NewStartDoctorFixRequest calls the generic StartDoctorFix builder with application/json body
+func NewStartDoctorFixRequest(server string, body StartDoctorFixJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewStartDoctorFixRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewStartDoctorFixRequestWithBody constructs an http.Request for the StartDoctorFix method, with any body, and a specified content type
+func NewStartDoctorFixRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/doctor/fixes")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetDoctorFixRequest constructs an http.Request for the GetDoctorFix method
+func NewGetDoctorFixRequest(server string, fixId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "fixId", fixId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/doctor/fixes/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRemoveDoctorLeftoversRequest calls the generic RemoveDoctorLeftovers builder with application/json body
+func NewRemoveDoctorLeftoversRequest(server string, params *RemoveDoctorLeftoversParams, body RemoveDoctorLeftoversJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRemoveDoctorLeftoversRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewRemoveDoctorLeftoversRequestWithBody constructs an http.Request for the RemoveDoctorLeftovers method, with any body, and a specified content type
+func NewRemoveDoctorLeftoversRequestWithBody(server string, params *RemoveDoctorLeftoversParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/doctor/leftovers/remove")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Confirm != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "confirm", *params.Confirm, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewRemoveRegistrationRequest calls the generic RemoveRegistration builder with application/json body
 func NewRemoveRegistrationRequest(server string, params *RemoveRegistrationParams, body RemoveRegistrationJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -27520,6 +28332,40 @@ func NewOpenDebugSessionRequestWithBody(server string, jobId JobId, contentType 
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRerunJobRequest constructs an http.Request for the RerunJob method
+func NewRerunJobRequest(server string, jobId JobId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/jobs/%s/rerun", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -31631,6 +32477,53 @@ func NewGetRepositoryRunsOnRequest(server string, repositoryId RepositoryId) (*h
 	return req, nil
 }
 
+// NewSetRepositoryRunsOnChangeRequest calls the generic SetRepositoryRunsOnChange builder with application/json body
+func NewSetRepositoryRunsOnChangeRequest(server string, repositoryId RepositoryId, body SetRepositoryRunsOnChangeJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetRepositoryRunsOnChangeRequestWithBody(server, repositoryId, "application/json", bodyReader)
+}
+
+// NewSetRepositoryRunsOnChangeRequestWithBody constructs an http.Request for the SetRepositoryRunsOnChange method, with any body, and a specified content type
+func NewSetRepositoryRunsOnChangeRequestWithBody(server string, repositoryId RepositoryId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "repositoryId", repositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/%s/runs-on-change", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListStuckRunsRequest constructs an http.Request for the ListStuckRuns method
 func NewListStuckRunsRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
 	var err error
@@ -32497,6 +33390,40 @@ func NewClearRunnerCacheRequest(server string, runnerId RunnerId) (*http.Request
 	return req, nil
 }
 
+// NewDrainRunnerRequest constructs an http.Request for the DrainRunner method
+func NewDrainRunnerRequest(server string, runnerId RunnerId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runnerId", runnerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runners/%s/drain", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetRunnerEnvRequest constructs an http.Request for the GetRunnerEnv method
 func NewGetRunnerEnvRequest(server string, runnerId RunnerId) (*http.Request, error) {
 	var err error
@@ -32585,6 +33512,40 @@ func NewGetRunnerJobStatsRequest(server string, runnerId RunnerId, params *GetRu
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPauseRunnerRequest constructs an http.Request for the PauseRunner method
+func NewPauseRunnerRequest(server string, runnerId RunnerId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runnerId", runnerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runners/%s/pause", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -32704,6 +33665,40 @@ func NewReregisterRunnerRequest(server string, runnerId RunnerId) (*http.Request
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/runners/%s/reregister", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewResumeRunnerRequest constructs an http.Request for the ResumeRunner method
+func NewResumeRunnerRequest(server string, runnerId RunnerId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runnerId", runnerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runners/%s/resume", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -33088,6 +34083,40 @@ func NewGetRunRequest(server string, runId int64, params *GetRunParams) (*http.R
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCancelRunRequest constructs an http.Request for the CancelRun method
+func NewCancelRunRequest(server string, runId RunId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runId", runId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runs/%s/cancel", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -36027,6 +37056,51 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/doctor/findings (the `ListDoctorFindings` operationId).
 	ListDoctorFindingsWithResponse(ctx context.Context, params *ListDoctorFindingsParams, reqEditors ...RequestEditorFn) (*ListDoctorFindingsResponse, error)
 
+	// StartDoctorFixWithBodyWithResponse Let crsp fix one finding
+	//
+	// doctor (Part 4 port). Starts the one fix a finding of the latest check offers (`DoctorFinding.action.id`). Only a finding of the latest check is fixed, by an admin, and each fix writes one audit row. Answers 202 with the fix id; read progress with GET /api/v1/doctor/fixes/{fixId}. Without `confirm` a fix that stops or removes something answers 409 needs_confirmation naming what goes. Stub: answers 501 until built.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/doctor/fixes (the `StartDoctorFix` operationId).
+	StartDoctorFixWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartDoctorFixResponse, error)
+
+	// StartDoctorFixWithResponse Let crsp fix one finding
+	//
+	// doctor (Part 4 port). Starts the one fix a finding of the latest check offers (`DoctorFinding.action.id`). Only a finding of the latest check is fixed, by an admin, and each fix writes one audit row. Answers 202 with the fix id; read progress with GET /api/v1/doctor/fixes/{fixId}. Without `confirm` a fix that stops or removes something answers 409 needs_confirmation naming what goes. Stub: answers 501 until built.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/doctor/fixes (the `StartDoctorFix` operationId).
+	StartDoctorFixWithResponse(ctx context.Context, body StartDoctorFixJSONRequestBody, reqEditors ...RequestEditorFn) (*StartDoctorFixResponse, error)
+
+	// GetDoctorFixWithResponse Read the progress of one Doctor fix
+	//
+	// Doctor (Part 4 port). The state, the progress and the message of a fix started with POST /api/v1/doctor/fixes.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/doctor/fixes/{fixId} (the `GetDoctorFix` operationId).
+	GetDoctorFixWithResponse(ctx context.Context, fixId string, reqEditors ...RequestEditorFn) (*GetDoctorFixResponse, error)
+
+	// RemoveDoctorLeftoversWithBodyWithResponse Remove runner leftovers of every machine at once
+	//
+	// doctor (Part 4 port). The pool-wide form of the per-machine leftovers remove: one call names the items of any machine, each is removed through its agent under the same rules (only items of the latest scan that no runner owns), and the whole call writes one audit row. Answers 202 with a fix whose `progress` counts done and total items.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/doctor/leftovers/remove (the `RemoveDoctorLeftovers` operationId).
+	RemoveDoctorLeftoversWithBodyWithResponse(ctx context.Context, params *RemoveDoctorLeftoversParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RemoveDoctorLeftoversResponse, error)
+
+	// RemoveDoctorLeftoversWithResponse Remove runner leftovers of every machine at once
+	//
+	// doctor (Part 4 port). The pool-wide form of the per-machine leftovers remove: one call names the items of any machine, each is removed through its agent under the same rules (only items of the latest scan that no runner owns), and the whole call writes one audit row. Answers 202 with a fix whose `progress` counts done and total items.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/doctor/leftovers/remove (the `RemoveDoctorLeftovers` operationId).
+	RemoveDoctorLeftoversWithResponse(ctx context.Context, params *RemoveDoctorLeftoversParams, body RemoveDoctorLeftoversJSONRequestBody, reqEditors ...RequestEditorFn) (*RemoveDoctorLeftoversResponse, error)
+
 	// RemoveRegistrationWithBodyWithResponse Remove one half of a half-registered runner
 	//
 	// doctor R5.50, runners R5.94. `remove_github_runner` deletes a GitHub runner with the pool's name prefix that no local record owns; `remove_runner_record` removes the local record (and its service, account and folder when the machine answers) of a runner GitHub does not list. The server reads GitHub and the records again and refuses when the state changed. Without `confirm=true` it answers 409 needs_confirmation naming what goes.
@@ -36554,6 +37628,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/jobs/{jobId}/debug-sessions (the `OpenDebugSession` operationId).
 	OpenDebugSessionWithResponse(ctx context.Context, jobId JobId, body OpenDebugSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*OpenDebugSessionResponse, error)
+
+	// RerunJobWithResponse Re-run one job through GitHub
+	//
+	// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
+	RerunJobWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*RerunJobResponse, error)
 
 	// GetJobResourcesWithResponse CPU and memory of one job
 	//
@@ -37702,6 +38785,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/repositories/{repositoryId}/runs-on (the `GetRepositoryRunsOn` operationId).
 	GetRepositoryRunsOnWithResponse(ctx context.Context, repositoryId RepositoryId, reqEditors ...RequestEditorFn) (*GetRepositoryRunsOnResponse, error)
 
+	// SetRepositoryRunsOnChangeWithBodyWithResponse Choose how the runs-on change reaches a repository
+	//
+	// Part 4 port. `pr` lets crsp open a pull request with the runs-on change (needs the optional App permissions `contents: write` and `pull_requests: write`, and the `pull_request` event); `copy` shows the change to copy by hand. Any admin of the repository may set it. One audit row.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/runs-on-change (the `SetRepositoryRunsOnChange` operationId).
+	SetRepositoryRunsOnChangeWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetRepositoryRunsOnChangeResponse, error)
+
+	// SetRepositoryRunsOnChangeWithResponse Choose how the runs-on change reaches a repository
+	//
+	// Part 4 port. `pr` lets crsp open a pull request with the runs-on change (needs the optional App permissions `contents: write` and `pull_requests: write`, and the `pull_request` event); `copy` shows the change to copy by hand. Any admin of the repository may set it. One audit row.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/repositories/{repositoryId}/runs-on-change (the `SetRepositoryRunsOnChange` operationId).
+	SetRepositoryRunsOnChangeWithResponse(ctx context.Context, repositoryId RepositoryId, body SetRepositoryRunsOnChangeJSONRequestBody, reqEditors ...RequestEditorFn) (*SetRepositoryRunsOnChangeResponse, error)
+
 	// ListStuckRunsWithResponse List the runs that waited for labels no runner carries
 	//
 	// github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
@@ -37950,6 +39051,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/runners/{runnerId}/clear-cache (the `ClearRunnerCache` operationId).
 	ClearRunnerCacheWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*ClearRunnerCacheResponse, error)
 
+	// DrainRunnerWithResponse Drain a runner
+	//
+	// runners (Part 4 port). The runner takes no new job and goes away when its running job ends. State `draining`. One audit row.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/runners/{runnerId}/drain (the `DrainRunner` operationId).
+	DrainRunnerWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*DrainRunnerResponse, error)
+
 	// GetRunnerEnvWithResponse The merged environment of a runner, sensitive values masked
 	//
 	// runners R5.75, R5.76. Order: machine, then each applied set in the order the runner lists them, then the runner's own values; a later layer wins. Each value names its source.
@@ -37967,6 +39077,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/runners/{runnerId}/job-stats (the `GetRunnerJobStats` operationId).
 	GetRunnerJobStatsWithResponse(ctx context.Context, runnerId RunnerId, params *GetRunnerJobStatsParams, reqEditors ...RequestEditorFn) (*GetRunnerJobStatsResponse, error)
+
+	// PauseRunnerWithResponse Pause a runner
+	//
+	// runners (Part 4 port). The runner takes no new job; a running job finishes. State `paused`. One audit row.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/runners/{runnerId}/pause (the `PauseRunner` operationId).
+	PauseRunnerWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*PauseRunnerResponse, error)
 
 	// DeleteRunnerRegistrationWithResponse Delete the registration of an offline runner whose agent cannot remove it
 	//
@@ -37994,6 +39113,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/runners/{runnerId}/reregister (the `ReregisterRunner` operationId).
 	ReregisterRunnerWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*ReregisterRunnerResponse, error)
+
+	// ResumeRunnerWithResponse Resume a paused runner
+	//
+	// runners (Part 4 port). A paused runner takes jobs again. One audit row.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/runners/{runnerId}/resume (the `ResumeRunner` operationId).
+	ResumeRunnerWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*ResumeRunnerResponse, error)
 
 	// UpdateRunnerSettingsWithBodyWithResponse Change a persistent runner's settings
 	//
@@ -38066,6 +39194,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/runs/{runId} (the `GetRun` operationId).
 	GetRunWithResponse(ctx context.Context, runId int64, params *GetRunParams, reqEditors ...RequestEditorFn) (*GetRunResponse, error)
+
+	// CancelRunWithResponse Cancel a run through GitHub
+	//
+	// Part 4 port. Asks GitHub to cancel the whole run (POST /repos/{owner}/{repo}/actions/runs/{id}/cancel). Needs the optional App permission `actions: write`; without it the call answers 409 `needs_permission` with the grant info. One audit row.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/runs/{runId}/cancel (the `CancelRun` operationId).
+	CancelRunWithResponse(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*CancelRunResponse, error)
 
 	// GetRunSavingsWithResponse How much sooner the run could have ended
 	//
@@ -40903,6 +42040,150 @@ func (r ListDoctorFindingsResponse) ContentType() string {
 	return ""
 }
 
+type StartDoctorFixResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *DoctorFix
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r StartDoctorFixResponse) GetJSON202() *DoctorFix {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r StartDoctorFixResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r StartDoctorFixResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StartDoctorFixResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StartDoctorFixResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StartDoctorFixResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetDoctorFixResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DoctorFix
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetDoctorFixResponse) GetJSON200() *DoctorFix {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetDoctorFixResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetDoctorFixResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDoctorFixResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDoctorFixResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDoctorFixResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemoveDoctorLeftoversResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *DoctorFix
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r RemoveDoctorLeftoversResponse) GetJSON202() *DoctorFix {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RemoveDoctorLeftoversResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RemoveDoctorLeftoversResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveDoctorLeftoversResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveDoctorLeftoversResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveDoctorLeftoversResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type RemoveRegistrationResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -43380,6 +44661,61 @@ func (r OpenDebugSessionResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r OpenDebugSessionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RerunJobResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *RerunResult
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OptionalPermissionGrantError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r RerunJobResponse) GetJSON202() *RerunResult {
+	return r.JSON202
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RerunJobResponse) GetJSON409() *OptionalPermissionGrantError {
+	return r.JSON409
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RerunJobResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RerunJobResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RerunJobResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RerunJobResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RerunJobResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -48046,6 +49382,54 @@ func (r GetRepositoryRunsOnResponse) ContentType() string {
 	return ""
 }
 
+type SetRepositoryRunsOnChangeResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Repository
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetRepositoryRunsOnChangeResponse) GetJSON200() *Repository {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SetRepositoryRunsOnChangeResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SetRepositoryRunsOnChangeResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetRepositoryRunsOnChangeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetRepositoryRunsOnChangeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetRepositoryRunsOnChangeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListStuckRunsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -49006,6 +50390,54 @@ func (r ClearRunnerCacheResponse) ContentType() string {
 	return ""
 }
 
+type DrainRunnerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Runner
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DrainRunnerResponse) GetJSON200() *Runner {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DrainRunnerResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DrainRunnerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DrainRunnerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DrainRunnerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DrainRunnerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetRunnerEnvResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -49096,6 +50528,54 @@ func (r GetRunnerJobStatsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetRunnerJobStatsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PauseRunnerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Runner
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PauseRunnerResponse) GetJSON200() *Runner {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PauseRunnerResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r PauseRunnerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PauseRunnerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PauseRunnerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PauseRunnerResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -49240,6 +50720,54 @@ func (r ReregisterRunnerResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ReregisterRunnerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ResumeRunnerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Runner
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ResumeRunnerResponse) GetJSON200() *Runner {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ResumeRunnerResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ResumeRunnerResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ResumeRunnerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ResumeRunnerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ResumeRunnerResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -49528,6 +51056,61 @@ func (r GetRunResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetRunResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CancelRunResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *RerunResult
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OptionalPermissionGrantError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r CancelRunResponse) GetJSON202() *RerunResult {
+	return r.JSON202
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CancelRunResponse) GetJSON409() *OptionalPermissionGrantError {
+	return r.JSON409
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CancelRunResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CancelRunResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CancelRunResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CancelRunResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CancelRunResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -53225,6 +54808,81 @@ func (c *ClientWithResponses) ListDoctorFindingsWithResponse(ctx context.Context
 	return ParseListDoctorFindingsResponse(rsp)
 }
 
+// StartDoctorFixWithBodyWithResponse Let crsp fix one finding
+//
+// doctor (Part 4 port). Starts the one fix a finding of the latest check offers (`DoctorFinding.action.id`). Only a finding of the latest check is fixed, by an admin, and each fix writes one audit row. Answers 202 with the fix id; read progress with GET /api/v1/doctor/fixes/{fixId}. Without `confirm` a fix that stops or removes something answers 409 needs_confirmation naming what goes. Stub: answers 501 until built.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/doctor/fixes (the `StartDoctorFix` operationId).
+func (c *ClientWithResponses) StartDoctorFixWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartDoctorFixResponse, error) {
+	rsp, err := c.StartDoctorFixWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartDoctorFixResponse(rsp)
+}
+
+// StartDoctorFixWithResponse Let crsp fix one finding
+//
+// doctor (Part 4 port). Starts the one fix a finding of the latest check offers (`DoctorFinding.action.id`). Only a finding of the latest check is fixed, by an admin, and each fix writes one audit row. Answers 202 with the fix id; read progress with GET /api/v1/doctor/fixes/{fixId}. Without `confirm` a fix that stops or removes something answers 409 needs_confirmation naming what goes. Stub: answers 501 until built.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/doctor/fixes (the `StartDoctorFix` operationId).
+func (c *ClientWithResponses) StartDoctorFixWithResponse(ctx context.Context, body StartDoctorFixJSONRequestBody, reqEditors ...RequestEditorFn) (*StartDoctorFixResponse, error) {
+	rsp, err := c.StartDoctorFix(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartDoctorFixResponse(rsp)
+}
+
+// GetDoctorFixWithResponse Read the progress of one Doctor fix
+//
+// Doctor (Part 4 port). The state, the progress and the message of a fix started with POST /api/v1/doctor/fixes.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/doctor/fixes/{fixId} (the `GetDoctorFix` operationId).
+func (c *ClientWithResponses) GetDoctorFixWithResponse(ctx context.Context, fixId string, reqEditors ...RequestEditorFn) (*GetDoctorFixResponse, error) {
+	rsp, err := c.GetDoctorFix(ctx, fixId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDoctorFixResponse(rsp)
+}
+
+// RemoveDoctorLeftoversWithBodyWithResponse Remove runner leftovers of every machine at once
+//
+// doctor (Part 4 port). The pool-wide form of the per-machine leftovers remove: one call names the items of any machine, each is removed through its agent under the same rules (only items of the latest scan that no runner owns), and the whole call writes one audit row. Answers 202 with a fix whose `progress` counts done and total items.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/doctor/leftovers/remove (the `RemoveDoctorLeftovers` operationId).
+func (c *ClientWithResponses) RemoveDoctorLeftoversWithBodyWithResponse(ctx context.Context, params *RemoveDoctorLeftoversParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RemoveDoctorLeftoversResponse, error) {
+	rsp, err := c.RemoveDoctorLeftoversWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveDoctorLeftoversResponse(rsp)
+}
+
+// RemoveDoctorLeftoversWithResponse Remove runner leftovers of every machine at once
+//
+// doctor (Part 4 port). The pool-wide form of the per-machine leftovers remove: one call names the items of any machine, each is removed through its agent under the same rules (only items of the latest scan that no runner owns), and the whole call writes one audit row. Answers 202 with a fix whose `progress` counts done and total items.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/doctor/leftovers/remove (the `RemoveDoctorLeftovers` operationId).
+func (c *ClientWithResponses) RemoveDoctorLeftoversWithResponse(ctx context.Context, params *RemoveDoctorLeftoversParams, body RemoveDoctorLeftoversJSONRequestBody, reqEditors ...RequestEditorFn) (*RemoveDoctorLeftoversResponse, error) {
+	rsp, err := c.RemoveDoctorLeftovers(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveDoctorLeftoversResponse(rsp)
+}
+
 // RemoveRegistrationWithBodyWithResponse Remove one half of a half-registered runner
 //
 // doctor R5.50, runners R5.94. `remove_github_runner` deletes a GitHub runner with the pool's name prefix that no local record owns; `remove_runner_record` removes the local record (and its service, account and folder when the machine answers) of a runner GitHub does not list. The server reads GitHub and the records again and refuses when the state changed. Without `confirm=true` it answers 409 needs_confirmation naming what goes.
@@ -54111,6 +55769,21 @@ func (c *ClientWithResponses) OpenDebugSessionWithResponse(ctx context.Context, 
 		return nil, err
 	}
 	return ParseOpenDebugSessionResponse(rsp)
+}
+
+// RerunJobWithResponse Re-run one job through GitHub
+//
+// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
+func (c *ClientWithResponses) RerunJobWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*RerunJobResponse, error) {
+	rsp, err := c.RerunJob(ctx, jobId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRerunJobResponse(rsp)
 }
 
 // GetJobResourcesWithResponse CPU and memory of one job
@@ -56034,6 +57707,36 @@ func (c *ClientWithResponses) GetRepositoryRunsOnWithResponse(ctx context.Contex
 	return ParseGetRepositoryRunsOnResponse(rsp)
 }
 
+// SetRepositoryRunsOnChangeWithBodyWithResponse Choose how the runs-on change reaches a repository
+//
+// Part 4 port. `pr` lets crsp open a pull request with the runs-on change (needs the optional App permissions `contents: write` and `pull_requests: write`, and the `pull_request` event); `copy` shows the change to copy by hand. Any admin of the repository may set it. One audit row.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/runs-on-change (the `SetRepositoryRunsOnChange` operationId).
+func (c *ClientWithResponses) SetRepositoryRunsOnChangeWithBodyWithResponse(ctx context.Context, repositoryId RepositoryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetRepositoryRunsOnChangeResponse, error) {
+	rsp, err := c.SetRepositoryRunsOnChangeWithBody(ctx, repositoryId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetRepositoryRunsOnChangeResponse(rsp)
+}
+
+// SetRepositoryRunsOnChangeWithResponse Choose how the runs-on change reaches a repository
+//
+// Part 4 port. `pr` lets crsp open a pull request with the runs-on change (needs the optional App permissions `contents: write` and `pull_requests: write`, and the `pull_request` event); `copy` shows the change to copy by hand. Any admin of the repository may set it. One audit row.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/repositories/{repositoryId}/runs-on-change (the `SetRepositoryRunsOnChange` operationId).
+func (c *ClientWithResponses) SetRepositoryRunsOnChangeWithResponse(ctx context.Context, repositoryId RepositoryId, body SetRepositoryRunsOnChangeJSONRequestBody, reqEditors ...RequestEditorFn) (*SetRepositoryRunsOnChangeResponse, error) {
+	rsp, err := c.SetRepositoryRunsOnChange(ctx, repositoryId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetRepositoryRunsOnChangeResponse(rsp)
+}
+
 // ListStuckRunsWithResponse List the runs that waited for labels no runner carries
 //
 // github-integration R5.119, CRSP505. The runs of this repository, created within `limit_hours`, that wait to start or ended with no runner having taken a job, where a job asks for a label no runner of the pool carries. A run that failed on its own, a run on GitHub-hosted labels and a run of another repository are never listed. Reads GitHub and the pool; starts and cancels nothing.
@@ -56450,6 +58153,21 @@ func (c *ClientWithResponses) ClearRunnerCacheWithResponse(ctx context.Context, 
 	return ParseClearRunnerCacheResponse(rsp)
 }
 
+// DrainRunnerWithResponse Drain a runner
+//
+// runners (Part 4 port). The runner takes no new job and goes away when its running job ends. State `draining`. One audit row.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/runners/{runnerId}/drain (the `DrainRunner` operationId).
+func (c *ClientWithResponses) DrainRunnerWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*DrainRunnerResponse, error) {
+	rsp, err := c.DrainRunner(ctx, runnerId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDrainRunnerResponse(rsp)
+}
+
 // GetRunnerEnvWithResponse The merged environment of a runner, sensitive values masked
 //
 // runners R5.75, R5.76. Order: machine, then each applied set in the order the runner lists them, then the runner's own values; a later layer wins. Each value names its source.
@@ -56478,6 +58196,21 @@ func (c *ClientWithResponses) GetRunnerJobStatsWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseGetRunnerJobStatsResponse(rsp)
+}
+
+// PauseRunnerWithResponse Pause a runner
+//
+// runners (Part 4 port). The runner takes no new job; a running job finishes. State `paused`. One audit row.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/runners/{runnerId}/pause (the `PauseRunner` operationId).
+func (c *ClientWithResponses) PauseRunnerWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*PauseRunnerResponse, error) {
+	rsp, err := c.PauseRunner(ctx, runnerId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePauseRunnerResponse(rsp)
 }
 
 // DeleteRunnerRegistrationWithResponse Delete the registration of an offline runner whose agent cannot remove it
@@ -56523,6 +58256,21 @@ func (c *ClientWithResponses) ReregisterRunnerWithResponse(ctx context.Context, 
 		return nil, err
 	}
 	return ParseReregisterRunnerResponse(rsp)
+}
+
+// ResumeRunnerWithResponse Resume a paused runner
+//
+// runners (Part 4 port). A paused runner takes jobs again. One audit row.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/runners/{runnerId}/resume (the `ResumeRunner` operationId).
+func (c *ClientWithResponses) ResumeRunnerWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*ResumeRunnerResponse, error) {
+	rsp, err := c.ResumeRunner(ctx, runnerId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseResumeRunnerResponse(rsp)
 }
 
 // UpdateRunnerSettingsWithBodyWithResponse Change a persistent runner's settings
@@ -56643,6 +58391,21 @@ func (c *ClientWithResponses) GetRunWithResponse(ctx context.Context, runId int6
 		return nil, err
 	}
 	return ParseGetRunResponse(rsp)
+}
+
+// CancelRunWithResponse Cancel a run through GitHub
+//
+// Part 4 port. Asks GitHub to cancel the whole run (POST /repos/{owner}/{repo}/actions/runs/{id}/cancel). Needs the optional App permission `actions: write`; without it the call answers 409 `needs_permission` with the grant info. One audit row.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/runs/{runId}/cancel (the `CancelRun` operationId).
+func (c *ClientWithResponses) CancelRunWithResponse(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*CancelRunResponse, error) {
+	rsp, err := c.CancelRun(ctx, runId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelRunResponse(rsp)
 }
 
 // GetRunSavingsWithResponse How much sooner the run could have ended
@@ -59310,6 +61073,105 @@ func ParseListDoctorFindingsResponse(rsp *http.Response) (*ListDoctorFindingsRes
 	return response, nil
 }
 
+// ParseStartDoctorFixResponse parses an HTTP response from a StartDoctorFixWithResponse call
+func ParseStartDoctorFixResponse(rsp *http.Response) (*StartDoctorFixResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StartDoctorFixResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest DoctorFix
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetDoctorFixResponse parses an HTTP response from a GetDoctorFixWithResponse call
+func ParseGetDoctorFixResponse(rsp *http.Response) (*GetDoctorFixResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDoctorFixResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DoctorFix
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveDoctorLeftoversResponse parses an HTTP response from a RemoveDoctorLeftoversWithResponse call
+func ParseRemoveDoctorLeftoversResponse(rsp *http.Response) (*RemoveDoctorLeftoversResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveDoctorLeftoversResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest DoctorFix
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseRemoveRegistrationResponse parses an HTTP response from a RemoveRegistrationWithResponse call
 func ParseRemoveRegistrationResponse(rsp *http.Response) (*RemoveRegistrationResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -61057,6 +62919,46 @@ func ParseOpenDebugSessionResponse(rsp *http.Response) (*OpenDebugSessionRespons
 			return nil, err
 		}
 		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRerunJobResponse parses an HTTP response from a RerunJobWithResponse call
+func ParseRerunJobResponse(rsp *http.Response) (*RerunJobResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RerunJobResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest RerunResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OptionalPermissionGrantError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error
@@ -64291,6 +66193,39 @@ func ParseGetRepositoryRunsOnResponse(rsp *http.Response) (*GetRepositoryRunsOnR
 	return response, nil
 }
 
+// ParseSetRepositoryRunsOnChangeResponse parses an HTTP response from a SetRepositoryRunsOnChangeWithResponse call
+func ParseSetRepositoryRunsOnChangeResponse(rsp *http.Response) (*SetRepositoryRunsOnChangeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetRepositoryRunsOnChangeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Repository
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListStuckRunsResponse parses an HTTP response from a ListStuckRunsWithResponse call
 func ParseListStuckRunsResponse(rsp *http.Response) (*ListStuckRunsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -64951,6 +66886,39 @@ func ParseClearRunnerCacheResponse(rsp *http.Response) (*ClearRunnerCacheRespons
 	return response, nil
 }
 
+// ParseDrainRunnerResponse parses an HTTP response from a DrainRunnerWithResponse call
+func ParseDrainRunnerResponse(rsp *http.Response) (*DrainRunnerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DrainRunnerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Runner
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetRunnerEnvResponse parses an HTTP response from a GetRunnerEnvWithResponse call
 func ParseGetRunnerEnvResponse(rsp *http.Response) (*GetRunnerEnvResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -65000,6 +66968,39 @@ func ParseGetRunnerJobStatsResponse(rsp *http.Response) (*GetRunnerJobStatsRespo
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest RunnerJobStats
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePauseRunnerResponse parses an HTTP response from a PauseRunnerWithResponse call
+func ParsePauseRunnerResponse(rsp *http.Response) (*PauseRunnerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PauseRunnerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Runner
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -65092,6 +67093,39 @@ func ParseReregisterRunnerResponse(rsp *http.Response) (*ReregisterRunnerRespons
 	}
 
 	response := &ReregisterRunnerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Runner
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseResumeRunnerResponse parses an HTTP response from a ResumeRunnerWithResponse call
+func ParseResumeRunnerResponse(rsp *http.Response) (*ResumeRunnerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ResumeRunnerResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -65301,6 +67335,46 @@ func ParseGetRunResponse(rsp *http.Response) (*GetRunResponse, error) {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCancelRunResponse parses an HTTP response from a CancelRunWithResponse call
+func ParseCancelRunResponse(rsp *http.Response) (*CancelRunResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CancelRunResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest RerunResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OptionalPermissionGrantError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

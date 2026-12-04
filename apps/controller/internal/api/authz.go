@@ -80,6 +80,10 @@ var otherAreaAuth = map[string]string{
 	"listMachineDependencyJobs": authUser, "getMachineDependencyJob": authUser,
 	"listDependencyStore": authUser, "fetchDependency": authAdmin, "importDependency": authAdmin,
 
+	// Part 4 port contract (CRSP602): the stubs' roles; the backend tasks keep them.
+	"startDoctorFix": authAdmin, "getDoctorFix": authUser, "removeDoctorLeftovers": authAdmin, "pauseRunner": authAdmin, "resumeRunner": authAdmin, "drainRunner": authAdmin,
+	"rerunJob": authAdmin, "cancelRun": authAdmin, "setRepositoryRunsOnChange": authAdmin,
+
 	"restoreBackup": authOwner, "removeCrsp": authOwner, "runMachineCommand": authOwner, "removeRunnerLeftovers": authAdmin, "removeRegistration": authAdmin, "startDockerCompact": authAdmin, "updateSettings": authOwner,
 }
 
