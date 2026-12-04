@@ -1,0 +1,6657 @@
+{
+ "source": "apps/ci-run-prototype @ d39fc0e8 (LOOK119-ci-run-prototype)",
+ "defaultT": 30,
+ "presets": [
+  {
+   "id": "running",
+   "label": "Running",
+   "t": 40,
+   "note": "Three runs, jobs running, one waiting for memory on GameRoomPC"
+  },
+  {
+   "id": "failure",
+   "label": "Failure",
+   "t": 95,
+   "note": "web E2E failed at step 14 (E2E gating specs); the runner is the likely cause"
+  },
+  {
+   "id": "idle",
+   "label": "Idle",
+   "t": 255,
+   "note": "Nothing runs or waits; five machines ready"
+  },
+  {
+   "id": "quiet",
+   "label": "Quiet",
+   "t": 330,
+   "note": "One run alone: home-automation on the Raspberry Pi"
+  },
+  {
+   "id": "burst",
+   "label": "Burst",
+   "t": 520,
+   "note": "Seven runs from six repos at once: 16 jobs run, 3 wait"
+  },
+  {
+   "id": "matrix",
+   "label": "Matrix",
+   "t": 545,
+   "note": "moobable release: build fans out to Linux, Windows and macOS"
+  },
+  {
+   "id": "macqueue",
+   "label": "Mac queue",
+   "t": 560,
+   "note": "Four macOS jobs for the one Mac mini; two wait in line"
+  },
+  {
+   "id": "cancel",
+   "label": "Cancel",
+   "t": 575,
+   "note": "A newer push cancelled the shared-product-framework run"
+  },
+  {
+   "id": "flaky",
+   "label": "Flaky fail",
+   "t": 610,
+   "note": "personal-finances-management fails a time zone test"
+  },
+  {
+   "id": "draining",
+   "label": "Draining",
+   "t": 690,
+   "note": "Windows build box drains for a restart; a Windows job waits"
+  },
+  {
+   "id": "retry",
+   "label": "Retry",
+   "t": 700,
+   "note": "The finance run, attempt 2, re-run after the flaky failure"
+  },
+  {
+   "id": "docker",
+   "label": "Docker down",
+   "t": 270,
+   "note": "Docker is not running on GameRoomPC (Doctor shows the fix)"
+  },
+  {
+   "id": "disk",
+   "label": "Disk full",
+   "t": 305,
+   "note": "The Linux server disk is 94% full (Doctor shows the fix)"
+  },
+  {
+   "id": "offline",
+   "label": "Offline",
+   "t": 755,
+   "note": "Windows box restarting and the Raspberry Pi offline; jobs wait for them"
+  }
+ ],
+ "settings": [
+  {
+   "key": "memory",
+   "group": "Pool",
+   "name": "Memory jobs may use",
+   "why": "The share of each machine's memory that CI jobs may fill. At the limit, new jobs wait for a job to end.",
+   "effect": "New jobs start only while a machine is under this share.",
+   "field": {
+    "t": "number",
+    "unit": "%",
+    "min": 30,
+    "max": 95
+   },
+   "value": "85",
+   "shown": "85% of each machine"
+  },
+  {
+   "key": "cpu",
+   "group": "Pool",
+   "name": "CPU jobs may use",
+   "why": "The share of each machine's processor that CI jobs may use. At the limit, new jobs wait.",
+   "effect": "Takes effect for the next job that starts; jobs already running keep going.",
+   "field": {
+    "t": "number",
+    "unit": "%",
+    "min": 20,
+    "max": 95
+   },
+   "value": "60",
+   "shown": "60% of each machine"
+  },
+  {
+   "key": "public",
+   "group": "Pool",
+   "name": "Public repositories",
+   "why": "Code from strangers can run on your machines in a public repository. The pool serves private repositories only unless you turn this on.",
+   "effect": "Public repositories may or may not send jobs to the pool.",
+   "field": {
+    "t": "switch",
+    "on": "On: public repositories may use the pool",
+    "off": "Off: private repositories only"
+   },
+   "value": "off",
+   "shown": "Off"
+  },
+  {
+   "key": "look",
+   "group": "You",
+   "name": "Look",
+   "why": "The colours of this console on this computer.",
+   "effect": "The console changes at once for you only.",
+   "field": {
+    "t": "choice",
+    "options": [
+     {
+      "value": "radar-dark",
+      "label": "Radar, dark"
+     },
+     {
+      "value": "radar-light",
+      "label": "Radar, light"
+     },
+     {
+      "value": "terminal",
+      "label": "Terminal green"
+     }
+    ]
+   },
+   "value": "radar-dark",
+   "shown": "Radar, dark"
+  },
+  {
+   "key": "signin",
+   "group": "You",
+   "name": "Stay signed in",
+   "why": "How long this browser stays signed in before crsp asks for your sign-in again.",
+   "effect": "Applies from your next sign-in.",
+   "field": {
+    "t": "choice",
+    "options": [
+     {
+      "value": "4",
+      "label": "4 hours"
+     },
+     {
+      "value": "12",
+      "label": "12 hours"
+     },
+     {
+      "value": "24",
+      "label": "24 hours"
+     },
+     {
+      "value": "168",
+      "label": "7 days"
+     }
+    ]
+   },
+   "value": "12",
+   "shown": "12 hours"
+  },
+  {
+   "key": "updates",
+   "group": "System",
+   "name": "Update window",
+   "why": "When crsp installs a new version. It waits for running jobs to end first.",
+   "effect": "The next version installs inside this window.",
+   "field": {
+    "t": "choice",
+    "options": [
+     {
+      "value": "night",
+      "label": "Nights, 02:00 to 05:00",
+      "description": "Jobs rarely run then."
+     },
+     {
+      "value": "idle",
+      "label": "Whenever the pool is idle"
+     },
+     {
+      "value": "manual",
+      "label": "Only when I press Update"
+     }
+    ]
+   },
+   "value": "night",
+   "shown": "Nights, 02:00 to 05:00"
+  },
+  {
+   "key": "notify",
+   "group": "System",
+   "name": "Notices",
+   "why": "Where a failed job or an offline machine is told to you.",
+   "effect": "Notices go to the place you pick.",
+   "field": {
+    "t": "choice",
+    "options": [
+     {
+      "value": "tray",
+      "label": "Tray icon"
+     },
+     {
+      "value": "tray-mail",
+      "label": "Tray icon and email"
+     },
+     {
+      "value": "none",
+      "label": "Nowhere (I look here)"
+     }
+    ]
+   },
+   "value": "tray",
+   "shown": "Tray icon"
+  },
+  {
+   "key": "history",
+   "group": "System",
+   "name": "Keep job history",
+   "why": "How many days of finished jobs crsp keeps. Older jobs are removed; Analytics cannot reach back further.",
+   "effect": "Jobs older than this are removed in the next nightly clean-up.",
+   "field": {
+    "t": "number",
+    "unit": "days",
+    "min": 7,
+    "max": 365
+   },
+   "value": "90",
+   "shown": "90 days, backup daily"
+  },
+  {
+   "key": "users",
+   "group": "System",
+   "name": "Users",
+   "why": "Who may open this console. One person per line, a GitHub login each.",
+   "effect": "Only these people can sign in.",
+   "field": {
+    "t": "text",
+    "mono": true,
+    "hint": "luis-mc",
+    "pattern": {},
+    "error": "Use GitHub logins separated by commas, for example luis-mc, sam-t."
+   },
+   "value": "luis-mc",
+   "shown": "1 admin: luis-mc"
+  },
+  {
+   "key": "timeout",
+   "group": "Advanced",
+   "name": "Job timeout",
+   "why": "A job that runs longer than this is stopped, so a stuck job cannot hold a slot for ever.",
+   "effect": "Applies to jobs that start after you save.",
+   "field": {
+    "t": "number",
+    "unit": "min",
+    "min": 10,
+    "max": 1440
+   },
+   "value": "360",
+   "shown": "360 minutes"
+  },
+  {
+   "key": "logs",
+   "group": "Advanced",
+   "name": "Log retention",
+   "why": "How long the full log of a job is kept. The summary line stays as long as the job history.",
+   "effect": "Older logs are removed in the next clean-up.",
+   "field": {
+    "t": "number",
+    "unit": "days",
+    "min": 1,
+    "max": 90
+   },
+   "value": "30",
+   "shown": "30 days"
+  },
+  {
+   "key": "order",
+   "group": "Advanced",
+   "name": "Queue order",
+   "why": "Which waiting job gets the next free slot when several wait.",
+   "effect": "Applies to the jobs that wait from now on.",
+   "field": {
+    "t": "choice",
+    "options": [
+     {
+      "value": "oldest",
+      "label": "Oldest first",
+      "description": "The job that waited longest goes first."
+     },
+     {
+      "value": "short",
+      "label": "Shortest first",
+      "description": "Jobs that usually end fast go first."
+     },
+     {
+      "value": "fair",
+      "label": "Fair between repositories",
+      "description": "Each repository gets a turn."
+     }
+    ]
+   },
+   "value": "oldest",
+   "shown": "Oldest first"
+  },
+  {
+   "key": "cloud",
+   "group": "Advanced",
+   "name": "Cloud overflow",
+   "why": "When a job waits very long, crsp can let GitHub-hosted runners take it (this costs money per minute). Off keeps every job on your machines.",
+   "effect": "Jobs that wait longer than this go to GitHub-hosted runners.",
+   "field": {
+    "t": "choice",
+    "options": [
+     {
+      "value": "off",
+      "label": "Off, never"
+     },
+     {
+      "value": "10",
+      "label": "After 10 minutes of waiting"
+     },
+     {
+      "value": "30",
+      "label": "After 30 minutes of waiting"
+     }
+    ]
+   },
+   "value": "off",
+   "shown": "Off, never"
+  },
+  {
+   "key": "port",
+   "group": "Advanced",
+   "name": "Network ports",
+   "why": "The port this console listens on. The machines connect to the agent port, 8444, set in the installer.",
+   "effect": "The console restarts on the new port; the address in your browser changes.",
+   "field": {
+    "t": "text",
+    "mono": true,
+    "hint": "8443",
+    "pattern": {},
+    "error": "Use a number of 4 or 5 digits, for example 8443."
+   },
+   "value": "8443",
+   "shown": "Console 8443, agents 8444"
+  },
+  {
+   "key": "channel",
+   "group": "Advanced",
+   "name": "Update channel",
+   "why": "Stable gets a version after it has run elsewhere for a week. Beta gets it first and may have rough edges.",
+   "effect": "You see versions of this channel in Updates.",
+   "field": {
+    "t": "choice",
+    "options": [
+     {
+      "value": "stable",
+      "label": "Stable"
+     },
+     {
+      "value": "beta",
+      "label": "Beta"
+     }
+    ]
+   },
+   "value": "stable",
+   "shown": "Stable, v0.1.28 up to date"
+  }
+ ],
+ "audit": [
+  {
+   "id": "evt_9a31",
+   "at": "Today 08:02:10",
+   "who": "luis-mc",
+   "kind": "person",
+   "text": "luis-mc set CPU jobs may use from 50% to 60%.",
+   "code": "settings.set key=cpu old=50 new=60 actor=luis-mc evt=evt_9a31"
+  },
+  {
+   "id": "evt_9a2f",
+   "at": "Today 07:58:44",
+   "who": "GameRoomPC",
+   "kind": "machine",
+   "text": "GameRoomPC reported 6 runners online.",
+   "code": "agent.report machine=gameroompc runners=6 version=0.1.28 evt=evt_9a2f"
+  },
+  {
+   "id": "evt_9a20",
+   "at": "Today 07:41:55",
+   "who": "crsp",
+   "kind": "person",
+   "text": "crsp installed v0.1.28 in the update window.",
+   "code": "update.install version=0.1.28 window=night actor=system evt=evt_9a20"
+  },
+  {
+   "id": "evt_9a1c",
+   "at": "Today 07:41:50",
+   "who": "Mac mini",
+   "kind": "machine",
+   "text": "Mac mini reported its Tart VM image is current.",
+   "code": "agent.report machine=macmini image=macos15-xcode16 digest=sha256:3be1 evt=evt_9a1c"
+  },
+  {
+   "id": "evt_98c4",
+   "at": "Yesterday 22:10",
+   "who": "luis-mc",
+   "kind": "person",
+   "text": "luis-mc turned the pool on for lan-link.",
+   "code": "repo.enable repo=luis-mc/lan-link mode=self actor=luis-mc evt=evt_98c4"
+  },
+  {
+   "id": "evt_98b0",
+   "at": "Yesterday 21:55",
+   "who": "Windows build box",
+   "kind": "machine",
+   "text": "Windows build box reported a restart for Windows updates.",
+   "code": "agent.report machine=winbuild reason=reboot kb=KB5048652 evt=evt_98b0"
+  }
+ ],
+ "doctor": {
+  "default": {
+   "t": 30,
+   "problems": [
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": true,
+     "fact": "5 of 5"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": true,
+     "fact": "no job waits for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": true,
+     "fact": "yes"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "running": {
+   "t": 40,
+   "problems": [
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": true,
+     "fact": "5 of 5"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": true,
+     "fact": "no job waits for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": true,
+     "fact": "yes"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "failure": {
+   "t": 95,
+   "problems": [
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": true,
+     "fact": "5 of 5"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": true,
+     "fact": "no job waits for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": true,
+     "fact": "yes"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "idle": {
+   "t": 255,
+   "problems": [
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": true,
+     "fact": "5 of 5"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": true,
+     "fact": "no job waits for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": true,
+     "fact": "yes"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "quiet": {
+   "t": 330,
+   "problems": [
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": true,
+     "fact": "5 of 5"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": true,
+     "fact": "no job waits for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": true,
+     "fact": "yes"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "burst": {
+   "t": 520,
+   "problems": [
+    {
+     "id": "m-rpi5",
+     "kind": "failed",
+     "word": "offline",
+     "title": "Raspberry Pi 5 is offline since 08:01:02",
+     "detail": "no heartbeat, probably unplugged. crsp cannot reach it, so it cannot restart the agent from here.",
+     "fix": null,
+     "link": {
+      "to": "/setup/machines/rpi5",
+      "label": "Open Raspberry Pi 5"
+     },
+     "leftover": false,
+     "outside": {
+      "summary": "crsp cannot reach Raspberry Pi 5, so it cannot fix this. Steps to bring it back"
+     }
+    },
+    {
+     "id": "mac-queue",
+     "kind": "waiting",
+     "word": "waits",
+     "title": "macOS jobs wait for the one Mac mini",
+     "detail": "2 macOS jobs are in line now. Only 2 Tart VMs run at a time (an Apple limit). The line clears by itself. crsp cannot add a Mac for you; to shorten it for good, add one.",
+     "fix": null,
+     "link": null,
+     "leftover": false,
+     "outside": {
+      "summary": "Add capacity: a second Mac"
+     }
+    },
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": false,
+     "fact": "4 of 5; Raspberry Pi 5 not"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": false,
+     "fact": "macOS jobs wait for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": false,
+     "fact": "not while Raspberry Pi 5 is offline"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "matrix": {
+   "t": 545,
+   "problems": [
+    {
+     "id": "m-rpi5",
+     "kind": "failed",
+     "word": "offline",
+     "title": "Raspberry Pi 5 is offline since 08:01:02",
+     "detail": "no heartbeat, probably unplugged. crsp cannot reach it, so it cannot restart the agent from here.",
+     "fix": null,
+     "link": {
+      "to": "/setup/machines/rpi5",
+      "label": "Open Raspberry Pi 5"
+     },
+     "leftover": false,
+     "outside": {
+      "summary": "crsp cannot reach Raspberry Pi 5, so it cannot fix this. Steps to bring it back"
+     }
+    },
+    {
+     "id": "mac-queue",
+     "kind": "waiting",
+     "word": "waits",
+     "title": "macOS jobs wait for the one Mac mini",
+     "detail": "2 macOS jobs are in line now. Only 2 Tart VMs run at a time (an Apple limit). The line clears by itself. crsp cannot add a Mac for you; to shorten it for good, add one.",
+     "fix": null,
+     "link": null,
+     "leftover": false,
+     "outside": {
+      "summary": "Add capacity: a second Mac"
+     }
+    },
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": false,
+     "fact": "4 of 5; Raspberry Pi 5 not"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": false,
+     "fact": "macOS jobs wait for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": false,
+     "fact": "not while Raspberry Pi 5 is offline"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "macqueue": {
+   "t": 560,
+   "problems": [
+    {
+     "id": "m-rpi5",
+     "kind": "failed",
+     "word": "offline",
+     "title": "Raspberry Pi 5 is offline since 08:01:02",
+     "detail": "no heartbeat, probably unplugged. crsp cannot reach it, so it cannot restart the agent from here.",
+     "fix": null,
+     "link": {
+      "to": "/setup/machines/rpi5",
+      "label": "Open Raspberry Pi 5"
+     },
+     "leftover": false,
+     "outside": {
+      "summary": "crsp cannot reach Raspberry Pi 5, so it cannot fix this. Steps to bring it back"
+     }
+    },
+    {
+     "id": "mac-queue",
+     "kind": "waiting",
+     "word": "waits",
+     "title": "macOS jobs wait for the one Mac mini",
+     "detail": "2 macOS jobs are in line now. Only 2 Tart VMs run at a time (an Apple limit). The line clears by itself. crsp cannot add a Mac for you; to shorten it for good, add one.",
+     "fix": null,
+     "link": null,
+     "leftover": false,
+     "outside": {
+      "summary": "Add capacity: a second Mac"
+     }
+    },
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": false,
+     "fact": "4 of 5; Raspberry Pi 5 not"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": false,
+     "fact": "macOS jobs wait for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": false,
+     "fact": "not while Raspberry Pi 5 is offline"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "cancel": {
+   "t": 575,
+   "problems": [
+    {
+     "id": "m-rpi5",
+     "kind": "failed",
+     "word": "offline",
+     "title": "Raspberry Pi 5 is offline since 08:01:02",
+     "detail": "no heartbeat, probably unplugged. crsp cannot reach it, so it cannot restart the agent from here.",
+     "fix": null,
+     "link": {
+      "to": "/setup/machines/rpi5",
+      "label": "Open Raspberry Pi 5"
+     },
+     "leftover": false,
+     "outside": {
+      "summary": "crsp cannot reach Raspberry Pi 5, so it cannot fix this. Steps to bring it back"
+     }
+    },
+    {
+     "id": "mac-queue",
+     "kind": "waiting",
+     "word": "waits",
+     "title": "macOS jobs wait for the one Mac mini",
+     "detail": "2 macOS jobs are in line now. Only 2 Tart VMs run at a time (an Apple limit). The line clears by itself. crsp cannot add a Mac for you; to shorten it for good, add one.",
+     "fix": null,
+     "link": null,
+     "leftover": false,
+     "outside": {
+      "summary": "Add capacity: a second Mac"
+     }
+    },
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": false,
+     "fact": "4 of 5; Raspberry Pi 5 not"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": false,
+     "fact": "macOS jobs wait for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": false,
+     "fact": "not while Raspberry Pi 5 is offline"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "flaky": {
+   "t": 610,
+   "problems": [
+    {
+     "id": "m-rpi5",
+     "kind": "failed",
+     "word": "offline",
+     "title": "Raspberry Pi 5 is offline since 08:01:02",
+     "detail": "no heartbeat, probably unplugged. crsp cannot reach it, so it cannot restart the agent from here. 1 job waits for it.",
+     "fix": null,
+     "link": {
+      "to": "/setup/machines/rpi5",
+      "label": "Open Raspberry Pi 5"
+     },
+     "leftover": false,
+     "outside": {
+      "summary": "crsp cannot reach Raspberry Pi 5, so it cannot fix this. Steps to bring it back"
+     }
+    },
+    {
+     "id": "mac-queue",
+     "kind": "waiting",
+     "word": "waits",
+     "title": "macOS jobs wait for the one Mac mini",
+     "detail": "2 macOS jobs are in line now. Only 2 Tart VMs run at a time (an Apple limit). The line clears by itself. crsp cannot add a Mac for you; to shorten it for good, add one.",
+     "fix": null,
+     "link": null,
+     "leftover": false,
+     "outside": {
+      "summary": "Add capacity: a second Mac"
+     }
+    },
+    {
+     "id": "flaky",
+     "kind": "waiting",
+     "word": "flaky",
+     "title": "personal-finances-management failed a time zone test",
+     "detail": "src/import/dates.test.ts fails only in UTC+13; it passed on the last 5 runs of main. Likely the test, not the runner.",
+     "fix": {
+      "id": "flaky",
+      "label": "Re-run the failed job",
+      "busyLabel": "Re-running",
+      "ms": 2000,
+      "audit": "luis-mc re-ran personal-finances-management test (attempt 2)."
+     },
+     "link": null,
+     "leftover": false,
+     "outside": {
+      "summary": "I'll do it myself: fix the test"
+     }
+    },
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": false,
+     "fact": "4 of 5; Raspberry Pi 5 not"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": false,
+     "fact": "macOS jobs wait for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": false,
+     "fact": "one flaky test, not the machine"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": false,
+     "fact": "not while Raspberry Pi 5 is offline"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "draining": {
+   "t": 690,
+   "problems": [
+    {
+     "id": "drain-winbuild",
+     "kind": "waiting",
+     "word": "draining",
+     "title": "Windows build box is draining for a restart for Windows updates",
+     "detail": "It finishes its jobs and takes no new ones. 1 job waits for it.",
+     "fix": {
+      "id": "drain-winbuild",
+      "label": "Stop draining",
+      "busyLabel": "Resuming",
+      "ms": 1500,
+      "audit": "luis-mc stopped draining Windows build box."
+     },
+     "link": {
+      "to": "/setup/machines/winbuild",
+      "label": "Open Windows build box"
+     },
+     "leftover": false,
+     "outside": null
+    },
+    {
+     "id": "m-rpi5",
+     "kind": "failed",
+     "word": "offline",
+     "title": "Raspberry Pi 5 is offline since 08:01:02",
+     "detail": "no heartbeat, probably unplugged. crsp cannot reach it, so it cannot restart the agent from here. 1 job waits for it.",
+     "fix": null,
+     "link": {
+      "to": "/setup/machines/rpi5",
+      "label": "Open Raspberry Pi 5"
+     },
+     "leftover": false,
+     "outside": {
+      "summary": "crsp cannot reach Raspberry Pi 5, so it cannot fix this. Steps to bring it back"
+     }
+    },
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": false,
+     "fact": "4 of 5; Raspberry Pi 5 not"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": true,
+     "fact": "no job waits for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": false,
+     "fact": "not while Raspberry Pi 5 is offline"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "retry": {
+   "t": 700,
+   "problems": [
+    {
+     "id": "drain-winbuild",
+     "kind": "waiting",
+     "word": "draining",
+     "title": "Windows build box is draining for a restart for Windows updates",
+     "detail": "It finishes its jobs and takes no new ones. 1 job waits for it.",
+     "fix": {
+      "id": "drain-winbuild",
+      "label": "Stop draining",
+      "busyLabel": "Resuming",
+      "ms": 1500,
+      "audit": "luis-mc stopped draining Windows build box."
+     },
+     "link": {
+      "to": "/setup/machines/winbuild",
+      "label": "Open Windows build box"
+     },
+     "leftover": false,
+     "outside": null
+    },
+    {
+     "id": "m-rpi5",
+     "kind": "failed",
+     "word": "offline",
+     "title": "Raspberry Pi 5 is offline since 08:01:02",
+     "detail": "no heartbeat, probably unplugged. crsp cannot reach it, so it cannot restart the agent from here. 1 job waits for it.",
+     "fix": null,
+     "link": {
+      "to": "/setup/machines/rpi5",
+      "label": "Open Raspberry Pi 5"
+     },
+     "leftover": false,
+     "outside": {
+      "summary": "crsp cannot reach Raspberry Pi 5, so it cannot fix this. Steps to bring it back"
+     }
+    },
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": false,
+     "fact": "4 of 5; Raspberry Pi 5 not"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": true,
+     "fact": "no job waits for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": false,
+     "fact": "not while Raspberry Pi 5 is offline"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "docker": {
+   "t": 270,
+   "problems": [
+    {
+     "id": "docker",
+     "kind": "failed",
+     "word": "problem",
+     "title": "Docker is not running on GameRoomPC",
+     "detail": "Linux jobs for GameRoomPC cannot start: its 6 runners are containers. Jobs wait for another machine until Docker runs.",
+     "fix": {
+      "id": "docker",
+      "label": "Start Docker",
+      "busyLabel": "Starting Docker",
+      "ms": 2400,
+      "audit": "luis-mc started Docker on GameRoomPC."
+     },
+     "link": null,
+     "leftover": false,
+     "outside": {
+      "summary": "I'll do it myself: steps by system"
+     }
+    },
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": true,
+     "fact": "5 of 5"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": false,
+     "fact": "not on GameRoomPC"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": true,
+     "fact": "no job waits for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": true,
+     "fact": "yes"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "disk": {
+   "t": 305,
+   "problems": [
+    {
+     "id": "disk",
+     "kind": "failed",
+     "word": "problem",
+     "title": "Linux server disk is 94% full",
+     "detail": "Only 8 GB are free on /var/lib/docker. Below 5 GB crsp stops taking new jobs there.",
+     "fix": {
+      "id": "disk",
+      "label": "Clean up now",
+      "busyLabel": "Cleaning up",
+      "ms": 2600,
+      "audit": "luis-mc cleaned old workspaces and unused images on Linux server (freed 38 GB)."
+     },
+     "link": null,
+     "leftover": false,
+     "outside": {
+      "summary": "I'll do it myself: free space by hand"
+     }
+    },
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": true,
+     "fact": "5 of 5"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": false,
+     "fact": "Linux server 94% full"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": true,
+     "fact": "no job waits for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": true,
+     "fact": "yes"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  },
+  "offline": {
+   "t": 755,
+   "problems": [
+    {
+     "id": "m-winbuild",
+     "kind": "failed",
+     "word": "offline",
+     "title": "Windows build box is offline since 08:05:42",
+     "detail": "restarting for Windows updates. crsp can reconnect its agent. 1 job waits for it.",
+     "fix": {
+      "id": "m-winbuild",
+      "label": "Reconnect it",
+      "busyLabel": "Reconnecting",
+      "ms": 2200,
+      "audit": "luis-mc reconnected Windows build box."
+     },
+     "link": {
+      "to": "/setup/machines/winbuild",
+      "label": "Open Windows build box"
+     },
+     "leftover": false,
+     "outside": null
+    },
+    {
+     "id": "m-rpi5",
+     "kind": "failed",
+     "word": "offline",
+     "title": "Raspberry Pi 5 is offline since 08:01:02",
+     "detail": "no heartbeat, probably unplugged. crsp cannot reach it, so it cannot restart the agent from here. 1 job waits for it.",
+     "fix": null,
+     "link": {
+      "to": "/setup/machines/rpi5",
+      "label": "Open Raspberry Pi 5"
+     },
+     "leftover": false,
+     "outside": {
+      "summary": "crsp cannot reach Raspberry Pi 5, so it cannot fix this. Steps to bring it back"
+     }
+    },
+    {
+     "id": "leftovers",
+     "kind": "waiting",
+     "word": "left over",
+     "title": "22 runner services left by an older install",
+     "detail": "They take no jobs; removing them frees their names and disk.",
+     "fix": null,
+     "link": null,
+     "leftover": true,
+     "outside": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "machines",
+     "name": "Machines reachable",
+     "ok": false,
+     "fact": "3 of 5; Windows build box, Raspberry Pi 5 not"
+    },
+    {
+     "id": "docker",
+     "name": "Docker running",
+     "ok": true,
+     "fact": "on every machine that needs it"
+    },
+    {
+     "id": "disk",
+     "name": "Disk on every machine",
+     "ok": true,
+     "fact": "at least 40 GB free"
+    },
+    {
+     "id": "capacity",
+     "name": "Capacity",
+     "ok": true,
+     "fact": "no job waits for a slot"
+    },
+    {
+     "id": "failures",
+     "name": "Failures caused by the machine",
+     "ok": true,
+     "fact": "none in the last hour"
+    },
+    {
+     "id": "leftover",
+     "name": "Old runner services",
+     "ok": false,
+     "fact": "22 left over"
+    },
+    {
+     "id": "runners",
+     "name": "Runners registered on GitHub",
+     "ok": true,
+     "fact": "20 of 20"
+    },
+    {
+     "id": "app",
+     "name": "GitHub App",
+     "ok": true,
+     "fact": "installed, can read Actions"
+    },
+    {
+     "id": "labels",
+     "name": "Every runs-on line has a runner",
+     "ok": false,
+     "fact": "not while Windows build box and Raspberry Pi 5 are offline"
+    },
+    {
+     "id": "demand",
+     "name": "New jobs seen",
+     "ok": true,
+     "fact": "within 1 s from the runners, 15 s from GitHub"
+    },
+    {
+     "id": "cache",
+     "name": "Caches",
+     "ok": true,
+     "fact": "14 GB of 60 GB"
+    },
+    {
+     "id": "images",
+     "name": "Images",
+     "ok": true,
+     "fact": "Linux and macOS images up to date"
+    },
+    {
+     "id": "clock",
+     "name": "Clocks in step",
+     "ok": true,
+     "fact": "within 1 s"
+    },
+    {
+     "id": "install",
+     "name": "crsp itself",
+     "ok": true,
+     "fact": "v0.1.28, services running"
+    }
+   ]
+  }
+ },
+ "analytics": {
+  "24h": {
+   "range": {
+    "id": "24h",
+    "label": "24 h",
+    "days": 1,
+    "words": "the last 24 hours"
+   },
+   "labels": [
+    "09:00",
+    "10:00",
+    "11:00",
+    "12:00",
+    "13:00",
+    "14:00",
+    "15:00",
+    "16:00",
+    "17:00",
+    "18:00",
+    "19:00",
+    "20:00",
+    "21:00",
+    "22:00",
+    "23:00",
+    "00:00",
+    "01:00",
+    "02:00",
+    "03:00",
+    "04:00",
+    "05:00",
+    "06:00",
+    "07:00",
+    "08:00"
+   ],
+   "repoTrends": [
+    {
+     "repo": "luis-mc/moobable",
+     "series": [
+      190,
+      195,
+      193,
+      206,
+      210,
+      195,
+      201,
+      207,
+      209,
+      200,
+      210,
+      210,
+      211,
+      218,
+      206,
+      207,
+      211,
+      214,
+      214,
+      221,
+      232,
+      221,
+      220,
+      230
+     ],
+     "now": 221,
+     "change": 13,
+     "flaky": 1,
+     "runs": 2
+    },
+    {
+     "repo": "luis-mc/dev-standards",
+     "series": [
+      58,
+      64,
+      60,
+      63,
+      60,
+      59,
+      61,
+      61,
+      61,
+      60,
+      57,
+      63,
+      63,
+      59,
+      59,
+      61,
+      60,
+      62,
+      63,
+      61,
+      59,
+      63,
+      59,
+      62
+     ],
+     "now": 62,
+     "change": 3,
+     "flaky": 0,
+     "runs": 2
+    },
+    {
+     "repo": "luis-mc/lan-link",
+     "series": [
+      135,
+      133,
+      122,
+      125,
+      123,
+      127,
+      128,
+      133,
+      125,
+      137,
+      131,
+      131,
+      123,
+      123,
+      124,
+      130,
+      136,
+      129,
+      131,
+      136,
+      128,
+      132,
+      129,
+      131
+     ],
+     "now": 131,
+     "change": 3,
+     "flaky": 0,
+     "runs": 3
+    },
+    {
+     "repo": "luis-mc/personal-finances-management",
+     "series": [
+      110,
+      107,
+      113,
+      114,
+      107,
+      103,
+      103,
+      106,
+      102,
+      113,
+      104,
+      104,
+      109,
+      115,
+      106,
+      112,
+      113,
+      111,
+      113,
+      108,
+      116,
+      110,
+      116,
+      111
+     ],
+     "now": 113,
+     "change": 3,
+     "flaky": 1,
+     "runs": 5
+    },
+    {
+     "repo": "luis-mc/ci-runners-shared-pool",
+     "series": [
+      264,
+      292,
+      280,
+      269,
+      274,
+      274,
+      266,
+      269,
+      268,
+      273,
+      291,
+      289,
+      262,
+      266,
+      280,
+      292,
+      273,
+      278,
+      280,
+      269,
+      266,
+      289,
+      279,
+      289
+     ],
+     "now": 280,
+     "change": 2,
+     "flaky": 0,
+     "runs": 3
+    },
+    {
+     "repo": "luis-mc/padevia",
+     "series": [
+      175,
+      176,
+      178,
+      174,
+      162,
+      174,
+      165,
+      175,
+      181,
+      163,
+      170,
+      171,
+      163,
+      169,
+      170,
+      176,
+      177,
+      173,
+      174,
+      166,
+      175,
+      174,
+      180,
+      169
+     ],
+     "now": 174,
+     "change": -1,
+     "flaky": 0,
+     "runs": 5
+    },
+    {
+     "repo": "luis-mc/shared-product-framework",
+     "series": [
+      174,
+      180,
+      188,
+      170,
+      170,
+      182,
+      183,
+      180,
+      171,
+      170,
+      187,
+      187,
+      186,
+      168,
+      172,
+      178,
+      172,
+      180,
+      177,
+      170,
+      183,
+      168,
+      184,
+      170
+     ],
+     "now": 177,
+     "change": -2,
+     "flaky": 0,
+     "runs": 2
+    },
+    {
+     "repo": "luis-mc/home-automation",
+     "series": [
+      98,
+      93,
+      98,
+      93,
+      101,
+      96,
+      94,
+      97,
+      99,
+      99,
+      93,
+      102,
+      91,
+      94,
+      91,
+      96,
+      94,
+      94,
+      99,
+      95,
+      99,
+      94,
+      95,
+      94
+     ],
+     "now": 95,
+     "change": -3,
+     "flaky": 0,
+     "runs": 4
+    },
+    {
+     "repo": "luis-mc/comics-organizer",
+     "series": [
+      190,
+      175,
+      176,
+      185,
+      189,
+      169,
+      176,
+      172,
+      174,
+      172,
+      167,
+      176,
+      170,
+      166,
+      168,
+      173,
+      169,
+      180,
+      167,
+      174,
+      162,
+      164,
+      171,
+      171
+     ],
+     "now": 171,
+     "change": -8,
+     "flaky": 0,
+     "runs": 4
+    }
+   ],
+   "waitBySystem": [
+    {
+     "key": "macos",
+     "label": "macOS arm64",
+     "p90": 292,
+     "waits": 8,
+     "note": "one Mac mini, 3 slots"
+    },
+    {
+     "key": "arm",
+     "label": "Linux arm64",
+     "p90": 97,
+     "waits": 8,
+     "note": "one Raspberry Pi, 2 slots"
+    },
+    {
+     "key": "win",
+     "label": "Windows x64",
+     "p90": 51,
+     "waits": 12,
+     "note": "2 machines, 9 slots"
+    },
+    {
+     "key": "linux",
+     "label": "Linux x64",
+     "p90": 13,
+     "waits": 12,
+     "note": "2 machines, 12 slots"
+    }
+   ],
+   "failures": {
+    "runner": 1,
+    "flaky": 1,
+    "code": 1,
+    "cancel": 1,
+    "total": 4
+   },
+   "savings": {
+    "byMachine": [
+     {
+      "id": "gameroompc",
+      "name": "GameRoomPC",
+      "jobs": 12,
+      "minutes": 58,
+      "saved": 0.928
+     },
+     {
+      "id": "macmini",
+      "name": "Mac mini",
+      "jobs": 31,
+      "minutes": 230,
+      "saved": 18.400000000000002
+     },
+     {
+      "id": "linuxsrv",
+      "name": "Linux server",
+      "jobs": 31,
+      "minutes": 231,
+      "saved": 1.848
+     },
+     {
+      "id": "winbuild",
+      "name": "Windows build box",
+      "jobs": 10,
+      "minutes": 96,
+      "saved": 1.536
+     },
+     {
+      "id": "rpi5",
+      "name": "Raspberry Pi 5",
+      "jobs": 31,
+      "minutes": 134,
+      "saved": 0.67
+     }
+    ],
+    "byRepo": [
+     {
+      "repo": "luis-mc/home-automation",
+      "minutes": 173,
+      "saved": 5.408060340151751
+     },
+     {
+      "repo": "luis-mc/dev-standards",
+      "minutes": 163,
+      "saved": 5.082471241461207
+     },
+     {
+      "repo": "luis-mc/comics-organizer",
+      "minutes": 153,
+      "saved": 4.762726536409837
+     },
+     {
+      "repo": "luis-mc/lan-link",
+      "minutes": 149,
+      "saved": 4.6451784881084235
+     },
+     {
+      "repo": "luis-mc/ci-runners-shared-pool",
+      "minutes": 83,
+      "saved": 2.5913725486809396
+     },
+     {
+      "repo": "luis-mc/moobable",
+      "minutes": 72,
+      "saved": 2.2362580350195995
+     },
+     {
+      "repo": "luis-mc/padevia",
+      "minutes": 66,
+      "saved": 2.0695618407198233
+     },
+     {
+      "repo": "luis-mc/shared-product-framework",
+      "minutes": 60,
+      "saved": 1.8755825883119372
+     },
+     {
+      "repo": "luis-mc/personal-finances-management",
+      "minutes": 49,
+      "saved": 1.531449906811584
+     }
+    ],
+    "totalMin": 749,
+    "total": 23.382000000000005,
+    "f": 0.07142857142857142
+   },
+   "suggestions": [
+    {
+     "id": "second-mac",
+     "title": "Add a second Mac",
+     "why": "macOS jobs wait longest; one Mac mini runs 2 VMs at a time.",
+     "minutes": 22,
+     "to": {
+      "to": "/setup/machines/add",
+      "label": "Add a machine"
+     }
+    },
+    {
+     "id": "cache-node",
+     "title": "Cache node_modules for moobable build",
+     "why": "Every run installs the same packages: 2 min 40 s each time.",
+     "minutes": 14,
+     "apply": {
+      "label": "Turn the cache on",
+      "text": "cache for moobable build"
+     }
+    },
+    {
+     "id": "lint-linux",
+     "title": "Run lint jobs on the Linux server, not the Windows build box",
+     "why": "Lint needs no Windows; the build box has 3 slots and a queue.",
+     "minutes": 9,
+     "apply": {
+      "label": "Move lint to Linux",
+      "text": "moved lint jobs to Linux server"
+     },
+     "code": "runs-on: [self-hosted, crsp-pool, linux, x64]"
+    },
+    {
+     "id": "cpu-70",
+     "title": "Let jobs use 70% of the Raspberry Pi CPU, not 60%",
+     "why": "Its jobs wait for CPU while it sits at 48%.",
+     "minutes": 4,
+     "apply": {
+      "label": "Raise it to 70%",
+      "text": "raised the Raspberry Pi CPU limit to 70%"
+     }
+    },
+    {
+     "id": "tz-test",
+     "title": "Make dates.test.ts time-zone safe",
+     "why": "It fails only in UTC+13 and costs a re-run each time.",
+     "minutes": 2,
+     "code": "vi.useFakeTimers({ now: new Date(\"2026-12-31T12:00:00Z\") })"
+    }
+   ],
+   "elsewhere": [
+    {
+     "repo": "luis-mc/lan-link",
+     "job": "build (ubuntu-latest)",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/lan-linkbuild (ubuntu-latest)",
+     "cost": 0.62
+    },
+    {
+     "repo": "luis-mc/comics-organizer",
+     "job": "e2e",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/comics-organizere2e",
+     "cost": 0.91
+    }
+   ]
+  },
+  "7d": {
+   "range": {
+    "id": "7d",
+    "label": "7 days",
+    "days": 7,
+    "words": "the last 7 days"
+   },
+   "labels": [
+    "28 Nov",
+    "29 Nov",
+    "30 Nov",
+    "1 Dec",
+    "2 Dec",
+    "3 Dec",
+    "4 Dec"
+   ],
+   "repoTrends": [
+    {
+     "repo": "luis-mc/moobable",
+     "series": [
+      186,
+      183,
+      199,
+      211,
+      225,
+      229,
+      234
+     ],
+     "now": 234,
+     "change": 26,
+     "flaky": 1,
+     "runs": 11
+    },
+    {
+     "repo": "luis-mc/padevia",
+     "series": [
+      164,
+      171,
+      160,
+      180,
+      169,
+      173,
+      189
+     ],
+     "now": 189,
+     "change": 15,
+     "flaky": 0,
+     "runs": 32
+    },
+    {
+     "repo": "luis-mc/ci-runners-shared-pool",
+     "series": [
+      261,
+      264,
+      272,
+      288,
+      288,
+      284,
+      290
+     ],
+     "now": 290,
+     "change": 11,
+     "flaky": 0,
+     "runs": 20
+    },
+    {
+     "repo": "luis-mc/personal-finances-management",
+     "series": [
+      108,
+      101,
+      106,
+      104,
+      117,
+      109,
+      119
+     ],
+     "now": 119,
+     "change": 10,
+     "flaky": 1,
+     "runs": 36
+    },
+    {
+     "repo": "luis-mc/lan-link",
+     "series": [
+      124,
+      136,
+      129,
+      132,
+      134,
+      135,
+      134
+     ],
+     "now": 134,
+     "change": 8,
+     "flaky": 0,
+     "runs": 20
+    },
+    {
+     "repo": "luis-mc/home-automation",
+     "series": [
+      92,
+      91,
+      96,
+      93,
+      99,
+      92,
+      91
+     ],
+     "now": 91,
+     "change": -1,
+     "flaky": 0,
+     "runs": 29
+    },
+    {
+     "repo": "luis-mc/dev-standards",
+     "series": [
+      64,
+      61,
+      57,
+      63,
+      63,
+      61,
+      62
+     ],
+     "now": 62,
+     "change": -3,
+     "flaky": 0,
+     "runs": 13
+    },
+    {
+     "repo": "luis-mc/shared-product-framework",
+     "series": [
+      175,
+      187,
+      190,
+      174,
+      182,
+      176,
+      169
+     ],
+     "now": 169,
+     "change": -3,
+     "flaky": 0,
+     "runs": 13
+    },
+    {
+     "repo": "luis-mc/comics-organizer",
+     "series": [
+      187,
+      185,
+      178,
+      183,
+      172,
+      159,
+      164
+     ],
+     "now": 164,
+     "change": -12,
+     "flaky": 0,
+     "runs": 31
+    }
+   ],
+   "waitBySystem": [
+    {
+     "key": "macos",
+     "label": "macOS arm64",
+     "p90": 292,
+     "waits": 30,
+     "note": "one Mac mini, 3 slots"
+    },
+    {
+     "key": "arm",
+     "label": "Linux arm64",
+     "p90": 91,
+     "waits": 30,
+     "note": "one Raspberry Pi, 2 slots"
+    },
+    {
+     "key": "win",
+     "label": "Windows x64",
+     "p90": 55,
+     "waits": 34,
+     "note": "2 machines, 9 slots"
+    },
+    {
+     "key": "linux",
+     "label": "Linux x64",
+     "p90": 15,
+     "waits": 34,
+     "note": "2 machines, 12 slots"
+    }
+   ],
+   "failures": {
+    "runner": 2,
+    "flaky": 3,
+    "code": 7,
+    "cancel": 3,
+    "total": 15
+   },
+   "savings": {
+    "byMachine": [
+     {
+      "id": "gameroompc",
+      "name": "GameRoomPC",
+      "jobs": 84,
+      "minutes": 406,
+      "saved": 6.496
+     },
+     {
+      "id": "macmini",
+      "name": "Mac mini",
+      "jobs": 217,
+      "minutes": 1609,
+      "saved": 128.72
+     },
+     {
+      "id": "linuxsrv",
+      "name": "Linux server",
+      "jobs": 217,
+      "minutes": 1616,
+      "saved": 12.928
+     },
+     {
+      "id": "winbuild",
+      "name": "Windows build box",
+      "jobs": 70,
+      "minutes": 674,
+      "saved": 10.784
+     },
+     {
+      "id": "rpi5",
+      "name": "Raspberry Pi 5",
+      "jobs": 217,
+      "minutes": 940,
+      "saved": 4.7
+     }
+    ],
+    "byRepo": [
+     {
+      "repo": "luis-mc/home-automation",
+      "minutes": 1213,
+      "saved": 37.84578296716921
+     },
+     {
+      "repo": "luis-mc/dev-standards",
+      "minutes": 1140,
+      "saved": 35.56729981600437
+     },
+     {
+      "repo": "luis-mc/comics-organizer",
+      "minutes": 1068,
+      "saved": 33.329715922490315
+     },
+     {
+      "repo": "luis-mc/lan-link",
+      "minutes": 1042,
+      "saved": 32.507110839628986
+     },
+     {
+      "repo": "luis-mc/ci-runners-shared-pool",
+      "minutes": 581,
+      "saved": 18.13450976800807
+     },
+     {
+      "repo": "luis-mc/moobable",
+      "minutes": 502,
+      "saved": 15.649406798143312
+     },
+     {
+      "repo": "luis-mc/padevia",
+      "minutes": 464,
+      "saved": 14.482861383684165
+     },
+     {
+      "repo": "luis-mc/shared-product-framework",
+      "minutes": 421,
+      "saved": 13.125388237118536
+     },
+     {
+      "repo": "luis-mc/personal-finances-management",
+      "minutes": 344,
+      "saved": 10.717136487544513
+     }
+    ],
+    "totalMin": 5245,
+    "total": 163.628,
+    "f": 0.5
+   },
+   "suggestions": [
+    {
+     "id": "second-mac",
+     "title": "Add a second Mac",
+     "why": "macOS jobs wait longest; one Mac mini runs 2 VMs at a time.",
+     "minutes": 155,
+     "to": {
+      "to": "/setup/machines/add",
+      "label": "Add a machine"
+     }
+    },
+    {
+     "id": "cache-node",
+     "title": "Cache node_modules for moobable build",
+     "why": "Every run installs the same packages: 2 min 40 s each time.",
+     "minutes": 95,
+     "apply": {
+      "label": "Turn the cache on",
+      "text": "cache for moobable build"
+     }
+    },
+    {
+     "id": "lint-linux",
+     "title": "Run lint jobs on the Linux server, not the Windows build box",
+     "why": "Lint needs no Windows; the build box has 3 slots and a queue.",
+     "minutes": 60,
+     "apply": {
+      "label": "Move lint to Linux",
+      "text": "moved lint jobs to Linux server"
+     },
+     "code": "runs-on: [self-hosted, crsp-pool, linux, x64]"
+    },
+    {
+     "id": "cpu-70",
+     "title": "Let jobs use 70% of the Raspberry Pi CPU, not 60%",
+     "why": "Its jobs wait for CPU while it sits at 48%.",
+     "minutes": 28,
+     "apply": {
+      "label": "Raise it to 70%",
+      "text": "raised the Raspberry Pi CPU limit to 70%"
+     }
+    },
+    {
+     "id": "tz-test",
+     "title": "Make dates.test.ts time-zone safe",
+     "why": "It fails only in UTC+13 and costs a re-run each time.",
+     "minutes": 13,
+     "code": "vi.useFakeTimers({ now: new Date(\"2026-12-31T12:00:00Z\") })"
+    }
+   ],
+   "elsewhere": [
+    {
+     "repo": "luis-mc/lan-link",
+     "job": "build (ubuntu-latest)",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/lan-linkbuild (ubuntu-latest)",
+     "cost": 0.58
+    },
+    {
+     "repo": "luis-mc/comics-organizer",
+     "job": "e2e",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/comics-organizere2e",
+     "cost": 1.27
+    }
+   ]
+  },
+  "14d": {
+   "range": {
+    "id": "14d",
+    "label": "14 days",
+    "days": 14,
+    "words": "the last 14 days"
+   },
+   "labels": [
+    "21 Nov",
+    "22 Nov",
+    "23 Nov",
+    "24 Nov",
+    "25 Nov",
+    "26 Nov",
+    "27 Nov",
+    "28 Nov",
+    "29 Nov",
+    "30 Nov",
+    "1 Dec",
+    "2 Dec",
+    "3 Dec",
+    "4 Dec"
+   ],
+   "repoTrends": [
+    {
+     "repo": "luis-mc/moobable",
+     "series": [
+      168,
+      163,
+      170,
+      185,
+      191,
+      202,
+      213,
+      211,
+      224,
+      218,
+      246,
+      249,
+      256,
+      250
+     ],
+     "now": 250,
+     "change": 49,
+     "flaky": 1,
+     "runs": 21
+    },
+    {
+     "repo": "luis-mc/padevia",
+     "series": [
+      162,
+      157,
+      168,
+      162,
+      164,
+      162,
+      171,
+      174,
+      175,
+      171,
+      179,
+      185,
+      186,
+      177
+     ],
+     "now": 185,
+     "change": 14,
+     "flaky": 0,
+     "runs": 63
+    },
+    {
+     "repo": "luis-mc/personal-finances-management",
+     "series": [
+      99,
+      111,
+      108,
+      107,
+      107,
+      111,
+      110,
+      104,
+      116,
+      110,
+      117,
+      114,
+      117,
+      114
+     ],
+     "now": 114,
+     "change": 6,
+     "flaky": 2,
+     "runs": 72
+    },
+    {
+     "repo": "luis-mc/shared-product-framework",
+     "series": [
+      178,
+      172,
+      171,
+      175,
+      174,
+      182,
+      186,
+      186,
+      181,
+      172,
+      168,
+      178,
+      180,
+      167
+     ],
+     "now": 178,
+     "change": 3,
+     "flaky": 0,
+     "runs": 25
+    },
+    {
+     "repo": "luis-mc/home-automation",
+     "series": [
+      92,
+      101,
+      96,
+      90,
+      96,
+      101,
+      98,
+      95,
+      99,
+      98,
+      98,
+      93,
+      94,
+      101
+     ],
+     "now": 94,
+     "change": -2,
+     "flaky": 0,
+     "runs": 58
+    },
+    {
+     "repo": "luis-mc/lan-link",
+     "series": [
+      136,
+      127,
+      125,
+      128,
+      125,
+      127,
+      130,
+      123,
+      132,
+      124,
+      133,
+      126,
+      120,
+      124
+     ],
+     "now": 124,
+     "change": -2,
+     "flaky": 0,
+     "runs": 39
+    },
+    {
+     "repo": "luis-mc/ci-runners-shared-pool",
+     "series": [
+      283,
+      265,
+      278,
+      290,
+      268,
+      265,
+      269,
+      292,
+      279,
+      261,
+      278,
+      270,
+      264,
+      266
+     ],
+     "now": 266,
+     "change": -4,
+     "flaky": 0,
+     "runs": 40
+    },
+    {
+     "repo": "luis-mc/dev-standards",
+     "series": [
+      58,
+      63,
+      62,
+      59,
+      59,
+      59,
+      61,
+      57,
+      58,
+      60,
+      58,
+      62,
+      55,
+      57
+     ],
+     "now": 57,
+     "change": -8,
+     "flaky": 0,
+     "runs": 25
+    },
+    {
+     "repo": "luis-mc/comics-organizer",
+     "series": [
+      208,
+      193,
+      190,
+      178,
+      184,
+      178,
+      181,
+      171,
+      178,
+      174,
+      174,
+      168,
+      151,
+      157
+     ],
+     "now": 157,
+     "change": -19,
+     "flaky": 0,
+     "runs": 62
+    }
+   ],
+   "waitBySystem": [
+    {
+     "key": "macos",
+     "label": "macOS arm64",
+     "p90": 275,
+     "waits": 60,
+     "note": "one Mac mini, 3 slots"
+    },
+    {
+     "key": "arm",
+     "label": "Linux arm64",
+     "p90": 84,
+     "waits": 60,
+     "note": "one Raspberry Pi, 2 slots"
+    },
+    {
+     "key": "win",
+     "label": "Windows x64",
+     "p90": 54,
+     "waits": 64,
+     "note": "2 machines, 9 slots"
+    },
+    {
+     "key": "linux",
+     "label": "Linux x64",
+     "p90": 13,
+     "waits": 64,
+     "note": "2 machines, 12 slots"
+    }
+   ],
+   "failures": {
+    "runner": 3,
+    "flaky": 5,
+    "code": 14,
+    "cancel": 6,
+    "total": 28
+   },
+   "savings": {
+    "byMachine": [
+     {
+      "id": "gameroompc",
+      "name": "GameRoomPC",
+      "jobs": 168,
+      "minutes": 811,
+      "saved": 12.976
+     },
+     {
+      "id": "macmini",
+      "name": "Mac mini",
+      "jobs": 434,
+      "minutes": 3218,
+      "saved": 257.44
+     },
+     {
+      "id": "linuxsrv",
+      "name": "Linux server",
+      "jobs": 434,
+      "minutes": 3233,
+      "saved": 25.864
+     },
+     {
+      "id": "winbuild",
+      "name": "Windows build box",
+      "jobs": 140,
+      "minutes": 1348,
+      "saved": 21.568
+     },
+     {
+      "id": "rpi5",
+      "name": "Raspberry Pi 5",
+      "jobs": 434,
+      "minutes": 1880,
+      "saved": 9.4
+     }
+    ],
+    "byRepo": [
+     {
+      "repo": "luis-mc/home-automation",
+      "minutes": 2426,
+      "saved": 75.68971560148745
+     },
+     {
+      "repo": "luis-mc/dev-standards",
+      "minutes": 2280,
+      "saved": 71.13286069736107
+     },
+     {
+      "repo": "luis-mc/comics-organizer",
+      "minutes": 2137,
+      "saved": 66.6578023089148
+     },
+     {
+      "repo": "luis-mc/lan-link",
+      "minutes": 2084,
+      "saved": 65.01263236149623
+     },
+     {
+      "repo": "luis-mc/ci-runners-shared-pool",
+      "minutes": 1163,
+      "saved": 36.26813291466683
+     },
+     {
+      "repo": "luis-mc/moobable",
+      "minutes": 1003,
+      "saved": 31.298048475070296
+     },
+     {
+      "repo": "luis-mc/padevia",
+      "minutes": 928,
+      "saved": 28.965014680176225
+     },
+     {
+      "repo": "luis-mc/shared-product-framework",
+      "minutes": 841,
+      "saved": 26.250134755790977
+     },
+     {
+      "repo": "luis-mc/personal-finances-management",
+      "minutes": 687,
+      "saved": 21.433748999413098
+     }
+    ],
+    "totalMin": 10490,
+    "total": 327.24799999999993,
+    "f": 1
+   },
+   "suggestions": [
+    {
+     "id": "second-mac",
+     "title": "Add a second Mac",
+     "why": "macOS jobs wait longest; one Mac mini runs 2 VMs at a time.",
+     "minutes": 310,
+     "to": {
+      "to": "/setup/machines/add",
+      "label": "Add a machine"
+     }
+    },
+    {
+     "id": "cache-node",
+     "title": "Cache node_modules for moobable build",
+     "why": "Every run installs the same packages: 2 min 40 s each time.",
+     "minutes": 190,
+     "apply": {
+      "label": "Turn the cache on",
+      "text": "cache for moobable build"
+     }
+    },
+    {
+     "id": "lint-linux",
+     "title": "Run lint jobs on the Linux server, not the Windows build box",
+     "why": "Lint needs no Windows; the build box has 3 slots and a queue.",
+     "minutes": 120,
+     "apply": {
+      "label": "Move lint to Linux",
+      "text": "moved lint jobs to Linux server"
+     },
+     "code": "runs-on: [self-hosted, crsp-pool, linux, x64]"
+    },
+    {
+     "id": "cpu-70",
+     "title": "Let jobs use 70% of the Raspberry Pi CPU, not 60%",
+     "why": "Its jobs wait for CPU while it sits at 48%.",
+     "minutes": 55,
+     "apply": {
+      "label": "Raise it to 70%",
+      "text": "raised the Raspberry Pi CPU limit to 70%"
+     }
+    },
+    {
+     "id": "tz-test",
+     "title": "Make dates.test.ts time-zone safe",
+     "why": "It fails only in UTC+13 and costs a re-run each time.",
+     "minutes": 25,
+     "code": "vi.useFakeTimers({ now: new Date(\"2026-12-31T12:00:00Z\") })"
+    }
+   ],
+   "elsewhere": [
+    {
+     "repo": "luis-mc/lan-link",
+     "job": "build (ubuntu-latest)",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/lan-linkbuild (ubuntu-latest)",
+     "cost": 2.85
+    },
+    {
+     "repo": "luis-mc/comics-organizer",
+     "job": "e2e",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/comics-organizere2e",
+     "cost": 3.08
+    },
+    {
+     "repo": "luis-mc/moobable",
+     "job": "release (macOS)",
+     "where": "GitHub-hosted macos-14",
+     "why": "cloud",
+     "id": "luis-mc/moobablerelease (macOS)",
+     "cost": 4.76
+    },
+    {
+     "repo": "luis-mc/padevia",
+     "job": "test",
+     "where": "GitHub-hosted windows-latest",
+     "why": "labels",
+     "id": "luis-mc/padeviatest",
+     "cost": 4.7
+    }
+   ]
+  },
+  "30d": {
+   "range": {
+    "id": "30d",
+    "label": "30 days",
+    "days": 30,
+    "words": "the last 30 days"
+   },
+   "labels": [
+    "5 Nov",
+    "6 Nov",
+    "7 Nov",
+    "8 Nov",
+    "9 Nov",
+    "10 Nov",
+    "11 Nov",
+    "12 Nov",
+    "13 Nov",
+    "14 Nov",
+    "15 Nov",
+    "16 Nov",
+    "17 Nov",
+    "18 Nov",
+    "19 Nov",
+    "20 Nov",
+    "21 Nov",
+    "22 Nov",
+    "23 Nov",
+    "24 Nov",
+    "25 Nov",
+    "26 Nov",
+    "27 Nov",
+    "28 Nov",
+    "29 Nov",
+    "30 Nov",
+    "1 Dec",
+    "2 Dec",
+    "3 Dec",
+    "4 Dec"
+   ],
+   "repoTrends": [
+    {
+     "repo": "luis-mc/moobable",
+     "series": [
+      149,
+      153,
+      146,
+      155,
+      170,
+      170,
+      178,
+      180,
+      179,
+      183,
+      185,
+      192,
+      195,
+      210,
+      197,
+      226,
+      223,
+      220,
+      222,
+      246,
+      230,
+      237,
+      241,
+      240,
+      256,
+      264,
+      263,
+      272,
+      263,
+      268
+     ],
+     "now": 263,
+     "change": 70,
+     "flaky": 2,
+     "runs": 45
+    },
+    {
+     "repo": "luis-mc/padevia",
+     "series": [
+      152,
+      155,
+      153,
+      156,
+      160,
+      156,
+      168,
+      159,
+      158,
+      163,
+      174,
+      167,
+      169,
+      172,
+      173,
+      175,
+      172,
+      174,
+      181,
+      174,
+      180,
+      186,
+      179,
+      187,
+      192,
+      198,
+      199,
+      194,
+      184,
+      200
+     ],
+     "now": 194,
+     "change": 24,
+     "flaky": 0,
+     "runs": 135
+    },
+    {
+     "repo": "luis-mc/personal-finances-management",
+     "series": [
+      102,
+      104,
+      106,
+      108,
+      103,
+      103,
+      102,
+      108,
+      102,
+      109,
+      102,
+      107,
+      112,
+      115,
+      115,
+      107,
+      106,
+      111,
+      105,
+      116,
+      111,
+      109,
+      113,
+      113,
+      118,
+      114,
+      115,
+      119,
+      118,
+      113
+     ],
+     "now": 115,
+     "change": 12,
+     "flaky": 4,
+     "runs": 154
+    },
+    {
+     "repo": "luis-mc/home-automation",
+     "series": [
+      93,
+      94,
+      96,
+      99,
+      90,
+      99,
+      90,
+      95,
+      98,
+      99,
+      90,
+      96,
+      98,
+      96,
+      101,
+      95,
+      93,
+      96,
+      91,
+      93,
+      92,
+      92,
+      100,
+      100,
+      94,
+      91,
+      98,
+      92,
+      95,
+      99
+     ],
+     "now": 95,
+     "change": 1,
+     "flaky": 0,
+     "runs": 124
+    },
+    {
+     "repo": "luis-mc/lan-link",
+     "series": [
+      139,
+      126,
+      134,
+      127,
+      130,
+      126,
+      133,
+      129,
+      136,
+      127,
+      123,
+      132,
+      123,
+      132,
+      130,
+      129,
+      125,
+      124,
+      132,
+      121,
+      121,
+      122,
+      123,
+      127,
+      122,
+      135,
+      122,
+      131,
+      127,
+      130
+     ],
+     "now": 127,
+     "change": -2,
+     "flaky": 0,
+     "runs": 84
+    },
+    {
+     "repo": "luis-mc/ci-runners-shared-pool",
+     "series": [
+      270,
+      288,
+      285,
+      272,
+      288,
+      278,
+      277,
+      269,
+      276,
+      292,
+      274,
+      272,
+      276,
+      292,
+      290,
+      276,
+      279,
+      284,
+      288,
+      261,
+      265,
+      283,
+      280,
+      260,
+      287,
+      262,
+      270,
+      287,
+      269,
+      282
+     ],
+     "now": 270,
+     "change": -3,
+     "flaky": 0,
+     "runs": 86
+    },
+    {
+     "repo": "luis-mc/shared-product-framework",
+     "series": [
+      182,
+      195,
+      185,
+      174,
+      183,
+      183,
+      171,
+      176,
+      188,
+      179,
+      178,
+      189,
+      187,
+      181,
+      181,
+      176,
+      178,
+      173,
+      178,
+      170,
+      172,
+      174,
+      173,
+      183,
+      177,
+      184,
+      177,
+      162,
+      178,
+      174
+     ],
+     "now": 177,
+     "change": -3,
+     "flaky": 0,
+     "runs": 54
+    },
+    {
+     "repo": "luis-mc/dev-standards",
+     "series": [
+      62,
+      63,
+      63,
+      63,
+      60,
+      59,
+      65,
+      58,
+      60,
+      64,
+      61,
+      58,
+      58,
+      61,
+      61,
+      60,
+      61,
+      58,
+      58,
+      62,
+      58,
+      61,
+      58,
+      56,
+      57,
+      61,
+      56,
+      56,
+      61,
+      60
+     ],
+     "now": 57,
+     "change": -10,
+     "flaky": 0,
+     "runs": 54
+    },
+    {
+     "repo": "luis-mc/comics-organizer",
+     "series": [
+      201,
+      201,
+      213,
+      191,
+      193,
+      195,
+      194,
+      182,
+      182,
+      186,
+      188,
+      187,
+      191,
+      169,
+      169,
+      175,
+      177,
+      164,
+      174,
+      162,
+      170,
+      154,
+      165,
+      154,
+      160,
+      145,
+      149,
+      152,
+      149,
+      143
+     ],
+     "now": 149,
+     "change": -24,
+     "flaky": 0,
+     "runs": 133
+    }
+   ],
+   "waitBySystem": [
+    {
+     "key": "macos",
+     "label": "macOS arm64",
+     "p90": 288,
+     "waits": 129,
+     "note": "one Mac mini, 3 slots"
+    },
+    {
+     "key": "arm",
+     "label": "Linux arm64",
+     "p90": 88,
+     "waits": 129,
+     "note": "one Raspberry Pi, 2 slots"
+    },
+    {
+     "key": "win",
+     "label": "Windows x64",
+     "p90": 59,
+     "waits": 133,
+     "note": "2 machines, 9 slots"
+    },
+    {
+     "key": "linux",
+     "label": "Linux x64",
+     "p90": 14,
+     "waits": 133,
+     "note": "2 machines, 12 slots"
+    }
+   ],
+   "failures": {
+    "runner": 6,
+    "flaky": 11,
+    "code": 30,
+    "cancel": 13,
+    "total": 60
+   },
+   "savings": {
+    "byMachine": [
+     {
+      "id": "gameroompc",
+      "name": "GameRoomPC",
+      "jobs": 360,
+      "minutes": 1739,
+      "saved": 27.824
+     },
+     {
+      "id": "macmini",
+      "name": "Mac mini",
+      "jobs": 930,
+      "minutes": 6895,
+      "saved": 551.6
+     },
+     {
+      "id": "linuxsrv",
+      "name": "Linux server",
+      "jobs": 930,
+      "minutes": 6927,
+      "saved": 55.416000000000004
+     },
+     {
+      "id": "winbuild",
+      "name": "Windows build box",
+      "jobs": 300,
+      "minutes": 2888,
+      "saved": 46.208
+     },
+     {
+      "id": "rpi5",
+      "name": "Raspberry Pi 5",
+      "jobs": 930,
+      "minutes": 4029,
+      "saved": 20.145
+     }
+    ],
+    "byRepo": [
+     {
+      "repo": "luis-mc/home-automation",
+      "minutes": 5199,
+      "saved": 162.1800553456516
+     },
+     {
+      "repo": "luis-mc/dev-standards",
+      "minutes": 4886,
+      "saved": 152.4161002999704
+     },
+     {
+      "repo": "luis-mc/comics-organizer",
+      "minutes": 4579,
+      "saved": 142.82741032609795
+     },
+     {
+      "repo": "luis-mc/lan-link",
+      "minutes": 4466,
+      "saved": 139.3023111629548
+     },
+     {
+      "repo": "luis-mc/ci-runners-shared-pool",
+      "minutes": 2491,
+      "saved": 77.71158547289511
+     },
+     {
+      "repo": "luis-mc/moobable",
+      "minutes": 2150,
+      "saved": 67.06220512999306
+     },
+     {
+      "repo": "luis-mc/padevia",
+      "minutes": 1990,
+      "saved": 62.06322281155824
+     },
+     {
+      "repo": "luis-mc/shared-product-framework",
+      "minutes": 1803,
+      "saved": 56.246060296219824
+     },
+     {
+      "repo": "luis-mc/personal-finances-management",
+      "minutes": 1472,
+      "saved": 45.9260095161635
+     }
+    ],
+    "totalMin": 22478,
+    "total": 701.193,
+    "f": 2.142857142857143
+   },
+   "suggestions": [
+    {
+     "id": "second-mac",
+     "title": "Add a second Mac",
+     "why": "macOS jobs wait longest; one Mac mini runs 2 VMs at a time.",
+     "minutes": 664,
+     "to": {
+      "to": "/setup/machines/add",
+      "label": "Add a machine"
+     }
+    },
+    {
+     "id": "cache-node",
+     "title": "Cache node_modules for moobable build",
+     "why": "Every run installs the same packages: 2 min 40 s each time.",
+     "minutes": 407,
+     "apply": {
+      "label": "Turn the cache on",
+      "text": "cache for moobable build"
+     }
+    },
+    {
+     "id": "lint-linux",
+     "title": "Run lint jobs on the Linux server, not the Windows build box",
+     "why": "Lint needs no Windows; the build box has 3 slots and a queue.",
+     "minutes": 257,
+     "apply": {
+      "label": "Move lint to Linux",
+      "text": "moved lint jobs to Linux server"
+     },
+     "code": "runs-on: [self-hosted, crsp-pool, linux, x64]"
+    },
+    {
+     "id": "cpu-70",
+     "title": "Let jobs use 70% of the Raspberry Pi CPU, not 60%",
+     "why": "Its jobs wait for CPU while it sits at 48%.",
+     "minutes": 118,
+     "apply": {
+      "label": "Raise it to 70%",
+      "text": "raised the Raspberry Pi CPU limit to 70%"
+     }
+    },
+    {
+     "id": "tz-test",
+     "title": "Make dates.test.ts time-zone safe",
+     "why": "It fails only in UTC+13 and costs a re-run each time.",
+     "minutes": 54,
+     "code": "vi.useFakeTimers({ now: new Date(\"2026-12-31T12:00:00Z\") })"
+    }
+   ],
+   "elsewhere": [
+    {
+     "repo": "luis-mc/lan-link",
+     "job": "build (ubuntu-latest)",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/lan-linkbuild (ubuntu-latest)",
+     "cost": 2.22
+    },
+    {
+     "repo": "luis-mc/comics-organizer",
+     "job": "e2e",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/comics-organizere2e",
+     "cost": 2.84
+    },
+    {
+     "repo": "luis-mc/moobable",
+     "job": "release (macOS)",
+     "where": "GitHub-hosted macos-14",
+     "why": "cloud",
+     "id": "luis-mc/moobablerelease (macOS)",
+     "cost": 3.96
+    },
+    {
+     "repo": "luis-mc/padevia",
+     "job": "test",
+     "where": "GitHub-hosted windows-latest",
+     "why": "labels",
+     "id": "luis-mc/padeviatest",
+     "cost": 4.82
+    },
+    {
+     "repo": "luis-mc/home-automation",
+     "job": "lint",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "new",
+     "id": "luis-mc/home-automationlint",
+     "cost": 7.76
+    },
+    {
+     "repo": "luis-mc/dev-standards",
+     "job": "docs check",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/dev-standardsdocs check",
+     "cost": 4
+    }
+   ]
+  },
+  "90d": {
+   "range": {
+    "id": "90d",
+    "label": "90 days",
+    "days": 90,
+    "words": "the last 90 days"
+   },
+   "labels": [
+    "6 Sept",
+    "7 Sept",
+    "8 Sept",
+    "9 Sept",
+    "10 Sept",
+    "11 Sept",
+    "12 Sept",
+    "13 Sept",
+    "14 Sept",
+    "15 Sept",
+    "16 Sept",
+    "17 Sept",
+    "18 Sept",
+    "19 Sept",
+    "20 Sept",
+    "21 Sept",
+    "22 Sept",
+    "23 Sept",
+    "24 Sept",
+    "25 Sept",
+    "26 Sept",
+    "27 Sept",
+    "28 Sept",
+    "29 Sept",
+    "30 Sept",
+    "1 Oct",
+    "2 Oct",
+    "3 Oct",
+    "4 Oct",
+    "5 Oct",
+    "6 Oct",
+    "7 Oct",
+    "8 Oct",
+    "9 Oct",
+    "10 Oct",
+    "11 Oct",
+    "12 Oct",
+    "13 Oct",
+    "14 Oct",
+    "15 Oct",
+    "16 Oct",
+    "17 Oct",
+    "18 Oct",
+    "19 Oct",
+    "20 Oct",
+    "21 Oct",
+    "22 Oct",
+    "23 Oct",
+    "24 Oct",
+    "25 Oct",
+    "26 Oct",
+    "27 Oct",
+    "28 Oct",
+    "29 Oct",
+    "30 Oct",
+    "31 Oct",
+    "1 Nov",
+    "2 Nov",
+    "3 Nov",
+    "4 Nov",
+    "5 Nov",
+    "6 Nov",
+    "7 Nov",
+    "8 Nov",
+    "9 Nov",
+    "10 Nov",
+    "11 Nov",
+    "12 Nov",
+    "13 Nov",
+    "14 Nov",
+    "15 Nov",
+    "16 Nov",
+    "17 Nov",
+    "18 Nov",
+    "19 Nov",
+    "20 Nov",
+    "21 Nov",
+    "22 Nov",
+    "23 Nov",
+    "24 Nov",
+    "25 Nov",
+    "26 Nov",
+    "27 Nov",
+    "28 Nov",
+    "29 Nov",
+    "30 Nov",
+    "1 Dec",
+    "2 Dec",
+    "3 Dec",
+    "4 Dec"
+   ],
+   "repoTrends": [
+    {
+     "repo": "luis-mc/moobable",
+     "series": [
+      135,
+      132,
+      142,
+      133,
+      135,
+      142,
+      147,
+      155,
+      156,
+      159,
+      162,
+      150,
+      156,
+      155,
+      165,
+      166,
+      167,
+      169,
+      161,
+      160,
+      177,
+      172,
+      168,
+      175,
+      187,
+      188,
+      177,
+      183,
+      188,
+      181,
+      187,
+      180,
+      179,
+      181,
+      204,
+      193,
+      188,
+      210,
+      208,
+      211,
+      211,
+      207,
+      199,
+      214,
+      221,
+      221,
+      215,
+      226,
+      205,
+      229,
+      209,
+      232,
+      217,
+      213,
+      236,
+      234,
+      241,
+      225,
+      221,
+      223,
+      236,
+      252,
+      254,
+      235,
+      231,
+      257,
+      232,
+      258,
+      242,
+      265,
+      251,
+      248,
+      259,
+      265,
+      273,
+      274,
+      262,
+      257,
+      282,
+      279,
+      283,
+      256,
+      268,
+      287,
+      268,
+      268,
+      272,
+      275,
+      271,
+      300
+     ],
+     "now": 268,
+     "change": 72,
+     "flaky": 6,
+     "runs": 135
+    },
+    {
+     "repo": "luis-mc/padevia",
+     "series": [
+      152,
+      147,
+      145,
+      149,
+      148,
+      156,
+      146,
+      156,
+      158,
+      152,
+      154,
+      161,
+      152,
+      164,
+      161,
+      165,
+      160,
+      148,
+      161,
+      165,
+      168,
+      163,
+      157,
+      168,
+      154,
+      153,
+      155,
+      158,
+      165,
+      155,
+      173,
+      162,
+      165,
+      157,
+      169,
+      173,
+      169,
+      161,
+      173,
+      166,
+      171,
+      168,
+      180,
+      167,
+      181,
+      176,
+      176,
+      173,
+      182,
+      174,
+      180,
+      186,
+      171,
+      180,
+      184,
+      186,
+      187,
+      175,
+      173,
+      170,
+      175,
+      183,
+      193,
+      178,
+      193,
+      184,
+      181,
+      192,
+      178,
+      188,
+      178,
+      196,
+      182,
+      183,
+      185,
+      193,
+      182,
+      197,
+      199,
+      190,
+      187,
+      184,
+      192,
+      186,
+      184,
+      188,
+      199,
+      193,
+      196,
+      190
+     ],
+     "now": 188,
+     "change": 21,
+     "flaky": 0,
+     "runs": 405
+    },
+    {
+     "repo": "luis-mc/personal-finances-management",
+     "series": [
+      102,
+      106,
+      104,
+      104,
+      101,
+      104,
+      106,
+      99,
+      107,
+      98,
+      105,
+      110,
+      100,
+      99,
+      100,
+      101,
+      109,
+      110,
+      101,
+      106,
+      101,
+      111,
+      108,
+      110,
+      102,
+      112,
+      100,
+      112,
+      113,
+      103,
+      111,
+      111,
+      113,
+      106,
+      107,
+      106,
+      109,
+      113,
+      104,
+      109,
+      113,
+      105,
+      106,
+      103,
+      109,
+      111,
+      110,
+      109,
+      104,
+      114,
+      105,
+      110,
+      105,
+      111,
+      108,
+      108,
+      117,
+      114,
+      118,
+      108,
+      115,
+      105,
+      116,
+      116,
+      107,
+      106,
+      113,
+      116,
+      111,
+      117,
+      118,
+      116,
+      109,
+      111,
+      107,
+      116,
+      108,
+      120,
+      113,
+      110,
+      109,
+      110,
+      108,
+      119,
+      121,
+      119,
+      114,
+      115,
+      120,
+      115
+     ],
+     "now": 115,
+     "change": 11,
+     "flaky": 13,
+     "runs": 463
+    },
+    {
+     "repo": "luis-mc/home-automation",
+     "series": [
+      99,
+      98,
+      90,
+      94,
+      91,
+      95,
+      97,
+      96,
+      91,
+      93,
+      97,
+      94,
+      99,
+      90,
+      97,
+      91,
+      92,
+      99,
+      101,
+      93,
+      97,
+      93,
+      98,
+      91,
+      98,
+      94,
+      96,
+      90,
+      100,
+      100,
+      94,
+      92,
+      94,
+      91,
+      93,
+      97,
+      91,
+      90,
+      92,
+      93,
+      101,
+      98,
+      102,
+      92,
+      99,
+      95,
+      99,
+      100,
+      101,
+      100,
+      95,
+      97,
+      92,
+      92,
+      94,
+      102,
+      99,
+      95,
+      96,
+      94,
+      93,
+      99,
+      92,
+      98,
+      92,
+      92,
+      100,
+      98,
+      98,
+      97,
+      93,
+      99,
+      98,
+      92,
+      93,
+      101,
+      100,
+      102,
+      101,
+      92,
+      93,
+      101,
+      101,
+      97,
+      99,
+      94,
+      102,
+      102,
+      100,
+      102
+     ],
+     "now": 99,
+     "change": 4,
+     "flaky": 0,
+     "runs": 373
+    },
+    {
+     "repo": "luis-mc/lan-link",
+     "series": [
+      124,
+      127,
+      136,
+      131,
+      131,
+      126,
+      138,
+      128,
+      126,
+      124,
+      132,
+      130,
+      137,
+      129,
+      128,
+      130,
+      124,
+      134,
+      127,
+      138,
+      126,
+      131,
+      129,
+      123,
+      122,
+      135,
+      127,
+      137,
+      128,
+      136,
+      132,
+      127,
+      135,
+      129,
+      125,
+      135,
+      125,
+      131,
+      132,
+      129,
+      135,
+      128,
+      128,
+      135,
+      125,
+      127,
+      130,
+      123,
+      135,
+      130,
+      128,
+      123,
+      130,
+      128,
+      129,
+      125,
+      133,
+      130,
+      129,
+      133,
+      132,
+      133,
+      133,
+      129,
+      122,
+      125,
+      123,
+      128,
+      123,
+      123,
+      129,
+      123,
+      128,
+      126,
+      126,
+      128,
+      123,
+      124,
+      132,
+      132,
+      130,
+      125,
+      120,
+      125,
+      134,
+      132,
+      134,
+      123,
+      127,
+      133
+     ],
+     "now": 127,
+     "change": -2,
+     "flaky": 0,
+     "runs": 251
+    },
+    {
+     "repo": "luis-mc/ci-runners-shared-pool",
+     "series": [
+      266,
+      292,
+      269,
+      270,
+      287,
+      285,
+      269,
+      293,
+      295,
+      295,
+      272,
+      289,
+      292,
+      289,
+      293,
+      265,
+      280,
+      265,
+      281,
+      282,
+      294,
+      266,
+      290,
+      281,
+      267,
+      292,
+      281,
+      261,
+      291,
+      267,
+      272,
+      291,
+      265,
+      265,
+      282,
+      288,
+      263,
+      284,
+      267,
+      266,
+      266,
+      288,
+      262,
+      290,
+      262,
+      279,
+      291,
+      267,
+      280,
+      278,
+      262,
+      262,
+      282,
+      261,
+      264,
+      273,
+      263,
+      269,
+      264,
+      277,
+      283,
+      270,
+      288,
+      274,
+      259,
+      261,
+      262,
+      275,
+      270,
+      276,
+      267,
+      287,
+      287,
+      279,
+      274,
+      289,
+      285,
+      282,
+      258,
+      269,
+      267,
+      281,
+      282,
+      262,
+      259,
+      279,
+      256,
+      285,
+      272,
+      266
+     ],
+     "now": 276,
+     "change": -3,
+     "flaky": 0,
+     "runs": 257
+    },
+    {
+     "repo": "luis-mc/dev-standards",
+     "series": [
+      62,
+      65,
+      63,
+      62,
+      60,
+      61,
+      62,
+      62,
+      65,
+      61,
+      59,
+      63,
+      62,
+      63,
+      65,
+      61,
+      60,
+      62,
+      60,
+      62,
+      58,
+      61,
+      61,
+      61,
+      63,
+      59,
+      62,
+      60,
+      59,
+      63,
+      60,
+      64,
+      58,
+      61,
+      60,
+      60,
+      57,
+      63,
+      60,
+      63,
+      57,
+      60,
+      59,
+      62,
+      61,
+      59,
+      63,
+      60,
+      60,
+      57,
+      56,
+      61,
+      61,
+      56,
+      59,
+      63,
+      58,
+      58,
+      60,
+      57,
+      56,
+      61,
+      61,
+      62,
+      57,
+      58,
+      57,
+      57,
+      60,
+      61,
+      59,
+      55,
+      58,
+      61,
+      60,
+      59,
+      61,
+      57,
+      58,
+      58,
+      55,
+      55,
+      57,
+      58,
+      61,
+      56,
+      55,
+      60,
+      55,
+      59
+     ],
+     "now": 58,
+     "change": -6,
+     "flaky": 0,
+     "runs": 161
+    },
+    {
+     "repo": "luis-mc/shared-product-framework",
+     "series": [
+      184,
+      174,
+      188,
+      181,
+      185,
+      184,
+      179,
+      176,
+      176,
+      177,
+      192,
+      189,
+      186,
+      180,
+      180,
+      180,
+      179,
+      190,
+      174,
+      175,
+      183,
+      190,
+      186,
+      183,
+      183,
+      188,
+      189,
+      175,
+      184,
+      188,
+      178,
+      175,
+      171,
+      178,
+      179,
+      184,
+      184,
+      187,
+      182,
+      177,
+      169,
+      182,
+      170,
+      183,
+      178,
+      172,
+      185,
+      167,
+      173,
+      185,
+      183,
+      181,
+      179,
+      182,
+      175,
+      169,
+      170,
+      185,
+      186,
+      184,
+      170,
+      170,
+      175,
+      182,
+      165,
+      171,
+      172,
+      173,
+      168,
+      164,
+      165,
+      172,
+      171,
+      168,
+      181,
+      178,
+      165,
+      176,
+      176,
+      166,
+      170,
+      177,
+      164,
+      179,
+      180,
+      177,
+      163,
+      165,
+      172,
+      163
+     ],
+     "now": 171,
+     "change": -6,
+     "flaky": 0,
+     "runs": 161
+    },
+    {
+     "repo": "luis-mc/comics-organizer",
+     "series": [
+      204,
+      200,
+      221,
+      202,
+      202,
+      199,
+      217,
+      207,
+      205,
+      192,
+      191,
+      193,
+      202,
+      209,
+      209,
+      201,
+      188,
+      205,
+      200,
+      198,
+      185,
+      192,
+      196,
+      181,
+      187,
+      194,
+      198,
+      189,
+      186,
+      187,
+      180,
+      178,
+      184,
+      174,
+      184,
+      189,
+      185,
+      189,
+      192,
+      189,
+      184,
+      170,
+      186,
+      168,
+      177,
+      182,
+      176,
+      171,
+      164,
+      171,
+      175,
+      162,
+      178,
+      177,
+      179,
+      174,
+      177,
+      162,
+      174,
+      158,
+      170,
+      158,
+      161,
+      154,
+      170,
+      165,
+      167,
+      168,
+      150,
+      160,
+      150,
+      149,
+      160,
+      161,
+      153,
+      148,
+      157,
+      142,
+      151,
+      145,
+      148,
+      142,
+      153,
+      145,
+      143,
+      145,
+      151,
+      149,
+      144,
+      145
+     ],
+     "now": 149,
+     "change": -26,
+     "flaky": 0,
+     "runs": 399
+    }
+   ],
+   "waitBySystem": [
+    {
+     "key": "macos",
+     "label": "macOS arm64",
+     "p90": 271,
+     "waits": 386,
+     "note": "one Mac mini, 3 slots"
+    },
+    {
+     "key": "arm",
+     "label": "Linux arm64",
+     "p90": 91,
+     "waits": 386,
+     "note": "one Raspberry Pi, 2 slots"
+    },
+    {
+     "key": "win",
+     "label": "Windows x64",
+     "p90": 57,
+     "waits": 390,
+     "note": "2 machines, 9 slots"
+    },
+    {
+     "key": "linux",
+     "label": "Linux x64",
+     "p90": 15,
+     "waits": 390,
+     "note": "2 machines, 12 slots"
+    }
+   ],
+   "failures": {
+    "runner": 19,
+    "flaky": 32,
+    "code": 90,
+    "cancel": 39,
+    "total": 180
+   },
+   "savings": {
+    "byMachine": [
+     {
+      "id": "gameroompc",
+      "name": "GameRoomPC",
+      "jobs": 1080,
+      "minutes": 5217,
+      "saved": 83.47200000000001
+     },
+     {
+      "id": "macmini",
+      "name": "Mac mini",
+      "jobs": 2790,
+      "minutes": 20686,
+      "saved": 1654.88
+     },
+     {
+      "id": "linuxsrv",
+      "name": "Linux server",
+      "jobs": 2790,
+      "minutes": 20780,
+      "saved": 166.24
+     },
+     {
+      "id": "winbuild",
+      "name": "Windows build box",
+      "jobs": 900,
+      "minutes": 8665,
+      "saved": 138.64000000000001
+     },
+     {
+      "id": "rpi5",
+      "name": "Raspberry Pi 5",
+      "jobs": 2790,
+      "minutes": 12086,
+      "saved": 60.43
+     }
+    ],
+    "byRepo": [
+     {
+      "repo": "luis-mc/home-automation",
+      "minutes": 15597,
+      "saved": 486.55936324028363
+     },
+     {
+      "repo": "luis-mc/dev-standards",
+      "minutes": 14658,
+      "saved": 457.2663423468808
+     },
+     {
+      "repo": "luis-mc/comics-organizer",
+      "minutes": 13736,
+      "saved": 428.4991374149769
+     },
+     {
+      "repo": "luis-mc/lan-link",
+      "minutes": 13397,
+      "saved": 417.9234226606425
+     },
+     {
+      "repo": "luis-mc/ci-runners-shared-pool",
+      "minutes": 7474,
+      "saved": 233.1439551151844
+     },
+     {
+      "repo": "luis-mc/moobable",
+      "minutes": 6449,
+      "saved": 201.1945535225986
+     },
+     {
+      "repo": "luis-mc/padevia",
+      "minutes": 5969,
+      "saved": 186.19701483929282
+     },
+     {
+      "repo": "luis-mc/shared-product-framework",
+      "minutes": 5409,
+      "saved": 168.7448387175377
+     },
+     {
+      "repo": "luis-mc/personal-finances-management",
+      "minutes": 4417,
+      "saved": 137.78346479612824
+     }
+    ],
+    "totalMin": 67434,
+    "total": 2103.6620000000003,
+    "f": 6.428571428571429
+   },
+   "suggestions": [
+    {
+     "id": "second-mac",
+     "title": "Add a second Mac",
+     "why": "macOS jobs wait longest; one Mac mini runs 2 VMs at a time.",
+     "minutes": 1993,
+     "to": {
+      "to": "/setup/machines/add",
+      "label": "Add a machine"
+     }
+    },
+    {
+     "id": "cache-node",
+     "title": "Cache node_modules for moobable build",
+     "why": "Every run installs the same packages: 2 min 40 s each time.",
+     "minutes": 1221,
+     "apply": {
+      "label": "Turn the cache on",
+      "text": "cache for moobable build"
+     }
+    },
+    {
+     "id": "lint-linux",
+     "title": "Run lint jobs on the Linux server, not the Windows build box",
+     "why": "Lint needs no Windows; the build box has 3 slots and a queue.",
+     "minutes": 771,
+     "apply": {
+      "label": "Move lint to Linux",
+      "text": "moved lint jobs to Linux server"
+     },
+     "code": "runs-on: [self-hosted, crsp-pool, linux, x64]"
+    },
+    {
+     "id": "cpu-70",
+     "title": "Let jobs use 70% of the Raspberry Pi CPU, not 60%",
+     "why": "Its jobs wait for CPU while it sits at 48%.",
+     "minutes": 354,
+     "apply": {
+      "label": "Raise it to 70%",
+      "text": "raised the Raspberry Pi CPU limit to 70%"
+     }
+    },
+    {
+     "id": "tz-test",
+     "title": "Make dates.test.ts time-zone safe",
+     "why": "It fails only in UTC+13 and costs a re-run each time.",
+     "minutes": 161,
+     "code": "vi.useFakeTimers({ now: new Date(\"2026-12-31T12:00:00Z\") })"
+    }
+   ],
+   "elsewhere": [
+    {
+     "repo": "luis-mc/lan-link",
+     "job": "build (ubuntu-latest)",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/lan-linkbuild (ubuntu-latest)",
+     "cost": 17.52
+    },
+    {
+     "repo": "luis-mc/comics-organizer",
+     "job": "e2e",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/comics-organizere2e",
+     "cost": 4.04
+    },
+    {
+     "repo": "luis-mc/moobable",
+     "job": "release (macOS)",
+     "where": "GitHub-hosted macos-14",
+     "why": "cloud",
+     "id": "luis-mc/moobablerelease (macOS)",
+     "cost": 11.68
+    },
+    {
+     "repo": "luis-mc/padevia",
+     "job": "test",
+     "where": "GitHub-hosted windows-latest",
+     "why": "labels",
+     "id": "luis-mc/padeviatest",
+     "cost": 15.25
+    },
+    {
+     "repo": "luis-mc/home-automation",
+     "job": "lint",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "new",
+     "id": "luis-mc/home-automationlint",
+     "cost": 21.7
+    },
+    {
+     "repo": "luis-mc/dev-standards",
+     "job": "docs check",
+     "where": "GitHub-hosted ubuntu-latest",
+     "why": "labels",
+     "id": "luis-mc/dev-standardsdocs check",
+     "cost": 4.37
+    }
+   ]
+  }
+ },
+ "fleet": [
+  {
+   "id": "gameroompc",
+   "name": "GameRoomPC",
+   "os": "windows",
+   "osLabel": "Windows 11",
+   "arch": "amd64",
+   "host": "Windows 11, Linux containers in WSL2",
+   "hardware": "Ryzen 7 7800X3D, 8 cores",
+   "cores": 8,
+   "memoryGb": 64,
+   "slots": 6,
+   "memoryBudget": 85,
+   "cpuBudget": 60,
+   "backendText": "Docker containers in WSL2",
+   "labels": [
+    "linux",
+    "x64",
+    "crsp-pool"
+   ],
+   "runners": [
+    {
+     "name": "gameroompc-pool-1-r1298238811",
+     "machineId": "gameroompc",
+     "slot": 1,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64",
+      "crsp-pool"
+     ],
+     "note": "Docker container, cleaned before each job"
+    },
+    {
+     "name": "gameroompc-pool-2-r1298239042",
+     "machineId": "gameroompc",
+     "slot": 2,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64",
+      "crsp-pool"
+     ],
+     "note": "Docker container, cleaned before each job"
+    },
+    {
+     "name": "gameroompc-pool-3-r1298230001",
+     "machineId": "gameroompc",
+     "slot": 3,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64",
+      "crsp-pool"
+     ],
+     "note": "Docker container, cleaned before each job"
+    },
+    {
+     "name": "gameroompc-pool-4-r1298239077",
+     "machineId": "gameroompc",
+     "slot": 4,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64",
+      "crsp-pool"
+     ],
+     "note": "Docker container, cleaned before each job"
+    },
+    {
+     "name": "gameroompc-pool-5-r1298239310",
+     "machineId": "gameroompc",
+     "slot": 5,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64",
+      "crsp-pool"
+     ],
+     "note": "Docker container, cleaned before each job"
+    },
+    {
+     "name": "gameroompc-pool-6-r1298239455",
+     "machineId": "gameroompc",
+     "slot": 6,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64",
+      "crsp-pool"
+     ],
+     "note": "Docker container, cleaned before each job"
+    }
+   ],
+   "base": {
+    "memory": 41,
+    "cpu": 8
+   },
+   "perJob": {
+    "memory": 7,
+    "cpu": 6
+   },
+   "phase": 0,
+   "windows": []
+  },
+  {
+   "id": "macmini",
+   "name": "Mac mini",
+   "os": "macos",
+   "osLabel": "macOS 15 Sequoia",
+   "arch": "arm64",
+   "host": "macOS 15, Apple silicon, Tart VMs and one host runner",
+   "hardware": "Mac mini M4, 10 cores",
+   "cores": 10,
+   "memoryGb": 24,
+   "slots": 3,
+   "memoryBudget": 85,
+   "cpuBudget": 60,
+   "backendText": "Tart VMs (2 at a time, an Apple limit) and one host runner",
+   "labels": [
+    "macos",
+    "arm64"
+   ],
+   "runners": [
+    {
+     "name": "macmini-tart-1-r1298240101",
+     "machineId": "macmini",
+     "slot": 1,
+     "backend": "tart-vm",
+     "labels": [
+      "macos",
+      "arm64",
+      "tart"
+     ],
+     "note": "Tart VM cloned from macos15-xcode16, deleted after the job"
+    },
+    {
+     "name": "macmini-tart-2-r1298240102",
+     "machineId": "macmini",
+     "slot": 2,
+     "backend": "tart-vm",
+     "labels": [
+      "macos",
+      "arm64",
+      "tart"
+     ],
+     "note": "Tart VM cloned from macos15-xcode16, deleted after the job"
+    },
+    {
+     "name": "macmini-host-3-r1298240103",
+     "machineId": "macmini",
+     "slot": 3,
+     "backend": "host",
+     "labels": [
+      "macos",
+      "arm64",
+      "host"
+     ],
+     "note": "Runs on the host as a launchd service; workspace wiped before each job"
+    }
+   ],
+   "base": {
+    "memory": 30,
+    "cpu": 5
+   },
+   "perJob": {
+    "memory": 17,
+    "cpu": 14
+   },
+   "phase": 1.3,
+   "windows": []
+  },
+  {
+   "id": "linuxsrv",
+   "name": "Linux server",
+   "os": "linux",
+   "osLabel": "Ubuntu 24.04 LTS",
+   "arch": "amd64",
+   "host": "Ubuntu 24.04, x64, Docker runners and one GPU runner",
+   "hardware": "EPYC 7443P, 24 cores, RTX 3060",
+   "cores": 24,
+   "memoryGb": 128,
+   "slots": 6,
+   "memoryBudget": 85,
+   "cpuBudget": 60,
+   "backendText": "Docker containers",
+   "labels": [
+    "linux",
+    "x64"
+   ],
+   "runners": [
+    {
+     "name": "linuxsrv-docker-1-r1298240201",
+     "machineId": "linuxsrv",
+     "slot": 1,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "note": "Docker container, cleaned before each job"
+    },
+    {
+     "name": "linuxsrv-docker-2-r1298240202",
+     "machineId": "linuxsrv",
+     "slot": 2,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "note": "Docker container, cleaned before each job"
+    },
+    {
+     "name": "linuxsrv-docker-3-r1298240203",
+     "machineId": "linuxsrv",
+     "slot": 3,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "note": "Docker container, cleaned before each job"
+    },
+    {
+     "name": "linuxsrv-docker-4-r1298240204",
+     "machineId": "linuxsrv",
+     "slot": 4,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "note": "Docker container, cleaned before each job"
+    },
+    {
+     "name": "linuxsrv-docker-5-r1298240205",
+     "machineId": "linuxsrv",
+     "slot": 5,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "note": "Docker container, cleaned before each job"
+    },
+    {
+     "name": "linuxsrv-docker-6-r1298240206",
+     "machineId": "linuxsrv",
+     "slot": 6,
+     "backend": "container",
+     "labels": [
+      "linux",
+      "x64",
+      "gpu"
+     ],
+     "note": "Docker container with the NVIDIA runtime, cleaned before each job"
+    }
+   ],
+   "base": {
+    "memory": 12,
+    "cpu": 6
+   },
+   "perJob": {
+    "memory": 10,
+    "cpu": 9
+   },
+   "phase": 2.1,
+   "windows": []
+  },
+  {
+   "id": "winbuild",
+   "name": "Windows build box",
+   "os": "windows",
+   "osLabel": "Windows Server 2025",
+   "arch": "amd64",
+   "host": "Windows Server 2025, x64, native Windows runners",
+   "hardware": "Ryzen 9 7900, 12 cores",
+   "cores": 12,
+   "memoryGb": 32,
+   "slots": 3,
+   "memoryBudget": 85,
+   "cpuBudget": 60,
+   "backendText": "Native Windows services (no containers)",
+   "labels": [
+    "windows",
+    "x64"
+   ],
+   "runners": [
+    {
+     "name": "winbuild-native-1-r1298240301",
+     "machineId": "winbuild",
+     "slot": 1,
+     "backend": "native",
+     "labels": [
+      "windows",
+      "x64",
+      "msbuild"
+     ],
+     "note": "Windows service; D:\\work wiped before each job"
+    },
+    {
+     "name": "winbuild-native-2-r1298240302",
+     "machineId": "winbuild",
+     "slot": 2,
+     "backend": "native",
+     "labels": [
+      "windows",
+      "x64",
+      "msbuild"
+     ],
+     "note": "Windows service; D:\\work wiped before each job"
+    },
+    {
+     "name": "winbuild-native-3-r1298240303",
+     "machineId": "winbuild",
+     "slot": 3,
+     "backend": "native",
+     "labels": [
+      "windows",
+      "x64",
+      "msbuild"
+     ],
+     "note": "Windows service; D:\\work wiped before each job"
+    }
+   ],
+   "base": {
+    "memory": 22,
+    "cpu": 6
+   },
+   "perJob": {
+    "memory": 20,
+    "cpu": 15
+   },
+   "phase": 3.4,
+   "windows": [
+    {
+     "from": 640,
+     "to": 730,
+     "state": "draining",
+     "why": "restart for Windows updates"
+    },
+    {
+     "from": 730,
+     "to": 790,
+     "state": "offline",
+     "why": "restarting for Windows updates"
+    }
+   ]
+  },
+  {
+   "id": "rpi5",
+   "name": "Raspberry Pi 5",
+   "os": "linux",
+   "osLabel": "Debian 13 (arm64)",
+   "arch": "arm64",
+   "host": "Debian 13, arm64, host runners",
+   "hardware": "Raspberry Pi 5, 4 cores",
+   "cores": 4,
+   "memoryGb": 8,
+   "slots": 2,
+   "memoryBudget": 85,
+   "cpuBudget": 70,
+   "backendText": "Host runners (systemd)",
+   "labels": [
+    "linux",
+    "arm64",
+    "rpi"
+   ],
+   "runners": [
+    {
+     "name": "rpi5-host-1-r1298240401",
+     "machineId": "rpi5",
+     "slot": 1,
+     "backend": "host",
+     "labels": [
+      "linux",
+      "arm64",
+      "rpi"
+     ],
+     "note": "systemd service; workspace on NVMe wiped before each job"
+    },
+    {
+     "name": "rpi5-host-2-r1298240402",
+     "machineId": "rpi5",
+     "slot": 2,
+     "backend": "host",
+     "labels": [
+      "linux",
+      "arm64",
+      "rpi"
+     ],
+     "note": "systemd service; workspace on NVMe wiped before each job"
+    }
+   ],
+   "base": {
+    "memory": 18,
+    "cpu": 4
+   },
+   "perJob": {
+    "memory": 25,
+    "cpu": 24
+   },
+   "phase": 4.2,
+   "windows": [
+    {
+     "from": 450,
+     "to": 780,
+     "state": "offline",
+     "why": "no heartbeat, probably unplugged"
+    }
+   ]
+  }
+ ],
+ "scenario": [
+  {
+   "id": 46929866464,
+   "number": 777,
+   "title": "RELEASE-42: Navy theme, public site, agent config, plugin update",
+   "repo": "luis-mc/moobable",
+   "branch": "PS6-integration",
+   "event": "pull_request",
+   "workflow": "CI",
+   "attempt": 4,
+   "jobs": [
+    {
+     "id": 1000,
+     "name": "decide: skip a tree already tested",
+     "machine": "gameroompc",
+     "runner": "",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": -22,
+     "startAt": -22,
+     "waitReason": null,
+     "skipped": true,
+     "secs": 0
+    },
+    {
+     "id": 1001,
+     "name": "lint-typecheck-test",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-2-r1298239042",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": -20,
+     "startAt": -17,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 125
+    },
+    {
+     "id": 1002,
+     "name": "web E2E",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-4-r1298239077",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": -21,
+     "startAt": -19,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 107
+    }
+   ]
+  },
+  {
+   "id": 46929870120,
+   "number": 1204,
+   "title": "CRSP612: tray shows the run title",
+   "repo": "luis-mc/ci-runners-shared-pool",
+   "branch": "CRSP612-tray-run-title",
+   "event": "pull_request",
+   "workflow": "CI",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 2001,
+     "name": "go test (linux)",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-1-r1298238811",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": -45,
+     "startAt": -40,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 276
+    },
+    {
+     "id": 2002,
+     "name": "web e2e (shard 2 of 4)",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-5-r1298239310",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": -6,
+     "startAt": 34,
+     "waitReason": "over_memory",
+     "skipped": false,
+     "secs": 189
+    }
+   ]
+  },
+  {
+   "id": 46929811002,
+   "number": 318,
+   "title": "Bump luismc-docs to 2.32.1",
+   "repo": "luis-mc/dev-standards",
+   "branch": "main",
+   "event": "push",
+   "workflow": "Checks",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 3001,
+     "name": "check",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-3-r1298230001",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": -330,
+     "startAt": -326,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 52
+    }
+   ]
+  },
+  {
+   "id": 46930100001,
+   "number": 212,
+   "title": "Hallway presence sensor in the evening scene",
+   "repo": "luis-mc/home-automation",
+   "branch": "hallway-presence",
+   "event": "pull_request",
+   "workflow": "Validate",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 4101,
+     "name": "validate config",
+     "machine": "rpi5",
+     "runner": "rpi5-host-1-r1298240401",
+     "labels": [
+      "linux",
+      "arm64"
+     ],
+     "queuedAt": 280,
+     "startAt": 280,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 96
+    }
+   ]
+  },
+  {
+   "id": 46930200001,
+   "number": 778,
+   "title": "RELEASE-43: Android wrapper and offline cache",
+   "repo": "luis-mc/moobable",
+   "branch": "main",
+   "event": "push",
+   "workflow": "Release",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 4201,
+     "name": "prepare",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-1-r1298238811",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 470,
+     "startAt": 470,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 44
+    },
+    {
+     "id": 4202,
+     "name": "build (linux, x64)",
+     "machine": "linuxsrv",
+     "runner": "linuxsrv-docker-1-r1298240201",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 516,
+     "startAt": 542,
+     "waitReason": "free_slot",
+     "skipped": false,
+     "secs": 127
+    },
+    {
+     "id": 4203,
+     "name": "build (windows, x64)",
+     "machine": "winbuild",
+     "runner": "winbuild-native-3-r1298240303",
+     "labels": [
+      "windows",
+      "x64"
+     ],
+     "queuedAt": 516,
+     "startAt": 516,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 185
+    },
+    {
+     "id": 4204,
+     "name": "build (macos, arm64)",
+     "machine": "macmini",
+     "runner": "macmini-tart-1-r1298240101",
+     "labels": [
+      "macos",
+      "arm64"
+     ],
+     "queuedAt": 516,
+     "startAt": 652,
+     "waitReason": "free_slot",
+     "skipped": false,
+     "secs": 211
+    },
+    {
+     "id": 4205,
+     "name": "publish release",
+     "machine": "linuxsrv",
+     "runner": "linuxsrv-docker-1-r1298240201",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 865,
+     "startAt": 865,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 33
+    }
+   ]
+  },
+  {
+   "id": 46930200002,
+   "number": 96,
+   "title": "Bump playwright from 1.57.2 to 1.58.0",
+   "repo": "luis-mc/padevia",
+   "branch": "dependabot/npm_and_yarn/playwright-1.58.0",
+   "event": "pull_request",
+   "workflow": "CI",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 4211,
+     "name": "lint-typecheck",
+     "machine": "linuxsrv",
+     "runner": "linuxsrv-docker-1-r1298240201",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 478,
+     "startAt": 478,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 64
+    },
+    {
+     "id": 4212,
+     "name": "unit tests",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-2-r1298239042",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 478,
+     "startAt": 478,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 84
+    },
+    {
+     "id": 4213,
+     "name": "e2e (shard 1 of 2)",
+     "machine": "linuxsrv",
+     "runner": "linuxsrv-docker-2-r1298240202",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 478,
+     "startAt": 478,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 152
+    },
+    {
+     "id": 4214,
+     "name": "e2e (shard 2 of 2)",
+     "machine": "linuxsrv",
+     "runner": "linuxsrv-docker-3-r1298240203",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 478,
+     "startAt": 478,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 152
+    },
+    {
+     "id": 4215,
+     "name": "e2e (webkit, macOS)",
+     "machine": "macmini",
+     "runner": "macmini-tart-1-r1298240101",
+     "labels": [
+      "macos",
+      "arm64"
+     ],
+     "queuedAt": 480,
+     "startAt": 480,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 172
+    }
+   ]
+  },
+  {
+   "id": 46930200003,
+   "number": 64,
+   "title": "Discovery over mDNS on Windows",
+   "repo": "luis-mc/lan-link",
+   "branch": "mdns-windows",
+   "event": "pull_request",
+   "workflow": "CI",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 4221,
+     "name": "test (linux)",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-3-r1298230001",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 482,
+     "startAt": 482,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 71
+    },
+    {
+     "id": 4222,
+     "name": "test (windows)",
+     "machine": "winbuild",
+     "runner": "winbuild-native-1-r1298240301",
+     "labels": [
+      "windows",
+      "x64"
+     ],
+     "queuedAt": 482,
+     "startAt": 482,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 110
+    },
+    {
+     "id": 4223,
+     "name": "test (macos)",
+     "machine": "macmini",
+     "runner": "macmini-tart-2-r1298240102",
+     "labels": [
+      "macos",
+      "arm64"
+     ],
+     "queuedAt": 482,
+     "startAt": 482,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 129
+    }
+   ]
+  },
+  {
+   "id": 46930200004,
+   "number": 131,
+   "title": "Import CBZ files with page reordering",
+   "repo": "luis-mc/comics-organizer",
+   "branch": "cbz-reorder",
+   "event": "pull_request",
+   "workflow": "CI",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 4231,
+     "name": "build macOS app",
+     "machine": "macmini",
+     "runner": "macmini-host-3-r1298240103",
+     "labels": [
+      "macos",
+      "arm64"
+     ],
+     "queuedAt": 486,
+     "startAt": 486,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 176
+    },
+    {
+     "id": 4232,
+     "name": "unit tests",
+     "machine": "linuxsrv",
+     "runner": "linuxsrv-docker-4-r1298240204",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 486,
+     "startAt": 486,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 62
+    },
+    {
+     "id": 4233,
+     "name": "UI tests (macOS)",
+     "machine": "macmini",
+     "runner": "macmini-host-3-r1298240103",
+     "labels": [
+      "macos",
+      "arm64"
+     ],
+     "queuedAt": 664,
+     "startAt": 664,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 121
+    }
+   ]
+  },
+  {
+   "id": 46930200005,
+   "number": 58,
+   "title": "CSV import for credit unions",
+   "repo": "luis-mc/personal-finances-management",
+   "branch": "csv-credit-unions",
+   "event": "pull_request",
+   "workflow": "CI",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 4241,
+     "name": "test",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-4-r1298239077",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 492,
+     "startAt": 492,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 109
+    },
+    {
+     "id": 4242,
+     "name": "coverage gate",
+     "machine": "gameroompc",
+     "runner": "",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 603,
+     "startAt": 603,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 18
+    }
+   ]
+  },
+  {
+   "id": 46930200007,
+   "number": 203,
+   "title": "Tokens: spacing scale v3",
+   "repo": "luis-mc/shared-product-framework",
+   "branch": "spacing-scale-v3",
+   "event": "pull_request",
+   "workflow": "CI",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 4261,
+     "name": "build storybook",
+     "machine": "linuxsrv",
+     "runner": "linuxsrv-docker-5-r1298240205",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 500,
+     "startAt": 500,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 110
+    },
+    {
+     "id": 4262,
+     "name": "visual regression (gpu)",
+     "machine": "linuxsrv",
+     "runner": "linuxsrv-docker-6-r1298240206",
+     "labels": [
+      "linux",
+      "x64",
+      "gpu"
+     ],
+     "queuedAt": 500,
+     "startAt": 500,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 178
+    },
+    {
+     "id": 4263,
+     "name": "publish preview",
+     "machine": "linuxsrv",
+     "runner": "",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 568,
+     "startAt": 568,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 30
+    }
+   ]
+  },
+  {
+   "id": 46930200009,
+   "number": 1205,
+   "title": "CRSP640: Windows agent installer signs with the new certificate",
+   "repo": "luis-mc/ci-runners-shared-pool",
+   "branch": "CRSP640-agent-signing",
+   "event": "pull_request",
+   "workflow": "CI",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 4281,
+     "name": "go test (linux)",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-5-r1298239310",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 505,
+     "startAt": 505,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 181
+    },
+    {
+     "id": 4282,
+     "name": "agent build (windows)",
+     "machine": "winbuild",
+     "runner": "winbuild-native-2-r1298240302",
+     "labels": [
+      "windows",
+      "x64"
+     ],
+     "queuedAt": 505,
+     "startAt": 505,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 130
+    },
+    {
+     "id": 4283,
+     "name": "tray build (macos)",
+     "machine": "macmini",
+     "runner": "macmini-tart-2-r1298240102",
+     "labels": [
+      "macos",
+      "arm64"
+     ],
+     "queuedAt": 505,
+     "startAt": 611,
+     "waitReason": "free_slot",
+     "skipped": false,
+     "secs": 198
+    }
+   ]
+  },
+  {
+   "id": 46930200008,
+   "number": 204,
+   "title": "Tokens: spacing scale v3",
+   "repo": "luis-mc/shared-product-framework",
+   "branch": "spacing-scale-v3",
+   "event": "pull_request",
+   "workflow": "CI",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 4271,
+     "name": "build storybook",
+     "machine": "linuxsrv",
+     "runner": "linuxsrv-docker-4-r1298240204",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 567,
+     "startAt": 567,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 110
+    },
+    {
+     "id": 4272,
+     "name": "visual regression (gpu)",
+     "machine": "linuxsrv",
+     "runner": "linuxsrv-docker-6-r1298240206",
+     "labels": [
+      "linux",
+      "x64",
+      "gpu"
+     ],
+     "queuedAt": 567,
+     "startAt": 567,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 178
+    },
+    {
+     "id": 4273,
+     "name": "publish preview",
+     "machine": "linuxsrv",
+     "runner": "linuxsrv-docker-1-r1298240201",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 747,
+     "startAt": 747,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 30
+    }
+   ]
+  },
+  {
+   "id": 46930300002,
+   "number": 213,
+   "title": "Heating schedule for the guest room",
+   "repo": "luis-mc/home-automation",
+   "branch": "guest-room-heating",
+   "event": "pull_request",
+   "workflow": "Validate",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 4311,
+     "name": "deploy check (arm64)",
+     "machine": "rpi5",
+     "runner": "rpi5-host-1-r1298240401",
+     "labels": [
+      "linux",
+      "arm64",
+      "rpi"
+     ],
+     "queuedAt": 610,
+     "startAt": 780,
+     "waitReason": "no_runner_with_labels",
+     "skipped": false,
+     "secs": 78
+    }
+   ]
+  },
+  {
+   "id": 46930200006,
+   "number": 58,
+   "title": "CSV import for credit unions",
+   "repo": "luis-mc/personal-finances-management",
+   "branch": "csv-credit-unions",
+   "event": "pull_request",
+   "workflow": "CI",
+   "attempt": 2,
+   "jobs": [
+    {
+     "id": 4251,
+     "name": "test",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-1-r1298238811",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 640,
+     "startAt": 640,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 109
+    },
+    {
+     "id": 4252,
+     "name": "coverage gate",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-1-r1298238811",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 751,
+     "startAt": 751,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 18
+    }
+   ]
+  },
+  {
+   "id": 46930300001,
+   "number": 1206,
+   "title": "CRSP640: Windows agent installer signs with the new certificate (#744)",
+   "repo": "luis-mc/ci-runners-shared-pool",
+   "branch": "main",
+   "event": "push",
+   "workflow": "CI",
+   "attempt": 1,
+   "jobs": [
+    {
+     "id": 4301,
+     "name": "agent build (windows)",
+     "machine": "winbuild",
+     "runner": "winbuild-native-1-r1298240301",
+     "labels": [
+      "windows",
+      "x64"
+     ],
+     "queuedAt": 665,
+     "startAt": 790,
+     "waitReason": "machine_drained",
+     "skipped": false,
+     "secs": 130
+    },
+    {
+     "id": 4302,
+     "name": "go test (linux)",
+     "machine": "gameroompc",
+     "runner": "gameroompc-pool-2-r1298239042",
+     "labels": [
+      "linux",
+      "x64"
+     ],
+     "queuedAt": 665,
+     "startAt": 665,
+     "waitReason": null,
+     "skipped": false,
+     "secs": 181
+    },
+    {
+     "id": 4303,
+     "name": "tray build (macos)",
+     "machine": "macmini",
+     "runner": "macmini-host-3-r1298240103",
+     "labels": [
+      "macos",
+      "arm64"
+     ],
+     "queuedAt": 665,
+     "startAt": 785,
+     "waitReason": "free_slot",
+     "skipped": false,
+     "secs": 152
+    }
+   ]
+  }
+ ]
+}
