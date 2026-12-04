@@ -352,3 +352,102 @@
 .p-bars[data-tone='needs'] .p-bars__bar {
   background: var(--ds-color-needs-you);
 }
+
+/* LOOK142: the log viewer of the job page. Tokens only. */
+.p7-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  align-items: end;
+  margin: 0 0 var(--ds-space-3);
+}
+.p7-toolbar > * {
+  min-inline-size: 0;
+}
+.p7-step {
+  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.p7-step > summary {
+  display: grid;
+  grid-template-columns: 1.5em 2em minmax(0, 1fr) auto;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-1) 0;
+  align-items: baseline;
+  cursor: pointer;
+}
+.p7-step[data-state='failed'] > summary {
+  color: var(--ds-color-problem);
+  font-weight: var(--ds-weight-semibold);
+}
+.p7-step[data-state='pending'] > summary,
+.p7-step[data-state='skipped'] > summary {
+  color: var(--ds-color-text-inactive);
+}
+.p7-log {
+  margin: 0 0 var(--ds-space-2);
+  padding: var(--ds-space-2) 0;
+  background: var(--ds-color-page);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  font-size: var(--ds-size-1);
+  overflow-wrap: anywhere;
+}
+.p7-log[data-live] {
+  max-block-size: 22rem;
+  overflow: auto;
+}
+.p7-line {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 1fr);
+  gap: var(--ds-space-2);
+  padding: 0 var(--ds-space-3) 0 0;
+  white-space: pre-wrap;
+}
+.p7-line__no {
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding: 0;
+  line-height: inherit;
+  text-align: right;
+  color: var(--ds-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.p7-line[data-kind='error'] {
+  color: var(--ds-color-problem);
+  font-weight: var(--ds-weight-semibold);
+}
+.p7-line[data-kind='warn'] {
+  color: var(--ds-color-needs-you);
+}
+.p7-line[data-kind='group'] {
+  font-weight: var(--ds-weight-semibold);
+}
+.p7-line[data-kind='noise'],
+.p7-line[data-kind='debug'] {
+  color: var(--ds-color-text-muted);
+}
+.p7-line[data-hit] {
+  background: var(--ds-color-selection);
+}
+.p7-line[data-target] {
+  outline: var(--ds-border-thin) solid var(--ds-color-focus);
+}
+.p7-folded {
+  margin: 0;
+  padding: 0 var(--ds-space-3);
+  color: var(--ds-color-text-muted);
+}
+.p7-follow {
+  margin: var(--ds-space-1) 0 var(--ds-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+  align-items: center;
+  color: var(--ds-color-text-muted);
+}
+.p7-md h4 {
+  margin: var(--ds-space-1) 0;
+}
+.p7-md ul {
+  margin: 0;
+  padding-inline-start: var(--ds-space-4);
+}
