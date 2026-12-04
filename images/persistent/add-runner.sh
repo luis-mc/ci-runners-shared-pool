@@ -56,3 +56,6 @@ if [ "$keep" = 0 ]; then k=0; else k=1; fi
 printf 'CRSP_KEEP_DEPENDENCIES=%s\n' "$k" >"$dir/crsp-hygiene.env"
 rm -f "$STATE/runners.d/$name.stopped" "$STATE/runners.d/$name.lost"
 : >"$STATE/runners.d/$name.env"
+# a layer is per machine: the new runner starts with every layer already
+# installed, never without one (IMG10)
+CRSP_STATE_DIR=$STATE sh "$(dirname "$0")/layers-sync.sh" "$name" >/dev/null || true

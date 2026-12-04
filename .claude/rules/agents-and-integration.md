@@ -1,6 +1,6 @@
 ## Agents
 - Orchestrator (strongest model): plan, write contracts, decide, review risky diffs. Never do mechanical work. <!-- advice -->
-- Opus agents (`model: "opus"`) and Sonnet agents both pass `effort: "medium"` unless the user chose otherwise in claude-setup. Use Opus after one failed Sonnet try (its test fails or it reports NOT READY; medium, then high; never Sonnet at xhigh), and for architecture, ambiguous specs, PR and security review (`luismc-agents:architect`). Hard root causes and cross-file refactors: the main session on Opus by `/model`. <!-- check: DL-37 -->
+- Code agents: Sonnet at medium effort; pass `effort: "medium"` on every implementation Agent call (code, bug fixes, migrations, tests). <!-- check: DL-37 -->
 - Opus agents (`model: "opus"`) and Sonnet agents both pass `effort: "medium"` unless the user chose otherwise in claude-setup. Use Opus after one failed Sonnet try (its test fails or it reports NOT READY; medium, then high; never Sonnet at xhigh), and for architecture, ambiguous specs, PR and security review (`luismc-agents:architect`). Hard root causes and cross-file refactors: the main session on Opus by `/model`. <!-- check: DL-37 -->
 - Merges and checks: scripts. Conflicts a script cannot resolve: one Sonnet agent. Log triage: `model: "haiku"`. Lookups and read-only search: the Explore agent (Haiku); never Haiku for edits or judgment. <!-- advice -->
 - Agents whose definition pins a model or effort keep it. <!-- advice -->
@@ -12,7 +12,7 @@
 - Agents write their report first, push after every step, and keep the report current. <!-- check: DL-44 -->
 - Commit shared contracts to the integration branch before launching agents. <!-- check: DL-45 -->
 - Run work in the cloud first; a local agent needs a `PC-bound:` reason line in its prompt unless the cloud cap is full. <!-- check: DL-39 -->
-- Never send email, messages, posts, issues, comments or reviews in the owner's name; write drafts as files. On repositories the owner owns, agents may open pull requests, mark them ready and edit their title and description; merging stays the owner's. <!-- check: DL-73 -->
+- Never send email, messages, posts, issues, comments or reviews in the owner's name; write drafts as files. On repositories the owner owns, an agent may open pull requests and edit their title and description. Who opens a ready PR is DL-08; who merges is DL-03. <!-- check: DL-73, DL-08, DL-03 -->
 - No Co-Authored-By or AI attribution in commits or PR bodies when `.delivery/config.json` sets `no_attribution`. <!-- check: DL-74 -->
 
 ## Integrate once, deploy once
