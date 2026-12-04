@@ -32,7 +32,8 @@ interface RMachine {
 }
 interface RProblem {
   id: string;
-  kind: 'failed' | 'waiting' | 'warn' | string;
+  /** 'failed', 'waiting', 'warn', or another kind the prototype adds. */
+  kind: string;
   word: string;
   title: string;
   detail: string;
