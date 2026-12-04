@@ -18,6 +18,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Looks:** a row of the main areas, starting on the frame edge, with the current one marked as a tab is marked: bold primary text and a 3 px underline, never a box (UX-69). A quiet trail of links shows the path back up. The top bar above it holds the product name and status on the left and Commands and the login on the right inside the same frame; at phone width it is two lines, name and login, then status and Commands. On a phone the areas are one Menu button (`TopMenuButton`), its box on the same frame edge as the title and the tab row; it opens the list under it (UX-15, UX-69). LOOK36.
 - **Rail menu (CRSP472, D161):** `TopMenu placement="rail"`. Wide (1024 px and up) it is a column at the left (`Frame menuPlacement="rail"`), each area a number, an optional glyph and its label, with the sub-pages (`NavItem.pages`) listed under the current area only. On a tablet (768 to 1023 px) it is one row of tabs and the sub-pages a second row. On a phone (under 768 px) it is one Menu button that opens the list; Esc closes it and the focus goes back to the button, and following a link closes it. The open area is marked by `aria-current` only. Keys: Up and Down (Left and Right on a row) move along it, Home and End jump, and the digits 1 to 9 open that area unless the user is typing; `numberKeys` turns the digits off, and they are off by default for `placement="top"`. `NavItem.glyph` and `numberKeys` also work in the top row. The top row without them is as before. A layout restyles the rail with its own CSS.
 - **Place (CRSP511):** `Frame` takes an optional `place`: the trail of the page (area first, each step up a link, the page itself last) and its address. A layout that draws a place bar or a breadcrumb reads it (Bulletin: a blue bar under the menu and the shared `Breadcrumbs` over the page, left out when the page draws its own); a layout that does not leaves it unused. A layout entry may set `numberKeys`, and the shell then passes `TopMenu numberKeys` in the top row.
+- **Back link (LOOK127, component 112, UX-112):** `Breadcrumbs` takes `back`, one "← Back to {parent}" link after the trail on a sub-page.
 - **Source:** `packages/ui/src/components/Shell.tsx` (`Header`, `TopMenu`, `TopMenuButton`, `Frame`)
 - **Rules:** UX-1, UX-3, UX-16, UX-17, UX-69.
 - **Guard:** `packages/ui/src/components/Shell.test.tsx` (the top row as before; the rail's keys, `aria-current`, phone menu); `packages/ui/src/components/link-frame.test.tsx` (link states).
@@ -796,6 +797,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 
 - **Used for:** cards side by side. It wraps from one column on a phone to as many as fit. The form role of a layout is the field grid (component 43), not a new part.
 - **Looks:** equal columns with the card gap `--ds-space-5`. `columns={1}` is one card per row at the full width of the page, for a card whose title is a long name that must stay on one line (the work of the Turn on, Turn off and Repair wizard, CRSP405); the grid's row gap and the wizard's section gap keep a card title clear of the bar above it.
+- **Pane columns (LOOK127, component 116):** panes side by side in columns of at least 26 rem (two) or 17 rem (three), one on a phone.
 - **Source:** `packages/ui/src/components` (`CardGrid`)
 - **Rules:** UX-81, UX-16, CORE-2, CORE-7.
 - **Guard:** `scripts/design/guards/design-guards/layout-roles.mjs`.
@@ -1295,3 +1297,82 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/StateStrip.tsx` (`StateStrip`, `stateTally`), `packages/ui/src/components.css` (`ds-state-strip`). A page passes data only.
 - **Rules:** UX-58, CORE-1, CORE-3.
 - **Guard:** `packages/ui/src/components/StateStrip.test.tsx`.
+
+## 109. Row list
+
+- **Status:** built (LOOK127, port T2).
+- **Used for:** the one list of rows that each open a page: More analytics, the Settings groups, Advanced, More setup. Each row has its title above and its value or one-line summary under it, and a quiet "Open ›" (or its own word) at the end.
+- **Anatomy:** a tight stack (`ds-stack`, `data-gap="tight"`) of open rows (`ds-open-row`, UX-72). A press anywhere on a row opens its page.
+- **Props:** `items` (`{ key, title, line, aside?, to }[]`), `openWord`.
+- **Narrow screens:** the end word drops under the line; text wraps, never clips (UX-16).
+- **Source:** `packages/ui/src/components/RowList.tsx`, `components.css` (`.ds-row-list`).
+- **Rules:** CORE-1, CORE-2, CORE-7, UX-16, UX-72, UX-114.
+- **Guard:** `packages/ui/src/components/RowList.test.tsx`.
+
+## 110. Trend bars
+
+- **Status:** built (LOOK127).
+- **Used for:** a trend over the range, as exactly 32 bars that fill the full width of their row at one fixed height (`--ds-space-5`), at every range and for any amount of data (none, one point or hundreds): a long series is averaged into the 32, a short one repeats its nearest value.
+- **Looks:** bars in `--ds-color-done`, or `--ds-color-needs-you` with `tone="needs"`; a thin gap (`--ds-border-medium`); height 20 to 100 % between the lowest and the highest bar, 60 % when all are equal. The state is always also in words beside it (CORE-5).
+- **Screen reader:** one picture (`role="img"`) named "{label}: from {first} to {last} {unit}".
+- **Props:** `label`, `values`, `tone?`, `unit?`.
+- **Source:** `packages/ui/src/components/TrendBars.tsx` (`TrendBars`, `resample`, `BAR_COUNT`), `components.css` (`.ds-trend-bars`).
+- **Rules:** CORE-5, CORE-7, UX-113, UX-107.
+- **Guard:** `packages/ui/src/components/TrendBars.test.tsx` (32 bars at 0, 1, 5, 14, 32, 90 and 500 values; full width and fixed height).
+
+## 111. Range control
+
+- **Status:** built (LOOK127).
+- **Used for:** the one range of an area (UX-113): 24 h, 7, 14, 30 or 90 days, 14 days at first, as one segmented choice (component 12, no All) with one quiet line beside it.
+- **States:** one is always chosen; pressing the chosen one keeps it.
+- **Props:** `label`, `note`, `value`, `onChange`, `options?`. `RANGE_OPTIONS`, `DEFAULT_RANGE` and `rangeDays` are exported.
+- **Narrow screens:** the choice and its line wrap onto rows; no sideways scroll.
+- **Source:** `packages/ui/src/components/RangeControl.tsx`, `components.css` (`.ds-range`).
+- **Rules:** CORE-1, CORE-5, UX-113.
+- **Guard:** `packages/ui/src/components/RangeControl.test.tsx`.
+
+## 112. Breadcrumbs with Back
+
+- **Status:** built (LOOK127; amends component 2).
+- **Used for:** a sub-page: the trail and, after it, one "← Back to {parent}" link to the nearest step of the trail that has an address (UX-112). `Breadcrumbs` takes `back` (the sentence, `{name}` is the parent); without it the trail is as before.
+- **Looks:** the Back link follows the trail after a dot, in the link look (UX-85); a layout restyles the trail under its root class (UX-105).
+- **Source:** `packages/ui/src/components/Shell.tsx` (`Breadcrumbs`), `components.css` (`.ds-breadcrumbs__back`).
+- **Rules:** CORE-1, CORE-4, UX-16, UX-85, UX-112.
+- **Guard:** `packages/ui/src/components/Breadcrumbs.test.tsx`.
+
+## 113. Inline confirm
+
+- **Status:** built (LOOK127).
+- **Used for:** the confirmation of a bulk removal (UX-115): a pane with the "needs you" tone that lists every item grouped by machine, in columns (component 116), asks once, then shows each item's progress.
+- **States:** before the yes: each item shows what it is; the yes names the count; Cancel is on. Running: each item is removed, removing or queued, one bar (component 16) and one line say how far; the yes is busy and says so, Cancel is off.
+- **Props:** `groups`, `phase` (`confirm` or `running`), `done`, `words`, `onConfirm`, `onCancel`. Every word comes from content.md through `words`.
+- **Source:** `packages/ui/src/components/InlineConfirm.tsx`, `components.css`.
+- **Rules:** CORE-4, CORE-5, UX-9, UX-62, UX-115.
+- **Guard:** `packages/ui/src/components/InlineConfirm.test.tsx`.
+
+## 114. Problem row
+
+- **Status:** built (LOOK127).
+- **Used for:** one Doctor problem (UX-116): state word and title, the detail, then the one thing to do on the right. When crsp can fix it: the primary "Fix it" with the line that says what crsp will do, and the manual steps folded (component 115). A problem with a one-press opener (the leftovers) shows that primary instead; a link may sit beside them.
+- **States:** the Fix it button is busy while crsp works and says so; an opener can be disabled while another confirmation is open.
+- **Props:** `kind`, `word`, `title`, `detail`, `extra?`, `fix?`, `action?`, `link?`, `manual?`.
+- **Narrow screens:** the actions wrap under the words (the row is a flex row that wraps).
+- **Source:** `packages/ui/src/components/ProblemRow.tsx`, `components.css` (`.ds-problem`, `.ds-row`).
+- **Rules:** CORE-4, CORE-5, CORE-6, UX-4, UX-58, UX-116.
+- **Guard:** `packages/ui/src/components/ProblemRow.test.tsx`.
+
+## 115. Folded checks
+
+- **Status:** built (LOOK127).
+- **Used for:** "I'll do it myself": a fold that holds the steps a person does by hand, per operating system (`FoldedChecksOs`: the system's name, then ordered steps). Closed when crsp can fix the problem; open only when it cannot (UX-116).
+- **Source:** `packages/ui/src/components/FoldedChecks.tsx`, `components.css` (`.ds-folded-checks`).
+- **Rules:** CORE-6, UX-116.
+- **Guard:** `packages/ui/src/components/FoldedChecks.test.tsx`.
+
+## 116. Pane columns
+
+- **Status:** built (LOOK127; amends component 72).
+- **Used for:** panes or groups side by side: `columns={2}` fills columns of at least 26 rem, `columns={3}` of at least 17 rem; one above the other on a phone. A column is never wider than the row and may shrink, so the page never scrolls sideways (UX-107).
+- **Source:** `packages/ui/src/components/PaneColumns.tsx`, `components.css` (`.ds-pane-columns`).
+- **Rules:** CORE-7, UX-16, UX-107.
+- **Guard:** `packages/ui/src/components/PaneColumns.test.tsx`; the DOM layout check of the parts at 360, 393 and 1300 px under all 16 layout root classes (run once in LOOK127: no sideways scroll, no part outside the page, 32 bars of full row width at 0 to 500 values).

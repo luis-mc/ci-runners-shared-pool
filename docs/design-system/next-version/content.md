@@ -2921,3 +2921,20 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 | Saved so far today | Title of the block with the two saving tiles (Minutes saved today, Money saved today). |
 | crsp doctor | The command line above Doctor. |
 | ✓ 0 / ✗ 1 | The exit mark of a block; hidden from assistive technology, the count and the words carry the state. |
+
+## Shared page parts words (LOOK127)
+
+The words the shared parts of the redesigned pages are given by the pages; the parts hold none of their own except the defaults below.
+
+| Word | Where |
+|---|---|
+| Open | The quiet end of a row in a row list (`Open ›`), unless the row gives its own. |
+| ← Back to {name} | The one Back link of a sub-page, after the trail (UX-112). |
+| 24 h, 7 days, 14 days, 30 days, 90 days | The range choice. Group name `Range for all of Analytics`; line `Every number and chart on Analytics and its pages follows this range.` |
+| seconds | The default unit read out by a trend picture: `{label}: from {first} to {last} seconds`. |
+| Fix it | The primary button of a problem crsp can fix; busy words say what crsp is doing (`Starting the engine`). Line: `Fix it: crsp will {what it does}.` |
+| I'll do it myself | The fold that holds the manual steps per system (Windows, macOS, Linux). |
+| Remove {n} leftovers? / Removing {n} leftovers | The title of the bulk removal pane before the yes and while it runs. |
+| Remove {n} items | The yes of the bulk removal; busy words `Removing {done} of {n}`; Cancel. |
+| removed, removing, queued | The state of an item while a bulk removal runs; before it, the item's kind (`service`, `folder`). |
+| {done} of {n} removed. | The line and the bar's name while a bulk removal runs. |

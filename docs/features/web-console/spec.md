@@ -940,6 +940,8 @@ Built by CRSP36: the Images and caches screen (R5.25) for caches. Built by CRSP2
 - Budgets: a pool change that restarts runners and names the jobs it waits for (UX-62). Today a pool default reaches only machines that join later, so nothing restarts and the page says so; the controller lists no job a pool change waits for because none does yet (machines R5.22a);
 - the SPA fallback test of R5.2, the browser checks `no-external-requests.spec.ts` (R6.3) and `no-secrets.spec.ts` (R6.4);
 
+Built by LOOK127 (port T2, RELEASE-106): the shared parts the ported pages need, in `packages/ui`: row list (component 109), trend bars of 32 bars at the full row width (110), range control with one range per area and 14 days by default (111, UX-113), breadcrumbs with one Back link (112, UX-112), inline confirm for a bulk removal with per-item progress (113, UX-115), problem row with Fix it first (114, UX-116), folded checks "I'll do it myself" (115) and pane columns (116). No console page uses them yet; the pages move over in later releases. Three further rules, for the settings, audit and capacity hint of those pages, are written in next-version.
+
 ## 12. Code map
 
 Source: apps/controller-console/src/App.tsx
