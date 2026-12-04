@@ -25,8 +25,8 @@ describe('cloud overflow words and checks', () => {
 
 describe('cloud overflow settings', () => {
   it('puts the label on its own line above the row of number fields (CRSP412, component 43)', async () => {
-    renderApp(signedIn().on('GET', '/api/v1/settings', {}), '/settings/repositories');
-    await screen.findByRole('heading', { name: 'Cloud overflow' });
+    renderApp(signedIn().on('GET', '/api/v1/settings', {}), '/settings/cloud');
+    await screen.findByRole('heading', { name: 'Cloud overflow', level: 2 });
     fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
     const label = await screen.findByLabelText(/Label of AWS EC2 runners/);
     expect(label.closest('.ds-field-grid')).toBeNull();
@@ -39,14 +39,14 @@ describe('cloud overflow settings', () => {
     const a = signedIn()
       .on('GET', '/api/v1/settings', {})
       .on('PATCH', '/api/v1/settings', (c) => c.body);
-    renderApp(a, '/settings/repositories');
-    await screen.findByRole('heading', { name: 'Cloud overflow' });
+    renderApp(a, '/settings/cloud');
+    await screen.findByRole('heading', { name: 'Cloud overflow', level: 2 });
     fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
     fireEvent.change(screen.getByLabelText(/Label of AWS EC2 runners/), {
       target: { value: 'ec2-pool-4x' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Move AWS EC2 runners up' }));
-    expect(await screen.findByText(/Unsaved changes/)).toBeTruthy();
+    expect(await screen.findByText('Unsaved change')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
     const body = a.calls.find((c) => c.method === 'PATCH')?.body as {
@@ -66,7 +66,7 @@ describe('cloud overflow settings', () => {
 
   it('keeps Save off and says why when AWS EC2 is on without a label', async () => {
     const a = signedIn().on('GET', '/api/v1/settings', {});
-    renderApp(a, '/settings/repositories');
+    renderApp(a, '/settings/cloud');
     fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
     expect(
@@ -132,7 +132,7 @@ describe('cloud overflow now and minutes used (R5.115)', () => {
         ],
         stale: { stale: false },
       });
-    renderApp(a, '/settings/repositories');
+    renderApp(a, '/settings/cloud');
     expect(await screen.findByText('acme/api')).toBeTruthy();
     expect(screen.queryByText('acme/web')).toBeNull();
     expect(await screen.findByText('42 min')).toBeTruthy();

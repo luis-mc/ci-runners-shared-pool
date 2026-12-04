@@ -334,7 +334,7 @@ describe('the app-wide update banner', () => {
     cleanup();
     renderApp(
       api(status({ state: 'installing', available: '1.5.0', percent: 60 })),
-      '/settings/access',
+      '/settings/users',
     );
     const banner = await waitFor(() => {
       const el = document.querySelector(
