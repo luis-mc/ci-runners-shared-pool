@@ -227,7 +227,8 @@ export function DataTab() {
   );
 }
 
-export function AuditTab() {
+/** The audit log is a page of its own below Settings (UX-112), not a tab: it has its trail and one Back link. */
+export function AuditPage() {
   return <AuditLogSettings />;
 }
 

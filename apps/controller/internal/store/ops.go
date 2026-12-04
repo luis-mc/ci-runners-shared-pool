@@ -107,7 +107,7 @@ type AuditRow struct {
 // AuditFilter narrows ListAudit. Empty fields match everything.
 type AuditFilter struct {
 	Actor, Action, TargetType, TargetID string
-	// Kind is "person" (everything not reported by an agent), "machine" (reported by an agent), or "" for both.
+	// Kind is "person" (what people did), "machine" (reported by an agent, or done by crsp itself), or "" for both.
 	Kind     string
 	From, To time.Time
 	BeforeID int64 // 0 means the newest page

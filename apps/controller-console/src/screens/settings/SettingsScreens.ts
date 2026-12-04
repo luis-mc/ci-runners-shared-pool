@@ -1,7 +1,7 @@
 // The Settings screen loads on demand as one chunk (web-console R6.14).
 export {
   AccessTab,
-  AuditTab,
+  AuditPage,
   ConsoleTab,
   DataTab,
   NetworkingTab,

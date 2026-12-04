@@ -41,8 +41,8 @@ const UpdatesTab = onDemand(() => loadSettings().then((m) => m.UpdatesTab), {
 const DataTab = onDemand(() => loadSettings().then((m) => m.DataTab), {
   loading: 'Loading',
 });
-const AuditTab = onDemand(() => loadSettings().then((m) => m.AuditTab), {
-  loading: 'Loading',
+const AuditPage = onDemand(() => loadSettings().then((m) => m.AuditPage), {
+  heading: 'Audit log',
 });
 const OldSettingsAddress = onDemand(
   () => loadSettings().then((m) => m.OldSettingsAddress),
@@ -57,6 +57,7 @@ export const settingsRoutes = (
       path="settings/updates/agent-installers/import"
       element={<AgentInstallersImportPage />}
     />
+    <Route path="settings/audit" element={<AuditPage />} />
     <Route path="settings" element={<SettingsLayout />}>
       <Route index element={<Navigate to="access" replace />} />
       <Route path="access" element={<AccessTab />} />
@@ -66,7 +67,6 @@ export const settingsRoutes = (
       <Route path="networking" element={<NetworkingTab />} />
       <Route path="updates" element={<UpdatesTab />} />
       <Route path="data" element={<DataTab />} />
-      <Route path="audit" element={<AuditTab />} />
       <Route path="users" element={<OldSettingsAddress old="users" />} />
       <Route path="app" element={<OldSettingsAddress old="app" />} />
       <Route path="budgets" element={<OldSettingsAddress old="budgets" />} />
