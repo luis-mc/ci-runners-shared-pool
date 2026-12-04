@@ -1,0 +1,184 @@
+/* LOOK119 prototype only. Every value is a design token; the parts below would become shared parts if adopted
+   (Job row, Run block, Step list, Log tail, Freshness line). */
+.p-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--ds-space-3);
+}
+.p-fresh {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.p-fresh__dot {
+  color: var(--ds-color-done);
+}
+.p-demo {
+  color: var(--ds-color-text-muted);
+}
+.p-empty,
+.p-fold-line {
+  margin: var(--ds-space-2) 0 0;
+  color: var(--ds-color-text-muted);
+}
+.p-machine-line {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+.p-run {
+  padding: var(--ds-space-2) 0;
+  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.p-run:last-child {
+  border-bottom: 0;
+}
+.p-run__head {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.p-run__title {
+  font-weight: var(--ds-weight-bold);
+  overflow-wrap: anywhere;
+}
+.p-run__meta {
+  margin: var(--ds-space-1) 0 var(--ds-space-1);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  overflow-wrap: anywhere;
+}
+.p-jobs,
+.p-steps,
+.p-plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.p-plain li {
+  padding: var(--ds-space-1) 0;
+  overflow-wrap: anywhere;
+}
+.p-job {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) minmax(0, 14em) 7.5em;
+  gap: var(--ds-space-1) var(--ds-space-3);
+  align-items: baseline;
+  padding: var(--ds-space-2) 0 var(--ds-space-2) var(--ds-space-3);
+  border-left: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.p-job__name {
+  font-weight: var(--ds-weight-semibold);
+}
+.p-job__run {
+  color: var(--ds-color-text-muted);
+}
+.p-job__line {
+  display: block;
+  color: var(--ds-color-text-muted);
+  overflow-wrap: anywhere;
+}
+.p-job__line[data-tone='problem'] {
+  color: var(--ds-color-problem);
+}
+.p-job__where,
+.p-job__time {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.p-job__time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.p-crumbs {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  overflow-wrap: anywhere;
+}
+.p-result {
+  margin: 0;
+  font-weight: var(--ds-weight-semibold);
+}
+.p-errline {
+  display: block;
+  margin: var(--ds-space-1) 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.p-step {
+  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.p-step__head {
+  display: grid;
+  grid-template-columns: 1.5em 2em minmax(0, 1fr) auto;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-1) 0;
+  align-items: baseline;
+}
+.p-step[data-state='pending'] .p-step__head {
+  color: var(--ds-color-text-inactive);
+}
+.p-step[data-state='running'] .p-step__glyph {
+  color: var(--ds-color-primary);
+}
+.p-step[data-state='passed'] .p-step__glyph {
+  color: var(--ds-color-done);
+}
+.p-step[data-state='failed'] .p-step__head {
+  color: var(--ds-color-problem);
+  font-weight: var(--ds-weight-semibold);
+}
+.p-step__n,
+.p-step__secs {
+  color: var(--ds-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.p-step__name {
+  overflow-wrap: anywhere;
+}
+.p-log {
+  margin: 0 0 var(--ds-space-2);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  background: var(--ds-color-page);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--ds-size-1);
+}
+.p-log__line[data-error] {
+  color: var(--ds-color-problem);
+  font-weight: var(--ds-weight-semibold);
+}
+.p-meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--ds-space-3);
+}
+@media (max-width: 720px) {
+  /* On a phone the counters are already in the lead sentence; the list comes first. */
+  .p-tiles {
+    display: none;
+  }
+  .p-job {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'state main time'
+      '. where where';
+    padding-left: var(--ds-space-2);
+  }
+  .p-job__state {
+    grid-area: state;
+  }
+  .p-job__main {
+    grid-area: main;
+  }
+  .p-job__time {
+    grid-area: time;
+  }
+  .p-job__where {
+    grid-area: where;
+  }
+  .p-job__where:empty {
+    display: none;
+  }
+}

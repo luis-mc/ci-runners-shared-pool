@@ -1,0 +1,24 @@
+{
+  "name": "ci-run-prototype",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LOOK119 review prototype: the CI-run path (Now, Run, Job, Machine) in the Radar layout with simulated live updates. Review only, never shipped. Start: pnpm --filter ci-run-prototype dev (http://127.0.0.1:5290).",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5290 --strictPort",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@crsp/ui": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.5"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "vite": "8.3.8"
+  }
+}
