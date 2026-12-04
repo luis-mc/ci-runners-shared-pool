@@ -135,3 +135,31 @@ export function sentence(text: string): string {
 export function oneStop(text: string): string {
   return text.trim().replace(/\.{2,}$/, '.');
 }
+
+/** What the Problem box of a failed add says: one plain sentence and the one next action (runners R5.186). The raw text stays in the Command log. */
+export function plainProblem(raw: string | undefined): { what: string; next: string } {
+  const text = raw ?? 'A step failed.';
+  const other = /Windows service (\S+) belongs to another program/.exec(text);
+  if (other) {
+    return {
+      what: `The Windows service ${other[1]} belongs to another program, so crsp left it alone.`,
+      next: 'Add the runner again with another name.',
+    };
+  }
+  if (/still marked for deletion/i.test(text)) {
+    return {
+      what: 'Windows is still removing an old runner service with this name.',
+      next: 'Close the Services window, wait a minute, then add the runner again.',
+    };
+  }
+  if (/service[^.]*already exists/i.test(text)) {
+    return {
+      what: 'Windows already had a runner service with this name.',
+      next: 'Add the runner again; crsp removes its own old service first.',
+    };
+  }
+  return {
+    what: sentence(text),
+    next: 'A failed runner stays in Runners with its reason. Open Runners, remove it, fix the cause, then add it again.',
+  };
+}

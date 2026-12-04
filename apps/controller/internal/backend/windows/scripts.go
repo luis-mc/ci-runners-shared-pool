@@ -117,6 +117,36 @@ foreach ($who in @($env:CRSP_ACCOUNT, 'BUILTIN\Administrators', 'NT AUTHORITY\SY
 Set-Acl -LiteralPath $env:CRSP_FOLDER -AclObject $acl
 `
 
+	// scriptCheckService asks Windows who owns a service of the name
+	// CRSP_SERVICE (runners R5.186). It prints one line: service-absent,
+	// service-own (the display name starts with "CRSP runner " or the binary is
+	// under CRSP_ROOT, the runners folder) or service-foreign <binary path>.
+	scriptCheckService = scriptHeader + `
+$svc = Get-CimInstance -ClassName Win32_Service -Filter ("Name='" + $env:CRSP_SERVICE.Replace("'", "''") + "'") -ErrorAction SilentlyContinue
+if (-not $svc) {
+    Write-Output 'service-absent'
+} else {
+    $root = ([string]$env:CRSP_ROOT).TrimEnd('\')
+    $path = [string]$svc.PathName
+    $own = ([string]$svc.DisplayName).StartsWith('CRSP runner ') -or ($root -and $path.Replace('"', '').StartsWith($root + '\', [System.StringComparison]::OrdinalIgnoreCase))
+    if ($own) { Write-Output 'service-own' } else { Write-Output ('service-foreign ' + $path) }
+}
+`
+
+	// scriptWaitServiceGone waits up to 30 s for the service CRSP_SERVICE to
+	// leave the list: a deleted service that something still holds open stays
+	// "marked for deletion" until the handle closes. Prints service-gone or
+	// service-pending.
+	scriptWaitServiceGone = scriptHeader + `
+$gone = $false
+for ($n = 0; $n -lt 30; $n++) {
+    $svc = Get-CimInstance -ClassName Win32_Service -Filter ("Name='" + $env:CRSP_SERVICE.Replace("'", "''") + "'") -ErrorAction SilentlyContinue
+    if (-not $svc) { $gone = $true; break }
+    Start-Sleep -Seconds 1
+}
+if ($gone) { Write-Output 'service-gone' } else { Write-Output 'service-pending' }
+`
+
 	// scriptRegisterService creates the service as the account and starts it
 	// (runners R5.15, R5.18). CRSP_SERVICE, CRSP_FOLDER, CRSP_ACCOUNT,
 	// CRSP_PASSWORD.

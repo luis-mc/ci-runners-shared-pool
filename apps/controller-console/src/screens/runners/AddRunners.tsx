@@ -34,7 +34,7 @@ import {
 import { PullingStep, ReadyMadeLine } from '../registry/PullingStep';
 import { planNotes, planPhases, useLiveLog } from '../liveLog';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
-import { chooseKind, KIND_HELP, KIND_NAMES, sentence, type Kind } from './kinds';
+import { chooseKind, KIND_HELP, KIND_NAMES, plainProblem, sentence, type Kind } from './kinds';
 
 const STEPS = ['Runners', 'Review', 'Registering', 'Done'] as const;
 
@@ -566,8 +566,7 @@ export function AddRunnersWizard() {
         {phase === 'failed' ? (
           <Message tone="problem">
             {failed.length} failed, {done.length} done.{' '}
-            {sentence(problem ?? 'A step failed.')} A failed runner stays in Runners with
-            its reason. Open Runners, remove it, fix the cause, then add it again.
+            {plainProblem(problem).what} {plainProblem(problem).next}
           </Message>
         ) : null}
         {phase === 'stopped' ? (
@@ -586,7 +585,7 @@ export function AddRunnersWizard() {
             ...done.map((s) => ({ name: s.text, value: 'done' })),
             ...failed.map((s) => ({
               name: s.text,
-              value: `failed: ${sentence(s.error ?? 'no reason given')}`,
+              value: 'failed',
             })),
             ...left.map((s) => ({ name: s.text, value: 'left' })),
             ...(plan ? [] : [{ name: 'Runners added', value: '0' }]),
