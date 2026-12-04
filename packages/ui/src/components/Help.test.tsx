@@ -3,9 +3,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Facts } from './Card';
-import { HelpQuestionCard, JobPath, TermHelp } from './Help';
+import { HelpAnswer, HelpFlow, HelpList, JobPath, TermHelp } from './Help';
 import { LevelBar } from './Progress';
-import { PictureBudget, PictureSlots } from './HelpPictures';
 
 afterEach(cleanup);
 
@@ -110,39 +109,49 @@ describe('JobPath examples (LOOK48)', () => {
   });
 });
 
-describe('HelpQuestionCard and the pictures (LOOK48)', () => {
-  it('names its box with a badge link and calls onBox', () => {
-    const onBox = vi.fn();
-    render(
-      <HelpQuestionCard
-        id="q-slot"
-        title="What is a slot?"
-        box={{ id: 'slot', n: 5, name: 'Slot' }}
-        onBox={onBox}
-        picture={<PictureSlots busy={2} total={4} machine="build-1" />}
-      >
-        <p>Room for one job.</p>
-      </HelpQuestionCard>,
-    );
-    const link = screen.getByRole('link', { name: 'Box 5: Slot' });
-    expect(link.getAttribute('href')).toBe('#box-slot');
-    fireEvent.click(link);
-    expect(onBox).toHaveBeenCalledWith('slot');
-    expect(screen.getByText('2 of 4 slots busy')).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'build-1: 2 of 4 slots busy.' })).toBeTruthy();
-  });
-
-  it('draws the budget bars from the numbers it is given and none when it has none', () => {
-    const { rerender } = render(
-      <PictureBudget
-        machine="build-1"
-        memory={{ now: 62, budget: 85 }}
-        cpu={{ now: 31, budget: 60 }}
+describe('HelpFlow, HelpAnswer and HelpList (component 117, LOOK132)', () => {
+  it('draws the boxes in order with an arrow between them and marks the end and the stops', () => {
+    const { container } = render(
+      <HelpFlow
+        label="Where a job goes"
+        boxes={[
+          { title: '1. The job asks', text: 'The labels.' },
+          { title: '2. A machine has them?', text: 'No: it waits.', stop: true },
+          { title: '3. It runs', text: 'On a clean runner.', end: true },
+        ]}
       />,
     );
-    expect(screen.getByText('Memory 62% of 85%')).toBeTruthy();
-    expect(screen.getByText('CPU 31% of 60%')).toBeTruthy();
-    rerender(<PictureBudget />);
-    expect(screen.queryByText(/%/)).toBeNull();
+    const list = screen.getByRole('list', { name: 'Where a job goes' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+    expect(container.querySelectorAll('.ds-helpflow__arrow')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-stop]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-end]')).toHaveLength(1);
+  });
+
+  it('folds an answer, closed unless it is told to open', () => {
+    const { container, rerender } = render(
+      <HelpAnswer question="Add a machine">steps</HelpAnswer>,
+    );
+    expect(container.querySelector('details')?.hasAttribute('open')).toBe(false);
+    rerender(
+      <HelpAnswer question="Add a machine" open>
+        steps
+      </HelpAnswer>,
+    );
+    expect(container.querySelector('details')?.hasAttribute('open')).toBe(true);
+    expect(screen.getByText('Add a machine').tagName).toBe('SUMMARY');
+  });
+
+  it('starts a line with its word in bold and a colon, and lets a line carry no word', () => {
+    render(
+      <HelpList
+        items={[{ lead: 'Slot', text: 'room for one job.' }, { text: 'A plain line.' }]}
+      />,
+    );
+    expect(screen.getAllByRole('listitem')[0]?.textContent).toBe(
+      'Slot: room for one job.',
+    );
+    expect(screen.getByText('Slot').tagName).toBe('B');
+    expect(screen.getAllByRole('listitem')[1]?.textContent).toBe('A plain line.');
   });
 });

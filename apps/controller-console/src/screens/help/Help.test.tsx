@@ -1,217 +1,190 @@
-// LOOK44, LOOK47, LOOK63: the Help page (13 sections, nine question cards), the job path and the ? popover.
+// LOOK132: the Help page as the prototype `help6.tsx` draws it (four tabs), and the terms that open its sections.
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { job } from '../../testing/jobsData';
 import { machine, overview, renderApp, runner, signedIn } from '../../testing/mock';
-import { CARDS, GUIDE, TOPICS } from './helpContent';
+import { TERMS } from './helpContent';
 
 afterEach(cleanup);
 
-const MENU = [
-  'Start here',
-  'Where things are',
-  'Pool and load budget',
-  'Runner types',
-  'Size classes',
-  'Admission and passing',
-  'Reservation',
-  'Job size',
-  'Before assignment',
-  'Gating',
-  'Routing labels',
-  'Timers',
-  'Reading Queue Analysis',
-];
+const TABS = ['What crsp is', 'How crsp decides', 'How do I…', 'Words'];
 
-describe('Help (LOOK63)', () => {
-  it('has the 13 sections of the approved prototype in its order', async () => {
-    renderApp(signedIn(), '/help');
-    const menu = await screen.findByRole('navigation', { name: 'Help sections' });
-    const links = within(menu).getAllByRole('link');
-    expect(links.map((a) => a.textContent?.replace(/^\d+/, ''))).toEqual(MENU);
-    expect(TOPICS.map((t) => t.label)).toEqual(MENU);
-    expect(
-      within(menu)
-        .getByRole('link', { name: /Start here/ })
-        .getAttribute('aria-current'),
-    ).toBe('page');
-  });
-
-  it('opens at /help with the picture and nine cards, each with an Open link, and no wizard', async () => {
+describe('Help (LOOK132)', () => {
+  it('has the title, the lead and the four tabs of the prototype, What crsp is first', async () => {
     renderApp(signedIn(), '/help');
     expect(await screen.findByRole('heading', { level: 1, name: 'Help' })).toBeTruthy();
     expect(
-      screen.getByText('How crsp runs jobs. Pictures use your own pool.'),
-    ).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'How a job gets run' })).toBeTruthy();
-    const questions = screen.getByRole('region', { name: 'Questions' });
-    expect(CARDS).toHaveLength(9);
-    expect(within(questions).getAllByRole('heading', { level: 3 })).toHaveLength(9);
-    for (const c of CARDS) {
-      const card = within(questions).getByRole('region', { name: c.title });
-      expect(within(card).getByText(c.answer)).toBeTruthy();
-      expect(
-        within(card).getByRole('link', { name: c.link.label }).getAttribute('href'),
-      ).toBe(c.link.to);
-      expect(c.link.label.startsWith('Open')).toBe(true);
-    }
-    expect(screen.queryByRole('list', { name: 'Steps' })).toBeNull();
-    for (const n of ['Back', 'Next', 'Start again']) {
-      expect(screen.queryByRole('button', { name: n })).toBeNull();
-    }
-  });
-
-  it('draws the picture read only: no box is a button', async () => {
-    renderApp(signedIn(), '/help');
-    const picture = await screen.findByRole('list', { name: 'How a job gets run' });
-    expect(within(picture).queryAllByRole('button')).toHaveLength(0);
-    expect(within(picture).getAllByRole('listitem').length).toBeGreaterThanOrEqual(7);
-  });
-
-  it('keeps an address that ends in a card, with every card still shown', async () => {
-    renderApp(signedIn(), '/help#q-elsewhere');
-    expect(
-      await screen.findByRole('heading', { name: 'What does Run elsewhere mean?' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { name: 'How do I make it faster?' }),
-    ).toBeTruthy();
-  });
-
-  it('shows each new section at its address with its title, lead and list', async () => {
-    const slugs = Object.keys(GUIDE);
-    expect(slugs).toHaveLength(10);
-    for (const slug of slugs) {
-      const g = GUIDE[slug]!;
-      expect(TOPICS.some((t) => t.to === `/help/${slug}`)).toBe(true);
-      renderApp(signedIn(), `/help/${slug}`);
-      expect(await screen.findByRole('region', { name: g.title })).toBeTruthy();
-      expect(screen.getByText(g.lead)).toBeTruthy();
-      for (const p of g.points) expect(screen.getByText(p)).toBeTruthy();
-      expect(screen.queryByRole('region', { name: 'Questions' })).toBeNull();
-      cleanup();
-    }
-  });
-
-  it('writes Admission and passing as the prototype does', async () => {
-    renderApp(signedIn(), '/help/admission');
-    const pane = await screen.findByRole('region', { name: 'Admission and passing' });
-    expect(
-      within(pane).getByText(
-        'A job is admitted when its CPU and memory fit the free pool and the class ceiling. Lighter jobs may pass a big one that does not fit yet.',
+      screen.getByText(
+        'What crsp is, how it decides where a job goes, and how to do the things you do.',
       ),
     ).toBeTruthy();
+    const tabs = screen.getByRole('tablist', { name: 'Help sections' });
     expect(
-      within(pane).getByText(
-        'Check 1: class ceiling. Check 2: free CPU. Check 3: free memory.',
-      ),
-    ).toBeTruthy();
+      within(tabs)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(TABS);
     expect(
-      within(pane).getByText('A big job can be passed up to 3 times, or for 10 min.'),
-    ).toBeTruthy();
-    expect(within(pane).getByText('Then it is reserved (see Reservation).')).toBeTruthy();
-    expect(
-      within(pane)
-        .getByRole('link', { name: 'See it live in Pool > Live' })
-        .getAttribute('href'),
-    ).toBe('/pool/live');
-    expect(
-      await screen.findByRole('region', { name: 'In your pool right now' }),
-    ).toBeTruthy();
+      within(tabs)
+        .getByRole('tab', { name: 'What crsp is' })
+        .getAttribute('aria-selected'),
+    ).toBe('true');
+    expect(screen.getByRole('region', { name: 'What you do' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'What crsp does' })).toBeTruthy();
   });
 
-  it('shows the first waiting job and why it waits on Admission and passing', async () => {
-    const api = signedIn().on(
-      'GET',
-      '/api/v1/overview',
-      overview({
-        queued_count: 1,
-        queued: [
-          job({
-            job_name: 'e2e-1',
-            repository: 'octo/app',
-            state: 'queued',
-            wait_reason: 'free_slot',
-            wait_text:
-              'the job needs 4 CPUs and 8 GiB; the pool has 2 CPUs and 4 GiB free',
-            queue_position: 1,
-          }),
-        ],
-      }),
-    );
-    renderApp(api, '/help/admission');
-    const now = await screen.findByRole('region', { name: 'In your pool right now' });
-    expect(await within(now).findByText('e2e-1 octo/app')).toBeTruthy();
-    expect(
-      within(now).getByText(
-        'the job needs 4 CPUs and 8 GiB; the pool has 2 CPUs and 4 GiB free',
-      ),
-    ).toBeTruthy();
-  });
-
-  it('keeps Where things are and Reading Queue Analysis', async () => {
-    renderApp(signedIn(), '/help/where');
-    expect(
-      await screen.findByRole('table', { name: 'The parts of the console' }),
-    ).toBeTruthy();
-    cleanup();
-    renderApp(signedIn(), '/help/queue');
-    expect(
-      await screen.findByRole('region', { name: 'In your pool right now' }),
-    ).toBeTruthy();
-  });
-});
-
-describe('Help is the picture and the cards (LOOK48, LOOK63)', () => {
-  it('shows a live example in each box from real data, else the short meaning', async () => {
+  it('shows the live line of the pool: machines online, jobs running and waiting', async () => {
     const api = signedIn()
       .on(
         'GET',
         '/api/v1/overview',
         overview({
           queued_count: 2,
-          running: [
-            job({
-              repository: 'octo/app',
-              run_id: 8133,
-              trigger: 'push',
-              job_name: 'e2e',
-              labels: ['self-hosted', 'linux'],
-              state: 'running',
-            }),
-          ],
+          running: [job({ state: 'running' })],
         }),
       )
-      .on('GET', '/api/v1/runners', {
-        items: [runner({ name: 'crsp-linux-1' })],
+      .on('GET', '/api/v1/machines', {
+        items: [machine(), machine({ id: 'm2', online: false })],
       });
     renderApp(api, '/help');
-    const path = await screen.findByRole('list', { name: 'How a job gets run' });
-    expect(await within(path).findByText('octo/app')).toBeTruthy();
-    for (const t of [
-      '#8133, push',
-      'e2e + labels',
-      '2 waiting',
-      '1 of 4 busy',
-      'crsp-linux-1',
-      'build-1',
-    ]) {
-      expect(within(path).getByText(t)).toBeTruthy();
-    }
-    expect(within(path).queryByText('a GitHub project')).toBeNull();
+    expect(
+      await screen.findByText(
+        /Right now: 1 of 2 machines online, 1 jobs running, 2 waiting\. Every job costs \$0 a minute/,
+      ),
+    ).toBeTruthy();
   });
 
-  it('shows the short meaning when nothing is known yet', async () => {
-    renderApp(
-      signedIn()
-        .on('GET', '/api/v1/machines', { items: [] })
-        .on('GET', '/api/v1/runners', { items: [] }),
-      '/help',
+  it('opens How crsp decides at /help?tab=decides with the five boxes and the live why-waits counts', async () => {
+    const api = signedIn().on(
+      'GET',
+      '/api/v1/overview',
+      overview({
+        queued_count: 3,
+        queued: [
+          job({ state: 'queued', wait_reason: 'free_slot' }),
+          job({ id: 2, state: 'queued', wait_reason: 'no_runner_with_labels' }),
+          job({ id: 3, state: 'queued', wait_reason: 'over_memory' }),
+        ],
+      }),
     );
-    const path = await screen.findByRole('list', { name: 'How a job gets run' });
-    expect(await within(path).findByText('a GitHub project')).toBeTruthy();
-    expect(within(path).getByText('your computer')).toBeTruthy();
-    expect(within(path).getByText('room for one job')).toBeTruthy();
+    renderApp(api, '/help?tab=decides');
+    const flow = await screen.findByRole('list', { name: 'Where a job goes' });
+    expect(within(flow).getAllByRole('listitem')).toHaveLength(5);
+    expect(
+      screen.getByText(
+        'Right now 3 jobs wait: 1 for a slot, 1 for memory, 0 for a machine that restarts, 1 with no runner that has its labels.',
+      ),
+    ).toBeTruthy();
+    for (const name of ['Why a job waits', 'Limits', 'Images', 'Order']) {
+      expect(screen.getByRole('region', { name })).toBeTruthy();
+    }
+    expect(
+      screen.getByRole('tab', { name: 'How crsp decides' }).getAttribute('aria-selected'),
+    ).toBe('true');
+  });
+
+  it('says the limits of this pool: the memory and CPU share and the timeout', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/timer-settings', {
+        job_minutes: 30,
+        run_minutes: 45,
+        hold_minutes: 2,
+        timeout_minutes: 60,
+        queued_minutes: 720,
+        startup_minutes: 2,
+        enforce: false,
+      }),
+      '/help?tab=decides',
+    );
+    const limits = await screen.findByRole('region', { name: 'Limits' });
+    expect(
+      await within(limits).findByText(/a job is stopped after 60 minutes\./),
+    ).toBeTruthy();
+    expect(within(limits).getByText(/% of each machine\./)).toBeTruthy();
+    expect(within(limits).getByRole('link', { name: 'Settings' })).toBeTruthy();
+  });
+
+  it('answers each How do I question with its steps inline; the first is open; a link is only an Also: extra', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/runners', {
+        items: [runner({ os: 'linux', labels: ['self-hosted', 'linux', 'x64'] })],
+      }),
+      '/help?tab=how',
+    );
+    const pane = await screen.findByRole('region', { name: 'How do I' });
+    const folds = Array.from(pane.querySelectorAll('details'));
+    expect(folds).toHaveLength(8);
+    expect(folds.map((f) => f.hasAttribute('open'))).toEqual([
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(within(pane).getByText('Make a workflow run on the pool')).toBeTruthy();
+    expect(
+      await within(pane).findByText('runs-on: [self-hosted, linux, x64]'),
+    ).toBeTruthy();
+    const first = folds[0]!;
+    expect(within(first).getAllByRole('button', { name: 'Copy' })).toHaveLength(1);
+    expect(within(first).getByText(/^Also:/)).toBeTruthy();
+    // an answer with no extra has no Also line
+    expect(within(folds[4]!).queryByText(/^Also:/)).toBeNull();
+  });
+
+  it('gives the install command of this pool in Add a machine', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/install-command', {
+        agent_port: 8443,
+        cert_sha256: 'ab',
+        controller_address: 'crsp.local:8443',
+        items: [
+          {
+            os: 'linux',
+            command: 'curl -fsSL https://crsp.local:8443/install.sh | sudo sh',
+          },
+        ],
+      }),
+      '/help?tab=how',
+    );
+    expect(
+      await screen.findByText('curl -fsSL https://crsp.local:8443/install.sh | sudo sh'),
+    ).toBeTruthy();
+  });
+
+  it('lists the words, each with its anchor', async () => {
+    renderApp(signedIn(), '/help?tab=words');
+    const pane = await screen.findByRole('region', { name: 'Words' });
+    for (const w of [
+      'Run',
+      'Job',
+      'Runner',
+      'Machine',
+      'Slot',
+      'Label',
+      'Limit',
+      'Drain',
+    ]) {
+      expect(within(pane).getByText(w, { selector: 'b' })).toBeTruthy();
+    }
+    expect(pane.querySelector('#word-elsewhere')).toBeTruthy();
+  });
+
+  it('switches tab by a press and keeps the tab in the address', async () => {
+    renderApp(signedIn(), '/help');
+    fireEvent.click(await screen.findByRole('tab', { name: 'Words' }));
+    expect(await screen.findByRole('region', { name: 'Words' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'What crsp is' }));
+    expect(await screen.findByRole('region', { name: 'What you do' })).toBeTruthy();
+  });
+
+  it('points each term at a section that exists', () => {
+    for (const t of Object.values(TERMS)) {
+      expect(t.to.startsWith('/help?tab=')).toBe(true);
+    }
   });
 });
 
@@ -230,7 +203,7 @@ describe('a term opens its own help (LOOK44, LOOK63, UX-93)', () => {
       within(panel)
         .getByRole('link', { name: 'More about this in Help' })
         .getAttribute('href'),
-    ).toBe('/help/pool-and-load-budget');
+    ).toBe('/help?tab=decides#limits');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('group', { name: 'Slots' })).toBeNull();
   });
