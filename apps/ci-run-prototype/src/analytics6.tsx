@@ -3,11 +3,13 @@
 // sub-page (Suggestions, Savings, Compare, Charts, Run elsewhere) follows it at once. All data is generated from the
 // pool's own repos and machines; it is demo data and is the same on every reload.
 import { useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
   BarList,
   Button,
   CodeBlock,
+  Disclosure,
+  ExportButton,
   Heatmap,
   LinkButton,
   Message,
@@ -18,17 +20,39 @@ import {
   Segmented,
   StatTile,
   Status,
+  Steps,
   Table,
   TrendChart,
   type BarItem,
   type Column,
   type Series,
 } from '@crsp/ui';
-import { JOBS, MACHINES, REPOS, RUNS, clock, dur, jobAt, repoShort } from './data';
+import {
+  JOBS,
+  MACHINES,
+  REPOS,
+  RUNS,
+  clock,
+  dur,
+  jobAt,
+  machineLoadAt,
+  machineStateAt,
+  repoShort,
+} from './data';
+import { demoValue } from './demo';
+import { HISTORY_PATH } from './history6';
+import { GuardrailsPane, TestsPane } from './tests6';
 import { Live, jobSecs, median, p90, rand, seedOf, repoPath, runsOnLine } from './pages5';
-import { NOW_PATH } from './pool';
 import { useSim } from './sim';
-import { applySuggestion, RANGES, setRange, useStore, type RangeId } from './store';
+import {
+  applySuggestion,
+  hideSuggestion,
+  RANGES,
+  setRange,
+  showSuggestion,
+  useStore,
+  type RangeId,
+} from './store';
 import { Crumbs, RowList, TrendBars } from './ui6';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -39,17 +63,6 @@ const rangeInfo = (id: RangeId) =>
 /** How much more or less history than the 14 days the demo numbers were drawn for. */
 const scaleOf = (id: RangeId) => rangeInfo(id).days / 14;
 const scaled = (n: number, id: RangeId) => Math.max(1, Math.round(n * scaleOf(id)));
-/** At most `n` points: a long series is averaged into bars, so a spark never grows with the range. */
-function bin(v: readonly number[], n: number): number[] {
-  if (v.length <= n) return [...v];
-  return Array.from({ length: n }, (_, i) => {
-    const part = v.slice(
-      Math.floor((i * v.length) / n),
-      Math.floor(((i + 1) * v.length) / n),
-    );
-    return Math.round(part.reduce((a, b) => a + b, 0) / Math.max(1, part.length));
-  });
-}
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 function RangeBar() {
@@ -258,6 +271,53 @@ function dayLabels(range: RangeId, count = rangeInfo(range).days, ahead = 0): st
   });
 }
 
+interface LabelWait {
+  labels: string;
+  jobs: number;
+  median: number;
+  slow: number;
+}
+
+/** Waits by the label set a job asked for (`self-hosted, linux, x64`): the console's table, folded here. */
+function waitByLabel(t: number, range: RangeId): LabelWait[] {
+  const sets = [
+    { labels: 'linux, x64', base: 9, n: 120 },
+    { labels: 'windows, x64', base: 35, n: 64 },
+    { labels: 'linux, arm64', base: 55, n: 21 },
+    { labels: 'macos, arm64, tart', base: 170, n: 38 },
+    { labels: 'linux, x64, gpu', base: 12, n: 6 },
+  ];
+  return sets
+    .map((s) => {
+      const r = rand(seedOf(`${s.labels}${range}`));
+      const waits = Array.from({ length: scaled(s.n, range) }, () =>
+        Math.round(s.base * (0.2 + r() * 1.6)),
+      );
+      const live = JOBS.filter(
+        (j) => s.labels.startsWith(j.labels.join(', ')) && j.startAt <= t && j.runner,
+      ).map((j) => j.startAt - j.queuedAt);
+      const all = [...waits, ...live];
+      return { labels: s.labels, jobs: all.length, median: median(all), slow: p90(all) };
+    })
+    .sort((a, b) => b.slow - a.slow);
+}
+const labelCols: Column<LabelWait>[] = [
+  {
+    id: 'labels',
+    header: 'Labels asked for',
+    grow: 2,
+    cell: (r) => <code>{r.labels}</code>,
+  },
+  { id: 'jobs', header: 'Jobs', cell: (r) => String(r.jobs), sort: (r) => r.jobs },
+  {
+    id: 'median',
+    header: 'Median wait',
+    cell: (r) => dur(r.median),
+    sort: (r) => r.median,
+  },
+  { id: 'slow', header: 'Slow end', cell: (r) => dur(r.slow), sort: (r) => r.slow },
+];
+
 // ---------------------------------------------------------------------------------------------------------------
 // Analytics
 
@@ -265,7 +325,6 @@ export function AnalyticsScreen() {
   const { t } = useSim();
   const { range } = useStore();
   const info = rangeInfo(range);
-  const nav = useNavigate();
   const trends = repoTrends(range);
   const waits = waitBySystem(t, range);
   const fails = failuresFor(t, range);
@@ -280,7 +339,7 @@ export function AnalyticsScreen() {
     value: w.p90,
     text: `slow end ${dur(w.p90)}`,
     linkName: `Jobs for ${w.label}`,
-    to: NOW_PATH,
+    to: `${HISTORY_PATH}?q=label:${w.key === 'macos' ? 'macos' : w.key === 'win' ? 'windows' : w.key === 'arm' ? 'arm64' : 'linux'}`,
   }));
   const causes: BarItem[] = [
     {
@@ -289,7 +348,7 @@ export function AnalyticsScreen() {
       value: fails.code,
       text: `${fails.code} jobs`,
       linkName: 'Failed jobs caused by code',
-      to: NOW_PATH,
+      to: `${HISTORY_PATH}?result=failed`,
     },
     {
       key: 'flaky',
@@ -297,7 +356,7 @@ export function AnalyticsScreen() {
       value: fails.flaky,
       text: `${fails.flaky} jobs`,
       linkName: 'Flaky failures',
-      to: NOW_PATH,
+      to: `${HISTORY_PATH}?result=failed&q=dates`,
     },
     {
       key: 'runner',
@@ -313,9 +372,17 @@ export function AnalyticsScreen() {
       value: fails.cancel,
       text: `${fails.cancel} jobs`,
       linkName: 'Cancelled jobs',
-      to: NOW_PATH,
+      to: `${HISTORY_PATH}?result=cancelled`,
     },
   ];
+  const totalJobs = scaled(260, range);
+  const failedJobs = fails.total - fails.cancel;
+  const pass = Math.round((1 - failedJobs / totalJobs) * 100);
+  const takers = MACHINES.filter((m) => machineStateAt(m, t) === 'online');
+  const slotsAll = takers.reduce((n, m) => n + m.runners.length, 0);
+  const slotsBusy = takers.reduce((n, m) => n + machineLoadAt(m, t).busy, 0);
+  const busyPct = slotsAll ? Math.round((slotsBusy / slotsAll) * 100) : 0;
+  const byLabel = waitByLabel(t, range);
   return (
     <Page>
       <Head
@@ -325,6 +392,26 @@ export function AnalyticsScreen() {
       <Live
         text={`Today's numbers include every job up to ${clock(t)}; they move as jobs finish.`}
       />
+      <div className="p-tiles">
+        <StatTile
+          label="Pass rate"
+          value={String(pass)}
+          unit="%"
+          tone={pass >= 90 ? 'ok' : 'warn'}
+          to={`${HISTORY_PATH}?result=failed`}
+          linkName="See the failed jobs"
+          note={`${failedJobs} of ${totalJobs} jobs failed in ${info.words}`}
+        />
+        <StatTile
+          label="Pool busy"
+          value={String(busyPct)}
+          unit="%"
+          tone={busyPct >= 85 ? 'warn' : 'ok'}
+          to="/pool/now"
+          linkName="Open Now"
+          note={`${slotsBusy} of ${slotsAll} runners busy now on ${takers.length} machines`}
+        />
+      </div>
       <div className="p-three">
         <Pane title="Slower?" count={moved.length}>
           <ul className="p-plain">
@@ -378,6 +465,15 @@ export function AnalyticsScreen() {
               ? 'A second Mac would cut the wait most.'
               : 'More slots would cut the wait.'}
           </p>
+          <Disclosure summary={`Waits by runner label: ${byLabel.length} sets`}>
+            <Table
+              caption="Waits by runner label"
+              columns={labelCols}
+              rows={byLabel}
+              rowKey={(r) => r.labels}
+              oneLine
+            />
+          </Disclosure>
         </Pane>
         <Pane title="Runner or code?" count={fails.total}>
           <BarList label={`Failed jobs by cause, ${info.words}`} items={causes} />
@@ -390,6 +486,8 @@ export function AnalyticsScreen() {
           </p>
         </Pane>
       </div>
+      <TestsPane />
+      <GuardrailsPane />
       <Pane title="More analytics" count={5}>
         <RowList
           items={[
@@ -438,16 +536,40 @@ interface Suggestion {
   title: string;
   why: string;
   minutes: number;
+  /** How sure crsp is, as a word on the row. */
+  confidence: 'high' | 'medium' | 'low';
+  /** The setting that changes, and its value now and after (the review before Apply). */
+  setting: string;
+  now: string;
+  after: string;
+  /** What was measured, in a sentence. */
+  measured: string;
+  steps: string[];
+  firstSeen: string;
+  lastSeen: string;
   apply?: { label: string; text: string };
   to?: { to: string; label: string };
   code?: string;
 }
 
-function suggestions(range: RangeId): Suggestion[] {
+export function suggestions(range: RangeId): Suggestion[] {
   const f = scaleOf(range);
   const list: Suggestion[] = [
     {
       id: 'second-mac',
+      confidence: 'high',
+      setting: 'Machines in the pool (macOS)',
+      now: '1 Mac mini, 2 VMs at a time',
+      after: '2 Macs, 4 VMs at a time',
+      measured:
+        'In the range, 38 macOS jobs waited a median 2 min 50 s; the slow end was 7 min.',
+      steps: [
+        'Open Setup > Add a machine and pick macOS.',
+        'Run the one install command it shows on the new Mac.',
+        'crsp makes the Tart runners; waiting jobs move over within a minute.',
+      ],
+      firstSeen: '2 Nov',
+      lastSeen: 'today',
       title: 'Add a second Mac',
       why: 'macOS jobs wait longest; one Mac mini runs 2 VMs at a time.',
       minutes: Math.round(310 * f),
@@ -455,6 +577,19 @@ function suggestions(range: RangeId): Suggestion[] {
     },
     {
       id: 'cache-node',
+      confidence: 'high',
+      setting: 'Cache for moobable build',
+      now: 'off',
+      after: 'on, node_modules, 6 GB budget',
+      measured:
+        'Each moobable build ran Install dependencies for a median 2 min 40 s with the same lockfile on 31 of 34 runs.',
+      steps: [
+        'Review below shows the setting.',
+        'Apply turns the cache on for this job only.',
+        'The next run fills it; the one after reads it.',
+      ],
+      firstSeen: '19 Nov',
+      lastSeen: 'today',
       title: 'Cache node_modules for moobable build',
       why: 'Every run installs the same packages: 2 min 40 s each time.',
       minutes: Math.round(190 * f),
@@ -462,6 +597,19 @@ function suggestions(range: RangeId): Suggestion[] {
     },
     {
       id: 'lint-linux',
+      confidence: 'medium',
+      setting: 'Where lint jobs run',
+      now: 'Windows build box (3 slots)',
+      after: 'Linux server (6 slots)',
+      measured:
+        'Lint jobs waited a median 48 s on the Windows build box while the Linux server had free slots 82% of that time.',
+      steps: [
+        'Review below shows the runs-on line.',
+        'Apply changes runs-on in the workflow with a pull request, or you edit it.',
+        'Lint starts on Linux from the next run.',
+      ],
+      firstSeen: '24 Nov',
+      lastSeen: 'yesterday',
       title: 'Run lint jobs on the Linux server, not the Windows build box',
       why: 'Lint needs no Windows; the build box has 3 slots and a queue.',
       minutes: Math.round(120 * f),
@@ -470,6 +618,19 @@ function suggestions(range: RangeId): Suggestion[] {
     },
     {
       id: 'cpu-70',
+      confidence: 'medium',
+      setting: 'CPU jobs may use on Raspberry Pi 5',
+      now: '60%',
+      after: '70%',
+      measured:
+        'Raspberry Pi 5 jobs waited for CPU on 17 starts while it sat at 48% on average.',
+      steps: [
+        'Review below shows the limit.',
+        'Apply changes it at once for new jobs.',
+        'Jobs already running keep their share.',
+      ],
+      firstSeen: '28 Nov',
+      lastSeen: 'today',
       title: 'Let jobs use 70% of the Raspberry Pi CPU, not 60%',
       why: 'Its jobs wait for CPU while it sits at 48%.',
       minutes: Math.round(55 * f),
@@ -480,6 +641,18 @@ function suggestions(range: RangeId): Suggestion[] {
     },
     {
       id: 'tz-test',
+      confidence: 'low',
+      setting: 'Test src/import/dates.test.ts',
+      now: 'fails in UTC+13, one re-run each time',
+      after: 'fixed time in the test',
+      measured: '5 re-runs in the range, each 2 min 10 s, all from the same test.',
+      steps: [
+        'Open the test file.',
+        'Fix the clock in the test with the line below.',
+        'Push; crsp stops listing it when it passes 20 runs in a row.',
+      ],
+      firstSeen: '30 Nov',
+      lastSeen: 'today',
       title: 'Make dates.test.ts time-zone safe',
       why: 'It fails only in UTC+13 and costs a re-run each time.',
       minutes: Math.round(25 * f),
@@ -489,57 +662,191 @@ function suggestions(range: RangeId): Suggestion[] {
   return list.sort((a, b) => b.minutes - a.minutes);
 }
 
+function Review({ x }: { x: Suggestion }) {
+  const st = useStore();
+  const busy = Boolean(st.busy[x.id]);
+  return (
+    <div>
+      <ul className="p-plain">
+        <li>
+          <b>What changes:</b> {x.setting}
+        </li>
+        <li>
+          <b>Now:</b> {x.now}
+        </li>
+        <li>
+          <b>After:</b> {x.after}
+        </li>
+        <li>
+          <b>Who decides:</b> you. crsp changes nothing until you press Apply.
+        </li>
+      </ul>
+      {x.code ? <CodeBlock label={`Change for ${x.title}`} text={x.code} /> : null}
+      {x.apply ? (
+        <p className="p-fold-line">
+          <Button
+            kind="primary"
+            busy={busy}
+            busyLabel="Applying"
+            onPress={() => x.apply && applySuggestion(x.id, x.apply.text)}
+          >
+            {`Apply: ${x.apply.label}`}
+          </Button>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function SuggestionRow({ x, i, words }: { x: Suggestion; i: number; words: string }) {
+  const st = useStore();
+  const applied = Boolean(st.applied[x.id]);
+  const asked = demoValue('review') === x.id;
+  return (
+    <li className="p-prob">
+      <div className="p-row">
+        <span className="p-row__main">
+          <Status
+            kind={applied ? 'ok' : 'info'}
+            word={applied ? 'applied' : `#${i + 1}`}
+          />{' '}
+          <b>{x.title}</b>
+          <span className="p-sub">
+            {x.why} Saves about {x.minutes} minutes in {words}. Confidence: {x.confidence}
+            .
+          </span>
+        </span>
+        <span className="p-row__act">
+          {x.to ? <LinkButton to={x.to.to}>{x.to.label}</LinkButton> : null}
+          <Link className="ds-link" to={`/analytics/suggestions/${x.id}`}>
+            Details
+          </Link>
+        </span>
+      </div>
+      {x.apply && !applied ? (
+        <details className="ds-details" open={asked}>
+          <summary>Review before applying: {x.apply.label}</summary>
+          <Review x={x} />
+        </details>
+      ) : null}
+    </li>
+  );
+}
+
 export function SuggestionsScreen() {
   const s = useStore();
   const info = rangeInfo(s.range);
-  const list = suggestions(s.range);
+  const all = suggestions(s.range);
+  const list = all.filter((x) => !s.hidden[x.id]);
+  const hidden = all.filter((x) => s.hidden[x.id]);
   const open = list.filter((x) => !s.applied[x.id]);
   return (
     <Page>
       <Head
         title="Suggestions"
-        lead={`Changes that would save the most minutes, ranked, from ${info.words}. ${open.length} still open.`}
+        lead={`Changes that would save the most minutes, ranked, from ${info.words}. ${open.length} still open. crsp changes nothing until you review it and press Apply.`}
         trail
       />
       <Pane title="Ranked" count={list.length}>
         <ul className="p-plain">
           {list.map((x, i) => (
-            <li key={x.id} className="p-prob">
-              <div className="p-row">
-                <span className="p-row__main">
-                  <Status
-                    kind={s.applied[x.id] ? 'ok' : 'info'}
-                    word={s.applied[x.id] ? 'applied' : `#${i + 1}`}
-                  />{' '}
-                  <b>{x.title}</b>
-                  <span className="p-sub">
-                    {x.why} Saves about {x.minutes} minutes in {info.words}.
-                  </span>
-                </span>
-                <span className="p-row__act">
-                  {x.apply && !s.applied[x.id] ? (
-                    <Button
-                      kind="primary"
-                      busy={Boolean(s.busy[x.id])}
-                      busyLabel="Applying"
-                      onPress={() => x.apply && applySuggestion(x.id, x.apply.text)}
-                    >
-                      {x.apply.label}
-                    </Button>
-                  ) : null}
-                  {x.to ? <LinkButton to={x.to.to}>{x.to.label}</LinkButton> : null}
-                </span>
-              </div>
-              {x.code ? (
-                <details className="ds-details">
-                  <summary>The exact change</summary>
-                  <CodeBlock label={`Change for ${x.title}`} text={x.code} />
-                </details>
-              ) : null}
-            </li>
+            <SuggestionRow key={x.id} x={x} i={i} words={info.words} />
           ))}
         </ul>
       </Pane>
+      {hidden.length ? (
+        <Pane
+          title="Hidden for 7 days"
+          count={hidden.length}
+          fold={{ summary: hidden.map((x) => x.title).join('; ') }}
+        >
+          <ul className="p-plain">
+            {hidden.map((x) => (
+              <li key={x.id}>
+                {x.title}{' '}
+                <Button onPress={() => showSuggestion(x.id)}>Show it again</Button>
+              </li>
+            ))}
+          </ul>
+        </Pane>
+      ) : null}
+    </Page>
+  );
+}
+
+/** The page for one suggestion: what was measured, the steps, the estimate, first and last seen, Hide 7 days. */
+export function SuggestionScreen() {
+  const { id } = useParams();
+  const s = useStore();
+  const info = rangeInfo(s.range);
+  const x = suggestions(s.range).find((v) => v.id === id);
+  if (!x)
+    return (
+      <Page>
+        <Crumbs
+          trail={[
+            { to: '/analytics', label: 'Analytics' },
+            { to: '/analytics/suggestions', label: 'Suggestions' },
+          ]}
+          here="Not found"
+        />
+        <PageHeader
+          title="No such suggestion"
+          lead="It may have been applied or removed."
+        />
+      </Page>
+    );
+  const applied = Boolean(s.applied[x.id]);
+  const hidden = Boolean(s.hidden[x.id]);
+  return (
+    <Page>
+      <Crumbs
+        trail={[
+          { to: '/analytics', label: 'Analytics' },
+          { to: '/analytics/suggestions', label: 'Suggestions' },
+        ]}
+        here={x.title}
+      />
+      <PageHeader
+        title={x.title}
+        lead={`Saves about ${x.minutes} minutes in ${info.words}. Confidence: ${x.confidence}. First seen ${x.firstSeen}, last seen ${x.lastSeen}.`}
+      />
+      {applied ? (
+        <Message tone="done">
+          Applied. crsp watches the next runs to check the saving.
+        </Message>
+      ) : null}
+      {hidden ? (
+        <Message tone="note">
+          Hidden for 7 days. It comes back on its own, or{' '}
+          <Button onPress={() => showSuggestion(x.id)}>show it now</Button>.
+        </Message>
+      ) : null}
+      <Pane title="What was measured">
+        <p className="p-fold-line">{x.measured}</p>
+        <p className="p-fold-line">{x.why}</p>
+      </Pane>
+      <Pane title="Steps" count={x.steps.length}>
+        <Steps label={`Steps for ${x.title}`} steps={x.steps} />
+      </Pane>
+      {x.apply && !applied ? (
+        <Pane title="Review before applying" tone="needs">
+          <Review x={x} />
+        </Pane>
+      ) : null}
+      {x.to ? (
+        <p className="p-fold-line">
+          <LinkButton to={x.to.to}>{x.to.label}</LinkButton>
+        </p>
+      ) : null}
+      {!hidden && !applied ? (
+        <Pane title="Not now">
+          <p className="p-fold-line">
+            Hide this suggestion for 7 days. It comes back if it still holds.
+          </p>
+          <Button onPress={() => hideSuggestion(x.id, x.title)}>Hide for 7 days</Button>
+        </Pane>
+      ) : null}
     </Page>
   );
 }
@@ -763,6 +1070,54 @@ export function ChartsScreen() {
   ];
   const fSeries: Series[] = [{ id: 'f', label: 'Jobs, forecast', points: forecast }];
   const per = range === '24h' ? 'hour' : 'day';
+  // Forecast against what happened: each day's forecast and the actual count; the aim is about 80% of days inside.
+  const actual = labels.map((x, i) => ({ x, y: jobs[i]?.y ?? 0 }));
+  const predicted = labels.map((x, i) => {
+    const a = jobs[i]?.y ?? 0;
+    return { x, y: Math.round(a * (0.78 + ((i * 7) % 11) / 25)) };
+  });
+  const inside = actual.filter(
+    (a, i) => Math.abs(a.y - (predicted[i]?.y ?? 0)) <= a.y * 0.2,
+  ).length;
+  const hit = Math.round((inside / Math.max(1, actual.length)) * 100);
+  const vsSeries: Series[] = [
+    { id: 'actual', label: 'Actual jobs', kind: 'column', points: actual },
+    { id: 'forecast', label: 'Forecast', points: predicted },
+  ];
+  // CPU per machine today, by hour.
+  const hours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+  const cpuBy: Series[] = MACHINES.map((m) => {
+    const rr = rand(seedOf(`cpu${m.id}`));
+    return {
+      id: m.id,
+      label: m.name,
+      points: hours.map((x, h) => ({
+        x,
+        y: Math.round(
+          12 + Math.max(0, Math.sin((h - 7) / 3.8)) * 40 * (0.5 + rr() * 0.8),
+        ),
+      })),
+    };
+  });
+  // Run time per day: the median of a run, by day.
+  const runTime: Series[] = [
+    {
+      id: 'run',
+      label: 'Median run time',
+      points: labels.map((x, i) => ({
+        x,
+        y: Math.round(420 + Math.sin(i / 2.2) * 60 + r() * 40 + i * 2),
+      })),
+    },
+  ];
+  const csvOf = (): Blob => {
+    const head = 'date,jobs,forecast,wait slow end s,cpu pct,memory pct,median run s';
+    const lines = labels.map(
+      (x, i) =>
+        `${x},${jobs[i]?.y},${predicted[i]?.y},${wait[i]?.y},${cpu[i]?.y},${mem[i]?.y},${runTime[0]?.points[i]?.y}`,
+    );
+    return new Blob([[head, ...lines].join('\n')], { type: 'text/csv' });
+  };
   return (
     <Page>
       <Head
@@ -804,6 +1159,45 @@ export function ChartsScreen() {
           />
         </Pane>
       </div>
+      <Pane title="Forecast against what happened">
+        <TrendChart
+          label="Jobs, forecast against actual"
+          series={vsSeries}
+          unit="count"
+          emptyText="Not enough history."
+        />
+        <p className="p-fold-line">
+          {hit}% of the {per}s were within 20% of the forecast. The aim is about 80%.
+        </p>
+      </Pane>
+      <div className="p-two">
+        <Pane title="CPU per machine, today">
+          <TrendChart
+            label="CPU per machine today"
+            series={cpuBy}
+            unit="percent"
+            emptyText="No load data."
+          />
+        </Pane>
+        <Pane title={`Run time per ${per}`}>
+          <TrendChart
+            label={`Median run time per ${per}`}
+            series={runTime}
+            unit="seconds"
+            emptyText="No runs in this range."
+          />
+        </Pane>
+      </div>
+      <Pane title="Export">
+        <p className="p-fold-line">
+          One line per {per}: jobs, forecast, wait, load and run time, for {info.words}.
+        </p>
+        <ExportButton
+          what="daily summaries"
+          label="Export as CSV"
+          run={() => Promise.resolve({ blob: csvOf() })}
+        />
+      </Pane>
       <Pane
         title="Busiest hours"
         fold={{ summary: 'Jobs by weekday and hour of the day' }}

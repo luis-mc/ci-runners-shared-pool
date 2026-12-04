@@ -40,13 +40,18 @@ import {
   SetupScreen,
   SizesScreen,
 } from './setup6';
-import { DoctorScreen } from './doctor6';
+import { HISTORY_PATH, HistoryScreen } from './history6';
+import { DoctorScreen, problemsAt } from './doctor6';
+import { HeaderNeeds, HeaderUpdate, ServiceBanner } from './ui6';
+import { demoOn } from './demo';
+import { serviceOf, useStore } from './store';
 import {
   AnalyticsScreen,
   ChartsScreen,
   CompareScreen,
   ElsewhereScreen,
   SavingsScreen,
+  SuggestionScreen,
   SuggestionsScreen,
 } from './analytics6';
 import { AuditScreen, SettingScreen, SettingsScreen } from './settings6';
@@ -65,6 +70,7 @@ const VISUAL_PATH = `/pool/${VISUAL.path}`;
  * under it (the shared menu's route prefix match), so Now stays marked on a run or a job. */
 const POOL_PAGES = [
   { to: NOW_PATH, label: 'Now' },
+  { to: HISTORY_PATH, label: 'History' },
   { to: VISUAL_PATH, label: VISUAL.name },
   { to: MACHINES_PATH, label: 'Machines' },
 ] as const;
@@ -146,6 +152,8 @@ function To({ to }: { to: (id: string) => string }) {
 function Shell() {
   const { t } = useSim();
   const on = machinesOnline(t);
+  const store = useStore();
+  const needs = problemsAt(t, store).length;
   const Frame = LAYOUT.Frame;
   return (
     <Frame
@@ -153,8 +161,14 @@ function Shell() {
       header={
         <Header
           product="CI Runners Shared Pool"
-          status={`${on.online} of ${on.all} machines online${on.draining ? `, ${on.draining} draining` : ''}`}
+          status={
+            <>
+              {`${on.online} of ${on.all} machines online${on.draining ? `, ${on.draining} draining` : ''}. `}
+              <HeaderUpdate ready={demoOn('update')} />
+            </>
+          }
           live={`✓ live, ${clock(t)}`}
+          needs={<HeaderNeeds count={needs} />}
           paletteHint="Ctrl+K"
           onPalette={() => undefined}
         />
@@ -167,11 +181,13 @@ function Shell() {
         </span>
       }
     >
+      <ServiceBanner service={serviceOf(store)} />
       <PoolTabs />
       <Routes>
         <Route path={NOW_PATH} element={<NowScreen />} />
         <Route path={`${NOW_PATH}/runs/:id`} element={<RunScreen />} />
         <Route path={`${NOW_PATH}/jobs/:id`} element={<JobScreen />} />
+        <Route path={HISTORY_PATH} element={<HistoryScreen />} />
         <Route path={VISUAL_PATH} element={<VisualScreen visual={VISUAL} />} />
         <Route path={`${MACHINES_PATH}/:id`} element={<MachineScreen />} />
         <Route
@@ -194,6 +210,7 @@ function Shell() {
         <Route path="/doctor" element={<DoctorScreen />} />
         <Route path="/analytics" element={<AnalyticsScreen />} />
         <Route path="/analytics/suggestions" element={<SuggestionsScreen />} />
+        <Route path="/analytics/suggestions/:id" element={<SuggestionScreen />} />
         <Route path="/analytics/savings" element={<SavingsScreen />} />
         <Route path="/analytics/compare" element={<CompareScreen />} />
         <Route path="/analytics/charts" element={<ChartsScreen />} />
