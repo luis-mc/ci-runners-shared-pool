@@ -4,6 +4,9 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 )
 
 func TestSentenceExamples(t *testing.T) {
@@ -60,19 +63,97 @@ func TestListGivesSentenceAndKindFilter(t *testing.T) {
 	}
 	people, err := l.List(ctx, Filter{Kind: KindPerson})
 	must(err)
-	if len(people.Items) != 2 || people.Items[1].Sentence != "luis-mc set CPU jobs may use to 60% (was 50%)" || people.Items[1].Kind != KindPerson {
+	if len(people.Items) != 1 || people.Items[0].Sentence != "luis-mc set CPU jobs may use to 60% (was 50%)" || people.Items[0].Kind != KindPerson {
 		t.Errorf("person rows: %+v", people.Items)
 	}
 	machines, err := l.List(ctx, Filter{Kind: KindMachine})
 	must(err)
-	if len(machines.Items) != 1 || machines.Items[0].Sentence != "GameRoomPC: Docker stopped" || machines.Items[0].Kind != KindMachine {
+	// D196: an agent's report and crsp's own work (system) are both machine reports.
+	if len(machines.Items) != 2 || machines.Items[0].Kind != KindMachine || machines.Items[1].Sentence != "GameRoomPC: Docker stopped" || machines.Items[1].Kind != KindMachine {
 		t.Errorf("machine rows: %+v", machines.Items)
 	}
+	if machines.Items[0].Action != "job.reconciled" || machines.Items[0].Source != SourceSystem {
+		t.Errorf("system row is not a machine report: %+v", machines.Items[0])
+	}
 	// IDs and codes stay in their own fields.
-	if machines.Items[0].Action != "machine.facts.change" || machines.Items[0].TargetID != "m1" {
-		t.Errorf("fields lost: %+v", machines.Items[0])
+	if machines.Items[1].Action != "machine.facts.change" || machines.Items[1].TargetID != "m1" {
+		t.Errorf("fields lost: %+v", machines.Items[1])
 	}
 	if _, err := l.List(ctx, Filter{Kind: "robot"}); err != ErrBadKind {
 		t.Errorf("bad kind: %v", err)
 	}
+}
+
+func TestKindOfSource(t *testing.T) {
+	for src, want := range map[string]string{
+		SourceWeb: KindPerson, SourceCLI: KindPerson, SourceTray: KindPerson, SourceAPI: KindPerson,
+		SourceAgent: KindMachine, SourceSystem: KindMachine,
+	} {
+		if got := KindOf(src); got != want {
+			t.Errorf("KindOf(%q) = %q, want %q", src, got, want)
+		}
+	}
+}
+
+func TestSentenceNamesTheMachine(t *testing.T) {
+	cases := []struct {
+		name string
+		in   WordsInput
+		want string
+	}{
+		{"current name", WordsInput{Actor: "luis-mc", Action: "machine.pause", TargetType: "machine", TargetID: "m1", MachineName: "GameRoomPC"}, "luis-mc paused GameRoomPC"},
+		{"agent actor", WordsInput{Actor: "agent", Action: "machine.join", TargetType: "machine", TargetID: "m1", MachineName: "GameRoomPC"}, "GameRoomPC joined the pool"},
+		{"falls back to the id", WordsInput{Actor: "luis-mc", Action: "machine.resume", TargetType: "machine", TargetID: "m9"}, "luis-mc resumed m9"},
+		{"rename keeps the new name once", WordsInput{Actor: "luis-mc", Action: "machine.rename", TargetType: "machine", TargetID: "m1", MachineName: "Lab", DetailJSON: `{"summary":"Lab"}`}, "luis-mc renamed a machine to Lab"},
+		{"not a machine target", WordsInput{Actor: "luis-mc", Action: "machine.resume", TargetType: "runner", TargetID: "r1"}, "luis-mc resumed a machine"},
+	}
+	for _, c := range cases {
+		if got := Sentence(c.in); got != c.want {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
+// D197: the name is read when the page is read, never stored. A renamed machine
+// shows its new name on old rows; a removed machine keeps its last known name; an
+// id that was never a machine shows the id.
+func TestListResolvesMachineNamesAtReadTime(t *testing.T) {
+	ctx := context.Background()
+	db := open(t)
+	l := New(db)
+	person := Actor{Login: "luis-mc", Source: SourceWeb}
+	for _, id := range []string{"m1", "m2", "m3"} {
+		if err := l.Record(ctx, person, "machine.pause", Target{Type: "machine", ID: id}, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	p := db.MachinePersister()
+	save := func(m machines.Machine) {
+		t.Helper()
+		if err := p.SaveMachine(ctx, m); err != nil {
+			t.Fatal(err)
+		}
+	}
+	save(machines.Machine{ID: "m1", Name: "OldName"})
+	save(machines.Machine{ID: "m2", Name: "GoneBox"})
+	check := func(want1, want2, want3 string) {
+		t.Helper()
+		page, err := l.List(ctx, Filter{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := map[string]string{}
+		for _, e := range page.Items {
+			got[e.TargetID] = e.Sentence
+		}
+		for id, want := range map[string]string{"m1": want1, "m2": want2, "m3": want3} {
+			if got[id] != want {
+				t.Errorf("%s: got %q, want %q", id, got[id], want)
+			}
+		}
+	}
+	check("luis-mc paused OldName", "luis-mc paused GoneBox", "luis-mc paused m3")
+	save(machines.Machine{ID: "m1", Name: "NewName"})
+	save(machines.Machine{ID: "m2", Name: "GoneBox", RemovedAt: time.Now()})
+	check("luis-mc paused NewName", "luis-mc paused GoneBox", "luis-mc paused m3")
 }

@@ -12,6 +12,10 @@ type WordsInput struct {
 	Actor, Action, TargetType, TargetID string
 	DetailJSON                          string
 	Result                              string
+	// MachineName is the machine's current name, looked up when the page is
+	// read (owner D197): its last known name once removed, empty when the id was
+	// never a machine. Names are never stored in audit rows.
+	MachineName string
 }
 
 // Sentence turns an audit row into one plain sentence for the audit log page,
@@ -28,10 +32,28 @@ func Sentence(in WordsInput) string {
 	if s == "" {
 		s = render("{who} did "+humanize(strings.ReplaceAll(in.Action, ".", " ")), ctx)
 	}
+	s = nameTheMachine(s, in)
 	if in.Result == ResultRefused {
 		s += " (refused)"
 	}
 	return s
+}
+
+// nameTheMachine puts the machine's name in a sentence about one machine in place
+// of the generic "a machine" (owner D197): the current name, else the id. A
+// rename keeps its sentence, which already names the new name.
+func nameTheMachine(s string, in WordsInput) string {
+	if in.TargetType != "machine" || in.TargetID == "" || in.Action == "machine.rename" {
+		return s
+	}
+	name := in.MachineName
+	if name == "" {
+		name = in.TargetID
+	}
+	if strings.HasPrefix(s, "A machine") {
+		return name + strings.TrimPrefix(s, "A machine")
+	}
+	return strings.Replace(s, " a machine", " "+name, 1)
 }
 
 // HasTemplate says whether action has its own sentence template.
