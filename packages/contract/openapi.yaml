@@ -10003,7 +10003,8 @@ components:
       properties:
         code:
           type: string
-          enum: [public_pool_on_while_off, org_blocks_self_hosted, runner_group_not_granted]
+          enum:
+            [public_pool_on_while_off, org_blocks_self_hosted, runner_group_not_granted]
         text:
           type: string
         actions:
@@ -10016,7 +10017,13 @@ components:
       properties:
         id:
           type: string
-          enum: [turn_on_public_repositories, turn_off_pool, open_org_actions_settings, repair_pool]
+          enum:
+            [
+              turn_on_public_repositories,
+              turn_off_pool,
+              open_org_actions_settings,
+              repair_pool,
+            ]
         label:
           type: string
     WebhookHealth:
