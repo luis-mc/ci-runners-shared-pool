@@ -43,6 +43,7 @@ import {
   timeWord,
 } from './parts';
 import { NOW_PATH, jobPath } from './pool';
+import { Runs7Moments } from './runs7';
 import { SimMoments, useSim } from './sim';
 
 const FINISHED_WINDOW = 15 * 60;
@@ -217,6 +218,7 @@ export function NowScreen() {
         </ul>
       </Pane>
       <SimMoments />
+      <Runs7Moments />
     </Page>
   );
 }

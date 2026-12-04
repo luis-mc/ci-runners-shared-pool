@@ -390,7 +390,7 @@ export function AnalyticsScreen() {
           </p>
         </Pane>
       </div>
-      <Pane title="More analytics" count={5}>
+      <Pane title="More analytics" count={6}>
         <RowList
           items={[
             {
@@ -422,6 +422,12 @@ export function AnalyticsScreen() {
               title: 'Run elsewhere',
               line: `${elsewhere(range).length} jobs ran on another runner instead of the pool`,
               to: '/analytics/elsewhere',
+            },
+            {
+              key: 'f',
+              title: 'Run failures',
+              line: 'Which workflows fail most, and how many failures are flaky',
+              to: '/analytics/failures',
             },
           ]}
         />
