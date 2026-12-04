@@ -14,7 +14,9 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/actions"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/capacity"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/guardrails"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/timeline"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/trends"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/waits"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsize"
@@ -178,7 +180,12 @@ func TestWaitSplitHoldCapAndRanges(t *testing.T) {
 	if rec := do(mux, "GET", "/api/v1/insights/waits?group=label", ""); rec.Code != 200 {
 		t.Errorf("group=label: %d", rec.Code)
 	}
-	for _, q := range []string{"days=3", "group=week"} {
+	for _, d := range []string{"1", "7", "14", "30", "90"} { // one shared range for every analytics route (D167)
+		if rec := do(mux, "GET", "/api/v1/insights/waits?days="+d, ""); rec.Code != 200 {
+			t.Errorf("days=%s: %d", d, rec.Code)
+		}
+	}
+	for _, q := range []string{"days=3", "days=91", "group=week"} {
 		if rec := do(mux, "GET", "/api/v1/insights/waits?"+q, ""); rec.Code != 400 {
 			t.Errorf("%s: %d", q, rec.Code)
 		}
@@ -336,3 +343,86 @@ func TestJobResourcesMeasured(t *testing.T) {
 		t.Error("no peak reader, no measured field")
 	}
 }
+
+type fakeTrends struct {
+	days int
+	rep  trends.Report
+	cr   trends.CauseReport
+}
+
+func (f *fakeTrends) Trends(_ context.Context, d int) (trends.Report, error) {
+	f.days = d
+	return f.rep, nil
+}
+
+func (f *fakeTrends) FailureCauses(_ context.Context, d int) (trends.CauseReport, error) {
+	f.days = d
+	return f.cr, nil
+}
+
+// D167: trends answer the contract's shape, default to 14 days, and refuse a range outside the shared list.
+func TestTrendsRoute(t *testing.T) {
+	chg := -12.5
+	f := &fakeTrends{rep: trends.Report{Days: 14, CoveredDays: 9, Repos: []trends.Repo{{RepositoryID: 1, Repository: "o/a", Jobs: 4, MedianSeconds: 90,
+		PreviousJobs: 3, PreviousSecs: 103, ChangePercent: &chg, Flaky: 2, Points: make([]trends.Point, trends.Points)}, {RepositoryID: 2, Repository: "o/b"}}}}
+	mux := insightsMux(auth.RoleViewer, &InsightsArea{Trends: f})
+	rec := do(mux, "GET", "/api/v1/insights/trends", "")
+	if rec.Code != 200 || f.days != 14 {
+		t.Fatalf("trends: %d days %d", rec.Code, f.days)
+	}
+	body := insightBody(t, rec)
+	if body["covered_days"] != float64(9) || body["days"] != float64(14) {
+		t.Errorf("body = %v", body)
+	}
+	repos := body["repositories"].([]any)
+	a, b := repos[0].(map[string]any), repos[1].(map[string]any)
+	if a["change_percent"] != chg || a["flaky"] != float64(2) || len(a["points"].([]any)) != trends.Points {
+		t.Errorf("a = %v", a)
+	}
+	if _, has := b["change_percent"]; has {
+		t.Errorf("an unknown change is not zero: %v", b)
+	}
+	if rec := do(mux, "GET", "/api/v1/insights/trends?days=90", ""); rec.Code != 200 || f.days != 90 {
+		t.Errorf("days=90: %d %d", rec.Code, f.days)
+	}
+	for _, q := range []string{"days=0", "days=5", "days=91"} {
+		if rec := do(mux, "GET", "/api/v1/insights/trends?"+q, ""); rec.Code != 400 {
+			t.Errorf("%s: %d", q, rec.Code)
+		}
+	}
+	if rec := do(insightsMux(auth.RoleViewer, &InsightsArea{}), "GET", "/api/v1/insights/trends", ""); rec.Code != 501 {
+		t.Errorf("unwired: %d", rec.Code)
+	}
+}
+
+func TestFailureCausesRoute(t *testing.T) {
+	f := &fakeTrends{cr: trends.CauseReport{Days: 14, CoveredDays: 14, Total: 10,
+		Counts: map[string]int{trends.CauseCode: 5, trends.CauseFlaky: 2, trends.CauseRunner: 1, trends.CauseCancelled: 2}}}
+	mux := insightsMux(auth.RoleViewer, &InsightsArea{Trends: f})
+	rec := do(mux, "GET", "/api/v1/insights/failure-causes?days=7", "")
+	if rec.Code != 200 || f.days != 7 {
+		t.Fatalf("causes: %d days %d", rec.Code, f.days)
+	}
+	body := insightBody(t, rec)
+	if body["total"] != float64(10) || body["code"] != float64(5) || body["flaky"] != float64(2) || body["runner"] != float64(1) || body["cancelled"] != float64(2) {
+		t.Errorf("body = %v", body)
+	}
+	if rec := do(mux, "GET", "/api/v1/insights/failure-causes?days=3", ""); rec.Code != 400 {
+		t.Errorf("days=3: %d", rec.Code)
+	}
+}
+
+// D167: the guardrails route takes the same range and refuses another.
+func TestGuardrailsTakesSharedRange(t *testing.T) {
+	mux := insightsMux(auth.RoleViewer, &InsightsArea{Guardrails: fakeGuardrails{}})
+	if rec := do(mux, "GET", "/api/v1/insights/guardrails?days=90", ""); rec.Code != 200 {
+		t.Errorf("days=90: %d", rec.Code)
+	}
+	if rec := do(mux, "GET", "/api/v1/insights/guardrails?days=2", ""); rec.Code != 400 {
+		t.Errorf("days=2: %d", rec.Code)
+	}
+}
+
+type fakeGuardrails struct{ guardrails.Store }
+
+func (fakeGuardrails) Status(context.Context, int64) ([]guardrails.Status, error) { return nil, nil }

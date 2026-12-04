@@ -8,6 +8,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/client"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/cli/output"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/compare"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights"
 )
 
 // cmdCompare prints the same job measured on crsp and on a GitHub-hosted
@@ -15,20 +16,22 @@ import (
 func cmdCompare() *command {
 	return &command{
 		name: "compare", summary: "the same job on crsp and on GitHub-hosted runners", args: "OWNER/REPO [--days N]",
-		flags: func(c *call, fs *flag.FlagSet) { fs.Int("days", compare.DefaultDays, "how many days back, at most 90") },
+		flags: func(c *call, fs *flag.FlagSet) {
+			fs.Int("days", compare.DefaultDays, "how many days back: 1, 7, 14, 30 or 90")
+		},
 		run: func(c *call, args []string) error {
 			if len(args) != 1 || strings.Count(args[0], "/") != 1 {
 				return fail(ExitUsage, "Name one repository as owner/repo, for example: crsp compare acme/api")
 			}
 			days := mustInt(c.fs.Lookup("days").Value.String())
-			if days < 1 || days > compare.MaxDays {
-				return fail(ExitUsage, "--days must be between 1 and 90.")
+			if !insights.ValidDays(days) {
+				return fail(ExitUsage, "--days must be 1, 7, 14, 30 or 90.")
 			}
 			s, err := c.open()
 			if err != nil {
 				return err
 			}
-			r, err := s.client.GetSpeedComparisonWithResponse(c.env.Context, &client.GetSpeedComparisonParams{Repository: &args[0], Days: &days})
+			r, err := s.client.GetSpeedComparisonWithResponse(c.env.Context, &client.GetSpeedComparisonParams{Repository: &args[0], Days: (*client.GetSpeedComparisonParamsDays)(&days)})
 			if err != nil {
 				return s.transport(err)
 			}

@@ -220,15 +220,36 @@ type Event struct {
 	TargetType string
 	TargetID   string
 	Summary    string
-	Result     string
+	// Sentence is the row in plain words (Sentence in words.go).
+	Sentence string
+	// Kind is KindMachine for a row an agent reported, else KindPerson.
+	Kind   string
+	Result string
+}
+
+// Kinds of row, for the audit page: what people (and crsp itself) did, and what
+// the machines' agents reported.
+const (
+	KindPerson  = "person"
+	KindMachine = "machine"
+)
+
+// KindOf says which kind a row with this source is.
+func KindOf(source string) string {
+	if source == SourceAgent {
+		return KindMachine
+	}
+	return KindPerson
 }
 
 // Filter narrows List: who, action, target and time (R5.27).
 type Filter struct {
 	Actor, Action, TargetType, TargetID string
-	From, To                            time.Time
-	Cursor                              string
-	Limit                               int
+	// Kind is KindPerson, KindMachine, or "" for both.
+	Kind     string
+	From, To time.Time
+	Cursor   string
+	Limit    int
 }
 
 // Page is one page of events, newest first.
@@ -239,6 +260,9 @@ type Page struct {
 
 // MaxPage is the largest page List returns.
 const MaxPage = 200
+
+// ErrBadKind is returned for a kind other than person or machine.
+var ErrBadKind = errors.New("audit: kind must be person or machine")
 
 // ErrBadCursor is returned for a cursor List did not hand out.
 var ErrBadCursor = errors.New("audit: bad cursor")
@@ -252,6 +276,9 @@ func (l *Log) List(ctx context.Context, f Filter) (Page, error) {
 	if limit > MaxPage {
 		limit = MaxPage
 	}
+	if f.Kind != "" && f.Kind != KindPerson && f.Kind != KindMachine {
+		return Page{}, ErrBadKind
+	}
 	var before int64
 	if f.Cursor != "" {
 		n, err := strconv.ParseInt(f.Cursor, 10, 64)
@@ -261,7 +288,7 @@ func (l *Log) List(ctx context.Context, f Filter) (Page, error) {
 		before = n
 	}
 	rows, err := l.db.ListAudit(ctx, store.AuditFilter{
-		Actor: f.Actor, Action: f.Action, TargetType: f.TargetType, TargetID: f.TargetID,
+		Actor: f.Actor, Action: f.Action, TargetType: f.TargetType, TargetID: f.TargetID, Kind: f.Kind,
 		From: f.From, To: f.To, BeforeID: before, Limit: limit + 1,
 	})
 	if err != nil {
@@ -276,6 +303,9 @@ func (l *Log) List(ctx context.Context, f Filter) (Page, error) {
 		page.Items = append(page.Items, Event{
 			ID: r.ID, At: r.At, Actor: r.Actor, ActorID: r.ActorID, Source: r.Source, Action: r.Action,
 			TargetType: r.TargetType, TargetID: r.TargetID, Summary: Summary(r.Detail), Result: r.Result,
+			Kind: KindOf(r.Source),
+			Sentence: Sentence(WordsInput{Actor: r.Actor, Action: r.Action, TargetType: r.TargetType,
+				TargetID: r.TargetID, DetailJSON: r.Detail, Result: r.Result}),
 		})
 	}
 	return page, nil

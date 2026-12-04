@@ -149,8 +149,8 @@ func NewReader(src insights.JobSource, ex HoldExplainer, now func() time.Time) R
 }
 
 func (r reader) SplitBy(ctx context.Context, days int, g Group, repositoryID int64, holdCap time.Duration) ([]Row, error) {
-	if days != 7 && days != 14 && days != 30 {
-		return nil, fmt.Errorf("waits: days must be 7, 14 or 30, got %d", days)
+	if !insights.ValidDays(days) {
+		return nil, fmt.Errorf("waits: days must be 1, 7, 14, 30 or 90, got %d", days)
 	}
 	to := r.now().UTC()
 	jobs, err := r.src.JobsBetween(ctx, insights.Window{From: to.AddDate(0, 0, -days), To: to}, repositoryID)

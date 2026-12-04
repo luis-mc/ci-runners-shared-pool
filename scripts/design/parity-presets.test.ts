@@ -1,0 +1,120 @@
+/**
+ * LOOK128 (owner D191): the parity table holds the scope of a release and nothing else.
+ *  - Radar: every page x every preset at 1300 and 393 px; Terminal and Bulletin: the default preset; smoke: all 16
+ *    layouts at 1300 px;
+ *  - every prototype address carries `pause=1` and a fixed clock (a preset, or `t=`);
+ *  - the pages are the ones the owner named, at the prototype's addresses.
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  DOCTOR_PRESETS,
+  LAYOUT_SLUGS,
+  PAGES,
+  PRESET_T,
+  WIDTHS,
+  allEntries,
+  entries,
+} from './parity/presets';
+
+describe('parity table', () => {
+  it('names each pair once', () => {
+    const ids = allEntries().map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('always pauses the prototype and fixes its clock', () => {
+    for (const e of allEntries()) {
+      const q = new URLSearchParams(e.protoUrl.split('?').slice(1).join('?'));
+      expect(q.get('pause'), e.id).toBe('1');
+      expect(q.has('preset') !== q.has('t'), e.id).toBe(true);
+      if (q.has('preset'))
+        expect(PRESET_T[q.get('preset') ?? ''], e.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('runs the Radar matrix: every page, every preset, both widths', () => {
+    const radar = entries('radar');
+    expect(new Set(radar.map((e) => e.layout))).toEqual(new Set(['radar']));
+    expect(new Set(radar.map((e) => e.width))).toEqual(
+      new Set(WIDTHS.map((w) => w.width)),
+    );
+    for (const preset of DOCTOR_PRESETS)
+      for (const width of [1300, 393])
+        expect(
+          radar.some(
+            (e) => e.page.id === 'doctor' && e.preset === preset && e.width === width,
+          ),
+          `${preset} ${width}`,
+        ).toBe(true);
+  });
+
+  it('runs Terminal and Bulletin on the default preset only', () => {
+    for (const [scope, layout] of [
+      ['terminal', 'current'],
+      ['bulletin', 'bulletin'],
+    ] as const) {
+      const list = entries(scope);
+      expect(list.length).toBeGreaterThan(0);
+      for (const e of list) {
+        expect(e.layout).toBe(layout);
+        expect(e.preset).toBe('default');
+      }
+    }
+  });
+
+  it('smokes all 16 layouts at 1300 px', () => {
+    const smoke = entries('smoke');
+    expect(smoke.map((e) => e.layout)).toEqual([...LAYOUT_SLUGS]);
+    expect(LAYOUT_SLUGS).toHaveLength(16);
+    expect(new Set(smoke.map((e) => e.width))).toEqual(new Set([1300]));
+  });
+
+  it('covers the pages of the owner brief at the prototype addresses', () => {
+    const paths = PAGES.map((p) => p.path);
+    for (const want of [
+      '/setup',
+      '/setup/sizes',
+      '/setup/repos/add',
+      '/setup/runners',
+      '/setup/images',
+      '/setup/machines/add',
+      '/doctor',
+      '/analytics',
+      '/analytics/suggestions',
+      '/analytics/savings',
+      '/analytics/compare',
+      '/analytics/charts',
+      '/analytics/elsewhere',
+      '/settings',
+      '/settings/audit',
+      '/help',
+      '/help?tab=decides',
+      '/help?tab=how',
+      '/help?tab=words',
+    ])
+      expect(paths, want).toContain(want);
+    expect(
+      PAGES.some(
+        (p) => /^\/setup\/machines\/[^/]+$/.test(p.path) && !p.path.endsWith('/add'),
+      ),
+    ).toBe(true);
+    expect(PAGES.some((p) => /^\/setup\/repos\/[^/]+\/[^/]+$/.test(p.path))).toBe(true);
+    expect(PAGES.filter((p) => p.area === 'settings')).toHaveLength(4);
+    expect(PAGES.filter((p) => p.area === 'help')).toHaveLength(4);
+  });
+
+  it('compares each Analytics page in 24h, 14d and 90d', () => {
+    for (const p of PAGES.filter((x) => x.area === 'analytics')) {
+      const ranges = entries('radar')
+        .filter((e) => e.page.id === p.id && e.width === 1300)
+        .map((e) => e.range);
+      expect(ranges, p.id).toEqual(['24h', '14d', '90d']);
+    }
+  });
+
+  it('has a Doctor leftovers confirmation', () => {
+    expect(PAGES.find((p) => p.id === 'doctor-leftovers')?.steps).toEqual([
+      { kind: 'press', name: 'Remove the leftovers' },
+    ]);
+  });
+});
