@@ -199,7 +199,11 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	// explicit call; no loop or webhook of this wiring opens one.
 	rsvc.SetRunsOnPullRequests(&routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now})
 	// Layers from job needs (CRSP522): adding a layer to the running pools.
-	rsvc.SetLayerAdder(newPoolLayers(d.Link, cbSettings, logger))
+	pl := newPoolLayers(d.Link, cbSettings, logger)
+	rsvc.SetLayerAdder(pl)
+	// A runner of the pool that lacks a layer the machine has is repaired with
+	// no click: at start (after an update too), then every five minutes (IMG10).
+	go repairPoolLayers(ctx, logger, pl, d.Machines, 5*time.Minute)
 	// An App made without a webhook has no webhook secret in the store (R5.3):
 	// no delivery can arrive, so polling finding a job is not a missed delivery.
 	health.HooksOn = func() bool {
