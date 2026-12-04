@@ -339,6 +339,7 @@ var templates = map[string]string{
 	"repository.layer_added":                     "{who} added an image layer to {target}[: {note}]",
 	"repository.layers_mode":                     "{who} changed how {target} builds image layers[: {note}]",
 	"repository.publicized":                      "{target} became public[: {note}]",
+	"repository.runs_on_change":                  "{who} chose how the runs-on change reaches {target}[: {note}]",
 	"repository.runs_rerun":                      "crsp re-ran runs in {target}[: {note}]",
 	"repository.variable_fixed":                  "crsp fixed a variable in {target}[: {note}]",
 	"run.cancel":                                 "{who} cancelled a run in {target}[: {note}]",
