@@ -1,43 +1,129 @@
-// LOOK119 review prototype: the CI-run path in the Radar layout (the layout of the owner's console in the recording).
-// It reuses the shared window (RadarFrame, Header) and parts (StatTile, Status, Pane, Meter, Message, ActionBar,
-// Button) from @crsp/ui. Demo data only; it never calls a controller.
-import { StrictMode, Suspense } from 'react';
+// LOOK119 review prototype: the CI-run path (Now, Run, Job, Machine). LOOK120: in any of the 16 layouts
+// (`?layout=<slug>`, default Radar) with its default theme, and a page for the layout's own visual (Pool > <visual>).
+// The window is the layout's Frame from the registry, as the console mounts it; the parts are @crsp/ui shared parts.
+// Demo data only; it never calls a controller.
+import { StrictMode, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
 import {
   Header,
   KeyHintsProvider,
   LayoutProvider,
-  layoutOf,
+  Tabs,
+  TopMenu,
+  TopMenuButton,
+  useLayout,
+  useMenuPlacement,
   type NavItem,
 } from '@crsp/ui';
 import '@crsp/ui/ui.css';
 import '@crsp/ui/radar-font.css';
+import '@crsp/ui/mission-font.css';
 import './proto.css';
 import { JobScreen, MachineScreen, NowScreen, RunScreen } from './screens';
+import { VisualScreen } from './visual';
+import { VISUALS } from './visuals';
 import { SimProvider, useSim } from './sim';
-import { clock } from './data';
+import { MACHINE, clock } from './data';
+import { applyChosenLook } from './look';
+import { MACHINES_PATH, NOW_PATH, jobPath, machinePath, runPath } from './pool';
 
-const RADAR_LAYOUT = layoutOf('radar');
+const LAYOUT = applyChosenLook();
+const VISUAL = VISUALS[LAYOUT.slug];
+const VISUAL_PATH = `/pool/${VISUAL.path}`;
+
+/** Pool's pages: Now (Run and Job live under it), the layout's visual, Machines. Each tab marks its address and all
+ * under it (the shared menu's route prefix match), so Now stays marked on a run or a job. */
+const POOL_PAGES = [
+  { to: NOW_PATH, label: 'Now' },
+  { to: VISUAL_PATH, label: VISUAL.name },
+  { to: MACHINES_PATH, label: 'Machines' },
+] as const;
 
 const AREAS: readonly NavItem[] = [
   { to: '/overview', label: 'Overview' },
-  {
-    to: '/pool',
-    label: 'Pool',
-    pages: [
-      { to: '/pool', label: 'Now', end: true },
-      { to: '/pool/machines/gameroompc', label: 'Machines' },
-    ],
-  },
+  { to: '/pool', label: 'Pool', pages: POOL_PAGES },
   { to: '/setup', label: 'Setup' },
   { to: '/doctor', label: 'Doctor' },
   { to: '/analytics', label: 'Analytics' },
 ];
 
+/** The layouts whose frame draws the area's pages as its own second menu row (as `useFrameDrawsPages` in the console). */
+const FRAME_DRAWS_PAGES = LAYOUT.slug === 'radar' || LAYOUT.slug === 'prompt';
+
+function useNarrow(): boolean {
+  const q = '(max-width: 720px)';
+  const [narrow, setNarrow] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setNarrow(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return narrow;
+}
+
+/** The areas, as the console's `AreaMenu`: a row, one Menu button on a phone, the rail where the layout asks for it. */
+function AreaMenu() {
+  const { numberKeys } = useLayout();
+  const narrow = useNarrow();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [pathname]);
+  const rail = useMenuPlacement() === 'rail';
+  if (!narrow || rail) return <TopMenu items={AREAS} numberKeys={numberKeys === true} />;
+  const here = AREAS.find((a) => pathname.startsWith(a.to));
+  return (
+    <>
+      <TopMenuButton
+        open={open}
+        here={here?.label ?? 'Areas'}
+        onToggle={() => setOpen((o) => !o)}
+      />
+      {open ? <TopMenu items={AREAS} numberKeys={numberKeys === true} /> : null}
+    </>
+  );
+}
+
+/** Pool's section row for a layout whose frame does not draw it: the shared `Tabs`, current by the same prefix match. */
+function PoolTabs() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  // A rail menu (Gate Board, Mission Control) lists the area's pages under the area itself.
+  const rail = useMenuPlacement() === 'rail';
+  if (FRAME_DRAWS_PAGES || rail || !pathname.startsWith('/pool')) return null;
+  const current =
+    [...POOL_PAGES]
+      .filter((p) => pathname === p.to || pathname.startsWith(`${p.to}/`))
+      .sort((a, b) => b.to.length - a.to.length)[0]?.to ?? NOW_PATH;
+  return (
+    <Tabs
+      label="Pool sections"
+      section
+      tabs={POOL_PAGES.map((p) => ({ id: p.to, label: p.label }))}
+      current={current}
+      onChange={(to) => void navigate(to)}
+    />
+  );
+}
+
+/** An old address (LOOK119, or a link a layout's own part makes) goes to the prototype's screen. */
+function To({ to }: { to: (id: string) => string }) {
+  const { id = '' } = useParams();
+  return <Navigate to={to(id)} replace />;
+}
+
 function Shell() {
   const { t } = useSim();
-  const Frame = RADAR_LAYOUT.Frame;
+  const Frame = LAYOUT.Frame;
   return (
     <Frame
       areas={AREAS}
@@ -50,19 +136,29 @@ function Shell() {
           onPalette={() => undefined}
         />
       }
-      menu={null}
+      menu={<AreaMenu />}
       hints={
         <span className="p-demo">
-          Prototype LOOK119. Demo data modelled on run #777; log lines are illustrative.
+          Prototype LOOK120, layout {LAYOUT.slug}. Demo data modelled on run #777; log
+          lines are illustrative.
         </span>
       }
     >
+      <PoolTabs />
       <Routes>
-        <Route path="/pool" element={<NowScreen />} />
-        <Route path="/pool/runs/:id" element={<RunScreen />} />
-        <Route path="/pool/jobs/:id" element={<JobScreen />} />
-        <Route path="/pool/machines/:id" element={<MachineScreen />} />
-        <Route path="*" element={<Navigate to="/pool" replace />} />
+        <Route path={NOW_PATH} element={<NowScreen />} />
+        <Route path={`${NOW_PATH}/runs/:id`} element={<RunScreen />} />
+        <Route path={`${NOW_PATH}/jobs/:id`} element={<JobScreen />} />
+        <Route path={VISUAL_PATH} element={<VisualScreen visual={VISUAL} />} />
+        <Route path={`${MACHINES_PATH}/:id`} element={<MachineScreen />} />
+        <Route
+          path={MACHINES_PATH}
+          element={<Navigate to={machinePath(MACHINE.id)} replace />}
+        />
+        <Route path="/pool/runs/:id" element={<To to={(id) => runPath(Number(id))} />} />
+        <Route path="/pool/jobs/:id" element={<To to={(id) => jobPath(Number(id))} />} />
+        <Route path="/setup/machines/:id" element={<To to={machinePath} />} />
+        <Route path="*" element={<Navigate to={NOW_PATH} replace />} />
       </Routes>
     </Frame>
   );
@@ -73,7 +169,7 @@ if (!root) throw new Error('#root is missing');
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
-      <LayoutProvider layout={RADAR_LAYOUT}>
+      <LayoutProvider layout={LAYOUT}>
         <KeyHintsProvider>
           <SimProvider>
             <Suspense fallback={null}>

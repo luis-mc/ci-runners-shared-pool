@@ -26,6 +26,7 @@ import {
   type StepView,
 } from './data';
 import { Freshness, JobRow, RunBlock, StateWord, jobLine, runPath } from './parts';
+import { NOW_PATH, jobPath } from './pool';
 import { useSim } from './sim';
 
 const FINISHED_WINDOW = 15 * 60;
@@ -229,7 +230,7 @@ export function RunScreen() {
   return (
     <Page>
       <Crumbs
-        items={[{ to: '/pool', label: 'Now' }, { label: `${def.repo} #${def.number}` }]}
+        items={[{ to: NOW_PATH, label: 'Now' }, { label: `${def.repo} #${def.number}` }]}
       />
       <PageHeader title={def.title} lead={runMeta(run)} />
       <p className="p-result">
@@ -369,7 +370,7 @@ function FailureNote({
       {self ? (
         'This job'
       ) : (
-        <Link className="ds-link" to={`/pool/jobs/${job.def.id}`}>
+        <Link className="ds-link" to={jobPath(job.def.id)}>
           {job.def.name}
         </Link>
       )}{' '}
@@ -506,7 +507,7 @@ export function JobScreen() {
     <Page>
       <Crumbs
         items={[
-          { to: '/pool', label: 'Now' },
+          { to: NOW_PATH, label: 'Now' },
           { to: runPath(run.id), label: `#${run.number} ${run.title}` },
           { label: def.name },
         ]}
@@ -618,7 +619,7 @@ export function MachineScreen() {
   const waits = jobs.filter((j) => j.state === 'waiting');
   return (
     <Page>
-      <Crumbs items={[{ to: '/pool', label: 'Now' }, { label: MACHINE.name }]} />
+      <Crumbs items={[{ to: NOW_PATH, label: 'Now' }, { label: MACHINE.name }]} />
       <PageHeader title={MACHINE.name} lead={`${MACHINE.host}. Taking jobs.`} />
       <div className="p-meters">
         <Meter

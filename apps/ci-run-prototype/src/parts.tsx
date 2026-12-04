@@ -10,6 +10,7 @@ import {
   type RunState,
   type RunView,
 } from './data';
+import { jobPath, runPath } from './pool';
 
 const KIND: Record<JobState | RunState, StatusKind> = {
   waiting: 'waiting',
@@ -24,8 +25,7 @@ export function StateWord({ state }: { state: JobState | RunState }) {
   return <Status kind={KIND[state]} word={state} />;
 }
 
-export const runPath = (id: number) => `/pool/runs/${id}`;
-export const jobPath = (id: number) => `/pool/jobs/${id}`;
+export { runPath, jobPath } from './pool';
 
 /** Where the job is, in one line: the step it is on, the step that failed, or why it waits. */
 export function jobLine(j: JobView): string {
