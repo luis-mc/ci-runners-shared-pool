@@ -51,7 +51,14 @@ interface RSuggestion {
 interface RAnalytics {
   range: { id: RangeId; label: string; days: number; words: string };
   labels: string[];
-  repoTrends: { repo: string; series: number[]; now: number; change: number; flaky: number; runs: number }[];
+  repoTrends: {
+    repo: string;
+    series: number[];
+    now: number;
+    change: number;
+    flaky: number;
+    runs: number;
+  }[];
   waitBySystem: unknown[];
   failures: unknown;
   savings: unknown;
@@ -72,18 +79,37 @@ export interface ProtoR2 {
     value: string;
     shown: string;
   }[];
-  audit: { id: string; at: string; who: string; kind: 'person' | 'machine'; text: string; code: string }[];
+  audit: {
+    id: string;
+    at: string;
+    who: string;
+    kind: 'person' | 'machine';
+    text: string;
+    code: string;
+  }[];
   doctor: Record<
     string,
-    { t: number; problems: RProblem[]; checks: { id: string; name: string; ok: boolean; fact: string }[] }
+    {
+      t: number;
+      problems: RProblem[];
+      checks: { id: string; name: string; ok: boolean; fact: string }[];
+    }
   >;
   analytics: Record<RangeId, RAnalytics>;
   fleet: RMachine[];
-  scenario: { id: number; repo: string; title: string; jobs: { id: number; name: string; machine?: string }[] }[];
+  scenario: {
+    id: number;
+    repo: string;
+    title: string;
+    jobs: { id: number; name: string; machine?: string }[];
+  }[];
 }
 
 export const R2: ProtoR2 = JSON.parse(
-  readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'proto-data-r2.json'), 'utf8'),
+  readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), 'proto-data-r2.json'),
+    'utf8',
+  ),
 ) as ProtoR2;
 
 /** The prototype's day, `2026-11-29`; its clock `t` is seconds from the demo's start (07:53:32). */
@@ -112,10 +138,19 @@ export function protoFleet(t: number) {
       state: state === 'draining' ? 'drained' : 'active',
       online: state !== 'offline',
       accepting: state === 'online',
-      taking: { taking_jobs: state === 'online', ...(state === 'draining' ? { reason: 'draining' } : {}) },
+      taking: {
+        taking_jobs: state === 'online',
+        ...(state === 'draining' ? { reason: 'draining' } : {}),
+      },
       is_controller: false,
-      facts: { cpu_model: m.hardware, cores: m.cores, memory_bytes: m.memoryGb * 2 ** 30 },
-      backends: [{ name: 'docker', present: true, usable: true, allowed: true, version: '27' }],
+      facts: {
+        cpu_model: m.hardware,
+        cores: m.cores,
+        memory_bytes: m.memoryGb * 2 ** 30,
+      },
+      backends: [
+        { name: 'docker', present: true, usable: true, allowed: true, version: '27' },
+      ],
       settings: {
         budget_memory_pct: m.memoryBudget,
         budget_cpu_pct: m.cpuBudget,
@@ -134,7 +169,11 @@ export function protoFleet(t: number) {
   });
 }
 
-const SEVERITY: Record<string, string> = { failed: 'fail', waiting: 'warn', warn: 'warn' };
+const SEVERITY: Record<string, string> = {
+  failed: 'fail',
+  waiting: 'warn',
+  warn: 'warn',
+};
 
 /** The Doctor problems of a preset as `GET /api/v1/doctor/findings`. */
 export function protoFindings(preset: string) {
@@ -184,7 +223,9 @@ export function protoStats(range: RangeId) {
   const total = a.repoTrends.reduce((s, r) => s + r.runs, 0);
   return {
     days: a.labels.map((label, i) => {
-      const run = a.repoTrends.reduce((s, r) => s + (r.series[i] ?? 0), 0) / Math.max(1, a.repoTrends.length);
+      const run =
+        a.repoTrends.reduce((s, r) => s + (r.series[i] ?? 0), 0) /
+        Math.max(1, a.repoTrends.length);
       return {
         day: label,
         jobs: Math.max(1, Math.round(total / Math.max(1, n))),
@@ -229,7 +270,12 @@ export function protoDataR2(
   const t = R2.doctor[preset]?.t ?? R2.defaultT;
   const fleet = protoFleet(t);
   mock.on('GET', '/api/v1/machines', { items: fleet });
-  mock.on('GET', '/api/v1/machines/:id', (_c: unknown, p: Record<string, string>) => fleet.find((m) => m.id === p.id) ?? fleet[0]);
+  mock.on(
+    'GET',
+    '/api/v1/machines/:id',
+    (_c: unknown, p: Record<string, string>) =>
+      fleet.find((m) => m.id === p.id) ?? fleet[0],
+  );
   mock.on('GET', '/api/v1/doctor/findings', protoFindings(preset));
   mock.on('GET', '/api/v1/audit', protoAudit());
   mock.on('GET', '/api/v1/jobs/stats', protoStats(range));

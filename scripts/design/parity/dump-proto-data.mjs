@@ -3,6 +3,7 @@
 // problems and Analytics series the prototype draws. The prototype is not changed: a Vite plugin appends the exports
 // this needs to its store, Doctor and Analytics modules while they load.
 //   node scripts/design/parity/dump-proto-data.mjs <prototype worktree> [out.json]
+// then `pnpm exec prettier --write` on the output (the repository gate checks formatting).
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -26,7 +27,10 @@ globalThis.window = {
   addEventListener() {},
   removeEventListener() {},
 };
-Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'node' }, configurable: true });
+Object.defineProperty(globalThis, 'navigator', {
+  value: { userAgent: 'node' },
+  configurable: true,
+});
 
 const EXTRA = {
   'store.ts': 'export const __audit = INITIAL_AUDIT; export const __state = () => state;',
@@ -46,7 +50,8 @@ const server = await createServer({
       transform(code, id) {
         const file = id.split('?')[0];
         for (const [name, add] of Object.entries(EXTRA))
-          if (file.endsWith(`/src/${name}`)) return { code: `${code}\n${add}\n`, map: null };
+          if (file.endsWith(`/src/${name}`))
+            return { code: `${code}\n${add}\n`, map: null };
         return null;
       },
     },
@@ -57,7 +62,9 @@ const server = await createServer({
 const plain = (v) =>
   JSON.parse(
     JSON.stringify(v, (k, x) =>
-      typeof x === 'function' || (x && typeof x === 'object' && '$$typeof' in x) ? undefined : x,
+      typeof x === 'function' || (x && typeof x === 'object' && '$$typeof' in x)
+        ? undefined
+        : x,
     ),
   );
 
