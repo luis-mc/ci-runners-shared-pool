@@ -1012,6 +1012,10 @@ Proof: CORE-1, CORE-5, CORE-7, UX-1, UX-2, UX-3, UX-5, UX-6, UX-7, UX-8, UX-11, 
 Proof: UX-109 `apps/controller-console/src/screens/settings/Settings.test.tsx`
 Proof: UX-100 `packages/ui/src/components/ux100-short-row.test.tsx`
 Proof: UX-91 `packages/ui/src/components/segmeter.test.tsx`
+Proof: UX-112 `packages/ui/src/components/Breadcrumbs.test.tsx`
+Proof: UX-113 `packages/ui/src/components/RangeControl.test.tsx`
+Proof: UX-115 `packages/ui/src/components/InlineConfirm.test.tsx`
+Proof: UX-116 `packages/ui/src/components/ProblemRow.test.tsx`
 Proof: UX-93 `e2e/tests/web-console/ux-term-help.spec.ts`
 Proof: UX-92 `e2e/tests/web-console/ux-meter-lists.spec.ts`
 Proof: UX-96 `e2e/tests/web-console/terminal-palettes.spec.ts`
