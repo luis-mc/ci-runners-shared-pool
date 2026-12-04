@@ -223,7 +223,7 @@ func TestStatusFromThePoolsMarkers(t *testing.T) {
 		restarted, total         int
 	}{
 		{"off", "runner|r1|1|0|0|\n", needs.LayerOff, "", 0, 1},
-		{"half", "version|1.65.1|done\ncheck|1.65.1|r1|ok|\nrunner|r1|1|0|0|1.65.1\nrunner|r2|1|1|1|1.65.1\n", needs.LayerOn, "1 of 2 runners", 1, 2},
+		{"half", "version|1.65.1|done\ncheck|1.65.1|r1|ok|\nrunner|r1|1|0|0|1.65.1\nrunner|r2|1|1|1|1.65.1\n", needs.LayerAdding, "1 of 2 runners", 1, 2},
 		{"skip", "version|1.65.1|done\ncheck|1.65.1|r1|skip|no browser downloaded yet\nrunner|r1|1|0|0|1.65.1\n", needs.LayerOn, "no runner has downloaded a browser yet", 1, 1},
 		{"unchecked", "version|1.65.1|done\nrunner|r1|1|0|0|1.65.1\n", needs.LayerChecking, "has not run", 1, 1},
 	}
@@ -380,8 +380,72 @@ func TestStatusProgressCompletes(t *testing.T) {
 		if err != nil || st.RunnersRestarted != c.restarted || st.RunnersTotal != c.total {
 			t.Errorf("%s: %+v %v", c.name, st, err)
 		}
+		if c.restarted < c.total && st.State != needs.LayerAdding {
+			t.Errorf("%s: ready while a runner waits: %+v", c.name, st)
+		}
 		if c.restarted == c.total && (st.State != needs.LayerOn || st.Reason != "") {
 			t.Errorf("%s: not ready: %+v", c.name, st)
 		}
+	}
+}
+
+// IMG10: pool-1 runners have the layer, pool-2 and pool-4 runners (added or
+// registered again later, their env file empty) do not. Repair writes the layer
+// to every one of them with no click, and each is restarted when idle.
+func staleGroups() *fakePool {
+	v := runners.PlaywrightPin
+	return &fakePool{done: []string{v}, check: "gameroompc-pool-1-1|ok|\n", checked: v, runners: map[string]*fakeRunner{
+		"gameroompc-pool-1-1": {versions: []string{v}}, "gameroompc-pool-2-1": {}, "gameroompc-pool-4-1": {busyPolls: 1},
+		"gameroompc-pool-4-2": {stopped: true}}}
+}
+
+func TestRepairGivesEveryGroupTheLayer(t *testing.T) {
+	p := staleGroups()
+	s := newService(p)
+	got, err := s.Repair(context.Background(), "m1", "browsers")
+	want := []string{"gameroompc-pool-2-1", "gameroompc-pool-4-1"}
+	if err != nil || !slices.Equal(got, want) {
+		t.Fatalf("repaired %v %v", got, err)
+	}
+	if st := p.steps(); !slices.Equal(st, []string{"env gameroompc-pool-2-1", "env gameroompc-pool-4-1"}) {
+		t.Fatalf("steps %q", st)
+	}
+	// nothing is left to repair, the stopped runner stays alone
+	if again, err := s.Repair(context.Background(), "m1", "browsers"); err != nil || len(again) != 0 {
+		t.Fatalf("second repair %v %v", again, err)
+	}
+}
+
+func TestRepairWithoutAFinishedLayerDoesNothing(t *testing.T) {
+	p := &fakePool{runners: map[string]*fakeRunner{"r1": {}}}
+	if got, err := newService(p).Repair(context.Background(), "m1", "browsers"); err != nil || len(got) != 0 || len(p.steps()) != 0 {
+		t.Fatalf("%v %v %q", got, err, p.steps())
+	}
+}
+
+// The launch check is not ready while a runner of another group lacks the
+// layer; reading it repairs the runner, and it is ready once all have it.
+func TestStatusIsNotReadyUntilEveryRunnerHasTheLayer(t *testing.T) {
+	p := staleGroups()
+	s := newService(p)
+	st, err := s.Status(context.Background(), "browsers", []string{"m1"})
+	if err != nil || st.State != needs.LayerAdding || st.RunnersRestarted != 1 || st.RunnersTotal != 3 {
+		t.Fatalf("first read: %+v %v", st, err)
+	}
+	if len(p.steps()) != 2 {
+		t.Fatalf("the read did not repair: %q", p.steps())
+	}
+	for i := 0; i < 3; i++ { // the supervisor restarts the idle ones on state reads
+		st, err = s.Status(context.Background(), "browsers", []string{"m1"})
+	}
+	if err != nil || st.State != needs.LayerOn || st.RunnersRestarted != 3 || st.RunnersTotal != 3 {
+		t.Fatalf("after repair: %+v %v", st, err)
+	}
+}
+
+func TestRepairAllTriesEveryMachine(t *testing.T) {
+	p := staleGroups()
+	if err := newService(p).RepairAll(context.Background(), []string{"m1", "m2"}); err != nil {
+		t.Fatal(err)
 	}
 }

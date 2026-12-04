@@ -59,6 +59,8 @@ start_runner() {
     export GOMODCACHE=$DEPS/$n/go/mod GOCACHE=$DEPS/$n/go/build CARGO_HOME=$DEPS/$n/tools/cargo
     export PIP_CACHE_DIR=$DEPS/$n/pip PLAYWRIGHT_BROWSERS_PATH=$DEPS/$n/playwright
     export ACTIONS_RUNNER_HOOK_JOB_STARTED=$BIN/job-started.sh ACTIONS_RUNNER_HOOK_JOB_COMPLETED=$BIN/job-completed.sh
+    # a runner that lost a layer line (re-added, or the layer came later) gets it before this start (IMG10)
+    [ -f "$STATE/runners.d/$n.env" ] && [ -d "$DEPS/layers" ] && sh "$BIN/layers-sync.sh" "$n" >/dev/null 2>&1
     [ -f "$STATE/runners.d/$n.env" ] && . "$STATE/runners.d/$n.env"
     exec setsid ./run.sh
   ) >>"$dir/runner.log" 2>&1 &

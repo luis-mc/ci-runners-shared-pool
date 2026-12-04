@@ -434,6 +434,64 @@ func (s *Service) Status(ctx context.Context, layer string, machineIDs []string)
 	return out, nil
 }
 
+// missing names the runners of the container that are not stopped on purpose
+// and lack the line of version v (a layer is per machine, so every group's
+// runner counts, IMG10).
+func (p poolState) missing(v string) []string {
+	var out []string
+	for _, r := range p.runners {
+		if !r.stopped && !slices.Contains(r.versions, v) {
+			out = append(out, r.name)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// Repair gives every runner of the machine's pool container the layer lines it
+// lacks, with no click (IMG10, runners R5.32): a runner added or registered
+// again after the layer came, or one a start of crsp finds without it. Each
+// runner is restarted by the pool's supervisor while it has no job. It answers
+// the runners it repaired. A machine with no finished layer, or one an add is
+// running on, is left alone.
+func (s *Service) Repair(ctx context.Context, machineID, layer string) ([]string, error) {
+	s.mu.Lock()
+	_, busy := s.runs[machineID]
+	s.mu.Unlock()
+	if busy {
+		return nil, nil
+	}
+	st, err := s.readState(ctx, machineID, layer)
+	if err != nil {
+		return nil, err
+	}
+	v := st.highestDone()
+	if v == "" {
+		return nil, nil
+	}
+	names := st.missing(v)
+	if len(names) == 0 {
+		return nil, nil
+	}
+	if _, err := s.markRunners(ctx, machineID, layer, v, names); err != nil {
+		return nil, err
+	}
+	s.log("pool layer repaired", "machine", machineID, "layer", layer, "version", v, "runners", names)
+	return names, nil
+}
+
+// RepairAll repairs the browsers layer on each machine; the first error is
+// returned after every machine was tried.
+func (s *Service) RepairAll(ctx context.Context, machineIDs []string) error {
+	var first error
+	for _, m := range machineIDs {
+		if _, err := s.Repair(ctx, m, runners.LayerBrowsers); err != nil && first == nil {
+			first = err
+		}
+	}
+	return first
+}
+
 func (s *Service) filesStatus(ctx context.Context, r Route, machineID string) (Status, error) {
 	s.mu.Lock()
 	run := s.runs[machineID]
@@ -457,6 +515,12 @@ func (s *Service) filesStatus(ctx context.Context, r Route, machineID string) (S
 		}
 		return Status{State: needs.LayerOff}, nil
 	}
+	// a runner without the layer is repaired now, with no click (IMG10)
+	if len(st.missing(v)) > 0 {
+		if _, err := s.Repair(ctx, machineID, r.Layer); err != nil {
+			s.log("pool layer: repair failed", "machine", machineID, "err", err)
+		}
+	}
 	out := Status{PlaywrightVersion: v}
 	for _, pr := range st.runners {
 		if pr.stopped {
@@ -474,8 +538,12 @@ func (s *Service) filesStatus(ctx context.Context, r Route, machineID string) (S
 	} else {
 		out.State, out.Reason = checkOutcome(cs)
 	}
+	// ready only when every runner of the pool has it (IMG10): a runner that
+	// lacks it or waits for its restart can take the repository's jobs and
+	// fail them, so the layer is still being added
 	if out.State == needs.LayerOn && out.RunnersRestarted < out.RunnersTotal {
-		out.Reason = fmt.Sprintf("%d of %d runners run with the layer; add it again to start the others with it", out.RunnersRestarted, out.RunnersTotal)
+		out.State = needs.LayerAdding
+		out.Reason = fmt.Sprintf("%d of %d runners run with the layer; the others start again after their job", out.RunnersRestarted, out.RunnersTotal)
 	}
 	return out, nil
 }
