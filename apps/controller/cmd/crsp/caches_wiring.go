@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"errors"
+	"sync"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
 
@@ -20,6 +22,7 @@ func agentCacheSource() agent.CacheSource {
 	if b, ok := reg.Get(backend.Docker); ok {
 		if pc, ok := b.(persistentContainer); ok {
 			ctr = containerRunners{pc}
+			startPoolReconciler(b)
 		}
 	}
 	return agent.FoundRunners{Container: ctr, Find: func(ctx context.Context) ([]agent.CacheRunner, error) {
@@ -73,7 +76,35 @@ type poolLayerContainer interface {
 	RunPoolLayer(ctx context.Context, script string, args []string, stdin string) (int, string, error)
 }
 
-var _ agent.PoolLayerRunner = containerRunners{}
+var (
+	_ agent.PoolLayerRunner = containerRunners{}
+	_ agent.PoolImageRunner = containerRunners{}
+)
+
+// poolImageContainer is the container backend's way to rebuild the image of
+// the persistent pool (IMG7).
+type poolImageContainer interface {
+	RebuildPoolImage(ctx context.Context, layers []string) (bool, error)
+	PoolImageHasLayer(ctx context.Context, layer string) (bool, error)
+}
+
+// RebuildPoolImage implements agent.PoolImageRunner.
+func (c containerRunners) RebuildPoolImage(ctx context.Context, layers []string) (bool, error) {
+	p, ok := c.b.(poolImageContainer)
+	if !ok {
+		return false, errors.New("this machine's container backend cannot rebuild its pool image")
+	}
+	return p.RebuildPoolImage(ctx, layers)
+}
+
+// PoolImageHasLayer implements agent.PoolImageRunner.
+func (c containerRunners) PoolImageHasLayer(ctx context.Context, layer string) (bool, error) {
+	p, ok := c.b.(poolImageContainer)
+	if !ok {
+		return false, errors.New("this machine's container backend cannot read its pool image")
+	}
+	return p.PoolImageHasLayer(ctx, layer)
+}
 
 // RunPoolLayer implements agent.PoolLayerRunner.
 func (c containerRunners) RunPoolLayer(ctx context.Context, script string, args []string, stdin string) (int, string, error) {
@@ -82,4 +113,22 @@ func (c containerRunners) RunPoolLayer(ctx context.Context, script string, args 
 		return -1, "", errors.New("this machine's container backend cannot add a layer to its pool")
 	}
 	return p.RunPoolLayer(ctx, script, args, stdin)
+}
+
+var reconcilerOnce sync.Once
+
+// poolReconciler is the container backend's image reconciler loop (IMG7).
+type poolReconciler interface {
+	ReconcileLoop(ctx context.Context, every time.Duration)
+}
+
+// startPoolReconciler runs the image reconciler of this machine once per
+// process: a crsp update, a pin move or an extras change builds the new pool
+// image aside and swaps it once no job runs.
+func startPoolReconciler(b backend.Backend) {
+	r, ok := b.(poolReconciler)
+	if !ok {
+		return
+	}
+	reconcilerOnce.Do(func() { go r.ReconcileLoop(context.Background(), 10*time.Minute) })
 }
