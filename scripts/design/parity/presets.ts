@@ -187,7 +187,9 @@ function entry(
   w: (typeof WIDTHS)[number],
   scope: Scope,
 ): ParityEntry {
-  const id = [page.id, layout, preset, range, w.width]
+  // The smoke pairs of Radar, Terminal and Bulletin are the same page and layout as pairs of their own scopes:
+  // their own key keeps the result and image files apart.
+  const id = [scope === 'smoke' ? 'smoke' : null, page.id, layout, preset, range, w.width]
     .filter((x) => x !== null)
     .join('.');
   return {

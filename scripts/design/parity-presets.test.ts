@@ -18,7 +18,7 @@ import {
 
 describe('parity table', () => {
   it('names each pair once', () => {
-    const ids = allEntries().map((e) => `${e.scope}/${e.id}`);
+    const ids = allEntries().map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
