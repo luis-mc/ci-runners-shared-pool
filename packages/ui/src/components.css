@@ -1670,7 +1670,7 @@ legend > .ds-field__changed {
 /* CRSP644: answers that fit to the pixel stayed in one row only by luck of the font; a fraction of a pixel too much
    wrapped the last answer. The last answer takes 1 px of the free space, so a row that fits within a pixel is one row. */
 .ds-choice[data-short] > .ds-choice__row:nth-last-child(1 of .ds-choice__row) {
-  margin-inline-end: -1px;
+  margin-inline-end: calc(-1 * var(--ds-hairline));
 }
 .ds-swatches {
   display: flex;

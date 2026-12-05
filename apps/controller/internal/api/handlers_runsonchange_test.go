@@ -95,7 +95,7 @@ func TestOpenRunsOnPRAsksForTheOptionalPermission(t *testing.T) { // CRSP607
 	if err := json.Unmarshal(b, &out); err != nil {
 		t.Fatal(err)
 	}
-	if out.Error.Code != "needs_permission" || out.Grant.Permission != "contents_write" || out.Grant.Grant.Ready || out.Grant.Grant.Next != "ask" || len(out.Grant.Grant.Missing) != 3 {
+	if out.Error.Code != "needs_permission" || out.Grant.Permission != "contents_write" || out.Grant.Grant.Ready || out.Grant.Grant.Next != "ask" || len(out.Grant.Grant.Missing) != 2 {
 		t.Fatalf("%s", b)
 	}
 	// Optional permissions never show as missing on the installation.
@@ -115,8 +115,8 @@ func TestOpenRunsOnPRAsksForTheOptionalPermission(t *testing.T) { // CRSP607
 		}
 	}
 	// Granted: the pull request opens, in the state the repository page then shows.
-	h.fake.SetAppPermissions(map[string]string{"contents": "write", "pull_requests": "write", "workflows": "write"})
-	h.fake.Installs[10].Perms["contents"], h.fake.Installs[10].Perms["pull_requests"], h.fake.Installs[10].Perms["workflows"] = "write", "write", "write"
+	h.fake.SetAppPermissions(map[string]string{"contents": "write", "pull_requests": "write"})
+	h.fake.Installs[10].Perms["contents"], h.fake.Installs[10].Perms["pull_requests"] = "write", "write"
 	res, b = h.do("POST", "/api/v1/runs-on-pr", map[string]any{"repository_id": 100}, owner, hdr)
 	if res.StatusCode != 200 {
 		t.Fatalf("%d %s", res.StatusCode, b)

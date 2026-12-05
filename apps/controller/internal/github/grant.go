@@ -37,10 +37,9 @@ type Grant struct {
 	Missing []string
 }
 
-// ActionsWrite names the permission re-run and cancel need: the Actions
-// permission at write level. The App is made with it (owner decision D218).
-// An App made before that only asks for read; the grant flow then walks the
-// owner through accepting the new permission.
+// ActionsWrite names the optional permission re-run and cancel need: the
+// Actions permission at write level. The App is made without it, so it is
+// never listed as missing; it is asked on first use through the grant flow.
 const ActionsWrite = "actions:write"
 
 // splitNeed reads a need written "name" or "name:level".
