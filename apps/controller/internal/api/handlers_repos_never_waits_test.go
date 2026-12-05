@@ -75,7 +75,7 @@ func TestRepositoryListNeverWaitsOnGitHubOrAgents(t *testing.T) {
 	for _, path := range []string{"/api/v1/github/repositories?limit=5", "/api/v1/github/repositories?pool=on&limit=5",
 		"/api/v1/github/repositories?pool=on&limit=100", "/api/v1/github/installations"} {
 		start := time.Now()
-		res, b := h.do("GET", path, nil, owner, nil)
+		res, b := h.doNow(path, owner)
 		if d := time.Since(start); d > time.Second {
 			t.Fatalf("%s took %s with GitHub and the agents silent", path, d)
 		}

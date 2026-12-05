@@ -69,18 +69,18 @@ func TestRepositoryListShowsStoredRowsWhileGitHubRefreshes(t *testing.T) {
 
 	start := time.Now()
 	for range 3 {
-		res, b := h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
+		res, b := h.doNow("/api/v1/github/repositories", owner)
 		if res.StatusCode != 200 || !strings.Contains(string(b), "alice/app") || strings.Contains(string(b), "alice/lib") {
 			t.Fatalf("stored rows expected while GitHub is slow: %d %s", res.StatusCode, b)
 		}
 	}
-	_, _ = h.do("GET", "/api/v1/github/installations", nil, owner, nil)
+	_, _ = h.doNow("/api/v1/github/installations", owner)
 	if d := time.Since(start); d > 2*time.Second {
 		t.Fatalf("four calls took %s while GitHub was held: the page waited for GitHub", d)
 	}
 	// A sync that started before the hold may still finish; the next read then starts the one held sync.
 	waitFor(t, func() bool {
-		_, _ = h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
+		_, _ = h.doNow("/api/v1/github/repositories", owner)
 		return gh.calls.Load() > before
 	})
 	if n := gh.calls.Load() - before; n > 2 {
@@ -119,7 +119,7 @@ func TestFirstRepositoryListDoesNotHangOnSlowGitHub(t *testing.T) {
 
 	for range 2 {
 		start := time.Now()
-		res, b := h.do("GET", "/api/v1/github/repositories?pool=on&limit=100", nil, owner, nil)
+		res, b := h.doNow("/api/v1/github/repositories?pool=on&limit=100", owner)
 		if d := time.Since(start); d > time.Second {
 			t.Fatalf("first listing took %s with GitHub blocked", d)
 		}

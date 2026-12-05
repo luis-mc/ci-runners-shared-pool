@@ -356,6 +356,13 @@ func (s *Service) SyncInBackground(ctx context.Context, p auth.Principal) {
 	go func() { _ = s.Sync(context.WithoutCancel(ctx), p) }()
 }
 
+// SyncRunning says whether a refresh from GitHub runs now for any user.
+func (s *Service) SyncRunning() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.syncing) > 0
+}
+
 // SyncError is why the last refresh of the user's listing failed, nil when it worked or none ran yet.
 func (s *Service) SyncError(userID int64) error {
 	s.mu.Lock()
