@@ -469,7 +469,7 @@ func (b *Backend) start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 		return h, err
 	}
 	// A service of this name may be left from an earlier add or remove of the
-	// runner (R5.186). crsp's own is removed; another program's is never touched.
+	// runner (R5.187). crsp's own is removed; another program's is never touched.
 	if err := b.clearOldService(ctx, env); err != nil {
 		return h, err
 	}
@@ -483,16 +483,16 @@ func (b *Backend) start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 }
 
 // ErrServiceForeign is the error of an add whose service name is taken by a
-// program that is not crsp's (R5.186).
+// program that is not crsp's (R5.187).
 var ErrServiceForeign = errors.New("service of another program")
 
 // ErrServiceStuck is the error of an add whose old service stays marked for
-// deletion (R5.186).
+// deletion (R5.187).
 var ErrServiceStuck = errors.New("old service still marked for deletion")
 
 // clearOldService asks Windows who owns a service of the name: absent goes on,
 // crsp's own is stopped, deleted and waited for, another program's stops the
-// add with a plain sentence and is never deleted (R5.186).
+// add with a plain sentence and is never deleted (R5.187).
 func (b *Backend) clearOldService(ctx context.Context, env map[string]string) error {
 	svcEnv := map[string]string{"CRSP_SERVICE": env["CRSP_SERVICE"], "CRSP_ROOT": b.cfg.Root}
 	res, err := b.ps(ctx, scriptCheckService, svcEnv, nil)

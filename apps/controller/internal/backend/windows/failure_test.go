@@ -171,7 +171,7 @@ func TestRandomPasswordLettersAndDigitsOnly(t *testing.T) {
 	}
 }
 
-// R5.186: no service of the name, nothing is removed and the service is made.
+// R5.187: no service of the name, nothing is removed and the service is made.
 func TestAddNoOldService(t *testing.T) {
 	r := newRig(t)
 	if err := start(t, r, r.spec(), backend.StartConfig{Registration: "REGTOKEN"}); err != nil {
@@ -185,7 +185,7 @@ func TestAddNoOldService(t *testing.T) {
 	}
 }
 
-// R5.186: crsp's own leftover is stopped, deleted and waited for, then the
+// R5.187: crsp's own leftover is stopped, deleted and waited for, then the
 // service is made; one line is logged.
 func TestAddRemovesOwnLeftoverService(t *testing.T) {
 	r := newRig(t)
@@ -211,7 +211,7 @@ func TestAddRemovesOwnLeftoverService(t *testing.T) {
 	}
 }
 
-// R5.186: a service of another program is named in a plain sentence, never
+// R5.187: a service of another program is named in a plain sentence, never
 // deleted, and the failed add does not delete it.
 func TestAddForeignServiceIsNeverTouched(t *testing.T) {
 	r := newRig(t)
@@ -227,7 +227,7 @@ func TestAddForeignServiceIsNeverTouched(t *testing.T) {
 	}
 }
 
-// R5.186: a service that stays marked for deletion is a plain error after the
+// R5.187: a service that stays marked for deletion is a plain error after the
 // wait.
 func TestAddOldServiceStuck(t *testing.T) {
 	r := newRig(t)

@@ -52,6 +52,13 @@ import { attentionOf } from './attention';
 import { wipingLabel } from '../screens/images/labels';
 import { allRepositories } from '../screens/repositories/plans';
 import { areasWithPages } from './areaPages';
+import { analyticsArea } from './areas/analytics';
+import { doctorArea } from './areas/doctor';
+import { helpArea } from './areas/help';
+import { overviewArea } from './areas/overview';
+import { poolArea } from './areas/pool';
+import { settingsArea } from './areas/settings';
+import { setupArea } from './areas/setup';
 import { RunnerProblemBanner, runnerProblems } from './RunnerProblems';
 import { NeedsYou, useNeedsCount } from './NeedsCount';
 import { KEY_HINTS, SHORTCUTS, handleKey, isMac } from './shortcuts';
@@ -103,57 +110,13 @@ function AreaMenu({ numberKeys = false }: { numberKeys?: boolean }) {
 
 // The sub-pages are the sections each area shows as tabs; only a rail menu draws them, under the open area (D161).
 export const AREAS: readonly NavItem[] = [
-  { to: '/', label: 'Overview', end: true },
-  {
-    to: '/setup',
-    label: 'Setup',
-    pages: [
-      { to: '/setup/summary', label: 'Summary' },
-      { to: '/setup/machines', label: 'Machines' },
-      { to: '/setup/runners', label: 'Runners' },
-      { to: '/setup/images', label: 'Images and caches' },
-      { to: '/setup/size', label: 'Size and backends' },
-      { to: '/setup/pool', label: 'Pool setup' },
-    ],
-  },
-  {
-    to: '/pool',
-    label: 'Pool',
-    pages: [
-      { to: '/pool', label: 'Overview', end: true },
-      { to: '/pool/live', label: 'Live' },
-      { to: '/pool/queue', label: 'Queue Analysis' },
-      { to: '/pool/jobs', label: 'Jobs' },
-      { to: '/pool/machines', label: 'Machines' },
-    ],
-  },
-  { to: '/doctor', label: 'Doctor' },
-  {
-    to: '/analytics',
-    label: 'Analytics',
-    pages: [
-      { to: '/analytics', label: 'Suggestions', end: true },
-      { to: '/analytics/insights', label: 'Insights' },
-      { to: '/analytics/savings', label: 'Savings' },
-      { to: '/analytics/compare', label: 'Compare' },
-      { to: '/analytics/charts', label: 'Charts' },
-      { to: '/analytics/elsewhere', label: 'Run elsewhere' },
-    ],
-  },
-  {
-    to: '/settings',
-    label: 'Settings',
-    pages: [
-      { to: '/settings/access', label: 'Access' },
-      { to: '/settings/repositories', label: 'Repositories' },
-      { to: '/settings/themes', label: 'Look' },
-      { to: '/settings/networking', label: 'Networking' },
-      { to: '/settings/updates', label: 'Updates' },
-      { to: '/settings/data', label: 'Data' },
-      { to: '/settings/audit', label: 'Audit log' },
-    ],
-  },
-  { to: '/help', label: 'Help' },
+  overviewArea,
+  setupArea,
+  poolArea,
+  doctorArea,
+  analyticsArea,
+  settingsArea,
+  helpArea,
 ];
 
 /** The same areas with their sub-pages, for a layout that draws the second menu row (Radar). */
@@ -314,7 +277,7 @@ function paletteItems(
       id: 'cmd:users',
       label: 'Add a user',
       hint: 'command',
-      to: '/settings/access#users',
+      to: '/settings/users',
     });
   return items;
 }

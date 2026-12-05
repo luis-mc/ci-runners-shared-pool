@@ -107,9 +107,11 @@ type AuditRow struct {
 // AuditFilter narrows ListAudit. Empty fields match everything.
 type AuditFilter struct {
 	Actor, Action, TargetType, TargetID string
-	From, To                            time.Time
-	BeforeID                            int64 // 0 means the newest page
-	Limit                               int
+	// Kind is "person" (what people did), "machine" (reported by an agent, or done by crsp itself), or "" for both.
+	Kind     string
+	From, To time.Time
+	BeforeID int64 // 0 means the newest page
+	Limit    int
 }
 
 // InsertAudit appends one audit row, chained to the row before it (R5.28). The read of the last hash and the
@@ -170,6 +172,7 @@ func (s *Store) ListAudit(ctx context.Context, f AuditFilter) ([]AuditRow, error
 		return v
 	}
 	p.Actor, p.Action, p.TargetType, p.TargetID = str(f.Actor), str(f.Action), str(f.TargetType), str(f.TargetID)
+	p.Kind = str(f.Kind)
 	if !f.From.IsZero() {
 		p.FromAt = f.From.UTC().Format(TimeFormat)
 	}

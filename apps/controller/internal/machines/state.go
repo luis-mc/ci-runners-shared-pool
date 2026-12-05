@@ -248,6 +248,7 @@ func FactsFromProto(f *agentv1.Facts) Facts {
 	}
 	out.WSL = WSLFacts{ConfigPresent: f.GetWslConfigPresent(), MemoryBytes: f.GetWslMemoryBytes(),
 		Processors: int(f.GetWslProcessors()), NestedVirtualization: f.GetWslNestedVirtualization()}
+	out.MACAddresses, out.IPAddresses = f.GetMacAddresses(), f.GetIpAddresses()
 	if f.GetDetectedAtUnixMs() > 0 {
 		out.DetectedAt = time.UnixMilli(f.GetDetectedAtUnixMs()).UTC()
 	}
@@ -274,13 +275,18 @@ func (s *Service) HandleFacts(ctx context.Context, machineID, agentVersion strin
 	}
 	facts, backends := FactsFromProto(pf), BackendsFromProto(pf)
 	facts.AgentVersion = agentVersion
+	var said []string
 	changed := false
+	var name string
 	// Only the reported facts are written; the name, state and settings are the
 	// user's and stay as they are (RES6).
 	if _, _, err := s.updateMachine(ctx, machineID, func(m *Machine) bool {
-		old, nf := m.Facts, facts
-		old.DetectedAt, nf.DetectedAt = time.Time{}, time.Time{}
-		changed = !reflect.DeepEqual(old, nf) || !reflect.DeepEqual(m.Backends, backends)
+		said = factChanges(m.Facts, m.Backends, facts, backends)
+		old, nf0 := m.Facts, facts
+		old.DetectedAt, nf0.DetectedAt = time.Time{}, time.Time{}
+		changed = !reflect.DeepEqual(old, nf0) || !reflect.DeepEqual(m.Backends, backends)
+		name = m.Name
+		nf := facts
 		nf.DetectedAt = FactsFromProto(pf).DetectedAt
 		m.Facts, m.Backends, m.AgentVersion = nf, backends, agentVersion
 		if nf.OS != "" {
@@ -293,8 +299,12 @@ func (s *Service) HandleFacts(ctx context.Context, machineID, agentVersion strin
 	}); err != nil {
 		return err
 	}
+	// The audit row is saved only when a reported fact really changed, not on
+	// every report (owner D184); free disk space and the check time do not count.
+	if len(said) > 0 {
+		_ = s.o.Repo.Audit(ctx, "agent", "machine.facts.change", machineID, factsSentence(name, said))
+	}
 	if changed {
-		_ = s.o.Repo.Audit(ctx, "agent", "machine.facts.change", machineID, fmt.Sprintf("%d backends reported", len(backends)))
 		s.notifyMachine(machineID)
 	}
 	return nil

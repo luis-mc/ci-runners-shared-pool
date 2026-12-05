@@ -882,6 +882,26 @@ export interface paths {
         patch: operations["updateRepositoryPolicy"];
         trace?: never;
     };
+    "/api/v1/repositories/{repositoryId}/runs-on-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose how the runs-on change reaches a repository
+         * @description Part 4 port. `pr` lets crsp open a pull request with the runs-on change (needs the optional App permissions `contents: write` and `pull_requests: write`, and the `pull_request` event); `copy` shows the change to copy by hand. Any admin of the repository may set it. One audit row.
+         */
+        put: operations["setRepositoryRunsOnChange"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/repositories/{repositoryId}/trial": {
         parameters: {
             query?: never;
@@ -1483,6 +1503,66 @@ export interface paths {
          * @description doctor R5.50, runners R5.94. `remove_github_runner` deletes a GitHub runner with the pool's name prefix that no local record owns; `remove_runner_record` removes the local record (and its service, account and folder when the machine answers) of a runner GitHub does not list. The server reads GitHub and the records again and refuses when the state changed. Without `confirm=true` it answers 409 needs_confirmation naming what goes.
          */
         post: operations["removeRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/fixes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Let crsp fix one finding
+         * @description doctor (Part 4 port). Starts the one fix a finding of the latest check offers (`DoctorFinding.action.id`). Only a finding of the latest check is fixed, by an admin, and each fix writes one audit row. Answers 202 with the fix id; read progress with GET /api/v1/doctor/fixes/{fixId}. Without `confirm` a fix that stops or removes something answers 409 needs_confirmation naming what goes. Stub: answers 501 until built.
+         */
+        post: operations["startDoctorFix"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/fixes/{fixId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the progress of one Doctor fix
+         * @description Doctor (Part 4 port). The state, the progress and the message of a fix started with POST /api/v1/doctor/fixes.
+         */
+        get: operations["getDoctorFix"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctor/leftovers/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove runner leftovers of every machine at once
+         * @description doctor (Part 4 port). The pool-wide form of the per-machine leftovers remove: one call names the items of any machine, each is removed through its agent under the same rules (only items of the latest scan that no runner owns), and the whole call writes one audit row. Answers 202 with a fix whose `progress` counts done and total items.
+         */
+        post: operations["removeDoctorLeftovers"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2373,6 +2453,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runners/{runnerId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause a runner
+         * @description runners (Part 4 port). The runner takes no new job; a running job finishes. State `paused`. One audit row.
+         */
+        post: operations["pauseRunner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runners/{runnerId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume a paused runner
+         * @description runners (Part 4 port). A paused runner takes jobs again. One audit row.
+         */
+        post: operations["resumeRunner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runners/{runnerId}/drain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Drain a runner
+         * @description runners (Part 4 port). The runner takes no new job and goes away when its running job ends. State `draining`. One audit row.
+         */
+        post: operations["drainRunner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runners/{runnerId}/registration": {
         parameters: {
             query?: never;
@@ -2931,6 +3071,46 @@ export interface paths {
          * @description scheduling R5.101. Once per job. 409 when the timer has not run out or was extended already. The use is an audit row.
          */
         post: operations["extendJobTimer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{jobId}/rerun": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Re-run one job through GitHub
+         * @description Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+         */
+        post: operations["rerunJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{runId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a run through GitHub
+         * @description Part 4 port. Asks GitHub to cancel the whole run (POST /repos/{owner}/{repo}/actions/runs/{id}/cancel). Needs the optional App permission `actions: write`; without it the call answers 409 `needs_permission` with the grant info. One audit row.
+         */
+        post: operations["cancelRun"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4721,6 +4901,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/insights/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Median job duration per repository now against the period before
+         * @description ci-run-insights (CRSP604, D167). Per repository: the median duration of the jobs that finished in the last `days` days, the same for the equal period before it, the change in percent, the number of flaky failures (see getInsightFailureCauses) and 32 equal slices of the period for the trend bars. A job counts when it started and finished and did not end cancelled, lost or skipped. `covered_days` is how many of the days the kept job history reaches back; it is smaller than `days` when history is shorter, so the page can say why a long range shows little.
+         */
+        get: operations["getInsightTrends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/failure-causes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Failed jobs of the range, counted by cause
+         * @description ci-run-insights (CRSP604, D177). One cause per failed job, the first rule that fits. cancelled: the job ended cancelled. runner: the job was lost, or timed out before it started, or its wait reason says the runner was offline or lost. flaky: the job failed and a later attempt of the same job on the same commit passed. code: every other failure. `covered_days` is as in getInsightTrends.
+         */
+        get: operations["getInsightFailureCauses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/insights/summary": {
         parameters: {
             query?: never;
@@ -4830,7 +5050,7 @@ export interface paths {
         };
         /**
          * G1 to G7 per project
-         * @description ci-run-insights R5.31, R5.32 (CIX).
+         * @description ci-run-insights R5.31, R5.32 (CIX). `days` is the range the page shows; the state of a guardrail is the latest one, so it does not change with `days`.
          */
         get: operations["listGuardrailStatus"];
         put?: never;
@@ -4955,7 +5175,7 @@ export interface components {
         };
         SavingsReport: {
             /** @enum {string} */
-            range: "today" | "7d" | "30d" | "custom";
+            range: "today" | "1d" | "7d" | "14d" | "30d" | "90d" | "custom";
             /** Format: date-time */
             from: string;
             /** Format: date-time */
@@ -5526,7 +5746,7 @@ export interface components {
          * @description What the runner really is (web-console UX-19). idle only when GitHub reports it online and not busy and its service runs; not_registered, stopped and unknown say why it is not.
          * @enum {string}
          */
-        RunnerState: "creating" | "idle" | "busy" | "draining" | "updating" | "offline" | "failed" | "removing" | "not_registered" | "stopped" | "unknown";
+        RunnerState: "creating" | "idle" | "busy" | "paused" | "draining" | "updating" | "offline" | "failed" | "removing" | "not_registered" | "stopped" | "unknown";
         /**
          * @description active and drained are set by the user; draining while a drain waits.
          * @enum {string}
@@ -6155,6 +6375,9 @@ export interface components {
             ephemeral_capacity?: boolean;
             webhook?: components["schemas"]["WebhookHealth"];
             problem?: components["schemas"]["RepositoryProblem"];
+            runs_on_change?: components["schemas"]["RunsOnChangeMode"];
+            actions_settings?: components["schemas"]["RepositoryActionsSettings"];
+            runs_on_pr?: components["schemas"]["RunsOnPullRequestState"];
         };
         MetricsSettingsSet: {
             /** @description Serve the Prometheus page at /metrics. */
@@ -6745,6 +6968,7 @@ export interface components {
             full_name: string;
             /** @enum {string} */
             state: "opened" | "existing" | "nothing_to_change" | "not_owned" | "error";
+            pr?: components["schemas"]["RunsOnPullRequestState"];
             number?: number;
             url?: string;
             message?: string;
@@ -6765,8 +6989,8 @@ export interface components {
          *     }
          */
         QueueSettings: {
-            /** @description The order of service keys, first decides first (scheduling R5.8). Default priority, event_class, fair_share, queued_at. */
-            order: ("priority" | "event_class" | "fair_share" | "queued_at")[];
+            /** @description The order of service keys, first decides first (scheduling R5.8). Default priority, event_class, fair_share, queued_at. `shortest_first` orders by the job's median duration, shortest first (Part 4 port); the console offers Oldest first, Shortest first and Fair share. */
+            order: ("priority" | "event_class" | "fair_share" | "queued_at" | "shortest_first")[];
             /** @description Round-robin by repository within a priority (scheduling R5.9). */
             fair_share: boolean;
             /** @description Minutes before "no runner with the labels" is raised (observability R5.5). */
@@ -8561,18 +8785,124 @@ export interface components {
                 link?: string;
             };
             needs_admin: boolean;
+            /** @description The id POST /api/v1/doctor/fixes takes (`check` and `subject.id` joined by `:`). */
+            finding_id?: string;
             /** @description The things the finding lists, for example the runner leftovers of a machine (doctor R5.48). */
             items?: components["schemas"]["RunnerLeftover"][];
-            /** @description The one button the finding offers. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. */
+            /** @description The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. */
             action?: {
                 /** @enum {string} */
-                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record";
+                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record" | "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "clean_disk" | "rerun_job";
                 label: string;
                 args?: components["schemas"]["RegistrationActionArgs"];
             };
+            /** @description The steps to do by hand, one entry per operating system. Shown under "I'll do it myself"; first only when crsp cannot fix the finding. */
+            manual?: components["schemas"]["DoctorManualSteps"][];
+            capacity_hint?: components["schemas"]["DoctorCapacityHint"];
             milestone: number;
             /** Format: date-time */
             checked_at: string;
+        };
+        /** @description The manual steps of a finding for one operating system. */
+        DoctorManualSteps: {
+            /** @enum {string} */
+            os: "linux" | "macos" | "windows";
+            steps: string[];
+            commands: string[];
+        };
+        /** @description Present only while jobs wait. Says what the finding costs in waiting jobs. */
+        DoctorCapacityHint: {
+            waiting_jobs: number;
+            text?: string;
+        };
+        /**
+         * @example {
+         *       "finding_id": "machine.offline:m1",
+         *       "action_id": "reconnect_via_peer",
+         *       "confirm": true
+         *     }
+         */
+        DoctorFixRequest: {
+            finding_id: string;
+            /** @enum {string} */
+            action_id: "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "clean_disk" | "rerun_job";
+            /** @default false */
+            confirm: boolean;
+        };
+        /** @enum {string} */
+        DoctorFixState: "queued" | "running" | "done" | "failed";
+        DoctorFixProgress: {
+            done: number;
+            total: number;
+        };
+        /**
+         * @example {
+         *       "id": "01JDOCTORFIX0001",
+         *       "state": "running",
+         *       "progress": {
+         *         "done": 1,
+         *         "total": 4
+         *       },
+         *       "message": "Removing leftovers on box-1"
+         *     }
+         */
+        DoctorFix: {
+            id: string;
+            state: components["schemas"]["DoctorFixState"];
+            progress: components["schemas"]["DoctorFixProgress"];
+            /** @description In words for people; the reason when the state is failed. */
+            message: string;
+        };
+        RemoveDoctorLeftoversRequest: {
+            items: {
+                machine_id: string;
+                kind: components["schemas"]["RunnerLeftoverKind"];
+                name: string;
+            }[];
+        };
+        /** @description What an optional App permission still needs, shared by re-run, cancel and the runs-on pull request. An optional permission is never shown as missing; it is asked on first use. */
+        OptionalPermissionGrant: {
+            /** @enum {string} */
+            permission: "actions_write" | "contents_write" | "pull_requests_write";
+            grant: components["schemas"]["GithubGrant"];
+        };
+        OptionalPermissionGrantError: {
+            error: components["schemas"]["ErrorBody"];
+            grant: components["schemas"]["OptionalPermissionGrant"];
+        };
+        RerunResult: {
+            accepted: boolean;
+            /** Format: int64 */
+            run_id?: number;
+            /** Format: int64 */
+            job_id?: number;
+        };
+        /** @enum {string} */
+        RunsOnChangeMode: "pr" | "copy";
+        RepositoryRunsOnChangeUpdate: {
+            runs_on_change: components["schemas"]["RunsOnChangeMode"];
+        };
+        /** @description What the repository's Actions settings say about self-hosted runners. */
+        RepositoryActionsSettings: {
+            /** @enum {string} */
+            state: "ok" | "not_allowed" | "cannot_read";
+            self_hosted_allowed: boolean;
+            /** @description The GitHub permission that blocks the read, when state is cannot_read. */
+            missing_permission?: string;
+        };
+        RunsOnPullRequestPhase: {
+            /** @enum {string} */
+            id: "branch" | "commit" | "open" | "checks" | "merge";
+            done: boolean;
+            message?: string;
+        };
+        /** @description The runs-on pull request of a repository in `pr` mode. */
+        RunsOnPullRequestState: {
+            /** @enum {string} */
+            state: "opened" | "merged" | "closed";
+            number?: number;
+            url?: string;
+            phases: components["schemas"]["RunsOnPullRequestPhase"][];
         };
         DoctorFindingList: {
             items: components["schemas"]["DoctorFinding"][];
@@ -8948,6 +9278,16 @@ export interface components {
             id: number;
             /** Format: date-time */
             at: string;
+            /**
+             * @description The row as one plain sentence, with the old and new value where there is one. Ids and codes stay in the other fields (the console shows them under Details).
+             * @example luis-mc set CPU jobs may use to 60% (was 50%)
+             */
+            sentence: string;
+            /**
+             * @description `machine` for a row an agent reported, `person` for every other row.
+             * @enum {string}
+             */
+            kind: "person" | "machine";
             /** @description GitHub login, `system`, or the machine for agent actions. */
             actor: string;
             actor_id?: string;
@@ -10111,6 +10451,49 @@ export interface components {
             estimates: components["schemas"]["SlotEstimate"][];
             p95_wait_by_day?: components["schemas"]["DayValue"][];
         };
+        InsightTrendPoint: {
+            /**
+             * Format: date-time
+             * @description Start of the slice.
+             */
+            at: string;
+            /** @description 0 when no job finished in the slice. */
+            median_seconds: number;
+            jobs: number;
+        };
+        InsightTrendRepository: {
+            /** Format: int64 */
+            repository_id: number;
+            repository: string;
+            /** @description Jobs counted in the period. */
+            jobs: number;
+            /** @description 0 when jobs is 0. */
+            median_seconds: number;
+            previous_jobs: number;
+            previous_median_seconds: number;
+            /** @description Absent when either period has no counted job. Negative is faster. */
+            change_percent?: number;
+            /** @description Flaky failures of the period. */
+            flaky: number;
+            /** @description Always 32 slices, oldest first. */
+            points: components["schemas"]["InsightTrendPoint"][];
+        };
+        InsightTrends: {
+            days: number;
+            /** @description Days of job history that exist */
+            covered_days: number;
+            repositories: components["schemas"]["InsightTrendRepository"][];
+        };
+        InsightFailureCauses: {
+            days: number;
+            /** @description Days of job history that exist */
+            covered_days: number;
+            total: number;
+            code: number;
+            flaky: number;
+            runner: number;
+            cancelled: number;
+        };
         DayValue: {
             /** Format: date */
             day: string;
@@ -10621,6 +11004,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+        Days: 1 | 7 | 14 | 30 | 90;
         OAuthCode: string;
         OAuthState: string;
         /** @description Opaque cursor from the previous page's `next_cursor`. */
@@ -11786,6 +12171,34 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    setRepositoryRunsOnChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric GitHub repository id. */
+                repositoryId: components["parameters"]["RepositoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepositoryRunsOnChangeUpdate"];
+            };
+        };
+        responses: {
+            /** @description The repository as it is now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Repository"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     getRepositoryTrial: {
         parameters: {
             query?: never;
@@ -12215,6 +12628,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunsOnPullRequestResultList"];
+                };
+            };
+            /** @description The GitHub App lacks the optional permissions `contents: write` and `pull_requests: write` (`error.code` is `needs_permission`); `grant` shows the steps to give them. Asked on first use (CRSP607). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
                 };
             };
             default: components["responses"]["Error"];
@@ -12741,6 +13163,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RemoveRegistrationResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    startDoctorFix: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoctorFixRequest"];
+            };
+        };
+        responses: {
+            /** @description The fix is queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorFix"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getDoctorFix: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fixId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The fix as it is now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorFix"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    removeDoctorLeftovers: {
+        parameters: {
+            query?: {
+                /** @description The yes to a question card that named what goes (UX-62). */
+                confirm?: components["parameters"]["Confirm"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveDoctorLeftoversRequest"];
+            };
+        };
+        responses: {
+            /** @description The removal is queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorFix"];
                 };
             };
             default: components["responses"]["Error"];
@@ -14001,6 +14499,75 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    pauseRunner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runnerId: components["parameters"]["RunnerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The runner as it is now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Runner"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    resumeRunner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runnerId: components["parameters"]["RunnerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The runner as it is now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Runner"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    drainRunner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runnerId: components["parameters"]["RunnerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The runner as it is now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Runner"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     deleteRunnerRegistration: {
         parameters: {
             query?: {
@@ -14844,6 +15411,70 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    rerunJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: components["parameters"]["JobId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description GitHub accepted the re-run. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RerunResult"];
+                };
+            };
+            /** @description The GitHub App lacks the optional permission this call needs (`error.code` is `needs_permission`); `grant` shows the steps to give it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cancelRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description GitHub accepted the cancel. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RerunResult"];
+                };
+            };
+            /** @description The GitHub App lacks the optional permission this call needs (`error.code` is `needs_permission`); `grant` shows the steps to give it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     getRunTimer: {
         parameters: {
             query?: {
@@ -15103,8 +15734,8 @@ export interface operations {
             query?: {
                 /** @description The repository as owner/repo. The handler answers 400 when it is missing or not in that form. */
                 repository?: string;
-                /** @description How many days back; 14 when absent, at most 90. */
-                days?: number;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
             };
             header?: never;
             path?: never;
@@ -15127,12 +15758,14 @@ export interface operations {
     getSavingsReport: {
         parameters: {
             query?: {
-                /** @description today (default), 7d, 30d or custom. */
-                range?: "today" | "7d" | "30d" | "custom";
+                /** @description today (default), 1d, 7d, 14d, 30d, 90d or custom. `days` names the same ranges and wins when both are given. */
+                range?: "today" | "1d" | "7d" | "14d" | "30d" | "90d" | "custom";
                 /** @description First day of a custom range (YYYY-MM-DD). */
                 from?: string;
                 /** @description Last day of a custom range (YYYY-MM-DD), included. */
                 to?: string;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
             };
             header?: never;
             path?: never;
@@ -15246,7 +15879,8 @@ export interface operations {
     getJobStats: {
         parameters: {
             query?: {
-                days?: 7 | 14 | 30;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
                 state?: "queued" | "running" | "done";
                 repository_id?: number;
                 machine_id?: string;
@@ -15852,6 +16486,8 @@ export interface operations {
                 action?: string;
                 target_type?: string;
                 target_id?: string;
+                /** @description `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported. */
+                kind?: "person" | "machine";
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
                 /** @description Opaque cursor from the previous page's `next_cursor`. */
@@ -17242,6 +17878,54 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getInsightTrends: {
+        parameters: {
+            query?: {
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One row per repository that has a job in the two periods. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightTrends"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getInsightFailureCauses: {
+        parameters: {
+            query?: {
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightFailureCauses"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     getInsightSummary: {
         parameters: {
             query?: never;
@@ -17266,7 +17950,8 @@ export interface operations {
     getWaitSplit: {
         parameters: {
             query?: {
-                days?: 7 | 14 | 30;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
                 group?: "repository" | "job_key" | "label" | "day";
                 repository_id?: number;
             };
@@ -17315,7 +18000,8 @@ export interface operations {
     getPoolSizing: {
         parameters: {
             query?: {
-                days?: 7 | 14 | 30;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
             };
             header?: never;
             path?: never;
@@ -17340,7 +18026,8 @@ export interface operations {
             query?: {
                 view?: "slowest" | "flaky" | "duplicated" | "no_assertions";
                 repository_id?: number;
-                days?: 7 | 14 | 30;
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
                 limit?: number;
                 cursor?: string;
             };
@@ -17365,6 +18052,8 @@ export interface operations {
     listGuardrailStatus: {
         parameters: {
             query?: {
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
                 repository_id?: number;
             };
             header?: never;

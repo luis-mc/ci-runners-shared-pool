@@ -249,6 +249,21 @@ func TestJobSourceAllOrigins(t *testing.T) {
 	}
 }
 
+// D186: the oldest kept job says how many days of history exist; none gives the zero time.
+func TestOldestJob(t *testing.T) {
+	s := openTemp(t)
+	src := s.InsightJobSource()
+	ctx := context.Background()
+	if got, err := src.OldestJob(ctx); err != nil || !got.IsZero() {
+		t.Fatalf("empty store: %v %v", got, err)
+	}
+	seedJobs(t, s, 8)
+	got, err := src.OldestJob(ctx)
+	if want := tBase.Add(-8 * time.Minute); err != nil || !got.Equal(want) {
+		t.Fatalf("oldest = %v (%v), want %v", got, err, want)
+	}
+}
+
 // R5.38: the digest store feeds the writer and keeps the index rows.
 func TestDigestStoreRoundTrip(t *testing.T) {
 	s := openTemp(t)

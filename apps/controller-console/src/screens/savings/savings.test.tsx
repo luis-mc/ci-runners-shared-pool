@@ -185,7 +185,7 @@ describe('minutes and money saved', () => {
 
   it('Settings shows the rate table with its source and date and a reset that is off while the rates are shipped', async () => {
     const mock = jobsApi().on('GET', '/api/v1/savings/rates', rates());
-    renderApp(mock, '/settings/repositories');
+    renderApp(mock, '/settings/budgets');
     expect(
       await screen.findByText(
         /Rates copied from https:\/\/docs\.github\.com.*2026-11-15/,

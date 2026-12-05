@@ -25,6 +25,7 @@ type fakeRunners struct {
 	runnerStarted []string
 	reregistered  []string
 	lastActor     string
+	holds         []string
 	lastAdd       runners.AddRequest
 	views         map[string]runners.View // overrides of the view fields of a record
 	stray         []runners.StrayRegistration
@@ -398,4 +399,26 @@ func TestRunnerSizeClassInResponse(t *testing.T) {
 	if without := toGenRunner(runners.View{Record: runners.Record{ID: "r2"}}); without.SizeClass != nil {
 		t.Fatalf("size class = %v", *without.SizeClass)
 	}
+}
+
+func (f *fakeRunners) hold(id, actor, action string) (runners.View, error) {
+	r, ok := f.recs[id]
+	if !ok {
+		return runners.View{}, runners.ErrNotFound
+	}
+	if r.Kind != "persistent" {
+		return runners.View{}, &runners.RefusalError{Reason: "runner " + r.Name + " is ephemeral"}
+	}
+	f.lastActor = actor
+	f.holds = append(f.holds, action+":"+id)
+	return f.view(r), nil
+}
+func (f *fakeRunners) PauseRunner(_ context.Context, id, actor string) (runners.View, error) {
+	return f.hold(id, actor, "pause")
+}
+func (f *fakeRunners) ResumeRunner(_ context.Context, id, actor string) (runners.View, error) {
+	return f.hold(id, actor, "resume")
+}
+func (f *fakeRunners) DrainRunner(_ context.Context, id, actor string) (runners.View, error) {
+	return f.hold(id, actor, "drain")
 }

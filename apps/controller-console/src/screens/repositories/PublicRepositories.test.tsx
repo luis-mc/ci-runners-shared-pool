@@ -29,7 +29,7 @@ describe('Enable for public repositories (settings)', () => {
       '/api/v1/settings/public-repositories',
       { enabled: true, public_on_pool: 0, stopped: 0 },
     );
-    renderApp(api, '/settings/repositories');
+    renderApp(api, '/settings/public');
     const sw = await screen.findByRole('switch', {
       name: 'Enable for public repositories',
     });
@@ -61,7 +61,7 @@ describe('Enable for public repositories (settings)', () => {
 
   it('cancel changes nothing', async () => {
     const api = setting(signedIn(), false);
-    renderApp(api, '/settings/repositories');
+    renderApp(api, '/settings/public');
     fireEvent.click(
       await screen.findByRole('switch', { name: 'Enable for public repositories' }),
     );
@@ -77,7 +77,7 @@ describe('Enable for public repositories (settings)', () => {
       '/api/v1/settings/public-repositories',
       { enabled: false, public_on_pool: 0, stopped: 3 },
     );
-    renderApp(api, '/settings/repositories');
+    renderApp(api, '/settings/public');
     const sw = await screen.findByRole('switch', {
       name: 'Enable for public repositories',
     });
@@ -101,7 +101,7 @@ describe('Enable for public repositories (settings)', () => {
       signedIn({ id: 2, login: 'vic', role: 'viewer', added_at: 'x' }),
       false,
     );
-    renderApp(api, '/settings/repositories');
+    renderApp(api, '/settings/public');
     const sw = await screen.findByRole<HTMLButtonElement>('switch', {
       name: 'Enable for public repositories',
     });

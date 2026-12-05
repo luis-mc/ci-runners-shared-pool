@@ -21,6 +21,8 @@ import { useCommand } from '../../api/hooks';
 import { SAVINGS_WORDS as W, money } from '../savings/words';
 
 type Row = Schemas['SpeedRow'];
+// The shared analytics range (CRSP604): the API takes 1, 7, 14, 30 or 90. The RELEASE-108 port replaces this field with the range picker.
+type SharedDays = 1 | 7 | 14 | 30 | 90;
 
 const secs = (n: number | undefined, count: number): string =>
   count === 0 || n === undefined ? 'not known' : formatDuration(n);
@@ -66,7 +68,7 @@ export function Compare() {
     setOut(
       await unwrap(
         client.GET('/api/v1/compare', {
-          params: { query: { repository: repo.trim(), days } },
+          params: { query: { repository: repo.trim(), days: days as SharedDays } },
         }),
       ),
     );

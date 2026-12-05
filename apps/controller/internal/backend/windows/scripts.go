@@ -118,7 +118,7 @@ Set-Acl -LiteralPath $env:CRSP_FOLDER -AclObject $acl
 `
 
 	// scriptCheckService asks Windows who owns a service of the name
-	// CRSP_SERVICE (runners R5.186). It prints one line: service-absent,
+	// CRSP_SERVICE (runners R5.187). It prints one line: service-absent,
 	// service-own (the display name starts with "CRSP runner " or the binary is
 	// under CRSP_ROOT, the runners folder) or service-foreign <binary path>.
 	scriptCheckService = scriptHeader + `

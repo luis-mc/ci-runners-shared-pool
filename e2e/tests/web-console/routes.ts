@@ -1,4 +1,4 @@
-// The console's route table, read from apps/controller-console/src/App.tsx, so a screen added to the table is covered by the
+// The console's route table, read from apps/controller-console/src/App.tsx and the screens/<area>/routes.tsx modules it places, so a screen added to the table is covered by the
 // checks that use this list (axe, offline) without anyone editing a list here (R6.6, R6.13).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -22,6 +22,8 @@ const SAMPLE: Record<string, string> = {
   id: '1',
   imageId: 'img_m1_linux',
   machineId: 'm1',
+  // CRSP636: /settings/:key opens one setting of the prototype list (settingRows.tsx); an unknown key shows no page heading.
+  key: 'memory',
 };
 export const NOT_FOUND_URL = '/no/such/page';
 
@@ -81,19 +83,38 @@ export function parseRoutes(source: string): ConsoleRoute[] {
   return out;
 }
 
+/** The fragment (`<>...</>`) of a routes module: the markup that `App.tsx` places as `{name}`. */
+function fragmentOf(file: string): string {
+  const text = readFileSync(resolve(file), 'utf8');
+  const a = text.indexOf('<>');
+  const b = text.lastIndexOf('</>');
+  const markup = a >= 0 && b > a ? text.slice(a + 2, b) : '';
+  if (!markup.includes('<Route'))
+    throw new Error(`${file}: no routes found; fix routes.ts`);
+  return markup;
+}
+
 export function consoleRoutes(): ConsoleRoute[] {
-  // The Jobs section keeps its routes in screens/jobs/routes.tsx; App.tsx places them as `{jobsRoutes}`.
-  const jobs = readFileSync(
-    resolve('apps/controller-console/src/screens/jobs/routes.tsx'),
-    'utf8',
-  );
-  const jobsMarkup = /<>([\s\S]*)<\/>/.exec(jobs)?.[1] ?? '';
-  if (!jobsMarkup.includes('<Route'))
-    throw new Error('screens/jobs/routes.tsx: no routes found; fix routes.ts');
-  const source = readFileSync(
-    resolve('apps/controller-console/src/App.tsx'),
-    'utf8',
-  ).replace('{jobsRoutes}', jobsMarkup);
+  // Each area keeps its routes in `screens/<area>/routes.tsx` (LOOK129); App.tsx places them as `{areaRoutes}` and
+  // imports each from its module, so every routes module that App.tsx imports is parsed, with no list to edit here.
+  const appFile = 'apps/controller-console/src/App.tsx';
+  let source = readFileSync(resolve(appFile), 'utf8');
+  const modules = [
+    ...source.matchAll(/import \{ (\w+Routes) \} from '\.\/(screens\/[\w/-]+)';/g),
+  ];
+  if (modules.length < 6)
+    throw new Error(
+      `${appFile}: only ${modules.length} routes modules found; fix routes.ts`,
+    );
+  for (const [, name, path] of modules) {
+    const marker = `{${name}}`;
+    if (!source.includes(marker))
+      throw new Error(`${appFile}: ${marker} is imported but not placed`);
+    source = source.replace(
+      marker,
+      fragmentOf(`apps/controller-console/src/${path}.tsx`),
+    );
+  }
   const routes = parseRoutes(source);
   // A parser that finds nothing would make every check pass on an empty list.
   if (routes.length < 10)

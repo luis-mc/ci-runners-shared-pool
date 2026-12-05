@@ -1,4 +1,4 @@
-// runners R5.186: a failed add says its problem once, in one plain sentence with one next action; the raw text
+// runners R5.187: a failed add says its problem once, in one plain sentence with one next action; the raw text
 // stays in the Command log.
 import { describe, expect, it } from 'vitest';
 import { plainProblem } from './kinds';

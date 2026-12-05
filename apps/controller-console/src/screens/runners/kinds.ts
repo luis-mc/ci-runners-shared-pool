@@ -136,7 +136,7 @@ export function oneStop(text: string): string {
   return text.trim().replace(/\.{2,}$/, '.');
 }
 
-/** What the Problem box of a failed add says: one plain sentence and the one next action (runners R5.186). The raw text stays in the Command log. */
+/** What the Problem box of a failed add says: one plain sentence and the one next action (runners R5.187). The raw text stays in the Command log. */
 export function plainProblem(raw: string | undefined): { what: string; next: string } {
   const text = raw ?? 'A step failed.';
   const other = /Windows service (\S+) belongs to another program/.exec(text);

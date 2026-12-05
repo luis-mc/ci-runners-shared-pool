@@ -10,6 +10,7 @@ const (
 	Creating State = "creating"
 	Idle     State = "idle"
 	Busy     State = "busy"
+	Paused   State = "paused"
 	Draining State = "draining"
 	Updating State = "updating"
 	Offline  State = "offline"
@@ -29,11 +30,12 @@ const (
 // goes busy to idle; an ephemeral one goes busy to removing.
 var transitions = map[State][]State{
 	Creating: {Idle, Failed},
-	Idle:     {Busy, Draining, Offline},
-	Busy:     {Idle, Removing, Draining},
-	Draining: {Updating, Removing},
+	Idle:     {Busy, Draining, Offline, Paused},
+	Busy:     {Idle, Removing, Draining, Paused},
+	Paused:   {Idle, Draining, Removing},
+	Draining: {Updating, Removing, Idle},
 	Updating: {Idle},
-	Offline:  {Idle},
+	Offline:  {Idle, Paused, Draining},
 	Failed:   {Removing},
 	Removing: {},
 }
