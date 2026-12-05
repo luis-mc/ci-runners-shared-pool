@@ -101,10 +101,16 @@ for (const { width, height } of WIDTHS) {
       expect(out).toBe(0);
     });
 
-    test('the edit bar says Nothing has changed once (UX-38)', async ({ page }) => {
+    // CRSP636, prototype detail (UX-114, SETTING_BAR_WORDS): the bar of a setting's own page says "Nothing changed yet."
+    test('the edit bar says Nothing changed yet once (UX-38)', async ({ page }) => {
       await open(page, '/settings/repositories', width, height);
       const bar = page.getByRole('region', { name: 'Actions' });
-      await expect(bar.getByText(/^Nothing has changed/)).toHaveCount(1);
+      // Once on screen: the same words are also read out as the reason of Save, in a visually hidden span.
+      await expect(
+        bar
+          .getByText(/^Nothing changed yet/)
+          .and(page.locator(':not(.ds-visually-hidden)')),
+      ).toHaveCount(1);
     });
 
     test('a theme preview keeps its sample button inside it', async ({ page }) => {
