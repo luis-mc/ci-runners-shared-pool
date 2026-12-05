@@ -83,7 +83,7 @@ func (s *Service) addPoolRunner(ctx context.Context, a AddSpec, version, actor s
 	s.audit(ctx, actor, "runner.pool_add", a.MachineID, rec.ID, a.Name)
 	// The registrations are best effort: the pool runner exists either way and
 	// the next reconcile tries again.
-	if err := s.SyncPoolRegistrations(ctx, actor); err != nil {
+	if err := s.syncPool(ctx, actor, 0, stepDetail(ctx)); err != nil {
 		s.audit(ctx, actor, "runner.pool_sync_failed", a.MachineID, rec.ID, err.Error())
 	}
 	// The step ends with the real outcome of this runner's registrations (OPS60,
@@ -225,7 +225,7 @@ func (s *Service) syncPool(ctx context.Context, actor string, repoID int64, prog
 			}
 			done++
 			if progress != nil {
-				progress(fmt.Sprintf("Registering %s for %s, %d of %d", p.Name, wanted[k].repo.FullName, done, missing))
+				progress(fmt.Sprintf("Registering %s for %s, %d of %d repositories", p.Name, wanted[k].repo.FullName, done, missing))
 			}
 			if err := s.addRegistration(ctx, p, wanted[k].repo, actor); err != nil {
 				errs = append(errs, fmt.Errorf("registration of %s for %s: %w", p.Name, wanted[k].repo.FullName, err))
