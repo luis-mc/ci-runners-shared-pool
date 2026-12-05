@@ -485,6 +485,36 @@ func (e CacheKind) Valid() bool {
 	}
 }
 
+// Defines values for CommitCheckState.
+const (
+	CommitCheckStateCancelled CommitCheckState = "cancelled"
+	CommitCheckStateFailed    CommitCheckState = "failed"
+	CommitCheckStatePassed    CommitCheckState = "passed"
+	CommitCheckStateQueued    CommitCheckState = "queued"
+	CommitCheckStateRunning   CommitCheckState = "running"
+	CommitCheckStateSkipped   CommitCheckState = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the CommitCheckState enum.
+func (e CommitCheckState) Valid() bool {
+	switch e {
+	case CommitCheckStateCancelled:
+		return true
+	case CommitCheckStateFailed:
+		return true
+	case CommitCheckStatePassed:
+		return true
+	case CommitCheckStateQueued:
+		return true
+	case CommitCheckStateRunning:
+		return true
+	case CommitCheckStateSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CommitRunState.
 const (
 	CommitRunStateDone    CommitRunState = "done"
@@ -969,6 +999,7 @@ const (
 	DoctorFindingActionIdRerunJob              DoctorFindingActionId = "rerun_job"
 	DoctorFindingActionIdRestartAgent          DoctorFindingActionId = "restart_agent"
 	DoctorFindingActionIdResumeMachine         DoctorFindingActionId = "resume_machine"
+	DoctorFindingActionIdSendTestWebhook       DoctorFindingActionId = "send_test_webhook"
 	DoctorFindingActionIdStartEngine           DoctorFindingActionId = "start_engine"
 )
 
@@ -991,6 +1022,8 @@ func (e DoctorFindingActionId) Valid() bool {
 		return true
 	case DoctorFindingActionIdResumeMachine:
 		return true
+	case DoctorFindingActionIdSendTestWebhook:
+		return true
 	case DoctorFindingActionIdStartEngine:
 		return true
 	default:
@@ -1005,6 +1038,7 @@ const (
 	DoctorFixRequestActionIdRerunJob         DoctorFixRequestActionId = "rerun_job"
 	DoctorFixRequestActionIdRestartAgent     DoctorFixRequestActionId = "restart_agent"
 	DoctorFixRequestActionIdResumeMachine    DoctorFixRequestActionId = "resume_machine"
+	DoctorFixRequestActionIdSendTestWebhook  DoctorFixRequestActionId = "send_test_webhook"
 	DoctorFixRequestActionIdStartEngine      DoctorFixRequestActionId = "start_engine"
 )
 
@@ -1020,6 +1054,8 @@ func (e DoctorFixRequestActionId) Valid() bool {
 	case DoctorFixRequestActionIdRestartAgent:
 		return true
 	case DoctorFixRequestActionIdResumeMachine:
+		return true
+	case DoctorFixRequestActionIdSendTestWebhook:
 		return true
 	case DoctorFixRequestActionIdStartEngine:
 		return true
@@ -1112,6 +1148,27 @@ func (e DoctorRunTrigger) Valid() bool {
 	case DoctorRunTriggerSystem:
 		return true
 	case DoctorRunTriggerWeb:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ElsewhereJobWhy.
+const (
+	Cloud  ElsewhereJobWhy = "cloud"
+	Labels ElsewhereJobWhy = "labels"
+	New    ElsewhereJobWhy = "new"
+)
+
+// Valid indicates whether the value is a known member of the ElsewhereJobWhy enum.
+func (e ElsewhereJobWhy) Valid() bool {
+	switch e {
+	case Cloud:
+		return true
+	case Labels:
+		return true
+	case New:
 		return true
 	default:
 		return false
@@ -1928,6 +1985,87 @@ func (e JobDetailStepsSource) Valid() bool {
 	}
 }
 
+// Defines values for JobLogReason.
+const (
+	JobLogReasonExpired           JobLogReason = "expired"
+	JobLogReasonMissingPermission JobLogReason = "missing_permission"
+	JobLogReasonNotFound          JobLogReason = "not_found"
+	JobLogReasonRunning           JobLogReason = "running"
+)
+
+// Valid indicates whether the value is a known member of the JobLogReason enum.
+func (e JobLogReason) Valid() bool {
+	switch e {
+	case JobLogReasonExpired:
+		return true
+	case JobLogReasonMissingPermission:
+		return true
+	case JobLogReasonNotFound:
+		return true
+	case JobLogReasonRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JobLogLineKind.
+const (
+	JobLogLineKindCommand JobLogLineKind = "command"
+	JobLogLineKindError   JobLogLineKind = "error"
+	JobLogLineKindGroup   JobLogLineKind = "group"
+	JobLogLineKindPlain   JobLogLineKind = "plain"
+	JobLogLineKindWarning JobLogLineKind = "warning"
+)
+
+// Valid indicates whether the value is a known member of the JobLogLineKind enum.
+func (e JobLogLineKind) Valid() bool {
+	switch e {
+	case JobLogLineKindCommand:
+		return true
+	case JobLogLineKindError:
+		return true
+	case JobLogLineKindGroup:
+		return true
+	case JobLogLineKindPlain:
+		return true
+	case JobLogLineKindWarning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JobLogStepState.
+const (
+	JobLogStepStateCancelled JobLogStepState = "cancelled"
+	JobLogStepStateFailed    JobLogStepState = "failed"
+	JobLogStepStatePassed    JobLogStepState = "passed"
+	JobLogStepStateQueued    JobLogStepState = "queued"
+	JobLogStepStateRunning   JobLogStepState = "running"
+	JobLogStepStateSkipped   JobLogStepState = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the JobLogStepState enum.
+func (e JobLogStepState) Valid() bool {
+	switch e {
+	case JobLogStepStateCancelled:
+		return true
+	case JobLogStepStateFailed:
+		return true
+	case JobLogStepStatePassed:
+		return true
+	case JobLogStepStateQueued:
+		return true
+	case JobLogStepStateRunning:
+		return true
+	case JobLogStepStateSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for JobResult.
 const (
 	JobResultCancelled JobResult = "cancelled"
@@ -2071,9 +2209,10 @@ func (e JobTimerState) Valid() bool {
 
 // Defines values for JoinCodeProgress.
 const (
-	JoinCodeProgressConnected JoinCodeProgress = "connected"
-	JoinCodeProgressReady     JoinCodeProgress = "ready"
-	JoinCodeProgressWaiting   JoinCodeProgress = "waiting"
+	JoinCodeProgressConnected    JoinCodeProgress = "connected"
+	JoinCodeProgressReady        JoinCodeProgress = "ready"
+	JoinCodeProgressRunnersReady JoinCodeProgress = "runners_ready"
+	JoinCodeProgressWaiting      JoinCodeProgress = "waiting"
 )
 
 // Valid indicates whether the value is a known member of the JoinCodeProgress enum.
@@ -2082,6 +2221,8 @@ func (e JoinCodeProgress) Valid() bool {
 	case JoinCodeProgressConnected:
 		return true
 	case JoinCodeProgressReady:
+		return true
+	case JoinCodeProgressRunnersReady:
 		return true
 	case JoinCodeProgressWaiting:
 		return true
@@ -2681,6 +2822,8 @@ const (
 	NotificationEventDoctorFinding   NotificationEvent = "doctor.finding"
 	NotificationEventJobWaiting      NotificationEvent = "job.waiting"
 	NotificationEventMachineOffline  NotificationEvent = "machine.offline"
+	NotificationEventRunFailed       NotificationEvent = "run.failed"
+	NotificationEventRunRecovered    NotificationEvent = "run.recovered"
 	NotificationEventRunnerOutdated  NotificationEvent = "runner.outdated"
 	NotificationEventUpdateAvailable NotificationEvent = "update.available"
 )
@@ -2695,6 +2838,10 @@ func (e NotificationEvent) Valid() bool {
 	case NotificationEventJobWaiting:
 		return true
 	case NotificationEventMachineOffline:
+		return true
+	case NotificationEventRunFailed:
+		return true
+	case NotificationEventRunRecovered:
 		return true
 	case NotificationEventRunnerOutdated:
 		return true
@@ -3620,6 +3767,27 @@ func (e RemoveRunnerLeftoversResultResultsOutcome) Valid() bool {
 	}
 }
 
+// Defines values for RepositoryFallbackMode.
+const (
+	RepositoryFallbackModeAllow  RepositoryFallbackMode = "allow"
+	RepositoryFallbackModeFollow RepositoryFallbackMode = "follow"
+	RepositoryFallbackModeNever  RepositoryFallbackMode = "never"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryFallbackMode enum.
+func (e RepositoryFallbackMode) Valid() bool {
+	switch e {
+	case RepositoryFallbackModeAllow:
+		return true
+	case RepositoryFallbackModeFollow:
+		return true
+	case RepositoryFallbackModeNever:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RepositoryPoolOffReason.
 const (
 	LeftInstallation RepositoryPoolOffReason = "left_installation"
@@ -4301,6 +4469,27 @@ func (e Role) Valid() bool {
 	case RoleOwner:
 		return true
 	case RoleViewer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunAnnotationLevel.
+const (
+	RunAnnotationLevelError   RunAnnotationLevel = "error"
+	RunAnnotationLevelNotice  RunAnnotationLevel = "notice"
+	RunAnnotationLevelWarning RunAnnotationLevel = "warning"
+)
+
+// Valid indicates whether the value is a known member of the RunAnnotationLevel enum.
+func (e RunAnnotationLevel) Valid() bool {
+	switch e {
+	case RunAnnotationLevelError:
+		return true
+	case RunAnnotationLevelNotice:
+		return true
+	case RunAnnotationLevelWarning:
 		return true
 	default:
 		return false
@@ -5788,6 +5977,8 @@ func (e WaitLayerState) Valid() bool {
 
 // Defines values for WaitReason.
 const (
+	WaitReasonConcurrency             WaitReason = "concurrency"
+	WaitReasonForkApproval            WaitReason = "fork_approval"
 	WaitReasonFreeSlot                WaitReason = "free_slot"
 	WaitReasonLoadNotMeasured         WaitReason = "load_not_measured"
 	WaitReasonLoadOverBudget          WaitReason = "load_over_budget"
@@ -5799,12 +5990,17 @@ const (
 	WaitReasonPaused                  WaitReason = "paused"
 	WaitReasonRepositoryParallelLimit WaitReason = "repository_parallel_limit"
 	WaitReasonReserved                WaitReason = "reserved"
+	WaitReasonReviewer                WaitReason = "reviewer"
 	WaitReasonUnknown                 WaitReason = "unknown"
 )
 
 // Valid indicates whether the value is a known member of the WaitReason enum.
 func (e WaitReason) Valid() bool {
 	switch e {
+	case WaitReasonConcurrency:
+		return true
+	case WaitReasonForkApproval:
+		return true
 	case WaitReasonFreeSlot:
 		return true
 	case WaitReasonLoadNotMeasured:
@@ -5826,6 +6022,8 @@ func (e WaitReason) Valid() bool {
 	case WaitReasonRepositoryParallelLimit:
 		return true
 	case WaitReasonReserved:
+		return true
+	case WaitReasonReviewer:
 		return true
 	case WaitReasonUnknown:
 		return true
@@ -6128,6 +6326,33 @@ func (e ListRepositoriesParamsPool) Valid() bool {
 	}
 }
 
+// Defines values for GetElsewhereParamsDays.
+const (
+	GetElsewhereParamsDaysN1  GetElsewhereParamsDays = 1
+	GetElsewhereParamsDaysN14 GetElsewhereParamsDays = 14
+	GetElsewhereParamsDaysN30 GetElsewhereParamsDays = 30
+	GetElsewhereParamsDaysN7  GetElsewhereParamsDays = 7
+	GetElsewhereParamsDaysN90 GetElsewhereParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetElsewhereParamsDays enum.
+func (e GetElsewhereParamsDays) Valid() bool {
+	switch e {
+	case GetElsewhereParamsDaysN1:
+		return true
+	case GetElsewhereParamsDaysN14:
+		return true
+	case GetElsewhereParamsDaysN30:
+		return true
+	case GetElsewhereParamsDaysN7:
+		return true
+	case GetElsewhereParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetInsightFailureCausesParamsDays.
 const (
 	GetInsightFailureCausesParamsDaysN1  GetInsightFailureCausesParamsDays = 1
@@ -6157,6 +6382,7 @@ func (e GetInsightFailureCausesParamsDays) Valid() bool {
 
 // Defines values for ListInsightFindingsParamsState.
 const (
+	ListInsightFindingsParamsStateHidden   ListInsightFindingsParamsState = "hidden"
 	ListInsightFindingsParamsStateOpen     ListInsightFindingsParamsState = "open"
 	ListInsightFindingsParamsStateResolved ListInsightFindingsParamsState = "resolved"
 )
@@ -6164,6 +6390,8 @@ const (
 // Valid indicates whether the value is a known member of the ListInsightFindingsParamsState enum.
 func (e ListInsightFindingsParamsState) Valid() bool {
 	switch e {
+	case ListInsightFindingsParamsStateHidden:
+		return true
 	case ListInsightFindingsParamsStateOpen:
 		return true
 	case ListInsightFindingsParamsStateResolved:
@@ -6337,6 +6565,7 @@ const (
 	GetWaitSplitParamsGroupDay        GetWaitSplitParamsGroup = "day"
 	GetWaitSplitParamsGroupJobKey     GetWaitSplitParamsGroup = "job_key"
 	GetWaitSplitParamsGroupLabel      GetWaitSplitParamsGroup = "label"
+	GetWaitSplitParamsGroupOsArch     GetWaitSplitParamsGroup = "os_arch"
 	GetWaitSplitParamsGroupRepository GetWaitSplitParamsGroup = "repository"
 )
 
@@ -6349,7 +6578,36 @@ func (e GetWaitSplitParamsGroup) Valid() bool {
 		return true
 	case GetWaitSplitParamsGroupLabel:
 		return true
+	case GetWaitSplitParamsGroupOsArch:
+		return true
 	case GetWaitSplitParamsGroupRepository:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetWorkflowFailuresParamsDays.
+const (
+	GetWorkflowFailuresParamsDaysN1  GetWorkflowFailuresParamsDays = 1
+	GetWorkflowFailuresParamsDaysN14 GetWorkflowFailuresParamsDays = 14
+	GetWorkflowFailuresParamsDaysN30 GetWorkflowFailuresParamsDays = 30
+	GetWorkflowFailuresParamsDaysN7  GetWorkflowFailuresParamsDays = 7
+	GetWorkflowFailuresParamsDaysN90 GetWorkflowFailuresParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetWorkflowFailuresParamsDays enum.
+func (e GetWorkflowFailuresParamsDays) Valid() bool {
+	switch e {
+	case GetWorkflowFailuresParamsDaysN1:
+		return true
+	case GetWorkflowFailuresParamsDaysN14:
+		return true
+	case GetWorkflowFailuresParamsDaysN30:
+		return true
+	case GetWorkflowFailuresParamsDaysN7:
+		return true
+	case GetWorkflowFailuresParamsDaysN90:
 		return true
 	default:
 		return false
@@ -6379,9 +6637,11 @@ func (e ListJobsParamsState) Valid() bool {
 
 // Defines values for ListJobGroupsParamsBy.
 const (
+	ListJobGroupsParamsByDay        ListJobGroupsParamsBy = "day"
 	ListJobGroupsParamsByJobType    ListJobGroupsParamsBy = "job-type"
 	ListJobGroupsParamsByMachine    ListJobGroupsParamsBy = "machine"
 	ListJobGroupsParamsByRepository ListJobGroupsParamsBy = "repository"
+	ListJobGroupsParamsByResult     ListJobGroupsParamsBy = "result"
 	ListJobGroupsParamsByRunner     ListJobGroupsParamsBy = "runner"
 	ListJobGroupsParamsByRunnerType ListJobGroupsParamsBy = "runner-type"
 )
@@ -6389,11 +6649,15 @@ const (
 // Valid indicates whether the value is a known member of the ListJobGroupsParamsBy enum.
 func (e ListJobGroupsParamsBy) Valid() bool {
 	switch e {
+	case ListJobGroupsParamsByDay:
+		return true
 	case ListJobGroupsParamsByJobType:
 		return true
 	case ListJobGroupsParamsByMachine:
 		return true
 	case ListJobGroupsParamsByRepository:
+		return true
+	case ListJobGroupsParamsByResult:
 		return true
 	case ListJobGroupsParamsByRunner:
 		return true
@@ -7023,6 +7287,50 @@ type CliTokenList struct {
 	Items []CliToken `json:"items"`
 }
 
+// CommitCheck Port P7. One check of a commit, from GitHub's check runs and commit statuses.
+type CommitCheck struct {
+	// External Not a GitHub Actions job (another service).
+	External bool    `json:"external"`
+	JobId    *int64  `json:"job_id,omitempty"`
+	Name     string  `json:"name"`
+	Note     *string `json:"note,omitempty"`
+
+	// Required Branch protection needs it to merge. False when crsp cannot read the rules.
+	Required bool             `json:"required"`
+	RunId    *int64           `json:"run_id,omitempty"`
+	Seconds  *int             `json:"seconds,omitempty"`
+	State    CommitCheckState `json:"state"`
+
+	// Where Where it ran, for example the machine name or "GitHub".
+	Where *string `json:"where,omitempty"`
+}
+
+// CommitCheckState defines model for CommitCheck.State.
+type CommitCheckState string
+
+// CommitChecks Port P7. The checks of one commit and what stops a merge.
+type CommitChecks struct {
+	Branch    *string       `json:"branch,omitempty"`
+	Items     []CommitCheck `json:"items"`
+	Mergeable *bool         `json:"mergeable,omitempty"`
+
+	// Message The first line of the commit message.
+	Message *string `json:"message,omitempty"`
+
+	// MissingPermissions Optional App permissions that would show more.
+	MissingPermissions *[]string `json:"missing_permissions,omitempty"`
+	PullRequest        *struct {
+		Number int     `json:"number"`
+		Title  string  `json:"title"`
+		Url    *string `json:"url,omitempty"`
+	} `json:"pull_request,omitempty"`
+	Repository string `json:"repository"`
+
+	// RequiredKnown False when the App lacks `administration: read`; no check is marked required then.
+	RequiredKnown bool   `json:"required_known"`
+	Sha           string `json:"sha"`
+}
+
 // CommitRun The latest attempt of one workflow run of a commit.
 type CommitRun struct {
 	Attempt     int            `json:"attempt"`
@@ -7163,14 +7471,26 @@ type CreateJoinFileRequestOs string
 
 // DayStat defines model for DayStat.
 type DayStat struct {
+	// CpuPct Port P9. The pool's average CPU use of the day, percent.
+	CpuPct *float32 `json:"cpu_pct,omitempty"`
+
 	// Day UTC date, such as 2026-11-18.
-	Day     string  `json:"day"`
-	Failed  int     `json:"failed"`
-	Jobs    int     `json:"jobs"`
-	RunP50  float32 `json:"run_p50"`
-	RunP90  float32 `json:"run_p90"`
-	WaitP50 float32 `json:"wait_p50"`
-	WaitP90 float32 `json:"wait_p90"`
+	Day    string `json:"day"`
+	Failed int    `json:"failed"`
+
+	// Flaky Port P9. Failed jobs of the day that passed on a later attempt of the same commit.
+	Flaky *int `json:"flaky,omitempty"`
+	Jobs  int  `json:"jobs"`
+
+	// JobsForecast Port P9. How many jobs crsp expected that day (for "forecast against what happened").
+	JobsForecast *float32 `json:"jobs_forecast,omitempty"`
+
+	// MemPct Port P9. The pool's average memory use of the day, percent.
+	MemPct  *float32 `json:"mem_pct,omitempty"`
+	RunP50  float32  `json:"run_p50"`
+	RunP90  float32  `json:"run_p90"`
+	WaitP50 float32  `json:"wait_p50"`
+	WaitP90 float32  `json:"wait_p90"`
 }
 
 // DayValue defines model for DayValue.
@@ -7298,6 +7618,14 @@ type DebugTranscript struct {
 
 	// Truncated The 5 MB cap was reached.
 	Truncated bool `json:"truncated"`
+}
+
+// DemandForecastDay defines model for DemandForecastDay.
+type DemandForecastDay struct {
+	Day  openapi_types.Date `json:"day"`
+	Hi   float32            `json:"hi"`
+	Jobs float32            `json:"jobs"`
+	Lo   float32            `json:"lo"`
 }
 
 // DependencyAdded defines model for DependencyAdded.
@@ -7680,6 +8008,31 @@ type DurationStats struct {
 	TotalSeconds int64 `json:"total_seconds"`
 }
 
+// ElsewhereJob defines model for ElsewhereJob.
+type ElsewhereJob struct {
+	CostUsd      *float32  `json:"cost_usd,omitempty"`
+	JobName      string    `json:"job_name"`
+	Repository   string    `json:"repository"`
+	Result       JobResult `json:"result"`
+	RunnerLabels []string  `json:"runner_labels"`
+	RunnerName   string    `json:"runner_name"`
+	TookSeconds  int       `json:"took_seconds"`
+
+	// Why `labels` the workflow's runs-on does not ask for the pool, `cloud` the job went to the cloud overflow, `new` the repository is not on crsp yet.
+	Why ElsewhereJobWhy `json:"why"`
+}
+
+// ElsewhereJobWhy `labels` the workflow's runs-on does not ask for the pool, `cloud` the job went to the cloud overflow, `new` the repository is not on crsp yet.
+type ElsewhereJobWhy string
+
+// ElsewhereReport Port P9. Jobs of the range that did not run on the pool, and why.
+type ElsewhereReport struct {
+	CoveredDays  int            `json:"covered_days"`
+	Days         int            `json:"days"`
+	Items        []ElsewhereJob `json:"items"`
+	TotalCostUsd float32        `json:"total_cost_usd"`
+}
+
 // EnvSet defines model for EnvSet.
 type EnvSet struct {
 	Name string   `json:"name"`
@@ -7890,7 +8243,12 @@ type Guardrail string
 
 // GuardrailState defines model for GuardrailState.
 type GuardrailState struct {
-	Count *int `json:"count,omitempty"`
+	// Breaks Port P9. How many times the guardrail broke in the last 8 weeks.
+	Breaks *int `json:"breaks,omitempty"`
+
+	// BreaksByWeek Port P9. Breaks per week, the last 8 weeks, oldest first (`day` is the Monday).
+	BreaksByWeek *[]DayValue `json:"breaks_by_week,omitempty"`
+	Count        *int        `json:"count,omitempty"`
 
 	// Guardrail The dev-standards test guardrails G1 to G7.
 	Guardrail  Guardrail            `json:"guardrail"`
@@ -8604,6 +8962,8 @@ type Isolation string
 
 // Job One job attempt (observability R5.7, R5.8).
 type Job struct {
+	// Actor Port P5. The GitHub login that started or re-ran the run.
+	Actor   *string `json:"actor,omitempty"`
 	Backend *string `json:"backend,omitempty"`
 	Branch  *string `json:"branch,omitempty"`
 
@@ -8612,6 +8972,12 @@ type Job struct {
 	CleanupSeconds *int       `json:"cleanup_seconds,omitempty"`
 	CompletedAt    *time.Time `json:"completed_at,omitempty"`
 	CreatedAt      *time.Time `json:"created_at,omitempty"`
+
+	// FailedStep Port P5. A step of a job.
+	FailedStep *StepRef `json:"failed_step,omitempty"`
+
+	// FailureSummary Port P5. One plain sentence of why a finished job did not pass, for example "The machine went offline" or "A newer push cancelled the run".
+	FailureSummary *string `json:"failure_summary,omitempty"`
 
 	// Forecast A duration in seconds with a range and the basis it rests on (OPS34 D4). The range is p25 to p90, at least 10 percent either way.
 	Forecast          *Forecast  `json:"forecast,omitempty"`
@@ -8639,6 +9005,9 @@ type Job struct {
 	NodeId      *string `json:"node_id,omitempty"`
 	PullRequest *int    `json:"pull_request,omitempty"`
 
+	// PullRequestTitle Port P5. The title of the pull request the run belongs to, when it has one.
+	PullRequestTitle *string `json:"pull_request_title,omitempty"`
+
 	// QueueEta Seconds from now, with a range. When a queued job starts, or when a run ends.
 	QueueEta *Eta `json:"queue_eta,omitempty"`
 
@@ -8657,7 +9026,10 @@ type Job struct {
 	RunAttempt    int        `json:"run_attempt"`
 	RunId         int64      `json:"run_id"`
 	RunSeconds    *int       `json:"run_seconds,omitempty"`
-	Runner        *RunnerRef `json:"runner,omitempty"`
+
+	// RunTitle Port P5. The run's title as GitHub shows it (`display_title`: the commit or pull request title). Absent until the webhook carried it.
+	RunTitle *string    `json:"run_title,omitempty"`
+	Runner   *RunnerRef `json:"runner,omitempty"`
 
 	// RunnerGroup GitHub's runner group name of the runner that ran the job.
 	RunnerGroup *string `json:"runner_group,omitempty"`
@@ -8674,8 +9046,14 @@ type Job struct {
 	StartedAt       *time.Time       `json:"started_at,omitempty"`
 	State           JobState         `json:"state"`
 
+	// StepCurrent Port P5. A step of a job.
+	StepCurrent *StepRef `json:"step_current,omitempty"`
+
 	// StepsSource ci-run-insights R5.40. Where the steps came from.
 	StepsSource *JobStepsSource `json:"steps_source,omitempty"`
+
+	// StepsTotal Port P5. How many steps the job has, when known.
+	StepsTotal *int `json:"steps_total,omitempty"`
 
 	// TaskId The task id the branch starts with, when it does.
 	TaskId *string `json:"task_id,omitempty"`
@@ -8684,10 +9062,13 @@ type Job struct {
 	TimerDeadline *time.Time `json:"timer_deadline,omitempty"`
 	Trigger       *string    `json:"trigger,omitempty"`
 
+	// WaitDetail Port P5. Who or what a job waits for, with the wait reasons `fork_approval`, `reviewer` and `concurrency`.
+	WaitDetail *WaitDetail `json:"wait_detail,omitempty"`
+
 	// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
 	WaitLayer *WaitLayer `json:"wait_layer,omitempty"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 
 	// WaitText The reason with its machine, numbers or labels.
@@ -8735,6 +9116,8 @@ type JobDebug struct {
 
 // JobDetail A job with its steps, the last 30 runs of its key, its attempts and the ETA of its run (OPS34).
 type JobDetail struct {
+	// Actor Port P5. The GitHub login that started or re-ran the run.
+	Actor    *string      `json:"actor,omitempty"`
 	Attempts []AttemptRef `json:"attempts"`
 	Backend  *string      `json:"backend,omitempty"`
 	Branch   *string      `json:"branch,omitempty"`
@@ -8744,6 +9127,12 @@ type JobDetail struct {
 	CleanupSeconds *int       `json:"cleanup_seconds,omitempty"`
 	CompletedAt    *time.Time `json:"completed_at,omitempty"`
 	CreatedAt      *time.Time `json:"created_at,omitempty"`
+
+	// FailedStep Port P5. A step of a job.
+	FailedStep *StepRef `json:"failed_step,omitempty"`
+
+	// FailureSummary Port P5. One plain sentence of why a finished job did not pass, for example "The machine went offline" or "A newer push cancelled the run".
+	FailureSummary *string `json:"failure_summary,omitempty"`
 
 	// Forecast A duration in seconds with a range and the basis it rests on (OPS34 D4). The range is p25 to p90, at least 10 percent either way.
 	Forecast          *Forecast `json:"forecast,omitempty"`
@@ -8774,6 +9163,9 @@ type JobDetail struct {
 	NodeId      *string `json:"node_id,omitempty"`
 	PullRequest *int    `json:"pull_request,omitempty"`
 
+	// PullRequestTitle Port P5. The title of the pull request the run belongs to, when it has one.
+	PullRequestTitle *string `json:"pull_request_title,omitempty"`
+
 	// QueueEta Seconds from now, with a range. When a queued job starts, or when a run ends.
 	QueueEta *Eta `json:"queue_eta,omitempty"`
 
@@ -8792,10 +9184,13 @@ type JobDetail struct {
 	RunAttempt    int        `json:"run_attempt"`
 
 	// RunEta Seconds from now, with a range. When a queued job starts, or when a run ends.
-	RunEta     *Eta       `json:"run_eta,omitempty"`
-	RunId      int64      `json:"run_id"`
-	RunSeconds *int       `json:"run_seconds,omitempty"`
-	Runner     *RunnerRef `json:"runner,omitempty"`
+	RunEta     *Eta  `json:"run_eta,omitempty"`
+	RunId      int64 `json:"run_id"`
+	RunSeconds *int  `json:"run_seconds,omitempty"`
+
+	// RunTitle Port P5. The run's title as GitHub shows it (`display_title`: the commit or pull request title). Absent until the webhook carried it.
+	RunTitle *string    `json:"run_title,omitempty"`
+	Runner   *RunnerRef `json:"runner,omitempty"`
 
 	// RunnerGroup GitHub's runner group name of the runner that ran the job.
 	RunnerGroup *string `json:"runner_group,omitempty"`
@@ -8811,10 +9206,16 @@ type JobDetail struct {
 	SlotWaitSeconds *int                   `json:"slot_wait_seconds,omitempty"`
 	StartedAt       *time.Time             `json:"started_at,omitempty"`
 	State           JobDetailState         `json:"state"`
-	Steps           []StepItem             `json:"steps"`
+
+	// StepCurrent Port P5. A step of a job.
+	StepCurrent *StepRef   `json:"step_current,omitempty"`
+	Steps       []StepItem `json:"steps"`
 
 	// StepsSource ci-run-insights R5.40. Where the steps came from.
 	StepsSource *JobDetailStepsSource `json:"steps_source,omitempty"`
+
+	// StepsTotal Port P5. How many steps the job has, when known.
+	StepsTotal *int `json:"steps_total,omitempty"`
 
 	// TaskId The task id the branch starts with, when it does.
 	TaskId *string `json:"task_id,omitempty"`
@@ -8823,10 +9224,13 @@ type JobDetail struct {
 	TimerDeadline *time.Time `json:"timer_deadline,omitempty"`
 	Trigger       *string    `json:"trigger,omitempty"`
 
+	// WaitDetail Port P5. Who or what a job waits for, with the wait reasons `fork_approval`, `reviewer` and `concurrency`.
+	WaitDetail *WaitDetail `json:"wait_detail,omitempty"`
+
 	// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
 	WaitLayer *WaitLayer `json:"wait_layer,omitempty"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 
 	// WaitText The reason with its machine, numbers or labels.
@@ -8887,6 +9291,55 @@ type JobKeyMeasured struct {
 	// Runs Good runs read, at most 30.
 	Runs int `json:"runs"`
 }
+
+// JobLog Port P6. The log of one job from GitHub, split by step, secrets redacted. Complete only after the job ends (Q-X6, option b): while it runs `available` is false.
+type JobLog struct {
+	Available         bool         `json:"available"`
+	Lines             []JobLogLine `json:"lines"`
+	MissingPermission *string      `json:"missing_permission,omitempty"`
+
+	// NextFrom Ask `from` with this to get the lines after these. Absent at the end.
+	NextFrom *int `json:"next_from,omitempty"`
+
+	// Reason Why the log is not there.
+	Reason *JobLogReason `json:"reason,omitempty"`
+
+	// Step The step the lines belong to (the failed step when `step` was not asked for).
+	Step      *int         `json:"step,omitempty"`
+	Steps     []JobLogStep `json:"steps"`
+	Truncated *bool        `json:"truncated,omitempty"`
+}
+
+// JobLogReason Why the log is not there.
+type JobLogReason string
+
+// JobLogLine defines model for JobLogLine.
+type JobLogLine struct {
+	At   *time.Time     `json:"at,omitempty"`
+	Kind JobLogLineKind `json:"kind"`
+
+	// N The line number in the step, from 1.
+	N int `json:"n"`
+
+	// Text The line, redacted. Shown as text, never as markup.
+	Text string `json:"text"`
+}
+
+// JobLogLineKind defines model for JobLogLine.Kind.
+type JobLogLineKind string
+
+// JobLogStep defines model for JobLogStep.
+type JobLogStep struct {
+	// Lines How many lines the step has.
+	Lines   *int            `json:"lines,omitempty"`
+	Name    string          `json:"name"`
+	Number  int             `json:"number"`
+	Seconds *int            `json:"seconds,omitempty"`
+	State   JobLogStepState `json:"state"`
+}
+
+// JobLogStepState defines model for JobLogStep.State.
+type JobLogStepState string
 
 // JobMeasured OPS66, observability R5.60 to R5.63. The measured peaks of this job run and the summary of its job key. Absent while the job runs or when no agent reported it.
 type JobMeasured struct {
@@ -9031,6 +9484,9 @@ type JobSizeUnits struct {
 type JobStats struct {
 	Days []DayStat `json:"days"`
 
+	// ForecastNext Port P9. The pool-wide forecast of jobs for the next 7 days, with a low and a high.
+	ForecastNext *[]DemandForecastDay `json:"forecast_next,omitempty"`
+
 	// ForecastPoints One point per finished job that had a forecast, newest last. At most 300: when more jobs had a forecast, the newest points are whole and each older day is one real job of that day, and forecast_sampled is true.
 	ForecastPoints []ForecastPoint `json:"forecast_points"`
 
@@ -9172,12 +9628,12 @@ type JoinCode struct {
 	// MachineId Set once an agent joined with it.
 	MachineId *string `json:"machine_id,omitempty"`
 
-	// Progress How far a copied or SSH join got (RES3). `waiting`: no agent used the code yet. `connected`: the agent joined. `ready`: the machine sent its first heartbeat. Absent once the code expired or was withdrawn.
+	// Progress Port P11 adds `runners_ready`: the machine's first runners are made (the value is not `runners`, which would rename existing generated Go names). How far a copied or SSH join got (RES3). `waiting`: no agent used the code yet. `connected`: the agent joined. `ready`: the machine sent its first heartbeat. Absent once the code expired or was withdrawn.
 	Progress *JoinCodeProgress `json:"progress,omitempty"`
 	State    JoinCodeState     `json:"state"`
 }
 
-// JoinCodeProgress How far a copied or SSH join got (RES3). `waiting`: no agent used the code yet. `connected`: the agent joined. `ready`: the machine sent its first heartbeat. Absent once the code expired or was withdrawn.
+// JoinCodeProgress Port P11 adds `runners_ready`: the machine's first runners are made (the value is not `runners`, which would rename existing generated Go names). How far a copied or SSH join got (RES3). `waiting`: no agent used the code yet. `connected`: the agent joined. `ready`: the machine sent its first heartbeat. Absent once the code expired or was withdrawn.
 type JoinCodeProgress string
 
 // JoinCodeState defines model for JoinCode.State.
@@ -9431,9 +9887,12 @@ type LogPage struct {
 // Machine defines model for Machine.
 type Machine struct {
 	// Accepting Whether the machine takes new jobs (machines R5.62). Another feature reads `online && accepting` to decide on hosted fallback. A machine that has reported nothing accepts.
-	Accepting *bool            `json:"accepting,omitempty"`
-	Arch      Arch             `json:"arch"`
-	Backends  []BackendSupport `json:"backends"`
+	Accepting *bool `json:"accepting,omitempty"`
+
+	// AgentVersion Port P8. The version of the agent on the machine.
+	AgentVersion *string          `json:"agent_version,omitempty"`
+	Arch         Arch             `json:"arch"`
+	Backends     []BackendSupport `json:"backends"`
 
 	// ContainerOs The operating system the machine's container engine runs containers for (machines R5.18, runners R5.47), when the engine answers. A Windows machine with Docker Desktop on WSL2 says `linux`. Absent when the engine does not answer or the agent has not reported.
 	ContainerOs *OS `json:"container_os,omitempty"`
@@ -9443,16 +9902,25 @@ type Machine struct {
 
 	// Facts machines R5.10.
 	Facts *MachineFacts `json:"facts,omitempty"`
-	Id    string        `json:"id"`
+
+	// Hardware Port P8. The hardware in words, for example "Intel i7, 16 GB, 1 TB NVMe".
+	Hardware *string `json:"hardware,omitempty"`
+	Id       string  `json:"id"`
 
 	// IsController The controller's own machine (machines R5.1); it has no special path.
 	IsController bool       `json:"is_controller"`
 	JoinedAt     *time.Time `json:"joined_at,omitempty"`
 	LastSeenAt   time.Time  `json:"last_seen_at"`
-	Load         *Load      `json:"load,omitempty"`
-	Name         string     `json:"name"`
-	Online       bool       `json:"online"`
-	Os           OS         `json:"os"`
+
+	// Limits Port P8. Per-machine limits the setup page shows.
+	Limits *MachineLimits `json:"limits,omitempty"`
+	Load   *Load          `json:"load,omitempty"`
+	Name   string         `json:"name"`
+	Online bool           `json:"online"`
+	Os     OS             `json:"os"`
+
+	// OsLabel Port P8. The system in words, for example "Windows 11 Pro 24H2".
+	OsLabel *string `json:"os_label,omitempty"`
 
 	// PauseReason Why a machine takes no new job (machines R5.62). Other features read these exact names.
 	PauseReason *PauseReason `json:"pause_reason,omitempty"`
@@ -9462,6 +9930,9 @@ type Machine struct {
 
 	// Policy What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64).
 	Policy *MachinePolicy `json:"policy,omitempty"`
+
+	// Problem Port P8. The one thing wrong with a machine, for the table.
+	Problem *MachineProblemSummary `json:"problem,omitempty"`
 
 	// Recovery Present only when the agent of the machine needs recovery (operations R5.44, web-console R5.33).
 	Recovery *MachineRecovery `json:"recovery,omitempty"`
@@ -9477,8 +9948,26 @@ type Machine struct {
 	// State active and drained are set by the user; draining while a drain waits.
 	State MachineState `json:"state"`
 
+	// StateReason Port P8. Why, in plain words, for example "no heartbeat", "rebooting for an update" or "drained by the owner".
+	StateReason *string `json:"state_reason,omitempty"`
+
+	// StateSince Port P8. When the machine entered its current state.
+	StateSince *time.Time `json:"state_since,omitempty"`
+
 	// Taking The one computed answer to "does this machine take new jobs" (machines R5.62, OPS29). The console state, the Now line, its note and the Stop or Resume button all read it. The controller decides from its own online flag, drain state, mode, tray pause and battery switch first, and from the agent's report only for what the agent alone knows.
 	Taking MachineTaking `json:"taking"`
+
+	// WorstDiskUsedPct Port P8. Percent used of the fullest drive crsp watches on the machine.
+	WorstDiskUsedPct *float32 `json:"worst_disk_used_pct,omitempty"`
+}
+
+// MachineActionResult defines model for MachineActionResult.
+type MachineActionResult struct {
+	Accepted bool `json:"accepted"`
+
+	// DrainEndsAt With drain/extend: the new end of the wait.
+	DrainEndsAt *time.Time `json:"drain_ends_at,omitempty"`
+	Message     *string    `json:"message,omitempty"`
 }
 
 // MachineChange A change that waits for a drain (machines R5.30 to R5.33).
@@ -9577,6 +10066,21 @@ type MachineJobStats struct {
 // MachineJobStatsWindow defines model for MachineJobStats.Window.
 type MachineJobStatsWindow string
 
+// MachineLimits Port P8. Per-machine limits the setup page shows.
+type MachineLimits struct {
+	// CpuCapInUse The CPU cap, percent, while someone uses the computer.
+	CpuCapInUse *int `json:"cpu_cap_in_use,omitempty"`
+
+	// PausedUntil The machine takes no job until this time.
+	PausedUntil *time.Time `json:"paused_until,omitempty"`
+
+	// RunnerLimit The most runners crsp makes on the machine.
+	RunnerLimit *int `json:"runner_limit,omitempty"`
+
+	// WaitForHookSeconds How long crsp waits for the job-started hook before it treats the slot as free.
+	WaitForHookSeconds *int `json:"wait_for_hook_seconds,omitempty"`
+}
+
 // MachineList defines model for MachineList.
 type MachineList struct {
 	Items []Machine `json:"items"`
@@ -9602,6 +10106,14 @@ type MachinePolicy struct {
 	// DiskFloorOff The floor is off because config.toml or the agent flag says so. The console shows it read-only; a console value is refused.
 	DiskFloorOff *bool `json:"disk_floor_off,omitempty"`
 	OnBattery    bool  `json:"on_battery"`
+}
+
+// MachineProblemSummary Port P8. The one thing wrong with a machine, for the table.
+type MachineProblemSummary struct {
+	Kind string `json:"kind"`
+
+	// Reason Plain words.
+	Reason string `json:"reason"`
 }
 
 // MachineRecovery Present only when the agent of the machine needs recovery (operations R5.44, web-console R5.33).
@@ -9982,7 +10494,7 @@ type NotificationChannelUpdate struct {
 	Url *string `json:"url,omitempty"`
 }
 
-// NotificationEvent The stable event types of notifications R5.1.
+// NotificationEvent The stable event types of notifications R5.1. Port P7: `run.failed` (a run ended red) and `run.recovered` (the same workflow on the same branch went green after a failure; one notice per run).
 type NotificationEvent string
 
 // NotificationKind defines model for NotificationKind.
@@ -11047,14 +11559,23 @@ type RemoveRunnerLeftoversResultResultsOutcome string
 type Repository struct {
 	// ActionsSettings What the repository's Actions settings say about self-hosted runners.
 	ActionsSettings *RepositoryActionsSettings `json:"actions_settings,omitempty"`
-	DefaultBranch   *string                    `json:"default_branch,omitempty"`
+
+	// Archived Port P11. GitHub says the repository is archived.
+	Archived *bool `json:"archived,omitempty"`
+
+	// CheckedAt Port P11. When crsp last checked this repository's setup.
+	CheckedAt     *time.Time `json:"checked_at,omitempty"`
+	DefaultBranch *string    `json:"default_branch,omitempty"`
 
 	// EphemeralCapacity False when the repository's jobs go to ephemeral runners only and the pool has no machine that can make an ephemeral runner, so its jobs would wait (github-integration R5.60). Absent while the pool is off for the repository.
-	EphemeralCapacity *bool  `json:"ephemeral_capacity,omitempty"`
-	FullName          string `json:"full_name"`
-	Id                int64  `json:"id"`
-	InstallationId    int64  `json:"installation_id"`
-	Name              string `json:"name"`
+	EphemeralCapacity *bool `json:"ephemeral_capacity,omitempty"`
+
+	// FallbackMode Port P11. What this repository does about cloud overflow: `follow` the pool setting, `never` use the cloud, `allow` it even when the pool setting is off.
+	FallbackMode   *RepositoryFallbackMode `json:"fallback_mode,omitempty"`
+	FullName       string                  `json:"full_name"`
+	Id             int64                   `json:"id"`
+	InstallationId int64                   `json:"installation_id"`
+	Name           string                  `json:"name"`
 
 	// NeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet. getting_ready (CRSP629): crsp itself is adding what a need lacks, such as a layer being built; nothing is asked of the user, and it is not a fix.
 	NeedsStatus *RepositoryNeedsStatus `json:"needs_status,omitempty"`
@@ -11063,6 +11584,9 @@ type Repository struct {
 	NeedsWhy *RepositoryNeedsWhy `json:"needs_why,omitempty"`
 	Owner    string              `json:"owner"`
 	Policy   RepositoryPolicy    `json:"policy"`
+
+	// PoolOffAt Port P11. When the pool was turned off for the repository (with `pool_off_reason`).
+	PoolOffAt *time.Time `json:"pool_off_at,omitempty"`
 
 	// PoolOffReason Why the pool is off when the controller turned it off (github-integration R5.22). Absent otherwise.
 	PoolOffReason *RepositoryPoolOffReason `json:"pool_off_reason,omitempty"`
@@ -11089,6 +11613,9 @@ type Repository struct {
 	// Webhook The last webhook delivery of a repository and how the controller learns about its jobs (github-integration R5.50).
 	Webhook *WebhookHealth `json:"webhook,omitempty"`
 }
+
+// RepositoryFallbackMode Port P11. What this repository does about cloud overflow: `follow` the pool setting, `never` use the cloud, `allow` it even when the pool setting is off.
+type RepositoryFallbackMode string
 
 // RepositoryPoolOffReason Why the pool is off when the controller turned it off (github-integration R5.22). Absent otherwise.
 type RepositoryPoolOffReason string
@@ -11502,11 +12029,20 @@ type RepositoryVariable struct {
 // RepositoryVariableName defines model for RepositoryVariable.Name.
 type RepositoryVariableName string
 
+// RerunJobRequest defines model for RerunJobRequest.
+type RerunJobRequest struct {
+	// Debug Port P7. Turn on GitHub's debug logging for the new attempt.
+	Debug *bool `json:"debug,omitempty"`
+}
+
 // RerunResult defines model for RerunResult.
 type RerunResult struct {
-	Accepted bool   `json:"accepted"`
-	JobId    *int64 `json:"job_id,omitempty"`
-	RunId    *int64 `json:"run_id,omitempty"`
+	Accepted bool `json:"accepted"`
+
+	// Attempt Port P7. The attempt number GitHub started, when it said.
+	Attempt *int   `json:"attempt,omitempty"`
+	JobId   *int64 `json:"job_id,omitempty"`
+	RunId   *int64 `json:"run_id,omitempty"`
 }
 
 // RerunStuckRunResult defines model for RerunStuckRunResult.
@@ -11557,6 +12093,48 @@ type ResourceSample struct {
 // Role defines model for Role.
 type Role string
 
+// RunAnnotation Port P5. One annotation a job wrote to its check run (error, warning or notice).
+type RunAnnotation struct {
+	// JobId The crsp job id, when the annotation belongs to one.
+	JobId     *int64             `json:"job_id,omitempty"`
+	JobName   *string            `json:"job_name,omitempty"`
+	Level     RunAnnotationLevel `json:"level"`
+	Message   string             `json:"message"`
+	Path      *string            `json:"path,omitempty"`
+	StartLine *int               `json:"start_line,omitempty"`
+	Title     *string            `json:"title,omitempty"`
+}
+
+// RunAnnotationLevel defines model for RunAnnotation.Level.
+type RunAnnotationLevel string
+
+// RunAnnotationList defines model for RunAnnotationList.
+type RunAnnotationList struct {
+	// Available False when the App lacks `checks: read`; the console says "not available".
+	Available         bool            `json:"available"`
+	Items             []RunAnnotation `json:"items"`
+	MissingPermission *string         `json:"missing_permission,omitempty"`
+}
+
+// RunArtifact Port P5. A file a run saved.
+type RunArtifact struct {
+	// DownloadUrl The crsp address that redirects to the file's download.
+	DownloadUrl *string    `json:"download_url,omitempty"`
+	Expired     bool       `json:"expired"`
+	ExpiresAt   *time.Time `json:"expires_at,omitempty"`
+	Id          string     `json:"id"`
+	Name        string     `json:"name"`
+	SizeBytes   int64      `json:"size_bytes"`
+}
+
+// RunArtifactList defines model for RunArtifactList.
+type RunArtifactList struct {
+	// Available False when the App lacks `actions: read`.
+	Available         bool          `json:"available"`
+	Items             []RunArtifact `json:"items"`
+	MissingPermission *string       `json:"missing_permission,omitempty"`
+}
+
 // RunFollowUp A run that another run started next (CIX24).
 type RunFollowUp struct {
 	Attempt     *int       `json:"attempt,omitempty"`
@@ -11589,6 +12167,8 @@ type RunGraphSource string
 
 // RunItem A run attempt with its jobs and needs graph.
 type RunItem struct {
+	// Actor Port P5. The GitHub login that started or re-ran the run.
+	Actor       *string    `json:"actor,omitempty"`
 	Attempt     int        `json:"attempt"`
 	Attempts    []int      `json:"attempts"`
 	Branch      string     `json:"branch"`
@@ -11620,9 +12200,12 @@ type RunItem struct {
 	// OverallState The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
 	OverallState RunItemOverallState `json:"overall_state"`
 	PullRequest  *int                `json:"pull_request,omitempty"`
-	Repository   string              `json:"repository"`
-	RepositoryId *int64              `json:"repository_id,omitempty"`
-	Result       *JobResult          `json:"result,omitempty"`
+
+	// PullRequestTitle Port P5. The title of the pull request the run belongs to, when it has one.
+	PullRequestTitle *string    `json:"pull_request_title,omitempty"`
+	Repository       string     `json:"repository"`
+	RepositoryId     *int64     `json:"repository_id,omitempty"`
+	Result           *JobResult `json:"result,omitempty"`
 
 	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
 	StartedAt *time.Time `json:"started_at,omitempty"`
@@ -11634,9 +12217,12 @@ type RunItem struct {
 	StartedNext []RunFollowUp `json:"started_next"`
 	State       RunItemState  `json:"state"`
 	TaskId      *string       `json:"task_id,omitempty"`
-	Trigger     string        `json:"trigger"`
-	Workflow    string        `json:"workflow"`
-	Worktree    *string       `json:"worktree,omitempty"`
+
+	// Title Port P5. The run's title as GitHub shows it.
+	Title    *string `json:"title,omitempty"`
+	Trigger  string  `json:"trigger"`
+	Workflow string  `json:"workflow"`
+	Worktree *string `json:"worktree,omitempty"`
 }
 
 // RunItemOverallState The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
@@ -11653,6 +12239,18 @@ type RunPage struct {
 	// Stale Set when GitHub did not answer and the last copy is shown (UX-53).
 	Stale Staleness `json:"stale"`
 	Total int       `json:"total"`
+}
+
+// RunRerunRequest defines model for RunRerunRequest.
+type RunRerunRequest struct {
+	// Debug Turn on GitHub's debug logging for the new attempt.
+	Debug *bool `json:"debug,omitempty"`
+
+	// JobId The crsp job id; required with scope `job`.
+	JobId *int64 `json:"job_id,omitempty"`
+
+	// Scope `failed` the failed jobs, `all` every job, `job` one job (GitHub also runs the jobs that need it again).
+	Scope string `json:"scope"`
 }
 
 // RunSaving defines model for RunSaving.
@@ -11678,6 +12276,8 @@ type RunSavings struct {
 
 // RunSummary One run attempt in a list.
 type RunSummary struct {
+	// Actor Port P5. The GitHub login that started or re-ran the run.
+	Actor       *string    `json:"actor,omitempty"`
 	Attempt     int        `json:"attempt"`
 	Attempts    *[]int     `json:"attempts,omitempty"`
 	Branch      string     `json:"branch"`
@@ -11727,6 +12327,9 @@ type RunSummary struct {
 	StartedNext *[]RunFollowUp  `json:"started_next,omitempty"`
 	State       RunSummaryState `json:"state"`
 	TaskId      *string         `json:"task_id,omitempty"`
+
+	// Title Port P5. The run's title as GitHub shows it.
+	Title *string `json:"title,omitempty"`
 
 	// TotalSeconds Wall time from created to completed, or to now while open.
 	TotalSeconds *int    `json:"total_seconds,omitempty"`
@@ -11844,9 +12447,12 @@ type RunnerSizeClass string
 
 // RunnerClassSize defines model for RunnerClassSize.
 type RunnerClassSize struct {
-	Class     RunnerClassSizeClass `json:"class"`
-	Cpus      int                  `json:"cpus"`
-	MemoryGib int                  `json:"memory_gib"`
+	Class RunnerClassSizeClass `json:"class"`
+	Cpus  int                  `json:"cpus"`
+
+	// GoodFor Port P11. What the class suits, in words, for example "linting and small tests".
+	GoodFor   *string `json:"good_for,omitempty"`
+	MemoryGib int     `json:"memory_gib"`
 }
 
 // RunnerClassSizeClass defines model for RunnerClassSize.Class.
@@ -12195,6 +12801,9 @@ type Settings struct {
 	InsightsUpdatePeriod *SettingsInsightsUpdatePeriod `json:"insights_update_period,omitempty"`
 	MaxEventStreams      *int                          `json:"max_event_streams,omitempty"`
 
+	// OverflowAfterMinutes Port P11. Send a waiting job to the cloud after this many minutes of waiting. 0 means off.
+	OverflowAfterMinutes *int `json:"overflow_after_minutes,omitempty"`
+
 	// OverflowLabel github-integration R5.42 (CRSP261). One runner label of any cloud, such as a GitHub-hosted label or a third-party one, that a repository with the fallback on runs on while no crsp machine is up and its own policy names no label for the system. Empty means the GitHub-hosted defaults (ubuntu-latest, windows-latest, macos-latest).
 	OverflowLabel *string `json:"overflow_label,omitempty"`
 
@@ -12479,6 +13088,15 @@ type StepItemResult string
 // StepItemState defines model for StepItem.State.
 type StepItemState string
 
+// StepRef Port P5. A step of a job.
+type StepRef struct {
+	Name   string `json:"name"`
+	Number int    `json:"number"`
+
+	// Seconds How long the step took, when it ended.
+	Seconds *int `json:"seconds,omitempty"`
+}
+
 // StuckRun defines model for StuckRun.
 type StuckRun struct {
 	Branch    string    `json:"branch"`
@@ -12506,14 +13124,20 @@ type StuckRunList struct {
 // TestInsight defines model for TestInsight.
 type TestInsight struct {
 	// Assertions -1 when the format does not report them.
-	Assertions *int             `json:"assertions,omitempty"`
-	Failures   *int             `json:"failures,omitempty"`
-	File       *string          `json:"file,omitempty"`
-	FlakyRuns  *int             `json:"flaky_runs,omitempty"`
-	JobIdents  *[]string        `json:"job_idents,omitempty"`
-	Kind       *TestInsightKind `json:"kind,omitempty"`
-	LastSeen   *time.Time       `json:"last_seen,omitempty"`
-	Name       string           `json:"name"`
+	Assertions *int `json:"assertions,omitempty"`
+
+	// Copies Port P9. With view `duplicated`: how many copies of the test exist.
+	Copies   *int    `json:"copies,omitempty"`
+	Failures *int    `json:"failures,omitempty"`
+	File     *string `json:"file,omitempty"`
+
+	// Files Port P9. With view `duplicated`: the files that hold the copies.
+	Files     *[]string        `json:"files,omitempty"`
+	FlakyRuns *int             `json:"flaky_runs,omitempty"`
+	JobIdents *[]string        `json:"job_idents,omitempty"`
+	Kind      *TestInsightKind `json:"kind,omitempty"`
+	LastSeen  *time.Time       `json:"last_seen,omitempty"`
+	Name      string           `json:"name"`
 
 	// OverLimitSeconds Set when the p95 is over the G1 limit of its kind.
 	OverLimitSeconds *int    `json:"over_limit_seconds,omitempty"`
@@ -12569,7 +13193,7 @@ type Ticket struct {
 	RunAttempt int       `json:"run_attempt"`
 	RunId      int64     `json:"run_id"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 }
 
@@ -13132,6 +13756,19 @@ type UserList struct {
 // VariableStatus defines model for VariableStatus.
 type VariableStatus string
 
+// WaitDetail Port P5. Who or what a job waits for, with the wait reasons `fork_approval`, `reviewer` and `concurrency`.
+type WaitDetail struct {
+	// BlockingRunId The run that holds the concurrency group.
+	BlockingRunId    *int64  `json:"blocking_run_id,omitempty"`
+	ConcurrencyGroup *string `json:"concurrency_group,omitempty"`
+
+	// Environment The environment that needs approval.
+	Environment *string `json:"environment,omitempty"`
+
+	// Reviewers The people or teams who can approve.
+	Reviewers *[]string `json:"reviewers,omitempty"`
+}
+
 // WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
 type WaitLayer struct {
 	Layer        string         `json:"layer"`
@@ -13148,7 +13785,7 @@ type WaitLayerRoute string
 // WaitLayerState defines model for WaitLayer.State.
 type WaitLayerState string
 
-// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
+// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
 type WaitReason string
 
 // WaitSplit defines model for WaitSplit.
@@ -13183,7 +13820,7 @@ type WaitingJob struct {
 	JobName   string  `json:"job_name"`
 	MachineId *string `json:"machine_id,omitempty"`
 
-	// Reason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
+	// Reason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
 	Reason     WaitReason `json:"reason"`
 	Repository string     `json:"repository"`
 
@@ -13245,6 +13882,28 @@ type WorkflowCheckList struct {
 	CheckedAt *time.Time      `json:"checked_at,omitempty"`
 	HeadSha   *string         `json:"head_sha,omitempty"`
 	Items     []WorkflowCheck `json:"items"`
+}
+
+// WorkflowFailure defines model for WorkflowFailure.
+type WorkflowFailure struct {
+	Failed int `json:"failed"`
+
+	// Flaky Failed runs that passed on a later attempt of the same commit.
+	Flaky             int    `json:"flaky"`
+	LatestFailedRunId *int64 `json:"latest_failed_run_id,omitempty"`
+	Repository        string `json:"repository"`
+	Runs              int    `json:"runs"`
+	Workflow          string `json:"workflow"`
+}
+
+// WorkflowFailures Port P9. Runs, failures and flaky failures per workflow.
+type WorkflowFailures struct {
+	CoveredDays int `json:"covered_days"`
+	Days        int `json:"days"`
+
+	// FlakeTrend Share of failures that were flaky per day (value 0 to 1).
+	FlakeTrend *[]DayValue       `json:"flake_trend,omitempty"`
+	Items      []WorkflowFailure `json:"items"`
 }
 
 // BackupId defines model for BackupId.
@@ -13430,6 +14089,12 @@ type GetCommitViewParams struct {
 	RepositoryId *int64 `form:"repository_id,omitempty" json:"repository_id,omitempty"`
 }
 
+// GetCommitChecksParams defines parameters for GetCommitChecks.
+type GetCommitChecksParams struct {
+	// Repository The repository as owner/repo, when more than one holds the commit.
+	Repository *string `form:"repository,omitempty" json:"repository,omitempty"`
+}
+
 // GetSpeedComparisonParams defines parameters for GetSpeedComparison.
 type GetSpeedComparisonParams struct {
 	// Repository The repository as owner/repo. The handler answers 400 when it is missing or not in that form.
@@ -13503,8 +14168,14 @@ type ExportJobsParams struct {
 	JobIdent *JobKeyFilter    `form:"job_ident,omitempty" json:"job_ident,omitempty"`
 	Branch   *JobBranchFilter `form:"branch,omitempty" json:"branch,omitempty"`
 	RunId    *JobRunIdFilter  `form:"run_id,omitempty" json:"run_id,omitempty"`
-	From     *From            `form:"from,omitempty" json:"from,omitempty"`
-	To       *To              `form:"to,omitempty" json:"to,omitempty"`
+
+	// Q Port P5. Free text with `repo:`, `job:`, `branch:`, `machine:`, `result:` and `label:` words, matched on the server.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Label Port P5. Only jobs that asked for this runner label.
+	Label *string `form:"label,omitempty" json:"label,omitempty"`
+	From  *From   `form:"from,omitempty" json:"from,omitempty"`
+	To    *To     `form:"to,omitempty" json:"to,omitempty"`
 }
 
 // ExportJobsParamsFormat defines parameters for ExportJobs.
@@ -13557,6 +14228,15 @@ type RebuildImageParams struct {
 	// Confirm The yes to a question card that named what goes (UX-62).
 	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
 }
+
+// GetElsewhereParams defines parameters for GetElsewhere.
+type GetElsewhereParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetElsewhereParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetElsewhereParamsDays defines parameters for GetElsewhere.
+type GetElsewhereParamsDays int
 
 // GetInsightFailureCausesParams defines parameters for GetInsightFailureCauses.
 type GetInsightFailureCausesParams struct {
@@ -13645,6 +14325,15 @@ type GetWaitSplitParamsDays int
 // GetWaitSplitParamsGroup defines parameters for GetWaitSplit.
 type GetWaitSplitParamsGroup string
 
+// GetWorkflowFailuresParams defines parameters for GetWorkflowFailures.
+type GetWorkflowFailuresParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetWorkflowFailuresParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetWorkflowFailuresParamsDays defines parameters for GetWorkflowFailures.
+type GetWorkflowFailuresParamsDays int
+
 // DeleteJobSizeOverrideParams defines parameters for DeleteJobSizeOverride.
 type DeleteJobSizeOverrideParams struct {
 	Repository *string `form:"repository,omitempty" json:"repository,omitempty"`
@@ -13674,8 +14363,14 @@ type ListJobsParams struct {
 	JobIdent *JobKeyFilter    `form:"job_ident,omitempty" json:"job_ident,omitempty"`
 	Branch   *JobBranchFilter `form:"branch,omitempty" json:"branch,omitempty"`
 	RunId    *JobRunIdFilter  `form:"run_id,omitempty" json:"run_id,omitempty"`
-	From     *From            `form:"from,omitempty" json:"from,omitempty"`
-	To       *To              `form:"to,omitempty" json:"to,omitempty"`
+
+	// Q Port P5. Free text with `repo:`, `job:`, `branch:`, `machine:`, `result:` and `label:` words, matched on the server.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Label Port P5. Only jobs that asked for this runner label.
+	Label *string `form:"label,omitempty" json:"label,omitempty"`
+	From  *From   `form:"from,omitempty" json:"from,omitempty"`
+	To    *To     `form:"to,omitempty" json:"to,omitempty"`
 
 	// Cursor Opaque cursor from the previous page's `next_cursor`.
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -13727,6 +14422,14 @@ type GetJobStatsParamsState string
 type ListJobSummariesParams struct {
 	From *From `form:"from,omitempty" json:"from,omitempty"`
 	To   *To   `form:"to,omitempty" json:"to,omitempty"`
+}
+
+// GetJobLogParams defines parameters for GetJobLog.
+type GetJobLogParams struct {
+	Step *int `form:"step,omitempty" json:"step,omitempty"`
+
+	// From The line number after which to continue.
+	From *int `form:"from,omitempty" json:"from,omitempty"`
 }
 
 // SearchLogsParams defines parameters for SearchLogs.
@@ -14092,6 +14795,9 @@ type PutJobSizeOverrideJSONRequestBody = JobSizeOverrideInput
 // OpenDebugSessionJSONRequestBody defines body for OpenDebugSession for application/json ContentType.
 type OpenDebugSessionJSONRequestBody = DebugSessionOpenInput
 
+// RerunJobJSONRequestBody defines body for RerunJob for application/json ContentType.
+type RerunJobJSONRequestBody = RerunJobRequest
+
 // CreateJoinCodeJSONRequestBody defines body for CreateJoinCode for application/json ContentType.
 type CreateJoinCodeJSONRequestBody = CreateJoinCodeRequest
 
@@ -14217,6 +14923,9 @@ type UpdateRunnerSettingsJSONRequestBody = RunnerSettingsUpdate
 
 // OpenRunsOnPullRequestsJSONRequestBody defines body for OpenRunsOnPullRequests for application/json ContentType.
 type OpenRunsOnPullRequestsJSONRequestBody = OpenRunsOnPullRequestsRequest
+
+// RerunRunJSONRequestBody defines body for RerunRun for application/json ContentType.
+type RerunRunJSONRequestBody = RunRerunRequest
 
 // UpdateSavingsRatesJSONRequestBody defines body for UpdateSavingsRates for application/json ContentType.
 type UpdateSavingsRatesJSONRequestBody = SavingsRates
@@ -14629,6 +15338,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/commits/{sha} (the `GetCommitView` operationId).
 	GetCommitView(ctx context.Context, sha string, params *GetCommitViewParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetCommitChecks Every check of a commit and what stops a merge
+	//
+	// Port P7. The commit's check runs and statuses from GitHub, which are required to merge and which come from outside Actions. Needs the optional App permissions `checks: read` and `statuses: read`; `administration: read` marks the required ones. What is missing is listed in `missing_permissions`, and the answer still comes (Q-R2). 404 when the commit is unknown.
+	//
+	// Corresponds with GET /api/v1/commits/{sha}/checks (the `GetCommitChecks` operationId).
+	GetCommitChecks(ctx context.Context, sha string, params *GetCommitChecksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetSpeedComparison The same job on crsp and on GitHub-hosted runners
 	//
@@ -15074,6 +15790,13 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/insights/digests (the `ListInsightDigests` operationId).
 	ListInsightDigests(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetElsewhere Jobs that ran somewhere else than the pool
+	//
+	// Port P9. Jobs of the range that ran on another runner, with why (labels, cloud overflow, repository not on crsp) and the cost at the savings rates.
+	//
+	// Corresponds with GET /api/v1/insights/elsewhere (the `GetElsewhere` operationId).
+	GetElsewhere(ctx context.Context, params *GetElsewhereParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetInsightFailureCauses Failed jobs of the range, counted by cause
 	//
 	// ci-run-insights (CRSP604, D177). One cause per failed job, the first rule that fits. cancelled: the job ended cancelled. runner: the job was lost, or timed out before it started, or its wait reason says the runner was offline or lost. flaky: the job failed and a later attempt of the same job on the same commit passed. code: every other failure. `covered_days` is as in getInsightTrends.
@@ -15108,6 +15831,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/insights/findings/{findingId}/plans (the `CreateInsightPlan` operationId).
 	CreateInsightPlan(ctx context.Context, findingId FindingId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UnhideInsightFinding Show a hidden finding again
+	//
+	// Port P9. Clears the 7-day hide of a finding (the opposite of dismiss). 404 when there is no such finding, 409 when it is not hidden.
+	//
+	// Corresponds with POST /api/v1/insights/findings/{findingId}/unhide (the `UnhideInsightFinding` operationId).
+	UnhideInsightFinding(ctx context.Context, findingId FindingId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListGuardrailStatus G1 to G7 per project
 	//
@@ -15167,10 +15897,17 @@ type ClientInterface interface {
 
 	// GetWaitSplit Wait, hold and run per repository, job key, runner label or day
 	//
-	// ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined).
+	// ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined). Port P9, group `os_arch` is the system the job ran on, for example `macos-arm64`, and the console builds the words.
 	//
 	// Corresponds with GET /api/v1/insights/waits (the `GetWaitSplit` operationId).
 	GetWaitSplit(ctx context.Context, params *GetWaitSplitParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetWorkflowFailures Failures per workflow
+	//
+	// Port P9. Runs, failed runs and flaky failures per workflow in the range, and the share of flaky failures per day. A failure is flaky when a later attempt of the same commit passed (the rule of getInsightFailureCauses).
+	//
+	// Corresponds with GET /api/v1/insights/workflow-failures (the `GetWorkflowFailures` operationId).
+	GetWorkflowFailures(ctx context.Context, params *GetWorkflowFailuresParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetInstallCommand The install command per OS, without a join code
 	//
@@ -15267,12 +16004,30 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/jobs/{jobId}/debug-sessions (the `OpenDebugSession` operationId).
 	OpenDebugSession(ctx context.Context, jobId JobId, body OpenDebugSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// RerunJob Re-run one job through GitHub
+	// GetJobLog The log of a job, step by step
 	//
-	// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+	// Port P6. The job's log from GitHub, split by step, with error and warning lines marked and secrets redacted. GitHub's log is complete only after the job ends: while it runs the answer is 200 with `available` false and reason `running` (Q-X6). `step` picks the step (the failed step when absent); `from` continues after a line. Needs `actions: read`.
+	//
+	// Corresponds with GET /api/v1/jobs/{jobId}/log (the `GetJobLog` operationId).
+	GetJobLog(ctx context.Context, jobId JobId, params *GetJobLogParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RerunJobWithBody Re-run one job through GitHub
+	//
+	// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row. Port P7: the optional body turns on debug logging.
+	//
+	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
-	RerunJob(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error)
+	RerunJobWithBody(ctx context.Context, jobId JobId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RerunJob Re-run one job through GitHub
+	//
+	// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row. Port P7: the optional body turns on debug logging.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
+	RerunJob(ctx context.Context, jobId JobId, body RerunJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetJobResources CPU and memory of one job
 	//
@@ -15574,6 +16329,13 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/machines/{machineId}/drain (the `DrainMachine` operationId).
 	DrainMachine(ctx context.Context, machineId MachineId, body DrainMachineJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ExtendMachineDrain Wait longer for a draining machine
+	//
+	// Port P8. Moves the end of a drain later so the jobs on the machine can finish. 409 when the machine is not draining. One audit row.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/drain/extend (the `ExtendMachineDrain` operationId).
+	ExtendMachineDrain(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetMachineHealth The health of one machine
 	//
 	// machines R5.72 to R5.77. What the agent last reported, with the days until each disk is full, what is out of date and whether a pending restart may hit running jobs. A value an OS cannot give is left out and its `unknown_reason` says why; it is never 0. `reported` is false until the first report arrives.
@@ -15612,6 +16374,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/pool-size-check (the `CheckMachinePoolSize` operationId).
 	CheckMachinePoolSize(ctx context.Context, machineId MachineId, body CheckMachinePoolSizeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReachMachine Try to reach a machine again
+	//
+	// Port P8. Asks the machine (through its agent or a peer) to answer now and reports whether it did. One audit row.
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/reach (the `ReachMachine` operationId).
+	ReachMachine(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RecoverMachine Push the signed update to an agent that needs recovery
 	//
@@ -16649,12 +17418,58 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/runs/{runId} (the `GetRun` operationId).
 	GetRun(ctx context.Context, runId int64, params *GetRunParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListRunAnnotations The annotations of a run
+	//
+	// Port P5. The errors, warnings and notices the run's jobs wrote to their check runs. Needs the optional App permission `checks: read`; without it the answer is 200 with `available` false and `missing_permission` set, so the page says "not available" (Q-R2).
+	//
+	// Corresponds with GET /api/v1/runs/{runId}/annotations (the `ListRunAnnotations` operationId).
+	ListRunAnnotations(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListRunArtifacts The files a run saved
+	//
+	// Port P5. The run's artifacts from GitHub. Needs `actions: read`; without it `available` is false and `missing_permission` is set (Q-R2).
+	//
+	// Corresponds with GET /api/v1/runs/{runId}/artifacts (the `ListRunArtifacts` operationId).
+	ListRunArtifacts(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DownloadRunArtifact Download one artifact of a run
+	//
+	// Port P5. Redirects (302) to GitHub's short-lived download address for the artifact's zip file. 404 when the artifact expired.
+	//
+	// Corresponds with GET /api/v1/runs/{runId}/artifacts/{artifactId}/download (the `DownloadRunArtifact` operationId).
+	DownloadRunArtifact(ctx context.Context, runId RunId, artifactId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CancelRun Cancel a run through GitHub
 	//
 	// Part 4 port. Asks GitHub to cancel the whole run (POST /repos/{owner}/{repo}/actions/runs/{id}/cancel). Needs the optional App permission `actions: write`; without it the call answers 409 `needs_permission` with the grant info. One audit row.
 	//
 	// Corresponds with POST /api/v1/runs/{runId}/cancel (the `CancelRun` operationId).
 	CancelRun(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ForceCancelRun Force-cancel a run that does not stop
+	//
+	// Port P7. Asks GitHub to force-cancel the run (POST /repos/{owner}/{repo}/actions/runs/{id}/force-cancel). Needs `actions: write`; without it 409 `needs_permission`. One audit row.
+	//
+	// Corresponds with POST /api/v1/runs/{runId}/force-cancel (the `ForceCancelRun` operationId).
+	ForceCancelRun(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RerunRunWithBody Re-run a run, its failed jobs or one job
+	//
+	// Port P7. Asks GitHub to re-run the whole run, only its failed jobs or one job (GitHub also re-runs the jobs that need it), optionally with debug logging. Needs the optional App permission `actions: write`: without it the call answers 409 `needs_permission` with the grant info (Q-R2). One audit row.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/runs/{runId}/rerun (the `RerunRun` operationId).
+	RerunRunWithBody(ctx context.Context, runId RunId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RerunRun Re-run a run, its failed jobs or one job
+	//
+	// Port P7. Asks GitHub to re-run the whole run, only its failed jobs or one job (GitHub also re-runs the jobs that need it), optionally with debug logging. Needs the optional App permission `actions: write`: without it the call answers 409 `needs_permission` with the grant info (Q-R2). One audit row.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/runs/{runId}/rerun (the `RerunRun` operationId).
+	RerunRun(ctx context.Context, runId RunId, body RerunRunJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetRunSavings How much sooner the run could have ended
 	//
@@ -17921,6 +18736,23 @@ func (c *Client) GetCommitView(ctx context.Context, sha string, params *GetCommi
 	return c.Client.Do(req)
 }
 
+// GetCommitChecks Every check of a commit and what stops a merge
+//
+// Port P7. The commit's check runs and statuses from GitHub, which are required to merge and which come from outside Actions. Needs the optional App permissions `checks: read` and `statuses: read`; `administration: read` marks the required ones. What is missing is listed in `missing_permissions`, and the answer still comes (Q-R2). 404 when the commit is unknown.
+//
+// Corresponds with GET /api/v1/commits/{sha}/checks (the `GetCommitChecks` operationId).
+func (c *Client) GetCommitChecks(ctx context.Context, sha string, params *GetCommitChecksParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetCommitChecksRequest(c.Server, sha, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetSpeedComparison The same job on crsp and on GitHub-hosted runners
 //
 // observability R5.34. Reads finished workflow-run job timings of one repository from GitHub, matches jobs by name across the two runner kinds and returns median and p95 queue wait and run time, minutes saved and the hosted cost avoided. A public repository is excluded (hosted minutes there are free). Read only; it starts nothing.
@@ -18945,6 +19777,23 @@ func (c *Client) ListInsightDigests(ctx context.Context, reqEditors ...RequestEd
 	return c.Client.Do(req)
 }
 
+// GetElsewhere Jobs that ran somewhere else than the pool
+//
+// Port P9. Jobs of the range that ran on another runner, with why (labels, cloud overflow, repository not on crsp) and the cost at the savings rates.
+//
+// Corresponds with GET /api/v1/insights/elsewhere (the `GetElsewhere` operationId).
+func (c *Client) GetElsewhere(ctx context.Context, params *GetElsewhereParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetElsewhereRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetInsightFailureCauses Failed jobs of the range, counted by cause
 //
 // ci-run-insights (CRSP604, D177). One cause per failed job, the first rule that fits. cancelled: the job ended cancelled. runner: the job was lost, or timed out before it started, or its wait reason says the runner was offline or lost. flaky: the job failed and a later attempt of the same job on the same commit passed. code: every other failure. `covered_days` is as in getInsightTrends.
@@ -19020,6 +19869,23 @@ func (c *Client) DismissInsightFinding(ctx context.Context, findingId FindingId,
 // Corresponds with POST /api/v1/insights/findings/{findingId}/plans (the `CreateInsightPlan` operationId).
 func (c *Client) CreateInsightPlan(ctx context.Context, findingId FindingId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCreateInsightPlanRequest(c.Server, findingId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UnhideInsightFinding Show a hidden finding again
+//
+// Port P9. Clears the 7-day hide of a finding (the opposite of dismiss). 404 when there is no such finding, 409 when it is not hidden.
+//
+// Corresponds with POST /api/v1/insights/findings/{findingId}/unhide (the `UnhideInsightFinding` operationId).
+func (c *Client) UnhideInsightFinding(ctx context.Context, findingId FindingId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUnhideInsightFindingRequest(c.Server, findingId)
 	if err != nil {
 		return nil, err
 	}
@@ -19168,11 +20034,28 @@ func (c *Client) GetInsightTrends(ctx context.Context, params *GetInsightTrendsP
 
 // GetWaitSplit Wait, hold and run per repository, job key, runner label or day
 //
-// ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined).
+// ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined). Port P9, group `os_arch` is the system the job ran on, for example `macos-arm64`, and the console builds the words.
 //
 // Corresponds with GET /api/v1/insights/waits (the `GetWaitSplit` operationId).
 func (c *Client) GetWaitSplit(ctx context.Context, params *GetWaitSplitParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetWaitSplitRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetWorkflowFailures Failures per workflow
+//
+// Port P9. Runs, failed runs and flaky failures per workflow in the range, and the share of flaky failures per day. A failure is flaky when a later attempt of the same commit passed (the rule of getInsightFailureCauses).
+//
+// Corresponds with GET /api/v1/insights/workflow-failures (the `GetWorkflowFailures` operationId).
+func (c *Client) GetWorkflowFailures(ctx context.Context, params *GetWorkflowFailuresParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetWorkflowFailuresRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -19408,13 +20291,51 @@ func (c *Client) OpenDebugSession(ctx context.Context, jobId JobId, body OpenDeb
 	return c.Client.Do(req)
 }
 
-// RerunJob Re-run one job through GitHub
+// GetJobLog The log of a job, step by step
 //
-// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+// Port P6. The job's log from GitHub, split by step, with error and warning lines marked and secrets redacted. GitHub's log is complete only after the job ends: while it runs the answer is 200 with `available` false and reason `running` (Q-X6). `step` picks the step (the failed step when absent); `from` continues after a line. Needs `actions: read`.
+//
+// Corresponds with GET /api/v1/jobs/{jobId}/log (the `GetJobLog` operationId).
+func (c *Client) GetJobLog(ctx context.Context, jobId JobId, params *GetJobLogParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetJobLogRequest(c.Server, jobId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RerunJobWithBody Re-run one job through GitHub
+//
+// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row. Port P7: the optional body turns on debug logging.
+//
+// Takes any type of body and a specified content type.
 //
 // Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
-func (c *Client) RerunJob(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewRerunJobRequest(c.Server, jobId)
+func (c *Client) RerunJobWithBody(ctx context.Context, jobId JobId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRerunJobRequestWithBody(c.Server, jobId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RerunJob Re-run one job through GitHub
+//
+// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row. Port P7: the optional body turns on debug logging.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
+func (c *Client) RerunJob(ctx context.Context, jobId JobId, body RerunJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRerunJobRequest(c.Server, jobId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -20105,6 +21026,23 @@ func (c *Client) DrainMachine(ctx context.Context, machineId MachineId, body Dra
 	return c.Client.Do(req)
 }
 
+// ExtendMachineDrain Wait longer for a draining machine
+//
+// Port P8. Moves the end of a drain later so the jobs on the machine can finish. 409 when the machine is not draining. One audit row.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/drain/extend (the `ExtendMachineDrain` operationId).
+func (c *Client) ExtendMachineDrain(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewExtendMachineDrainRequest(c.Server, machineId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetMachineHealth The health of one machine
 //
 // machines R5.72 to R5.77. What the agent last reported, with the days until each disk is full, what is out of date and whether a pending restart may hit running jobs. A value an OS cannot give is left out and its `unknown_reason` says why; it is never 0. `reported` is false until the first report arrives.
@@ -20184,6 +21122,23 @@ func (c *Client) CheckMachinePoolSizeWithBody(ctx context.Context, machineId Mac
 // Corresponds with POST /api/v1/machines/{machineId}/pool-size-check (the `CheckMachinePoolSize` operationId).
 func (c *Client) CheckMachinePoolSize(ctx context.Context, machineId MachineId, body CheckMachinePoolSizeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCheckMachinePoolSizeRequest(c.Server, machineId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReachMachine Try to reach a machine again
+//
+// Port P8. Asks the machine (through its agent or a peer) to answer now and reports whether it did. One audit row.
+//
+// Corresponds with POST /api/v1/machines/{machineId}/reach (the `ReachMachine` operationId).
+func (c *Client) ReachMachine(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReachMachineRequest(c.Server, machineId)
 	if err != nil {
 		return nil, err
 	}
@@ -22550,6 +23505,57 @@ func (c *Client) GetRun(ctx context.Context, runId int64, params *GetRunParams, 
 	return c.Client.Do(req)
 }
 
+// ListRunAnnotations The annotations of a run
+//
+// Port P5. The errors, warnings and notices the run's jobs wrote to their check runs. Needs the optional App permission `checks: read`; without it the answer is 200 with `available` false and `missing_permission` set, so the page says "not available" (Q-R2).
+//
+// Corresponds with GET /api/v1/runs/{runId}/annotations (the `ListRunAnnotations` operationId).
+func (c *Client) ListRunAnnotations(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListRunAnnotationsRequest(c.Server, runId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListRunArtifacts The files a run saved
+//
+// Port P5. The run's artifacts from GitHub. Needs `actions: read`; without it `available` is false and `missing_permission` is set (Q-R2).
+//
+// Corresponds with GET /api/v1/runs/{runId}/artifacts (the `ListRunArtifacts` operationId).
+func (c *Client) ListRunArtifacts(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListRunArtifactsRequest(c.Server, runId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DownloadRunArtifact Download one artifact of a run
+//
+// Port P5. Redirects (302) to GitHub's short-lived download address for the artifact's zip file. 404 when the artifact expired.
+//
+// Corresponds with GET /api/v1/runs/{runId}/artifacts/{artifactId}/download (the `DownloadRunArtifact` operationId).
+func (c *Client) DownloadRunArtifact(ctx context.Context, runId RunId, artifactId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDownloadRunArtifactRequest(c.Server, runId, artifactId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // CancelRun Cancel a run through GitHub
 //
 // Part 4 port. Asks GitHub to cancel the whole run (POST /repos/{owner}/{repo}/actions/runs/{id}/cancel). Needs the optional App permission `actions: write`; without it the call answers 409 `needs_permission` with the grant info. One audit row.
@@ -22557,6 +23563,61 @@ func (c *Client) GetRun(ctx context.Context, runId int64, params *GetRunParams, 
 // Corresponds with POST /api/v1/runs/{runId}/cancel (the `CancelRun` operationId).
 func (c *Client) CancelRun(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCancelRunRequest(c.Server, runId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ForceCancelRun Force-cancel a run that does not stop
+//
+// Port P7. Asks GitHub to force-cancel the run (POST /repos/{owner}/{repo}/actions/runs/{id}/force-cancel). Needs `actions: write`; without it 409 `needs_permission`. One audit row.
+//
+// Corresponds with POST /api/v1/runs/{runId}/force-cancel (the `ForceCancelRun` operationId).
+func (c *Client) ForceCancelRun(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewForceCancelRunRequest(c.Server, runId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RerunRunWithBody Re-run a run, its failed jobs or one job
+//
+// Port P7. Asks GitHub to re-run the whole run, only its failed jobs or one job (GitHub also re-runs the jobs that need it), optionally with debug logging. Needs the optional App permission `actions: write`: without it the call answers 409 `needs_permission` with the grant info (Q-R2). One audit row.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/runs/{runId}/rerun (the `RerunRun` operationId).
+func (c *Client) RerunRunWithBody(ctx context.Context, runId RunId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRerunRunRequestWithBody(c.Server, runId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RerunRun Re-run a run, its failed jobs or one job
+//
+// Port P7. Asks GitHub to re-run the whole run, only its failed jobs or one job (GitHub also re-runs the jobs that need it), optionally with debug logging. Needs the optional App permission `actions: write`: without it the call answers 409 `needs_permission` with the grant info (Q-R2). One audit row.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/runs/{runId}/rerun (the `RerunRun` operationId).
+func (c *Client) RerunRun(ctx context.Context, runId RunId, body RerunRunJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRerunRunRequest(c.Server, runId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -25222,6 +26283,67 @@ func NewGetCommitViewRequest(server string, sha string, params *GetCommitViewPar
 	return req, nil
 }
 
+// NewGetCommitChecksRequest constructs an http.Request for the GetCommitChecks method
+func NewGetCommitChecksRequest(server string, sha string, params *GetCommitChecksParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "sha", sha, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/commits/%s/checks", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Repository != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "repository", *params.Repository, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetSpeedComparisonRequest constructs an http.Request for the GetSpeedComparison method
 func NewGetSpeedComparisonRequest(server string, params *GetSpeedComparisonParams) (*http.Request, error) {
 	var err error
@@ -26618,6 +27740,30 @@ func NewExportJobsRequest(server string, params *ExportJobsParams) (*http.Reques
 
 		}
 
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", *params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Label != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "label", *params.Label, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.From != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "from", *params.From, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
@@ -27433,6 +28579,60 @@ func NewListInsightDigestsRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetElsewhereRequest constructs an http.Request for the GetElsewhere method
+func NewGetElsewhereRequest(server string, params *GetElsewhereParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/insights/elsewhere")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetInsightFailureCausesRequest constructs an http.Request for the GetInsightFailureCauses method
 func NewGetInsightFailureCausesRequest(server string, params *GetInsightFailureCausesParams) (*http.Request, error) {
 	var err error
@@ -27686,6 +28886,40 @@ func NewCreateInsightPlanRequest(server string, findingId FindingId) (*http.Requ
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/insights/findings/%s/plans", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUnhideInsightFindingRequest constructs an http.Request for the UnhideInsightFinding method
+func NewUnhideInsightFindingRequest(server string, findingId FindingId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "findingId", findingId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/insights/findings/%s/unhide", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -28218,6 +29452,60 @@ func NewGetWaitSplitRequest(server string, params *GetWaitSplitParams) (*http.Re
 	return req, nil
 }
 
+// NewGetWorkflowFailuresRequest constructs an http.Request for the GetWorkflowFailures method
+func NewGetWorkflowFailuresRequest(server string, params *GetWorkflowFailuresParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/insights/workflow-failures")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetInstallCommandRequest constructs an http.Request for the GetInstallCommand method
 func NewGetInstallCommandRequest(server string) (*http.Request, error) {
 	var err error
@@ -28556,6 +29844,30 @@ func NewListJobsRequest(server string, params *ListJobsParams) (*http.Request, e
 		if params.RunId != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "run_id", *params.RunId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", *params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Label != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "label", *params.Label, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -29048,8 +30360,92 @@ func NewOpenDebugSessionRequestWithBody(server string, jobId JobId, contentType 
 	return req, nil
 }
 
-// NewRerunJobRequest constructs an http.Request for the RerunJob method
-func NewRerunJobRequest(server string, jobId JobId) (*http.Request, error) {
+// NewGetJobLogRequest constructs an http.Request for the GetJobLog method
+func NewGetJobLogRequest(server string, jobId JobId, params *GetJobLogParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/jobs/%s/log", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Step != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "step", *params.Step, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.From != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "from", *params.From, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRerunJobRequest calls the generic RerunJob builder with application/json body
+func NewRerunJobRequest(server string, jobId JobId, body RerunJobJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRerunJobRequestWithBody(server, jobId, "application/json", bodyReader)
+}
+
+// NewRerunJobRequestWithBody constructs an http.Request for the RerunJob method, with any body, and a specified content type
+func NewRerunJobRequestWithBody(server string, jobId JobId, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -29074,10 +30470,12 @@ func NewRerunJobRequest(server string, jobId JobId) (*http.Request, error) {
 		return nil, err
 	}
 
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -30388,6 +31786,40 @@ func NewDrainMachineRequestWithBody(server string, machineId MachineId, contentT
 	return req, nil
 }
 
+// NewExtendMachineDrainRequest constructs an http.Request for the ExtendMachineDrain method
+func NewExtendMachineDrainRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/drain/extend", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetMachineHealthRequest constructs an http.Request for the GetMachineHealth method
 func NewGetMachineHealthRequest(server string, machineId MachineId) (*http.Request, error) {
 	var err error
@@ -30599,6 +32031,40 @@ func NewCheckMachinePoolSizeRequestWithBody(server string, machineId MachineId, 
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewReachMachineRequest constructs an http.Request for the ReachMachine method
+func NewReachMachineRequest(server string, machineId MachineId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/reach", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -34856,6 +36322,115 @@ func NewGetRunRequest(server string, runId int64, params *GetRunParams) (*http.R
 	return req, nil
 }
 
+// NewListRunAnnotationsRequest constructs an http.Request for the ListRunAnnotations method
+func NewListRunAnnotationsRequest(server string, runId RunId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runId", runId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runs/%s/annotations", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListRunArtifactsRequest constructs an http.Request for the ListRunArtifacts method
+func NewListRunArtifactsRequest(server string, runId RunId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runId", runId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runs/%s/artifacts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDownloadRunArtifactRequest constructs an http.Request for the DownloadRunArtifact method
+func NewDownloadRunArtifactRequest(server string, runId RunId, artifactId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runId", runId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "artifactId", artifactId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runs/%s/artifacts/%s/download", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewCancelRunRequest constructs an http.Request for the CancelRun method
 func NewCancelRunRequest(server string, runId RunId) (*http.Request, error) {
 	var err error
@@ -34886,6 +36461,87 @@ func NewCancelRunRequest(server string, runId RunId) (*http.Request, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewForceCancelRunRequest constructs an http.Request for the ForceCancelRun method
+func NewForceCancelRunRequest(server string, runId RunId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runId", runId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runs/%s/force-cancel", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRerunRunRequest calls the generic RerunRun builder with application/json body
+func NewRerunRunRequest(server string, runId RunId, body RerunRunJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRerunRunRequestWithBody(server, runId, "application/json", bodyReader)
+}
+
+// NewRerunRunRequestWithBody constructs an http.Request for the RerunRun method, with any body, and a specified content type
+func NewRerunRunRequestWithBody(server string, runId RunId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runId", runId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runs/%s/rerun", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -37676,6 +39332,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/commits/{sha} (the `GetCommitView` operationId).
 	GetCommitViewWithResponse(ctx context.Context, sha string, params *GetCommitViewParams, reqEditors ...RequestEditorFn) (*GetCommitViewResponse, error)
 
+	// GetCommitChecksWithResponse Every check of a commit and what stops a merge
+	//
+	// Port P7. The commit's check runs and statuses from GitHub, which are required to merge and which come from outside Actions. Needs the optional App permissions `checks: read` and `statuses: read`; `administration: read` marks the required ones. What is missing is listed in `missing_permissions`, and the answer still comes (Q-R2). 404 when the commit is unknown.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/commits/{sha}/checks (the `GetCommitChecks` operationId).
+	GetCommitChecksWithResponse(ctx context.Context, sha string, params *GetCommitChecksParams, reqEditors ...RequestEditorFn) (*GetCommitChecksResponse, error)
+
 	// GetSpeedComparisonWithResponse The same job on crsp and on GitHub-hosted runners
 	//
 	// observability R5.34. Reads finished workflow-run job timings of one repository from GitHub, matches jobs by name across the two runner kinds and returns median and p95 queue wait and run time, minutes saved and the hosted cost avoided. A public repository is excluded (hosted minutes there are free). Read only; it starts nothing.
@@ -38186,6 +39851,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/insights/digests (the `ListInsightDigests` operationId).
 	ListInsightDigestsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListInsightDigestsResponse, error)
 
+	// GetElsewhereWithResponse Jobs that ran somewhere else than the pool
+	//
+	// Port P9. Jobs of the range that ran on another runner, with why (labels, cloud overflow, repository not on crsp) and the cost at the savings rates.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/insights/elsewhere (the `GetElsewhere` operationId).
+	GetElsewhereWithResponse(ctx context.Context, params *GetElsewhereParams, reqEditors ...RequestEditorFn) (*GetElsewhereResponse, error)
+
 	// GetInsightFailureCausesWithResponse Failed jobs of the range, counted by cause
 	//
 	// ci-run-insights (CRSP604, D177). One cause per failed job, the first rule that fits. cancelled: the job ended cancelled. runner: the job was lost, or timed out before it started, or its wait reason says the runner was offline or lost. flaky: the job failed and a later attempt of the same job on the same commit passed. code: every other failure. `covered_days` is as in getInsightTrends.
@@ -38230,6 +39904,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/insights/findings/{findingId}/plans (the `CreateInsightPlan` operationId).
 	CreateInsightPlanWithResponse(ctx context.Context, findingId FindingId, reqEditors ...RequestEditorFn) (*CreateInsightPlanResponse, error)
+
+	// UnhideInsightFindingWithResponse Show a hidden finding again
+	//
+	// Port P9. Clears the 7-day hide of a finding (the opposite of dismiss). 404 when there is no such finding, 409 when it is not hidden.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/insights/findings/{findingId}/unhide (the `UnhideInsightFinding` operationId).
+	UnhideInsightFindingWithResponse(ctx context.Context, findingId FindingId, reqEditors ...RequestEditorFn) (*UnhideInsightFindingResponse, error)
 
 	// ListGuardrailStatusWithResponse G1 to G7 per project
 	//
@@ -38305,12 +39988,21 @@ type ClientWithResponsesInterface interface {
 
 	// GetWaitSplitWithResponse Wait, hold and run per repository, job key, runner label or day
 	//
-	// ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined).
+	// ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined). Port P9, group `os_arch` is the system the job ran on, for example `macos-arm64`, and the console builds the words.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/insights/waits (the `GetWaitSplit` operationId).
 	GetWaitSplitWithResponse(ctx context.Context, params *GetWaitSplitParams, reqEditors ...RequestEditorFn) (*GetWaitSplitResponse, error)
+
+	// GetWorkflowFailuresWithResponse Failures per workflow
+	//
+	// Port P9. Runs, failed runs and flaky failures per workflow in the range, and the share of flaky failures per day. A failure is flaky when a later attempt of the same commit passed (the rule of getInsightFailureCauses).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/insights/workflow-failures (the `GetWorkflowFailures` operationId).
+	GetWorkflowFailuresWithResponse(ctx context.Context, params *GetWorkflowFailuresParams, reqEditors ...RequestEditorFn) (*GetWorkflowFailuresResponse, error)
 
 	// GetInstallCommandWithResponse The install command per OS, without a join code
 	//
@@ -38425,14 +40117,32 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/jobs/{jobId}/debug-sessions (the `OpenDebugSession` operationId).
 	OpenDebugSessionWithResponse(ctx context.Context, jobId JobId, body OpenDebugSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*OpenDebugSessionResponse, error)
 
-	// RerunJobWithResponse Re-run one job through GitHub
+	// GetJobLogWithResponse The log of a job, step by step
 	//
-	// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+	// Port P6. The job's log from GitHub, split by step, with error and warning lines marked and secrets redacted. GitHub's log is complete only after the job ends: while it runs the answer is 200 with `available` false and reason `running` (Q-X6). `step` picks the step (the failed step when absent); `from` continues after a line. Needs `actions: read`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
+	// Corresponds with GET /api/v1/jobs/{jobId}/log (the `GetJobLog` operationId).
+	GetJobLogWithResponse(ctx context.Context, jobId JobId, params *GetJobLogParams, reqEditors ...RequestEditorFn) (*GetJobLogResponse, error)
+
+	// RerunJobWithBodyWithResponse Re-run one job through GitHub
+	//
+	// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row. Port P7: the optional body turns on debug logging.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
 	// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
-	RerunJobWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*RerunJobResponse, error)
+	RerunJobWithBodyWithResponse(ctx context.Context, jobId JobId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RerunJobResponse, error)
+
+	// RerunJobWithResponse Re-run one job through GitHub
+	//
+	// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row. Port P7: the optional body turns on debug logging.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
+	RerunJobWithResponse(ctx context.Context, jobId JobId, body RerunJobJSONRequestBody, reqEditors ...RequestEditorFn) (*RerunJobResponse, error)
 
 	// GetJobResourcesWithResponse CPU and memory of one job
 	//
@@ -38770,6 +40480,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/machines/{machineId}/drain (the `DrainMachine` operationId).
 	DrainMachineWithResponse(ctx context.Context, machineId MachineId, body DrainMachineJSONRequestBody, reqEditors ...RequestEditorFn) (*DrainMachineResponse, error)
 
+	// ExtendMachineDrainWithResponse Wait longer for a draining machine
+	//
+	// Port P8. Moves the end of a drain later so the jobs on the machine can finish. 409 when the machine is not draining. One audit row.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/drain/extend (the `ExtendMachineDrain` operationId).
+	ExtendMachineDrainWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*ExtendMachineDrainResponse, error)
+
 	// GetMachineHealthWithResponse The health of one machine
 	//
 	// machines R5.72 to R5.77. What the agent last reported, with the days until each disk is full, what is out of date and whether a pending restart may hit running jobs. A value an OS cannot give is left out and its `unknown_reason` says why; it is never 0. `reported` is false until the first report arrives.
@@ -38814,6 +40533,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/pool-size-check (the `CheckMachinePoolSize` operationId).
 	CheckMachinePoolSizeWithResponse(ctx context.Context, machineId MachineId, body CheckMachinePoolSizeJSONRequestBody, reqEditors ...RequestEditorFn) (*CheckMachinePoolSizeResponse, error)
+
+	// ReachMachineWithResponse Try to reach a machine again
+	//
+	// Port P8. Asks the machine (through its agent or a peer) to answer now and reports whether it did. One audit row.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/machines/{machineId}/reach (the `ReachMachine` operationId).
+	ReachMachineWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*ReachMachineResponse, error)
 
 	// RecoverMachineWithResponse Push the signed update to an agent that needs recovery
 	//
@@ -39991,6 +41719,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/runs/{runId} (the `GetRun` operationId).
 	GetRunWithResponse(ctx context.Context, runId int64, params *GetRunParams, reqEditors ...RequestEditorFn) (*GetRunResponse, error)
 
+	// ListRunAnnotationsWithResponse The annotations of a run
+	//
+	// Port P5. The errors, warnings and notices the run's jobs wrote to their check runs. Needs the optional App permission `checks: read`; without it the answer is 200 with `available` false and `missing_permission` set, so the page says "not available" (Q-R2).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/runs/{runId}/annotations (the `ListRunAnnotations` operationId).
+	ListRunAnnotationsWithResponse(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*ListRunAnnotationsResponse, error)
+
+	// ListRunArtifactsWithResponse The files a run saved
+	//
+	// Port P5. The run's artifacts from GitHub. Needs `actions: read`; without it `available` is false and `missing_permission` is set (Q-R2).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/runs/{runId}/artifacts (the `ListRunArtifacts` operationId).
+	ListRunArtifactsWithResponse(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*ListRunArtifactsResponse, error)
+
+	// DownloadRunArtifactWithResponse Download one artifact of a run
+	//
+	// Port P5. Redirects (302) to GitHub's short-lived download address for the artifact's zip file. 404 when the artifact expired.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/runs/{runId}/artifacts/{artifactId}/download (the `DownloadRunArtifact` operationId).
+	DownloadRunArtifactWithResponse(ctx context.Context, runId RunId, artifactId string, reqEditors ...RequestEditorFn) (*DownloadRunArtifactResponse, error)
+
 	// CancelRunWithResponse Cancel a run through GitHub
 	//
 	// Part 4 port. Asks GitHub to cancel the whole run (POST /repos/{owner}/{repo}/actions/runs/{id}/cancel). Needs the optional App permission `actions: write`; without it the call answers 409 `needs_permission` with the grant info. One audit row.
@@ -39999,6 +41754,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/runs/{runId}/cancel (the `CancelRun` operationId).
 	CancelRunWithResponse(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*CancelRunResponse, error)
+
+	// ForceCancelRunWithResponse Force-cancel a run that does not stop
+	//
+	// Port P7. Asks GitHub to force-cancel the run (POST /repos/{owner}/{repo}/actions/runs/{id}/force-cancel). Needs `actions: write`; without it 409 `needs_permission`. One audit row.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/runs/{runId}/force-cancel (the `ForceCancelRun` operationId).
+	ForceCancelRunWithResponse(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*ForceCancelRunResponse, error)
+
+	// RerunRunWithBodyWithResponse Re-run a run, its failed jobs or one job
+	//
+	// Port P7. Asks GitHub to re-run the whole run, only its failed jobs or one job (GitHub also re-runs the jobs that need it), optionally with debug logging. Needs the optional App permission `actions: write`: without it the call answers 409 `needs_permission` with the grant info (Q-R2). One audit row.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/runs/{runId}/rerun (the `RerunRun` operationId).
+	RerunRunWithBodyWithResponse(ctx context.Context, runId RunId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RerunRunResponse, error)
+
+	// RerunRunWithResponse Re-run a run, its failed jobs or one job
+	//
+	// Port P7. Asks GitHub to re-run the whole run, only its failed jobs or one job (GitHub also re-runs the jobs that need it), optionally with debug logging. Needs the optional App permission `actions: write`: without it the call answers 409 `needs_permission` with the grant info (Q-R2). One audit row.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/runs/{runId}/rerun (the `RerunRun` operationId).
+	RerunRunWithResponse(ctx context.Context, runId RunId, body RerunRunJSONRequestBody, reqEditors ...RequestEditorFn) (*RerunRunResponse, error)
 
 	// GetRunSavingsWithResponse How much sooner the run could have ended
 	//
@@ -42092,6 +43874,61 @@ func (r GetCommitViewResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetCommitViewResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetCommitChecksResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CommitChecks
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OptionalPermissionGrantError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetCommitChecksResponse) GetJSON200() *CommitChecks {
+	return r.JSON200
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetCommitChecksResponse) GetJSON409() *OptionalPermissionGrantError {
+	return r.JSON409
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetCommitChecksResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetCommitChecksResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetCommitChecksResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetCommitChecksResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetCommitChecksResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -44366,6 +46203,54 @@ func (r ListInsightDigestsResponse) ContentType() string {
 	return ""
 }
 
+type GetElsewhereResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ElsewhereReport
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetElsewhereResponse) GetJSON200() *ElsewhereReport {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetElsewhereResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetElsewhereResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetElsewhereResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetElsewhereResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetElsewhereResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetInsightFailureCausesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -44600,6 +46485,54 @@ func (r CreateInsightPlanResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CreateInsightPlanResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UnhideInsightFindingResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InsightFinding
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UnhideInsightFindingResponse) GetJSON200() *InsightFinding {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r UnhideInsightFindingResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UnhideInsightFindingResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UnhideInsightFindingResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UnhideInsightFindingResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UnhideInsightFindingResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -45032,6 +46965,54 @@ func (r GetWaitSplitResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetWaitSplitResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetWorkflowFailuresResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkflowFailures
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetWorkflowFailuresResponse) GetJSON200() *WorkflowFailures {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetWorkflowFailuresResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetWorkflowFailuresResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetWorkflowFailuresResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetWorkflowFailuresResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetWorkflowFailuresResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -45553,6 +47534,61 @@ func (r OpenDebugSessionResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r OpenDebugSessionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetJobLogResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *JobLog
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OptionalPermissionGrantError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetJobLogResponse) GetJSON200() *JobLog {
+	return r.JSON200
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetJobLogResponse) GetJSON409() *OptionalPermissionGrantError {
+	return r.JSON409
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetJobLogResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetJobLogResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetJobLogResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetJobLogResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetJobLogResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -46963,6 +48999,54 @@ func (r DrainMachineResponse) ContentType() string {
 	return ""
 }
 
+type ExtendMachineDrainResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MachineActionResult
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ExtendMachineDrainResponse) GetJSON200() *MachineActionResult {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ExtendMachineDrainResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ExtendMachineDrainResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ExtendMachineDrainResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ExtendMachineDrainResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ExtendMachineDrainResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetMachineHealthResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -47149,6 +49233,54 @@ func (r CheckMachinePoolSizeResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CheckMachinePoolSizeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ReachMachineResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *MachineActionResult
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ReachMachineResponse) GetJSON200() *MachineActionResult {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ReachMachineResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ReachMachineResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReachMachineResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReachMachineResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReachMachineResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -51961,6 +54093,157 @@ func (r GetRunResponse) ContentType() string {
 	return ""
 }
 
+type ListRunAnnotationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunAnnotationList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListRunAnnotationsResponse) GetJSON200() *RunAnnotationList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListRunAnnotationsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListRunAnnotationsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListRunAnnotationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListRunAnnotationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListRunAnnotationsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListRunArtifactsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunArtifactList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListRunArtifactsResponse) GetJSON200() *RunArtifactList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListRunArtifactsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListRunArtifactsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListRunArtifactsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListRunArtifactsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListRunArtifactsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// DownloadRunArtifactResponse302Headers the declared response headers of an HTTP 302 response for DownloadRunArtifact
+type DownloadRunArtifactResponse302Headers struct {
+	Location *string
+}
+
+type DownloadRunArtifactResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OptionalPermissionGrantError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+	// Headers302 the parsed response headers for an HTTP 302 response
+	Headers302 *DownloadRunArtifactResponse302Headers
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DownloadRunArtifactResponse) GetJSON409() *OptionalPermissionGrantError {
+	return r.JSON409
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r DownloadRunArtifactResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DownloadRunArtifactResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DownloadRunArtifactResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DownloadRunArtifactResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DownloadRunArtifactResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type CancelRunResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -52010,6 +54293,116 @@ func (r CancelRunResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CancelRunResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ForceCancelRunResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *RerunResult
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OptionalPermissionGrantError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r ForceCancelRunResponse) GetJSON202() *RerunResult {
+	return r.JSON202
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ForceCancelRunResponse) GetJSON409() *OptionalPermissionGrantError {
+	return r.JSON409
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ForceCancelRunResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ForceCancelRunResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ForceCancelRunResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ForceCancelRunResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ForceCancelRunResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RerunRunResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *RerunResult
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OptionalPermissionGrantError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r RerunRunResponse) GetJSON202() *RerunResult {
+	return r.JSON202
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RerunRunResponse) GetJSON409() *OptionalPermissionGrantError {
+	return r.JSON409
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r RerunRunResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RerunRunResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RerunRunResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RerunRunResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RerunRunResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -55441,6 +57834,21 @@ func (c *ClientWithResponses) GetCommitViewWithResponse(ctx context.Context, sha
 	return ParseGetCommitViewResponse(rsp)
 }
 
+// GetCommitChecksWithResponse Every check of a commit and what stops a merge
+//
+// Port P7. The commit's check runs and statuses from GitHub, which are required to merge and which come from outside Actions. Needs the optional App permissions `checks: read` and `statuses: read`; `administration: read` marks the required ones. What is missing is listed in `missing_permissions`, and the answer still comes (Q-R2). 404 when the commit is unknown.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/commits/{sha}/checks (the `GetCommitChecks` operationId).
+func (c *ClientWithResponses) GetCommitChecksWithResponse(ctx context.Context, sha string, params *GetCommitChecksParams, reqEditors ...RequestEditorFn) (*GetCommitChecksResponse, error) {
+	rsp, err := c.GetCommitChecks(ctx, sha, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetCommitChecksResponse(rsp)
+}
+
 // GetSpeedComparisonWithResponse The same job on crsp and on GitHub-hosted runners
 //
 // observability R5.34. Reads finished workflow-run job timings of one repository from GitHub, matches jobs by name across the two runner kinds and returns median and p95 queue wait and run time, minutes saved and the hosted cost avoided. A public repository is excluded (hosted minutes there are free). Read only; it starts nothing.
@@ -56299,6 +58707,21 @@ func (c *ClientWithResponses) ListInsightDigestsWithResponse(ctx context.Context
 	return ParseListInsightDigestsResponse(rsp)
 }
 
+// GetElsewhereWithResponse Jobs that ran somewhere else than the pool
+//
+// Port P9. Jobs of the range that ran on another runner, with why (labels, cloud overflow, repository not on crsp) and the cost at the savings rates.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/insights/elsewhere (the `GetElsewhere` operationId).
+func (c *ClientWithResponses) GetElsewhereWithResponse(ctx context.Context, params *GetElsewhereParams, reqEditors ...RequestEditorFn) (*GetElsewhereResponse, error) {
+	rsp, err := c.GetElsewhere(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetElsewhereResponse(rsp)
+}
+
 // GetInsightFailureCausesWithResponse Failed jobs of the range, counted by cause
 //
 // ci-run-insights (CRSP604, D177). One cause per failed job, the first rule that fits. cancelled: the job ended cancelled. runner: the job was lost, or timed out before it started, or its wait reason says the runner was offline or lost. flaky: the job failed and a later attempt of the same job on the same commit passed. code: every other failure. `covered_days` is as in getInsightTrends.
@@ -56372,6 +58795,21 @@ func (c *ClientWithResponses) CreateInsightPlanWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseCreateInsightPlanResponse(rsp)
+}
+
+// UnhideInsightFindingWithResponse Show a hidden finding again
+//
+// Port P9. Clears the 7-day hide of a finding (the opposite of dismiss). 404 when there is no such finding, 409 when it is not hidden.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/insights/findings/{findingId}/unhide (the `UnhideInsightFinding` operationId).
+func (c *ClientWithResponses) UnhideInsightFindingWithResponse(ctx context.Context, findingId FindingId, reqEditors ...RequestEditorFn) (*UnhideInsightFindingResponse, error) {
+	rsp, err := c.UnhideInsightFinding(ctx, findingId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUnhideInsightFindingResponse(rsp)
 }
 
 // ListGuardrailStatusWithResponse G1 to G7 per project
@@ -56496,7 +58934,7 @@ func (c *ClientWithResponses) GetInsightTrendsWithResponse(ctx context.Context, 
 
 // GetWaitSplitWithResponse Wait, hold and run per repository, job key, runner label or day
 //
-// ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined).
+// ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined). Port P9, group `os_arch` is the system the job ran on, for example `macos-arm64`, and the console builds the words.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -56507,6 +58945,21 @@ func (c *ClientWithResponses) GetWaitSplitWithResponse(ctx context.Context, para
 		return nil, err
 	}
 	return ParseGetWaitSplitResponse(rsp)
+}
+
+// GetWorkflowFailuresWithResponse Failures per workflow
+//
+// Port P9. Runs, failed runs and flaky failures per workflow in the range, and the share of flaky failures per day. A failure is flaky when a later attempt of the same commit passed (the rule of getInsightFailureCauses).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/insights/workflow-failures (the `GetWorkflowFailures` operationId).
+func (c *ClientWithResponses) GetWorkflowFailuresWithResponse(ctx context.Context, params *GetWorkflowFailuresParams, reqEditors ...RequestEditorFn) (*GetWorkflowFailuresResponse, error) {
+	rsp, err := c.GetWorkflowFailures(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetWorkflowFailuresResponse(rsp)
 }
 
 // GetInstallCommandWithResponse The install command per OS, without a join code
@@ -56700,15 +59153,45 @@ func (c *ClientWithResponses) OpenDebugSessionWithResponse(ctx context.Context, 
 	return ParseOpenDebugSessionResponse(rsp)
 }
 
-// RerunJobWithResponse Re-run one job through GitHub
+// GetJobLogWithResponse The log of a job, step by step
 //
-// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+// Port P6. The job's log from GitHub, split by step, with error and warning lines marked and secrets redacted. GitHub's log is complete only after the job ends: while it runs the answer is 200 with `available` false and reason `running` (Q-X6). `step` picks the step (the failed step when absent); `from` continues after a line. Needs `actions: read`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
+// Corresponds with GET /api/v1/jobs/{jobId}/log (the `GetJobLog` operationId).
+func (c *ClientWithResponses) GetJobLogWithResponse(ctx context.Context, jobId JobId, params *GetJobLogParams, reqEditors ...RequestEditorFn) (*GetJobLogResponse, error) {
+	rsp, err := c.GetJobLog(ctx, jobId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetJobLogResponse(rsp)
+}
+
+// RerunJobWithBodyWithResponse Re-run one job through GitHub
+//
+// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row. Port P7: the optional body turns on debug logging.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
 // Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
-func (c *ClientWithResponses) RerunJobWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*RerunJobResponse, error) {
-	rsp, err := c.RerunJob(ctx, jobId, reqEditors...)
+func (c *ClientWithResponses) RerunJobWithBodyWithResponse(ctx context.Context, jobId JobId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RerunJobResponse, error) {
+	rsp, err := c.RerunJobWithBody(ctx, jobId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRerunJobResponse(rsp)
+}
+
+// RerunJobWithResponse Re-run one job through GitHub
+//
+// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row. Port P7: the optional body turns on debug logging.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
+func (c *ClientWithResponses) RerunJobWithResponse(ctx context.Context, jobId JobId, body RerunJobJSONRequestBody, reqEditors ...RequestEditorFn) (*RerunJobResponse, error) {
+	rsp, err := c.RerunJob(ctx, jobId, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -57279,6 +59762,21 @@ func (c *ClientWithResponses) DrainMachineWithResponse(ctx context.Context, mach
 	return ParseDrainMachineResponse(rsp)
 }
 
+// ExtendMachineDrainWithResponse Wait longer for a draining machine
+//
+// Port P8. Moves the end of a drain later so the jobs on the machine can finish. 409 when the machine is not draining. One audit row.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/drain/extend (the `ExtendMachineDrain` operationId).
+func (c *ClientWithResponses) ExtendMachineDrainWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*ExtendMachineDrainResponse, error) {
+	rsp, err := c.ExtendMachineDrain(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseExtendMachineDrainResponse(rsp)
+}
+
 // GetMachineHealthWithResponse The health of one machine
 //
 // machines R5.72 to R5.77. What the agent last reported, with the days until each disk is full, what is out of date and whether a pending restart may hit running jobs. A value an OS cannot give is left out and its `unknown_reason` says why; it is never 0. `reported` is false until the first report arrives.
@@ -57352,6 +59850,21 @@ func (c *ClientWithResponses) CheckMachinePoolSizeWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParseCheckMachinePoolSizeResponse(rsp)
+}
+
+// ReachMachineWithResponse Try to reach a machine again
+//
+// Port P8. Asks the machine (through its agent or a peer) to answer now and reports whether it did. One audit row.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/machines/{machineId}/reach (the `ReachMachine` operationId).
+func (c *ClientWithResponses) ReachMachineWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*ReachMachineResponse, error) {
+	rsp, err := c.ReachMachine(ctx, machineId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReachMachineResponse(rsp)
 }
 
 // RecoverMachineWithResponse Push the signed update to an agent that needs recovery
@@ -59322,6 +61835,51 @@ func (c *ClientWithResponses) GetRunWithResponse(ctx context.Context, runId int6
 	return ParseGetRunResponse(rsp)
 }
 
+// ListRunAnnotationsWithResponse The annotations of a run
+//
+// Port P5. The errors, warnings and notices the run's jobs wrote to their check runs. Needs the optional App permission `checks: read`; without it the answer is 200 with `available` false and `missing_permission` set, so the page says "not available" (Q-R2).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/runs/{runId}/annotations (the `ListRunAnnotations` operationId).
+func (c *ClientWithResponses) ListRunAnnotationsWithResponse(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*ListRunAnnotationsResponse, error) {
+	rsp, err := c.ListRunAnnotations(ctx, runId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListRunAnnotationsResponse(rsp)
+}
+
+// ListRunArtifactsWithResponse The files a run saved
+//
+// Port P5. The run's artifacts from GitHub. Needs `actions: read`; without it `available` is false and `missing_permission` is set (Q-R2).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/runs/{runId}/artifacts (the `ListRunArtifacts` operationId).
+func (c *ClientWithResponses) ListRunArtifactsWithResponse(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*ListRunArtifactsResponse, error) {
+	rsp, err := c.ListRunArtifacts(ctx, runId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListRunArtifactsResponse(rsp)
+}
+
+// DownloadRunArtifactWithResponse Download one artifact of a run
+//
+// Port P5. Redirects (302) to GitHub's short-lived download address for the artifact's zip file. 404 when the artifact expired.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/runs/{runId}/artifacts/{artifactId}/download (the `DownloadRunArtifact` operationId).
+func (c *ClientWithResponses) DownloadRunArtifactWithResponse(ctx context.Context, runId RunId, artifactId string, reqEditors ...RequestEditorFn) (*DownloadRunArtifactResponse, error) {
+	rsp, err := c.DownloadRunArtifact(ctx, runId, artifactId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDownloadRunArtifactResponse(rsp)
+}
+
 // CancelRunWithResponse Cancel a run through GitHub
 //
 // Part 4 port. Asks GitHub to cancel the whole run (POST /repos/{owner}/{repo}/actions/runs/{id}/cancel). Needs the optional App permission `actions: write`; without it the call answers 409 `needs_permission` with the grant info. One audit row.
@@ -59335,6 +61893,51 @@ func (c *ClientWithResponses) CancelRunWithResponse(ctx context.Context, runId R
 		return nil, err
 	}
 	return ParseCancelRunResponse(rsp)
+}
+
+// ForceCancelRunWithResponse Force-cancel a run that does not stop
+//
+// Port P7. Asks GitHub to force-cancel the run (POST /repos/{owner}/{repo}/actions/runs/{id}/force-cancel). Needs `actions: write`; without it 409 `needs_permission`. One audit row.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/runs/{runId}/force-cancel (the `ForceCancelRun` operationId).
+func (c *ClientWithResponses) ForceCancelRunWithResponse(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*ForceCancelRunResponse, error) {
+	rsp, err := c.ForceCancelRun(ctx, runId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseForceCancelRunResponse(rsp)
+}
+
+// RerunRunWithBodyWithResponse Re-run a run, its failed jobs or one job
+//
+// Port P7. Asks GitHub to re-run the whole run, only its failed jobs or one job (GitHub also re-runs the jobs that need it), optionally with debug logging. Needs the optional App permission `actions: write`: without it the call answers 409 `needs_permission` with the grant info (Q-R2). One audit row.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/runs/{runId}/rerun (the `RerunRun` operationId).
+func (c *ClientWithResponses) RerunRunWithBodyWithResponse(ctx context.Context, runId RunId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RerunRunResponse, error) {
+	rsp, err := c.RerunRunWithBody(ctx, runId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRerunRunResponse(rsp)
+}
+
+// RerunRunWithResponse Re-run a run, its failed jobs or one job
+//
+// Port P7. Asks GitHub to re-run the whole run, only its failed jobs or one job (GitHub also re-runs the jobs that need it), optionally with debug logging. Needs the optional App permission `actions: write`: without it the call answers 409 `needs_permission` with the grant info (Q-R2). One audit row.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/runs/{runId}/rerun (the `RerunRun` operationId).
+func (c *ClientWithResponses) RerunRunWithResponse(ctx context.Context, runId RunId, body RerunRunJSONRequestBody, reqEditors ...RequestEditorFn) (*RerunRunResponse, error) {
+	rsp, err := c.RerunRun(ctx, runId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRerunRunResponse(rsp)
 }
 
 // GetRunSavingsWithResponse How much sooner the run could have ended
@@ -61482,6 +64085,46 @@ func ParseGetCommitViewResponse(rsp *http.Response) (*GetCommitViewResponse, err
 	return response, nil
 }
 
+// ParseGetCommitChecksResponse parses an HTTP response from a GetCommitChecksWithResponse call
+func ParseGetCommitChecksResponse(rsp *http.Response) (*GetCommitChecksResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetCommitChecksResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CommitChecks
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OptionalPermissionGrantError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetSpeedComparisonResponse parses an HTTP response from a GetSpeedComparisonWithResponse call
 func ParseGetSpeedComparisonResponse(rsp *http.Response) (*GetSpeedComparisonResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -63106,6 +65749,39 @@ func ParseListInsightDigestsResponse(rsp *http.Response) (*ListInsightDigestsRes
 	return response, nil
 }
 
+// ParseGetElsewhereResponse parses an HTTP response from a GetElsewhereWithResponse call
+func ParseGetElsewhereResponse(rsp *http.Response) (*GetElsewhereResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetElsewhereResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ElsewhereReport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetInsightFailureCausesResponse parses an HTTP response from a GetInsightFailureCausesWithResponse call
 func ParseGetInsightFailureCausesResponse(rsp *http.Response) (*GetInsightFailureCausesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -63258,6 +65934,39 @@ func ParseCreateInsightPlanResponse(rsp *http.Response) (*CreateInsightPlanRespo
 			return nil, err
 		}
 		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUnhideInsightFindingResponse parses an HTTP response from a UnhideInsightFindingWithResponse call
+func ParseUnhideInsightFindingResponse(rsp *http.Response) (*UnhideInsightFindingResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UnhideInsightFindingResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InsightFinding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error
@@ -63551,6 +66260,39 @@ func ParseGetWaitSplitResponse(rsp *http.Response) (*GetWaitSplitResponse, error
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest WaitSplit
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetWorkflowFailuresResponse parses an HTTP response from a GetWorkflowFailuresWithResponse call
+func ParseGetWorkflowFailuresResponse(rsp *http.Response) (*GetWorkflowFailuresResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetWorkflowFailuresResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkflowFailures
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -63914,6 +66656,46 @@ func ParseOpenDebugSessionResponse(rsp *http.Response) (*OpenDebugSessionRespons
 			return nil, err
 		}
 		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetJobLogResponse parses an HTTP response from a GetJobLogWithResponse call
+func ParseGetJobLogResponse(rsp *http.Response) (*GetJobLogResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetJobLogResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest JobLog
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OptionalPermissionGrantError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error
@@ -64909,6 +67691,39 @@ func ParseDrainMachineResponse(rsp *http.Response) (*DrainMachineResponse, error
 	return response, nil
 }
 
+// ParseExtendMachineDrainResponse parses an HTTP response from a ExtendMachineDrainWithResponse call
+func ParseExtendMachineDrainResponse(rsp *http.Response) (*ExtendMachineDrainResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ExtendMachineDrainResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MachineActionResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetMachineHealthResponse parses an HTTP response from a GetMachineHealthWithResponse call
 func ParseGetMachineHealthResponse(rsp *http.Response) (*GetMachineHealthResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -65024,6 +67839,39 @@ func ParseCheckMachinePoolSizeResponse(rsp *http.Response) (*CheckMachinePoolSiz
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest PoolSizeCheck
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReachMachineResponse parses an HTTP response from a ReachMachineWithResponse call
+func ParseReachMachineResponse(rsp *http.Response) (*ReachMachineResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReachMachineResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MachineActionResult
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -68350,6 +71198,121 @@ func ParseGetRunResponse(rsp *http.Response) (*GetRunResponse, error) {
 	return response, nil
 }
 
+// ParseListRunAnnotationsResponse parses an HTTP response from a ListRunAnnotationsWithResponse call
+func ParseListRunAnnotationsResponse(rsp *http.Response) (*ListRunAnnotationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListRunAnnotationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunAnnotationList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListRunArtifactsResponse parses an HTTP response from a ListRunArtifactsWithResponse call
+func ParseListRunArtifactsResponse(rsp *http.Response) (*ListRunArtifactsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListRunArtifactsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunArtifactList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDownloadRunArtifactResponse parses an HTTP response from a DownloadRunArtifactWithResponse call
+func ParseDownloadRunArtifactResponse(rsp *http.Response) (*DownloadRunArtifactResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DownloadRunArtifactResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 302:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OptionalPermissionGrantError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 302:
+		var headers DownloadRunArtifactResponse302Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers302 = &headers
+	}
+
+	return response, nil
+}
+
 // ParseCancelRunResponse parses an HTTP response from a CancelRunWithResponse call
 func ParseCancelRunResponse(rsp *http.Response) (*CancelRunResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -68359,6 +71322,86 @@ func ParseCancelRunResponse(rsp *http.Response) (*CancelRunResponse, error) {
 	}
 
 	response := &CancelRunResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest RerunResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OptionalPermissionGrantError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseForceCancelRunResponse parses an HTTP response from a ForceCancelRunWithResponse call
+func ParseForceCancelRunResponse(rsp *http.Response) (*ForceCancelRunResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ForceCancelRunResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest RerunResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OptionalPermissionGrantError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRerunRunResponse parses an HTTP response from a RerunRunWithResponse call
+func ParseRerunRunResponse(rsp *http.Response) (*RerunRunResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RerunRunResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}

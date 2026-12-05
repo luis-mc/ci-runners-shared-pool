@@ -1,6 +1,7 @@
 // LOOK128 (port T3): the parity table. One entry is one screenshot pair: the same page, preset, layout and width in the
-// review prototype (LOOK119 `d39fc0e8`) and in the console, side by side. The prototype's own addresses are the
-// addresses on both sides (owner decision 04 Dec 2026: no redirects). The scope per release is owner D191:
+// review prototype (LOOK145 `073bf500`, branch `LOOK145-prototype-review`, owner Q-X1) and in the console, side by side. The prototype's own addresses are the
+// addresses on both sides (owner decision 04 Dec 2026: no redirects), except the run, job, checks and notices pages,
+// which the prototype keeps under `/pool/runs7` and the console under `/pool/now` and `/notices` (`consolePath`). The scope per release is owner D191:
 //   radar     every page x every preset at 1300 and 393 px (the full matrix); the Analytics pages x 3 ranges on the
 //             default preset, since their series follow the range and not the pool
 //   terminal  every page, default preset, 1300 and 393 px (layout `current`)
@@ -64,22 +65,45 @@ export const DOCTOR_PRESETS = [
   'macqueue',
 ] as const;
 export const MATRIX_PRESETS = ['default', ...DOCTOR_PRESETS] as const;
-export type PresetId = (typeof MATRIX_PRESETS)[number];
+/** The presets of the Now page: the Doctor ones plus the two quiet and busy moments (LOOK145 `?preset=`). */
+export const NOW_PRESETS = [
+  'default',
+  'quiet',
+  'burst',
+  'offline',
+  'draining',
+  'macqueue',
+  'flaky',
+] as const;
+export type PresetId = (typeof MATRIX_PRESETS)[number] | (typeof NOW_PRESETS)[number];
 
 export type RangeId = '24h' | '7d' | '14d' | '30d' | '90d';
 /** The ranges the Analytics pages are compared in (owner D191). */
 export const RANGES: readonly RangeId[] = ['24h', '14d', '90d'];
 
-export type Area = 'setup' | 'doctor' | 'analytics' | 'settings' | 'help';
+export type Area =
+  'pool' | 'run' | 'setup' | 'doctor' | 'analytics' | 'settings' | 'help';
 
 /** What a page needs done after it opens, in both apps, before the screenshot. */
-export type Step = { kind: 'range'; range: RangeId } | { kind: 'press'; name: string };
+export type Step =
+  | { kind: 'range'; range: RangeId }
+  | { kind: 'press'; name: string }
+  /** Opens a folded pane by the words of its summary line (a regular expression source). */
+  | { kind: 'fold'; summary: string };
 
 export interface PageDef {
   id: string;
   area: Area;
-  /** The prototype's address, which the console must answer too. */
+  /** The prototype's address, which the console must answer too (unless `consolePath` says otherwise). */
   path: string;
+  /** The prototype's address of a page whose path depends on the layout (the visual page); wins over `path`. */
+  pathFor?: (layout: LayoutSlug) => string;
+  /** The console's address when it differs from the prototype's (the run, job, checks and notices pages). */
+  consolePath?: string;
+  /** The presets this page is compared in on Radar (the first one is the Terminal and Bulletin preset). */
+  presets?: readonly PresetId[];
+  /** A page of one problem preset: compared on Radar only (Terminal and Bulletin keep the default preset). */
+  radarOnly?: boolean;
   /** Whether the page follows the Analytics range. */
   ranged?: boolean;
   steps?: readonly Step[];
@@ -88,9 +112,107 @@ export interface PageDef {
 const SETTING_PAGE = 'memory';
 const ADVANCED_PAGE = data.settings.find((s) => s.group === 'Advanced')?.key ?? 'port';
 const REPO = 'luis-mc/moobable';
+/** The path of each layout's own visual page (`visuals/<slug>.tsx`, `path`); the five plain layouts share `steps`. */
+const VISUAL_PATH: Record<LayoutSlug, string> = {
+  current: 'steps',
+  classic: 'steps',
+  neon: 'steps',
+  phosphor: 'steps',
+  ledger: 'steps',
+  radar: 'radar',
+  bulletin: 'map',
+  gates: 'gates',
+  greenhouse: 'planters',
+  mission: 'telemetry',
+  pixel: 'yard',
+  poolmap: 'map',
+  prompt: 'session',
+  pulse: 'pulses',
+  sheet: 'worksheet',
+  tree: 'trees',
+};
 const MACHINE = data.fleet[0]?.id ?? 'gameroompc';
 
 export const PAGES: readonly PageDef[] = [
+  // Pool: Now, History, the layout's visual page, Machines, a machine (LOOK145 `/pool/*`)
+  { id: 'now', area: 'pool', path: '/pool/now', presets: NOW_PRESETS },
+  { id: 'history', area: 'pool', path: '/pool/history' },
+  {
+    id: 'visual',
+    area: 'pool',
+    path: '/pool/steps',
+    pathFor: (l) => `/pool/${VISUAL_PATH[l]}`,
+  },
+  { id: 'machines', area: 'pool', path: '/pool/machines' },
+  { id: 'machine', area: 'pool', path: `/pool/machines/${MACHINE}` },
+  {
+    id: 'machine-offline',
+    area: 'pool',
+    path: '/pool/machines/rpi5',
+    presets: ['offline'],
+    radarOnly: true,
+  },
+  {
+    id: 'machine-docker',
+    area: 'pool',
+    path: '/pool/machines/gameroompc',
+    presets: ['docker'],
+    radarOnly: true,
+  },
+  {
+    id: 'machine-disk',
+    area: 'pool',
+    path: '/pool/machines/linuxsrv',
+    presets: ['disk'],
+    radarOnly: true,
+  },
+  {
+    id: 'machine-draining',
+    area: 'pool',
+    path: '/pool/machines/winbuild',
+    presets: ['draining'],
+    radarOnly: true,
+  },
+  // Run, job, commit checks and notices: the prototype's `/pool/runs7/*` (runs 8141 to 8144 and commit 3fa91c2 are
+  // the demo ones its `?preset=runfail|runlive|runwait|runok|checks` open), the console's addresses (owner 04 Dec)
+  {
+    id: 'run-runfail',
+    area: 'run',
+    path: '/pool/runs7/8141',
+    consolePath: '/pool/now/runs/8141',
+  },
+  {
+    id: 'run-runlive',
+    area: 'run',
+    path: '/pool/runs7/8142/jobs/e2e',
+    consolePath: '/pool/now/jobs/e2e',
+  },
+  {
+    id: 'run-runwait',
+    area: 'run',
+    path: '/pool/runs7/8143',
+    consolePath: '/pool/now/runs/8143',
+  },
+  {
+    id: 'run-runok',
+    area: 'run',
+    path: '/pool/runs7/8144',
+    consolePath: '/pool/now/runs/8144',
+  },
+  {
+    id: 'job-runfail',
+    area: 'run',
+    path: '/pool/runs7/8141/jobs/e2e',
+    consolePath: '/pool/now/jobs/e2e',
+  },
+  {
+    id: 'checks',
+    area: 'run',
+    path: '/pool/runs7/checks/3fa91c2',
+    consolePath: '/pool/now/checks/3fa91c2',
+  },
+  { id: 'notices', area: 'run', path: '/pool/runs7/notices', consolePath: '/notices' },
+  { id: 'analytics-failures', area: 'analytics', path: '/analytics/failures' },
   // Setup and its pages
   { id: 'setup', area: 'setup', path: '/setup' },
   { id: 'setup-machine', area: 'setup', path: `/setup/machines/${MACHINE}` },
@@ -98,6 +220,7 @@ export const PAGES: readonly PageDef[] = [
   { id: 'setup-runners', area: 'setup', path: '/setup/runners' },
   { id: 'setup-images', area: 'setup', path: '/setup/images' },
   { id: 'setup-sizes', area: 'setup', path: '/setup/sizes' },
+  { id: 'setup-cloud', area: 'setup', path: '/setup/cloud' },
   { id: 'setup-add-repo', area: 'setup', path: '/setup/repos/add' },
   { id: 'setup-repo', area: 'setup', path: `/setup/repos/${REPO}` },
   // Doctor: the presets show the problems; the leftovers confirmation is the page after one press
@@ -110,6 +233,21 @@ export const PAGES: readonly PageDef[] = [
   },
   // Analytics and its five More pages, in three ranges
   { id: 'analytics', area: 'analytics', path: '/analytics', ranged: true },
+  // The Tests and Guardrails panes are folded on the landing page: one pair each with the fold open
+  {
+    id: 'analytics-tests',
+    area: 'analytics',
+    path: '/analytics',
+    ranged: true,
+    steps: [{ kind: 'fold', summary: 'slowest, \\d+ flaky' }],
+  },
+  {
+    id: 'analytics-guardrails',
+    area: 'analytics',
+    path: '/analytics',
+    ranged: true,
+    steps: [{ kind: 'fold', summary: '\\d+ of \\d+ hold' }],
+  },
   {
     id: 'analytics-suggestions',
     area: 'analytics',
@@ -201,8 +339,8 @@ function entry(
     width: w.width,
     height: w.height,
     scope,
-    protoUrl: withQuery(page.path, protoQuery(layout, preset)),
-    consoleUrl: page.path,
+    protoUrl: withQuery(page.pathFor?.(layout) ?? page.path, protoQuery(layout, preset)),
+    consoleUrl: page.consolePath ?? page.pathFor?.(layout) ?? page.path,
     steps: [...(range ? [{ kind: 'range', range } as const] : []), ...(page.steps ?? [])],
   };
 }
@@ -223,8 +361,10 @@ export function entries(scope: Scope): ParityEntry[] {
     scope === 'radar' ? 'radar' : scope === 'terminal' ? 'current' : 'bulletin';
   for (const w of WIDTHS) {
     for (const page of PAGES) {
+      if (page.radarOnly && scope !== 'radar') continue;
+      const own = page.presets ?? MATRIX_PRESETS;
       const presets: readonly PresetId[] =
-        scope === 'radar' && !page.ranged ? MATRIX_PRESETS : ['default'];
+        scope === 'radar' && !page.ranged ? own : [own[0] as PresetId];
       const ranges: readonly (RangeId | null)[] = page.ranged ? RANGES : [null];
       for (const preset of presets)
         for (const range of ranges)

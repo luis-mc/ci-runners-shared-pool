@@ -31,6 +31,8 @@ const SPECS: Record<GroupBy, Spec> = {
   runner: { title: 'Runners', what: 'runner' },
   'runner-type': { title: 'Runner types', what: 'runner type' },
   'job-type': { title: 'Job types', what: 'job type' },
+  result: { title: 'Results', what: 'result' },
+  day: { title: 'Days', what: 'day' },
 };
 
 /** "runner_kind=persistent&backend=docker" as an address query, each value encoded. */

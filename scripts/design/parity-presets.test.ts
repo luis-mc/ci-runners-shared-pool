@@ -104,7 +104,7 @@ describe('parity table', () => {
   });
 
   it('compares each Analytics page in 24h, 14d and 90d', () => {
-    for (const p of PAGES.filter((x) => x.area === 'analytics')) {
+    for (const p of PAGES.filter((x) => x.area === 'analytics' && x.ranged)) {
       const ranges = entries('radar')
         .filter((e) => e.page.id === p.id && e.width === 1300)
         .map((e) => e.range);
