@@ -24,6 +24,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TIMING } from '../../timing';
 import { ApiError, errorText, unwrap, useClient, type Schemas } from '../../api/api';
+import { withDeadline } from '../../api/hooks';
 import { useMounted } from '../../api/mounted';
 import {
   allRepositories,
@@ -179,14 +180,22 @@ export function AddRunnersWizard() {
     }
   };
 
+  // The first read (machines, repositories, a stored plan) has the 30 s load deadline: past it the wizard shows its
+  // failed state, and Try again reads again (CRSP657).
+  const [reads, setReads] = useState(0);
   useEffect(() => {
     let on = true;
+    const gone = new AbortController();
     void (async () => {
       try {
-        const [m, r] = await Promise.all([
-          unwrap(client.GET('/api/v1/machines')),
-          allRepositories(client, { pool: 'on' }),
-        ]);
+        const [m, r] = await withDeadline(
+          (signal) =>
+            Promise.all([
+              unwrap(client.GET('/api/v1/machines', { signal })),
+              allRepositories(client, { pool: 'on' }, signal),
+            ]),
+          gone.signal,
+        );
         if (!on) return;
         setMachines(m.items);
         setRepos(r.items);
@@ -229,10 +238,15 @@ export function AddRunnersWizard() {
           if (kept && Number.isInteger(keptCount) && keptCount >= 1) setCount(keptCount);
         }
         if (storedPlan) {
-          const p = await unwrap(
-            client.GET('/api/v1/runner-plans/{planId}', {
-              params: { path: { planId: storedPlan } },
-            }),
+          const p = await withDeadline(
+            (signal) =>
+              unwrap(
+                client.GET('/api/v1/runner-plans/{planId}', {
+                  params: { path: { planId: storedPlan } },
+                  signal,
+                }),
+              ),
+            gone.signal,
           );
           if (!on) return;
           if (p.state === 'applying') {
@@ -254,8 +268,9 @@ export function AddRunnersWizard() {
     })();
     return () => {
       on = false;
+      gone.abort();
     };
-  }, [client, storedPlan]);
+  }, [client, storedPlan, reads]);
 
   // No repository is asked for (D31): the server serves the pool, so the labels follow the repository it will
   // take, the first with the pool on, or the plain self-hosted label while none has it.
@@ -428,6 +443,15 @@ export function AddRunnersWizard() {
 
   // Try again never sends the same request: the user goes back to step 1 with the reason, to change a choice.
   const tryAgain = () => {
+    // The first read failed (nothing was sent): read again, with the reading state.
+    if (failedAt === 0 && !plan) {
+      setProblem(undefined);
+      setFailedAt(undefined);
+      setStep(1);
+      setPhase('loading');
+      setReads((n) => n + 1);
+      return;
+    }
     const why = problem;
     startAgain();
     if (why) setRefusal(plainProblem(why, picked?.name).what);
