@@ -41,8 +41,11 @@ export const EVENT_WORDS: Record<EventType, string> = {
   'runner.outdated': 'Runner outdated',
   'doctor.finding': 'Doctor finding',
   'update.available': 'Update available',
+  'run.failed': 'Run failed',
+  'run.recovered': 'Run back to green',
 };
-const EVENTS = Object.keys(EVENT_WORDS) as EventType[];
+// The picker offers the run events when the backend sends them (port task P22 adds them).
+const EVENTS = (Object.keys(EVENT_WORDS) as EventType[]).filter((e) => !e.startsWith('run.'));
 const SEVERITY_WORDS: Record<Severity, string> = {
   info: 'Info',
   warning: 'Warning',
