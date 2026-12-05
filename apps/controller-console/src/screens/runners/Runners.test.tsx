@@ -855,7 +855,8 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
     );
     const text = await screen.findByText(/1 failed, 0 done\./);
     expect(text.textContent).toContain('1 failed, 0 done. registration was refused.');
-    expect(text.textContent).toContain('Open Runners, remove it');
+    expect(text.textContent).not.toContain('remove it');
+    expect(screen.queryByRole('button', { name: 'Repair and try again' })).toBeNull();
     const strip = screen.getByRole('list', { name: 'Steps' });
     expect(
       within(strip).getByRole('button', { name: /Registering/ }).textContent,
@@ -865,5 +866,77 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
     expect(await screen.findByRole('button', { name: 'Next' })).toBeTruthy();
     expect(screen.getByText('registration was refused.')).toBeTruthy();
     expect(api.count('POST', '/api/v1/runner-plans/rp1/apply')).toBe(1);
+  });
+
+  // CRSP635: the failure of the pool volumes step is one plain sentence and one button.
+  const raw =
+    'runner gameroompc-pool-4 was added but is failed: pool volumes failed (exit 1): chown: cannot read directory /state/x: Bad message';
+  const storagePlan = (state: string, error?: string) =>
+    planOf([
+      {
+        id: 's1',
+        action: 'add_runner',
+        text: 'Add persistent runner gameroompc-pool-4',
+        needs_yes: false,
+        state,
+        ...(error ? { error } : {}),
+      },
+    ]);
+
+  it('says a failed storage step once in plain words, with one Repair and try again button', async () => {
+    const failed = { ...storagePlan('failed', raw), state: 'failed' };
+    const api = signedIn()
+      .on('GET', '/api/v1/machines', { items: [win(true)] })
+      .on('GET', '/api/v1/github/repositories', repos)
+      .on('POST', '/api/v1/runner-plans', storagePlan('planned'))
+      .on('POST', '/api/v1/runner-plans/:id/apply', failed)
+      .on('GET', '/api/v1/runner-plans/:id', failed);
+    renderApp(api, '/setup/runners/add');
+    await screen.findByRole('group', { name: 'Add runners' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Add 1 runner/ }));
+    const sentenceText =
+      'crsp could not prepare its storage for Linux runners on GameRoomPC.';
+    const box = await screen.findByText(/1 failed, 0 done\./);
+    expect(box.textContent).toContain(sentenceText);
+    expect(box.textContent).not.toMatch(/Bad message|chown|pool volumes|remove it/);
+    // the result list shows "failed" and the same sentence, not the raw text
+    const list = document.body.textContent ?? '';
+    expect(list).toContain('failed: ' + sentenceText);
+    expect(list.split(sentenceText).length - 1).toBe(2); // the box and the one result row
+    expect(screen.getAllByRole('button', { name: 'Repair and try again' })).toHaveLength(
+      1,
+    );
+  });
+
+  it('Repair and try again removes the failed runner, plans the same request again and applies it', async () => {
+    const failed = { ...storagePlan('failed', raw), state: 'failed' };
+    const fresh = { ...storagePlan('done'), id: 'rp2', state: 'done' };
+    let applied = 0;
+    let removed = 0;
+    const api = signedIn()
+      .on('GET', '/api/v1/machines', { items: [win(true)] })
+      .on('GET', '/api/v1/github/repositories', repos)
+      .on('POST', '/api/v1/runner-plans', storagePlan('planned'))
+      .on('POST', '/api/v1/runner-plans/:id/apply', () =>
+        applied++ === 0 ? failed : fresh,
+      )
+      .on('GET', '/api/v1/runner-plans/:id', fresh)
+      .on('GET', '/api/v1/runners', {
+        items: [runner({ id: 'r9', name: 'gameroompc-pool-4', state: 'idle' })],
+      })
+      .on('DELETE', '/api/v1/runners/:id', () => {
+        removed++;
+        return runner({ id: 'r9', name: 'gameroompc-pool-4', state: 'removing' });
+      });
+    renderApp(api, '/setup/runners/add');
+    await screen.findByRole('group', { name: 'Add runners' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Add 1 runner/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Repair and try again' }));
+    expect(await screen.findByText(/steps? done\. The runners are added\./)).toBeTruthy();
+    expect(removed).toBe(1);
+    expect(applied).toBe(2);
+    expect(api.count('POST', '/api/v1/runner-plans')).toBe(2);
   });
 });

@@ -419,6 +419,9 @@ type auditedRepo struct {
 }
 
 func (a auditedRepo) Audit(ctx context.Context, actor, action, subject, detail string) error {
+	if audit.Covered(ctx) {
+		return nil // a Doctor fix writes the one row itself
+	}
 	_ = a.DurableRepo.Audit(ctx, actor, action, subject, detail)
 	src := audit.SourceSystem
 	if actor == "agent" {

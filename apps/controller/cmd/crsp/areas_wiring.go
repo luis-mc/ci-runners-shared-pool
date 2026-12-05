@@ -202,6 +202,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	rsvc.SetRunsOnPullRequests(&routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now})
 	// Layers from job needs (CRSP522): adding a layer to the running pools.
 	pl := newPoolLayers(d.Link, cbSettings, logger)
+	pl.Builds = imageBuildOf(d.DB.ImageBuilds())
 	rsvc.SetLayerAdder(pl)
 	// A runner of the pool that lacks a layer the machine has is repaired with
 	// no click: at start (after an update too), then every five minutes (IMG10).
@@ -225,6 +226,9 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	hub, live := wire.NewLive(overviewSrc, events.Options{})
 	c.Hub = hub
 	c.closers = append(c.closers, hub.Stop)
+	// Every audit row that commits is told to the live view, so the Audit log page needs no timer (CRSP613).
+	d.DB.SetAuditNotify(auditNotifier(ctx, logger, audit.New(d.DB), hub))
+	c.closers = append(c.closers, func() { d.DB.SetAuditNotify(nil) })
 
 	// Job writes tell the live view (job.queued, job.started, job.finished) and rebuild the groups and
 	// stats cache in the background, so no page scans past jobs (observability R5.4, R6.2).

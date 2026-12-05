@@ -242,7 +242,7 @@ func TestMatchNeedsFix(t *testing.T) {
 
 func TestMatchNotServed(t *testing.T) {
 	r := one(t, "jobs:\n  t:\n    runs-on: macos-14\n", nil, linuxPool(), Repo{PoolOn: true})
-	if r.Status != NotServed || r.Action != ActHostedFallback || !strings.Contains(r.Problem, "macos-14") {
+	if r.Status != NotServed || r.Action != ActChangeWorkflow || !strings.Contains(r.Problem, "macos-14") {
 		t.Errorf("got %+v", r)
 	}
 	if Status(true, []Result{r}) != NotServed {

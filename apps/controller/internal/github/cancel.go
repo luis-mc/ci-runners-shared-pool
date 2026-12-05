@@ -9,7 +9,7 @@ import (
 )
 
 // ErrCancelNeedsWrite says the App may not cancel runs: cancelling a run needs
-// the Actions permission at write level, which the App is made without today.
+// the Actions permission at write level, which the App is made with (D218); an older install must accept it.
 var ErrCancelNeedsWrite = errors.New("github refused the cancel: the App needs the Actions permission at write level")
 
 // CancelWorkflowRun cancels a whole run: POST /repos/{owner}/{repo}/actions/runs/{id}/cancel
