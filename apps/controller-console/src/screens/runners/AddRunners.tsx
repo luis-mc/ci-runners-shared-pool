@@ -4,6 +4,7 @@
 import {
   BulletList,
   Breadcrumbs,
+  Button,
   CheckRow,
   ChoiceField,
   Facts,
@@ -35,7 +36,15 @@ import {
 import { PullingStep, ReadyMadeLine } from '../registry/PullingStep';
 import { planNotes, planPhases, useLiveLog } from '../liveLog';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
-import { chooseKind, KIND_HELP, KIND_NAMES, sentence, type Kind } from './kinds';
+import {
+  chooseKind,
+  isStorageProblem,
+  KIND_HELP,
+  KIND_NAMES,
+  plainProblem,
+  sentence,
+  type Kind,
+} from './kinds';
 
 const STEPS = ['Runners', 'Review', 'Registering', 'Done'] as const;
 
@@ -135,6 +144,8 @@ export function AddRunnersWizard() {
   const [failedAt, setFailedAt] = useState<number | undefined>(undefined);
   const [refusal, setRefusal] = useState<string | undefined>(undefined);
   const [stopping, setStopping] = useState(false);
+  const [repairing, setRepairing] = useState(false);
+  const [repairError, setRepairError] = useState<string | undefined>(undefined);
   const [stopError, setStopError] = useState<string | undefined>(undefined);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -320,15 +331,16 @@ export function AddRunnersWizard() {
   };
 
   const { mounted, sleep } = useMounted();
-  const apply = async () => {
-    if (!plan) return;
+  const apply = async (target?: Plan) => {
+    const toApply = target ?? plan;
+    if (!toApply) return;
     setStep(3);
     setPhase('running');
     try {
       let p = await unwrap(
         client.POST('/api/v1/runner-plans/{planId}/apply', {
-          params: { path: { planId: plan.id } },
-          body: { approved_steps: needsYes(plan) },
+          params: { path: { planId: toApply.id } },
+          body: { approved_steps: needsYes(toApply) },
         }),
       );
       const next = new URLSearchParams(params);
@@ -381,6 +393,54 @@ export function AddRunnersWizard() {
     }
   };
 
+  // Repair and try again (CRSP635): the failed runner records of this add are removed with the existing remove
+  // call, then the same request is planned and applied again. The repair itself is the add: crsp gives the
+  // storage back to its user and sets aside what is damaged, so no step is left to the owner.
+  const repair = async () => {
+    if (!plan) return;
+    setRepairing(true);
+    setRepairError(undefined);
+    try {
+      const names = new Set(
+        plan.steps.flatMap((s) => {
+          const m = /runner (\S+) was added but is failed/.exec(s.error ?? '');
+          return m?.[1] ? [m[1]] : [];
+        }),
+      );
+      const list = await unwrap(
+        client.GET('/api/v1/runners', { params: { query: { machine_id: machineId } } }),
+      );
+      for (const r of list.items) {
+        if (!names.has(r.name) && r.state !== 'failed') continue;
+        await unwrap(
+          client.DELETE('/api/v1/runners/{runnerId}', {
+            params: { path: { runnerId: r.id }, query: { confirm: true } },
+          }),
+        );
+      }
+      const p = await unwrap(
+        client.POST('/api/v1/runner-plans', {
+          body: {
+            os,
+            kind: choice.kind,
+            machine_id: machineId,
+            count,
+            labels: labelList,
+            ...(choice.kind === 'persistent' ? { keep_dependencies: keepDeps } : {}),
+          },
+        }),
+      );
+      setProblem(undefined);
+      setFailedAt(undefined);
+      setPlan(p);
+      await apply(p);
+    } catch (err) {
+      setRepairError(plainProblem(errorText(err), picked?.name).what);
+    } finally {
+      setRepairing(false);
+    }
+  };
+
   // Try again never sends the same request: the user goes back to step 1 with the reason, to change a choice.
   const tryAgain = () => {
     // The first read failed (nothing was sent): read again, with the reading state.
@@ -394,7 +454,7 @@ export function AddRunnersWizard() {
     }
     const why = problem;
     startAgain();
-    if (why) setRefusal(sentence(why));
+    if (why) setRefusal(plainProblem(why, picked?.name).what);
   };
 
   const startAgain = () => {
@@ -588,17 +648,42 @@ export function AddRunnersWizard() {
     body = (
       <Stack>
         {phase === 'failed' ? (
-          <Message tone="problem">
+          <Message
+            tone="problem"
+            action={
+              isStorageProblem(problem) ? (
+                <Button
+                  onPress={() => void repair()}
+                  busy={repairing}
+                  busyLabel="Repairing"
+                >
+                  Repair and try again
+                </Button>
+              ) : undefined
+            }
+          >
             {failed.length} failed, {done.length} done.{' '}
-            {sentence(problem ?? 'A step failed.')} A failed runner stays in Runners with
-            its reason. Open Runners, remove it, fix the cause, then add it again.
+            {plainProblem(problem, picked?.name).what}{' '}
+            {plainProblem(problem, picked?.name).next}
           </Message>
+        ) : null}
+        {repairError ? (
+          <Message tone="problem">Could not repair. {repairError}</Message>
         ) : null}
         {phase === 'stopped' ? (
           <Message tone="note">
             Stopped. {done.length} steps were done and {left.length} are left.
           </Message>
         ) : null}
+        {phase === 'done' || phase === 'done-after-reload'
+          ? done
+              .filter((s) => s.error)
+              .map((s) => (
+                <Message key={s.id} tone="note">
+                  {s.error}
+                </Message>
+              ))
+          : null}
         {phase === 'done' || phase === 'done-after-reload' ? (
           <Message tone="done">
             {done.length} {done.length === 1 ? 'step' : 'steps'} done. The runners are
@@ -610,7 +695,7 @@ export function AddRunnersWizard() {
             ...done.map((s) => ({ name: s.text, value: 'done' })),
             ...failed.map((s) => ({
               name: s.text,
-              value: `failed: ${sentence(s.error ?? 'no reason given')}`,
+              value: `failed: ${plainProblem(s.error ?? 'no reason given', picked?.name).what}`,
             })),
             ...left.map((s) => ({ name: s.text, value: 'left' })),
             ...(plan ? [] : [{ name: 'Runners added', value: '0' }]),

@@ -15,6 +15,7 @@ const WORDS: Record<NeedsStatus, { kind: StatusKind; word: string }> = {
   ready: { kind: 'ok', word: 'ready' },
   needs_runner: { kind: 'failed', word: 'needs a runner' },
   needs_fix: { kind: 'failed', word: 'needs a fix' },
+  getting_ready: { kind: 'running', word: 'getting ready' },
   not_served: { kind: 'info', word: 'runs on GitHub only' },
   not_scanned: { kind: 'off', word: 'not scanned' },
 };

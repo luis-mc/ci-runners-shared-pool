@@ -215,12 +215,16 @@ func (s *Service) layersWithoutClick(ctx context.Context, results []needs.Result
 			continue
 		}
 		r.Action = needs.ActNone
+		if r.Status == needs.NeedsFix {
+			// crsp applies it itself: nothing is asked of the user (CRSP629).
+			r.Status = needs.GettingReady
+		}
 		name := needs.LayerWord(l.ID)
 		switch {
 		case l.State == needs.LayerWaitsIdle:
 			r.Problem = "Switching when idle: the image has " + name + " layer and the pool moves to it when no job runs."
 		case l.Route == needs.RouteImage:
-			r.Problem = "Building image with " + name + " layer: the pool switches to it when it is idle. No job is stopped."
+			r.Problem = needs.GettingReadyWords(name)
 		case l.State == needs.LayerChecking:
 			r.Problem = "Checking that a browser starts."
 		}
@@ -236,6 +240,7 @@ func withStatus(st needs.LayerNeed, got poollayers.Status) needs.LayerNeed {
 	}
 	st.Reason, st.PlaywrightVersion = got.Reason, got.PlaywrightVersion
 	st.RunnersRestarted, st.RunnersTotal = got.RunnersRestarted, got.RunnersTotal
+	st.Build = got.Build
 	return st
 }
 

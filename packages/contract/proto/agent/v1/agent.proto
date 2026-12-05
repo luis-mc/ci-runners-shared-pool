@@ -505,6 +505,17 @@ message RunnerResult {
   string output = 11;
   // ListenerControl: offline, online, busy or unknown.
   string listener = 12;
+  // AddRunner: runners whose damaged files were set aside so they start clean.
+  repeated SetAside set_aside = 13;
+}
+
+// SetAside is one runner whose damaged files were moved out of the way (CRSP635).
+message SetAside {
+  string name = 1;
+  // A plain reason, safe to show.
+  string reason = 2;
+  // Where the files were moved to.
+  string path = 3;
 }
 
 // RunHostCommand runs one command on the machine for host maintenance (cli

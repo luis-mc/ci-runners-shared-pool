@@ -171,15 +171,26 @@ func (s *Service) Needs(ctx context.Context, repoID int64) (NeedsReport, error) 
 	return rep, err
 }
 
+// NeedsAsOn is Needs for the turn-on Review and any "what the pool will do"
+// preview (CRSP630): the repository is judged as if its pool were on, so the
+// pool's runners count and the variables crsp will set are taken as set. The
+// rows say what will be true after Apply. A repository whose pool is already
+// on gets the same answer as Needs.
+func (s *Service) NeedsAsOn(ctx context.Context, repoID int64, asOn bool) (NeedsReport, error) {
+	rep, _, err := s.needsMatchedAs(ctx, repoID, asOn, false)
+	return rep, err
+}
+
 // needsMatched is Needs with the Linux machines a layer of the repository is
 // added to (CRSP522).
 func (s *Service) needsMatched(ctx context.Context, repoID int64) (NeedsReport, []string, error) {
-	return s.needsMatchedWith(ctx, repoID, false)
+	return s.needsMatchedAs(ctx, repoID, false, false)
 }
 
-// needsMatchedWith is needsMatched; with cached the layer states are the last
-// ones read from the machines, so a list row never waits for an agent (CRSP657).
-func (s *Service) needsMatchedWith(ctx context.Context, repoID int64, cached bool) (NeedsReport, []string, error) {
+// needsMatchedAs is needsMatched; with asOn a repository with the pool off is
+// judged as if it were on. With cached the layer states are the last ones read
+// from the machines, so a list row never waits for an agent (CRSP657).
+func (s *Service) needsMatchedAs(ctx context.Context, repoID int64, asOn, cached bool) (NeedsReport, []string, error) {
 	r, err := s.cfg.Store.GetRepository(ctx, repoID)
 	if err != nil {
 		return NeedsReport{}, nil, err
@@ -203,7 +214,26 @@ func (s *Service) needsMatchedWith(ctx context.Context, repoID int64, cached boo
 		return NeedsReport{}, nil, err
 	}
 	s.fillLayers(ctx, rec, &pool, cached)
-	rep.Results = needs.Match(rec, pool, repo)
+	switch {
+	case r.PoolOn:
+		rep.Results = needs.Match(rec, pool, repo)
+	default:
+		// The pool is off here: judge the repository as if it were on.
+		on := r
+		on.PoolOn = true
+		onPool, err := s.needsPool(ctx, on)
+		if err != nil {
+			return NeedsReport{}, nil, err
+		}
+		s.fillLayers(ctx, rec, &onPool, cached)
+		onRepo := asOnRepo(repo)
+		after := needs.Match(rec, onPool, onRepo)
+		if asOn {
+			rep.Results, pool = after, onPool
+		} else {
+			rep.Results = needs.TurnOnWords(needs.Match(rec, pool, repo), after)
+		}
+	}
 	s.layersWithoutClick(ctx, rep.Results)
 	rep.Status = needs.Status(true, rep.Results)
 	return rep, layerMachines(pool), nil
@@ -230,7 +260,7 @@ type NeedsWhy struct {
 // It never asks a machine's agent: the layer states are the last ones read
 // (CRSP657).
 func (s *Service) NeedsSummary(ctx context.Context, r Repository) (string, *NeedsWhy) {
-	rep, _, err := s.needsMatchedWith(ctx, r.ID, true)
+	rep, _, err := s.needsMatchedAs(ctx, r.ID, false, true)
 	if err != nil {
 		return needs.NotScanned, nil
 	}
@@ -289,4 +319,19 @@ func (s *Service) needsRepo(ctx context.Context, r Repository, vars map[string]s
 		repo.Vars[k] = v
 	}
 	return repo, nil
+}
+
+// asOnRepo is the repository as it will be once the pool is on: the pool is
+// on and the variables crsp sets hold the values it writes (CRSP630).
+func asOnRepo(repo needs.Repo) needs.Repo {
+	out := repo
+	out.PoolOn = true
+	out.Vars = make(map[string]string, len(repo.Vars)+len(repo.Expected))
+	for k, v := range repo.Vars {
+		out.Vars[k] = v
+	}
+	for k, v := range repo.Expected {
+		out.Vars[k] = v
+	}
+	return out
 }
