@@ -473,7 +473,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		KVM:           reportSources{fleet: fleet, link: d.Link},
 		Engines:       reportSources{fleet: fleet, link: d.Link},
 		Extra:         append(append(checks.KVMReportedChecks(), checks.HealthChecks()...), checks.CapacityChecks(waitSource{src: overviewSrc})...),
-		Demand:        quietSource{wd: quietDemand},
+		Demand:        quietSource{wd: quietDemand, dr: demandRun},
 		Ephemeral:     runnerSvc,
 		Timers:        timerSvc,
 		ListenerGate:  gateSvc,

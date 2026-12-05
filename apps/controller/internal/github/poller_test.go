@@ -193,3 +193,46 @@ func TestPollerLastDemandIsTheLastQueuedJobListed(t *testing.T) { // doctor dema
 		t.Fatal("a queued job is demand, whatever the case of the name")
 	}
 }
+
+// CRSP663: a repository that fails is no longer swallowed, and the poller keeps the time of its last good round.
+func TestPollerHealthKeepsTheLastGoodRound(t *testing.T) {
+	c := &pollFake{}
+	now := time.Date(2026, 12, 5, 14, 0, 0, 0, time.UTC)
+	p := &Poller{Client: c, Now: func() time.Time { return now },
+		Targets: func(context.Context) ([]PollTarget, error) { return []PollTarget{{10, "a", "b"}}, nil }}
+	out := make(chan Job, 8)
+	if _, _, err := p.round(context.Background(), out); err != nil {
+		t.Fatal(err)
+	}
+	p.mu.Lock()
+	good := p.health
+	p.mu.Unlock()
+	if !good.LastSuccess.Equal(now) || good.LastError != "" || good.Repositories != 1 {
+		t.Fatalf("after a good round: %+v", good)
+	}
+	now = now.Add(20 * time.Minute)
+	c.mu.Lock()
+	c.err = errors.New("boom")
+	c.mu.Unlock()
+	if _, _, err := p.round(context.Background(), out); err == nil {
+		t.Fatal("a failed repository must be reported, not swallowed")
+	}
+	h := p.Health()
+	if !h.LastSuccess.Equal(good.LastSuccess) || h.LastError == "" || !h.LastErrorAt.Equal(now) {
+		t.Fatalf("after a failed round the last good time stays: %+v", h)
+	}
+}
+
+func TestPollerHealthSaysARateLimitWait(t *testing.T) {
+	now := time.Date(2026, 12, 5, 14, 0, 0, 0, time.UTC)
+	reset := now.Add(40 * time.Minute)
+	p := &Poller{Client: &pollFake{err: &RateLimitError{ResetAt: reset}}, Now: func() time.Time { return now },
+		Targets: func(context.Context) ([]PollTarget, error) { return []PollTarget{{10, "a", "b"}}, nil }}
+	_, wait, err := p.round(context.Background(), make(chan Job, 1))
+	if err == nil || wait != 40*time.Minute {
+		t.Fatalf("wait %v err %v", wait, err)
+	}
+	if h := p.Health(); !h.WaitUntil.Equal(reset) {
+		t.Fatalf("health: %+v", h)
+	}
+}
