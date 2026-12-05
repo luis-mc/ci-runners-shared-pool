@@ -18,7 +18,9 @@ import (
 var ErrAgentCannotSetup = errors.New("the agent of this machine is too old for this: update the agent first")
 
 // DepsCheckWait is how long a check waits for the agent's report.
-const DepsCheckWait = 2 * time.Minute
+// It is longer than the agent's own deadline (45 s against 30 s), so the agent says "the engine does not answer"
+// before this gives up (CRSP665).
+const DepsCheckWait = 45 * time.Second
 
 // DepsSink takes what the agents send back (depsetup.Service implements it).
 type DepsSink interface {
