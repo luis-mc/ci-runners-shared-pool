@@ -40,6 +40,14 @@ var DefaultPool = PoolSettings{
 // QueueKeys are the four keys of the order of service (scheduling R5.8).
 var QueueKeys = []string{"priority", "event_class", "fair_share", "queued_at"}
 
+// QueueShortestFirst is the optional fifth key: waiting jobs are ordered by the
+// median duration of the job (by repository, workflow and job name), shortest
+// first; a job with no history goes last among equals (owner decision D182).
+// It sits where the order lists it: before queued_at it replaces oldest-first
+// among jobs that tie on the keys before it; after queued_at it only breaks
+// remaining ties. A saved order without it keeps working as before.
+const QueueShortestFirst = "shortest_first"
+
 // QueueSettings decide the order of service.
 type QueueSettings struct {
 	Order               []string `json:"order"`
@@ -81,21 +89,26 @@ func (p PoolSettings) problems() []string {
 func (q QueueSettings) problems() []string {
 	var out []string
 	seen := map[string]bool{}
-	valid := map[string]bool{}
+	valid := map[string]bool{QueueShortestFirst: true}
 	for _, k := range QueueKeys {
 		valid[k] = true
 	}
+	keys := strings.Join(append(append([]string(nil), QueueKeys...), QueueShortestFirst), ", ")
 	for _, k := range q.Order {
 		switch {
 		case !valid[k]:
-			out = append(out, fmt.Sprintf("order has the unknown key %q; the keys are %s", k, strings.Join(QueueKeys, ", ")))
+			out = append(out, fmt.Sprintf("order has the unknown key %q; the keys are %s", k, keys))
 		case seen[k]:
 			out = append(out, fmt.Sprintf("order names %s twice", k))
 		}
 		seen[k] = true
 	}
-	if len(out) == 0 && len(q.Order) != len(QueueKeys) {
-		out = append(out, "order must name each of "+strings.Join(QueueKeys, ", ")+" once")
+	want := len(QueueKeys)
+	if seen[QueueShortestFirst] {
+		want++
+	}
+	if len(out) == 0 && len(q.Order) != want {
+		out = append(out, "order must name each of "+strings.Join(QueueKeys, ", ")+" once, and may name "+QueueShortestFirst)
 	}
 	if !NoRunnerRange.has(q.NoRunnerWaitMinutes) {
 		out = append(out, fmt.Sprintf("no_runner_wait_minutes must be between %d and %d", NoRunnerRange.Min, NoRunnerRange.Max))

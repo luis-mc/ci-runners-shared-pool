@@ -193,6 +193,19 @@ func toRepository(v repos.RepositoryView) gen.Repository {
 		b := v.DefaultBranch
 		out.DefaultBranch = &b
 	}
+	if v.RunsOnChange != "" {
+		m := gen.RunsOnChangeMode(v.RunsOnChange)
+		out.RunsOnChange = &m
+	}
+	if a := v.ActionsSettings; a != nil {
+		as := gen.RepositoryActionsSettings{State: gen.RepositoryActionsSettingsState(a.State), SelfHostedAllowed: a.SelfHostedAllowed}
+		if a.MissingPermission != "" {
+			mp := a.MissingPermission
+			as.MissingPermission = &mp
+		}
+		out.ActionsSettings = &as
+	}
+	out.RunsOnPr = runsOnPRBody(v.RunsOnPR)
 	for _, mv := range v.Variables {
 		val, at := mv.Value, mv.WrittenAt
 		out.Variables = append(out.Variables, gen.RepositoryVariable{Name: gen.RepositoryVariableName(mv.Name),
@@ -542,6 +555,10 @@ func (s *server) OpenRunsOnPullRequests(ctx context.Context, req gen.OpenRunsOnP
 		t.RepositoryID = *req.Body.RepositoryId
 	}
 	rs, err := s.ghArea().Repos.OpenRunsOnPR(ctx, s.principal(ctx), t)
+	var need *repos.ErrNeedsPermission
+	if errors.As(err, &need) {
+		return gen.OpenRunsOnPullRequests409JSONResponse(optionalGrantError(need)), nil
+	}
 	if err != nil {
 		code, body := runsOnPRFailure(err)
 		return gen.OpenRunsOnPullRequestsdefaultJSONResponse{StatusCode: code, Body: body}, nil
@@ -549,7 +566,7 @@ func (s *server) OpenRunsOnPullRequests(ctx context.Context, req gen.OpenRunsOnP
 	out := gen.RunsOnPullRequestResultList{Items: make([]gen.RunsOnPullRequestResult, 0, len(rs))}
 	for _, r := range rs {
 		it := gen.RunsOnPullRequestResult{RepositoryId: r.RepositoryID, FullName: r.FullName,
-			State: gen.RunsOnPullRequestResultState(r.State), Message: optStr(r.Message)}
+			State: gen.RunsOnPullRequestResultState(r.State), Message: optStr(r.Message), Pr: runsOnPRBody(r.PR)}
 		if r.Number != 0 {
 			n, u := r.Number, r.URL
 			it.Number, it.Url = &n, &u
@@ -560,3 +577,54 @@ func (s *server) OpenRunsOnPullRequests(ctx context.Context, req gen.OpenRunsOnP
 }
 
 var _ = http.StatusOK
+
+// runsOnPRBody maps the stored pull request state to the API shape, nil when none.
+func runsOnPRBody(st *repos.RunsOnPRState) *gen.RunsOnPullRequestState {
+	if st == nil {
+		return nil
+	}
+	out := gen.RunsOnPullRequestState{State: gen.RunsOnPullRequestStateState(st.State), Phases: make([]gen.RunsOnPullRequestPhase, 0, len(st.Phases))}
+	if st.Number != 0 {
+		n := st.Number
+		out.Number = &n
+	}
+	if st.URL != "" {
+		u := st.URL
+		out.Url = &u
+	}
+	for _, ph := range st.Phases {
+		out.Phases = append(out.Phases, gen.RunsOnPullRequestPhase{Id: gen.RunsOnPullRequestPhaseId(ph.ID), Done: ph.Done, Message: optStr(ph.Message)})
+	}
+	return &out
+}
+
+// optionalGrantError is the 409 body of a call that needs optional App
+// permissions: the code needs_permission, the first missing permission and
+// the steps that give all of them.
+func optionalGrantError(e *repos.ErrNeedsPermission) gen.OptionalPermissionGrantError {
+	perm := gen.OptionalPermissionGrantPermission("")
+	if len(e.Permissions) > 0 {
+		perm = gen.OptionalPermissionGrantPermission(e.Permissions[0])
+	}
+	return gen.OptionalPermissionGrantError{
+		Error: gen.ErrorBody{Code: "needs_permission", Message: "The GitHub App needs an optional permission for this. It is asked once; the steps are in grant."},
+		Grant: gen.OptionalPermissionGrant{Permission: perm, Grant: grantBody(e.Grant)},
+	}
+}
+
+// SetRepositoryRunsOnChange implements PUT /api/v1/repositories/{repositoryId}/runs-on-change
+// (Part 4 port, CRSP607): any admin of the repository may choose pr or copy.
+func (s *server) SetRepositoryRunsOnChange(ctx context.Context, req gen.SetRepositoryRunsOnChangeRequestObject) (gen.SetRepositoryRunsOnChangeResponseObject, error) {
+	fail := func(err error) (gen.SetRepositoryRunsOnChangeResponseObject, error) {
+		code, body := failure(err)
+		return gen.SetRepositoryRunsOnChangedefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	if req.Body == nil {
+		return fail(auth.Invalid("the request is empty"))
+	}
+	v, err := s.ghArea().Repos.SetRunsOnChange(ctx, s.principal(ctx), req.RepositoryId, string(req.Body.RunsOnChange))
+	if err != nil {
+		return fail(err)
+	}
+	return gen.SetRepositoryRunsOnChange200JSONResponse(s.withHealth(toRepository(v))), nil
+}

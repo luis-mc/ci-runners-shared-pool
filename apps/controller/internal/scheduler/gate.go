@@ -265,7 +265,7 @@ func (e *Engine) evaluate(tx slots.Tx, req GateRequest, create bool, now time.Ti
 		}
 		limits[tk.Job.Repository] = p.MaxParallel
 	}
-	ordered := slots.Order(tickets, running, limits)
+	ordered := e.orderBy(tickets, running, limits)
 	var me slots.Ordered
 	for _, o := range ordered {
 		if o.Ticket.ID == t.ID {

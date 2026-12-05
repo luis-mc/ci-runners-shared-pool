@@ -82,6 +82,10 @@ func startRecovery(ctx context.Context, logger *slog.Logger, svc *runners.Servic
 					logger.Info("a runner stuck in creating was settled", "runner", n)
 				}
 			}
+			// A pause or drain asked during a job takes hold when the job ends.
+			if err := svc.EnforceHolds(ctx); err != nil && ctx.Err() == nil {
+				logger.Warn("runner holds", "err", err)
+			}
 			t.Reset(recoverEvery)
 		}
 	}()

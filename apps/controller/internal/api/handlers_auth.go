@@ -80,8 +80,9 @@ var githubAreaAuth = map[string]string{
 	"getRepositoryTrial": authUser, "setRepositoryTrial": authAdmin, "setRepositoryWebhookMode": authAdmin,
 	"getAppWebhook": authAdmin, "setAppWebhook": authOwner, "clearAppWebhook": authOwner,
 	"replaceAppPrivateKey": authOwner, "getPublicRepositories": authUser, "setPublicRepositories": authOwner,
-	"getGithubGrant":       authAdmin,
-	"receiveGithubWebhook": authPublic,
+	"getGithubGrant":            authAdmin,
+	"setRepositoryRunsOnChange": authAdmin,
+	"receiveGithubWebhook":      authPublic,
 	// CRSP37 notification channels: any signed-in user; a webhook needs an admin (checked in the service).
 	"listNotificationChannels": authUser, "createNotificationChannel": authUser, "updateNotificationChannel": authUser,
 	"deleteNotificationChannel": authUser, "testNotificationChannel": authUser,

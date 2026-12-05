@@ -92,6 +92,11 @@ type Facts struct {
 	DetectedAt     time.Time `json:"detected_at"`
 	// WSL is what `.wslconfig` declares, on Windows with WSL2 (R5.54).
 	WSL WSLFacts `json:"wsl"`
+	// MACAddresses and IPAddresses are the hardware and private IPv4 addresses of
+	// the network cards that are up. A peer uses them to wake the machine when its
+	// agent is offline (CRSP609). They are not shown in the API.
+	MACAddresses []string `json:"mac_addresses,omitempty"`
+	IPAddresses  []string `json:"ip_addresses,omitempty"`
 }
 
 // WSLFacts are the declared WSL2 limits. A value the file does not set is 0.
