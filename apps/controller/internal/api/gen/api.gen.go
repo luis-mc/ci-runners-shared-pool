@@ -484,6 +484,36 @@ func (e CacheKind) Valid() bool {
 	}
 }
 
+// Defines values for CommitCheckState.
+const (
+	CommitCheckStateCancelled CommitCheckState = "cancelled"
+	CommitCheckStateFailed    CommitCheckState = "failed"
+	CommitCheckStatePassed    CommitCheckState = "passed"
+	CommitCheckStateQueued    CommitCheckState = "queued"
+	CommitCheckStateRunning   CommitCheckState = "running"
+	CommitCheckStateSkipped   CommitCheckState = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the CommitCheckState enum.
+func (e CommitCheckState) Valid() bool {
+	switch e {
+	case CommitCheckStateCancelled:
+		return true
+	case CommitCheckStateFailed:
+		return true
+	case CommitCheckStatePassed:
+		return true
+	case CommitCheckStateQueued:
+		return true
+	case CommitCheckStateRunning:
+		return true
+	case CommitCheckStateSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CommitRunState.
 const (
 	CommitRunStateDone    CommitRunState = "done"
@@ -968,6 +998,7 @@ const (
 	DoctorFindingActionIdRerunJob              DoctorFindingActionId = "rerun_job"
 	DoctorFindingActionIdRestartAgent          DoctorFindingActionId = "restart_agent"
 	DoctorFindingActionIdResumeMachine         DoctorFindingActionId = "resume_machine"
+	DoctorFindingActionIdSendTestWebhook       DoctorFindingActionId = "send_test_webhook"
 	DoctorFindingActionIdStartEngine           DoctorFindingActionId = "start_engine"
 )
 
@@ -990,6 +1021,8 @@ func (e DoctorFindingActionId) Valid() bool {
 		return true
 	case DoctorFindingActionIdResumeMachine:
 		return true
+	case DoctorFindingActionIdSendTestWebhook:
+		return true
 	case DoctorFindingActionIdStartEngine:
 		return true
 	default:
@@ -1004,6 +1037,7 @@ const (
 	DoctorFixRequestActionIdRerunJob         DoctorFixRequestActionId = "rerun_job"
 	DoctorFixRequestActionIdRestartAgent     DoctorFixRequestActionId = "restart_agent"
 	DoctorFixRequestActionIdResumeMachine    DoctorFixRequestActionId = "resume_machine"
+	DoctorFixRequestActionIdSendTestWebhook  DoctorFixRequestActionId = "send_test_webhook"
 	DoctorFixRequestActionIdStartEngine      DoctorFixRequestActionId = "start_engine"
 )
 
@@ -1019,6 +1053,8 @@ func (e DoctorFixRequestActionId) Valid() bool {
 	case DoctorFixRequestActionIdRestartAgent:
 		return true
 	case DoctorFixRequestActionIdResumeMachine:
+		return true
+	case DoctorFixRequestActionIdSendTestWebhook:
 		return true
 	case DoctorFixRequestActionIdStartEngine:
 		return true
@@ -1111,6 +1147,27 @@ func (e DoctorRunTrigger) Valid() bool {
 	case DoctorRunTriggerSystem:
 		return true
 	case DoctorRunTriggerWeb:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ElsewhereJobWhy.
+const (
+	Cloud  ElsewhereJobWhy = "cloud"
+	Labels ElsewhereJobWhy = "labels"
+	New    ElsewhereJobWhy = "new"
+)
+
+// Valid indicates whether the value is a known member of the ElsewhereJobWhy enum.
+func (e ElsewhereJobWhy) Valid() bool {
+	switch e {
+	case Cloud:
+		return true
+	case Labels:
+		return true
+	case New:
 		return true
 	default:
 		return false
@@ -1927,6 +1984,87 @@ func (e JobDetailStepsSource) Valid() bool {
 	}
 }
 
+// Defines values for JobLogReason.
+const (
+	JobLogReasonExpired           JobLogReason = "expired"
+	JobLogReasonMissingPermission JobLogReason = "missing_permission"
+	JobLogReasonNotFound          JobLogReason = "not_found"
+	JobLogReasonRunning           JobLogReason = "running"
+)
+
+// Valid indicates whether the value is a known member of the JobLogReason enum.
+func (e JobLogReason) Valid() bool {
+	switch e {
+	case JobLogReasonExpired:
+		return true
+	case JobLogReasonMissingPermission:
+		return true
+	case JobLogReasonNotFound:
+		return true
+	case JobLogReasonRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JobLogLineKind.
+const (
+	JobLogLineKindCommand JobLogLineKind = "command"
+	JobLogLineKindError   JobLogLineKind = "error"
+	JobLogLineKindGroup   JobLogLineKind = "group"
+	JobLogLineKindPlain   JobLogLineKind = "plain"
+	JobLogLineKindWarning JobLogLineKind = "warning"
+)
+
+// Valid indicates whether the value is a known member of the JobLogLineKind enum.
+func (e JobLogLineKind) Valid() bool {
+	switch e {
+	case JobLogLineKindCommand:
+		return true
+	case JobLogLineKindError:
+		return true
+	case JobLogLineKindGroup:
+		return true
+	case JobLogLineKindPlain:
+		return true
+	case JobLogLineKindWarning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JobLogStepState.
+const (
+	JobLogStepStateCancelled JobLogStepState = "cancelled"
+	JobLogStepStateFailed    JobLogStepState = "failed"
+	JobLogStepStatePassed    JobLogStepState = "passed"
+	JobLogStepStateQueued    JobLogStepState = "queued"
+	JobLogStepStateRunning   JobLogStepState = "running"
+	JobLogStepStateSkipped   JobLogStepState = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the JobLogStepState enum.
+func (e JobLogStepState) Valid() bool {
+	switch e {
+	case JobLogStepStateCancelled:
+		return true
+	case JobLogStepStateFailed:
+		return true
+	case JobLogStepStatePassed:
+		return true
+	case JobLogStepStateQueued:
+		return true
+	case JobLogStepStateRunning:
+		return true
+	case JobLogStepStateSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for JobResult.
 const (
 	JobResultCancelled JobResult = "cancelled"
@@ -2070,9 +2208,10 @@ func (e JobTimerState) Valid() bool {
 
 // Defines values for JoinCodeProgress.
 const (
-	JoinCodeProgressConnected JoinCodeProgress = "connected"
-	JoinCodeProgressReady     JoinCodeProgress = "ready"
-	JoinCodeProgressWaiting   JoinCodeProgress = "waiting"
+	JoinCodeProgressConnected    JoinCodeProgress = "connected"
+	JoinCodeProgressReady        JoinCodeProgress = "ready"
+	JoinCodeProgressRunnersReady JoinCodeProgress = "runners_ready"
+	JoinCodeProgressWaiting      JoinCodeProgress = "waiting"
 )
 
 // Valid indicates whether the value is a known member of the JoinCodeProgress enum.
@@ -2081,6 +2220,8 @@ func (e JoinCodeProgress) Valid() bool {
 	case JoinCodeProgressConnected:
 		return true
 	case JoinCodeProgressReady:
+		return true
+	case JoinCodeProgressRunnersReady:
 		return true
 	case JoinCodeProgressWaiting:
 		return true
@@ -2680,6 +2821,8 @@ const (
 	NotificationEventDoctorFinding   NotificationEvent = "doctor.finding"
 	NotificationEventJobWaiting      NotificationEvent = "job.waiting"
 	NotificationEventMachineOffline  NotificationEvent = "machine.offline"
+	NotificationEventRunFailed       NotificationEvent = "run.failed"
+	NotificationEventRunRecovered    NotificationEvent = "run.recovered"
 	NotificationEventRunnerOutdated  NotificationEvent = "runner.outdated"
 	NotificationEventUpdateAvailable NotificationEvent = "update.available"
 )
@@ -2694,6 +2837,10 @@ func (e NotificationEvent) Valid() bool {
 	case NotificationEventJobWaiting:
 		return true
 	case NotificationEventMachineOffline:
+		return true
+	case NotificationEventRunFailed:
+		return true
+	case NotificationEventRunRecovered:
 		return true
 	case NotificationEventRunnerOutdated:
 		return true
@@ -3619,6 +3766,27 @@ func (e RemoveRunnerLeftoversResultResultsOutcome) Valid() bool {
 	}
 }
 
+// Defines values for RepositoryFallbackMode.
+const (
+	RepositoryFallbackModeAllow  RepositoryFallbackMode = "allow"
+	RepositoryFallbackModeFollow RepositoryFallbackMode = "follow"
+	RepositoryFallbackModeNever  RepositoryFallbackMode = "never"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryFallbackMode enum.
+func (e RepositoryFallbackMode) Valid() bool {
+	switch e {
+	case RepositoryFallbackModeAllow:
+		return true
+	case RepositoryFallbackModeFollow:
+		return true
+	case RepositoryFallbackModeNever:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RepositoryPoolOffReason.
 const (
 	LeftInstallation RepositoryPoolOffReason = "left_installation"
@@ -4300,6 +4468,27 @@ func (e Role) Valid() bool {
 	case RoleOwner:
 		return true
 	case RoleViewer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunAnnotationLevel.
+const (
+	RunAnnotationLevelError   RunAnnotationLevel = "error"
+	RunAnnotationLevelNotice  RunAnnotationLevel = "notice"
+	RunAnnotationLevelWarning RunAnnotationLevel = "warning"
+)
+
+// Valid indicates whether the value is a known member of the RunAnnotationLevel enum.
+func (e RunAnnotationLevel) Valid() bool {
+	switch e {
+	case RunAnnotationLevelError:
+		return true
+	case RunAnnotationLevelNotice:
+		return true
+	case RunAnnotationLevelWarning:
 		return true
 	default:
 		return false
@@ -5787,6 +5976,8 @@ func (e WaitLayerState) Valid() bool {
 
 // Defines values for WaitReason.
 const (
+	WaitReasonConcurrency             WaitReason = "concurrency"
+	WaitReasonForkApproval            WaitReason = "fork_approval"
 	WaitReasonFreeSlot                WaitReason = "free_slot"
 	WaitReasonLoadNotMeasured         WaitReason = "load_not_measured"
 	WaitReasonLoadOverBudget          WaitReason = "load_over_budget"
@@ -5798,12 +5989,17 @@ const (
 	WaitReasonPaused                  WaitReason = "paused"
 	WaitReasonRepositoryParallelLimit WaitReason = "repository_parallel_limit"
 	WaitReasonReserved                WaitReason = "reserved"
+	WaitReasonReviewer                WaitReason = "reviewer"
 	WaitReasonUnknown                 WaitReason = "unknown"
 )
 
 // Valid indicates whether the value is a known member of the WaitReason enum.
 func (e WaitReason) Valid() bool {
 	switch e {
+	case WaitReasonConcurrency:
+		return true
+	case WaitReasonForkApproval:
+		return true
 	case WaitReasonFreeSlot:
 		return true
 	case WaitReasonLoadNotMeasured:
@@ -5825,6 +6021,8 @@ func (e WaitReason) Valid() bool {
 	case WaitReasonRepositoryParallelLimit:
 		return true
 	case WaitReasonReserved:
+		return true
+	case WaitReasonReviewer:
 		return true
 	case WaitReasonUnknown:
 		return true
@@ -6127,6 +6325,33 @@ func (e ListRepositoriesParamsPool) Valid() bool {
 	}
 }
 
+// Defines values for GetElsewhereParamsDays.
+const (
+	GetElsewhereParamsDaysN1  GetElsewhereParamsDays = 1
+	GetElsewhereParamsDaysN14 GetElsewhereParamsDays = 14
+	GetElsewhereParamsDaysN30 GetElsewhereParamsDays = 30
+	GetElsewhereParamsDaysN7  GetElsewhereParamsDays = 7
+	GetElsewhereParamsDaysN90 GetElsewhereParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetElsewhereParamsDays enum.
+func (e GetElsewhereParamsDays) Valid() bool {
+	switch e {
+	case GetElsewhereParamsDaysN1:
+		return true
+	case GetElsewhereParamsDaysN14:
+		return true
+	case GetElsewhereParamsDaysN30:
+		return true
+	case GetElsewhereParamsDaysN7:
+		return true
+	case GetElsewhereParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetInsightFailureCausesParamsDays.
 const (
 	GetInsightFailureCausesParamsDaysN1  GetInsightFailureCausesParamsDays = 1
@@ -6156,6 +6381,7 @@ func (e GetInsightFailureCausesParamsDays) Valid() bool {
 
 // Defines values for ListInsightFindingsParamsState.
 const (
+	ListInsightFindingsParamsStateHidden   ListInsightFindingsParamsState = "hidden"
 	ListInsightFindingsParamsStateOpen     ListInsightFindingsParamsState = "open"
 	ListInsightFindingsParamsStateResolved ListInsightFindingsParamsState = "resolved"
 )
@@ -6163,6 +6389,8 @@ const (
 // Valid indicates whether the value is a known member of the ListInsightFindingsParamsState enum.
 func (e ListInsightFindingsParamsState) Valid() bool {
 	switch e {
+	case ListInsightFindingsParamsStateHidden:
+		return true
 	case ListInsightFindingsParamsStateOpen:
 		return true
 	case ListInsightFindingsParamsStateResolved:
@@ -6336,6 +6564,7 @@ const (
 	GetWaitSplitParamsGroupDay        GetWaitSplitParamsGroup = "day"
 	GetWaitSplitParamsGroupJobKey     GetWaitSplitParamsGroup = "job_key"
 	GetWaitSplitParamsGroupLabel      GetWaitSplitParamsGroup = "label"
+	GetWaitSplitParamsGroupOsArch     GetWaitSplitParamsGroup = "os_arch"
 	GetWaitSplitParamsGroupRepository GetWaitSplitParamsGroup = "repository"
 )
 
@@ -6348,7 +6577,36 @@ func (e GetWaitSplitParamsGroup) Valid() bool {
 		return true
 	case GetWaitSplitParamsGroupLabel:
 		return true
+	case GetWaitSplitParamsGroupOsArch:
+		return true
 	case GetWaitSplitParamsGroupRepository:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetWorkflowFailuresParamsDays.
+const (
+	GetWorkflowFailuresParamsDaysN1  GetWorkflowFailuresParamsDays = 1
+	GetWorkflowFailuresParamsDaysN14 GetWorkflowFailuresParamsDays = 14
+	GetWorkflowFailuresParamsDaysN30 GetWorkflowFailuresParamsDays = 30
+	GetWorkflowFailuresParamsDaysN7  GetWorkflowFailuresParamsDays = 7
+	GetWorkflowFailuresParamsDaysN90 GetWorkflowFailuresParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetWorkflowFailuresParamsDays enum.
+func (e GetWorkflowFailuresParamsDays) Valid() bool {
+	switch e {
+	case GetWorkflowFailuresParamsDaysN1:
+		return true
+	case GetWorkflowFailuresParamsDaysN14:
+		return true
+	case GetWorkflowFailuresParamsDaysN30:
+		return true
+	case GetWorkflowFailuresParamsDaysN7:
+		return true
+	case GetWorkflowFailuresParamsDaysN90:
 		return true
 	default:
 		return false
@@ -6378,9 +6636,11 @@ func (e ListJobsParamsState) Valid() bool {
 
 // Defines values for ListJobGroupsParamsBy.
 const (
+	ListJobGroupsParamsByDay        ListJobGroupsParamsBy = "day"
 	ListJobGroupsParamsByJobType    ListJobGroupsParamsBy = "job-type"
 	ListJobGroupsParamsByMachine    ListJobGroupsParamsBy = "machine"
 	ListJobGroupsParamsByRepository ListJobGroupsParamsBy = "repository"
+	ListJobGroupsParamsByResult     ListJobGroupsParamsBy = "result"
 	ListJobGroupsParamsByRunner     ListJobGroupsParamsBy = "runner"
 	ListJobGroupsParamsByRunnerType ListJobGroupsParamsBy = "runner-type"
 )
@@ -6388,11 +6648,15 @@ const (
 // Valid indicates whether the value is a known member of the ListJobGroupsParamsBy enum.
 func (e ListJobGroupsParamsBy) Valid() bool {
 	switch e {
+	case ListJobGroupsParamsByDay:
+		return true
 	case ListJobGroupsParamsByJobType:
 		return true
 	case ListJobGroupsParamsByMachine:
 		return true
 	case ListJobGroupsParamsByRepository:
+		return true
+	case ListJobGroupsParamsByResult:
 		return true
 	case ListJobGroupsParamsByRunner:
 		return true
@@ -7022,6 +7286,50 @@ type CliTokenList struct {
 	Items []CliToken `json:"items"`
 }
 
+// CommitCheck Port P7. One check of a commit, from GitHub's check runs and commit statuses.
+type CommitCheck struct {
+	// External Not a GitHub Actions job (another service).
+	External bool    `json:"external"`
+	JobId    *int64  `json:"job_id,omitempty"`
+	Name     string  `json:"name"`
+	Note     *string `json:"note,omitempty"`
+
+	// Required Branch protection needs it to merge. False when crsp cannot read the rules.
+	Required bool             `json:"required"`
+	RunId    *int64           `json:"run_id,omitempty"`
+	Seconds  *int             `json:"seconds,omitempty"`
+	State    CommitCheckState `json:"state"`
+
+	// Where Where it ran, for example the machine name or "GitHub".
+	Where *string `json:"where,omitempty"`
+}
+
+// CommitCheckState defines model for CommitCheck.State.
+type CommitCheckState string
+
+// CommitChecks Port P7. The checks of one commit and what stops a merge.
+type CommitChecks struct {
+	Branch    *string       `json:"branch,omitempty"`
+	Items     []CommitCheck `json:"items"`
+	Mergeable *bool         `json:"mergeable,omitempty"`
+
+	// Message The first line of the commit message.
+	Message *string `json:"message,omitempty"`
+
+	// MissingPermissions Optional App permissions that would show more.
+	MissingPermissions *[]string `json:"missing_permissions,omitempty"`
+	PullRequest        *struct {
+		Number int     `json:"number"`
+		Title  string  `json:"title"`
+		Url    *string `json:"url,omitempty"`
+	} `json:"pull_request,omitempty"`
+	Repository string `json:"repository"`
+
+	// RequiredKnown False when the App lacks `administration: read`; no check is marked required then.
+	RequiredKnown bool   `json:"required_known"`
+	Sha           string `json:"sha"`
+}
+
 // CommitRun The latest attempt of one workflow run of a commit.
 type CommitRun struct {
 	Attempt     int            `json:"attempt"`
@@ -7162,14 +7470,26 @@ type CreateJoinFileRequestOs string
 
 // DayStat defines model for DayStat.
 type DayStat struct {
+	// CpuPct Port P9. The pool's average CPU use of the day, percent.
+	CpuPct *float32 `json:"cpu_pct,omitempty"`
+
 	// Day UTC date, such as 2026-11-18.
-	Day     string  `json:"day"`
-	Failed  int     `json:"failed"`
-	Jobs    int     `json:"jobs"`
-	RunP50  float32 `json:"run_p50"`
-	RunP90  float32 `json:"run_p90"`
-	WaitP50 float32 `json:"wait_p50"`
-	WaitP90 float32 `json:"wait_p90"`
+	Day    string `json:"day"`
+	Failed int    `json:"failed"`
+
+	// Flaky Port P9. Failed jobs of the day that passed on a later attempt of the same commit.
+	Flaky *int `json:"flaky,omitempty"`
+	Jobs  int  `json:"jobs"`
+
+	// JobsForecast Port P9. How many jobs crsp expected that day (for "forecast against what happened").
+	JobsForecast *float32 `json:"jobs_forecast,omitempty"`
+
+	// MemPct Port P9. The pool's average memory use of the day, percent.
+	MemPct  *float32 `json:"mem_pct,omitempty"`
+	RunP50  float32  `json:"run_p50"`
+	RunP90  float32  `json:"run_p90"`
+	WaitP50 float32  `json:"wait_p50"`
+	WaitP90 float32  `json:"wait_p90"`
 }
 
 // DayValue defines model for DayValue.
@@ -7297,6 +7617,14 @@ type DebugTranscript struct {
 
 	// Truncated The 5 MB cap was reached.
 	Truncated bool `json:"truncated"`
+}
+
+// DemandForecastDay defines model for DemandForecastDay.
+type DemandForecastDay struct {
+	Day  openapi_types.Date `json:"day"`
+	Hi   float32            `json:"hi"`
+	Jobs float32            `json:"jobs"`
+	Lo   float32            `json:"lo"`
 }
 
 // DependencyAdded defines model for DependencyAdded.
@@ -7679,6 +8007,31 @@ type DurationStats struct {
 	TotalSeconds int64 `json:"total_seconds"`
 }
 
+// ElsewhereJob defines model for ElsewhereJob.
+type ElsewhereJob struct {
+	CostUsd      *float32  `json:"cost_usd,omitempty"`
+	JobName      string    `json:"job_name"`
+	Repository   string    `json:"repository"`
+	Result       JobResult `json:"result"`
+	RunnerLabels []string  `json:"runner_labels"`
+	RunnerName   string    `json:"runner_name"`
+	TookSeconds  int       `json:"took_seconds"`
+
+	// Why `labels` the workflow's runs-on does not ask for the pool, `cloud` the job went to the cloud overflow, `new` the repository is not on crsp yet.
+	Why ElsewhereJobWhy `json:"why"`
+}
+
+// ElsewhereJobWhy `labels` the workflow's runs-on does not ask for the pool, `cloud` the job went to the cloud overflow, `new` the repository is not on crsp yet.
+type ElsewhereJobWhy string
+
+// ElsewhereReport Port P9. Jobs of the range that did not run on the pool, and why.
+type ElsewhereReport struct {
+	CoveredDays  int            `json:"covered_days"`
+	Days         int            `json:"days"`
+	Items        []ElsewhereJob `json:"items"`
+	TotalCostUsd float32        `json:"total_cost_usd"`
+}
+
 // EnvSet defines model for EnvSet.
 type EnvSet struct {
 	Name string   `json:"name"`
@@ -7889,7 +8242,12 @@ type Guardrail string
 
 // GuardrailState defines model for GuardrailState.
 type GuardrailState struct {
-	Count *int `json:"count,omitempty"`
+	// Breaks Port P9. How many times the guardrail broke in the last 8 weeks.
+	Breaks *int `json:"breaks,omitempty"`
+
+	// BreaksByWeek Port P9. Breaks per week, the last 8 weeks, oldest first (`day` is the Monday).
+	BreaksByWeek *[]DayValue `json:"breaks_by_week,omitempty"`
+	Count        *int        `json:"count,omitempty"`
 
 	// Guardrail The dev-standards test guardrails G1 to G7.
 	Guardrail  Guardrail            `json:"guardrail"`
@@ -8603,6 +8961,8 @@ type Isolation string
 
 // Job One job attempt (observability R5.7, R5.8).
 type Job struct {
+	// Actor Port P5. The GitHub login that started or re-ran the run.
+	Actor   *string `json:"actor,omitempty"`
 	Backend *string `json:"backend,omitempty"`
 	Branch  *string `json:"branch,omitempty"`
 
@@ -8611,6 +8971,12 @@ type Job struct {
 	CleanupSeconds *int       `json:"cleanup_seconds,omitempty"`
 	CompletedAt    *time.Time `json:"completed_at,omitempty"`
 	CreatedAt      *time.Time `json:"created_at,omitempty"`
+
+	// FailedStep Port P5. A step of a job.
+	FailedStep *StepRef `json:"failed_step,omitempty"`
+
+	// FailureSummary Port P5. One plain sentence of why a finished job did not pass, for example "The machine went offline" or "A newer push cancelled the run".
+	FailureSummary *string `json:"failure_summary,omitempty"`
 
 	// Forecast A duration in seconds with a range and the basis it rests on (OPS34 D4). The range is p25 to p90, at least 10 percent either way.
 	Forecast          *Forecast  `json:"forecast,omitempty"`
@@ -8638,6 +9004,9 @@ type Job struct {
 	NodeId      *string `json:"node_id,omitempty"`
 	PullRequest *int    `json:"pull_request,omitempty"`
 
+	// PullRequestTitle Port P5. The title of the pull request the run belongs to, when it has one.
+	PullRequestTitle *string `json:"pull_request_title,omitempty"`
+
 	// QueueEta Seconds from now, with a range. When a queued job starts, or when a run ends.
 	QueueEta *Eta `json:"queue_eta,omitempty"`
 
@@ -8656,7 +9025,10 @@ type Job struct {
 	RunAttempt    int        `json:"run_attempt"`
 	RunId         int64      `json:"run_id"`
 	RunSeconds    *int       `json:"run_seconds,omitempty"`
-	Runner        *RunnerRef `json:"runner,omitempty"`
+
+	// RunTitle Port P5. The run's title as GitHub shows it (`display_title`: the commit or pull request title). Absent until the webhook carried it.
+	RunTitle *string    `json:"run_title,omitempty"`
+	Runner   *RunnerRef `json:"runner,omitempty"`
 
 	// RunnerGroup GitHub's runner group name of the runner that ran the job.
 	RunnerGroup *string `json:"runner_group,omitempty"`
@@ -8673,8 +9045,14 @@ type Job struct {
 	StartedAt       *time.Time       `json:"started_at,omitempty"`
 	State           JobState         `json:"state"`
 
+	// StepCurrent Port P5. A step of a job.
+	StepCurrent *StepRef `json:"step_current,omitempty"`
+
 	// StepsSource ci-run-insights R5.40. Where the steps came from.
 	StepsSource *JobStepsSource `json:"steps_source,omitempty"`
+
+	// StepsTotal Port P5. How many steps the job has, when known.
+	StepsTotal *int `json:"steps_total,omitempty"`
 
 	// TaskId The task id the branch starts with, when it does.
 	TaskId *string `json:"task_id,omitempty"`
@@ -8683,10 +9061,13 @@ type Job struct {
 	TimerDeadline *time.Time `json:"timer_deadline,omitempty"`
 	Trigger       *string    `json:"trigger,omitempty"`
 
+	// WaitDetail Port P5. Who or what a job waits for, with the wait reasons `fork_approval`, `reviewer` and `concurrency`.
+	WaitDetail *WaitDetail `json:"wait_detail,omitempty"`
+
 	// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
 	WaitLayer *WaitLayer `json:"wait_layer,omitempty"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 
 	// WaitText The reason with its machine, numbers or labels.
@@ -8734,6 +9115,8 @@ type JobDebug struct {
 
 // JobDetail A job with its steps, the last 30 runs of its key, its attempts and the ETA of its run (OPS34).
 type JobDetail struct {
+	// Actor Port P5. The GitHub login that started or re-ran the run.
+	Actor    *string      `json:"actor,omitempty"`
 	Attempts []AttemptRef `json:"attempts"`
 	Backend  *string      `json:"backend,omitempty"`
 	Branch   *string      `json:"branch,omitempty"`
@@ -8743,6 +9126,12 @@ type JobDetail struct {
 	CleanupSeconds *int       `json:"cleanup_seconds,omitempty"`
 	CompletedAt    *time.Time `json:"completed_at,omitempty"`
 	CreatedAt      *time.Time `json:"created_at,omitempty"`
+
+	// FailedStep Port P5. A step of a job.
+	FailedStep *StepRef `json:"failed_step,omitempty"`
+
+	// FailureSummary Port P5. One plain sentence of why a finished job did not pass, for example "The machine went offline" or "A newer push cancelled the run".
+	FailureSummary *string `json:"failure_summary,omitempty"`
 
 	// Forecast A duration in seconds with a range and the basis it rests on (OPS34 D4). The range is p25 to p90, at least 10 percent either way.
 	Forecast          *Forecast `json:"forecast,omitempty"`
@@ -8773,6 +9162,9 @@ type JobDetail struct {
 	NodeId      *string `json:"node_id,omitempty"`
 	PullRequest *int    `json:"pull_request,omitempty"`
 
+	// PullRequestTitle Port P5. The title of the pull request the run belongs to, when it has one.
+	PullRequestTitle *string `json:"pull_request_title,omitempty"`
+
 	// QueueEta Seconds from now, with a range. When a queued job starts, or when a run ends.
 	QueueEta *Eta `json:"queue_eta,omitempty"`
 
@@ -8791,10 +9183,13 @@ type JobDetail struct {
 	RunAttempt    int        `json:"run_attempt"`
 
 	// RunEta Seconds from now, with a range. When a queued job starts, or when a run ends.
-	RunEta     *Eta       `json:"run_eta,omitempty"`
-	RunId      int64      `json:"run_id"`
-	RunSeconds *int       `json:"run_seconds,omitempty"`
-	Runner     *RunnerRef `json:"runner,omitempty"`
+	RunEta     *Eta  `json:"run_eta,omitempty"`
+	RunId      int64 `json:"run_id"`
+	RunSeconds *int  `json:"run_seconds,omitempty"`
+
+	// RunTitle Port P5. The run's title as GitHub shows it (`display_title`: the commit or pull request title). Absent until the webhook carried it.
+	RunTitle *string    `json:"run_title,omitempty"`
+	Runner   *RunnerRef `json:"runner,omitempty"`
 
 	// RunnerGroup GitHub's runner group name of the runner that ran the job.
 	RunnerGroup *string `json:"runner_group,omitempty"`
@@ -8810,10 +9205,16 @@ type JobDetail struct {
 	SlotWaitSeconds *int                   `json:"slot_wait_seconds,omitempty"`
 	StartedAt       *time.Time             `json:"started_at,omitempty"`
 	State           JobDetailState         `json:"state"`
-	Steps           []StepItem             `json:"steps"`
+
+	// StepCurrent Port P5. A step of a job.
+	StepCurrent *StepRef   `json:"step_current,omitempty"`
+	Steps       []StepItem `json:"steps"`
 
 	// StepsSource ci-run-insights R5.40. Where the steps came from.
 	StepsSource *JobDetailStepsSource `json:"steps_source,omitempty"`
+
+	// StepsTotal Port P5. How many steps the job has, when known.
+	StepsTotal *int `json:"steps_total,omitempty"`
 
 	// TaskId The task id the branch starts with, when it does.
 	TaskId *string `json:"task_id,omitempty"`
@@ -8822,10 +9223,13 @@ type JobDetail struct {
 	TimerDeadline *time.Time `json:"timer_deadline,omitempty"`
 	Trigger       *string    `json:"trigger,omitempty"`
 
+	// WaitDetail Port P5. Who or what a job waits for, with the wait reasons `fork_approval`, `reviewer` and `concurrency`.
+	WaitDetail *WaitDetail `json:"wait_detail,omitempty"`
+
 	// WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
 	WaitLayer *WaitLayer `json:"wait_layer,omitempty"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 
 	// WaitText The reason with its machine, numbers or labels.
@@ -8886,6 +9290,55 @@ type JobKeyMeasured struct {
 	// Runs Good runs read, at most 30.
 	Runs int `json:"runs"`
 }
+
+// JobLog Port P6. The log of one job from GitHub, split by step, secrets redacted. Complete only after the job ends (Q-X6, option b): while it runs `available` is false.
+type JobLog struct {
+	Available         bool         `json:"available"`
+	Lines             []JobLogLine `json:"lines"`
+	MissingPermission *string      `json:"missing_permission,omitempty"`
+
+	// NextFrom Ask `from` with this to get the lines after these. Absent at the end.
+	NextFrom *int `json:"next_from,omitempty"`
+
+	// Reason Why the log is not there.
+	Reason *JobLogReason `json:"reason,omitempty"`
+
+	// Step The step the lines belong to (the failed step when `step` was not asked for).
+	Step      *int         `json:"step,omitempty"`
+	Steps     []JobLogStep `json:"steps"`
+	Truncated *bool        `json:"truncated,omitempty"`
+}
+
+// JobLogReason Why the log is not there.
+type JobLogReason string
+
+// JobLogLine defines model for JobLogLine.
+type JobLogLine struct {
+	At   *time.Time     `json:"at,omitempty"`
+	Kind JobLogLineKind `json:"kind"`
+
+	// N The line number in the step, from 1.
+	N int `json:"n"`
+
+	// Text The line, redacted. Shown as text, never as markup.
+	Text string `json:"text"`
+}
+
+// JobLogLineKind defines model for JobLogLine.Kind.
+type JobLogLineKind string
+
+// JobLogStep defines model for JobLogStep.
+type JobLogStep struct {
+	// Lines How many lines the step has.
+	Lines   *int            `json:"lines,omitempty"`
+	Name    string          `json:"name"`
+	Number  int             `json:"number"`
+	Seconds *int            `json:"seconds,omitempty"`
+	State   JobLogStepState `json:"state"`
+}
+
+// JobLogStepState defines model for JobLogStep.State.
+type JobLogStepState string
 
 // JobMeasured OPS66, observability R5.60 to R5.63. The measured peaks of this job run and the summary of its job key. Absent while the job runs or when no agent reported it.
 type JobMeasured struct {
@@ -9030,6 +9483,9 @@ type JobSizeUnits struct {
 type JobStats struct {
 	Days []DayStat `json:"days"`
 
+	// ForecastNext Port P9. The pool-wide forecast of jobs for the next 7 days, with a low and a high.
+	ForecastNext *[]DemandForecastDay `json:"forecast_next,omitempty"`
+
 	// ForecastPoints One point per finished job that had a forecast, newest last. At most 300: when more jobs had a forecast, the newest points are whole and each older day is one real job of that day, and forecast_sampled is true.
 	ForecastPoints []ForecastPoint `json:"forecast_points"`
 
@@ -9171,12 +9627,12 @@ type JoinCode struct {
 	// MachineId Set once an agent joined with it.
 	MachineId *string `json:"machine_id,omitempty"`
 
-	// Progress How far a copied or SSH join got (RES3). `waiting`: no agent used the code yet. `connected`: the agent joined. `ready`: the machine sent its first heartbeat. Absent once the code expired or was withdrawn.
+	// Progress Port P11 adds `runners_ready`: the machine's first runners are made (the value is not `runners`, which would rename existing generated Go names). How far a copied or SSH join got (RES3). `waiting`: no agent used the code yet. `connected`: the agent joined. `ready`: the machine sent its first heartbeat. Absent once the code expired or was withdrawn.
 	Progress *JoinCodeProgress `json:"progress,omitempty"`
 	State    JoinCodeState     `json:"state"`
 }
 
-// JoinCodeProgress How far a copied or SSH join got (RES3). `waiting`: no agent used the code yet. `connected`: the agent joined. `ready`: the machine sent its first heartbeat. Absent once the code expired or was withdrawn.
+// JoinCodeProgress Port P11 adds `runners_ready`: the machine's first runners are made (the value is not `runners`, which would rename existing generated Go names). How far a copied or SSH join got (RES3). `waiting`: no agent used the code yet. `connected`: the agent joined. `ready`: the machine sent its first heartbeat. Absent once the code expired or was withdrawn.
 type JoinCodeProgress string
 
 // JoinCodeState defines model for JoinCode.State.
@@ -9430,9 +9886,12 @@ type LogPage struct {
 // Machine defines model for Machine.
 type Machine struct {
 	// Accepting Whether the machine takes new jobs (machines R5.62). Another feature reads `online && accepting` to decide on hosted fallback. A machine that has reported nothing accepts.
-	Accepting *bool            `json:"accepting,omitempty"`
-	Arch      Arch             `json:"arch"`
-	Backends  []BackendSupport `json:"backends"`
+	Accepting *bool `json:"accepting,omitempty"`
+
+	// AgentVersion Port P8. The version of the agent on the machine.
+	AgentVersion *string          `json:"agent_version,omitempty"`
+	Arch         Arch             `json:"arch"`
+	Backends     []BackendSupport `json:"backends"`
 
 	// ContainerOs The operating system the machine's container engine runs containers for (machines R5.18, runners R5.47), when the engine answers. A Windows machine with Docker Desktop on WSL2 says `linux`. Absent when the engine does not answer or the agent has not reported.
 	ContainerOs *OS `json:"container_os,omitempty"`
@@ -9442,16 +9901,25 @@ type Machine struct {
 
 	// Facts machines R5.10.
 	Facts *MachineFacts `json:"facts,omitempty"`
-	Id    string        `json:"id"`
+
+	// Hardware Port P8. The hardware in words, for example "Intel i7, 16 GB, 1 TB NVMe".
+	Hardware *string `json:"hardware,omitempty"`
+	Id       string  `json:"id"`
 
 	// IsController The controller's own machine (machines R5.1); it has no special path.
 	IsController bool       `json:"is_controller"`
 	JoinedAt     *time.Time `json:"joined_at,omitempty"`
 	LastSeenAt   time.Time  `json:"last_seen_at"`
-	Load         *Load      `json:"load,omitempty"`
-	Name         string     `json:"name"`
-	Online       bool       `json:"online"`
-	Os           OS         `json:"os"`
+
+	// Limits Port P8. Per-machine limits the setup page shows.
+	Limits *MachineLimits `json:"limits,omitempty"`
+	Load   *Load          `json:"load,omitempty"`
+	Name   string         `json:"name"`
+	Online bool           `json:"online"`
+	Os     OS             `json:"os"`
+
+	// OsLabel Port P8. The system in words, for example "Windows 11 Pro 24H2".
+	OsLabel *string `json:"os_label,omitempty"`
 
 	// PauseReason Why a machine takes no new job (machines R5.62). Other features read these exact names.
 	PauseReason *PauseReason `json:"pause_reason,omitempty"`
@@ -9461,6 +9929,9 @@ type Machine struct {
 
 	// Policy What the agent last reported about the power source and the CPU cap (machines R5.62 to R5.64).
 	Policy *MachinePolicy `json:"policy,omitempty"`
+
+	// Problem Port P8. The one thing wrong with a machine, for the table.
+	Problem *MachineProblemSummary `json:"problem,omitempty"`
 
 	// Recovery Present only when the agent of the machine needs recovery (operations R5.44, web-console R5.33).
 	Recovery *MachineRecovery `json:"recovery,omitempty"`
@@ -9476,8 +9947,26 @@ type Machine struct {
 	// State active and drained are set by the user; draining while a drain waits.
 	State MachineState `json:"state"`
 
+	// StateReason Port P8. Why, in plain words, for example "no heartbeat", "rebooting for an update" or "drained by the owner".
+	StateReason *string `json:"state_reason,omitempty"`
+
+	// StateSince Port P8. When the machine entered its current state.
+	StateSince *time.Time `json:"state_since,omitempty"`
+
 	// Taking The one computed answer to "does this machine take new jobs" (machines R5.62, OPS29). The console state, the Now line, its note and the Stop or Resume button all read it. The controller decides from its own online flag, drain state, mode, tray pause and battery switch first, and from the agent's report only for what the agent alone knows.
 	Taking MachineTaking `json:"taking"`
+
+	// WorstDiskUsedPct Port P8. Percent used of the fullest drive crsp watches on the machine.
+	WorstDiskUsedPct *float32 `json:"worst_disk_used_pct,omitempty"`
+}
+
+// MachineActionResult defines model for MachineActionResult.
+type MachineActionResult struct {
+	Accepted bool `json:"accepted"`
+
+	// DrainEndsAt With drain/extend: the new end of the wait.
+	DrainEndsAt *time.Time `json:"drain_ends_at,omitempty"`
+	Message     *string    `json:"message,omitempty"`
 }
 
 // MachineChange A change that waits for a drain (machines R5.30 to R5.33).
@@ -9576,6 +10065,21 @@ type MachineJobStats struct {
 // MachineJobStatsWindow defines model for MachineJobStats.Window.
 type MachineJobStatsWindow string
 
+// MachineLimits Port P8. Per-machine limits the setup page shows.
+type MachineLimits struct {
+	// CpuCapInUse The CPU cap, percent, while someone uses the computer.
+	CpuCapInUse *int `json:"cpu_cap_in_use,omitempty"`
+
+	// PausedUntil The machine takes no job until this time.
+	PausedUntil *time.Time `json:"paused_until,omitempty"`
+
+	// RunnerLimit The most runners crsp makes on the machine.
+	RunnerLimit *int `json:"runner_limit,omitempty"`
+
+	// WaitForHookSeconds How long crsp waits for the job-started hook before it treats the slot as free.
+	WaitForHookSeconds *int `json:"wait_for_hook_seconds,omitempty"`
+}
+
 // MachineList defines model for MachineList.
 type MachineList struct {
 	Items []Machine `json:"items"`
@@ -9601,6 +10105,14 @@ type MachinePolicy struct {
 	// DiskFloorOff The floor is off because config.toml or the agent flag says so. The console shows it read-only; a console value is refused.
 	DiskFloorOff *bool `json:"disk_floor_off,omitempty"`
 	OnBattery    bool  `json:"on_battery"`
+}
+
+// MachineProblemSummary Port P8. The one thing wrong with a machine, for the table.
+type MachineProblemSummary struct {
+	Kind string `json:"kind"`
+
+	// Reason Plain words.
+	Reason string `json:"reason"`
 }
 
 // MachineRecovery Present only when the agent of the machine needs recovery (operations R5.44, web-console R5.33).
@@ -9981,7 +10493,7 @@ type NotificationChannelUpdate struct {
 	Url *string `json:"url,omitempty"`
 }
 
-// NotificationEvent The stable event types of notifications R5.1.
+// NotificationEvent The stable event types of notifications R5.1. Port P7: `run.failed` (a run ended red) and `run.recovered` (the same workflow on the same branch went green after a failure; one notice per run).
 type NotificationEvent string
 
 // NotificationKind defines model for NotificationKind.
@@ -11046,14 +11558,23 @@ type RemoveRunnerLeftoversResultResultsOutcome string
 type Repository struct {
 	// ActionsSettings What the repository's Actions settings say about self-hosted runners.
 	ActionsSettings *RepositoryActionsSettings `json:"actions_settings,omitempty"`
-	DefaultBranch   *string                    `json:"default_branch,omitempty"`
+
+	// Archived Port P11. GitHub says the repository is archived.
+	Archived *bool `json:"archived,omitempty"`
+
+	// CheckedAt Port P11. When crsp last checked this repository's setup.
+	CheckedAt     *time.Time `json:"checked_at,omitempty"`
+	DefaultBranch *string    `json:"default_branch,omitempty"`
 
 	// EphemeralCapacity False when the repository's jobs go to ephemeral runners only and the pool has no machine that can make an ephemeral runner, so its jobs would wait (github-integration R5.60). Absent while the pool is off for the repository.
-	EphemeralCapacity *bool  `json:"ephemeral_capacity,omitempty"`
-	FullName          string `json:"full_name"`
-	Id                int64  `json:"id"`
-	InstallationId    int64  `json:"installation_id"`
-	Name              string `json:"name"`
+	EphemeralCapacity *bool `json:"ephemeral_capacity,omitempty"`
+
+	// FallbackMode Port P11. What this repository does about cloud overflow: `follow` the pool setting, `never` use the cloud, `allow` it even when the pool setting is off.
+	FallbackMode   *RepositoryFallbackMode `json:"fallback_mode,omitempty"`
+	FullName       string                  `json:"full_name"`
+	Id             int64                   `json:"id"`
+	InstallationId int64                   `json:"installation_id"`
+	Name           string                  `json:"name"`
 
 	// NeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet. getting_ready (CRSP629): crsp itself is adding what a need lacks, such as a layer being built; nothing is asked of the user, and it is not a fix.
 	NeedsStatus *RepositoryNeedsStatus `json:"needs_status,omitempty"`
@@ -11062,6 +11583,9 @@ type Repository struct {
 	NeedsWhy *RepositoryNeedsWhy `json:"needs_why,omitempty"`
 	Owner    string              `json:"owner"`
 	Policy   RepositoryPolicy    `json:"policy"`
+
+	// PoolOffAt Port P11. When the pool was turned off for the repository (with `pool_off_reason`).
+	PoolOffAt *time.Time `json:"pool_off_at,omitempty"`
 
 	// PoolOffReason Why the pool is off when the controller turned it off (github-integration R5.22). Absent otherwise.
 	PoolOffReason *RepositoryPoolOffReason `json:"pool_off_reason,omitempty"`
@@ -11088,6 +11612,9 @@ type Repository struct {
 	// Webhook The last webhook delivery of a repository and how the controller learns about its jobs (github-integration R5.50).
 	Webhook *WebhookHealth `json:"webhook,omitempty"`
 }
+
+// RepositoryFallbackMode Port P11. What this repository does about cloud overflow: `follow` the pool setting, `never` use the cloud, `allow` it even when the pool setting is off.
+type RepositoryFallbackMode string
 
 // RepositoryPoolOffReason Why the pool is off when the controller turned it off (github-integration R5.22). Absent otherwise.
 type RepositoryPoolOffReason string
@@ -11501,11 +12028,20 @@ type RepositoryVariable struct {
 // RepositoryVariableName defines model for RepositoryVariable.Name.
 type RepositoryVariableName string
 
+// RerunJobRequest defines model for RerunJobRequest.
+type RerunJobRequest struct {
+	// Debug Port P7. Turn on GitHub's debug logging for the new attempt.
+	Debug *bool `json:"debug,omitempty"`
+}
+
 // RerunResult defines model for RerunResult.
 type RerunResult struct {
-	Accepted bool   `json:"accepted"`
-	JobId    *int64 `json:"job_id,omitempty"`
-	RunId    *int64 `json:"run_id,omitempty"`
+	Accepted bool `json:"accepted"`
+
+	// Attempt Port P7. The attempt number GitHub started, when it said.
+	Attempt *int   `json:"attempt,omitempty"`
+	JobId   *int64 `json:"job_id,omitempty"`
+	RunId   *int64 `json:"run_id,omitempty"`
 }
 
 // RerunStuckRunResult defines model for RerunStuckRunResult.
@@ -11556,6 +12092,48 @@ type ResourceSample struct {
 // Role defines model for Role.
 type Role string
 
+// RunAnnotation Port P5. One annotation a job wrote to its check run (error, warning or notice).
+type RunAnnotation struct {
+	// JobId The crsp job id, when the annotation belongs to one.
+	JobId     *int64             `json:"job_id,omitempty"`
+	JobName   *string            `json:"job_name,omitempty"`
+	Level     RunAnnotationLevel `json:"level"`
+	Message   string             `json:"message"`
+	Path      *string            `json:"path,omitempty"`
+	StartLine *int               `json:"start_line,omitempty"`
+	Title     *string            `json:"title,omitempty"`
+}
+
+// RunAnnotationLevel defines model for RunAnnotation.Level.
+type RunAnnotationLevel string
+
+// RunAnnotationList defines model for RunAnnotationList.
+type RunAnnotationList struct {
+	// Available False when the App lacks `checks: read`; the console says "not available".
+	Available         bool            `json:"available"`
+	Items             []RunAnnotation `json:"items"`
+	MissingPermission *string         `json:"missing_permission,omitempty"`
+}
+
+// RunArtifact Port P5. A file a run saved.
+type RunArtifact struct {
+	// DownloadUrl The crsp address that redirects to the file's download.
+	DownloadUrl *string    `json:"download_url,omitempty"`
+	Expired     bool       `json:"expired"`
+	ExpiresAt   *time.Time `json:"expires_at,omitempty"`
+	Id          string     `json:"id"`
+	Name        string     `json:"name"`
+	SizeBytes   int64      `json:"size_bytes"`
+}
+
+// RunArtifactList defines model for RunArtifactList.
+type RunArtifactList struct {
+	// Available False when the App lacks `actions: read`.
+	Available         bool          `json:"available"`
+	Items             []RunArtifact `json:"items"`
+	MissingPermission *string       `json:"missing_permission,omitempty"`
+}
+
 // RunFollowUp A run that another run started next (CIX24).
 type RunFollowUp struct {
 	Attempt     *int       `json:"attempt,omitempty"`
@@ -11588,6 +12166,8 @@ type RunGraphSource string
 
 // RunItem A run attempt with its jobs and needs graph.
 type RunItem struct {
+	// Actor Port P5. The GitHub login that started or re-ran the run.
+	Actor       *string    `json:"actor,omitempty"`
 	Attempt     int        `json:"attempt"`
 	Attempts    []int      `json:"attempts"`
 	Branch      string     `json:"branch"`
@@ -11619,9 +12199,12 @@ type RunItem struct {
 	// OverallState The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
 	OverallState RunItemOverallState `json:"overall_state"`
 	PullRequest  *int                `json:"pull_request,omitempty"`
-	Repository   string              `json:"repository"`
-	RepositoryId *int64              `json:"repository_id,omitempty"`
-	Result       *JobResult          `json:"result,omitempty"`
+
+	// PullRequestTitle Port P5. The title of the pull request the run belongs to, when it has one.
+	PullRequestTitle *string    `json:"pull_request_title,omitempty"`
+	Repository       string     `json:"repository"`
+	RepositoryId     *int64     `json:"repository_id,omitempty"`
+	Result           *JobResult `json:"result,omitempty"`
 
 	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
 	StartedAt *time.Time `json:"started_at,omitempty"`
@@ -11633,9 +12216,12 @@ type RunItem struct {
 	StartedNext []RunFollowUp `json:"started_next"`
 	State       RunItemState  `json:"state"`
 	TaskId      *string       `json:"task_id,omitempty"`
-	Trigger     string        `json:"trigger"`
-	Workflow    string        `json:"workflow"`
-	Worktree    *string       `json:"worktree,omitempty"`
+
+	// Title Port P5. The run's title as GitHub shows it.
+	Title    *string `json:"title,omitempty"`
+	Trigger  string  `json:"trigger"`
+	Workflow string  `json:"workflow"`
+	Worktree *string `json:"worktree,omitempty"`
 }
 
 // RunItemOverallState The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
@@ -11652,6 +12238,18 @@ type RunPage struct {
 	// Stale Set when GitHub did not answer and the last copy is shown (UX-53).
 	Stale Staleness `json:"stale"`
 	Total int       `json:"total"`
+}
+
+// RunRerunRequest defines model for RunRerunRequest.
+type RunRerunRequest struct {
+	// Debug Turn on GitHub's debug logging for the new attempt.
+	Debug *bool `json:"debug,omitempty"`
+
+	// JobId The crsp job id; required with scope `job`.
+	JobId *int64 `json:"job_id,omitempty"`
+
+	// Scope `failed` the failed jobs, `all` every job, `job` one job (GitHub also runs the jobs that need it again).
+	Scope string `json:"scope"`
 }
 
 // RunSaving defines model for RunSaving.
@@ -11677,6 +12275,8 @@ type RunSavings struct {
 
 // RunSummary One run attempt in a list.
 type RunSummary struct {
+	// Actor Port P5. The GitHub login that started or re-ran the run.
+	Actor       *string    `json:"actor,omitempty"`
 	Attempt     int        `json:"attempt"`
 	Attempts    *[]int     `json:"attempts,omitempty"`
 	Branch      string     `json:"branch"`
@@ -11726,6 +12326,9 @@ type RunSummary struct {
 	StartedNext *[]RunFollowUp  `json:"started_next,omitempty"`
 	State       RunSummaryState `json:"state"`
 	TaskId      *string         `json:"task_id,omitempty"`
+
+	// Title Port P5. The run's title as GitHub shows it.
+	Title *string `json:"title,omitempty"`
 
 	// TotalSeconds Wall time from created to completed, or to now while open.
 	TotalSeconds *int    `json:"total_seconds,omitempty"`
@@ -11843,9 +12446,12 @@ type RunnerSizeClass string
 
 // RunnerClassSize defines model for RunnerClassSize.
 type RunnerClassSize struct {
-	Class     RunnerClassSizeClass `json:"class"`
-	Cpus      int                  `json:"cpus"`
-	MemoryGib int                  `json:"memory_gib"`
+	Class RunnerClassSizeClass `json:"class"`
+	Cpus  int                  `json:"cpus"`
+
+	// GoodFor Port P11. What the class suits, in words, for example "linting and small tests".
+	GoodFor   *string `json:"good_for,omitempty"`
+	MemoryGib int     `json:"memory_gib"`
 }
 
 // RunnerClassSizeClass defines model for RunnerClassSize.Class.
@@ -12194,6 +12800,9 @@ type Settings struct {
 	InsightsUpdatePeriod *SettingsInsightsUpdatePeriod `json:"insights_update_period,omitempty"`
 	MaxEventStreams      *int                          `json:"max_event_streams,omitempty"`
 
+	// OverflowAfterMinutes Port P11. Send a waiting job to the cloud after this many minutes of waiting. 0 means off.
+	OverflowAfterMinutes *int `json:"overflow_after_minutes,omitempty"`
+
 	// OverflowLabel github-integration R5.42 (CRSP261). One runner label of any cloud, such as a GitHub-hosted label or a third-party one, that a repository with the fallback on runs on while no crsp machine is up and its own policy names no label for the system. Empty means the GitHub-hosted defaults (ubuntu-latest, windows-latest, macos-latest).
 	OverflowLabel *string `json:"overflow_label,omitempty"`
 
@@ -12478,6 +13087,15 @@ type StepItemResult string
 // StepItemState defines model for StepItem.State.
 type StepItemState string
 
+// StepRef Port P5. A step of a job.
+type StepRef struct {
+	Name   string `json:"name"`
+	Number int    `json:"number"`
+
+	// Seconds How long the step took, when it ended.
+	Seconds *int `json:"seconds,omitempty"`
+}
+
 // StuckRun defines model for StuckRun.
 type StuckRun struct {
 	Branch    string    `json:"branch"`
@@ -12505,14 +13123,20 @@ type StuckRunList struct {
 // TestInsight defines model for TestInsight.
 type TestInsight struct {
 	// Assertions -1 when the format does not report them.
-	Assertions *int             `json:"assertions,omitempty"`
-	Failures   *int             `json:"failures,omitempty"`
-	File       *string          `json:"file,omitempty"`
-	FlakyRuns  *int             `json:"flaky_runs,omitempty"`
-	JobIdents  *[]string        `json:"job_idents,omitempty"`
-	Kind       *TestInsightKind `json:"kind,omitempty"`
-	LastSeen   *time.Time       `json:"last_seen,omitempty"`
-	Name       string           `json:"name"`
+	Assertions *int `json:"assertions,omitempty"`
+
+	// Copies Port P9. With view `duplicated`: how many copies of the test exist.
+	Copies   *int    `json:"copies,omitempty"`
+	Failures *int    `json:"failures,omitempty"`
+	File     *string `json:"file,omitempty"`
+
+	// Files Port P9. With view `duplicated`: the files that hold the copies.
+	Files     *[]string        `json:"files,omitempty"`
+	FlakyRuns *int             `json:"flaky_runs,omitempty"`
+	JobIdents *[]string        `json:"job_idents,omitempty"`
+	Kind      *TestInsightKind `json:"kind,omitempty"`
+	LastSeen  *time.Time       `json:"last_seen,omitempty"`
+	Name      string           `json:"name"`
 
 	// OverLimitSeconds Set when the p95 is over the G1 limit of its kind.
 	OverLimitSeconds *int    `json:"over_limit_seconds,omitempty"`
@@ -12568,7 +13192,7 @@ type Ticket struct {
 	RunAttempt int       `json:"run_attempt"`
 	RunId      int64     `json:"run_id"`
 
-	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
+	// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
 	WaitReason *WaitReason `json:"wait_reason,omitempty"`
 }
 
@@ -13131,6 +13755,19 @@ type UserList struct {
 // VariableStatus defines model for VariableStatus.
 type VariableStatus string
 
+// WaitDetail Port P5. Who or what a job waits for, with the wait reasons `fork_approval`, `reviewer` and `concurrency`.
+type WaitDetail struct {
+	// BlockingRunId The run that holds the concurrency group.
+	BlockingRunId    *int64  `json:"blocking_run_id,omitempty"`
+	ConcurrencyGroup *string `json:"concurrency_group,omitempty"`
+
+	// Environment The environment that needs approval.
+	Environment *string `json:"environment,omitempty"`
+
+	// Reviewers The people or teams who can approve.
+	Reviewers *[]string `json:"reviewers,omitempty"`
+}
+
 // WaitLayer CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it.
 type WaitLayer struct {
 	Layer        string         `json:"layer"`
@@ -13147,7 +13784,7 @@ type WaitLayerRoute string
 // WaitLayerState defines model for WaitLayer.State.
 type WaitLayerState string
 
-// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
+// WaitReason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
 type WaitReason string
 
 // WaitSplit defines model for WaitSplit.
@@ -13182,7 +13819,7 @@ type WaitingJob struct {
 	JobName   string  `json:"job_name"`
 	MachineId *string `json:"machine_id,omitempty"`
 
-	// Reason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
+	// Reason observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
 	Reason     WaitReason `json:"reason"`
 	Repository string     `json:"repository"`
 
@@ -13244,6 +13881,28 @@ type WorkflowCheckList struct {
 	CheckedAt *time.Time      `json:"checked_at,omitempty"`
 	HeadSha   *string         `json:"head_sha,omitempty"`
 	Items     []WorkflowCheck `json:"items"`
+}
+
+// WorkflowFailure defines model for WorkflowFailure.
+type WorkflowFailure struct {
+	Failed int `json:"failed"`
+
+	// Flaky Failed runs that passed on a later attempt of the same commit.
+	Flaky             int    `json:"flaky"`
+	LatestFailedRunId *int64 `json:"latest_failed_run_id,omitempty"`
+	Repository        string `json:"repository"`
+	Runs              int    `json:"runs"`
+	Workflow          string `json:"workflow"`
+}
+
+// WorkflowFailures Port P9. Runs, failures and flaky failures per workflow.
+type WorkflowFailures struct {
+	CoveredDays int `json:"covered_days"`
+	Days        int `json:"days"`
+
+	// FlakeTrend Share of failures that were flaky per day (value 0 to 1).
+	FlakeTrend *[]DayValue       `json:"flake_trend,omitempty"`
+	Items      []WorkflowFailure `json:"items"`
 }
 
 // BackupId defines model for BackupId.
@@ -13429,6 +14088,12 @@ type GetCommitViewParams struct {
 	RepositoryId *int64 `form:"repository_id,omitempty" json:"repository_id,omitempty"`
 }
 
+// GetCommitChecksParams defines parameters for GetCommitChecks.
+type GetCommitChecksParams struct {
+	// Repository The repository as owner/repo, when more than one holds the commit.
+	Repository *string `form:"repository,omitempty" json:"repository,omitempty"`
+}
+
 // GetSpeedComparisonParams defines parameters for GetSpeedComparison.
 type GetSpeedComparisonParams struct {
 	// Repository The repository as owner/repo. The handler answers 400 when it is missing or not in that form.
@@ -13502,8 +14167,14 @@ type ExportJobsParams struct {
 	JobIdent *JobKeyFilter    `form:"job_ident,omitempty" json:"job_ident,omitempty"`
 	Branch   *JobBranchFilter `form:"branch,omitempty" json:"branch,omitempty"`
 	RunId    *JobRunIdFilter  `form:"run_id,omitempty" json:"run_id,omitempty"`
-	From     *From            `form:"from,omitempty" json:"from,omitempty"`
-	To       *To              `form:"to,omitempty" json:"to,omitempty"`
+
+	// Q Port P5. Free text with `repo:`, `job:`, `branch:`, `machine:`, `result:` and `label:` words, matched on the server.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Label Port P5. Only jobs that asked for this runner label.
+	Label *string `form:"label,omitempty" json:"label,omitempty"`
+	From  *From   `form:"from,omitempty" json:"from,omitempty"`
+	To    *To     `form:"to,omitempty" json:"to,omitempty"`
 }
 
 // ExportJobsParamsFormat defines parameters for ExportJobs.
@@ -13556,6 +14227,15 @@ type RebuildImageParams struct {
 	// Confirm The yes to a question card that named what goes (UX-62).
 	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
 }
+
+// GetElsewhereParams defines parameters for GetElsewhere.
+type GetElsewhereParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetElsewhereParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetElsewhereParamsDays defines parameters for GetElsewhere.
+type GetElsewhereParamsDays int
 
 // GetInsightFailureCausesParams defines parameters for GetInsightFailureCauses.
 type GetInsightFailureCausesParams struct {
@@ -13644,6 +14324,15 @@ type GetWaitSplitParamsDays int
 // GetWaitSplitParamsGroup defines parameters for GetWaitSplit.
 type GetWaitSplitParamsGroup string
 
+// GetWorkflowFailuresParams defines parameters for GetWorkflowFailures.
+type GetWorkflowFailuresParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetWorkflowFailuresParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetWorkflowFailuresParamsDays defines parameters for GetWorkflowFailures.
+type GetWorkflowFailuresParamsDays int
+
 // DeleteJobSizeOverrideParams defines parameters for DeleteJobSizeOverride.
 type DeleteJobSizeOverrideParams struct {
 	Repository *string `form:"repository,omitempty" json:"repository,omitempty"`
@@ -13673,8 +14362,14 @@ type ListJobsParams struct {
 	JobIdent *JobKeyFilter    `form:"job_ident,omitempty" json:"job_ident,omitempty"`
 	Branch   *JobBranchFilter `form:"branch,omitempty" json:"branch,omitempty"`
 	RunId    *JobRunIdFilter  `form:"run_id,omitempty" json:"run_id,omitempty"`
-	From     *From            `form:"from,omitempty" json:"from,omitempty"`
-	To       *To              `form:"to,omitempty" json:"to,omitempty"`
+
+	// Q Port P5. Free text with `repo:`, `job:`, `branch:`, `machine:`, `result:` and `label:` words, matched on the server.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Label Port P5. Only jobs that asked for this runner label.
+	Label *string `form:"label,omitempty" json:"label,omitempty"`
+	From  *From   `form:"from,omitempty" json:"from,omitempty"`
+	To    *To     `form:"to,omitempty" json:"to,omitempty"`
 
 	// Cursor Opaque cursor from the previous page's `next_cursor`.
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -13726,6 +14421,14 @@ type GetJobStatsParamsState string
 type ListJobSummariesParams struct {
 	From *From `form:"from,omitempty" json:"from,omitempty"`
 	To   *To   `form:"to,omitempty" json:"to,omitempty"`
+}
+
+// GetJobLogParams defines parameters for GetJobLog.
+type GetJobLogParams struct {
+	Step *int `form:"step,omitempty" json:"step,omitempty"`
+
+	// From The line number after which to continue.
+	From *int `form:"from,omitempty" json:"from,omitempty"`
 }
 
 // SearchLogsParams defines parameters for SearchLogs.
@@ -14091,6 +14794,9 @@ type PutJobSizeOverrideJSONRequestBody = JobSizeOverrideInput
 // OpenDebugSessionJSONRequestBody defines body for OpenDebugSession for application/json ContentType.
 type OpenDebugSessionJSONRequestBody = DebugSessionOpenInput
 
+// RerunJobJSONRequestBody defines body for RerunJob for application/json ContentType.
+type RerunJobJSONRequestBody = RerunJobRequest
+
 // CreateJoinCodeJSONRequestBody defines body for CreateJoinCode for application/json ContentType.
 type CreateJoinCodeJSONRequestBody = CreateJoinCodeRequest
 
@@ -14216,6 +14922,9 @@ type UpdateRunnerSettingsJSONRequestBody = RunnerSettingsUpdate
 
 // OpenRunsOnPullRequestsJSONRequestBody defines body for OpenRunsOnPullRequests for application/json ContentType.
 type OpenRunsOnPullRequestsJSONRequestBody = OpenRunsOnPullRequestsRequest
+
+// RerunRunJSONRequestBody defines body for RerunRun for application/json ContentType.
+type RerunRunJSONRequestBody = RunRerunRequest
 
 // UpdateSavingsRatesJSONRequestBody defines body for UpdateSavingsRates for application/json ContentType.
 type UpdateSavingsRatesJSONRequestBody = SavingsRates
@@ -14369,6 +15078,9 @@ type ServerInterface interface {
 	// GetCommitView Every run of one head commit, and where its time went
 	// (GET /api/v1/commits/{sha})
 	GetCommitView(w http.ResponseWriter, r *http.Request, sha string, params GetCommitViewParams)
+	// GetCommitChecks Every check of a commit and what stops a merge
+	// (GET /api/v1/commits/{sha}/checks)
+	GetCommitChecks(w http.ResponseWriter, r *http.Request, sha string, params GetCommitChecksParams)
 	// GetSpeedComparison The same job on crsp and on GitHub-hosted runners
 	// (GET /api/v1/compare)
 	GetSpeedComparison(w http.ResponseWriter, r *http.Request, params GetSpeedComparisonParams)
@@ -14507,6 +15219,9 @@ type ServerInterface interface {
 	// ListInsightDigests The last weekly digests, with their text
 	// (GET /api/v1/insights/digests)
 	ListInsightDigests(w http.ResponseWriter, r *http.Request)
+	// GetElsewhere Jobs that ran somewhere else than the pool
+	// (GET /api/v1/insights/elsewhere)
+	GetElsewhere(w http.ResponseWriter, r *http.Request, params GetElsewhereParams)
 	// GetInsightFailureCauses Failed jobs of the range, counted by cause
 	// (GET /api/v1/insights/failure-causes)
 	GetInsightFailureCauses(w http.ResponseWriter, r *http.Request, params GetInsightFailureCausesParams)
@@ -14522,6 +15237,9 @@ type ServerInterface interface {
 	// CreateInsightPlan Make the plan of a setup change (nothing changes yet)
 	// (POST /api/v1/insights/findings/{findingId}/plans)
 	CreateInsightPlan(w http.ResponseWriter, r *http.Request, findingId FindingId)
+	// UnhideInsightFinding Show a hidden finding again
+	// (POST /api/v1/insights/findings/{findingId}/unhide)
+	UnhideInsightFinding(w http.ResponseWriter, r *http.Request, findingId FindingId)
 	// ListGuardrailStatus G1 to G7 per project
 	// (GET /api/v1/insights/guardrails)
 	ListGuardrailStatus(w http.ResponseWriter, r *http.Request, params ListGuardrailStatusParams)
@@ -14549,6 +15267,9 @@ type ServerInterface interface {
 	// GetWaitSplit Wait, hold and run per repository, job key, runner label or day
 	// (GET /api/v1/insights/waits)
 	GetWaitSplit(w http.ResponseWriter, r *http.Request, params GetWaitSplitParams)
+	// GetWorkflowFailures Failures per workflow
+	// (GET /api/v1/insights/workflow-failures)
+	GetWorkflowFailures(w http.ResponseWriter, r *http.Request, params GetWorkflowFailuresParams)
 	// GetInstallCommand The install command per OS, without a join code
 	// (GET /api/v1/install-command)
 	GetInstallCommand(w http.ResponseWriter, r *http.Request)
@@ -14582,6 +15303,9 @@ type ServerInterface interface {
 	// OpenDebugSession Open a debug session on a job
 	// (POST /api/v1/jobs/{jobId}/debug-sessions)
 	OpenDebugSession(w http.ResponseWriter, r *http.Request, jobId JobId)
+	// GetJobLog The log of a job, step by step
+	// (GET /api/v1/jobs/{jobId}/log)
+	GetJobLog(w http.ResponseWriter, r *http.Request, jobId JobId, params GetJobLogParams)
 	// RerunJob Re-run one job through GitHub
 	// (POST /api/v1/jobs/{jobId}/rerun)
 	RerunJob(w http.ResponseWriter, r *http.Request, jobId JobId)
@@ -14669,6 +15393,9 @@ type ServerInterface interface {
 	// DrainMachine Stop new jobs on a machine; running jobs finish
 	// (POST /api/v1/machines/{machineId}/drain)
 	DrainMachine(w http.ResponseWriter, r *http.Request, machineId MachineId)
+	// ExtendMachineDrain Wait longer for a draining machine
+	// (POST /api/v1/machines/{machineId}/drain/extend)
+	ExtendMachineDrain(w http.ResponseWriter, r *http.Request, machineId MachineId)
 	// GetMachineHealth The health of one machine
 	// (GET /api/v1/machines/{machineId}/health)
 	GetMachineHealth(w http.ResponseWriter, r *http.Request, machineId MachineId)
@@ -14681,6 +15408,9 @@ type ServerInterface interface {
 	// CheckMachinePoolSize Check a pool size against the budget without saving it
 	// (POST /api/v1/machines/{machineId}/pool-size-check)
 	CheckMachinePoolSize(w http.ResponseWriter, r *http.Request, machineId MachineId)
+	// ReachMachine Try to reach a machine again
+	// (POST /api/v1/machines/{machineId}/reach)
+	ReachMachine(w http.ResponseWriter, r *http.Request, machineId MachineId)
 	// RecoverMachine Push the signed update to an agent that needs recovery
 	// (POST /api/v1/machines/{machineId}/recovery)
 	RecoverMachine(w http.ResponseWriter, r *http.Request, machineId MachineId)
@@ -14984,9 +15714,24 @@ type ServerInterface interface {
 	// GetRun One run attempt with its jobs, needs graph and ETA
 	// (GET /api/v1/runs/{runId})
 	GetRun(w http.ResponseWriter, r *http.Request, runId int64, params GetRunParams)
+	// ListRunAnnotations The annotations of a run
+	// (GET /api/v1/runs/{runId}/annotations)
+	ListRunAnnotations(w http.ResponseWriter, r *http.Request, runId RunId)
+	// ListRunArtifacts The files a run saved
+	// (GET /api/v1/runs/{runId}/artifacts)
+	ListRunArtifacts(w http.ResponseWriter, r *http.Request, runId RunId)
+	// DownloadRunArtifact Download one artifact of a run
+	// (GET /api/v1/runs/{runId}/artifacts/{artifactId}/download)
+	DownloadRunArtifact(w http.ResponseWriter, r *http.Request, runId RunId, artifactId string)
 	// CancelRun Cancel a run through GitHub
 	// (POST /api/v1/runs/{runId}/cancel)
 	CancelRun(w http.ResponseWriter, r *http.Request, runId RunId)
+	// ForceCancelRun Force-cancel a run that does not stop
+	// (POST /api/v1/runs/{runId}/force-cancel)
+	ForceCancelRun(w http.ResponseWriter, r *http.Request, runId RunId)
+	// RerunRun Re-run a run, its failed jobs or one job
+	// (POST /api/v1/runs/{runId}/rerun)
+	RerunRun(w http.ResponseWriter, r *http.Request, runId RunId)
 	// GetRunSavings How much sooner the run could have ended
 	// (GET /api/v1/runs/{runId}/savings)
 	GetRunSavings(w http.ResponseWriter, r *http.Request, runId RunId, params GetRunSavingsParams)
@@ -15902,6 +16647,48 @@ func (siw *ServerInterfaceWrapper) GetCommitView(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetCommitView(w, r, sha, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetCommitChecks operation middleware
+func (siw *ServerInterfaceWrapper) GetCommitChecks(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "sha" -------------
+	var sha string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "sha", r.PathValue("sha"), &sha, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sha", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetCommitChecksParams
+
+	// ------------- Optional query parameter "repository" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "repository", r.URL.Query(), &params.Repository, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "repository"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repository", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetCommitChecks(w, r, sha, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -16858,6 +17645,32 @@ func (siw *ServerInterfaceWrapper) ExportJobs(w http.ResponseWriter, r *http.Req
 		return
 	}
 
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "q", r.URL.Query(), &params.Q, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "q"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "q", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "label" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "label", r.URL.Query(), &params.Label, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "label"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "label", Err: err})
+		}
+		return
+	}
+
 	// ------------- Optional query parameter "from" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
@@ -17389,6 +18202,39 @@ func (siw *ServerInterfaceWrapper) ListInsightDigests(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// GetElsewhere operation middleware
+func (siw *ServerInterfaceWrapper) GetElsewhere(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetElsewhereParams
+
+	// ------------- Optional query parameter "days" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days", r.URL.Query(), &params.Days, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetElsewhere(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetInsightFailureCauses operation middleware
 func (siw *ServerInterfaceWrapper) GetInsightFailureCauses(w http.ResponseWriter, r *http.Request) {
 
@@ -17589,6 +18435,32 @@ func (siw *ServerInterfaceWrapper) CreateInsightPlan(w http.ResponseWriter, r *h
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateInsightPlan(w, r, findingId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UnhideInsightFinding operation middleware
+func (siw *ServerInterfaceWrapper) UnhideInsightFinding(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "findingId" -------------
+	var findingId FindingId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "findingId", r.PathValue("findingId"), &findingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "findingId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UnhideInsightFinding(w, r, findingId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -17966,6 +18838,39 @@ func (siw *ServerInterfaceWrapper) GetWaitSplit(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// GetWorkflowFailures operation middleware
+func (siw *ServerInterfaceWrapper) GetWorkflowFailures(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetWorkflowFailuresParams
+
+	// ------------- Optional query parameter "days" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days", r.URL.Query(), &params.Days, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetWorkflowFailures(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetInstallCommand operation middleware
 func (siw *ServerInterfaceWrapper) GetInstallCommand(w http.ResponseWriter, r *http.Request) {
 
@@ -18221,6 +19126,32 @@ func (siw *ServerInterfaceWrapper) ListJobs(w http.ResponseWriter, r *http.Reque
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "run_id"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "run_id", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "q", r.URL.Query(), &params.Q, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "q"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "q", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "label" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "label", r.URL.Query(), &params.Label, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "label"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "label", Err: err})
 		}
 		return
 	}
@@ -18612,6 +19543,61 @@ func (siw *ServerInterfaceWrapper) OpenDebugSession(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.OpenDebugSession(w, r, jobId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetJobLog operation middleware
+func (siw *ServerInterfaceWrapper) GetJobLog(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "jobId" -------------
+	var jobId JobId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "jobId", r.PathValue("jobId"), &jobId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "jobId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetJobLogParams
+
+	// ------------- Optional query parameter "step" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "step", r.URL.Query(), &params.Step, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "step"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "step", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetJobLog(w, r, jobId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -19532,6 +20518,32 @@ func (siw *ServerInterfaceWrapper) DrainMachine(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// ExtendMachineDrain operation middleware
+func (siw *ServerInterfaceWrapper) ExtendMachineDrain(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ExtendMachineDrain(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetMachineHealth operation middleware
 func (siw *ServerInterfaceWrapper) GetMachineHealth(w http.ResponseWriter, r *http.Request) {
 
@@ -19672,6 +20684,32 @@ func (siw *ServerInterfaceWrapper) CheckMachinePoolSize(w http.ResponseWriter, r
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CheckMachinePoolSize(w, r, machineId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReachMachine operation middleware
+func (siw *ServerInterfaceWrapper) ReachMachine(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "machineId" -------------
+	var machineId MachineId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "machineId", r.PathValue("machineId"), &machineId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "machineId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReachMachine(w, r, machineId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -22381,6 +23419,93 @@ func (siw *ServerInterfaceWrapper) GetRun(w http.ResponseWriter, r *http.Request
 	handler.ServeHTTP(w, r)
 }
 
+// ListRunAnnotations operation middleware
+func (siw *ServerInterfaceWrapper) ListRunAnnotations(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runId" -------------
+	var runId RunId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runId", r.PathValue("runId"), &runId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListRunAnnotations(w, r, runId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListRunArtifacts operation middleware
+func (siw *ServerInterfaceWrapper) ListRunArtifacts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runId" -------------
+	var runId RunId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runId", r.PathValue("runId"), &runId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListRunArtifacts(w, r, runId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DownloadRunArtifact operation middleware
+func (siw *ServerInterfaceWrapper) DownloadRunArtifact(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runId" -------------
+	var runId RunId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runId", r.PathValue("runId"), &runId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "artifactId" -------------
+	var artifactId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "artifactId", r.PathValue("artifactId"), &artifactId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "artifactId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DownloadRunArtifact(w, r, runId, artifactId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CancelRun operation middleware
 func (siw *ServerInterfaceWrapper) CancelRun(w http.ResponseWriter, r *http.Request) {
 
@@ -22398,6 +23523,58 @@ func (siw *ServerInterfaceWrapper) CancelRun(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CancelRun(w, r, runId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ForceCancelRun operation middleware
+func (siw *ServerInterfaceWrapper) ForceCancelRun(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runId" -------------
+	var runId RunId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runId", r.PathValue("runId"), &runId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ForceCancelRun(w, r, runId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RerunRun operation middleware
+func (siw *ServerInterfaceWrapper) RerunRun(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runId" -------------
+	var runId RunId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runId", r.PathValue("runId"), &runId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RerunRun(w, r, runId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -24089,6 +25266,18 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/registry/ca-bundle", wrapper.DeleteRegistryCaBundle)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/registry/ca-bundle", wrapper.PutRegistryCaBundle)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runners/{runnerId}/replace", wrapper.PlanRunnerReplacement)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/annotations", wrapper.ListRunAnnotations)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/artifacts", wrapper.ListRunArtifacts)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/artifacts/{artifactId}/download", wrapper.DownloadRunArtifact)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/{jobId}/log", wrapper.GetJobLog)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runs/{runId}/rerun", wrapper.RerunRun)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runs/{runId}/force-cancel", wrapper.ForceCancelRun)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/commits/{sha}/checks", wrapper.GetCommitChecks)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/drain/extend", wrapper.ExtendMachineDrain)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/machines/{machineId}/reach", wrapper.ReachMachine)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/insights/workflow-failures", wrapper.GetWorkflowFailures)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/insights/elsewhere", wrapper.GetElsewhere)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/insights/findings/{findingId}/unhide", wrapper.UnhideInsightFinding)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs", wrapper.ListJobs)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/compare", wrapper.GetSpeedComparison)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/savings", wrapper.GetSavingsReport)
@@ -25346,6 +26535,60 @@ type GetCommitViewdefaultJSONResponse struct {
 }
 
 func (response GetCommitViewdefaultJSONResponse) VisitGetCommitViewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCommitChecksRequestObject struct {
+	Sha    string `json:"sha"`
+	Params GetCommitChecksParams
+}
+
+type GetCommitChecksResponseObject interface {
+	VisitGetCommitChecksResponse(w http.ResponseWriter) error
+}
+
+type GetCommitChecks200JSONResponse CommitChecks
+
+func (response GetCommitChecks200JSONResponse) VisitGetCommitChecksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCommitChecks409JSONResponse OptionalPermissionGrantError
+
+func (response GetCommitChecks409JSONResponse) VisitGetCommitChecksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCommitChecksdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetCommitChecksdefaultJSONResponse) VisitGetCommitChecksResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -27367,6 +28610,45 @@ func (response ListInsightDigestsdefaultJSONResponse) VisitListInsightDigestsRes
 	return err
 }
 
+type GetElsewhereRequestObject struct {
+	Params GetElsewhereParams
+}
+
+type GetElsewhereResponseObject interface {
+	VisitGetElsewhereResponse(w http.ResponseWriter) error
+}
+
+type GetElsewhere200JSONResponse ElsewhereReport
+
+func (response GetElsewhere200JSONResponse) VisitGetElsewhereResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetElsewheredefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetElsewheredefaultJSONResponse) VisitGetElsewhereResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetInsightFailureCausesRequestObject struct {
 	Params GetInsightFailureCausesParams
 }
@@ -27551,6 +28833,45 @@ type CreateInsightPlandefaultJSONResponse struct {
 }
 
 func (response CreateInsightPlandefaultJSONResponse) VisitCreateInsightPlanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnhideInsightFindingRequestObject struct {
+	FindingId FindingId `json:"findingId"`
+}
+
+type UnhideInsightFindingResponseObject interface {
+	VisitUnhideInsightFindingResponse(w http.ResponseWriter) error
+}
+
+type UnhideInsightFinding200JSONResponse InsightFinding
+
+func (response UnhideInsightFinding200JSONResponse) VisitUnhideInsightFindingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnhideInsightFindingdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response UnhideInsightFindingdefaultJSONResponse) VisitUnhideInsightFindingResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -27901,6 +29222,45 @@ type GetWaitSplitdefaultJSONResponse struct {
 }
 
 func (response GetWaitSplitdefaultJSONResponse) VisitGetWaitSplitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWorkflowFailuresRequestObject struct {
+	Params GetWorkflowFailuresParams
+}
+
+type GetWorkflowFailuresResponseObject interface {
+	VisitGetWorkflowFailuresResponse(w http.ResponseWriter) error
+}
+
+type GetWorkflowFailures200JSONResponse WorkflowFailures
+
+func (response GetWorkflowFailures200JSONResponse) VisitGetWorkflowFailuresResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWorkflowFailuresdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetWorkflowFailuresdefaultJSONResponse) VisitGetWorkflowFailuresResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -28335,8 +29695,63 @@ func (response OpenDebugSessiondefaultJSONResponse) VisitOpenDebugSessionRespons
 	return err
 }
 
+type GetJobLogRequestObject struct {
+	JobId  JobId `json:"jobId"`
+	Params GetJobLogParams
+}
+
+type GetJobLogResponseObject interface {
+	VisitGetJobLogResponse(w http.ResponseWriter) error
+}
+
+type GetJobLog200JSONResponse JobLog
+
+func (response GetJobLog200JSONResponse) VisitGetJobLogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJobLog409JSONResponse OptionalPermissionGrantError
+
+func (response GetJobLog409JSONResponse) VisitGetJobLogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJobLogdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetJobLogdefaultJSONResponse) VisitGetJobLogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type RerunJobRequestObject struct {
 	JobId JobId `json:"jobId"`
+	Body  *RerunJobJSONRequestBody
 }
 
 type RerunJobResponseObject interface {
@@ -29518,6 +30933,45 @@ func (response DrainMachinedefaultJSONResponse) VisitDrainMachineResponse(w http
 	return err
 }
 
+type ExtendMachineDrainRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+}
+
+type ExtendMachineDrainResponseObject interface {
+	VisitExtendMachineDrainResponse(w http.ResponseWriter) error
+}
+
+type ExtendMachineDrain200JSONResponse MachineActionResult
+
+func (response ExtendMachineDrain200JSONResponse) VisitExtendMachineDrainResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ExtendMachineDraindefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ExtendMachineDraindefaultJSONResponse) VisitExtendMachineDrainResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetMachineHealthRequestObject struct {
 	MachineId MachineId `json:"machineId"`
 }
@@ -29666,6 +31120,45 @@ type CheckMachinePoolSizedefaultJSONResponse struct {
 }
 
 func (response CheckMachinePoolSizedefaultJSONResponse) VisitCheckMachinePoolSizeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReachMachineRequestObject struct {
+	MachineId MachineId `json:"machineId"`
+}
+
+type ReachMachineResponseObject interface {
+	VisitReachMachineResponse(w http.ResponseWriter) error
+}
+
+type ReachMachine200JSONResponse MachineActionResult
+
+func (response ReachMachine200JSONResponse) VisitReachMachineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReachMachinedefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ReachMachinedefaultJSONResponse) VisitReachMachineResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -33615,6 +35108,140 @@ func (response GetRundefaultJSONResponse) VisitGetRunResponse(w http.ResponseWri
 	return err
 }
 
+type ListRunAnnotationsRequestObject struct {
+	RunId RunId `json:"runId"`
+}
+
+type ListRunAnnotationsResponseObject interface {
+	VisitListRunAnnotationsResponse(w http.ResponseWriter) error
+}
+
+type ListRunAnnotations200JSONResponse RunAnnotationList
+
+func (response ListRunAnnotations200JSONResponse) VisitListRunAnnotationsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRunAnnotationsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListRunAnnotationsdefaultJSONResponse) VisitListRunAnnotationsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRunArtifactsRequestObject struct {
+	RunId RunId `json:"runId"`
+}
+
+type ListRunArtifactsResponseObject interface {
+	VisitListRunArtifactsResponse(w http.ResponseWriter) error
+}
+
+type ListRunArtifacts200JSONResponse RunArtifactList
+
+func (response ListRunArtifacts200JSONResponse) VisitListRunArtifactsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRunArtifactsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListRunArtifactsdefaultJSONResponse) VisitListRunArtifactsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DownloadRunArtifactRequestObject struct {
+	RunId      RunId  `json:"runId"`
+	ArtifactId string `json:"artifactId"`
+}
+
+type DownloadRunArtifactResponseObject interface {
+	VisitDownloadRunArtifactResponse(w http.ResponseWriter) error
+}
+
+type DownloadRunArtifact302ResponseHeaders struct {
+	Location *string
+}
+
+type DownloadRunArtifact302Response struct {
+	Headers DownloadRunArtifact302ResponseHeaders
+}
+
+func (response DownloadRunArtifact302Response) VisitDownloadRunArtifactResponse(w http.ResponseWriter) error {
+	if response.Headers.Location != nil {
+		w.Header().Set("Location", fmt.Sprint(*response.Headers.Location))
+	}
+	w.WriteHeader(302)
+	return nil
+}
+
+type DownloadRunArtifact409JSONResponse OptionalPermissionGrantError
+
+func (response DownloadRunArtifact409JSONResponse) VisitDownloadRunArtifactResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DownloadRunArtifactdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response DownloadRunArtifactdefaultJSONResponse) VisitDownloadRunArtifactResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CancelRunRequestObject struct {
 	RunId RunId `json:"runId"`
 }
@@ -33657,6 +35284,113 @@ type CancelRundefaultJSONResponse struct {
 }
 
 func (response CancelRundefaultJSONResponse) VisitCancelRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ForceCancelRunRequestObject struct {
+	RunId RunId `json:"runId"`
+}
+
+type ForceCancelRunResponseObject interface {
+	VisitForceCancelRunResponse(w http.ResponseWriter) error
+}
+
+type ForceCancelRun202JSONResponse RerunResult
+
+func (response ForceCancelRun202JSONResponse) VisitForceCancelRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ForceCancelRun409JSONResponse OptionalPermissionGrantError
+
+func (response ForceCancelRun409JSONResponse) VisitForceCancelRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ForceCancelRundefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ForceCancelRundefaultJSONResponse) VisitForceCancelRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RerunRunRequestObject struct {
+	RunId RunId `json:"runId"`
+	Body  *RerunRunJSONRequestBody
+}
+
+type RerunRunResponseObject interface {
+	VisitRerunRunResponse(w http.ResponseWriter) error
+}
+
+type RerunRun202JSONResponse RerunResult
+
+func (response RerunRun202JSONResponse) VisitRerunRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RerunRun409JSONResponse OptionalPermissionGrantError
+
+func (response RerunRun409JSONResponse) VisitRerunRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RerunRundefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response RerunRundefaultJSONResponse) VisitRerunRunResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -36072,6 +37806,9 @@ type StrictServerInterface interface {
 	// GetCommitView Every run of one head commit, and where its time went
 	// (GET /api/v1/commits/{sha})
 	GetCommitView(ctx context.Context, request GetCommitViewRequestObject) (GetCommitViewResponseObject, error)
+	// GetCommitChecks Every check of a commit and what stops a merge
+	// (GET /api/v1/commits/{sha}/checks)
+	GetCommitChecks(ctx context.Context, request GetCommitChecksRequestObject) (GetCommitChecksResponseObject, error)
 	// GetSpeedComparison The same job on crsp and on GitHub-hosted runners
 	// (GET /api/v1/compare)
 	GetSpeedComparison(ctx context.Context, request GetSpeedComparisonRequestObject) (GetSpeedComparisonResponseObject, error)
@@ -36210,6 +37947,9 @@ type StrictServerInterface interface {
 	// ListInsightDigests The last weekly digests, with their text
 	// (GET /api/v1/insights/digests)
 	ListInsightDigests(ctx context.Context, request ListInsightDigestsRequestObject) (ListInsightDigestsResponseObject, error)
+	// GetElsewhere Jobs that ran somewhere else than the pool
+	// (GET /api/v1/insights/elsewhere)
+	GetElsewhere(ctx context.Context, request GetElsewhereRequestObject) (GetElsewhereResponseObject, error)
 	// GetInsightFailureCauses Failed jobs of the range, counted by cause
 	// (GET /api/v1/insights/failure-causes)
 	GetInsightFailureCauses(ctx context.Context, request GetInsightFailureCausesRequestObject) (GetInsightFailureCausesResponseObject, error)
@@ -36225,6 +37965,9 @@ type StrictServerInterface interface {
 	// CreateInsightPlan Make the plan of a setup change (nothing changes yet)
 	// (POST /api/v1/insights/findings/{findingId}/plans)
 	CreateInsightPlan(ctx context.Context, request CreateInsightPlanRequestObject) (CreateInsightPlanResponseObject, error)
+	// UnhideInsightFinding Show a hidden finding again
+	// (POST /api/v1/insights/findings/{findingId}/unhide)
+	UnhideInsightFinding(ctx context.Context, request UnhideInsightFindingRequestObject) (UnhideInsightFindingResponseObject, error)
 	// ListGuardrailStatus G1 to G7 per project
 	// (GET /api/v1/insights/guardrails)
 	ListGuardrailStatus(ctx context.Context, request ListGuardrailStatusRequestObject) (ListGuardrailStatusResponseObject, error)
@@ -36252,6 +37995,9 @@ type StrictServerInterface interface {
 	// GetWaitSplit Wait, hold and run per repository, job key, runner label or day
 	// (GET /api/v1/insights/waits)
 	GetWaitSplit(ctx context.Context, request GetWaitSplitRequestObject) (GetWaitSplitResponseObject, error)
+	// GetWorkflowFailures Failures per workflow
+	// (GET /api/v1/insights/workflow-failures)
+	GetWorkflowFailures(ctx context.Context, request GetWorkflowFailuresRequestObject) (GetWorkflowFailuresResponseObject, error)
 	// GetInstallCommand The install command per OS, without a join code
 	// (GET /api/v1/install-command)
 	GetInstallCommand(ctx context.Context, request GetInstallCommandRequestObject) (GetInstallCommandResponseObject, error)
@@ -36285,6 +38031,9 @@ type StrictServerInterface interface {
 	// OpenDebugSession Open a debug session on a job
 	// (POST /api/v1/jobs/{jobId}/debug-sessions)
 	OpenDebugSession(ctx context.Context, request OpenDebugSessionRequestObject) (OpenDebugSessionResponseObject, error)
+	// GetJobLog The log of a job, step by step
+	// (GET /api/v1/jobs/{jobId}/log)
+	GetJobLog(ctx context.Context, request GetJobLogRequestObject) (GetJobLogResponseObject, error)
 	// RerunJob Re-run one job through GitHub
 	// (POST /api/v1/jobs/{jobId}/rerun)
 	RerunJob(ctx context.Context, request RerunJobRequestObject) (RerunJobResponseObject, error)
@@ -36372,6 +38121,9 @@ type StrictServerInterface interface {
 	// DrainMachine Stop new jobs on a machine; running jobs finish
 	// (POST /api/v1/machines/{machineId}/drain)
 	DrainMachine(ctx context.Context, request DrainMachineRequestObject) (DrainMachineResponseObject, error)
+	// ExtendMachineDrain Wait longer for a draining machine
+	// (POST /api/v1/machines/{machineId}/drain/extend)
+	ExtendMachineDrain(ctx context.Context, request ExtendMachineDrainRequestObject) (ExtendMachineDrainResponseObject, error)
 	// GetMachineHealth The health of one machine
 	// (GET /api/v1/machines/{machineId}/health)
 	GetMachineHealth(ctx context.Context, request GetMachineHealthRequestObject) (GetMachineHealthResponseObject, error)
@@ -36384,6 +38136,9 @@ type StrictServerInterface interface {
 	// CheckMachinePoolSize Check a pool size against the budget without saving it
 	// (POST /api/v1/machines/{machineId}/pool-size-check)
 	CheckMachinePoolSize(ctx context.Context, request CheckMachinePoolSizeRequestObject) (CheckMachinePoolSizeResponseObject, error)
+	// ReachMachine Try to reach a machine again
+	// (POST /api/v1/machines/{machineId}/reach)
+	ReachMachine(ctx context.Context, request ReachMachineRequestObject) (ReachMachineResponseObject, error)
 	// RecoverMachine Push the signed update to an agent that needs recovery
 	// (POST /api/v1/machines/{machineId}/recovery)
 	RecoverMachine(ctx context.Context, request RecoverMachineRequestObject) (RecoverMachineResponseObject, error)
@@ -36687,9 +38442,24 @@ type StrictServerInterface interface {
 	// GetRun One run attempt with its jobs, needs graph and ETA
 	// (GET /api/v1/runs/{runId})
 	GetRun(ctx context.Context, request GetRunRequestObject) (GetRunResponseObject, error)
+	// ListRunAnnotations The annotations of a run
+	// (GET /api/v1/runs/{runId}/annotations)
+	ListRunAnnotations(ctx context.Context, request ListRunAnnotationsRequestObject) (ListRunAnnotationsResponseObject, error)
+	// ListRunArtifacts The files a run saved
+	// (GET /api/v1/runs/{runId}/artifacts)
+	ListRunArtifacts(ctx context.Context, request ListRunArtifactsRequestObject) (ListRunArtifactsResponseObject, error)
+	// DownloadRunArtifact Download one artifact of a run
+	// (GET /api/v1/runs/{runId}/artifacts/{artifactId}/download)
+	DownloadRunArtifact(ctx context.Context, request DownloadRunArtifactRequestObject) (DownloadRunArtifactResponseObject, error)
 	// CancelRun Cancel a run through GitHub
 	// (POST /api/v1/runs/{runId}/cancel)
 	CancelRun(ctx context.Context, request CancelRunRequestObject) (CancelRunResponseObject, error)
+	// ForceCancelRun Force-cancel a run that does not stop
+	// (POST /api/v1/runs/{runId}/force-cancel)
+	ForceCancelRun(ctx context.Context, request ForceCancelRunRequestObject) (ForceCancelRunResponseObject, error)
+	// RerunRun Re-run a run, its failed jobs or one job
+	// (POST /api/v1/runs/{runId}/rerun)
+	RerunRun(ctx context.Context, request RerunRunRequestObject) (RerunRunResponseObject, error)
 	// GetRunSavings How much sooner the run could have ended
 	// (GET /api/v1/runs/{runId}/savings)
 	GetRunSavings(ctx context.Context, request GetRunSavingsRequestObject) (GetRunSavingsResponseObject, error)
@@ -37691,6 +39461,33 @@ func (sh *strictHandler) GetCommitView(w http.ResponseWriter, r *http.Request, s
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetCommitViewResponseObject); ok {
 		if err := validResponse.VisitGetCommitViewResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetCommitChecks operation middleware
+func (sh *strictHandler) GetCommitChecks(w http.ResponseWriter, r *http.Request, sha string, params GetCommitChecksParams) {
+	var request GetCommitChecksRequestObject
+
+	request.Sha = sha
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetCommitChecks(ctx, request.(GetCommitChecksRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCommitChecks")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetCommitChecksResponseObject); ok {
+		if err := validResponse.VisitGetCommitChecksResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -38951,6 +40748,32 @@ func (sh *strictHandler) ListInsightDigests(w http.ResponseWriter, r *http.Reque
 	}
 }
 
+// GetElsewhere operation middleware
+func (sh *strictHandler) GetElsewhere(w http.ResponseWriter, r *http.Request, params GetElsewhereParams) {
+	var request GetElsewhereRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetElsewhere(ctx, request.(GetElsewhereRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetElsewhere")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetElsewhereResponseObject); ok {
+		if err := validResponse.VisitGetElsewhereResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetInsightFailureCauses operation middleware
 func (sh *strictHandler) GetInsightFailureCauses(w http.ResponseWriter, r *http.Request, params GetInsightFailureCausesParams) {
 	var request GetInsightFailureCausesRequestObject
@@ -39074,6 +40897,32 @@ func (sh *strictHandler) CreateInsightPlan(w http.ResponseWriter, r *http.Reques
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CreateInsightPlanResponseObject); ok {
 		if err := validResponse.VisitCreateInsightPlanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UnhideInsightFinding operation middleware
+func (sh *strictHandler) UnhideInsightFinding(w http.ResponseWriter, r *http.Request, findingId FindingId) {
+	var request UnhideInsightFindingRequestObject
+
+	request.FindingId = findingId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.UnhideInsightFinding(ctx, request.(UnhideInsightFindingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UnhideInsightFinding")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UnhideInsightFindingResponseObject); ok {
+		if err := validResponse.VisitUnhideInsightFindingResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -39306,6 +41155,32 @@ func (sh *strictHandler) GetWaitSplit(w http.ResponseWriter, r *http.Request, pa
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetWaitSplitResponseObject); ok {
 		if err := validResponse.VisitGetWaitSplitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetWorkflowFailures operation middleware
+func (sh *strictHandler) GetWorkflowFailures(w http.ResponseWriter, r *http.Request, params GetWorkflowFailuresParams) {
+	var request GetWorkflowFailuresRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetWorkflowFailures(ctx, request.(GetWorkflowFailuresRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetWorkflowFailures")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetWorkflowFailuresResponseObject); ok {
+		if err := validResponse.VisitGetWorkflowFailuresResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -39609,11 +41484,48 @@ func (sh *strictHandler) OpenDebugSession(w http.ResponseWriter, r *http.Request
 	}
 }
 
+// GetJobLog operation middleware
+func (sh *strictHandler) GetJobLog(w http.ResponseWriter, r *http.Request, jobId JobId, params GetJobLogParams) {
+	var request GetJobLogRequestObject
+
+	request.JobId = jobId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetJobLog(ctx, request.(GetJobLogRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetJobLog")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetJobLogResponseObject); ok {
+		if err := validResponse.VisitGetJobLogResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // RerunJob operation middleware
 func (sh *strictHandler) RerunJob(w http.ResponseWriter, r *http.Request, jobId JobId) {
 	var request RerunJobRequestObject
 
 	request.JobId = jobId
+
+	var body RerunJobJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		if !errors.Is(err, io.EOF) {
+			sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+			return
+		}
+	} else {
+		request.Body = &body
+	}
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
 		return sh.ssi.RerunJob(ctx, request.(RerunJobRequestObject))
@@ -40437,6 +42349,32 @@ func (sh *strictHandler) DrainMachine(w http.ResponseWriter, r *http.Request, ma
 	}
 }
 
+// ExtendMachineDrain operation middleware
+func (sh *strictHandler) ExtendMachineDrain(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request ExtendMachineDrainRequestObject
+
+	request.MachineId = machineId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ExtendMachineDrain(ctx, request.(ExtendMachineDrainRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ExtendMachineDrain")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ExtendMachineDrainResponseObject); ok {
+		if err := validResponse.VisitExtendMachineDrainResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetMachineHealth operation middleware
 func (sh *strictHandler) GetMachineHealth(w http.ResponseWriter, r *http.Request, machineId MachineId) {
 	var request GetMachineHealthRequestObject
@@ -40543,6 +42481,32 @@ func (sh *strictHandler) CheckMachinePoolSize(w http.ResponseWriter, r *http.Req
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CheckMachinePoolSizeResponseObject); ok {
 		if err := validResponse.VisitCheckMachinePoolSizeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ReachMachine operation middleware
+func (sh *strictHandler) ReachMachine(w http.ResponseWriter, r *http.Request, machineId MachineId) {
+	var request ReachMachineRequestObject
+
+	request.MachineId = machineId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ReachMachine(ctx, request.(ReachMachineRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReachMachine")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ReachMachineResponseObject); ok {
+		if err := validResponse.VisitReachMachineResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -43353,6 +45317,85 @@ func (sh *strictHandler) GetRun(w http.ResponseWriter, r *http.Request, runId in
 	}
 }
 
+// ListRunAnnotations operation middleware
+func (sh *strictHandler) ListRunAnnotations(w http.ResponseWriter, r *http.Request, runId RunId) {
+	var request ListRunAnnotationsRequestObject
+
+	request.RunId = runId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListRunAnnotations(ctx, request.(ListRunAnnotationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRunAnnotations")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListRunAnnotationsResponseObject); ok {
+		if err := validResponse.VisitListRunAnnotationsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListRunArtifacts operation middleware
+func (sh *strictHandler) ListRunArtifacts(w http.ResponseWriter, r *http.Request, runId RunId) {
+	var request ListRunArtifactsRequestObject
+
+	request.RunId = runId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListRunArtifacts(ctx, request.(ListRunArtifactsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRunArtifacts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListRunArtifactsResponseObject); ok {
+		if err := validResponse.VisitListRunArtifactsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DownloadRunArtifact operation middleware
+func (sh *strictHandler) DownloadRunArtifact(w http.ResponseWriter, r *http.Request, runId RunId, artifactId string) {
+	var request DownloadRunArtifactRequestObject
+
+	request.RunId = runId
+	request.ArtifactId = artifactId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.DownloadRunArtifact(ctx, request.(DownloadRunArtifactRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DownloadRunArtifact")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DownloadRunArtifactResponseObject); ok {
+		if err := validResponse.VisitDownloadRunArtifactResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // CancelRun operation middleware
 func (sh *strictHandler) CancelRun(w http.ResponseWriter, r *http.Request, runId RunId) {
 	var request CancelRunRequestObject
@@ -43372,6 +45415,65 @@ func (sh *strictHandler) CancelRun(w http.ResponseWriter, r *http.Request, runId
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CancelRunResponseObject); ok {
 		if err := validResponse.VisitCancelRunResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ForceCancelRun operation middleware
+func (sh *strictHandler) ForceCancelRun(w http.ResponseWriter, r *http.Request, runId RunId) {
+	var request ForceCancelRunRequestObject
+
+	request.RunId = runId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ForceCancelRun(ctx, request.(ForceCancelRunRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ForceCancelRun")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ForceCancelRunResponseObject); ok {
+		if err := validResponse.VisitForceCancelRunResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RerunRun operation middleware
+func (sh *strictHandler) RerunRun(w http.ResponseWriter, r *http.Request, runId RunId) {
+	var request RerunRunRequestObject
+
+	request.RunId = runId
+
+	var body RerunRunJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RerunRun(ctx, request.(RerunRunRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RerunRun")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RerunRunResponseObject); ok {
+		if err := validResponse.VisitRerunRunResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

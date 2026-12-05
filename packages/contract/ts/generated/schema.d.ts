@@ -3088,7 +3088,7 @@ export interface paths {
         put?: never;
         /**
          * Re-run one job through GitHub
-         * @description Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+         * @description Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row. Port P7: the optional body turns on debug logging.
          */
         post: operations["rerunJob"];
         delete?: never;
@@ -3269,6 +3269,246 @@ export interface paths {
          * @description runners R5.6; owner decision for M1 (nothing changes silently). The plan adds the new runner first, then one step per removal, each needing its own yes. Apply it with createRunners.
          */
         post: operations["planRunnerReplacement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{runId}/annotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The annotations of a run
+         * @description Port P5. The errors, warnings and notices the run's jobs wrote to their check runs. Needs the optional App permission `checks: read`; without it the answer is 200 with `available` false and `missing_permission` set, so the page says "not available" (Q-R2).
+         */
+        get: operations["listRunAnnotations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{runId}/artifacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The files a run saved
+         * @description Port P5. The run's artifacts from GitHub. Needs `actions: read`; without it `available` is false and `missing_permission` is set (Q-R2).
+         */
+        get: operations["listRunArtifacts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{runId}/artifacts/{artifactId}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download one artifact of a run
+         * @description Port P5. Redirects (302) to GitHub's short-lived download address for the artifact's zip file. 404 when the artifact expired.
+         */
+        get: operations["downloadRunArtifact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{jobId}/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The log of a job, step by step
+         * @description Port P6. The job's log from GitHub, split by step, with error and warning lines marked and secrets redacted. GitHub's log is complete only after the job ends: while it runs the answer is 200 with `available` false and reason `running` (Q-X6). `step` picks the step (the failed step when absent); `from` continues after a line. Needs `actions: read`.
+         */
+        get: operations["getJobLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{runId}/rerun": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Re-run a run, its failed jobs or one job
+         * @description Port P7. Asks GitHub to re-run the whole run, only its failed jobs or one job (GitHub also re-runs the jobs that need it), optionally with debug logging. Needs the optional App permission `actions: write`: without it the call answers 409 `needs_permission` with the grant info (Q-R2). One audit row.
+         */
+        post: operations["rerunRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{runId}/force-cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Force-cancel a run that does not stop
+         * @description Port P7. Asks GitHub to force-cancel the run (POST /repos/{owner}/{repo}/actions/runs/{id}/force-cancel). Needs `actions: write`; without it 409 `needs_permission`. One audit row.
+         */
+        post: operations["forceCancelRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commits/{sha}/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every check of a commit and what stops a merge
+         * @description Port P7. The commit's check runs and statuses from GitHub, which are required to merge and which come from outside Actions. Needs the optional App permissions `checks: read` and `statuses: read`; `administration: read` marks the required ones. What is missing is listed in `missing_permissions`, and the answer still comes (Q-R2). 404 when the commit is unknown.
+         */
+        get: operations["getCommitChecks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/drain/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Wait longer for a draining machine
+         * @description Port P8. Moves the end of a drain later so the jobs on the machine can finish. 409 when the machine is not draining. One audit row.
+         */
+        post: operations["extendMachineDrain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/reach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try to reach a machine again
+         * @description Port P8. Asks the machine (through its agent or a peer) to answer now and reports whether it did. One audit row.
+         */
+        post: operations["reachMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/workflow-failures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Failures per workflow
+         * @description Port P9. Runs, failed runs and flaky failures per workflow in the range, and the share of flaky failures per day. A failure is flaky when a later attempt of the same commit passed (the rule of getInsightFailureCauses).
+         */
+        get: operations["getWorkflowFailures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/elsewhere": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Jobs that ran somewhere else than the pool
+         * @description Port P9. Jobs of the range that ran on another runner, with why (labels, cloud overflow, repository not on crsp) and the cost at the savings rates.
+         */
+        get: operations["getElsewhere"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/findings/{findingId}/unhide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Show a hidden finding again
+         * @description Port P9. Clears the 7-day hide of a finding (the opposite of dismiss). 404 when there is no such finding, 409 when it is not hidden.
+         */
+        post: operations["unhideInsightFinding"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4970,7 +5210,7 @@ export interface paths {
         };
         /**
          * Wait, hold and run per repository, job key, runner label or day
-         * @description ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined).
+         * @description ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined). Port P9, group `os_arch` is the system the job ran on, for example `macos-arm64`, and the console builds the words.
          */
         get: operations["getWaitSplit"];
         put?: never;
@@ -5246,6 +5486,240 @@ export interface components {
             name: string;
             vars: components["schemas"]["EnvVar"][];
         };
+        /** @description Port P5. A step of a job. */
+        StepRef: {
+            /** @example 5 */
+            number: number;
+            /** @example Build */
+            name: string;
+            /** @description How long the step took, when it ended. */
+            seconds?: number;
+        };
+        /** @description Port P5. Who or what a job waits for, with the wait reasons `fork_approval`, `reviewer` and `concurrency`. */
+        WaitDetail: {
+            /** @description The people or teams who can approve. */
+            reviewers?: string[];
+            /** @description The environment that needs approval. */
+            environment?: string;
+            concurrency_group?: string;
+            /**
+             * Format: int64
+             * @description The run that holds the concurrency group.
+             */
+            blocking_run_id?: number;
+        };
+        /** @description Port P5. One annotation a job wrote to its check run (error, warning or notice). */
+        RunAnnotation: {
+            /** @enum {string} */
+            level: "error" | "warning" | "notice";
+            message: string;
+            title?: string;
+            path?: string;
+            start_line?: number;
+            /**
+             * Format: int64
+             * @description The crsp job id, when the annotation belongs to one.
+             */
+            job_id?: number;
+            job_name?: string;
+        };
+        RunAnnotationList: {
+            items: components["schemas"]["RunAnnotation"][];
+            /** @description False when the App lacks `checks: read`; the console says "not available". */
+            available: boolean;
+            missing_permission?: string;
+        };
+        /** @description Port P5. A file a run saved. */
+        RunArtifact: {
+            id: string;
+            name: string;
+            /** Format: int64 */
+            size_bytes: number;
+            expired: boolean;
+            /** Format: date-time */
+            expires_at?: string;
+            /** @description The crsp address that redirects to the file's download. */
+            download_url?: string;
+        };
+        RunArtifactList: {
+            items: components["schemas"]["RunArtifact"][];
+            /** @description False when the App lacks `actions: read`. */
+            available: boolean;
+            missing_permission?: string;
+        };
+        JobLogLine: {
+            /** @description The line number in the step, from 1. */
+            n: number;
+            /** @description The line, redacted. Shown as text, never as markup. */
+            text: string;
+            /** @enum {string} */
+            kind: "plain" | "error" | "warning" | "command" | "group";
+            /** Format: date-time */
+            at?: string;
+        };
+        JobLogStep: {
+            number: number;
+            name: string;
+            /** @enum {string} */
+            state: "queued" | "running" | "passed" | "failed" | "skipped" | "cancelled";
+            /** @description How many lines the step has. */
+            lines?: number;
+            seconds?: number;
+        };
+        /** @description Port P6. The log of one job from GitHub, split by step, secrets redacted. Complete only after the job ends (Q-X6, option b): while it runs `available` is false. */
+        JobLog: {
+            available: boolean;
+            /**
+             * @description Why the log is not there.
+             * @enum {string}
+             */
+            reason?: "running" | "expired" | "missing_permission" | "not_found";
+            missing_permission?: string;
+            steps: components["schemas"]["JobLogStep"][];
+            /** @description The step the lines belong to (the failed step when `step` was not asked for). */
+            step?: number;
+            lines: components["schemas"]["JobLogLine"][];
+            /** @description Ask `from` with this to get the lines after these. Absent at the end. */
+            next_from?: number;
+            truncated?: boolean;
+        };
+        RunRerunRequest: {
+            /**
+             * @description `failed` the failed jobs, `all` every job, `job` one job (GitHub also runs the jobs that need it again).
+             * @enum {string}
+             */
+            scope: "failed" | "all" | "job";
+            /**
+             * Format: int64
+             * @description The crsp job id; required with scope `job`.
+             */
+            job_id?: number;
+            /**
+             * @description Turn on GitHub's debug logging for the new attempt.
+             * @default false
+             */
+            debug: boolean;
+        };
+        RerunJobRequest: {
+            /**
+             * @description Port P7. Turn on GitHub's debug logging for the new attempt.
+             * @default false
+             */
+            debug: boolean;
+        };
+        /** @description Port P7. One check of a commit, from GitHub's check runs and commit statuses. */
+        CommitCheck: {
+            name: string;
+            /** @enum {string} */
+            state: "queued" | "running" | "passed" | "failed" | "cancelled" | "skipped";
+            /** @description Where it ran, for example the machine name or "GitHub". */
+            where?: string;
+            seconds?: number;
+            /** @description Branch protection needs it to merge. False when crsp cannot read the rules. */
+            required: boolean;
+            /** @description Not a GitHub Actions job (another service). */
+            external: boolean;
+            /** Format: int64 */
+            run_id?: number;
+            /** Format: int64 */
+            job_id?: number;
+            note?: string;
+        };
+        /** @description Port P7. The checks of one commit and what stops a merge. */
+        CommitChecks: {
+            sha: string;
+            repository: string;
+            /** @description The first line of the commit message. */
+            message?: string;
+            branch?: string;
+            pull_request?: {
+                number: number;
+                title: string;
+                url?: string;
+            };
+            mergeable?: boolean;
+            /** @description False when the App lacks `administration: read`; no check is marked required then. */
+            required_known: boolean;
+            items: components["schemas"]["CommitCheck"][];
+            /** @description Optional App permissions that would show more. */
+            missing_permissions?: string[];
+        };
+        /** @description Port P8. The one thing wrong with a machine, for the table. */
+        MachineProblemSummary: {
+            /** @enum {string} */
+            kind: "offline" | "docker" | "disk" | "service" | "update" | "clock" | "other";
+            /** @description Plain words. */
+            reason: string;
+        };
+        /** @description Port P8. Per-machine limits the setup page shows. */
+        MachineLimits: {
+            /** @description How long crsp waits for the job-started hook before it treats the slot as free. */
+            wait_for_hook_seconds?: number;
+            /** @description The CPU cap, percent, while someone uses the computer. */
+            cpu_cap_in_use?: number;
+            /**
+             * Format: date-time
+             * @description The machine takes no job until this time.
+             */
+            paused_until?: string;
+            /** @description The most runners crsp makes on the machine. */
+            runner_limit?: number;
+        };
+        MachineActionResult: {
+            accepted: boolean;
+            message?: string;
+            /**
+             * Format: date-time
+             * @description With drain/extend: the new end of the wait.
+             */
+            drain_ends_at?: string;
+        };
+        DemandForecastDay: {
+            /** Format: date */
+            day: string;
+            jobs: number;
+            lo: number;
+            hi: number;
+        };
+        WorkflowFailure: {
+            repository: string;
+            workflow: string;
+            runs: number;
+            failed: number;
+            /** @description Failed runs that passed on a later attempt of the same commit. */
+            flaky: number;
+            /** Format: int64 */
+            latest_failed_run_id?: number;
+        };
+        /** @description Port P9. Runs, failures and flaky failures per workflow. */
+        WorkflowFailures: {
+            days: number;
+            covered_days: number;
+            items: components["schemas"]["WorkflowFailure"][];
+            /** @description Share of failures that were flaky per day (value 0 to 1). */
+            flake_trend?: components["schemas"]["DayValue"][];
+        };
+        ElsewhereJob: {
+            repository: string;
+            job_name: string;
+            runner_name: string;
+            runner_labels: string[];
+            took_seconds: number;
+            result: components["schemas"]["JobResult"];
+            /**
+             * @description `labels` the workflow's runs-on does not ask for the pool, `cloud` the job went to the cloud overflow, `new` the repository is not on crsp yet.
+             * @enum {string}
+             */
+            why: "labels" | "cloud" | "new";
+            cost_usd?: number;
+        };
+        /** @description Port P9. Jobs of the range that did not run on the pool, and why. */
+        ElsewhereReport: {
+            days: number;
+            covered_days: number;
+            items: components["schemas"]["ElsewhereJob"][];
+            total_cost_usd: number;
+        };
         /** @enum {string} */
         JobSizeClass: "light" | "normal" | "heavy";
         /** @enum {string} */
@@ -5335,6 +5809,8 @@ export interface components {
             copy_line: string;
         };
         RunnerClassSize: {
+            /** @description Port P11. What the class suits, in words, for example "linting and small tests". */
+            good_for?: string;
             /** @enum {string} */
             class: "small" | "medium" | "large" | "xl";
             cpus: number;
@@ -5757,10 +6233,10 @@ export interface components {
         /** @enum {string} */
         JobResult: "success" | "failure" | "cancelled" | "timed_out" | "lost" | "skipped";
         /**
-         * @description observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it.
+         * @description observability R5.5. `reserved` (LOOK65): the job is its machine's reserved job; the machine keeps room free for it and other jobs start only as backfill. `missing_layer` (CRSP522): a job of the run needs a pool layer the pool lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with write access has to approve the run of a fork), `reviewer` (an environment needs a reviewer to approve) and `concurrency` (another run in the same concurrency group holds the turn); `wait_detail` names who or what.
          * @enum {string}
          */
-        WaitReason: "free_slot" | "reserved" | "load_over_budget" | "no_runner_with_labels" | "repository_parallel_limit" | "machine_drained" | "load_not_measured" | "paused" | "on_battery" | "over_memory" | "missing_layer" | "unknown";
+        WaitReason: "free_slot" | "reserved" | "load_over_budget" | "no_runner_with_labels" | "repository_parallel_limit" | "machine_drained" | "load_not_measured" | "paused" | "on_battery" | "over_memory" | "missing_layer" | "fork_approval" | "reviewer" | "concurrency" | "unknown";
         /** @description CRSP522. With wait_reason missing_layer: the pool layer a job of the run needs and the pool lacks, and the Needs row whose button adds it. */
         WaitLayer: {
             layer: string;
@@ -6354,6 +6830,23 @@ export interface components {
          *     }
          */
         Repository: {
+            /**
+             * @description Port P11. What this repository does about cloud overflow: `follow` the pool setting, `never` use the cloud, `allow` it even when the pool setting is off.
+             * @enum {string}
+             */
+            fallback_mode?: "follow" | "never" | "allow";
+            /**
+             * Format: date-time
+             * @description Port P11. When crsp last checked this repository's setup.
+             */
+            checked_at?: string;
+            /**
+             * Format: date-time
+             * @description Port P11. When the pool was turned off for the repository (with `pool_off_reason`).
+             */
+            pool_off_at?: string;
+            /** @description Port P11. GitHub says the repository is archived. */
+            archived?: boolean;
             /** Format: int64 */
             id: number;
             full_name: string;
@@ -7147,6 +7640,23 @@ export interface components {
          *     }
          */
         Machine: {
+            /** @description Port P8. The version of the agent on the machine. */
+            agent_version?: string;
+            /** @description Port P8. Percent used of the fullest drive crsp watches on the machine. */
+            worst_disk_used_pct?: number;
+            problem?: components["schemas"]["MachineProblemSummary"];
+            /**
+             * Format: date-time
+             * @description Port P8. When the machine entered its current state.
+             */
+            state_since?: string;
+            /** @description Port P8. Why, in plain words, for example "no heartbeat", "rebooting for an update" or "drained by the owner". */
+            state_reason?: string;
+            /** @description Port P8. The system in words, for example "Windows 11 Pro 24H2". */
+            os_label?: string;
+            /** @description Port P8. The hardware in words, for example "Intel i7, 16 GB, 1 TB NVMe". */
+            hardware?: string;
+            limits?: components["schemas"]["MachineLimits"];
             id: string;
             name: string;
             os: components["schemas"]["OS"];
@@ -7773,10 +8283,10 @@ export interface components {
             /** @enum {string} */
             state: "waiting" | "joined" | "expired" | "revoked";
             /**
-             * @description How far a copied or SSH join got (RES3). `waiting`: no agent used the code yet. `connected`: the agent joined. `ready`: the machine sent its first heartbeat. Absent once the code expired or was withdrawn.
+             * @description Port P11 adds `runners_ready`: the machine's first runners are made (the value is not `runners`, which would rename existing generated Go names). How far a copied or SSH join got (RES3). `waiting`: no agent used the code yet. `connected`: the agent joined. `ready`: the machine sent its first heartbeat. Absent once the code expired or was withdrawn.
              * @enum {string}
              */
-            progress?: "waiting" | "connected" | "ready";
+            progress?: "waiting" | "connected" | "ready" | "runners_ready";
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -7959,6 +8469,28 @@ export interface components {
          *     }
          */
         Job: {
+            /**
+             * @description Port P5. The run's title as GitHub shows it (`display_title`: the commit or pull request title). Absent until the webhook carried it.
+             * @example Add import dates (#412)
+             */
+            run_title?: string;
+            /**
+             * @description Port P5. The GitHub login that started or re-ran the run.
+             * @example luis
+             */
+            actor?: string;
+            /** @description Port P5. The title of the pull request the run belongs to, when it has one. */
+            pull_request_title?: string;
+            step_current?: components["schemas"]["StepRef"];
+            /**
+             * @description Port P5. How many steps the job has, when known.
+             * @example 8
+             */
+            steps_total?: number;
+            failed_step?: components["schemas"]["StepRef"];
+            /** @description Port P5. One plain sentence of why a finished job did not pass, for example "The machine went offline" or "A newer push cancelled the run". */
+            failure_summary?: string;
+            wait_detail?: components["schemas"]["WaitDetail"];
             /** Format: int64 */
             id: number;
             repository: string;
@@ -8143,6 +8675,10 @@ export interface components {
         };
         /** @description One run attempt in a list. */
         RunSummary: {
+            /** @description Port P5. The run's title as GitHub shows it. */
+            title?: string;
+            /** @description Port P5. The GitHub login that started or re-ran the run. */
+            actor?: string;
             /**
              * Format: int64
              * @description The GitHub run id.
@@ -8290,6 +8826,12 @@ export interface components {
         };
         /** @description A run attempt with its jobs and needs graph. */
         RunItem: {
+            /** @description Port P5. The run's title as GitHub shows it. */
+            title?: string;
+            /** @description Port P5. The GitHub login that started or re-ran the run. */
+            actor?: string;
+            /** @description Port P5. The title of the pull request the run belongs to, when it has one. */
+            pull_request_title?: string;
             /** Format: int64 */
             id: number;
             attempt: number;
@@ -8362,6 +8904,14 @@ export interface components {
             items: components["schemas"]["JobGroupRow"][];
         };
         DayStat: {
+            /** @description Port P9. Failed jobs of the day that passed on a later attempt of the same commit. */
+            flaky?: number;
+            /** @description Port P9. The pool's average CPU use of the day, percent. */
+            cpu_pct?: number;
+            /** @description Port P9. The pool's average memory use of the day, percent. */
+            mem_pct?: number;
+            /** @description Port P9. How many jobs crsp expected that day (for "forecast against what happened"). */
+            jobs_forecast?: number;
             /** @description UTC date, such as 2026-11-18. */
             day: string;
             jobs: number;
@@ -8390,6 +8940,8 @@ export interface components {
             note?: string;
         };
         JobStats: {
+            /** @description Port P9. The pool-wide forecast of jobs for the next 7 days, with a low and a high. */
+            forecast_next?: components["schemas"]["DemandForecastDay"][];
             days: components["schemas"]["DayStat"][];
             hours: components["schemas"]["HourStat"][];
             /** @description One point per finished job that had a forecast, newest last. At most 300: when more jobs had a forecast, the newest points are whole and each older day is one real job of that day, and forecast_sampled is true. */
@@ -8645,6 +9197,11 @@ export interface components {
          *     }
          */
         LiveEvent: {
+            /**
+             * @description Port P5. Who told crsp: `runner` (the pool's own runner, at once) or `github` (the webhook, a few seconds later). Absent for events that are not about a job.
+             * @enum {string}
+             */
+            source?: "runner" | "github";
             id: string;
             /** @enum {string} */
             type: "snapshot" | "job.queued" | "job.waiting" | "job.started" | "job.finished" | "machine.load" | "machine.state" | "runner.state" | "saved.today" | "doctor.progress" | "plan.progress" | "change.progress" | "image.state" | "image.build" | "cache.state" | "update.status" | "audit.added";
@@ -8824,7 +9381,7 @@ export interface components {
             /** @description The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. */
             action?: {
                 /** @enum {string} */
-                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record" | "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "clean_disk" | "rerun_job";
+                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record" | "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "clean_disk" | "rerun_job" | "send_test_webhook";
                 label: string;
                 args?: components["schemas"]["RegistrationActionArgs"];
             };
@@ -8857,7 +9414,7 @@ export interface components {
         DoctorFixRequest: {
             finding_id: string;
             /** @enum {string} */
-            action_id: "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "clean_disk" | "rerun_job";
+            action_id: "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "clean_disk" | "rerun_job" | "send_test_webhook";
             /** @default false */
             confirm: boolean;
         };
@@ -8903,6 +9460,8 @@ export interface components {
             grant: components["schemas"]["OptionalPermissionGrant"];
         };
         RerunResult: {
+            /** @description Port P7. The attempt number GitHub started, when it said. */
+            attempt?: number;
             accepted: boolean;
             /** Format: int64 */
             run_id?: number;
@@ -8966,6 +9525,8 @@ export interface components {
          *     }
          */
         Settings: {
+            /** @description Port P11. Send a waiting job to the cloud after this many minutes of waiting. 0 means off. */
+            overflow_after_minutes?: number;
             retention_job_history_days?: number;
             retention_logs_days?: number;
             retention_logs_mib_per_machine?: number;
@@ -9699,10 +10260,10 @@ export interface components {
             repos: components["schemas"]["CacheHubRepo"][];
         };
         /**
-         * @description The stable event types of notifications R5.1.
+         * @description The stable event types of notifications R5.1. Port P7: `run.failed` (a run ended red) and `run.recovered` (the same workflow on the same branch went green after a failure; one notice per run).
          * @enum {string}
          */
-        NotificationEvent: "machine.offline" | "job.waiting" | "disk.low" | "runner.outdated" | "doctor.finding" | "update.available";
+        NotificationEvent: "machine.offline" | "job.waiting" | "disk.low" | "runner.outdated" | "doctor.finding" | "update.available" | "run.failed" | "run.recovered";
         /** @enum {string} */
         NotificationKind: "email" | "webhook" | "desktop";
         /**
@@ -10558,6 +11119,10 @@ export interface components {
             label_sets: components["schemas"]["LabelSetDemand"][];
         };
         TestInsight: {
+            /** @description Port P9. With view `duplicated`: how many copies of the test exist. */
+            copies?: number;
+            /** @description Port P9. With view `duplicated`: the files that hold the copies. */
+            files?: string[];
             test_id: string;
             name: string;
             suite?: string;
@@ -10586,6 +11151,10 @@ export interface components {
             reports_found: boolean;
         };
         GuardrailState: {
+            /** @description Port P9. How many times the guardrail broke in the last 8 weeks. */
+            breaks?: number;
+            /** @description Port P9. Breaks per week, the last 8 weeks, oldest first (`day` is the Monday). */
+            breaks_by_week?: components["schemas"]["DayValue"][];
             guardrail: components["schemas"]["Guardrail"];
             /** @enum {string} */
             state: "pass" | "break" | "off" | "unknown";
@@ -15478,7 +16047,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RerunJobRequest"];
+            };
+        };
         responses: {
             /** @description GitHub accepted the re-run. */
             202: {
@@ -15746,6 +16319,340 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    listRunAnnotations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunAnnotationList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listRunArtifacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunArtifactList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    downloadRunArtifact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+                artifactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Go to the download address. */
+            302: {
+                headers: {
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The GitHub App lacks the optional permission this call needs (`error.code` is `needs_permission`); `grant` shows the steps to give it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getJobLog: {
+        parameters: {
+            query?: {
+                step?: number;
+                /** @description The line number after which to continue. */
+                from?: number;
+            };
+            header?: never;
+            path: {
+                jobId: components["parameters"]["JobId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobLog"];
+                };
+            };
+            /** @description The GitHub App lacks the optional permission this call needs (`error.code` is `needs_permission`); `grant` shows the steps to give it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    rerunRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunRerunRequest"];
+            };
+        };
+        responses: {
+            /** @description The answer. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RerunResult"];
+                };
+            };
+            /** @description The GitHub App lacks the optional permission this call needs (`error.code` is `needs_permission`); `grant` shows the steps to give it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    forceCancelRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RerunResult"];
+                };
+            };
+            /** @description The GitHub App lacks the optional permission this call needs (`error.code` is `needs_permission`); `grant` shows the steps to give it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getCommitChecks: {
+        parameters: {
+            query?: {
+                /** @description The repository as owner/repo, when more than one holds the commit. */
+                repository?: string;
+            };
+            header?: never;
+            path: {
+                sha: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommitChecks"];
+                };
+            };
+            /** @description The GitHub App lacks the optional permission this call needs (`error.code` is `needs_permission`); `grant` shows the steps to give it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    extendMachineDrain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineActionResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    reachMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineActionResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getWorkflowFailures: {
+        parameters: {
+            query?: {
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowFailures"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getElsewhere: {
+        parameters: {
+            query?: {
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ElsewhereReport"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    unhideInsightFinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                findingId: components["parameters"]["FindingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightFinding"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     listJobs: {
         parameters: {
             query?: {
@@ -15762,6 +16669,10 @@ export interface operations {
                 job_ident?: components["parameters"]["JobKeyFilter"];
                 branch?: components["parameters"]["JobBranchFilter"];
                 run_id?: components["parameters"]["JobRunIdFilter"];
+                /** @description Port P5. Free text with `repo:`, `job:`, `branch:`, `machine:`, `result:` and `label:` words, matched on the server. */
+                q?: string;
+                /** @description Port P5. Only jobs that asked for this runner label. */
+                label?: string;
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
                 /** @description Opaque cursor from the previous page's `next_cursor`. */
@@ -15914,7 +16825,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description The grouping. The handler answers 400 when it is missing or not one of these. */
-                by?: "repository" | "machine" | "runner" | "runner-type" | "job-type";
+                by?: "repository" | "machine" | "runner" | "runner-type" | "job-type" | "result" | "day";
             };
             header?: never;
             path?: never;
@@ -16709,6 +17620,10 @@ export interface operations {
                 job_ident?: components["parameters"]["JobKeyFilter"];
                 branch?: components["parameters"]["JobBranchFilter"];
                 run_id?: components["parameters"]["JobRunIdFilter"];
+                /** @description Port P5. Free text with `repo:`, `job:`, `branch:`, `machine:`, `result:` and `label:` words, matched on the server. */
+                q?: string;
+                /** @description Port P5. Only jobs that asked for this runner label. */
+                label?: string;
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
             };
@@ -17799,7 +18714,7 @@ export interface operations {
                 repository_id?: number;
                 area?: components["schemas"]["InsightArea"];
                 guardrail?: components["schemas"]["Guardrail"];
-                state?: "open" | "resolved";
+                state?: "open" | "resolved" | "hidden";
                 limit?: number;
                 cursor?: string;
             };
@@ -18010,7 +18925,7 @@ export interface operations {
             query?: {
                 /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
                 days?: components["parameters"]["Days"];
-                group?: "repository" | "job_key" | "label" | "day";
+                group?: "repository" | "job_key" | "label" | "day" | "os_arch";
                 repository_id?: number;
             };
             header?: never;

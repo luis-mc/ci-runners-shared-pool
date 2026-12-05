@@ -290,3 +290,84 @@ func TestEnabledOnlyForARunnerOfTheProduct(t *testing.T) {
 		t.Error("a runner with CRSP_RUNNER_DIR must clean")
 	}
 }
+
+// CRSP676: a file held by a process the job left is freed by ending that
+// process, also when another account owns it but its program lies in the
+// runner's _work folder; the removal is tried again with a growing wait.
+func TestCleanEndsHolderUnderWorkAndRetries(t *testing.T) {
+	r := newRunner(t, true)
+	c := r.cleaner(hooks.PhaseCompleted)
+	held := filepath.Join(r.tmp, "build-123")
+	ended := map[int64]bool{}
+	other := filepath.Join(r.folder, "..", "other-runner", "bin", "node.exe")
+	inWork := filepath.Join(r.work, "app", "node_modules", "bin", "tool.exe")
+	c.Procs = func() ([]hooks.ProcInfo, error) {
+		all := []hooks.ProcInfo{
+			{PID: 400, PPID: 1, Owner: "1001", Name: "sh"},
+			{PID: 500, PPID: 400, Owner: "1001", Name: "crsp"},
+			{PID: 610, PPID: 1, Owner: "9999", Name: "tool.exe", Path: inWork}, // other owner, program in _work
+			{PID: 620, PPID: 1, Owner: "9999", Name: "node.exe", Path: other},  // another runner's, never touched
+			{PID: 630, PPID: 1, Owner: "9999", Name: "chrome.exe"},             // the owner's, never touched
+		}
+		var live []hooks.ProcInfo
+		for _, p := range all {
+			if !ended[p.PID] {
+				live = append(live, p)
+			}
+		}
+		return live, nil
+	}
+	c.End = func(pid int64) error { ended[pid] = true; return nil }
+	var waits []time.Duration
+	c.Sleep = func(d time.Duration) { waits = append(waits, d) }
+	fails := 3
+	c.Remove = func(p string) error {
+		if p == held && fails > 0 {
+			fails--
+			return &fs.PathError{Op: "remove", Path: p, Err: errors.New("The process cannot access the file because it is being used by another process.")}
+		}
+		return os.RemoveAll(p)
+	}
+	res := c.Clean()
+	if why := res.Unclean(); why != "" {
+		t.Fatalf("still unclean: %s", why)
+	}
+	if !ended[610] || ended[620] || ended[630] {
+		t.Errorf("ended = %v: the _work process must end, nobody else's", ended)
+	}
+	var grew bool
+	for i := 1; i < len(waits); i++ {
+		if waits[i] > waits[i-1] {
+			grew = true
+		}
+	}
+	if !grew {
+		t.Errorf("waits %v must grow", waits)
+	}
+}
+
+// CRSP676: when a holder will not leave, the reason names it.
+func TestCleanNamesTheProcessThatHoldsTheFiles(t *testing.T) {
+	r := newRunner(t, true)
+	c := r.cleaner(hooks.PhaseCompleted)
+	held := filepath.Join(r.tmp, "build-123")
+	c.Procs = func() ([]hooks.ProcInfo, error) {
+		return []hooks.ProcInfo{{PID: 500, PPID: 1, Owner: "1001", Name: "crsp"}, {PID: 777, PPID: 1, Owner: "1001", Name: "node.exe"}}, nil
+	}
+	c.End = func(int64) error { return nil }
+	c.Remove = func(p string) error {
+		if p == held {
+			return &fs.PathError{Op: "remove", Path: p, Err: errors.New("being used by another process")}
+		}
+		return os.RemoveAll(p)
+	}
+	var waits int
+	c.Sleep = func(time.Duration) { waits++ }
+	why := c.Clean().Unclean()
+	if !strings.Contains(why, "build-123") || !strings.Contains(why, "held by node.exe (777)") {
+		t.Fatalf("reason %q", why)
+	}
+	if waits < 5 {
+		t.Errorf("only %d waits: the removal must be tried several times first", waits)
+	}
+}

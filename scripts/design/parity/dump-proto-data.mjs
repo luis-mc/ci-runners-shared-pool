@@ -1,4 +1,4 @@
-// LOOK128: dumps the deterministic data of the review prototype (pinned d39fc0e8) to
+// LOOK128: dumps the deterministic data of the review prototype (pinned LOOK145-prototype-review@073bf500, owner Q-X1) to
 // e2e/tests/web-console/proto-data-r2.json, so the console mocks answer the same pool, settings, audit log, Doctor
 // problems and Analytics series the prototype draws. The prototype is not changed: a Vite plugin appends the exports
 // this needs to its store, Doctor and Analytics modules while they load.
@@ -109,7 +109,7 @@ try {
     });
   }
   const dump = {
-    source: 'apps/ci-run-prototype @ d39fc0e8 (LOOK119-ci-run-prototype)',
+    source: 'apps/ci-run-prototype @ 073bf500 (LOOK145-prototype-review)',
     defaultT: DEFAULT_T,
     presets: sim.PRESETS.map((p) => ({ id: p.id, label: p.label, t: p.t, note: p.note })),
     settings: store.SETTING_DEFS.map((d) => ({
@@ -123,6 +123,16 @@ try {
       shown: d.show(d.value),
     })),
     audit: plain(store.__audit),
+    // LOOK142: the run, job, checks, notices and failures pages (`/pool/runs7/*`, `/analytics/failures`)
+    runs7: {
+      presets: plain(store.R7_PRESETS),
+      runs: plain(store.R7_RUNS),
+      commit: plain(store.R7_COMMIT),
+      checks: plain(store.R7_CHECKS),
+      notices: plain(store.R7_NOTICES),
+      failures: plain(store.R7_FAILURES),
+      flakeTrend: plain(store.R7_FLAKE_TREND),
+    },
     doctor: doctorPresets,
     analytics,
     fleet: data.MACHINES.map((m) => ({
