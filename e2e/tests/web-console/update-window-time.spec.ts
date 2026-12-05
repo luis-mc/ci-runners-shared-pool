@@ -206,11 +206,9 @@ for (const { layout, theme } of LOOK144_LAYOUTS)
 
       if (size.width === 1300 && process.env.LOOK144_SHOTS) {
         await page.setViewportSize({ width: 1300, height: 1300 });
-        await page
-          .locator('fieldset.ds-choice')
-          .screenshot({
-            path: `${process.env.LOOK144_SHOTS}/${layout}-1300-set-hours.png`,
-          });
+        await page.locator('fieldset.ds-choice').screenshot({
+          path: `${process.env.LOOK144_SHOTS}/${layout}-1300-set-hours.png`,
+        });
       }
 
       // LOOK144: another option hides the pickers, and the radios stay on one edge.
