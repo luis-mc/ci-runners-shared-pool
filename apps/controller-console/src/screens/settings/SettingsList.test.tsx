@@ -173,11 +173,11 @@ describe('Queue order (content.md Queue order words)', () => {
     expect(queueBodyOf('short').order).toContain('shortest_first');
   });
 
-  it('hides Shortest first while the controller does not serve it, and says Fair share', async () => {
+  it('offers all three orders: Oldest first, Shortest first and Fair share', async () => {
     renderApp(api(), '/settings/order');
     expect(await screen.findByRole('radio', { name: /Oldest first/ })).toBeTruthy();
     expect(screen.getByRole('radio', { name: /Fair share/ })).toBeTruthy();
-    expect(screen.queryByRole('radio', { name: /Shortest first/ })).toBeNull();
+    expect(screen.getByRole('radio', { name: /Shortest first/ })).toBeTruthy();
   });
 });
 

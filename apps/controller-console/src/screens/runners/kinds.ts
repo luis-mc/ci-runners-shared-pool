@@ -135,3 +135,56 @@ export function sentence(text: string): string {
 export function oneStop(text: string): string {
   return text.trim().replace(/\.{2,}$/, '.');
 }
+
+/** The raw text of a failed storage step of a Linux runner on a Windows machine (the pool volumes), or the plain
+ * sentence the controller already made of it (CRSP635). */
+export function isStorageProblem(text: string | undefined): boolean {
+  return /pool volumes|prepare its storage|Bad message|chown/i.test(text ?? '');
+}
+
+/** What the Problem box of a failed add says: one plain sentence and the one next action (runners R5.202, R5.201).
+ * The raw text stays in the Command log. A storage failure names the machine and has no next text: its button is the
+ * action. The old advice to remove the runner and fix the cause is never part of it. */
+export function plainProblem(
+  raw: string | undefined,
+  machineName?: string,
+): { what: string; next: string } {
+  const text = (raw ?? '').trim();
+  if (!text) return { what: 'A step failed.', next: '' };
+  const other = /Windows service (\S+) belongs to another program/.exec(text);
+  if (other) {
+    return {
+      what: `The Windows service ${other[1]} belongs to another program, so crsp left it alone.`,
+      next: 'Add the runner again with another name.',
+    };
+  }
+  if (/still marked for deletion/i.test(text)) {
+    return {
+      what: 'Windows is still removing an old runner service with this name.',
+      next: 'Close the Services window, wait a minute, then add the runner again.',
+    };
+  }
+  if (/service[^.]*already exists/i.test(text)) {
+    return {
+      what: 'Windows already had a runner service with this name.',
+      next: 'Add the runner again; crsp removes its own old service first.',
+    };
+  }
+  if (isStorageProblem(text)) {
+    return {
+      what: `crsp could not prepare its storage for Linux runners on ${machineName ?? 'the machine'}.`,
+      next: '',
+    };
+  }
+  const failed = /was added but is failed:\s*(.+)$/is.exec(text);
+  const reason = (failed?.[1] ?? text)
+    .replace(/\.?\s*It stays in Runners as failed;.*$/is, '')
+    .replace(
+      /\.?\s*Open Runners, remove it, fix the cause,? then add it again\.?$/is,
+      '',
+    );
+  return {
+    what: sentence(reason),
+    next: 'A failed runner stays in Runners with its reason. Open Runners to see it, then add it again.',
+  };
+}

@@ -16,7 +16,7 @@ import (
 // organization account.
 var RequiredPermissions = map[string]string{
 	"administration":    "write",
-	"actions":           "read",
+	"actions":           "write",
 	"actions_variables": "write",
 	"contents":          "read",
 	"metadata":          "read",
@@ -157,6 +157,11 @@ func appPermissions(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Severity, f.Title = doctor.Fail, "The App lacks permissions on "+i.owner
 			f.Detail = "Missing: " + strings.Join(missing, ", ") + "."
 			f.Fix = doctor.Fix{Text: "Accept the permission update for the App in the GitHub settings of " + i.owner + ".", Link: appLink}
+			if len(missing) == 1 && strings.HasPrefix(missing[0], "actions ") {
+				f.Title = "The App needs the new Actions permission on " + i.owner
+				f.Detail = "Cancel and re-run need Actions at write level. Missing: " + missing[0] + "."
+				f.Fix = doctor.Fix{Text: "Accept the new Actions permission for the App in the GitHub settings of " + i.owner + ".", Link: appLink}
+			}
 		}
 		out = append(out, f)
 	}

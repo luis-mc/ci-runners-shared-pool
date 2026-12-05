@@ -3,7 +3,7 @@
 // "Always add what jobs need", and the progress the server reports. The Needs part of every wizard and the repository
 // page draw it, and so does a run that waits for the layer. It never says Ready itself: the row turns Ready only when
 // the server says so. The words are in content.md, "Layers from job needs words (CRSP522)" (CORE-1 to CORE-7, UX-13, UX-38).
-import { Button, Message, Stack, Text } from '@crsp/ui';
+import { Button, Message, Progress, Stack, Text, formatDuration } from '@crsp/ui';
 import { useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand } from '../../api/hooks';
@@ -14,7 +14,7 @@ export type LayerResult = Schemas['RepositoryNeedLayerResult'];
 
 /** What the part reads of a layer: a need's layer or a waiting job's. */
 export type LayerView = Pick<NeedLayer, 'id' | 'route' | 'state'> &
-  Partial<Pick<NeedLayer, 'reason' | 'runners_restarted' | 'runners_total'>>;
+  Partial<Pick<NeedLayer, 'reason' | 'runners_restarted' | 'runners_total' | 'build'>>;
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -44,6 +44,13 @@ export const LAYER_WORDS = {
   waitsIdle: 'Switching when idle: the pool moves to the new image when no job runs.',
   retry: 'Try again',
   automatic: 'Layers from job needs is now Automatic. Change it in Settings, Pool.',
+  gettingReady: (layer: string) =>
+    `crsp is adding the ${layer} layer; jobs that need it wait until it is ready.`,
+  buildStep: (layer: string, step: number, total: number) =>
+    `Building the image with ${layer} layer: step ${step} of ${total}`,
+  buildTime: (seconds: number) => `Usually takes about ${formatDuration(seconds)}.`,
+  buildFailed: (layer: string, why: string) =>
+    `The image build with ${layer} layer failed: ${why}`,
   waitsFor: (layer: string) => `Waits for: ${layer} layer`,
   runNeeds: (layer: string) =>
     `A job of this run needs ${layer} layer, which this pool lacks.`,
@@ -114,14 +121,29 @@ export function LayerStep({
                 layer.runners_restarted ?? 0,
                 layer.runners_total,
               )
-            : LAYER_WORDS.adding(name)}
+            : LAYER_WORDS.gettingReady(name)}
         </Text>
+      ) : null}
+      {working && layer.build ? (
+        <Stack>
+          <Progress
+            label={LAYER_WORDS.buildStep(name, layer.build.step, layer.build.steps_total)}
+            value={layer.build.step}
+            max={layer.build.steps_total}
+          />
+          {layer.build.typical_seconds ? (
+            <Text tone="muted">{LAYER_WORDS.buildTime(layer.build.typical_seconds)}</Text>
+          ) : null}
+        </Stack>
       ) : null}
       {layer.state === 'checking' ? <Text>{LAYER_WORDS.checking}</Text> : null}
       {working ? <Text tone="muted">{LAYER_WORDS.noAction}</Text> : null}
       {layer.state === 'on' ? <Text>{LAYER_WORDS.done(name)}</Text> : null}
       {layer.state === 'waits_idle' ? <Text>{LAYER_WORDS.waitsIdle}</Text> : null}
-      {failed !== undefined ? (
+      {failed !== undefined && image ? (
+        <Message tone="problem">{LAYER_WORDS.buildFailed(name, failed)}</Message>
+      ) : null}
+      {failed !== undefined && !image ? (
         <Message tone="needs-you">{LAYER_WORDS.checkFailed(name, failed)}</Message>
       ) : null}
       {answer?.outcome === 'refused' ? (

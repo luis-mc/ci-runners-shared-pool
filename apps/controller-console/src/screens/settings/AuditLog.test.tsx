@@ -1,9 +1,14 @@
 // Audit log (web-console 4.9, observability R5.24 to R5.27, UX-39, UX-112, UX-117; LOOK131): sentences, the machine
 // switch, Details, Export and the live refresh. Each test names the prototype detail (settings6.tsx AuditScreen) it checks.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderApp, signedIn, viewer, apiError } from '../../testing/mock';
-import { AUDIT_REFRESH_MS } from './AuditLog';
+import {
+  renderApp,
+  signedIn,
+  viewer,
+  apiError,
+  FakeEventSource,
+} from '../../testing/mock';
 
 afterEach(() => {
   cleanup();
@@ -144,15 +149,27 @@ describe('Audit log', () => {
     ).toBeTruthy();
   });
 
-  it('prototype: live, a new change appears without a reload and the loaded rows stay (LOOK131)', async () => {
+  it('live: an audit.added event puts the new change on top, the loaded rows stay, and no timer asks (CRSP613)', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       let items = [row(1, 'settings.update')];
       const a = signedIn().on('GET', '/api/v1/audit', () => ({ items }));
       renderApp(a, '/settings/audit');
       await screen.findByText('octo did settings.update.');
+      const asked = () => a.calls.filter((c) => c.path === '/api/v1/audit').length;
+      // Nothing was written: a minute passes and the page does not ask again.
+      const before = asked();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(asked()).toBe(before);
       items = [row(2, 'machine.pause'), ...items];
-      await vi.advanceTimersByTimeAsync(AUDIT_REFRESH_MS + 200);
+      act(() =>
+        FakeEventSource.latest().emit({
+          id: '9',
+          type: 'audit.added',
+          at: '2026-11-14T10:00:05Z',
+          audit: row(2, 'machine.pause') as never,
+        }),
+      );
       expect(await screen.findByText('octo did machine.pause.')).toBeTruthy();
       const list = screen.getByRole('list', { name: 'Audit log' });
       expect(within(list).getAllByRole('listitem')).toHaveLength(2);

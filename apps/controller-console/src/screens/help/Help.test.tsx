@@ -88,11 +88,11 @@ describe('Help (LOOK132)', () => {
     const order = await screen.findByRole('region', { name: 'Order' });
     expect(
       within(order).getByText(
-        /higher priority\. Then ready pull requests and the default branch go before other pushes\. Then the repository with the fewest jobs running\. Then the job that waited longest\./,
+        /higher priority\. Then ready pull requests and the default branch go before other pushes\. Then, only with Fair share, the repository with the fewest jobs running\. Then the job that waited longest\./,
       ),
     ).toBeTruthy();
     expect(
-      within(order).getByText(/Settings → Advanced → Queue order → Shortest first/),
+      within(order).getByText(/Settings → Advanced → Queue order picks the last steps/),
     ).toBeTruthy();
     expect(screen.queryByText(/oldest job goes first/i)).toBeNull();
     expect(screen.queryByText(/Oldest waiting job first/)).toBeNull();

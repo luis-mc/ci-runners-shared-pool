@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 )
@@ -92,7 +93,7 @@ func (s *Service) addPoolRunner(ctx context.Context, a AddSpec, version, actor s
 	if all, err := s.Store.ListRunners(ctx, Filter{}); err == nil {
 		for _, k := range all {
 			if k.PoolRunnerID == rec.ID && k.State == Failed {
-				return fmt.Errorf("runner %s was added but is failed: %s. It stays in Runners as failed; remove it there, fix the cause and add it again", a.Name, k.Reason)
+				return fmt.Errorf("runner %s was added but is failed: %s", a.Name, s.plainReason(ctx, a.MachineID, k.Reason))
 			}
 		}
 	}
@@ -497,4 +498,17 @@ func poolIdleReason(kind string) string {
 		return "a container starts for each job of the pool"
 	}
 	return "no repository uses the pool yet"
+}
+
+// plainReason says a failed add in words the owner can act on. The raw text stays
+// in the runner's record and the command log (CRSP635).
+func (s *Service) plainReason(ctx context.Context, machineID, reason string) string {
+	if strings.Contains(reason, "pool volumes") {
+		name := "this machine"
+		if m, err := s.Machines.GetMachine(ctx, machineID); err == nil && m.Name != "" {
+			name = m.Name
+		}
+		return "crsp could not prepare its storage for Linux runners on " + name
+	}
+	return reason
 }

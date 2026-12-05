@@ -151,6 +151,7 @@ func (t *Tx) InsertAudit(e AuditEntry) (int64, error) {
 	if err != nil {
 		return 0, fmt.Errorf("audit: %w", err)
 	}
+	t.audited = append(t.audited, id)
 	return id, nil
 }
 

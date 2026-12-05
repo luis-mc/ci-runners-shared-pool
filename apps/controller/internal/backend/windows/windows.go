@@ -468,12 +468,62 @@ func (b *Backend) start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	if err := b.psOK(ctx, "check logon", scriptCheckLogon, env, secret); err != nil {
 		return h, err
 	}
+	// A service of this name may be left from an earlier add or remove of the
+	// runner (R5.202). crsp's own is removed; another program's is never touched.
+	if err := b.clearOldService(ctx, env); err != nil {
+		return h, err
+	}
+	// Only now, when no service of this name stands, is the name ours to clean.
 	st.service = true
 	if err := b.psOK(ctx, "register service", scriptRegisterService, env, secret); err != nil {
 		return h, err
 	}
 	b.log("start", "service "+wantMeta.Service+" started as "+account)
 	return h, nil
+}
+
+// ErrServiceForeign is the error of an add whose service name is taken by a
+// program that is not crsp's (R5.202).
+var ErrServiceForeign = errors.New("service of another program")
+
+// ErrServiceStuck is the error of an add whose old service stays marked for
+// deletion (R5.202).
+var ErrServiceStuck = errors.New("old service still marked for deletion")
+
+// clearOldService asks Windows who owns a service of the name: absent goes on,
+// crsp's own is stopped, deleted and waited for, another program's stops the
+// add with a plain sentence and is never deleted (R5.202).
+func (b *Backend) clearOldService(ctx context.Context, env map[string]string) error {
+	svcEnv := map[string]string{"CRSP_SERVICE": env["CRSP_SERVICE"], "CRSP_ROOT": b.cfg.Root}
+	res, err := b.ps(ctx, scriptCheckService, svcEnv, nil)
+	if err != nil {
+		return fmt.Errorf("check service: %w", err)
+	}
+	if res.ExitCode != 0 {
+		return fmt.Errorf("check service: powershell exited %d: %s", res.ExitCode, b.redact(plainError(res.Stderr, res.Stdout)))
+	}
+	out := strings.TrimSpace(res.Stdout)
+	switch {
+	case strings.HasPrefix(out, "service-foreign"):
+		path := strings.TrimSpace(strings.TrimPrefix(out, "service-foreign"))
+		return fmt.Errorf("%w: the Windows service %s belongs to another program (%s); crsp did not touch it", ErrServiceForeign, env["CRSP_SERVICE"], path)
+	case strings.HasPrefix(out, "service-own"):
+		if err := b.psOK(ctx, "delete old service", scriptDeleteService, svcEnv, nil); err != nil {
+			return err
+		}
+		wait, err := b.ps(ctx, scriptWaitServiceGone, svcEnv, nil)
+		if err != nil {
+			return fmt.Errorf("wait for old service: %w", err)
+		}
+		if wait.ExitCode != 0 {
+			return fmt.Errorf("wait for old service: powershell exited %d: %s", wait.ExitCode, b.redact(plainError(wait.Stderr, wait.Stdout)))
+		}
+		if strings.Contains(wait.Stdout, "service-pending") {
+			return fmt.Errorf("%w: the Windows service %s is still marked for deletion after 30 seconds; close Services and the Task Manager, then add the runner again", ErrServiceStuck, env["CRSP_SERVICE"])
+		}
+		b.log("service", "removed an old service of the same name")
+	}
+	return nil
 }
 
 // makeAccount makes the account and checks it exists before anything reads its
