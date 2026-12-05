@@ -706,6 +706,12 @@ export function RepositoryWizard({
     const isDone = phase === 'done' || phase === 'done-after-reload';
     const nothing = dir === 'repair' && plan?.steps.length === 0;
     const fixes = waiting ? Object.values(waiting.open).reduce((a, b) => a + b, 0) : 0;
+    const unusedRepos = doneRepos.flatMap((x) => {
+      const j = waiting?.jobs[x.r.id];
+      return j && j.total > 0 && j.hosted === j.total
+        ? [{ name: x.r.full_name, jobs: j.total }]
+        : [];
+    });
     const said = isDone
       ? nothing
         ? {
@@ -719,6 +725,7 @@ export function RepositoryWizard({
               doneRepos.map((x) => x.r.full_name),
               fixesLeft(fixes),
               (waiting?.unread.length ?? 0) > 0,
+              unusedRepos,
             )
       : undefined;
     const word = (r: { id: number }, st: string): { kind: StatusKind; word: string } => {
@@ -726,6 +733,9 @@ export function RepositoryWizard({
       if (st !== 'done') return { kind: 'waiting', word: 'left' };
       if (dir === 'off') return { kind: 'off', word: 'not using the pool' };
       const f = waiting?.open[r.id] ?? 0;
+      const j = waiting?.jobs[r.id];
+      if (f === 0 && j && j.total > 0 && j.hosted === j.total)
+        return { kind: 'waiting', word: 'pool on, no job uses it' };
       return f > 0
         ? { kind: 'waiting', word: 'using the pool, jobs wait for a fix' }
         : { kind: 'ok', word: 'using the pool' };

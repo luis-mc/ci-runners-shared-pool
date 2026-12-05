@@ -129,6 +129,19 @@ func (s *Service) addPoolContainerRunner(ctx context.Context, a AddSpec, actor s
 // runners, and applies the slot lock. Run it when the pool turns on or off for
 // a repository, when a pool runner is added, and in the reconcile loop.
 func (s *Service) SyncPoolRegistrations(ctx context.Context, actor string) error {
+	return s.syncPool(ctx, actor, 0, nil)
+}
+
+// SyncPoolRegistrationsFor is SyncPoolRegistrations for one repository: it
+// adds or drains only the registrations of repoID, skips the migration and the
+// slot lock (the reconcile loop does them) and tells progress which
+// registration it makes, "2 of 3" (CRSP639, T-21).
+func (s *Service) SyncPoolRegistrationsFor(ctx context.Context, actor string, repoID int64, progress func(string)) error {
+	return s.syncPool(ctx, actor, repoID, progress)
+}
+
+// syncPool is the one sync. repoID 0 means every repository.
+func (s *Service) syncPool(ctx context.Context, actor string, repoID int64, progress func(string)) error {
 	if s.PoolRepos == nil {
 		return nil
 	}
@@ -139,8 +152,10 @@ func (s *Service) SyncPoolRegistrations(ctx context.Context, actor string) error
 		return fmt.Errorf("the repositories that use the pool cannot be read, so no registration changes: %w", err)
 	}
 	var errs []error
-	if err := s.migrateToPool(ctx, actor); err != nil {
-		errs = append(errs, err)
+	if repoID == 0 {
+		if err := s.migrateToPool(ctx, actor); err != nil {
+			errs = append(errs, err)
+		}
 	}
 	all, err := s.Store.ListRunners(ctx, Filter{})
 	if err != nil {
@@ -158,6 +173,9 @@ func (s *Service) SyncPoolRegistrations(ctx context.Context, actor string) error
 	}
 	wanted := map[string]want{}
 	for _, pr := range repos {
+		if repoID != 0 && pr.ID != repoID {
+			continue
+		}
 		sc, err := s.registrationScope(ctx, pr.Scope)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("resolve scope of %s: %w", pr.FullName, err))
@@ -165,6 +183,23 @@ func (s *Service) SyncPoolRegistrations(ctx context.Context, actor string) error
 		}
 		if k := regKey(sc); wanted[k].scope.Kind == "" {
 			wanted[k] = want{repo: pr, scope: sc}
+		}
+	}
+	missing, done := 0, 0
+	if progress != nil {
+		for _, p := range all {
+			if !IsPoolRunner(p) || p.Kind == "ephemeral" || !p.Managed || p.State == Failed || p.State == Removing || p.State == Draining {
+				continue
+			}
+			have := map[string]bool{}
+			for _, c := range children[p.ID] {
+				have[regKey(c.Scope)] = true
+			}
+			for k := range wanted {
+				if !have[k] {
+					missing++
+				}
+			}
 		}
 	}
 	for _, p := range all {
@@ -188,6 +223,10 @@ func (s *Service) SyncPoolRegistrations(ctx context.Context, actor string) error
 				// image build costs minutes and hid the reason.
 				continue
 			}
+			done++
+			if progress != nil {
+				progress(fmt.Sprintf("Registering %s for %s, %d of %d", p.Name, wanted[k].repo.FullName, done, missing))
+			}
 			if err := s.addRegistration(ctx, p, wanted[k].repo, actor); err != nil {
 				errs = append(errs, fmt.Errorf("registration of %s for %s: %w", p.Name, wanted[k].repo.FullName, err))
 			}
@@ -196,11 +235,16 @@ func (s *Service) SyncPoolRegistrations(ctx context.Context, actor string) error
 			if _, ok := wanted[k]; ok {
 				continue
 			}
+			if repoID != 0 && c.Scope.RepositoryID != repoID {
+				continue // another repository's registration is the reconcile's
+			}
 			s.startDrainRemove(ctx, c, actor)
 		}
 	}
-	if err := s.enforceSlotLocks(ctx, all, children, actor); err != nil {
-		errs = append(errs, err)
+	if repoID == 0 {
+		if err := s.enforceSlotLocks(ctx, all, children, actor); err != nil {
+			errs = append(errs, err)
+		}
 	}
 	return errors.Join(errs...)
 }
@@ -303,7 +347,7 @@ func (s *Service) beginRemovePool(ctx context.Context, r Record, confirm bool, a
 			}
 		}
 		if len(errs) > 0 {
-			_ = s.Store.SetRunnerState(ctx, r.ID, Idle, "a registration could not be removed; the pool runner stays")
+			_ = s.Store.SetRunnerState(ctx, r.ID, Idle, RemoveFailedPrefix+plainRemoveErrors(errs))
 			return errors.Join(errs...)
 		}
 		if err := s.Store.DeleteRunner(ctx, r.ID); err != nil {
@@ -453,8 +497,26 @@ func poolView(p Record, kids []View, names map[int64]string, machine string) Vie
 	return v
 }
 
+// RemoveFailedPrefix starts the stored reason of a pool runner whose delete
+// could not remove every registration: the runner stays and says so (CRSP639).
+const RemoveFailedPrefix = "could not be deleted: "
+
 func poolViewBase(p Record, kids []View, names map[int64]string, machine string) View {
 	v := View{Record: p, State: Idle, Reason: poolIdleReason(p.Kind), MachineName: machine, Registrations: len(kids)}
+	for _, k := range kids {
+		v.CanReregister = v.CanReregister || k.CanReregister
+		v.CanStart = v.CanStart || k.CanStart
+	}
+	switch {
+	case p.State == Draining || p.State == Removing:
+		// The delete is under way: the row says so until it is gone.
+		v.State = p.State
+		v.Reason = removingReason(kids)
+		return v
+	case strings.HasPrefix(p.Reason, RemoveFailedPrefix):
+		v.State, v.Reason = Failed, "Delete failed, the runner stays: "+strings.TrimPrefix(p.Reason, RemoveFailedPrefix)
+		return v
+	}
 	if len(kids) == 0 {
 		return v
 	}
@@ -475,9 +537,13 @@ func poolViewBase(p Record, kids []View, names map[int64]string, machine string)
 		}
 	}
 	v.State, v.Reason = best.State, best.Reason
-	for _, k := range kids {
-		v.CanReregister = v.CanReregister || k.CanReregister
-		v.CanStart = v.CanStart || k.CanStart
+	if best.State != Busy {
+		// A registration that needs something beats idle: the runner is not
+		// fine when one of its repositories cannot send it a job (CRSP639).
+		if w, ok := worstNeed(kids); ok && (best.State == Idle || best.need != NeedNone) {
+			v.State = w.State
+			v.Reason = registrationWords(w, names)
+		}
 	}
 	if best.State == Busy {
 		v.Serving = names[best.Scope.RepositoryID]
@@ -487,6 +553,71 @@ func poolViewBase(p Record, kids []View, names map[int64]string, machine string)
 		v.CurrentJob = best.CurrentJob
 	}
 	return v
+}
+
+// worstNeed is the registration that needs the most: a failed one before one
+// GitHub does not list.
+func worstNeed(kids []View) (View, bool) {
+	var w View
+	found := false
+	for _, k := range kids {
+		if k.need == NeedNone {
+			continue
+		}
+		if !found || (k.State == Failed && w.State != Failed) {
+			w, found = k, true
+		}
+	}
+	return w, found
+}
+
+func removingReason(kids []View) string {
+	left := 0
+	for _, k := range kids {
+		if k.Record.State != Removing {
+			left++
+		}
+	}
+	switch {
+	case len(kids) == 0:
+		return "it is being removed"
+	case left == 0:
+		return "removing its registrations, the last one is going"
+	}
+	return fmt.Sprintf("removing its registrations, %d of %d left", left, len(kids))
+}
+
+// registrationWords says in a plain sentence what is wrong with one
+// registration and which repository it is for. The raw text and the release
+// that tried stay in the audit log (CRSP639).
+func registrationWords(k View, names map[int64]string) string {
+	repo := names[k.Scope.RepositoryID]
+	if repo == "" {
+		repo = k.Scope.Organization
+	}
+	if repo == "" {
+		repo = "a repository"
+	}
+	why := plainRegistrationReason(k.Reason)
+	switch {
+	case k.State == NotRegistered || (k.need == NeedRegister && why == ""):
+		return "The registration for " + repo + " is gone from GitHub. Register again."
+	case why == "":
+		return "The registration for " + repo + " failed."
+	}
+	return "The registration for " + repo + " failed: " + why
+}
+
+// plainRegistrationReason drops the machine words of a stored reason: the
+// recovery prefix and the "(crsp v…)" release tag.
+func plainRegistrationReason(reason string) string {
+	for _, p := range []string{ReregisterFailedPrefix, SetUpAgainFailedPrefix} {
+		reason = strings.TrimPrefix(reason, p)
+	}
+	if i := strings.LastIndex(reason, " (crsp "); i >= 0 && strings.HasSuffix(reason, ")") {
+		reason = reason[:i]
+	}
+	return strings.TrimSpace(reason)
 }
 
 // poolIdleReason is why a pool runner with no registration is idle. An
@@ -511,4 +642,13 @@ func (s *Service) plainReason(ctx context.Context, machineID, reason string) str
 		return "crsp could not prepare its storage for Linux runners on " + name
 	}
 	return reason
+}
+
+// plainRemoveErrors joins the removal errors for the runner's row.
+func plainRemoveErrors(errs []error) string {
+	parts := make([]string, len(errs))
+	for i, e := range errs {
+		parts[i] = e.Error()
+	}
+	return strings.Join(parts, "; ")
 }

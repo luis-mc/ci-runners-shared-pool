@@ -112,8 +112,3 @@
 .layout-pixel .px-pair {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
 }
-
-/* Settings, Look: the layout cards in a wide grid */
-.layout-pixel .px-look .ds-layout-picker[data-variant='cards'] {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
-}

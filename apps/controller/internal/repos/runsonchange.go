@@ -184,7 +184,23 @@ type ActionsSettings struct {
 	SelfHostedAllowed bool
 	// MissingPermission is the GitHub permission that blocks the read.
 	MissingPermission string
+	// OrgPolicy is what the organization's own policy says about the
+	// repository: OrgAllowed, OrgBlocked or OrgGroupNotGranted. Empty for a
+	// personal account and when the organization's policy could not be read
+	// (CRSP614).
+	OrgPolicy string
+	// Organization and GroupName name the organization and its pool runner
+	// group when OrgPolicy is set.
+	Organization string
+	GroupName    string
 }
+
+// Organization policy answers (CRSP614).
+const (
+	OrgAllowed         = "allowed"
+	OrgBlocked         = "blocked"
+	OrgGroupNotGranted = "group_not_granted"
+)
 
 // actionsTTL is how long an answer is kept: the setting changes rarely and the
 // page reads it often.
@@ -216,7 +232,64 @@ func (s *Service) readActions(ctx context.Context, r Repository) ActionsSettings
 	if !perm.Enabled {
 		return ActionsSettings{State: ActionsNotAllowed}
 	}
-	return ActionsSettings{State: ActionsOK, SelfHostedAllowed: true}
+	out := ActionsSettings{State: ActionsOK, SelfHostedAllowed: true}
+	s.readOrgPolicy(ctx, r, &out)
+	return out
+}
+
+// readOrgPolicy adds what the organization says to an Actions answer for an
+// organization repository (CRSP614): whether the organization lets the
+// repository use GitHub Actions at all, and whether the pool's runner group is
+// open to it. It reads with the App's existing permissions and says nothing
+// when a read is refused or the owner is a personal account.
+func (s *Service) readOrgPolicy(ctx context.Context, r Repository, a *ActionsSettings) {
+	in, err := s.installation(ctx, r.InstallationID)
+	if err != nil || in.AccountType != "Organization" {
+		return
+	}
+	rd, ok := s.cfg.GitHub.(github.OrgActionsPolicyReader)
+	if !ok {
+		return
+	}
+	bg := github.Background(ctx)
+	pol, err := rd.GetOrgActionsPolicy(bg, r.InstallationID, in.AccountLogin)
+	if err != nil {
+		return
+	}
+	a.Organization, a.GroupName = in.AccountLogin, s.groupName()
+	if !pol.Allows(r.ID) {
+		a.OrgPolicy, a.State, a.SelfHostedAllowed = OrgBlocked, ActionsNotAllowed, false
+		return
+	}
+	a.OrgPolicy = OrgAllowed
+	// Only a repository on the pool needs the group; crsp opens it when the
+	// pool is turned on. A group that does not exist yet is made then.
+	if !r.PoolOn {
+		return
+	}
+	groups, err := s.cfg.GitHub.ListRunnerGroups(bg, r.InstallationID, in.AccountLogin)
+	if err != nil {
+		return
+	}
+	for _, g := range groups {
+		if !strings.EqualFold(g.Name, a.GroupName) {
+			continue
+		}
+		granted := g.Visibility == "all"
+		if g.Visibility == github.VisibilitySelected {
+			ids, err := s.cfg.GitHub.ListRunnerGroupRepositories(bg, r.InstallationID, in.AccountLogin, g.ID)
+			if err != nil {
+				return
+			}
+			for _, id := range ids {
+				granted = granted || id == r.ID
+			}
+		}
+		if !granted {
+			a.OrgPolicy, a.State, a.SelfHostedAllowed = OrgGroupNotGranted, ActionsNotAllowed, false
+		}
+		return
+	}
 }
 
 // ActionsSettingsOf returns the Actions settings of a repository. With fresh

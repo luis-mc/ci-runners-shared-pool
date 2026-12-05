@@ -1,6 +1,6 @@
-// D163: Settings, Access, Sign-in: the idle time and maximum age in hours, saved by the tab's one Save in minutes,
+// D163, LOOK136: Settings, Access, Sign-in: one choice of four lengths, saved by the tab's one Save,
 // and Sign out everywhere with its count.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, signedIn, viewer } from '../../testing/mock';
 import { section } from './testSection';
@@ -16,6 +16,7 @@ const settings = {
   max_age_max_minutes: 129600,
   default_idle_minutes: 720,
   default_max_age_minutes: 10080,
+  stay_hours: 168,
 };
 
 const api = (user = undefined as Parameters<typeof signedIn>[0]) =>
@@ -25,38 +26,52 @@ const api = (user = undefined as Parameters<typeof signedIn>[0]) =>
     .on('GET', '/api/v1/settings/sign-in', settings);
 
 describe('Sign-in length (D163)', () => {
-  it('shows hours and saves minutes through the tab Save', async () => {
+  it('is one choice and saves it through the tab Save', async () => {
     const a = api().on('PUT', '/api/v1/settings/sign-in', (c) => ({
       ...settings,
-      ...(c.body as object),
+      stay_hours: (c.body as { stay_hours: number }).stay_hours,
     }));
     renderApp(a, '/settings/sign-in');
     await screen.findByRole('heading', { name: 'Sign-in' });
     const s = section('sign-in');
-    expect(await s.findByText('12 hours')).toBeTruthy();
-    expect(s.getByText('168 hours')).toBeTruthy();
-    fireEvent.click(s.getByRole('button', { name: /^Sign out after no use/ }));
-    const keypad = await screen.findByRole('dialog');
-    fireEvent.click(within(keypad).getByRole('button', { name: '1' }));
-    fireEvent.click(within(keypad).getByRole('button', { name: 'Done' }));
+    expect(
+      (await s.findByRole<HTMLInputElement>('radio', { name: '7 days' })).checked,
+    ).toBe(true);
+    expect(s.getAllByRole('radio')).toHaveLength(4);
+    expect(s.queryByRole('button', { name: /^Sign out after no use/ })).toBeNull();
+    fireEvent.click(s.getByRole('radio', { name: '4 hours' }));
     expect(await screen.findByText('Unsaved change')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(a.count('PUT', '/api/v1/settings/sign-in')).toBe(1));
-    expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({
-      idle_minutes: 60,
-      max_age_minutes: 10080,
-    });
+    expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ stay_hours: 4 });
     expect(await screen.findByText(/Sign-in length saved/)).toBeTruthy();
+  });
+
+  it('shows two values set apart earlier as a line that cannot be picked', async () => {
+    renderApp(
+      signedIn()
+        .on('GET', '/api/v1/users', { items: [] })
+        .on('GET', '/api/v1/auth/tray-links', { items: [] })
+        .on('GET', '/api/v1/settings/sign-in', {
+          ...settings,
+          stay_hours: null,
+          idle_minutes: 60,
+        }),
+      '/settings/sign-in',
+    );
+    await screen.findByRole('heading', { name: 'Sign-in' });
+    const other = await section('sign-in').findByRole<HTMLInputElement>('radio', {
+      name: /Another length/,
+    });
+    expect(other.checked).toBe(true);
+    expect(other.disabled).toBe(true);
   });
 
   it('says only the owner can change it', async () => {
     renderApp(api(viewer), '/settings/sign-in');
     await screen.findByRole('heading', { name: 'Sign-in' });
     const s = section('sign-in');
-    fireEvent.click(await s.findByRole('button', { name: /^Maximum sign-in age/ }));
-    const keypad = await screen.findByRole('dialog');
-    fireEvent.click(within(keypad).getByRole('button', { name: '2' }));
-    fireEvent.click(within(keypad).getByRole('button', { name: 'Done' }));
+    fireEvent.click(await s.findByRole('radio', { name: '4 hours' }));
     expect(
       (await screen.findAllByText(/Only the owner can do this/)).length,
     ).toBeGreaterThan(0);

@@ -124,17 +124,75 @@ func (p needsPool) NeedsPool(ctx context.Context, r repos.Repository) (needs.Poo
 			byID[m.ID] = m
 		}
 	}
+	regs := map[string][]runners.Record{}
+	for _, rec := range recs {
+		if rec.PoolRunnerID != "" {
+			regs[rec.PoolRunnerID] = append(regs[rec.PoolRunnerID], rec)
+		}
+	}
 	for _, rec := range recs {
 		if rec.PoolRunnerID != "" {
 			continue // a hidden registration of a pool runner, not a runner of its own
 		}
 		m := byID[rec.MachineID]
+		state, unclean := rec.State, rec.UncleanReason != ""
+		if rec.Scope.Kind == runners.ScopePool {
+			var u bool
+			state, u = poolRunnerState(rec, regs[rec.ID], r)
+			unclean = unclean || u
+		}
 		out.Runners = append(out.Runners, needs.Runner{Name: rec.Name, MachineID: rec.MachineID,
-			OS: strings.ToLower(rec.OS), Arch: strings.ToLower(rec.Arch), Kind: rec.Kind, State: string(rec.State),
-			Labels: rec.Labels, ForRepo: forRepo(rec, r), Unclean: rec.UncleanReason != "",
+			OS: strings.ToLower(rec.OS), Arch: strings.ToLower(rec.Arch), Kind: rec.Kind, State: string(state),
+			Labels: rec.Labels, ForRepo: forRepo(rec, r), Unclean: unclean,
 			Container: containerBackend(rec.Backend) || (m.ContainerOS != "" && m.ContainerOS == strings.ToLower(rec.OS))})
 	}
 	return out, nil
+}
+
+// poolRunnerState is the state of a pool runner for one repository. The pool
+// runner's own record is always idle; a failure lives on its per-repository
+// registrations. It is the state of the registration for this repository when
+// there is one; else the roll-up of its registrations (failed or offline when
+// none is idle or busy); else the runner's own state (an ephemeral pool runner
+// has no registration). The second value says a used registration is unclean.
+func poolRunnerState(parent runners.Record, regs []runners.Record, r repos.Repository) (runners.State, bool) {
+	if len(regs) == 0 {
+		return parent.State, false
+	}
+	for _, g := range regs {
+		if registrationFor(g, r) {
+			return g.State, g.UncleanReason != ""
+		}
+	}
+	state, unclean := runners.State(""), false
+	for _, g := range regs {
+		unclean = unclean || g.UncleanReason != ""
+		switch g.State {
+		case runners.Idle, runners.Busy:
+			return parent.State, false
+		case runners.Failed:
+			state = runners.Failed
+		default:
+			if state != runners.Failed {
+				state = g.State
+			}
+		}
+	}
+	if state == "" {
+		return parent.State, unclean
+	}
+	return state, unclean
+}
+
+// registrationFor says a hidden registration is the one for this repository.
+func registrationFor(g runners.Record, r repos.Repository) bool {
+	switch g.Scope.Kind {
+	case "repository":
+		return g.Scope.RepositoryID == r.ID
+	case "organization":
+		return strings.EqualFold(g.Scope.Organization, r.Owner)
+	}
+	return false
 }
 
 // repoNeedsSource gives the doctor the same matched needs the console shows.
@@ -146,4 +204,26 @@ func (n repoNeedsSource) RepositoryNeeds(ctx context.Context, repoID int64) (boo
 		return false, nil, err
 	}
 	return rep.Status != needs.NotScanned, rep.Results, nil
+}
+
+// crspRunnerLabels gives the label sets of the pool's runners, each with its
+// system and architecture, for the Switch pull request. A read that fails or
+// finds no runner gives nil: the switch then keeps its old rule.
+func crspRunnerLabels(l runnerLister) func(context.Context) [][]string {
+	return func(ctx context.Context) [][]string {
+		recs, err := l.ListRunners(ctx, runners.Filter{})
+		if err != nil {
+			return nil
+		}
+		var out [][]string
+		for _, rec := range recs {
+			if rec.PoolRunnerID != "" {
+				continue
+			}
+			set := append([]string{}, rec.Labels...)
+			set = append(set, strings.ToLower(rec.OS), strings.ToLower(rec.Arch))
+			out = append(out, set)
+		}
+		return out
+	}
 }

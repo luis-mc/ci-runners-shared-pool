@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
-	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -20,11 +19,6 @@ import (
 // call refreshes it from GitHub (R6.11). Under this age the stored rows are shown as they are; over it the stored
 // rows are still shown first and a refresh runs beside the call (CRSP410, owner decision of 28 November).
 const syncMaxAge = time.Minute
-
-// firstListWait is how long a list call with nothing stored yet waits for the first GitHub listing. Past it the call
-// answers with the (empty) stored list and says GitHub did not answer in time; the sync goes on beside it and the
-// page's next read has the rows. No call waits for GitHub longer than this (CRSP645).
-var firstListWait = 8 * time.Second
 
 // syncState is what a list call knows of its refresh: the age of the data,
 // whether it is the last copy, and the error that made it so.
@@ -76,34 +70,25 @@ func staleCause(err error) (gen.StalenessReason, int, string) {
 	return gen.GithubError, status, msg
 }
 
-// refresh keeps the user's listing current without making a page wait for GitHub. Fresh data (under syncMaxAge) is
-// used as it is. Older data that is stored is shown at once while one refresh runs in the background (the next read
-// has its rows); a failed refresh is not an error: the page shows the last known state, says how old it is and why it
-// could not be refreshed (section 8). Only a first listing, with nothing stored yet, waits for GitHub, and then for no longer than firstListWait.
+// refresh keeps the user's listing current without making a page wait for GitHub or for a running sync (CRSP657).
+// Fresh data (under syncMaxAge) is used as it is. Otherwise one refresh starts beside the call (or the running one
+// goes on) and the call answers at once from the store: the next read has the new rows. A failed refresh is not an
+// error: the page shows the last known state, says how old it is and why it could not be refreshed (section 8). A
+// first listing, with nothing stored yet, answers the empty list as stale without a reason: the sync is still
+// running and the page reads again.
 func (a *GitHubArea) refresh(ctx context.Context, p auth.Principal) syncState {
 	last := a.Repos.LastSync(p.UserID)
 	if !last.IsZero() && time.Since(last) < syncMaxAge {
 		return syncState{at: last}
 	}
-	if a.Repos.HasStored(ctx) {
-		a.Repos.SyncInBackground(ctx, p)
-		if err := a.Repos.SyncError(p.UserID); err != nil {
-			return syncState{at: last, stale: true, cause: err}
-		}
-		return syncState{at: last}
-	}
-	wait, cancel := context.WithTimeout(ctx, firstListWait)
-	defer cancel()
-	if err := a.Repos.Sync(wait, p); err != nil {
-		if errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil {
-			err = fmt.Errorf("GitHub did not answer in time, the list fills when it does: %w", github.ErrUnavailable)
-		}
-		if !errors.Is(err, auth.ErrGitHubSessionExpired) {
-			a.log().Warn("repository sync failed", "err", err)
-		}
+	a.Repos.SyncInBackground(ctx, p)
+	if err := a.Repos.SyncError(p.UserID); err != nil {
 		return syncState{at: last, stale: true, cause: err}
 	}
-	return syncState{at: a.Repos.LastSync(p.UserID)}
+	if last.IsZero() && !a.Repos.HasStored(ctx) {
+		return syncState{stale: true}
+	}
+	return syncState{at: last}
 }
 
 func toPolicy(p repos.Policy, visibility string) gen.RepositoryPolicy {
@@ -181,7 +166,7 @@ func toRepository(v repos.RepositoryView) gen.Repository {
 		pr := gen.RepositoryProblem{Code: gen.RepositoryProblemCode(v.Problem.Code), Text: v.Problem.Text,
 			Actions: make([]gen.RepositoryProblemAction, 0, len(v.Problem.Actions))}
 		for _, a := range v.Problem.Actions {
-			pr.Actions = append(pr.Actions, gen.RepositoryProblemAction{Id: gen.RepositoryProblemActionId(a.ID), Label: a.Label})
+			pr.Actions = append(pr.Actions, gen.RepositoryProblemAction{Id: gen.RepositoryProblemActionId(a.ID), Label: a.Label, Url: optStr(a.URL)})
 		}
 		out.Problem = &pr
 	}
@@ -213,6 +198,10 @@ func toRepository(v repos.RepositoryView) gen.Repository {
 		if a.MissingPermission != "" {
 			mp := a.MissingPermission
 			as.MissingPermission = &mp
+		}
+		if a.OrgPolicy != "" {
+			op, org, grp := gen.RepositoryActionsSettingsOrgPolicy(a.OrgPolicy), a.Organization, a.GroupName
+			as.OrgPolicy, as.Organization, as.RunnerGroup = &op, &org, &grp
 		}
 		out.ActionsSettings = &as
 	}
@@ -354,6 +343,10 @@ func toPlan(p repos.Plan) gen.Plan {
 		if st.Error != "" {
 			e := st.Error
 			ps.Error = &e
+		}
+		if st.Detail != "" {
+			d := st.Detail
+			ps.Detail = &d
 		}
 		if st.RepositoryID != 0 {
 			id := st.RepositoryID

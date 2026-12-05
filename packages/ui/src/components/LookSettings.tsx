@@ -7,6 +7,7 @@ import { ChoiceField } from './Fields';
 import { LayoutPicker } from './LayoutPicker';
 import { TextSizeChoice } from './TextSizeChoice';
 import { Section, Stack } from './layout';
+
 import { THEME_CHOICES } from '../themes';
 
 /** What a change may carry; a field left out keeps its value. */
@@ -139,11 +140,11 @@ export function LookSettings({
     ...(own ? [{ id: own.theme, name: `${nameOf(own.slug)} (Default)` }] : []),
     ...THEME_CHOICES.filter((t) => t.id !== own?.theme),
   ];
+  // One frame per section, none inside another (CRSP658): Layout, Theme, Graphs, Text size and Mode, each with its help line.
   return (
-    <Section title={W.title} hint={W.lead}>
-      <Stack>
+    <Stack gap="section">
+      <Section title={W.layout}>
         <div className="ds-field" data-width="full">
-          <p className="ds-field__label">{W.layout}</p>
           <p className="ds-field__help">{W.layoutHelp}</p>
           <LayoutPicker
             label={W.layout}
@@ -158,8 +159,11 @@ export function LookSettings({
             }))}
           />
         </div>
+      </Section>
+      <Section title={W.theme}>
         <ChoiceField
           label={W.theme}
+          hideLabel
           help={W.themeHelp}
           value={look.theme}
           onChange={(v) => onChange({ theme: v })}
@@ -169,8 +173,11 @@ export function LookSettings({
             swatches: { theme: t.id, dark: W.dark, light: W.light },
           }))}
         />
+      </Section>
+      <Section title={W.graphs}>
         <ChoiceField
           label={W.graphs}
+          hideLabel
           help={W.graphsHelp}
           value={look.graphs}
           onChange={(v) => onChange({ graphs: v === 'dots' ? 'dots' : 'blocks' })}
@@ -179,8 +186,9 @@ export function LookSettings({
             { value: 'dots', label: 'Dots' },
           ]}
         />
+      </Section>
+      <Section title={W.textSize}>
         <div className="ds-field" data-width="full">
-          <p className="ds-field__label">{W.textSize}</p>
           <p className="ds-field__help">{W.textSizeHelp}</p>
           <TextSizeChoice
             label={W.textSize}
@@ -189,8 +197,11 @@ export function LookSettings({
             sample={sample(sampleMachine)}
           />
         </div>
+      </Section>
+      <Section title={W.mode}>
         <ChoiceField
           label={W.mode}
+          hideLabel
           help={W.modeHelp}
           value={look.mode}
           onChange={(v) => onChange({ mode: v as LookValue['mode'] })}
@@ -200,12 +211,12 @@ export function LookSettings({
             { value: 'light', label: 'Light' },
           ]}
         />
-        {status ? (
-          <p className="ds-field__help" role="status">
-            {status}
-          </p>
-        ) : null}
-      </Stack>
-    </Section>
+      </Section>
+      {status ? (
+        <p className="ds-field__help" role="status">
+          {status}
+        </p>
+      ) : null}
+    </Stack>
   );
 }

@@ -8,5 +8,7 @@ export const TIMING = {
   dependencyPollMs: 1000,
   cachePollMs: 3000,
   layerPollMs: 3000,
+  /** How often the repository list reads again while its first GitHub sync runs (CRSP657). */
+  repoSyncPollMs: 3000,
   restartLimitMs: 5 * 60_000,
 };

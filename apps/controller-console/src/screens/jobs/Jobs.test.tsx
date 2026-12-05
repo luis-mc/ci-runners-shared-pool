@@ -160,7 +160,9 @@ describe('the waiting runs', () => {
     const table = await screen.findByRole('table', { name: 'Waiting runs' });
     expect(within(table).getAllByRole('row')).toHaveLength(2); // the head and one row for the run
     expect(
-      within(table).getByText(/^since \d\d? \w{3} \d\d:\d\d, 2 min ago$/),
+      within(table).getByText(
+        /^since (Today|Yesterday|\d\d? \w{3}) \d\d:\d\d, 2 min ago$/,
+      ),
     ).toBeTruthy();
     expect(within(table).queryByText('waiting for 2 min 5 s')).toBeNull(); // the time is on the Run page (CRSP557)
     expect(within(table).getByText('waits for a slot')).toBeTruthy();

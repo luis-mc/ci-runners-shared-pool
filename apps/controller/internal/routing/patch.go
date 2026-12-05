@@ -293,6 +293,32 @@ func ReachesCrsp(labels []string) bool {
 // alone, because there is nothing to switch (LOOK117). nil vars (not read)
 // keeps every routed job in the patch.
 func MakePatchWith(files map[string][]byte, vars map[string]string) Patch {
+	return MakePatchForRunners(files, vars, nil)
+}
+
+// reachesRunners says whether a job that asks for labels reaches a crsp runner.
+// With the label sets of the crsp runners it is "some runner carries all of
+// them" (so a pre-crsp label such as pool-main does not count); with nil it is
+// ReachesCrsp (CRSP638).
+func reachesRunners(labels []string, runners [][]string) bool {
+	if runners == nil {
+		return ReachesCrsp(labels)
+	}
+	if !ReachesCrsp(labels) {
+		return false
+	}
+	for _, have := range runners {
+		if runson.Carries(append([]string{"self-hosted"}, have...), labels) {
+			return true
+		}
+	}
+	return false
+}
+
+// MakePatchForRunners is MakePatchWith that also knows the label sets of the
+// crsp runners (each with its system and architecture): a routed job whose
+// labels no crsp runner carries is switched, not left alone.
+func MakePatchForRunners(files map[string][]byte, vars map[string]string, runners [][]string) Patch {
 	routed := Routed(files)
 	hosted := Hosted(files)
 	keys := make([]string, 0, len(routed)+len(hosted))
@@ -337,7 +363,7 @@ func MakePatchWith(files map[string][]byte, vars map[string]string) Patch {
 			// variable keeps the per-job rewrite: the pool needs that form to
 			// give the job its own label.
 			if vars != nil && r.FromCI {
-				if labels, ok := r.Resolve(vars); ok && ReachesCrsp(labels) {
+				if labels, ok := r.Resolve(vars); ok && reachesRunners(labels, runners) {
 					continue
 				}
 			}

@@ -213,7 +213,24 @@ func (h *harness) do(method, path string, body any, c cookies, headers map[strin
 	if method != "GET" && method != "HEAD" {
 		origin = h.srv.URL // a browser always sends it on a change
 	}
-	return h.doRaw(method, path, body, c, headers, origin)
+	r, b := h.doRaw(method, path, body, c, headers, origin)
+	if method == "GET" && (strings.HasPrefix(path, "/api/v1/github/repositories") || strings.HasPrefix(path, "/api/v1/github/installations")) {
+		// A list never waits for GitHub (CRSP657): it starts the sync and answers what is stored. Like the console,
+		// read again once that sync has ended, so a test that lists first sees the synced rows. doNow does not wait.
+		if !h.repos.SyncRunning() && !strings.Contains(string(b), `"stale":{"stale":true}`) {
+			return r, b
+		}
+		for end := time.Now().Add(5 * time.Second); h.repos.SyncRunning() && time.Now().Before(end); time.Sleep(5 * time.Millisecond) {
+		}
+		return h.doRaw(method, path, body, c, headers, origin)
+	}
+	return r, b
+}
+
+// doNow is a GET that never waits for a running GitHub sync: what the console gets at once.
+func (h *harness) doNow(path string, c cookies) (*reply, []byte) {
+	h.t.Helper()
+	return h.doRaw("GET", path, nil, c, nil, "")
 }
 
 // doHost is a POST of body whose Host header is host, as if the console were
@@ -1134,6 +1151,14 @@ func TestRepositoryImageProfileGetSetAndRefuse(t *testing.T) {
 	if res.StatusCode != 200 || !strings.Contains(string(b), `"services":[{"image":"redis:7","name":"redis"},{"image":"rabbitmq:3","name":"q"}]`) ||
 		!strings.Contains(string(b), `"id":"base"`) || !strings.Contains(string(b), `"services":[]`) {
 		t.Fatalf("services of the profiles: %d %s", res.StatusCode, b)
+	}
+
+	// CRSP620: Go, Node and Python are not empty: each lists its toolchain.
+	for _, want := range []string{`"toolchains":[{"tool":"go","version":"1.24.0"}]`, `"toolchains":[{"tool":"python","version":"3.13.0"}]`,
+		`"toolchains":[{"tool":"node","version":"22.11.0"},{"tool":"pnpm","version":"10.34.5"}]`} {
+		if !strings.Contains(string(b), want) {
+			t.Fatalf("profile list lacks %s: %s", want, b)
+		}
 	}
 
 	res, b = h.do("GET", "/api/v1/repositories/100/image-profile", nil, owner, nil)

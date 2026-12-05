@@ -77,29 +77,9 @@
   border-color: var(--ds-color-warm);
 }
 
-/* Look: the layout cards five across, the themes full width, then Graphs, Text size and Mode side by side, as the
- * prototype's UX screen sets them; the choices are the shared Look part's own */
-.layout-bulletin .ds-stack:has(> .ds-field .ds-layout-picker) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-  gap: var(--ds-space-5) var(--ds-space-5);
-  align-items: start;
-}
-.layout-bulletin .ds-stack:has(> .ds-field .ds-layout-picker) > :nth-child(-n + 2),
-.layout-bulletin .ds-stack:has(> .ds-field .ds-layout-picker) > [role='status'] {
-  grid-column: 1 / -1;
-}
-.layout-bulletin .ds-stack:has(> .ds-field .ds-layout-picker) > * {
-  min-inline-size: 0;
-}
 .layout-bulletin .ds-textsize__row {
   flex-wrap: wrap;
 }
-.layout-bulletin .ds-field .ds-layout-picker[data-variant='cards'] {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
-  gap: var(--ds-space-3);
-}
-
 .layout-bulletin .bulletin-page {
   gap: var(--ds-space-6);
 }

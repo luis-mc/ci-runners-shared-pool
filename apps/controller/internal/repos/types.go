@@ -206,6 +206,8 @@ type Step struct {
 	NeedsYes bool   `json:"needs_yes"`
 	State    string `json:"state"`
 	Error    string `json:"error,omitempty"`
+	// Detail is what a running step does now, "Registering a for b, 2 of 3".
+	Detail string `json:"detail,omitempty"`
 	// RepositoryID ties the step to its repository.
 	RepositoryID int64 `json:"repository_id"`
 	// Pool is the wanted pool state of a pool_on or pool_off step.
@@ -315,6 +317,13 @@ type PoolRegistrar interface {
 	// started using the pool and drains and removes those of a repository that
 	// stopped. It reads the pool-on repositories from the store.
 	SyncPoolRegistrations(ctx context.Context, actor string) error
+}
+
+// ScopedPoolRegistrar is a PoolRegistrar that can sync one repository and
+// tell which registration it makes, so the apply step is quick and shows what
+// it waits on (CRSP639).
+type ScopedPoolRegistrar interface {
+	SyncPoolRegistrationsFor(ctx context.Context, actor string, repoID int64, progress func(string)) error
 }
 
 // TokenSource gives the GitHub user token of a signed-in user, from memory.

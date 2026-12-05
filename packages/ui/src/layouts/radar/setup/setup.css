@@ -1,30 +1,5 @@
 /* CRSP508: Radar setup screens. Every rule under .layout-radar, --ds-* tokens only. */
 
-/* Settings, Look: the layout cards five to a row, the themes three, the three small choices in one row */
-.layout-radar .rdr-look .ds-layout-picker[data-variant='cards'] {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.layout-radar .rdr-look .ds-pane__body > .ds-stack {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-}
-.layout-radar .rdr-look .ds-pane__body > .ds-stack > * {
-  grid-column: 1 / -1;
-}
-.layout-radar .rdr-look .ds-pane__body > .ds-stack > .ds-field:nth-of-type(n + 3) {
-  grid-column: auto;
-}
-@media (max-width: 62rem) {
-  .layout-radar .rdr-look .ds-layout-picker[data-variant='cards'] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 40rem) {
-  .layout-radar .rdr-look .ds-layout-picker[data-variant='cards'],
-  .layout-radar .rdr-look .ds-pane__body > .ds-stack {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 .layout-radar .rdr-look .ds-textsize__row {
   flex-direction: row;
   flex-wrap: nowrap;

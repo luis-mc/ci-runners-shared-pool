@@ -1115,3 +1115,39 @@ func TestRunsOnAlwaysExistsForARoutedRepository(t *testing.T) {
 }
 
 func strp(s string) *string { return &s }
+
+// CRSP640: a repository on pull-request mode (or with a Switch offer open) and an installation without
+// workflows write is one Warn naming what is lacking, before the owner presses Open the pull request.
+func TestDoctorWarnsSwitchWithoutWorkflowsWrite(t *testing.T) {
+	g := newGH()
+	perms := map[string]string{"administration": "write", "actions": "write", "actions_variables": "write", "contents": "write", "metadata": "read", "pull_requests": "write"}
+	g.inst[7] = github.Installation{ID: 7, AccountLogin: "o", AccountType: "User", Permissions: perms}
+	r := repo(1, "o/a", nil)
+	r.SwitchOpen = true
+	env := doctor.Env{GitHub: g, Fleet: &fleet{repos: []doctor.Repository{r}}}
+	fs := run(t, env, "github.app.permissions")
+	var warn *doctor.Finding
+	for i := range fs {
+		if fs[i].Severity == doctor.Warn {
+			warn = &fs[i]
+		}
+	}
+	if warn == nil || !strings.Contains(warn.Detail, "workflows") || strings.Contains(warn.Detail, "contents") || warn.Fix.Link == "" {
+		t.Fatalf("findings = %+v", fs)
+	}
+	// With the permission, or with no switch open, there is no warning.
+	perms["workflows"] = "write"
+	for _, f := range run(t, env, "github.app.permissions") {
+		if f.Severity == doctor.Warn {
+			t.Errorf("warned with workflows write: %+v", f)
+		}
+	}
+	delete(perms, "workflows")
+	r.SwitchOpen = false
+	env = doctor.Env{GitHub: g, Fleet: &fleet{repos: []doctor.Repository{r}}}
+	for _, f := range run(t, env, "github.app.permissions") {
+		if f.Severity == doctor.Warn {
+			t.Errorf("warned with no switch open: %+v", f)
+		}
+	}
+}

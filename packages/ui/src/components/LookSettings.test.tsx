@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 // Components 94 (Layout picker), 96 (Look settings) and the Theme choice extension (42 with 95).
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LayoutPicker } from './LayoutPicker';
 import { ArrowNavigation } from './Navigation';
@@ -164,5 +166,72 @@ describe('Look settings', () => {
     expect(group.querySelectorAll('.ds-theme-swatch[data-theme="light"]')).toHaveLength(
       12,
     );
+  });
+});
+
+describe('Look settings frames (CRSP658)', () => {
+  it('draws one frame for each of Layout, Theme, Graphs, Text size and Mode, with no frame inside a frame', () => {
+    const { container } = render(
+      <LookSettings look={look} layouts={two} onChange={() => undefined} />,
+    );
+    const titles = [
+      ...container.querySelectorAll('.ds-pane > .ds-pane__head h2, .ds-pane h2'),
+    ].map((h) => h.textContent);
+    expect(titles).toEqual(['Layout', 'Theme', 'Graphs', 'Text size', 'Mode']);
+    expect(container.querySelectorAll('.ds-pane .ds-pane').length).toBe(0);
+    expect(screen.queryByRole('heading', { name: 'Look' })).toBeNull();
+  });
+
+  it('keeps each help line and marks only the layout in use as Current', () => {
+    render(
+      <LookSettings
+        look={{ ...look, layout: 'neon' }}
+        layouts={two}
+        onChange={() => undefined}
+      />,
+    );
+    expect(
+      screen.getByText('The colours of the console. The choice is saved at once.'),
+    ).toBeTruthy();
+    const marks = screen.getAllByText('✓ Current');
+    expect(marks.length).toBe(1);
+    expect(marks[0]!.closest('button')!.getAttribute('data-slug')).toBe('neon');
+  });
+
+  it('shows no Save or Cancel action', () => {
+    render(<LookSettings look={look} layouts={two} onChange={() => undefined} />);
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+    expect(screen.queryByText('Nothing changed yet.')).toBeNull();
+  });
+});
+
+describe('Layout card size (CRSP658)', () => {
+  const css = readFileSync(resolve(__dirname, '../components.css'), 'utf8');
+  it('sizes the cards in the shared part: fixed 14rem columns, auto-fill, two at 599px, one at 374px', () => {
+    expect(css).toMatch(/\.ds-layout-picker \{[^}]*repeat\(auto-fill, 14rem\)/);
+    expect(css).toMatch(
+      /max-width: 599px\) \{\s*\.ds-layout-picker\[data-variant='cards'\] \{\s*grid-template-columns: repeat\(2/,
+    );
+    expect(css).toMatch(
+      /max-width: 374px\) \{\s*\.ds-layout-picker\[data-variant='cards'\] \{\s*grid-template-columns: minmax\(0, 1fr\)/,
+    );
+  });
+  it('no layout skin resizes the cards or the picture', () => {
+    const dir = resolve(__dirname, '../layouts');
+    const hits: string[] = [];
+    const walk = (d: string) => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const f = resolve(d, e.name);
+        if (e.isDirectory()) walk(f);
+        else if (
+          e.name.endsWith('.css') &&
+          /ds-layout-(picker|card)/.test(readFileSync(f, 'utf8'))
+        )
+          hits.push(f);
+      }
+    };
+    walk(dir);
+    expect(hits).toEqual([]);
   });
 });

@@ -104,18 +104,39 @@ func TestListNeverAsksGitHubForActionsSettings(t *testing.T) {
 	}
 }
 
+// CRSP640: contents and pull requests at write are not enough; the pull request edits .github/workflows.
+func TestRunsOnPRNeedsWorkflowsWrite(t *testing.T) {
+	e, f := runsOnEnv(t, map[string][]byte{"ci.yml": []byte(routedWorkflow)})
+	ctx := context.Background()
+	e.fake.Installs[10].Perms["contents"] = "write"
+	e.fake.Installs[10].Perms["pull_requests"] = "write"
+	delete(e.fake.Installs[10].Perms, "workflows")
+	_, err := e.svc.OpenRunsOnPR(ctx, adminP, RunsOnPRTarget{RepositoryID: 100})
+	var need *ErrNeedsPermission
+	if !errors.As(err, &need) {
+		t.Fatalf("want ErrNeedsPermission, got %v", err)
+	}
+	if strings.Join(need.Permissions, ",") != "workflows_write" || need.Grant.Ready {
+		t.Errorf("%+v", need)
+	}
+	if len(f.opened) != 0 {
+		t.Error("a pull request was opened without workflows write")
+	}
+}
+
 func TestRunsOnPRNeedsOptionalPermissions(t *testing.T) { // CRSP607
 	e, f := runsOnEnv(t, map[string][]byte{"ci.yml": []byte(routedWorkflow)})
 	ctx := context.Background()
 	delete(e.fake.Installs[10].Perms, "contents")
 	e.fake.Installs[10].Perms["contents"] = "read"
 	delete(e.fake.Installs[10].Perms, "pull_requests")
+	delete(e.fake.Installs[10].Perms, "workflows")
 	_, err := e.svc.OpenRunsOnPR(ctx, adminP, RunsOnPRTarget{RepositoryID: 100})
 	var need *ErrNeedsPermission
 	if !errors.As(err, &need) {
 		t.Fatalf("want ErrNeedsPermission, got %v", err)
 	}
-	if strings.Join(need.Permissions, ",") != "contents_write,pull_requests_write" || need.Grant.Ready || need.Grant.Next == "" {
+	if strings.Join(need.Permissions, ",") != "contents_write,pull_requests_write,workflows_write" || need.Grant.Ready || need.Grant.Next == "" {
 		t.Errorf("%+v", need)
 	}
 	if len(f.opened) != 0 {
@@ -124,6 +145,7 @@ func TestRunsOnPRNeedsOptionalPermissions(t *testing.T) { // CRSP607
 	// The owner accepts: the next call goes through, and nothing was ever shown as missing.
 	e.fake.Installs[10].Perms["contents"] = "write"
 	e.fake.Installs[10].Perms["pull_requests"] = "write"
+	e.fake.Installs[10].Perms["workflows"] = "write"
 	out, err := e.svc.OpenRunsOnPR(ctx, adminP, RunsOnPRTarget{RepositoryID: 100})
 	if err != nil || out[0].State != PROpened {
 		t.Fatalf("%v %+v", err, out)

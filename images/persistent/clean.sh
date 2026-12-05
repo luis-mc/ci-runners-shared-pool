@@ -41,14 +41,57 @@ failed=""
 removed=0
 fail() { failed="${failed:+$failed; }$1"; }
 
-# rm_path removes one path and records what stays.
+# rm_path removes one path and records what stays. Repair steps, in order, when
+# the plain removal leaves it (a job can leave read-only folders, as cargo and go
+# do, or files this user does not own):
+#   1. make the folders of the path writable (find never follows a symlink out of
+#      it) and remove again;
+#   2. only for a path inside this runner's own _work: move it out of the way into
+#      the runner's _work-stale folder (a rename needs only the parent folder,
+#      which this user owns) so the runner works again, and say so on the console.
+# Later passes remove the moved leftovers again (purge_stale).
 rm_path() {
   rm -rf -- "$1" 2>/dev/null
+  if { [ -e "$1" ] || [ -L "$1" ]; } && [ -d "$1" ] && [ ! -L "$1" ]; then
+    find "$1" -type d -exec chmod u+rwx {} + 2>/dev/null
+    rm -rf -- "$1" 2>/dev/null
+  fi
   if [ -e "$1" ] || [ -L "$1" ]; then
+    case "$1" in
+      "$work"/*) if quarantine "$1"; then removed=$((removed + 1)); return 0; fi ;;
+    esac
     fail "$1"
   else
     removed=$((removed + 1))
   fi
+}
+
+stale=$dir/_work-stale
+
+# quarantine moves $1 (inside this runner's _work) to the stale folder.
+quarantine() {
+  mkdir -p -- "$stale" 2>/dev/null || return 1
+  q="$stale/$(date +%s)-$$-$(basename "$1")"
+  mv -- "$1" "$q" 2>/dev/null || return 1
+  if [ -e "$1" ] || [ -L "$1" ]; then return 1; fi
+  echo "::warning title=crsp::runner $name could not remove $1, so it moved it to $q and works on; the leftovers are removed when they can be"
+  return 0
+}
+
+# purge_stale tries to remove what an earlier pass moved aside. What stays is not
+# a failure: the runner no longer stands on it.
+purge_stale() {
+  [ -d "$stale" ] || return 0
+  for e in "$stale"/* "$stale"/.[!.]*; do
+    [ -e "$e" ] || [ -L "$e" ] || continue
+    rm -rf -- "$e" 2>/dev/null
+    if [ -d "$e" ] && [ ! -L "$e" ]; then
+      find "$e" -type d -exec chmod u+rwx {} + 2>/dev/null
+      rm -rf -- "$e" 2>/dev/null
+    fi
+  done
+  rmdir "$stale" 2>/dev/null
+  return 0
 }
 
 # empty_dir removes everything inside $1 (the folder stays). Names after the
@@ -148,6 +191,7 @@ one_pass() {
   failed=""
   removed=0
   end_processes
+  purge_stale
   # 1. the _work workspace. The folder the runner made for the job that starts is
   # emptied and stays; the runner's own files for it stay.
   protect="_PipelineMapping"
@@ -227,7 +271,7 @@ while :; do
   fi
   reason="the clean-up of the last job left $failed in place"
   write_state "$reason"
-  echo "::warning title=crsp::this runner is not clean ($reason), so it takes no job until it is"
+  echo "::warning title=crsp::runner $name: this runner is not clean ($reason), so it takes no job until it is"
   if [ "$phase" != job-started ] || [ "$waited" -ge "$maxwait" ]; then
     exit 1
   fi
