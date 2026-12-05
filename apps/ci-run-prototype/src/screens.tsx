@@ -51,6 +51,7 @@ import {
 } from './machine7';
 import { NOW_PATH, jobPath } from './pool';
 import { machineHealthAt, useStore } from './store';
+import { Runs7Moments } from './runs7';
 import { SimMoments, useSim } from './sim';
 
 const FINISHED_WINDOW = 15 * 60;
@@ -232,6 +233,7 @@ export function NowScreen() {
         </ul>
       </Pane>
       <SimMoments />
+      <Runs7Moments />
     </Page>
   );
 }

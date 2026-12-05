@@ -58,6 +58,14 @@ import {
 } from './analytics6';
 import { AuditScreen, SettingScreen, SettingsScreen } from './settings6';
 import { HelpScreen } from './help6';
+import {
+  Checks7Screen,
+  Failures7Screen,
+  Job7Screen,
+  Notices7Screen,
+  Run7Screen,
+  Runs7Entry,
+} from './runs7';
 import { VISUALS } from './visuals';
 import { SimProvider, useSim } from './sim';
 import { clock, machinesOnline } from './data';
@@ -190,6 +198,12 @@ function Shell() {
         <Route path={`${NOW_PATH}/runs/:id`} element={<RunScreen />} />
         <Route path={`${NOW_PATH}/jobs/:id`} element={<JobScreen />} />
         <Route path={HISTORY_PATH} element={<HistoryScreen />} />
+        {/* LOOK142: run and job pages with logs, checks, notices (runs7); ?preset=runfail|runlive|runwait|runok|checks. */}
+        <Route path="/pool/runs7" element={<Runs7Entry />} />
+        <Route path="/pool/runs7/notices" element={<Notices7Screen />} />
+        <Route path="/pool/runs7/checks/:sha" element={<Checks7Screen />} />
+        <Route path="/pool/runs7/:rid" element={<Run7Screen />} />
+        <Route path="/pool/runs7/:rid/jobs/:jid" element={<Job7Screen />} />
         <Route path={VISUAL_PATH} element={<VisualScreen visual={VISUAL} />} />
         <Route path={`${MACHINES_PATH}/:id`} element={<MachineScreen />} />
         <Route path={MACHINES_PATH} element={<MachinesScreen />} />
@@ -216,6 +230,7 @@ function Shell() {
         <Route path="/analytics/compare" element={<CompareScreen />} />
         <Route path="/analytics/charts" element={<ChartsScreen />} />
         <Route path="/analytics/elsewhere" element={<ElsewhereScreen />} />
+        <Route path="/analytics/failures" element={<Failures7Screen />} />
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/settings/audit" element={<AuditScreen />} />
         <Route path="/settings/:key" element={<SettingScreen />} />
