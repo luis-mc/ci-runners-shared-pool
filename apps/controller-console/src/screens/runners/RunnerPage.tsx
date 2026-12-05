@@ -5,7 +5,6 @@ import {
   Button,
   CheckRow,
   DateTime,
-  EditBar,
   Facts,
   FactGrid,
   Message,
@@ -109,13 +108,24 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
   const gate = gateResult.state === 'ready' ? gateResult.data : undefined;
   const gateRow = gateRowOf(gate, r.name);
 
-  const save = useCommand(async () => {
-    await unwrap(
-      client.PATCH('/api/v1/runners/{runnerId}/settings', {
-        params: { path: { runnerId: r.id } },
-        body: { keep_dependencies: keeps },
-      }),
-    );
+  // One setting, saved when it is clicked (CRSP654): the box shows the new value at once, "Saved" says it is stored,
+  // and a failed save puts the box back.
+  const [justSaved, setJustSaved] = useState(false);
+  const save = useCommand(async (next: boolean) => {
+    setJustSaved(false);
+    setKeeps(next);
+    try {
+      await unwrap(
+        client.PATCH('/api/v1/runners/{runnerId}/settings', {
+          params: { path: { runnerId: r.id } },
+          body: { keep_dependencies: next },
+        }),
+      );
+    } catch (e) {
+      setKeeps(saved);
+      throw e;
+    }
+    setJustSaved(true);
     onChanged();
   });
   const again = useCommand(async () => {
@@ -234,8 +244,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
             <CheckRow
               label="Keep downloaded dependencies"
               checked={keeps}
-              changed={keeps !== saved}
-              onChange={setKeeps}
+              onChange={(next) => void save.run(next)}
               {...(!admin ? { disabledReason: why } : {})}
             />
             <Text>
@@ -243,6 +252,9 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
                 ? `${TEMP_LINE} Downloaded dependencies stay for the next job.`
                 : `${TEMP_LINE} Downloaded dependencies are removed after each job too.`}
             </Text>
+            {justSaved && !save.busy && !save.error ? (
+              <Message tone="done">Saved</Message>
+            ) : null}
             {save.error ? (
               <Message tone="problem">Could not save. {save.error}</Message>
             ) : null}
@@ -274,17 +286,6 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
             ) : null}
           </Stack>
         </Section>
-      ) : null}
-      {persistent ? (
-        <EditBar
-          changes={keeps !== saved ? 1 : 0}
-          submit={false}
-          onSave={() => void save.run()}
-          onCancel={() => setKeeps(saved)}
-          busy={save.busy}
-          blocked={!admin}
-          why={why}
-        />
       ) : null}
     </Stack>
   );

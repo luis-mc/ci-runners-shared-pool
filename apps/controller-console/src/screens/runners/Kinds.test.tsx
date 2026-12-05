@@ -264,7 +264,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
     expect(screen.queryByText('Weekly wake-up')).toBeNull();
   });
 
-  it('saves the keep-dependencies setting with Save', async () => {
+  it('saves the keep-dependencies setting when it is clicked and says Saved, with no Save bar', async () => {
     const api = page({ keep_dependencies: true });
     renderApp(api, '/setup/runners/r1');
     const box = await screen.findByRole<HTMLInputElement>('checkbox', {
@@ -273,15 +273,16 @@ describe('Runner page (runners R5.89, R5.90)', () => {
     expect(box.checked).toBe(true);
     expect(screen.getByText('Dependency cache size')).toBeTruthy();
     expect(screen.getByText('2.1 GB')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
     fireEvent.click(box);
-    expect(api.count('PATCH', '/api/v1/runners/r1/settings')).toBe(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(api.count('PATCH', '/api/v1/runners/r1/settings')).toBe(1),
     );
     expect(api.calls.find((c) => c.method === 'PATCH')?.body).toEqual({
       keep_dependencies: false,
     });
+    await screen.findByText('Saved');
   });
 
   it('clears the cache now, and says it waits for a running job', async () => {

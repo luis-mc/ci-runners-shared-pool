@@ -1234,7 +1234,8 @@ The words of Add runners step 1, the Runners list, the runner page and the Repos
 | Persistent Linux runners on this Windows machine need the container backend, which is not allowed on this machine. | Reason of the greyed Persistent choice for Linux on a Windows machine. |
 | Ephemeral runners are not available for Windows yet. Windows runners are persistent. | Reason of the greyed Ephemeral choice for Windows. The same for macOS with its name. |
 | The container backend decides which kinds this machine offers. | Note with the button Allow it on the machine, shown while a kind is greyed for the container backend. |
-| Keep downloaded dependencies | Check box on Add runners step 1 for a persistent runner (on by default) and on the runner page. |
+| Keep downloaded dependencies | Check box on Add runners step 1 for a persistent runner (on by default) and on the runner page. On the runner page it saves when clicked, with no action bar (CRSP654). |
+| Saved | Message under that check box on the runner page after the click is stored. A failed save puts the box back and says Could not save, with the reason. |
 | Temporary files of each job are always removed. | Help line of that check box. Not a setting. |
 | Most ephemeral runners at once | Label of the count for an ephemeral runner. Help: The pool makes a fresh container for each job, up to this many at the same time. |
 | Allow {n} ephemeral runner(s) | The primary of Review for ephemeral runners (busy word: Registering). |
