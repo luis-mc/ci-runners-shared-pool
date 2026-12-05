@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"sort"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/macvm"
@@ -99,6 +100,12 @@ func (l *link) reportMachine(ctx context.Context, commandID string) {
 	rep.RunnerLeftovers = true
 	rep.PoolLayers = true
 	rep.ImageActions = true
+	rep.EngineActions = true
+	rep.PeerActions = true
+	for id := range l.cfg.PeerRestart {
+		rep.PeerRestartTargets = append(rep.PeerRestartTargets, id)
+	}
+	sort.Strings(rep.PeerRestartTargets)
 	rep.DockerDisk = dockerDiskReport(ctx, l.cfg.dockerHost())
 	rep.RunnerServices = healServices(ctx, l.cfg.serviceHealer(), l.cfg.Logger, l.cfg.redactor())
 	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_MachineReport{MachineReport: rep}})

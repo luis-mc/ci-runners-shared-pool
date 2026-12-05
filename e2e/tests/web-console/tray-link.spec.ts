@@ -32,7 +32,8 @@ test('Cancel links nothing', async ({ page }) => {
 
 test('Settings, Access lists the linked trays', async ({ page }) => {
   await signedIn().install(page);
-  await page.goto('/settings/access');
+  // CRSP636, prototype detail (LOOK130): the linked trays are the setting Tray links, at /settings/tray-links.
+  await page.goto('/settings/tray-links');
   await expect(page.getByRole('heading', { name: 'Linked trays' })).toBeVisible();
   await expect(page.getByText('DESKTOP\\alice')).toBeVisible();
 });

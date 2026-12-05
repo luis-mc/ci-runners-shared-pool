@@ -28,6 +28,21 @@ func WithForecast(f func(machineID string, job slots.Job, start time.Time) (end 
 	return func(e *Engine) { e.forecastEnd = f }
 }
 
+// WithOrder sets where the gate reads how the order of service ranks shortest-first (queue settings and the
+// median duration of a job). Nil leaves the order as R5.8 has it.
+func WithOrder(f func() slots.OrderOptions) Option {
+	return func(e *Engine) { e.orderOptions = f }
+}
+
+// orderBy sorts tickets into the order of service with the engine's options.
+func (e *Engine) orderBy(tickets []slots.Ticket, running, limits map[string]int) []slots.Ordered {
+	var opt slots.OrderOptions
+	if e.orderOptions != nil {
+		opt = e.orderOptions()
+	}
+	return slots.OrderBy(tickets, running, limits, opt)
+}
+
 // WithZone sets the zone of the times in wait lines (the owner's zone, UTC by default).
 func WithZone(z *time.Location) Option { return func(e *Engine) { e.zone = z } }
 

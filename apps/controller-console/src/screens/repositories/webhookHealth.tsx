@@ -101,7 +101,7 @@ export function PollingNotice({
         {r.webhook?.webhooks_off ? (
           <>
             {' '}
-            <TextLink to="/settings/access#webhooks">Turn on webhooks</TextLink>
+            <TextLink to="/settings/webhooks">Turn on webhooks</TextLink>
           </>
         ) : null}
       </Message>

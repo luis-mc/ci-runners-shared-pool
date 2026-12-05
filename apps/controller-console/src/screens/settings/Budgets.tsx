@@ -21,7 +21,7 @@ import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { BUDGET_WORDS } from '../budgetWords';
 import { Load } from '../common';
-import { useTabPart } from './TabForm';
+import { useTabPart } from './SettingHost';
 
 type Pool = Schemas['PoolSettings'];
 type Queue = Schemas['QueueSettings'];

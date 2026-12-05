@@ -47,7 +47,15 @@ func runsOnEnv(t *testing.T, files map[string][]byte) (*env, *fakePRs) {
 	e := newEnv(t)
 	e.world()
 	f := &fakePRs{files: files, created: true}
-	e.svc.SetRunsOnPullRequests(&routing.Service{Store: &routing.MemStore{}, Files: f, PRs: f, PROwners: []string{"alice"}})
+	e.svc.SetRunsOnPullRequests(&routing.Service{Store: &routing.MemStore{}, Files: f, PRs: f})
+	// The App holds the optional permissions and the repositories are in pull request mode.
+	e.fake.Installs[10].Perms["contents"] = "write"
+	e.fake.Installs[10].Perms["pull_requests"] = "write"
+	for _, id := range []int64{100, 101, 102} {
+		if err := e.store.PutRunsOn(context.Background(), id, RunsOnSettings{Mode: RunsOnChangePR, Chosen: true}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	return e, f
 }
 
@@ -147,16 +155,19 @@ func TestOpenRunsOnPRAllKeepsGoingAfterAFailure(t *testing.T) {
 	}
 }
 
-func TestRunsOnPRNotOwnedAndBadTarget(t *testing.T) {
+func TestRunsOnPRCopyModeBadTargetAndOff(t *testing.T) {
 	e, f := runsOnEnv(t, map[string][]byte{"ci.yml": []byte(routedWorkflow)})
-	e.svc.SetRunsOnPullRequests(&routing.Service{Store: &routing.MemStore{}, Files: f, PRs: f, PROwners: []string{"someone-else"}})
 	ctx := context.Background()
+	// A repository in copy mode opens nothing, whoever its owner is; its preview still works (the copy text).
+	if err := e.store.PutRunsOn(ctx, 100, RunsOnSettings{Mode: RunsOnChangeCopy, Chosen: true}); err != nil {
+		t.Fatal(err)
+	}
 	out, err := e.svc.OpenRunsOnPR(ctx, adminP, RunsOnPRTarget{RepositoryID: 100})
-	if err != nil || out[0].State != PRNotOwned {
+	if err != nil || out[0].State != PRNotOwned || out[0].Message == "" || len(f.opened) != 0 {
 		t.Fatalf("%v %+v", err, out)
 	}
 	pv, _ := e.svc.PreviewRunsOnPR(ctx, adminP, RunsOnPRTarget{RepositoryID: 100})
-	if pv[0].State != PRNotOwned {
+	if pv[0].State != PRPreviewChange {
 		t.Errorf("%+v", pv)
 	}
 	if _, err := e.svc.OpenRunsOnPR(ctx, adminP, RunsOnPRTarget{}); !errors.As(err, new(*auth.InvalidError)) {

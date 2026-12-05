@@ -3,6 +3,8 @@ package machines
 import (
 	"reflect"
 	"testing"
+
+	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 )
 
 func TestFactChanges(t *testing.T) {
@@ -40,5 +42,16 @@ func TestFactChanges(t *testing.T) {
 				t.Errorf("%s: sentence %q want %q", c.name, s, c.wantSentence)
 			}
 		}
+	}
+}
+
+func TestNetworkFactsStoredButNoAuditRow(t *testing.T) {
+	old := Facts{HostName: "box"}
+	nu := FactsFromProto(&agentv1.Facts{HostName: "box", MacAddresses: []string{"aa:bb:cc:dd:ee:ff"}, IpAddresses: []string{"192.168.1.4"}})
+	if nu.MACAddresses[0] != "aa:bb:cc:dd:ee:ff" || nu.IPAddresses[0] != "192.168.1.4" {
+		t.Fatalf("%v", nu)
+	}
+	if got := factChanges(old, nil, nu, nil); len(got) != 0 {
+		t.Fatalf("a changed address must not write an audit row: %v", got)
 	}
 }

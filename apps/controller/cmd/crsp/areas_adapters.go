@@ -314,6 +314,25 @@ func (a linkAgent) StartService(ctx context.Context, id, service string) error {
 	return st.StartService(ctx, id, service)
 }
 
+// ControlListener starts, stops or reads the listener of a persistent runner:
+// directly on the controller's own machine, through the agent link elsewhere
+// (runners R5.134).
+func (a linkAgent) ControlListener(ctx context.Context, id, action, service string, jobAssigned, maintenance bool) (string, error) {
+	v, err := a.svc.Get(ctx, id)
+	if err != nil {
+		return "", err
+	}
+	if v.Machine.IsController {
+		st, err := a.local.ControlListener(ctx, action, service, jobAssigned, maintenance)
+		return string(st), err
+	}
+	rl, ok := a.remote.(runners.ListenerController)
+	if !ok {
+		return "", errRemoteRunners
+	}
+	return rl.ControlListener(ctx, id, action, service, jobAssigned, maintenance)
+}
+
 func (a linkAgent) RemoveRunner(ctx context.Context, id string, req runners.RemoveRequest) error {
 	l, err := a.forMachine(ctx, id)
 	if err != nil {

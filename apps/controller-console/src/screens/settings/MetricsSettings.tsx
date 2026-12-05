@@ -21,7 +21,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
-import { useTabPart } from './TabForm';
+import { useTabPart } from './SettingHost';
 
 type Metrics = Schemas['MetricsSettings'];
 type Set = Schemas['MetricsSettingsSet'];

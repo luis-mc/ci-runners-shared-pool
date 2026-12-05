@@ -23,7 +23,7 @@ import { useCommand, useLoad } from '../../api/hooks';
 import { safeAppUrl } from '../../auth/CallbackGuide';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
-import { useTabPart } from './TabForm';
+import { useTabPart } from './SettingHost';
 
 type Webhook = Schemas['AppWebhook'];
 

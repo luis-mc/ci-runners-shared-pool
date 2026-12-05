@@ -29,6 +29,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/depstore"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/checks"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/fixes"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/wire"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/events"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
@@ -42,6 +43,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poolname"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/profiles"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runctl"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
@@ -453,7 +455,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 
 	// Doctor: the M1 check registry over the controller's own data.
 	fleet := doctorFleet{machines: d.Machines, runners: rstore, repos: repoStore, rsvc: rsvc, health: d.Health}
-	_, docSvc := wire.NewDoctor(wire.DoctorDeps{
+	docEng, docSvc := wire.NewDoctor(wire.DoctorDeps{
 		Fleet: fleet,
 		GitHub: func(context.Context) (doctor.GitHub, error) {
 			if gh.AppID() == 0 {
@@ -464,7 +466,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		Store: doctor.NewMemStore(), Events: hub, Logger: logger, PoolName: pool, PoolNameFn: poolNow,
 		KVM:           reportSources{fleet: fleet, link: d.Link},
 		Engines:       reportSources{fleet: fleet, link: d.Link},
-		Extra:         append(checks.KVMReportedChecks(), checks.HealthChecks()...),
+		Extra:         append(append(checks.KVMReportedChecks(), checks.HealthChecks()...), checks.CapacityChecks(waitSource{src: overviewSrc})...),
 		Demand:        quietSource{wd: quietDemand},
 		Ephemeral:     runnerSvc,
 		Timers:        timerSvc,
@@ -472,6 +474,11 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		RunnerPin:     pinStatus{m: pinMgr},
 		AgentPackages: agentPackageStatus(d.AgentStore),
 	})
+
+	// The Doctor fix engine (CRSP608): the button of a finding, with its audit row and re-check.
+	fixBack := fixBackend{machines: d.Machines, runners: runnerSvc}
+	docEng.Decorate = fixes.Decorator(fixBack.Supports)
+	c.Options.DoctorFixes = &fixes.Engine{Findings: fixes.DoctorFindings{Engine: docEng}, Backend: fixBack, Audit: d.Ops.Audit}
 
 	c.Options.Version, c.Options.DB, c.Options.Logger = version, d.DB, logger
 	c.Options.Settings, c.Options.Audit, c.Options.Backup = d.Ops.Settings, d.Ops.Audit, d.Ops.Backup
@@ -497,6 +504,11 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	}
 	c.Options.Jobs, c.Options.Slots, c.Options.Live = d.DB, d.Queue, live
 	c.Options.JobsData = liveJobs
+	c.Options.RunControl = &runctl.Service{Data: liveJobs, GH: gh, Grants: rsvc, Audit: audit.New(d.DB),
+		Installation: func(ctx context.Context, repositoryID int64) (int64, error) {
+			r, err := repoStore.GetRepository(ctx, repositoryID)
+			return r.InstallationID, err
+		}}
 	// Debug access to a running job (CRSP331): off for every repository until an admin switches it on.
 	wireDebugAccess(ctx, d.DB, logger, c, d.DB.Jobs(), repoStore)
 	c.Options.Runners, c.Options.Doctor = runnerSvc, docSvc
@@ -752,6 +764,11 @@ func githubLoopTasks(gh *github.REST, rsvc *repos.Service, runnerSvc lightRemove
 			func(ctx context.Context) (string, error) {
 				return "remove light runners", removeLightRunners(ctx, runnerSvc)
 			},
+			// The poll that backs up the pull_request webhook: a runs-on pull
+			// request merged or closed while the event was not delivered (CRSP607).
+			func(ctx context.Context) (string, error) {
+				return "poll runs-on pull requests", rsvc.PollRunsOnPRs(ctx)
+			},
 		},
 		Check:    rsvc.CheckAllRunsOn,
 		Fallback: rsvc.EvaluateFallback,
@@ -828,6 +845,16 @@ func (w webhookEvents) Repository(action, fullName string) {
 	go func() {
 		if err := w.repos.Publicized(github.Background(w.ctx), fullName); err != nil && w.ctx.Err() == nil {
 			w.logger.Warn("stop serving a public repository", "repository", fullName, "err", err)
+		}
+	}()
+}
+
+// PullRequest keeps the state of the runs-on pull request crsp opened: merged
+// or closed (CRSP607). A pull request that is not crsp's is ignored.
+func (w webhookEvents) PullRequest(ev github.PullRequestEvent) {
+	go func() {
+		if err := w.repos.PullRequestEvent(github.Background(w.ctx), ev); err != nil && w.ctx.Err() == nil {
+			w.logger.Warn("runs-on pull request event", "repository", ev.Repository, "err", err)
 		}
 	}()
 }

@@ -137,10 +137,39 @@ type Finding struct {
 	Fix        Fix      `json:"fix"`
 	NeedsAdmin bool     `json:"needs_admin"`
 	// Items and Action are set by a finding that lists things and offers a button (R5.48).
-	Items     []Item    `json:"items,omitempty"`
-	Action    *Action   `json:"action,omitempty"`
-	Milestone int       `json:"milestone"`
-	CheckedAt time.Time `json:"checked_at"`
+	Items  []Item  `json:"items,omitempty"`
+	Action *Action `json:"action,omitempty"`
+	// Manual are the steps by hand, one entry per system. Action is nil when crsp cannot fix the finding.
+	Manual []ManualSteps `json:"manual,omitempty"`
+	// CapacityHint is set only while jobs wait for a label no machine can take soon.
+	CapacityHint *CapacityHint `json:"capacity_hint,omitempty"`
+	Milestone    int           `json:"milestone"`
+	CheckedAt    time.Time     `json:"checked_at"`
+}
+
+// ManualSteps are the steps to do by hand on one system (linux, macos or windows).
+type ManualSteps struct {
+	OS       string   `json:"os"`
+	Steps    []string `json:"steps"`
+	Commands []string `json:"commands"`
+}
+
+// CapacityHint says what a finding costs in waiting jobs.
+type CapacityHint struct {
+	WaitingJobs int    `json:"waiting_jobs"`
+	Text        string `json:"text,omitempty"`
+}
+
+// FindingID is the id POST /api/v1/doctor/fixes takes: the check and the subject id joined by ":".
+func FindingID(check, subjectID string) string { return check + ":" + subjectID }
+
+// SplitFindingID reverses FindingID at the first ":".
+func SplitFindingID(id string) (check, subjectID string, ok bool) {
+	i := strings.Index(id, ":")
+	if i <= 0 || i == len(id)-1 {
+		return "", "", false
+	}
+	return id[:i], id[i+1:], true
 }
 
 // Scope limits a run (R5.1). Empty means everything. Checks are ID prefixes
