@@ -83,7 +83,9 @@ export const openFix = (n: RepositoryNeed): boolean =>
 
 /** What is missing, for the Why column: while crsp adds a layer the need says which layer, not the progress. */
 export const whyText = (n: RepositoryNeed): string =>
-  n.layer && layerBusy(n.layer) ? LAYER_WORDS.gettingReady(n.layer.id) : (n.problem ?? '');
+  n.layer && layerBusy(n.layer)
+    ? LAYER_WORDS.gettingReady(n.layer.id)
+    : (n.problem ?? '');
 
 /** The words of the next step of each action kind. A Record over the contract enum: a new kind cannot be forgotten. */
 export const NEXT_STEP: Record<NeedAction, (n: RepositoryNeed) => string> = {
