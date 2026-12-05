@@ -28,6 +28,21 @@ func Self() string {
 	return u.User.Sid.String()
 }
 
+// imagePath is the program file of a process, "" when it cannot be read.
+func imagePath(pid uint32) string {
+	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+	if err != nil {
+		return ""
+	}
+	defer func() { _ = windows.CloseHandle(h) }()
+	buf := make([]uint16, 1024)
+	n := uint32(len(buf))
+	if err := windows.QueryFullProcessImageName(h, 0, &buf[0], &n); err != nil {
+		return ""
+	}
+	return windows.UTF16ToString(buf[:n])
+}
+
 func ownerSID(pid uint32) string {
 	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
 	if err != nil {
@@ -60,7 +75,7 @@ func List() ([]Proc, error) {
 	var res []Proc
 	for {
 		res = append(res, Proc{PID: int64(pe.ProcessID), PPID: int64(pe.ParentProcessID),
-			Name: syscall.UTF16ToString(pe.ExeFile[:]), Owner: ownerSID(pe.ProcessID)})
+			Name: syscall.UTF16ToString(pe.ExeFile[:]), Owner: ownerSID(pe.ProcessID), Path: imagePath(pe.ProcessID)})
 		if err := syscall.Process32Next(snap, &pe); err != nil {
 			return res, nil
 		}
