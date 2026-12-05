@@ -9,6 +9,7 @@ import {
   PageHeader,
   Pane,
   RowList,
+  Text,
   TextLink,
   type RowItem,
 } from '@crsp/ui';
@@ -65,10 +66,10 @@ export function SettingsListPage() {
       {GROUPS.map((g) => (
         <Group key={g} group={g} values={values} />
       ))}
-      <p>
+      <Text>
         Last change: {values['last-change'] ?? 'none yet'}{' '}
         <TextLink to="/settings/audit">Open the audit log</TextLink>.
-      </p>
+      </Text>
     </Page>
   );
 }

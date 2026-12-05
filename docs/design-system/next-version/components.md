@@ -1410,7 +1410,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Status:** proposed (LOOK126, prototype `p-two` and `p-three`); built in `packages/ui` by LOOK127; amends component 72 (Card grid); the owner approves this entry.
 - **Used for:** two or three panes side by side that each hold their own list: the Settings groups, the three Analytics questions, Repositories and Machines on Setup, Doctor's leftover lists.
 - **When not:** equal cards of one kind (component 72 Card grid); a form (component 43).
-- **Anatomy:** a grid of panes with the card gap; `columns` 2 or 3 says how many fit at most.
+- **Anatomy:** a grid of panes; side by side they are the card gap apart, one above the other (a phone, or a wrapped row) they are a section gap apart (`--ds-space-6`, UX-10); `columns` 2 or 3 says how many fit at most.
 - **Looks:** columns as wide as 420 px (two) or 280 px (three) at least, otherwise they stack; panes at the top of the row (`align-items: start`, not stretched), so a short pane does not grow to the height of a long one (this is the difference from component 72); a pane never makes its column wider than its share, and its body does not scroll sideways (UX-49).
 - **States:** a layout only; no state of its own.
 - **Narrow screens:** one column at 360 and 393 px; the order of the panes is the reading order (UX-14).
