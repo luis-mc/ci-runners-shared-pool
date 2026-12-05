@@ -151,6 +151,15 @@
   .layout-bulletin .bulletin-frame:has(.bulletin-page) .ds-bar-slot .ds-action-bar {
     flex-wrap: wrap;
   }
+  /* CRSP644: the bar is a column on a phone, so the part after the status keeps the column edge, not the right one */
+  .layout-bulletin
+    .bulletin-frame
+    .ds-bar-slot
+    .ds-action-bar
+    > .ds-action-bar__status
+    ~ .ds-action-bar__side {
+    margin-inline-start: 0;
+  }
 }
 
 /* a group's row: the name, then its word right after it in small type, as the prototype sets it; rows packed close */
