@@ -114,15 +114,24 @@ func SameNetwork(a, b string) bool {
 	return x != nil && y != nil && x[0] == y[0] && x[1] == y[1] && x[2] == y[2]
 }
 
-func (l *Link) onFixResult(r *agentv1.FixResult) {
+// pendingFixCall is a fix message sent to one machine; only that machine may answer it.
+type pendingFixCall struct {
+	machineID string
+	ch        chan *agentv1.FixResult
+}
+
+// onFixResult hands the answer to the waiting call only when it comes from the machine the
+// command was sent to: another machine's agent never answers for it (CRSP619, guard 5).
+func (l *Link) onFixResult(machineID string, r *agentv1.FixResult) {
 	l.mu.Lock()
-	ch := l.pendingFix[r.GetCommandId()]
+	p, ok := l.pendingFix[r.GetCommandId()]
 	l.mu.Unlock()
-	if ch != nil {
-		select {
-		case ch <- r:
-		default:
-		}
+	if !ok || p.machineID != machineID {
+		return
+	}
+	select {
+	case p.ch <- r:
+	default:
 	}
 }
 
@@ -131,9 +140,9 @@ func (l *Link) fixCall(ctx context.Context, machineID string, wait time.Duration
 	ch := make(chan *agentv1.FixResult, 1)
 	l.mu.Lock()
 	if l.pendingFix == nil {
-		l.pendingFix = map[string]chan *agentv1.FixResult{}
+		l.pendingFix = map[string]pendingFixCall{}
 	}
-	l.pendingFix[id] = ch
+	l.pendingFix[id] = pendingFixCall{machineID: machineID, ch: ch}
 	l.mu.Unlock()
 	defer func() { l.mu.Lock(); delete(l.pendingFix, id); l.mu.Unlock() }()
 	if err := l.Sender.Send(machineID, build(id)); err != nil {
