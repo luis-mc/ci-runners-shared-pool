@@ -226,7 +226,9 @@ describe('Switch to crsp runners', () => {
     const open = await within(p).findByRole<HTMLButtonElement>('button', {
       name: 'Open the pull request',
     });
-    await waitFor(() => expect(api.count('GET', '/api/v1/github/grant')).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(api.count('GET', '/api/v1/github/grant')).toBeGreaterThan(0),
+    );
     fireEvent.click(open);
     expect(await within(p).findByText('Pull request opened on octo/app.')).toBeTruthy();
     expect(within(p).queryByText(/needs permission to change workflow files/)).toBeNull();

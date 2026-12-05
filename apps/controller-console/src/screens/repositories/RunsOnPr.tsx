@@ -202,7 +202,9 @@ export function RunsOnPrPane({
                 busy={open.busy}
                 busyLabel="Opening"
                 disabled={busy || lacking}
-                {...(lacking ? { reason: 'crsp needs permission to change workflow files' } : {})}
+                {...(lacking
+                  ? { reason: 'crsp needs permission to change workflow files' }
+                  : {})}
               >
                 {changing.length === 1
                   ? 'Open the pull request'
