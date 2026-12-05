@@ -1806,7 +1806,9 @@ legend > .ds-field__changed {
 }
 .ds-choice__extra {
   /* LOOK144: the radio's hit area is pulled left, so its net width is the mean of the area and the drawn box. */
-  padding-inline-start: calc((var(--ds-target-min) + var(--ds-icon-size)) / 2 + var(--ds-space-3));
+  padding-inline-start: calc(
+    (var(--ds-target-min) + var(--ds-icon-size)) / 2 + var(--ds-space-3)
+  );
   padding-block-end: var(--ds-space-2);
 }
 .ds-choice__reason {

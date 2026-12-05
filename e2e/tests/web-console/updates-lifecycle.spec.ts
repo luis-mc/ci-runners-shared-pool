@@ -141,7 +141,9 @@ test('Updates: Nights needs a From that differs from Until', async ({ page }) =>
   const hours = page.getByRole('spinbutton', { name: 'Hours' });
   await hours.nth(0).focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowUp');
-  await expect(page.getByRole('radio', { name: /Between set hours, 05:00 to 05:00/ })).toBeVisible();
+  await expect(
+    page.getByRole('radio', { name: /Between set hours, 05:00 to 05:00/ }),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
   expect(st.calls.filter((c) => c.path === '/api/v1/update/policy')).toHaveLength(0);
   await hours.nth(1).focus();

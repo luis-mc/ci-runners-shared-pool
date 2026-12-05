@@ -126,7 +126,9 @@ test('a time is set by the keyboard: arrow keys and typing HH:MM, and it is save
   await expect(hours.nth(1)).toHaveAttribute('aria-valuenow', '22');
   await expect(minutes.nth(1)).toHaveAttribute('aria-valuenow', '30');
   // LOOK143: the Nights title follows the pickers, and typing saves nothing; the POST happens at Save.
-  await expect(page.getByRole('radio', { name: /Between set hours, 02:00 to 22:30/ })).toBeVisible();
+  await expect(
+    page.getByRole('radio', { name: /Between set hours, 02:00 to 22:30/ }),
+  ).toBeVisible();
   expect(calls.filter((c) => c.path.endsWith('/policy'))).toHaveLength(0);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect
@@ -177,8 +179,12 @@ for (const { layout, theme } of LOOK144_LAYOUTS)
         const from = document.querySelector('.ds-timepicker__line')!;
         const idle = document.querySelector('input.ds-radio[value="idle"]')!;
         return {
-          afterNight: Boolean(radio.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING),
-          beforeIdle: Boolean(from.compareDocumentPosition(idle) & Node.DOCUMENT_POSITION_FOLLOWING),
+          afterNight: Boolean(
+            radio.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING,
+          ),
+          beforeIdle: Boolean(
+            from.compareDocumentPosition(idle) & Node.DOCUMENT_POSITION_FOLLOWING,
+          ),
         };
       });
       expect(order).toEqual({ afterNight: true, beforeIdle: true });
@@ -202,7 +208,9 @@ for (const { layout, theme } of LOOK144_LAYOUTS)
         await page.setViewportSize({ width: 1300, height: 1300 });
         await page
           .locator('fieldset.ds-choice')
-          .screenshot({ path: `${process.env.LOOK144_SHOTS}/${layout}-1300-set-hours.png` });
+          .screenshot({
+            path: `${process.env.LOOK144_SHOTS}/${layout}-1300-set-hours.png`,
+          });
       }
 
       // LOOK144: another option hides the pickers, and the radios stay on one edge.
