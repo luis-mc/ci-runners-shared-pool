@@ -478,6 +478,9 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 
 	// The Doctor fix engine (CRSP608): the button of a finding, with its audit row and re-check.
 	fixBack := fixBackend{machines: d.Machines, runners: runnerSvc}
+	if d.Link != nil { // the agent actions need the link to the agents; a pool without it shows the steps by hand
+		fixBack.agentActions = &agentFixes{link: d.Link, machines: d.Machines}
+	}
 	docEng.Decorate = fixes.Decorator(fixBack.Supports)
 	c.Options.DoctorFixes = &fixes.Engine{Findings: fixes.DoctorFindings{Engine: docEng}, Backend: fixBack, Audit: d.Ops.Audit}
 
