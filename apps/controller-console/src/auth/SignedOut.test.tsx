@@ -56,11 +56,11 @@ describe('Signed out by time (D163)', () => {
               github_signin: { state: 'active' },
             },
       );
-    renderApp(a, '/settings/data');
-    await screen.findByRole('heading', { name: 'Retention' });
+    renderApp(a, '/settings');
+    await screen.findByRole('button', { name: /Audit log/ }); // the list of settings is drawn (settings6.tsx)
     over = true;
-    fireEvent.click(screen.getByRole('tab', { name: 'Audit log' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Data' }));
+    fireEvent.click(screen.getByRole('button', { name: /Audit log/ })); // the Audit log row opens its page
+    fireEvent.click(await screen.findByRole('link', { name: /Back to Settings/ }));
     expect(await screen.findByText('Your sign-in reached its maximum age.')).toBeTruthy();
   });
 
@@ -80,7 +80,7 @@ describe('Signed out by time (D163)', () => {
             github_signin: { state: 'active' },
           },
     );
-    renderApp(a, '/settings/data');
+    renderApp(a, '/settings');
     await screen.findByRole('heading', { name: 'Settings' });
     over = true;
     act(() => FakeEventSource.latest().fail());
@@ -91,15 +91,15 @@ describe('Signed out by time (D163)', () => {
 
   it('only a request after input carries the activity header; polling does not', async () => {
     const a = signedIn().on('GET', '/api/v1/settings', {});
-    renderApp(a, '/settings/data');
-    await screen.findByRole('heading', { name: 'Retention' });
+    renderApp(a, '/settings');
+    await screen.findByRole('button', { name: /Audit log/ }); // the list of settings is drawn (settings6.tsx)
     const first = a.calls[0];
     expect(first?.headers.get('X-CRSP-Activity')).toBe('1'); // opening the page is use
     const after = a.calls.length;
     await waitFor(() => expect(a.calls.length).toBeGreaterThanOrEqual(after));
     for (const c of a.calls.slice(1)) expect(c.headers.get('X-CRSP-Activity')).toBeNull();
     fireEvent.pointerDown(document.body);
-    fireEvent.click(screen.getByRole('tab', { name: 'Audit log' }));
+    fireEvent.click(screen.getByRole('button', { name: /Audit log/ })); // a row of the list opens its page
     await waitFor(() =>
       expect(
         a.calls.slice(after).some((c) => c.headers.get('X-CRSP-Activity') === '1'),

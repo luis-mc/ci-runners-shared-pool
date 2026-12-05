@@ -65,6 +65,8 @@ type Link struct {
 	// pendingLO waits for RunnerLeftoversReport answers (OPS33).
 	pendingLO map[string]chan *agentv1.RunnerLeftoversReport
 	reports   map[string]Report
+	// pendingFix waits for FixResult answers (fixes.go, CRSP609).
+	pendingFix map[string]pendingFixCall
 }
 
 // Report is a machine's last MachineReport and when the controller got it.
@@ -136,6 +138,9 @@ func (l *Link) OnMessage(machineID string, msg *agentv1.SessionRequest) bool {
 			default:
 			}
 		}
+		return true
+	case *agentv1.SessionRequest_FixResult:
+		l.onFixResult(machineID, m.FixResult)
 		return true
 	case *agentv1.SessionRequest_MachineReport:
 		l.mu.Lock()

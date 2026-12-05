@@ -3,7 +3,6 @@
 import { describe, expect, it } from 'vitest';
 import { ANALYTICS_TABS } from '../screens/analytics/AnalyticsLayout';
 import { POOL_TABS } from '../screens/pool/PoolSection';
-import { TABS as SETTINGS_TABS } from '../screens/settings/Settings';
 import { SETUP_TABS } from '../screens/setup/SetupLayout';
 import { AREAS } from './Shell';
 import { AREA_PAGES, areasWithPages } from './areaPages';
@@ -12,13 +11,12 @@ const words = (pages: readonly { to: string; label: string }[]) =>
   pages.map((p) => [p.to, p.label]);
 
 describe('the sub-pages of the areas', () => {
-  it('are the tabs of Setup, Pool, Analytics and Settings, in order', () => {
+  it('are the tabs of Setup, Pool and Analytics, in order', () => {
     expect(words(AREA_PAGES['/setup'] ?? [])).toEqual(words(SETUP_TABS));
     expect(words(AREA_PAGES['/pool'] ?? [])).toEqual(words(POOL_TABS));
     expect(words(AREA_PAGES['/analytics'] ?? [])).toEqual(words(ANALYTICS_TABS));
-    expect(words(AREA_PAGES['/settings'] ?? [])).toEqual(
-      SETTINGS_TABS.map((t) => [`/settings/${t.id}`, t.label]),
-    );
+    // LOOK130: Settings is one list, so it has no sub-pages; each setting opens from the list.
+    expect(AREA_PAGES['/settings']).toBeUndefined();
   });
   it('mark a page that is the start of another one as open on its own address only', () => {
     expect(AREA_PAGES['/pool']?.[0]).toMatchObject({ to: '/pool', end: true });
@@ -32,7 +30,6 @@ describe('the sub-pages of the areas', () => {
       'Setup',
       'Pool',
       'Analytics',
-      'Settings',
     ]);
     // The rail's own sub-pages (D161, CRSP509) are the same pages, in the same order.
     for (const a of areas.filter((x) => x.pages))

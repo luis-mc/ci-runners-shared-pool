@@ -30,7 +30,7 @@ describe('Sign-in length (D163)', () => {
       ...settings,
       ...(c.body as object),
     }));
-    renderApp(a, '/settings/access#sign-in');
+    renderApp(a, '/settings/sign-in');
     await screen.findByRole('heading', { name: 'Sign-in' });
     const s = section('sign-in');
     expect(await s.findByText('12 hours')).toBeTruthy();
@@ -39,7 +39,7 @@ describe('Sign-in length (D163)', () => {
     const keypad = await screen.findByRole('dialog');
     fireEvent.click(within(keypad).getByRole('button', { name: '1' }));
     fireEvent.click(within(keypad).getByRole('button', { name: 'Done' }));
-    expect(await screen.findByText('Unsaved changes (1)')).toBeTruthy();
+    expect(await screen.findByText('Unsaved change')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(a.count('PUT', '/api/v1/settings/sign-in')).toBe(1));
     expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({
@@ -50,7 +50,7 @@ describe('Sign-in length (D163)', () => {
   });
 
   it('says only the owner can change it', async () => {
-    renderApp(api(viewer), '/settings/access#sign-in');
+    renderApp(api(viewer), '/settings/sign-in');
     await screen.findByRole('heading', { name: 'Sign-in' });
     const s = section('sign-in');
     fireEvent.click(await s.findByRole('button', { name: /^Maximum sign-in age/ }));
@@ -66,7 +66,7 @@ describe('Sign-in length (D163)', () => {
 
   it('signs out everywhere else and says how many ended', async () => {
     const a = api().on('POST', '/api/v1/auth/sign-out-others', { ended: 3 });
-    renderApp(a, '/settings/access#sign-in');
+    renderApp(a, '/settings/sign-in');
     await screen.findByRole('heading', { name: 'Sign-in' });
     fireEvent.click(
       section('sign-in').getByRole('button', { name: 'Sign out everywhere' }),
@@ -78,7 +78,7 @@ describe('Sign-in length (D163)', () => {
   it('says when no other session was signed in', async () => {
     renderApp(
       api().on('POST', '/api/v1/auth/sign-out-others', { ended: 0 }),
-      '/settings/access#sign-in',
+      '/settings/sign-in',
     );
     await screen.findByRole('heading', { name: 'Sign-in' });
     fireEvent.click(

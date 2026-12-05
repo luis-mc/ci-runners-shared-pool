@@ -227,16 +227,18 @@ type Event struct {
 	Result string
 }
 
-// Kinds of row, for the audit page: what people (and crsp itself) did, and what
-// the machines' agents reported.
+// Kinds of row, for the audit page: what people did, and the machine reports:
+// what the machines' agents reported and what crsp did on its own (timers, job
+// reconcile, the listener gate: owner D196).
 const (
 	KindPerson  = "person"
 	KindMachine = "machine"
 )
 
-// KindOf says which kind a row with this source is.
+// KindOf says which kind a row with this source is: an agent's report and crsp's
+// own work (source system) are machine reports.
 func KindOf(source string) string {
-	if source == SourceAgent {
+	if source == SourceAgent || source == SourceSystem {
 		return KindMachine
 	}
 	return KindPerson
@@ -294,6 +296,7 @@ func (l *Log) List(ctx context.Context, f Filter) (Page, error) {
 	if err != nil {
 		return Page{}, err
 	}
+	names := l.machineNames(ctx, rows)
 	var page Page
 	if len(rows) > limit {
 		rows = rows[:limit]
@@ -305,10 +308,32 @@ func (l *Log) List(ctx context.Context, f Filter) (Page, error) {
 			TargetType: r.TargetType, TargetID: r.TargetID, Summary: Summary(r.Detail), Result: r.Result,
 			Kind: KindOf(r.Source),
 			Sentence: Sentence(WordsInput{Actor: r.Actor, Action: r.Action, TargetType: r.TargetType,
-				TargetID: r.TargetID, DetailJSON: r.Detail, Result: r.Result}),
+				TargetID: r.TargetID, DetailJSON: r.Detail, Result: r.Result, MachineName: names[r.TargetID]}),
 		})
 	}
 	return page, nil
+}
+
+// machineNames resolves, at read time, the current name of every machine the rows
+// touch (owner D197). A removed machine keeps its last known name; an unknown id
+// has no entry, and the sentence falls back to the id. Names are never stored in rows.
+func (l *Log) machineNames(ctx context.Context, rows []store.AuditRow) map[string]string {
+	var ids []string
+	seen := map[string]bool{}
+	for _, r := range rows {
+		if r.TargetType == "machine" && r.TargetID != "" && !seen[r.TargetID] {
+			seen[r.TargetID] = true
+			ids = append(ids, r.TargetID)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	names, err := l.db.MachineNames(ctx, ids)
+	if err != nil {
+		return nil // the sentence falls back to the id; a failed lookup never hides the log
+	}
+	return names
 }
 
 // Summary turns stored details into one short line: the "summary" key when

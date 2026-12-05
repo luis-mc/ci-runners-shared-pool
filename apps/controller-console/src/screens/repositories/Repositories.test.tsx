@@ -598,7 +598,7 @@ describe('Webhook health (RES14)', () => {
     // OPS25: one link to where the owner turns webhooks on, no GitHub settings hunt.
     expect(
       screen.getByRole('link', { name: 'Turn on webhooks' }).getAttribute('href'),
-    ).toBe('/settings/access#webhooks');
+    ).toBe('/settings/webhooks');
   });
 
   it('says what a missed delivery means and what to check (OPS22)', async () => {

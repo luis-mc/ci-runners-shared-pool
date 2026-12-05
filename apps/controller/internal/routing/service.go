@@ -25,8 +25,6 @@ func (r Repo) Full() string { return r.Owner + "/" + r.Name }
 
 // Errors.
 var (
-	// ErrNotOwned: crsp opens pull requests only on the owner's repositories.
-	ErrNotOwned = errors.New("routing: pull requests are opened on the owner's repositories only")
 	// ErrLabelCap: the runner would pass the label cap.
 	ErrLabelCap = errors.New("routing: the runner would pass the label cap")
 )
@@ -68,9 +66,6 @@ type Service struct {
 	// Cap is the label cap of a runner; 0 means LabelCap. Reserved is how many
 	// labels a runner carries before routing labels; 0 means 10.
 	Cap, Reserved int
-	// PROwners are the owners whose repositories get the pull request;
-	// empty means "luis-mc".
-	PROwners []string
 }
 
 func (s *Service) now() time.Time {
@@ -572,22 +567,6 @@ func (s *Service) ServedLabels(ctx context.Context, repository, job string) ([]s
 	return out, nil
 }
 
-// CanOpenPR says whether crsp opens pull requests on this owner's repositories.
-func (s *Service) CanOpenPR(owner string) bool { return s.canOpenPR(owner) }
-
-func (s *Service) canOpenPR(owner string) bool {
-	owners := s.PROwners
-	if len(owners) == 0 {
-		owners = []string{"luis-mc"}
-	}
-	for _, o := range owners {
-		if strings.EqualFold(o, owner) {
-			return true
-		}
-	}
-	return false
-}
-
 // PatchFor builds the workflow patch of a repository, for the Doctor to show
 // on a repository that is not the owner's.
 func (s *Service) PatchFor(ctx context.Context, r Repo) (Patch, error) {
@@ -650,11 +629,9 @@ func prBody(p Patch) string {
 
 // OpenPR opens ONE pull request on a repository of the owner that changes
 // each routed runs-on to the per-job form. A second call opens no second pull
-// request. Other owners get ErrNotOwned: the Doctor shows them PatchFor.
+// request. Who may ask is decided by the caller (any admin of a repository in
+// pull request mode, CRSP607); this method opens on whatever it is given.
 func (s *Service) OpenPR(ctx context.Context, r Repo) (PRResult, error) {
-	if !s.canOpenPR(r.Owner) {
-		return PRResult{}, ErrNotOwned
-	}
 	st, err := s.Store.Load(ctx, r.Full())
 	if err != nil {
 		return PRResult{}, err
