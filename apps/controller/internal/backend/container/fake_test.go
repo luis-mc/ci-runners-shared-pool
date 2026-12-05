@@ -23,19 +23,23 @@ type fakeDocker struct {
 	images     map[string]fakeImg
 	workers    int // Runner.Worker processes, in whatever pool is asked
 	// onBusyCheck runs at every pgrep, so a test can change the world.
-	onBusyCheck    func(n int)
-	busyChecks     int
-	failBuild      string
-	failRunTag     string // `run` of this image fails
-	failStart      string
-	failNetwork    string
-	wineLine       string // `wine --version` prints wine-<line>; empty: wine is not there
-	wineBoots      int
-	inspectFail    string
-	chowned        []string // owner given to the volumes by a one-shot chown
-	chownRecursive []bool   // whether each one-shot chown had -R
-	engineDown     bool     // `docker version` fails: the engine does not answer
-	now            time.Time
+	onBusyCheck func(n int)
+	busyChecks  int
+	failBuild   string
+	failRunTag  string // `run` of this image fails
+	failStart   string
+	failNetwork string
+	wineLine    string // `wine --version` prints wine-<line>; empty: wine is not there
+	wineBoots   int
+	inspectFail string
+	chowned     []string          // owner given to the volumes by a one-shot chown
+	chownScope  [][]string        // the runner names each one-shot owner step was given (none: every runner folder)
+	chownScript []string          // the script each one-shot owner step got on standard input
+	failOwn     map[string]string // runner folder -> reason: the owner step reports FAILED for it
+	damaged     map[string]bool   // runner -> its files are damaged (check-runner.sh sets them aside)
+	checked     []string          // runners check-runner.sh was run for
+	engineDown  bool              // `docker version` fails: the engine does not answer
+	now         time.Time
 	// registry
 	pullFail      int      // the next n pulls fail
 	pullBadSum    string   // the digest a pull really gets, when not the asked one
@@ -57,6 +61,8 @@ type fakeC struct {
 	owners   map[string]string // path -> uid:gid of the exec that wrote it
 	restarts int               // docker restart calls
 	volOwner string            // uid:gid that owns the volumes; empty means the container's user
+	folders  map[string]string // runner folder name -> uid that owns it; absent: no such folder
+	busy     map[string]bool   // runner -> has a job (check-runner.sh leaves it)
 }
 
 // user is the Config.User of the container: the --user of its run arguments.
@@ -162,7 +168,7 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		}
 		return ok0()
 	case "run":
-		return f.run(a)
+		return f.run(a, cmd.Stdin)
 	case "start":
 		if c, ok := f.containers[a[1]]; ok {
 			c.running = true
@@ -264,25 +270,43 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 	return fail1("unknown call " + a[0])
 }
 
-func (f *fakeDocker) run(a []string) sys.Result {
+func (f *fakeDocker) run(a []string, stdin string) sys.Result {
 	for _, x := range a { // the engine refuses an empty image like this
 		if x == "" {
 			return fail1("docker: invalid reference format\nRun 'docker run --help' for more information")
 		}
 	}
-	if i := slices.Index(a, "chown"); i > 0 && i+1 < len(a) { // the one-shot volume owner
-		j := i + 1
-		recursive := false
-		for j < len(a) && strings.HasPrefix(a[j], "-") {
-			recursive = recursive || a[j] == "-R"
-			j++
+	if i := slices.Index(a, "--cap-add"); i > 0 && i+1 < len(a) && a[i+1] == "CHOWN" { // the one-shot volume owner
+		j := slices.Index(a, "--")
+		if j < 0 || j+1 >= len(a) {
+			return fail1("own-volumes: no uid")
 		}
-		f.chowned = append(f.chowned, a[j])
-		f.chownRecursive = append(f.chownRecursive, recursive)
-		if c := f.containers[PersistentPool]; c != nil {
-			c.volOwner = a[j]
+		own := a[j+1] + ":" + a[j+1]
+		names := slices.Clone(a[j+2:])
+		f.chowned = append(f.chowned, own)
+		f.chownScope = append(f.chownScope, names)
+		f.chownScript = append(f.chownScript, stdin)
+		c := f.containers[PersistentPool]
+		if c != nil {
+			c.volOwner = own
 		}
-		return ok0()
+		var out []string
+		if c != nil {
+			if len(names) == 0 {
+				for n := range c.folders {
+					names = append(names, n)
+				}
+				slices.Sort(names)
+			}
+			for _, n := range names {
+				if why, bad := f.failOwn[n]; bad {
+					out = append(out, "FAILED|"+n+"|"+why)
+				} else if _, there := c.folders[n]; there {
+					c.folders[n] = a[j+1]
+				}
+			}
+		}
+		return sys.Result{Stdout: strings.Join(out, "\n") + "\n"}
 	}
 	c := &fakeC{args: a, running: true, files: map[string]string{}}
 	name := ""
@@ -370,6 +394,13 @@ found:
 	case "pkill":
 		return sys.Result{ExitCode: 1}
 	case "stat": // stat -c %u <dir>...: the uid of each volume
+		if len(rest) > 3 && strings.HasPrefix(rest[3], StateDir+"/") { // a runner's own two folders
+			n := strings.TrimPrefix(rest[3], StateDir+"/")
+			if uid, there := c.folders[n]; there {
+				return sys.Result{Stdout: uid + "\n"}
+			}
+			return sys.Result{ExitCode: 1, Stderr: "stat: cannot statx: No such file or directory"}
+		}
 		owner := c.volOwner
 		if owner == "" {
 			owner = c.user()
@@ -380,6 +411,13 @@ found:
 			out = append(out, uid)
 		}
 		return sys.Result{Stdout: strings.Join(out, "\n") + "\n"}
+	case "ls": // ls -A /state: the runner folders
+		var out []string
+		for n := range c.folders {
+			out = append(out, n)
+		}
+		slices.Sort(out)
+		return sys.Result{Stdout: strings.Join(append([]string{"bin", "runners.d", "busy", ".damaged"}, out...), "\n") + "\n"}
 	case "cat":
 		return sys.Result{Stdout: c.files[rest[1]]}
 	case "test":
@@ -407,6 +445,19 @@ found:
 		}
 		return ok0()
 	case "sh":
+		if len(rest) == 3 && rest[1] == StateDir+"/bin/check-runner.sh" {
+			n := rest[2]
+			f.checked = append(f.checked, n)
+			if !f.damaged[n] {
+				return sys.Result{Stdout: "OK|" + n + "\n"}
+			}
+			if c.busy[n] {
+				return sys.Result{Stdout: "DAMAGED|" + n + "|" + n + "/_work: Bad message|\n"}
+			}
+			delete(c.folders, n)
+			delete(f.damaged, n)
+			return sys.Result{Stdout: "DAMAGED|" + n + "|" + n + "/_work: Bad message|" + StateDir + "/.damaged/" + n + ".20261205T100000Z\n"}
+		}
 		if len(rest) == 2 && rest[1] == StateDir+"/bin/list.sh" {
 			return sys.Result{Stdout: c.files[StateDir+"/list.out"]}
 		}
