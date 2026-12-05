@@ -25,12 +25,26 @@ func (OSProbe) ReadFile(path string) (string, error) {
 // Exists implements Probe.
 func (OSProbe) Exists(path string) bool { _, err := os.Stat(path); return err == nil }
 
-// Run implements Probe. It runs argv with a 10 s limit and no shell.
+// ProbeLimit is how long Run lets a program run, and PipeWait how long it then
+// still waits for the output pipes. A program such as `docker` of a hung engine
+// can leave a child that holds the pipes: without PipeWait the kill at the
+// limit would not end the call (CRSP665).
+var (
+	ProbeLimit = 10 * time.Second
+	PipeWait   = 2 * time.Second
+)
+
+// Run implements Probe. It runs argv with a limit (ProbeLimit, plus PipeWait for the pipes) and no shell. A
+// program that was killed at the limit did not run to its end: not ok.
 func (OSProbe) Run(argv []string) (Result, bool) {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), ProbeLimit)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // fixed argv, no user input
+	cmd.WaitDelay = PipeWait
 	out, err := cmd.Output()
+	if ctx.Err() != nil {
+		return Result{}, false
+	}
 	if err != nil {
 		if ee, ok := err.(*exec.ExitError); ok {
 			return Result{Code: ee.ExitCode(), Out: string(out)}, true

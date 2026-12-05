@@ -66,6 +66,19 @@ describe('the shell (R5.3)', () => {
     expect(screen.getByText('live updates')).toBeTruthy();
   });
 
+  it('says how many runners are ready when the machine is online but no runner can run (CRSP665)', async () => {
+    const r = (id: string) => ({ id, name: id, state: 'offline' });
+    const api = signedIn()
+      .on('GET', '/api/v1/machines', { items: [machine()] })
+      .on('GET', '/api/v1/runners', { items: [r('a'), r('b'), r('c')] });
+    renderApp(api, '/');
+    expect(await screen.findByText('0 of 3 runners ready')).toBeTruthy();
+    expect(screen.getByText('See why').closest('a')?.getAttribute('href')).toBe(
+      '/doctor',
+    );
+    expect(screen.queryByText('1 of 1 machine online')).toBeNull();
+  });
+
   it('reads the header count from the machines list, not the overview (UX-19)', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', {
       items: [machine(), machine({ id: 'm2', name: 'GameRoomPC-2' })],

@@ -108,7 +108,7 @@ func (c *call) repoNeeds(args []string) error {
 		}
 		rows = append(rows, []string{needWhat(n), fmt.Sprint(len(n.Jobs)), served, needsStatusText[string(n.Status)]})
 	}
-	output.Table(c.env.Stdout, output.MaxWidth, []string{"NEEDS", "JOBS", "SERVED BY", "STATUS"}, rows)
+	output.Table(c.env.Stdout, c.tableWidth(), []string{"NEEDS", "JOBS", "SERVED BY", "STATUS"}, rows)
 	// The jobs and what to do, in full: a table cell would cut them.
 	for _, n := range rep.Items {
 		_, _ = fmt.Fprintf(c.env.Stdout, "\n%s (%s)\n", needWhat(n), needsStatusText[string(n.Status)])

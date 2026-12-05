@@ -137,6 +137,6 @@ func (c *call) printAgentInstallers(l *client.AgentInstallers) error {
 		}
 		rows = append(rows, []string{in.Name, string(in.Os), string(in.Arch), state})
 	}
-	output.Table(c.env.Stdout, output.MaxWidth, []string{"NAME", "OS", "CPU", "STATE"}, rows)
+	output.Table(c.env.Stdout, c.tableWidth(), []string{"NAME", "OS", "CPU", "STATE"}, rows)
 	return nil
 }

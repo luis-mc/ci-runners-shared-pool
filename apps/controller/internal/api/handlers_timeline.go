@@ -50,6 +50,16 @@ func (s *server) GetTimeline(ctx context.Context, req gen.GetTimelineRequestObje
 	if err = g.Wait(); err != nil {
 		return fail(err)
 	}
+	// A first page with nothing in it while older jobs exist inside the 24-hour horizon would show "no job in the
+	// last 24 hours" over a Jobs list that has them: read the whole horizon instead (CRSP663).
+	if req.Params.Before == nil && req.Params.Hours == nil && len(in.Finished) == 0 && len(in.Open) == 0 && in.OlderFinished {
+		wide := in
+		wide.Hours = int(timelineHorizon / time.Hour)
+		if in.Finished, in.OlderFinished, err = s.finishedJobs(ctx, wide); err != nil {
+			return fail(err)
+		}
+		in.Hours = wide.Hours
+	}
 	for _, v := range views {
 		name := v.Machine.Name
 		if name == "" {

@@ -240,3 +240,44 @@ func TestAddOldServiceStuck(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+// CRSP664: a service of crsp's own with the runner's display name under
+// another service name is cleared before the new one is made.
+func TestAddClearsSameDisplayName(t *testing.T) {
+	r := newRig(t)
+	r.cmd.Rules = withSID([]sysfake.Rule{
+		{Match: "display-clear", Result: sys.Result{Stdout: "display-clear actions.runner.luis-mc-old.box-1\r\n"}},
+	})
+	if err := start(t, r, r.spec(), backend.StartConfig{Registration: "REGTOKEN"}); err != nil {
+		t.Fatal(err)
+	}
+	if d, mk := idx(r, "display-clear"), idx(r, "New-Service"); d < 0 || d >= mk {
+		t.Errorf("same-display clean-up %d must come before New-Service %d", d, mk)
+	}
+}
+
+// CRSP664: "already exists" from the service make clears the old services and
+// tries once more.
+func TestAddRetriesAfterAlreadyExists(t *testing.T) {
+	r := newRig(t)
+	made := 0
+	prev := r.cmd.Fallback
+	r.cmd.Fallback = func(c sys.Command) (sys.Result, bool) {
+		if !strings.Contains(c.Stdin, "New-Service") && prev != nil {
+			return prev(c)
+		}
+		if strings.Contains(c.Stdin, "New-Service") {
+			made++
+			if made == 1 {
+				return sys.Result{ExitCode: 1, Stderr: "Service 'CRSP runner box-1 (x)' cannot be created due to the following error: The specified service already exists"}, true
+			}
+		}
+		return sys.Result{}, false
+	}
+	if err := start(t, r, r.spec(), backend.StartConfig{Registration: "REGTOKEN"}); err != nil {
+		t.Fatalf("one retry must succeed: %v", err)
+	}
+	if made != 2 {
+		t.Errorf("New-Service ran %d times, want 2", made)
+	}
+}

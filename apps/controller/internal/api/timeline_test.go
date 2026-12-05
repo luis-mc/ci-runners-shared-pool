@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -302,5 +303,40 @@ func TestGetTimelineHandler(t *testing.T) {
 	}
 	if rec := get(t, dataMux(fd, auth.RoleViewer, nil), "/api/v1/timeline"); rec.Code != 501 {
 		t.Fatalf("no machines %d", rec.Code)
+	}
+}
+
+// windowData is a fakeData that reads a time window, as the SQLite store does.
+type windowData struct{ *fakeData }
+
+func (w windowData) FinishedBetween(_ context.Context, from, to time.Time, _ int) ([]jobsdata.Job, error) {
+	var out []jobsdata.Job
+	for _, j := range w.jobs {
+		if !j.CompletedAt.Before(from) && j.CompletedAt.Before(to) {
+			out = append(out, j)
+		}
+	}
+	return out, nil
+}
+
+func (w windowData) AnyFinishedBetween(_ context.Context, from, to time.Time, _ string) (bool, error) {
+	j, _ := w.FinishedBetween(context.Background(), from, to, 1)
+	return len(j) > 0, nil
+}
+
+// CRSP663: the newest finished job is 10 hours old. The first page of 6 hours is empty, but the page says "no job
+// in the last 24 hours", so it must read the whole horizon and show the job the Jobs list has.
+func TestGetTimelineWidensAnEmptyFirstPage(t *testing.T) {
+	fd := &fakeData{byKey: map[string][]jobsdata.Sample{}}
+	fd.jobs = []jobsdata.Job{finished(1, "m1", 11*60, 10*60, jobsdata.Success)}
+	mux := dataMux(windowData{fd}, auth.RoleViewer, fakeMachines{slots: map[string]int{"m1": 1}})
+	tl := decode[gen.Timeline](t, get(t, mux, "/api/v1/timeline"))
+	if got := barsByJob(tl); len(got) != 1 || got[1].State != "done" {
+		t.Fatalf("the 10-hour-old job is on the first page: %+v", tl.Bars)
+	}
+	// A page the viewer asked for is exactly what was asked for.
+	tl = decode[gen.Timeline](t, get(t, mux, "/api/v1/timeline?hours=3"))
+	if len(tl.Bars) != 0 || !tl.MoreBefore {
+		t.Fatalf("hours=3 is not widened: %+v", tl.Bars)
 	}
 }

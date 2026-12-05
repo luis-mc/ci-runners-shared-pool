@@ -97,6 +97,16 @@ type Service struct {
 	// itself (CRSP385). Empty reads as "dev".
 	Release string
 
+	// EngineDown says whether the container engine of a machine is known to be
+	// unusable (its engine finding is open) and why. Nil means never. While it
+	// is true no container runner of that machine is registered again, because
+	// each try fails and writes a failed row (CRSP664).
+	EngineDown func(ctx context.Context, machineID string) (down bool, why string)
+
+	reregMu sync.Mutex
+	rereg   map[string]reregTry // runner id to its failed tries
+	held    map[string]string   // runner id to the reason it was last held
+
 	// LogInfo writes one INFO line; nil writes nothing.
 	LogInfo func(line string)
 	// Services lists the OS services of a machine, from its agent. Nil means
@@ -606,14 +616,19 @@ func (s *Service) Apply(ctx context.Context, planID string, approved []string, a
 		st.State = "running"
 		_ = s.Store.SavePlan(ctx, p)
 		_ = s.takeAsideNote()
-		if err := s.runStep(ctx, p, *st, actor); err != nil {
-			st.State, st.Error = "failed", err.Error()
+		stepCtx := withStepDetail(ctx, func(d string) {
+			st.Detail = d
+			_ = s.Store.SavePlan(ctx, p)
+			s.progress(p)
+		})
+		if err := s.runStep(stepCtx, p, *st, actor); err != nil {
+			st.State, st.Error, st.Detail = "failed", err.Error(), ""
 			// A failed step stops the plan: later steps that wait on it are skipped.
 			continue
 		}
 		// A done step has no error; when the add set damaged files aside, its
 		// text says so in plain words (CRSP635).
-		st.State, st.Error = "done", s.takeAsideNote()
+		st.State, st.Error, st.Detail = "done", s.takeAsideNote(), ""
 		_ = s.Store.SavePlan(ctx, p)
 		s.progress(p)
 	}

@@ -116,3 +116,41 @@ func TestGithubWebhook(t *testing.T) { // doctor R5.16
 		t.Fatalf("none, no jobs: %+v", got)
 	}
 }
+
+type ingestFake struct {
+	quietFake
+	h doctor.IngestHealth
+}
+
+func (i ingestFake) IngestHealth(context.Context) (doctor.IngestHealth, error) { return i.h, nil }
+
+func TestJobsIngest(t *testing.T) { // CRSP663
+	f := &fleet{repos: []doctor.Repository{repo(1, "o/r", nil)}}
+	check := func(d doctor.DemandSource) doctor.Finding {
+		fs := run(t, doctor.Env{GitHub: newGH(), Fleet: f, Demand: d}, "jobs.ingest")
+		if len(fs) != 1 {
+			t.Fatalf("findings: %+v", fs)
+		}
+		return fs[0]
+	}
+	ok := check(ingestFake{h: doctor.IngestHealth{Started: now.Add(-time.Hour), LastRound: now.Add(-time.Minute), LastSuccess: now.Add(-time.Minute)}})
+	if ok.Severity != doctor.OK {
+		t.Fatalf("a recent good round: %+v", ok)
+	}
+	stale := check(ingestFake{h: doctor.IngestHealth{Started: now.Add(-10 * time.Hour), LastRound: now.Add(-time.Minute),
+		LastSuccess: now.Add(-3 * time.Hour), LastError: "boom", LastErrorAt: now.Add(-time.Minute)}})
+	if stale.Severity != doctor.Warn || !strings.Contains(stale.Detail, clock(now.Add(-3*time.Hour))) || !strings.Contains(stale.Detail, "boom") {
+		t.Fatalf("a stalled poller names its last good round: %+v", stale)
+	}
+	never := check(ingestFake{h: doctor.IngestHealth{Started: now.Add(-2 * time.Hour)}})
+	if never.Severity != doctor.Warn || !strings.Contains(never.Detail, "no good round since it started") {
+		t.Fatalf("no round at all: %+v", never)
+	}
+	wait := check(ingestFake{h: doctor.IngestHealth{Started: now.Add(-time.Hour), LastSuccess: now.Add(-30 * time.Minute), WaitUntil: now.Add(20 * time.Minute)}})
+	if wait.Severity != doctor.Warn || !strings.Contains(wait.Title, "rate limit") {
+		t.Fatalf("rate limit wait: %+v", wait)
+	}
+	if s := check(quietFake{}); s.Severity != doctor.Skip {
+		t.Fatalf("a source with no ingest health skips: %+v", s)
+	}
+}
