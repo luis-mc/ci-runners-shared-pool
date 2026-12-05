@@ -112,14 +112,18 @@ test('Updates: policy, window and Look for updates (no history table, CRSP368)',
     card.getByRole('link', { name: 'See all in the Audit log' }),
   ).toBeVisible();
 
-  await card.getByRole('radio', { name: /Ask first/ }).click();
-  await expect(card.getByRole('radio', { name: /Ask first/ })).toBeChecked();
+  // LOOK143: choosing Only when I press Update posts nothing until Save; the body is the one choice.
+  await card.getByRole('radio', { name: /Only when I press Update/ }).click();
+  await expect(
+    card.getByRole('radio', { name: /Only when I press Update/ }),
+  ).toBeChecked();
+  expect(st.calls.filter((c) => c.path === '/api/v1/update/policy')).toHaveLength(0);
+  await page.getByRole('button', { name: 'Save' }).click();
   await expect
     .poll(() => st.calls.filter((c) => c.path === '/api/v1/update/policy').length)
     .toBe(1);
   expect(st.calls.find((c) => c.path === '/api/v1/update/policy')?.body).toEqual({
-    policy: 'ask_first',
-    window: null,
+    choice: 'manual',
   });
 
   await card.getByRole('button', { name: 'Look for updates' }).click();
@@ -128,25 +132,26 @@ test('Updates: policy, window and Look for updates (no history table, CRSP368)',
     .toBe(1);
 });
 
-test('Updates: a time window needs both times', async ({ page }) => {
+// LOOK143: Nights always has both times; From equal to Until is refused (Save disabled), and nothing posts until Save.
+test('Updates: Nights needs a From that differs from Until', async ({ page }) => {
   await signedIn().install(page);
   const st = await lifecycleApi(page);
   await page.goto('/settings/updates');
-  await page.getByRole('button', { name: 'Choose the From time' }).click();
-  await expect(page.getByText('Choose an Until time too, or clear both.')).toBeVisible();
-  expect(st.calls.filter((c) => c.path === '/api/v1/update/policy')).toHaveLength(0);
-  await page.getByRole('button', { name: 'Choose the Until time' }).click();
+  await page.getByRole('radio', { name: /Nights, 02:00 to 05:00/ }).click();
   const hours = page.getByRole('spinbutton', { name: 'Hours' });
   await hours.nth(0).focus();
-  await page.keyboard.press('ArrowUp');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('radio', { name: /Nights, 05:00 to 05:00/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+  expect(st.calls.filter((c) => c.path === '/api/v1/update/policy')).toHaveLength(0);
   await hours.nth(1).focus();
-  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowUp');
-  // Each step saves; wait for the save that carries the last step.
+  await page.keyboard.press('ArrowUp');
+  await page.getByRole('button', { name: 'Save' }).click();
   await expect
     .poll(() => st.calls.filter((c) => c.path === '/api/v1/update/policy').at(-1)?.body)
     .toEqual({
       policy: 'automatic_when_idle',
-      window: { start: '01:00', end: '05:00' },
+      window: { start: '05:00', end: '06:00' },
     });
 });
 
@@ -232,20 +237,30 @@ test('layout at 360, 393, 1300 and 1800 px: the page, the banner and the remove 
   await layoutAtAllWidths(page, 'remove dialog');
 });
 
-test('layout at 360, 393, 1300 and 1800 px: the update window as Any time, set and one end missing', async ({
+// LOOK143: the update window as Whenever the pool is idle (no pickers), Nights (From and Until) and across midnight.
+test('layout at 360, 393, 1300 and 1800 px: the update window as idle and as Nights', async ({
   page,
 }) => {
   await signedIn().install(page);
   await lifecycleApi(page);
   await page.goto('/settings/updates');
-  await expect(page.getByText('Choose the From time')).toBeVisible();
-  await layoutAtAllWidths(page, 'update window any time');
-  await page.getByRole('button', { name: 'Choose the From time' }).click();
-  await expect(page.getByText('Choose an Until time too, or clear both.')).toBeVisible();
-  await layoutAtAllWidths(page, 'update window one end missing');
-  await page.getByRole('button', { name: 'Choose the Until time' }).click();
-  await expect(page.getByRole('button', { name: 'Clear Until' })).toBeVisible();
-  await layoutAtAllWidths(page, 'update window set');
+  await expect(
+    page.getByRole('radio', { name: /Whenever the pool is idle/ }),
+  ).toBeChecked();
+  await layoutAtAllWidths(page, 'update window idle');
+  await page.getByRole('radio', { name: /Nights, 02:00 to 05:00/ }).click();
+  await expect(page.getByRole('group', { name: 'From' })).toBeVisible();
+  await layoutAtAllWidths(page, 'update window nights');
+});
+
+test('layout at 360, 393, 1300 and 1800 px: the update window across midnight', async ({
+  page,
+}) => {
+  await signedIn().install(page);
+  await lifecycleApi(page, { window: { start: '22:00', end: '05:30' } });
+  await page.goto('/settings/updates');
+  await expect(page.getByRole('group', { name: 'From' })).toBeVisible();
+  await layoutAtAllWidths(page, 'update window across midnight');
 });
 
 // CRSP409: a running update says its true stage, from and to, and what it waits on; Cancel ends it while it waits.
