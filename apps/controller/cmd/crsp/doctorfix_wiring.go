@@ -17,16 +17,16 @@ import (
 )
 
 // fixBackend is the fixes.Backend over the machines and runners services. The agent-side actions
-// (start the engine, clean the disk, reconnect through a peer) come from CRSP609; until the agent link
-// has them they answer ErrNotSupported, so the finding offers no button and shows the manual steps first.
+// (start the engine, clean the disk, reconnect through a peer) are wired to the agent link (CRSP619);
+// without a link they answer ErrNotSupported, so the finding offers no button and shows the manual steps first.
 type fixBackend struct {
 	machines *machines.Service
 	runners  *runners.Service
-	// agentActions is set when CRSP609 lands.
+	// agentActions is nil when the pool has no agent link.
 	agentActions agentFixActions
 }
 
-// agentFixActions are the agent-side actions of CRSP609. nil means the agent link does not have them yet.
+// agentFixActions are the agent-side actions (CRSP609 on the agent, CRSP619 here).
 type agentFixActions interface {
 	StartEngine(ctx context.Context, actor, machineID string) error
 	CleanDisk(ctx context.Context, actor, machineID string) error
