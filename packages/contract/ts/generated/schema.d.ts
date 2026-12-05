@@ -6441,13 +6441,13 @@ export interface components {
         /** @description A fault the owner can fix on a repository (github-integration R5.56). Absent when there is none. */
         RepositoryProblem: {
             /** @enum {string} */
-            code: "public_pool_on_while_off";
+            code: "public_pool_on_while_off" | "org_blocks_self_hosted" | "runner_group_not_granted";
             text: string;
             actions: components["schemas"]["RepositoryProblemAction"][];
         };
         RepositoryProblemAction: {
             /** @enum {string} */
-            id: "turn_on_public_repositories" | "turn_off_pool";
+            id: "turn_on_public_repositories" | "turn_off_pool" | "open_org_actions_settings" | "repair_pool";
             label: string;
         };
         /** @description The last webhook delivery of a repository and how the controller learns about its jobs (github-integration R5.50). */
@@ -8901,6 +8901,15 @@ export interface components {
             self_hosted_allowed: boolean;
             /** @description The GitHub permission that blocks the read, when state is cannot_read. */
             missing_permission?: string;
+            /**
+             * @description What the organization's own policy says about the repository (github-integration R5.128). Absent for a personal account and when the policy could not be read. blocked: the organization does not let the repository run jobs. group_not_granted: the pool's runner group is not open to a repository that is on the pool.
+             * @enum {string}
+             */
+            org_policy?: "allowed" | "blocked" | "group_not_granted";
+            /** @description The organization login, when org_policy is set. */
+            organization?: string;
+            /** @description The name of the pool's runner group, when org_policy is set. */
+            runner_group?: string;
         };
         RunsOnPullRequestPhase: {
             /** @enum {string} */

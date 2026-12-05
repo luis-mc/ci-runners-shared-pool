@@ -161,6 +161,46 @@ describe('Repositories: the problem of a public repository', () => {
   });
 });
 
+describe('Repositories: the organization policy problem (CRSP614)', () => {
+  it('shows a blocked organization with one next action that opens GitHub', async () => {
+    const problem = {
+      code: 'org_blocks_self_hosted' as const,
+      text: 'octo does not let octo/app run jobs, so crsp cannot serve it.',
+      actions: [
+        {
+          id: 'open_org_actions_settings' as const,
+          label: "Open the organization's Actions settings",
+        },
+      ],
+    };
+    const bad = { ...priv, pool_on: true, problem };
+    const api = setting(signedIn(), true).on('GET', '/api/v1/repositories/:id', bad);
+    renderApp(list(api, [bad]), '/setup/pool/octo/app');
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText(problem.text)).toBeTruthy();
+    const open = within(alert).getByRole('button', {
+      name: "Open the organization's Actions settings",
+    });
+    expect(open.getAttribute('href')).toBe(
+      'https://github.com/organizations/octo/settings/actions',
+    );
+  });
+
+  it('shows a runner group that is not open with Repair the pool', async () => {
+    const problem = {
+      code: 'runner_group_not_granted' as const,
+      text: 'The runner group crsp of octo is not open to octo/app, so its jobs wait for a runner.',
+      actions: [{ id: 'repair_pool' as const, label: 'Repair the pool' }],
+    };
+    const bad = { ...priv, pool_on: true, problem };
+    const api = setting(signedIn(), true).on('GET', '/api/v1/repositories/:id', bad);
+    renderApp(list(api, [bad]), '/setup/pool/octo/app');
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText(problem.text)).toBeTruthy();
+    expect(within(alert).getByRole('button', { name: 'Repair the pool' })).toBeTruthy();
+  });
+});
+
 describe('Turn on the pool and Add runners while public repositories are off', () => {
   it('Turn on the pool does not list a public repository and says why, with a link', async () => {
     renderApp(list(setting(signedIn(), false)), '/setup/pool/turn-on');

@@ -199,6 +199,10 @@ func toRepository(v repos.RepositoryView) gen.Repository {
 			mp := a.MissingPermission
 			as.MissingPermission = &mp
 		}
+		if a.OrgPolicy != "" {
+			op, org, grp := gen.RepositoryActionsSettingsOrgPolicy(a.OrgPolicy), a.Organization, a.GroupName
+			as.OrgPolicy, as.Organization, as.RunnerGroup = &op, &org, &grp
+		}
 		out.ActionsSettings = &as
 	}
 	out.RunsOnPr = runsOnPRBody(v.RunsOnPR)

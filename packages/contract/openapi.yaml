@@ -10025,7 +10025,8 @@ components:
       properties:
         code:
           type: string
-          enum: [public_pool_on_while_off]
+          enum:
+            [public_pool_on_while_off, org_blocks_self_hosted, runner_group_not_granted]
         text:
           type: string
         actions:
@@ -10038,7 +10039,13 @@ components:
       properties:
         id:
           type: string
-          enum: [turn_on_public_repositories, turn_off_pool]
+          enum:
+            [
+              turn_on_public_repositories,
+              turn_off_pool,
+              open_org_actions_settings,
+              repair_pool,
+            ]
         label:
           type: string
     WebhookHealth:
@@ -14402,6 +14409,21 @@ components:
         missing_permission:
           type: string
           description: The GitHub permission that blocks the read, when state is cannot_read.
+        org_policy:
+          type: string
+          enum: [allowed, blocked, group_not_granted]
+          description: >-
+            What the organization's own policy says about the repository
+            (github-integration R5.128). Absent for a personal account and when
+            the policy could not be read. blocked: the organization does not
+            let the repository run jobs. group_not_granted: the pool's runner
+            group is not open to a repository that is on the pool.
+        organization:
+          type: string
+          description: The organization login, when org_policy is set.
+        runner_group:
+          type: string
+          description: The name of the pool's runner group, when org_policy is set.
     RunsOnPullRequestPhase:
       type: object
       required: [id, done]

@@ -3628,6 +3628,27 @@ func (e RepositoryVisibility) Valid() bool {
 	}
 }
 
+// Defines values for RepositoryActionsSettingsOrgPolicy.
+const (
+	Allowed         RepositoryActionsSettingsOrgPolicy = "allowed"
+	Blocked         RepositoryActionsSettingsOrgPolicy = "blocked"
+	GroupNotGranted RepositoryActionsSettingsOrgPolicy = "group_not_granted"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryActionsSettingsOrgPolicy enum.
+func (e RepositoryActionsSettingsOrgPolicy) Valid() bool {
+	switch e {
+	case Allowed:
+		return true
+	case Blocked:
+		return true
+	case GroupNotGranted:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RepositoryActionsSettingsState.
 const (
 	RepositoryActionsSettingsStateCannotRead RepositoryActionsSettingsState = "cannot_read"
@@ -4038,13 +4059,19 @@ func (e RepositoryPolicyUpdateRunnerKinds) Valid() bool {
 
 // Defines values for RepositoryProblemCode.
 const (
-	PublicPoolOnWhileOff RepositoryProblemCode = "public_pool_on_while_off"
+	OrgBlocksSelfHosted   RepositoryProblemCode = "org_blocks_self_hosted"
+	PublicPoolOnWhileOff  RepositoryProblemCode = "public_pool_on_while_off"
+	RunnerGroupNotGranted RepositoryProblemCode = "runner_group_not_granted"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryProblemCode enum.
 func (e RepositoryProblemCode) Valid() bool {
 	switch e {
+	case OrgBlocksSelfHosted:
+		return true
 	case PublicPoolOnWhileOff:
+		return true
+	case RunnerGroupNotGranted:
 		return true
 	default:
 		return false
@@ -4053,6 +4080,8 @@ func (e RepositoryProblemCode) Valid() bool {
 
 // Defines values for RepositoryProblemActionId.
 const (
+	OpenOrgActionsSettings   RepositoryProblemActionId = "open_org_actions_settings"
+	RepairPool               RepositoryProblemActionId = "repair_pool"
 	TurnOffPool              RepositoryProblemActionId = "turn_off_pool"
 	TurnOnPublicRepositories RepositoryProblemActionId = "turn_on_public_repositories"
 )
@@ -4060,6 +4089,10 @@ const (
 // Valid indicates whether the value is a known member of the RepositoryProblemActionId enum.
 func (e RepositoryProblemActionId) Valid() bool {
 	switch e {
+	case OpenOrgActionsSettings:
+		return true
+	case RepairPool:
+		return true
 	case TurnOffPool:
 		return true
 	case TurnOnPublicRepositories:
@@ -10975,10 +11008,22 @@ type RepositoryVisibility string
 // RepositoryActionsSettings What the repository's Actions settings say about self-hosted runners.
 type RepositoryActionsSettings struct {
 	// MissingPermission The GitHub permission that blocks the read, when state is cannot_read.
-	MissingPermission *string                        `json:"missing_permission,omitempty"`
+	MissingPermission *string `json:"missing_permission,omitempty"`
+
+	// OrgPolicy What the organization's own policy says about the repository (github-integration R5.128). Absent for a personal account and when the policy could not be read. blocked: the organization does not let the repository run jobs. group_not_granted: the pool's runner group is not open to a repository that is on the pool.
+	OrgPolicy *RepositoryActionsSettingsOrgPolicy `json:"org_policy,omitempty"`
+
+	// Organization The organization login, when org_policy is set.
+	Organization *string `json:"organization,omitempty"`
+
+	// RunnerGroup The name of the pool's runner group, when org_policy is set.
+	RunnerGroup       *string                        `json:"runner_group,omitempty"`
 	SelfHostedAllowed bool                           `json:"self_hosted_allowed"`
 	State             RepositoryActionsSettingsState `json:"state"`
 }
+
+// RepositoryActionsSettingsOrgPolicy What the organization's own policy says about the repository (github-integration R5.128). Absent for a personal account and when the policy could not be read. blocked: the organization does not let the repository run jobs. group_not_granted: the pool's runner group is not open to a repository that is on the pool.
+type RepositoryActionsSettingsOrgPolicy string
 
 // RepositoryActionsSettingsState defines model for RepositoryActionsSettings.State.
 type RepositoryActionsSettingsState string
