@@ -88,13 +88,13 @@ export const setupRoutes = (
       <Route path="machines" element={<MachinesList />} />
       <Route path="runners" element={<RunnersList />} />
       <Route path="images" element={<ImagesAndCaches />} />
-      <Route path="size" element={<SizePage />} />
-      <Route path="pool" element={<RepositoriesList />} />
-      <Route path="pool/change" element={<ChangePoolPage />} />
+      <Route path="sizes" element={<SizePage />} />
+      <Route path="repos" element={<RepositoriesList />} />
+      <Route path="repos/change" element={<ChangePoolPage />} />
     </Route>
-    <Route path="setup/pool/turn-on" element={<TurnOnPoolPage />} />
-    <Route path="setup/pool/rename" element={<PoolRenamePage />} />
-    <Route path="setup/pool/:owner/:name" element={<RepositoryDetail />} />
+    <Route path="setup/repos/add" element={<TurnOnPoolPage />} />
+    <Route path="setup/repos/rename" element={<PoolRenamePage />} />
+    <Route path="setup/repos/:owner/:name" element={<RepositoryDetail />} />
     <Route path="setup/machines/add" element={<AddMachinePage />} />
     <Route path="setup/machines/:id" element={<MachineDetail />} />
     <Route path="setup/machines/:id/restart" element={<MachineRestartPage />} />

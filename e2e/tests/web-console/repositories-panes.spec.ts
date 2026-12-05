@@ -11,13 +11,13 @@ const WIDTHS = [360, 393, 1300];
 const SCREENS = [
   {
     name: 'list',
-    path: '/setup/pool',
+    path: '/setup/repos',
     panes: ['Using the pool', 'Not using the pool'],
     primaries: ['Turn on'],
   },
   {
     name: 'detail',
-    path: '/setup/pool/octo/app',
+    path: '/setup/repos/octo/app',
     panes: [
       'State',
       'Policy',
@@ -30,7 +30,7 @@ const SCREENS = [
   },
   {
     name: 'turn on the pool',
-    path: '/setup/pool/turn-on',
+    path: '/setup/repos/add',
     panes: ['Repositories to turn on'],
     primaries: ['Next'],
   },
@@ -78,7 +78,7 @@ for (const width of WIDTHS) {
       ),
     ).install(page);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/setup/pool/octo/app');
+    await page.goto('/setup/repos/octo/app');
     await expect(page.getByRole('heading', { level: 1, name: 'octo/app' })).toBeVisible();
     await expect(page.getByText('Could not load the repository.')).toBeVisible();
   });

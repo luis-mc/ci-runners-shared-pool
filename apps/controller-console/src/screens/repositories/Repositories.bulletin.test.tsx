@@ -23,7 +23,7 @@ describe('Bulletin Pool setup', () => {
       ],
       stale: { stale: false },
     });
-    const { container } = renderApp(api, '/setup/pool');
+    const { container } = renderApp(api, '/setup/repos');
     await waitFor(() => expect(container.querySelector('.bulletin-grid')).not.toBeNull());
     const grid = container.querySelector('.bulletin-grid') as HTMLElement;
     expect(grid.querySelectorAll('section.ds-pane')).toHaveLength(2);
@@ -39,7 +39,7 @@ describe('Bulletin Pool setup', () => {
     };
     const { container } = renderApp(
       bulletin(signedIn()).on('GET', '/api/v1/github/repositories', items),
-      '/setup/pool',
+      '/setup/repos',
     );
     await waitFor(() => expect(container.querySelector('.bulletin-grid')).not.toBeNull());
     const using = screen.getByRole('region', { name: /Using the pool/ });
@@ -53,7 +53,7 @@ describe('Bulletin Pool setup', () => {
     cleanup();
     const plain = renderApp(
       signedIn().on('GET', '/api/v1/github/repositories', items),
-      '/setup/pool',
+      '/setup/repos',
     );
     await screen.findByText('octo/app');
     expect(plain.container.querySelector('.ds-cmdline')).toBeNull();
@@ -63,7 +63,7 @@ describe('Bulletin Pool setup', () => {
       items: [repository({ pool_on: true })],
       stale: { stale: false },
     });
-    const { container } = renderApp(api, '/setup/pool');
+    const { container } = renderApp(api, '/setup/repos');
     await screen.findByText('octo/app');
     expect(container.querySelector('.bulletin-grid')).toBeNull();
   });

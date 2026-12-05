@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"path/filepath"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
@@ -23,8 +24,14 @@ func remoteAgent(l *agentlink.Link) runners.Agent {
 
 // agentRunners lets a remote agent carry out the controller's runner commands
 // with the backends of its own OS (runners R5.1, R5.25).
-func agentRunners() runners.Agent {
-	reg := registry.Platform(realDeps(func(string, string) {}, secretRedactor.Redact, secretRedactor.Add))
+//
+// dataDir is the agent's data folder: the runner package is kept under it per version (CRSP655); "" keeps none.
+func agentRunners(dataDir string) runners.Agent {
+	d := realDeps(func(string, string) {}, secretRedactor.Redact, secretRedactor.Add)
+	if dataDir != "" {
+		d.RunnerCacheDir = filepath.Join(dataDir, "runner-cache")
+	}
+	reg := registry.Platform(d)
 	return runners.NewLocalAgent(reg)
 }
 

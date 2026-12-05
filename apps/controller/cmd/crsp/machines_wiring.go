@@ -274,7 +274,7 @@ func startMachines(ctx context.Context, cfg config.Config, logger *slog.Logger, 
 			}
 			// The controller's own machine heals its runner services too: a stopped
 			// one (a boot before crsp could give the list right) starts again (R5.182).
-			if h, ok := agentRunners().(backend.ServiceHealer); ok {
+			if h, ok := agentRunners(agentDir).(backend.ServiceHealer); ok {
 				acfg.Healer = h
 			}
 			if err := agent.Run(runCtx, acfg); err != nil {

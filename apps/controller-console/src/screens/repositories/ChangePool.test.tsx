@@ -37,7 +37,7 @@ function api(): MockApi {
 
 describe('Change pool wizard', () => {
   it('reviews, runs and shows the command and its result in the terminal', async () => {
-    renderApp(api(), '/setup/pool/change?to=off&repo=9');
+    renderApp(api(), '/setup/repos/change?to=off&repo=9');
     expect(await screen.findByRole('heading', { name: 'What is removed' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Turn off 1 repository/ }));
     // The log says the step in plain words (CRSP514), never the server's raw line.
@@ -69,7 +69,7 @@ describe('Change pool wizard', () => {
         bodies.push(req.body);
         return planned;
       });
-    renderApp(mock, '/setup/pool/change?to=repair&repo=9');
+    renderApp(mock, '/setup/repos/change?to=repair&repo=9');
     expect(
       await screen.findByRole('heading', { name: 'What the pool will do' }),
     ).toBeTruthy();
@@ -91,7 +91,7 @@ describe('Change pool wizard', () => {
         status: 'ready',
         items: [],
       });
-    renderApp(mock, '/setup/pool/change?to=repair&repo=9');
+    renderApp(mock, '/setup/repos/change?to=repair&repo=9');
     // Nothing to apply: Done at once (CRSP514), with What now? reading the needs.
     expect(
       await screen.findByText('Nothing to repair: the variables are already right.'),
@@ -102,7 +102,7 @@ describe('Change pool wizard', () => {
   });
 
   it('says so when no repository was chosen', async () => {
-    renderApp(api(), '/setup/pool/change?to=on');
+    renderApp(api(), '/setup/repos/change?to=on');
     expect(await screen.findByText(/No repository was chosen/)).toBeTruthy();
     // CRSP412 (UX-4): the primary is off and says what to do.
     const b = screen.getByRole<HTMLButtonElement>('button', { name: /^Turn on/ });
@@ -169,7 +169,7 @@ describe('Change pool progress (CRSP405)', () => {
         return f;
       });
     TIMING.planPollMs = 60;
-    renderApp(mock, '/setup/pool/change?to=off&repo=1&repo=2');
+    renderApp(mock, '/setup/repos/change?to=off&repo=1&repo=2');
     fireEvent.click(
       await screen.findByRole('button', { name: /^Turn off 2 repositories/ }),
     );
@@ -202,7 +202,7 @@ describe('Change pool progress (CRSP405)', () => {
           ? tw('applying', ['done', 'done', 'done', 'running'])
           : tw('done', ['done', 'done', 'done', 'done']);
       });
-    renderApp(mock, '/setup/pool/change?to=off&repo=1&repo=2&plan=p2');
+    renderApp(mock, '/setup/repos/change?to=off&repo=1&repo=2&plan=p2');
     expect(
       await screen.findByText('Turning the pool off for octo/two, about 1 s.'),
     ).toBeTruthy();
@@ -229,7 +229,7 @@ describe('Change pool progress (CRSP405)', () => {
         stale: { stale: false },
       })
       .on('GET', '/api/v1/repository-plans/:id', failed);
-    renderApp(mock, '/setup/pool/change?to=off&repo=1&repo=2&plan=p2');
+    renderApp(mock, '/setup/repos/change?to=off&repo=1&repo=2&plan=p2');
     expect(
       await screen.findByText(
         '1 repository failed. GitHub refused: a permission is missing. 0 done, 1 left. Try again to repeat what failed.',

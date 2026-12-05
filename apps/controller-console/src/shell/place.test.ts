@@ -18,9 +18,9 @@ describe('placeOf', () => {
     });
   });
   it('keeps a name deeper down as it is', () => {
-    expect(placeOf('/setup/pool/octo/app').trail.map((s) => s.label)).toEqual([
+    expect(placeOf('/setup/repos/octo/app').trail.map((s) => s.label)).toEqual([
       'Setup',
-      'Pool',
+      'Repos',
       'octo',
       'app',
     ]);
