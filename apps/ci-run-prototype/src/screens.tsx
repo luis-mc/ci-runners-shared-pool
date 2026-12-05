@@ -10,6 +10,7 @@ import {
   Page,
   PageHeader,
   Pane,
+  StatReadout,
   StatTile,
 } from '@crsp/ui';
 import {
@@ -148,8 +149,9 @@ export function NowScreen() {
         </>
       ) : (
         <>
-          <div className="p-tiles">
+          <StatReadout>
             <StatTile
+              glyph
               label="Running"
               value={String(running.length)}
               unit="jobs"
@@ -159,6 +161,7 @@ export function NowScreen() {
               note={`${slotsAll - slotsFree} of ${slotsAll} runners busy on ${takers.length} machines`}
             />
             <StatTile
+              glyph
               label="Waiting"
               value={String(waiting.length)}
               unit="jobs"
@@ -168,6 +171,7 @@ export function NowScreen() {
               note={waiting[0] ? waitingFor : 'nothing waits'}
             />
             <StatTile
+              glyph
               label="Failed, last 15 min"
               value={String(failed.length)}
               unit="jobs"
@@ -180,7 +184,7 @@ export function NowScreen() {
                   : 'none failed'
               }
             />
-          </div>
+          </StatReadout>
           {open.length ? (
             <div id="open">
               <Pane title="Running and waiting" count={running.length + waiting.length}>
