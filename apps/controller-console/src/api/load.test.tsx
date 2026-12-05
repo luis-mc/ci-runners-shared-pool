@@ -1,6 +1,12 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LOAD_DEADLINE_MS, LOAD_TIMEOUT_TEXT, REFRESH_GAP_MS, REFRESH_WAIT_MS, useLoad } from './hooks';
+import {
+  LOAD_DEADLINE_MS,
+  LOAD_TIMEOUT_TEXT,
+  REFRESH_GAP_MS,
+  REFRESH_WAIT_MS,
+  useLoad,
+} from './hooks';
 
 beforeEach(() => {
   vi.useFakeTimers();

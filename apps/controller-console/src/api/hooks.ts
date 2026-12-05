@@ -85,7 +85,11 @@ export function useLoad<T>(
       timedOut = true;
       abort.abort();
       if (!live) return;
-      setResult({ state: 'failed', error: new Error(LOAD_TIMEOUT_TEXT), ...(last.current ?? {}) });
+      setResult({
+        state: 'failed',
+        error: new Error(LOAD_TIMEOUT_TEXT),
+        ...(last.current ?? {}),
+      });
       done();
     }, LOAD_DEADLINE_MS);
     loadRef
