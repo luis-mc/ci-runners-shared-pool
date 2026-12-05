@@ -13,6 +13,11 @@ export const REFRESH_WAIT_MS = 150;
 /** One hook starts at most one request in this time because of refreshes (CRSP440). */
 export const REFRESH_GAP_MS = 500;
 
+/** A load that has not answered in this time is aborted and shows the failed state with Try again (CRSP645). */
+export const LOAD_DEADLINE_MS = 30_000;
+/** What a load that ran past `LOAD_DEADLINE_MS` says (content.md, Load deadline words). */
+export const LOAD_TIMEOUT_TEXT = 'The controller did not answer in time.';
+
 /**
  * `deps` name the data: when one changes, the old request is aborted, the old answer is dropped and a new request
  * starts at once. `refreshOn` say the same data may have changed (a live event, a poll tick): a burst of them is one
@@ -75,22 +80,33 @@ export function useLoad<T>(
         schedule();
       }
     };
+    let timedOut = false;
+    const deadline = setTimeout(() => {
+      timedOut = true;
+      abort.abort();
+      if (!live) return;
+      setResult({ state: 'failed', error: new Error(LOAD_TIMEOUT_TEXT), ...(last.current ?? {}) });
+      done();
+    }, LOAD_DEADLINE_MS);
     loadRef
       .current(abort.signal)
       .then((data) => {
-        if (!live) return;
+        clearTimeout(deadline);
+        if (!live || timedOut) return;
         last.current = { data, loadedAt: Date.now() };
         setResult({ state: 'ready', ...last.current });
         done();
       })
       .catch((e: unknown) => {
-        if (!live) return;
+        clearTimeout(deadline);
+        if (!live || timedOut) return;
         const error = e instanceof Error ? e : new Error(errorText(e));
         setResult({ state: 'failed', error, ...(last.current ?? {}) });
         done();
       });
     return () => {
       live = false;
+      clearTimeout(deadline);
       inFlight.current = false;
       abort.abort();
     };

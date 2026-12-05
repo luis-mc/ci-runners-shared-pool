@@ -2921,3 +2921,9 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 | Saved so far today | Title of the block with the two saving tiles (Minutes saved today, Money saved today). |
 | crsp doctor | The command line above Doctor. |
 | ✓ 0 / ✗ 1 | The exit mark of a block; hidden from assistive technology, the count and the words carry the state. |
+
+## Load deadline words (CRSP645)
+
+| Word | Where |
+|---|---|
+| The controller did not answer in time. | Failed state of any list or page load that ran past 30 seconds; Try again loads it again. |

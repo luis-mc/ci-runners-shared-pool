@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { REFRESH_GAP_MS, REFRESH_WAIT_MS, useLoad } from './hooks';
+import { LOAD_DEADLINE_MS, LOAD_TIMEOUT_TEXT, REFRESH_GAP_MS, REFRESH_WAIT_MS, useLoad } from './hooks';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -193,5 +193,45 @@ describe('useLoad bursts and aborts (CRSP440)', () => {
     expect(calls).toHaveLength(1);
     await tick(1000);
     expect(calls).toHaveLength(2);
+  });
+});
+
+describe('useLoad deadline (CRSP645)', () => {
+  it('shows the failed state, and Try again loads again, when the request never answers', async () => {
+    const signals: AbortSignal[] = [];
+    let n = 0;
+    const load = (signal: AbortSignal) => {
+      signals.push(signal);
+      n += 1;
+      // The first request hangs; the second answers.
+      return n === 1 ? new Promise<number>(() => undefined) : Promise.resolve(7);
+    };
+    const { result } = renderHook(() => useLoad(load, ['key']));
+    expect(result.current.result.state).toBe('loading');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(LOAD_DEADLINE_MS);
+    });
+    expect(result.current.result).toMatchObject({ state: 'failed' });
+    const r = result.current.result;
+    expect(r.state === 'failed' && r.error.message).toBe(LOAD_TIMEOUT_TEXT);
+    expect(signals[0]?.aborted).toBe(true);
+    await settle(() => result.current.reload());
+    expect(result.current.result).toMatchObject({ state: 'ready', data: 7 });
+  });
+
+  it('keeps the last data on screen when a refresh runs past the deadline', async () => {
+    let n = 0;
+    const load = () => {
+      n += 1;
+      return n === 1 ? Promise.resolve(1) : new Promise<number>(() => undefined);
+    };
+    const { result } = renderHook(() => useLoad(load, ['key']));
+    await settle(() => undefined);
+    expect(result.current.result).toMatchObject({ state: 'ready', data: 1 });
+    await settle(() => result.current.reload());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(LOAD_DEADLINE_MS);
+    });
+    expect(result.current.result).toMatchObject({ state: 'failed', data: 1 });
   });
 });
