@@ -1,6 +1,9 @@
 package slots
 
-import "sort"
+import (
+	"sort"
+	"time"
+)
 
 // Ordered is a ticket with its place in the order of service.
 type Ordered struct {
@@ -19,7 +22,59 @@ type Ordered struct {
 // place (R5.10). running is jobs running per repository in the pool; limits is
 // the maximum parallel jobs per repository (absent or 0: no limit).
 func Order(tickets []Ticket, running map[string]int, limits map[string]int) []Ordered {
+	return OrderBy(tickets, running, limits, OrderOptions{})
+}
+
+// ShortestPlace says where "shortest first" sits among the keys.
+type ShortestPlace int
+
+// The places of the shortest-first key. ShortestOff leaves the order as R5.8 has it.
+const (
+	ShortestOff ShortestPlace = iota
+	// ShortestBeforeOldest decides before the queued time: among tickets that tie on priority, event class
+	// and fair share, the job with the shorter median duration goes first.
+	ShortestBeforeOldest
+	// ShortestAfterOldest only breaks a tie of the queued time.
+	ShortestAfterOldest
+)
+
+// OrderOptions are the settings of the order of service beyond R5.8.
+type OrderOptions struct {
+	Shortest ShortestPlace
+	// Median gives the median duration of a job's past runs (by repository, workflow and job name). ok is
+	// false when the job has no history; such a job goes last among equals. Nil means no job has history.
+	Median func(Job) (d time.Duration, ok bool)
+}
+
+// OrderBy is Order with the shortest-first key (owner decision D182). It
+// reads each ticket's median once before it sorts.
+func OrderBy(tickets []Ticket, running map[string]int, limits map[string]int, opt OrderOptions) []Ordered {
 	ts := append([]Ticket(nil), tickets...)
+	med := map[string]time.Duration{}
+	if opt.Shortest != ShortestOff && opt.Median != nil {
+		for _, t := range ts {
+			if d, ok := opt.Median(t.Job); ok {
+				med[t.ID] = d
+			}
+		}
+	}
+	// shorter: -1 when a goes first, 1 when b does, 0 on a tie.
+	shorter := func(a, b Ticket) int {
+		da, oka := med[a.ID]
+		db, okb := med[b.ID]
+		switch {
+		case oka && okb && da != db:
+			if da < db {
+				return -1
+			}
+			return 1
+		case oka && !okb:
+			return -1
+		case !oka && okb:
+			return 1
+		}
+		return 0
+	}
 	sort.SliceStable(ts, func(i, j int) bool {
 		a, b := ts[i], ts[j]
 		if a.Priority != b.Priority {
@@ -31,8 +86,18 @@ func Order(tickets []Ticket, running map[string]int, limits map[string]int) []Or
 		if ra, rb := running[a.Job.Repository], running[b.Job.Repository]; ra != rb {
 			return ra < rb
 		}
+		if opt.Shortest == ShortestBeforeOldest {
+			if c := shorter(a, b); c != 0 {
+				return c < 0
+			}
+		}
 		if a.QueuedAtNs != b.QueuedAtNs {
 			return a.QueuedAtNs < b.QueuedAtNs
+		}
+		if opt.Shortest == ShortestAfterOldest {
+			if c := shorter(a, b); c != 0 {
+				return c < 0
+			}
 		}
 		return a.Random < b.Random
 	})

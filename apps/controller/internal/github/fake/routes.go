@@ -405,6 +405,15 @@ func (s *Server) repoRoutes(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		notFound(w)
+	case rest == "actions/permissions" && r.Method == "GET":
+		switch s.ActionsState[full] {
+		case "denied":
+			writeJSON(w, 403, map[string]any{"message": "Resource not accessible by integration"})
+		case "off":
+			writeJSON(w, 200, map[string]any{"enabled": false})
+		default:
+			writeJSON(w, 200, map[string]any{"enabled": true, "allowed_actions": "all"})
+		}
 	case rest == "actions/permissions/fork-pr-contributor-approval" && r.Method == "PUT":
 		var in map[string]string
 		_ = json.NewDecoder(r.Body).Decode(&in)

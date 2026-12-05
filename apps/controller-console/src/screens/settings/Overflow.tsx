@@ -25,7 +25,7 @@ import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
 import { allRepositories, type Repository } from '../repositories/plans';
-import { useTabPart } from './TabForm';
+import { useTabPart } from './SettingHost';
 
 type Target = Schemas['OverflowTarget'];
 type Kind = Target['kind'];

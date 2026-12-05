@@ -58,3 +58,67 @@ func TestCancelWorkflowRun(t *testing.T) {
 		t.Fatalf("forbidden: %v", err)
 	}
 }
+
+// Owner D187: re-run uses the optional actions:write permission. The failed jobs of a run start again through
+// POST .../actions/runs/{id}/rerun-failed-jobs; a 403 says the App needs the permission.
+func TestRerunFailedJobs(t *testing.T) {
+	e := newEnv(t)
+	e.fake.AddInstall(10, "alice", "User")
+	e.fake.AddRepo(100, 10, "alice", "demo", false)
+	target, _ := url.Parse(e.fake.URL)
+	var mu sync.Mutex
+	var hits []string
+	status := http.StatusCreated
+	front := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/rerun-failed-jobs") {
+			mu.Lock()
+			hits = append(hits, r.Method+" "+r.URL.Path)
+			code := status
+			mu.Unlock()
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(code)
+			_, _ = w.Write([]byte(`{"message":"x"}`))
+			return
+		}
+		httputil.NewSingleHostReverseProxy(target).ServeHTTP(w, r)
+	}))
+	defer front.Close()
+	c := New(Config{APIBase: front.URL, WebBase: front.URL, Secrets: e.secrets, Now: e.clock, Sleep: func(context.Context, time.Duration) error { return nil }})
+	c.UseApp(e.fake.AppID, "Iv23liFAKECLIENTID00")
+	ctx := context.Background()
+	if err := c.RerunFailedJobs(ctx, 10, "alice", "demo", 77); err != nil {
+		t.Fatal(err)
+	}
+	if len(hits) != 1 || hits[0] != "POST /repos/alice/demo/actions/runs/77/rerun-failed-jobs" {
+		t.Fatalf("hits %v", hits)
+	}
+	mu.Lock()
+	status = http.StatusForbidden
+	mu.Unlock()
+	if err := c.RerunFailedJobs(ctx, 10, "alice", "demo", 77); !errors.Is(err, ErrRerunNeedsWrite) {
+		t.Fatalf("forbidden: %v", err)
+	}
+}
+
+// Optional permissions are never missing: the App is made without actions:write, and the grant asks for it by "name:level".
+func TestActionsWriteIsOptional(t *testing.T) {
+	if got := MissingPermissions(RequiredPermissions); len(got) != 0 {
+		t.Fatalf("required set is missing %v", got)
+	}
+	if _, ok := RequiredPermissions["actions"]; !ok || RequiredPermissions["actions"] != "read" {
+		t.Fatal("the App is made with actions at read level")
+	}
+	read := map[string]string{"actions": "read"}
+	if g := DiffGrant([]string{ActionsWrite}, read, read); g.Ready || g.Next != GrantStepAsk || len(g.Missing) != 1 || g.Missing[0] != ActionsWrite {
+		t.Fatalf("asked at read level: %+v", g)
+	}
+	if g := DiffGrant([]string{ActionsWrite}, map[string]string{"actions": "write"}, read); g.Ready || g.Next != GrantStepAccept {
+		t.Fatalf("asked, not accepted: %+v", g)
+	}
+	if g := DiffGrant([]string{ActionsWrite}, nil, map[string]string{"actions": "write"}); !g.Ready {
+		t.Fatalf("accepted: %+v", g)
+	}
+	if g := DiffGrant([]string{"actions"}, read, read); !g.Ready {
+		t.Fatalf("plain name keeps its level: %+v", g)
+	}
+}

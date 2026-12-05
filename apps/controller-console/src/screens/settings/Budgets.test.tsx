@@ -36,7 +36,10 @@ const api = (user = owner) =>
 describe('Budgets (R5.27)', () => {
   it('has a Budgets tab and shows the pool defaults and the queue order', async () => {
     renderApp(api(), '/settings/budgets');
-    expect(await screen.findByRole('tab', { name: 'Repositories' })).toBeTruthy();
+    // A setting opens alone with its own page (settings6.tsx SettingScreen).
+    expect(
+      await screen.findByRole('heading', { name: 'Budgets', level: 1 }),
+    ).toBeTruthy();
     expect(await screen.findByRole('button', { name: /Memory budget/ })).toBeTruthy();
     expect(
       screen.getByRole('button', { name: /Time to finish running jobs/ }).textContent,

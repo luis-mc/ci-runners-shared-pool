@@ -17,8 +17,8 @@ function choose(text: string) {
 describe('GitHub App key (R5.7)', () => {
   it('sends the chosen file once and shows a done line without the key', async () => {
     const a = signedIn().on('PUT', '/api/v1/app/private-key', undefined);
-    renderApp(a, '/settings/app');
-    await screen.findByRole('heading', { name: 'GitHub App key' });
+    renderApp(a, '/settings/app-key');
+    await screen.findByRole('heading', { name: 'GitHub App key', level: 2 });
     choose(PEM);
     fireEvent.click(screen.getByRole('button', { name: 'Replace key' }));
     expect(await screen.findByText('The new key is in use.')).toBeTruthy();
@@ -34,8 +34,8 @@ describe('GitHub App key (R5.7)', () => {
         'GitHub does not accept this key. The old key was kept.',
       ),
     );
-    renderApp(a, '/settings/app');
-    await screen.findByRole('heading', { name: 'GitHub App key' });
+    renderApp(a, '/settings/app-key');
+    await screen.findByRole('heading', { name: 'GitHub App key', level: 2 });
     choose(PEM);
     fireEvent.click(screen.getByRole('button', { name: 'Replace key' }));
     expect(await screen.findByText(/The old key was kept/)).toBeTruthy();
@@ -49,8 +49,8 @@ describe('GitHub App key (R5.7)', () => {
 
   it('asks for a file when none is chosen and sends nothing', async () => {
     const a = signedIn();
-    renderApp(a, '/settings/app');
-    await screen.findByRole('heading', { name: 'GitHub App key' });
+    renderApp(a, '/settings/app-key');
+    await screen.findByRole('heading', { name: 'GitHub App key', level: 2 });
     fireEvent.click(screen.getByRole('button', { name: 'Replace key' }));
     expect(
       await screen.findByText('Choose the private key file from GitHub.'),
@@ -59,8 +59,8 @@ describe('GitHub App key (R5.7)', () => {
   });
 
   it('is locked for a viewer, with its reason', async () => {
-    renderApp(signedIn(viewer), '/settings/app');
-    await screen.findByRole('heading', { name: 'GitHub App key' });
+    renderApp(signedIn(viewer), '/settings/app-key');
+    await screen.findByRole('heading', { name: 'GitHub App key', level: 2 });
     expect(
       screen.getByRole<HTMLButtonElement>('button', { name: 'Replace key' }).disabled,
     ).toBe(true);

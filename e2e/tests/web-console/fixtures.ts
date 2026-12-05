@@ -589,6 +589,24 @@ function signedInBase(user: unknown): Mock {
           first_repository: 'done',
         },
       })
+      // CRSP636: the audit log page (LOOK131) is a list of sentences, so a screen that opens it has one change to show.
+      .on('GET', '/api/v1/audit', {
+        items: [
+          {
+            id: 1,
+            at: '2026-11-14T10:00:00Z',
+            actor: 'octo',
+            source: 'web',
+            kind: 'person',
+            action: 'machine.drain',
+            target_type: 'machine',
+            target_id: 'm1',
+            summary: 'drained build-1',
+            sentence: 'octo drained build-1',
+            result: 'done',
+          },
+        ],
+      })
       .on('GET', '/api/v1/settings/pool', {
         budget_memory_pct: 80,
         budget_cpu_pct: 80,
