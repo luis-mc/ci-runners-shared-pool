@@ -47,7 +47,7 @@ describe('Config export (R5.29)', () => {
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(saved[0]?.name).toBe('crsp-config-2026-11-14-1005.yaml');
     expect(await saved[0]?.text).toBe(yaml);
-    expect(screen.getByText(/It holds no secret/)).toBeTruthy();
+    expect(screen.getAllByText(/It holds no secret/).length).toBeGreaterThan(0);
   });
 
   it('a viewer sees Export config disabled with the reason', async () => {
@@ -55,7 +55,8 @@ describe('Config export (R5.29)', () => {
     const button = await screen.findByRole('button', { name: 'Export config' });
     expect(button.hasAttribute('disabled')).toBe(true);
     expect(
-      section('config-export').getByText(/admin/i, { selector: '.ds-button-reason' }),
-    ).toBeTruthy();
+      section('config-export').getAllByText(/admin/i, { selector: '.ds-button-reason' })
+        .length,
+    ).toBeGreaterThan(0);
   });
 });

@@ -33372,6 +33372,20 @@ func (response OpenRunsOnPullRequests200JSONResponse) VisitOpenRunsOnPullRequest
 	return err
 }
 
+type OpenRunsOnPullRequests409JSONResponse OptionalPermissionGrantError
+
+func (response OpenRunsOnPullRequests409JSONResponse) VisitOpenRunsOnPullRequestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type OpenRunsOnPullRequestsdefaultJSONResponse struct {
 	Body       ErrorEnvelope
 	StatusCode int

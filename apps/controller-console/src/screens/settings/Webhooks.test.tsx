@@ -17,8 +17,8 @@ const on = (extra: object = {}) => ({
 });
 
 async function open(api: ReturnType<typeof signedIn>) {
-  renderApp(api, '/settings/access');
-  return screen.findByRole('heading', { name: 'Webhooks' });
+  renderApp(api, '/settings/webhooks');
+  return screen.findByRole('heading', { name: 'Webhooks', level: 2 });
 }
 
 describe('Settings > Access > Webhooks', () => {

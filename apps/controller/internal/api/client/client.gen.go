@@ -15097,7 +15097,7 @@ type ClientInterface interface {
 
 	// RerunJob Re-run one job through GitHub
 	//
-	// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+	// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
 	//
 	// Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
 	RerunJob(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -19238,7 +19238,7 @@ func (c *Client) OpenDebugSession(ctx context.Context, jobId JobId, body OpenDeb
 
 // RerunJob Re-run one job through GitHub
 //
-// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
 //
 // Corresponds with POST /api/v1/jobs/{jobId}/rerun (the `RerunJob` operationId).
 func (c *Client) RerunJob(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -38255,7 +38255,7 @@ type ClientWithResponsesInterface interface {
 
 	// RerunJobWithResponse Re-run one job through GitHub
 	//
-	// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+	// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -51691,6 +51691,8 @@ type OpenRunsOnPullRequestsResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *RunsOnPullRequestResultList
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OptionalPermissionGrantError
 	// JSONDefault the response for an HTTP default `application/json` response
 	JSONDefault *Error
 }
@@ -51698,6 +51700,11 @@ type OpenRunsOnPullRequestsResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r OpenRunsOnPullRequestsResponse) GetJSON200() *RunsOnPullRequestResultList {
 	return r.JSON200
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r OpenRunsOnPullRequestsResponse) GetJSON409() *OptionalPermissionGrantError {
+	return r.JSON409
 }
 
 // GetJSONDefault returns the response for an HTTP default `application/json` response
@@ -56523,7 +56530,7 @@ func (c *ClientWithResponses) OpenDebugSessionWithResponse(ctx context.Context, 
 
 // RerunJobWithResponse Re-run one job through GitHub
 //
-// Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+// Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -68118,6 +68125,13 @@ func ParseOpenRunsOnPullRequestsResponse(rsp *http.Response) (*OpenRunsOnPullReq
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OptionalPermissionGrantError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

@@ -204,20 +204,27 @@ const SCREENS: {
   { name: 'image detail', path: '/setup/images/img_m1_linux', ready: 'build-1' },
   { name: 'caches', path: '/setup/images?tab=caches', ready: 'Setup' },
   { name: 'downloads', path: '/setup/images?tab=downloads', ready: 'Setup' },
-  { name: 'settings access', path: '/settings/access', ready: 'Settings' },
+  // CRSP636, prototype detail (LOOK130): Settings is a list of rows and each setting opens alone at /settings/<key>, so the
+  // old tab addresses redirect to a page whose one heading is the setting's name.
+  { name: 'settings access', path: '/settings/access', ready: 'Users' },
   { name: 'link this tray', path: '/tray/link?ticket=t1', ready: 'Link this tray' },
   {
     name: 'settings repositories',
     path: '/settings/repositories',
-    ready: 'Settings',
+    ready: 'Public repositories',
+  },
+  {
+    name: 'settings queue order',
+    path: '/settings/order',
+    ready: 'Queue order',
     loads: ['/api/v1/settings/pool', '/api/v1/settings/queue'],
   },
-  { name: 'settings themes', path: '/settings/themes', ready: 'Settings' },
-  { name: 'settings networking', path: '/settings/networking', ready: 'Settings' },
-  { name: 'settings updates', path: '/settings/updates', ready: 'Settings' },
-  { name: 'settings data', path: '/settings/data', ready: 'Settings' },
-  { name: 'settings audit log', path: '/settings/audit', ready: 'Settings' },
-  { name: 'settings old address', path: '/settings/backups', ready: 'Settings' },
+  { name: 'settings themes', path: '/settings/themes', ready: 'Look' },
+  { name: 'settings networking', path: '/settings/networking', ready: 'Notices' },
+  { name: 'settings updates', path: '/settings/updates', ready: 'Update window' },
+  { name: 'settings data', path: '/settings/data', ready: 'Keep job history' },
+  { name: 'settings audit log', path: '/settings/audit', ready: 'Audit log' },
+  { name: 'settings old address', path: '/settings/appearance', ready: 'Look' },
   // The small page the tray opens (TRAY4): asks first, follows the stage, says what failed.
   ...(['confirm', 'running', 'failed', 'done'] as const).map((state) => ({
     name: `update page ${state}`,
@@ -310,6 +317,7 @@ for (const screen of SCREENS) {
           target_type: 'machine',
           target_id: 'm1',
           summary: 'drained build-1',
+          sentence: 'octo drained build-1',
           result: 'done',
         },
         {
@@ -321,6 +329,8 @@ for (const screen of SCREENS) {
           target_type: 'repository',
           target_id: 'luis-mc/ci-runners-shared-pool',
           summary: 'restored the variable BUILD_CACHE_REGISTRY to its saved value',
+          sentence:
+            'luis-mc restored the variable BUILD_CACHE_REGISTRY to its saved value',
           result: 'done',
         },
       ],
@@ -332,7 +342,7 @@ for (const screen of SCREENS) {
     await expect(
       page.getByRole('heading', { level: 1, name: screen.ready }),
     ).toBeVisible();
-    if (screen.loads) await expect(page.getByText('Queue order')).toBeVisible();
+    if (screen.loads) await expect(page.getByText('Queue order').first()).toBeVisible();
     if (screen.recovery)
       await expect(page.getByRole('button', { name: 'Recover' })).toBeVisible();
     await page.waitForLoadState('networkidle');
@@ -425,15 +435,16 @@ for (const path of ['/setup/machines', '/setup/runners']) {
   });
 }
 
-// UX-15, UX-68, CRSP157: the Settings tabs are one row when they fit; on a phone they wrap onto more rows and never
-// scroll sideways, and the page does not scroll sideways either.
+// UX-15, UX-68, CRSP157, CRSP636: the tabs are one row when they fit; on a phone they wrap onto more rows and never
+// scroll sideways, and the page does not scroll sideways either. Prototype detail: Settings has no tabs (one list of
+// rows); the tab row of the prototype is the Help sections, so the same checks run on /help.
 for (const width of [1232, 1300, 393, 360]) {
-  test(`settings tabs do not scroll sideways at ${width} px`, async ({ page }) => {
+  test(`help tabs do not scroll sideways at ${width} px`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/settings/users');
-    const list = page.getByRole('tablist', { name: 'Settings sections' });
+    await page.goto('/help');
+    const list = page.getByRole('tablist', { name: 'Help sections' });
     await expect(list).toBeVisible();
     if (width >= 1232) {
       const tops = await list
@@ -509,7 +520,7 @@ test('setup without a link names the tray, not a terminal', async ({ page }) => 
 // LOOK36, UX-69, tokens (spacing): a tab row and the page under it. At every width the page title is one section gap
 // (--ds-space-6) under the tab row, and the phone's Menu button, the first tab label of every row and the title
 // start on the frame's one left edge. A tab row follows component 3: it wraps onto more rows, no label is cut.
-for (const path of ['/setup/summary', '/setup/machines', '/settings']) {
+for (const path of ['/setup/summary', '/setup/machines', '/help']) {
   for (const width of [1300, 393, 360]) {
     test(`tab row, title gap and left edges at ${width} px: ${path}`, async ({
       page,
@@ -592,6 +603,8 @@ for (const width of [1300, 393, 360]) {
           target_type: 'repository',
           target_id: 'luis-mc/ci-runners-shared-pool',
           summary: 'restored the variable BUILD_CACHE_REGISTRY to its saved value',
+          sentence:
+            'luis-mc restored the variable BUILD_CACHE_REGISTRY to its saved value',
           result: 'done',
         },
       ],
@@ -599,12 +612,14 @@ for (const width of [1300, 393, 360]) {
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/settings/audit');
-    const table = page.getByRole('table', { name: 'Audit log' });
-    await expect(table).toBeVisible();
+    // CRSP636, prototype detail (LOOK131): the audit log is a list of one sentence for each change (`ul` named Audit
+    // log) inside the pane Changes, not a table; the code, actor and event id sit under a Details fold.
+    const list = page.getByRole('list', { name: 'Audit log' });
+    await expect(list).toBeVisible();
     const m = await page.evaluate(() => {
-      const t = document.querySelector('table.ds-table');
-      const frame = t?.closest('.ds-table-frame')?.getBoundingClientRect();
-      const cells = Array.from(t?.querySelectorAll('td') ?? []).map(
+      const t = document.querySelector('ul[aria-label="Audit log"]');
+      const frame = t?.closest('.ds-pane')?.getBoundingClientRect();
+      const rows = Array.from(t?.querySelectorAll('li') ?? []).map(
         (c) => c.getBoundingClientRect().right,
       );
       const time = document.querySelector('.ds-datetime');
@@ -625,7 +640,7 @@ for (const width of [1300, 393, 360]) {
       );
       return {
         frameRight: frame?.right ?? 0,
-        cellRight: Math.max(0, ...cells),
+        cellRight: Math.max(0, ...rows),
         lines,
         exportInBar: Boolean(bar && exp && bar.contains(exp)),
         details: t?.textContent ?? '',
