@@ -64,3 +64,12 @@ Each entry: time UTC, step, what happened, issue id. Issues: T-n.
 - T-30 After the grant, the first retry still said "a permission is missing" until the owner accepted the new permissions on the installation page; the console never said "accept the new permissions on GitHub" and gave no link.
 - T-31 "Opening" press shows no progress for ~20 s; result "Pull request opened on ..." appears off-screen below the button (user must scroll to see it).
 - T-32 personal-finances-management: Switch exists on the repo page but the turn-on Review/Done never offered it (CRSP630 part 2 again).
+- 00:29-00:33 First switch-PR runs on the pool:
+  - personal-finances-management #1: secrets/checks/audit fail "Multiple versions of pnpm specified" (pnpm/action-setup). main CI red since 2026-07-28 on GitHub-hosted too: repo issue, not pool.
+  - home-automation #6: `pnpm audit --prod --audit-level=high` fails on new minimatch GHSA-cf2h-pxjq-68xw: repo dependency issue, not pool.
+  - lan-link #25: (a) rust jobs: rustup "error: $HOME differs from euid-obtained home directory: you may be using sudo" ($HOME=/deps/<runner>/home, euid home /home/runner); (b) integration: "pool runner without pool-db-env or $HOME/db.env; the pool database is missing"; (c) packaged-program smoke fails (to read).
+
+### Issues
+- T-33 BLOCKER pool runner sets HOME to /deps/<runner>/home while the passwd home of the runner user is /home/runner; rustup refuses to run. Fix: make the runner user's passwd home match HOME (or set HOME to the passwd home and keep per-runner dirs elsewhere).
+- T-34 Pool has no database service for repos whose CI expects the old pool's pool-db-env / $HOME/db.env (lan-link, likely home-automation). crsp's profile says "Starts no services"; the turn-on Review never warned. Needs a services feature or a Review row "this repo's jobs expect a database service".
+- T-35 Console never showed these failures: the repo page still says "needs a fix" for unrelated rows; no "first runs on the pool failed" feedback.
