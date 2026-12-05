@@ -78,6 +78,13 @@ var otherAreaAuth = map[string]string{
 	"exportConfigFile": authAdmin, "planConfig": authAdmin, "applyConfigPlan": authOwner,
 	"checkMachineDependencies": authAdmin, "startMachineDependencyJob": authAdmin, "stopMachineDependencyJob": authAdmin, "undoMachineDependencyJob": authAdmin, "restartMachineForDependencyJob": authAdmin,
 	"listMachineDependencyJobs": authUser, "getMachineDependencyJob": authUser,
+
+	// Port round 1 contract (LOOK146 plan P1): each task that builds the operation keeps its rule.
+	"listRunAnnotations": authUser, "listRunArtifacts": authUser, "downloadRunArtifact": authUser, // P5
+	"getJobLog": authUser,                                                            // P6
+	"rerunRun":  authAdmin, "forceCancelRun": authAdmin, "getCommitChecks": authUser, // P7
+	"extendMachineDrain": authAdmin, "reachMachine": authAdmin, // P8
+	"getWorkflowFailures": authUser, "getElsewhere": authUser, "unhideInsightFinding": authAdmin, // P9
 	"listDependencyStore": authUser, "fetchDependency": authAdmin, "importDependency": authAdmin,
 
 	// Part 4 port contract (CRSP602): the stubs' roles; the backend tasks keep them.
