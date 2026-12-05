@@ -1,6 +1,7 @@
 // One runner (runners R5.89, R5.90): its kind, and for a persistent runner the setting "Keep downloaded
 // dependencies" (saved at once), the size of its own dependency cache with "Clear now", and why it is not clean.
 import {
+  ActionBar,
   Breadcrumbs,
   Button,
   CheckRow,
@@ -153,10 +154,6 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
     onChanged();
   });
 
-  // UX-4: one primary. The fix in the message leads when there is one; else Clear now.
-  const fixShown = Boolean(
-    (r.can_reregister && r.reason) || (r.can_start && !r.can_reregister),
-  );
   return (
     <Stack>
       <PageHeader title={r.name} />
@@ -169,7 +166,6 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
           tone="needs-you"
           action={
             <Button
-              kind="primary"
               onPress={() => void again.run()}
               busy={again.busy}
               busyLabel="Registering"
@@ -191,7 +187,6 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
           tone="needs-you"
           action={
             <Button
-              kind="primary"
               onPress={() => void start.run()}
               busy={start.busy}
               busyLabel="Starting"
@@ -275,16 +270,22 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
                 },
               ]}
             />
-            <Button
-              kind={fixShown ? 'default' : 'primary'}
-              onPress={() => void clear.run()}
-              busy={clear.busy}
-              busyLabel="Clearing"
-              disabled={!admin}
-              reason={why}
-            >
-              Clear now
-            </Button>
+            {/* UX-4: the page's one primary sits in an in-flow action bar (CRSP654 removed Save). */}
+            <ActionBar
+              sticky={false}
+              primary={
+                <Button
+                  kind="primary"
+                  onPress={() => void clear.run()}
+                  busy={clear.busy}
+                  busyLabel="Clearing"
+                  disabled={!admin}
+                  reason={why}
+                >
+                  Clear now
+                </Button>
+              }
+            />
             {r.state === 'busy' ? (
               <Text tone="muted">A job is running. Clearing waits for it to finish.</Text>
             ) : null}
