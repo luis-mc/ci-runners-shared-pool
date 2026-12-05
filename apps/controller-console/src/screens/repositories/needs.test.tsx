@@ -91,7 +91,7 @@ describe('the words', () => {
       addRunnerPath({ os: 'windows', machine_id: 'm1', count: 1, labels: ['a', 'b'] }),
     ).toBe('/setup/runners/add?os=windows&machine=m1&count=1&labels=a%2Cb');
     expect(repairPath(7, 'octo/app')).toBe(
-      '/setup/pool/change?to=repair&repo=7&return=%2Fsetup%2Fpool%2Focto%2Fapp%23needs',
+      '/setup/repos/change?to=repair&repo=7&return=%2Fsetup%2Frepos%2Focto%2Fapp%23needs',
     );
   });
 });
@@ -117,7 +117,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/setup/pool/octo/app',
+      '/setup/repos/octo/app',
     );
     const p = await pane();
     expect(await within(p).findByText(/^Scanned /)).toBeTruthy();
@@ -137,11 +137,11 @@ describe('the needs pane of a repository', () => {
   });
 
   it('add_runner opens the Add runners wizard prefilled', async () => {
-    renderApp(world(needs()), '/setup/pool/octo/app');
+    renderApp(world(needs()), '/setup/repos/octo/app');
     const p = await pane();
     const a = await within(p).findByRole('button', { name: 'Add this runner' });
     expect(a.getAttribute('href')).toBe(
-      '/setup/runners/add?os=windows&machine=m1&count=1&labels=self-hosted%2Cwindows&return=%2Fsetup%2Fpool%2Focto%2Fapp%23needs',
+      '/setup/runners/add?os=windows&machine=m1&count=1&labels=self-hosted%2Cwindows&return=%2Fsetup%2Frepos%2Focto%2Fapp%23needs',
     );
   });
 
@@ -160,7 +160,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/setup/pool/octo/app',
+      '/setup/repos/octo/app',
     );
     const p = await pane();
     expect(
@@ -228,7 +228,7 @@ describe('the needs pane of a repository', () => {
       })
       .on('GET', '/api/v1/repository-plans/:id', plan('done', 'done'))
       .on('GET', '/api/v1/runners', { items: [] });
-    renderApp(api, '/setup/pool/octo/app#needs');
+    renderApp(api, '/setup/repos/octo/app#needs');
     const p = await pane();
     fireEvent.click(
       await within(p).findByRole('button', { name: 'Fix the labels and variables' }),
@@ -279,7 +279,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/setup/pool/octo/app',
+      '/setup/repos/octo/app',
     );
     const p = await pane();
     expect(
@@ -313,7 +313,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/setup/pool/octo/app',
+      '/setup/repos/octo/app',
     );
     const p = await pane();
     await within(p).findByText(/^Scanned /);
@@ -335,7 +335,7 @@ describe('the needs pane of a repository', () => {
       '/api/v1/repositories/:id/needs/scan',
       () => new Promise((r) => (release = r)),
     );
-    renderApp(api, '/setup/pool/octo/app');
+    renderApp(api, '/setup/repos/octo/app');
     const p = await pane();
     fireEvent.click(await within(p).findByRole('button', { name: 'Scan again' }));
     const busy = await within(p).findByRole<HTMLButtonElement>('button', {
@@ -365,7 +365,7 @@ describe('the needs pane of a repository', () => {
     const api = world(needs()).on('POST', '/api/v1/repositories/:id/needs/scan', () => {
       throw new Error('GitHub did not answer.');
     });
-    renderApp(api, '/setup/pool/octo/app');
+    renderApp(api, '/setup/repos/octo/app');
     const p = await pane();
     fireEvent.click(await within(p).findByRole('button', { name: 'Scan again' }));
     expect(await within(p).findByText(/^Could not scan\./)).toBeTruthy();
@@ -373,7 +373,7 @@ describe('the needs pane of a repository', () => {
   });
 
   it('a viewer cannot scan again, and the button says why', async () => {
-    renderApp(world(needs(), repo, signedIn(viewer)), '/setup/pool/octo/app');
+    renderApp(world(needs(), repo, signedIn(viewer)), '/setup/repos/octo/app');
     const p = await pane();
     const b = await within(p).findByRole<HTMLButtonElement>('button', {
       name: 'Scan again',
@@ -390,7 +390,7 @@ describe('the needs pane of a repository', () => {
           error: 'The App cannot read contents. Grant it Contents: read.',
         }),
       ),
-      '/setup/pool/octo/app',
+      '/setup/repos/octo/app',
     );
     const p = await pane();
     expect(
@@ -403,7 +403,7 @@ describe('the needs pane of a repository', () => {
   it('not scanned shows an empty state with Scan again as the next step', async () => {
     renderApp(
       world(needs({ status: 'not_scanned', items: [], scanned_at: undefined })),
-      '/setup/pool/octo/app',
+      '/setup/repos/octo/app',
     );
     const p = await pane();
     expect(await within(p).findByText('Not scanned yet.')).toBeTruthy();
@@ -431,7 +431,7 @@ describe('Pool setup says what the repositories can run', () => {
         r(4, 'd', { needs_status: 'not_served' }),
         r(5, 'e', { needs_status: 'not_scanned' }),
       ),
-      '/setup/pool',
+      '/setup/repos',
     );
     const using = await screen.findByRole('region', { name: /^Using the pool/ });
     for (const word of [
@@ -497,7 +497,7 @@ describe('Pool setup says what the repositories can run', () => {
         r(6, 'bare', { needs_status: 'needs_fix' }),
         r(7, 'ok', { needs_status: 'ready' }),
       ),
-      '/setup/pool',
+      '/setup/repos',
     );
     const using = await screen.findByRole('region', { name: /^Using the pool/ });
     const link = (text: RegExp, name: string, href: string) => {
@@ -508,24 +508,24 @@ describe('Pool setup says what the repositories can run', () => {
     link(
       /octo\/vars:/,
       'Fix the labels and variables',
-      '/setup/pool/change?to=repair&repo=1&return=%2Fsetup%2Fpool',
+      '/setup/repos/change?to=repair&repo=1&return=%2Fsetup%2Frepos',
     );
     link(/octo\/runner: A runner has the labels/, 'Open Runners', '/setup/runners');
     link(
       /octo\/flow: Linux runners exist.* 1 more need waits too\./,
       'Open Switch to crsp runners',
-      '/setup/pool/octo/flow#needs',
+      '/setup/repos/octo/flow#needs',
     );
     link(
       /octo\/set: CRSP_X asks for old/,
       'Open what this repository needs',
-      '/setup/pool/octo/set#needs',
+      '/setup/repos/octo/set#needs',
     );
-    link(/octo\/add: No Linux runner/, 'Add this runner', '/setup/pool/octo/add#needs');
+    link(/octo\/add: No Linux runner/, 'Add this runner', '/setup/repos/octo/add#needs');
     link(
       /octo\/bare: Its jobs cannot start in the pool yet\./,
       'Open what this repository needs',
-      '/setup/pool/octo/bare#needs',
+      '/setup/repos/octo/bare#needs',
     );
     expect(within(using).queryByText(/octo\/ok:/)).toBeNull();
     expect(
@@ -534,7 +534,7 @@ describe('Pool setup says what the repositories can run', () => {
   });
 
   it('keeps "all well" when every repository that uses the pool is ready', async () => {
-    renderApp(setup(r(1, 'a', { needs_status: 'ready' })), '/setup/pool');
+    renderApp(setup(r(1, 'a', { needs_status: 'ready' })), '/setup/repos');
     expect(await screen.findByText('1 of 1')).toBeTruthy();
     expect(screen.getByText('all well')).toBeTruthy();
   });
@@ -640,7 +640,7 @@ describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', 
   }
 
   it('says what is left at Review, and Done is not green while the fix waits', async () => {
-    renderApp(turnOn(needs()), '/setup/pool/turn-on?repo=7');
+    renderApp(turnOn(needs()), '/setup/repos/add?repo=7');
     await screen.findByRole('table', { name: 'Repositories to turn on' });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(
@@ -663,7 +663,7 @@ describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', 
   it('says so when the repository can run its jobs', async () => {
     renderApp(
       turnOn(needs({ status: 'ready', items: [] })),
-      '/setup/pool/turn-on?repo=7',
+      '/setup/repos/add?repo=7',
     );
     await turnOnFromCheck();
     expect(
@@ -672,7 +672,7 @@ describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', 
   });
 
   it('says it could not read the needs, and the turn on still stands', async () => {
-    renderApp(turnOn('fail'), '/setup/pool/turn-on?repo=7');
+    renderApp(turnOn('fail'), '/setup/repos/add?repo=7');
     await turnOnFromCheck();
     expect(
       await screen.findByText(

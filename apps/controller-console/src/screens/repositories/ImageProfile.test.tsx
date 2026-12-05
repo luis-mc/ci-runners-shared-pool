@@ -103,7 +103,7 @@ describe('Image profile pane', () => {
       profile: rust,
       choices: [base, rust],
     });
-    renderApp(a, '/setup/pool/luis-mc/comics-organizer');
+    renderApp(a, '/setup/repos/luis-mc/comics-organizer');
     const p = await pane();
     expect(within(p).getAllByText('Adds nothing.').length).toBeGreaterThan(0);
     expect(within(p).getByText('Adds Rust 1.84.0, LLVM cross-compiler.')).toBeTruthy();
@@ -141,7 +141,7 @@ describe('Image profile pane', () => {
       profile: base,
       choices: [base, rust],
     });
-    renderApp(a, '/setup/pool/luis-mc/comics-organizer');
+    renderApp(a, '/setup/repos/luis-mc/comics-organizer');
     const p = await pane();
     fireEvent.click(within(p).getByRole('radio', { name: /Let crsp decide/ }));
     fireEvent.click(within(p).getByRole('button', { name: 'Use this profile' }));

@@ -242,7 +242,7 @@ describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
     expect(missionScreenOf('/setup/machines/m1')).toBe('page');
     expect(missionScreenOf('/setup/machines/add')).toBe('add-machine');
     expect(missionScreenOf('/pool/jobs')).toBe('jobs');
-    expect(missionScreenOf('/setup/pool')).toBe('repositories');
+    expect(missionScreenOf('/setup/repos')).toBe('repositories');
   });
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
@@ -346,7 +346,7 @@ describe('Mission Control status sentence (CRSP509 wave 4)', () => {
         id: 'b',
         text: 'octo/infra waits for a runner.',
         action: 'Open',
-        to: '/setup/pool',
+        to: '/setup/repos',
       },
     ],
   };

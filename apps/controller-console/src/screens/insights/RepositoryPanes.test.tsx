@@ -15,7 +15,7 @@ describe('Repository insight panes', () => {
       .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
       .on('GET', '/api/v1/repositories/:id', r)
       .on('GET', '/api/v1/insights/findings', () => mockFindings({}));
-    renderApp(api, '/setup/pool/octo/app');
+    renderApp(api, '/setup/repos/octo/app');
     expect(await screen.findByRole('region', { name: 'CI checks' })).toBeTruthy();
     expect(screen.getByText('The job has no timeout-minutes.')).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Guardrails' })).toBeTruthy();
@@ -36,7 +36,7 @@ describe('Repository insight panes the controller has not built', () => {
       .on('GET', '/api/v1/repositories/:repositoryId/workflow-checks', notBuilt)
       .on('GET', '/api/v1/insights/guardrails', notBuilt)
       .on('GET', '/api/v1/insights/findings', notBuilt);
-    renderApp(api, '/setup/pool/octo/app');
+    renderApp(api, '/setup/repos/octo/app');
     expect(
       await screen.findByText('CI checks are not collected by this controller yet.'),
     ).toBeTruthy();
@@ -61,7 +61,7 @@ describe('Repository insight panes the controller has not built', () => {
       .on('GET', '/api/v1/repositories/:repositoryId/workflow-checks', () =>
         apiError(500, 'internal', 'internal error'),
       );
-    renderApp(api, '/setup/pool/octo/app');
+    renderApp(api, '/setup/repos/octo/app');
     expect(await screen.findByText(/Could not load the CI checks\./)).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Try again' }).length).toBeGreaterThan(
       0,
@@ -73,7 +73,7 @@ describe('Demand on Size and backends', () => {
   it('shows the demand and the estimates in words', async () => {
     renderApp(
       withInsights(signedIn()).on('GET', '/api/v1/machines', { items: [] }),
-      '/setup/size',
+      '/setup/sizes',
     );
     expect(await screen.findByRole('region', { name: 'Demand' })).toBeTruthy();
     expect(screen.getByText(/with 1 more slot the p95 wait would be about/)).toBeTruthy();

@@ -177,7 +177,7 @@ const stepNames = () =>
 describe('Turn on: Pick, Review, Apply, Done', () => {
   it('Review scans first, shows the fix as a button, and writes nothing', async () => {
     const api = onWorld();
-    renderApp(api, '/setup/pool/change?to=on&repo=7');
+    renderApp(api, '/setup/repos/change?to=on&repo=7');
     await screen.findByRole('heading', { name: 'What the pool will do' });
     expect(stepNames()).toEqual(['Pick', 'Review', 'Apply', 'Done']);
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
@@ -206,7 +206,7 @@ describe('Turn on: Pick, Review, Apply, Done', () => {
 
   it('a stale variable cannot reach a green Done before it is fixed', async () => {
     const api = onWorld();
-    renderApp(api, '/setup/pool/change?to=on&repo=7');
+    renderApp(api, '/setup/repos/change?to=on&repo=7');
     await screen.findByRole('table', { name: 'What octo/app needs' });
     const go = await screen.findByRole<HTMLButtonElement>('button', {
       name: /^Turn on 1 repository/,
@@ -228,7 +228,7 @@ describe('Turn on: Pick, Review, Apply, Done', () => {
 
   it('fixed at Review, Done is green at once', async () => {
     const api = onWorld();
-    renderApp(api, '/setup/pool/change?to=on&repo=7');
+    renderApp(api, '/setup/repos/change?to=on&repo=7');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     fireEvent.click(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' }));
     expect(await within(table).findByText('Ready')).toBeTruthy();
@@ -274,7 +274,7 @@ describe('Turn on: Pick, Review, Apply, Done', () => {
           st({ id: 's3', action: 'sync_runners', state: 'running' }),
         ]);
       });
-    renderApp(api, '/setup/pool/change?to=on&repo=7');
+    renderApp(api, '/setup/repos/change?to=on&repo=7');
     const go = await screen.findByRole<HTMLButtonElement>('button', {
       name: /^Turn on 1 repository/,
     });
@@ -311,7 +311,7 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
   }
 
   it('Review names each variable it removes, why, and never says the settings stay', async () => {
-    renderApp(offWorld(), '/setup/pool/change?to=off&repo=7');
+    renderApp(offWorld(), '/setup/repos/change?to=off&repo=7');
     const removed = (
       await screen.findByRole('heading', { name: 'What is removed' })
     ).closest('.ds-pane') as HTMLElement;
@@ -331,7 +331,7 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
   });
 
   it('Done says where the jobs go, what happens to a running job and to open pull request checks', async () => {
-    renderApp(offWorld(), '/setup/pool/change?to=off&repo=7');
+    renderApp(offWorld(), '/setup/repos/change?to=off&repo=7');
     fireEvent.click(
       await screen.findByRole('button', { name: /^Turn off 1 repository/ }),
     );
@@ -357,7 +357,7 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
       .on('GET', '/api/v1/repository-plans/:id', () =>
         planOf('stale', offSteps('planned'), old),
       );
-    renderApp(api, '/setup/pool/change?to=off&repo=7');
+    renderApp(api, '/setup/repos/change?to=off&repo=7');
     fireEvent.click(
       await screen.findByRole('button', { name: /^Turn off 1 repository/ }),
     );
@@ -391,7 +391,7 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
         return planOf('planned', offSteps('planned'));
       },
     );
-    renderApp(api, '/setup/pool/change?to=off&repo=7');
+    renderApp(api, '/setup/repos/change?to=off&repo=7');
     await screen.findByRole('button', { name: /^Turn off 1 repository/ });
     expect(made).toHaveLength(1);
     // Only this page's clock moves: 11 minutes after the plan arrived.
@@ -421,7 +421,7 @@ describe('Turn off: Pick, Review, Apply, Done', () => {
         return planOf('planned', offSteps('planned'), '2020-01-01T00:00:00Z');
       },
     );
-    renderApp(api, '/setup/pool/change?to=off&repo=7');
+    renderApp(api, '/setup/repos/change?to=off&repo=7');
     fireEvent.click(
       await screen.findByRole('button', { name: /^Turn off 1 repository/ }),
     );
@@ -443,7 +443,7 @@ describe('wizard states', () => {
       ],
       stale: { stale: false },
     });
-    renderApp(api, '/setup/pool/turn-on');
+    renderApp(api, '/setup/repos/add');
     expect(
       await screen.findByRole('table', { name: 'Repositories to turn on' }),
     ).toBeTruthy();
@@ -462,7 +462,7 @@ describe('wizard states', () => {
       }
       return Promise.reject(new TypeError('network'));
     });
-    renderApp(api, '/setup/pool/change?to=on&repo=7&plan=p1');
+    renderApp(api, '/setup/repos/change?to=on&repo=7&plan=p1');
     expect(await screen.findByText(/^Paused: crsp lost touch/)).toBeTruthy();
     api.on('GET', '/api/v1/repository-plans/:id', () => planOf('done'));
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
@@ -473,7 +473,7 @@ describe('wizard states', () => {
     const stopped = planOf('stopped', [st({ id: 's1', state: 'skipped' })]);
     renderApp(
       onWorld().on('GET', '/api/v1/repository-plans/:id', stopped),
-      '/setup/pool/change?to=on&repo=7&plan=p1',
+      '/setup/repos/change?to=on&repo=7&plan=p1',
     );
     expect(
       await screen.findByText('Stopped. 0 of 1 repository done, 1 left.'),
@@ -484,7 +484,7 @@ describe('wizard states', () => {
     ]);
     renderApp(
       onWorld().on('GET', '/api/v1/repository-plans/:id', failed),
-      '/setup/pool/change?to=on&repo=7&plan=p1',
+      '/setup/repos/change?to=on&repo=7&plan=p1',
     );
     expect(
       await screen.findByText(
@@ -495,7 +495,7 @@ describe('wizard states', () => {
 
   it('done after reload reads the outcome and the needs again', async () => {
     const api = onWorld();
-    renderApp(api, '/setup/pool/change?to=on&repo=7&plan=p1');
+    renderApp(api, '/setup/repos/change?to=on&repo=7&plan=p1');
     expect(
       await screen.findByText(
         'The pool is on for octo/app, but its jobs cannot run yet. 1 fix is left: press its button below.',
