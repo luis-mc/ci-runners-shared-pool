@@ -13,6 +13,7 @@ import { Facts } from './Card';
 import { Stack, Strong, Text } from './layout';
 import { Message } from './Message';
 import { Pane } from './Pane';
+import { TimePicker } from '../pickers/TimePicker';
 import { Progress } from './Progress';
 import { Status, type StatusKind } from './Status';
 import { Table, type Column } from './Table';
@@ -170,19 +171,23 @@ export function notStarted(refusal: string | undefined): refusal is NotStartedRe
   return refusal !== undefined && (NOT_STARTED as readonly string[]).includes(refusal);
 }
 
-/** The three ways to say when crsp installs (LOOK136, D200). `custom` is another window set earlier. */
-export type UpdateChoice = 'night' | 'idle' | 'manual' | 'custom';
+/** The three ways to say when crsp installs (LOOK136, D200). Nights carries its own From and Until (LOOK143). */
+export type UpdateChoice = 'night' | 'idle' | 'manual';
 const UPDATE_CHOICES = ['night', 'idle', 'manual'] as const;
 
-/** The choice a policy and window stand for. The night window is 02:00 to 05:00. */
+/** The choice a policy and window stand for. Any window is Nights; the default window is 02:00 to 05:00. */
 export function updateChoiceOf(
   policy: UpdatePolicy,
   window?: { start: string; end: string } | null,
 ): UpdateChoice {
   if (policy === 'ask_first') return 'manual';
   if (!window) return 'idle';
-  return window.start === '02:00' && window.end === '05:00' ? 'night' : 'custom';
+  return 'night';
 }
+
+/** The window Nights starts with. */
+export const NIGHT_FROM = '02:00';
+export const NIGHT_UNTIL = '05:00';
 
 export interface UpdatesCardProps {
   policy: UpdatePolicy;
@@ -218,6 +223,11 @@ export interface UpdatesCardProps {
   /** The update window as one choice; derived from policy and window when not given (LOOK136). */
   choice?: UpdateChoice | undefined;
   onChoice?: ((choice: UpdateChoice) => void) | undefined;
+  /** The Nights window being picked (LOOK143); defaults to the stored window, then 02:00 to 05:00. */
+  from?: string | undefined;
+  until?: string | undefined;
+  /** A picker changed. Without it the From and Until pickers are not drawn. */
+  onWindow?: ((w: { from: string; until: string }) => void) | undefined;
   onCheck?: (() => void) | undefined;
   onInstall?: (() => void) | undefined;
   /** The owner-facing note of the offered version, from the signed manifest. Nothing is drawn without one. */
@@ -374,6 +384,8 @@ function FailureDetail(p: {
 export function UpdatesCard(p: UpdatesCardProps) {
   const locked = Boolean(p.lockedBy);
   const choice = p.choice ?? updateChoiceOf(p.policy, p.window);
+  const from = p.from ?? p.window?.start ?? NIGHT_FROM;
+  const until = p.until ?? p.window?.end ?? NIGHT_UNTIL;
   return (
     <div
       data-lifecycle="updates-card"
@@ -474,29 +486,32 @@ export function UpdatesCard(p: UpdatesCardProps) {
             label={lw('policy.title')}
             value={choice}
             onChange={(v) => p.onChoice?.(v as UpdateChoice)}
-            choices={[
-              ...UPDATE_CHOICES.map((k) => ({
-                value: k,
-                label: lw(`policy.${k}`),
-                ...(k === 'night' ? { description: lw('policy.night.detail') } : {}),
-                disabledReason: locked
-                  ? lw('updates.locked_by', { who: p.lockedBy ?? '' })
-                  : undefined,
-              })),
-              ...(choice === 'custom' && p.window
-                ? [
-                    {
-                      value: 'custom',
-                      label: lw('policy.custom', {
-                        from: p.window.start,
-                        to: p.window.end,
-                      }),
-                      disabledReason: lw('policy.custom.reason'),
-                    },
-                  ]
-                : []),
-            ]}
+            choices={UPDATE_CHOICES.map((k) => ({
+              value: k,
+              label:
+                k === 'night' ? lw('policy.night', { from, until }) : lw(`policy.${k}`),
+              ...(k === 'night' ? { description: lw('policy.night.detail') } : {}),
+              disabledReason: locked
+                ? lw('updates.locked_by', { who: p.lockedBy ?? '' })
+                : undefined,
+            }))}
           />
+          {choice === 'night' && p.onWindow && !locked ? (
+            <>
+              <TimePicker
+                label={lw('policy.from')}
+                value={from}
+                step={30}
+                onChange={(v) => p.onWindow?.({ from: v, until })}
+              />
+              <TimePicker
+                label={lw('policy.until')}
+                value={until}
+                step={30}
+                onChange={(v) => p.onWindow?.({ from, until: v })}
+              />
+            </>
+          ) : null}
         </Stack>
       </Pane>
     </div>

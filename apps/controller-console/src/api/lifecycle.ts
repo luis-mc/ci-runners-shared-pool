@@ -188,6 +188,8 @@ export interface LifecycleApi {
   fleet: () => Promise<FleetItem[]>;
   /** The update window as one choice (LOOK136): the controller sets the policy and the window it stands for. */
   setChoice: (choice: 'night' | 'idle' | 'manual') => Promise<void>;
+  /** Nights with its own From and Until, 24 hour times (LOOK143). A window may cross midnight. */
+  setWindow: (from: string, until: string) => Promise<void>;
   check: () => Promise<void>;
   install: (version: string, machineId?: string) => Promise<void>;
   /** Cancel the update while it waits for jobs or downloads (CRSP409). */
@@ -224,6 +226,11 @@ export function makeLifecycleApi(raw: Raw): LifecycleApi {
     fleet: async () =>
       (await get<WireFleetMachine[]>('/api/v1/update/fleet')).map(fleetFromWire),
     setChoice: (choice) => post('/api/v1/update/policy', { choice }),
+    setWindow: (from, until) =>
+      post('/api/v1/update/policy', {
+        policy: 'automatic_when_idle',
+        window: { start: from, end: until },
+      }),
     check: () => post('/api/v1/update/check'),
     cancel: () => post('/api/v1/update/cancel'),
     install: (version, machineId) =>

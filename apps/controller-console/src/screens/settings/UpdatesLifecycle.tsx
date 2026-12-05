@@ -4,11 +4,15 @@
 import { Button, Message, Stack, Text, formatSize } from '@crsp/ui';
 import {
   FleetRows,
+  NIGHT_FROM,
+  NIGHT_UNTIL,
+  updateChoiceOf,
   RemoteUpdate,
   RemoveDialog,
   UpdatesCard,
   lw,
   type FleetRow,
+  type UpdateChoice,
 } from '@crsp/ui/lifecycle';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -18,6 +22,7 @@ import { useRefreshTick } from '../../api/machines';
 import { useLifecycle, type FleetItem, type UpdateStatusV2 } from '../../api/lifecycle';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
+import { useSettingPart } from './SettingHost';
 import { cardFailure, cardProgress, fmtTime } from './lifecycleView';
 
 const REFRESH_MS = 5_000;
@@ -46,9 +51,28 @@ export function UpdatesSettings() {
   const [removeStarted, setRemoveStarted] = useState(false);
   const [remote, setRemote] = useState<string | undefined>(undefined);
 
-  const policy = useCommand(async (c: 'night' | 'idle' | 'manual') => {
-    await api.setChoice(c);
+  // The choice and the Nights times are drafted here; the page's one Save sends them (UX-71, LOOK143).
+  const [draft, setDraft] = useState<UpdateDraft | null>(null);
+  const saved: UpdateDraft | null =
+    status.result.state === 'ready' ? draftOf(status.result.data) : null;
+  const shown = draft ?? saved;
+  const dirty = draft !== null && saved !== null && draftChanged(draft, saved);
+  const same = dirty && draft.choice === 'night' && draft.from === draft.until;
+  const policy = useCommand(async (d: UpdateDraft) => {
+    if (d.choice === 'night') await api.setWindow(d.from, d.until);
+    else await api.setChoice(d.choice);
+    setDraft(null);
     status.reload();
+    return true;
+  });
+  useSettingPart('updates', {
+    changes: dirty ? 1 : 0,
+    save: async () => (draft ? (await policy.run(draft)) === true : true),
+    reset: () => {
+      setDraft(null);
+      policy.clear();
+    },
+    blocked: same ? lw('policy.same_time') : undefined,
   });
   const check = useCommand(async () => {
     await api.check();
@@ -115,9 +139,25 @@ export function UpdatesSettings() {
             }
             historyTo="/settings/audit"
             restarting={restarting}
-            onChoice={(c) => {
-              if (c !== 'custom') void policy.run(c);
-            }}
+            choice={shown?.choice ?? updateChoiceOf(s.policy, s.window)}
+            from={shown?.from ?? NIGHT_FROM}
+            until={shown?.until ?? NIGHT_UNTIL}
+            onChoice={(choice) =>
+              setDraft({
+                from: NIGHT_FROM,
+                until: NIGHT_UNTIL,
+                ...(saved ?? {}),
+                ...(draft ?? {}),
+                choice,
+              })
+            }
+            onWindow={(w) =>
+              setDraft({
+                choice: 'night',
+                from: w.from,
+                until: w.until,
+              })
+            }
             onCheck={() => void check.run()}
             onInstall={
               s.available ? () => void install.run(s.available ?? '') : undefined
@@ -218,6 +258,28 @@ export function UpdatesSettings() {
       ) : null}
     </Stack>
   );
+}
+
+/** What the person picked for Update window and has not saved yet. */
+export interface UpdateDraft {
+  choice: UpdateChoice;
+  from: string;
+  until: string;
+}
+
+/** The saved choice and Nights times of a status; the times are the stored window, or 02:00 to 05:00. */
+export function draftOf(s: UpdateStatusV2): UpdateDraft {
+  return {
+    choice: updateChoiceOf(s.policy, s.window),
+    from: s.window?.start ?? NIGHT_FROM,
+    until: s.window?.end ?? NIGHT_UNTIL,
+  };
+}
+
+/** True when the draft says something other than what is saved. The times count only under Nights. */
+export function draftChanged(d: UpdateDraft, saved: UpdateDraft): boolean {
+  if (d.choice !== saved.choice) return true;
+  return d.choice === 'night' && (d.from !== saved.from || d.until !== saved.until);
 }
 
 /** The size and path of the data, when the controller said both. */

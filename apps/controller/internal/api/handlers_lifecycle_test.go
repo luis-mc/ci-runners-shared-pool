@@ -127,8 +127,11 @@ func TestLifecyclePolicyChoice(t *testing.T) { // LOOK136, D200
 	if l.status.Policy != "ask_first" || l.status.Window != nil {
 		t.Fatalf("manual asks first with no window: %+v", l.status)
 	}
-	if rec := post(mux, "/api/v1/update/policy", `{"policy":"automatic_when_idle","window":{"start":"01:00","end":"05:00"}}`); rec.Code != 200 || !strings.Contains(rec.Body.String(), `"choice":"custom"`) {
-		t.Fatalf("another window is custom: %d %s", rec.Code, rec.Body)
+	if rec := post(mux, "/api/v1/update/policy", `{"policy":"automatic_when_idle","window":{"start":"01:00","end":"05:00"}}`); rec.Code != 200 || !strings.Contains(rec.Body.String(), `"choice":"night"`) {
+		t.Fatalf("any window is the Nights choice (LOOK143): %d %s", rec.Code, rec.Body)
+	}
+	if rec := post(mux, "/api/v1/update/policy", `{"policy":"automatic_when_idle","window":{"start":"22:00","end":"05:30"}}`); rec.Code != 200 || l.status.Window == nil || l.status.Window.Start != "22:00" || l.status.Window.End != "05:30" {
+		t.Fatalf("a window that crosses midnight is kept: %d %s %+v", rec.Code, rec.Body, l.status.Window)
 	}
 	if rec := post(mux, "/api/v1/update/policy", `{}`); rec.Code != http.StatusBadRequest {
 		t.Fatalf("nothing chosen: %d %s", rec.Code, rec.Body)
