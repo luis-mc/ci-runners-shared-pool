@@ -46,7 +46,7 @@ func TestMachineReportCarriesPackageFailures(t *testing.T) {
 	fails := func() []runners.PackageFailure {
 		return []runners.PackageFailure{{SetHash: "h", Names: []string{"nope"}, Error: "boom", At: at}}
 	}
-	rep := buildMachineReport(context.Background(), OSSys{}, &agentv1.Facts{}, nil, fails, at)
+	rep := buildMachineReport(context.Background(), symSys{goos: "linux"}, &agentv1.Facts{}, nil, fails, at)
 	if len(rep.PackageFailures) != 1 || rep.PackageFailures[0].Names[0] != "nope" || rep.PackageFailures[0].FailedUnixMs != at.UnixMilli() {
 		t.Fatalf("%+v", rep.PackageFailures)
 	}
