@@ -835,7 +835,10 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
                     </ExternalButton>
                   ) : null
                 ) : a.id === 'repair_pool' ? (
-                  <LinkButton key={a.id} to={`/setup/repos/change?to=repair&repo=${r.id}`}>
+                  <LinkButton
+                    key={a.id}
+                    to={`/setup/repos/change?to=repair&repo=${r.id}`}
+                  >
                     {a.label}
                   </LinkButton>
                 ) : a.id === 'turn_on_public_repositories' ? (

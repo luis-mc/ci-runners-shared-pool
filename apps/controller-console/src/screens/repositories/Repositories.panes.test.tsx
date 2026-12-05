@@ -182,10 +182,7 @@ describe('Turn on the pool in panes', () => {
   });
 
   it('names the admin rights as the next action when every repository is blocked', async () => {
-    renderApp(
-      wizard([repository({ user_is_github_admin: false })]),
-      '/setup/repos/add',
-    );
+    renderApp(wizard([repository({ user_is_github_admin: false })]), '/setup/repos/add');
     expect(
       await screen.findByText(
         /No repository is free for you to turn on. One needs admin rights/,

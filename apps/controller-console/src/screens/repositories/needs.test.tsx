@@ -661,10 +661,7 @@ describe('Done of Turn on says in one sentence whether the jobs run (CRSP514)', 
   });
 
   it('says so when the repository can run its jobs', async () => {
-    renderApp(
-      turnOn(needs({ status: 'ready', items: [] })),
-      '/setup/repos/add?repo=7',
-    );
+    renderApp(turnOn(needs({ status: 'ready', items: [] })), '/setup/repos/add?repo=7');
     await turnOnFromCheck();
     expect(
       await screen.findByText('The jobs of octo/app run on the pool now.'),
