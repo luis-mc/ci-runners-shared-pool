@@ -123,7 +123,7 @@ function world(n: Needs): MockApi {
 }
 
 async function toCheck(api: MockApi) {
-  renderApp(api, '/setup/pool/turn-on?repo=7');
+  renderApp(api, '/setup/repos/add?repo=7');
   await screen.findByRole('table', { name: 'Repositories to turn on' });
   // Review reads the repository before anything is written (CRSP514).
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
@@ -150,9 +150,9 @@ describe('the words of a row', () => {
 
   it('opens Add runners prefilled and comes back to the Needs step', () => {
     expect(
-      addRunnerAndBack(missing.add_runner!, '/setup/pool/turn-on?plan=p1&check=1'),
+      addRunnerAndBack(missing.add_runner!, '/setup/repos/add?plan=p1&check=1'),
     ).toBe(
-      '/setup/runners/add?os=windows&machine=m1&count=1&return=%2Fsetup%2Fpool%2Fturn-on%3Fplan%3Dp1%26check%3D1',
+      '/setup/runners/add?os=windows&machine=m1&count=1&return=%2Fsetup%2Frepos%2Fadd%3Fplan%3Dp1%26check%3D1',
     );
   });
 
@@ -181,7 +181,7 @@ describe('the Needs step', () => {
     expect(within(add).getByText('Missing a runner')).toBeTruthy();
     expect(
       within(add).getByRole('button', { name: 'Add this runner' }).getAttribute('href'),
-    ).toContain('return=%2Fsetup%2Fpool%2Fturn-on%3Frepo%3D7');
+    ).toContain('return=%2Fsetup%2Frepos%2Fadd%3Frepo%3D7');
     expect(within(rowOf(pane, /macos-14/)).getByText('Not served')).toBeTruthy();
     const cant = rowOf(pane, /Could not tell/);
     expect(within(cant).getByText("Can't tell")).toBeTruthy();
@@ -272,7 +272,7 @@ describe('the Needs step', () => {
       '/api/v1/github/repositories',
       { items: [repository({ pool_on: true })], stale: { stale: false } },
     );
-    renderApp(api, '/setup/pool/turn-on?plan=p1&check=1');
+    renderApp(api, '/setup/repos/add?plan=p1&check=1');
     expect(
       await screen.findByText('The jobs of octo/app run on the pool now.'),
     ).toBeTruthy();

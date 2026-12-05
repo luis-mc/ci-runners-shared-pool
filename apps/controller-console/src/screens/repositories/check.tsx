@@ -230,7 +230,7 @@ export function NextAction({
       );
     case 'hosted_fallback':
       return (
-        <LinkButton to={`/setup/pool/${r.fullName}#hosted-fallback`}>{word}</LinkButton>
+        <LinkButton to={`/setup/repos/${r.fullName}#hosted-fallback`}>{word}</LinkButton>
       );
     case 'none':
       return (

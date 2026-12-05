@@ -9,7 +9,7 @@ export const setupArea: NavItem = {
     { to: '/setup/machines', label: 'Machines' },
     { to: '/setup/runners', label: 'Runners' },
     { to: '/setup/images', label: 'Images and caches' },
-    { to: '/setup/size', label: 'Size and backends' },
-    { to: '/setup/pool', label: 'Pool setup' },
+    { to: '/setup/sizes', label: 'Size and backends' },
+    { to: '/setup/repos', label: 'Pool setup' },
   ],
 };

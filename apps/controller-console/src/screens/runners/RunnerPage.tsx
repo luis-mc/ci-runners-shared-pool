@@ -1,11 +1,11 @@
 // One runner (runners R5.89, R5.90): its kind, and for a persistent runner the setting "Keep downloaded
 // dependencies" (saved at once), the size of its own dependency cache with "Clear now", and why it is not clean.
 import {
+  ActionBar,
   Breadcrumbs,
   Button,
   CheckRow,
   DateTime,
-  EditBar,
   Facts,
   FactGrid,
   Message,
@@ -109,13 +109,24 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
   const gate = gateResult.state === 'ready' ? gateResult.data : undefined;
   const gateRow = gateRowOf(gate, r.name);
 
-  const save = useCommand(async () => {
-    await unwrap(
-      client.PATCH('/api/v1/runners/{runnerId}/settings', {
-        params: { path: { runnerId: r.id } },
-        body: { keep_dependencies: keeps },
-      }),
-    );
+  // One setting, saved when it is clicked (CRSP654): the box shows the new value at once, "Saved" says it is stored,
+  // and a failed save puts the box back.
+  const [justSaved, setJustSaved] = useState(false);
+  const save = useCommand(async (next: boolean) => {
+    setJustSaved(false);
+    setKeeps(next);
+    try {
+      await unwrap(
+        client.PATCH('/api/v1/runners/{runnerId}/settings', {
+          params: { path: { runnerId: r.id } },
+          body: { keep_dependencies: next },
+        }),
+      );
+    } catch (e) {
+      setKeeps(saved);
+      throw e;
+    }
+    setJustSaved(true);
     onChanged();
   });
   const again = useCommand(async () => {
@@ -234,8 +245,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
             <CheckRow
               label="Keep downloaded dependencies"
               checked={keeps}
-              changed={keeps !== saved}
-              onChange={setKeeps}
+              onChange={(next) => void save.run(next)}
               {...(!admin ? { disabledReason: why } : {})}
             />
             <Text>
@@ -243,6 +253,9 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
                 ? `${TEMP_LINE} Downloaded dependencies stay for the next job.`
                 : `${TEMP_LINE} Downloaded dependencies are removed after each job too.`}
             </Text>
+            {justSaved && !save.busy && !save.error ? (
+              <Message tone="done">Saved</Message>
+            ) : null}
             {save.error ? (
               <Message tone="problem">Could not save. {save.error}</Message>
             ) : null}
@@ -257,15 +270,21 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
                 },
               ]}
             />
-            <Button
-              onPress={() => void clear.run()}
-              busy={clear.busy}
-              busyLabel="Clearing"
-              disabled={!admin}
-              reason={why}
-            >
-              Clear now
-            </Button>
+            {/* UX-4: the page's one primary sits in the sticky action bar (CRSP654 removed Save). */}
+            <ActionBar
+              primary={
+                <Button
+                  kind="primary"
+                  onPress={() => void clear.run()}
+                  busy={clear.busy}
+                  busyLabel="Clearing"
+                  disabled={!admin}
+                  reason={why}
+                >
+                  Clear now
+                </Button>
+              }
+            />
             {r.state === 'busy' ? (
               <Text tone="muted">A job is running. Clearing waits for it to finish.</Text>
             ) : null}
@@ -274,17 +293,6 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
             ) : null}
           </Stack>
         </Section>
-      ) : null}
-      {persistent ? (
-        <EditBar
-          changes={keeps !== saved ? 1 : 0}
-          submit={false}
-          onSave={() => void save.run()}
-          onCancel={() => setKeeps(saved)}
-          busy={save.busy}
-          blocked={!admin}
-          why={why}
-        />
       ) : null}
     </Stack>
   );

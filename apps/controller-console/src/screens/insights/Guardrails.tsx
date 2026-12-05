@@ -91,7 +91,7 @@ export function Guardrails() {
                   rowLabel={(r) => r.repository}
                   action={{
                     label: 'Open',
-                    to: (r) => `/setup/pool/${r.repository}`,
+                    to: (r) => `/setup/repos/${r.repository}`,
                     name: (r) => r.repository,
                   }}
                 />
