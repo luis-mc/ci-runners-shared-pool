@@ -494,12 +494,10 @@ export function PoolScreen() {
           })}
         </ul>
       </Pane>
-      <Pane
-        title="Sizes"
-        fold={{ summary: 'small to xl; Docker, Tart, host, native Windows' }}
-      >
+      <Pane title="Sizes">
         <p className="p-fold-line">
-          A job asks for a size with a label; a backend is how a runner is isolated.{' '}
+          Small to xl; Docker, Tart, host and native Windows. A job asks for a size with a
+          label; a backend is how a runner is isolated.{' '}
           <Link className="ds-link" to={SIZES_PATH}>
             Open sizes and backends
           </Link>
