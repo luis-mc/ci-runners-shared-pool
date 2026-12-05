@@ -37,9 +37,24 @@ func writeSignedOut(w http.ResponseWriter, err error) bool {
 	return true
 }
 
+// stayHours is the one choice in force (LOOK136, D200): the idle time and the maximum age are equal and one of the
+// offered hours; nil when the two were set apart.
+func stayHours(l auth.SessionLifetime) *int {
+	if l.Idle != l.MaxAge {
+		return nil
+	}
+	for _, h := range []int{4, 12, 24, 168} {
+		if l.Idle == time.Duration(h)*time.Hour {
+			return &h
+		}
+	}
+	return nil
+}
+
 func signInSettings(l auth.SessionLifetime) gen.SignInSettings {
 	m := func(d time.Duration) int { return int(d / time.Minute) }
 	return gen.SignInSettings{
+		StayHours:   stayHours(l),
 		IdleMinutes: m(l.Idle), MaxAgeMinutes: m(l.MaxAge),
 		IdleMinMinutes: m(auth.MinSessionIdle), IdleMaxMinutes: m(auth.MaxSessionIdle),
 		MaxAgeMinMinutes: m(auth.MinSessionMaxAge), MaxAgeMaxMinutes: m(auth.MaxSessionMaxAge),
@@ -60,7 +75,20 @@ func (s *server) PutSignInSettings(ctx context.Context, req gen.PutSignInSetting
 	if req.Body == nil {
 		return fail(http.StatusBadRequest, gen.ErrorEnvelope{Error: gen.ErrorBody{Code: CodeBadRequest, Message: "the request is not valid"}})
 	}
-	l := auth.SessionLifetime{Idle: time.Duration(req.Body.IdleMinutes) * time.Minute, MaxAge: time.Duration(req.Body.MaxAgeMinutes) * time.Minute}
+	var l auth.SessionLifetime
+	switch {
+	case req.Body.StayHours != nil:
+		if !req.Body.StayHours.Valid() {
+			return fail(http.StatusBadRequest, gen.ErrorEnvelope{Error: gen.ErrorBody{Code: CodeBadRequest, Message: "choose 4, 12, 24 or 168 hours"}})
+		}
+		// The one choice: the idle time and the maximum age both become it.
+		d := time.Duration(*req.Body.StayHours) * time.Hour
+		l = auth.SessionLifetime{Idle: d, MaxAge: d}
+	case req.Body.IdleMinutes != nil && req.Body.MaxAgeMinutes != nil:
+		l = auth.SessionLifetime{Idle: time.Duration(*req.Body.IdleMinutes) * time.Minute, MaxAge: time.Duration(*req.Body.MaxAgeMinutes) * time.Minute}
+	default:
+		return fail(http.StatusBadRequest, gen.ErrorEnvelope{Error: gen.ErrorBody{Code: CodeBadRequest, Message: "choose how long to stay signed in"}})
+	}
 	if problems := l.Check(); len(problems) > 0 {
 		details := make([]gen.ErrorDetail, 0, len(problems))
 		for _, p := range problems {
