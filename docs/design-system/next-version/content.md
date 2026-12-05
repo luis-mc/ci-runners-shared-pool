@@ -2682,6 +2682,9 @@ The words of the one Turn on wizard (also Repair) and the one Turn off wizard, b
 | Review (off), where the jobs go | A job that asks for GitHub-hosted labels (ubuntu-latest, windows-latest) runs on GitHub. A job that reads a removed setting or names a pool label waits until a runner with its labels is set. |
 | Done (on), every job can run (Done) | The jobs of {repository} run on the pool now.; The jobs of these {n} repositories run on the pool now. |
 | Done (on), a fix is left (Needs you, never green) | The pool is on for {repository}, but its jobs cannot run yet. {what is left}; The pool is on for {n} repositories, but some jobs cannot run yet. {what is left} |
+| Done (on), no job uses the pool (Needs you, never green) | The pool is on for {repository}, but 0 of {n} jobs use it: every job names GitHub's own runners. Switch them to crsp runners.; The pool is on for {n} repositories, but no job of {m} repositories uses it: they name only GitHub's own runners. Switch them to crsp runners. |
+| Done (on), no job uses the pool, status | pool on, no job uses it |
+| Done (on), no job uses the pool, Labels | no job asks for them |
 | Done (on), needs not read | The pool is on for {repository}. Could not read what its jobs need: open it in Pool setup and scan again. |
 | Done (off) | The pool is off for {repository}.; The pool is off for {n} repositories. |
 | Done (off), where the jobs go | Jobs that ask for GitHub-hosted labels run on GitHub from now on. A job that asks for a pool label waits, queued, until a runner with that label is set. |
