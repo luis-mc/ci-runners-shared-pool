@@ -500,6 +500,7 @@ func (s *repoSection) Read(ctx context.Context) (map[string]Fields, error) {
 			"labels": strs(p.Labels), "runner_groups": strs(p.RunnerGroups), "budget_memory_pct": p.BudgetMemoryPct,
 			"budget_cpu_pct": p.BudgetCPUPct, "extra_packages": strs(p.ExtraPackages), "hosted_fallback": p.HostedFallback,
 			"fallback_cap_minutes": p.FallbackCapMinutes, "hosted_labels": hosted, "runner_kinds": kinds,
+			"job_database": p.JobDatabase,
 		}
 	}
 	return out, nil
@@ -519,6 +520,7 @@ func (s *repoSection) Write(ctx context.Context, name string, want, old Fields) 
 		FallbackCapMinutes *int               `json:"fallback_cap_minutes"`
 		HostedLabels       *map[string]string `json:"hosted_labels"`
 		RunnerKinds        *string            `json:"runner_kinds"`
+		JobDatabase        *bool              `json:"job_database"`
 	}
 	if err := fromFields(changed(want, old), &p); err != nil {
 		return err
@@ -540,6 +542,7 @@ func (s *repoSection) Write(ctx context.Context, name string, want, old Fields) 
 		Priority: p.Priority, MaxParallelJobs: p.MaxParallelJobs, AllowForkPRs: p.AllowForkPRs, Labels: p.Labels,
 		RunnerGroups: p.RunnerGroups, BudgetMemoryPct: p.BudgetMemoryPct, BudgetCPUPct: p.BudgetCPUPct,
 		HostedFallback: p.HostedFallback, FallbackCapMinutes: p.FallbackCapMinutes, HostedLabels: p.HostedLabels, RunnerKinds: p.RunnerKinds,
+		JobDatabase: p.JobDatabase,
 	}
 	if p.ExtraPackages != nil {
 		text := strings.Join(*p.ExtraPackages, "\n")

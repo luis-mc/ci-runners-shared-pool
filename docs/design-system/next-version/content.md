@@ -3435,3 +3435,12 @@ The words of a Needs row whose jobs expect a database: the old pool's `db.env` f
 | Switch pull request, text | These jobs read the database settings from the old pool's db.env file. They now run `crsp services-env` first, which writes the same variable names to the job, and the repository's profile gets the `postgres` service: {jobs}. |
 | Switch pull request, jobs left | These jobs also use db.env in a way crsp did not rewrite; read the variables from the job environment instead: {jobs}. |
 | Switch pull request, services: jobs | crsp pool runners do not run `services:` containers. These jobs keep their `services:` block, which only works on GitHub-hosted runners; the profile's `postgres` service gives a pool job a database, and `crsp services-env` loads its settings: {jobs}. |
+
+## A database for each job words (CRSP652)
+
+The rule on the repository page, in the Rules pane beside the choices for public forks and runner type. It uses the shared check row; the page adds no other copy.
+
+| Place | Word |
+|---|---|
+| Check row, name | A database for each job |
+| Check row, help | crsp starts a database for each job of this repository and writes the old pool's db.env. The database is removed when the job ends. |

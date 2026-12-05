@@ -640,6 +640,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
   const [max, setMax] = useState(p.max_parallel_jobs);
   const [priority, setPriority] = useState(p.priority);
   const [forks, setForks] = useState(p.allow_fork_pull_requests);
+  const [jobDb, setJobDb] = useState(p.job_database ?? false);
   const [kinds, setKinds] = useState<KindSelection>(kindSelection(p));
   const [hosted, setHosted] = useState<HostedState>(() => hostedStart(r));
   const startPackages = (p.extra_packages ?? []).join('\n');
@@ -659,9 +660,10 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
       max_parallel_jobs: max,
       priority,
       allow_fork_pull_requests: forks,
+      ...(jobDb !== (p.job_database ?? false) ? { job_database: jobDb } : {}),
       ...(kinds !== kindSelection(p) ? { runner_kinds: kinds } : {}),
     }),
-    [labels, groups, max, priority, forks, kinds, p],
+    [labels, groups, max, priority, forks, jobDb, kinds, p],
   );
   const diff = {
     labels: labels !== p.labels.join(', '),
@@ -669,6 +671,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
     max: max !== p.max_parallel_jobs,
     priority: priority !== p.priority,
     forks: forks !== p.allow_fork_pull_requests,
+    jobDb: jobDb !== (p.job_database ?? false),
     kinds: kinds !== kindSelection(p),
     hosted: hostedChanged(hosted, hostedStart(r)),
     packages: packages !== startPackages,
@@ -679,6 +682,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
     diff.max ||
     diff.priority ||
     diff.forks ||
+    diff.jobDb ||
     diff.kinds ||
     diff.hosted;
   const packagesChanged = diff.packages;
@@ -690,6 +694,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
     setMax(p.max_parallel_jobs);
     setPriority(p.priority);
     setForks(p.allow_fork_pull_requests);
+    setJobDb(p.job_database ?? false);
     setKinds(kindSelection(p));
     setHosted(hostedStart(r));
     setPackages(startPackages);
@@ -992,6 +997,13 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
                 checked={forks}
                 changed={diff.forks}
                 onChange={setForks}
+              />
+              <CheckRow
+                label="A database for each job"
+                help="crsp starts a database for each job of this repository and writes the old pool's db.env. The database is removed when the job ends."
+                checked={jobDb}
+                changed={diff.jobDb}
+                onChange={setJobDb}
               />
               <ChoiceField
                 label="Runner type"

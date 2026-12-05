@@ -31,13 +31,26 @@ func profilePoolSettings(r *profiles.Resolver, names repositoryNamer) func(ctx c
 		if err != nil {
 			return backend.PoolSetup{}, err
 		}
+		var setup backend.PoolSetup
 		p, err := r.Pick(ctx, repo.FullName, nil)
-		if errors.Is(err, profiles.ErrNotFound) {
-			return backend.PoolSetup{}, nil
-		}
-		if err != nil {
+		switch {
+		case err == nil:
+			setup = backend.PoolSetup{Layers: profiles.NormalLayers(p.Layers), Services: p.Services}
+		case !errors.Is(err, profiles.ErrNotFound):
 			return backend.PoolSetup{}, err
 		}
-		return backend.PoolSetup{Layers: profiles.NormalLayers(p.Layers), Services: p.Services}, nil
+		// The rule "A database for each job" (runners R5.205): the runner of the
+		// repository gets a database of its own and the old pool's db.env.
+		if pr, ok := names.(policyReader); ok {
+			if pol, err := pr.GetPolicy(ctx, sc.RepositoryID); err == nil && pol.JobDatabase {
+				setup.Database = &backend.PoolDatabase{}
+			}
+		}
+		return setup, nil
 	}
+}
+
+// policyReader gives the policy of a repository (the repository store has it).
+type policyReader interface {
+	GetPolicy(ctx context.Context, repoID int64) (repos.Policy, error)
 }

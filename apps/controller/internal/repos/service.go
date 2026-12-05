@@ -696,6 +696,9 @@ func describePolicy(a, b Policy) string {
 	if fmt.Sprint(a.HostedLabels) != fmt.Sprint(b.HostedLabels) {
 		d = append(d, fmt.Sprintf("hosted labels %v", b.HostedLabels))
 	}
+	if a.JobDatabase != b.JobDatabase {
+		d = append(d, fmt.Sprintf("database for each job %t to %t", a.JobDatabase, b.JobDatabase))
+	}
 	if a.RunnerKinds != b.RunnerKinds {
 		k := b.RunnerKinds
 		if k == "" {

@@ -11382,6 +11382,9 @@ type RepositoryPolicy struct {
 	// HostedLabels The hosted label per operating system; a missing one is the default (ubuntu-latest, windows-latest, macos-latest).
 	HostedLabels *map[string]string `json:"hosted_labels,omitempty"`
 
+	// JobDatabase One database for each job of this repository, with the old pool's db.env, for jobs that cannot take the profile database (runners R5.205). Off by default.
+	JobDatabase *bool `json:"job_database,omitempty"`
+
 	// Labels Generic labels only (github-integration R5.27).
 	Labels          []string `json:"labels"`
 	MaxParallelJobs int      `json:"max_parallel_jobs"`
@@ -11421,11 +11424,14 @@ type RepositoryPolicyUpdate struct {
 	HostedFallback *bool `json:"hosted_fallback,omitempty"`
 
 	// HostedLabels Hosted label per operating system (linux, windows, macos); an empty value puts the default back.
-	HostedLabels    *map[string]string `json:"hosted_labels,omitempty"`
-	Labels          *[]string          `json:"labels,omitempty"`
-	MaxParallelJobs *int               `json:"max_parallel_jobs,omitempty"`
-	Priority        *int               `json:"priority,omitempty"`
-	RunnerGroups    *[]string          `json:"runner_groups,omitempty"`
+	HostedLabels *map[string]string `json:"hosted_labels,omitempty"`
+
+	// JobDatabase Turn the database for each job on or off (runners R5.205).
+	JobDatabase     *bool     `json:"job_database,omitempty"`
+	Labels          *[]string `json:"labels,omitempty"`
+	MaxParallelJobs *int      `json:"max_parallel_jobs,omitempty"`
+	Priority        *int      `json:"priority,omitempty"`
+	RunnerGroups    *[]string `json:"runner_groups,omitempty"`
 
 	// RunnerKinds Set which runners take the repository's jobs (github-integration R5.60). default clears the owner's choice, so the default of the visibility applies.
 	RunnerKinds *RepositoryPolicyUpdateRunnerKinds `json:"runner_kinds,omitempty"`

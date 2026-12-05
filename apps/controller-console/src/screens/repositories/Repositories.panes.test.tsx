@@ -147,6 +147,22 @@ describe('Repository detail in panes', () => {
     expect(sent['confirm_fallback_cost']).toBe(true);
   });
 
+  it('saves the rule "A database for each job" (runners R5.205), off until it is chosen', async () => {
+    const r = repository();
+    const a = detail(r).on('PATCH', '/api/v1/repositories/:id/policy', r.policy);
+    renderApp(a, '/setup/pool/octo/app');
+    await repoHeading('octo/app');
+    const rule = screen.getByRole<HTMLInputElement>('checkbox', {
+      name: /^A database for each job/,
+    });
+    expect(rule.checked).toBe(false);
+    fireEvent.click(rule);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(a.count('PATCH', '/api/v1/repositories/7/policy')).toBe(1));
+    const sent = a.calls.find((c) => c.method === 'PATCH')?.body as Record<string, unknown>;
+    expect(sent['job_database']).toBe(true);
+  });
+
   it('disables Save with its reason while clean, and counts the unsaved changes', async () => {
     const a = detail();
     renderApp(a, '/setup/pool/octo/app');
