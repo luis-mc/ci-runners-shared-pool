@@ -17,6 +17,7 @@ import {
   Pane,
   Switch,
   TextField,
+  TimePicker,
 } from '@crsp/ui';
 import {
   SETTING_DEFS,
@@ -151,7 +152,10 @@ export function SettingScreen() {
             help={`From ${f.min} to ${f.max} ${f.unit}.`}
           />
         ) : null}
-        {f.t === 'choice' ? (
+        {f.t === 'choice' && d.key === 'updates' ? (
+          <UpdateWindowField value={value} changed={changed} label={d.name} onChange={edit} />
+        ) : null}
+        {f.t === 'choice' && d.key !== 'updates' ? (
           <ChoiceField
             label={d.name}
             value={value}
@@ -249,5 +253,43 @@ export function AuditScreen() {
         </ul>
       </Pane>
     </Page>
+  );
+}
+
+/** LOOK143 (owner, 05 Dec): the one-choice list keeps its three choices; Nights shows its From and Until pickers. */
+function UpdateWindowField(p: {
+  value: string;
+  changed: boolean;
+  label: string;
+  onChange: (v: string) => void;
+}) {
+  const m = /^night (\d\d:\d\d)-(\d\d:\d\d)$/.exec(p.value);
+  const from = m?.[1] ?? '02:00';
+  const until = m?.[2] ?? '05:00';
+  const choice = m || p.value === 'night' ? 'night' : p.value;
+  const night = (f: string, u: string) => `night ${f}-${u}`;
+  return (
+    <>
+      <ChoiceField
+        label={p.label}
+        value={choice}
+        changed={p.changed}
+        choices={[
+          { value: 'night', label: `Nights, ${from} to ${until}`, description: 'Jobs rarely run then.' },
+          { value: 'idle', label: 'Whenever the pool is idle' },
+          { value: 'manual', label: 'Only when I press Update' },
+        ]}
+        onChange={(c) => p.onChange(c === 'night' ? night(from, until) : c)}
+      />
+      {choice === 'night' ? (
+        <>
+          <TimePicker label="From" value={from} step={30} onChange={(v) => p.onChange(night(v, until))} />
+          <TimePicker label="Until" value={until} step={30} onChange={(v) => p.onChange(night(from, v))} />
+          {from === until ? (
+            <Message tone="problem">Choose a From that differs from Until.</Message>
+          ) : null}
+        </>
+      ) : null}
+    </>
   );
 }

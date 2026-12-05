@@ -154,8 +154,8 @@ export function NowScreen() {
               value={String(running.length)}
               unit="jobs"
               tone="ok"
-              to="#open"
-              linkName="See them"
+              to={running.length ? '#open' : undefined}
+              linkName={running.length ? 'See them' : undefined}
               note={`${slotsAll - slotsFree} of ${slotsAll} runners busy on ${takers.length} machines`}
             />
             <StatTile

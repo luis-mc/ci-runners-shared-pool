@@ -143,7 +143,14 @@ export const SETTING_DEFS: readonly SettingDef[] = [
         { value: 'manual', label: 'Only when I press Update' },
       ],
     },
-    value: 'night',
+    // LOOK143: Nights carries its own times, "night HH:MM-HH:MM".
+    value: 'night 02:00-05:00',
+    show: (v) => {
+      const m = /^night (\d\d:\d\d)-(\d\d:\d\d)$/.exec(v);
+      if (m) return `Nights, ${m[1]} to ${m[2]}`;
+      if (v === 'night') return 'Nights, 02:00 to 05:00';
+      return v === 'idle' ? 'Whenever the pool is idle' : 'Only when I press Update';
+    },
   }),
   def({
     key: 'notify',
