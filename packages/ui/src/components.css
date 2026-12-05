@@ -1667,6 +1667,11 @@ legend > .ds-field__changed {
   flex: 0 0 auto;
   white-space: nowrap;
 }
+/* CRSP644: answers that fit to the pixel stayed in one row only by luck of the font; a fraction of a pixel too much
+   wrapped the last answer. The last answer takes 1 px of the free space, so a row that fits within a pixel is one row. */
+.ds-choice[data-short] > .ds-choice__row:nth-last-child(1 of .ds-choice__row) {
+  margin-inline-end: calc(-1 * var(--ds-hairline));
+}
 .ds-swatches {
   display: flex;
   gap: var(--ds-space-1);
@@ -7119,7 +7124,9 @@ fieldset.ds-chips {
 .ds-pane-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-  gap: var(--ds-space-3);
+  /* CRSP636: panes one above the other are a section gap apart (UX-10); side by side they keep the small gap. */
+  row-gap: var(--ds-space-6);
+  column-gap: var(--ds-space-3);
   align-items: start;
   min-inline-size: 0;
 }
