@@ -65,6 +65,34 @@ type RunsOnPRResult struct {
 	Number       int
 	URL          string
 	Message      string
+	// PR is the stored state of the pull request, nil when none.
+	PR *RunsOnPRState
+}
+
+// ErrNeedsPermission says the App lacks optional permissions the call needs
+// (contents: write and pull_requests: write for the runs-on pull request). The
+// grant says which steps give them; it is asked on first use, never shown as
+// missing in App health.
+type ErrNeedsPermission struct {
+	Permissions []string
+	Grant       GrantView
+}
+
+func (e *ErrNeedsPermission) Error() string {
+	return "the GitHub App needs the optional permission " + strings.Join(e.Permissions, ", ")
+}
+
+// requireOptional returns an *ErrNeedsPermission when the installation of the
+// repository does not hold every optional permission named.
+func (s *Service) requireOptional(ctx context.Context, p auth.Principal, r Repository, names []string) error {
+	g, err := s.Grant(ctx, p, GrantInput{Needs: names, RepositoryID: r.ID})
+	if err != nil {
+		return err
+	}
+	if g.Ready {
+		return nil
+	}
+	return &ErrNeedsPermission{Permissions: g.Missing, Grant: g}
 }
 
 // RunsOnPRTarget names one repository, or All opted-in repositories.
@@ -126,11 +154,6 @@ func (s *Service) PreviewRunsOnPR(ctx context.Context, p auth.Principal, t RunsO
 	out := make([]RunsOnPRPreview, 0, len(rs))
 	for _, r := range rs {
 		pv := RunsOnPRPreview{RepositoryID: r.ID, FullName: r.FullName, Files: []RunsOnPRFile{}, Skipped: []string{}}
-		if !s.runsOnOwned(r) {
-			pv.State = PRNotOwned
-			out = append(out, pv)
-			continue
-		}
 		patch, err := s.cfg.RunsOnPR.PatchFor(ctx, routingRepo(r))
 		switch {
 		case err != nil:
@@ -189,14 +212,6 @@ func (s *Service) hostedMessage(ctx context.Context, r Repository, patch routing
 	return msg
 }
 
-// runsOnOwned says whether crsp may open a pull request on the repository.
-// The routing service decides in OpenPR; the preview asks the same question
-// by name so the console does not offer a button that must fail.
-func (s *Service) runsOnOwned(r Repository) bool {
-	o, ok := s.cfg.RunsOnPR.(interface{ CanOpenPR(owner string) bool })
-	return !ok || o.CanOpenPR(r.Owner)
-}
-
 // OpenRunsOnPR opens the pull request of one repository or of every opted-in
 // repository, after an explicit owner action. An open crsp pull request is
 // returned, never a second one. Each pull request writes one audit row. The
@@ -211,6 +226,7 @@ func (s *Service) OpenRunsOnPR(ctx context.Context, p auth.Principal, t RunsOnPR
 		return nil, err
 	}
 	out := make([]RunsOnPRResult, 0, len(rs))
+	granted := map[int64]bool{} // installation id -> holds the optional permissions
 	for _, r := range rs {
 		res := RunsOnPRResult{RepositoryID: r.ID, FullName: r.FullName}
 		if err := s.requireGitHubAdmin(ctx, p, r); err != nil {
@@ -221,10 +237,23 @@ func (s *Service) OpenRunsOnPR(ctx context.Context, p auth.Principal, t RunsOnPR
 			out = append(out, res)
 			continue
 		}
+		// Owner decision of 4 Dec 2026: any admin of a repository in pull
+		// request mode may open it; no owner name is checked.
+		if mode, err := s.RunsOnMode(ctx, r.ID); err != nil {
+			return nil, err
+		} else if mode != RunsOnChangePR {
+			res.State, res.Message = PRNotOwned, "This repository is set to show the change to copy by hand. Choose the pull request first."
+			out = append(out, res)
+			continue
+		}
+		if !granted[r.InstallationID] {
+			if err := s.requireOptional(ctx, p, r, github.PermissionsForRunsOnPR); err != nil {
+				return nil, err
+			}
+			granted[r.InstallationID] = true
+		}
 		pr, err := s.cfg.RunsOnPR.OpenPR(ctx, routingRepo(r))
 		switch {
-		case errors.Is(err, routing.ErrNotOwned):
-			res.State = PRNotOwned
 		case err != nil:
 			if !t.All {
 				return nil, err
@@ -240,6 +269,12 @@ func (s *Service) OpenRunsOnPR(ctx context.Context, p auth.Principal, t RunsOnPR
 				action, res.State = auditRunsOnPR, PROpened
 			}
 			s.cfg.Audit.Audit(ctx, p, action, "repository", r.FullName, fmt.Sprintf("pull request #%d %s", pr.Number, pr.URL))
+			if err := s.recordPROpened(ctx, r, pr.Number, pr.URL); err != nil {
+				return nil, err
+			}
+		}
+		if st, err := s.runsOnStore().GetRunsOn(ctx, r.ID); err == nil {
+			res.PR = st.PR
 		}
 		out = append(out, res)
 	}

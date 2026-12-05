@@ -166,6 +166,9 @@ type Server struct {
 	DeviceCodes map[string]int64
 	// ForkApproval is the fork pull request approval policy per repository.
 	ForkApproval map[string]string
+	// ActionsState is what GET .../actions/permissions answers per repository:
+	// "" or "on" enabled, "off" disabled, "denied" a 403 (CRSP607).
+	ActionsState map[string]string
 	// OrgMembers: organization login (lower case) -> user login (lower case) ->
 	// role ("admin" is an owner, "member" a member).
 	OrgMembers map[string]map[string]string
@@ -212,7 +215,7 @@ func New() *Server {
 		Users: map[int64]*User{}, UserTokens: map[string]int64{}, Installs: map[int64]*Install{},
 		Repos: map[int64]*Repo{}, Variables: map[string]map[string]string{},
 		Runners: map[string][]*Runner{}, WorkflowFiles: map[string]map[string]string{},
-		ManifestCodes: map[string]bool{}, OAuthCodes: map[string]int64{}, OAuthVerifiers: map[string]string{}, DeviceCodes: map[string]int64{}, ForkApproval: map[string]string{}, OrgMembers: map[string]map[string]string{}, Groups: map[string][]*Group{},
+		ManifestCodes: map[string]bool{}, OAuthCodes: map[string]int64{}, OAuthVerifiers: map[string]string{}, DeviceCodes: map[string]int64{}, ForkApproval: map[string]string{}, ActionsState: map[string]string{}, OrgMembers: map[string]map[string]string{}, Groups: map[string][]*Group{},
 		instTokens: map[string]int64{}, removeToks: map[string]bool{}, regToks: map[string]bool{}, jitCfgs: map[string]string{},
 		RateLimit: 5000, RateRemaining: 5000,
 		AppID: 1234567, nextID: 1000, Now: time.Now,

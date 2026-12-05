@@ -134,6 +134,8 @@ message SessionRequest {
     // DepsInstall, DepsUndo and DepsRestartHost.
     DepsReport deps_report = 33;
     DepsEvent deps_event = 34;
+    // CRSP609: the answer to StartEngine, CleanDisk and PeerReconnect.
+    FixResult fix_result = 35;
   }
 }
 
@@ -188,6 +190,11 @@ message SessionResponse {
     // IMG9: rebuild the pool image now, or delete the images nothing uses. The
     // controller sends it only when the machine's report says `image_actions`.
     ImageAction image_action = 37;
+    // CRSP609, Doctor fix actions (D185, D186). The controller sends them only
+    // when the machine's report says `engine_actions` or `peer_actions`.
+    StartEngine start_engine = 38;
+    CleanDisk clean_disk = 39;
+    PeerReconnect peer_reconnect = 40;
   }
 }
 
@@ -252,6 +259,11 @@ message Facts {
   int64 wsl_memory_bytes = 17;
   int32 wsl_processors = 18;
   bool wsl_nested_virtualization = 19;
+  // CRSP609: the hardware addresses (aa:bb:cc:dd:ee:ff) and private IP
+  // addresses of the machine's network cards that are up, so another machine
+  // can send Wake-on-LAN to it. Virtual and loopback cards are left out.
+  repeated string mac_addresses = 20;
+  repeated string ip_addresses = 21;
 }
 
 message Gpu {
@@ -952,6 +964,13 @@ message MachineReport {
   bool pool_layers = 17;
   // True when this agent understands ImageAction (IMG9).
   bool image_actions = 18;
+  // True when this agent understands StartEngine and CleanDisk (CRSP609).
+  bool engine_actions = 19;
+  // True when this agent understands PeerReconnect (CRSP609).
+  bool peer_actions = 20;
+  // The machines this agent may restart through the OS service manager, set by
+  // an admin on this machine (the pre-approved paths of PeerReconnect).
+  repeated string peer_restart_targets = 21;
 }
 
 // ---------------------------------------------------------------- runner leftovers (OPS33)
@@ -1713,4 +1732,68 @@ message PoolLayer {
   // runner: the runner's name in the pool.
   string runner = 6;
   int32 timeout_seconds = 7;
+}
+
+// ---------------------------------------------------------------- Doctor fix actions (CRSP609)
+
+// StartEngine asks the agent to start the container engine of this machine
+// (Doctor fix start_engine). It takes no argument: the agent runs a fixed
+// command of its OS (Linux: systemctl start docker, or podman when that is the
+// engine; macOS: the engine app or colima; Windows: the docker service).
+// Docker Desktop in a user session cannot be started from a service: the agent
+// answers not_supported with a reason and the Doctor shows the manual steps.
+message StartEngine {
+  string command_id = 1;
+}
+
+// What CleanDisk may remove. The agent never removes volumes, images a
+// container uses, or user data.
+enum CleanTarget {
+  CLEAN_TARGET_UNSPECIFIED = 0;
+  // Images no container uses.
+  CLEAN_TARGET_IMAGES = 1;
+  // The container build cache.
+  CLEAN_TARGET_BUILD_CACHE = 2;
+  // The work folders of runners that run no job now.
+  CLEAN_TARGET_RUNNER_WORK = 3;
+}
+
+// CleanDisk asks the agent to free disk space (Doctor fix clean_disk). Empty
+// targets means all three. The agent answers with the bytes freed.
+message CleanDisk {
+  string command_id = 1;
+  repeated CleanTarget targets = 2;
+}
+
+// PeerReconnect asks this agent, as a peer on the same network, to bring an
+// offline machine back: send Wake-on-LAN to its stored hardware address, wait
+// for the host to answer on its stored address, and, only if this agent has a
+// pre-approved restart path for that machine, restart the agent service
+// through the OS service manager. Otherwise it answers what it did and the
+// Doctor shows the manual steps.
+message PeerReconnect {
+  string command_id = 1;
+  string target_machine_id = 2;
+  // From the target's Facts. The agent refuses a value that is not a hardware
+  // address or not a private IP address.
+  string mac = 3;
+  string ip = 4;
+  // How long to wait for the host to answer; 0 is 120 seconds, at most 600.
+  int32 wait_seconds = 5;
+}
+
+// FixResult answers StartEngine, CleanDisk and PeerReconnect.
+message FixResult {
+  string command_id = 1;
+  bool ok = 2;
+  // done, not_supported or failed.
+  string outcome = 3;
+  // In words for people, redacted. The reason when the outcome is not done.
+  string reason = 4;
+  // CleanDisk: bytes freed in all.
+  int64 bytes_freed = 5;
+  // PeerReconnect: what happened.
+  bool wake_sent = 6;
+  bool host_answered = 7;
+  bool agent_restarted = 8;
 }

@@ -12,6 +12,10 @@ type WordsInput struct {
 	Actor, Action, TargetType, TargetID string
 	DetailJSON                          string
 	Result                              string
+	// MachineName is the machine's current name, looked up when the page is
+	// read (owner D197): its last known name once removed, empty when the id was
+	// never a machine. Names are never stored in audit rows.
+	MachineName string
 }
 
 // Sentence turns an audit row into one plain sentence for the audit log page,
@@ -28,10 +32,28 @@ func Sentence(in WordsInput) string {
 	if s == "" {
 		s = render("{who} did "+humanize(strings.ReplaceAll(in.Action, ".", " ")), ctx)
 	}
+	s = nameTheMachine(s, in)
 	if in.Result == ResultRefused {
 		s += " (refused)"
 	}
 	return s
+}
+
+// nameTheMachine puts the machine's name in a sentence about one machine in place
+// of the generic "a machine" (owner D197): the current name, else the id. A
+// rename keeps its sentence, which already names the new name.
+func nameTheMachine(s string, in WordsInput) string {
+	if in.TargetType != "machine" || in.TargetID == "" || in.Action == "machine.rename" {
+		return s
+	}
+	name := in.MachineName
+	if name == "" {
+		name = in.TargetID
+	}
+	if strings.HasPrefix(s, "A machine") {
+		return name + strings.TrimPrefix(s, "A machine")
+	}
+	return strings.Replace(s, " a machine", " "+name, 1)
 }
 
 // HasTemplate says whether action has its own sentence template.
@@ -198,6 +220,16 @@ var families = map[string]string{
 // {changes} the old and new values. A [part] is dropped when a value in it is
 // empty. A test fails when the code emits an action that is missing here.
 var templates = map[string]string{
+	"doctor.fix_clean_disk":                      "{who} cleaned up a machine from the Doctor[: {note}]",
+	"doctor.fix_reconnect_via_peer":              "{who} reconnected a machine from the Doctor[: {note}]",
+	"doctor.fix_remove_github_runner":            "{who} removed a GitHub runner from the Doctor[: {note}]",
+	"doctor.fix_remove_runner_leftovers":         "{who} removed runner leftovers from the Doctor[: {note}]",
+	"doctor.fix_remove_runner_record":            "{who} removed a runner record from the Doctor[: {note}]",
+	"doctor.fix_restart_agent":                   "{who} restarted a machine's agent from the Doctor[: {note}]",
+	"doctor.fix_resume_machine":                  "{who} made a machine take jobs again from the Doctor[: {note}]",
+	"doctor.fix_rerun_job":                       "{who} re-ran a job from the Doctor[: {note}]",
+	"doctor.fix_start_engine":                    "{who} started the container engine on a machine from the Doctor[: {note}]",
+	"doctor.leftovers_removed":                   "{who} removed runner leftovers on every machine at once[: {note}]",
 	"agent_installer.import":                     "{who} imported an agent installer[: {target}]",
 	"app.key_rotation_failed":                    "crsp could not rotate the GitHub App key[: {note}]",
 	"app.webhook_failed":                         "crsp could not update the GitHub App webhook[: {note}]",
@@ -329,14 +361,20 @@ var templates = map[string]string{
 	"repository.layer_added":                     "{who} added an image layer to {target}[: {note}]",
 	"repository.layers_mode":                     "{who} changed how {target} builds image layers[: {note}]",
 	"repository.publicized":                      "{target} became public[: {note}]",
+	"repository.runs_on_change":                  "{who} chose how the runs-on change reaches {target}[: {note}]",
 	"repository.runs_rerun":                      "crsp re-ran runs in {target}[: {note}]",
 	"repository.variable_fixed":                  "crsp fixed a variable in {target}[: {note}]",
+	"run.cancel":                                 "{who} cancelled a run in {target}[: {note}]",
+	"run.rerun":                                  "{who} re-ran the failed jobs of {target}[: {note}]",
 	"runner.add":                                 "{who} added a runner[: {note}]",
 	"runner.add_failed":                          "crsp could not add a runner[: {note}]",
 	"runner.clean":                               "crsp cleaned a runner[: {note}]",
 	"runner.clear_cache":                         "{who} cleared a runner's cache",
 	"runner.creating_settled":                    "A runner finished being created[: {note}]",
 	"runner.delete_offline":                      "crsp deleted an offline runner[: {note}]",
+	"runner.draining":                            "{who} set a runner to finish its job and stop[: {note}]",
+	"runner.paused":                              "{who} paused a runner[: {note}]",
+	"runner.resumed":                             "{who} resumed a runner[: {note}]",
 	"runner.jit_delete_failed":                   "crsp could not delete a one-job runner[: {note}]",
 	"runner.job_done":                            "A runner finished its job[: {note}]",
 	"runner.keep_dependencies":                   "{who} chose to keep a runner's dependencies",

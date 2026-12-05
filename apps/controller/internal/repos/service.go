@@ -80,6 +80,9 @@ type Config struct {
 	// RunsOnPR builds and opens the runs-on pull request (R5.113); nil means
 	// the feature is off.
 	RunsOnPR RunsOnPullRequests
+	// RunsOn keeps the runs-on change mode and the pull request state per
+	// repository (CRSP607); nil keeps them in memory.
+	RunsOn RunsOnStore
 	// RunnerOS says, per lowercase OS, whether the pool has any runner record
 	// for it, in any state: an offline, starting or restarting runner counts.
 	// An OS that has one never loses its CRSP_RUNS_ON variable (CRSP388). Nil
@@ -101,6 +104,8 @@ type Service struct {
 	cache   map[int64]map[string][]byte // repository id -> workflow path -> content
 
 	fb fallbackState
+
+	actions map[int64]actionsEntry // repository id -> last Actions settings read (CRSP607)
 
 	needsMem *memNeeds // needs records when the Store keeps none
 	layers   layerDeps // CRSP522: the layer adder and the setting Layers from job needs
@@ -443,10 +448,33 @@ type RepositoryView struct {
 	NeedsStatus string
 	// NeedsWhy is why the repository is not ready, or nil (OPS99).
 	NeedsWhy *NeedsWhy
+	// RunsOnChange is how the runs-on change reaches the repository: pr or
+	// copy (CRSP607).
+	RunsOnChange string
+	// ActionsSettings is the last read of the repository's Actions settings;
+	// nil when none was read yet (a list never asks GitHub).
+	ActionsSettings *ActionsSettings
+	// RunsOnPR is the runs-on pull request crsp opened, nil before one.
+	RunsOnPR *RunsOnPRState
 }
 
 func (s *Service) view(ctx context.Context, p auth.Principal, r Repository) (RepositoryView, error) {
-	v := RepositoryView{Repository: r, Policy: DefaultPolicy()}
+	return s.viewWith(ctx, p, r, false)
+}
+
+// viewWith is view; with fresh the Actions settings are read from GitHub when
+// the cached answer is old (one repository's page, not a list).
+func (s *Service) viewWith(ctx context.Context, p auth.Principal, r Repository, fresh bool) (RepositoryView, error) {
+	v := RepositoryView{Repository: r, Policy: DefaultPolicy(), RunsOnChange: RunsOnChangeCopy}
+	ro, err := s.runsOnStore().GetRunsOn(ctx, r.ID)
+	if err != nil {
+		return v, err
+	}
+	if ro.Mode == RunsOnChangePR {
+		v.RunsOnChange = RunsOnChangePR
+	}
+	v.RunsOnPR = ro.PR
+	v.ActionsSettings = s.ActionsSettingsOf(ctx, r, fresh)
 	if pol, err := s.cfg.Store.GetPolicy(ctx, r.ID); err == nil {
 		v.Policy = pol
 	} else if !errors.Is(err, auth.ErrNotFound) {
@@ -520,7 +548,7 @@ func (s *Service) Get(ctx context.Context, p auth.Principal, id int64) (Reposito
 	if err != nil {
 		return RepositoryView{}, err
 	}
-	return s.view(ctx, p, r)
+	return s.viewWith(ctx, p, r, true)
 }
 
 // requireGitHubAdmin reads the user's GitHub admin permission fresh, at the

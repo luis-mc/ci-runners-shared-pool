@@ -248,6 +248,7 @@ func FactsFromProto(f *agentv1.Facts) Facts {
 	}
 	out.WSL = WSLFacts{ConfigPresent: f.GetWslConfigPresent(), MemoryBytes: f.GetWslMemoryBytes(),
 		Processors: int(f.GetWslProcessors()), NestedVirtualization: f.GetWslNestedVirtualization()}
+	out.MACAddresses, out.IPAddresses = f.GetMacAddresses(), f.GetIpAddresses()
 	if f.GetDetectedAtUnixMs() > 0 {
 		out.DetectedAt = time.UnixMilli(f.GetDetectedAtUnixMs()).UTC()
 	}
