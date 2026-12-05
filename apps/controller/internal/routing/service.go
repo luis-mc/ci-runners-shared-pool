@@ -66,6 +66,9 @@ type Service struct {
 	// Cap is the label cap of a runner; 0 means LabelCap. Reserved is how many
 	// labels a runner carries before routing labels; 0 means 10.
 	Cap, Reserved int
+	// CrspLabels gives the label sets of the crsp runners, each with its system
+	// and architecture; nil means a non-hosted label counts as reaching crsp.
+	CrspLabels func(ctx context.Context) [][]string
 }
 
 func (s *Service) now() time.Time {
@@ -574,7 +577,11 @@ func (s *Service) PatchFor(ctx context.Context, r Repo) (Patch, error) {
 	if err != nil {
 		return Patch{}, err
 	}
-	return MakePatchWith(files, s.repoVars(ctx, r)), nil
+	var sets [][]string
+	if s.CrspLabels != nil {
+		sets = s.CrspLabels(ctx)
+	}
+	return MakePatchForRunners(files, s.repoVars(ctx, r), sets), nil
 }
 
 // repoVars reads the stored variables of a repository as name to value. nil

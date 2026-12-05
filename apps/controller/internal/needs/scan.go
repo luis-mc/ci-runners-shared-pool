@@ -146,6 +146,8 @@ func ScanWith(files map[string][]byte, vars map[string]string, in ScanInput) Rec
 	return rec
 }
 
+var reAndOr = regexp.MustCompile(`^\$\{\{\s*[^|]+?&&\s*'([^']+)'\s*\|\|\s*'([^']+)'\s*\}\}$`)
+
 // jobNeeds resolves the runs-on of one job into one need per label set (a
 // matrix gives one per value).
 func jobNeeds(j runson.Job, jn *yaml.Node, vars map[string]string) []Need {
@@ -193,6 +195,11 @@ func jobNeeds(j runson.Job, jn *yaml.Node, vars map[string]string) []Need {
 		if sets := matrixValues(jn, m[1], vars); len(sets) > 0 {
 			return sets
 		}
+	}
+	// `cond && 'a' || 'b'` with both leaves quoted literals asks for exactly
+	// one of the two (CRSP638): one need for each.
+	if m := reAndOr.FindStringSubmatch(expr); m != nil {
+		return []Need{fromLabels([]string{m[1]}), fromLabels([]string{m[2]})}
 	}
 	return []Need{{Labels: []string{}, Unresolved: expr}}
 }
