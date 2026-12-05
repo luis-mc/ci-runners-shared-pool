@@ -2428,8 +2428,12 @@ The words of the first-run step that names the pool and of the wizard that renam
 | Theme help | The colours of the console. The choice is saved at once. |
 | A layout's own theme | {layout} (Default) |
 | Swatch sides | Dark, Light |
-| Passing message | Saving the layout. / Saving the theme. |
-| Failure | Could not save the layout. / Could not save the theme. |
+| Passing message | Saving the layout. / Saving the theme. / Saving the graphs. / Saving the text size. / Saving the mode. |
+| Done message (one status line after a change) | Saved the layout. / Saved the theme. / Saved the graphs. / Saved the text size. / Saved the mode. |
+| Frames of the Look page | Layout, Theme, Graphs, Text size, Mode: one frame each, the help line inside it; no frame called Look and no Change it frame (CRSP658) |
+| Now, on the Look page | The layout's name and the mode, as the list row says them: Gate Board, dark (CRSP658) |
+| Fact name on a page that saves at once | When you choose (instead of After Save) |
+| Failure | Could not save the layout. / Could not save the theme. / Could not save the graphs. / Could not save the text size. / Could not save the mode. |
 | Needs-you count | Needs you {n} |
 | Needs-you, nothing to do | Nothing needs you. |
 | Live mark | live; paused · {n} held; as of {time} |

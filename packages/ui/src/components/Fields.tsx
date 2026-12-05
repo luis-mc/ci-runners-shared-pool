@@ -18,6 +18,8 @@ export interface FieldShellProps {
   width?: 'short' | 'medium' | 'full' | undefined;
   /** The value differs from what is saved: the field is marked "Changed" (LOOK21, UX-71). */
   changed?: boolean | undefined;
+  /** The name is already the title of the frame around the field: it stays for a screen reader only (CRSP658). */
+  hideLabel?: boolean | undefined;
 }
 
 /** The mark of a field whose value differs from what is saved. Drawn by the shared parts only. */
@@ -243,7 +245,11 @@ export function ChoiceField(
         data-short={isShortChoiceRow(props.choices) || undefined}
         aria-describedby={props.help ? helpId : undefined}
       >
-        <legend className="ds-field__label">
+        <legend
+          className={
+            props.hideLabel ? 'ds-field__label ds-visually-hidden' : 'ds-field__label'
+          }
+        >
           {props.label}
           {props.optional ? ' (optional)' : ''}
           {props.changed ? <ChangedMark /> : null}
