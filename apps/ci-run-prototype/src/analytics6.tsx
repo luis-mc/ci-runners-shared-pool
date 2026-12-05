@@ -18,6 +18,7 @@ import {
   Pane,
   SelectField,
   Segmented,
+  StatReadout,
   StatTile,
   Status,
   Steps,
@@ -392,8 +393,9 @@ export function AnalyticsScreen() {
       <Live
         text={`Today's numbers include every job up to ${clock(t)}; they move as jobs finish.`}
       />
-      <div className="p-tiles">
+      <StatReadout>
         <StatTile
+          glyph
           label="Pass rate"
           value={String(pass)}
           unit="%"
@@ -403,6 +405,7 @@ export function AnalyticsScreen() {
           note={`${failedJobs} of ${totalJobs} jobs failed in ${info.words}`}
         />
         <StatTile
+          glyph
           label="Pool busy"
           value={String(busyPct)}
           unit="%"
@@ -411,7 +414,7 @@ export function AnalyticsScreen() {
           linkName="Open Now"
           note={`${slotsBusy} of ${slotsAll} runners busy now on ${takers.length} machines`}
         />
-      </div>
+      </StatReadout>
       <div className="p-three">
         <Pane title="Slower?" count={moved.length}>
           <ul className="p-plain">
@@ -892,20 +895,28 @@ export function SavingsScreen() {
         lead={`Against GitHub-hosted runners, ${info.words}: ${money(sav.total)} and ${sav.totalMin} minutes of billed time.`}
         trail
       />
-      <div className="p-tiles">
-        <StatTile label="Saved" value={money(sav.total)} tone="money" note={info.words} />
+      <StatReadout>
         <StatTile
+          glyph
+          label="Saved"
+          value={money(sav.total)}
+          tone="money"
+          note={info.words}
+        />
+        <StatTile
+          glyph
           label="Minutes run on your machines"
           value={String(sav.totalMin)}
           unit="min"
           tone="time"
         />
         <StatTile
+          glyph
           label="Jobs"
           value={String(sav.byMachine.reduce((n, m) => n + m.jobs, 0))}
           tone="info"
         />
-      </div>
+      </StatReadout>
       <div className="p-two">
         <Pane title="By repository" count={sav.byRepo.length}>
           <Table<R>

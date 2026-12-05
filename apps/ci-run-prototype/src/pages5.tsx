@@ -17,6 +17,7 @@ import {
   PageHeader,
   Pane,
   Spark,
+  StatReadout,
   StatTile,
   Status,
   Steps,
@@ -778,8 +779,9 @@ export function AnalyticsScreen() {
       <Live
         text={`Today's numbers include every job up to ${clock(t)}; they move as jobs finish.`}
       />
-      <div className="p-tiles">
+      <StatReadout>
         <StatTile
+          glyph
           label="Run time, median"
           value={dur(dayMedian[DAYS - 1] as number)}
           trend={dayMedian}
@@ -793,6 +795,7 @@ export function AnalyticsScreen() {
           tone="time"
         />
         <StatTile
+          glyph
           label="Wait, slow end"
           value={dur(slowWait.p90)}
           tone="warn"
@@ -801,6 +804,7 @@ export function AnalyticsScreen() {
           linkName="See wait by system"
         />
         <StatTile
+          glyph
           label="Flaky failures"
           value={String(flakyFails)}
           unit="jobs"
@@ -810,6 +814,7 @@ export function AnalyticsScreen() {
           linkName="See why jobs failed"
         />
         <StatTile
+          glyph
           label="Runner failures"
           value={String(runnerFails)}
           unit="jobs"
@@ -818,7 +823,7 @@ export function AnalyticsScreen() {
           to="/doctor"
           linkName="Open Doctor"
         />
-      </div>
+      </StatReadout>
       <div className="p-two">
         <div id="wait">
           <Pane title="Wait for a runner, by system" count={waits.length}>

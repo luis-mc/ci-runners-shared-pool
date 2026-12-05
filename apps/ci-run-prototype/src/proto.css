@@ -1,10 +1,5 @@
 /* LOOK119 prototype only. Every value is a design token; the parts below would become shared parts if adopted
    (Job row, Run block, Step list, Log tail, Freshness line). */
-.p-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--ds-space-3);
-}
 .p-fresh {
   margin: 0;
   color: var(--ds-color-text-muted);
@@ -155,10 +150,6 @@
   gap: var(--ds-space-3);
 }
 @media (max-width: 720px) {
-  /* On a phone the counters are already in the lead sentence; the list comes first. */
-  .p-tiles {
-    display: none;
-  }
   .p-job {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
