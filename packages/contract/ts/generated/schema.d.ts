@@ -8885,7 +8885,7 @@ export interface components {
         /** @description What an optional App permission still needs, shared by re-run, cancel and the runs-on pull request. An optional permission is never shown as missing; it is asked on first use. */
         OptionalPermissionGrant: {
             /** @enum {string} */
-            permission: "actions_write" | "contents_write" | "pull_requests_write";
+            permission: "actions_write" | "contents_write" | "pull_requests_write" | "workflows_write";
             grant: components["schemas"]["GithubGrant"];
         };
         OptionalPermissionGrantError: {

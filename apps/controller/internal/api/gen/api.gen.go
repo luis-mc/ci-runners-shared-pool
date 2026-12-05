@@ -2748,6 +2748,7 @@ const (
 	ActionsWrite      OptionalPermissionGrantPermission = "actions_write"
 	ContentsWrite     OptionalPermissionGrantPermission = "contents_write"
 	PullRequestsWrite OptionalPermissionGrantPermission = "pull_requests_write"
+	WorkflowsWrite    OptionalPermissionGrantPermission = "workflows_write"
 )
 
 // Valid indicates whether the value is a known member of the OptionalPermissionGrantPermission enum.
@@ -2758,6 +2759,8 @@ func (e OptionalPermissionGrantPermission) Valid() bool {
 	case ContentsWrite:
 		return true
 	case PullRequestsWrite:
+		return true
+	case WorkflowsWrite:
 		return true
 	default:
 		return false

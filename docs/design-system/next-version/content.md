@@ -713,6 +713,7 @@ The words of the pane *Switch to crsp runners* on the Repositories list and on a
 | Nothing to switch (LOOK117) | All jobs run on crsp. (a quiet line on a repository's page, in place of the pane, when no runs-on line is on a GitHub-hosted runner) |
 | Link | Open on GitHub |
 | Failure | Could not read the change. {reason} / Could not open the pull request. {reason} |
+| Permission missing (CRSP640) | crsp needs permission to change workflow files. Give the GitHub App Workflows, Contents and Pull requests at write, and accept them on the installation. (a needs-you message with the grant guide beside it; Open the pull request is off with the reason *crsp needs permission to change workflow files*; the guide's own words are the grant words) |
 
 ## First machine words
 

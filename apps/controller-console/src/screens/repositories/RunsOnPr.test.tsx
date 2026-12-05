@@ -180,6 +180,83 @@ describe('Switch to crsp runners', () => {
     );
   });
 
+  // CRSP640: the grant is read before the press; a missing workflows permission is said first.
+  const grantOf = (ready: boolean) => ({
+    ready,
+    next: ready ? undefined : 'ask',
+    missing: ready ? [] : ['workflows_write'],
+    steps: [
+      { id: 'ask', done: ready, permissions: ready ? [] : ['workflows_write'] },
+      { id: 'accept', done: ready, permissions: ready ? [] : ['workflows_write'] },
+    ],
+  });
+
+  it('Open the pull request is off with its reason and the grant guide when workflows write is missing', async () => {
+    const api = world()
+      .on('GET', '/api/v1/runs-on-pr', { items: [change] })
+      .on('GET', '/api/v1/github/grant', grantOf(false));
+    renderApp(api, '/setup/pool');
+    const p = await pane();
+    fireEvent.click(
+      within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
+    );
+    expect(
+      await within(p).findByText(/crsp needs permission to change workflow files\. Give/),
+    ).toBeTruthy();
+    expect(
+      within(p).getByRole<HTMLButtonElement>('button', { name: 'Open the pull request' })
+        .disabled,
+    ).toBe(true);
+    expect(
+      api.calls.find((c) => c.path === '/api/v1/github/grant')?.query.get('permissions'),
+    ).toBe('workflows_write,contents_write,pull_requests_write');
+    expect(api.count('POST', '/api/v1/runs-on-pr')).toBe(0);
+  });
+
+  it('after the grant it opens the pull request', async () => {
+    const api = world()
+      .on('GET', '/api/v1/runs-on-pr', { items: [change] })
+      .on('GET', '/api/v1/github/grant', grantOf(true))
+      .on('POST', '/api/v1/runs-on-pr', { items: [opened] });
+    renderApp(api, '/setup/pool');
+    const p = await pane();
+    fireEvent.click(
+      within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
+    );
+    const open = await within(p).findByRole<HTMLButtonElement>('button', {
+      name: 'Open the pull request',
+    });
+    await waitFor(() =>
+      expect(api.count('GET', '/api/v1/github/grant')).toBeGreaterThan(0),
+    );
+    fireEvent.click(open);
+    expect(await within(p).findByText('Pull request opened on octo/app.')).toBeTruthy();
+    expect(within(p).queryByText(/needs permission to change workflow files/)).toBeNull();
+  });
+
+  it('a needs_permission answer after the press shows the guide, not a raw error', async () => {
+    const api = world()
+      .on('GET', '/api/v1/runs-on-pr', { items: [change] })
+      .on('GET', '/api/v1/github/grant', grantOf(true))
+      .on(
+        'POST',
+        '/api/v1/runs-on-pr',
+        apiError(409, 'needs_permission', 'The GitHub App needs an optional permission'),
+      );
+    renderApp(api, '/setup/pool');
+    const p = await pane();
+    fireEvent.click(
+      within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
+    );
+    fireEvent.click(
+      await within(p).findByRole('button', { name: 'Open the pull request' }),
+    );
+    expect(
+      await within(p).findByText(/crsp needs permission to change workflow files\. Give/),
+    ).toBeTruthy();
+    expect(within(p).queryByText(/Could not open the pull request\./)).toBeNull();
+  });
+
   it('is disabled for a viewer and says why (UX-38)', async () => {
     renderApp(world(signedIn(viewer)), '/setup/pool');
     const p = await pane();
