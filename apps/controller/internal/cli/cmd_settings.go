@@ -12,7 +12,10 @@ import (
 func cmdSettings() *command {
 	return &command{
 		name: "settings", summary: "show or change controller settings",
+		// No verb, or show, prints the current values.
+		run: func(c *call, args []string) error { return settingsShow(c, args) },
 		subs: []*command{
+			{name: "show", summary: "show the current values", run: settingsShow},
 			{name: "public-repositories", summary: "show, turn on or turn off the serving of public repositories (off by default)",
 				args: "[--on|--off] [--yes]",
 				flags: func(c *call, fs *flag.FlagSet) {
@@ -25,8 +28,18 @@ func cmdSettings() *command {
 	}
 }
 
+func settingsShow(c *call, args []string) error {
+	if len(args) > 0 {
+		return fail(ExitUsage, "Unknown command %q. Run crsp settings show, crsp settings public-repositories.", args[0])
+	}
+	return c.publicRepositories()
+}
+
 func (c *call) publicRepositories() error {
-	on, off := flagSet(c.fs, "on") && c.fs.Lookup("on").Value.String() == "true", flagSet(c.fs, "off") && c.fs.Lookup("off").Value.String() == "true"
+	flagOn := func(n string) bool {
+		return c.fs.Lookup(n) != nil && flagSet(c.fs, n) && c.fs.Lookup(n).Value.String() == "true"
+	}
+	on, off := flagOn("on"), flagOn("off")
 	if on && off {
 		return fail(ExitUsage, "Choose one: --on or --off.")
 	}

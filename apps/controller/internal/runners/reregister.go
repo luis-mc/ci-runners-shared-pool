@@ -59,6 +59,64 @@ func (s *Service) releaseTag() string {
 	return "(crsp " + v + ")"
 }
 
+// reregTry is the failed tries of one runner's automatic register again.
+type reregTry struct {
+	n       int
+	next    time.Time
+	release string // a newer release tries again at once
+}
+
+const (
+	reregBackoffFirst = time.Minute
+	reregBackoffMax   = 30 * time.Minute
+)
+
+// holdReregister says whether the controller leaves a runner alone for now:
+// the engine of its machine is down (a container runner cannot start), or an
+// earlier try failed and the wait before the next one has not passed. The wait
+// doubles after each failure, to 30 minutes (CRSP664).
+func (s *Service) holdReregister(ctx context.Context, r Record) (bool, string) {
+	if s.EngineDown != nil && (r.Isolation == string(backend.IsolationContainer) || isContainerRef(r.ServiceName)) {
+		if down, why := s.EngineDown(ctx, r.MachineID); down {
+			if why == "" {
+				why = "the container engine of the machine does not answer"
+			}
+			return true, why
+		}
+	}
+	s.reregMu.Lock()
+	defer s.reregMu.Unlock()
+	if t, ok := s.rereg[r.ID]; ok && t.release == s.Release && s.now().Before(t.next) {
+		return true, "an earlier try failed; the next one is at " + t.next.UTC().Format("15:04 UTC")
+	}
+	return false, ""
+}
+
+// noteReregister records the result of an automatic try: a failure lengthens
+// the wait, a success forgets it.
+func (s *Service) noteReregister(id string, failed bool) {
+	s.reregMu.Lock()
+	defer s.reregMu.Unlock()
+	if !failed {
+		delete(s.rereg, id)
+		return
+	}
+	if s.rereg == nil {
+		s.rereg = map[string]reregTry{}
+	}
+	t := s.rereg[id]
+	if t.release != s.Release {
+		t = reregTry{release: s.Release}
+	}
+	wait := reregBackoffFirst << t.n
+	if wait > reregBackoffMax || wait <= 0 {
+		wait = reregBackoffMax
+	}
+	t.n++
+	t.next = s.now().Add(wait)
+	s.rereg[id] = t
+}
+
 // retryable is a failed record a release sets up again once by itself
 // (CRSP385): a runner whose register again failed, a runner whose set-up never
 // finished, and a hidden registration of a pool runner whose add failed. The
@@ -158,11 +216,18 @@ func (s *Service) RecoverLostRegistrations(ctx context.Context, actor string) (R
 			res.fail(r.Name, why)
 			continue
 		}
+		if hold, why := s.holdReregister(ctx, r); hold {
+			res.Left = append(res.Left, r.Name)
+			s.noteHeld(ctx, r, why, actor)
+			continue
+		}
 		if err := s.reregister(ctx, r, actor); err != nil {
+			s.noteReregister(r.ID, true)
 			s.failReregister(ctx, r, ReregisterFailedPrefix, err.Error(), actor)
 			res.fail(r.Name, err.Error())
 			continue
 		}
+		s.noteReregister(r.ID, false)
 		res.Registered = append(res.Registered, r.Name)
 	}
 	return res, nil
@@ -194,11 +259,18 @@ func (s *Service) retryOnce(ctx context.Context, r Record, byID map[string]Recor
 	if strings.HasPrefix(r.Reason, ReregisterFailedPrefix) {
 		prefix = ReregisterFailedPrefix
 	}
+	if hold, why := s.holdReregister(ctx, r); hold {
+		res.Left = append(res.Left, r.Name)
+		s.noteHeld(ctx, r, why, actor)
+		return
+	}
 	if err := s.reregister(ctx, r, actor); err != nil {
+		s.noteReregister(r.ID, true)
 		s.failReregister(ctx, r, prefix, err.Error(), actor)
 		res.fail(r.Name, err.Error())
 		return
 	}
+	s.noteReregister(r.ID, false)
 	res.Registered = append(res.Registered, r.Name)
 }
 
@@ -221,6 +293,8 @@ func (s *Service) ReregisterRunner(ctx context.Context, id, actor string) (View,
 	if err != nil {
 		return View{}, err
 	}
+	// Every press leaves a row, so the owner sees it ran whatever the result.
+	s.audit(ctx, actor, "runner.reregister_asked", r.MachineID, r.ID, r.Name)
 	did := 0
 	var errs []string
 	for _, k := range ms {
@@ -232,17 +306,23 @@ func (s *Service) ReregisterRunner(ctx context.Context, id, actor string) (View,
 		switch {
 		case err == nil:
 			did++
-		case errors.As(err, &re) && IsPoolRunner(r):
+		case errors.As(err, &re) && IsPoolRunner(r) && strings.Contains(re.Reason, " lists runner "):
 			// one registration of a pool runner that GitHub still lists
 		default:
 			errs = append(errs, err.Error())
 		}
 	}
 	if did == 0 && len(errs) > 0 {
+		s.audit(ctx, actor, "runner.reregister_failed", r.MachineID, r.ID, r.Name+": "+strings.Join(errs, "; "))
 		return View{}, refuse("%s", strings.Join(errs, "; "))
 	}
 	if did == 0 {
 		return View{}, refuse("GitHub lists every registration of runner %s; there is nothing to register again", r.Name)
+	}
+	if len(errs) > 0 {
+		// Some registrations were made, some were not: say both.
+		s.audit(ctx, actor, "runner.reregister_failed", r.MachineID, r.ID, r.Name+": "+strings.Join(errs, "; "))
+		return View{}, refuse("%d registration(s) of runner %s were made again; %d could not be: %s", did, r.Name, len(errs), strings.Join(errs, "; "))
 	}
 	return s.GetView(ctx, id)
 }
@@ -355,6 +435,21 @@ func (s *Service) reregister(ctx context.Context, r Record, actor string) error 
 		s.LogInfo("runner " + r.Name + ": " + ReregisteredReason)
 	}
 	return nil
+}
+
+// noteHeld writes down once per runner and reason that the controller waits,
+// so the log says why nothing happens and does not repeat it every pass.
+func (s *Service) noteHeld(ctx context.Context, r Record, why, actor string) {
+	s.reregMu.Lock()
+	if s.held == nil {
+		s.held = map[string]string{}
+	}
+	same := s.held[r.ID] == why
+	s.held[r.ID] = why
+	s.reregMu.Unlock()
+	if !same {
+		s.audit(ctx, actor, "runner.reregister_held", r.MachineID, r.ID, r.Name+": "+why)
+	}
 }
 
 // failReregister shows the runner failed with the reason and writes it down.

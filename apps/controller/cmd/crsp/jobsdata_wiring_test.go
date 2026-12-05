@@ -117,6 +117,50 @@ func TestTeeJobsPassesEveryJobOn(t *testing.T) {
 	}
 }
 
+// CRSP663: a demand loop that reads nothing must not hold the source. Every job is shown to the recorder at once,
+// and all of them are still passed on, in order, when the loop reads again.
+func TestTeeJobsDoesNotHoldTheSourceWhileTheLoopIsBusy(t *testing.T) {
+	in := make(chan github.Job)
+	var mu sync.Mutex
+	var seen []int64
+	out := teeJobs(context.Background(), in, func(j github.Job) { mu.Lock(); seen = append(seen, j.ID); mu.Unlock() })
+	sent := make(chan struct{})
+	go func() {
+		defer close(sent)
+		for i := int64(1); i <= 200; i++ {
+			in <- github.Job{ID: i}
+		}
+		close(in)
+	}()
+	select {
+	case <-sent: // the source finished although nobody read out
+	case <-time.After(5 * time.Second):
+		t.Fatal("a busy loop held the source")
+	}
+	var n int
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(time.Millisecond) {
+		mu.Lock()
+		n = len(seen)
+		mu.Unlock()
+		if n == 200 {
+			break
+		}
+	}
+	if n != 200 {
+		t.Fatalf("recorder saw %d of 200 while the loop was busy", n)
+	}
+	var next int64 = 1
+	for j := range out {
+		if j.ID != next {
+			t.Fatalf("job %d out of order, want %d", j.ID, next)
+		}
+		next++
+	}
+	if next != 201 {
+		t.Fatalf("passed on %d jobs", next-1)
+	}
+}
+
 func TestTeeJobsStopsWithTheContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	in := make(chan github.Job, 1)

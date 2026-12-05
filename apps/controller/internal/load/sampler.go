@@ -95,9 +95,9 @@ func (s *Sampler) Sample() Report {
 	r := raw{at: now}
 	switch s.p.GOOS() {
 	case "windows":
-		pct, total, err := s.p.WinMemory()
+		pct, _, err := s.p.WinMemory()
 		if err == nil {
-			r.memPct, r.memKnown = s.adjustWSL(pct, total), true
+			r.memPct, r.memKnown = pct, true
 		}
 		if c, cerr := s.p.WinTimes(); cerr == nil {
 			r.cpuPct, r.cpuKnown = s.cpuFrom(c, now)
@@ -171,28 +171,6 @@ func (s *Sampler) loadavgCPU() (float64, bool) {
 		v = 100
 	}
 	return v, true
-}
-
-// adjustWSL replaces the (trimmed) working-set part of the host's used memory
-// with the VM figure: max(working set, private bytes, container use) (R5.17).
-func (s *Sampler) adjustWSL(pct float64, total int64) float64 {
-	if total <= 0 {
-		return pct
-	}
-	e := s.extras
-	vm := wslVM(e.wsBytes, e.privBytes, e.containers)
-	if vm == 0 {
-		return pct
-	}
-	used := float64(total) * pct / 100
-	used = used - float64(e.wsBytes) + float64(vm)
-	if used > float64(total) {
-		used = float64(total)
-	}
-	if used < 0 {
-		used = 0
-	}
-	return round1(100 * used / float64(total))
 }
 
 func wslVM(ws, priv, containers int64) int64 {

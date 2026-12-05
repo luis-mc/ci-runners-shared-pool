@@ -190,7 +190,7 @@ func (c *call) printUpdate(st *client.UpdateStatus) error {
 	if st.Error != nil {
 		rows = append(rows, []string{"Problem", *st.Error})
 	}
-	output.Table(c.env.Stdout, output.MaxWidth, []string{"", ""}, rows)
+	output.Table(c.env.Stdout, c.tableWidth(), []string{"", ""}, rows)
 	return nil
 }
 
