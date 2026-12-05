@@ -322,7 +322,9 @@ describe('"What now?" with an open fix', () => {
     expect(within(what).queryByText('Runner')).toBeNull();
     expect(within(what).queryByText('Labels')).toBeNull();
     expect(within(what).queryByText(/^Push a commit/)).toBeNull();
-    expect(await within(what).findByRole('button', { name: 'Set CI_RUNS_ON' })).toBeTruthy();
+    expect(
+      await within(what).findByRole('button', { name: 'Set CI_RUNS_ON' }),
+    ).toBeTruthy();
     fireEvent.click(within(what).getByRole('button', { name: 'Scan again' }));
     expect(await within(what).findByText('Labels')).toBeTruthy();
     expect(within(what).getByText(/^Push a commit/)).toBeTruthy();
