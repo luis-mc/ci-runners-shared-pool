@@ -1,13 +1,17 @@
 #!/bin/sh
 # Adds one persistent runner to the pool container (runners R5.93):
-#   add-runner.sh NAME URL LABELS GROUP KEEP   (the registration token on standard input)
+#   add-runner.sh NAME URL LABELS GROUP KEEP [NEW]   (the registration token on standard input)
+# NEW=1 is the first add of a record: a folder of this name that is already there
+# is left over from another runner and is never reused; it is moved to .damaged
+# (CRSP635).
 # The runner folder is a copy of the runner in the image, kept in the state
 # volume so the registration survives a restart of the container. It registers
 # with `config.sh --unattended --replace` and never with --ephemeral. The token
 # is read from standard input and passed to that one process in its environment
 # only: it is in no file, no argument and no container setting (runners R6.2).
-name=$1 url=$2 labels=$3 group=$4 keep=${5:-1}
+name=$1 url=$2 labels=$3 group=$4 keep=${5:-1} new=${6:-0}
 STATE=${CRSP_STATE_DIR:-/state}
+DEPS=${CRSP_DEPS_DIR:-/deps}
 SRC=${CRSP_RUNNER_SRC:-/opt/actions-runner}
 case "$name" in *[!A-Za-z0-9._-]* | "" | .*) echo "runner name $name cannot be used" >&2; exit 2 ;; esac
 IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN || exit 1
@@ -25,6 +29,16 @@ while [ -f "$RUN/$name.pid" ] && kill -0 "$(cat "$RUN/$name.pid" 2>/dev/null)" 2
   [ "$i" -gt "${CRSP_ADD_WAIT:-30}" ] && { echo "runner $name is still running" >&2; exit 1; }
   sleep 1
 done
+if [ "$new" = 1 ]; then
+  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  if [ -e "$dir" ]; then
+    mkdir -p "$STATE/.damaged" && mv "$dir" "$STATE/.damaged/$name.leftover.$stamp" || exit 1
+  fi
+  if [ -e "$DEPS/$name" ]; then
+    mkdir -p "$DEPS/.damaged" && mv "$DEPS/$name" "$DEPS/.damaged/$name.leftover.$stamp" || exit 1
+  fi
+  rm -f "$STATE/runners.d/$name.lost" "$STATE/runners.d/$name.stopped"
+fi
 fresh=0
 if [ ! -x "$dir/config.sh" ]; then
   fresh=1
