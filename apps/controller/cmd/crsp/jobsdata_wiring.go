@@ -175,16 +175,66 @@ func (w *jobsWiring) enrich(ctx context.Context, job scheduler.JobRef, f jobsdat
 	return f
 }
 
-// teeJobs passes every job of in to out unchanged and shows it to fn on the way,
-// so the demand loop is not slowed: fn must not block (jobsWiring.Job queues).
+// teeJobs passes every job of in to out unchanged and shows it to fn on the way.
+// fn sees a job the moment the source delivers it: a demand loop that is busy
+// (starting a runner, waiting on a container engine) holds only out, never the
+// source, so the poller keeps reading GitHub and the Jobs section keeps filling
+// (CRSP663). Jobs wait for the loop in order, in a list with no bound the loop
+// would otherwise impose; fn must not block (jobsWiring.Job queues).
 func teeJobs(ctx context.Context, in <-chan github.Job, fn func(github.Job)) <-chan github.Job {
 	out := make(chan github.Job)
+	var (
+		mu     sync.Mutex
+		wait   []github.Job
+		closed bool
+	)
+	wake := make(chan struct{}, 1)
+	poke := func() {
+		select {
+		case wake <- struct{}{}:
+		default:
+		}
+	}
 	go func() {
-		defer close(out)
 		for j := range in {
 			fn(j)
+			mu.Lock()
+			wait = append(wait, j)
+			mu.Unlock()
+			poke()
+		}
+		mu.Lock()
+		closed = true
+		mu.Unlock()
+		poke()
+	}()
+	go func() {
+		defer close(out)
+		for {
+			mu.Lock()
+			var next github.Job
+			have := len(wait) > 0
+			if have {
+				next = wait[0]
+			}
+			done := closed && !have
+			mu.Unlock()
+			if done {
+				return
+			}
+			if !have {
+				select {
+				case <-wake:
+				case <-ctx.Done():
+					return
+				}
+				continue
+			}
 			select {
-			case out <- j:
+			case out <- next:
+				mu.Lock()
+				wait = wait[1:]
+				mu.Unlock()
 			case <-ctx.Done():
 				return
 			}

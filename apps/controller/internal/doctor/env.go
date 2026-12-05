@@ -540,6 +540,22 @@ type DemandSource interface {
 	QuietDemand(ctx context.Context) ([]QuietDemand, error)
 }
 
+// IngestHealth is the job poller's record of its rounds (CRSP663). Zero times mean no round has run yet.
+type IngestHealth struct {
+	Started, LastRound, LastSuccess time.Time
+	LastError                       string
+	LastErrorAt                     time.Time
+	Repositories                    int
+	// WaitUntil is the end of a rate-limit wait; zero when not waiting.
+	WaitUntil time.Time
+}
+
+// IngestSource is the optional second half of Env.Demand: the controller's job poller says how its rounds went.
+// Without it jobs.ingest skips.
+type IngestSource interface {
+	IngestHealth(ctx context.Context) (IngestHealth, error)
+}
+
 // TimerSource tells whether the timers stop jobs and cancel runs (enforce on)
 // or only report (observe mode, scheduling R5.99). A check only reads it.
 type TimerSource interface {

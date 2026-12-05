@@ -126,16 +126,14 @@ type demandRunner struct {
 	done   chan struct{}
 }
 
-// targets lists the repositories to poll. Nothing is polled while no machine
-// can start a container runner, so a controller whose allow list is empty
-// spends no GitHub quota on it.
+// targets lists the repositories to poll: every repository with the pool on,
+// whether or not a machine can start a runner right now. The Jobs section and
+// the Overview learn jobs from this poll (CRSP663), so it must not stop when
+// the machines are offline or asleep; the demand loop itself starts runners
+// only for the hosts that can take them.
 func (d *demandRunner) targets(ctx context.Context) ([]github.PollTarget, error) {
 	if d.gh.AppID() == 0 || (d.env.appGone != nil && d.env.appGone()) {
 		return nil, nil
-	}
-	hosts, err := d.env.Hosts(ctx)
-	if err != nil || len(hosts) == 0 {
-		return nil, err
 	}
 	on := true
 	rs, err := d.env.repos.ListRepositories(ctx, repos.ListFilter{Pool: &on})
@@ -168,6 +166,10 @@ func (d *demandRunner) start() {
 	if d.scaleSet {
 		scale := &github.ScaleSetDemand{Tokens: d.gh, Name: d.pool.Get(), APIBase: d.gh.APIBase(), WebBase: d.gh.WebBase(),
 			Targets: func(ctx context.Context) ([]github.ScaleSetTarget, error) {
+				// A scale set is registered only while a machine can start a runner.
+				if hosts, err := d.env.Hosts(ctx); err != nil || len(hosts) == 0 {
+					return nil, err
+				}
 				ts, err := d.targets(ctx)
 				out := make([]github.ScaleSetTarget, 0, len(ts))
 				for _, t := range ts {
@@ -234,6 +236,17 @@ func (d *demandRunner) Restart() {
 // starts the scale set again under the new name).
 func (d *demandRunner) ScaleSetOn() bool { return d.scaleSet }
 
+// PollHealth is the current poller's record of its rounds.
+func (d *demandRunner) PollHealth() github.PollHealth {
+	d.mu.Lock()
+	p := d.poller
+	d.mu.Unlock()
+	if p == nil {
+		return github.PollHealth{}
+	}
+	return p.Health()
+}
+
 // LastDemand implements demand.DemandSeen over the current poller.
 func (d *demandRunner) LastDemand(fullName string) time.Time {
 	d.mu.Lock()
@@ -279,9 +292,23 @@ func startDemand(ctx context.Context, logger *slog.Logger, gh *github.REST, env 
 }
 
 // quietSource gives the doctor what the quiet-demand watchdog found.
-type quietSource struct{ wd *demand.Watchdog }
+type quietSource struct {
+	wd *demand.Watchdog
+	dr *demandRunner
+}
 
 var _ doctor.DemandSource = quietSource{}
+var _ doctor.IngestSource = quietSource{}
+
+// IngestHealth implements doctor.IngestSource: the poller's last round.
+func (q quietSource) IngestHealth(context.Context) (doctor.IngestHealth, error) {
+	if q.dr == nil {
+		return doctor.IngestHealth{}, nil
+	}
+	h := q.dr.PollHealth()
+	return doctor.IngestHealth{Started: h.Started, LastRound: h.LastRound, LastSuccess: h.LastSuccess,
+		LastError: h.LastError, LastErrorAt: h.LastErrorAt, Repositories: h.Repositories, WaitUntil: h.WaitUntil}, nil
+}
 
 // QuietDemand implements doctor.DemandSource.
 func (q quietSource) QuietDemand(context.Context) ([]doctor.QuietDemand, error) {
