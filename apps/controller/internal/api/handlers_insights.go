@@ -22,10 +22,13 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/runs"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/tests"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/timeline"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/trends"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/waits"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/workflows"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
+
+const daysMsg = "days must be 1, 7, 14, 30 or 90"
 
 const (
 	defaultHoldCap     = 120 * time.Second
@@ -43,6 +46,7 @@ type InsightsArea struct {
 	Dismiss    insights.Dismisser // hides a finding for 7 days (D17)
 	Plans      actions.Planner
 	Waits      waits.Reader
+	Trends     trends.Reader // trends and failure causes (CRSP604)
 	Timeline   timeline.Builder
 	Demand     capacity.DemandReader
 	Estimator  capacity.Estimator
@@ -446,12 +450,12 @@ func (s *server) GetWaitSplit(ctx context.Context, req gen.GetWaitSplitRequestOb
 	if !ok {
 		return fail(insightNotBuilt())
 	}
-	days := 7
+	days := insights.DefaultDays
 	if req.Params.Days != nil {
 		days = int(*req.Params.Days)
 	}
-	if days != 7 && days != 14 && days != 30 {
-		return fail(insightBad("days must be 7, 14 or 30"))
+	if !insights.ValidDays(days) {
+		return fail(insightBad(daysMsg))
 	}
 	group := waits.ByDay
 	if req.Params.Group != nil {
@@ -585,12 +589,12 @@ func (s *server) GetPoolSizing(ctx context.Context, req gen.GetPoolSizingRequest
 	if !ok {
 		return fail(insightNotBuilt())
 	}
-	days := 7
+	days := insights.DefaultDays
 	if req.Params.Days != nil {
 		days = int(*req.Params.Days)
 	}
-	if days != 7 && days != 14 && days != 30 {
-		return fail(insightBad("days must be 7, 14 or 30"))
+	if !insights.ValidDays(days) {
+		return fail(insightBad(daysMsg))
 	}
 	to := a.now()
 	loads, err := a.Demand.Demand(ctx, insights.Window{From: to.AddDate(0, 0, -days), To: to})
@@ -673,12 +677,12 @@ func (s *server) ListTestInsights(ctx context.Context, req gen.ListTestInsightsR
 			return fail(insightBad("view must be slowest, flaky, duplicated or no_assertions"))
 		}
 	}
-	days := 7
+	days := insights.DefaultDays
 	if p.Days != nil {
 		days = int(*p.Days)
 	}
-	if days != 7 && days != 14 && days != 30 {
-		return fail(insightBad("days must be 7, 14 or 30"))
+	if !insights.ValidDays(days) {
+		return fail(insightBad(daysMsg))
 	}
 	limit, ok := pageOf(p.Limit)
 	if !ok {
@@ -746,6 +750,9 @@ func (s *server) ListGuardrailStatus(ctx context.Context, req gen.ListGuardrailS
 	a, ok := s.insights(func(a *InsightsArea) bool { return a.Guardrails != nil })
 	if !ok {
 		return fail(insightNotBuilt())
+	}
+	if req.Params.Days != nil && !insights.ValidDays(int(*req.Params.Days)) {
+		return fail(insightBad(daysMsg))
 	}
 	var repo int64
 	if req.Params.RepositoryId != nil {
@@ -949,4 +956,63 @@ func (s *server) GetJobResources(ctx context.Context, req gen.GetJobResourcesReq
 		}
 	}
 	return gen.GetJobResources200JSONResponse(out), nil
+}
+
+// GetInsightTrends implements GET /api/v1/insights/trends (CRSP604, D167).
+func (s *server) GetInsightTrends(ctx context.Context, req gen.GetInsightTrendsRequestObject) (gen.GetInsightTrendsResponseObject, error) {
+	fail := func(f insightFail) (gen.GetInsightTrendsResponseObject, error) {
+		return gen.GetInsightTrendsdefaultJSONResponse{StatusCode: f.status, Body: f.body}, nil
+	}
+	a, ok := s.insights(func(a *InsightsArea) bool { return a.Trends != nil })
+	if !ok {
+		return fail(insightNotBuilt())
+	}
+	days := insights.DefaultDays
+	if req.Params.Days != nil {
+		days = int(*req.Params.Days)
+	}
+	if !insights.ValidDays(days) {
+		return fail(insightBad(daysMsg))
+	}
+	rep, err := a.Trends.Trends(ctx, days)
+	if err != nil {
+		return fail(s.insightErr("getInsightTrends", err))
+	}
+	out := gen.InsightTrends{Days: rep.Days, CoveredDays: rep.CoveredDays, Repositories: make([]gen.InsightTrendRepository, 0, len(rep.Repos))}
+	for _, r := range rep.Repos {
+		row := gen.InsightTrendRepository{RepositoryId: r.RepositoryID, Repository: r.Repository, Jobs: r.Jobs, MedianSeconds: r.MedianSeconds,
+			PreviousJobs: r.PreviousJobs, PreviousMedianSeconds: r.PreviousSecs, Flaky: r.Flaky, Points: make([]gen.InsightTrendPoint, 0, len(r.Points))}
+		if r.ChangePercent != nil {
+			row.ChangePercent = ptr(float32(*r.ChangePercent))
+		}
+		for _, p := range r.Points {
+			row.Points = append(row.Points, gen.InsightTrendPoint{At: p.At.UTC(), MedianSeconds: p.MedianSeconds, Jobs: p.Jobs})
+		}
+		out.Repositories = append(out.Repositories, row)
+	}
+	return gen.GetInsightTrends200JSONResponse(out), nil
+}
+
+// GetInsightFailureCauses implements GET /api/v1/insights/failure-causes (CRSP604, D177).
+func (s *server) GetInsightFailureCauses(ctx context.Context, req gen.GetInsightFailureCausesRequestObject) (gen.GetInsightFailureCausesResponseObject, error) {
+	fail := func(f insightFail) (gen.GetInsightFailureCausesResponseObject, error) {
+		return gen.GetInsightFailureCausesdefaultJSONResponse{StatusCode: f.status, Body: f.body}, nil
+	}
+	a, ok := s.insights(func(a *InsightsArea) bool { return a.Trends != nil })
+	if !ok {
+		return fail(insightNotBuilt())
+	}
+	days := insights.DefaultDays
+	if req.Params.Days != nil {
+		days = int(*req.Params.Days)
+	}
+	if !insights.ValidDays(days) {
+		return fail(insightBad(daysMsg))
+	}
+	rep, err := a.Trends.FailureCauses(ctx, days)
+	if err != nil {
+		return fail(s.insightErr("getInsightFailureCauses", err))
+	}
+	return gen.GetInsightFailureCauses200JSONResponse(gen.InsightFailureCauses{Days: rep.Days, CoveredDays: rep.CoveredDays, Total: rep.Total,
+		Code: rep.Counts[trends.CauseCode], Flaky: rep.Counts[trends.CauseFlaky], Runner: rep.Counts[trends.CauseRunner], Cancelled: rep.Counts[trends.CauseCancelled]}), nil
 }

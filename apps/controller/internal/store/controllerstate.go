@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
@@ -185,4 +186,34 @@ func (c ctlRunners) LoadRunners(ctx context.Context) ([]runners.Record, error) {
 		out = append(out, r)
 	}
 	return out, nil
+}
+
+// MachineNames returns the name of each machine id given, removed machines
+// included (they keep their last known name). An id that was never a machine is
+// left out.
+func (s *Store) MachineNames(ctx context.Context, ids []string) (map[string]string, error) {
+	out := map[string]string{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	ctx, cancel := withDeadline(ctx)
+	defer cancel()
+	marks := strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")
+	args := make([]any, len(ids))
+	for i, id := range ids {
+		args[i] = id
+	}
+	rows, err := s.db.QueryContext(ctx, `SELECT id, name FROM ctl_machines WHERE id IN (`+marks+`)`, args...)
+	if err != nil {
+		return nil, fmt.Errorf("machine names: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var id, name string
+		if err := rows.Scan(&id, &name); err != nil {
+			return nil, fmt.Errorf("machine names: %w", err)
+		}
+		out[id] = name
+	}
+	return out, rows.Err()
 }

@@ -77,8 +77,9 @@ test('Add a webhook, send a test, edit it and delete it with a question card', a
     });
   });
 
-  await page.goto('/settings/notifications');
-  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+  // CRSP636, prototype detail (LOOK130): the channels are the setting Notices, at /settings/notices.
+  await page.goto('/settings/notices');
+  await expect(page.getByRole('heading', { level: 1, name: 'Notices' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Notification channels' })).toContainText(
     'My mail',
   );

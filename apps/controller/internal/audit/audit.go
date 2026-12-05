@@ -220,15 +220,38 @@ type Event struct {
 	TargetType string
 	TargetID   string
 	Summary    string
-	Result     string
+	// Sentence is the row in plain words (Sentence in words.go).
+	Sentence string
+	// Kind is KindMachine for a row an agent reported, else KindPerson.
+	Kind   string
+	Result string
+}
+
+// Kinds of row, for the audit page: what people did, and the machine reports:
+// what the machines' agents reported and what crsp did on its own (timers, job
+// reconcile, the listener gate: owner D196).
+const (
+	KindPerson  = "person"
+	KindMachine = "machine"
+)
+
+// KindOf says which kind a row with this source is: an agent's report and crsp's
+// own work (source system) are machine reports.
+func KindOf(source string) string {
+	if source == SourceAgent || source == SourceSystem {
+		return KindMachine
+	}
+	return KindPerson
 }
 
 // Filter narrows List: who, action, target and time (R5.27).
 type Filter struct {
 	Actor, Action, TargetType, TargetID string
-	From, To                            time.Time
-	Cursor                              string
-	Limit                               int
+	// Kind is KindPerson, KindMachine, or "" for both.
+	Kind     string
+	From, To time.Time
+	Cursor   string
+	Limit    int
 }
 
 // Page is one page of events, newest first.
@@ -239,6 +262,9 @@ type Page struct {
 
 // MaxPage is the largest page List returns.
 const MaxPage = 200
+
+// ErrBadKind is returned for a kind other than person or machine.
+var ErrBadKind = errors.New("audit: kind must be person or machine")
 
 // ErrBadCursor is returned for a cursor List did not hand out.
 var ErrBadCursor = errors.New("audit: bad cursor")
@@ -252,6 +278,9 @@ func (l *Log) List(ctx context.Context, f Filter) (Page, error) {
 	if limit > MaxPage {
 		limit = MaxPage
 	}
+	if f.Kind != "" && f.Kind != KindPerson && f.Kind != KindMachine {
+		return Page{}, ErrBadKind
+	}
 	var before int64
 	if f.Cursor != "" {
 		n, err := strconv.ParseInt(f.Cursor, 10, 64)
@@ -261,12 +290,13 @@ func (l *Log) List(ctx context.Context, f Filter) (Page, error) {
 		before = n
 	}
 	rows, err := l.db.ListAudit(ctx, store.AuditFilter{
-		Actor: f.Actor, Action: f.Action, TargetType: f.TargetType, TargetID: f.TargetID,
+		Actor: f.Actor, Action: f.Action, TargetType: f.TargetType, TargetID: f.TargetID, Kind: f.Kind,
 		From: f.From, To: f.To, BeforeID: before, Limit: limit + 1,
 	})
 	if err != nil {
 		return Page{}, err
 	}
+	names := l.machineNames(ctx, rows)
 	var page Page
 	if len(rows) > limit {
 		rows = rows[:limit]
@@ -276,9 +306,34 @@ func (l *Log) List(ctx context.Context, f Filter) (Page, error) {
 		page.Items = append(page.Items, Event{
 			ID: r.ID, At: r.At, Actor: r.Actor, ActorID: r.ActorID, Source: r.Source, Action: r.Action,
 			TargetType: r.TargetType, TargetID: r.TargetID, Summary: Summary(r.Detail), Result: r.Result,
+			Kind: KindOf(r.Source),
+			Sentence: Sentence(WordsInput{Actor: r.Actor, Action: r.Action, TargetType: r.TargetType,
+				TargetID: r.TargetID, DetailJSON: r.Detail, Result: r.Result, MachineName: names[r.TargetID]}),
 		})
 	}
 	return page, nil
+}
+
+// machineNames resolves, at read time, the current name of every machine the rows
+// touch (owner D197). A removed machine keeps its last known name; an unknown id
+// has no entry, and the sentence falls back to the id. Names are never stored in rows.
+func (l *Log) machineNames(ctx context.Context, rows []store.AuditRow) map[string]string {
+	var ids []string
+	seen := map[string]bool{}
+	for _, r := range rows {
+		if r.TargetType == "machine" && r.TargetID != "" && !seen[r.TargetID] {
+			seen[r.TargetID] = true
+			ids = append(ids, r.TargetID)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	names, err := l.db.MachineNames(ctx, ids)
+	if err != nil {
+		return nil // the sentence falls back to the id; a failed lookup never hides the log
+	}
+	return names
 }
 
 // Summary turns stored details into one short line: the "summary" key when

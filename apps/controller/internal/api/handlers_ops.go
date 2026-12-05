@@ -66,6 +66,8 @@ func (s *server) opsError(err error) opsFailure {
 		return envelope(http.StatusConflict, CodeConflict, err.Error())
 	case errors.Is(err, audit.ErrBadCursor):
 		return envelope(http.StatusBadRequest, CodeBadRequest, "the cursor is not valid")
+	case errors.Is(err, audit.ErrBadKind):
+		return envelope(http.StatusBadRequest, CodeBadRequest, "kind must be person or machine")
 	}
 	s.opts.Logger.Error("operations request failed", "err", err)
 	return envelope(http.StatusInternalServerError, CodeInternal, "internal error")
@@ -177,6 +179,10 @@ func (s *server) ListAuditEvents(ctx context.Context, req gen.ListAuditEventsReq
 		return *v
 	}
 	f := audit.Filter{Actor: str(p.Actor), Action: str(p.Action), TargetType: str(p.TargetType), TargetID: str(p.TargetId)}
+	f.Kind = audit.KindPerson // the page shows what people did unless it asks for the machines
+	if p.Kind != nil {
+		f.Kind = string(*p.Kind)
+	}
 	if p.From != nil {
 		f.From = *p.From
 	}
@@ -207,6 +213,7 @@ func (s *server) ListAuditEvents(ctx context.Context, req gen.ListAuditEventsReq
 func toGenAuditEvent(e audit.Event) gen.AuditEvent {
 	ev := gen.AuditEvent{
 		Id: e.ID, At: e.At, Action: e.Action, Actor: e.Actor, Summary: e.Summary,
+		Sentence: e.Sentence, Kind: gen.AuditEventKind(e.Kind),
 		TargetType: e.TargetType, TargetId: e.TargetID,
 		Result: gen.AuditEventResult(e.Result), Source: gen.AuditEventSource(e.Source),
 	}

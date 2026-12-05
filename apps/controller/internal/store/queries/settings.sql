@@ -30,6 +30,7 @@ WHERE (sqlc.narg(actor) IS NULL OR actor = sqlc.narg(actor))
   AND (sqlc.narg(target_id) IS NULL OR subject = sqlc.narg(target_id))
   AND (sqlc.narg(from_at) IS NULL OR at >= sqlc.narg(from_at))
   AND (sqlc.narg(to_at) IS NULL OR at <= sqlc.narg(to_at))
+  AND (sqlc.narg(kind) IS NULL OR (sqlc.narg(kind) = 'machine') = (source IN ('agent', 'system')))
   AND id < sqlc.arg(before_id)
 ORDER BY id DESC
 LIMIT sqlc.arg(page_size);

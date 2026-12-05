@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/doctor/**"]
 design_system: [UX-4, UX-6, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-31, UX-52, UX-53, UX-58, UX-61, "components 1, 10, 11, 12, 15, 16, 17, 18, 19, 21"]
-last_verified: 2026-12-02
+last_verified: 2026-12-04
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -248,6 +248,8 @@ States:
 | `machine.health.throttle` | the CPU is throttled by heat | warn |
 
 **R5.66** (M1, built OPS83) — **The limits are editable settings.** `disk_days_under`, `disk_free_pct_under`, `no_heartbeat_seconds`, `clock_skew_seconds` and `oom_window_minutes` are one settings row (`health_thresholds`) with a range each; `GET` and `PUT /api/v1/health-thresholds` read and change it (`PUT` needs an admin; a value out of range is a 400 with the range). A missing or damaged row gives the defaults.
+
+**R5.67** (M1, Built CRSP608; owner decision 04 Dec 2026) — **The fix engine: "Fix it" runs inside crsp.** A finding that crsp can fix carries one button (`action`); a finding it cannot fix has `action` absent and the console shows the steps by hand first. Every finding that is not ok also carries `manual[]` (steps and commands for Windows, macOS and Linux, from the approved prototype) and a `finding_id` (`check` and subject id joined by `:`). `POST /api/v1/doctor/fixes` starts one fix from a closed allowlist of nine ids: `resume_machine`, `restart_agent`, `reconnect_via_peer`, `start_engine`, `clean_disk`, `rerun_job`, `remove_runner_leftovers`, `remove_github_runner` and `remove_runner_record`. A fix runs only when: the finding is current (the latest completed run that covered its check reported it, it is at most 1 hour old, and its kind, check id and subject id all match; otherwise 409 "Run the check again; this finding is old.") and not ok; the finding itself offers that action and the action belongs to its check; an admin asks (the auth layer); the call has `confirm` for the ones that stop or remove something (`restart_agent`, `clean_disk` and the three removals; otherwise 409 `needs_confirmation` naming what goes); and the rate limit holds (5 per subject and 30 per person per minute, then 429). No free text ever goes to a machine: an action id picks code the controller owns. Each fix writes one audit row (`doctor.fix_<action id>`, refused when it failed); the row is written even when the fix timed out (own 10 second limit, an error is logged if it fails). A fix may run per action as long as the agent waits: clean disk 30 minutes, reconnect 12, the others 3. After the action the engine runs the finding's check again for its subject, so the finding turns green or the fix says why not ("It ran, but the check still finds a problem: ..."); a check that no longer reports the subject drops the stale finding. `GET /api/v1/doctor/fixes/{fixId}` gives the state (`queued`, `running`, `done`, `failed`), the progress and the message. Agent-side actions (`start_engine`, `clean_disk`, `reconnect_via_peer`, from CRSP609) go through the agent link; a machine that answers "not supported" gives a failed fix that points to the manual steps, and until the agent link has them the finding offers no button. `rerun_job` is allowlisted and implemented in the engine; its backend waits for the GitHub App's optional `actions: write`. **Pool-wide leftovers:** `POST /api/v1/doctor/leftovers/remove` takes the items of any machine, removes each through its agent under the rules of the per-machine removal, writes one audit row (`doctor.leftovers_removed`) and gives a fix whose progress counts done and total items; it needs `confirm=true`. **Capacity hint:** `assign.capacity` raises a finding only while at least two jobs wait for a system that at most one online machine can take (for example 2 macOS jobs wait for the one Mac mini); it carries `capacity_hint` and has no button, since crsp cannot add a machine.
 
 ## 6. Non-functional requirements
 
@@ -585,12 +587,13 @@ Rows that name a file without "planned" are built. Planned rows have no test yet
 | R5.65 | `apps/controller/internal/doctor/checks/health_test.go` TestHealthDisk, TestHealthRestartSleepBattery, TestHealthClockVersionsOOMThrottle, TestHealthHeartbeat, TestHealthSkips, TestHealthChecksAreNineAndNotInRegister; `apps/controller/cmd/crsp/health_wiring_test.go` TestDoctorHealthMapping | built (OPS83) |
 | R5.66 | `apps/controller/internal/machinehealth/service_test.go` TestThresholds; `apps/controller/internal/api/handlers_machinehealth_test.go` TestHealthThresholdsRoutes; `apps/controller/internal/doctor/checks/health_test.go` TestHealthDisk (the limit is read from the settings) | built (OPS83) |
 | R5.66 | `apps/controller/internal/doctor/checks/listenergate_test.go` TestListenerGateMode |
+| R5.67 | `apps/controller/internal/doctor/fixes/fixes_test.go` TestFixRunsRechecksAndAuditsOnce, TestRefusals, TestDestructiveNeedsConfirm, TestRateLimit, TestPoolLeftovers, TestDecorator, TestRecheckThroughRealDoctor; `apps/controller/internal/doctor/checks/capacity_test.go` TestCapacityHintForTheOneMac; `apps/controller/internal/api/handlers_doctor_fixes_test.go` |
 
 ## 10. Decisions
 
 | ID | Question | Chosen | Date |
 |---|---|---|---|
-| D1 | Does the doctor repair? | No. It reads only; each finding gives words, a command and a link to where the fix lives (UX-52) | 2026-11-14 |
+| D1 | Does the doctor repair? | The checks never do: they read only (R5.7). The fix engine (R5.67, owner decision 04 Dec 2026) is a separate part that runs one allowlisted action when an admin presses the button of a finding; each finding still gives words, a command and a link (UX-52) | 2026-11-14 |
 | D2 | Severity levels | `ok`, `info`, `skip`, `warn`, `fail`; `needs_admin` is a flag on `skip` | 2026-11-14 |
 | D3 | CLI exit codes | 0 healthy, 1 worst `warn`, 2 worst `fail`, 3 could not run | 2026-11-14 |
 | D4 | Variable names | `CRSP_RUNS_ON_LINUX`, `CRSP_RUNS_ON_WINDOWS`, `CRSP_RUNS_ON_MACOS`, the size variables `CRSP_RUNS_ON_<OS>_<SIZE>` and per job `CRSP_<JOB>` (CRSP229, github-integration GI-1). A workflow that still reads `RUNS_ON_<OS>`, the name older versions wrote, is routed as if it read the new name. `CI_RUNS_ON` and `CI_RUNS_ON_WINDOWS` are not crsp's names (github-integration R5.39 removed) | 2026-11-22 |
@@ -598,6 +601,8 @@ Rows that name a file without "planned" are built. Planned rows have no test yet
 | D6 | Which milestone starts the doctor | Milestone 1, with the checks of milestone 1 parts, since every milestone ends with the doctor covering its parts | 2026-11-14 |
 
 ## 11. Not built yet
+
+Contract only (CRSP602, Part 4 port): `DoctorFinding` gains `finding_id`, `action.id` values `resume_machine`, `restart_agent`, `reconnect_via_peer`, `start_engine`, `clean_disk` and `rerun_job`, `manual[]` steps by operating system and `capacity_hint` (only while jobs wait). New operations `POST /api/v1/doctor/fixes`, `GET /api/v1/doctor/fixes/{fixId}` (state queued, running, done or failed, with progress and message) and `POST /api/v1/doctor/leftovers/remove` (pool-wide, one audit row). All answer 501 until the fix engine is built.
 
 The seams that change as it is built:
 
@@ -625,6 +630,8 @@ Built (CRSP23):
 - `apps/controller/internal/doctor/cli/`: the `doctor` CLI command and its HTTP client.
 - `apps/controller/internal/doctor/wire/`: one constructor for the doctor and one for the live view.
 - `apps/controller/internal/api/handlers_doctor.go`: the three doctor routes.
+- `apps/controller/internal/doctor/fixes/`: the fix engine (R5.67): allowlist, decorator (button and manual steps), runner, pool-wide leftovers.
+- `apps/controller/internal/api/handlers_doctor_fixes.go`: the three fix routes.
 
 Source: apps/controller/internal/doctor/doctor.go
 Source: apps/controller/internal/doctor/engine.go
@@ -634,6 +641,8 @@ Source: apps/controller/internal/doctor/svclist/svclist.go
 Source: apps/controller/internal/doctor/cli/cli.go
 Source: apps/controller/internal/doctor/wire/wire.go
 Source: apps/controller/internal/api/handlers_doctor.go
+Source: apps/controller/internal/doctor/fixes/engine.go
+Source: apps/controller/internal/api/handlers_doctor_fixes.go
 
 Still planned: the diff that makes `doctor.finding.*` events, the schedule, the SQLite store adapter, backend and controller checks, `--local`.
 

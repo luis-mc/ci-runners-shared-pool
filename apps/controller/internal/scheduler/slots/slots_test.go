@@ -321,3 +321,48 @@ func TestHoldIsCutBelowTheJobTimeout(t *testing.T) {
 		t.Fatalf("default hold %d", d.GateMaxWaitMin)
 	}
 }
+
+// Owner decision D182: shortest first orders by the job's median duration; a job with no history goes last among equals.
+func TestShortestFirst(t *testing.T) {
+	mk := func(id string, ns int64) slots.Ticket {
+		t := tk(id, "o/a", 0, 1, ns)
+		t.Job.Job = id
+		return t
+	}
+	// a is oldest but long, b is shorter, c has no history, d is the shortest and newest.
+	ts := []slots.Ticket{mk("a", 1), mk("b", 2), mk("c", 3), mk("d", 4)}
+	med := map[string]time.Duration{"a": 10 * time.Minute, "b": 5 * time.Minute, "d": time.Minute}
+	opt := slots.OrderOptions{Median: func(j slots.Job) (time.Duration, bool) { d, ok := med[j.Job]; return d, ok }}
+	if got := ids(slots.OrderBy(ts, nil, nil, opt)); got != "a,b,c,d" {
+		t.Fatalf("off keeps oldest first: %s", got)
+	}
+	opt.Shortest = slots.ShortestBeforeOldest
+	if got := ids(slots.OrderBy(ts, nil, nil, opt)); got != "d,b,a,c" {
+		t.Fatalf("shortest first, unknown last: %s", got)
+	}
+	// equal medians and unknown pairs fall back to oldest first
+	med["b"] = 10 * time.Minute
+	ts = append(ts, mk("e", 0))
+	if got := ids(slots.OrderBy(ts, nil, nil, opt)); got != "d,a,b,e,c" {
+		t.Fatalf("ties by age: %s", got)
+	}
+	// after the queued time it only breaks a tie of it
+	opt.Shortest = slots.ShortestAfterOldest
+	x, y := mk("x", 7), mk("y", 7)
+	x.Random, y.Random = 1, 2
+	med["x"], med["y"] = time.Hour, time.Minute
+	if got := ids(slots.OrderBy([]slots.Ticket{x, y}, nil, nil, opt)); got != "y,x" {
+		t.Fatalf("tie of the queued time: %s", got)
+	}
+	if got := ids(slots.OrderBy([]slots.Ticket{mk("a", 1), mk("d", 4)}, nil, nil, opt)); got != "a,d" {
+		t.Fatalf("queued time first: %s", got)
+	}
+	// priority, event class and fair share still come first
+	hi := tk("hi", "o/b", 5, 1, 99)
+	hi.Job.Job = "hi"
+	med["hi"] = time.Hour
+	opt.Shortest = slots.ShortestBeforeOldest
+	if got := ids(slots.OrderBy([]slots.Ticket{mk("d", 4), hi}, nil, nil, opt)); got != "hi,d" {
+		t.Fatalf("priority first: %s", got)
+	}
+}

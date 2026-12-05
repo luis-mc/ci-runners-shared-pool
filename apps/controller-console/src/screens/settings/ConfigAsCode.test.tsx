@@ -109,7 +109,7 @@ describe('Config as code (R5.28 to R5.31)', () => {
   });
 
   it('shows a viewer why the export is off, and links to the wizard', async () => {
-    renderApp(signedIn(viewer), '/settings/data');
+    renderApp(signedIn(viewer), '/settings/export');
     const s = await screen.findByRole('button', { name: 'Export setup file' });
     expect(s.hasAttribute('disabled')).toBe(true);
     expect(

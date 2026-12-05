@@ -18,7 +18,7 @@ import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { useMachines } from '../../api/machines';
 import { Load } from '../common';
-import { useTabPart } from '../settings/TabForm';
+import { useTabPart } from '../settings/SettingHost';
 import { SAVINGS_WORDS as W } from './words';
 
 type Table = Schemas['SavingsRates'];

@@ -6,6 +6,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/forecast"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
 )
 
@@ -86,12 +87,12 @@ func (s *server) GetJobStats(ctx context.Context, req gen.GetJobStatsRequestObje
 		return fail(http.StatusNotImplemented, CodeNotImplemented, "this operation is not built yet")
 	}
 	p := req.Params
-	days := 14
+	days := insights.DefaultDays
 	if p.Days != nil {
 		days = int(*p.Days)
 	}
-	if days != 7 && days != 14 && days != 30 {
-		return fail(http.StatusBadRequest, CodeBadRequest, "days must be 7, 14 or 30")
+	if !insights.ValidDays(days) {
+		return fail(http.StatusBadRequest, CodeBadRequest, daysMsg)
 	}
 	q := jobQuery{RepositoryID: p.RepositoryId, MachineID: p.MachineId, Backend: p.Backend, Runner: p.Runner, JobType: p.JobType, JobKey: p.JobIdent,
 		Branch: p.Branch, RunID: p.RunId}
