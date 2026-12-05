@@ -17,7 +17,7 @@ func allScripts() map[string]string {
 		"deleteService": scriptDeleteService, "removeAccount": scriptRemoveAccount, "find": scriptFind,
 		"detect": scriptDetect, "tail": scriptTail, "usage": scriptUsage,
 		"checkService": scriptCheckService, "waitServiceGone": scriptWaitServiceGone,
-		"ensureLogon": scriptEnsureLogon, "logonRight": scriptLogonRight,
+		"deleteSameDisplay": scriptDeleteSameDisplay, "ensureLogon": scriptEnsureLogon, "logonRight": scriptLogonRight,
 	}
 }
 

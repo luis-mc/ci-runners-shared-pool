@@ -14,36 +14,45 @@ import (
 func cmdPool() *command {
 	return &command{
 		name: "pool", summary: "the name of the pool: the runner label every crsp runner carries",
+		// No verb prints the current values, like show.
+		run: func(c *call, args []string) error {
+			if len(args) > 0 {
+				return fail(ExitUsage, "Unknown command %q. Run crsp pool show, crsp pool rename NEW.", args[0])
+			}
+			return poolShow(c, nil)
+		},
 		subs: []*command{
-			{name: "name", summary: "show the pool name and where it comes from",
-				run: func(c *call, _ []string) error {
-					s, err := c.open()
-					if err != nil {
-						return err
-					}
-					r, err := s.client.GetPoolNameWithResponse(c.env.Context)
-					if err != nil {
-						return s.transport(err)
-					}
-					if err := apiError(r.StatusCode(), r.Body); err != nil {
-						return err
-					}
-					if r.JSON200 == nil {
-						return fail(ExitFailed, "The controller sent no answer.")
-					}
-					if c.g.json {
-						return output.JSON(c.env.Stdout, r.JSON200)
-					}
-					_, _ = fmt.Fprintf(c.env.Stdout, "%s (%s)\n", r.JSON200.Name, r.JSON200.Source)
-					if p := r.JSON200.Pending; p != nil {
-						_, _ = fmt.Fprintf(c.env.Stdout, "A rename to %s is %s. Run crsp pool rename %s to go on.\n", p.New, p.State, p.New)
-					}
-					return nil
-				}},
+			{name: "name", summary: "show the pool name and where it comes from", run: poolShow},
+			{name: "show", summary: "show the pool name and where it comes from", run: poolShow},
 			{name: "rename", summary: "rename the pool: every runner and repository gets the new label", args: "NEW [--yes]",
 				flags: func(c *call, fs *flag.FlagSet) { yesFlag(fs) }, run: func(c *call, args []string) error { return c.poolRename(args) }},
 		},
 	}
+}
+
+func poolShow(c *call, _ []string) error {
+	s, err := c.open()
+	if err != nil {
+		return err
+	}
+	r, err := s.client.GetPoolNameWithResponse(c.env.Context)
+	if err != nil {
+		return s.transport(err)
+	}
+	if err := apiError(r.StatusCode(), r.Body); err != nil {
+		return err
+	}
+	if r.JSON200 == nil {
+		return fail(ExitFailed, "The controller sent no answer.")
+	}
+	if c.g.json {
+		return output.JSON(c.env.Stdout, r.JSON200)
+	}
+	_, _ = fmt.Fprintf(c.env.Stdout, "%s (%s)\n", r.JSON200.Name, r.JSON200.Source)
+	if p := r.JSON200.Pending; p != nil {
+		_, _ = fmt.Fprintf(c.env.Stdout, "A rename to %s is %s. Run crsp pool rename %s to go on.\n", p.New, p.State, p.New)
+	}
+	return nil
 }
 
 func (c *call) poolRename(args []string) error {

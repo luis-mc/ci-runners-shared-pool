@@ -159,3 +159,62 @@ func openJobCount(ctx context.Context, env doctor.Env, check string) (int, error
 	}
 	return n, nil
 }
+
+// ingestStale is how long the job poller may go without a good round before jobs.ingest warns. The poller
+// backs off to five minutes while nothing changes, so a healthy poller is never silent for longer.
+const ingestStale = 10 * time.Minute
+
+// jobsIngest: the poller that tells the Jobs section and the Overview about new runs and queued jobs has had a
+// good round lately. It matters most with webhooks off, when polling is the only way a job is learned (CRSP663).
+// It says when the last good round was.
+func jobsIngest(ctx context.Context, env doctor.Env) []doctor.Finding {
+	const id = "jobs.ingest"
+	repos, out := poolRepos(ctx, env, id)
+	if len(out) > 0 || len(repos) == 0 {
+		return out
+	}
+	src, ok := env.Demand.(doctor.IngestSource)
+	if !ok {
+		return []doctor.Finding{skip(id, controllerSubject, "The job poller is not running", "New jobs reach the console only through it, so it was not checked.")}
+	}
+	h, err := src.IngestHealth(ctx)
+	if err != nil {
+		return []doctor.Finding{skipFor(id, controllerSubject, "The job poller", err)}
+	}
+	f := doctor.Finding{Check: id, Subject: controllerSubject}
+	switch {
+	case !h.WaitUntil.IsZero() && h.WaitUntil.After(env.Now):
+		f.Severity = doctor.Warn
+		f.Title = "The job poller waits for the GitHub rate limit to reset"
+		f.Detail = "New jobs appear again at " + clock(h.WaitUntil) + "."
+		if !h.LastSuccess.IsZero() {
+			f.Detail += " The last good round was at " + clock(h.LastSuccess) + "."
+		}
+		f.Fix = doctor.Fix{Text: "Nothing to do: the poller resumes by itself when GitHub resets the limit.", Link: appLink}
+	case h.LastRound.IsZero() && env.Now.Sub(h.Started) < ingestStale:
+		f.Severity, f.Title = doctor.OK, "The job poller has just started"
+	case !h.LastSuccess.IsZero() && env.Now.Sub(h.LastSuccess) < ingestStale:
+		f.Severity, f.Title = doctor.OK, "The job poller read GitHub at "+clock(h.LastSuccess)
+	default:
+		f.Severity = doctor.Warn
+		f.Title = "The job poller has not read GitHub for " + env.Now.Sub(sinceOr(h.LastSuccess, h.Started)).Round(time.Minute).String()
+		if h.LastSuccess.IsZero() {
+			f.Detail = "It has had no good round since it started at " + clock(h.Started) + "."
+		} else {
+			f.Detail = "The last good round was at " + clock(h.LastSuccess) + "."
+		}
+		if h.LastError != "" {
+			f.Detail += " The last error, at " + clock(h.LastErrorAt) + ": " + h.LastError + "."
+		}
+		f.Detail += " New runs and queued jobs do not appear in the console meanwhile."
+		f.Fix = doctor.Fix{Text: "Check that GitHub is reachable and the App can read Actions (github.app.permissions), then restart the controller service and run the doctor again.", Link: appLink}
+	}
+	return []doctor.Finding{f}
+}
+
+func sinceOr(t, fallback time.Time) time.Time {
+	if t.IsZero() {
+		return fallback
+	}
+	return t
+}

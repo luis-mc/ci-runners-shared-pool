@@ -392,7 +392,7 @@ func cmdContext() *command {
 					}
 					rows = append(rows, []string{mark, n, cf.Contexts[n].URL})
 				}
-				output.Table(c.env.Stdout, output.MaxWidth, []string{"CURRENT", "NAME", "URL"}, rows)
+				output.Table(c.env.Stdout, c.tableWidth(), []string{"CURRENT", "NAME", "URL"}, rows)
 				return nil
 			}},
 			{name: "use", summary: "make a context current", args: "NAME", run: func(c *call, args []string) error {

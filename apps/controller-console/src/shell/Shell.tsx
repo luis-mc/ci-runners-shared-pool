@@ -4,6 +4,7 @@ import { useNarrow } from './useNarrow';
 import {
   ActivityStrip,
   BannerSlot,
+  Cluster,
   Dialog,
   Header,
   Message,
@@ -61,6 +62,8 @@ import { settingsArea } from './areas/settings';
 import { setupArea } from './areas/setup';
 import { RunnerProblemBanner, runnerProblems } from './RunnerProblems';
 import { NeedsYou, useNeedsCount } from './NeedsCount';
+import { READY_WORDS, usePoolReady } from './PoolReady';
+import { useAutoDoctor } from './AutoDoctor';
 import { KEY_HINTS, SHORTCUTS, handleKey, isMac } from './shortcuts';
 
 /** The first first-run step that is still to do, in the words of the setup page; none when all are done. */
@@ -162,6 +165,8 @@ interface Command {
 
 /** Pool status as a word, a glyph and a colour (UX-58). */
 function PoolStatus() {
+  const pool = usePoolReady();
+  useAutoDoctor(pool);
   // The same list the Machines page reads (UX-19): one source of truth.
   const { result, reconnecting } = useMachines();
   const machines =
@@ -174,6 +179,17 @@ function PoolStatus() {
   // takes jobs is said by its own state word (UX-58), never by this count.
   const online = machines.filter((m) => m.online).length;
   if (online === 0) return <Status kind="failed" word="machines offline" />;
+  // A machine that is online can still have no usable runner (its container engine is down): say it, and link to why.
+  if (pool && pool.total > 0 && pool.ready < pool.total)
+    return (
+      <Cluster>
+        <Status
+          kind={pool.ready === 0 ? 'failed' : 'waiting'}
+          word={READY_WORDS.count(pool)}
+        />
+        <LinkButton to="/doctor">{READY_WORDS.fix}</LinkButton>
+      </Cluster>
+    );
   return (
     <Status
       kind="ok"

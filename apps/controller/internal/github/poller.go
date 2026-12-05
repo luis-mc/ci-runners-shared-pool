@@ -3,6 +3,7 @@ package github
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"time"
@@ -42,6 +43,7 @@ type Poller struct {
 	known map[int64]Job
 
 	mu         sync.Mutex
+	health     PollHealth
 	lastDemand map[string]time.Time // lower-case owner/repo -> last round that listed a queued job
 }
 
@@ -52,6 +54,43 @@ func (p *Poller) LastDemand(fullName string) time.Time {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return p.lastDemand[strings.ToLower(fullName)]
+}
+
+// PollHealth is what the poller knows about its own rounds, for the doctor
+// (a stalled poller shows itself with the time of its last good round).
+type PollHealth struct {
+	// Started is when the poller began.
+	Started time.Time
+	// LastRound is when the last round ended; LastSuccess is the last round in
+	// which every repository answered. Both are zero before the first round.
+	LastRound, LastSuccess time.Time
+	// LastError is the last failure ("" when the last round was good), and
+	// LastErrorAt when it happened.
+	LastError   string
+	LastErrorAt time.Time
+	// Repositories is how many repositories the last round polled.
+	Repositories int
+	// WaitUntil is the end of a rate-limit wait, zero when not waiting.
+	WaitUntil time.Time
+}
+
+// Health returns the poller's own record of its rounds.
+func (p *Poller) Health() PollHealth {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.health
+}
+
+func (p *Poller) noteRound(n int, rlUntil time.Time, err error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	now := p.Now()
+	p.health.LastRound, p.health.Repositories, p.health.WaitUntil = now, n, rlUntil
+	if err != nil {
+		p.health.LastError, p.health.LastErrorAt = err.Error(), now
+		return
+	}
+	p.health.LastError, p.health.LastSuccess = "", now
 }
 
 func (p *Poller) sawDemand(fullName string) {
@@ -92,6 +131,9 @@ func (p *Poller) Jobs(ctx context.Context) (<-chan Job, error) {
 		p.Now = time.Now
 	}
 	p.known = map[int64]Job{}
+	p.mu.Lock()
+	p.health = PollHealth{Started: p.Now()}
+	p.mu.Unlock()
 	out := make(chan Job, 64)
 	go func() {
 		defer close(out)
@@ -121,11 +163,13 @@ func (p *Poller) Jobs(ctx context.Context) (<-chan Job, error) {
 func (p *Poller) round(ctx context.Context, out chan<- Job) (changed bool, rlWait time.Duration, err error) {
 	targets, err := p.Targets(ctx)
 	if err != nil {
+		p.noteRound(0, time.Time{}, err)
 		return false, 0, err
 	}
 	bg := Background(ctx)
 	seen := map[int64]bool{}
 	failed := map[string]bool{}
+	var firstErr error
 	for _, t := range targets {
 		jobs, err := p.Client.ListOpenJobs(bg, t.InstallationID, t.Owner, t.Repo)
 		if err != nil {
@@ -136,7 +180,11 @@ func (p *Poller) round(ctx context.Context, out chan<- Job) (changed bool, rlWai
 				if d < time.Second {
 					d = time.Second
 				}
+				p.noteRound(len(targets), p.Now().Add(d), err)
 				return changed, d, err
+			}
+			if firstErr == nil {
+				firstErr = fmt.Errorf("%s/%s: %w", t.Owner, t.Repo, err)
 			}
 			continue
 		}
@@ -169,7 +217,8 @@ func (p *Poller) round(ctx context.Context, out chan<- Job) (changed bool, rlWai
 			return changed, 0, ctx.Err()
 		}
 	}
-	return changed, 0, nil
+	p.noteRound(len(targets), time.Time{}, firstErr)
+	return changed, 0, firstErr
 }
 
 func emit(ctx context.Context, out chan<- Job, j Job) bool {

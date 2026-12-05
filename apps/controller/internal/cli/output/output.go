@@ -16,12 +16,12 @@ import (
 // MaxWidth is the width default list output must fit (cli R6.7).
 const MaxWidth = 80
 
-// Table writes an aligned table with a header row. Cells that would push a row
-// past width columns are cut with an ellipsis; the last column takes the cut.
+// Table writes an aligned table with a header row. With width 0 (output that
+// is not a terminal) nothing is cut. With a terminal width, the widest column
+// other than the first shrinks until the row fits and its cells end in an
+// ellipsis; the first column (the name) keeps its width unless it is wider than
+// the terminal less 20, so two rows never look the same.
 func Table(w io.Writer, width int, headers []string, rows [][]string) {
-	if width <= 0 {
-		width = MaxWidth
-	}
 	cols := len(headers)
 	widths := make([]int, cols)
 	for i, h := range headers {
@@ -34,13 +34,21 @@ func Table(w io.Writer, width int, headers []string, rows [][]string) {
 			}
 		}
 	}
-	// Shrink the widest column until the row fits.
-	for {
+	// A first column wider than the terminal less 20 would leave nothing for
+	// the rest; only then is it cut.
+	if width > 0 && cols > 1 {
+		if limit := max(width-20, 20); widths[0] > limit {
+			widths[0] = limit
+		}
+	}
+	// Shrink the widest column (never the first) until the row fits. When the
+	// others are at their floor the row stays wide and the terminal wraps it.
+	for width > 0 && cols > 1 {
 		total := 2 * (cols - 1)
-		widest := 0
+		widest := 1
 		for i, n := range widths {
 			total += n
-			if n > widths[widest] {
+			if i > 0 && n > widths[widest] {
 				widest = i
 			}
 		}
@@ -56,7 +64,9 @@ func Table(w io.Writer, width int, headers []string, rows [][]string) {
 			if i < len(cells) {
 				c = cells[i]
 			}
-			c = Cut(c, widths[i])
+			if width > 0 {
+				c = Cut(c, widths[i])
+			}
 			b.WriteString(c)
 			if i < cols-1 {
 				b.WriteString(strings.Repeat(" ", widths[i]-utf8.RuneCountInString(c)+2))
@@ -68,6 +78,54 @@ func Table(w io.Writer, width int, headers []string, rows [][]string) {
 	for _, r := range rows {
 		line(r)
 	}
+}
+
+// Natural is the width of the table when nothing is cut.
+func Natural(headers []string, rows [][]string) int {
+	total := 2 * (len(headers) - 1)
+	for i, h := range headers {
+		n := utf8.RuneCountInString(h)
+		for _, r := range rows {
+			if i < len(r) {
+				n = max(n, utf8.RuneCountInString(r[i]))
+			}
+		}
+		total += n
+	}
+	return total
+}
+
+// DropToFit removes the columns named in drop, in that order, until the table
+// fits width without a cut. width 0 (not a terminal) removes nothing. What is
+// left may still be cut by Table when even that does not fit.
+func DropToFit(width int, headers []string, rows [][]string, drop ...string) ([]string, [][]string) {
+	for _, name := range drop {
+		if width <= 0 || Natural(headers, rows) <= width {
+			break
+		}
+		at := -1
+		for i, h := range headers {
+			if h == name {
+				at = i
+			}
+		}
+		if at < 0 {
+			continue
+		}
+		cut := func(s []string) []string {
+			if at >= len(s) {
+				return s
+			}
+			return append(append([]string(nil), s[:at]...), s[at+1:]...)
+		}
+		headers = cut(headers)
+		nr := make([][]string, len(rows))
+		for i, r := range rows {
+			nr[i] = cut(r)
+		}
+		rows = nr
+	}
+	return headers, rows
 }
 
 // Cut shortens s to n runes, ending in an ellipsis when it had to cut.

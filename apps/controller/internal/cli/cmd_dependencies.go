@@ -86,7 +86,7 @@ func cmdDependencies() *command {
 			for _, e := range r.JSON200.Items {
 				rows = append(rows, []string{e.Id, e.Name, storeStateWords(e), deref(e.Source)})
 			}
-			output.Table(c.env.Stdout, output.MaxWidth, []string{"ID", "NAME", "STATE", "FROM"}, rows)
+			output.Table(c.env.Stdout, c.tableWidth(), []string{"ID", "NAME", "STATE", "FROM"}, rows)
 			return nil
 		},
 	}

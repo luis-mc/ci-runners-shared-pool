@@ -75,6 +75,14 @@ func startRecovery(ctx context.Context, logger *slog.Logger, svc *runners.Servic
 			if err != nil && ctx.Err() == nil {
 				logger.Warn("runner recovery", "err", err)
 			}
+			// Registrations of removed or replaced runners that crsp made and GitHub still lists offline (CRSP664).
+			if gone, err := svc.SweepStaleRegistrations(ctx, "recovery"); err != nil && ctx.Err() == nil {
+				logger.Warn("stale registrations", "err", err)
+			} else {
+				for _, n := range gone {
+					logger.Info("a stale registration was deleted at GitHub", "runner", n)
+				}
+			}
 			if settled, err := svc.SettleStuckCreating(ctx, creatingAfter, "recovery"); err != nil && ctx.Err() == nil {
 				logger.Warn("settle creating runners", "err", err)
 			} else {

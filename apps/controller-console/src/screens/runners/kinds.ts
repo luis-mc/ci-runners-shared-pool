@@ -188,3 +188,21 @@ export function plainProblem(
     next: 'A failed runner stays in Runners with its reason. Open Runners to see it, then add it again.',
   };
 }
+
+/** Backends that run a runner in a container: they need the machine's container engine (CRSP665). */
+const ENGINE_BACKENDS: readonly string[] = ['docker', 'podman', 'nerdctl'];
+
+/** The words and the address of the real cause when an offline container runner sits on a machine that is online
+ * but whose container engine does not answer (the agent reports no container OS). `undefined` for any other row. */
+export function engineCause(
+  r: Pick<Schemas['Runner'], 'state' | 'backend' | 'machine_id' | 'machine_name'>,
+  machines: readonly Pick<Schemas['Machine'], 'id' | 'online' | 'container_os'>[],
+): { words: string; to: string } | undefined {
+  if (r.state !== 'offline' || !ENGINE_BACKENDS.includes(r.backend)) return undefined;
+  const m = machines.find((x) => x.id === r.machine_id);
+  if (!m || !m.online || m.container_os) return undefined;
+  return {
+    words: `The container engine on ${r.machine_name} does not answer.`,
+    to: `/setup/machines/${r.machine_id}?setup=deps`,
+  };
+}

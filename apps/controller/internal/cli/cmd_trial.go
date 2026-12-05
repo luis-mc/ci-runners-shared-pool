@@ -112,6 +112,6 @@ func (c *call) trial(args []string) error {
 		rows = append(rows, []string{j.Job, fmt.Sprint(j.Hosted.Runs), fmt.Sprintf("%ds/%ds", j.Hosted.AvgWaitSec, j.Hosted.AvgRunSec),
 			fmt.Sprint(j.Crsp.Runs), fmt.Sprintf("%ds/%ds", j.Crsp.AvgWaitSec, j.Crsp.AvgRunSec), fmt.Sprint(j.WouldTake), agree})
 	}
-	output.Table(out, output.MaxWidth, []string{"JOB", "HOSTED", "WAIT/RUN", "CRSP", "WAIT/RUN", "WOULD TAKE", "SAME RESULT"}, rows)
+	output.Table(out, c.tableWidth(), []string{"JOB", "HOSTED", "WAIT/RUN", "CRSP", "WAIT/RUN", "WOULD TAKE", "SAME RESULT"}, rows)
 	return nil
 }

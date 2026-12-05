@@ -25,6 +25,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLiveState, useLiveStore, useVersion } from '../../live/LiveProvider';
 import { useLoad } from '../../api/hooks';
+import { TopFinding } from '../doctor/TopFinding';
 import { useMachines, useRefreshTick } from '../../api/machines';
 import { Load } from '../common';
 import { BestNextChange } from '../insights/OverviewLine';
@@ -267,6 +268,7 @@ export function Overview() {
     notices: (
       <>
         <AppGoneBanner />
+        <TopFinding />
         <HowCrspWorks />
         {loadState}
       </>

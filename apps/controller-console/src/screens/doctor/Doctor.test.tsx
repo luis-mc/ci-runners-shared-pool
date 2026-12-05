@@ -171,6 +171,24 @@ describe('Doctor screen', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
+  it('starts a run by itself when it opens with no run (CRSP665)', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/doctor/findings', { items: [] })
+      .on('POST', '/api/v1/doctor/runs', run({ state: 'done' }));
+    renderApp(api, '/doctor');
+    await waitFor(() => expect(api.count('POST', '/api/v1/doctor/runs')).toBe(1));
+  });
+
+  it('does not start a run when the last one is fresh (CRSP665)', async () => {
+    const api = signedIn().on('GET', '/api/v1/doctor/findings', {
+      items: [finding({ severity: 'ok', title: 'fine' })],
+      last_run_at: new Date().toISOString(),
+    });
+    renderApp(api, '/doctor');
+    await screen.findByText(/No problems found/);
+    expect(api.count('POST', '/api/v1/doctor/runs')).toBe(0);
+  });
+
   it('says no checks have run and offers to run them', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/doctor/findings', { items: [] })
