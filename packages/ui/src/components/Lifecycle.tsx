@@ -3,14 +3,15 @@
 // shared parts (Pane, Button, Dialog, Status, Progress, Message), so they keep crsp's tokens and look.
 // A part never holds a word of its own (LC-22): every word comes from the lifecycle words table. A part never
 // writes a class or a style (LC-23). The page passes data only.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { lw } from '../lifecycleWords';
 import { Button, LinkButton, TextLink } from './Button';
 import { Dialog } from './Dialog';
+import { TimePicker } from '../pickers/TimePicker';
 import { ChoiceField } from './Fields';
 import { CodeBlock } from './Controls';
 import { Facts } from './Card';
-import { Stack, Strong, Text } from './layout';
+import { Cluster, Stack, Strong, Text } from './layout';
 import { Message } from './Message';
 import { Pane } from './Pane';
 import { Progress } from './Progress';
@@ -170,20 +171,6 @@ export function notStarted(refusal: string | undefined): refusal is NotStartedRe
   return refusal !== undefined && (NOT_STARTED as readonly string[]).includes(refusal);
 }
 
-/** The three ways to say when crsp installs (LOOK136, D200). `custom` is another window set earlier. */
-export type UpdateChoice = 'night' | 'idle' | 'manual' | 'custom';
-const UPDATE_CHOICES = ['night', 'idle', 'manual'] as const;
-
-/** The choice a policy and window stand for. The night window is 02:00 to 05:00. */
-export function updateChoiceOf(
-  policy: UpdatePolicy,
-  window?: { start: string; end: string } | null,
-): UpdateChoice {
-  if (policy === 'ask_first') return 'manual';
-  if (!window) return 'idle';
-  return window.start === '02:00' && window.end === '05:00' ? 'night' : 'custom';
-}
-
 export interface UpdatesCardProps {
   policy: UpdatePolicy;
   window?: { start: string; end: string } | null | undefined;
@@ -215,9 +202,8 @@ export interface UpdatesCardProps {
   restarting?: boolean | undefined;
   /** An admin locked the policy: who set it. The controls are then read only. */
   lockedBy?: string | undefined;
-  /** The update window as one choice; derived from policy and window when not given (LOOK136). */
-  choice?: UpdateChoice | undefined;
-  onChoice?: ((choice: UpdateChoice) => void) | undefined;
+  onPolicy?: ((policy: UpdatePolicy) => void) | undefined;
+  onWindow?: ((window: { start: string; end: string } | null) => void) | undefined;
   onCheck?: (() => void) | undefined;
   onInstall?: (() => void) | undefined;
   /** The owner-facing note of the offered version, from the signed manifest. Nothing is drawn without one. */
@@ -370,10 +356,81 @@ function FailureDetail(p: {
   );
 }
 
-/** The Updates card: the update window as one choice (LOOK136, D200), Check, and the state with its retry text. */
+/** One end of the update window, one line: the name, the time in the time picker (or Any time), and the way to switch (UX-56). */
+function WindowEnd(p: {
+  label: string;
+  value: string;
+  locked: boolean;
+  onChange: (value: string) => void;
+}) {
+  const none = p.value === '';
+  if (p.locked)
+    return (
+      <Text>
+        <Strong>{p.label}</Strong> {none ? lw('policy.window_none') : p.value}
+      </Text>
+    );
+  return (
+    <Cluster>
+      <TimePicker
+        label={p.label}
+        value={none ? null : p.value}
+        unset={lw('policy.window_none')}
+        onChange={p.onChange}
+        units="hm"
+      />
+      {none ? (
+        <Button onPress={() => p.onChange('00:00')}>
+          {lw('policy.window_choose', { name: p.label })}
+        </Button>
+      ) : (
+        <Button onPress={() => p.onChange('')}>
+          {lw('policy.window_clear', { name: p.label })}
+        </Button>
+      )}
+    </Cluster>
+  );
+}
+
+/** The Updates card: two policies, an optional time window, Check, and the state with its retry text. */
 export function UpdatesCard(p: UpdatesCardProps) {
   const locked = Boolean(p.lockedBy);
-  const choice = p.choice ?? updateChoiceOf(p.policy, p.window);
+  const [start, setStart] = useState(p.window?.start ?? '');
+  const [end, setEnd] = useState(p.window?.end ?? '');
+  // The saved window comes back after each save. The card stays mounted while saving, so the
+  // time field being typed in keeps its focus; a value this card sent is an echo of an earlier
+  // save and is not taken back, or it would undo the keys pressed since. Any other value is a
+  // change made elsewhere and is shown.
+  const serverStart = p.window?.start ?? '';
+  const serverEnd = p.window?.end ?? '';
+  const latest = useRef(`${serverStart}|${serverEnd}`);
+  const echoes = useRef(new Set<string>([latest.current]));
+  useEffect(() => {
+    const got = `${serverStart}|${serverEnd}`;
+    if (got === latest.current) {
+      echoes.current = new Set([got]);
+      return;
+    }
+    if (echoes.current.has(got)) return;
+    latest.current = got;
+    echoes.current = new Set([got]);
+    setStart(serverStart);
+    setEnd(serverEnd);
+  }, [serverStart, serverEnd]);
+  // One end set and the other empty is not a window: say which one is missing, never the help text.
+  const missing =
+    start !== '' && end === '' ? 'to' : start === '' && end !== '' ? 'from' : null;
+  const commit = (s: string, e: string) => {
+    if (s === '' && e === '') {
+      latest.current = '|';
+      echoes.current.add('|');
+      p.onWindow?.(null);
+    } else if (s !== '' && e !== '') {
+      latest.current = `${s}|${e}`;
+      echoes.current.add(latest.current);
+      p.onWindow?.({ start: s, end: e });
+    }
+  };
   return (
     <div
       data-lifecycle="updates-card"
@@ -472,31 +529,50 @@ export function UpdatesCard(p: UpdatesCardProps) {
           />
           <ChoiceField
             label={lw('policy.title')}
-            value={choice}
-            onChange={(v) => p.onChoice?.(v as UpdateChoice)}
-            choices={[
-              ...UPDATE_CHOICES.map((k) => ({
-                value: k,
-                label: lw(`policy.${k}`),
-                ...(k === 'night' ? { description: lw('policy.night.detail') } : {}),
-                disabledReason: locked
-                  ? lw('updates.locked_by', { who: p.lockedBy ?? '' })
-                  : undefined,
-              })),
-              ...(choice === 'custom' && p.window
-                ? [
-                    {
-                      value: 'custom',
-                      label: lw('policy.custom', {
-                        from: p.window.start,
-                        to: p.window.end,
-                      }),
-                      disabledReason: lw('policy.custom.reason'),
-                    },
-                  ]
-                : []),
-            ]}
+            value={p.policy}
+            onChange={(v) => p.onPolicy?.(v as UpdatePolicy)}
+            choices={(['automatic_when_idle', 'ask_first'] as const).map((k) => ({
+              value: k,
+              label: lw(`policy.${k}`),
+              description: lw(`policy.${k}.detail`),
+              disabledReason: locked
+                ? lw('updates.locked_by', { who: p.lockedBy ?? '' })
+                : undefined,
+            }))}
           />
+          {p.policy === 'automatic_when_idle' ? (
+            <Stack gap="tight">
+              <WindowEnd
+                label={lw('policy.window_from')}
+                value={start}
+                locked={locked}
+                onChange={(v) => {
+                  setStart(v);
+                  commit(v, end);
+                }}
+              />
+              <WindowEnd
+                label={lw('policy.window_to')}
+                value={end}
+                locked={locked}
+                onChange={(v) => {
+                  setEnd(v);
+                  commit(start, v);
+                }}
+              />
+              {missing ? (
+                <Message tone="problem">
+                  {lw(
+                    missing === 'to'
+                      ? 'policy.window_need_to'
+                      : 'policy.window_need_from',
+                  )}
+                </Message>
+              ) : (
+                <Text>{lw('policy.window_help')}</Text>
+              )}
+            </Stack>
+          ) : null}
         </Stack>
       </Pane>
     </div>

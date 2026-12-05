@@ -305,14 +305,11 @@ export function RetentionSetting({
   );
 }
 
-/** The list's value of Update window: the controller's one choice (LOOK136), night, idle, manual or another window. */
+/** The list's value of Update window: the console's policy and window as the prototype's three ways. */
 export function updateChoiceOf(s: {
   policy: string;
-  choice?: string | undefined;
   window?: { start: string; end: string } | null;
 }): string {
-  if (s.choice) return s.choice;
   if (s.policy === 'ask_first') return 'manual';
-  if (!s.window) return 'idle';
-  return s.window.start === '02:00' && s.window.end === '05:00' ? 'night' : 'custom';
+  return s.window ? 'night' : 'idle';
 }

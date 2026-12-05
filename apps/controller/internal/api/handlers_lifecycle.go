@@ -62,8 +62,6 @@ func toGenLifecycle(st update.LifecycleStatus) gen.LifecycleStatus {
 			Version string `json:"version"`
 		}{Notes: u.Notes, Version: u.Version}
 	}
-	c := updateChoice(st.Policy, st.Window)
-	out.Choice = &c
 	if w := st.Window; w != nil {
 		out.Window = &struct {
 			End   string `json:"end"`
@@ -131,60 +129,17 @@ func (s *server) GetLifecycleStatus(ctx context.Context, _ gen.GetLifecycleStatu
 	return gen.GetLifecycleStatus200JSONResponse(out), nil
 }
 
-// The window the "night" choice installs in (UTC), the one choice of Settings, Update window (LOOK136, D200).
-const nightStart, nightEnd = "02:00", "05:00"
-
-// policyOf reads a policy request: the one choice (night, idle, manual), or the policy with its own window.
-func policyOf(b *gen.UpdatePolicyRequest) (string, *lifecycle.Window, bool) {
-	if b == nil {
-		return "", nil, false
-	}
-	if b.Choice != nil {
-		switch *b.Choice {
-		case gen.UpdatePolicyRequestChoiceNight:
-			return "automatic_when_idle", &lifecycle.Window{Start: nightStart, End: nightEnd}, true
-		case gen.UpdatePolicyRequestChoiceIdle:
-			return "automatic_when_idle", nil, true
-		case gen.UpdatePolicyRequestChoiceManual:
-			return "ask_first", nil, true
-		}
-		return "", nil, false
-	}
-	if b.Policy == nil {
-		return "", nil, false
-	}
-	var w *lifecycle.Window
-	if b.Window != nil {
-		w = &lifecycle.Window{Start: b.Window.Start, End: b.Window.End}
-	}
-	return string(*b.Policy), w, true
-}
-
-// updateChoice names the policy and window as the one choice of Settings (LOOK136).
-func updateChoice(policy string, w *lifecycle.Window) gen.LifecycleStatusChoice {
-	switch {
-	case policy == "ask_first":
-		return gen.LifecycleStatusChoiceManual
-	case w == nil:
-		return gen.LifecycleStatusChoiceIdle
-	case w.Start == nightStart && w.End == nightEnd:
-		return gen.LifecycleStatusChoiceNight
-	}
-	return gen.LifecycleStatusChoiceCustom
-}
-
 // SetUpdatePolicy implements POST /api/v1/update/policy.
 func (s *server) SetUpdatePolicy(ctx context.Context, req gen.SetUpdatePolicyRequestObject) (gen.SetUpdatePolicyResponseObject, error) {
 	if s.opts.Lifecycle == nil {
 		f := unavailable()
 		return gen.SetUpdatePolicydefaultJSONResponse{StatusCode: f.status, Body: f.body}, nil
 	}
-	policy, w, ok := policyOf(req.Body)
-	if !ok {
-		return gen.SetUpdatePolicydefaultJSONResponse{StatusCode: http.StatusBadRequest, Body: gen.ErrorEnvelope{
-			Error: gen.ErrorBody{Code: CodeBadRequest, Message: "choose when updates install"}}}, nil
+	var w *lifecycle.Window
+	if req.Body.Window != nil {
+		w = &lifecycle.Window{Start: req.Body.Window.Start, End: req.Body.Window.End}
 	}
-	st, err := s.opts.Lifecycle.SetPolicy(ctx, policy, w)
+	st, err := s.opts.Lifecycle.SetPolicy(ctx, string(req.Body.Policy), w)
 	if err != nil {
 		f := s.lifecycleError(err)
 		return gen.SetUpdatePolicydefaultJSONResponse{StatusCode: f.status, Body: f.body}, nil

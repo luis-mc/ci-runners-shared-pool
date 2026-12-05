@@ -186,8 +186,10 @@ export interface LifecycleApi {
   status: () => Promise<UpdateStatusV2>;
   history: () => Promise<HistoryItem[]>;
   fleet: () => Promise<FleetItem[]>;
-  /** The update window as one choice (LOOK136): the controller sets the policy and the window it stands for. */
-  setChoice: (choice: 'night' | 'idle' | 'manual') => Promise<void>;
+  setPolicy: (
+    policy: UpdatePolicy,
+    window: { start: string; end: string } | null,
+  ) => Promise<void>;
   check: () => Promise<void>;
   install: (version: string, machineId?: string) => Promise<void>;
   /** Cancel the update while it waits for jobs or downloads (CRSP409). */
@@ -223,7 +225,7 @@ export function makeLifecycleApi(raw: Raw): LifecycleApi {
       (await get<WireHistoryRow[]>('/api/v1/update/history')).map(historyFromWire),
     fleet: async () =>
       (await get<WireFleetMachine[]>('/api/v1/update/fleet')).map(fleetFromWire),
-    setChoice: (choice) => post('/api/v1/update/policy', { choice }),
+    setPolicy: (policy, window) => post('/api/v1/update/policy', { policy, window }),
     check: () => post('/api/v1/update/check'),
     cancel: () => post('/api/v1/update/cancel'),
     install: (version, machineId) =>

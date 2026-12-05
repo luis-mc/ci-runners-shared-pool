@@ -110,31 +110,6 @@ func TestLifecycleInstallLocalRemoteAndPolicy(t *testing.T) {
 	}
 }
 
-func TestLifecyclePolicyChoice(t *testing.T) { // LOOK136, D200
-	l := &fakeLifecycle{status: update.LifecycleStatus{State: "up_to_date", Current: "1.4.0"}}
-	mux := lifecycleMux(l, &fakeFleet{}, &fakeRemove{})
-	for choice, want := range map[string]string{"night": "night", "idle": "idle", "manual": "manual"} {
-		rec := post(mux, "/api/v1/update/policy", `{"choice":"`+choice+`"}`)
-		if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"choice":"`+want+`"`) {
-			t.Fatalf("%s: %d %s", choice, rec.Code, rec.Body)
-		}
-	}
-	post(mux, "/api/v1/update/policy", `{"choice":"night"}`)
-	if l.status.Policy != "automatic_when_idle" || l.status.Window == nil || l.status.Window.Start != "02:00" || l.status.Window.End != "05:00" {
-		t.Fatalf("night is idle installs between 02:00 and 05:00: %+v", l.status)
-	}
-	post(mux, "/api/v1/update/policy", `{"choice":"manual"}`)
-	if l.status.Policy != "ask_first" || l.status.Window != nil {
-		t.Fatalf("manual asks first with no window: %+v", l.status)
-	}
-	if rec := post(mux, "/api/v1/update/policy", `{"policy":"automatic_when_idle","window":{"start":"01:00","end":"05:00"}}`); rec.Code != 200 || !strings.Contains(rec.Body.String(), `"choice":"custom"`) {
-		t.Fatalf("another window is custom: %d %s", rec.Code, rec.Body)
-	}
-	if rec := post(mux, "/api/v1/update/policy", `{}`); rec.Code != http.StatusBadRequest {
-		t.Fatalf("nothing chosen: %d %s", rec.Code, rec.Body)
-	}
-}
-
 func TestLifecycleAliasesAndHistoryFleet(t *testing.T) {
 	l := &fakeLifecycle{status: update.LifecycleStatus{State: "up_to_date", Current: "1.4.0"}}
 	mux := lifecycleMux(l, &fakeFleet{}, &fakeRemove{})

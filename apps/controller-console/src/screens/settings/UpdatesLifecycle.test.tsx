@@ -72,7 +72,7 @@ describe('Settings > Updates (lifecycle)', () => {
     );
     expect(await screen.findByRole('region', { name: 'Updates' })).toBeTruthy();
     expect(
-      await screen.findByRole('radio', { name: /Whenever the pool is idle/ }),
+      await screen.findByRole('radio', { name: /Automatic when idle/ }),
     ).toBeTruthy();
     expect(screen.getByText('Up to date. Version 1.4.0 is the newest.')).toBeTruthy();
     const line = await screen.findByText(/^Last checked .*, by luis-mc \(manual\)\.$/);
@@ -140,24 +140,37 @@ describe('Settings > Updates (lifecycle)', () => {
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('55');
   });
 
-  it('saves the update window as one choice at once', async () => {
+  it('saves the policy at once', async () => {
     const a = api();
     renderApp(a, '/settings/updates');
-    fireEvent.click(
-      await screen.findByRole('radio', { name: /Only when I press Update/ }),
-    );
+    fireEvent.click(await screen.findByRole('radio', { name: /Ask first/ }));
     await waitFor(() => expect(a.count('POST', '/api/v1/update/policy')).toBe(1));
     expect(a.calls.find((c) => c.path === '/api/v1/update/policy')?.body).toEqual({
-      choice: 'manual',
+      policy: 'ask_first',
+      window: null,
     });
-    fireEvent.click(screen.getByRole('radio', { name: /Nights, 02:00 to 05:00/ }));
-    await waitFor(() => expect(a.count('POST', '/api/v1/update/policy')).toBe(2));
+  });
+
+  it('saves a time window once both times are right', async () => {
+    const a = api();
+    renderApp(a, '/settings/updates');
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose the From time' }));
+    expect(a.count('POST', '/api/v1/update/policy')).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose the Until time' }));
+    const hours = screen.getAllByRole('spinbutton', { name: 'Hours' });
+    fireEvent.keyDown(hours[0] as HTMLElement, { key: 'ArrowUp' });
+    fireEvent.keyDown(hours[1] as HTMLElement, { key: 'ArrowUp' });
+    for (let i = 0; i < 4; i++)
+      fireEvent.keyDown(hours[1] as HTMLElement, { key: 'ArrowUp' });
+    await waitFor(() =>
+      expect(a.count('POST', '/api/v1/update/policy')).toBeGreaterThan(1),
+    );
     expect(
       a.calls.filter((c) => c.path === '/api/v1/update/policy').at(-1)?.body,
     ).toEqual({
-      choice: 'night',
+      policy: 'automatic_when_idle',
+      window: { start: '01:00', end: '05:00' },
     });
-    expect(screen.queryByRole('spinbutton')).toBeNull();
   });
 
   it('Check asks the controller to look', async () => {

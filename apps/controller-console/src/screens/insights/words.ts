@@ -1,6 +1,6 @@
 // The words of the insights screens (design system content.md, "Run insights words"). One place, so a table, a
 // fact and a chart say the same thing.
-import { formatDateTime, formatDuration } from '@crsp/ui';
+import { formatDuration } from '@crsp/ui';
 import type { Schemas } from '../../api/api';
 
 export type Finding = Schemas['InsightFinding'];
@@ -96,7 +96,7 @@ export const HOLD_REASON_WORDS: Record<string, string> = {
 };
 
 export const BACKLOG_WORDS = (jobs: number, until: string | undefined): string =>
-  `Waiting for GitHub's hourly limit${until ? ` until ${formatDateTime(until)}` : ''}; ${jobs} jobs not read yet.`;
+  `Waiting for GitHub's hourly limit${until ? ` until ${new Date(until).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}; ${jobs} jobs not read yet.`;
 
 /** The measured block of the Job page (OPS66; content.md, "Measured peak words"). */
 export const MEASURED_WORDS = {

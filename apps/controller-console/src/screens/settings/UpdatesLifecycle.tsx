@@ -9,6 +9,7 @@ import {
   UpdatesCard,
   lw,
   type FleetRow,
+  type UpdatePolicy,
 } from '@crsp/ui/lifecycle';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -46,8 +47,8 @@ export function UpdatesSettings() {
   const [removeStarted, setRemoveStarted] = useState(false);
   const [remote, setRemote] = useState<string | undefined>(undefined);
 
-  const policy = useCommand(async (c: 'night' | 'idle' | 'manual') => {
-    await api.setChoice(c);
+  const policy = useCommand(async (p: UpdatePolicy, w: UpdateStatusV2['window']) => {
+    await api.setPolicy(p, w);
     status.reload();
   });
   const check = useCommand(async () => {
@@ -115,9 +116,8 @@ export function UpdatesSettings() {
             }
             historyTo="/settings/audit"
             restarting={restarting}
-            onChoice={(c) => {
-              if (c !== 'custom') void policy.run(c);
-            }}
+            onPolicy={(p) => void policy.run(p, s.window)}
+            onWindow={(w) => void policy.run(s.policy, w)}
             onCheck={() => void check.run()}
             onInstall={
               s.available ? () => void install.run(s.available ?? '') : undefined

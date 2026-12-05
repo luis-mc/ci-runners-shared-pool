@@ -7,7 +7,6 @@ import { useLifecycle } from '../../api/lifecycle';
 import { useLoad } from '../../api/hooks';
 import { useLook } from '../../shell/lookPreferences';
 import { Cluster, LinkButton, Section, Stack, Text } from '@crsp/ui';
-import { lw } from '@crsp/ui/lifecycle';
 import {
   AppKeySettings,
   BackupsSettings,
@@ -444,15 +443,10 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       const c = updateChoiceOf(st);
       v['updates'] =
         c === 'night'
-          ? lw('policy.night')
+          ? 'Nights, 02:00 to 05:00'
           : c === 'idle'
-            ? lw('policy.idle')
-            : c === 'manual'
-              ? lw('policy.manual')
-              : lw('policy.custom', {
-                  from: st.window?.start ?? '',
-                  to: st.window?.end ?? '',
-                });
+            ? 'Whenever the pool is idle'
+            : 'Only when I press Update';
     }
     const pr = ok(pub);
     if (pr) v['public'] = pr.enabled ? 'On' : 'Off';

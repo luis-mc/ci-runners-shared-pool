@@ -181,8 +181,8 @@ Used while the service restarts for an update and when an open page is older tha
 |---|---|---|
 | Date | Year-month-day. | 2026-11-02 |
 | Time | 24-hour, local time. | 14:30 |
-| Date and time | Today or Yesterday and the time when the day is today or yesterday; otherwise the date, a space, then the time. Always on one line (UX-78). The shared `DateTime` part and `formatDateTime` write it; a page never builds it (D202). | Today 14:05, Yesterday 09:10, 2026-11-02 14:30 |
-| Short date and time | Today or Yesterday and the time for those two days; otherwise day, month name, time. Only where a cell is narrow (UX-72). The detail shows the full form above. | Today 13:28, 18 Nov 13:28 |
+| Date and time | Date, a space, then time. Always on one line (UX-78). | 2026-11-02 14:30 |
+| Short date and time | Day, month name, time; only where a cell is narrow (UX-72). The detail shows the full form above. | 18 Nov 13:28 |
 | Number | Digits, with a space for thousands. A dot for decimals. | 12 345.5 |
 | Count | A number before the noun. The noun agrees with the count. | 1 item, 3 items |
 | Size | A number and a unit, with a space. | 4.2 MB |
@@ -2856,9 +2856,10 @@ How long a console sign-in lasts (D163) and the sentence the sign-in page shows 
 | Place | Word |
 |---|---|
 | Section title | Sign-in |
-| Section help | How long this browser stays signed in before crsp asks for your sign-in again. Clicks, typing and saving count as use; a page that only refreshes itself does not. |
-| Field | One single choice, Stay signed in: 4 hours; 12 hours; 24 hours; 7 days (LOOK136, D200). A choice sets the time without use and the maximum age to the same length. |
-| Choice shown but not pickable | Another length, {a} hours of no use, {b} hours at most (two values set apart before this change; one of the four replaces it) |
+| Section help | A sign-in ends after a time without use or at its maximum age, whichever comes first. Clicks, typing and saving count as use; a page that only refreshes itself does not. |
+| Field | Sign out after no use; help: From 0.25 hours (15 minutes) to 720 hours (30 days). Default 12. |
+| Field | Maximum sign-in age; help: From 1 hour to 2160 hours (90 days). Default 168 (7 days). |
+| Field unit | hours |
 | Saved | Sign-in length saved. It applies to every sign-in from its next request. |
 | Not owner | Only the owner can change this. |
 | Button | Sign out everywhere; busy: Signing out |
@@ -2955,7 +2956,7 @@ Each row: the name (title), the value as the list shows it (the value form), why
 | Pool | Public repositories | On, or Off | Code from strangers can run on your machines in a public repository. The pool serves private repositories only unless you turn this on. | Public repositories may or may not send jobs to the pool. |
 | You | Look | The layout and theme names of Layout words, for example Radar, dark | The colours of this console on this computer. | The console changes at once for you only. |
 | You | Stay signed in | 4 hours, 12 hours, 24 hours or 7 days | How long this browser stays signed in before crsp asks for your sign-in again. | Applies from your next sign-in. |
-| System | Update window | One single choice: Nights, 02:00 to 05:00 (Jobs rarely run then.); Whenever the pool is idle; Only when I press Update. A window set earlier shows as a fourth line, Another window, {from} to {to}, that cannot be picked (LOOK136, D200). | When crsp installs a new version. It waits for running jobs to end first. | The next version installs inside this window. |
+| System | Update window | Nights, 02:00 to 05:00; Whenever the pool is idle; Only when I press Update | When crsp installs a new version. It waits for running jobs to end first. | The next version installs inside this window. |
 | System | Notices | Tray icon; Tray icon and email; Nowhere (I look here) | Where a failed job or an offline machine is told to you. | Notices go to the place you pick. |
 | System | Keep job history | {n} days, backup daily | How many days of finished jobs crsp keeps. Older jobs are removed; Analytics cannot reach back further. | Jobs older than this are removed in the next nightly clean-up. |
 | System | Users | {n} admin(s): {logins} | Who may open this console. One person per line, a GitHub login each. | Only these people can sign in. |

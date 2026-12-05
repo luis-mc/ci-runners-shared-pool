@@ -153,9 +153,7 @@ describe('Doctor screen', () => {
       within(labels).getByRole('button', { name: 'Open' }).getAttribute('href'),
     ).toBe('/setup/runners');
     expect(
-      screen.getByText(
-        /Last run (Today |Yesterday |\d{4}-\d{2}-\d{2} )\d{2}:\d{2} \(5 min ago\)\./,
-      ),
+      screen.getByText(/Last run \d{4}-\d{2}-\d{2} \d{2}:\d{2} \(5 min ago\)\./),
     ).toBeTruthy();
     expect(screen.getByText(/2 problems found/)).toBeTruthy();
     expect(screen.queryByText('needs admin')).toBeNull(); // the owner is admin
