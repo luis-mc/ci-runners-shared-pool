@@ -20,8 +20,10 @@ const AgentInstallersImportPage = onDemand(
 const SettingsListPage = onDemand(() => loadSettings().then((m) => m.SettingsListPage), {
   heading: 'Settings',
 });
+// CRSP636: one setting opens alone and its heading is the setting's name, which the address alone cannot say; while the
+// chunk loads the page still has its one heading, the screen's own (UX-4, the h1 check of every route).
 const SettingPage = onDemand(() => loadSettings().then((m) => m.SettingPage), {
-  loading: 'Loading',
+  heading: 'Settings',
 });
 const AuditPage = onDemand(() => loadSettings().then((m) => m.AuditPage), {
   heading: 'Audit log',
