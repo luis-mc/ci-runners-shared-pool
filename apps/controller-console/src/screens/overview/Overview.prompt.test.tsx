@@ -34,12 +34,13 @@ const api = (layout: string) =>
 
 describe('the Overview of the layouts (LOOK101)', () => {
   // The console Overview first: the layout a test picks stays for the next test of the file.
-  it('leaves the other layouts as they were: no Prompt blocks and no Doctor request', async () => {
+  it('leaves the other layouts as they were: no Prompt blocks and no Doctor prompt', async () => {
     const a = api('current');
     renderApp(a, '/');
     await waitFor(() => expect(a.count('GET', '/api/v1/overview')).toBeGreaterThan(0));
     expect(screen.queryByText('Saved so far today')).toBeNull();
-    expect(a.count('GET', '/api/v1/doctor/findings')).toBe(0);
+    // The worst finding is read once for the Overview's top finding (CRSP665); no Doctor prompt block is drawn.
+    expect(a.count('GET', '/api/v1/doctor/findings')).toBeLessThanOrEqual(1);
   });
 
   it('draws the Prompt blocks with their command lines and exit marks', async () => {

@@ -29,12 +29,13 @@ import {
   type StatusKind,
   ActionBar,
 } from '@crsp/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
+import { isStale } from '../../shell/AutoDoctor';
 
 type Finding = Schemas['DoctorFinding'];
 type Run = Schemas['DoctorRun'];
@@ -379,6 +380,16 @@ export function DoctorScreen() {
   const running = run?.state === 'running';
   const hasRun = result.state === 'ready' && Boolean(result.data.last_run_at);
 
+  // Open with a fresh run when the last one is old or there is none (CRSP665): the screen never says "no checks".
+  const autoStarted = useRef(false);
+  const lastRunAt = result.state === 'ready' ? result.data.last_run_at : undefined;
+  const loadedOnce = result.state === 'ready';
+  useEffect(() => {
+    if (!loadedOnce || autoStarted.current || !admin || running) return;
+    autoStarted.current = true;
+    if (isStale(lastRunAt, Date.now())) void start.run();
+  }, [loadedOnce, admin, running, lastRunAt]);
+
   // The run's own state is read from the server: on every live doctor event, and on a slow poll as a fallback.
   const runId = run?.id;
   useEffect(() => {
@@ -501,7 +512,13 @@ export function DoctorScreen() {
           if (data.items.length === 0 && !data.last_run_at)
             return (
               <Section title="Findings">
-                <Empty title="No checks have run yet. Use Run checks below to look for problems." />
+                <Empty
+                  title={
+                    running || start.busy
+                      ? 'The doctor is looking at the pool now.'
+                      : 'No checks have run yet. Use Run checks below to look for problems.'
+                  }
+                />
               </Section>
             );
           const last = data.last_run_at ? formatPast(data.last_run_at, now) : undefined;
