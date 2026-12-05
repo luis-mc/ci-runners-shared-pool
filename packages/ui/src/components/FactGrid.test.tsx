@@ -69,4 +69,26 @@ describe('FactGrid (component 107)', () => {
       ),
     ).toBe(true);
   });
+  it('draws the footnote when a fact is unknown on the system (LOOK149)', () => {
+    const { container } = render(
+      <FactGrid
+        unknownOn="macOS"
+        items={[
+          { name: 'Uptime', value: '*' },
+          { name: 'Status', value: 'online' },
+        ]}
+      />,
+    );
+    expect(container.querySelector('.ds-fact-grid__note')?.textContent).toBe(
+      '* Unknown on macOS: macOS does not report it to crsp.',
+    );
+  });
+  it('draws no footnote when every fact is known, or when no system is named (LOOK149)', () => {
+    const { container, rerender } = render(
+      <FactGrid unknownOn="macOS" items={[{ name: 'Status', value: 'online' }]} />,
+    );
+    expect(container.querySelector('.ds-fact-grid__note')).toBeNull();
+    rerender(<FactGrid items={[{ name: 'Uptime', value: '*' }]} />);
+    expect(container.querySelector('.ds-fact-grid__note')).toBeNull();
+  });
 });

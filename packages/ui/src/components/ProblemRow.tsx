@@ -14,7 +14,11 @@ export interface ProblemFix {
   busyLabel: string;
   busy: boolean;
   /** What crsp will do, as the sentence under the detail (`Fix it: crsp will start the engine.`). */
-  says: string;
+  says?: string | undefined;
+  /** The same sentence from the action alone (`start the engine`): `Fix it: crsp will start the engine.` (LOOK149). */
+  does?: string | undefined;
+  /** The button cannot be pressed (another action of the row is open, a confirmation is asked). */
+  disabled?: boolean | undefined;
   onPress: () => void;
 }
 
@@ -27,6 +31,8 @@ export function ProblemRow({
   fix,
   action,
   link,
+  actions,
+  below,
   manual,
 }: {
   kind: StatusKind;
@@ -41,6 +47,10 @@ export function ProblemRow({
   action?:
     { label: string; disabled?: boolean | undefined; onPress: () => void } | undefined;
   link?: { to: string; label: string } | undefined;
+  /** More buttons of the row, after the fix and before the link (LOOK149): `Get this machine ready`. */
+  actions?: ReactNode | undefined;
+  /** Content under the row, above the fold: a confirmation question or a details fold (LOOK149). */
+  below?: ReactNode | undefined;
   /** The steps to do by hand, per system, folded; open only when crsp cannot fix it. */
   manual?:
     | {
@@ -58,7 +68,11 @@ export function ProblemRow({
           <Status kind={kind} word={word} /> <b>{title}</b>
           <span className="ds-sub">{detail}</span>
           {extra ? <span className="ds-sub">{extra}</span> : null}
-          {fix ? <span className="ds-sub">{fix.says}</span> : null}
+          {fix && (fix.says ?? fix.does) ? (
+            <span className="ds-sub">
+              {fix.says ?? `Fix it: crsp will ${fix.does ?? ''}.`}
+            </span>
+          ) : null}
         </span>
         <span className="ds-row__actions">
           {fix ? (
@@ -66,6 +80,7 @@ export function ProblemRow({
               kind="primary"
               busy={fix.busy}
               busyLabel={fix.busyLabel}
+              disabled={fix.disabled}
               onPress={fix.onPress}
             >
               {fix.label}
@@ -76,6 +91,7 @@ export function ProblemRow({
               {action.label}
             </Button>
           ) : null}
+          {actions}
           {link ? (
             <Link className="ds-link" to={link.to}>
               {link.label}
@@ -83,8 +99,9 @@ export function ProblemRow({
           ) : null}
         </span>
       </div>
+      {below}
       {manual ? (
-        <FoldedChecks summary={manual.summary} open={!fix && !action}>
+        <FoldedChecks summary={manual.summary} open={!fix && !action && !actions}>
           {manual.steps}
           {manual.done ? (
             <p className="ds-fold-line">
