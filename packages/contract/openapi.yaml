@@ -8868,7 +8868,8 @@ components:
             $ref: '#/components/schemas/DayValue'
     ElsewhereJob:
       type: object
-      required: [repository, job_name, runner_name, runner_labels, took_seconds, result, why]
+      required:
+        [repository, job_name, runner_name, runner_labels, took_seconds, result, why]
       properties:
         repository:
           type: string
