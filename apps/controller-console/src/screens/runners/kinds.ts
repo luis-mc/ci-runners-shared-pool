@@ -153,6 +153,9 @@ export function plainProblem(text: string | undefined, machineName?: string): st
   const failed = /was added but is failed:\s*(.+)$/is.exec(raw);
   const reason = (failed?.[1] ?? raw)
     .replace(/\.?\s*It stays in Runners as failed;.*$/is, '')
-    .replace(/\.?\s*Open Runners, remove it, fix the cause,? then add it again\.?$/is, '');
+    .replace(
+      /\.?\s*Open Runners, remove it, fix the cause,? then add it again\.?$/is,
+      '',
+    );
   return sentence(reason);
 }

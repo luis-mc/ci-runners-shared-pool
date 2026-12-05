@@ -895,7 +895,8 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
     await screen.findByRole('group', { name: 'Add runners' });
     fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Add 1 runner/ }));
-    const sentenceText = 'crsp could not prepare its storage for Linux runners on GameRoomPC.';
+    const sentenceText =
+      'crsp could not prepare its storage for Linux runners on GameRoomPC.';
     const box = await screen.findByText(/1 failed, 0 done\./);
     expect(box.textContent).toContain(sentenceText);
     expect(box.textContent).not.toMatch(/Bad message|chown|pool volumes|remove it/);
@@ -903,7 +904,9 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
     const list = document.body.textContent ?? '';
     expect(list).toContain('failed: ' + sentenceText);
     expect(list.split(sentenceText).length - 1).toBe(2); // the box and the one result row
-    expect(screen.getAllByRole('button', { name: 'Repair and try again' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Repair and try again' })).toHaveLength(
+      1,
+    );
   });
 
   it('Repair and try again removes the failed runner, plans the same request again and applies it', async () => {
@@ -915,7 +918,9 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
       .on('GET', '/api/v1/machines', { items: [win(true)] })
       .on('GET', '/api/v1/github/repositories', repos)
       .on('POST', '/api/v1/runner-plans', storagePlan('planned'))
-      .on('POST', '/api/v1/runner-plans/:id/apply', () => (applied++ === 0 ? failed : fresh))
+      .on('POST', '/api/v1/runner-plans/:id/apply', () =>
+        applied++ === 0 ? failed : fresh,
+      )
       .on('GET', '/api/v1/runner-plans/:id', fresh)
       .on('GET', '/api/v1/runners', {
         items: [runner({ id: 'r9', name: 'gameroompc-pool-4', state: 'idle' })],
