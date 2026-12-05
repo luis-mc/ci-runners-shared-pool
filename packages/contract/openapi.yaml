@@ -14308,7 +14308,7 @@ components:
       properties:
         permission:
           type: string
-          enum: [actions_write, contents_write, pull_requests_write]
+          enum: [actions_write, contents_write, pull_requests_write, workflows_write]
         grant:
           $ref: '#/components/schemas/GithubGrant'
     OptionalPermissionGrantError:

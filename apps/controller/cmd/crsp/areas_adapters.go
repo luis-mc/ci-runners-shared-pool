@@ -553,7 +553,13 @@ func (f doctorFleet) Repositories(ctx context.Context) ([]doctor.Repository, err
 			want = nil
 		}
 		rt, _ := f.rsvc.RoutingOf(ctx, r.ID)
-		out = append(out, doctor.Repository{ID: r.ID, FullName: r.FullName, Owner: r.Owner, Name: r.Name,
+		switchOpen := rt.Where == "hosted" || len(hostedOSes(rt)) > 0
+		if ro, ok := f.repos.(repos.RunsOnStore); ok {
+			if st, err := ro.GetRunsOn(ctx, r.ID); err == nil && st.Mode == repos.RunsOnChangePR {
+				switchOpen = true
+			}
+		}
+		out = append(out, doctor.Repository{ID: r.ID, FullName: r.FullName, Owner: r.Owner, Name: r.Name, SwitchOpen: switchOpen,
 			InstallationID: r.InstallationID, DefaultBranch: r.DefaultBranch, Expected: want, EphemeralOnly: pol.EphemeralOnly(r.Visibility),
 			Where: rt.Where, FallbackOn: pol.HostedFallback, HostedOSes: hostedOSes(rt), WaitingOSes: waitingOSes(rt)})
 	}

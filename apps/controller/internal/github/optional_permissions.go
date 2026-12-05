@@ -15,8 +15,10 @@ type OptionalPermission struct {
 var OptionalPermissions = map[string]OptionalPermission{
 	"contents_write":      {GitHub: "contents", Level: "write"},
 	"pull_requests_write": {GitHub: "pull_requests", Level: "write"},
+	"workflows_write":     {GitHub: "workflows", Level: "write"},
 }
 
 // PermissionsForRunsOnPR are the optional permissions the runs-on pull request
-// needs (Part 4 port, owner decision of 4 Dec 2026).
-var PermissionsForRunsOnPR = []string{"contents_write", "pull_requests_write"}
+// needs (Part 4 port, owner decision of 4 Dec 2026). A pull request that edits
+// files under .github/workflows also needs workflows: write (CRSP640).
+var PermissionsForRunsOnPR = []string{"contents_write", "pull_requests_write", "workflows_write"}
