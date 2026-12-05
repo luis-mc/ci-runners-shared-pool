@@ -251,8 +251,52 @@ test('Add runners: a failed runner ends at Done with its reason and a next step'
   ).toBeVisible({
     timeout: 10_000,
   });
-  await expect(page.getByText(/Open Runners, remove it/)).toBeVisible();
+  // R5.201: one plain sentence and the next action; the old "remove it, fix the cause" advice is gone, and a
+  // failure that is not a storage failure has no Repair button (its Try again goes back to step 1).
+  await expect(
+    page.getByText(
+      /A failed runner stays in Runners with its reason\. Open Runners to see it, then add it again\./,
+    ),
+  ).toBeVisible();
+  await expect(page.getByText(/remove it/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Repair and try again' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
   await expect(page.getByText('The runners are added.')).toHaveCount(0);
+});
+
+// R5.201 (CRSP635): a failed storage step is one plain sentence and one button, Repair and try again, with no remove-it advice.
+test('Add runners: a failed storage step shows one sentence and Repair and try again', async ({
+  page,
+}) => {
+  const base = poolPlan('failed', 'failed');
+  const failedPlan = {
+    ...base,
+    steps: [
+      {
+        ...base.steps[0],
+        error:
+          'runner crsp-pool-1 was added but is failed: pool volumes failed (exit 1): chown: cannot read directory /state/x: Bad message',
+      },
+    ],
+  };
+  const mock = signedIn()
+    .on('GET', '/api/v1/machines', { items: [winMachine(true)] })
+    .on('GET', '/api/v1/github/repositories', emptyRepos)
+    .on('POST', '/api/v1/runner-plans', poolPlan('planned', 'planned'))
+    .on('POST', '/api/v1/runner-plans/:id/apply', poolPlan('applying', 'running'))
+    .on('GET', '/api/v1/runner-plans/:id', failedPlan);
+  await mock.install(page);
+  await page.goto('/setup/runners/add');
+  await page.getByRole('radio', { name: /^Ephemeral/ }).check();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Allow 1 ephemeral runner' }).click();
+  await expect(
+    page.getByText(
+      /1 failed, 0 done\. crsp could not prepare its storage for Linux runners on /,
+    ),
+  ).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('button', { name: 'Repair and try again' })).toBeVisible();
+  await expect(page.getByText(/remove it/)).toHaveCount(0);
 });
 
 test('Add runners: the container backend not allowed is said on step 1', async ({

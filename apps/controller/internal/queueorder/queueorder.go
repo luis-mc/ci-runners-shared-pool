@@ -42,6 +42,7 @@ type Source struct {
 
 	mu       sync.Mutex
 	place    slots.ShortestPlace
+	noFair   bool
 	placeAt  time.Time
 	medians  map[string]cachedMedian
 	jobsKeys map[int64]jobRef
@@ -67,11 +68,21 @@ func (s *Source) now() time.Time {
 
 // Options is the function to give scheduler.WithOrder.
 func (s *Source) Options() slots.OrderOptions {
-	p := s.shortestPlace()
+	p, noFair := s.queueKeys()
 	if p == slots.ShortestOff {
-		return slots.OrderOptions{}
+		return slots.OrderOptions{NoFairShare: noFair}
 	}
-	return slots.OrderOptions{Shortest: p, Median: s.Median}
+	return slots.OrderOptions{Shortest: p, NoFairShare: noFair, Median: s.Median}
+}
+
+// FairShareOn says whether the saved order lists the fair-share key. Oldest first and Shortest first leave it out.
+func FairShareOn(order []string) bool {
+	for _, k := range order {
+		if k == "fair_share" {
+			return true
+		}
+	}
+	return false
 }
 
 // PlaceOf says where shortest first sits in an order: off when it is not listed, before the oldest-first key
@@ -95,20 +106,21 @@ func PlaceOf(order []string) slots.ShortestPlace {
 	return slots.ShortestAfterOldest
 }
 
-func (s *Source) shortestPlace() slots.ShortestPlace {
+func (s *Source) queueKeys() (slots.ShortestPlace, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if !s.placeAt.IsZero() && s.now().Sub(s.placeAt) < settingsTTL {
-		return s.place
+		return s.place, s.noFair
 	}
 	// A failed read keeps the last answer.
 	if s.Queue != nil {
 		if q, err := s.Queue.GetQueue(context.Background()); err == nil {
 			s.place = PlaceOf(q.Order)
+			s.noFair = !FairShareOn(q.Order)
 		}
 	}
 	s.placeAt = s.now()
-	return s.place
+	return s.place, s.noFair
 }
 
 // Median is the median duration of the past successful runs of the job, by repository, workflow and job name.

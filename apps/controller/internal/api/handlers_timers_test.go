@@ -2,12 +2,14 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/timers"
 )
 
@@ -101,6 +103,12 @@ func TestTimerActionRoutes(t *testing.T) {
 	stub.jobErr = timers.ErrCovered
 	if rec = do(mux, http.MethodPost, "/api/v1/jobs/5/timer/stop-now", ""); rec.Code != 409 {
 		t.Fatalf("covered %d", rec.Code)
+	}
+	// D218: GitHub refused the cancel for want of Actions write; the answer says so, not "internal error".
+	stub.jobErr = errors.Join(errors.New("cancel failed"), github.ErrCancelNeedsWrite)
+	if rec = do(mux, http.MethodPost, "/api/v1/runs/9/timer/cancel-now?attempt=1", ""); rec.Code != 409 ||
+		!strings.Contains(rec.Body.String(), "needs_permission") || !strings.Contains(rec.Body.String(), "Actions permission at write level") {
+		t.Fatalf("cancel without write %d %s", rec.Code, rec.Body)
 	}
 	stub.jobErr = timers.ErrNotInGrace
 	if rec = do(mux, http.MethodPost, "/api/v1/runs/9/timer/cancel-now?attempt=1", ""); rec.Code != 409 {

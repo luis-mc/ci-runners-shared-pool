@@ -13,7 +13,6 @@ type OptionalPermission struct {
 // OptionalPermissions maps the names the contract uses (OptionalPermissionGrant)
 // to the GitHub permission and level. None of them is in RequiredPermissions.
 var OptionalPermissions = map[string]OptionalPermission{
-	"actions_write":       {GitHub: "actions", Level: "write"},
 	"contents_write":      {GitHub: "contents", Level: "write"},
 	"pull_requests_write": {GitHub: "pull_requests", Level: "write"},
 }

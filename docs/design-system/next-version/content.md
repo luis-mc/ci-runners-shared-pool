@@ -3377,3 +3377,13 @@ The shared parts of the Part 4 pages take their words from the pages; the parts 
 |---|---|
 | Open › | The quiet end of a row in a row list (component 109) when the row gives no word of its own; a setting gives `Change`. |
 | seconds | The default unit a trend picture (component 110) reads out: `{label}: from {first} to {last} seconds`. |
+
+
+## Add runners failure words (CRSP635, runners R5.199, R5.201)
+
+| Where | Words |
+|---|---|
+| Add runners, a failed step of the storage for Linux runners (problem box and result row) | `crsp could not prepare its storage for Linux runners on {machine}.` |
+| Add runners, the one button of that problem box | `Repair and try again`; busy: `Repairing` |
+| Add runners, when the repair itself fails | `Could not repair. {reason}` |
+| Add runners result, damaged files were set aside (note) | `Some files of runner {name} were damaged. crsp set them aside and started it clean.` |

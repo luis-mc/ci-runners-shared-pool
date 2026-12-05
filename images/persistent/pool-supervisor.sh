@@ -45,13 +45,22 @@ start_runner() {
   mkdir -p "$DEPS/$n" "/tmp/crsp-run-$n" "$dir/_work/_temp"
   # this start reads the runner's env file as it is now
   rm -f "$STATE/runners.d/$n.restart"
-  # the container user has no passwd entry and a read-only root, so HOME would be
-  # "/": every tool that writes under $HOME or XDG fails. Each runner gets its own.
+  # HOME must equal the home of the passwd entry of this user: rustup and other
+  # tools compare the two and refuse to run when they differ. With an entry (the
+  # image's runner user, /home/runner on a tmpfs) HOME is that home; the XDG, cache
+  # and tool folders below stay per runner. Without an entry (HOME would be "/" on
+  # a read-only root) each runner gets a home of its own under its deps folder.
+  pw_home=$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)
+  if [ -n "$pw_home" ] && [ -d "$pw_home" ] && [ -w "$pw_home" ]; then
+    runner_home=$pw_home
+  else
+    runner_home=$DEPS/$n/home
+  fi
   mkdir -p "$DEPS/$n/home" "$DEPS/$n/cache" "$DEPS/$n/config" "$DEPS/$n/share" "$DEPS/$n/corepack"
   (
     cd "$dir" || exit 1
     export CRSP_RUNNER_DIR=$dir CRSP_STATE_DIR=$STATE CRSP_DEPS=$DEPS/$n
-    export HOME=$DEPS/$n/home XDG_CACHE_HOME=$DEPS/$n/cache XDG_CONFIG_HOME=$DEPS/$n/config
+    export HOME=$runner_home XDG_CACHE_HOME=$DEPS/$n/cache XDG_CONFIG_HOME=$DEPS/$n/config
     export XDG_DATA_HOME=$DEPS/$n/share COREPACK_HOME=$DEPS/$n/corepack
     export TMPDIR=/tmp/crsp-run-$n
     export RUNNER_TOOL_CACHE=$DEPS/$n/tools AGENT_TOOLSDIRECTORY=$DEPS/$n/tools CI_TOOLS_DIR=$DEPS/$n/tools

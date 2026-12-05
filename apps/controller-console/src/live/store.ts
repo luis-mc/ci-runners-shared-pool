@@ -50,6 +50,7 @@ const EVENT_TYPES: readonly LiveEvent['type'][] = [
   'change.progress',
   'image.state',
   'cache.state',
+  'audit.added',
 ];
 
 const KIND: Record<string, string> = {
@@ -67,6 +68,7 @@ const KIND: Record<string, string> = {
   'change.progress': 'changes',
   'image.state': 'images',
   'cache.state': 'caches',
+  'audit.added': 'audit',
 };
 
 /**

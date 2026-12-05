@@ -99,6 +99,20 @@ func ActorFrom(ctx context.Context) Actor {
 	return System
 }
 
+type coveredKey struct{}
+
+// WithCovered marks ctx as work whose caller writes the one audit row itself (the Doctor fix engine, D201).
+// A service that would write its own row for the same change checks Covered and skips it.
+func WithCovered(ctx context.Context) context.Context {
+	return context.WithValue(ctx, coveredKey{}, true)
+}
+
+// Covered says whether the caller of ctx writes the audit row for this change.
+func Covered(ctx context.Context) bool {
+	v, _ := ctx.Value(coveredKey{}).(bool)
+	return v
+}
+
 // Log writes and reads the audit log.
 type Log struct {
 	db *store.Store
@@ -312,6 +326,15 @@ func (l *Log) List(ctx context.Context, f Filter) (Page, error) {
 		})
 	}
 	return page, nil
+}
+
+// Get returns one event by id, as List shows it; false when the row is gone (pruned).
+func (l *Log) Get(ctx context.Context, id int64) (Event, bool, error) {
+	page, err := l.List(ctx, Filter{Cursor: strconv.FormatInt(id+1, 10), Limit: 1})
+	if err != nil || len(page.Items) == 0 || page.Items[0].ID != id {
+		return Event{}, false, err
+	}
+	return page.Items[0], true, nil
 }
 
 // machineNames resolves, at read time, the current name of every machine the rows

@@ -83,7 +83,7 @@ func TestPersistentWithNoImageGetsOneThroughEnsureImage(t *testing.T) {
 
 func TestPersistentOwnVolumesNeverGetsAnEmptyImage(t *testing.T) {
 	r := newRig(t)
-	err := r.b.ensurePersistentPool(ctx, backend.RunnerSpec{ID: "r", Name: "p", OS: "linux", Image: backend.ImageRef{ID: "https://x/y"}})
+	_, err := r.b.ensurePersistentPool(ctx, backend.RunnerSpec{ID: "r", Name: "p", OS: "linux", Image: backend.ImageRef{ID: "https://x/y"}})
 	if !errors.Is(err, ErrBadImageRef) || !strings.Contains(err.Error(), "https://x/y") {
 		t.Fatalf("%v", err)
 	}
