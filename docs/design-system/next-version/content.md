@@ -1935,6 +1935,20 @@ Pool > Machines and the machine page (`/pool/machines/{id}`). `{os}` is the mach
 | Heat and load, facts | Temperature, Slowed by heat, Load 1 min, Load 5 min, Load 15 min, CPU taken by the host |
 | Job stats, runner table | Runner, Jobs, Succeeded, Failed or cut short, Average run time, Busy |
 
+## Machine page words, LOOK137 (prototype, owner D214)
+
+The prototype machine page (`/pool/machines/{id}`): problems first, the rest folded. `{os}` is *Linux*, *Windows* or *macOS*.
+
+| Where | Words |
+|---|---|
+| Problems, pane | Needs a look; Nothing on {name} needs a look.; link: See it in Doctor |
+| Problems, reasons | {name} has not reported its health yet. The controller has heard nothing from {name} since {time}, so every value below may be out of date. {name} restarted without being asked. Swap is {n}% used ({size} of {size}). Jobs slow down when memory spills to disk. {drive} ({roles}) fills in about {n} days: {size} free of {size}. The clock is {n} s ahead of / behind the controller. A restart is pending ({reason}) and it may stop running jobs. {name} cannot reach GitHub. |
+| Disks, pane and table | Disks; Disk ({drive} — {roles}: system, crsp data, Docker); Free; Size; Days until full (free space is not falling); Docker in use |
+| Machine facts | Machine facts (folded); {n} facts: uptime {x}, connected, last heartbeat {time}; the fact names of the live page plus Status, System, Hardware, Runners live as, Labels it offers, Budget the pool may use, Docker images, build cache, volumes, containers |
+| Machine facts, unknown | A value the system does not report reads `*`; one footnote: * Unknown on {os}: {os} does not report it to crsp. |
+| Job stats | Job stats; Job stats window (24 h, 7 days); Jobs that finished in {window}.; Succeeded, Failed, Cancelled, Timed out, Over memory, Stopped by crsp, Average run time, Average queue wait, Busy, Last failure, Top failing; Runners of this machine; no jobs yet |
+| Jobs over time | Jobs over time; Past to the left, forecast to the right. Slots busy at the same time are one strip; Show slots draws each slot that had or will have a job.; Busy slots of {name}; busy slots; {n} busy; Slots of {name}; slot {n}; Show slots; Hide slots; Running now; Next; nothing; nothing planned; No job ran, runs or waits on this machine in this recording. |
+
 ## Variable name words (CRSP229, github-integration R5.28, R5.39, R5.102, R5.107, doctor R5.18, R5.19)
 
 The repository variables crsp writes, as the console, the CLI and the Doctor name them. A name is shown as it is, in code style, never translated or shortened. `{OS}` is `LINUX`, `WINDOWS` or `MACOS`; `{SIZE}` is a size name such as `LARGE`; `{JOB}` is the job key in upper case with `_` for every other character; `{repo}` is `owner/name`.

@@ -40,6 +40,8 @@ import {
   SetupScreen,
   SizesScreen,
 } from './setup6';
+import { MachinesScreen } from './machines8';
+import { CloudScreen } from './setup8';
 import { DoctorScreen } from './doctor6';
 import {
   AnalyticsScreen,
@@ -53,9 +55,9 @@ import { AuditScreen, SettingScreen, SettingsScreen } from './settings6';
 import { HelpScreen } from './help6';
 import { VISUALS } from './visuals';
 import { SimProvider, useSim } from './sim';
-import { MACHINE, clock, machinesOnline } from './data';
+import { clock, machinesOnline } from './data';
 import { applyChosenLook } from './look';
-import { MACHINES_PATH, NOW_PATH, jobPath, machinePath, runPath } from './pool';
+import { MACHINES_PATH, NOW_PATH, jobPath, runPath } from './pool';
 
 const LAYOUT = applyChosenLook();
 const VISUAL = VISUALS[LAYOUT.slug];
@@ -174,10 +176,7 @@ function Shell() {
         <Route path={`${NOW_PATH}/jobs/:id`} element={<JobScreen />} />
         <Route path={VISUAL_PATH} element={<VisualScreen visual={VISUAL} />} />
         <Route path={`${MACHINES_PATH}/:id`} element={<MachineScreen />} />
-        <Route
-          path={MACHINES_PATH}
-          element={<Navigate to={machinePath(MACHINE.id)} replace />}
-        />
+        <Route path={MACHINES_PATH} element={<MachinesScreen />} />
         {/* A fixed address for the visual page of whichever layout is mounted (scripts, review links). */}
         <Route path="/pool/visual" element={<Navigate to={VISUAL_PATH} replace />} />
         <Route path="/pool/runs/:id" element={<To to={(id) => runPath(Number(id))} />} />
@@ -189,6 +188,8 @@ function Shell() {
         <Route path="/setup/runners" element={<RunnersScreen />} />
         <Route path="/setup/images" element={<ImagesScreen />} />
         <Route path="/setup/sizes" element={<SizesScreen />} />
+        <Route path="/setup/cloud" element={<CloudScreen />} />
+        <Route path="/settings/cloud" element={<Navigate to="/setup/cloud" replace />} />
         <Route path="/setup/repos/add" element={<AddRepoScreen />} />
         <Route path="/setup/repos/:owner/:name" element={<RepoSetupScreen />} />
         <Route path="/doctor" element={<DoctorScreen />} />
