@@ -3,12 +3,21 @@
 // Same item shape as component 8 Facts, so a screen moves over without changing a word, a link or a value.
 import type { ReactNode } from 'react';
 
+/** The value of a fact the system did not report: a mark, never a row of its own words (LOOK149). */
+export const FACT_UNKNOWN = '*';
+
 export function FactGrid({
   items,
+  unknownOn,
 }: {
   /** `help` is a term help (component 66, UX-93) that takes the place of the plain name. */
   items: readonly { name: string; value: ReactNode; help?: ReactNode }[];
+  /** The system that does not report some facts (`Windows`): a fact whose value is `*` is unknown there, and the
+   * footnote `* Unknown on {system}: {system} does not report it to crsp.` follows the grid (LOOK149). */
+  unknownOn?: string | undefined;
 }) {
+  const hasUnknown =
+    unknownOn !== undefined && items.some((f) => f.value === FACT_UNKNOWN);
   return (
     <div className="ds-fact-grid__frame">
       <dl className="ds-fact-grid">
@@ -19,6 +28,11 @@ export function FactGrid({
           </div>
         ))}
       </dl>
+      {hasUnknown ? (
+        <p className="ds-fact-grid__note">
+          {FACT_UNKNOWN} Unknown on {unknownOn}: {unknownOn} does not report it to crsp.
+        </p>
+      ) : null}
     </div>
   );
 }

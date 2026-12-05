@@ -181,12 +181,42 @@ if ($left -and $left.Count -gt 0) { Write-Output 'display-pending' } else { Writ
 
 	// scriptRegisterService creates the service as the account and starts it
 	// (runners R5.15, R5.18). CRSP_SERVICE, CRSP_FOLDER, CRSP_ACCOUNT,
-	// CRSP_PASSWORD.
+	// CRSP_PASSWORD, CRSP_ROOT, CRSP_RUNNER. A service of this name that crsp
+	// owns is set up again instead of failing the add (CRSP676).
 	scriptRegisterService = scriptHeader + `
 $secure = ConvertTo-SecureString $env:CRSP_PASSWORD -AsPlainText -Force
 $cred = New-Object System.Management.Automation.PSCredential(('.\' + $env:CRSP_ACCOUNT), $secure)
 $exe = '"' + (Join-Path $env:CRSP_FOLDER 'bin\RunnerService.exe') + '"'
-New-Service -Name $env:CRSP_SERVICE -BinaryPathName $exe -DisplayName ('CRSP runner ' + $env:CRSP_RUNNER) -Description 'GitHub Actions runner made by CI Runners Shared Pool' -StartupType Automatic -Credential $cred | Out-Null
+$display = 'CRSP runner ' + $env:CRSP_RUNNER
+$root = ([string]$env:CRSP_ROOT).TrimEnd('\')
+$byName = "Name='" + $env:CRSP_SERVICE.Replace("'", "''") + "'"
+# A service of this name that crsp owns is set up again in place and never fails
+# the add (R5.202): ask the service list (the registry also shows one marked for
+# deletion), wait for a marked one to leave, refuse another program's.
+$key = 'HKLM:\SYSTEM\CurrentControlSet\Services\' + $env:CRSP_SERVICE
+for ($n = 0; $n -lt 30 -and (Test-Path -LiteralPath $key) -and ((Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue).DeleteFlag -eq 1); $n++) { Start-Sleep -Seconds 1 }
+function Set-OwnService {
+    $svc = Get-CimInstance -ClassName Win32_Service -Filter $byName -ErrorAction SilentlyContinue
+    if (-not $svc) { throw ('The service ' + $env:CRSP_SERVICE + ' is marked for deletion by Windows; close Services and the Task Manager, then add the runner again.') }
+    $path = ([string]$svc.PathName).Replace('"', '')
+    $own = ([string]$svc.DisplayName).StartsWith('CRSP runner ') -or ($root -and $path.StartsWith($root + '\', [System.StringComparison]::OrdinalIgnoreCase))
+    if (-not $own) { throw ('The Windows service ' + $env:CRSP_SERVICE + ' belongs to another program (' + $path + '); crsp did not touch it.') }
+    if ($svc.State -ne 'Stopped') { Stop-Service -Name $env:CRSP_SERVICE -Force -ErrorAction SilentlyContinue }
+    $old = Get-WmiObject -Class Win32_Service -Filter $byName -ErrorAction SilentlyContinue
+    $r = $old.Change($display, $exe, $null, $null, 'Automatic', $null, ('.\' + $env:CRSP_ACCOUNT), $env:CRSP_PASSWORD)
+    if ($r.ReturnValue -ne 0) { throw ('Windows could not set up the service ' + $env:CRSP_SERVICE + ' again (code ' + $r.ReturnValue + ').') }
+    Write-Output 'service-reused'
+}
+if (Get-CimInstance -ClassName Win32_Service -Filter $byName -ErrorAction SilentlyContinue) {
+    Set-OwnService
+} else {
+    try {
+        New-Service -Name $env:CRSP_SERVICE -BinaryPathName $exe -DisplayName $display -Description 'GitHub Actions runner made by CI Runners Shared Pool' -StartupType Automatic -Credential $cred | Out-Null
+    } catch {
+        if ($_.Exception.Message -notlike '*already exists*') { throw }
+        Set-OwnService
+    }
+}
 try {
     Start-Service -Name $env:CRSP_SERVICE
 } catch {

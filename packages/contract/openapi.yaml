@@ -4640,11 +4640,17 @@ paths:
         (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App
         permission `actions: write`, asked on first use through the grant flow:
         without it the call answers 409 `needs_permission` with the grant info.
-        One audit row.
+        One audit row. Port P7: the optional body turns on debug logging.
       x-auth: admin
       x-rate-limit: 30/minute/user
       parameters:
         - $ref: '#/components/parameters/JobId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RerunJobRequest'
       responses:
         '202':
           description: GitHub accepted the re-run.
@@ -4901,6 +4907,343 @@ paths:
         default:
           $ref: '#/components/responses/Error'
 
+  /api/v1/runs/{runId}/annotations:
+    get:
+      operationId: listRunAnnotations
+      x-cli: none
+      x-cli-reason: 'A console page of the port; the CLI gets its own command in a later task.'
+      tags: [jobs]
+      summary: The annotations of a run
+      description: >-
+        Port P5. The errors, warnings and notices the run's jobs wrote to their check runs. Needs the optional App permission `checks: read`; without it the answer is 200 with `available` false and `missing_permission` set, so the page says "not available" (Q-R2).
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunAnnotationList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/runs/{runId}/artifacts:
+    get:
+      operationId: listRunArtifacts
+      x-cli: none
+      x-cli-reason: 'A console page of the port; the CLI gets its own command in a later task.'
+      tags: [jobs]
+      summary: The files a run saved
+      description: >-
+        Port P5. The run's artifacts from GitHub. Needs `actions: read`; without it `available` is false and `missing_permission` is set (Q-R2).
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunArtifactList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/runs/{runId}/artifacts/{artifactId}/download:
+    get:
+      operationId: downloadRunArtifact
+      x-cli: none
+      x-cli-reason: 'A console link on the run page.'
+      tags: [jobs]
+      summary: Download one artifact of a run
+      description: >-
+        Port P5. Redirects (302) to GitHub's short-lived download address for
+        the artifact's zip file. 404 when the artifact expired.
+      x-auth: user
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+        - name: artifactId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Go to the download address.
+          headers:
+            Location:
+              schema:
+                type: string
+        '409':
+          description: >-
+            The GitHub App lacks the optional permission this call needs
+            (`error.code` is `needs_permission`); `grant` shows the steps to give it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionalPermissionGrantError'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/jobs/{jobId}/log:
+    get:
+      operationId: getJobLog
+      x-cli: none
+      x-cli-reason: 'A console page of the port; the CLI gets its own command in a later task.'
+      tags: [jobs]
+      summary: The log of a job, step by step
+      description: >-
+        Port P6. The job's log from GitHub, split by step, with error and warning lines marked and secrets redacted. GitHub's log is complete only after the job ends: while it runs the answer is 200 with `available` false and reason `running` (Q-X6). `step` picks the step (the failed step when absent); `from` continues after a line. Needs `actions: read`.
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+        - name: step
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: from
+          in: query
+          required: false
+          description: The line number after which to continue.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobLog'
+        '409':
+          description: >-
+            The GitHub App lacks the optional permission this call needs
+            (`error.code` is `needs_permission`); `grant` shows the steps to give it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionalPermissionGrantError'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/runs/{runId}/rerun:
+    post:
+      operationId: rerunRun
+      x-cli: none
+      x-cli-reason: 'A console action of the port; the CLI gets its own command in a later task.'
+      tags: [jobs]
+      summary: Re-run a run, its failed jobs or one job
+      description: >-
+        Port P7. Asks GitHub to re-run the whole run, only its failed jobs or one job (GitHub also re-runs the jobs that need it), optionally with debug logging. Needs the optional App permission `actions: write`: without it the call answers 409 `needs_permission` with the grant info (Q-R2). One audit row.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunRerunRequest'
+      responses:
+        '202':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RerunResult'
+        '409':
+          description: >-
+            The GitHub App lacks the optional permission this call needs
+            (`error.code` is `needs_permission`); `grant` shows the steps to give it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionalPermissionGrantError'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/runs/{runId}/force-cancel:
+    post:
+      operationId: forceCancelRun
+      x-cli: none
+      x-cli-reason: 'A console action of the port; the CLI gets its own command in a later task.'
+      tags: [jobs]
+      summary: Force-cancel a run that does not stop
+      description: >-
+        Port P7. Asks GitHub to force-cancel the run (POST /repos/{owner}/{repo}/actions/runs/{id}/force-cancel). Needs `actions: write`; without it 409 `needs_permission`. One audit row.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '202':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RerunResult'
+        '409':
+          description: >-
+            The GitHub App lacks the optional permission this call needs
+            (`error.code` is `needs_permission`); `grant` shows the steps to give it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionalPermissionGrantError'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/commits/{sha}/checks:
+    get:
+      operationId: getCommitChecks
+      x-cli: none
+      x-cli-reason: 'A console page of the port; the CLI gets its own command in a later task.'
+      tags: [jobs]
+      summary: Every check of a commit and what stops a merge
+      description: >-
+        Port P7. The commit's check runs and statuses from GitHub, which are required to merge and which come from outside Actions. Needs the optional App permissions `checks: read` and `statuses: read`; `administration: read` marks the required ones. What is missing is listed in `missing_permissions`, and the answer still comes (Q-R2). 404 when the commit is unknown.
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - name: sha
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: repository
+          in: query
+          required: false
+          description: The repository as owner/repo, when more than one holds the commit.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommitChecks'
+        '409':
+          description: >-
+            The GitHub App lacks the optional permission this call needs
+            (`error.code` is `needs_permission`); `grant` shows the steps to give it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionalPermissionGrantError'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/drain/extend:
+    post:
+      operationId: extendMachineDrain
+      x-cli: none
+      x-cli-reason: 'A console action of the port; the CLI gets its own command in a later task.'
+      tags: [machines]
+      summary: Wait longer for a draining machine
+      description: >-
+        Port P8. Moves the end of a drain later so the jobs on the machine can finish. 409 when the machine is not draining. One audit row.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineActionResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/reach:
+    post:
+      operationId: reachMachine
+      x-cli: none
+      x-cli-reason: 'A console action of the port; the CLI gets its own command in a later task.'
+      tags: [machines]
+      summary: Try to reach a machine again
+      description: >-
+        Port P8. Asks the machine (through its agent or a peer) to answer now and reports whether it did. One audit row.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineActionResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/insights/workflow-failures:
+    get:
+      operationId: getWorkflowFailures
+      x-cli: none
+      x-cli-reason: 'A console page of the port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Failures per workflow
+      description: >-
+        Port P9. Runs, failed runs and flaky failures per workflow in the range, and the share of flaky failures per day. A failure is flaky when a later attempt of the same commit passed (the rule of getInsightFailureCauses).
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/Days'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowFailures'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/insights/elsewhere:
+    get:
+      operationId: getElsewhere
+      x-cli: none
+      x-cli-reason: 'A console page of the port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Jobs that ran somewhere else than the pool
+      description: >-
+        Port P9. Jobs of the range that ran on another runner, with why (labels, cloud overflow, repository not on crsp) and the cost at the savings rates.
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/Days'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ElsewhereReport'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/insights/findings/{findingId}/unhide:
+    post:
+      operationId: unhideInsightFinding
+      x-cli: none
+      x-cli-reason: 'A console action of the port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Show a hidden finding again
+      description: >-
+        Port P9. Clears the 7-day hide of a finding (the opposite of dismiss). 404 when there is no such finding, 409 when it is not hidden.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/FindingId'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsightFinding'
+        default:
+          $ref: '#/components/responses/Error'
   # ---------------------------------------------------------------- jobs and live
   /api/v1/jobs:
     get:
@@ -4946,6 +5289,20 @@ paths:
         - $ref: '#/components/parameters/JobKeyFilter'
         - $ref: '#/components/parameters/JobBranchFilter'
         - $ref: '#/components/parameters/JobRunIdFilter'
+        - name: q
+          in: query
+          required: false
+          description: >-
+            Port P5. Free text with `repo:`, `job:`, `branch:`, `machine:`,
+            `result:` and `label:` words, matched on the server.
+          schema:
+            type: string
+        - name: label
+          in: query
+          required: false
+          description: Port P5. Only jobs that asked for this runner label.
+          schema:
+            type: string
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
         - $ref: '#/components/parameters/Cursor'
@@ -5118,7 +5475,7 @@ paths:
           description: The grouping. The handler answers 400 when it is missing or not one of these.
           schema:
             type: string
-            enum: [repository, machine, runner, runner-type, job-type]
+            enum: [repository, machine, runner, runner-type, job-type, result, day]
       responses:
         '200':
           description: The groups.
@@ -6019,6 +6376,20 @@ paths:
         - $ref: '#/components/parameters/JobKeyFilter'
         - $ref: '#/components/parameters/JobBranchFilter'
         - $ref: '#/components/parameters/JobRunIdFilter'
+        - name: q
+          in: query
+          required: false
+          description: >-
+            Port P5. Free text with `repo:`, `job:`, `branch:`, `machine:`,
+            `result:` and `label:` words, matched on the server.
+          schema:
+            type: string
+        - name: label
+          in: query
+          required: false
+          description: Port P5. Only jobs that asked for this runner label.
+          schema:
+            type: string
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
       responses:
@@ -7238,7 +7609,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [open, resolved]
+            enum: [open, resolved, hidden]
             default: open
         - name: limit
           in: query
@@ -7440,7 +7811,7 @@ paths:
       x-cli-reason: 'Later: the insights commands come in their own task (cli open question 7).'
       tags: [insights]
       summary: Wait, hold and run per repository, job key, runner label or day
-      description: ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined).
+      description: ci-run-insights R5.12 to R5.14, R5.111 (CIX, LOOK66). Group `label` is the runner label a job asked for (the crsp-prefixed one, else the labels joined). Port P9, group `os_arch` is the system the job ran on, for example `macos-arm64`, and the console builds the words.
       x-auth: user
       x-rate-limit: 600/minute/user
       parameters:
@@ -7450,7 +7821,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [repository, job_key, label, day]
+            enum: [repository, job_key, label, day, os_arch]
             default: day
         - name: repository_id
           in: query
@@ -8144,6 +8515,400 @@ components:
         vars:
           type: array
           items: { $ref: '#/components/schemas/EnvVar' }
+    StepRef:
+      type: object
+      description: Port P5. A step of a job.
+      required: [number, name]
+      properties:
+        number:
+          type: integer
+          example: 5
+        name:
+          type: string
+          example: Build
+        seconds:
+          type: integer
+          description: How long the step took, when it ended.
+    WaitDetail:
+      type: object
+      description: >-
+        Port P5. Who or what a job waits for, with the wait reasons `fork_approval`,
+        `reviewer` and `concurrency`.
+      properties:
+        reviewers:
+          type: array
+          description: The people or teams who can approve.
+          items:
+            type: string
+        environment:
+          type: string
+          description: The environment that needs approval.
+        concurrency_group:
+          type: string
+        blocking_run_id:
+          type: integer
+          format: int64
+          description: The run that holds the concurrency group.
+    RunAnnotation:
+      type: object
+      description: Port P5. One annotation a job wrote to its check run (error, warning or notice).
+      required: [level, message]
+      properties:
+        level:
+          type: string
+          enum: [error, warning, notice]
+        message:
+          type: string
+        title:
+          type: string
+        path:
+          type: string
+        start_line:
+          type: integer
+        job_id:
+          type: integer
+          format: int64
+          description: The crsp job id, when the annotation belongs to one.
+        job_name:
+          type: string
+    RunAnnotationList:
+      type: object
+      required: [items, available]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RunAnnotation'
+        available:
+          type: boolean
+          description: 'False when the App lacks `checks: read`; the console says "not available".'
+        missing_permission:
+          type: string
+    RunArtifact:
+      type: object
+      description: Port P5. A file a run saved.
+      required: [id, name, size_bytes, expired]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        size_bytes:
+          type: integer
+          format: int64
+        expired:
+          type: boolean
+        expires_at:
+          type: string
+          format: date-time
+        download_url:
+          type: string
+          description: The crsp address that redirects to the file's download.
+    RunArtifactList:
+      type: object
+      required: [items, available]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RunArtifact'
+        available:
+          type: boolean
+          description: 'False when the App lacks `actions: read`.'
+        missing_permission:
+          type: string
+    JobLogLine:
+      type: object
+      required: [n, text, kind]
+      properties:
+        n:
+          type: integer
+          description: The line number in the step, from 1.
+        text:
+          type: string
+          description: The line, redacted. Shown as text, never as markup.
+        kind:
+          type: string
+          enum: [plain, error, warning, command, group]
+        at:
+          type: string
+          format: date-time
+    JobLogStep:
+      type: object
+      required: [number, name, state]
+      properties:
+        number:
+          type: integer
+        name:
+          type: string
+        state:
+          type: string
+          enum: [queued, running, passed, failed, skipped, cancelled]
+        lines:
+          type: integer
+          description: How many lines the step has.
+        seconds:
+          type: integer
+    JobLog:
+      type: object
+      description: >-
+        Port P6. The log of one job from GitHub, split by step, secrets redacted.
+        Complete only after the job ends (Q-X6, option b): while it runs
+        `available` is false.
+      required: [available, steps, lines]
+      properties:
+        available:
+          type: boolean
+        reason:
+          type: string
+          enum: [running, expired, missing_permission, not_found]
+          description: Why the log is not there.
+        missing_permission:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobLogStep'
+        step:
+          type: integer
+          description: The step the lines belong to (the failed step when `step` was not asked for).
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobLogLine'
+        next_from:
+          type: integer
+          description: Ask `from` with this to get the lines after these. Absent at the end.
+        truncated:
+          type: boolean
+    RunRerunRequest:
+      type: object
+      required: [scope]
+      properties:
+        scope:
+          type: string
+          x-go-type: string
+          enum: [failed, all, job]
+          description: >-
+            `failed` the failed jobs, `all` every job, `job` one job (GitHub also
+            runs the jobs that need it again).
+        job_id:
+          type: integer
+          format: int64
+          description: The crsp job id; required with scope `job`.
+        debug:
+          type: boolean
+          default: false
+          description: Turn on GitHub's debug logging for the new attempt.
+    RerunJobRequest:
+      type: object
+      properties:
+        debug:
+          type: boolean
+          default: false
+          description: Port P7. Turn on GitHub's debug logging for the new attempt.
+    CommitCheck:
+      type: object
+      description: Port P7. One check of a commit, from GitHub's check runs and commit statuses.
+      required: [name, state, external, required]
+      properties:
+        name:
+          type: string
+        state:
+          type: string
+          enum: [queued, running, passed, failed, cancelled, skipped]
+        where:
+          type: string
+          description: Where it ran, for example the machine name or "GitHub".
+        seconds:
+          type: integer
+        required:
+          type: boolean
+          description: Branch protection needs it to merge. False when crsp cannot read the rules.
+        external:
+          type: boolean
+          description: Not a GitHub Actions job (another service).
+        run_id:
+          type: integer
+          format: int64
+        job_id:
+          type: integer
+          format: int64
+        note:
+          type: string
+    CommitChecks:
+      type: object
+      description: Port P7. The checks of one commit and what stops a merge.
+      required: [sha, repository, items, required_known]
+      properties:
+        sha:
+          type: string
+        repository:
+          type: string
+        message:
+          type: string
+          description: The first line of the commit message.
+        branch:
+          type: string
+        pull_request:
+          type: object
+          required: [number, title]
+          properties:
+            number:
+              type: integer
+            title:
+              type: string
+            url:
+              type: string
+        mergeable:
+          type: boolean
+        required_known:
+          type: boolean
+          description: 'False when the App lacks `administration: read`; no check is marked required then.'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommitCheck'
+        missing_permissions:
+          type: array
+          description: Optional App permissions that would show more.
+          items:
+            type: string
+    MachineProblemSummary:
+      type: object
+      description: Port P8. The one thing wrong with a machine, for the table.
+      required: [kind, reason]
+      properties:
+        kind:
+          type: string
+          x-go-type: string
+          enum: [offline, docker, disk, service, update, clock, other]
+        reason:
+          type: string
+          description: Plain words.
+    MachineLimits:
+      type: object
+      description: Port P8. Per-machine limits the setup page shows.
+      properties:
+        wait_for_hook_seconds:
+          type: integer
+          description: How long crsp waits for the job-started hook before it treats the slot as free.
+        cpu_cap_in_use:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: The CPU cap, percent, while someone uses the computer.
+        paused_until:
+          type: string
+          format: date-time
+          description: The machine takes no job until this time.
+        runner_limit:
+          type: integer
+          description: The most runners crsp makes on the machine.
+    MachineActionResult:
+      type: object
+      required: [accepted]
+      properties:
+        accepted:
+          type: boolean
+        message:
+          type: string
+        drain_ends_at:
+          type: string
+          format: date-time
+          description: 'With drain/extend: the new end of the wait.'
+    DemandForecastDay:
+      type: object
+      required: [day, jobs, lo, hi]
+      properties:
+        day:
+          type: string
+          format: date
+        jobs:
+          type: number
+        lo:
+          type: number
+        hi:
+          type: number
+    WorkflowFailure:
+      type: object
+      required: [repository, workflow, runs, failed, flaky]
+      properties:
+        repository:
+          type: string
+        workflow:
+          type: string
+        runs:
+          type: integer
+        failed:
+          type: integer
+        flaky:
+          type: integer
+          description: Failed runs that passed on a later attempt of the same commit.
+        latest_failed_run_id:
+          type: integer
+          format: int64
+    WorkflowFailures:
+      type: object
+      description: Port P9. Runs, failures and flaky failures per workflow.
+      required: [days, covered_days, items]
+      properties:
+        days:
+          type: integer
+        covered_days:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowFailure'
+        flake_trend:
+          type: array
+          description: Share of failures that were flaky per day (value 0 to 1).
+          items:
+            $ref: '#/components/schemas/DayValue'
+    ElsewhereJob:
+      type: object
+      required:
+        [repository, job_name, runner_name, runner_labels, took_seconds, result, why]
+      properties:
+        repository:
+          type: string
+        job_name:
+          type: string
+        runner_name:
+          type: string
+        runner_labels:
+          type: array
+          items:
+            type: string
+        took_seconds:
+          type: integer
+        result:
+          $ref: '#/components/schemas/JobResult'
+        why:
+          type: string
+          enum: [labels, cloud, new]
+          description: >-
+            `labels` the workflow's runs-on does not ask for the pool, `cloud`
+            the job went to the cloud overflow, `new` the repository is not on
+            crsp yet.
+        cost_usd:
+          type: number
+    ElsewhereReport:
+      type: object
+      description: Port P9. Jobs of the range that did not run on the pool, and why.
+      required: [days, covered_days, items, total_cost_usd]
+      properties:
+        days:
+          type: integer
+        covered_days:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ElsewhereJob'
+        total_cost_usd:
+          type: number
     JobSizeClass:
       type: string
       enum: [light, normal, heavy]
@@ -8289,6 +9054,9 @@ components:
       type: object
       required: [class, cpus, memory_gib]
       properties:
+        good_for:
+          type: string
+          description: Port P11. What the class suits, in words, for example "linting and small tests".
         class: { type: string, enum: [small, medium, large, xl] }
         cpus: { type: integer, minimum: 1 }
         memory_gib: { type: integer, minimum: 1 }
@@ -8956,7 +9724,11 @@ components:
         observability R5.5. `reserved` (LOOK65): the job is its machine's reserved
         job; the machine keeps room free for it and other jobs start only as backfill.
         `missing_layer` (CRSP522): a job of the run needs a pool layer the pool
-        lacks; `wait_layer` names it.
+        lacks; `wait_layer` names it. Port P5: `fork_approval` (a person with
+        write access has to approve the run of a fork), `reviewer` (an
+        environment needs a reviewer to approve) and `concurrency` (another run
+        in the same concurrency group holds the turn); `wait_detail` names who or
+        what.
       enum:
         [
           free_slot,
@@ -8970,6 +9742,9 @@ components:
           on_battery,
           over_memory,
           missing_layer,
+          fork_approval,
+          reviewer,
+          concurrency,
           unknown,
         ]
     WaitLayer:
@@ -9847,6 +10622,24 @@ components:
           policy,
         ]
       properties:
+        fallback_mode:
+          type: string
+          enum: [follow, never, allow]
+          description: >-
+            Port P11. What this repository does about cloud overflow: `follow`
+            the pool setting, `never` use the cloud, `allow` it even when the
+            pool setting is off.
+        checked_at:
+          type: string
+          format: date-time
+          description: Port P11. When crsp last checked this repository's setup.
+        pool_off_at:
+          type: string
+          format: date-time
+          description: Port P11. When the pool was turned off for the repository (with `pool_off_reason`).
+        archived:
+          type: boolean
+          description: Port P11. GitHub says the repository is archived.
         id:
           type: integer
           format: int64
@@ -11204,6 +11997,31 @@ components:
           last_seen_at,
         ]
       properties:
+        agent_version:
+          type: string
+          description: Port P8. The version of the agent on the machine.
+        worst_disk_used_pct:
+          type: number
+          description: Port P8. Percent used of the fullest drive crsp watches on the machine.
+        problem:
+          $ref: '#/components/schemas/MachineProblemSummary'
+        state_since:
+          type: string
+          format: date-time
+          description: Port P8. When the machine entered its current state.
+        state_reason:
+          type: string
+          description: >-
+            Port P8. Why, in plain words, for example "no heartbeat", "rebooting
+            for an update" or "drained by the owner".
+        os_label:
+          type: string
+          description: Port P8. The system in words, for example "Windows 11 Pro 24H2".
+        hardware:
+          type: string
+          description: Port P8. The hardware in words, for example "Intel i7, 16 GB, 1 TB NVMe".
+        limits:
+          $ref: '#/components/schemas/MachineLimits'
         id:
           type: string
         name:
@@ -12384,8 +13202,9 @@ components:
           enum: [waiting, joined, expired, revoked]
         progress:
           type: string
-          enum: [waiting, connected, ready]
+          enum: [waiting, connected, ready, runners_ready]
           description: >-
+            Port P11 adds `runners_ready`: the machine's first runners are made (the value is not `runners`, which would rename existing generated Go names).
             How far a copied or SSH join got (RES3). `waiting`: no agent used the
             code yet. `connected`: the agent joined. `ready`: the machine sent
             its first heartbeat. Absent once the code expired or was withdrawn.
@@ -12675,6 +13494,34 @@ components:
       required:
         [id, repository, run_id, run_attempt, github_job_id, job_name, state, labels]
       properties:
+        run_title:
+          type: string
+          description: >-
+            Port P5. The run's title as GitHub shows it (`display_title`: the
+            commit or pull request title). Absent until the webhook carried it.
+          example: Add import dates (#412)
+        actor:
+          type: string
+          description: Port P5. The GitHub login that started or re-ran the run.
+          example: luis
+        pull_request_title:
+          type: string
+          description: Port P5. The title of the pull request the run belongs to, when it has one.
+        step_current:
+          $ref: '#/components/schemas/StepRef'
+        steps_total:
+          type: integer
+          description: Port P5. How many steps the job has, when known.
+          example: 8
+        failed_step:
+          $ref: '#/components/schemas/StepRef'
+        failure_summary:
+          type: string
+          description: >-
+            Port P5. One plain sentence of why a finished job did not pass, for
+            example "The machine went offline" or "A newer push cancelled the run".
+        wait_detail:
+          $ref: '#/components/schemas/WaitDetail'
         id:
           type: integer
           format: int64
@@ -13006,6 +13853,12 @@ components:
           overall_state,
         ]
       properties:
+        title:
+          type: string
+          description: Port P5. The run's title as GitHub shows it.
+        actor:
+          type: string
+          description: Port P5. The GitHub login that started or re-ran the run.
         id:
           type: integer
           format: int64
@@ -13266,6 +14119,15 @@ components:
           started_next,
         ]
       properties:
+        title:
+          type: string
+          description: Port P5. The run's title as GitHub shows it.
+        actor:
+          type: string
+          description: Port P5. The GitHub login that started or re-ran the run.
+        pull_request_title:
+          type: string
+          description: Port P5. The title of the pull request the run belongs to, when it has one.
         id:
           type: integer
           format: int64
@@ -13413,6 +14275,18 @@ components:
       type: object
       required: [day, jobs, failed, wait_p50, wait_p90, run_p50, run_p90]
       properties:
+        flaky:
+          type: integer
+          description: Port P9. Failed jobs of the day that passed on a later attempt of the same commit.
+        cpu_pct:
+          type: number
+          description: Port P9. The pool's average CPU use of the day, percent.
+        mem_pct:
+          type: number
+          description: Port P9. The pool's average memory use of the day, percent.
+        jobs_forecast:
+          type: number
+          description: Port P9. How many jobs crsp expected that day (for "forecast against what happened").
         day:
           type: string
           description: UTC date, such as 2026-11-18.
@@ -13464,6 +14338,11 @@ components:
       type: object
       required: [days, hours, forecast_points]
       properties:
+        forecast_next:
+          type: array
+          description: Port P9. The pool-wide forecast of jobs for the next 7 days, with a low and a high.
+          items:
+            $ref: '#/components/schemas/DemandForecastDay'
         days:
           type: array
           items:
@@ -13915,6 +14794,13 @@ components:
         the field of the matching type; the others are absent.
       required: [id, type, at]
       properties:
+        source:
+          type: string
+          enum: [runner, github]
+          description: >-
+            Port P5. Who told crsp: `runner` (the pool's own runner, at once) or
+            `github` (the webhook, a few seconds later). Absent for events that
+            are not about a job.
         id:
           type: string
         type:
@@ -14261,6 +15147,7 @@ components:
                   start_engine,
                   clean_disk,
                   rerun_job,
+                  send_test_webhook,
                 ]
             label:
               type: string
@@ -14335,6 +15222,7 @@ components:
               start_engine,
               clean_disk,
               rerun_job,
+              send_test_webhook,
             ]
         confirm:
           type: boolean
@@ -14416,6 +15304,9 @@ components:
       type: object
       required: [accepted]
       properties:
+        attempt:
+          type: integer
+          description: Port P7. The attempt number GitHub started, when it said.
         accepted:
           type: boolean
         run_id:
@@ -14505,6 +15396,12 @@ components:
       type: object
       description: observability R6.8 retention (days unless named), operations R5.21 backup time.
       properties:
+        overflow_after_minutes:
+          type: integer
+          minimum: 0
+          description: >-
+            Port P11. Send a waiting job to the cloud after this many minutes of
+            waiting. 0 means off.
         retention_job_history_days:
           type: integer
           minimum: 7
@@ -15722,7 +16619,10 @@ components:
     # ---------- notifications (CRSP32)
     NotificationEvent:
       type: string
-      description: The stable event types of notifications R5.1.
+      description: >-
+        The stable event types of notifications R5.1. Port P7: `run.failed` (a
+        run ended red) and `run.recovered` (the same workflow on the same branch
+        went green after a failure; one notice per run).
       enum:
         [
           machine.offline,
@@ -15731,6 +16631,8 @@ components:
           runner.outdated,
           doctor.finding,
           update.available,
+          run.failed,
+          run.recovered,
         ]
     NotificationKind:
       type: string
@@ -17011,6 +17913,14 @@ components:
       type: object
       required: [test_id, name, repository, runs]
       properties:
+        copies:
+          type: integer
+          description: 'Port P9. With view `duplicated`: how many copies of the test exist.'
+        files:
+          type: array
+          description: 'Port P9. With view `duplicated`: the files that hold the copies.'
+          items:
+            type: string
         test_id: { type: string }
         name: { type: string }
         suite: { type: string }
@@ -17050,6 +17960,14 @@ components:
       type: object
       required: [guardrail, state, source]
       properties:
+        breaks:
+          type: integer
+          description: Port P9. How many times the guardrail broke in the last 8 weeks.
+        breaks_by_week:
+          type: array
+          description: Port P9. Breaks per week, the last 8 weeks, oldest first (`day` is the Monday).
+          items:
+            $ref: '#/components/schemas/DayValue'
         guardrail: { $ref: '#/components/schemas/Guardrail' }
         state:
           type: string

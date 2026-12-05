@@ -107,4 +107,51 @@ describe('ProblemRow (component 114)', () => {
       screen.getByRole<HTMLButtonElement>('button', { name: 'Checking' }).disabled,
     ).toBe(true);
   });
+  it('says what crsp will do from the action alone (LOOK149)', () => {
+    const { container } = wrap(
+      <ProblemRow
+        {...base}
+        fix={{
+          label: 'Fix it',
+          busyLabel: 'Reconnecting',
+          busy: false,
+          does: 'reconnect its agent',
+          onPress: () => {},
+        }}
+      />,
+    );
+    expect(container.querySelector('.ds-row__main')?.textContent).toContain(
+      'Fix it: crsp will reconnect its agent.',
+    );
+  });
+  it('a disabled fix cannot be pressed; an actions slot and a below slot draw their content (LOOK149)', () => {
+    const { container } = wrap(
+      <ProblemRow
+        {...base}
+        fix={{
+          label: 'Fix it',
+          busyLabel: 'Fixing',
+          busy: false,
+          disabled: true,
+          does: 'x',
+          onPress: () => {},
+        }}
+        actions={<button type="button">Get this machine ready</button>}
+        below={<p>Really?</p>}
+        manual={{ summary: "I'll do it myself", steps }}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Fix it' }).hasAttribute('disabled')).toBe(
+      true,
+    );
+    expect(screen.getByRole('button', { name: 'Get this machine ready' })).toBeTruthy();
+    expect(screen.getByText('Really?')).toBeTruthy();
+    expect(container.querySelector('details')?.open).toBe(false);
+  });
+  it('the fold is open and first when only an actions slot or nothing else is offered (LOOK149)', () => {
+    const { container } = wrap(
+      <ProblemRow {...base} manual={{ summary: "I'll do it myself", steps }} />,
+    );
+    expect(container.querySelector('details')?.open).toBe(true);
+  });
 });
