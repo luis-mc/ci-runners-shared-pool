@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -19,6 +20,11 @@ import (
 // call refreshes it from GitHub (R6.11). Under this age the stored rows are shown as they are; over it the stored
 // rows are still shown first and a refresh runs beside the call (CRSP410, owner decision of 28 November).
 const syncMaxAge = time.Minute
+
+// firstListWait is how long a list call with nothing stored yet waits for the first GitHub listing. Past it the call
+// answers with the (empty) stored list and says GitHub did not answer in time; the sync goes on beside it and the
+// page's next read has the rows. No call waits for GitHub longer than this (CRSP645).
+var firstListWait = 8 * time.Second
 
 // syncState is what a list call knows of its refresh: the age of the data,
 // whether it is the last copy, and the error that made it so.
@@ -73,7 +79,7 @@ func staleCause(err error) (gen.StalenessReason, int, string) {
 // refresh keeps the user's listing current without making a page wait for GitHub. Fresh data (under syncMaxAge) is
 // used as it is. Older data that is stored is shown at once while one refresh runs in the background (the next read
 // has its rows); a failed refresh is not an error: the page shows the last known state, says how old it is and why it
-// could not be refreshed (section 8). Only a first listing, with nothing stored yet, waits for GitHub.
+// could not be refreshed (section 8). Only a first listing, with nothing stored yet, waits for GitHub, and then for no longer than firstListWait.
 func (a *GitHubArea) refresh(ctx context.Context, p auth.Principal) syncState {
 	last := a.Repos.LastSync(p.UserID)
 	if !last.IsZero() && time.Since(last) < syncMaxAge {
@@ -86,7 +92,12 @@ func (a *GitHubArea) refresh(ctx context.Context, p auth.Principal) syncState {
 		}
 		return syncState{at: last}
 	}
-	if err := a.Repos.Sync(ctx, p); err != nil {
+	wait, cancel := context.WithTimeout(ctx, firstListWait)
+	defer cancel()
+	if err := a.Repos.Sync(wait, p); err != nil {
+		if errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil {
+			err = fmt.Errorf("GitHub did not answer in time, the list fills when it does: %w", github.ErrUnavailable)
+		}
 		if !errors.Is(err, auth.ErrGitHubSessionExpired) {
 			a.log().Warn("repository sync failed", "err", err)
 		}

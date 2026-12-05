@@ -4,12 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net"
+	"path"
 	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/load"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
@@ -207,7 +210,7 @@ func (l *link) cleanDisk(ctx context.Context, m *agentv1.CleanDisk) {
 		engineUp = DetectEngine(sys).Usable
 	}
 	if want[agentv1.CleanTarget_CLEAN_TARGET_IMAGES] && engineUp {
-		docker("unused images", "image", "prune", "--all", "--force")
+		docker("unused images", imagePruneArgs(l.cfg.ImagePruneAge)...)
 	}
 	if want[agentv1.CleanTarget_CLEAN_TARGET_BUILD_CACHE] && engineUp {
 		docker("build cache", "builder", "prune", "--all", "--force")
@@ -230,11 +233,73 @@ func (l *link) cleanDisk(ctx context.Context, m *agentv1.CleanDisk) {
 	l.answerFix(res)
 }
 
+// DefaultImagePruneAge is how old an unused crsp image is before Clean up removes it.
+const DefaultImagePruneAge = 7 * 24 * time.Hour
+
+// minImagePruneAge keeps a misconfigured age from removing images that were just built.
+const minImagePruneAge = time.Hour
+
+// imagePruneArgs is the one image prune: unused images that carry the crsp image label and are older
+// than the age. An image of anyone else, or a younger one, stays.
+func imagePruneArgs(age time.Duration) []string {
+	if age <= 0 {
+		age = DefaultImagePruneAge
+	}
+	if age < minImagePruneAge {
+		age = minImagePruneAge
+	}
+	return []string{"image", "prune", "--all", "--force",
+		"--filter", "label=" + container.LabelImage,
+		"--filter", fmt.Sprintf("until=%dh", int(age.Hours()))}
+}
+
 // workDirName is the work folder under a runner folder; only its contents go.
 const workDirName = "_work"
 
+// linkFS is what the work-folder clean needs beyond runnercache.FS: it never follows a link.
+// A file system without it cannot be cleaned (fail closed).
+type linkFS interface {
+	Lstat(path string) (fs.FileInfo, error)
+	EvalSymlinks(path string) (string, error)
+}
+
+// plain says an entry is a regular file or a real directory: not a symbolic link, a junction or any
+// other kind of reparse point (Go reports a junction as irregular).
+func plain(fi fs.FileInfo) bool {
+	return fi.Mode()&(fs.ModeSymlink|fs.ModeIrregular|fs.ModeDevice|fs.ModeNamedPipe|fs.ModeSocket) == 0
+}
+
+// treeIsPlain says nothing under p (p included) is a link or a reparse point; it never follows one.
+func treeIsPlain(fsys runnercache.FS, lf linkFS, p string) bool {
+	fi, err := lf.Lstat(p)
+	if err != nil || !plain(fi) {
+		return false
+	}
+	if !fi.IsDir() {
+		return true
+	}
+	ents, err := fsys.ReadDir(p)
+	if err != nil {
+		return false
+	}
+	for _, e := range ents {
+		if !treeIsPlain(fsys, lf, p+"/"+e.Name()) {
+			return false
+		}
+	}
+	return true
+}
+
+// inside says target is strictly under root (both already resolved and cleaned).
+func inside(root, target string) bool {
+	root, target = path.Clean(strings.ReplaceAll(root, `\`, "/")), path.Clean(strings.ReplaceAll(target, `\`, "/"))
+	return target != root && strings.HasPrefix(target, strings.TrimRight(root, "/")+"/")
+}
+
 // cleanRunnerWork empties the work folder of every runner that runs no job now.
 // It holds the gate's check per runner, so a runner that starts a job is skipped.
+// It never follows a symbolic link or junction and never leaves the runner's own folder
+// (CRSP619, guard 3): a work folder or an entry that is a link, or that holds one, is left alone.
 func (l *link) cleanRunnerWork(ctx context.Context) (int64, error) {
 	if l.cfg.Caches == nil {
 		return 0, nil
@@ -244,8 +309,17 @@ func (l *link) cleanRunnerWork(ctx context.Context) (int64, error) {
 		return 0, err
 	}
 	fsys := l.cfg.cacheFS()
+	lf, ok := fsys.(linkFS)
+	if !ok {
+		return 0, errors.New("the file system cannot tell links apart")
+	}
 	var freed int64
 	var firstErr error
+	fail := func(err error) {
+		if firstErr == nil {
+			firstErr = err
+		}
+	}
 	for _, r := range rs {
 		if r.Folder == "" || r.Name == "" {
 			continue
@@ -255,25 +329,51 @@ func (l *link) cleanRunnerWork(ctx context.Context) (int64, error) {
 			l.cfg.Gate.ReleaseRunner(r.Name)
 			continue
 		}
-		dir := strings.TrimRight(r.Folder, `/\`) + "/" + workDirName
-		ents, err := fsys.ReadDir(dir)
-		if err != nil {
-			continue // no work folder
-		}
-		for _, e := range ents {
-			p := dir + "/" + e.Name()
-			size := dirSize(fsys, p)
-			if err := fsys.RemoveAll(p); err != nil {
-				if firstErr == nil {
-					firstErr = err
-				}
-				continue
-			}
-			freed += size
-		}
+		freed += l.cleanOneWork(fsys, lf, r, fail)
 		l.cfg.Gate.ReleaseRunner(r.Name)
 	}
 	return freed, firstErr
+}
+
+func (l *link) cleanOneWork(fsys runnercache.FS, lf linkFS, r CacheRunner, fail func(error)) int64 {
+	folder := strings.TrimRight(r.Folder, `/\`)
+	dir := folder + "/" + workDirName
+	// The work folder itself must be a real directory under a real runner folder.
+	if fi, err := lf.Lstat(dir); err != nil || !fi.IsDir() || !plain(fi) {
+		if err == nil {
+			fail(fmt.Errorf("the work folder of %s is a link", r.Name))
+		}
+		return 0
+	}
+	realRoot, err1 := lf.EvalSymlinks(folder)
+	realDir, err2 := lf.EvalSymlinks(dir)
+	if err1 != nil || err2 != nil || !inside(realRoot, realDir) || path.Base(strings.ReplaceAll(realDir, `\`, "/")) != workDirName {
+		fail(fmt.Errorf("the work folder of %s leaves its runner folder", r.Name))
+		return 0
+	}
+	ents, err := fsys.ReadDir(dir)
+	if err != nil {
+		return 0 // no work folder
+	}
+	var freed int64
+	for _, e := range ents {
+		name := e.Name()
+		if name == "" || name == "." || name == ".." || strings.ContainsAny(name, `/\`) {
+			continue
+		}
+		p := dir + "/" + name
+		if !treeIsPlain(fsys, lf, p) {
+			fail(fmt.Errorf("%s holds a link, left alone", name))
+			continue
+		}
+		size := dirSize(fsys, p)
+		if err := fsys.RemoveAll(p); err != nil {
+			fail(err)
+			continue
+		}
+		freed += size
+	}
+	return freed
 }
 
 // dirSize adds the sizes of the files under p (p itself when it is a file).
