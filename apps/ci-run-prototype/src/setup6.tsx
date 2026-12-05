@@ -821,23 +821,25 @@ function SetupMachines({ s, t }: { s: Store; t: number }) {
         filter: st === 'online' ? 'active' : st === 'draining' ? 'draining' : 'drained',
         kind: st === 'online' ? 'ok' : st === 'draining' ? 'waiting' : 'failed',
         word:
-          st === 'online' ? 'Taking jobs' : st === 'draining' ? 'Finishing jobs' : 'Offline',
+          st === 'online'
+            ? 'Taking jobs'
+            : st === 'draining'
+              ? 'Finishing jobs'
+              : 'Offline',
         open: true,
       };
     }),
-    ...s.machinesAdded.map(
-      (m): MachineRow => ({
-        id: m.id,
-        name: m.name,
-        system: 'linux x64',
-        pool: '2 CPU / 4 GiB',
-        budget: '85% memory, 60% CPU',
-        filter: m.phase === 'ready' ? 'active' : 'drained',
-        kind: m.phase === 'ready' ? 'ok' : 'waiting',
-        word: m.phase === 'ready' ? 'Taking jobs' : 'Joining',
-        open: false,
-      }),
-    ),
+    ...s.machinesAdded.map((m): MachineRow => ({
+      id: m.id,
+      name: m.name,
+      system: 'linux x64',
+      pool: '2 CPU / 4 GiB',
+      budget: '85% memory, 60% CPU',
+      filter: m.phase === 'ready' ? 'active' : 'drained',
+      kind: m.phase === 'ready' ? 'ok' : 'waiting',
+      word: m.phase === 'ready' ? 'Taking jobs' : 'Joining',
+      open: false,
+    })),
   ];
   const shown = rows.filter(
     (r) =>
@@ -891,12 +893,7 @@ function SetupMachines({ s, t }: { s: Store; t: number }) {
         }
         count={`${shown.length} ${shown.length === 1 ? 'machine' : 'machines'}`}
       />
-      <Table
-        caption="Machines"
-        columns={columns}
-        rows={shown}
-        rowKey={(r) => r.id}
-      />
+      <Table caption="Machines" columns={columns} rows={shown} rowKey={(r) => r.id} />
     </Pane>
   );
 }
