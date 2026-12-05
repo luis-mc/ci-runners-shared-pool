@@ -143,8 +143,12 @@ describe('Image profile pane', () => {
     });
     renderApp(a, '/setup/repos/luis-mc/comics-organizer');
     const p = await pane();
+    const use = within(p).getByRole<HTMLButtonElement>('button', {
+      name: 'Use this profile',
+    });
     fireEvent.click(within(p).getByRole('radio', { name: /Let crsp decide/ }));
-    fireEvent.click(within(p).getByRole('button', { name: 'Use this profile' }));
+    await waitFor(() => expect(use.disabled).toBe(false));
+    fireEvent.click(use);
     await waitFor(() =>
       expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ profile_id: '' }),
     );
