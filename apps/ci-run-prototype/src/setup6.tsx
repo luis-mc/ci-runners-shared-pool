@@ -8,13 +8,16 @@ import {
   Button,
   ChoiceField,
   CheckRow,
+  Chips,
   CodeBlock,
   FactGrid,
   LinkButton,
+  ListToolbar,
   Message,
   Page,
   PageHeader,
   Pane,
+  SearchBar,
   Segmented,
   Status,
   Switch,
@@ -257,10 +260,10 @@ function AddRunners({ m, count }: { m: MachineDef; count: number }) {
   const room = MAX_RUNNERS - count;
   const over = Number(n) > room;
   return (
-    <Pane
-      title="Add runners"
-      fold={{ summary: `Room for ${Math.max(room, 0)} more on ${m.name}`, open: false }}
-    >
+    <Pane title="Add runners">
+      <p className="p-fold-line">
+        Room for {Math.max(room, 0)} more on {m.name}.
+      </p>
       <Segmented<Count>
         label="How many runners"
         allLabel={null}
@@ -783,6 +786,121 @@ export function AddMachineScreen() {
 // ---------------------------------------------------------------------------------------------------------------
 // Setup
 
+type MachineFilter = '' | 'active' | 'draining' | 'drained';
+const MACHINE_FILTERS = [
+  { value: 'active', label: 'Online' },
+  { value: 'draining', label: 'Finishing jobs' },
+  { value: 'drained', label: 'Not taking jobs' },
+] as const;
+
+interface MachineRow {
+  id: string;
+  name: string;
+  system: string;
+  pool: string;
+  budget: string;
+  filter: Exclude<MachineFilter, ''>;
+  kind: StatusKind;
+  word: string;
+  open: boolean;
+}
+
+/** Setup > Machines, the console's table: search, state chips, count and the same six columns. */
+function SetupMachines({ s, t }: { s: Store; t: number }) {
+  const [q, setQ] = useState('');
+  const [state, setState] = useState<MachineFilter>('');
+  const rows: MachineRow[] = [
+    ...MACHINES.map((m): MachineRow => {
+      const st = effState(m, t, s);
+      return {
+        id: m.id,
+        name: m.name,
+        system: `${m.os} ${m.arch === 'arm64' ? 'arm64' : 'x64'}`,
+        pool: `${Math.max(1, Math.round((m.cores * m.cpuBudget) / 100))} CPU / ${Math.max(1, Math.round((m.memoryGb * m.memoryBudget) / 100))} GiB`,
+        budget: `${m.memoryBudget}% memory, ${m.cpuBudget}% CPU`,
+        filter: st === 'online' ? 'active' : st === 'draining' ? 'draining' : 'drained',
+        kind: st === 'online' ? 'ok' : st === 'draining' ? 'waiting' : 'failed',
+        word:
+          st === 'online' ? 'Taking jobs' : st === 'draining' ? 'Finishing jobs' : 'Offline',
+        open: true,
+      };
+    }),
+    ...s.machinesAdded.map(
+      (m): MachineRow => ({
+        id: m.id,
+        name: m.name,
+        system: 'linux x64',
+        pool: '2 CPU / 4 GiB',
+        budget: '85% memory, 60% CPU',
+        filter: m.phase === 'ready' ? 'active' : 'drained',
+        kind: m.phase === 'ready' ? 'ok' : 'waiting',
+        word: m.phase === 'ready' ? 'Taking jobs' : 'Joining',
+        open: false,
+      }),
+    ),
+  ];
+  const shown = rows.filter(
+    (r) =>
+      (!state || r.filter === state) &&
+      r.name.toLowerCase().includes(q.trim().toLowerCase()),
+  );
+  const columns: Column<MachineRow>[] = [
+    {
+      id: 'name',
+      header: 'Machine',
+      cell: (r) =>
+        r.open ? (
+          <Link className="ds-link" to={machineSetupPath(r.id)}>
+            {r.name}
+          </Link>
+        ) : (
+          r.name
+        ),
+      sort: (r) => r.name,
+    },
+    { id: 'os', header: 'System', cell: (r) => r.system, sort: (r) => r.system },
+    { id: 'pool', header: 'Pool', cell: (r) => r.pool },
+    { id: 'budget', header: 'Load budget', cell: (r) => r.budget },
+    {
+      id: 'state',
+      header: 'State',
+      cell: (r) => <Status kind={r.kind} word={r.word} />,
+      sort: (r) => r.word,
+    },
+    {
+      id: 'action',
+      header: 'Action',
+      cell: (r) =>
+        r.open ? (
+          <LinkButton to={machineSetupPath(r.id)}>Change the pool size</LinkButton>
+        ) : null,
+    },
+  ];
+  return (
+    <Pane title="Machines" count={rows.length}>
+      <ListToolbar
+        label="Machines"
+        search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
+        filters={
+          <Chips
+            label="State"
+            options={MACHINE_FILTERS}
+            value={state}
+            onChange={setState}
+          />
+        }
+        count={`${shown.length} ${shown.length === 1 ? 'machine' : 'machines'}`}
+      />
+      <Table
+        caption="Machines"
+        columns={columns}
+        rows={shown}
+        rowKey={(r) => r.id}
+      />
+    </Pane>
+  );
+}
+
 export function SetupScreen() {
   const { t } = useSim();
   const s = useStore();
@@ -840,46 +958,8 @@ export function SetupScreen() {
             .
           </p>
         </Pane>
-        <Pane title="Machines" count={MACHINES.length + s.machinesAdded.length}>
-          <ul className="p-plain">
-            {MACHINES.map((m) => {
-              const state = effState(m, t, s);
-              const load = machineLoadAt(m, t);
-              const win = machineWindowAt(m, t);
-              return (
-                <li key={m.id}>
-                  <Status kind={MACHINE_KIND[state] ?? 'off'} word={state} />{' '}
-                  <Link className="ds-link" to={machineSetupPath(m.id)}>
-                    {m.name}
-                  </Link>{' '}
-                  <span className="p-job__where">
-                    {m.osLabel}, {runnersOf(m, s).length} runners.{' '}
-                    {state === 'offline'
-                      ? `Since ${clock(win?.from ?? t)}: ${win?.why ?? 'no heartbeat'}.`
-                      : state === 'draining'
-                        ? 'Finishes its jobs, then stops.'
-                        : `${load.busy} of ${m.slots} slots busy.`}
-                  </span>
-                </li>
-              );
-            })}
-            {s.machinesAdded.map((m) => (
-              <li key={m.id}>
-                <Status
-                  kind={m.phase === 'ready' ? 'ok' : 'waiting'}
-                  word={m.phase === 'ready' ? 'online' : 'joining'}
-                />{' '}
-                {m.name}{' '}
-                <span className="p-job__where">
-                  {m.phase === 'ready'
-                    ? '2 runners, 0 slots busy.'
-                    : 'Making its runners.'}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Pane>
       </div>
+      <SetupMachines s={s} t={t} />
       <PoolSummary s={s} runnerCount={runners} />
       <Pane title="More setup" count={4}>
         <RowList
