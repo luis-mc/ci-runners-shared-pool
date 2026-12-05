@@ -14,8 +14,6 @@ import {
   FormActions,
   Message,
   NumberField,
-  Page,
-  PageHeader,
   ListToolbar,
   SearchBar,
   Section,
@@ -26,210 +24,21 @@ import {
   LookSettings,
   useLayout,
   type LookChange,
-  Tabs,
   TextField,
   TimePicker,
   formatDateTime,
   formatSize,
   type Column,
 } from '@crsp/ui';
-import { useEffect, useState, type ReactNode } from 'react';
-import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
 import { saveLook, useLook } from '../../shell/lookPreferences';
-import { later } from '../lazy';
-import { TabForm, TabSaveContext, useTabPart } from './TabForm';
-import { SECTIONS, settingsPath, tabSaves } from './sections';
-import { AuditLogSettings, ConfigExportSettings } from './AuditLog';
-import { ConfigAsCodeSettings } from './ConfigAsCode';
-import { InsightsUpdateSettings } from './InsightsUpdate';
-import { OverflowSettings } from './Overflow';
-import { BudgetsSettings } from './Budgets';
-import { SavingsRatesSettings } from '../savings/SavingsRates';
-import { NotificationsSettings } from './Notifications';
-import { PublicRepositoriesSettings } from './PublicRepositoriesSettings';
-import { NetworkSettings } from './ListenAddress';
-import { MetricsSettings } from './MetricsSettings';
-import { TrayLinksSettings } from './TrayLinks';
-import { useFrameDrawsPages } from '../../shell/areaPages';
-import { SignInLengthSettings } from './SignInLength';
-const UpdatesSettings = later(
-  () => import('./UpdatesLifecycle').then((m) => m.UpdatesSettings),
-  { loading: 'Loading the update status' },
-);
-import { WebhooksSettings } from './Webhooks';
+import { useTabPart } from './SettingHost';
 
 type User = Schemas['User'];
-
-// Seven tabs (owner decision D8; Updates after Networking, LOOK43; Console split into Themes and Networking, CRSP365). Each old section is a pane inside its tab, in this order; `SECTIONS` says where
-// an old address now lives, so a link or bookmark to /settings/<old> lands on the right tab and section.
-export const TABS = [
-  { id: 'access', label: 'Access' },
-  { id: 'repositories', label: 'Repositories' },
-  { id: 'themes', label: 'Look' },
-  { id: 'networking', label: 'Networking' },
-  { id: 'updates', label: 'Updates' },
-  { id: 'data', label: 'Data' },
-  { id: 'audit', label: 'Audit log' },
-];
-
-/** An old Settings address: goes to its tab and scrolls to its section. */
-export function OldSettingsAddress({ old }: { old: string }) {
-  return <Navigate to={settingsPath(old)} replace />;
-}
-
-/** The anchor of one section inside its tab (no look of its own). */
-function At({ id, children }: { id: string; children: ReactNode }) {
-  return <div id={id}>{children}</div>;
-}
-
-export function SettingsLayout() {
-  const navigate = useNavigate();
-  const framed = useFrameDrawsPages();
-  const { pathname, hash } = useLocation();
-  // An old address shows its new tab at once, before the redirect has run.
-  const segment = pathname.split('/')[2] ?? '';
-  const current = TABS.some((t) => t.id === segment)
-    ? segment
-    : segment === 'console'
-      ? 'themes'
-      : (SECTIONS[segment]?.tab ?? 'access');
-  // Scroll to the section named by the address, once its tab is on screen.
-  useEffect(() => {
-    if (!hash) return;
-    document.getElementById(hash.slice(1))?.scrollIntoView?.();
-  }, [pathname, hash]);
-  return (
-    <Page>
-      <PageHeader title="Settings" lead="Configuration only." />
-      {framed ? null : (
-        <Tabs
-          label="Settings sections"
-          section
-          tabs={TABS}
-          current={current}
-          onChange={(id) => void navigate(`/settings/${id}`)}
-        />
-      )}
-      <TabSaveContext.Provider value={tabSaves(current)}>
-        <Outlet />
-      </TabSaveContext.Provider>
-    </Page>
-  );
-}
-
-export function AccessTab() {
-  return (
-    <TabForm>
-      <At id="users">
-        <UsersSettings />
-      </At>
-      <At id="sign-in">
-        <SignInLengthSettings />
-      </At>
-      <At id="tray-links">
-        <TrayLinksSettings />
-      </At>
-      <At id="github-app">
-        <AppKeySettings />
-      </At>
-      <At id="webhooks">
-        <WebhooksSettings />
-      </At>
-    </TabForm>
-  );
-}
-
-export function RepositoriesTab() {
-  return (
-    <TabForm>
-      <At id="public-repositories">
-        <PublicRepositoriesSettings />
-      </At>
-      <At id="budgets">
-        <BudgetsSettings />
-      </At>
-      <At id="savings-rates">
-        <SavingsRatesSettings />
-      </At>
-      <At id="overflow">
-        <OverflowSettings />
-      </At>
-    </TabForm>
-  );
-}
-
-/** The old Console tab address: Themes, or Networking when the anchor names a pane that moved there (CRSP365). */
-export function ConsoleTab() {
-  const { hash } = useLocation();
-  if (hash === '#updates') return <Navigate to="/settings/updates" replace />;
-  const moved = ['#notifications', '#network', '#metrics'].includes(hash);
-  return <Navigate to={`/settings/${moved ? 'networking' : 'themes'}${hash}`} replace />;
-}
-
-export function ThemesTab() {
-  return (
-    <TabForm>
-      <At id="appearance">
-        <LookPageSettings />
-      </At>
-    </TabForm>
-  );
-}
-
-export function NetworkingTab() {
-  return (
-    <TabForm>
-      <At id="notifications">
-        <NotificationsSettings />
-      </At>
-      <At id="network">
-        <NetworkSettings />
-      </At>
-      <At id="metrics">
-        <MetricsSettings />
-      </At>
-    </TabForm>
-  );
-}
-
-/** No Save bar here: the Updates card saves each change at once (UX-22). */
-export function UpdatesTab() {
-  return (
-    <At id="updates">
-      <UpdatesSettings />
-    </At>
-  );
-}
-
-export function DataTab() {
-  return (
-    <TabForm>
-      <At id="retention">
-        <RetentionSettings />
-      </At>
-      <At id="insights-update">
-        <InsightsUpdateSettings />
-      </At>
-      <At id="backups">
-        <BackupsSettings />
-      </At>
-      <At id="config-export">
-        <ConfigExportSettings />
-      </At>
-      <At id="config-as-code">
-        <ConfigAsCodeSettings />
-      </At>
-    </TabForm>
-  );
-}
-
-export function AuditTab() {
-  return <AuditLogSettings />;
-}
 
 export function UsersSettings() {
   const client = useClient();

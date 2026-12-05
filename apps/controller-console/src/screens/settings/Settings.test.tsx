@@ -99,7 +99,7 @@ beforeEach(() => {
 describe('Appearance (UX-60)', () => {
   it('saves the mode at once and applies it', async () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/appearance');
+    renderApp(a, '/settings/look');
     const light = await screen.findByRole('radio', { name: 'Light' });
     fireEvent.click(light);
     await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
@@ -114,7 +114,7 @@ describe('Colour themes (UX-60)', () => {
   it('has one Theme group of twelve cards, with no Look and no Palette, and Terminal Dracula by default', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-theme-name');
-    renderApp(signedIn(), '/settings/appearance');
+    renderApp(signedIn(), '/settings/look');
     const group = await screen.findByRole('group', { name: 'Theme' });
     expect(screen.queryByRole('group', { name: 'Look' })).toBeNull();
     expect(screen.queryByRole('group', { name: 'Palette' })).toBeNull();
@@ -156,7 +156,7 @@ describe('Colour themes (UX-60)', () => {
   it('applies a Terminal card at once: theme terminal and its palette', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-pal');
-    renderApp(signedIn(), '/settings/appearance');
+    renderApp(signedIn(), '/settings/look');
     fireEvent.click(await screen.findByRole('radio', { name: /^Terminal Amber/ }));
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('terminal');
     expect(document.documentElement.getAttribute('data-pal')).toBe('amber');
@@ -176,7 +176,7 @@ describe('Colour themes (UX-60)', () => {
       textSize: 100,
       graphs: 'blocks',
     });
-    renderApp(a, '/settings/appearance');
+    renderApp(a, '/settings/look');
     expect(
       (await screen.findByRole<HTMLInputElement>('radio', { name: /^Terminal Ice/ }))
         .checked,
@@ -192,7 +192,7 @@ describe('Colour themes (UX-60)', () => {
       textSize: 100,
       graphs: 'blocks',
     });
-    renderApp(a, '/settings/appearance');
+    renderApp(a, '/settings/look');
     expect(
       (await screen.findByRole<HTMLInputElement>('radio', { name: /^Nord/ })).checked,
     ).toBe(true);
@@ -201,7 +201,7 @@ describe('Colour themes (UX-60)', () => {
   it('offers the graph style as its own setting in every theme and keeps it in this browser (CRSP398)', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-graphs');
-    renderApp(signedIn(), '/settings/appearance');
+    renderApp(signedIn(), '/settings/look');
     await screen.findByRole('group', { name: 'Theme' });
     // A colour theme shows it, and Blocks is the default.
     const graphs = screen.getByRole('group', { name: 'Graphs' });
@@ -229,7 +229,7 @@ describe('Colour themes (UX-60)', () => {
   it('applies the new Terminal palettes at once: btop, Dracula and Mocha (CRSP397)', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-pal');
-    renderApp(signedIn(), '/settings/appearance');
+    renderApp(signedIn(), '/settings/look');
     for (const [name, pal] of [
       ['btop', 'btop'],
       ['(Default)', 'dracula'],
@@ -247,7 +247,7 @@ describe('Colour themes (UX-60)', () => {
   });
 
   it('shows Layout, Theme, Graphs, Text size and Mode in that order, Graphs and Mode one row each (UX-100)', async () => {
-    renderApp(signedIn(), '/settings/themes');
+    renderApp(signedIn(), '/settings/look');
     await screen.findByRole('group', { name: 'Layout' });
     const order = ['Layout', 'Theme', 'Graphs', 'Text size', 'Mode'].map((n) =>
       n === 'Text size'
@@ -266,7 +266,7 @@ describe('Colour themes (UX-60)', () => {
   });
 
   it('offers only the registered layouts, Terminal marked current', async () => {
-    renderApp(signedIn(), '/settings/themes');
+    renderApp(signedIn(), '/settings/look');
     const layout = await screen.findByRole('group', { name: 'Layout' });
     const cards = within(layout).getAllByRole('button');
     expect(cards.map((c) => c.getAttribute('data-slug'))).toEqual([...LAYOUT_SLUGS]);
@@ -278,7 +278,7 @@ describe('Colour themes (UX-60)', () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', () => {
       throw new Error('no');
     });
-    renderApp(a, '/settings/themes');
+    renderApp(a, '/settings/look');
     fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
     await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
     expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Nord/ }).checked).toBe(
@@ -290,7 +290,7 @@ describe('Colour themes (UX-60)', () => {
   it('offers the text size as seven equal buttons, applies it at once and saves it (CRSP399, CRSP469, component 105)', async () => {
     document.documentElement.removeAttribute('data-text-size');
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/themes');
+    renderApp(a, '/settings/look');
     const group = await screen.findByRole('radiogroup', { name: 'Text size' });
     const buttons = within(group).getAllByRole('radio');
     expect(buttons.map((b) => b.textContent)).toEqual([
@@ -319,7 +319,7 @@ describe('Colour themes (UX-60)', () => {
 
   it('changing the layout keeps the route and the theme', async () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/themes');
+    renderApp(a, '/settings/look');
     fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
     const layout = screen.getByRole('group', { name: 'Layout' });
     fireEvent.click(within(layout).getByRole('button', { name: /^Terminal/ })); // the current layout: no change, no call
@@ -338,7 +338,7 @@ describe('Colour themes (UX-60)', () => {
 
   it('picks a theme, applies it at once and saves it for the user', async () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/appearance');
+    renderApp(a, '/settings/look');
     fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('nord');
     expect(mirror().theme).toBe('nord');
@@ -360,7 +360,7 @@ describe('Colour themes (UX-60)', () => {
       textSize: 100,
       graphs: 'blocks',
     });
-    renderApp(a, '/settings/appearance');
+    renderApp(a, '/settings/look');
     await screen.findByRole('radio', { name: /^Gruvbox/ });
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('gruvbox');
     expect(screen.getByRole('group', { name: 'Mode' })).toBeTruthy();
@@ -368,21 +368,27 @@ describe('Colour themes (UX-60)', () => {
 });
 
 describe('Retention and backups', () => {
-  it('saves retention', async () => {
+  it('saves retention (Keep job history, from 7 days: SETTING_DEFS history)', async () => {
+    let kept = 90;
     const a = signedIn()
-      .on('GET', '/api/v1/settings', { retention_job_history_days: 90 })
-      .on('PATCH', '/api/v1/settings', (c) => c.body);
-    renderApp(a, '/settings/retention');
-    await screen.findByRole('heading', { name: 'Retention' });
-    await screen.findByText('Job history');
+      .on('GET', '/api/v1/settings', () => ({ retention_job_history_days: kept }))
+      .on('PATCH', '/api/v1/settings', (c) => {
+        kept = (c.body as { retention_job_history_days: number })
+          .retention_job_history_days;
+        return c.body;
+      });
+    renderApp(a, '/settings/history');
+    await screen.findByRole('heading', { name: 'Keep job history', level: 1 });
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(
       true,
     );
-    fireEvent.click(section('retention').getByRole('button', { name: /^Job history/ }));
+    fireEvent.click(
+      section('retention').getByRole('button', { name: /^Keep job history/ }),
+    );
     const keypad = await screen.findByRole('dialog');
-    fireEvent.click(within(keypad).getByRole('button', { name: '5' }));
+    fireEvent.click(within(keypad).getByRole('button', { name: '8' }));
     fireEvent.click(within(keypad).getByRole('button', { name: 'Done' }));
-    expect(await screen.findByText('Unsaved changes (1)')).toBeTruthy();
+    expect(await screen.findByText('Unsaved change')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
     expect(
@@ -392,7 +398,8 @@ describe('Retention and backups', () => {
         }
       ).retention_job_history_days,
     ).not.toBe(90);
-    expect(await screen.findByText('Retention saved.')).toBeTruthy();
+    // After a save the page says Saved and what the list now says (settings6.tsx SettingScreen).
+    expect(await screen.findByText(/^Saved\. The list now says/)).toBeTruthy();
   });
 
   it('lists backups and makes one on demand', async () => {
@@ -449,14 +456,14 @@ describe('Default layout (CRSP558)', () => {
       .map((c) => c.getAttribute('data-slug'));
 
   it('shows Bulletin when no layout was ever chosen', async () => {
-    renderApp(look(), '/settings/themes', fresh);
+    renderApp(look(), '/settings/look', fresh);
     const layout = await screen.findByRole('group', { name: 'Layout' });
     await waitFor(() => expect(pressed(layout)).toEqual(['bulletin']));
     expect(document.documentElement.getAttribute('data-layout')).toBe('bulletin');
   });
 
   it('keeps a chosen layout, Terminal included', async () => {
-    renderApp(look('current'), '/settings/themes', fresh);
+    renderApp(look('current'), '/settings/look', fresh);
     // The first paint is Bulletin; the saved record then wins and the picker is drawn again.
     await waitFor(() =>
       expect(pressed(screen.getByRole('group', { name: 'Layout' }))).toEqual(['current']),
@@ -466,7 +473,7 @@ describe('Default layout (CRSP558)', () => {
 
   it('the layout switch changes it and saves the choice', async () => {
     const a = look().on('PUT', '/api/v1/me/preferences', (c) => c.body);
-    renderApp(a, '/settings/themes', fresh);
+    renderApp(a, '/settings/look', fresh);
     const layout = await screen.findByRole('group', { name: 'Layout' });
     await waitFor(() => expect(pressed(layout)).toEqual(['bulletin']));
     fireEvent.click(within(layout).getByRole('button', { name: /^Terminal/ }));

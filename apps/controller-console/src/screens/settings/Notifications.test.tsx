@@ -55,7 +55,7 @@ const fill = (label: string, value: string) =>
 
 describe('Notifications: the channel table', () => {
   it('lists each channel with its kind, target, events, severity, state and last test', async () => {
-    renderApp(api(), '/settings/notifications');
+    renderApp(api(), '/settings/notices');
     const table = await screen.findByRole('table', { name: 'Notification channels' });
     expect(within(table).getByText('Team chat')).toBeTruthy();
     // A webhook shows its host only: the path can hold a token.
@@ -67,11 +67,11 @@ describe('Notifications: the channel table', () => {
     expect(within(table).getByText('Off')).toBeTruthy();
     expect(within(table).getByText('Delivered')).toBeTruthy();
     expect(within(table).getByText('Not tested')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Networking', selected: true })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Notices', level: 1 })).toBeTruthy();
   });
 
   it('says what to do when there is no channel', async () => {
-    renderApp(api([]), '/settings/notifications');
+    renderApp(api([]), '/settings/notices');
     expect(
       await screen.findByText(
         'No channels yet. Add a channel to be told when a machine, job or disk needs you.',
@@ -85,7 +85,7 @@ describe('Notifications: the channel table', () => {
       '/api/v1/notification-channels',
       apiError(500, 'internal', 'internal error'),
     );
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     expect(
       await screen.findByText(/Could not load the notification channels/),
     ).toBeTruthy();
@@ -103,11 +103,11 @@ describe('Notifications: add and edit', () => {
       scope: 'pool',
       secret_set: true,
     }));
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     fireEvent.click(await screen.findByRole('button', { name: 'Add channel' }));
     const form = screen.getByRole('region', { name: 'Add a channel' });
     const bar = screen.getByRole('region', { name: 'Actions' });
-    expect(within(bar).getByText('Unsaved changes (1)')).toBeTruthy();
+    expect(within(bar).getByText('Unsaved change')).toBeTruthy();
     expect(
       within(bar)
         .getAllByRole('button')
@@ -143,7 +143,7 @@ describe('Notifications: add and edit', () => {
       scope: 'personal',
       secret_set: false,
     }));
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     fireEvent.click(await screen.findByRole('button', { name: 'Add channel' }));
     fill('Name', 'My mail');
     fill('Address', 'alice@example.com');
@@ -173,7 +173,7 @@ describe('Notifications: add and edit', () => {
 
   it('shows every mistake at the top and sends nothing', async () => {
     const a = api([]);
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     fireEvent.click(await screen.findByRole('button', { name: 'Add channel' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Machine offline' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -189,7 +189,7 @@ describe('Notifications: add and edit', () => {
 
   it('refuses a webhook address that is not https and a short secret', async () => {
     const a = api([]);
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     fireEvent.click(await screen.findByRole('button', { name: 'Add channel' }));
     fireEvent.click(screen.getByRole('radio', { name: /^Webhook/ }));
     fill('Name', 'x');
@@ -209,7 +209,7 @@ describe('Notifications: add and edit', () => {
       '/api/v1/notification-channels',
       apiError(400, 'bad_request', 'The mail server points to this machine.'),
     );
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     fireEvent.click(await screen.findByRole('button', { name: 'Add channel' }));
     fireEvent.click(screen.getByRole('radio', { name: /^Desktop/ }));
     fill('Name', 'Desk');
@@ -221,7 +221,7 @@ describe('Notifications: add and edit', () => {
 
   it('Cancel leaves the form and sends nothing', async () => {
     const a = api();
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     fireEvent.click(await screen.findByRole('button', { name: 'Add channel' }));
     fill('Name', 'Draft');
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -231,7 +231,7 @@ describe('Notifications: add and edit', () => {
 
   it('edits a channel: the secret is not filled in, and a secret left empty is not sent', async () => {
     const a = api().on('PATCH', '/api/v1/notification-channels/:id', hook);
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     const table = await screen.findByRole('table', { name: 'Notification channels' });
     fireEvent.click(within(table).getAllByRole('button', { name: 'Edit' })[0]!);
     const form = await screen.findByRole('region', { name: 'Edit Team chat' });
@@ -255,7 +255,7 @@ describe('Notifications: add and edit', () => {
 
   it('removes a stored password only when asked', async () => {
     const a = api().on('PATCH', '/api/v1/notification-channels/:id', mail);
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     const table = await screen.findByRole('table', { name: 'Notification channels' });
     fireEvent.click(within(table).getAllByRole('button', { name: 'Edit' })[1]!);
     const form = await screen.findByRole('region', { name: 'Edit My mail' });
@@ -271,7 +271,7 @@ describe('Notifications: add and edit', () => {
   it('a viewer cannot pick a webhook and is told why', async () => {
     renderApp(
       signedIn(viewer).on('GET', '/api/v1/notification-channels', { items: [] }),
-      '/settings/notifications',
+      '/settings/notices',
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Add channel' }));
     const radio = screen.getByRole<HTMLInputElement>('radio', { name: /^Webhook/ });
@@ -295,7 +295,7 @@ describe('Notifications: Send test', () => {
       if (url.endsWith('/test')) await gate;
       return plain(input);
     };
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     const table = await screen.findByRole('table', { name: 'Notification channels' });
     fireEvent.click(within(table).getAllByRole('button', { name: 'Send test' })[0]!);
     const busy = await within(table).findByRole('button', { name: /Sending/ });
@@ -321,7 +321,7 @@ describe('Notifications: Send test', () => {
       message: 'Could not reach hooks.example.com. The connection timed out after 10 s.',
       sent_at: '2026-11-14T10:05:00Z',
     });
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     const table = await screen.findByRole('table', { name: 'Notification channels' });
     fireEvent.click(within(table).getAllByRole('button', { name: 'Send test' })[0]!);
     expect(
@@ -339,7 +339,7 @@ describe('Notifications: Send test', () => {
         'a test of this channel was sent a moment ago; wait 10 seconds',
       ),
     );
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     const table = await screen.findByRole('table', { name: 'Notification channels' });
     fireEvent.click(within(table).getAllByRole('button', { name: 'Send test' })[0]!);
     expect(await screen.findByText(/Could not send the test\./)).toBeTruthy();
@@ -349,7 +349,7 @@ describe('Notifications: Send test', () => {
 describe('Notifications: delete', () => {
   it('asks first, names the channel and its events, and deletes only after the yes (UX-62)', async () => {
     const a = api().on('DELETE', '/api/v1/notification-channels/:id', undefined);
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     const table = await screen.findByRole('table', { name: 'Notification channels' });
     fireEvent.click(within(table).getAllByRole('button', { name: 'Delete' })[0]!);
     const dialog = await screen.findByRole('dialog', { name: 'Delete Team chat?' });
@@ -370,7 +370,7 @@ describe('Notifications: delete', () => {
 
   it('Cancel on the question deletes nothing', async () => {
     const a = api();
-    renderApp(a, '/settings/notifications');
+    renderApp(a, '/settings/notices');
     const table = await screen.findByRole('table', { name: 'Notification channels' });
     fireEvent.click(within(table).getAllByRole('button', { name: 'Delete' })[0]!);
     const dialog = await screen.findByRole('dialog', { name: 'Delete Team chat?' });
