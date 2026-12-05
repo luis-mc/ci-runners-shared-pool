@@ -7243,3 +7243,13 @@ fieldset.ds-chips {
 .ds-helpnote {
   margin-block-start: var(--ds-space-2);
 }
+
+/* Component 118: freshness line (LOOK149). */
+.ds-fresh {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.ds-fresh__dot {
+  color: var(--ds-color-done);
+}

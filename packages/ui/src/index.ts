@@ -91,3 +91,4 @@ export * from './components/InlineConfirm';
 export * from './components/ProblemRow';
 export * from './components/FoldedChecks';
 export * from './components/PaneColumns';
+export * from './components/Freshness';

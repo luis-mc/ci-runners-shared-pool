@@ -3421,3 +3421,10 @@ The shared parts of the Part 4 pages take their words from the pages; the parts 
 | Delete failed, the runner stays: {reason} | The reason of a pool runner whose delete could not remove a registration. |
 | Registering {runner} for {repository}, {n} of {m} | The detail line of the running Adjust the pool runners step. |
 
+
+## Freshness words (LOOK149)
+
+| Word | Where and meaning |
+|---|---|
+| Live. Last change {time}, from the runner (GitHub confirms in a few seconds). | The Freshness line while the runner has told crsp and GitHub has not yet. |
+| Live. Last change {time}, confirmed by GitHub. | The Freshness line once GitHub has confirmed. |

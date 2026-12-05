@@ -1433,3 +1433,18 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/Help.tsx`, `components.css` (`.ds-helpflow`, `.ds-helpanswer`, `.ds-helplist`).
 - **Rules:** CORE-3, CORE-5, CORE-6, UX-10, UX-49, UX-58.
 - **Guard:** `packages/ui/src/components/Help.test.tsx`; the DOM layout check of Help at 360, 393 and 1300 px (`e2e/tests/web-console/help.spec.ts`).
+
+## 118. Freshness line
+
+- **Status:** proposed (LOOK149, prototype `parts.tsx` `Freshness`); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** the one line that says how fresh a live screen is and who told crsp: the time of the last change, from the runner at once (GitHub confirms in a few seconds) or confirmed by GitHub.
+- **When not:** the live mark of the frame (component 19); a time that is not a change of live data (component 68).
+- **Anatomy:** a small dot, then `Live. Last change {time}, {source}.`.
+- **Looks:** muted small text; the dot has the done colour and is hidden from a screen reader (the word `Live` says it, CORE-5).
+- **States:** `runner` (from the runner), `github` (confirmed by GitHub).
+- **Keyboard and screen reader:** a polite live region, so a change of source is read once and does not interrupt.
+- **Narrow screens:** the sentence wraps; no sideways scroll (UX-49).
+- **Props:** `at` (the time, already written by the page's date part), `by` (`runner` or `github`).
+- **Source:** `packages/ui/src/components/Freshness.tsx`, `components.css` (`.ds-fresh`).
+- **Rules:** CORE-3, CORE-5, UX-49, UX-58.
+- **Guard:** `packages/ui/src/components/Freshness.test.tsx`.
