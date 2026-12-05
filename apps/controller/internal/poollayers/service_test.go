@@ -449,3 +449,22 @@ func TestRepairAllTriesEveryMachine(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// CRSP629: while the image builds the layer shows the build's progress; a
+// failed build is a failed state with its reason (the page offers Try again).
+func TestImageStatusShowsBuildProgressAndFailure(t *testing.T) {
+	img := &fakeImages{layers: map[string][]string{"m1:linux": {"llvm"}}}
+	var b *Build
+	s := &Service{Steps: stepsFunc(func(Step) StepResult { panic("no pool step") }), Images: img, Rebuild: img,
+		Builds: func(context.Context, string) (*Build, error) { return b, nil }}
+	b = &Build{LayerBuild: needs.LayerBuild{Step: 2, StepsTotal: 5, TypicalSeconds: 600}, Running: true}
+	st, _ := s.Status(context.Background(), "llvm", []string{"m1"})
+	if st.State != needs.LayerAdding || st.Build == nil || st.Build.Step != 2 || st.Build.StepsTotal != 5 {
+		t.Fatalf("running: %+v", st)
+	}
+	b = &Build{Failed: true, Why: "no space left"}
+	st, _ = s.Status(context.Background(), "llvm", []string{"m1"})
+	if st.State != needs.LayerCheckFailed || st.Reason != "no space left" {
+		t.Fatalf("failed: %+v", st)
+	}
+}

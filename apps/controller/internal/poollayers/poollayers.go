@@ -76,6 +76,9 @@ type Status struct {
 	// RunnersRestarted of RunnersTotal runners run with the new environment
 	// (route files).
 	RunnersRestarted, RunnersTotal int
+	// Build is the image build that brings the layer, while one runs (route
+	// image, CRSP629).
+	Build *needs.LayerBuild
 }
 
 // Adder adds layers to running pools. The wiring implements it over the

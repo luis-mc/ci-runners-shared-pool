@@ -130,3 +130,22 @@ func TestOptionsFollowTheSettings(t *testing.T) {
 		t.Fatal("a failed read keeps the last answer")
 	}
 }
+
+func TestOptionsLeaveFairShareOutForOldestAndShortest(t *testing.T) {
+	now := time.Date(2026, 12, 4, 10, 0, 0, 0, time.UTC)
+	q := &fakeQueue{order: []string{"priority", "event_class", "queued_at"}}
+	src := &Source{Queue: q, Data: &fakeData{}, Now: func() time.Time { return now }}
+	if o := src.Options(); !o.NoFairShare || o.Shortest != slots.ShortestOff {
+		t.Fatalf("oldest first: %+v", o)
+	}
+	q.order = []string{"priority", "event_class", "shortest_first", "queued_at"}
+	now = now.Add(settingsTTL + time.Second)
+	if o := src.Options(); !o.NoFairShare || o.Shortest != slots.ShortestBeforeOldest {
+		t.Fatalf("shortest first: %+v", o)
+	}
+	q.order = []string{"priority", "event_class", "fair_share", "queued_at"}
+	now = now.Add(settingsTTL + time.Second)
+	if o := src.Options(); o.NoFairShare {
+		t.Fatalf("fair share: %+v", o)
+	}
+}

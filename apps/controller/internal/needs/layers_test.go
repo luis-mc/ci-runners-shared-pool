@@ -162,3 +162,29 @@ func TestJobNeedsLayer(t *testing.T) {
 		}
 	}
 }
+
+// CRSP629: a layer crsp is building is Getting ready (neutral, no action); the
+// repository is not "needs a fix" because of it; a failed check still is.
+func TestMatchLayerBuildingIsGettingReady(t *testing.T) {
+	n := browsersNeed(t)
+	rec := Record{Needs: []Need{n}}
+	pool := Pool{Layers: map[string]LayerNeed{"browsers": {ID: "browsers", Title: "Browsers for Playwright", Route: RouteImage, State: LayerAdding,
+		Build: &LayerBuild{Step: 2, StepsTotal: 5, TypicalSeconds: 600}}}}
+	r := Match(rec, pool, Repo{})[0]
+	if r.Status != GettingReady || r.Action != ActNone || r.Layer.Build == nil || r.Layer.Build.Step != 2 {
+		t.Fatalf("building = %+v", r)
+	}
+	if want := "crsp is adding the browsers layer; jobs that need it wait until it is ready."; r.Problem != want {
+		t.Errorf("problem = %q", r.Problem)
+	}
+	if got := Status(true, []Result{r}); got != GettingReady {
+		t.Errorf("repository status = %q", got)
+	}
+	if got := Status(true, []Result{r, {Status: NeedsFix}}); got != NeedsFix {
+		t.Errorf("with a real fix = %q", got)
+	}
+	failed := Pool{Layers: map[string]LayerNeed{"browsers": {ID: "browsers", Route: RouteImage, State: LayerCheckFailed, Reason: "disk full"}}}
+	if r := Match(rec, failed, Repo{})[0]; r.Status != NeedsFix || r.Action != ActRebuildForLayer {
+		t.Errorf("failed = %+v", r)
+	}
+}

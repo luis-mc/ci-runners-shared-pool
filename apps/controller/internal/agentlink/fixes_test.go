@@ -133,3 +133,20 @@ func TestSameNetwork(t *testing.T) {
 		}
 	}
 }
+
+// Guard 5: an answer from another machine never completes the fix asked of this one.
+func TestFixAnswerFromAnotherMachineIsIgnored(t *testing.T) {
+	var l *Link
+	l = New(sendFn(func(machine string, m *agentv1.SessionResponse) error {
+		id := m.GetStartEngine().GetCommandId()
+		// machine "evil" answers the command that was sent to "m1".
+		go l.OnMessage("evil", &agentv1.SessionRequest{Message: &agentv1.SessionRequest_FixResult{FixResult: &agentv1.FixResult{CommandId: id, Outcome: "done"}}})
+		return nil
+	}))
+	withReport(l, "m1", func(r *agentv1.MachineReport) { r.EngineActions = true })
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	if out, err := l.StartEngine(ctx, "m1"); !errors.Is(err, context.DeadlineExceeded) || out.Done {
+		t.Fatalf("a foreign answer was taken: %v %v", out, err)
+	}
+}

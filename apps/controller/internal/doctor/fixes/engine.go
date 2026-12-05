@@ -94,6 +94,8 @@ type Engine struct {
 	fixes map[string]*Fix
 	wg    sync.WaitGroup
 	hits  map[string][]time.Time
+	// running holds the subject ids that have a fix in flight: one fix per machine at a time (CRSP619).
+	running map[string]bool
 }
 
 func (e *Engine) now() time.Time {
@@ -187,6 +189,16 @@ func (e *Engine) Start(ctx context.Context, actor audit.Actor, req Request) (Fix
 	if sp.destructive && !req.Confirm {
 		return Fix{}, needConfirm(req.ActionID, f.Subject.Name)
 	}
+	// One running fix per subject: checked before the rate limit so a refused start costs no budget.
+	if !e.claim(f.Subject.ID) {
+		return Fix{}, ErrBusy
+	}
+	started := false
+	defer func() {
+		if !started {
+			e.release(f.Subject.ID)
+		}
+	}()
 	perActor, perSubject := e.limits()
 	if e.limited("actor:"+actor.Login, perActor) || e.limited("subject:"+f.Subject.ID, perSubject) {
 		return Fix{}, ErrRateLimited
@@ -201,12 +213,33 @@ func (e *Engine) Start(ctx context.Context, actor audit.Actor, req Request) (Fix
 	snap := *fx
 	e.mu.Unlock()
 
+	started = true
 	e.wg.Add(1)
 	go func() {
 		defer e.wg.Done()
+		defer e.release(f.Subject.ID)
 		e.run(context.WithoutCancel(ctx), actor, fx, sp, f)
 	}()
 	return snap, nil
+}
+
+func (e *Engine) claim(id string) bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.running[id] {
+		return false
+	}
+	if e.running == nil {
+		e.running = map[string]bool{}
+	}
+	e.running[id] = true
+	return true
+}
+
+func (e *Engine) release(id string) {
+	e.mu.Lock()
+	delete(e.running, id)
+	e.mu.Unlock()
 }
 
 // Wait blocks until every started fix has ended (tests, shutdown).
@@ -267,7 +300,8 @@ func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f
 	defer cancel()
 	e.update(fx, func(x *Fix) { x.State = Running })
 
-	err := e.do(ctx, actor.Login, f)
+	// The engine writes the one audit row of the fix; the services it calls skip their own (D201).
+	err := e.do(audit.WithCovered(ctx), actor.Login, f)
 	msg, state, manual := "", Done, false
 	switch {
 	case err == nil:

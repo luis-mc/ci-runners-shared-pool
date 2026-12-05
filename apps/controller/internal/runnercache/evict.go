@@ -30,6 +30,12 @@ func (OSFS) Stat(p string) (fs.FileInfo, error) { return os.Stat(p) }
 // RemoveAll implements FS.
 func (OSFS) RemoveAll(p string) error { return os.RemoveAll(p) }
 
+// Lstat describes path without following a symbolic link or junction.
+func (OSFS) Lstat(p string) (fs.FileInfo, error) { return os.Lstat(p) }
+
+// EvalSymlinks returns path with every link resolved.
+func (OSFS) EvalSymlinks(p string) (string, error) { return filepath.EvalSymlinks(p) }
+
 // Entry is one top-level item of a cache folder: a tool folder, a crate
 // folder or a build folder. Eviction removes whole entries.
 type Entry struct {

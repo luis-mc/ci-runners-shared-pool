@@ -253,6 +253,7 @@ func TestRateLimit(t *testing.T) {
 		if _, err := e.Start(ctx, admin, Request{FindingID: "machine.online:m1", ActionID: ReconnectViaPeer}); err != nil {
 			t.Fatalf("start %d: %v", i, err)
 		}
+		e.Wait() // one fix per machine at a time: let it end
 	}
 	if _, err := e.Start(ctx, admin, Request{FindingID: "machine.online:m1", ActionID: ReconnectViaPeer}); !errors.Is(err, ErrRateLimited) {
 		t.Fatalf("err = %v", err)
@@ -532,3 +533,78 @@ func TestFindingFromLatestRunIsFixedAndOldOneIsNot(t *testing.T) {
 }
 
 var reported bool
+
+// coveredBackend notes whether the engine told the service the fix's one audit row is the engine's (D201).
+type coveredBackend struct {
+	*fakeBackend
+	covered bool
+}
+
+func (b *coveredBackend) ReconnectViaPeer(ctx context.Context, _, _ string) error {
+	b.covered = audit.Covered(ctx)
+	return nil
+}
+
+func TestBackendRunsCoveredSoTheServiceSkipsItsRow(t *testing.T) {
+	e, _, _, au := setup(offline())
+	cb := &coveredBackend{fakeBackend: &fakeBackend{}}
+	e.Backend = cb
+	if _, err := e.Start(context.Background(), admin, Request{FindingID: "machine.online:m1", ActionID: ReconnectViaPeer}); err != nil {
+		t.Fatal(err)
+	}
+	e.Wait()
+	if !cb.covered {
+		t.Fatal("the backend did not run with the audit row marked as the engine's")
+	}
+	if len(au.rows) != 1 {
+		t.Fatalf("want exactly one audit row for the fix, got %+v", au.rows)
+	}
+	if audit.Covered(context.Background()) {
+		t.Fatal("a plain context must not be covered")
+	}
+}
+
+// blockingBackend holds a start-engine call until release is closed.
+type blockingBackend struct {
+	*fakeBackend
+	entered chan struct{}
+	release chan struct{}
+	once    sync.Once
+}
+
+func (b *blockingBackend) StartEngine(ctx context.Context, a, id string) error {
+	b.once.Do(func() { close(b.entered) })
+	<-b.release
+	return b.fakeBackend.StartEngine(ctx, a, id)
+}
+
+// Guard 4: a second fix on a machine that has one running is refused with ErrBusy, costs no rate budget and
+// leaves no audit row; a fix on another machine, and the same machine after the first ended, start.
+func TestOneRunningFixPerMachine(t *testing.T) {
+	f := doctor.Finding{Check: "machine.engine", Subject: doctor.Subject{Kind: "machine", ID: "m1", Name: "Mac mini"},
+		Severity: doctor.Fail, Title: "no engine", Action: &doctor.Action{ID: StartEngine, Label: "Start Docker"}, CheckedAt: time.Now()}
+	fd := &fakeFindings{latest: map[string]doctor.Finding{"machine.engine:m1": f}, after: f}
+	bb := &blockingBackend{fakeBackend: &fakeBackend{}, entered: make(chan struct{}), release: make(chan struct{})}
+	au := &fakeAudit{}
+	e := &Engine{Findings: fd, Backend: bb, Audit: au, PerSubject: 2}
+	ctx := context.Background()
+
+	if _, err := e.Start(ctx, admin, Request{FindingID: "machine.engine:m1", ActionID: StartEngine}); err != nil {
+		t.Fatal(err)
+	}
+	<-bb.entered
+	for i := 0; i < 3; i++ { // more refusals than the rate budget: busy must not eat the budget
+		if _, err := e.Start(ctx, admin, Request{FindingID: "machine.engine:m1", ActionID: StartEngine}); !errors.Is(err, ErrBusy) {
+			t.Fatalf("second fix on the same machine: %v", err)
+		}
+	}
+	close(bb.release)
+	e.Wait()
+	if _, err := e.Start(ctx, admin, Request{FindingID: "machine.engine:m1", ActionID: StartEngine}); err != nil {
+		t.Fatalf("after the first ended: %v", err)
+	}
+	e.Wait()
+	if len(au.rows) != 2 {
+		t.Fatalf("one audit row per fix that ran, got %d", len(au.rows))
+	}
+}

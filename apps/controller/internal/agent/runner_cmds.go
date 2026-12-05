@@ -27,7 +27,15 @@ func (l *link) redactor() *redact.Redactor {
 }
 
 func (l *link) answer(id, runnerID string, ok bool, outcome, ref string, err error) {
+	l.answerAside(id, runnerID, ok, outcome, ref, nil, err)
+}
+
+// answerAside answers an add and names the runners whose damaged files it set aside.
+func (l *link) answerAside(id, runnerID string, ok bool, outcome, ref string, aside []backend.SetAside, err error) {
 	res := &agentv1.RunnerResult{CommandId: id, Ok: ok, Outcome: outcome, RunnerId: runnerID, ServiceRef: ref}
+	for _, a := range aside {
+		res.SetAside = append(res.SetAside, &agentv1.SetAside{Name: a.Name, Reason: l.redactor().Redact(a.Reason), Path: a.Path})
+	}
 	if err != nil {
 		res.Error = l.redactor().Redact(err.Error())
 	}
@@ -68,10 +76,10 @@ func (l *link) runnerCmd(ctx context.Context, msg *agentv1.SessionResponse) {
 			}
 			h, err := run.AddRunner(ctx, "", spec, cfg)
 			if err != nil {
-				l.answer(a.GetCommandId(), a.GetRunner().GetRunnerId(), false, "failed", "", err)
+				l.answerAside(a.GetCommandId(), a.GetRunner().GetRunnerId(), false, "failed", "", h.SetAside, err)
 				return
 			}
-			l.answer(a.GetCommandId(), a.GetRunner().GetRunnerId(), true, "done", h.Ref, nil)
+			l.answerAside(a.GetCommandId(), a.GetRunner().GetRunnerId(), true, "done", h.Ref, h.SetAside, nil)
 		}()
 	case *agentv1.SessionResponse_StopRunner:
 		s := m.StopRunner

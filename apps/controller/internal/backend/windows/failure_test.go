@@ -170,3 +170,73 @@ func TestRandomPasswordLettersAndDigitsOnly(t *testing.T) {
 		}
 	}
 }
+
+// R5.202: no service of the name, nothing is removed and the service is made.
+func TestAddNoOldService(t *testing.T) {
+	r := newRig(t)
+	if err := start(t, r, r.spec(), backend.StartConfig{Registration: "REGTOKEN"}); err != nil {
+		t.Fatal(err)
+	}
+	if idx(r, "service-absent") < 0 || idx(r, "New-Service") < 0 {
+		t.Error("the owner is asked, then the service is made")
+	}
+	if idx(r, "Invoke-CimMethod") >= 0 {
+		t.Error("nothing to delete")
+	}
+}
+
+// R5.202: crsp's own leftover is stopped, deleted and waited for, then the
+// service is made; one line is logged.
+func TestAddRemovesOwnLeftoverService(t *testing.T) {
+	r := newRig(t)
+	r.cmd.Rules = withSID([]sysfake.Rule{
+		{Match: "service-absent", Result: sys.Result{Stdout: "service-own\r\n"}},
+		{Match: "service-pending", Result: sys.Result{Stdout: "service-gone\r\n"}},
+	})
+	if err := start(t, r, r.spec(), backend.StartConfig{Registration: "REGTOKEN"}); err != nil {
+		t.Fatal(err)
+	}
+	check, del, wait, mk := idx(r, "service-absent"), idx(r, "Invoke-CimMethod"), idx(r, "service-pending"), idx(r, "New-Service")
+	if check < 0 || check >= del || del >= wait || wait >= mk {
+		t.Fatalf("order: check %d, delete %d, wait %d, create %d", check, del, wait, mk)
+	}
+	found := false
+	for _, l := range r.logs {
+		if strings.Contains(l, "removed an old service of the same name") {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("no log line: %v", r.logs)
+	}
+}
+
+// R5.202: a service of another program is named in a plain sentence, never
+// deleted, and the failed add does not delete it.
+func TestAddForeignServiceIsNeverTouched(t *testing.T) {
+	r := newRig(t)
+	r.cmd.Rules = withSID([]sysfake.Rule{
+		{Match: "service-absent", Result: sys.Result{Stdout: `service-foreign C:\Tools\other.exe` + "\r\n"}},
+	})
+	err := start(t, r, r.spec(), backend.StartConfig{Registration: "REGTOKEN"})
+	if !errors.Is(err, ErrServiceForeign) || !strings.Contains(err.Error(), `C:\Tools\other.exe`) {
+		t.Fatalf("err = %v", err)
+	}
+	if idx(r, "New-Service") >= 0 || idx(r, "Invoke-CimMethod") >= 0 {
+		t.Error("a foreign service is neither replaced nor deleted, also not by the clean-up")
+	}
+}
+
+// R5.202: a service that stays marked for deletion is a plain error after the
+// wait.
+func TestAddOldServiceStuck(t *testing.T) {
+	r := newRig(t)
+	r.cmd.Rules = withSID([]sysfake.Rule{
+		{Match: "service-absent", Result: sys.Result{Stdout: "service-own\r\n"}},
+		{Match: "service-pending", Result: sys.Result{Stdout: "service-pending\r\n"}},
+	})
+	err := start(t, r, r.spec(), backend.StartConfig{Registration: "REGTOKEN"})
+	if !errors.Is(err, ErrServiceStuck) {
+		t.Fatalf("err = %v", err)
+	}
+}

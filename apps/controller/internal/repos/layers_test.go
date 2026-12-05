@@ -291,7 +291,7 @@ func TestAutomaticImageLayerQueuesWhileBusy(t *testing.T) {
 		t.Fatalf("added while busy: %v", got)
 	}
 	r := layerResult(t, e, "kvm")
-	if r.Layer.State != needs.LayerAdding || r.Action != needs.ActNone || !strings.HasPrefix(r.Problem, "Building image") {
+	if r.Layer.State != needs.LayerAdding || r.Action != needs.ActNone || r.Status != needs.GettingReady || r.Problem != "crsp is adding the kvm layer; jobs that need it wait until it is ready." {
 		t.Fatalf("row = %+v %+v", r, r.Layer)
 	}
 }

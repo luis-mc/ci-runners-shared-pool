@@ -215,3 +215,20 @@ func (l *LocalAgent) ControlListener(ctx context.Context, action, service string
 	}
 	return lc.ListenerState(ctx, service)
 }
+
+// PersistentFolders lists the runner folders the machine's persistent pool holds
+// (CRSP635). A machine without a container backend, or a backend that cannot
+// say, reports an error, and the controller names runners by its records alone.
+func (l *LocalAgent) PersistentFolders(ctx context.Context, _ string) ([]string, error) {
+	b, err := l.container()
+	if err != nil {
+		return nil, err
+	}
+	f, ok := b.(interface {
+		PersistentFolders(ctx context.Context) ([]string, error)
+	})
+	if !ok {
+		return nil, errors.New("this backend cannot list runner folders")
+	}
+	return f.PersistentFolders(ctx)
+}

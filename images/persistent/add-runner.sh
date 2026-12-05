@@ -1,6 +1,11 @@
 #!/bin/sh
 # Adds one persistent runner to the pool container (runners R5.93):
 #   add-runner.sh NAME URL LABELS GROUP KEEP   (the registration token on standard input)
+# A folder of this name with no entry file and no `.lost` marker belongs to no
+# runner of the pool: it is left over from one that was removed or lost. It is
+# never reused: it is moved to .damaged and the runner starts from a fresh copy
+# (CRSP635). A runner that is added again (entry file or marker there) keeps its
+# folder.
 # The runner folder is a copy of the runner in the image, kept in the state
 # volume so the registration survives a restart of the container. It registers
 # with `config.sh --unattended --replace` and never with --ephemeral. The token
@@ -8,6 +13,7 @@
 # only: it is in no file, no argument and no container setting (runners R6.2).
 name=$1 url=$2 labels=$3 group=$4 keep=${5:-1}
 STATE=${CRSP_STATE_DIR:-/state}
+DEPS=${CRSP_DEPS_DIR:-/deps}
 SRC=${CRSP_RUNNER_SRC:-/opt/actions-runner}
 case "$name" in *[!A-Za-z0-9._-]* | "" | .*) echo "runner name $name cannot be used" >&2; exit 2 ;; esac
 IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN || exit 1
@@ -15,6 +21,8 @@ IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN || exit 1
 RUN=${CRSP_SUPERVISOR_RUN:-/tmp/crsp-supervisor}
 dir=$STATE/$name
 mkdir -p "$STATE/runners.d" "$STATE/busy" || exit 1
+leftover=0
+[ -e "$dir" ] && [ ! -e "$STATE/runners.d/$name.env" ] && [ ! -e "$STATE/runners.d/$name.lost" ] && leftover=1
 # One instance per runner name (OPS70): a second add of the same name ends the
 # running listener first (the supervisor ends a runner whose entry file is gone),
 # so two listeners never hold one name and a retry never starts a second one.
@@ -25,6 +33,16 @@ while [ -f "$RUN/$name.pid" ] && kill -0 "$(cat "$RUN/$name.pid" 2>/dev/null)" 2
   [ "$i" -gt "${CRSP_ADD_WAIT:-30}" ] && { echo "runner $name is still running" >&2; exit 1; }
   sleep 1
 done
+if [ "$leftover" = 1 ]; then
+  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  if [ -e "$dir" ]; then
+    mkdir -p "$STATE/.damaged" && mv "$dir" "$STATE/.damaged/$name.leftover.$stamp" || exit 1
+  fi
+  if [ -e "$DEPS/$name" ]; then
+    mkdir -p "$DEPS/.damaged" && mv "$DEPS/$name" "$DEPS/.damaged/$name.leftover.$stamp" || exit 1
+  fi
+  rm -f "$STATE/runners.d/$name.stopped"
+fi
 fresh=0
 if [ ! -x "$dir/config.sh" ]; then
   fresh=1
