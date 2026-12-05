@@ -50,7 +50,7 @@ export function attentionOf(
       id: `labels:${j.repository}`,
       text: ATTENTION_WORDS.labels(j.repository, (j.labels ?? []).join(', ')),
       action: ATTENTION_WORDS.open,
-      to: '/setup/pool',
+      to: '/setup/repos',
     });
   }
   if (items.length === 0) return undefined;

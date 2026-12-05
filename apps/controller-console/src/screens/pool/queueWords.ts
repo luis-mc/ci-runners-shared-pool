@@ -56,7 +56,7 @@ export function queueGroups(queue: readonly Job[]): QueueGroup[] {
     key: `none:${labels}`,
     words: `${n} ${plural(n, 'job asks', 'jobs ask')} for ${plural(labels.split(',').length, 'the label', 'the labels')} ${labels}, which no runner has. Check the repository's runs-on variable.`,
     link: 'Open Setup > Pool setup',
-    to: '/setup/pool',
+    to: '/setup/repos',
   }));
   if (drained > 0)
     out.push({

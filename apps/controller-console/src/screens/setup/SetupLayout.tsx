@@ -10,15 +10,15 @@ export const SETUP_TABS = [
   { id: 'machines', label: 'Machines', to: '/setup/machines' },
   { id: 'runners', label: 'Runners', to: '/setup/runners' },
   { id: 'images', label: 'Images and caches', to: '/setup/images' },
-  { id: 'size', label: 'Size and backends', to: '/setup/size' },
-  { id: 'pool', label: 'Pool setup', to: '/setup/pool' },
+  { id: 'sizes', label: 'Size and backends', to: '/setup/sizes' },
+  { id: 'repos', label: 'Pool setup', to: '/setup/repos' },
 ] as const;
 
 /** The `crsp` command of a section, under the title where the layout shows command lines (CRSP511). */
 const SETUP_CLI: Partial<Record<(typeof SETUP_TABS)[number]['id'], string>> = {
   machines: 'crsp machine list',
   runners: 'crsp runner list',
-  pool: 'crsp repo list',
+  repos: 'crsp repo list',
 };
 
 export function SetupLayout() {

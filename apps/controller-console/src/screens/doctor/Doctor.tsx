@@ -294,11 +294,11 @@ const needsYouColumns: Column<Finding>[] = [
 /** Where the Open button of a Needs-you row goes: the fix link of the finding, else the Setup page of its area. */
 const AREA_PAGE: Record<string, string> = {
   machine: '/setup/machines',
-  backend: '/setup/size',
+  backend: '/setup/sizes',
   runner: '/setup/runners',
-  github: '/setup/pool',
-  repo: '/setup/pool',
-  workflow: '/setup/pool',
+  github: '/setup/repos',
+  repo: '/setup/repos',
+  workflow: '/setup/repos',
   controller: '/settings',
 };
 

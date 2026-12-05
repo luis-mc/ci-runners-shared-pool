@@ -73,7 +73,7 @@ for (const { width, height } of WIDTHS) {
     test('Change pool with nothing chosen keeps Turn on off, with the reason (UX-4)', async ({
       page,
     }) => {
-      await open(page, '/setup/pool/change?to=on', width, height);
+      await open(page, '/setup/repos/change?to=on', width, height);
       await expect(page.getByRole('button', { name: /^Turn on/ })).toBeDisabled();
       await expect(
         page.getByText('Tick the repositories in Pool setup first.'),

@@ -159,7 +159,7 @@ func TestRegistryClientSendFailure(t *testing.T) {
 
 // The agent says registry in its MachineReport (R5.19).
 func TestMachineReportSaysRegistry(t *testing.T) {
-	rep := buildMachineReportWith(context.Background(), OSSys{}, &agentv1.Facts{}, nil, nil, nil, time.Unix(1, 0))
+	rep := buildMachineReportWith(context.Background(), symSys{goos: "linux"}, &agentv1.Facts{}, nil, nil, nil, time.Unix(1, 0))
 	if !rep.GetRegistry() {
 		t.Fatal("the machine report does not say registry")
 	}

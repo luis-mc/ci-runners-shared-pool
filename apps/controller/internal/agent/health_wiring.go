@@ -19,6 +19,15 @@ func (b healthBase) Run(argv []string) (health.Result, bool) {
 	return health.Result{Code: r.Code, Out: r.Out}, ok
 }
 
+// RunTimeout runs a slow health command. Only the real machine starts a process; a fake Sys answers through its
+// own Run, so no unit test reaches a real engine (CRSP668).
+func (b healthBase) RunTimeout(argv []string, d time.Duration) (health.Result, bool) {
+	if _, real := b.Sys.(OSSys); real {
+		return health.ExecTimeout(argv, d)
+	}
+	return b.Run(argv)
+}
+
 // newHealth builds the Monitor of this agent (machines R5.72): the volumes that
 // matter, the configured GitHub address and the engine of this machine.
 func (c Config) newHealth() *health.Monitor {
