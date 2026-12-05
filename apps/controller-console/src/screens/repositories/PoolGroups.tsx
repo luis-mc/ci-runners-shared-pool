@@ -13,7 +13,7 @@ import {
   StatTile,
   Text,
 } from '@crsp/ui';
-import { Fragment } from 'react';
+import { Fragment, type Dispatch, type SetStateAction } from 'react';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { POLLING_SENTENCE, deliveryStatus, noWebhook } from './webhookHealth';
@@ -147,7 +147,7 @@ export function PoolGroup({
   empty?: string | undefined;
   rows: readonly Repository[];
   picked: ReadonlySet<number>;
-  setPicked: (next: Set<number>) => void;
+  setPicked: Dispatch<SetStateAction<Set<number>>>;
   /** The button word for n ticked rows. Omitted when the page bar carries this group's action. */
   action?: ((n: number) => string) | undefined;
   /** The action is locked for everybody (not an admin). */
@@ -163,11 +163,13 @@ export function PoolGroup({
   onAct: (rows: Repository[]) => void;
 }) {
   const sel = rows.filter((r) => picked.has(r.id));
-  const toggle = (id: number) => {
-    const n = new Set(picked);
-    if (!n.delete(id)) n.add(id);
-    setPicked(n);
-  };
+  // A functional update: two ticks before the page draws again both count (a lost tick under load).
+  const toggle = (id: number) =>
+    setPicked((p) => {
+      const n = new Set(p);
+      if (!n.delete(id)) n.add(id);
+      return n;
+    });
   return (
     <Pane
       title={title}

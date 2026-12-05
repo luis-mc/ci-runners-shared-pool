@@ -41,7 +41,7 @@ function app(enabled = false): MockApi {
 
 describe('Repositories in three groups (CRSP359)', () => {
   it('puts each repository in its group with one tick row each and the count in the title', async () => {
-    renderApp(app(), '/setup/pool');
+    renderApp(app(), '/setup/repos');
     const using = await screen.findByRole('region', { name: /^Using the pool/ });
     expect(within(using).getByRole('checkbox', { name: /^acme\/api/ })).toBeTruthy();
     const not = screen.getByRole('region', { name: /^Not using the pool/ });
@@ -51,7 +51,7 @@ describe('Repositories in three groups (CRSP359)', () => {
   });
 
   it('ticks rows of one group and turns the bar action into a count', async () => {
-    renderApp(app(), '/setup/pool');
+    renderApp(app(), '/setup/repos');
     const not = await screen.findByRole('region', { name: /^Not using the pool/ });
     const bar = screen.getByRole('region', { name: 'Actions' });
     expect(
@@ -65,7 +65,7 @@ describe('Repositories in three groups (CRSP359)', () => {
   });
 
   it('has no search and no pager: every row of a group is listed', async () => {
-    renderApp(app(), '/setup/pool');
+    renderApp(app(), '/setup/repos');
     await screen.findByRole('region', { name: /^Using the pool/ });
     expect(screen.queryByRole('textbox', { name: 'Search repositories' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Show all/ })).toBeNull();
@@ -74,7 +74,7 @@ describe('Repositories in three groups (CRSP359)', () => {
 
 describe('Repositories: inactive types are not listed', () => {
   it('lists private only and says how many are not listed, with a way to the setting', async () => {
-    renderApp(app(), '/setup/pool');
+    renderApp(app(), '/setup/repos');
     await screen.findByRole('region', { name: /^Not using the pool/ });
     expect(screen.queryByRole('checkbox', { name: 'octo/site' })).toBeNull();
     expect(screen.queryByRole('checkbox', { name: 'pub/open' })).toBeNull();
@@ -88,7 +88,7 @@ describe('Repositories: inactive types are not listed', () => {
   });
 
   it('shows no note and lists everything when public repositories are on', async () => {
-    renderApp(app(true), '/setup/pool');
+    renderApp(app(true), '/setup/repos');
     await screen.findByRole('checkbox', { name: 'pub/open' });
     expect(screen.queryByText(/are not listed/)).toBeNull();
     expect(

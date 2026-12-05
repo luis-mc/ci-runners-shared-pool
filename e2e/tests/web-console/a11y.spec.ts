@@ -31,7 +31,7 @@ const screens = [
   },
   {
     name: 'repositories with public rows while the setting is off',
-    url: '/setup/pool',
+    url: '/setup/repos',
     signedOut: false,
     recovery: false,
     publicRows: true,
@@ -39,7 +39,7 @@ const screens = [
   // The GitHub grant part (github-integration R5.86, web-console R5.93): one step list and one primary action.
   {
     name: 'repositories with a missing App permission (the GitHub grant)',
-    url: '/setup/pool',
+    url: '/setup/repos',
     signedOut: false,
     recovery: false,
     grant: true,
@@ -158,7 +158,7 @@ for (const theme of ['dark', 'light'] as const) {
 const focusScreens = [
   { name: 'sign-in', url: '/sign-in', signedOut: true },
   { name: 'first-run wizard', url: '/setup?wizard=1', signedOut: false },
-  { name: 'repositories', url: '/setup/pool', signedOut: false },
+  { name: 'repositories', url: '/setup/repos', signedOut: false },
   { name: 'users', url: '/settings/access', signedOut: false },
 ];
 

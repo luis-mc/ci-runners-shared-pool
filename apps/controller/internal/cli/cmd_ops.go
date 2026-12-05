@@ -3,6 +3,7 @@ package cli
 import (
 	"flag"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -12,8 +13,11 @@ import (
 
 func cmdDoctor() *command {
 	return &command{
-		name: "doctor", summary: "run every check and print fixes", args: "[--machine M]",
-		flags: func(c *call, fs *flag.FlagSet) { fs.String("machine", "", "only this machine") },
+		name: "doctor", summary: "run every check and print fixes", args: "[--machine M] [--all]",
+		flags: func(c *call, fs *flag.FlagSet) {
+			fs.String("machine", "", "only this machine")
+			fs.Bool("all", false, "list every row, not one row for many alike")
+		},
 		run: func(c *call, _ []string) error {
 			s, err := c.open()
 			if err != nil {
@@ -42,14 +46,16 @@ func cmdDoctor() *command {
 					return err
 				}
 			} else {
+				groups := groupFindings(run.Findings, c.fs.Lookup("all").Value.String() == "true")
 				var rows [][]string
-				for _, f := range run.Findings {
-					rows = append(rows, []string{string(f.Severity), f.Subject.Name, f.Title})
+				for _, g := range groups {
+					rows = append(rows, []string{string(g.f.Severity), g.subject(), g.title()})
 				}
 				if len(rows) > 0 {
-					output.Table(c.env.Stdout, output.MaxWidth, []string{"RESULT", "SUBJECT", "FINDING"}, rows)
+					output.Table(c.env.Stdout, c.tableWidth(), []string{"RESULT", "SUBJECT", "FINDING"}, rows)
 				}
-				for _, f := range run.Findings {
+				for _, g := range groups {
+					f := g.f
 					if f.Severity == client.SeverityWarn || f.Severity == client.SeverityFail {
 						fix := f.Fix.Text
 						if f.Fix.Command != nil {
@@ -178,4 +184,82 @@ func cmdRestore() *command {
 			return nil
 		},
 	}
+}
+
+// findingGroup is one printed row: a finding, and how many alike it stands for.
+type findingGroup struct {
+	f client.DoctorFinding
+	n int
+}
+
+func (g findingGroup) subject() string {
+	if g.n > 1 {
+		return fmt.Sprintf("%d %ss", g.n, g.f.Subject.Kind)
+	}
+	return g.f.Subject.Name
+}
+
+func (g findingGroup) title() string {
+	if g.n > 1 {
+		return g.f.Title + fmt.Sprintf(" (and %d more like it; --all lists them)", g.n-1)
+	}
+	return g.f.Title
+}
+
+// foldAbove is how many alike rows are listed one by one before they fold.
+const foldAbove = 3
+
+// groupFindings orders findings for a person: problems before the rest, and
+// among problems the machine-level causes (an engine that cannot run, an agent
+// that does not answer) before the per-runner rows they cause. More than
+// foldAbove rows of one check and result fold into one row with a count.
+// all lists every row, in the same order.
+func groupFindings(fs []client.DoctorFinding, all bool) []findingGroup {
+	rank := func(s client.Severity) int {
+		switch s {
+		case client.SeverityFail:
+			return 0
+		case client.SeverityWarn:
+			return 1
+		case client.SeverityInfo:
+			return 2
+		case client.SeveritySkip:
+			return 3
+		}
+		return 4
+	}
+	cause := func(f client.DoctorFinding) int {
+		if f.Subject.Kind == "machine" || strings.HasPrefix(f.Check, "machine.") || strings.HasPrefix(f.Check, "container.engine") {
+			return 0
+		}
+		return 1
+	}
+	sorted := append([]client.DoctorFinding(nil), fs...)
+	sort.SliceStable(sorted, func(i, j int) bool {
+		a, b := sorted[i], sorted[j]
+		if rank(a.Severity) != rank(b.Severity) {
+			return rank(a.Severity) < rank(b.Severity)
+		}
+		return cause(a) < cause(b)
+	})
+	var out []findingGroup
+	at := map[string]int{}
+	count := map[string]int{}
+	for _, f := range sorted {
+		count[f.Check+"/"+string(f.Severity)]++
+	}
+	for _, f := range sorted {
+		key := f.Check + "/" + string(f.Severity)
+		if all || f.Severity == client.SeverityOk || count[key] <= foldAbove {
+			out = append(out, findingGroup{f: f, n: 1})
+			continue
+		}
+		if i, ok := at[key]; ok {
+			out[i].n++
+			continue
+		}
+		at[key] = len(out)
+		out = append(out, findingGroup{f: f, n: 1})
+	}
+	return out
 }

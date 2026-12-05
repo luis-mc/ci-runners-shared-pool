@@ -348,7 +348,7 @@ func SetNeedsSource(s NeedsSource) {
 }
 
 // needsLink is the repository's needs pane in the console.
-func needsLink(r doctor.Repository) string { return "/setup/pool/" + r.FullName + "#needs" }
+func needsLink(r doctor.Repository) string { return "/setup/repos/" + r.FullName + "#needs" }
 
 // labelsFromNeeds is workflow.labels from the needs result: every need that
 // should run in the pool and has no runner fails, with its jobs and what to do.

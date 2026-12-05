@@ -107,7 +107,7 @@ test('Turn on the pool: Stop ends the plan stopped and Done says what is left', 
       return plan('applying');
     });
   await mock.install(page);
-  await page.goto('/setup/pool/turn-on');
+  await page.goto('/setup/repos/add');
   await page.getByRole('checkbox', { name: 'Select octo/app' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Turn on 1 repository' }).click();

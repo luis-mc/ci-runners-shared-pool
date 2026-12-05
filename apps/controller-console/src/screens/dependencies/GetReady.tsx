@@ -176,6 +176,9 @@ export function GetReadyWizard(p: GetReadyProps) {
   };
 
   const runCheck = async (first: boolean) => {
+    // The page waits only as long as the machine can take to answer (CRSP665): a hung engine ends in words, not in
+    // an empty step.
+    const deadline = AbortSignal.timeout(TIMING.dependencyCheckMs);
     setPhase(first ? 'loading' : 'planning');
     setStep(STEP.check);
     setProblem(undefined);
@@ -186,6 +189,7 @@ export function GetReadyWizard(p: GetReadyProps) {
         client.POST('/api/v1/machines/{machineId}/dependencies/check', {
           params: { path },
           body: { runner_os: p.runnerOs, runner_kind: p.runnerKind },
+          signal: deadline,
         }),
       );
       if (!mounted.current) return;
@@ -210,7 +214,11 @@ export function GetReadyWizard(p: GetReadyProps) {
         setPhase('first-run');
         return;
       }
-      setProblem(errorText(e));
+      setProblem(
+        deadline.aborted
+          ? `${machine} did not answer in time. Its container engine does not answer. Restart Docker Desktop on ${machine}, or start the engine, then press Try again.`
+          : errorText(e),
+      );
       setFailedAt(STEP.check);
       setStep(STEP.check);
       setPhase('failed');

@@ -389,7 +389,7 @@ func (b *Backend) start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 			return h, err
 		}
 		pin := runners.Pin{OS: "windows", Arch: r.Arch, Version: r.RunnerVersion, SHA256: r.RunnerSHA256}
-		if err := persistent.Download(ctx, b.d, pin.DownloadURL(b.d.Addresses), archive, r.RunnerSHA256); err != nil {
+		if err := persistent.DownloadCached(ctx, b.d, pin.DownloadURL(b.d.Addresses), archive, r.RunnerSHA256, r.RunnerVersion); err != nil {
 			return h, err
 		}
 		env["CRSP_ARCHIVE"] = archive
@@ -475,11 +475,28 @@ func (b *Backend) start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	}
 	// Only now, when no service of this name stands, is the name ours to clean.
 	st.service = true
-	if err := b.psOK(ctx, "register service", scriptRegisterService, env, secret); err != nil {
+	if err := b.registerService(ctx, env, secret); err != nil {
 		return h, err
 	}
 	b.log("start", "service "+wantMeta.Service+" started as "+account)
 	return h, nil
+}
+
+// registerService creates and starts the service. Windows says "already
+// exists" when the service name or its display name is taken, also by a service
+// that a delete only marked and that something still holds open; crsp's own
+// old services are cleared (by name and by display name) and the call is made
+// once more, so the add does not fail on a service that is leaving (CRSP664).
+func (b *Backend) registerService(ctx context.Context, env, secret map[string]string) error {
+	err := b.psOK(ctx, "register service", scriptRegisterService, env, secret)
+	if err == nil || !strings.Contains(strings.ToLower(err.Error()), "already exists") {
+		return err
+	}
+	b.log("service", "Windows says the service already exists; clearing crsp's own old services and trying once more")
+	if cerr := b.clearOldService(ctx, env); cerr != nil {
+		return fmt.Errorf("%w; clearing the old service did not help: %v", err, cerr)
+	}
+	return b.psOK(ctx, "register service", scriptRegisterService, env, secret)
 }
 
 // ErrServiceForeign is the error of an add whose service name is taken by a
@@ -495,6 +512,25 @@ var ErrServiceStuck = errors.New("old service still marked for deletion")
 // add with a plain sentence and is never deleted (R5.202).
 func (b *Backend) clearOldService(ctx context.Context, env map[string]string) error {
 	svcEnv := map[string]string{"CRSP_SERVICE": env["CRSP_SERVICE"], "CRSP_ROOT": b.cfg.Root}
+	// A service of crsp's own with this runner's display name under another
+	// service name (the repository was renamed) blocks the new one too: Windows
+	// keeps display names unique (CRSP664).
+	if name := env["CRSP_RUNNER"]; name != "" {
+		disp := map[string]string{"CRSP_SERVICE": env["CRSP_SERVICE"], "CRSP_ROOT": b.cfg.Root, "CRSP_RUNNER": name}
+		res, err := b.ps(ctx, scriptDeleteSameDisplay, disp, nil)
+		if err != nil {
+			return fmt.Errorf("clear same display name: %w", err)
+		}
+		if res.ExitCode != 0 {
+			return fmt.Errorf("clear same display name: powershell exited %d: %s", res.ExitCode, b.redact(plainError(res.Stderr, res.Stdout)))
+		}
+		if strings.Contains(res.Stdout, "display-pending") {
+			return fmt.Errorf("%w: an old service with the name %s is still marked for deletion after 30 seconds; close Services and the Task Manager, then add the runner again", ErrServiceStuck, "CRSP runner "+name)
+		}
+		if out := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(res.Stdout), "display-clear")); out != "" {
+			b.log("service", "removed an old service with the same display name: "+out)
+		}
+	}
 	res, err := b.ps(ctx, scriptCheckService, svcEnv, nil)
 	if err != nil {
 		return fmt.Errorf("check service: %w", err)

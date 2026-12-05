@@ -162,6 +162,8 @@ type Step struct {
 	WaitsFor string
 	State    string // planned, running, done, failed, skipped, waiting
 	Error    string
+	// Detail is what a running step does now, "Registering a for b, 2 of 7 repositories" (CRSP664).
+	Detail string
 }
 
 // AddSpec is one runner to add, kept with the plan. It has no token.

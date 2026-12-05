@@ -837,6 +837,16 @@ The words of the first-run fixes (web-console 4.1 and 4.3, CRSP124). The console
 | GitHub sent the install request to an owner of the account. The repositories show here when they approve it. | Needs-you message after the return with setup_action request. |
 | No repository is waiting. Install the App on a repository to turn the pool on for it, or open Repositories to see the ones that already use it. | Needs-you message in Turn on the pool when no repository is free. |
 | {n} runners failed. The State column says why. Tick one and press Delete, then add runners again. | Needs-you message in Runners. |
+| {n} runners failed. The State column says why. Press Register again on its row, or tick it and press Delete, then add runners again. | Needs-you message in Runners when every failed runner offers Register again. |
+| {n} runners failed. The State column says why. Press Register again on a row that offers it. Tick any other one and press Delete, then add runners again. | Needs-you message in Runners when only some failed runners offer Register again. |
+| {ready} of {total} runners ready | Pool status in the header when a machine is online but a runner cannot take a job. Failed tone at 0 ready, waiting tone else. |
+| See why | Link beside the pool status, to the Doctor. |
+| The container engine on {machine} does not answer. | Under the State of an offline container runner whose machine is online and reports no container engine. |
+| Fix the engine | Link under that sentence, to Get this machine ready on the machine. |
+| The doctor is looking at the pool now. | Doctor, while its first run goes. |
+| {machine} did not answer in time. Its container engine does not answer. Restart Docker Desktop on {machine}, or start the engine, then press Try again. | Get this machine ready, step Look, when the check gets no answer in 60 seconds. |
+| The container engine does not answer. | Detail of the engine item when the machine could not read its engine in time; the offer is Start Docker. |
+| {finding title}. {fix text} | Overview, the worst finding of the Doctor (failure first), with Open. |
 | Clear search and filter, Clear search and filters | The action of the "hidden by the search" note in Machines and Runners. |
 | Runners list columns and filter groups (LOOK71) | Columns: Name, Type, Size, System, State, Current job, Managed (the value `yes` or `no`, never a button), then the row action column. Select all N and Clear sit in the filter row; `N selected`, `Delete N runners` and the primary `Add runners` sit in the foot action bar (CRSP426). Type, Size and System are tags (`Tag`): Type is the isolation word (container, VM, microVM, persistent), Size is small, medium, large or xl (*not set* without one), System is Linux, Windows or macOS. Filter groups, each named by its label: System (Linux, Windows, macOS), Isolation (container, VM, microVM), Kind (persistent, ephemeral), Size (small, medium, large, xl). The runner page shows Labels and Created. |
 | Tick {backend} | The action that ticks an installed backend that is not turned on (machine page). |
@@ -1224,7 +1234,8 @@ The words of Add runners step 1, the Runners list, the runner page and the Repos
 | Persistent Linux runners on this Windows machine need the container backend, which is not allowed on this machine. | Reason of the greyed Persistent choice for Linux on a Windows machine. |
 | Ephemeral runners are not available for Windows yet. Windows runners are persistent. | Reason of the greyed Ephemeral choice for Windows. The same for macOS with its name. |
 | The container backend decides which kinds this machine offers. | Note with the button Allow it on the machine, shown while a kind is greyed for the container backend. |
-| Keep downloaded dependencies | Check box on Add runners step 1 for a persistent runner (on by default) and on the runner page. |
+| Keep downloaded dependencies | Check box on Add runners step 1 for a persistent runner (on by default) and on the runner page. On the runner page it saves when clicked, with no action bar (CRSP654). |
+| Saved | Message under that check box on the runner page after the click is stored. A failed save puts the box back and says Could not save, with the reason. |
 | Temporary files of each job are always removed. | Help line of that check box. Not a setting. |
 | Most ephemeral runners at once | Label of the count for an ephemeral runner. Help: The pool makes a fresh container for each job, up to this many at the same time. |
 | Allow {n} ephemeral runner(s) | The primary of Review for ephemeral runners (busy word: Registering). |
@@ -2211,6 +2222,7 @@ The rows the console writes into the Terminal and the phases of the weighted bar
 | Console side of a row | This console, controller; The service, controller |
 | Add runners, phases | one per plan step, in the step's own words |
 | Add runners, lines | Done; Skipped, nothing to do; Waiting for {step}; Failed: {reason}; The step does not report a percent.; Waiting for the step before it |
+| Add runners, reasons while it registers | Registering {runner} for {repository}, {n} of {m} repositories |
 
 ### Pool setup words (CRSP340)
 
@@ -2979,7 +2991,7 @@ Each row: the name (title), the value as the list shows it (the value form), why
 | Pool | Public repositories | On, or Off | Code from strangers can run on your machines in a public repository. The pool serves private repositories only unless you turn this on. | Public repositories may or may not send jobs to the pool. |
 | You | Look | The layout and theme names of Layout words, for example Radar, dark | The colours of this console on this computer. | The console changes at once for you only. |
 | You | Stay signed in | 4 hours, 12 hours, 24 hours or 7 days | How long this browser stays signed in before crsp asks for your sign-in again. | Applies from your next sign-in. |
-| System | Update window | One single choice: Nights, {from} to {until} (Jobs rarely run then.), with the pickers From and Until under it, pre-filled 02:00 and 05:00, 24 hours, 30 minute steps, shown only while Nights is chosen; Whenever the pool is idle; Only when I press Update. The picker labels are From and Until. The bar says Choose a From that differs from Until. while both times are the same (LOOK143, D200). | When crsp installs a new version. It waits for running jobs to end first. | The next version installs inside this window. |
+| System | Update window | One single choice: Between set hours, {from} to {until} (crsp updates only inside these hours.), with the pickers From and Until under it, pre-filled 02:00 and 05:00, 24 hours, 30 minute steps, shown right under it only while it is chosen; Whenever the pool is idle; Only when I press Update. The picker labels are From and Until. The bar says Choose a From that differs from Until. while both times are the same (LOOK143, D200). | When crsp installs a new version. It waits for running jobs to end first. | The next version installs inside this window. |
 | System | Notices | Tray icon; Tray icon and email; Nowhere (I look here) | Where a failed job or an offline machine is told to you. | Notices go to the place you pick. |
 | System | Keep job history | {n} days, backup daily | How many days of finished jobs crsp keeps. Older jobs are removed; Analytics cannot reach back further. | Jobs older than this are removed in the next nightly clean-up. |
 | System | Users | {n} admin(s): {logins} | Who may open this console. One person per line, a GitHub login each. | Only these people can sign in. |
@@ -3022,7 +3034,7 @@ The words of the deeper rows (Webhooks, GitHub App key, Budgets, Tray links, Sig
 | After a save | Saved. The list now says: {the new value form}. |
 | An unknown setting | This setting is not in the list. |
 | Switch labels | Public repositories: On: public repositories may use the pool / Off: private repositories only |
-| Choice labels | Radar, dark; Radar, light; Terminal green (Look, from Layout words); 4 hours, 12 hours, 24 hours, 7 days; Nights, {from} to {until} (help: Jobs rarely run then.); Whenever the pool is idle; Only when I press Update; Tray icon; Tray icon and email; Nowhere (I look here); Off, never; After 10 minutes of waiting; After 30 minutes of waiting |
+| Choice labels | Radar, dark; Radar, light; Terminal green (Look, from Layout words); 4 hours, 12 hours, 24 hours, 7 days; Between set hours, {from} to {until} (help: crsp updates only inside these hours.); Whenever the pool is idle; Only when I press Update; Tray icon; Tray icon and email; Nowhere (I look here); Off, never; After 10 minutes of waiting; After 30 minutes of waiting |
 
 ### CLI tokens page words (LOOK130)
 

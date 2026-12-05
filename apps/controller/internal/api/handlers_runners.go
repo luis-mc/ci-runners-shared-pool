@@ -193,6 +193,10 @@ func toGenPlan(p runners.Plan) gen.Plan {
 			e := s.Error
 			st.Error = &e
 		}
+		if s.Detail != "" {
+			d := s.Detail
+			st.Detail = &d
+		}
 		out.Steps = append(out.Steps, st)
 	}
 	return out

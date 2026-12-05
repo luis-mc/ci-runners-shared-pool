@@ -63,11 +63,13 @@ type fixture struct {
 	dir      string
 	secrets  *memSecrets
 	terminal bool
-	stdin    string
-	opened   []string
-	now      time.Time
-	ctx      context.Context
-	cancel   context.CancelFunc
+	// termWidth is the columns of a fake terminal stdout; 0 is a pipe.
+	termWidth int
+	stdin     string
+	opened    []string
+	now       time.Time
+	ctx       context.Context
+	cancel    context.CancelFunc
 }
 
 func newFixture(t *testing.T) *fixture {
@@ -161,6 +163,7 @@ func (f *fixture) env(out, errOut *bytes.Buffer) *Env {
 		Stderr:     errOut,
 		Getenv:     func(string) string { return "" },
 		IsTerminal: func() bool { return f.terminal },
+		TermWidth:  func() int { return f.termWidth },
 		ConfigDir:  f.dir,
 		Secrets:    f.secrets,
 		OpenBrowser: func(u string) error {

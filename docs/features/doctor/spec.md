@@ -80,13 +80,13 @@ Layout:
 - Search bar and filter chips: severity, group (Machines, Backends, Runners, GitHub App, Repositories, Workflows, Controller) and machine (UX-31; components 11, 12, 21).
 - Findings as list rows, worst first, grouped by subject (UX-25; components 15). Each row: the status word and glyph (UX-58), the title, the subject, the fix in words, the command with a copy button, and a link to the screen where the fix is done. A runner subject names its isolation (UX-61). A check that needs admin says "needs admin" in words.
 - Long lists use the shared pager (UX-11; components 10).
-- The overview screen shows the doctor's worst severity and counts as a link to this screen, with no command button (UX-52).
+- The overview screen shows the doctor's worst severity and counts as a link to this screen, with no command button (UX-52), and the worst finding itself (a failure before a warning) with its fix and an Open link (CRSP665). The console also starts a run in the background when the pool changes for the worse (runners ready fall below runners in the pool), once for each new count.
 
 States:
 
 | State | What the screen shows |
 |---|---|
-| Never run | Empty state: "No checks have run yet." with Run checks (UX-6; components 19) |
+| Never run | The screen starts a run by itself when it opens with no run or one older than 10 minutes and the user is an admin, so it says "The doctor is looking at the pool now." (CRSP665). Without admin rights, or if the start fails: "No checks have run yet." with Run checks (UX-6; components 19) |
 | Running | Progress bar with checks done, n of N, and the check in hand (UX-29; components 16). Findings appear as they come |
 | All healthy | Done tone: "All N checks passed." (UX-26; components 18) |
 | Findings | The list, worst first. Problem and Needs you tones never by colour alone (UX-26, UX-17) |
@@ -380,6 +380,7 @@ Repositories and workflows:
 | `repo.vars.runner` | A `CRSP_RUNS_ON_<OS>` whose labels no online runner carries | fail | Add or start a runner with those labels | no | 1 |
 | `runner.light_leftover` | An old light runner could not be removed by the reconcile of an upgrade; says why (runners R5.57, decision D110). Nothing is shown while no removal failed | warn | Fix the cause named; if it is still there after 5 tries, remove the runner by hand | no | 1 |
 | `demand.quiet` | A pool repository has jobs queued on GitHub whose `runs-on` resolves to crsp, but the demand source has seen no demand for it for 10 minutes (config `demand_quiet_minutes`). The controller restarts the demand loop once when it first finds this; the finding says whether it did. Built, CRSP77; github-integration R5.37 | warn | First detection: run the doctor again in a minute. Still quiet after the restart: restart the controller service, check that GitHub is reachable and the App can read Actions, read the log for "poll queued jobs" | no | 1 |
+| `jobs.ingest` | The job poller (webhooks off, or a missed delivery) has had no good round for 10 minutes, so new runs and queued jobs do not reach the Jobs section and the Overview. The title and detail give the time of the last good round, the last error and, during a rate-limit wait, when polling resumes (CRSP663). Skips when the poller is not running | warn | Check that GitHub is reachable and the App can read Actions, restart the controller service | no | 1 |
 | `repo.waiting` | A pool repository's jobs wait because no crsp machine is up and its hosted fallback is off | info | Start or resume a machine, or turn the fallback on | no | 1 |
 | `repo.fallback` | A repository with the hosted fallback on runs on GitHub-hosted runners now (GitHub may bill the minutes) | warn (ok while on crsp machines) | Start or resume a machine | no | 1 |
 | `repo.forks` | A public repository lets fork pull requests reach the pool | warn | Turn fork jobs off unless meant | no | 2 |

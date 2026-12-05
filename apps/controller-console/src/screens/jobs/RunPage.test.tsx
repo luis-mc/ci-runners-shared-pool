@@ -38,8 +38,9 @@ describe('Run page', () => {
     expect(
       await screen.findByText(/Arrows come from the workflow file at commit a1b2c3d/),
     ).toBeTruthy();
-    expect(screen.getAllByText(/expands at run time/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('lint').length).toBeGreaterThan(0);
+    // A layout's frame loads on demand and the page is drawn again when it arrives: wait for the words, do not read once.
+    expect((await screen.findAllByText(/expands at run time/)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('lint')).length).toBeGreaterThan(0);
   });
 
   it('falls back to the overlap in time and says it is a guess', async () => {

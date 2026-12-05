@@ -129,7 +129,7 @@ export function SetupSteps({ f, app }: { f: PoolFigures; app: boolean | undefine
                   Choose repositories
                 </Button>
               ) : (
-                <LinkButton to="/setup/pool">Choose repositories</LinkButton>
+                <LinkButton to="/setup/repos">Choose repositories</LinkButton>
               ),
           },
         ]}
@@ -160,7 +160,7 @@ export function PoolNameSection() {
           {
             name: 'Rename',
             value: admin ? (
-              <TextLink to="/setup/pool/rename">Rename the pool</TextLink>
+              <TextLink to="/setup/repos/rename">Rename the pool</TextLink>
             ) : (
               <Button disabled reason={session.whyNot('admin')}>
                 Rename the pool
@@ -236,7 +236,7 @@ export function SetupSummary() {
                     ) : (
                       loading
                     )}
-                    <TextLink to="/setup/pool">Open Pool setup</TextLink>
+                    <TextLink to="/setup/repos">Open Pool setup</TextLink>
                   </Stack>
                 </Card>
               </CardGrid>

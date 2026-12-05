@@ -64,7 +64,7 @@ describe('the seven areas and the Setup tabs (LOOK56)', () => {
     ['/setup/machines', 'Machines'],
     ['/setup/runners', 'Runners'],
     ['/setup/images', 'Images and caches'],
-    ['/setup/size', 'Size and backends'],
+    ['/setup/sizes', 'Size and backends'],
   ])('%s opens its Setup page', async (from, title) => {
     renderApp(ready(), from);
     expect(await screen.findByRole('tab', { name: title, selected: true })).toBeTruthy();
@@ -160,7 +160,7 @@ describe('Shared Pool summary and first-run guide (D33)', () => {
     );
     expect(
       screen.getByRole('link', { name: 'Open Pool setup' }).getAttribute('href'),
-    ).toBe('/setup/pool');
+    ).toBe('/setup/repos');
     expect(await screen.findByText('1 repository uses the pool.')).toBeTruthy();
     expect(await summary('1 runner — 1 persistent · 0 ephemeral')).toBeTruthy();
   });

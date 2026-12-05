@@ -84,25 +84,25 @@ const SCREENS: {
       });
     },
   },
-  { name: 'repositories', path: '/setup/pool', ready: 'Setup' },
+  { name: 'repositories', path: '/setup/repos', ready: 'Setup' },
   {
     name: 'repositories with a public row while the setting is off',
-    path: '/setup/pool',
+    path: '/setup/repos',
     ready: 'Setup',
     publicRows: true,
   },
-  { name: 'repository detail', path: '/setup/pool/octo/app', ready: 'octo/app' },
+  { name: 'repository detail', path: '/setup/repos/octo/app', ready: 'octo/app' },
   {
     name: 'repository policy',
-    path: '/setup/pool/octo/app',
+    path: '/setup/repos/octo/app',
     ready: 'octo/app',
     policy: true,
   },
-  { name: 'turn on the pool', path: '/setup/pool/turn-on', ready: 'Turn on the pool' },
+  { name: 'turn on the pool', path: '/setup/repos/add', ready: 'Turn on the pool' },
   { name: 'setup summary', path: '/setup/summary', ready: 'Setup' },
   {
     name: 'setup size and backends',
-    path: '/setup/size',
+    path: '/setup/sizes',
     ready: 'Setup',
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/runner-classes', {
@@ -396,7 +396,7 @@ for (const width of [1300, 393, 360]) {
 }
 
 // UX-15: on a wide screen the step bar of a wizard is one row, not a wrapped narrow column (CRSP124).
-for (const path of ['/setup/pool/turn-on', '/setup/runners/add', '/setup/machines/add']) {
+for (const path of ['/setup/repos/add', '/setup/runners/add', '/setup/machines/add']) {
   test(`step bar is one row at 1300 px: ${path}`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);

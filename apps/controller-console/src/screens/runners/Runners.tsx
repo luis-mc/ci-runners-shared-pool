@@ -32,7 +32,8 @@ import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
 import { needsYes } from '../repositories/plans';
-import { KIND_NAMES, OS_WORD, oneStop } from './kinds';
+import { KIND_NAMES, OS_WORD, engineCause, oneStop } from './kinds';
+import { useMachines } from '../../api/machines';
 import { keepsText, uncleanText } from './RunnerPage';
 import { RunnerFilterBar } from './RunnerFilters';
 
@@ -136,8 +137,15 @@ export function groupByMachine<T extends Pick<Runner, 'machine_id' | 'machine_na
   return [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function failedWords(n: number): string {
-  return `${n} ${n === 1 ? 'runner' : 'runners'} failed. The State column says why. Tick one and press Delete, then add runners again.`;
+/** The banner names the press each failed row really offers: Register again where the registration can be made
+ * again, else Delete (CRSP665). `again` is how many of the `n` failed rows offer Register again. */
+export function failedWords(n: number, again = 0): string {
+  const head = `${n} ${n === 1 ? 'runner' : 'runners'} failed. The State column says why.`;
+  if (again > 0 && again === n)
+    return `${head} Press Register again on its row, or tick it and press Delete, then add runners again.`;
+  if (again > 0)
+    return `${head} Press Register again on a row that offers it. Tick any other one and press Delete, then add runners again.`;
+  return `${head} Tick one and press Delete, then add runners again.`;
 }
 
 const LEAVING_POLL_MS = 3000;
@@ -163,6 +171,8 @@ export function RunnersList() {
     const t = setInterval(reload, LEAVING_POLL_MS);
     return () => clearInterval(t);
   }, [leaving, reload]);
+  const machines = useMachines().result;
+  const machineList = machines.state === 'ready' ? machines.data.items : [];
   const [q, setQ] = useState('');
   const [os, setOs] = useState<'' | 'linux' | 'windows' | 'macos'>('');
   const [iso, setIso] = useState<'' | Exclude<Schemas['Isolation'], 'persistent'>>('');
@@ -310,7 +320,15 @@ export function RunnersList() {
       header: 'State',
       cell: (r) => {
         const s = runnerStatus(r);
-        return <Status kind={s.kind} word={s.word} />;
+        const cause = engineCause(r, machineList);
+        if (!cause) return <Status kind={s.kind} word={s.word} />;
+        return (
+          <Stack gap="tight">
+            <Status kind={s.kind} word={s.word} />
+            <Text>{cause.words}</Text>
+            <TextLink to={cause.to}>Fix the engine</TextLink>
+          </Stack>
+        );
       },
       grow: 3,
       long: (r) => {
@@ -454,7 +472,11 @@ export function RunnersList() {
                   tone="needs-you"
                   action={<LinkButton to="/setup/runners/add">Add runners</LinkButton>}
                 >
-                  {failedWords(data.items.filter((r) => r.state === 'failed').length)}
+                  {failedWords(
+                    data.items.filter((r) => r.state === 'failed').length,
+                    data.items.filter((r) => r.state === 'failed' && r.can_reregister)
+                      .length,
+                  )}
                 </Message>
               ) : null}
               <Section title="Runners" count={rows.length}>

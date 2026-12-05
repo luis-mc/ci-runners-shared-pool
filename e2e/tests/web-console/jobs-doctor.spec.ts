@@ -77,7 +77,9 @@ test('Jobs: an empty pool says so', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('Doctor: findings by area, then Run checks again is busy until the run ends', async ({
+// CRSP665: the Doctor starts a run by itself when its last run is old (the fixture's is from 2026-11-14), so the
+// page opens busy; Run checks again starts a second run and is busy again until that run ends.
+test('Doctor: opens with a run of its own (CRSP665), then Run checks again is busy until the run ends', async ({
   page,
 }) => {
   let state = 'running';
@@ -106,6 +108,18 @@ test('Doctor: findings by area, then Run checks again is busy until the run ends
   await expect(page.getByRole('region', { name: 'Fix: Workflow labels' })).toContainText(
     'failed',
   );
+  // The run the page started on open: busy, with its progress bar.
+  await expect(page.getByRole('button', { name: 'Running the doctor' })).toBeDisabled();
+  await expect(
+    page.getByRole('progressbar', { name: 'Running the doctor' }),
+  ).toBeVisible();
+  expect(mock.count('POST', '/api/v1/doctor/runs')).toBe(1);
+  state = 'done';
+  await expect(page.getByRole('button', { name: 'Run checks again' })).toBeEnabled({
+    timeout: 10_000,
+  });
+  // A run the user asks for: busy again until it ends.
+  state = 'running';
   await page.getByRole('button', { name: 'Run checks again' }).click();
   await expect(page.getByRole('button', { name: 'Running the doctor' })).toBeDisabled();
   await expect(
@@ -115,7 +129,7 @@ test('Doctor: findings by area, then Run checks again is busy until the run ends
   await expect(page.getByRole('button', { name: 'Run checks again' })).toBeEnabled({
     timeout: 10_000,
   });
-  expect(mock.count('POST', '/api/v1/doctor/runs')).toBe(1);
+  expect(mock.count('POST', '/api/v1/doctor/runs')).toBe(2);
 });
 
 test('Doctor: could not load says what and offers Try again', async ({ page }) => {

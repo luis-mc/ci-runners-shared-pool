@@ -90,7 +90,8 @@ describe('the Overview extras of a layout (CRSP508)', () => {
     renderApp(a, '/');
     await waitFor(() => expect(a.count('GET', '/api/v1/overview')).toBeGreaterThan(0));
     expect(screen.queryByText(/Needs you \d/)).toBeNull();
-    expect(a.count('GET', '/api/v1/doctor/findings')).toBe(0);
+    // Only the Overview's top finding reads the findings (CRSP665); the header asks none for this layout.
+    expect(a.count('GET', '/api/v1/doctor/findings')).toBeLessThanOrEqual(1);
     expect(screen.queryByText('Minutes saved')).toBeNull();
   });
 

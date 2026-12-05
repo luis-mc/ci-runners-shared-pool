@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"path/filepath"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
@@ -23,8 +24,14 @@ func remoteAgent(l *agentlink.Link) runners.Agent {
 
 // agentRunners lets a remote agent carry out the controller's runner commands
 // with the backends of its own OS (runners R5.1, R5.25).
-func agentRunners() runners.Agent {
-	reg := registry.Platform(realDeps(func(string, string) {}, secretRedactor.Redact, secretRedactor.Add))
+//
+// dataDir is the agent's data folder: the runner package is kept under it per version (CRSP655); "" keeps none.
+func agentRunners(dataDir string) runners.Agent {
+	d := realDeps(func(string, string) {}, secretRedactor.Redact, secretRedactor.Add)
+	if dataDir != "" {
+		d.RunnerCacheDir = filepath.Join(dataDir, "runner-cache")
+	}
+	reg := registry.Platform(d)
 	return runners.NewLocalAgent(reg)
 }
 
@@ -139,4 +146,22 @@ func (r reportSources) Engines(ctx context.Context) ([]doctor.EngineState, error
 		out = append(out, doctor.EngineState{Machine: m, Kind: e.GetKind(), Usable: e.GetUsable(), Version: e.GetVersion(), Reason: e.GetReason()})
 	}
 	return out, nil
+}
+
+// engineDown says whether the machine reported a container engine that does not
+// answer, which is the open finding machine.engine; a machine that reported
+// nothing, or an unreadable report, is not down (CRSP664).
+func engineDown(src reportSources) func(ctx context.Context, machineID string) (bool, string) {
+	return func(ctx context.Context, machineID string) (bool, string) {
+		sts, err := src.Engines(ctx)
+		if err != nil {
+			return false, ""
+		}
+		for _, s := range sts {
+			if s.Machine.ID == machineID && !s.Usable {
+				return true, s.Reason
+			}
+		}
+		return false, ""
+	}
 }

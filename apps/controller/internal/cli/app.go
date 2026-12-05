@@ -47,6 +47,9 @@ type Env struct {
 	Getenv func(string) string
 	// IsTerminal says whether stdin is a person at a terminal (R5.14).
 	IsTerminal func() bool
+	// TermWidth is the columns of the terminal stdout is, or 0 when stdout is
+	// not a terminal (a pipe or a file): tables are then never cut.
+	TermWidth func() int
 	// ConfigDir holds cli.toml and, without an OS store, the secret file.
 	ConfigDir string
 	// Secrets is the OS secret store; nil means the 0600 file store.
@@ -81,6 +84,9 @@ func (e *Env) defaults() {
 	}
 	if e.Getenv == nil {
 		e.Getenv = os.Getenv
+	}
+	if e.TermWidth == nil {
+		e.TermWidth = func() int { return 0 }
 	}
 	if e.IsTerminal == nil {
 		e.IsTerminal = func() bool { return false }

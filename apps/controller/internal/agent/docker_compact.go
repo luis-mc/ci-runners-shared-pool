@@ -2,6 +2,8 @@ package agent
 
 import (
 	"context"
+	"errors"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/dockercompact"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
@@ -12,7 +14,24 @@ func (c Config) dockerHost() dockercompact.Host {
 	if c.DockerHost != nil {
 		return c.DockerHost
 	}
-	return dockercompact.OSHost{}
+	switch c.Sys.(type) {
+	case nil, OSSys, *OSSys:
+		return dockercompact.OSHost{}
+	}
+	// A config with a stand-in Sys (tests) never runs engine commands for real (CRSP668).
+	return noEngineHost{OSHost: dockercompact.OSHost{}, goos: c.sys().GOOS()}
+}
+
+// noEngineHost is the docker-compact host of a config whose Sys is a stand-in: it runs no program.
+type noEngineHost struct {
+	dockercompact.OSHost
+	goos string
+}
+
+func (h noEngineHost) GOOS() string   { return h.goos }
+func (h noEngineHost) Elevated() bool { return false }
+func (noEngineHost) Run(context.Context, time.Duration, string, ...string) (dockercompact.Result, error) {
+	return dockercompact.Result{}, errors.New("no engine command with a stand-in Sys")
 }
 
 // dockerDiskReport reads the Docker disk file for the machine report. It

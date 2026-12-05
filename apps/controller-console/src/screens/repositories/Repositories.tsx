@@ -282,9 +282,9 @@ export function RepositoriesList() {
   useEffect(() => {
     if (seeded.current || !items) return;
     seeded.current = true;
-    setPicked(
-      new Set(items.items.filter((r) => r.pool_on && broken(r)).map((r) => r.id)),
-    );
+    // Added to what is ticked already: a tick made before this runs is kept.
+    const start = items.items.filter((r) => r.pool_on && broken(r)).map((r) => r.id);
+    setPicked((p) => new Set([...p, ...start]));
   }, [items]);
   const stale = items?.stale.stale === true;
   // Stale without a reason: the controller's GitHub sync is still running (CRSP657). The list answered at once from
@@ -307,7 +307,7 @@ export function RepositoriesList() {
   const blocked = admin ? undefined : session.whyNot('admin');
   const go = (to: 'on' | 'off' | 'repair', rows: Repository[]) =>
     void navigate(
-      `/setup/pool/change?to=${to}&${rows.map((r) => `repo=${r.id}`).join('&')}`,
+      `/setup/repos/change?to=${to}&${rows.map((r) => `repo=${r.id}`).join('&')}`,
     );
   // CRSP508: a layout may arrange the page its own way, over the same parts; the slots below are those parts.
   const Template = useLayout().screens?.repositories;
@@ -475,7 +475,7 @@ export function RepositoriesList() {
           tone={returned === 'request' ? 'needs-you' : 'done'}
           action={
             returned === 'request' ? undefined : (
-              <LinkButton to="/setup/pool">Pool setup</LinkButton>
+              <LinkButton to="/setup/repos">Pool setup</LinkButton>
             )
           }
         >
@@ -613,7 +613,7 @@ export function RepositoryDetail() {
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/setup/pool', label: 'Repositories' },
+          { to: '/setup/repos', label: 'Repositories' },
           // The name is the page title; the trail says where the page is, once (CRSP514).
           { label: 'Repository' },
         ]}
@@ -815,7 +815,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
                       ? 'Public repositories are off. Turn them on in Settings first.'
                       : undefined
               }
-              onPress={() => void navigate(`/setup/pool/turn-on?repo=${r.id}`)}
+              onPress={() => void navigate(`/setup/repos/add?repo=${r.id}`)}
             >
               Use pool
             </Button>
@@ -835,7 +835,10 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
                     </ExternalButton>
                   ) : null
                 ) : a.id === 'repair_pool' ? (
-                  <LinkButton key={a.id} to={`/setup/pool/change?to=repair&repo=${r.id}`}>
+                  <LinkButton
+                    key={a.id}
+                    to={`/setup/repos/change?to=repair&repo=${r.id}`}
+                  >
                     {a.label}
                   </LinkButton>
                 ) : a.id === 'turn_on_public_repositories' ? (
