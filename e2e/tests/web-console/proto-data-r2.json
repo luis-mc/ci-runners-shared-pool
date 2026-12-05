@@ -1,5 +1,5 @@
 {
-  "source": "apps/ci-run-prototype @ d39fc0e8 (LOOK119-ci-run-prototype)",
+  "source": "apps/ci-run-prototype @ 073bf500 (LOOK145-prototype-review)",
   "defaultT": 30,
   "presets": [
     {
@@ -79,6 +79,24 @@
       "label": "Disk full",
       "t": 305,
       "note": "The Linux server disk is 94% full (Doctor shows the fix)"
+    },
+    {
+      "id": "runners",
+      "label": "Runner trouble",
+      "t": 255,
+      "note": "Four runners need a fix in Setup: failed, not managed, offline, wrong labels; a CPU cap failed"
+    },
+    {
+      "id": "imagefail",
+      "label": "Image failed",
+      "t": 255,
+      "note": "The macOS image build failed (Setup > Images and caches)"
+    },
+    {
+      "id": "repooff",
+      "label": "Repo off",
+      "t": 255,
+      "note": "lan-link is off the pool (Setup > lan-link)"
     },
     {
       "id": "offline",
@@ -212,7 +230,7 @@
           }
         ]
       },
-      "value": "night",
+      "value": "night 02:00-05:00",
       "shown": "Nights, 02:00 to 05:00"
     },
     {
@@ -417,9 +435,25 @@
       "id": "evt_9a20",
       "at": "Today 07:41:55",
       "who": "crsp",
-      "kind": "person",
+      "kind": "machine",
       "text": "crsp installed v0.1.28 in the update window.",
       "code": "update.install version=0.1.28 window=night actor=system evt=evt_9a20"
+    },
+    {
+      "id": "evt_9a1e",
+      "at": "Today 07:45:12",
+      "who": "crsp",
+      "kind": "machine",
+      "text": "crsp cleared 3.2 GB of old Go build cache on Linux server to keep 20% of the disk free.",
+      "code": "cache.evict machine=linuxsrv kind=go freed=3.2GB reason=low_disk actor=system"
+    },
+    {
+      "id": "evt_9a1d",
+      "at": "Today 07:42:31",
+      "who": "crsp",
+      "kind": "machine",
+      "text": "crsp made 2 runners on Mac mini and registered them with GitHub.",
+      "code": "runner.create machine=macmini count=2 backend=tart-vm actor=system"
     },
     {
       "id": "evt_9a1c",
@@ -428,6 +462,14 @@
       "kind": "machine",
       "text": "Mac mini reported its Tart VM image is current.",
       "code": "agent.report machine=macmini image=macos15-xcode16 digest=sha256:3be1 evt=evt_9a1c"
+    },
+    {
+      "id": "evt_98c8",
+      "at": "Yesterday 23:12",
+      "who": "crsp",
+      "kind": "machine",
+      "text": "crsp rebuilt the crsp-linux image after Node 22 changed in a workflow.",
+      "code": "image.build image=crsp-linux tag=24.04 reason=layer_changed actor=system"
     },
     {
       "id": "evt_98c4",
@@ -446,10 +488,3700 @@
       "code": "agent.report machine=winbuild reason=reboot kb=KB5048652 evt=evt_98b0"
     }
   ],
+  "runs7": {
+    "presets": [
+      {
+        "id": "runfail",
+        "label": "Run failed",
+        "to": "/pool/runs7/8141",
+        "note": "Failure first, job graph with matrix, re-run and stop"
+      },
+      {
+        "id": "runlive",
+        "label": "Job running",
+        "to": "/pool/runs7/8142/jobs/e2e",
+        "note": "Live log that follows the tail, steps with live timers"
+      },
+      {
+        "id": "runwait",
+        "label": "Jobs waiting",
+        "to": "/pool/runs7/8143",
+        "note": "Seven jobs, one for each reason a job waits"
+      },
+      {
+        "id": "runok",
+        "label": "Run passed",
+        "to": "/pool/runs7/8144",
+        "note": "Everything green; artifacts, summaries, cache"
+      },
+      {
+        "id": "checks",
+        "label": "Checks",
+        "to": "/pool/runs7/checks/3fa91c2",
+        "note": "Every check of one commit, failures first"
+      }
+    ],
+    "runs": [
+      {
+        "repo": "luis-mc/moobable",
+        "workflow": "CI",
+        "sha": "3fa91c2",
+        "id": 8141,
+        "title": "Fix retry loop in checkout flow",
+        "branch": "feature/retry-loop",
+        "trigger": "pull request #381",
+        "pr": 381,
+        "by": "mira-d",
+        "attempt": 2,
+        "state": "failed",
+        "startedAt": "09:02",
+        "endedAt": "09:14",
+        "jobs": [
+          {
+            "id": "lint",
+            "name": "lint",
+            "state": "passed",
+            "needs": [],
+            "machine": "GameRoomPC",
+            "size": "small",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 55,
+            "savedMin": 1,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-2",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Lint",
+                "state": "passed",
+                "secs": 14,
+                "lines": [
+                  {
+                    "text": "> lint",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "built in 41s",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "0 warnings",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "build-linux",
+            "name": "build (linux, x64)",
+            "state": "passed",
+            "needs": ["lint"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 93,
+            "savedMin": 2,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-2",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Build",
+                "state": "passed",
+                "secs": 52,
+                "lines": [
+                  {
+                    "text": "> build",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "built in 41s",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "0 warnings",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ],
+            "group": "build"
+          },
+          {
+            "id": "build-windows",
+            "name": "build (windows, x64)",
+            "state": "passed",
+            "needs": ["lint"],
+            "machine": "WinBuild",
+            "size": "large",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 129,
+            "savedMin": 2,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-2",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Build",
+                "state": "passed",
+                "secs": 88,
+                "lines": [
+                  {
+                    "text": "> build",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "built in 41s",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "0 warnings",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ],
+            "group": "build"
+          },
+          {
+            "id": "build-macos",
+            "name": "build (macos, arm64)",
+            "state": "passed",
+            "needs": ["lint"],
+            "machine": "Mac mini",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 112,
+            "savedMin": 2,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-2",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Build",
+                "state": "passed",
+                "secs": 71,
+                "lines": [
+                  {
+                    "text": "> build",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "built in 41s",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "0 warnings",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ],
+            "group": "build"
+          },
+          {
+            "id": "test-22",
+            "name": "test (node 22)",
+            "state": "passed",
+            "needs": ["build-linux", "build-windows", "build-macos"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 65,
+            "savedMin": 1,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-1",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Unit tests",
+                "state": "passed",
+                "secs": 24,
+                "lines": [
+                  {
+                    "text": "> moobable-web@0.42.0 test",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "> vitest run --reporter=default",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/cart/cart.test.ts (12 tests) 40ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/checkout/checkout.test.ts (15 tests) 57ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/retry/retry.test.ts (18 tests) 74ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/coupons/coupons.test.ts (21 tests) 91ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/orders/orders.test.ts (24 tests) 108ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/tax/tax.test.ts (27 tests) 125ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/shipping/shipping.test.ts (30 tests) 142ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/session/session.test.ts (33 tests) 159ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Test Files  8 passed (8)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Tests  125 passed (125)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Duration  18.4s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ],
+            "group": "test",
+            "use": {
+              "cpu": [
+                49, 67, 72, 74, 74, 70, 63, 55, 46, 38, 33, 31, 43, 47, 53, 60, 66, 70,
+                71, 69, 63, 55, 46, 49
+              ],
+              "mem": [
+                44, 54, 52, 48, 44, 39, 35, 33, 31, 31, 32, 34, 48, 50, 51, 51, 49, 46,
+                42, 38, 34, 30, 28, 38
+              ],
+              "disk": [
+                19, 29, 26, 24, 22, 20, 19, 18, 18, 18, 19, 19, 30, 29, 28, 26, 24, 22,
+                19, 17, 16, 15, 15, 26
+              ],
+              "label": "medium",
+              "cpus": 2,
+              "gb": 4,
+              "peakCpu": 74,
+              "peakMemGb": 2.2
+            }
+          },
+          {
+            "id": "test-24",
+            "name": "test (node 24)",
+            "state": "failed",
+            "needs": ["build-linux", "build-windows", "build-macos"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 63,
+            "savedMin": 1,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-3",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Unit tests",
+                "state": "failed",
+                "secs": 22,
+                "lines": [
+                  {
+                    "text": "> moobable-web@0.42.0 test",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "> vitest run --reporter=default",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/cart/cart.test.ts (12 tests) 40ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/checkout/checkout.test.ts (15 tests) 57ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/retry/retry.test.ts (18 tests) 74ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/coupons/coupons.test.ts (21 tests) 91ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/orders/orders.test.ts (24 tests) 108ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/tax/tax.test.ts (27 tests) 125ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/shipping/shipping.test.ts (30 tests) 142ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/session/session.test.ts (33 tests) 159ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ❯ src/checkout/retry.test.ts (9 tests | 2 failed) 5012ms",
+                    "kind": "warn"
+                  },
+                  {
+                    "text": "   × retries a declined card twice, then stops 5003ms",
+                    "kind": "error"
+                  },
+                  {
+                    "text": "   × keeps the cart after the third decline 12ms",
+                    "kind": "error"
+                  },
+                  {
+                    "text": "",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " FAIL  src/checkout/retry.test.ts > retries a declined card twice, then stops",
+                    "kind": "error"
+                  },
+                  {
+                    "text": "Error: Test timed out in 5000ms.",
+                    "kind": "error"
+                  },
+                  {
+                    "text": "If this is a long-running test, pass a timeout value as the last argument or configure it globally.",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ❯ src/checkout/retry.test.ts:41:3",
+                    "kind": "error"
+                  },
+                  {
+                    "text": "",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " FAIL  src/checkout/retry.test.ts > keeps the cart after the third decline",
+                    "kind": "error"
+                  },
+                  {
+                    "text": "AssertionError: expected 0 to be 3 // Object.is equality",
+                    "kind": "error"
+                  },
+                  {
+                    "text": " ❯ src/checkout/retry.test.ts:58:25",
+                    "kind": "error"
+                  },
+                  {
+                    "text": "",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Test Files  1 failed | 7 passed (8)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Tests  2 failed | 123 passed (125)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Duration  21.9s",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "##[error]Process completed with exit code 1.",
+                    "kind": "error"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Upload coverage",
+                "state": "skipped",
+                "secs": 0,
+                "lines": []
+              },
+              {
+                "n": 6,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 7,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ],
+            "group": "test",
+            "use": {
+              "cpu": [
+                17, 35, 40, 42, 42, 38, 31, 23, 14, 6, 2, 2, 11, 15, 21, 28, 34, 38, 39,
+                37, 31, 23, 14, 17
+              ],
+              "mem": [
+                27, 37, 35, 31, 27, 22, 18, 16, 14, 14, 15, 17, 31, 33, 34, 34, 32, 29,
+                25, 21, 17, 13, 11, 21
+              ],
+              "disk": [
+                18, 28, 25, 23, 21, 19, 18, 17, 17, 17, 18, 18, 29, 28, 27, 25, 23, 21,
+                18, 16, 15, 14, 14, 25
+              ],
+              "label": "large",
+              "cpus": 4,
+              "gb": 8,
+              "peakCpu": 42,
+              "peakMemGb": 3
+            },
+            "summary": "### Unit tests\n2 failed, 123 passed (node 24)\n- retries a declined card twice, then stops (timed out)\n- keeps the cart after the third decline"
+          },
+          {
+            "id": "e2e",
+            "name": "e2e",
+            "state": "skipped",
+            "needs": ["test-22", "test-24"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 0,
+            "savedMin": 1,
+            "steps": []
+          },
+          {
+            "id": "preview",
+            "name": "deploy preview",
+            "state": "skipped",
+            "needs": ["e2e"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 0,
+            "savedMin": 1,
+            "steps": []
+          }
+        ],
+        "annotations": [
+          {
+            "level": "error",
+            "file": "src/checkout/retry.test.ts",
+            "line": 41,
+            "text": "Test timed out in 5000ms.",
+            "job": "test-24"
+          },
+          {
+            "level": "error",
+            "file": "src/checkout/retry.test.ts",
+            "line": 58,
+            "text": "expected 0 to be 3 (Object.is equality)",
+            "job": "test-24"
+          },
+          {
+            "level": "warning",
+            "file": "src/checkout/retry.ts",
+            "line": 12,
+            "text": "Unused variable lastError.",
+            "job": "lint"
+          },
+          {
+            "level": "warning",
+            "file": "src/checkout/retry.ts",
+            "line": 77,
+            "text": "Prefer const over let.",
+            "job": "lint"
+          },
+          {
+            "level": "notice",
+            "file": "package.json",
+            "line": 1,
+            "text": "Node 24 is used for this job.",
+            "job": "test-24"
+          }
+        ],
+        "artifacts": [
+          {
+            "name": "coverage-node22",
+            "size": "3.1 MB",
+            "expires": "deleted in 6 days"
+          },
+          {
+            "name": "build-linux",
+            "size": "41 MB",
+            "expires": "deleted in 6 days"
+          },
+          {
+            "name": "build-windows",
+            "size": "58 MB",
+            "expires": "deleted in 6 days"
+          }
+        ],
+        "cache": [
+          {
+            "key": "pnpm-store-linux-3fa91",
+            "hit": true,
+            "size": "412 MB",
+            "job": "build (linux, x64)"
+          },
+          {
+            "key": "playwright-1.57-linux",
+            "hit": true,
+            "size": "188 MB",
+            "job": "build (linux, x64)"
+          },
+          {
+            "key": "vite-build-linux-3fa91",
+            "hit": false,
+            "size": "0 MB",
+            "job": "build (linux, x64)"
+          }
+        ]
+      },
+      {
+        "repo": "luis-mc/moobable",
+        "workflow": "CI",
+        "sha": "9b3d0e7",
+        "id": 8142,
+        "title": "Speed up the product search",
+        "branch": "main",
+        "trigger": "push",
+        "by": "luis-mc",
+        "attempt": 1,
+        "state": "running",
+        "startedAt": "10:31",
+        "runningFor": "3 min 12 s",
+        "jobs": [
+          {
+            "id": "lint",
+            "name": "lint",
+            "state": "passed",
+            "needs": [],
+            "machine": "GameRoomPC",
+            "size": "small",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 55,
+            "savedMin": 1,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-2",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Lint",
+                "state": "passed",
+                "secs": 14,
+                "lines": [
+                  {
+                    "text": "> lint",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "built in 41s",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "0 warnings",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "build",
+            "name": "build",
+            "state": "passed",
+            "needs": ["lint"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 93,
+            "savedMin": 2,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-2",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Build",
+                "state": "passed",
+                "secs": 52,
+                "lines": [
+                  {
+                    "text": "> build",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "built in 41s",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "0 warnings",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e2e",
+            "name": "e2e (chromium)",
+            "state": "running",
+            "needs": ["build"],
+            "machine": "GameRoomPC",
+            "size": "large",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 118,
+            "savedMin": 2,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-2",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Install browsers",
+                "state": "passed",
+                "secs": 19,
+                "lines": [
+                  {
+                    "text": "Downloading Chromium 141.0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading Chromium 13%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading Chromium 25%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading Chromium 38%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading Chromium 50%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading Chromium 63%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading Chromium 75%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading Chromium 88%  9.1 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading Chromium 100%  10.4 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Chromium 141.0 downloaded",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Run end-to-end specs",
+                "state": "running",
+                "secs": 74,
+                "lines": [
+                  {
+                    "text": "> playwright test --project=chromium",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "Running 96 tests using 4 workers",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › cart.spec.ts:10 › step 1 (400 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › search.spec.ts:11 › step 2 (423 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › login.spec.ts:12 › step 3 (446 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › orders.spec.ts:13 › step 4 (469 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › cart.spec.ts:14 › step 5 (492 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › search.spec.ts:15 › step 6 (515 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › login.spec.ts:16 › step 7 (538 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › orders.spec.ts:17 › step 8 (561 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › cart.spec.ts:18 › step 9 (584 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › search.spec.ts:19 › step 10 (607 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › login.spec.ts:20 › step 11 (630 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › orders.spec.ts:21 › step 12 (653 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › cart.spec.ts:22 › step 13 (676 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › search.spec.ts:23 › step 14 (699 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › login.spec.ts:24 › step 15 (722 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › orders.spec.ts:25 › step 16 (745 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › cart.spec.ts:26 › step 17 (768 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ! [chromium] › cart.spec.ts:44 › coupon code is applied (retry #1)",
+                    "kind": "warn"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › login.spec.ts:28 › step 19 (814 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › orders.spec.ts:29 › step 20 (837 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › cart.spec.ts:30 › step 21 (860 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › search.spec.ts:31 › step 22 (883 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › login.spec.ts:32 › step 23 (906 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › orders.spec.ts:33 › step 24 (929 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › cart.spec.ts:34 › step 25 (952 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › search.spec.ts:35 › step 26 (975 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › login.spec.ts:36 › step 27 (998 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › orders.spec.ts:37 › step 28 (1021 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › cart.spec.ts:38 › step 29 (1044 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › search.spec.ts:39 › step 30 (1067 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › login.spec.ts:40 › step 31 (1090 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › orders.spec.ts:41 › step 32 (1113 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › cart.spec.ts:42 › step 33 (1136 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › search.spec.ts:43 › step 34 (1159 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › login.spec.ts:44 › step 35 (1182 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › orders.spec.ts:45 › step 36 (1205 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › cart.spec.ts:46 › step 37 (1228 ms)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [chromium] › search.spec.ts:47 › step 38 (1251 ms)",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Upload report",
+                "state": "pending",
+                "secs": 0,
+                "lines": []
+              },
+              {
+                "n": 7,
+                "name": "Post Run actions/checkout@v5",
+                "state": "pending",
+                "secs": 0,
+                "quiet": true,
+                "lines": []
+              }
+            ],
+            "use": {
+              "cpu": [
+                58, 76, 81, 83, 83, 79, 72, 64, 55, 47, 42, 40, 52, 56, 62, 69, 75, 79,
+                80, 78, 72, 64, 55, 58
+              ],
+              "mem": [
+                55, 65, 63, 59, 55, 50, 46, 44, 42, 42, 43, 45, 59, 61, 62, 62, 60, 57,
+                53, 49, 45, 41, 39, 49
+              ],
+              "disk": [
+                21, 31, 28, 26, 24, 22, 21, 20, 20, 20, 21, 21, 32, 31, 30, 28, 26, 24,
+                21, 19, 18, 17, 17, 28
+              ],
+              "label": "large",
+              "cpus": 4,
+              "gb": 8,
+              "peakCpu": 83,
+              "peakMemGb": 5.2
+            },
+            "summary": "### End-to-end\n38 of 96 specs done, 1 retried"
+          },
+          {
+            "id": "e2e-firefox",
+            "name": "e2e (firefox)",
+            "state": "running",
+            "needs": ["build"],
+            "machine": "GameRoomPC",
+            "size": "large",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 69,
+            "savedMin": 1,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-4",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Run end-to-end specs",
+                "state": "running",
+                "secs": 61,
+                "lines": [
+                  {
+                    "text": "Running 96 tests using 4 workers",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "  ✓ [firefox] › cart.spec.ts:10 › step 1 (512 ms)",
+                    "kind": "plain"
+                  }
+                ]
+              }
+            ],
+            "group": "e2e"
+          },
+          {
+            "id": "preview",
+            "name": "deploy preview",
+            "state": "queued",
+            "needs": ["e2e", "e2e-firefox"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 0,
+            "savedMin": 1,
+            "steps": []
+          }
+        ],
+        "annotations": [
+          {
+            "level": "warning",
+            "file": "e2e/cart.spec.ts",
+            "line": 44,
+            "text": "Passed on retry 1: coupon code is applied.",
+            "job": "e2e"
+          }
+        ],
+        "artifacts": [],
+        "cache": [
+          {
+            "key": "pnpm-store-linux-3fa91",
+            "hit": true,
+            "size": "412 MB",
+            "job": "build"
+          },
+          {
+            "key": "playwright-1.57-linux",
+            "hit": true,
+            "size": "188 MB",
+            "job": "build"
+          },
+          {
+            "key": "vite-build-linux-3fa91",
+            "hit": false,
+            "size": "0 MB",
+            "job": "build"
+          }
+        ]
+      },
+      {
+        "repo": "luis-mc/moobable",
+        "workflow": "CI",
+        "sha": "c71e4a8",
+        "id": 8143,
+        "title": "Release 0.43.0",
+        "branch": "release/0.43",
+        "trigger": "pull request #384 from a fork",
+        "pr": 384,
+        "by": "alice-w",
+        "attempt": 1,
+        "state": "waiting",
+        "startedAt": "09:31",
+        "runningFor": "9 min",
+        "jobs": [
+          {
+            "id": "lint",
+            "name": "lint",
+            "state": "passed",
+            "needs": [],
+            "machine": "GameRoomPC",
+            "size": "small",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 55,
+            "savedMin": 1,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-2",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Lint",
+                "state": "passed",
+                "secs": 14,
+                "lines": [
+                  {
+                    "text": "> lint",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "built in 41s",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "0 warnings",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "w-busy",
+            "name": "build",
+            "state": "waiting",
+            "needs": ["lint"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 40,
+            "runSecs": 0,
+            "savedMin": 1,
+            "steps": [],
+            "wait": "busy"
+          },
+          {
+            "id": "w-no_runner",
+            "name": "gpu render",
+            "state": "waiting",
+            "needs": ["lint"],
+            "machine": "GameRoomPC",
+            "size": "xl",
+            "bootSecs": 4,
+            "queueSecs": 110,
+            "runSecs": 0,
+            "savedMin": 1,
+            "steps": [],
+            "wait": "no_runner"
+          },
+          {
+            "id": "w-fork_approval",
+            "name": "fork tests",
+            "state": "waiting",
+            "needs": ["lint"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 180,
+            "runSecs": 0,
+            "savedMin": 1,
+            "steps": [],
+            "wait": "fork_approval"
+          },
+          {
+            "id": "w-reviewer",
+            "name": "deploy production",
+            "state": "waiting",
+            "needs": ["lint"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 250,
+            "runSecs": 0,
+            "savedMin": 1,
+            "steps": [],
+            "wait": "reviewer"
+          },
+          {
+            "id": "w-concurrency",
+            "name": "release notes",
+            "state": "waiting",
+            "needs": ["lint"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 320,
+            "runSecs": 0,
+            "savedMin": 1,
+            "steps": [],
+            "wait": "concurrency"
+          },
+          {
+            "id": "w-layer",
+            "name": "image build",
+            "state": "waiting",
+            "needs": ["lint"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 390,
+            "runSecs": 0,
+            "savedMin": 1,
+            "steps": [],
+            "wait": "layer"
+          },
+          {
+            "id": "w-drained",
+            "name": "windows build",
+            "state": "waiting",
+            "needs": ["lint"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 460,
+            "runSecs": 0,
+            "savedMin": 1,
+            "steps": [],
+            "wait": "drained"
+          }
+        ],
+        "annotations": [],
+        "artifacts": [],
+        "cache": []
+      },
+      {
+        "repo": "luis-mc/moobable",
+        "workflow": "CI",
+        "sha": "e4402b9",
+        "id": 8144,
+        "title": "Update the shipping rates table",
+        "branch": "main",
+        "trigger": "push",
+        "by": "mira-d",
+        "attempt": 1,
+        "state": "passed",
+        "startedAt": "08:11",
+        "endedAt": "08:17",
+        "jobs": [
+          {
+            "id": "lint",
+            "name": "lint",
+            "state": "passed",
+            "needs": [],
+            "machine": "GameRoomPC",
+            "size": "small",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 55,
+            "savedMin": 1,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-2",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Lint",
+                "state": "passed",
+                "secs": 14,
+                "lines": [
+                  {
+                    "text": "> lint",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "built in 41s",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "0 warnings",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "build",
+            "name": "build",
+            "state": "passed",
+            "needs": ["lint"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 93,
+            "savedMin": 2,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-2",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Build",
+                "state": "passed",
+                "secs": 52,
+                "lines": [
+                  {
+                    "text": "> build",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "built in 41s",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "0 warnings",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ],
+            "use": {
+              "cpu": [
+                23, 41, 46, 48, 48, 44, 37, 29, 20, 12, 7, 5, 17, 21, 27, 34, 40, 44, 45,
+                43, 37, 29, 20, 23
+              ],
+              "mem": [
+                21, 31, 29, 25, 21, 16, 12, 10, 8, 8, 9, 11, 25, 27, 28, 28, 26, 23, 19,
+                15, 11, 7, 5, 15
+              ],
+              "disk": [
+                17, 27, 24, 22, 20, 18, 17, 16, 16, 16, 17, 17, 28, 27, 26, 24, 22, 20,
+                17, 15, 14, 13, 13, 24
+              ],
+              "label": "large",
+              "cpus": 4,
+              "gb": 8,
+              "peakCpu": 48,
+              "peakMemGb": 2.5
+            },
+            "summary": "### Build\nBundle size 412 kB (down 3 kB)"
+          },
+          {
+            "id": "test",
+            "name": "test",
+            "state": "passed",
+            "needs": ["build"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 65,
+            "savedMin": 1,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-1",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "Unit tests",
+                "state": "passed",
+                "secs": 24,
+                "lines": [
+                  {
+                    "text": "> moobable-web@0.42.0 test",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "> vitest run --reporter=default",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/cart/cart.test.ts (12 tests) 40ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/checkout/checkout.test.ts (15 tests) 57ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/retry/retry.test.ts (18 tests) 74ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/coupons/coupons.test.ts (21 tests) 91ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/orders/orders.test.ts (24 tests) 108ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/tax/tax.test.ts (27 tests) 125ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/shipping/shipping.test.ts (30 tests) 142ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " ✓ src/session/session.test.ts (33 tests) 159ms",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Test Files  8 passed (8)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Tests  125 passed (125)",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Duration  18.4s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ],
+            "use": {
+              "cpu": [
+                66, 84, 89, 91, 91, 87, 80, 72, 63, 55, 50, 48, 60, 64, 70, 77, 83, 87,
+                88, 86, 80, 72, 63, 66
+              ],
+              "mem": [
+                77, 87, 85, 81, 77, 72, 68, 66, 64, 64, 65, 67, 81, 83, 84, 84, 82, 79,
+                75, 71, 67, 63, 61, 71
+              ],
+              "disk": [
+                19, 29, 26, 24, 22, 20, 19, 18, 18, 18, 19, 19, 30, 29, 28, 26, 24, 22,
+                19, 17, 16, 15, 15, 26
+              ],
+              "label": "medium",
+              "cpus": 2,
+              "gb": 4,
+              "peakCpu": 91,
+              "peakMemGb": 3.5
+            }
+          },
+          {
+            "id": "e2e",
+            "name": "e2e",
+            "state": "passed",
+            "needs": ["test"],
+            "machine": "GameRoomPC",
+            "size": "medium",
+            "bootSecs": 4,
+            "queueSecs": 9,
+            "runSecs": 137,
+            "savedMin": 2,
+            "steps": [
+              {
+                "n": 1,
+                "name": "Set up job",
+                "state": "passed",
+                "secs": 2,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Current runner version: 2.330.0",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Runner name: gameroompc-pool-2",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Runner group name: crsp-pool",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Operating System: Ubuntu 24.04.2 LTS",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Secret source: Actions",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare workflow directory",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Prepare all required actions",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 2,
+                "name": "Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 6,
+                "lines": [
+                  {
+                    "text": "Syncing repository: luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Getting Git version info",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Fetching the repository",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "From https://github.com/luis-mc/moobable",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": " * [new ref] 3fa91c2 -> pull/381/merge",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "HEAD is now at 3fa91c2 Fix retry loop in checkout flow",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 3,
+                "name": "Install dependencies",
+                "state": "passed",
+                "secs": 31,
+                "lines": [
+                  {
+                    "text": "Lockfile is up to date, resolution step is skipped",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Progress: resolved 0, reused 0, downloaded 0",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 17%  1.3 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 33%  2.6 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 50%  3.9 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 67%  5.2 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 83%  6.5 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Downloading packages 100%  7.8 MB/s",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Packages: +1184",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "Done in 29.6s",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 4,
+                "name": "End-to-end specs",
+                "state": "passed",
+                "secs": 96,
+                "lines": [
+                  {
+                    "text": "> end-to-end specs",
+                    "kind": "group"
+                  },
+                  {
+                    "text": "built in 41s",
+                    "kind": "plain"
+                  },
+                  {
+                    "text": "0 warnings",
+                    "kind": "plain"
+                  }
+                ]
+              },
+              {
+                "n": 5,
+                "name": "Post Run actions/checkout@v5",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Post job cleanup.",
+                    "kind": "noise"
+                  },
+                  {
+                    "text": "Removing credentials",
+                    "kind": "noise"
+                  }
+                ]
+              },
+              {
+                "n": 6,
+                "name": "Complete job",
+                "state": "passed",
+                "secs": 1,
+                "quiet": true,
+                "lines": [
+                  {
+                    "text": "Cleaning up orphan processes",
+                    "kind": "noise"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "annotations": [
+          {
+            "level": "notice",
+            "file": "src/shipping/rates.ts",
+            "line": 3,
+            "text": "Rates updated for 2027.",
+            "job": "build"
+          }
+        ],
+        "artifacts": [
+          {
+            "name": "playwright-report",
+            "size": "9.4 MB",
+            "expires": "deleted in 29 days"
+          }
+        ],
+        "cache": [
+          {
+            "key": "pnpm-store-linux-3fa91",
+            "hit": true,
+            "size": "412 MB",
+            "job": "build"
+          },
+          {
+            "key": "playwright-1.57-linux",
+            "hit": true,
+            "size": "188 MB",
+            "job": "build"
+          },
+          {
+            "key": "vite-build-linux-3fa91",
+            "hit": false,
+            "size": "0 MB",
+            "job": "build"
+          }
+        ]
+      }
+    ],
+    "commit": {
+      "sha": "3fa91c2",
+      "repo": "luis-mc/moobable",
+      "message": "Fix retry loop in checkout flow",
+      "pr": 381,
+      "branch": "feature/retry-loop"
+    },
+    "checks": [
+      {
+        "id": "c1",
+        "name": "CI / test (node 24)",
+        "where": "GitHub Actions on crsp",
+        "state": "failed",
+        "secs": 138,
+        "required": true,
+        "run": 8141,
+        "job": "test-24",
+        "note": "Failed at Unit tests: 2 tests failed"
+      },
+      {
+        "id": "c2",
+        "name": "CI / e2e",
+        "where": "GitHub Actions on crsp",
+        "state": "skipped",
+        "secs": 0,
+        "required": true,
+        "run": 8141,
+        "job": "e2e",
+        "note": "Skipped because test failed"
+      },
+      {
+        "id": "c3",
+        "name": "Docs / links",
+        "where": "GitHub Actions on crsp",
+        "state": "waiting",
+        "secs": 0,
+        "required": false,
+        "run": 8143,
+        "note": "Waits for a machine with the label windows"
+      },
+      {
+        "id": "c4",
+        "name": "CI / lint",
+        "where": "GitHub Actions on crsp",
+        "state": "passed",
+        "secs": 31,
+        "required": true,
+        "run": 8141,
+        "job": "lint",
+        "note": "Passed"
+      },
+      {
+        "id": "c5",
+        "name": "CI / build (linux, x64)",
+        "where": "GitHub Actions on crsp",
+        "state": "passed",
+        "secs": 94,
+        "required": true,
+        "run": 8141,
+        "job": "build-linux",
+        "note": "Passed"
+      },
+      {
+        "id": "c6",
+        "name": "CI / build (windows, x64)",
+        "where": "GitHub Actions on crsp",
+        "state": "passed",
+        "secs": 131,
+        "required": true,
+        "run": 8141,
+        "job": "build-windows",
+        "note": "Passed"
+      },
+      {
+        "id": "c7",
+        "name": "CI / build (macos, arm64)",
+        "where": "GitHub Actions on crsp",
+        "state": "passed",
+        "secs": 112,
+        "required": true,
+        "run": 8141,
+        "job": "build-macos",
+        "note": "Passed"
+      },
+      {
+        "id": "c8",
+        "name": "CI / test (node 22)",
+        "where": "GitHub Actions on crsp",
+        "state": "passed",
+        "secs": 121,
+        "required": true,
+        "run": 8141,
+        "job": "test-22",
+        "note": "Passed"
+      },
+      {
+        "id": "c9",
+        "name": "CodeQL",
+        "where": "GitHub-hosted runner",
+        "state": "passed",
+        "secs": 402,
+        "required": false,
+        "note": "Runs on GitHub, not on the pool"
+      }
+    ],
+    "notices": [
+      {
+        "id": "n2",
+        "at": "Today 09:14",
+        "kind": "failed",
+        "title": "CI on feature/retry-loop failed",
+        "text": "moobable run #8141: 1 of 8 jobs failed: test (node 24) at step Unit tests, 2 tests failed.",
+        "run": 8141,
+        "job": "test-24",
+        "step": 4
+      },
+      {
+        "id": "n1",
+        "at": "Today 08:17",
+        "kind": "green",
+        "title": "CI on main is green again",
+        "text": "moobable run #8144 passed. The last failure on main was run #8130 at 07:48.",
+        "run": 8144,
+        "job": "e2e",
+        "step": 4
+      }
+    ],
+    "failures": [
+      {
+        "repo": "luis-mc/moobable",
+        "workflow": "CI",
+        "runs": 212,
+        "failed": 31,
+        "flaky": 9
+      },
+      {
+        "repo": "luis-mc/personal-finances-management",
+        "workflow": "CI",
+        "runs": 148,
+        "failed": 17,
+        "flaky": 11
+      },
+      {
+        "repo": "luis-mc/moobable",
+        "workflow": "Release",
+        "runs": 24,
+        "failed": 5,
+        "flaky": 0
+      },
+      {
+        "repo": "luis-mc/shared-product-framework",
+        "workflow": "Build",
+        "runs": 96,
+        "failed": 7,
+        "flaky": 2
+      },
+      {
+        "repo": "luis-mc/home-automation",
+        "workflow": "Lint",
+        "runs": 61,
+        "failed": 1,
+        "flaky": 0
+      }
+    ],
+    "flakeTrend": [9, 11, 8, 12, 14, 10, 9, 7, 8, 11, 13, 12, 9, 8]
+  },
   "doctor": {
     "default": {
       "t": 30,
       "problems": [
+        {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
         {
           "id": "leftovers",
           "kind": "waiting",
@@ -553,6 +4285,48 @@
       "t": 40,
       "problems": [
         {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
           "id": "leftovers",
           "kind": "waiting",
           "word": "left over",
@@ -654,6 +4428,48 @@
     "failure": {
       "t": 95,
       "problems": [
+        {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
         {
           "id": "leftovers",
           "kind": "waiting",
@@ -757,6 +4573,48 @@
       "t": 255,
       "problems": [
         {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
           "id": "leftovers",
           "kind": "waiting",
           "word": "left over",
@@ -858,6 +4716,48 @@
     "quiet": {
       "t": 330,
       "problems": [
+        {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
         {
           "id": "leftovers",
           "kind": "waiting",
@@ -988,6 +4888,48 @@
           "outside": {
             "summary": "Add capacity: a second Mac"
           }
+        },
+        {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
         },
         {
           "id": "leftovers",
@@ -1121,6 +5063,48 @@
           }
         },
         {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
           "id": "leftovers",
           "kind": "waiting",
           "word": "left over",
@@ -1252,6 +5236,48 @@
           }
         },
         {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
           "id": "leftovers",
           "kind": "waiting",
           "word": "left over",
@@ -1381,6 +5407,48 @@
           "outside": {
             "summary": "Add capacity: a second Mac"
           }
+        },
+        {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
         },
         {
           "id": "leftovers",
@@ -1533,6 +5601,48 @@
           }
         },
         {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
           "id": "leftovers",
           "kind": "waiting",
           "word": "left over",
@@ -1669,6 +5779,48 @@
           "outside": {
             "summary": "crsp cannot reach Raspberry Pi 5, so it cannot fix this. Steps to bring it back"
           }
+        },
+        {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
         },
         {
           "id": "leftovers",
@@ -1809,6 +5961,48 @@
           }
         },
         {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
           "id": "leftovers",
           "kind": "waiting",
           "word": "left over",
@@ -1928,6 +6122,48 @@
           "outside": {
             "summary": "I'll do it myself: steps by system"
           }
+        },
+        {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
         },
         {
           "id": "leftovers",
@@ -2051,6 +6287,48 @@
           }
         },
         {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
           "id": "leftovers",
           "kind": "waiting",
           "word": "left over",
@@ -2080,6 +6358,438 @@
           "name": "Disk on every machine",
           "ok": false,
           "fact": "Linux server 94% full"
+        },
+        {
+          "id": "capacity",
+          "name": "Capacity",
+          "ok": true,
+          "fact": "no job waits for a slot"
+        },
+        {
+          "id": "failures",
+          "name": "Failures caused by the machine",
+          "ok": true,
+          "fact": "none in the last hour"
+        },
+        {
+          "id": "leftover",
+          "name": "Old runner services",
+          "ok": false,
+          "fact": "22 left over"
+        },
+        {
+          "id": "runners",
+          "name": "Runners registered on GitHub",
+          "ok": true,
+          "fact": "20 of 20"
+        },
+        {
+          "id": "app",
+          "name": "GitHub App",
+          "ok": true,
+          "fact": "installed, can read Actions"
+        },
+        {
+          "id": "labels",
+          "name": "Every runs-on line has a runner",
+          "ok": true,
+          "fact": "yes"
+        },
+        {
+          "id": "demand",
+          "name": "New jobs seen",
+          "ok": true,
+          "fact": "within 1 s from the runners, 15 s from GitHub"
+        },
+        {
+          "id": "cache",
+          "name": "Caches",
+          "ok": true,
+          "fact": "14 GB of 60 GB"
+        },
+        {
+          "id": "images",
+          "name": "Images",
+          "ok": true,
+          "fact": "Linux and macOS images up to date"
+        },
+        {
+          "id": "clock",
+          "name": "Clocks in step",
+          "ok": true,
+          "fact": "within 1 s"
+        },
+        {
+          "id": "install",
+          "name": "crsp itself",
+          "ok": true,
+          "fact": "v0.1.28, services running"
+        }
+      ]
+    },
+    "runners": {
+      "t": 255,
+      "problems": [
+        {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "leftovers",
+          "kind": "waiting",
+          "word": "left over",
+          "title": "22 runner services left by an older install",
+          "detail": "They take no jobs; removing them frees their names and disk.",
+          "fix": null,
+          "link": null,
+          "leftover": true,
+          "outside": null
+        }
+      ],
+      "checks": [
+        {
+          "id": "machines",
+          "name": "Machines reachable",
+          "ok": true,
+          "fact": "5 of 5"
+        },
+        {
+          "id": "docker",
+          "name": "Docker running",
+          "ok": true,
+          "fact": "on every machine that needs it"
+        },
+        {
+          "id": "disk",
+          "name": "Disk on every machine",
+          "ok": true,
+          "fact": "at least 40 GB free"
+        },
+        {
+          "id": "capacity",
+          "name": "Capacity",
+          "ok": true,
+          "fact": "no job waits for a slot"
+        },
+        {
+          "id": "failures",
+          "name": "Failures caused by the machine",
+          "ok": true,
+          "fact": "none in the last hour"
+        },
+        {
+          "id": "leftover",
+          "name": "Old runner services",
+          "ok": false,
+          "fact": "22 left over"
+        },
+        {
+          "id": "runners",
+          "name": "Runners registered on GitHub",
+          "ok": true,
+          "fact": "20 of 20"
+        },
+        {
+          "id": "app",
+          "name": "GitHub App",
+          "ok": true,
+          "fact": "installed, can read Actions"
+        },
+        {
+          "id": "labels",
+          "name": "Every runs-on line has a runner",
+          "ok": true,
+          "fact": "yes"
+        },
+        {
+          "id": "demand",
+          "name": "New jobs seen",
+          "ok": true,
+          "fact": "within 1 s from the runners, 15 s from GitHub"
+        },
+        {
+          "id": "cache",
+          "name": "Caches",
+          "ok": true,
+          "fact": "14 GB of 60 GB"
+        },
+        {
+          "id": "images",
+          "name": "Images",
+          "ok": true,
+          "fact": "Linux and macOS images up to date"
+        },
+        {
+          "id": "clock",
+          "name": "Clocks in step",
+          "ok": true,
+          "fact": "within 1 s"
+        },
+        {
+          "id": "install",
+          "name": "crsp itself",
+          "ok": true,
+          "fact": "v0.1.28, services running"
+        }
+      ]
+    },
+    "imagefail": {
+      "t": 255,
+      "problems": [
+        {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "leftovers",
+          "kind": "waiting",
+          "word": "left over",
+          "title": "22 runner services left by an older install",
+          "detail": "They take no jobs; removing them frees their names and disk.",
+          "fix": null,
+          "link": null,
+          "leftover": true,
+          "outside": null
+        }
+      ],
+      "checks": [
+        {
+          "id": "machines",
+          "name": "Machines reachable",
+          "ok": true,
+          "fact": "5 of 5"
+        },
+        {
+          "id": "docker",
+          "name": "Docker running",
+          "ok": true,
+          "fact": "on every machine that needs it"
+        },
+        {
+          "id": "disk",
+          "name": "Disk on every machine",
+          "ok": true,
+          "fact": "at least 40 GB free"
+        },
+        {
+          "id": "capacity",
+          "name": "Capacity",
+          "ok": true,
+          "fact": "no job waits for a slot"
+        },
+        {
+          "id": "failures",
+          "name": "Failures caused by the machine",
+          "ok": true,
+          "fact": "none in the last hour"
+        },
+        {
+          "id": "leftover",
+          "name": "Old runner services",
+          "ok": false,
+          "fact": "22 left over"
+        },
+        {
+          "id": "runners",
+          "name": "Runners registered on GitHub",
+          "ok": true,
+          "fact": "20 of 20"
+        },
+        {
+          "id": "app",
+          "name": "GitHub App",
+          "ok": true,
+          "fact": "installed, can read Actions"
+        },
+        {
+          "id": "labels",
+          "name": "Every runs-on line has a runner",
+          "ok": true,
+          "fact": "yes"
+        },
+        {
+          "id": "demand",
+          "name": "New jobs seen",
+          "ok": true,
+          "fact": "within 1 s from the runners, 15 s from GitHub"
+        },
+        {
+          "id": "cache",
+          "name": "Caches",
+          "ok": true,
+          "fact": "14 GB of 60 GB"
+        },
+        {
+          "id": "images",
+          "name": "Images",
+          "ok": true,
+          "fact": "Linux and macOS images up to date"
+        },
+        {
+          "id": "clock",
+          "name": "Clocks in step",
+          "ok": true,
+          "fact": "within 1 s"
+        },
+        {
+          "id": "install",
+          "name": "crsp itself",
+          "ok": true,
+          "fact": "v0.1.28, services running"
+        }
+      ]
+    },
+    "repooff": {
+      "t": 255,
+      "problems": [
+        {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "leftovers",
+          "kind": "waiting",
+          "word": "left over",
+          "title": "22 runner services left by an older install",
+          "detail": "They take no jobs; removing them frees their names and disk.",
+          "fix": null,
+          "link": null,
+          "leftover": true,
+          "outside": null
+        }
+      ],
+      "checks": [
+        {
+          "id": "machines",
+          "name": "Machines reachable",
+          "ok": true,
+          "fact": "5 of 5"
+        },
+        {
+          "id": "docker",
+          "name": "Docker running",
+          "ok": true,
+          "fact": "on every machine that needs it"
+        },
+        {
+          "id": "disk",
+          "name": "Disk on every machine",
+          "ok": true,
+          "fact": "at least 40 GB free"
         },
         {
           "id": "capacity",
@@ -2187,6 +6897,48 @@
           "outside": {
             "summary": "crsp cannot reach Raspberry Pi 5, so it cannot fix this. Steps to bring it back"
           }
+        },
+        {
+          "id": "gh-only",
+          "kind": "waiting",
+          "word": "GitHub only",
+          "title": "A runner is on GitHub but crsp has no record of it: old-win-9",
+          "detail": "It shows offline in the GitHub runner list of luis-mc and takes no jobs. A job asking for its labels would wait for it.",
+          "fix": {
+            "id": "gh-only",
+            "label": "Remove it from GitHub",
+            "busyLabel": "Removing",
+            "ms": 1800,
+            "audit": "luis-mc removed the runner old-win-9 from GitHub.",
+            "confirm": {
+              "text": "Remove the runner old-win-9 from GitHub? It is offline and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again.",
+              "button": "Remove old-win-9"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
+        },
+        {
+          "id": "crsp-only",
+          "kind": "waiting",
+          "word": "crsp only",
+          "title": "crsp has a record of a runner that GitHub does not know: linux-pool-4",
+          "detail": "The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.",
+          "fix": {
+            "id": "crsp-only",
+            "label": "Delete the record",
+            "busyLabel": "Deleting",
+            "ms": 1600,
+            "audit": "luis-mc deleted the crsp record of runner linux-pool-4.",
+            "confirm": {
+              "text": "Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.",
+              "button": "Delete the record"
+            }
+          },
+          "link": null,
+          "leftover": false,
+          "outside": null
         },
         {
           "id": "leftovers",
@@ -2552,6 +7304,18 @@
       "suggestions": [
         {
           "id": "second-mac",
+          "confidence": "high",
+          "setting": "Machines in the pool (macOS)",
+          "now": "1 Mac mini, 2 VMs at a time",
+          "after": "2 Macs, 4 VMs at a time",
+          "measured": "In the range, 38 macOS jobs waited a median 2 min 50 s; the slow end was 7 min.",
+          "steps": [
+            "Open Setup > Add a machine and pick macOS.",
+            "Run the one install command it shows on the new Mac.",
+            "crsp makes the Tart runners; waiting jobs move over within a minute."
+          ],
+          "firstSeen": "2 Nov",
+          "lastSeen": "today",
           "title": "Add a second Mac",
           "why": "macOS jobs wait longest; one Mac mini runs 2 VMs at a time.",
           "minutes": 22,
@@ -2562,6 +7326,18 @@
         },
         {
           "id": "cache-node",
+          "confidence": "high",
+          "setting": "Cache for moobable build",
+          "now": "off",
+          "after": "on, node_modules, 6 GB budget",
+          "measured": "Each moobable build ran Install dependencies for a median 2 min 40 s with the same lockfile on 31 of 34 runs.",
+          "steps": [
+            "Review below shows the setting.",
+            "Apply turns the cache on for this job only.",
+            "The next run fills it; the one after reads it."
+          ],
+          "firstSeen": "19 Nov",
+          "lastSeen": "today",
           "title": "Cache node_modules for moobable build",
           "why": "Every run installs the same packages: 2 min 40 s each time.",
           "minutes": 14,
@@ -2572,6 +7348,18 @@
         },
         {
           "id": "lint-linux",
+          "confidence": "medium",
+          "setting": "Where lint jobs run",
+          "now": "Windows build box (3 slots)",
+          "after": "Linux server (6 slots)",
+          "measured": "Lint jobs waited a median 48 s on the Windows build box while the Linux server had free slots 82% of that time.",
+          "steps": [
+            "Review below shows the runs-on line.",
+            "Apply changes runs-on in the workflow with a pull request, or you edit it.",
+            "Lint starts on Linux from the next run."
+          ],
+          "firstSeen": "24 Nov",
+          "lastSeen": "yesterday",
           "title": "Run lint jobs on the Linux server, not the Windows build box",
           "why": "Lint needs no Windows; the build box has 3 slots and a queue.",
           "minutes": 9,
@@ -2583,6 +7371,18 @@
         },
         {
           "id": "cpu-70",
+          "confidence": "medium",
+          "setting": "CPU jobs may use on Raspberry Pi 5",
+          "now": "60%",
+          "after": "70%",
+          "measured": "Raspberry Pi 5 jobs waited for CPU on 17 starts while it sat at 48% on average.",
+          "steps": [
+            "Review below shows the limit.",
+            "Apply changes it at once for new jobs.",
+            "Jobs already running keep their share."
+          ],
+          "firstSeen": "28 Nov",
+          "lastSeen": "today",
           "title": "Let jobs use 70% of the Raspberry Pi CPU, not 60%",
           "why": "Its jobs wait for CPU while it sits at 48%.",
           "minutes": 4,
@@ -2593,6 +7393,18 @@
         },
         {
           "id": "tz-test",
+          "confidence": "low",
+          "setting": "Test src/import/dates.test.ts",
+          "now": "fails in UTC+13, one re-run each time",
+          "after": "fixed time in the test",
+          "measured": "5 re-runs in the range, each 2 min 10 s, all from the same test.",
+          "steps": [
+            "Open the test file.",
+            "Fix the clock in the test with the line below.",
+            "Push; crsp stops listing it when it passes 20 runs in a row."
+          ],
+          "firstSeen": "30 Nov",
+          "lastSeen": "today",
           "title": "Make dates.test.ts time-zone safe",
           "why": "It fails only in UTC+13 and costs a re-run each time.",
           "minutes": 2,
@@ -2829,6 +7641,18 @@
       "suggestions": [
         {
           "id": "second-mac",
+          "confidence": "high",
+          "setting": "Machines in the pool (macOS)",
+          "now": "1 Mac mini, 2 VMs at a time",
+          "after": "2 Macs, 4 VMs at a time",
+          "measured": "In the range, 38 macOS jobs waited a median 2 min 50 s; the slow end was 7 min.",
+          "steps": [
+            "Open Setup > Add a machine and pick macOS.",
+            "Run the one install command it shows on the new Mac.",
+            "crsp makes the Tart runners; waiting jobs move over within a minute."
+          ],
+          "firstSeen": "2 Nov",
+          "lastSeen": "today",
           "title": "Add a second Mac",
           "why": "macOS jobs wait longest; one Mac mini runs 2 VMs at a time.",
           "minutes": 155,
@@ -2839,6 +7663,18 @@
         },
         {
           "id": "cache-node",
+          "confidence": "high",
+          "setting": "Cache for moobable build",
+          "now": "off",
+          "after": "on, node_modules, 6 GB budget",
+          "measured": "Each moobable build ran Install dependencies for a median 2 min 40 s with the same lockfile on 31 of 34 runs.",
+          "steps": [
+            "Review below shows the setting.",
+            "Apply turns the cache on for this job only.",
+            "The next run fills it; the one after reads it."
+          ],
+          "firstSeen": "19 Nov",
+          "lastSeen": "today",
           "title": "Cache node_modules for moobable build",
           "why": "Every run installs the same packages: 2 min 40 s each time.",
           "minutes": 95,
@@ -2849,6 +7685,18 @@
         },
         {
           "id": "lint-linux",
+          "confidence": "medium",
+          "setting": "Where lint jobs run",
+          "now": "Windows build box (3 slots)",
+          "after": "Linux server (6 slots)",
+          "measured": "Lint jobs waited a median 48 s on the Windows build box while the Linux server had free slots 82% of that time.",
+          "steps": [
+            "Review below shows the runs-on line.",
+            "Apply changes runs-on in the workflow with a pull request, or you edit it.",
+            "Lint starts on Linux from the next run."
+          ],
+          "firstSeen": "24 Nov",
+          "lastSeen": "yesterday",
           "title": "Run lint jobs on the Linux server, not the Windows build box",
           "why": "Lint needs no Windows; the build box has 3 slots and a queue.",
           "minutes": 60,
@@ -2860,6 +7708,18 @@
         },
         {
           "id": "cpu-70",
+          "confidence": "medium",
+          "setting": "CPU jobs may use on Raspberry Pi 5",
+          "now": "60%",
+          "after": "70%",
+          "measured": "Raspberry Pi 5 jobs waited for CPU on 17 starts while it sat at 48% on average.",
+          "steps": [
+            "Review below shows the limit.",
+            "Apply changes it at once for new jobs.",
+            "Jobs already running keep their share."
+          ],
+          "firstSeen": "28 Nov",
+          "lastSeen": "today",
           "title": "Let jobs use 70% of the Raspberry Pi CPU, not 60%",
           "why": "Its jobs wait for CPU while it sits at 48%.",
           "minutes": 28,
@@ -2870,6 +7730,18 @@
         },
         {
           "id": "tz-test",
+          "confidence": "low",
+          "setting": "Test src/import/dates.test.ts",
+          "now": "fails in UTC+13, one re-run each time",
+          "after": "fixed time in the test",
+          "measured": "5 re-runs in the range, each 2 min 10 s, all from the same test.",
+          "steps": [
+            "Open the test file.",
+            "Fix the clock in the test with the line below.",
+            "Push; crsp stops listing it when it passes 20 runs in a row."
+          ],
+          "firstSeen": "30 Nov",
+          "lastSeen": "today",
           "title": "Make dates.test.ts time-zone safe",
           "why": "It fails only in UTC+13 and costs a re-run each time.",
           "minutes": 13,
@@ -3133,6 +8005,18 @@
       "suggestions": [
         {
           "id": "second-mac",
+          "confidence": "high",
+          "setting": "Machines in the pool (macOS)",
+          "now": "1 Mac mini, 2 VMs at a time",
+          "after": "2 Macs, 4 VMs at a time",
+          "measured": "In the range, 38 macOS jobs waited a median 2 min 50 s; the slow end was 7 min.",
+          "steps": [
+            "Open Setup > Add a machine and pick macOS.",
+            "Run the one install command it shows on the new Mac.",
+            "crsp makes the Tart runners; waiting jobs move over within a minute."
+          ],
+          "firstSeen": "2 Nov",
+          "lastSeen": "today",
           "title": "Add a second Mac",
           "why": "macOS jobs wait longest; one Mac mini runs 2 VMs at a time.",
           "minutes": 310,
@@ -3143,6 +8027,18 @@
         },
         {
           "id": "cache-node",
+          "confidence": "high",
+          "setting": "Cache for moobable build",
+          "now": "off",
+          "after": "on, node_modules, 6 GB budget",
+          "measured": "Each moobable build ran Install dependencies for a median 2 min 40 s with the same lockfile on 31 of 34 runs.",
+          "steps": [
+            "Review below shows the setting.",
+            "Apply turns the cache on for this job only.",
+            "The next run fills it; the one after reads it."
+          ],
+          "firstSeen": "19 Nov",
+          "lastSeen": "today",
           "title": "Cache node_modules for moobable build",
           "why": "Every run installs the same packages: 2 min 40 s each time.",
           "minutes": 190,
@@ -3153,6 +8049,18 @@
         },
         {
           "id": "lint-linux",
+          "confidence": "medium",
+          "setting": "Where lint jobs run",
+          "now": "Windows build box (3 slots)",
+          "after": "Linux server (6 slots)",
+          "measured": "Lint jobs waited a median 48 s on the Windows build box while the Linux server had free slots 82% of that time.",
+          "steps": [
+            "Review below shows the runs-on line.",
+            "Apply changes runs-on in the workflow with a pull request, or you edit it.",
+            "Lint starts on Linux from the next run."
+          ],
+          "firstSeen": "24 Nov",
+          "lastSeen": "yesterday",
           "title": "Run lint jobs on the Linux server, not the Windows build box",
           "why": "Lint needs no Windows; the build box has 3 slots and a queue.",
           "minutes": 120,
@@ -3164,6 +8072,18 @@
         },
         {
           "id": "cpu-70",
+          "confidence": "medium",
+          "setting": "CPU jobs may use on Raspberry Pi 5",
+          "now": "60%",
+          "after": "70%",
+          "measured": "Raspberry Pi 5 jobs waited for CPU on 17 starts while it sat at 48% on average.",
+          "steps": [
+            "Review below shows the limit.",
+            "Apply changes it at once for new jobs.",
+            "Jobs already running keep their share."
+          ],
+          "firstSeen": "28 Nov",
+          "lastSeen": "today",
           "title": "Let jobs use 70% of the Raspberry Pi CPU, not 60%",
           "why": "Its jobs wait for CPU while it sits at 48%.",
           "minutes": 55,
@@ -3174,6 +8094,18 @@
         },
         {
           "id": "tz-test",
+          "confidence": "low",
+          "setting": "Test src/import/dates.test.ts",
+          "now": "fails in UTC+13, one re-run each time",
+          "after": "fixed time in the test",
+          "measured": "5 re-runs in the range, each 2 min 10 s, all from the same test.",
+          "steps": [
+            "Open the test file.",
+            "Fix the clock in the test with the line below.",
+            "Push; crsp stops listing it when it passes 20 runs in a row."
+          ],
+          "firstSeen": "30 Nov",
+          "lastSeen": "today",
           "title": "Make dates.test.ts time-zone safe",
           "why": "It fails only in UTC+13 and costs a re-run each time.",
           "minutes": 25,
@@ -3484,6 +8416,18 @@
       "suggestions": [
         {
           "id": "second-mac",
+          "confidence": "high",
+          "setting": "Machines in the pool (macOS)",
+          "now": "1 Mac mini, 2 VMs at a time",
+          "after": "2 Macs, 4 VMs at a time",
+          "measured": "In the range, 38 macOS jobs waited a median 2 min 50 s; the slow end was 7 min.",
+          "steps": [
+            "Open Setup > Add a machine and pick macOS.",
+            "Run the one install command it shows on the new Mac.",
+            "crsp makes the Tart runners; waiting jobs move over within a minute."
+          ],
+          "firstSeen": "2 Nov",
+          "lastSeen": "today",
           "title": "Add a second Mac",
           "why": "macOS jobs wait longest; one Mac mini runs 2 VMs at a time.",
           "minutes": 664,
@@ -3494,6 +8438,18 @@
         },
         {
           "id": "cache-node",
+          "confidence": "high",
+          "setting": "Cache for moobable build",
+          "now": "off",
+          "after": "on, node_modules, 6 GB budget",
+          "measured": "Each moobable build ran Install dependencies for a median 2 min 40 s with the same lockfile on 31 of 34 runs.",
+          "steps": [
+            "Review below shows the setting.",
+            "Apply turns the cache on for this job only.",
+            "The next run fills it; the one after reads it."
+          ],
+          "firstSeen": "19 Nov",
+          "lastSeen": "today",
           "title": "Cache node_modules for moobable build",
           "why": "Every run installs the same packages: 2 min 40 s each time.",
           "minutes": 407,
@@ -3504,6 +8460,18 @@
         },
         {
           "id": "lint-linux",
+          "confidence": "medium",
+          "setting": "Where lint jobs run",
+          "now": "Windows build box (3 slots)",
+          "after": "Linux server (6 slots)",
+          "measured": "Lint jobs waited a median 48 s on the Windows build box while the Linux server had free slots 82% of that time.",
+          "steps": [
+            "Review below shows the runs-on line.",
+            "Apply changes runs-on in the workflow with a pull request, or you edit it.",
+            "Lint starts on Linux from the next run."
+          ],
+          "firstSeen": "24 Nov",
+          "lastSeen": "yesterday",
           "title": "Run lint jobs on the Linux server, not the Windows build box",
           "why": "Lint needs no Windows; the build box has 3 slots and a queue.",
           "minutes": 257,
@@ -3515,6 +8483,18 @@
         },
         {
           "id": "cpu-70",
+          "confidence": "medium",
+          "setting": "CPU jobs may use on Raspberry Pi 5",
+          "now": "60%",
+          "after": "70%",
+          "measured": "Raspberry Pi 5 jobs waited for CPU on 17 starts while it sat at 48% on average.",
+          "steps": [
+            "Review below shows the limit.",
+            "Apply changes it at once for new jobs.",
+            "Jobs already running keep their share."
+          ],
+          "firstSeen": "28 Nov",
+          "lastSeen": "today",
           "title": "Let jobs use 70% of the Raspberry Pi CPU, not 60%",
           "why": "Its jobs wait for CPU while it sits at 48%.",
           "minutes": 118,
@@ -3525,6 +8505,18 @@
         },
         {
           "id": "tz-test",
+          "confidence": "low",
+          "setting": "Test src/import/dates.test.ts",
+          "now": "fails in UTC+13, one re-run each time",
+          "after": "fixed time in the test",
+          "measured": "5 re-runs in the range, each 2 min 10 s, all from the same test.",
+          "steps": [
+            "Open the test file.",
+            "Fix the clock in the test with the line below.",
+            "Push; crsp stops listing it when it passes 20 runs in a row."
+          ],
+          "firstSeen": "30 Nov",
+          "lastSeen": "today",
           "title": "Make dates.test.ts time-zone safe",
           "why": "It fails only in UTC+13 and costs a re-run each time.",
           "minutes": 54,
@@ -3945,6 +8937,18 @@
       "suggestions": [
         {
           "id": "second-mac",
+          "confidence": "high",
+          "setting": "Machines in the pool (macOS)",
+          "now": "1 Mac mini, 2 VMs at a time",
+          "after": "2 Macs, 4 VMs at a time",
+          "measured": "In the range, 38 macOS jobs waited a median 2 min 50 s; the slow end was 7 min.",
+          "steps": [
+            "Open Setup > Add a machine and pick macOS.",
+            "Run the one install command it shows on the new Mac.",
+            "crsp makes the Tart runners; waiting jobs move over within a minute."
+          ],
+          "firstSeen": "2 Nov",
+          "lastSeen": "today",
           "title": "Add a second Mac",
           "why": "macOS jobs wait longest; one Mac mini runs 2 VMs at a time.",
           "minutes": 1993,
@@ -3955,6 +8959,18 @@
         },
         {
           "id": "cache-node",
+          "confidence": "high",
+          "setting": "Cache for moobable build",
+          "now": "off",
+          "after": "on, node_modules, 6 GB budget",
+          "measured": "Each moobable build ran Install dependencies for a median 2 min 40 s with the same lockfile on 31 of 34 runs.",
+          "steps": [
+            "Review below shows the setting.",
+            "Apply turns the cache on for this job only.",
+            "The next run fills it; the one after reads it."
+          ],
+          "firstSeen": "19 Nov",
+          "lastSeen": "today",
           "title": "Cache node_modules for moobable build",
           "why": "Every run installs the same packages: 2 min 40 s each time.",
           "minutes": 1221,
@@ -3965,6 +8981,18 @@
         },
         {
           "id": "lint-linux",
+          "confidence": "medium",
+          "setting": "Where lint jobs run",
+          "now": "Windows build box (3 slots)",
+          "after": "Linux server (6 slots)",
+          "measured": "Lint jobs waited a median 48 s on the Windows build box while the Linux server had free slots 82% of that time.",
+          "steps": [
+            "Review below shows the runs-on line.",
+            "Apply changes runs-on in the workflow with a pull request, or you edit it.",
+            "Lint starts on Linux from the next run."
+          ],
+          "firstSeen": "24 Nov",
+          "lastSeen": "yesterday",
           "title": "Run lint jobs on the Linux server, not the Windows build box",
           "why": "Lint needs no Windows; the build box has 3 slots and a queue.",
           "minutes": 771,
@@ -3976,6 +9004,18 @@
         },
         {
           "id": "cpu-70",
+          "confidence": "medium",
+          "setting": "CPU jobs may use on Raspberry Pi 5",
+          "now": "60%",
+          "after": "70%",
+          "measured": "Raspberry Pi 5 jobs waited for CPU on 17 starts while it sat at 48% on average.",
+          "steps": [
+            "Review below shows the limit.",
+            "Apply changes it at once for new jobs.",
+            "Jobs already running keep their share."
+          ],
+          "firstSeen": "28 Nov",
+          "lastSeen": "today",
           "title": "Let jobs use 70% of the Raspberry Pi CPU, not 60%",
           "why": "Its jobs wait for CPU while it sits at 48%.",
           "minutes": 354,
@@ -3986,6 +9026,18 @@
         },
         {
           "id": "tz-test",
+          "confidence": "low",
+          "setting": "Test src/import/dates.test.ts",
+          "now": "fails in UTC+13, one re-run each time",
+          "after": "fixed time in the test",
+          "measured": "5 re-runs in the range, each 2 min 10 s, all from the same test.",
+          "steps": [
+            "Open the test file.",
+            "Fix the clock in the test with the line below.",
+            "Push; crsp stops listing it when it passes 20 runs in a row."
+          ],
+          "firstSeen": "30 Nov",
+          "lastSeen": "today",
           "title": "Make dates.test.ts time-zone safe",
           "why": "It fails only in UTC+13 and costs a re-run each time.",
           "minutes": 161,
