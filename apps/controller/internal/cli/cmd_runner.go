@@ -62,9 +62,12 @@ func cmdRunner() *command {
 						if r.CurrentJob != nil {
 							job = r.CurrentJob.JobName
 						}
-						rows = append(rows, []string{r.Name, mach, string(r.Os), string(r.Backend), string(r.Kind), keepsText(r), strings.Join(r.Labels, ","), job, output.Age(r.CreatedAt, c.env.Now())})
+						rows = append(rows, []string{r.Name, runnerStateText(r), mach, string(r.Os), string(r.Backend), string(r.Kind), keepsText(r), strings.Join(r.Labels, ","), job, output.Age(r.CreatedAt, c.env.Now()), runnerReason(r)})
 					}
-					output.Table(c.env.Stdout, output.MaxWidth, []string{"NAME", "MACHINE", "OS", "BACKEND", "KIND", "DEPS", "LABELS", "JOB", "AGE"}, rows)
+					// A narrow terminal drops the least useful columns before it cuts a word.
+					headers, rows := output.DropToFit(c.tableWidth(), []string{"NAME", "STATE", "MACHINE", "OS", "BACKEND", "KIND", "DEPS", "LABELS", "JOB", "AGE", "REASON"}, rows,
+						"OS", "BACKEND", "DEPS", "AGE", "JOB", "KIND", "LABELS")
+					output.Table(c.env.Stdout, c.tableWidth(), headers, rows)
 					return nil
 				}},
 			runnerAddCommand("add"),
@@ -617,6 +620,32 @@ func (c *call) runnerEnv(args []string) error {
 	for _, v := range r.JSON200.Vars {
 		rows = append(rows, []string{v.Name, v.Value, v.Source})
 	}
-	output.Table(c.env.Stdout, output.MaxWidth, []string{"NAME", "VALUE", "FROM"}, rows)
+	output.Table(c.env.Stdout, c.tableWidth(), []string{"NAME", "VALUE", "FROM"}, rows)
 	return nil
+}
+
+// runnerStateText is the STATE column: the state the API reports, in words
+// (idle, busy, offline, failed, not registered), so a runner that cannot take a
+// job never looks idle.
+func runnerStateText(r client.Runner) string {
+	return strings.ReplaceAll(string(r.State), "_", " ")
+}
+
+// runnerReason is the short REASON column: why the runner is not idle or busy,
+// "-" when there is nothing to say. The first sentence only; --json has it whole.
+func runnerReason(r client.Runner) string {
+	for _, p := range []*string{r.FailedReason, r.UncleanReason, r.Reason} {
+		if p != nil && strings.TrimSpace(*p) != "" {
+			return firstSentence(*p)
+		}
+	}
+	return "-"
+}
+
+func firstSentence(s string) string {
+	s = strings.Join(strings.Fields(s), " ")
+	if i := strings.Index(s, ". "); i > 0 {
+		return s[:i+1]
+	}
+	return s
 }

@@ -84,7 +84,7 @@ func (c *call) leftoversList(name string) error {
 		}
 		rows = append(rows, []string{string(it.Kind), it.Name, size, it.Why})
 	}
-	output.Table(c.env.Stdout, output.MaxWidth, []string{"KIND", "NAME", "SIZE", "WHY"}, rows)
+	output.Table(c.env.Stdout, c.tableWidth(), []string{"KIND", "NAME", "SIZE", "WHY"}, rows)
 	_, _ = fmt.Fprintf(c.env.Stderr, "Remove with: crsp machine leftovers remove %s NAME...\n", m.Name)
 	return nil
 }
