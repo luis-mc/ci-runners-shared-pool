@@ -128,4 +128,3 @@ export function Visual(props: VisualProps) {
     </>
   );
 }
-

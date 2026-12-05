@@ -4,11 +4,12 @@
 import { useMemo, useState } from 'react';
 import { LinkButton } from '../../components/Button';
 import { LiveProvider } from '../../components/Live';
-import { POOL_TREE_WORDS, PoolTree, type PoolView } from '../../components/PoolTree/PoolTree';
 import {
-  poolMap,
-  poolTreeData,
-} from '../bulletin/pool/mapModel';
+  POOL_TREE_WORDS,
+  PoolTree,
+  type PoolView,
+} from '../../components/PoolTree/PoolTree';
+import { poolMap, poolTreeData } from '../bulletin/pool/mapModel';
 import { MAP_WORDS as W } from '../bulletin/pool/mapWords';
 import type { VisualProps } from '../visuals';
 
@@ -48,4 +49,3 @@ export function Visual({ data, jobPath, machinePath }: VisualProps) {
     </LiveProvider>
   );
 }
-

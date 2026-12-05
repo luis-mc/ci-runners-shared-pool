@@ -95,4 +95,3 @@ export function Visual({ pool, jobPath, machinePath }: VisualProps) {
     </>
   );
 }
-

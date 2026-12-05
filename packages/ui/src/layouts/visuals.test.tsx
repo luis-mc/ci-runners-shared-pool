@@ -17,7 +17,11 @@ import {
 const NOW = Date.parse('2026-12-05T10:00:00Z');
 const min = 60_000;
 
-const machine = (id: string, slots: number, over: Partial<VisualMachine> = {}): VisualMachine => ({
+const machine = (
+  id: string,
+  slots: number,
+  over: Partial<VisualMachine> = {},
+): VisualMachine => ({
   id,
   name: id,
   online: true,
@@ -55,9 +59,26 @@ const EMPTY = pool([machine('build-1', 2)], []);
 const BUSY = (() => {
   const jobs = [
     job(1, { machineId: 'build-1', slot: 1 }),
-    job(2, { state: 'failed', machineId: 'build-1', slot: 2, endedAt: NOW - min, progress: 100 }),
-    job(3, { state: 'waiting', startedAt: undefined, waitWhy: 'No free slot', line: 'No free slot' }),
-    job(4, { state: 'passed', machineId: 'build-2', slot: 1, endedAt: NOW - 3 * min, progress: 100 }),
+    job(2, {
+      state: 'failed',
+      machineId: 'build-1',
+      slot: 2,
+      endedAt: NOW - min,
+      progress: 100,
+    }),
+    job(3, {
+      state: 'waiting',
+      startedAt: undefined,
+      waitWhy: 'No free slot',
+      line: 'No free slot',
+    }),
+    job(4, {
+      state: 'passed',
+      machineId: 'build-2',
+      slot: 1,
+      endedAt: NOW - 3 * min,
+      progress: 100,
+    }),
   ];
   const machines = [
     machine('build-1', 2, {
@@ -72,9 +93,10 @@ const BUSY = (() => {
   const p = pool(machines, jobs);
   return { ...p, history: [p, p] };
 })();
-const OFFLINE = pool([machine('build-1', 2, { online: false }), machine('build-2', 2)], [
-  job(3, { state: 'waiting', startedAt: undefined, line: 'Waits for a runner' }),
-]);
+const OFFLINE = pool(
+  [machine('build-1', 2, { online: false }), machine('build-2', 2)],
+  [job(3, { state: 'waiting', startedAt: undefined, line: 'Waits for a runner' })],
+);
 
 const view = (chips: number): NonNullable<OverviewScreenData['view']> => ({
   counts: { running: chips, starting: 0, queued: 0, noRunner: 0 },
@@ -85,7 +107,16 @@ const view = (chips: number): NonNullable<OverviewScreenData['view']> => ({
           {
             name: 'octo/app',
             finished: 0,
-            chips: [{ id: 1, name: 'build', step: 'running', tone: 'info', title: 'build', to: '/runs/1' }],
+            chips: [
+              {
+                id: 1,
+                name: 'build',
+                step: 'running',
+                tone: 'info',
+                title: 'build',
+                to: '/runs/1',
+              },
+            ],
           },
         ]
       : [],
@@ -98,13 +129,21 @@ const view = (chips: number): NonNullable<OverviewScreenData['view']> => ({
 });
 
 const FACTS: readonly [string, VisualPool, OverviewScreenData | undefined][] = [
-  ['empty', EMPTY, { machines: [], running: [], queued: [], queuedCount: 0, asOf: NOW, view: view(0) }],
+  [
+    'empty',
+    EMPTY,
+    { machines: [], running: [], queued: [], queuedCount: 0, asOf: NOW, view: view(0) },
+  ],
   ['busy', BUSY, { ...fixtureData(), view: view(1) }],
-  ['offline', OFFLINE, {
-    ...fixtureData(),
-    view: view(0),
-    machines: fixtureData().machines.map((m) => ({ ...m, online: false })),
-  }],
+  [
+    'offline',
+    OFFLINE,
+    {
+      ...fixtureData(),
+      view: view(0),
+      machines: fixtureData().machines.map((m) => ({ ...m, online: false })),
+    },
+  ],
 ];
 
 const props = (p: VisualPool, data: OverviewScreenData): VisualProps => ({
@@ -148,7 +187,9 @@ describe.each(['light', 'dark'] as const)('in the %s theme', (theme) => {
           </Suspense>
         </MemoryRouter>,
       );
-      await waitFor(() => expect(screen.queryByText('loading')).toBeNull(), { timeout: 4000 });
+      await waitFor(() => expect(screen.queryByText('loading')).toBeNull(), {
+        timeout: 4000,
+      });
       expect(container.innerHTML.length).toBeGreaterThan(0);
     });
   });

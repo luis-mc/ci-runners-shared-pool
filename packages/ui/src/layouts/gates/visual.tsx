@@ -2,10 +2,7 @@
 // the board with the seven gates as columns, the machine rack at its right with a cell per slot, and the one elbow that
 // joins a pressed job to its machine; the route strip above names the pressed job. Each chip's ↗ opens its Job screen.
 import { useState } from 'react';
-import {
-  LiveView,
-  boardStrip,
-} from './overview/GatesOverview';
+import { LiveView, boardStrip } from './overview/GatesOverview';
 import type { VisualProps } from '../visuals';
 
 export function Visual({ data }: VisualProps) {
@@ -19,4 +16,3 @@ export function Visual({ data }: VisualProps) {
     </>
   );
 }
-

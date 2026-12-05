@@ -7,4 +7,3 @@ import type { VisualProps } from '../visuals';
 export function Visual({ data }: VisualProps) {
   return <BulletinPoolMap data={data} />;
 }
-

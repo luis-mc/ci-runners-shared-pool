@@ -4,7 +4,10 @@
 import { useNavigate } from 'react-router-dom';
 import { Pane } from '../../components/Pane';
 import { Timeline } from '../../components/Timeline';
-import { type TimelineBarData, type TimelineRowData } from '../../components/Timeline.types';
+import {
+  type TimelineBarData,
+  type TimelineRowData,
+} from '../../components/Timeline.types';
 import { Seg } from './parts';
 import type { VisualProps } from '../visuals';
 
@@ -73,4 +76,3 @@ export function Visual({ pool, jobPath, machinePath }: VisualProps) {
     </>
   );
 }
-

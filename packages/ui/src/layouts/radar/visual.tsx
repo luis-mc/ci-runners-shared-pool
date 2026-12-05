@@ -17,4 +17,3 @@ export function Visual({ data }: VisualProps) {
     />
   );
 }
-

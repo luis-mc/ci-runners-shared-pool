@@ -1,12 +1,6 @@
 // LOOK120: the Prompt visual, "Session": the pool as shell output. The four counts as the layout's tiles, then one
 // command block per machine (`crsp ps <machine>`) listing the jobs on its slots as tagged lines that open the Job screen.
-import {
-  Lnk,
-  Out,
-  Tag,
-  Tiles,
-  type TileSpec,
-} from './overview/parts';
+import { Lnk, Out, Tag, Tiles, type TileSpec } from './overview/parts';
 import type { VisualProps, VisualJob } from '../visuals';
 
 const TONE: Record<VisualJob['state'], 'ok' | 'info' | 'warn' | 'problem'> = {
@@ -113,4 +107,3 @@ export function Visual({ pool, jobPath, machinePath }: VisualProps) {
     </>
   );
 }
-

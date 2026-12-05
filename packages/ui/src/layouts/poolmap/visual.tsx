@@ -3,10 +3,7 @@
 import { Link } from 'react-router-dom';
 import { SlotRow } from '../../components/SlotRow';
 import { Status } from '../../components/Status';
-import {
-  PoolRail,
-  type PoolRailNode,
-} from './PoolRail';
+import { PoolRail, type PoolRailNode } from './PoolRail';
 import type { VisualProps } from '../visuals';
 
 export function Visual({ pool, jobPath, machinePath }: VisualProps) {
@@ -67,4 +64,3 @@ export function Visual({ pool, jobPath, machinePath }: VisualProps) {
     />
   );
 }
-
