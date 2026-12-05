@@ -1,0 +1,11 @@
+# CRSP671 (wire): start the agent's hook socket so native job hooks reach the job database
+
+STEP ZERO: `git fetch origin CRSP590-work-notes && git show origin/CRSP590-work-notes:docs/work/agent-common.md` and follow it (Node 24, GOTOOLCHAIN=go1.27.4, golangci-lint v2.15.0 built with go1.27.4, gitleaks, `git config core.hooksPath .githooks`, `git fetch --unshallow`). Continue on the EXISTING branch `CRSP671-pool-db` (draft PR #808): `git fetch origin CRSP671-pool-db && git checkout -B CRSP671-pool-db origin/CRSP671-pool-db`. Push after every step; never force-push; keep the PR body current (GraphQL is blocked: `gh api -X PATCH repos/luis-mc/ci-runners-shared-pool/pulls/808 -F body=@<file>`). Repo PUBLIC. Never --no-verify, never touch .gitleaksignore/.gitleaks.toml, no AI attribution. Final message: READY or NOT READY, head sha, what was wired, tests.
+
+Problem (found 05 Dec): `hooks.Serve` (the agent's socket server the runner hooks call) has only test callers; the shipped agent never listens, so on native runners (Windows, macOS, Linux runner service) the job-started/job-completed hooks cannot ask for the job database (and any other socket op). `agent.JobDatabase` exists but nothing wires it.
+
+Do:
+1. Find how the runner hooks reach the agent today in production (gate start/release: `hooks.SocketClient`, `hooks.SocketEnv`, what writes that env into the runner `.env`). If the gate already goes another way, make the job-database ops go the same way; else start `hooks.Serve` in the agent process (`apps/controller/cmd/crsp` agent wiring) on the socket path the backends write into the runner env, with the real `agent.JobDatabase` and the gate, owner-only permissions on the socket (Windows: named pipe or a loopback port per the existing hooks client; follow what `SocketClient` dials), stopped on shutdown.
+2. A test that the agent wiring starts the server and a hook client round-trips a job-database start/stop with a fake engine (the CRSP668 guard fails any test that runs docker/wsl).
+3. Spec R5.205 (d) says how the hook reaches the agent; change note updated (docs_fold note); `docs_check --strict` 0/0.
+4. Go tests for touched packages pass with -race; golangci-lint 0 issues.
