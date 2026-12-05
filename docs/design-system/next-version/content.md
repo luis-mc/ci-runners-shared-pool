@@ -757,7 +757,7 @@ The state word of a runner on the Runners screen (web-console R5.23, runners R5.
 | failed | The runner did not start. The reason line is the reason of the failure. |
 | offline, with "Waiting for GitHub to release the old session, until {time}" | After a hard restart GitHub still holds the runner's old session for a few minutes. A wait, never a failure (runners R5.95). The reason line ends with the time the wait is over. |
 | offline, with "GitHub still holds the old session of this runner after the wait window; look for a second listener or another machine that uses this runner name" | The wait is over and GitHub still refuses the session (runners R5.95). |
-| Remove | The action on the row of a failed runner (busy word: Removing). Asks first in the question card, which names the runner (UX-9, UX-62). |
+| Delete | The action on the row of a failed runner (busy word: Deleting). Asks first in the question card, which names the runner (UX-9, UX-62). |
 
 ## Linux on a Windows machine words
 
@@ -835,7 +835,7 @@ The words of the first-run fixes (web-console 4.1 and 4.3, CRSP124). The console
 | GitHub saved the App installation. The list below is read again. Tick the repositories you want and press Use pool. | Done message on Repositories after GitHub's return with setup_action install or update. Action: Use pool. |
 | GitHub sent the install request to an owner of the account. The repositories show here when they approve it. | Needs-you message after the return with setup_action request. |
 | No repository is waiting. Install the App on a repository to turn the pool on for it, or open Repositories to see the ones that already use it. | Needs-you message in Turn on the pool when no repository is free. |
-| {n} runners failed. The State column says why. Remove a failed runner with Remove, then add runners again. | Needs-you message in Runners. |
+| {n} runners failed. The State column says why. Tick one and press Delete, then add runners again. | Needs-you message in Runners. |
 | Clear search and filter, Clear search and filters | The action of the "hidden by the search" note in Machines and Runners. |
 | Runners list columns and filter groups (LOOK71) | Columns: Name, Type, Size, System, State, Current job, Managed (the value `yes` or `no`, never a button), then the row action column. Select all N and Clear sit in the filter row; `N selected`, `Delete N runners` and the primary `Add runners` sit in the foot action bar (CRSP426). Type, Size and System are tags (`Tag`): Type is the isolation word (container, VM, microVM, persistent), Size is small, medium, large or xl (*not set* without one), System is Linux, Windows or macOS. Filter groups, each named by its label: System (Linux, Windows, macOS), Isolation (container, VM, microVM), Kind (persistent, ephemeral), Size (small, medium, large, xl). The runner page shows Labels and Created. |
 | Tick {backend} | The action that ticks an installed backend that is not turned on (machine page). |
@@ -3394,3 +3394,15 @@ The shared parts of the Part 4 pages take their words from the pages; the parts 
 | Add runners, the one button of that problem box | `Repair and try again`; busy: `Repairing` |
 | Add runners, when the repair itself fails | `Could not repair. {reason}` |
 | Add runners result, damaged files were set aside (note) | `Some files of runner {name} were damaged. crsp set them aside and started it clean.` |
+
+## Registration lost words (CRSP639)
+
+| Word | Where and meaning |
+|---|---|
+| deleting | The State word of a pool runner whose delete is under way (Runners). The reason says "removing its registrations, {n} of {m} left". The row goes when the last registration is gone. |
+| removing its registrations, {n} of {m} left | The reason of a deleting pool runner. |
+| The registration for {repository} failed: {reason} | The reason of a pool runner that has a failed registration (Runners table and runner page, the same words). {reason} is plain; the recovery prefix and the release tag stay in the audit log. |
+| The registration for {repository} is gone from GitHub. Register again. | The reason of a pool runner whose registration GitHub does not list. |
+| Delete failed, the runner stays: {reason} | The reason of a pool runner whose delete could not remove a registration. |
+| Registering {runner} for {repository}, {n} of {m} | The detail line of the running Adjust the pool runners step. |
+

@@ -344,6 +344,10 @@ func toPlan(p repos.Plan) gen.Plan {
 			e := st.Error
 			ps.Error = &e
 		}
+		if st.Detail != "" {
+			d := st.Detail
+			ps.Detail = &d
+		}
 		if st.RepositoryID != 0 {
 			id := st.RepositoryID
 			ps.RepositoryId = &id

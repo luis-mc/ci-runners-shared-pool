@@ -14,7 +14,14 @@ func (s *Service) syncRegistrations(ctx context.Context, p auth.Principal, r Rep
 	if s.cfg.Registrar == nil {
 		return
 	}
-	if err := s.cfg.Registrar.SyncPoolRegistrations(ctx, p.Login); err != nil {
+	var err error
+	if sc, ok := s.cfg.Registrar.(ScopedPoolRegistrar); ok {
+		// Only this repository: the reconcile loop keeps the others (CRSP639).
+		err = sc.SyncPoolRegistrationsFor(ctx, p.Login, r.ID, stepDetail(ctx))
+	} else {
+		err = s.cfg.Registrar.SyncPoolRegistrations(ctx, p.Login)
+	}
+	if err != nil {
 		s.cfg.Audit.Audit(ctx, p, "pool.registrations_failed", "repository", r.FullName, err.Error())
 	}
 }
@@ -27,4 +34,16 @@ func (s *Service) ReconcileRegistrations(ctx context.Context) error {
 		return nil
 	}
 	return s.cfg.Registrar.SyncPoolRegistrations(ctx, System.Login)
+}
+
+type detailKey struct{}
+
+// withStepDetail lets a running step say what it does now.
+func withStepDetail(ctx context.Context, f func(string)) context.Context {
+	return context.WithValue(ctx, detailKey{}, f)
+}
+
+func stepDetail(ctx context.Context) func(string) {
+	f, _ := ctx.Value(detailKey{}).(func(string))
+	return f
 }

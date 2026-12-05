@@ -10115,10 +10115,13 @@ type PlanRunnersRequest struct {
 
 // PlanStep defines model for PlanStep.
 type PlanStep struct {
-	Action   PlanStepAction `json:"action"`
-	Error    *string        `json:"error,omitempty"`
-	Id       string         `json:"id"`
-	NeedsYes bool           `json:"needs_yes"`
+	Action PlanStepAction `json:"action"`
+
+	// Detail What a running step does now, such as which registration it makes, 2 of 3.
+	Detail   *string `json:"detail,omitempty"`
+	Error    *string `json:"error,omitempty"`
+	Id       string  `json:"id"`
+	NeedsYes bool    `json:"needs_yes"`
 
 	// RepositoryId The repository a step of a repository plan works on; a page groups the steps by it.
 	RepositoryId *int64        `json:"repository_id,omitempty"`
