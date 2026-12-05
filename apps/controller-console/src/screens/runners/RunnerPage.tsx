@@ -270,9 +270,8 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
                 },
               ]}
             />
-            {/* UX-4: the page's one primary sits in an in-flow action bar (CRSP654 removed Save). */}
+            {/* UX-4: the page's one primary sits in the sticky action bar (CRSP654 removed Save). */}
             <ActionBar
-              sticky={false}
               primary={
                 <Button
                   kind="primary"
