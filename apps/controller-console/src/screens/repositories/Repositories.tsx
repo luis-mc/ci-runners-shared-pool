@@ -44,7 +44,8 @@ import {
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { signInUrl } from '../../auth/session';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
-import { useCommand, useLoad, useQuestion } from '../../api/hooks';
+import { useCommand, useLoad, useQuestion, withDeadline } from '../../api/hooks';
+import { TIMING } from '../../timing';
 import { useSession } from '../../auth/session';
 import { RunsOnPrPane } from './RunsOnPr';
 import { ImageProfilePane } from './ImageProfile';
@@ -125,6 +126,8 @@ function staleWhy(s: {
       return `GitHub refused (${s.status ?? 403}): ${s.message ?? 'a permission is missing'}. Grant the permission in the guide below.`;
     case 'github_error':
       return `GitHub answered ${s.status ?? 'with an error'}: ${s.message ?? 'no message'}.`;
+    case undefined:
+      return 'Reading the list from GitHub.';
     default:
       return 'The list could not be refreshed.';
   }
@@ -234,7 +237,11 @@ export function RepositoriesList() {
   const navigate = useNavigate();
   const now = useNow();
   const v = useVersion('plans');
-  const { result: loaded, reload } = useLoad(() => allRepositories(client), [], [v]);
+  const { result: loaded, reload } = useLoad(
+    (signal) => allRepositories(client, {}, signal),
+    [],
+    [v],
+  );
   // CRSP497 C: the list reads itself again when the person comes back from GitHub; the newest read wins.
   const [fresh, setFresh] = useState<
     { data: Awaited<ReturnType<typeof allRepositories>>; loadedAt: number } | undefined
@@ -243,7 +250,7 @@ export function RepositoriesList() {
   const result: typeof loaded = fresh ? { state: 'ready', ...fresh } : loaded;
   const github = useGitHubRefresh(
     async () => {
-      const data = await allRepositories(client);
+      const data = await withDeadline((signal) => allRepositories(client, {}, signal));
       setFresh({ data, loadedAt: Date.now() });
       return idsOf(data.items);
     },
@@ -280,6 +287,14 @@ export function RepositoriesList() {
     );
   }, [items]);
   const stale = items?.stale.stale === true;
+  // Stale without a reason: the controller's GitHub sync is still running (CRSP657). The list answered at once from
+  // what is stored; it reads again until the sync has ended.
+  const syncing = stale && items?.stale.reason === undefined;
+  useEffect(() => {
+    if (!syncing) return;
+    const t = setTimeout(reload, TIMING.repoSyncPollMs);
+    return () => clearTimeout(t);
+  }, [syncing, items, reload]);
   const why = (r: Repository): string | undefined => {
     if (r.pool_on) return undefined;
     // While the list is the last copy the admin flag is unknown, not "no": the plan checks it again (CRSP148, R5.19).
@@ -307,6 +322,14 @@ export function RepositoriesList() {
     // The bar counts every ticked row, a row of Using the pool too (CRSP514, P finding 8).
     const allPicked = listed.filter((r) => picked.has(r.id)).length;
     const mainWord = mainBad ? 'Repair' : 'Turn on';
+    if (data.items.length === 0 && syncing)
+      return {
+        empty: (
+          <Pane title="Repositories">
+            <Empty title="Reading the list from GitHub." />
+          </Pane>
+        ),
+      };
     if (data.items.length === 0)
       return {
         empty: (

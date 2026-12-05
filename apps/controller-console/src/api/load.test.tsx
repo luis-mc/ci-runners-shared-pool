@@ -6,6 +6,7 @@ import {
   REFRESH_GAP_MS,
   REFRESH_WAIT_MS,
   useLoad,
+  withDeadline,
 } from './hooks';
 
 beforeEach(() => {
@@ -239,5 +240,31 @@ describe('useLoad deadline (CRSP645)', () => {
       await vi.advanceTimersByTimeAsync(LOAD_DEADLINE_MS);
     });
     expect(result.current.result).toMatchObject({ state: 'failed', data: 1 });
+  });
+});
+
+describe('withDeadline (CRSP657)', () => {
+  it('fails with the deadline words and aborts the request when it never answers', async () => {
+    let seen: AbortSignal | undefined;
+    const p = withDeadline((signal) => {
+      seen = signal;
+      return new Promise<number>(() => undefined);
+    });
+    const failed = p.catch((e: Error) => e.message);
+    await vi.advanceTimersByTimeAsync(LOAD_DEADLINE_MS);
+    expect(await failed).toBe(LOAD_TIMEOUT_TEXT);
+    expect(seen?.aborted).toBe(true);
+  });
+
+  it('answers what the load answers before the deadline, and the page going away aborts it', async () => {
+    expect(await withDeadline(() => Promise.resolve(3))).toBe(3);
+    const gone = new AbortController();
+    let seen: AbortSignal | undefined;
+    void withDeadline((signal) => {
+      seen = signal;
+      return new Promise<number>(() => undefined);
+    }, gone.signal).catch(() => undefined);
+    gone.abort();
+    expect(seen?.aborted).toBe(true);
   });
 });
