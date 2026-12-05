@@ -10,6 +10,7 @@ export type Repository = Schemas['Repository'];
 export async function allRepositories(
   client: ApiClient,
   query: { pool?: 'on' | 'off'; q?: string } = {},
+  signal?: AbortSignal,
 ): Promise<{ items: Repository[]; stale: Schemas['Staleness'] }> {
   const items: Repository[] = [];
   let cursor: string | undefined;
@@ -18,6 +19,7 @@ export async function allRepositories(
     const res = await unwrap(
       client.GET('/api/v1/github/repositories', {
         params: { query: { ...query, limit: 100, ...(cursor ? { cursor } : {}) } },
+        ...(signal ? { signal } : {}),
       }),
     );
     items.push(...res.items);
