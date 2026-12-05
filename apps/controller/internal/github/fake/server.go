@@ -287,7 +287,7 @@ func (s *Server) AddInstall(id int64, account, typ string, users ...int64) *Inst
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	in := &Install{ID: id, Account: account, Type: typ, Selection: "selected", Users: map[int64]bool{},
-		Perms: map[string]string{"administration": "write", "actions": "read", "actions_variables": "write", "secrets": "write",
+		Perms: map[string]string{"administration": "write", "actions": "write", "actions_variables": "write", "secrets": "write",
 			"contents": "read", "metadata": "read", "organization_self_hosted_runners": "write"}}
 	for _, u := range users {
 		in.Users[u] = true

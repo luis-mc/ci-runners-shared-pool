@@ -10,7 +10,7 @@
   "owner": {"login": "octo-owner", "id": 4242, "type": "User"},
   "permissions": {
     "administration": "write",
-    "actions": "read",
+    "actions": "write",
     "actions_variables": "write",
     "contents": "read",
     "metadata": "read",
