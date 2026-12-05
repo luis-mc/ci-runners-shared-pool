@@ -177,38 +177,7 @@ export function MachineProblems({
   );
   const stopped = s.flags[`stop-${m.id}`];
   const longer = s.flags[`wait-${m.id}`];
-  const cpuCap = hasProblem('runners') && m.id === 'winbuild' && !s.fixed['cpucap'];
   const items: React.ReactNode[] = [];
-  if (state === 'offline')
-    items.push(
-      <li key="rec" className="p-row">
-        <span className="p-row__main">
-          <Status kind="failed" word="offline" /> <b>Recovery</b>
-          <span className="p-sub">
-            No report since {clock(win?.from ?? t)}: {win?.why ?? 'no heartbeat'}. crsp
-            can ask the machine's agent to start again; if it does not answer, restart the
-            computer.
-          </span>
-        </span>
-        <span className="p-row__act">
-          <Button
-            kind="primary"
-            busy={Boolean(s.busy[`m-${m.id}`])}
-            busyLabel="Reaching it"
-            onPress={() =>
-              runFix(`m-${m.id}`, 1800, {
-                kind: 'person',
-                who: 'luis-mc',
-                text: `luis-mc ran Recovery on ${m.name}.`,
-                code: `machine.recover machine=${m.id} actor=luis-mc`,
-              })
-            }
-          >
-            Try to reach it again
-          </Button>
-        </span>
-      </li>,
-    );
   if (state === 'draining')
     items.push(
       <li key="held" className="p-row">
@@ -259,37 +228,9 @@ export function MachineProblems({
         </span>
       </li>,
     );
-  if (cpuCap)
-    items.push(
-      <li key="cap" className="p-row">
-        <span className="p-row__main">
-          <Status kind="failed" word="problem" /> <b>CPU cap failed</b>
-          <span className="p-sub">
-            Windows kept its own limit, so jobs may use more than {m.cpuBudget}% of the
-            processor.
-          </span>
-        </span>
-        <span className="p-row__act">
-          <Button
-            busy={Boolean(s.busy['cpucap'])}
-            busyLabel="Setting it"
-            onPress={() =>
-              runFix('cpucap', 1400, {
-                kind: 'person',
-                who: 'luis-mc',
-                text: `luis-mc set the CPU cap on ${m.name} again.`,
-                code: `machine.cpucap machine=${m.id} actor=luis-mc`,
-              })
-            }
-          >
-            Set it again
-          </Button>
-        </span>
-      </li>,
-    );
   if (items.length === 0) return null;
   return (
-    <Pane title="Needs you" count={items.length} tone="problem">
+    <Pane title="Right now" count={items.length}>
       <ul className="p-plain">{items}</ul>
     </Pane>
   );
