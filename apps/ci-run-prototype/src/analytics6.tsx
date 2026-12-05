@@ -88,7 +88,7 @@ function Head({ title, lead, trail }: { title: string; lead: string; trail?: boo
   return (
     <>
       {trail ? (
-        <Crumbs trail={[{ to: '/analytics', label: 'Analytics' }]} here={title} />
+        <Crumbs trail={[{ to: '/analytics', label: 'Analytics' }]} />
       ) : null}
       <PageHeader title={title} lead={lead} />
       <RangeBar />
@@ -797,7 +797,6 @@ export function SuggestionScreen() {
             { to: '/analytics', label: 'Analytics' },
             { to: '/analytics/suggestions', label: 'Suggestions' },
           ]}
-          here="Not found"
         />
         <PageHeader
           title="No such suggestion"
@@ -814,7 +813,6 @@ export function SuggestionScreen() {
           { to: '/analytics', label: 'Analytics' },
           { to: '/analytics/suggestions', label: 'Suggestions' },
         ]}
-        here={x.title}
       />
       <PageHeader
         title={x.title}

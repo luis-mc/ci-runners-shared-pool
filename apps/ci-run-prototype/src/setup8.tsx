@@ -1290,7 +1290,7 @@ export function CloudScreen() {
   if (!d) return null;
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} here="Cloud overflow" />
+      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} />
       <PageHeader
         title="Cloud overflow"
         lead="When a job waits very long, crsp can let someone else's runner take it. It costs money per minute; off keeps every job on your machines. A repository can set its own exception on its page."

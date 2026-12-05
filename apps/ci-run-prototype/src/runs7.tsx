@@ -490,7 +490,7 @@ export function Run7Screen() {
   const sha = run.sha;
   return (
     <Page>
-      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} here={`${run.repo} #${run.id}`} />
+      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} />
       <PageHeader
         title={run.title}
         lead={`${run.repo} · ${run.workflow} · ${run.branch} · ${run.trigger} · started by ${run.by} · attempt ${run.attempt} · commit ${sha}`}
@@ -1242,7 +1242,6 @@ export function Job7Screen() {
           { to: NOW_PATH, label: 'Now' },
           { to: runUrl(run.id), label: `#${run.id} ${run.title}` },
         ]}
-        here={job.name}
       />
       <PageHeader
         title={job.name}
@@ -1462,7 +1461,6 @@ export function Checks7Screen() {
     <Page>
       <Crumbs
         trail={[{ to: NOW_PATH, label: 'Now' }]}
-        here={`Checks of ${R7_COMMIT.sha}`}
       />
       <PageHeader
         title={R7_COMMIT.message}
@@ -1524,7 +1522,7 @@ export function Checks7Screen() {
 export function Notices7Screen() {
   return (
     <Page>
-      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} here="Run notices" />
+      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} />
       <PageHeader
         title="Run notices"
         lead="One notice for a run. The failures of one run come in one notice. Back to green is sent only after a failure."
@@ -1627,7 +1625,7 @@ export function Failures7Screen() {
   const worst = ranked[0];
   return (
     <Page>
-      <Crumbs trail={[{ to: '/analytics', label: 'Analytics' }]} here="Run failures" />
+      <Crumbs trail={[{ to: '/analytics', label: 'Analytics' }]} />
       <PageHeader
         title="Run failures"
         lead="Which repositories and workflows fail most, and how many of those failures pass on a second try."

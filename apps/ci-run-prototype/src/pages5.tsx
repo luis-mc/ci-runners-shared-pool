@@ -3,6 +3,7 @@
 // UX-14, UX-52, UX-86). Live facts come from the same simulated clock as Now, so a machine going offline shows on
 // Setup and Doctor within the second it happens. History (14 days) is generated here from the pool's own repos and
 // machines; it is demo data and is the same on every reload.
+import { Crumbs } from './ui6';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -308,12 +309,7 @@ export function RepoSetupScreen() {
   const first = [...lines.values()][0];
   return (
     <Page>
-      <nav aria-label="Where you are" className="p-crumbs">
-        <Link className="ds-link" to="/setup">
-          Setup
-        </Link>{' '}
-        › {repoShort(repo)}
-      </nav>
+      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} />
       <PageHeader title={repoShort(repo)} lead={`${repo}: ${st.word}. ${st.missing}`} />
       <Live
         text={`Live. Checked against the machines that are online now (${clock(t)}).`}
@@ -1031,12 +1027,7 @@ export function SettingScreen() {
   if (!s) return <Message tone="note">This setting is not in the prototype.</Message>;
   return (
     <Page>
-      <nav aria-label="Where you are" className="p-crumbs">
-        <Link className="ds-link" to="/settings">
-          Settings
-        </Link>{' '}
-        › {s.name}
-      </nav>
+      <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} />
       <PageHeader title={s.name} lead={s.why} />
       <FactGrid items={[{ name: 'Now', value: s.value }]} />
       <ActionBar

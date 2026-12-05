@@ -1,5 +1,6 @@
 // The four screens of the CI-run path: Now (Pool's default), Run, Job and Machine. Each screen shows the answer
 // first, keeps at most one primary action, and folds the pool detail away (LOOK119 part 2, rules L1 to L8).
+import { Crumbs } from './ui6';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -258,25 +259,6 @@ function useAsk(label: string): { busy: boolean; said: string; ask: () => void }
   };
 }
 
-function Crumbs({ items }: { items: readonly { to?: string; label: string }[] }) {
-  return (
-    <nav aria-label="Where you are" className="p-crumbs">
-      {items.map((c, i) => (
-        <span key={c.label}>
-          {i ? <span aria-hidden="true"> › </span> : null}
-          {c.to ? (
-            <Link className="ds-link" to={c.to}>
-              {c.label}
-            </Link>
-          ) : (
-            c.label
-          )}
-        </span>
-      ))}
-    </nav>
-  );
-}
-
 function runMeta(r: RunView): string {
   const d = r.def;
   const parts = [d.repo, `#${d.number}`];
@@ -320,9 +302,7 @@ export function RunScreen() {
   const open = run.state === 'running' || run.state === 'waiting';
   return (
     <Page>
-      <Crumbs
-        items={[{ to: NOW_PATH, label: 'Now' }, { label: `${def.repo} #${def.number}` }]}
-      />
+      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} />
       <PageHeader title={def.title} lead={runMeta(run)} />
       <p className="p-result">
         <StateWord state={run.state} />{' '}
@@ -629,13 +609,7 @@ export function JobScreen() {
   const startLoad = machineLoadAt(machine, Math.max(def.startAt - 1, def.queuedAt));
   return (
     <Page>
-      <Crumbs
-        items={[
-          { to: NOW_PATH, label: 'Now' },
-          { to: runPath(run.id), label: `#${run.number} ${run.title}` },
-          { label: def.name },
-        ]}
-      />
+      <Crumbs trail={[{ to: runPath(run.id), label: `#${run.number} ${run.title}` }]} />
       <PageHeader
         title={def.name}
         lead={`Job in ${run.repo} #${run.number}${run.pr ? `, PR #${run.pr.number}` : ''} · ${run.branch} · commit ${run.sha} · by ${run.actor}${def.matrix ? ` · matrix ${def.matrix}` : ''}`}
@@ -819,7 +793,7 @@ export function MachineScreen() {
         : `${m.host}. Taking jobs.`;
   return (
     <Page>
-      <Crumbs items={[{ to: NOW_PATH, label: 'Now' }, { label: m.name }]} />
+      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} />
       <PageHeader title={m.name} lead={lead} />
       <p className="p-machine-line">
         {MACHINES.map((o, i) => (

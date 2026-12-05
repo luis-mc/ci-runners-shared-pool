@@ -130,7 +130,7 @@ export function SettingScreen() {
   };
   return (
     <Page>
-      <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} here={d.name} />
+      <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} />
       <PageHeader title={d.name} lead={d.why} />
       <FactGrid
         items={[
@@ -235,7 +235,7 @@ export function AuditScreen() {
   const shown = audit.filter((a) => machines || a.kind === 'person');
   return (
     <Page>
-      <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} here="Audit log" />
+      <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} />
       <PageHeader
         title="Audit log"
         lead="What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask."

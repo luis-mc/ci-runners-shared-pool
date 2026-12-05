@@ -1,4 +1,4 @@
-// LOOK122: small shared bits of the redesigned pages: the way back (breadcrumb and back link), a busy line, a stepper.
+// LOOK122: small shared bits of the redesigned pages: the way back (one back link), a busy line, a stepper.
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -12,35 +12,15 @@ import {
 } from '@crsp/ui';
 import { startService } from './store';
 
-/** Where you are: the page's parent as a link, then this page; and one back link. Every sub-page has one. */
-export function Crumbs({
-  trail,
-  here,
-}: {
-  trail: readonly { to: string; label: string }[];
-  here: string;
-}) {
+/** The way back (D301): a sub-page shows one link to its parent, under the frame's place line. No `Area › Page` trail. */
+export function Crumbs({ trail }: { trail: readonly { to: string; label: string }[] }) {
   const last = trail[trail.length - 1];
+  if (!last) return null;
   return (
-    <nav aria-label="Where you are" className="p-crumbs">
-      {trail.map((t) => (
-        <span key={t.to}>
-          <Link className="ds-link" to={t.to}>
-            {t.label}
-          </Link>{' '}
-          ›{' '}
-        </span>
-      ))}
-      <span aria-current="page">{here}</span>
-      {last ? (
-        <>
-          {' '}
-          <span aria-hidden="true">·</span>{' '}
-          <Link className="ds-link" to={last.to}>
-            ← Back to {last.label}
-          </Link>
-        </>
-      ) : null}
+    <nav aria-label="Back" className="p-crumbs">
+      <Link className="ds-link" to={last.to}>
+        ← Back to {last.label}
+      </Link>
     </nav>
   );
 }
