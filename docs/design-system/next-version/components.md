@@ -763,7 +763,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 
 ## 68. Date and time
 
-- **Used for:** one moment shown as text: the date, a space, the time (content.md, Dates, times and numbers), in a `time` element that carries the instant. It never breaks across lines, at any width, in a table, a card or a sentence. Shared part: `DateTime` of `@crsp/ui`. A page never writes a bare formatted string where a moment is shown as a cell or a line of its own.
+- **Used for:** one moment shown as text: the date, a space, the time (content.md, Dates, times and numbers), in a `time` element that carries the instant. It says Today 14:05 or Yesterday 09:10 for those two days (D202). It never breaks across lines, at any width, in a table, a card or a sentence. Shared part: `DateTime` of `@crsp/ui`. A page never writes a bare formatted string where a moment is shown as a cell or a line of its own.
 - **Rules:** UX-78, UX-72.
 
 ## 69. Help question card

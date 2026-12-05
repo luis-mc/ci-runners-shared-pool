@@ -1,16 +1,7 @@
 // Settings, Access, Sign-in (D163; web-console R6.1): how long a console sign-in lasts, and Sign out everywhere.
-// The two fields hand their changes to the tab's one Save (UX-71); Sign out everywhere does not save, so it is a
+// The one choice hands its change to the tab's one Save (UX-71); Sign out everywhere does not save, so it is a
 // normal button inside the section. Words: content "Sign-in length words".
-import {
-  Button,
-  Cluster,
-  FieldGrid,
-  Message,
-  NumberField,
-  Section,
-  Stack,
-  Text,
-} from '@crsp/ui';
+import { Button, Cluster, ChoiceField, Message, Section, Stack, Text } from '@crsp/ui';
 import { useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
@@ -18,8 +9,16 @@ import { useSession } from '../../auth/session';
 import { Load } from '../common';
 import { useTabPart } from './SettingHost';
 
-const toHours = (minutes: number) => Math.round((minutes / 60) * 100) / 100;
-const toMinutes = (hours: number) => Math.round(hours * 60);
+const STAY = [
+  { value: '4', label: '4 hours' },
+  { value: '12', label: '12 hours' },
+  { value: '24', label: '24 hours' },
+  { value: '168', label: '7 days' },
+] as const;
+
+/** Two values set apart earlier (the older two-field form) are shown as what they were, until one choice replaces them. */
+const otherLabel = (s: Schemas['SignInSettings']) =>
+  `Another length, ${Math.round((s.idle_minutes / 60) * 100) / 100} hours of no use, ${Math.round((s.max_age_minutes / 60) * 100) / 100} hours at most`;
 
 export function SignInLengthSettings() {
   const client = useClient();
@@ -31,7 +30,7 @@ export function SignInLengthSettings() {
   return (
     <Section
       title="Sign-in"
-      hint="A sign-in ends after a time without use or at its maximum age, whichever comes first. Clicks, typing and saving count as use; a page that only refreshes itself does not."
+      hint="How long this browser stays signed in before crsp asks for your sign-in again. Clicks, typing and saving count as use; a page that only refreshes itself does not."
     >
       <Load result={result} what="the sign-in length" reload={reload}>
         {(s) => (
@@ -60,18 +59,15 @@ function SignInLengthForm({
   why: string | undefined;
 }) {
   const client = useClient();
-  const was = { idle: toHours(s.idle_minutes), max: toHours(s.max_age_minutes) };
-  const [idle, setIdle] = useState(was.idle);
-  const [max, setMax] = useState(was.max);
+  const was = s.stay_hours == null ? 'other' : String(s.stay_hours);
+  const [value, setValue] = useState(was);
   const [saved, setSaved] = useState(false);
-  const changes = [idle !== was.idle, max !== was.max].filter(Boolean).length;
+  const changes = value !== was ? 1 : 0;
   const save = useCommand(async () => {
     setSaved(false);
-    await unwrap(
-      client.PUT('/api/v1/settings/sign-in', {
-        body: { idle_minutes: toMinutes(idle), max_age_minutes: toMinutes(max) },
-      }),
-    );
+    const hours = Number(value);
+    if (hours !== 4 && hours !== 12 && hours !== 24 && hours !== 168) return false;
+    await unwrap(client.PUT('/api/v1/settings/sign-in', { body: { stay_hours: hours } }));
     setSaved(true);
     onSaved();
     return true;
@@ -80,37 +76,31 @@ function SignInLengthForm({
     changes,
     save: async () => (await save.run()) === true,
     reset: () => {
-      setIdle(was.idle);
-      setMax(was.max);
+      setValue(was);
       save.clear();
     },
     blocked: canEdit ? undefined : (why ?? 'Only the owner can change this.'),
   });
   return (
     <Stack>
-      <FieldGrid>
-        <NumberField
-          label="Sign out after no use"
-          value={idle}
-          changed={idle !== was.idle}
-          unit=" hours"
-          decimals={2}
-          min={toHours(s.idle_min_minutes)}
-          max={toHours(s.idle_max_minutes)}
-          help={`From 0.25 hours (15 minutes) to 720 hours (30 days). Default ${toHours(s.default_idle_minutes)}.`}
-          onChange={setIdle}
-        />
-        <NumberField
-          label="Maximum sign-in age"
-          value={max}
-          changed={max !== was.max}
-          unit=" hours"
-          min={toHours(s.max_age_min_minutes)}
-          max={toHours(s.max_age_max_minutes)}
-          help={`From 1 hour to 2160 hours (90 days). Default ${toHours(s.default_max_age_minutes)} (7 days).`}
-          onChange={setMax}
-        />
-      </FieldGrid>
+      <ChoiceField
+        label="Stay signed in"
+        value={value}
+        changed={value !== was}
+        choices={[
+          ...STAY.map((o) => ({ ...o })),
+          ...(was === 'other'
+            ? [
+                {
+                  value: 'other',
+                  label: otherLabel(s),
+                  disabledReason: 'Choose one of the four to replace it.',
+                },
+              ]
+            : []),
+        ]}
+        onChange={setValue}
+      />
       {saved ? (
         <Message tone="done">
           Sign-in length saved. It applies to every sign-in from its next request.

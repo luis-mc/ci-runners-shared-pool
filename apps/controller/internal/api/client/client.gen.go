@@ -2132,6 +2132,30 @@ func (e LayerNeedsMode) Valid() bool {
 	}
 }
 
+// Defines values for LifecycleStatusChoice.
+const (
+	LifecycleStatusChoiceCustom LifecycleStatusChoice = "custom"
+	LifecycleStatusChoiceIdle   LifecycleStatusChoice = "idle"
+	LifecycleStatusChoiceManual LifecycleStatusChoice = "manual"
+	LifecycleStatusChoiceNight  LifecycleStatusChoice = "night"
+)
+
+// Valid indicates whether the value is a known member of the LifecycleStatusChoice enum.
+func (e LifecycleStatusChoice) Valid() bool {
+	switch e {
+	case LifecycleStatusChoiceCustom:
+		return true
+	case LifecycleStatusChoiceIdle:
+		return true
+	case LifecycleStatusChoiceManual:
+		return true
+	case LifecycleStatusChoiceNight:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LifecycleStatusLastCheckKind.
 const (
 	LifecycleStatusLastCheckKindAutomatic LifecycleStatusLastCheckKind = "automatic"
@@ -5021,6 +5045,30 @@ func (e Severity) Valid() bool {
 	}
 }
 
+// Defines values for SignInLifetimeStayHours.
+const (
+	N12  SignInLifetimeStayHours = 12
+	N168 SignInLifetimeStayHours = 168
+	N24  SignInLifetimeStayHours = 24
+	N4   SignInLifetimeStayHours = 4
+)
+
+// Valid indicates whether the value is a known member of the SignInLifetimeStayHours enum.
+func (e SignInLifetimeStayHours) Valid() bool {
+	switch e {
+	case N12:
+		return true
+	case N168:
+		return true
+	case N24:
+		return true
+	case N4:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SlotKind.
 const (
 	SlotKindCi    SlotKind = "ci"
@@ -5414,6 +5462,27 @@ func (e UpdateHistoryRowAction) Valid() bool {
 	case UpdateHistoryRowActionRemove:
 		return true
 	case UpdateHistoryRowActionRollback:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdatePolicyRequestChoice.
+const (
+	UpdatePolicyRequestChoiceIdle   UpdatePolicyRequestChoice = "idle"
+	UpdatePolicyRequestChoiceManual UpdatePolicyRequestChoice = "manual"
+	UpdatePolicyRequestChoiceNight  UpdatePolicyRequestChoice = "night"
+)
+
+// Valid indicates whether the value is a known member of the UpdatePolicyRequestChoice enum.
+func (e UpdatePolicyRequestChoice) Valid() bool {
+	switch e {
+	case UpdatePolicyRequestChoiceIdle:
+		return true
+	case UpdatePolicyRequestChoiceManual:
+		return true
+	case UpdatePolicyRequestChoiceNight:
 		return true
 	default:
 		return false
@@ -9162,8 +9231,11 @@ type LifecycleStatus struct {
 	Available *string `json:"available"`
 
 	// Cause state refused, rolled_back or skipped (CRSP418). The engine's words for what went wrong. Absent when it has none.
-	Cause   *string `json:"cause,omitempty"`
-	Current string  `json:"current"`
+	Cause *string `json:"cause,omitempty"`
+
+	// Choice The update window as one choice (LOOK136, D200). night is 02:00 to 05:00 UTC; idle is any time the pool is idle; manual is ask first; custom is another window set earlier.
+	Choice  *LifecycleStatusChoice `json:"choice,omitempty"`
+	Current string                 `json:"current"`
 
 	// Failures The failed installs of the version on offer, or null.
 	Failures *struct {
@@ -9213,6 +9285,9 @@ type LifecycleStatus struct {
 		Start string `json:"start"`
 	} `json:"window"`
 }
+
+// LifecycleStatusChoice The update window as one choice (LOOK136, D200). night is 02:00 to 05:00 UTC; idle is any time the pool is idle; manual is ask first; custom is another window set earlier.
+type LifecycleStatusChoice string
 
 // LifecycleStatusLastCheckKind defines model for LifecycleStatus.LastCheck.Kind.
 type LifecycleStatusLastCheckKind string
@@ -12180,14 +12255,20 @@ type SignInAddress struct {
 	Registered bool `json:"registered"`
 }
 
-// SignInLifetime defines model for SignInLifetime.
+// SignInLifetime Either the one choice `stay_hours` (4, 12, 24 or 168; it sets the idle time and the maximum age to that many hours; LOOK136, D200), or both `idle_minutes` and `max_age_minutes` (the earlier two-value form).
 type SignInLifetime struct {
 	// IdleMinutes Minutes without use after which a session ends.
-	IdleMinutes int `json:"idle_minutes"`
+	IdleMinutes *int `json:"idle_minutes,omitempty"`
 
 	// MaxAgeMinutes Minutes from sign-in after which a session ends, used or not.
-	MaxAgeMinutes int `json:"max_age_minutes"`
+	MaxAgeMinutes *int `json:"max_age_minutes,omitempty"`
+
+	// StayHours How long a browser stays signed in. Idle time and maximum age both become this.
+	StayHours *SignInLifetimeStayHours `json:"stay_hours,omitempty"`
 }
+
+// SignInLifetimeStayHours How long a browser stays signed in. Idle time and maximum age both become this.
+type SignInLifetimeStayHours int
 
 // SignInSettings defines model for SignInSettings.
 type SignInSettings struct {
@@ -12199,6 +12280,9 @@ type SignInSettings struct {
 	MaxAgeMaxMinutes     int `json:"max_age_max_minutes"`
 	MaxAgeMinMinutes     int `json:"max_age_min_minutes"`
 	MaxAgeMinutes        int `json:"max_age_minutes"`
+
+	// StayHours The one choice in force (idle time and maximum age equal, 4, 12, 24 or 168 hours); null when the two values were set apart.
+	StayHours *int `json:"stay_hours,omitempty"`
 }
 
 // SignedOutOthers defines model for SignedOutOthers.
@@ -12790,13 +12874,18 @@ type UpdateJob struct {
 	Workflow   *string `json:"workflow,omitempty"`
 }
 
-// UpdatePolicyRequest defines model for UpdatePolicyRequest.
+// UpdatePolicyRequest Either `choice` alone (night, idle or manual), or `policy` with an optional `window`.
 type UpdatePolicyRequest struct {
-	Policy UpdatePolicyRequestPolicy `json:"policy"`
+	// Choice night installs between 02:00 and 05:00 UTC when idle; idle installs whenever the pool is idle; manual asks first.
+	Choice *UpdatePolicyRequestChoice `json:"choice,omitempty"`
+	Policy *UpdatePolicyRequestPolicy `json:"policy,omitempty"`
 
 	// Window The daily install window in UTC, or null for any time.
 	Window *UpdateWindow `json:"window,omitempty"`
 }
+
+// UpdatePolicyRequestChoice night installs between 02:00 and 05:00 UTC when idle; idle installs whenever the pool is idle; manual asks first.
+type UpdatePolicyRequestChoice string
 
 // UpdatePolicyRequestPolicy defines model for UpdatePolicyRequest.Policy.
 type UpdatePolicyRequestPolicy string
