@@ -25,6 +25,7 @@ type MemStore struct {
 	fallback map[string]int64
 	orgPools map[int64]OrgPool
 	needs    map[int64]needs.Record
+	runsOn   map[int64]RunsOnSettings
 
 	// persist, when set, writes the whole state after a change (CRSP148): the
 	// controller restarts on every upgrade and must not lose the pool state.
@@ -279,4 +280,42 @@ func (m *MemStore) SetOrgPool(_ context.Context, o OrgPool) error {
 	defer m.mu.Unlock()
 	m.orgPools[o.InstallationID] = o
 	return m.saveNow()
+}
+
+var _ RunsOnStore = (*MemStore)(nil)
+
+// GetRunsOn implements RunsOnStore. A repository with no entry has the default.
+func (m *MemStore) GetRunsOn(_ context.Context, id int64) (RunsOnSettings, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	st, ok := m.runsOn[id]
+	if !ok {
+		return RunsOnSettings{Mode: RunsOnChangeCopy}, nil
+	}
+	return st, nil
+}
+
+// PutRunsOn implements RunsOnStore.
+func (m *MemStore) PutRunsOn(_ context.Context, id int64, st RunsOnSettings) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.runsOn == nil {
+		m.runsOn = map[int64]RunsOnSettings{}
+	}
+	m.runsOn[id] = st
+	return m.saveNow()
+}
+
+// OpenRunsOnPRs implements RunsOnStore.
+func (m *MemStore) OpenRunsOnPRs(_ context.Context) ([]int64, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []int64
+	for id, st := range m.runsOn {
+		if st.PR != nil && st.PR.State == PRStateOpened {
+			out = append(out, id)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i] < out[j] })
+	return out, nil
 }

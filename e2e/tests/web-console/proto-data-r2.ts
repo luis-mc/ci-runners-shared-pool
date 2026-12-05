@@ -118,8 +118,15 @@ const DAY = '2026-11-29';
 const START = Date.parse(`${DAY}T07:53:32Z`);
 export const atT = (t: number): string => new Date(START + t * 1000).toISOString();
 
-/** "Today 08:02:10" as the instant the prototype means. */
-const auditAt = (s: string): string => `${DAY}T${s.replace(/^Today /, '')}Z`;
+/** "Today 08:02:10" and "Yesterday 22:10" as the instants the prototype means. */
+const auditAt = (s: string): string => {
+  const yesterday = s.startsWith('Yesterday ');
+  const day = yesterday
+    ? new Date(Date.parse(`${DAY}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+    : DAY;
+  const time = s.replace(/^(Today|Yesterday) /, '');
+  return `${day}T${time.length === 5 ? `${time}:00` : time}Z`;
+};
 
 /** The state of a fleet machine at second `t`, from its offline and draining windows. */
 export function fleetState(m: RMachine, t: number): 'online' | 'draining' | 'offline' {
@@ -200,21 +207,28 @@ export function protoFindings(preset: string) {
   };
 }
 
-/** The initial audit log as `GET /api/v1/audit` (people by default as sentences, machine rows apart). */
-export function protoAudit() {
-  return {
-    items: R2.audit.map((a, i) => ({
-      id: R2.audit.length - i,
-      at: auditAt(a.at),
-      actor: a.who,
-      source: a.kind === 'machine' ? 'agent' : 'web',
-      action: a.code.split(' ')[0] ?? 'event',
-      target_type: 'settings',
-      target_id: a.id,
-      summary: a.text,
-      result: 'done',
-    })),
-  };
+/**
+ * The initial audit log as `GET /api/v1/audit`: each row's sentence is the prototype's text, and `kind` follows owner
+ * decision D196 (a machine's report and crsp's own work are `machine`, so the default view lists people only).
+ */
+export function protoAudit(kind?: string | null) {
+  const items = R2.audit.map((a, i) => ({
+    id: R2.audit.length - i,
+    at: auditAt(a.at),
+    actor: a.who,
+    source: a.kind === 'machine' ? 'agent' : a.who === 'crsp' ? 'system' : 'web',
+    kind:
+      a.kind === 'machine' || a.who === 'crsp'
+        ? ('machine' as const)
+        : ('person' as const),
+    action: a.code.split(' ')[0] ?? 'event',
+    target_type: 'settings',
+    target_id: a.id,
+    summary: a.text,
+    sentence: a.text,
+    result: 'done',
+  }));
+  return { items: kind ? items.filter((i) => i.kind === kind) : items };
 }
 
 /** The Analytics series of a range as the jobs statistics the console draws (one point per label). */
@@ -278,7 +292,9 @@ export function protoDataR2(
       fleet.find((m) => m.id === p.id) ?? fleet[0],
   );
   mock.on('GET', '/api/v1/doctor/findings', protoFindings(preset));
-  mock.on('GET', '/api/v1/audit', protoAudit());
+  mock.on('GET', '/api/v1/audit', (c: { query: URLSearchParams }) =>
+    protoAudit(c.query.get('kind')),
+  );
   mock.on('GET', '/api/v1/jobs/stats', protoStats(range));
   mock.on('GET', '/api/v1/insights/findings', protoInsights(range));
   const num = (key: string) => Number(R2.settings.find((s) => s.key === key)?.value ?? 0);

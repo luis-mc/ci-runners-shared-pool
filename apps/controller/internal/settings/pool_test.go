@@ -101,3 +101,29 @@ func TestQueueOrderMustBeAPermutation(t *testing.T) {
 		t.Fatalf("%+v", p.Items)
 	}
 }
+
+// Owner decision D182: shortest_first is an optional fifth key; the default order stays four keys.
+func TestQueueOrderAcceptsShortestFirst(t *testing.T) {
+	ctx := context.Background()
+	s, _ := setup(t)
+	q := DefaultQueue()
+	q.Order = []string{"priority", "event_class", "fair_share", QueueShortestFirst, "queued_at"}
+	got, err := s.UpdateQueue(ctx, owner, q)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := s.GetQueue(ctx); strings.Join(again.Order, ",") != strings.Join(got.Order, ",") || len(again.Order) != 5 {
+		t.Fatalf("not stored: %+v", again)
+	}
+	for name, order := range map[string][]string{
+		"twice":         {"priority", "event_class", "fair_share", QueueShortestFirst, QueueShortestFirst, "queued_at"},
+		"without one":   {"priority", "event_class", QueueShortestFirst, "queued_at"},
+		"only shortest": {QueueShortestFirst},
+	} {
+		bad := DefaultQueue()
+		bad.Order = order
+		if _, err := s.UpdateQueue(ctx, owner, bad); err == nil {
+			t.Fatalf("%s accepted", name)
+		}
+	}
+}

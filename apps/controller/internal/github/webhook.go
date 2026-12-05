@@ -126,6 +126,15 @@ func (h *WebhookHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	case "installation", "installation_repositories":
 		h.Events.Installation(event, body)
+	case "pull_request":
+		ev, err := ParsePullRequestEvent(body)
+		if err != nil {
+			http.Error(w, "unreadable pull_request event", http.StatusBadRequest)
+			return
+		}
+		if pe, ok := h.Events.(PullRequestEvents); ok {
+			pe.PullRequest(ev)
+		}
 	case "repository":
 		var ev struct {
 			Action     string `json:"action"`

@@ -72,7 +72,7 @@ describe('Radar Pool setup', () => {
 
 describe('Radar Look', () => {
   it('frames the shared Look part and keeps its choices', async () => {
-    const { container } = renderApp(radar(signedIn()), '/settings/themes');
+    const { container } = renderApp(radar(signedIn()), '/settings/look');
     await waitFor(() => expect(container.querySelector('.rdr-look')).not.toBeNull());
     const frame = container.querySelector('.rdr-look') as HTMLElement;
     expect(within(frame).getByRole('group', { name: 'Layout' })).toBeTruthy();
