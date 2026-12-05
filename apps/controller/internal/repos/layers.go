@@ -166,8 +166,10 @@ func layerMachines(p needs.Pool) []string {
 }
 
 // fillLayers puts the state of every layer the record's needs ask for on the
-// pool. Without an adder each is off (an offer only).
-func (s *Service) fillLayers(ctx context.Context, rec needs.Record, pool *needs.Pool) {
+// pool. Without an adder each is off (an offer only). With cached (a list row)
+// the machines are not asked: the last state read is used and a new read runs
+// beside the caller; a layer never read yet is off until it is (CRSP657).
+func (s *Service) fillLayers(ctx context.Context, rec needs.Record, pool *needs.Pool, cached bool) {
 	var ids []string
 	for _, n := range rec.Needs {
 		if n.Layer != "" {
@@ -182,8 +184,15 @@ func (s *Service) fillLayers(ctx context.Context, rec needs.Record, pool *needs.
 	pool.Layers = map[string]needs.LayerNeed{}
 	for _, id := range ids {
 		st := needs.LayerNeed{ID: id, Title: layerTitle(id), Route: poollayers.RouteOf(id).Route, State: needs.LayerOff}
-		if d.adder != nil {
+		switch {
+		case d.adder == nil:
+		case cached:
+			if got, ok := s.cachedLayerStatus(ctx, d.adder, id, machines); ok {
+				st = withStatus(st, got)
+			}
+		default:
 			if got, err := d.adder.Status(ctx, id, machines); err == nil {
+				s.layerSt.remember(layerStateKey(id, machines), got, s.cfg.Now())
 				st = withStatus(st, got)
 			}
 		}
