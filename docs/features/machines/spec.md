@@ -140,7 +140,7 @@ On **Windows** the controller first reads the default shell (`echo %OS%`: cmd an
 
 **R5.8** (M1) — Every connection after join proves the machine's key over TLS and checks the pinned certificate. The controller refuses an unknown or revoked key.
 
-**R5.9** (M1) — The agent only dials out. It opens no listening port on the machine (decision 0004).
+**R5.9** (M1) — The agent only dials out. It opens no listening port on the machine (decision 0004). The runner hooks reach it on a local socket file, which is no port (runners R5.205 d).
 
 ### 5.3 Facts and backends
 
