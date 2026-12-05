@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -183,5 +184,12 @@ func TestDoctorFixRoutesAre501WithoutAnEngine(t *testing.T) {
 	Register(mux, Options{Version: "t", DB: fakeDB{}, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Authn: asRole(auth.RoleOwner)})
 	if rec := postFix(mux, "/api/v1/doctor/fixes", `{"finding_id":"a:b","action_id":"clean_disk"}`); rec.Code != http.StatusNotImplemented {
 		t.Fatalf("status %d", rec.Code)
+	}
+}
+
+// Guard 4 at the API: a fix on a machine that already has one running is a 409, not a 500.
+func TestBusyFixIs409(t *testing.T) {
+	if code, _ := fixFail(fmt.Errorf("wrapped: %w", fixes.ErrBusy)); code != http.StatusConflict {
+		t.Fatalf("status %d", code)
 	}
 }
