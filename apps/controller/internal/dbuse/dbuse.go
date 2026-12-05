@@ -160,7 +160,7 @@ func Rewrite(path string, content []byte) (out []byte, changes []Change, left []
 				leftOver = true
 				continue
 			}
-			end := len(lines)
+			var end int
 			if si+1 < len(steps.Content) {
 				end = steps.Content[si+1].Line - 1
 			} else {
