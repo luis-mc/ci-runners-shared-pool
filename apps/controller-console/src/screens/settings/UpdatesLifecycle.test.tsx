@@ -152,7 +152,7 @@ describe('Settings > Updates (lifecycle)', () => {
     );
     expect(screen.queryByRole('group', { name: 'From' })).toBeNull();
     expect(screen.queryByRole('group', { name: 'Until' })).toBeNull();
-    fireEvent.click(screen.getByRole('radio', { name: /Nights, 02:00 to 05:00/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Between set hours, 02:00 to 05:00/ }));
     expect(spinOf('From', 'Hours').getAttribute('aria-valuenow')).toBe('2');
     expect(spinOf('Until', 'Hours').getAttribute('aria-valuenow')).toBe('5');
     fireEvent.click(screen.getByRole('radio', { name: /Whenever the pool is idle/ }));
@@ -161,10 +161,10 @@ describe('Settings > Updates (lifecycle)', () => {
 
   it('the Nights title and the Now/After panes follow the picked times (LOOK143)', async () => {
     renderApp(api(), '/settings/updates');
-    fireEvent.click(await screen.findByRole('radio', { name: /Nights, 02:00 to 05:00/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Between set hours, 02:00 to 05:00/ }));
     fireEvent.keyDown(spinOf('From', 'Hours'), { key: 'ArrowUp' });
     fireEvent.keyDown(spinOf('Until', 'Hours'), { key: 'ArrowDown' });
-    expect(screen.getByRole('radio', { name: /Nights, 03:00 to 04:00/ })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /Between set hours, 03:00 to 04:00/ })).toBeTruthy();
   });
 
   it('Save sends the choice, or Nights with its from and until, and nothing before (LOOK143)', async () => {
@@ -177,7 +177,7 @@ describe('Settings > Updates (lifecycle)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls(a)).toHaveLength(1));
     expect(calls(a)[0]?.body).toEqual({ choice: 'manual' });
-    fireEvent.click(screen.getByRole('radio', { name: /Nights, 02:00 to 05:00/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Between set hours, 02:00 to 05:00/ }));
     fireEvent.keyDown(spinOf('Until', 'Hours'), { key: 'ArrowUp' });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls(a)).toHaveLength(2));
@@ -191,7 +191,7 @@ describe('Settings > Updates (lifecycle)', () => {
     const a = api(status({ window: { start: '22:00', end: '05:30' }, choice: 'night' }));
     renderApp(a, '/settings/updates');
     const nights = await screen.findByRole<HTMLInputElement>('radio', {
-      name: /Nights, 22:00 to 05:30/,
+      name: /Between set hours, 22:00 to 05:30/,
     });
     expect(nights.checked).toBe(true);
     expect(spinOf('From', 'Hours').getAttribute('aria-valuenow')).toBe('22');
@@ -201,10 +201,10 @@ describe('Settings > Updates (lifecycle)', () => {
   it('Save is blocked while From equals Until (LOOK143)', async () => {
     const a = api(status({ window: { start: '02:00', end: '05:00' } }));
     renderApp(a, '/settings/updates');
-    await screen.findByRole('radio', { name: /Nights, 02:00 to 05:00/ });
+    await screen.findByRole('radio', { name: /Between set hours, 02:00 to 05:00/ });
     for (let i = 0; i < 3; i += 1)
       fireEvent.keyDown(spinOf('From', 'Hours'), { key: 'ArrowUp' });
-    expect(screen.getByRole('radio', { name: /Nights, 05:00 to 05:00/ })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /Between set hours, 05:00 to 05:00/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(calls(a)).toHaveLength(0);
   });

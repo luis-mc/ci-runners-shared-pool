@@ -2990,7 +2990,7 @@ Each row: the name (title), the value as the list shows it (the value form), why
 | Pool | Public repositories | On, or Off | Code from strangers can run on your machines in a public repository. The pool serves private repositories only unless you turn this on. | Public repositories may or may not send jobs to the pool. |
 | You | Look | The layout and theme names of Layout words, for example Radar, dark | The colours of this console on this computer. | The console changes at once for you only. |
 | You | Stay signed in | 4 hours, 12 hours, 24 hours or 7 days | How long this browser stays signed in before crsp asks for your sign-in again. | Applies from your next sign-in. |
-| System | Update window | One single choice: Nights, {from} to {until} (Jobs rarely run then.), with the pickers From and Until under it, pre-filled 02:00 and 05:00, 24 hours, 30 minute steps, shown only while Nights is chosen; Whenever the pool is idle; Only when I press Update. The picker labels are From and Until. The bar says Choose a From that differs from Until. while both times are the same (LOOK143, D200). | When crsp installs a new version. It waits for running jobs to end first. | The next version installs inside this window. |
+| System | Update window | One single choice: Between set hours, {from} to {until} (crsp updates only inside these hours.), with the pickers From and Until under it, pre-filled 02:00 and 05:00, 24 hours, 30 minute steps, shown right under it only while it is chosen; Whenever the pool is idle; Only when I press Update. The picker labels are From and Until. The bar says Choose a From that differs from Until. while both times are the same (LOOK143, D200). | When crsp installs a new version. It waits for running jobs to end first. | The next version installs inside this window. |
 | System | Notices | Tray icon; Tray icon and email; Nowhere (I look here) | Where a failed job or an offline machine is told to you. | Notices go to the place you pick. |
 | System | Keep job history | {n} days, backup daily | How many days of finished jobs crsp keeps. Older jobs are removed; Analytics cannot reach back further. | Jobs older than this are removed in the next nightly clean-up. |
 | System | Users | {n} admin(s): {logins} | Who may open this console. One person per line, a GitHub login each. | Only these people can sign in. |
@@ -3033,7 +3033,7 @@ The words of the deeper rows (Webhooks, GitHub App key, Budgets, Tray links, Sig
 | After a save | Saved. The list now says: {the new value form}. |
 | An unknown setting | This setting is not in the list. |
 | Switch labels | Public repositories: On: public repositories may use the pool / Off: private repositories only |
-| Choice labels | Radar, dark; Radar, light; Terminal green (Look, from Layout words); 4 hours, 12 hours, 24 hours, 7 days; Nights, {from} to {until} (help: Jobs rarely run then.); Whenever the pool is idle; Only when I press Update; Tray icon; Tray icon and email; Nowhere (I look here); Off, never; After 10 minutes of waiting; After 30 minutes of waiting |
+| Choice labels | Radar, dark; Radar, light; Terminal green (Look, from Layout words); 4 hours, 12 hours, 24 hours, 7 days; Between set hours, {from} to {until} (help: crsp updates only inside these hours.); Whenever the pool is idle; Only when I press Update; Tray icon; Tray icon and email; Nowhere (I look here); Off, never; After 10 minutes of waiting; After 30 minutes of waiting |
 
 ### CLI tokens page words (LOOK130)
 

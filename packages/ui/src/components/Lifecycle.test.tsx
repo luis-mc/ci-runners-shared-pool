@@ -251,7 +251,7 @@ describe('UpdatesCard states', () => {
       screen.getByRole<HTMLInputElement>('radio', { name: /Whenever the pool is idle/ })
         .checked,
     ).toBe(true);
-    fireEvent.click(screen.getByRole('radio', { name: /Nights, 02:00 to 05:00/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Between set hours, 02:00 to 05:00/ }));
     expect(onChoice).toHaveBeenCalledWith('night');
     fireEvent.click(screen.getByRole('radio', { name: /Only when I press Update/ }));
     expect(onChoice).toHaveBeenLastCalledWith('manual');
@@ -280,10 +280,19 @@ describe('UpdatesCard states', () => {
       />,
     );
     expect(
-      screen.getByRole<HTMLInputElement>('radio', { name: /Nights, 22:00 to 05:30/ })
+      screen.getByRole<HTMLInputElement>('radio', { name: /Between set hours, 22:00 to 05:30/ })
         .checked,
     ).toBe(true);
     expect(screen.getAllByRole('radio').length).toBe(3);
+    // LOOK144: the pickers sit inside the set-hours option, right under its row, not below the whole list; the
+    // hint names the hours without "Nights".
+    const setHours = screen.getByRole('radio', { name: /Between set hours/ });
+    const option = setHours.closest('.ds-choice__option')!;
+    expect(option.querySelector('.ds-choice__extra')).toBeTruthy();
+    expect(within(option as HTMLElement).getByRole('group', { name: 'From' })).toBeTruthy();
+    expect(within(option as HTMLElement).getByRole('group', { name: 'Until' })).toBeTruthy();
+    expect(screen.getByText('crsp updates only inside these hours.')).toBeTruthy();
+    expect(screen.queryByText(/Nights/)).toBeNull();
     const from = screen.getByRole('group', { name: 'From' });
     fireEvent.keyDown(within(from).getByRole('spinbutton', { name: 'Hours' }), {
       key: 'ArrowUp',

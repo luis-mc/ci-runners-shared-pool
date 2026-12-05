@@ -137,11 +137,11 @@ test('Updates: Nights needs a From that differs from Until', async ({ page }) =>
   await signedIn().install(page);
   const st = await lifecycleApi(page);
   await page.goto('/settings/updates');
-  await page.getByRole('radio', { name: /Nights, 02:00 to 05:00/ }).click();
+  await page.getByRole('radio', { name: /Between set hours, 02:00 to 05:00/ }).click();
   const hours = page.getByRole('spinbutton', { name: 'Hours' });
   await hours.nth(0).focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowUp');
-  await expect(page.getByRole('radio', { name: /Nights, 05:00 to 05:00/ })).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Between set hours, 05:00 to 05:00/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
   expect(st.calls.filter((c) => c.path === '/api/v1/update/policy')).toHaveLength(0);
   await hours.nth(1).focus();
@@ -248,7 +248,7 @@ test('layout at 360, 393, 1300 and 1800 px: the update window as idle and as Nig
     page.getByRole('radio', { name: /Whenever the pool is idle/ }),
   ).toBeChecked();
   await layoutAtAllWidths(page, 'update window idle');
-  await page.getByRole('radio', { name: /Nights, 02:00 to 05:00/ }).click();
+  await page.getByRole('radio', { name: /Between set hours, 02:00 to 05:00/ }).click();
   await expect(page.getByRole('group', { name: 'From' })).toBeVisible();
   await layoutAtAllWidths(page, 'update window nights');
 });
