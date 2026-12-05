@@ -648,6 +648,8 @@ function signedInBase(user: unknown): Mock {
           title: 'Base',
           kind: 'standard',
           layers: [],
+          // IMG: the contract's ImageProfile now requires toolchains; layersLine reads it.
+          toolchains: [],
           services: [],
           repositories: [],
         },
@@ -657,6 +659,7 @@ function signedInBase(user: unknown): Mock {
             title: 'Base',
             kind: 'standard',
             layers: [],
+            toolchains: [],
             services: [],
             repositories: [],
           },
@@ -665,6 +668,7 @@ function signedInBase(user: unknown): Mock {
             title: 'Rust and cross builds',
             kind: 'standard',
             layers: [{ id: 'llvm', name: 'LLVM cross-compiler', purpose: 'clang-cl' }],
+            toolchains: [],
             services: [
               { name: 'postgres', image: 'postgres:16' },
               { name: 'redis', image: 'redis:7' },

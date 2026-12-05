@@ -11,6 +11,7 @@ import {
   ReleaseNotes,
   UpdateHistory,
   UpdatesCard,
+  updateChoiceOf,
   updateStateLine,
   type AuditEvent,
   type BannerState,
@@ -229,79 +230,78 @@ describe('UpdatesCard states', () => {
       }),
     ).toContain('until a newer version');
   });
-  it('sends the policy, the window and Check', () => {
-    const onPolicy = vi.fn();
-    const onWindow = vi.fn();
+  it('offers the update window as one choice and sends it, and Check', () => {
+    const onChoice = vi.fn();
     const onCheck = vi.fn();
     wrap(
       <UpdatesCard
         policy="automatic_when_idle"
         state="idle"
         current="1.4.0"
-        onPolicy={onPolicy}
-        onWindow={onWindow}
+        onChoice={onChoice}
         onCheck={onCheck}
       />,
     );
-    fireEvent.click(screen.getByRole('radio', { name: /Ask first/ }));
-    expect(onPolicy).toHaveBeenCalledWith('ask_first');
-    fireEvent.click(screen.getByRole('button', { name: 'Choose the From time' }));
-    expect(onWindow).not.toHaveBeenCalled();
-    expect(screen.getByText('Choose an Until time too, or clear both.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Choose the Until time' }));
-    expect(onWindow).toHaveBeenCalledWith({ start: '00:00', end: '00:00' });
-    const hours = screen.getAllByRole('spinbutton', { name: 'Hours' });
-    fireEvent.keyDown(hours[1] as HTMLElement, { key: 'ArrowUp' });
-    expect(onWindow).toHaveBeenLastCalledWith({ start: '00:00', end: '01:00' });
-    fireEvent.click(screen.getByRole('button', { name: 'Clear From' }));
-    expect(screen.getByText('Choose a From time too, or clear both.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear Until' }));
-    expect(onWindow).toHaveBeenLastCalledWith(null);
+    const radios = screen
+      .getAllByRole('radio')
+      .map((r) => r.getAttribute('aria-label') ?? r.closest('label')?.textContent);
+    expect(radios.length).toBe(3);
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+    expect(
+      screen.getByRole<HTMLInputElement>('radio', { name: /Whenever the pool is idle/ })
+        .checked,
+    ).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: /Nights, 02:00 to 05:00/ }));
+    expect(onChoice).toHaveBeenCalledWith('night');
+    fireEvent.click(screen.getByRole('radio', { name: /Only when I press Update/ }));
+    expect(onChoice).toHaveBeenLastCalledWith('manual');
     fireEvent.click(screen.getByRole('button', { name: 'Look for updates' }));
     expect(onCheck).toHaveBeenCalled();
   });
-  it('keeps the keys pressed while an earlier save comes back, and shows a change made elsewhere', () => {
-    const onWindow = vi.fn();
-    const card = (window: { start: string; end: string }) => (
-      <MemoryRouter>
-        <UpdatesCard
-          policy="automatic_when_idle"
-          state="idle"
-          current="1.4.0"
-          window={window}
-          onWindow={onWindow}
-        />
-      </MemoryRouter>
+  it('reads the choice from the policy and the window', () => {
+    expect(updateChoiceOf('ask_first', { start: '02:00', end: '05:00' })).toBe('manual');
+    expect(updateChoiceOf('automatic_when_idle', null)).toBe('idle');
+    expect(updateChoiceOf('automatic_when_idle', { start: '02:00', end: '05:00' })).toBe(
+      'night',
     );
-    const { rerender } = render(card({ start: '01:00', end: '01:00' }));
-    const until = () =>
-      screen.getAllByRole('spinbutton', { name: 'Hours' })[1] as HTMLElement;
-    until().focus();
-    fireEvent.keyDown(until(), { key: 'ArrowUp' });
-    fireEvent.keyDown(until(), { key: 'ArrowUp' });
-    expect(onWindow).toHaveBeenLastCalledWith({ start: '01:00', end: '03:00' });
-    // The save of 02:00 comes back after 03:00 was pressed: an echo, not taken back.
-    rerender(card({ start: '01:00', end: '02:00' }));
-    expect(until()).toBe(document.activeElement);
-    expect(until().getAttribute('aria-valuenow')).toBe('3');
-    // A value this card never sent is a change made elsewhere: it is shown.
-    rerender(card({ start: '06:00', end: '07:00' }));
-    expect(until().getAttribute('aria-valuenow')).toBe('7');
+    expect(updateChoiceOf('automatic_when_idle', { start: '01:00', end: '05:00' })).toBe(
+      'night',
+    );
   });
-  it('shows a locked window as text, with no picker and no button', () => {
-    wrap(
+  it('shows Nights with its own times, pickers only under Nights, and reports a pick (LOOK143)', () => {
+    const onWindow = vi.fn();
+    const { rerender } = wrap(
       <UpdatesCard
         policy="automatic_when_idle"
         state="idle"
         current="1.4.0"
-        lockedBy="IT"
-        window={{ start: '01:00', end: '05:00' }}
+        window={{ start: '22:00', end: '05:30' }}
+        onWindow={onWindow}
       />,
     );
-    expect(screen.queryByRole('spinbutton')).toBeNull();
-    expect(screen.queryByRole('button', { name: /Clear|Choose a/ })).toBeNull();
-    expect(screen.getByText('01:00')).toBeTruthy();
-    expect(screen.getByText('05:00')).toBeTruthy();
+    expect(
+      screen.getByRole<HTMLInputElement>('radio', { name: /Nights, 22:00 to 05:30/ })
+        .checked,
+    ).toBe(true);
+    expect(screen.getAllByRole('radio').length).toBe(3);
+    const from = screen.getByRole('group', { name: 'From' });
+    fireEvent.keyDown(within(from).getByRole('spinbutton', { name: 'Hours' }), {
+      key: 'ArrowUp',
+    });
+    expect(onWindow).toHaveBeenCalledWith({ from: '23:00', until: '05:30' });
+    rerender(
+      <MemoryRouter>
+        <UpdatesCard
+          policy="ask_first"
+          state="idle"
+          current="1.4.0"
+          window={{ start: '22:00', end: '05:30' }}
+          onWindow={onWindow}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('group', { name: 'From' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Until' })).toBeNull();
   });
   it('locks the policy when an admin set it', () => {
     wrap(<UpdatesCard policy="ask_first" state="idle" current="1.4.0" lockedBy="IT" />);

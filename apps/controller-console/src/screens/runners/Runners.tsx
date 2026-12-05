@@ -69,6 +69,10 @@ export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
       return { kind: 'failed', word: 'stopped' };
     case 'unknown':
       return { kind: 'waiting', word: 'unknown' };
+    case 'draining':
+    case 'removing':
+      // A delete is under way: the row says so until it goes (CRSP639).
+      return { kind: 'waiting', word: 'deleting' };
     default:
       return { kind: 'waiting', word: r.state };
   }
@@ -133,7 +137,7 @@ export function groupByMachine<T extends Pick<Runner, 'machine_id' | 'machine_na
 }
 
 export function failedWords(n: number): string {
-  return `${n} ${n === 1 ? 'runner' : 'runners'} failed. The State column says why. Remove a failed runner with Remove, then add runners again.`;
+  return `${n} ${n === 1 ? 'runner' : 'runners'} failed. The State column says why. Tick one and press Delete, then add runners again.`;
 }
 
 const LEAVING_POLL_MS = 3000;
@@ -379,7 +383,7 @@ export function RunnersList() {
       };
     if (r.state === 'failed')
       return {
-        label: 'Remove',
+        label: 'Delete',
         kind: 'danger',
         onPress: () => {
           setPicked(new Set([r.id]));

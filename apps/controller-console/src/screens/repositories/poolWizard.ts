@@ -256,6 +256,8 @@ export function doneSentence(
   done: readonly string[],
   left: string | undefined,
   unread: boolean,
+  /** Repositories turned on whose every job names GitHub's own runners, with their job count (the pool serves none). */
+  unused: readonly { name: string; jobs: number }[] = [],
 ): { tone: 'done' | 'needs-you' | 'note'; text: string } {
   const one = done.length === 1 ? done[0]! : undefined;
   if (dir === 'off')
@@ -272,6 +274,16 @@ export function doneSentence(
         ? `The pool is on for ${one}, but its jobs cannot run yet. ${left}`
         : `The pool is on for ${repositoriesWord(done.length)}, but some jobs cannot run yet. ${left}`,
     };
+  if (unused.length > 0) {
+    const first = unused[0]!;
+    return {
+      tone: 'needs-you',
+      text:
+        unused.length === 1
+          ? `The pool is on for ${first.name}, but 0 of ${first.jobs} ${first.jobs === 1 ? 'job uses' : 'jobs use'} it: ${first.jobs === 1 ? 'the job names' : 'every job names'} GitHub's own runners. Switch ${first.jobs === 1 ? 'it' : 'them'} to crsp runners.`
+          : `The pool is on for ${repositoriesWord(done.length)}, but no job of ${repositoriesWord(unused.length)} uses it: they name only GitHub's own runners. Switch them to crsp runners.`,
+    };
+  }
   if (unread)
     return {
       tone: 'note',

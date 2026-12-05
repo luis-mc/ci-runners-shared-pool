@@ -1,4 +1,4 @@
-// UX-72 (OPS46): the Remove button of a failed runner sits in the table's row action column and never wraps, and a
+// UX-72 (OPS46), CRSP639: the Delete button (was Remove) of a failed runner sits in the table's row action column and never wraps, and a
 // status word and the reason after it in one cell are separated by a space, at 1300, 393 px and between.
 import { expect, test } from '@playwright/test';
 import { failure, runner, signedIn } from './fixtures';
@@ -28,11 +28,12 @@ async function open(page: import('@playwright/test').Page, width: number) {
 }
 
 for (const width of [1300, 1000, 393]) {
-  test(`runners at ${width} px: Remove does not wrap and the state has a space`, async ({
+  test(`runners at ${width} px: Delete does not wrap and the state has a space`, async ({
     page,
   }) => {
     await open(page, width);
-    const remove = page.getByRole('button', { name: 'Remove' });
+    // CRSP639: the failed-runner row button is named Delete, not Remove.
+    const remove = page.getByRole('button', { name: 'Delete', exact: true });
     await expect(remove).toHaveCount(1);
     const box = await remove.boundingBox();
     const control = await page.evaluate(() => {
@@ -45,8 +46,8 @@ for (const width of [1300, 1000, 393]) {
       return n;
     });
     expect(box?.height ?? 999).toBeLessThanOrEqual(control + 1);
-    // The word is whole on one line: Remove is not cut into pieces.
-    expect(await remove.evaluate((b) => b.textContent)).toBe('Remove');
+    // The word is whole on one line: Delete is not cut into pieces (CRSP639).
+    expect(await remove.evaluate((b) => b.textContent)).toBe('Delete');
     const state = page
       .locator('td', { has: page.getByText(REASON) })
       .locator('.ds-table__value')

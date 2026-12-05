@@ -87,8 +87,10 @@ func TestNeedsAsOnCountsPoolRunners(t *testing.T) {
 	if b := got["build"]; b.Status != needs.Ready || strings.Join(b.ServedBy, ",") != "gameroompc-pool-1,gameroompc-pool-2" {
 		t.Errorf("preview build = %+v", b)
 	}
-	// A label no runner carries stays a fix, with the switch step.
-	if m := got["main"]; m.Status != needs.NeedsFix || m.Action != needs.ActChangeWorkflow || !strings.Contains(m.Problem, "none carries pool-main") {
+	// A literal label no runner carries (CRSP638): the Switch pull request cannot
+	// change a literal line, so the fix is a runner that carries the label.
+	if m := got["main"]; m.Status != needs.NeedsRunner || m.Action != needs.ActAddRunner || m.AddRunner == nil ||
+		strings.Join(m.AddRunner.Labels, ",") != "pool-main" || !strings.Contains(m.Problem, "none carries pool-main") {
 		t.Errorf("preview main = %+v", m)
 	}
 	// A Windows need with no Windows runner of the repository stays missing.

@@ -43,6 +43,82 @@ func (c *REST) GetActionsPermissions(ctx context.Context, installationID int64, 
 	return ActionsPermissions{Enabled: out.Enabled, AllowedActions: out.AllowedActions}, nil
 }
 
+// Organization Actions policy for repositories (CRSP614).
+const (
+	OrgReposAll      = "all"
+	OrgReposNone     = "none"
+	OrgReposSelected = "selected"
+)
+
+// OrgActionsPolicy is what GET /orgs/{org}/actions/permissions says about
+// which repositories of the organization may use GitHub Actions.
+type OrgActionsPolicy struct {
+	// EnabledRepositories is "all", "none" or "selected".
+	EnabledRepositories string
+	// SelectedRepositoryIDs are the repositories allowed when it is "selected".
+	SelectedRepositoryIDs []int64
+}
+
+// Allows says whether the repository may run jobs under this policy.
+func (p OrgActionsPolicy) Allows(repoID int64) bool {
+	switch p.EnabledRepositories {
+	case OrgReposNone:
+		return false
+	case OrgReposSelected:
+		for _, id := range p.SelectedRepositoryIDs {
+			if id == repoID {
+				return true
+			}
+		}
+		return false
+	}
+	return true
+}
+
+// OrgActionsPolicyReader reads the organization's Actions policy with the
+// installation token. It uses the permissions the App already holds; a refused
+// read comes back as ErrForbidden and the caller says nothing.
+type OrgActionsPolicyReader interface {
+	GetOrgActionsPolicy(ctx context.Context, installationID int64, org string) (OrgActionsPolicy, error)
+}
+
+// GetOrgActionsPolicy implements OrgActionsPolicyReader.
+func (c *REST) GetOrgActionsPolicy(ctx context.Context, installationID int64, org string) (OrgActionsPolicy, error) {
+	r, err := c.withInstallation(ctx, installationID, req{path: orgPath(org) + "/actions/permissions"})
+	if err != nil {
+		return OrgActionsPolicy{}, err
+	}
+	var out struct {
+		Enabled string `json:"enabled_repositories"`
+	}
+	if _, err := c.do(ctx, r, &out); err != nil {
+		return OrgActionsPolicy{}, err
+	}
+	pol := OrgActionsPolicy{EnabledRepositories: out.Enabled}
+	if out.Enabled != OrgReposSelected {
+		return pol, nil
+	}
+	lr, err := c.withInstallation(ctx, installationID, req{path: orgPath(org) + "/actions/permissions/repositories"})
+	if err != nil {
+		return OrgActionsPolicy{}, err
+	}
+	err = c.getAll(ctx, lr, func(raw json.RawMessage) error {
+		var page struct {
+			Repositories []struct {
+				ID int64 `json:"id"`
+			} `json:"repositories"`
+		}
+		if err := json.Unmarshal(raw, &page); err != nil {
+			return err
+		}
+		for _, x := range page.Repositories {
+			pol.SelectedRepositoryIDs = append(pol.SelectedRepositoryIDs, x.ID)
+		}
+		return nil
+	})
+	return pol, err
+}
+
 // PullRequestInfo is the state of one pull request as GitHub has it.
 type PullRequestInfo struct {
 	Number int
@@ -78,6 +154,7 @@ func (c *REST) GetPullRequest(ctx context.Context, installationID int64, owner, 
 var (
 	_ ActionsPermissionsReader = (*REST)(nil)
 	_ PullRequestReader        = (*REST)(nil)
+	_ OrgActionsPolicyReader   = (*REST)(nil)
 )
 
 // IsForbiddenOrMissing says whether a read was refused: the permission is

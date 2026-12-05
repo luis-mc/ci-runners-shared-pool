@@ -816,6 +816,76 @@ func TestSupervisorGivesEachRunnerAWritableHome(t *testing.T) {
 	}
 }
 
+// A job can leave read-only folders (cargo, go): the clean-up makes them
+// writable, removes them, and never follows a symlink out of the work folder.
+func TestContainerCleanRemovesReadOnlyTreeAndKeepsWhatASymlinkPointsTo(t *testing.T) {
+	for _, phase := range []string{"job-completed", "job-started"} {
+		p := newPool(t, "1")
+		crates := filepath.Join(p.work, "comics", "comics", "crates")
+		p.write(filepath.Join(crates, "a", "b", "f.rs"))
+		outside := filepath.Join(t.TempDir(), "outside")
+		p.write(filepath.Join(outside, "keep.txt"))
+		if err := os.Symlink(outside, filepath.Join(crates, "a", "link")); err != nil {
+			t.Fatal(err)
+		}
+		for _, d := range []string{filepath.Join(crates, "a", "b"), filepath.Join(crates, "a"), crates} {
+			if err := os.Chmod(d, 0o555); err != nil {
+				t.Fatal(err)
+			}
+		}
+		t.Cleanup(func() { _ = os.Chmod(crates, 0o755); _ = os.Chmod(filepath.Join(crates, "a"), 0o755) })
+		if out, err := p.run(phase); err != nil {
+			t.Fatalf("%s: %v\n%s", phase, err, out)
+		}
+		if exists(crates) {
+			t.Errorf("%s: the read-only tree stays", phase)
+		}
+		if !exists(filepath.Join(outside, "keep.txt")) {
+			t.Errorf("%s: the clean-up followed a symlink out of the work folder", phase)
+		}
+		if exists(filepath.Join(p.dir, "_work-stale")) {
+			t.Errorf("%s: nothing needed moving aside", phase)
+		}
+	}
+}
+
+// What cannot be removed at all (another owner) is moved out of _work, so the
+// runner works again; the console names the runner and the path; the next pass
+// removes the leftovers when it can.
+func TestContainerCleanThatCannotRemoveMovesItAsideAndRepairs(t *testing.T) {
+	p := newPool(t, "1")
+	crates := filepath.Join(p.work, "comics")
+	p.write(filepath.Join(crates, "comics", "crates", "f.rs"))
+	bin := t.TempDir()
+	// a rm that never removes anything called comics, as for files of another uid
+	fake := "#!/bin/sh\nfor a in \"$@\"; do case \"$a\" in */comics|*/comics/*) echo 'permission denied' >&2; exit 1;; esac; done\nexec /bin/rm \"$@\"\n"
+	if err := os.WriteFile(filepath.Join(bin, "rm"), []byte(fake), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	env := "PATH=" + bin + ":" + os.Getenv("PATH")
+	out, err := p.run("job-completed", env)
+	if err != nil {
+		t.Fatalf("the runner stayed unclean: %v\n%s", err, out)
+	}
+	if !strings.Contains(out, "runner r1") || !strings.Contains(out, crates) || !strings.Contains(out, "_work-stale") {
+		t.Fatalf("the console does not name the runner and the path:\n%s", out)
+	}
+	if exists(crates) {
+		t.Error("the path stays in _work")
+	}
+	st, _ := os.ReadFile(filepath.Join(p.dir, "crsp-clean.json"))
+	if !strings.Contains(string(st), `"unclean_reason":""`) {
+		t.Fatalf("still unclean: %s", st)
+	}
+	// the job after it starts, and the leftovers go once rm works
+	if out, err := p.run("job-started"); err != nil {
+		t.Fatal(err, out)
+	}
+	if exists(filepath.Join(p.dir, "_work-stale")) {
+		t.Error("the moved leftovers stay")
+	}
+}
+
 // CRSP642: rustup refuses to run when $HOME differs from the home of the passwd
 // entry ("$HOME differs from euid-obtained home directory"). With a passwd entry
 // the supervisor gives every runner that home, and the caches stay per runner.

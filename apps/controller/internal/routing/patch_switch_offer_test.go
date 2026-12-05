@@ -75,3 +75,21 @@ func TestSwitchOfferWithoutVariablesKeepsRoutedJobs(t *testing.T) {
 		t.Fatal("routed job dropped without variables")
 	}
 }
+
+// CRSP638: "reaches crsp" means some crsp runner carries every label: a job
+// routed to the old pool's label is switched, one that a runner carries is not.
+func TestSwitchPatchRoutesOldPoolLabelJob(t *testing.T) {
+	runners := [][]string{{"crsp-home", "linux", "x64"}}
+	old := map[string]string{"CI_RUNS_ON": `["self-hosted","linux","pool-main"]`}
+	if p := routing.MakePatchForRunners(offerFiles(offerJob("build", ciRunsOn)), old, runners); p.Empty() {
+		t.Fatal("old pool label job left out of the switch")
+	}
+	ok := map[string]string{"CI_RUNS_ON": `["self-hosted","linux","crsp-home"]`}
+	if p := routing.MakePatchForRunners(offerFiles(offerJob("build", ciRunsOn)), ok, runners); !p.Empty() {
+		t.Fatalf("job a runner carries was offered: %+v", p)
+	}
+	// Without the runner sets the old rule stays.
+	if p := routing.MakePatchForRunners(offerFiles(offerJob("build", ciRunsOn)), old, nil); !p.Empty() {
+		t.Fatalf("old rule changed: %+v", p)
+	}
+}

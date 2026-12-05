@@ -456,6 +456,28 @@ func (s *Server) orgRoutes(w http.ResponseWriter, r *http.Request) {
 		s.runnerRoutes(w, r, parts[0], strings.TrimPrefix(rest, "actions/runners"))
 		return
 	}
+	if rest == "actions/permissions" && r.Method == "GET" {
+		o := strings.ToLower(parts[0])
+		switch s.OrgActions[o] {
+		case "denied":
+			writeJSON(w, 403, map[string]any{"message": "Resource not accessible by integration"})
+		case "none", "selected":
+			writeJSON(w, 200, map[string]any{"enabled_repositories": s.OrgActions[o]})
+		default:
+			writeJSON(w, 200, map[string]any{"enabled_repositories": "all"})
+		}
+		return
+	}
+	if rest == "actions/permissions/repositories" && r.Method == "GET" {
+		items := []map[string]any{}
+		for _, rid := range s.OrgActionsRepos[strings.ToLower(parts[0])] {
+			if rp := s.Repos[rid]; rp != nil {
+				items = append(items, map[string]any{"id": rp.ID, "full_name": rp.FullName(), "name": rp.Name})
+			}
+		}
+		writeJSON(w, 200, map[string]any{"total_count": len(items), "repositories": items})
+		return
+	}
 	if strings.HasPrefix(rest, "memberships/") && r.Method == "GET" {
 		s.membership(w, parts[0], strings.TrimPrefix(rest, "memberships/"))
 		return

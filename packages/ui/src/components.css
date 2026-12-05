@@ -6888,7 +6888,9 @@ a.ds-stat:focus-visible {
 
 .ds-layout-picker {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* CRSP658: small cards of one fixed width, about five to a row at 1300 px, the same size in every layout. */
+  grid-template-columns: repeat(auto-fill, 14rem);
+  justify-content: start;
   gap: var(--ds-space-3);
 }
 .ds-layout-picker[data-variant='rows'] {
@@ -6927,7 +6929,14 @@ a.ds-stat:focus-visible {
 .ds-layout-card__picture {
   display: block;
   min-inline-size: 0;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
   pointer-events: none;
+}
+.ds-layout-card__picture > * {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
 }
 .ds-layout-card__text {
   display: grid;
@@ -6947,12 +6956,12 @@ a.ds-stat:focus-visible {
   grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
   align-items: center;
 }
-@media (max-width: 899px) {
+@media (max-width: 599px) {
   .ds-layout-picker[data-variant='cards'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 599px) {
+@media (max-width: 374px) {
   .ds-layout-picker[data-variant='cards'] {
     grid-template-columns: minmax(0, 1fr);
   }

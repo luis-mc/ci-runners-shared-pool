@@ -451,6 +451,10 @@ type Repository struct {
 	HostedOSes  []string
 	WaitingOSes []string
 	FallbackOn  bool
+	// SwitchOpen is true when the repository's runs-on change goes by pull
+	// request, or a Switch to crsp runners offer is open (jobs on GitHub-hosted
+	// runners). Either needs the optional permissions of the pull request.
+	SwitchOpen bool
 }
 
 // InScopeMachine is a helper for checks.

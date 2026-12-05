@@ -5969,11 +5969,17 @@ export interface components {
             problem?: string;
             candidates: components["schemas"]["ListenAddressCandidate"][];
         };
+        /** @description Either the one choice `stay_hours` (4, 12, 24 or 168; it sets the idle time and the maximum age to that many hours; LOOK136, D200), or both `idle_minutes` and `max_age_minutes` (the earlier two-value form). */
         SignInLifetime: {
+            /**
+             * @description How long a browser stays signed in. Idle time and maximum age both become this.
+             * @enum {integer}
+             */
+            stay_hours?: 4 | 12 | 24 | 168;
             /** @description Minutes without use after which a session ends. */
-            idle_minutes: number;
+            idle_minutes?: number;
             /** @description Minutes from sign-in after which a session ends, used or not. */
-            max_age_minutes: number;
+            max_age_minutes?: number;
         };
         SignInSettings: {
             idle_minutes: number;
@@ -5984,6 +5990,8 @@ export interface components {
             max_age_max_minutes: number;
             default_idle_minutes: number;
             default_max_age_minutes: number;
+            /** @description The one choice in force (idle time and maximum age equal, 4, 12, 24 or 168 hours); null when the two values were set apart. */
+            stay_hours?: number | null;
         };
         SignedOutOthers: {
             /** @description How many other sessions ended. */
@@ -6441,14 +6449,16 @@ export interface components {
         /** @description A fault the owner can fix on a repository (github-integration R5.56). Absent when there is none. */
         RepositoryProblem: {
             /** @enum {string} */
-            code: "public_pool_on_while_off";
+            code: "public_pool_on_while_off" | "org_blocks_self_hosted" | "runner_group_not_granted";
             text: string;
             actions: components["schemas"]["RepositoryProblemAction"][];
         };
         RepositoryProblemAction: {
             /** @enum {string} */
-            id: "turn_on_public_repositories" | "turn_off_pool";
+            id: "turn_on_public_repositories" | "turn_off_pool" | "open_org_actions_settings" | "repair_pool";
             label: string;
+            /** @description Where the action opens on GitHub, built from the GitHub web address of the controller. Set only for an action that opens a page. */
+            url?: string;
         };
         /** @description The last webhook delivery of a repository and how the controller learns about its jobs (github-integration R5.50). */
         WebhookHealth: {
@@ -6624,6 +6634,12 @@ export interface components {
             /** @description One line, completes "Pick it when". */
             purpose: string;
         };
+        ImageProfileToolchain: {
+            /** @example go */
+            tool: string;
+            /** @example 1.24.0 */
+            version: string;
+        };
         ImageProfileService: {
             /** @example postgres */
             name: string;
@@ -6642,6 +6658,8 @@ export interface components {
             kind: "standard" | "custom";
             /** @description The layers the profile adds to the base image; empty on the base profile. */
             layers: components["schemas"]["ImageProfileLayer"][];
+            /** @description The tools, with their versions, that the pool image of the profile installs on its own; empty on the base profile. */
+            toolchains: components["schemas"]["ImageProfileToolchain"][];
             /** @description The services started beside each job of a repository on the profile; empty when it lists none. */
             services: components["schemas"]["ImageProfileService"][];
             /** @description Full names of the repositories that chose the profile. */
@@ -7049,6 +7067,8 @@ export interface components {
             /** @enum {string} */
             state: "planned" | "running" | "done" | "failed" | "skipped" | "waiting";
             error?: string;
+            /** @description What a running step does now, such as which registration it makes, 2 of 3. */
+            detail?: string;
             /**
              * Format: int64
              * @description The repository a step of a repository plan works on; a page groups the steps by it.
@@ -8875,7 +8895,7 @@ export interface components {
         /** @description What an optional App permission still needs, shared by re-run, cancel and the runs-on pull request. An optional permission is never shown as missing; it is asked on first use. */
         OptionalPermissionGrant: {
             /** @enum {string} */
-            permission: "actions_write" | "contents_write" | "pull_requests_write";
+            permission: "actions_write" | "contents_write" | "pull_requests_write" | "workflows_write";
             grant: components["schemas"]["GithubGrant"];
         };
         OptionalPermissionGrantError: {
@@ -8901,6 +8921,15 @@ export interface components {
             self_hosted_allowed: boolean;
             /** @description The GitHub permission that blocks the read, when state is cannot_read. */
             missing_permission?: string;
+            /**
+             * @description What the organization's own policy says about the repository (github-integration R5.128). Absent for a personal account and when the policy could not be read. blocked: the organization does not let the repository run jobs. group_not_granted: the pool's runner group is not open to a repository that is on the pool.
+             * @enum {string}
+             */
+            org_policy?: "allowed" | "blocked" | "group_not_granted";
+            /** @description The organization login, when org_policy is set. */
+            organization?: string;
+            /** @description The name of the pool's runner group, when org_policy is set. */
+            runner_group?: string;
         };
         RunsOnPullRequestPhase: {
             /** @enum {string} */
@@ -8992,6 +9021,11 @@ export interface components {
             required: boolean;
             /** @enum {string} */
             policy: "automatic_when_idle" | "ask_first";
+            /**
+             * @description The update window as one choice (LOOK136, D200). night is 02:00 to 05:00 UTC; idle is any time the pool is idle; manual is ask first; custom is another window set earlier.
+             * @enum {string}
+             */
+            choice?: "night" | "idle" | "manual" | "custom";
             /** @description The daily install window in UTC, or null for any time. */
             window: {
                 /** @example 01:00 */
@@ -9070,9 +9104,15 @@ export interface components {
             /** @example 05:00 */
             end: string;
         };
+        /** @description Either `choice` alone (night, idle or manual), or `policy` with an optional `window`. */
         UpdatePolicyRequest: {
+            /**
+             * @description night installs between 02:00 and 05:00 UTC when idle; idle installs whenever the pool is idle; manual asks first.
+             * @enum {string}
+             */
+            choice?: "night" | "idle" | "manual";
             /** @enum {string} */
-            policy: "automatic_when_idle" | "ask_first";
+            policy?: "automatic_when_idle" | "ask_first";
             /** @description The daily install window in UTC, or null for any time. */
             window?: components["schemas"]["UpdateWindow"] | null;
         };

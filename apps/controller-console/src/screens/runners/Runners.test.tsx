@@ -15,6 +15,7 @@ import {
   currentJobText,
   isolationText,
   runnerStatus,
+  failedWords,
   runnerSummary,
   stateCounts,
 } from './Runners';
@@ -394,7 +395,7 @@ describe('Runners list', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Delete these runners?' });
     expect(within(dialog).queryByText(/Problem/)).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
-    expect(await screen.findByText('draining')).toBeTruthy();
+    expect(await screen.findByText('deleting')).toBeTruthy();
     // the controller removes the record and tells the live stream; no reload by hand
     list = [];
     act(() =>
@@ -406,7 +407,7 @@ describe('Runners list', () => {
       }),
     );
     expect(await screen.findByText(/No runners yet/)).toBeTruthy();
-    expect(screen.queryByText('draining')).toBeNull();
+    expect(screen.queryByText('deleting')).toBeNull();
   });
 
   it('does not list "no such runner" as a problem when the runner is already gone (OPS19)', async () => {
@@ -731,7 +732,7 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
     expect(runnerStatus(runner({ state: 'unknown' })).word).toBe('unknown');
   });
 
-  it('offers Remove on a failed runner and asks first', async () => {
+  it('offers Delete on a failed runner and asks first', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/runners', {
         items: [
@@ -743,12 +744,24 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
     renderApp(api, '/setup/runners');
     const table = await screen.findByRole('table', { name: /^Runners on/ });
     expect(within(table).getByText('the service did not start')).toBeTruthy();
-    expect(within(table).getAllByRole('button', { name: 'Remove' })).toHaveLength(1);
-    fireEvent.click(within(table).getByRole('button', { name: 'Remove' }));
+    expect(within(table).getAllByRole('button', { name: 'Delete' })).toHaveLength(1);
+    fireEvent.click(within(table).getByRole('button', { name: 'Delete' }));
     const dialog = await screen.findByRole('dialog', { name: 'Delete these runners?' });
     expect(within(dialog).getByText('Runner crsp-linux-1')).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(api.count('DELETE', '/api/v1/runners/r1')).toBe(1));
+  });
+});
+
+describe('Runner state words (CRSP639)', () => {
+  it('failed words say Delete, never Remove', () => {
+    expect(failedWords(2)).toContain('press Delete');
+    expect(failedWords(2)).not.toContain('Remove');
+  });
+
+  it('a runner being deleted shows deleting', () => {
+    expect(runnerStatus(runner({ state: 'draining' })).word).toBe('deleting');
+    expect(runnerStatus(runner({ state: 'removing' })).word).toBe('deleting');
   });
 });
 

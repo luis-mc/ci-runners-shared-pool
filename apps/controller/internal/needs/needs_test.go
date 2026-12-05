@@ -220,7 +220,10 @@ func TestMatchNeedsFix(t *testing.T) {
 	})
 	t.Run("label crsp does not serve", func(t *testing.T) {
 		r := one(t, "jobs:\n  t:\n    runs-on: [self-hosted, linux, gpu]\n", nil, linuxPool(), Repo{PoolOn: true})
-		if r.Status != NeedsFix || r.Action != ActChangeWorkflow || !strings.Contains(r.Problem, "gpu") {
+		// CRSP638: a literal capability label is no line the switch changes;
+		// the fix is a runner that carries it.
+		if r.Status != NeedsRunner || r.Action != ActAddRunner || !strings.Contains(r.Problem, "gpu") ||
+			r.AddRunner == nil || strings.Join(r.AddRunner.Labels, ",") != "gpu" {
 			t.Errorf("got %+v", r)
 		}
 	})
@@ -296,4 +299,59 @@ func TestMatchStaleVariableIsFixable(t *testing.T) {
 			t.Errorf("got %+v / %+v, want needs_runner with no prefilled labels", r, r.AddRunner)
 		}
 	})
+}
+
+// CRSP638: literal capability label gets Add runner with the label; the words
+// name the systems that exist.
+func TestLiteralKvmOffersAddRunnerWithLabel(t *testing.T) {
+	r := one(t, "jobs:\n  t:\n    runs-on: [self-hosted, kvm]\n", nil, linuxPool(), Repo{PoolOn: true})
+	if r.Status != NeedsRunner || r.Action != ActAddRunner || r.AddRunner == nil ||
+		strings.Join(r.AddRunner.Labels, ",") != "kvm" || r.AddRunner.OS != "linux" || r.AddRunner.MachineID == "" {
+		t.Fatalf("got %+v / %+v", r, r.AddRunner)
+	}
+	if !strings.Contains(r.Problem, "Linux runners exist, but none carries kvm") {
+		t.Errorf("problem = %q", r.Problem)
+	}
+}
+
+func TestNoOSWordsNameTheSystems(t *testing.T) {
+	p := linuxPool()
+	p.Runners = append(p.Runners, Runner{Name: "win-1", MachineID: "m2", OS: "windows", Arch: "x64", Kind: "persistent",
+		State: "idle", Labels: []string{"crsp-home"}, ForRepo: true})
+	p.Machines = nil // no machine to add on: the words stay a fix
+	r := one(t, "jobs:\n  t:\n    runs-on: [self-hosted, kvm]\n", nil, p, Repo{PoolOn: true})
+	if !strings.Contains(r.Problem, "Linux and Windows runners exist, but none carries kvm") || strings.Contains(r.Problem, "this system") {
+		t.Errorf("problem = %q", r.Problem)
+	}
+}
+
+// CRSP638: an old pool's label from CI_RUNS_ON, no healthy runner to adopt it:
+// the answer is the switch, not an "Add this runner" that still lacks the label.
+func TestOldPoolLabelFromVariableOffersSwitch(t *testing.T) {
+	vars := map[string]string{"CI_RUNS_ON": `["self-hosted","linux","pool-main"]`}
+	p := linuxPool()
+	p.Runners[0].State = "offline"
+	r := one(t, "jobs:\n  t:\n    runs-on: ${{ fromJSON(vars.CI_RUNS_ON) }}\n", vars, p, Repo{PoolOn: true})
+	if r.Status != NeedsFix || r.Action != ActChangeWorkflow || !strings.Contains(r.Problem, "CI_RUNS_ON asks for pool-main, a label no crsp runner has. Switch to crsp runners.") {
+		t.Errorf("got %+v", r)
+	}
+}
+
+// CRSP638: `cond && 'a' || 'b'` with literal leaves gives one need for each.
+func TestScanAndOrLiteralsGivesOneNeedEach(t *testing.T) {
+	wf := "jobs:\n  t:\n    runs-on: ${{ inputs.os == 'windows' && 'windows-latest' || 'ubuntu-latest' }}\n"
+	rec := Scan(map[string][]byte{".github/workflows/w.yml": []byte(wf)}, nil)
+	if len(rec.Needs) != 2 {
+		t.Fatalf("needs = %+v", rec.Needs)
+	}
+	for _, n := range rec.Needs {
+		if !n.Hosted || n.Unresolved != "" {
+			t.Errorf("need = %+v", n)
+		}
+	}
+	for _, r := range Match(rec, linuxPool(), Repo{PoolOn: true}) {
+		if r.Status != NotServed || r.Action != ActChangeWorkflow {
+			t.Errorf("result = %+v", r)
+		}
+	}
 }

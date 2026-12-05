@@ -31,6 +31,8 @@ const yes = (ok: boolean, good: string, bad: string) => (
 export interface Waiting {
   open: Record<number, number>;
   unread: number[];
+  /** Per repository: its jobs, and how many name only GitHub's own runners (the pool serves none of them). */
+  jobs: Record<number, { total: number; hosted: number }>;
 }
 
 export function WhatNow({
@@ -65,21 +67,29 @@ export function WhatNow({
     ]);
     const actions = new Map<number, string>();
     const waiting = new Map<number, number>();
+    const jobs = new Map<number, { total: number; hosted: number }>();
     for (const n of needs) {
       if (n?.actions_url) actions.set(n.repository_id, n.actions_url);
-      if (n) waiting.set(n.repository_id, n.items.filter(openFix).length);
+      if (n) {
+        waiting.set(n.repository_id, n.items.filter(openFix).length);
+        jobs.set(n.repository_id, {
+          total: n.items.length,
+          hosted: n.items.filter((i) => i.status === 'not_served').length,
+        });
+      }
     }
     return {
       repos: repos.items.filter((r) => ids.includes(r.id)),
       runners: runners.items,
       actions,
       waiting,
+      jobs,
     };
   }, [client, ids.join(',')]);
   const ready = result.state === 'ready' ? result.data : undefined;
   const failed = result.state === 'failed' && !ready;
   useEffect(() => {
-    if (failed) onWaiting?.({ open: {}, unread: [...ids] });
+    if (failed) onWaiting?.({ open: {}, unread: [...ids], jobs: {} });
     if (!ready) return;
     const all: Record<number, number> = {};
     const unread: number[] = [];
@@ -88,7 +98,7 @@ export function WhatNow({
       if (n === undefined) unread.push(id);
       else all[id] = n;
     }
-    onWaiting?.({ open: all, unread });
+    onWaiting?.({ open: all, unread, jobs: Object.fromEntries(ready.jobs) });
     // The page's callback may change on every render; the counts are what matter.
   }, [ready, open, failed]);
   if (result.state === 'loading') return <Loading what="Checking the repositories" />;
@@ -112,6 +122,8 @@ export function WhatNow({
         {data.repos.map((r) => {
           const c = poolCheck(r, data.runners);
           const fixes = open[r.id] ?? data.waiting.get(r.id) ?? 0;
+          const jobs = data.jobs.get(r.id);
+          const noJobUses = !!jobs && jobs.total > 0 && jobs.hosted === jobs.total;
           const check = (
             <RepositoryCheck
               repositoryId={r.id}
@@ -120,7 +132,7 @@ export function WhatNow({
               onNeeds={(x) => setOpen((m) => ({ ...m, [x.repositoryId]: x.open.length }))}
             />
           );
-          if (fixes > 0) shown.current.add(r.id);
+          if (fixes > 0 || noJobUses) shown.current.add(r.id);
           // One shape for every state, so the Needs part keeps its place (and its words) when the last fix lands.
           return (
             <Stack key={r.id} gap="tight">
@@ -144,7 +156,9 @@ export function WhatNow({
                     },
                     {
                       name: 'Labels',
-                      value: yes(c.labels, 'match', 'no runner has them yet'),
+                      value: noJobUses
+                        ? 'no job asks for them'
+                        : yes(c.labels, 'match', 'no runner has them yet'),
                     },
                   ]}
                 />

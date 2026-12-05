@@ -12,7 +12,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry"
 )
 
-// genImageProfile is one profile as the console shows it: its layers with the
+// genImageProfile is one profile as the console shows it: its layers and toolchains with the
 // words of the Images screen, and the repositories that chose it (registry
 // R5.77, CRSP457).
 func genImageProfile(v profiles.View) gen.ImageProfile {
@@ -26,13 +26,17 @@ func genImageProfile(v profiles.View) gen.ImageProfile {
 		}
 		layers = append(layers, l)
 	}
+	toolchains := make([]gen.ImageProfileToolchain, 0, len(v.Toolchains))
+	for _, t := range v.Toolchains {
+		toolchains = append(toolchains, gen.ImageProfileToolchain{Tool: t.Tool, Version: t.Version})
+	}
 	services := make([]gen.ImageProfileService, 0, len(v.Services))
 	for _, sv := range v.Services {
 		r := sv.Resolved()
 		services = append(services, gen.ImageProfileService{Name: r.Name, Image: r.Image})
 	}
 	kind := gen.ImageProfileKind(v.Kind)
-	return gen.ImageProfile{Id: v.ID, Title: v.Title, Kind: kind, Layers: layers, Services: services, Repositories: nonNil(v.Repositories)}
+	return gen.ImageProfile{Id: v.ID, Title: v.Title, Kind: kind, Layers: layers, Toolchains: toolchains, Services: services, Repositories: nonNil(v.Repositories)}
 }
 
 // visibleProfiles are the profiles a repository can pick: the standard ones and

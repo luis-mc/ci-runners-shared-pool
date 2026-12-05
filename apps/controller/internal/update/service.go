@@ -377,6 +377,9 @@ func (s *Service) SetPolicy(ctx context.Context, policy string, w *lifecycle.Win
 	if w != nil && (!validClock(w.Start) || !validClock(w.End)) {
 		return LifecycleStatus{}, errors.New("a window needs start and end as HH:MM")
 	}
+	if w != nil && w.Start == w.End {
+		return LifecycleStatus{}, errors.New("a window needs a start that differs from its end")
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.ctx = ctx
