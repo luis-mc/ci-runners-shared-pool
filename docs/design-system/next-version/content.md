@@ -3421,3 +3421,43 @@ The shared parts of the Part 4 pages take their words from the pages; the parts 
 | Delete failed, the runner stays: {reason} | The reason of a pool runner whose delete could not remove a registration. |
 | Registering {runner} for {repository}, {n} of {m} | The detail line of the running Adjust the pool runners step. |
 
+
+## Freshness words (LOOK149)
+
+| Word | Where and meaning |
+|---|---|
+| Live. Last change {time}, from the runner (GitHub confirms in a few seconds). | The Freshness line while the runner has told crsp and GitHub has not yet. |
+| Live. Last change {time}, confirmed by GitHub. | The Freshness line once GitHub has confirmed. |
+
+## Port parts words (LOOK149)
+
+The words the shared parts of the port write themselves; every other word of these parts comes from the page.
+
+| Word | Where and meaning |
+|---|---|
+| waiting, running, passed, failed, skipped, cancelled, upcoming | The state word of a job or a run (component 119). |
+| Needs you {n} | The count of the frame (component 120); opens Doctor. |
+| {version} is ready, installs {when}. Updates | The update line when an update waits (component 120). |
+| {version}, up to date. Updates | The update line when none waits. |
+| The runner service did not start on {machine}. Its {n} runners take no jobs until it runs. | The service banner (component 120). Singular: `Its 1 runner takes no jobs`. |
+| Start it, Starting | The banner's button and its busy word. |
+| All {n} steps passed ({time}) | The fold of a job whose steps all passed (component 121). |
+| {n} steps passed ({time}) | The fold of the steps before the open one. |
+| {n} more steps after these. | The count of steps not shown. |
+| Last lines of {step} | The label of the open step's lines. |
+| Steps and log | The title of the log viewer (component 123). |
+| Search all steps; error, timeout, a file name | The search label and its hint. |
+| Mark matches, Only matching lines, What the search shows | The search mode choice. |
+| {n} match(es) in {m} of {k} steps. No match in any step. {k} steps. The failed or running step is open. | The count line under the search. |
+| Show download progress and runner notes ({n} lines); Wrap long lines | The two check rows. |
+| {n} lines hidden: download progress and runner notes. Show all | The fold line of hidden lines and its button. |
+| Link to line {n} of step {m} | The label of a line number. |
+| Log of step {name}; Has not started.; Wrote nothing. | The log label and the two empty words. |
+| Following the live log. Scroll up to stop it from moving. | The live step while it follows. |
+| Paused while you read. {n} new lines wait.; Jump to the latest line | The live step after the person scrolls up. |
+| Set up and clean-up ({n} steps, {time}) | The fold of quiet steps. |
+| System of the machine; Windows, macOS, Linux; Command to copy | The choice and the code block of the manual steps (component 124). |
+| Fix it: crsp will {action}. | The line under a problem that crsp can fix (component 114). |
+| done, now, next | The progress words (component 127). |
+| removed, added | The words a screen reader hears before the two lines of a code diff. |
+| * Unknown on {system}: {system} does not report it to crsp. | The footnote of a fact grid (component 107). |
