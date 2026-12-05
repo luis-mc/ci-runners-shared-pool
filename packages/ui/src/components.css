@@ -7200,8 +7200,12 @@ fieldset.ds-chips {
 .ds-helpflow__box[data-stop] {
   border-color: var(--ds-color-needs-you, var(--ds-color-border));
 }
+/* CRSP636: the arrow is no flex item (centred on a tall wrapped row it left a gap that is no spacing step); the box after it shows it before its title. */
 .ds-helpflow__arrow {
-  align-self: center;
+  display: none;
+}
+.ds-helpflow__arrow + .ds-helpflow__box b::before {
+  content: '→ ';
   color: var(--ds-color-text-muted);
 }
 .ds-helplist {
