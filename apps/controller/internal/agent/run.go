@@ -116,6 +116,9 @@ type Config struct {
 	// FixNet is the network access of PeerReconnect (Wake-on-LAN and the answer
 	// probe); nil is the real one. Tests give a fake.
 	FixNet FixNet
+	// ImagePruneAge is how old an unused crsp image must be before Clean up removes it;
+	// zero means DefaultImagePruneAge (7 days). Other images are never removed.
+	ImagePruneAge time.Duration
 	// FixSleep waits between engine checks after StartEngine; nil sleeps for real.
 	FixSleep func(time.Duration)
 	// PeerRestart lists the machines this agent may restart, with the fixed
