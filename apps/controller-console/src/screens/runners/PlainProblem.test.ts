@@ -23,7 +23,9 @@ describe('plainProblem', () => {
   });
 
   it('says a service stuck in deletion in plain words', () => {
-    expect(plainProblem('old service still marked for deletion: x').what).toMatch(/still removing/);
+    expect(plainProblem('old service still marked for deletion: x').what).toMatch(
+      /still removing/,
+    );
   });
 
   it('keeps any other reason as one sentence with the usual next action', () => {

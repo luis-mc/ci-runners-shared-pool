@@ -34,7 +34,14 @@ import {
 import { PullingStep, ReadyMadeLine } from '../registry/PullingStep';
 import { planNotes, planPhases, useLiveLog } from '../liveLog';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
-import { chooseKind, KIND_HELP, KIND_NAMES, plainProblem, sentence, type Kind } from './kinds';
+import {
+  chooseKind,
+  KIND_HELP,
+  KIND_NAMES,
+  plainProblem,
+  sentence,
+  type Kind,
+} from './kinds';
 
 const STEPS = ['Runners', 'Review', 'Registering', 'Done'] as const;
 
@@ -565,8 +572,8 @@ export function AddRunnersWizard() {
       <Stack>
         {phase === 'failed' ? (
           <Message tone="problem">
-            {failed.length} failed, {done.length} done.{' '}
-            {plainProblem(problem).what} {plainProblem(problem).next}
+            {failed.length} failed, {done.length} done. {plainProblem(problem).what}{' '}
+            {plainProblem(problem).next}
           </Message>
         ) : null}
         {phase === 'stopped' ? (
