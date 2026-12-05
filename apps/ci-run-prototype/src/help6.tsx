@@ -227,7 +227,7 @@ const HOW: readonly How[] = [
       text: 'runs-on: [self-hosted, crsp-pool, linux, x64]',
     },
     extra: {
-      to: '/setup/repos/add',
+      to: '/setup/repositories/add',
       label: 'Or let crsp change it with a pull request: Add a repository',
     },
   },

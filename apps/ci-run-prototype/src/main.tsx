@@ -4,15 +4,7 @@
 // Demo data only; it never calls a controller.
 import { StrictMode, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import {
-  BrowserRouter,
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-  useParams,
-} from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   Header,
   KeyHintsProvider,
@@ -36,16 +28,22 @@ import {
   ImagesScreen,
   MachineSetupScreen,
   RepoSetupScreen,
-  RunnersScreen,
-  SetupScreen,
   SizesScreen,
 } from './setup6';
 import { HISTORY_PATH, HistoryScreen } from './history6';
 import { DoctorScreen, problemsAt } from './doctor6';
 import { HeaderNeeds, HeaderUpdate, ServiceBanner } from './ui6';
-import { demoOn } from './demo';
+import { DEMO_OPEN, demoOn } from './demo';
 import { serviceOf, useStore } from './store';
 import { MachinesScreen } from './machines8';
+import {
+  GithubScreen,
+  MachinesScreen9,
+  NotFoundScreen,
+  RepositoriesScreen,
+  RunnerScreen,
+  SetupHub,
+} from './elements9';
 import { CloudScreen } from './setup8';
 import {
   AnalyticsScreen,
@@ -70,7 +68,7 @@ import { VISUALS } from './visuals';
 import { SimProvider, useSim } from './sim';
 import { clock, machinesOnline } from './data';
 import { applyChosenLook } from './look';
-import { MACHINES_PATH, NOW_PATH, jobPath, runPath } from './pool';
+import { MACHINES_PATH, NOW_PATH } from './pool';
 
 const LAYOUT = applyChosenLook();
 const VISUAL = VISUALS[LAYOUT.slug];
@@ -153,10 +151,14 @@ function PoolTabs() {
   );
 }
 
-/** An old address (LOOK119, or a link a layout's own part makes) goes to the prototype's screen. */
-function To({ to }: { to: (id: string) => string }) {
-  const { id = '' } = useParams();
-  return <Navigate to={to(id)} replace />;
+/** `/?preset=<id>` opens the element the preset is about; any other address stays where it is. */
+function PresetOpen() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (DEMO_OPEN && pathname === '/') void navigate(DEMO_OPEN, { replace: true });
+  }, [pathname, navigate]);
+  return null;
 }
 
 function Shell() {
@@ -191,9 +193,13 @@ function Shell() {
         </span>
       }
     >
+      <PresetOpen />
       <ServiceBanner service={serviceOf(store)} />
       <PoolTabs />
       <Routes>
+        {/* The address of the area (the top menu's Now) shows Now; every other unknown address answers Not found. */}
+        <Route path="/" element={<NowScreen />} />
+        <Route path="/pool" element={<NowScreen />} />
         <Route path={NOW_PATH} element={<NowScreen />} />
         <Route path={`${NOW_PATH}/runs/:id`} element={<RunScreen />} />
         <Route path={`${NOW_PATH}/jobs/:id`} element={<JobScreen />} />
@@ -207,21 +213,20 @@ function Shell() {
         <Route path={VISUAL_PATH} element={<VisualScreen visual={VISUAL} />} />
         <Route path={`${MACHINES_PATH}/:id`} element={<MachineScreen />} />
         <Route path={MACHINES_PATH} element={<MachinesScreen />} />
-        {/* A fixed address for the visual page of whichever layout is mounted (scripts, review links). */}
-        <Route path="/pool/visual" element={<Navigate to={VISUAL_PATH} replace />} />
-        <Route path="/pool/runs/:id" element={<To to={(id) => runPath(Number(id))} />} />
-        <Route path="/pool/jobs/:id" element={<To to={(id) => jobPath(Number(id))} />} />
         {/* LOOK122: Setup, Doctor, Analytics, Settings and Help, round 2 (setup6, doctor6, analytics6, settings6, help6). */}
-        <Route path="/setup" element={<SetupScreen />} />
+        {/* LOOK153: Setup = Repositories + Machines (runners live in a machine); a problem shows on its element. */}
+        <Route path="/setup" element={<SetupHub />} />
+        <Route path="/setup/repositories" element={<RepositoriesScreen />} />
+        <Route path="/setup/repositories/add" element={<AddRepoScreen />} />
+        <Route path="/setup/repositories/:owner/:name" element={<RepoSetupScreen />} />
+        <Route path="/setup/machines" element={<MachinesScreen9 />} />
         <Route path="/setup/machines/add" element={<AddMachineScreen />} />
         <Route path="/setup/machines/:id" element={<MachineSetupScreen />} />
-        <Route path="/setup/runners" element={<RunnersScreen />} />
+        <Route path="/setup/machines/:id/runners/:runner" element={<RunnerScreen />} />
+        <Route path="/setup/github" element={<GithubScreen />} />
         <Route path="/setup/images" element={<ImagesScreen />} />
         <Route path="/setup/sizes" element={<SizesScreen />} />
         <Route path="/setup/cloud" element={<CloudScreen />} />
-        <Route path="/settings/cloud" element={<Navigate to="/setup/cloud" replace />} />
-        <Route path="/setup/repos/add" element={<AddRepoScreen />} />
-        <Route path="/setup/repos/:owner/:name" element={<RepoSetupScreen />} />
         <Route path="/doctor" element={<DoctorScreen />} />
         <Route path="/analytics" element={<AnalyticsScreen />} />
         <Route path="/analytics/suggestions" element={<SuggestionsScreen />} />
@@ -235,7 +240,7 @@ function Shell() {
         <Route path="/settings/audit" element={<AuditScreen />} />
         <Route path="/settings/:key" element={<SettingScreen />} />
         <Route path="/help" element={<HelpScreen />} />
-        <Route path="*" element={<Navigate to={NOW_PATH} replace />} />
+        <Route path="*" element={<NotFoundScreen />} />
       </Routes>
     </Frame>
   );

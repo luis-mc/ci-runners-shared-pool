@@ -2934,3 +2934,23 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 | Saved so far today | Title of the block with the two saving tiles (Minutes saved today, Money saved today). |
 | crsp doctor | The command line above Doctor. |
 | ✓ 0 / ✗ 1 | The exit mark of a block; hidden from assistive technology, the count and the words carry the state. |
+
+## Setup element words, LOOK153
+
+Setup has two elements, Repositories and Machines (a runner lives inside its machine), and a Pool settings list. A problem shows on its element with the same title, fix text and Fix button as Doctor (prototype only; no rule, token or component changed).
+
+| Word | Where |
+|---|---|
+| Open repositories / Open machines | The link at the foot of the two boxes of the Setup page. |
+| Pool settings | The list under the two boxes: GitHub App, Sizes and backends, Images and caches, Cloud overflow, Pool name. |
+| Needs you | The state of a repository or machine row with a problem, the title of the pane on its page, and the mark on a Pool settings line. |
+| Fix | The row action of a repository or machine that needs you; it opens the element at its problem. |
+| Where / Open | A Doctor problem names its element ("Machine Linux server") and Open goes to it at the problem. |
+| Caused by {machine} / Open it | A repository problem that a machine causes links the machine. |
+| Runners it uses / Slots for it | The table of machines and runners that serve a repository. |
+| Workflow advice | A folded pane on a repository: suggestions about its workflow files, never Needs you. |
+| Right now | The pane of a machine page that holds its draining and stopped lines. |
+| Live view / {machine} in Pool | The link from a machine's Setup page to its live page in Pool. |
+| Fix it in Setup / Open {machine} in Setup | The one line that replaces the Problems pane of the live machine page. |
+| Not found | The page every unknown address shows; there are no redirects. |
+| Live log | The last lines of the job a runner runs, on its page. |

@@ -18,12 +18,22 @@ import {
   Steps,
   type StatusKind,
 } from '@crsp/ui';
-import { JOBS, MACHINES, clock, jobAt, machineWindowAt, type MachineDef } from './data';
+import {
+  JOBS,
+  MACHINES,
+  RUNS,
+  clock,
+  jobAt,
+  machineWindowAt,
+  type MachineDef,
+} from './data';
 import { CHECK_GROUPS, serverChecks, webhookCheck, type ServerCheck } from './checks';
 import { demoOn, demoValue } from './demo';
 import { Live } from './pages5';
 import { ReadyWizard } from './ready6';
-import { effState, machineSetupPath } from './setup6';
+import { effState } from './setup6';
+import { placeName, placePath, placesOf, type Place } from './places';
+import { hasProblem, troubleOf } from './setup8';
 import { useSim } from './sim';
 import {
   LEFTOVER_COUNT,
@@ -97,7 +107,7 @@ function makeLeftovers(): Leftover[] {
 }
 const LEFTOVERS = makeLeftovers();
 
-function LeftoverPane({ s }: { s: Store }) {
+export function LeftoverPane({ s }: { s: Store }) {
   const { phase, done } = s.leftover;
   const machines = [...new Set(LEFTOVERS.map((l) => l.machine))];
   const running = phase === 'running';
@@ -214,7 +224,7 @@ interface Info {
   detail: string;
 }
 
-interface Problem {
+export interface Problem {
   id: string;
   kind: StatusKind;
   word: string;
@@ -228,7 +238,8 @@ interface Problem {
   info?: Info;
   /** The problem also has the Get this machine ready wizard. */
   ready?: boolean;
-  link?: { to: string; label: string };
+  /** The element of Setup this problem belongs to (LOOK153); a repository also shows a problem a machine causes. */
+  at?: Place[];
 }
 
 const dockerOn = (t: number) => demoOn('docker') || (t >= 265 && t < 300);
@@ -307,7 +318,6 @@ export function problemsAt(t: number, s: Store): Problem[] {
           ms: 1500,
           audit: `luis-mc stopped draining ${m.name}.`,
         },
-        link: { to: machineSetupPath(m.id), label: `Open ${m.name}` },
       });
       continue;
     }
@@ -360,7 +370,6 @@ export function problemsAt(t: number, s: Store): Problem[] {
               },
             },
           }),
-      link: { to: machineSetupPath(m.id), label: `Open ${m.name}` },
     });
   }
   if (dockerOn(t) && !s.fixed.docker)
@@ -448,37 +457,48 @@ export function problemsAt(t: number, s: Store): Problem[] {
         ),
       },
     });
-  const flaky = JOBS.find((j) => j.id === 4241);
-  if (flaky && jobAt(flaky, t).state === 'failed' && !s.fixed.flaky && t < 640)
+  // LOOK153: problems of a repository and of a machine that Setup shows on their element and that Doctor lists once.
+  const lacksPerm = s.perm['luis-mc/padevia'] !== 'ok' && !s.fixed['perm-padevia'];
+  if (lacksPerm)
     out.push({
-      id: 'flaky',
-      kind: 'waiting',
-      word: 'flaky',
-      title: 'personal-finances-management failed a time zone test',
+      id: 'perm-padevia',
+      kind: 'failed',
+      word: 'problem',
+      title: 'crsp cannot read the Actions settings of padevia',
       detail:
-        'src/import/dates.test.ts fails only in UTC+13; it passed on the last 5 runs of main. Likely the test, not the runner.',
+        'The crsp App has no "Actions: read" permission on this repository, so crsp cannot see whether self-hosted runners are allowed.',
       fix: {
-        id: 'flaky',
-        label: 'Re-run the failed job',
-        busyLabel: 'Re-running',
-        ms: 2000,
-        audit: 'luis-mc re-ran personal-finances-management test (attempt 2).',
+        id: 'perm-padevia',
+        label: 'Allow crsp to read Actions settings',
+        busyLabel: 'Asking',
+        ms: 1800,
+        audit: 'luis-mc allowed the crsp App to read Actions settings of padevia.',
       },
-      outside: {
-        summary: "I'll do it myself: fix the test",
-        node: (
-          <div>
-            <p className="p-fold-line">
-              Reproduce it on your computer with the time zone that fails, then fix the
-              date handling:
-            </p>
-            <CodeBlock
-              label="Reproduce the flaky test"
-              text="TZ=Pacific/Auckland pnpm vitest run src/import/dates.test.ts"
-            />
-          </div>
-        ),
+    });
+  if (hasProblem('runners') && !s.fixed['cpucap'])
+    out.push({
+      id: 'cpucap',
+      kind: 'failed',
+      word: 'problem',
+      title: 'CPU cap failed on Windows build box',
+      detail:
+        'Windows kept its own limit, so jobs may use more than 60% of the processor.',
+      fix: {
+        id: 'cpucap',
+        label: 'Set the CPU cap again',
+        busyLabel: 'Setting it',
+        ms: 1400,
+        audit: 'luis-mc set the CPU cap on Windows build box again.',
       },
+    });
+  for (const x of troubleOf(s))
+    out.push({
+      id: x.id,
+      kind: x.kind === 'failed' ? 'failed' : 'waiting',
+      word: x.word,
+      title: `Runner ${x.name} on ${MACHINES.find((y) => y.id === x.machineId)?.name ?? 'a machine'}: ${x.word}`,
+      detail: x.reason,
+      fix: { id: x.id, label: x.fix, busyLabel: x.busy, ms: 1600, audit: x.audit },
     });
   if (serviceOf(s) !== 'up')
     out.push({
@@ -521,7 +541,7 @@ export function problemsAt(t: number, s: Store): Problem[] {
       id: 'crsp-only',
       kind: 'waiting',
       word: 'crsp only',
-      title: 'crsp has a record of a runner that GitHub does not know: linux-pool-4',
+      title: 'crsp has a record of a runner that GitHub does not know: docker-4',
       detail:
         'The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.',
       fix: {
@@ -529,9 +549,9 @@ export function problemsAt(t: number, s: Store): Problem[] {
         label: 'Delete the record',
         busyLabel: 'Deleting',
         ms: 1600,
-        audit: 'luis-mc deleted the crsp record of runner linux-pool-4.',
+        audit: 'luis-mc deleted the crsp record of runner docker-4.',
         confirm: {
-          text: 'Delete the crsp record of linux-pool-4? GitHub has no runner of that name. The machine and its other runners are not touched.',
+          text: 'Delete the crsp record of docker-4? GitHub has no runner of that name. The machine and its other runners are not touched.',
           button: 'Delete the record',
         },
       },
@@ -563,7 +583,17 @@ export function problemsAt(t: number, s: Store): Problem[] {
   for (const p of out) {
     const i = p.info ?? infoOf(p);
     if (i) p.info = i;
+    p.at = placesOf(p.id);
   }
+  // A problem a machine causes also shows on the repositories it hurts, with a link to the machine.
+  const queue = out.find((p) => p.id === 'mac-queue');
+  if (queue && mac)
+    for (const repo of new Set(
+      JOBS.filter((j) => j.machine === mac.id && jobAt(j, t).state === 'waiting').map(
+        (j) => RUNS.find((r) => r.jobs.includes(j.id))?.repo ?? '',
+      ),
+    ))
+      if (repo) queue.at = [...(queue.at ?? []), { kind: 'repo', repo, via: mac.id }];
   return out;
 }
 
@@ -587,12 +617,6 @@ const INFO: Record<string, Info> = {
     admin: false,
     detail: 'Two VMs at a time is an Apple limit, not a crsp setting.',
   },
-  flaky: {
-    target: 'luis-mc/personal-finances-management, job test',
-    command: 'crsp job rerun 4241',
-    admin: false,
-    detail: 'The same test failed in UTC+13 only; it passed on the last 5 runs of main.',
-  },
   leftovers: {
     target: '3 machines, 11 services and 11 folders',
     command: 'crsp runner cleanup --old-install',
@@ -606,8 +630,8 @@ const INFO: Record<string, Info> = {
     detail: 'GitHub shows it offline since 27 Nov; crsp has no machine or record for it.',
   },
   'crsp-only': {
-    target: 'crsp record linux-pool-4 on Linux server',
-    command: 'crsp runner delete-record linux-pool-4',
+    target: 'crsp record docker-4 on Linux server',
+    command: 'crsp runner delete-record docker-4',
     admin: false,
     detail: 'The registration was removed on GitHub; the record stayed.',
   },
@@ -688,12 +712,6 @@ function checksAt(t: number, s: Store, problems: readonly Problem[]): Check[] {
       fact: has('mac-queue') ? 'macOS jobs wait for a slot' : 'no job waits for a slot',
     },
     {
-      id: 'failures',
-      name: 'Failures caused by the machine',
-      ok: !has('flaky'),
-      fact: has('flaky') ? 'one flaky test, not the machine' : 'none in the last hour',
-    },
-    {
       id: 'leftover',
       name: 'Old runner services',
       ok: !has('leftovers'),
@@ -727,7 +745,22 @@ function checksAt(t: number, s: Store, problems: readonly Problem[]): Check[] {
   ];
 }
 
-function ProblemRow({ p, s, onReady }: { p: Problem; s: Store; onReady: () => void }) {
+/** One problem, the same on Doctor, on a repository, a machine, a runner (LOOK153, CORE-1): state word, title, what is
+ * wrong, the fix text, the Fix button. On Doctor `where` names the element and opens it at the problem; on a repository
+ * that a machine hurts, `cause` links the machine. */
+export function ProblemRow({
+  p,
+  s,
+  onReady,
+  where,
+  cause,
+}: {
+  p: Problem;
+  s: Store;
+  onReady?: () => void;
+  where?: Place | undefined;
+  cause?: Place | undefined;
+}) {
   const [asking, setAsking] = useState(false);
   const fixBusy = p.fix ? Boolean(s.busy[p.fix.id]) : false;
   const confirmBusy = p.outside?.confirm ? Boolean(s.busy[p.outside.confirm.id]) : false;
@@ -741,11 +774,27 @@ function ProblemRow({ p, s, onReady }: { p: Problem; s: Store; onReady: () => vo
       code: `doctor.fix id=${p.fix.id} actor=luis-mc`,
     });
   return (
-    <li className="p-prob">
+    <li className="p-prob" id={`problem-${p.id}`}>
       <div className="p-row">
         <span className="p-row__main">
           <Status kind={p.kind} word={p.word} /> <b>{p.title}</b>
           <span className="p-sub">{p.detail}</span>
+          {where ? (
+            <span className="p-sub">
+              Where: {placeName(where)}.{' '}
+              <Link className="ds-link" to={placePath(where, p.id)}>
+                Open
+              </Link>
+            </span>
+          ) : null}
+          {cause ? (
+            <span className="p-sub">
+              Caused by {placeName(cause)}.{' '}
+              <Link className="ds-link" to={placePath(cause, p.id)}>
+                Open it
+              </Link>
+            </span>
+          ) : null}
           {p.fix ? (
             <span className="p-sub">
               Fix it: crsp will {p.fix.label.charAt(0).toLowerCase()}
@@ -756,7 +805,6 @@ function ProblemRow({ p, s, onReady }: { p: Problem; s: Store; onReady: () => vo
         <span className="p-row__act">
           {p.fix ? (
             <Button
-              kind="primary"
               busy={fixBusy}
               busyLabel={p.fix.busyLabel}
               disabled={asking}
@@ -765,20 +813,13 @@ function ProblemRow({ p, s, onReady }: { p: Problem; s: Store; onReady: () => vo
               Fix it
             </Button>
           ) : null}
-          {p.ready ? <Button onPress={onReady}>Get this machine ready</Button> : null}
+          {p.ready && onReady ? (
+            <Button onPress={onReady}>Get this machine ready</Button>
+          ) : null}
           {p.leftover ? (
-            <Button
-              kind="primary"
-              disabled={open !== 'idle'}
-              onPress={() => leftoverStep('confirm')}
-            >
+            <Button disabled={open !== 'idle'} onPress={() => leftoverStep('confirm')}>
               Remove the leftovers
             </Button>
-          ) : null}
-          {p.link ? (
-            <Link className="ds-link" to={p.link.to}>
-              {p.link.label}
-            </Link>
           ) : null}
         </span>
       </div>
@@ -823,7 +864,6 @@ function ProblemRow({ p, s, onReady }: { p: Problem; s: Store; onReady: () => vo
           {p.outside.confirm ? (
             <p className="p-fold-line">
               <Button
-                kind="primary"
                 busy={confirmBusy}
                 busyLabel={p.outside.confirm.busyLabel}
                 onPress={() => {
@@ -870,7 +910,7 @@ function allChecks(t: number, s: Store, problems: readonly Problem[]): ServerChe
       group: 'Runners',
       name: 'crsp records that GitHub does not know',
       ok: !problems.some((p) => p.id === 'crsp-only'),
-      fact: problems.some((p) => p.id === 'crsp-only') ? 'linux-pool-4' : 'none',
+      fact: problems.some((p) => p.id === 'crsp-only') ? 'docker-4' : 'none',
     },
   ];
   return [...live, hook, ...reg, ...serverChecks()];
@@ -893,7 +933,9 @@ export function DoctorScreen() {
   const { t } = useSim();
   const s = useStore();
   const [ready, setReady] = useState(() => demoValue('ready') !== '');
-  const problems = problemsAt(t, s);
+  const problems = [...problemsAt(t, s)].sort(
+    (a, b) => Number(b.kind === 'failed') - Number(a.kind === 'failed'),
+  );
   const checks = allChecks(t, s, problems);
   const bad = checks.filter((c) => !c.ok);
   const good = checks.filter((c) => c.ok);
@@ -919,7 +961,13 @@ export function DoctorScreen() {
         <Pane title="Needs you" count={problems.length}>
           <ul className="p-plain">
             {problems.map((p) => (
-              <ProblemRow key={p.id} p={p} s={s} onReady={() => setReady(true)} />
+              <ProblemRow
+                key={p.id}
+                p={p}
+                s={s}
+                onReady={() => setReady(true)}
+                where={p.at?.[0]}
+              />
             ))}
           </ul>
         </Pane>

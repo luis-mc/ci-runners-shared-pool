@@ -3,6 +3,8 @@
 // 3 Disks in one table, disks on the same drive in one row. 4 Jobs over time: one busy-slots strip, the jobs running
 // now and next, and Show slots for the per-slot grid. Shared parts only; every word is in content.md ("Machine page
 // words, LOOK137"). Prototype only: the data is demo data from store.ts.
+import { machineProblems, usePoolProblems } from './elements9';
+import { machineSetup } from './places';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -23,7 +25,6 @@ import { jobPath, msAt } from './pool';
 import { STATS_BEFORE, type DemoVolume, type MachineHealth } from './store';
 
 const OS_NAME = { windows: 'Windows', macos: 'macOS', linux: 'Linux' } as const;
-const DOCTOR = '/doctor';
 const gb = (n: number) =>
   n >= 1000 ? `${(n / 1000).toFixed(1)} TB` : `${Math.round(n * 10) / 10} GB`;
 const ROLE: Record<DemoVolume['role'], string> = {
@@ -114,30 +115,20 @@ export function problemsOf(m: MachineDef, h: MachineHealth): Problem[] {
   return out;
 }
 
+/** LOOK153: a problem has one home, its element's page in Setup (CORE-1). The live view says how many and links there. */
 export function ProblemsPane({ m, h }: { m: MachineDef; h: MachineHealth }) {
-  const list = problemsOf(m, h);
+  const mine = machineProblems(usePoolProblems(), m.id);
+  const n = mine.length + problemsOf(m, h).length;
   return (
-    <Pane
-      title="Needs a look"
-      count={list.length}
-      {...(list.length ? { tone: 'problem' as const } : {})}
-    >
-      {list.length === 0 ? (
-        <p className="p-empty">Nothing on {m.name} needs a look.</p>
-      ) : (
-        <ul className="p-plain">
-          {list.map((p) => (
-            <li key={p.key} className="p-row">
-              <span className="p-row__main">{p.reason}</span>
-              <span className="p-row__act">
-                <Link className="ds-link" to={DOCTOR}>
-                  See it in Doctor
-                </Link>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+    <Pane title="Problems" count={n}>
+      <p className="p-fold-line">
+        {n === 0
+          ? `Nothing on ${m.name} needs you.`
+          : `${n} ${n === 1 ? 'problem' : 'problems'} on ${m.name}.`}{' '}
+        <Link className="ds-link" to={machineSetup(m.id)}>
+          {n === 0 ? `Open ${m.name} in Setup` : 'Fix it in Setup'}
+        </Link>
+      </p>
     </Pane>
   );
 }

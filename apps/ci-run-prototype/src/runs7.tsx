@@ -42,7 +42,8 @@ import {
   type Series,
   type StatusKind,
 } from '@crsp/ui';
-import { dur } from './data';
+import { JOBS, dur, jobAt } from './data';
+import { useSim } from './sim';
 import { NOW_PATH } from './pool';
 import {
   R7_CHECKS,
@@ -53,6 +54,8 @@ import {
   R7_PRESETS,
   R7_WAITS,
   log,
+  runFix,
+  useStore,
   r7Job,
   r7Run,
   type R7Check,
@@ -1196,7 +1199,7 @@ export function Job7Screen() {
     ask.run(900, () => {
       if (job.wait === 'concurrency') return void nav(runUrl(8142));
       if (job.wait === 'drained') return void nav('/pool/machines/winbuild');
-      if (job.wait === 'no_runner') return void nav('/setup/runners');
+      if (job.wait === 'no_runner') return void nav('/setup/machines');
       setSaid(w?.done ?? '');
     });
   const facts = [
@@ -1607,6 +1610,12 @@ export function Notices7Screen() {
 // Analytics: failures ranked, flake rate
 
 export function Failures7Screen() {
+  const { t } = useSim();
+  const store = useStore();
+  const flaky = JOBS.find((j) => j.id === 4241);
+  const showFlaky = Boolean(
+    flaky && jobAt(flaky, t).state === 'failed' && !store.fixed.flaky && t < 640,
+  );
   const ranked = [...R7_FAILURES].sort((a, b) => b.failed / b.runs - a.failed / a.runs);
   const items: BarItem[] = ranked.map((f) => ({
     key: `${f.repo}${f.workflow}`,
@@ -1636,6 +1645,36 @@ export function Failures7Screen() {
           {worst.repo.replace('luis-mc/', '')} {worst.workflow} fails most often:{' '}
           {Math.round((worst.failed / worst.runs) * 100)}% of its runs.
         </Message>
+      ) : null}
+      {showFlaky ? (
+        <Pane title="A failure that looks flaky" tone="problem">
+          <p className="p-fold-line">
+            <Status kind="waiting" word="flaky" />{' '}
+            <b>personal-finances-management failed a time zone test.</b>{' '}
+            src/import/dates.test.ts fails only in UTC+13; it passed on the last 5 runs of
+            main. Likely the test, not the runner.
+          </p>
+          <p className="p-fold-line">
+            <Button
+              busy={Boolean(store.busy.flaky)}
+              busyLabel="Re-running"
+              onPress={() =>
+                runFix('flaky', 2000, {
+                  kind: 'person',
+                  who: 'luis-mc',
+                  text: 'luis-mc re-ran personal-finances-management test (attempt 2).',
+                  code: 'job.rerun id=4241 actor=luis-mc',
+                })
+              }
+            >
+              Re-run the failed job
+            </Button>
+          </p>
+          <CodeBlock
+            label="Reproduce the flaky test"
+            text="TZ=Pacific/Auckland pnpm vitest run src/import/dates.test.ts"
+          />
+        </Pane>
       ) : null}
       <Pane title="Failure rate by workflow" count={items.length}>
         <BarList

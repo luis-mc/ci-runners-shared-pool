@@ -96,7 +96,7 @@ export function median(values: readonly number[]): number {
 }
 
 export const jobSecs = (d: JobDef) => d.steps.reduce((s, x) => s + x.secs, 0);
-export const repoPath = (repo: string) => `/setup/repos/${repo}`;
+export const repoPath = (repo: string) => `/setup/repositories/${repo}`;
 export const runsOnLine = (labels: readonly string[]) =>
   `runs-on: [self-hosted, ${labels.join(', ')}]`;
 

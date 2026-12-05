@@ -8,16 +8,13 @@ import {
   Button,
   ChoiceField,
   CheckRow,
-  Chips,
   CodeBlock,
   FactGrid,
   LinkButton,
-  ListToolbar,
   Message,
   Page,
   PageHeader,
   Pane,
-  SearchBar,
   Segmented,
   Status,
   Switch,
@@ -42,22 +39,25 @@ import {
   type MachineState,
   type RunnerDef,
 } from './data';
-import {
-  Live,
-  MACHINE_KIND,
-  repoJobs,
-  repoPath,
-  repoStateAt,
-  runsOnLine,
-} from './pages5';
+import { Live, repoJobs, repoPath, repoStateAt, runsOnLine } from './pages5';
 import { JobRow } from './parts';
 import { machinePath } from './pool';
+import { problemsAt, type Problem } from './doctor6';
+import {
+  NotFoundScreen,
+  ProblemsPane,
+  RunnersItUses,
+  WorkflowAdvice,
+  machineProblems,
+  problemsOn,
+} from './elements9';
+import { MACHINES_SETUP_PATH, REPOSITORIES_PATH, runnerPath, type Place } from './places';
 import { useSim } from './sim';
 import {
   addMachine,
   addRepo,
   addRunners,
-  askPermission,
+  flip,
   mergePr,
   openPrFor,
   setHow,
@@ -66,7 +66,7 @@ import {
   type RunnerPhase,
   type Store,
 } from './store';
-import { Crumbs, RowList } from './ui6';
+import { Crumbs } from './ui6';
 import {
   DemandPane,
   DetectedImageRow,
@@ -77,16 +77,13 @@ import {
   MachineLimitsPane,
   MachineProblems,
   MachineSlotLines,
-  PoolSummary,
   RepairRow,
   RepoCloudRow,
   RepoOffPane,
   RepoRulesPane,
   RolloutAndSizes,
   StuckPane,
-  TroubleRows,
   hasProblem,
-  troubleOf,
 } from './setup8';
 
 const MAX_RUNNERS = 8;
@@ -109,7 +106,7 @@ const NEW_LABELS = ['crsp-pool', 'linux', 'x64'] as const;
 const WORKFLOW_LINE = 14;
 
 /** Repository state of any repository: one the person added has no job yet. */
-function repoState6(repo: string, t: number, s: Store) {
+export function repoState6(repo: string, t: number, s: Store) {
   const base = repoStateAt(repo, t);
   const r = s.repos[repo];
   if (r?.added && base.jobs === 0) {
@@ -150,7 +147,7 @@ interface RunnerRowData {
   phase: RunnerPhase;
 }
 
-function runnersOf(m: MachineDef, s: Store): RunnerRowData[] {
+export function runnersOf(m: MachineDef, s: Store): RunnerRowData[] {
   const own = m.runners.map((r: RunnerDef) => ({
     name: r.name,
     backend: r.backend,
@@ -175,11 +172,13 @@ function RunnerRow({
   r,
   t,
   s,
+  problem,
 }: {
   m: MachineDef;
   r: RunnerRowData;
   t: number;
   s: Store;
+  problem?: Problem | undefined;
 }) {
   const [confirm, setConfirm] = useState(false);
   const machineOff = effState(m, t, s) === 'offline';
@@ -190,16 +189,25 @@ function RunnerRow({
       : PHASE[r.phase];
   const word =
     r.phase === 'online' && !machineOff ? (job ? `busy: ${job.name}` : 'idle') : p.word;
-  const kind: StatusKind =
-    r.phase === 'online' && !machineOff ? (job ? 'running' : 'ok') : p.kind;
+  const kind: StatusKind = problem
+    ? 'failed'
+    : r.phase === 'online' && !machineOff
+      ? job
+        ? 'running'
+        : 'ok'
+      : p.kind;
   const transient =
     r.phase === 'creating' || r.phase === 'registering' || r.phase === 'removing';
   return (
     <li className="p-row">
       <span className="p-row__main">
-        <Status kind={kind} word={word} /> <b>{runnerShort(r.name, m.id)}</b>
+        <Status kind={kind} word={problem ? 'Needs you' : word} />{' '}
+        <Link className="ds-link" to={runnerPath(m.id, runnerShort(r.name, m.id))}>
+          {runnerShort(r.name, m.id)}
+        </Link>
         <span className="p-sub">
-          {r.backend}, labels {r.labels.join(', ')}. {r.note}.
+          {r.backend}, labels {r.labels.join(', ')}.{' '}
+          {problem ? problem.title : `${r.note}.`}
         </span>
       </span>
       <span className="p-row__act">
@@ -293,7 +301,6 @@ function AddRunners({ m, count }: { m: MachineDef; count: number }) {
         jobs run at once.
       </p>
       <Button
-        kind="primary"
         disabled={over || labels.length === 0}
         reason={
           over
@@ -314,109 +321,123 @@ export function MachineSetupScreen() {
   const { t } = useSim();
   const s = useStore();
   const { id = '' } = useParams();
+  const problems = problemsAt(t, s);
   const m = MACHINES.find((x) => x.id === id);
-  if (!m) return <Message tone="note">This machine is not in the prototype.</Message>;
+  if (!m) return <NotFoundScreen />;
   const rows = runnersOf(m, s);
   const state = effState(m, t, s);
   const load = machineLoadAt(m, t);
   const win = machineWindowAt(m, t);
-  const trouble = troubleOf(s).filter((x) => x.machineId === m.id);
+  const mine = machineProblems(problems, m.id);
+  const own = mine.filter((p) => p.at?.some((x) => x.kind === 'machine'));
+  const runnerProblem = (name: string) =>
+    mine.find((p) =>
+      p.at?.some((x) => x.kind === 'runner' && x.runner === runnerShort(name, m.id)),
+    );
+  const aside = mine
+    .flatMap((p) => p.at ?? [])
+    .filter(
+      (x): x is Extract<Place, { kind: 'runner' }> =>
+        x.kind === 'runner' &&
+        x.machine === m.id &&
+        !rows.some((r) => runnerShort(r.name, m.id) === x.runner),
+    );
   const idle = rows.filter(
     (r) => !JOBS.some((j) => j.runner === r.name && jobAt(j, t).state === 'running'),
   );
   const busyNow = idle.length < rows.length && rows.length <= 3;
+  const stopped = Boolean(s.flags[`stop-${m.id}`]);
+  const nRunner = mine.length - own.length;
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} />
+      <Crumbs
+        trail={[
+          { to: '/setup', label: 'Setup' },
+          { to: MACHINES_SETUP_PATH, label: 'Machines' },
+        ]}
+      />
       <PageHeader
         title={m.name}
-        lead={`${m.host}. ${rows.length} runners, ${m.slots} slots (${load.busy} busy). crsp creates and removes runners for you, within the pool limits (memory ${m.memoryBudget}%, CPU ${m.cpuBudget}%); you only choose how many.`}
+        lead={`${m.host}. ${state === 'online' ? (stopped ? 'Stopped for new jobs.' : 'Takes jobs.') : `${state}.`} ${rows.length} runners, ${m.slots} slots (${load.busy} busy).${own.length ? ` ${own.length} ${own.length === 1 ? 'problem' : 'problems'} on the machine.` : ''}${nRunner ? ` ${nRunner} on a runner.` : ''}`}
       />
       <Live
         text={`Live. ${state === 'online' ? `${m.name} is online.` : `${m.name} is ${state}${win ? `: ${win.why}` : ''}.`} Runner states change here as they happen (${clock(t)}).`}
       />
+      <ProblemsPane problems={mine} />
       <MachineProblems m={m} state={state} s={s} t={t} />
-      {trouble.length ? (
-        <Pane title="Runners to fix" count={trouble.length} tone="problem">
-          <TroubleRows items={trouble} s={s} />
-        </Pane>
-      ) : null}
       <Pane
         title="Runners"
-        count={rows.length}
+        count={rows.length + aside.length}
         fold={
-          rows.length > 3 && !busyNow
+          rows.length > 3 && !busyNow && mine.length === 0
             ? { summary: `${rows.length} runners, ${rows.length - idle.length} busy` }
             : undefined
         }
       >
         <ul className="p-plain">
           {rows.map((r) => (
-            <RunnerRow key={r.name} m={m} r={r} t={t} s={s} />
+            <RunnerRow
+              key={r.name}
+              m={m}
+              r={r}
+              t={t}
+              s={s}
+              problem={runnerProblem(r.name)}
+            />
           ))}
-        </ul>
-        <p className="p-fold-line">
-          Pause stops new jobs and keeps the runner. Drain lets its job finish, then
-          stops. Remove deletes it from the machine and GitHub; crsp can make it again.{' '}
-          <Link className="ds-link" to={machinePath(m.id)}>
-            See this machine's jobs
-          </Link>
-          .
-        </p>
-      </Pane>
-      <AddRunners m={m} count={rows.length} />
-      <MachineActionsPane m={m} s={s} />
-      <MachineLimitsPane m={m} />
-    </Page>
-  );
-}
-
-/** Setup > Runners: every runner of the pool by machine, each machine opens its runners. */
-export function RunnersScreen() {
-  const { t } = useSim();
-  const s = useStore();
-  const total = MACHINES.reduce((n, m) => n + runnersOf(m, s).length, 0);
-  const trouble = troubleOf(s);
-  return (
-    <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} />
-      <PageHeader
-        title="Runners"
-        lead={`${total} runners on ${MACHINES.length} machines. crsp creates them when you add a machine or press Add runners, keeps them registered, and removes them when you ask.`}
-      />
-      {trouble.length ? (
-        <Pane title="Needs a fix" count={trouble.length} tone="problem">
-          <TroubleRows items={trouble} s={s} />
-        </Pane>
-      ) : null}
-      <Pane title="By machine" count={MACHINES.length}>
-        <ul className="p-plain">
-          {MACHINES.map((m) => {
-            const rows = runnersOf(m, s);
-            const st = effState(m, t, s);
-            const busy = rows.filter((r) =>
-              JOBS.some((j) => j.runner === r.name && jobAt(j, t).state === 'running'),
-            ).length;
-            const by = rows.filter(
-              (r) => r.phase === 'paused' || r.phase === 'drained',
-            ).length;
+          {aside.map((x) => {
+            const p = mine.find((y) =>
+              y.at?.some((z) => z.kind === 'runner' && z.runner === x.runner),
+            );
             return (
-              <li key={m.id} className="p-row">
+              <li key={x.runner} className="p-row">
                 <span className="p-row__main">
-                  <Status kind={MACHINE_KIND[st] ?? 'off'} word={st} /> <b>{m.name}</b>
-                  <span className="p-sub">
-                    {rows.length} runners, {busy} busy
-                    {by ? `, ${by} paused or drained` : ''}. {m.backendText}.
-                  </span>
-                </span>
-                <span className="p-row__act">
-                  <LinkButton to={machineSetupPath(m.id)}>Manage runners</LinkButton>
+                  <Status kind="failed" word="Needs you" />{' '}
+                  <Link className="ds-link" to={runnerPath(m.id, x.runner)}>
+                    {x.runner}
+                  </Link>
+                  <span className="p-sub">{p?.title}</span>
                 </span>
               </li>
             );
           })}
         </ul>
+        <p className="p-fold-line">
+          Pause stops new jobs and keeps the runner. Drain lets its job finish, then
+          stops. Remove deletes it from the machine and GitHub; crsp can make it again.
+        </p>
       </Pane>
+      <AddRunners m={m} count={rows.length} />
+      <MachineActionsPane m={m} s={s} />
+      <MachineLimitsPane m={m} />
+      <Pane title="Live view">
+        <p className="p-fold-line">
+          <Link className="ds-link" to={machinePath(m.id)}>
+            {m.name} in Pool
+          </Link>{' '}
+          shows its load, disks and jobs over time.
+        </p>
+      </Pane>
+      <ActionBar
+        label={m.name}
+        primary={
+          <Button
+            kind="primary"
+            busy={Boolean(s.busy[`stop-${m.id}`])}
+            busyLabel={stopped ? 'Resuming' : 'Stopping'}
+            onPress={() =>
+              flip(`stop-${m.id}`, !stopped, 900, {
+                kind: 'person',
+                who: 'luis-mc',
+                text: `luis-mc ${stopped ? 'resumed' : 'stopped'} new jobs on ${m.name}.`,
+                code: `machine.${stopped ? 'resume' : 'stop'} machine=${m.id} actor=luis-mc`,
+              })
+            }
+          >
+            {stopped ? 'Resume' : 'Stop new jobs'}
+          </Button>
+        }
+      />
     </Page>
   );
 }
@@ -638,7 +659,12 @@ export function AddMachineScreen() {
     mine ? order.indexOf(mine.phase) >= order.indexOf(ph) : false;
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} />
+      <Crumbs
+        trail={[
+          { to: '/setup', label: 'Setup' },
+          { to: MACHINES_SETUP_PATH, label: 'Machines' },
+        ]}
+      />
       <PageHeader
         title="Add a machine"
         lead="Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Setup."
@@ -786,224 +812,6 @@ export function AddMachineScreen() {
 // ---------------------------------------------------------------------------------------------------------------
 // Setup
 
-type MachineFilter = '' | 'active' | 'draining' | 'drained';
-const MACHINE_FILTERS = [
-  { value: 'active', label: 'Online' },
-  { value: 'draining', label: 'Finishing jobs' },
-  { value: 'drained', label: 'Not taking jobs' },
-] as const;
-
-interface MachineRow {
-  id: string;
-  name: string;
-  system: string;
-  pool: string;
-  budget: string;
-  filter: Exclude<MachineFilter, ''>;
-  kind: StatusKind;
-  word: string;
-  open: boolean;
-}
-
-/** Setup > Machines, the console's table: search, state chips, count and the same six columns. */
-function SetupMachines({ s, t }: { s: Store; t: number }) {
-  const [q, setQ] = useState('');
-  const [state, setState] = useState<MachineFilter>('');
-  const rows: MachineRow[] = [
-    ...MACHINES.map((m): MachineRow => {
-      const st = effState(m, t, s);
-      return {
-        id: m.id,
-        name: m.name,
-        system: `${m.os} ${m.arch === 'arm64' ? 'arm64' : 'x64'}`,
-        pool: `${Math.max(1, Math.round((m.cores * m.cpuBudget) / 100))} CPU / ${Math.max(1, Math.round((m.memoryGb * m.memoryBudget) / 100))} GiB`,
-        budget: `${m.memoryBudget}% memory, ${m.cpuBudget}% CPU`,
-        filter: st === 'online' ? 'active' : st === 'draining' ? 'draining' : 'drained',
-        kind: st === 'online' ? 'ok' : st === 'draining' ? 'waiting' : 'failed',
-        word:
-          st === 'online'
-            ? 'Taking jobs'
-            : st === 'draining'
-              ? 'Finishing jobs'
-              : 'Offline',
-        open: true,
-      };
-    }),
-    ...s.machinesAdded.map((m): MachineRow => ({
-      id: m.id,
-      name: m.name,
-      system: 'linux x64',
-      pool: '2 CPU / 4 GiB',
-      budget: '85% memory, 60% CPU',
-      filter: m.phase === 'ready' ? 'active' : 'drained',
-      kind: m.phase === 'ready' ? 'ok' : 'waiting',
-      word: m.phase === 'ready' ? 'Taking jobs' : 'Joining',
-      open: false,
-    })),
-  ];
-  const shown = rows.filter(
-    (r) =>
-      (!state || r.filter === state) &&
-      r.name.toLowerCase().includes(q.trim().toLowerCase()),
-  );
-  const columns: Column<MachineRow>[] = [
-    {
-      id: 'name',
-      header: 'Machine',
-      cell: (r) =>
-        r.open ? (
-          <Link className="ds-link" to={machineSetupPath(r.id)}>
-            {r.name}
-          </Link>
-        ) : (
-          r.name
-        ),
-      sort: (r) => r.name,
-    },
-    { id: 'os', header: 'System', cell: (r) => r.system, sort: (r) => r.system },
-    { id: 'pool', header: 'Pool', cell: (r) => r.pool },
-    { id: 'budget', header: 'Load budget', cell: (r) => r.budget },
-    {
-      id: 'state',
-      header: 'State',
-      cell: (r) => <Status kind={r.kind} word={r.word} />,
-      sort: (r) => r.word,
-    },
-    {
-      id: 'action',
-      header: 'Action',
-      cell: (r) =>
-        r.open ? (
-          <LinkButton to={machineSetupPath(r.id)}>Change the pool size</LinkButton>
-        ) : null,
-    },
-  ];
-  return (
-    <Pane title="Machines" count={rows.length}>
-      <ListToolbar
-        label="Machines"
-        search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
-        filters={
-          <Chips
-            label="State"
-            options={MACHINE_FILTERS}
-            value={state}
-            onChange={setState}
-          />
-        }
-        count={`${shown.length} ${shown.length === 1 ? 'machine' : 'machines'}`}
-      />
-      <Table caption="Machines" columns={columns} rows={shown} rowKey={(r) => r.id} />
-    </Pane>
-  );
-}
-
-export function SetupScreen() {
-  const { t } = useSim();
-  const s = useStore();
-  const repos = [
-    ...REPOS,
-    ...Object.values(s.repos)
-      .filter((r) => r.added)
-      .map((r) => r.repo),
-  ];
-  const states = repos.map((r) => repoState6(r, t, s));
-  const trouble = troubleOf(s);
-  const fix = states.filter((x) => x.kind !== 'ok');
-  const fine = states.filter((x) => x.kind === 'ok');
-  const online =
-    MACHINES.filter((m) => effState(m, t, s) === 'online').length +
-    s.machinesAdded.filter((m) => m.phase === 'ready').length;
-  const runners = MACHINES.reduce((n, m) => n + runnersOf(m, s).length, 0);
-  return (
-    <Page>
-      <PageHeader
-        title="Setup"
-        lead={`${repos.length} repositories use the pool${fix.length ? `, ${fix.length} ${fix.length === 1 ? 'needs' : 'need'} you` : ', all fine'}. ${online} of ${MACHINES.length + s.machinesAdded.length} machines take jobs.`}
-      />
-      <Live
-        text={`Live. A repository's state changes here the moment its next job does (${clock(t)}).`}
-      />
-      {trouble.length ? (
-        <Pane title="Runners to fix" count={trouble.length} tone="problem">
-          <TroubleRows items={trouble} s={s} />
-        </Pane>
-      ) : null}
-      <div className="p-two">
-        <Pane title="Repositories" count={repos.length}>
-          <ul className="p-plain">
-            {fix.map((r) => (
-              <li key={r.repo}>
-                <Status kind={r.kind} word={r.word} />{' '}
-                <Link className="ds-link" to={repoPath(r.repo)}>
-                  {repoShort(r.repo)}
-                </Link>{' '}
-                <span className="p-job__where">{r.missing}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="p-fold-line">
-            <Status kind="ok" word={`${fine.length} on the pool`} />{' '}
-            {fine.map((r, i) => (
-              <span key={r.repo}>
-                {i ? ', ' : ''}
-                <Link className="ds-link" to={repoPath(r.repo)}>
-                  {repoShort(r.repo)}
-                </Link>
-              </span>
-            ))}
-            .
-          </p>
-        </Pane>
-      </div>
-      <SetupMachines s={s} t={t} />
-      <PoolSummary s={s} runnerCount={runners} />
-      <Pane title="More setup" count={4}>
-        <RowList
-          items={[
-            {
-              key: 'r',
-              title: 'Runners',
-              line: `${runners} on ${MACHINES.length} machines: add, pause, drain or remove`,
-              to: '/setup/runners',
-            },
-            {
-              key: 'i',
-              title: 'Images and caches',
-              line: 'Linux image, macOS VM image, 14 GB of caches',
-              to: '/setup/images',
-            },
-            {
-              key: 'c',
-              title: 'Cloud overflow',
-              line:
-                (s.settings.cloud ?? 'off') === 'off'
-                  ? 'Off: every job stays on your machines'
-                  : `After ${s.settings.cloud} minutes of waiting; AWS is coming`,
-              to: '/setup/cloud',
-            },
-            {
-              key: 'z',
-              title: 'Size and backends',
-              line: 'small to xl; Docker, Tart, host, native Windows',
-              to: '/setup/sizes',
-            },
-          ]}
-        />
-      </Pane>
-      <ActionBar
-        label="Setup"
-        secondary={<LinkButton to="/setup/machines/add">Add a machine</LinkButton>}
-        primary={
-          <LinkButton kind="primary" to="/setup/repos/add">
-            Add a repository
-          </LinkButton>
-        }
-      />
-    </Page>
-  );
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // Repositories
 
@@ -1110,7 +918,12 @@ export function AddRepoScreen() {
   const done = s.repos[repo]?.added ? s.repos[repo] : undefined;
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} />
+      <Crumbs
+        trail={[
+          { to: '/setup', label: 'Setup' },
+          { to: REPOSITORIES_PATH, label: 'Repositories' },
+        ]}
+      />
       <PageHeader
         title="Add a repository"
         lead="Pick the repository, then choose who changes its runs-on line. crsp checks the rest for you."
@@ -1220,7 +1033,9 @@ export function RepoSetupScreen() {
   const [how, setHowLocal] = useState<'pr' | 'self'>(saved?.how ?? 'self');
   const mode = saved?.how ?? 'self';
   // The App's permission: padevia lacks "Actions: read" until crsp asks for it (D171).
-  const lacksPerm = repoShort(repo) === 'padevia' && s.perm[repo] !== 'ok';
+  const lacksPerm =
+    repoShort(repo) === 'padevia' && s.perm[repo] !== 'ok' && !s.fixed['perm-padevia'];
+  const mineProblems = problemsOn(problemsAt(t, s), { kind: 'repo', repo });
   const stamp = clock(Math.floor(t / 10) * 10);
   const off =
     s.flags[`off-${repo}`] ?? (hasProblem('repooff') && repoShort(repo) === 'lan-link');
@@ -1228,11 +1043,17 @@ export function RepoSetupScreen() {
   const allLabels = [...lines.values()].flatMap((l) => l.labels);
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} />
+      <Crumbs
+        trail={[
+          { to: '/setup', label: 'Setup' },
+          { to: REPOSITORIES_PATH, label: 'Repositories' },
+        ]}
+      />
       <PageHeader
         title={repoShort(repo)}
-        lead={off ? `${repo}: off the pool.` : `${repo}: ${st.word}. ${st.missing}`}
+        lead={`${off ? 'Not using the pool.' : 'Uses the pool.'} ${mineProblems.length ? `${mineProblems.length} ${mineProblems.length === 1 ? 'problem needs' : 'problems need'} you.` : st.missing}`}
       />
+      <ProblemsPane problems={mineProblems} repo={repo} />
       {off ? (
         <RepoOffPane
           repo={repo}
@@ -1290,16 +1111,8 @@ export function RepoSetupScreen() {
               </b>{' '}
               {lacksPerm ? (
                 <>
-                  The crsp App has no "Actions: read" permission on this repository, so
-                  crsp cannot see whether self-hosted runners are allowed.{' '}
-                  <Button
-                    kind="primary"
-                    busy={s.perm[repo] === 'asking'}
-                    busyLabel="Asking"
-                    onPress={() => askPermission(repo)}
-                  >
-                    Allow crsp to read Actions settings
-                  </Button>
+                  The crsp App has no "Actions: read" permission on this repository. The
+                  problem and its Fix are under Needs you above.
                 </>
               ) : (
                 'Self-hosted runners are allowed; the crsp App can read them.'
@@ -1361,7 +1174,9 @@ export function RepoSetupScreen() {
       </Pane>
       <DetectedImageRow labels={allLabels.length ? allLabels : ['linux']} />
       <RepoCloudRow repo={repo} />
+      <RunnersItUses repo={repo} t={t} s={s} />
       <RepoRulesPane repo={repo} />
+      <WorkflowAdvice repo={repo} />
       <RolloutAndSizes
         jobsSeen={jobs.length}
         lines={[...lines.values()].map((l) => ({
