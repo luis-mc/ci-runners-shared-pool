@@ -1091,7 +1091,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 
 - **Status:** built (CRSP470).
 - **Used for:** the Layout choice of Settings, Look (UX-109): one card per layout, the current one marked.
-- **Looks:** a grid of cards, 3 a row on a desktop, 2 on a tablet, 1 on a phone (component 72), or one row per layout (`variant="rows"`). A card holds a small picture of the layout, its name, its one line, and the current mark (`✓ Current`). The picture is the layout's own `LayoutPreview` (boxes, glyphs or a pixel picture), drawn with the theme in force, `aria-hidden`.
+- **Looks:** a grid of small cards, as many as fit, each 14 rem wide (about 5 a row at 1300 px), 2 a row under 600 px and 1 under 375 px, the same card size in every layout (CRSP658), or one row per layout (`variant="rows"`). A card holds a small picture of the layout, its name, its one line, and the current mark (`✓ Current`). The picture is the layout's own `LayoutPreview` (boxes, glyphs or a pixel picture), drawn with the theme in force, `aria-hidden`, in a fixed 3:2 box.
 - **Props:** `layouts` (`{slug, name, description, preview}`), `current`, `onPick(slug)`, `variant: cards | rows`.
 - **States:** normal, hover, focus-visible, current (`aria-pressed`, marked in words), busy while the new layout loads (`Loading the layout`).
 - **Layouts:** all 16 hand-roll it today (inventory row "Layout picker card"); Terminal uses `Card` and `Button`.

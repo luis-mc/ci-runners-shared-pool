@@ -180,3 +180,57 @@ describe('Queue order (content.md Queue order words)', () => {
     expect(screen.queryByRole('radio', { name: /Shortest first/ })).toBeNull();
   });
 });
+
+describe('Settings list columns and Look page (CRSP658)', () => {
+  it('puts Pool, You and System side by side in the shared columns and Advanced full width below', async () => {
+    const { container } = renderApp(api(), '/settings');
+    await screen.findByRole('button', { name: /Memory jobs may use/ });
+    const cols = container.querySelector('.ds-pane-columns[data-columns="3"]')!;
+    const titles = (el: Element) =>
+      [...el.querySelectorAll(':scope > .ds-pane h2')].map((h) => h.textContent ?? '');
+    const inside = titles(cols);
+    expect(inside.map((t) => /^[A-Za-z]+/.exec(t)?.[0])).toEqual([
+      'Pool',
+      'You',
+      'System',
+    ]);
+    const advanced = [...container.querySelectorAll('h2')].find((h) =>
+      (h.textContent ?? '').startsWith('Advanced'),
+    );
+    if (advanced) expect(cols.contains(advanced)).toBe(false);
+  });
+
+  it('the Look page has no Change it frame, no Save bar and no Nothing changed yet', async () => {
+    renderApp(api(), '/settings/look');
+    await screen.findByRole('group', { name: 'Layout' });
+    expect(screen.queryByRole('heading', { name: 'Change it' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Actions' })).toBeNull();
+    expect(screen.queryByText('Nothing changed yet.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(
+      screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
+    ).toEqual(['Layout', 'Theme', 'Graphs', 'Text size', 'Mode']);
+  });
+
+  it('Now says the layout name and mode, the same words as the list row; Current marks the layout in use only', async () => {
+    const row = renderApp(api(), '/settings');
+    const listRow = await screen.findByRole('button', { name: /^Look/ });
+    const line = /Terminal, (dark|light|system)/.exec(listRow.textContent ?? '')?.[0];
+    expect(line).toBeTruthy();
+    row.unmount();
+    renderApp(api(), '/settings/look');
+    await screen.findByRole('group', { name: 'Layout' });
+    expect(screen.getByText('Now').nextSibling?.textContent).toBe(line);
+    expect(screen.getAllByText('✓ Current')).toHaveLength(1);
+  });
+
+  it('says a change in one status line', async () => {
+    const a = api().on('PUT', '/api/v1/me/preferences', (c) => c.body);
+    renderApp(a, '/settings/look');
+    fireEvent.click(await screen.findByRole('radio', { name: /^Light/ }));
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toBe('Saved the mode.'),
+    );
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+  });
+});
