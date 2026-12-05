@@ -104,3 +104,44 @@ Each question has a recommendation. Briefs follow the recommendation until the o
 - Q-X3 spread as planned (N1 same). Q-X4 keep `/analytics/queue` (N2: keep page). Q-X5 slots (N5 same).
 - Q-X6 **live tail now** (R1 same): the agent streams the running job's output, secrets masked, in round 1 (P6, P21 change).
 - LOOK150: prototype Setup uses the console's Machines table; Add runners not folded.
+- Q-X7 one area per release; X8 retire all templates; N4 per-layout visual tab; N6 build display_title+actor; N7 show more; N8 header line + banner; N9 Needs you all layouts; N10 server search; N11 fixed 15 min; N12 drop upcoming, hide skipped; R2 **ask all permissions at once**; R3 **summaries + cache hits read by the agent in round 1**
+- Q-R4 re-run one job text: Keep the text
+- Q-R5 run/job ids: GitHub run id, crsp job id
+- Q-R6 console run extras: Keep in folds
+- Q-R7 notices: Keep /notices + 2 run types
+- Q-R8 failures entry: Analytics tab + link from Now
+- Q-R9 job states: Add API states
+- Q-M1 machine crumbs: Machines > name
+- Q-M2 uptime history: Keep + one fact on Pool page
+- Q-M3 per-layout machine page: One page for all
+- Q-M5 reconnect via peer: Doctor fix row only
+- Q-M7 restart: Console wizard
+- Q-M8 expected back: Only planned restarts
+- Q-D1 disk fix confirm: Ask first in the row
+- Q-D2 Windows Docker start: Steps, no button
+- Q-D3 flaky row: Drop from Doctor
+- Q-D4 webhook test delivery: Build it
+- Q-D5 update channel: Keep removed
+- Q-D6 join token in Help: Don't port
+- Q-D7 Doctor grouping: Wait for LOOK151
+- Q-D8 confirm pattern: Shared Ask card
+- Q-D9 audit names machine: Name the machine
+- Q-D10 settings redirects: Remove them too
+- Q-D11 fix all: One by one
+- Q-A1 Analytics More rows: Yes, More rows
+- Q-A2 range label: 1 day
+- Q-A3 range kept: In the address + remembered
+- Q-A4 repo chips: Drop; back if >15 rows
+- Q-A5 digest: On the Insights page
+- Q-A6 formats list: Console's true list
+- Q-A7 savings unit: Per week
+- Q-A8 apply suggestion: Review + Apply, show progress
+- Q-A9 rates and custom range: Rates to Settings, drop custom range
+- Q-A10 compare: Compare button
+- Q-A11 charts: Prototype charts
+- Q-A12 failures range: Add range bar
+- Q-A13 suggestions line: One line on landing
+- Q-S1 wizards: As recommended
+- Q-S2 cloud overflow: Console + wait threshold
+- Q-S3 runs-on PR merge: Offer both: Review on GitHub and Merge from crsp
+- Q-S4 first run: Keep console page, align frame- Q-S5..S9 (Setup structure) held for the LOOK151 proposal (owner 19:55: Setup = Repositories + Machines/Runners, Doctor issues on their elements). LOOK152: prototype cards in console colours.
