@@ -6457,6 +6457,8 @@ export interface components {
             /** @enum {string} */
             id: "turn_on_public_repositories" | "turn_off_pool" | "open_org_actions_settings" | "repair_pool";
             label: string;
+            /** @description Where the action opens on GitHub, built from the GitHub web address of the controller. Set only for an action that opens a page. */
+            url?: string;
         };
         /** @description The last webhook delivery of a repository and how the controller learns about its jobs (github-integration R5.50). */
         WebhookHealth: {

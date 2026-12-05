@@ -195,6 +195,11 @@ func (a Set) web() string {
 // RepoPage is the GitHub page of a repository or an account ("owner/repo" or "owner").
 func (a Set) RepoPage(path string) string { return a.web() + "/" + path }
 
+// OrgActionsSettingsPage is the Actions settings page of an organization.
+func (a Set) OrgActionsSettingsPage(org string) string {
+	return a.web() + "/organizations/" + org + "/settings/actions"
+}
+
 // JobPage is the GitHub page of one job of a workflow run.
 func (a Set) JobPage(repository string, runID, jobID int64) string {
 	return fmt.Sprintf("%s/%s/actions/runs/%d/job/%d", a.web(), repository, runID, jobID)

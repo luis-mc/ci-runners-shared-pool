@@ -170,6 +170,7 @@ describe('Repositories: the organization policy problem (CRSP614)', () => {
         {
           id: 'open_org_actions_settings' as const,
           label: "Open the organization's Actions settings",
+          url: 'https://git.example.test/organizations/octo/settings/actions',
         },
       ],
     };
@@ -182,7 +183,7 @@ describe('Repositories: the organization policy problem (CRSP614)', () => {
       name: "Open the organization's Actions settings",
     });
     expect(open.getAttribute('href')).toBe(
-      'https://github.com/organizations/octo/settings/actions',
+      'https://git.example.test/organizations/octo/settings/actions',
     );
   });
 

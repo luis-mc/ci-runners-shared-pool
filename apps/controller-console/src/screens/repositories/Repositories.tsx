@@ -829,12 +829,11 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
             <Cluster>
               {r.problem.actions.map((a) =>
                 a.id === 'open_org_actions_settings' ? (
-                  <ExternalButton
-                    key={a.id}
-                    href={`https://github.com/organizations/${r.owner}/settings/actions`}
-                  >
-                    {a.label}
-                  </ExternalButton>
+                  a.url ? (
+                    <ExternalButton key={a.id} href={a.url}>
+                      {a.label}
+                    </ExternalButton>
+                  ) : null
                 ) : a.id === 'repair_pool' ? (
                   <LinkButton key={a.id} to={`/setup/pool/change?to=repair&repo=${r.id}`}>
                     {a.label}

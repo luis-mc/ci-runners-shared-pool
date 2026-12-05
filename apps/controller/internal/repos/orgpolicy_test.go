@@ -39,7 +39,7 @@ func TestOrgPolicyAllowedBlockedAndGroup(t *testing.T) {
 	if a := v.ActionsSettings; a == nil || a.OrgPolicy != OrgBlocked || a.State != ActionsNotAllowed || a.SelfHostedAllowed {
 		t.Fatalf("blocked: %+v", a)
 	}
-	if p := v.Problem; p == nil || p.Code != ProblemOrgBlocksSelfHosted || len(p.Actions) != 1 || p.Actions[0].ID != ActionOpenOrgActions {
+	if p := v.Problem; p == nil || p.Code != ProblemOrgBlocksSelfHosted || len(p.Actions) != 1 || p.Actions[0].ID != ActionOpenOrgActions || p.Actions[0].URL != "https://github.com/organizations/acme/settings/actions" {
 		t.Fatalf("blocked problem: %+v", p)
 	}
 	if v := get(201); v.ActionsSettings.OrgPolicy != OrgAllowed || v.Problem != nil {

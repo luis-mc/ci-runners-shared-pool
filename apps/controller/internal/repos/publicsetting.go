@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 )
 
@@ -26,7 +27,8 @@ const (
 )
 
 // ProblemAction is one thing the owner can do about a Problem.
-type ProblemAction struct{ ID, Label string }
+// URL is set for an action that opens a page on GitHub.
+type ProblemAction struct{ ID, Label, URL string }
 
 // Problem is a fault of one repository the owner can fix.
 type Problem struct {
@@ -131,7 +133,7 @@ func (s *Service) StopPublicOnPool(ctx context.Context, p auth.Principal, why st
 // problemOf is the fault of a repository, or nil: a public repository on the
 // pool while public repositories are off (R5.56).
 func (s *Service) problemOf(ctx context.Context, r Repository) *Problem {
-	if p := orgProblem(r, s.ActionsSettingsOf(ctx, r, false)); p != nil {
+	if p := orgProblem(r, s.ActionsSettingsOf(ctx, r, false), s.cfg.Addresses); p != nil {
 		return p
 	}
 	if r.Visibility != "public" || !r.PoolOn {
@@ -153,7 +155,7 @@ func (s *Service) problemOf(ctx context.Context, r Repository) *Problem {
 // orgProblem is the fault the organization's policy puts on a repository, or
 // nil: one plain sentence and one next action (CRSP614). It reads only the
 // answer already kept; the single-repository read has just refreshed it.
-func orgProblem(r Repository, a *ActionsSettings) *Problem {
+func orgProblem(r Repository, a *ActionsSettings, addr addresses.Set) *Problem {
 	if a == nil {
 		return nil
 	}
@@ -162,7 +164,7 @@ func orgProblem(r Repository, a *ActionsSettings) *Problem {
 		return &Problem{
 			Code:    ProblemOrgBlocksSelfHosted,
 			Text:    a.Organization + " does not let " + r.FullName + " run jobs, so crsp cannot serve it. An organization owner can allow it in the organization's Actions settings.",
-			Actions: []ProblemAction{{ID: ActionOpenOrgActions, Label: "Open the organization's Actions settings"}},
+			Actions: []ProblemAction{{ID: ActionOpenOrgActions, Label: "Open the organization's Actions settings", URL: addr.OrgActionsSettingsPage(a.Organization)}},
 		}
 	case OrgGroupNotGranted:
 		return &Problem{

@@ -10058,6 +10058,9 @@ components:
             ]
         label:
           type: string
+        url:
+          type: string
+          description: Where the action opens on GitHub, built from the GitHub web address of the controller. Set only for an action that opens a page.
     WebhookHealth:
       type: object
       description: The last webhook delivery of a repository and how the controller learns about its jobs (github-integration R5.50).

@@ -1337,7 +1337,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Open | Row action of a group row (By repository, machine, runner, runner type, job type). The group's name is already in the row. |
 | Why | Row action of a job row in the Jobs list (Pool > Jobs): opens the inspector of the job beside the list. A press, not a link. |
 | Open job | Row action of a job row (Jobs view of Queue, Running, Done): opens the Job page. |
-| Remove | Row action of a failed runner (Runners): removes it and does not open a page. A press, not a link. Admin only (busy word: Removing). |
+| Delete | Row action of a failed runner (Runners): deletes it after a question and does not open a page. A press, not a link. Admin only (the question card owns the busy word: Deleting). |
 | Start | Row action of a managed runner whose service is stopped (Runners). A press. Admin only (busy word: Starting). |
 | Register again | Row action of a managed runner that is not registered (Runners). A press. Admin only (busy word: Registering). |
 | Edit | Row action of a user (Settings, Access): opens the change of its role. A press, not a link. Admin only. |

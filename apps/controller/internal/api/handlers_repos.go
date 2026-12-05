@@ -166,7 +166,7 @@ func toRepository(v repos.RepositoryView) gen.Repository {
 		pr := gen.RepositoryProblem{Code: gen.RepositoryProblemCode(v.Problem.Code), Text: v.Problem.Text,
 			Actions: make([]gen.RepositoryProblemAction, 0, len(v.Problem.Actions))}
 		for _, a := range v.Problem.Actions {
-			pr.Actions = append(pr.Actions, gen.RepositoryProblemAction{Id: gen.RepositoryProblemActionId(a.ID), Label: a.Label})
+			pr.Actions = append(pr.Actions, gen.RepositoryProblemAction{Id: gen.RepositoryProblemActionId(a.ID), Label: a.Label, Url: optStr(a.URL)})
 		}
 		out.Problem = &pr
 	}

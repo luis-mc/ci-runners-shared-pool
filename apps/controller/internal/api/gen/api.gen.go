@@ -11447,6 +11447,9 @@ type RepositoryProblemCode string
 type RepositoryProblemAction struct {
 	Id    RepositoryProblemActionId `json:"id"`
 	Label string                    `json:"label"`
+
+	// Url Where the action opens on GitHub, built from the GitHub web address of the controller. Set only for an action that opens a page.
+	Url *string `json:"url,omitempty"`
 }
 
 // RepositoryProblemActionId defines model for RepositoryProblemAction.Id.
