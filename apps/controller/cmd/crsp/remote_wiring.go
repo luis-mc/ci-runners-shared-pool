@@ -140,3 +140,21 @@ func (r reportSources) Engines(ctx context.Context) ([]doctor.EngineState, error
 	}
 	return out, nil
 }
+
+// engineDown says whether the machine reported a container engine that does not
+// answer, which is the open finding machine.engine; a machine that reported
+// nothing, or an unreadable report, is not down (CRSP664).
+func engineDown(src reportSources) func(ctx context.Context, machineID string) (bool, string) {
+	return func(ctx context.Context, machineID string) (bool, string) {
+		sts, err := src.Engines(ctx)
+		if err != nil {
+			return false, ""
+		}
+		for _, s := range sts {
+			if s.Machine.ID == machineID && !s.Usable {
+				return true, s.Reason
+			}
+		}
+		return false, ""
+	}
+}

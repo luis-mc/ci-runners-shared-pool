@@ -175,7 +175,7 @@ func TestSyncReportsPerRegistrationProgress(t *testing.T) {
 	if err := r.svc.SyncPoolRegistrationsFor(ctx, "u", 1, func(s string) { said = append(said, s) }); err != nil {
 		t.Fatal(err)
 	}
-	if len(said) != 1 || !strings.Contains(said[0], "luis-mc/a") || !strings.HasSuffix(said[0], "1 of 1") {
+	if len(said) != 1 || !strings.Contains(said[0], "luis-mc/a") || !strings.HasSuffix(said[0], "1 of 1 repositories") {
 		t.Fatalf("progress = %q", said)
 	}
 }

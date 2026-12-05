@@ -96,6 +96,17 @@ export interface StepGrouping {
   pctOf: (plan: Plan, phase: number) => number;
 }
 
+/** How far a running step says it is: "Registering a for b, 3 of 7 repositories" is 2 of 7 done, so 29 percent (CRSP664). */
+export const detailPercent = (detail: string | undefined): number | null => {
+  const m = /(\d+) of (\d+)\b/.exec(detail ?? '');
+  if (!m) return null;
+  const at = Number(m[1]);
+  const total = Number(m[2]);
+  return total > 0 && at >= 1 && at <= total
+    ? Math.round((100 * (at - 1)) / total)
+    : null;
+};
+
 /** The notes a plan's steps add since `seen` (step id and state, filled here): a step that begins writes its command
  * line, a step that ends writes its result. Call it with each plan the page reads. */
 export function planNotes(
@@ -109,19 +120,25 @@ export function planNotes(
     const at = by ? by.phaseOf(s, index) : index;
     // A page that groups steps (one phase per repository) knows how far its phase is after each step (CRSP405).
     const pctNow = (fallback: number | null) => (by ? by.pctOf(plan, at) : fallback);
+    // A running step that names its progress writes a note each time the progress changes (CRSP664).
+    const key = s.state === 'running' && s.detail ? `${s.state}\u0000${s.detail}` : s.state;
     const before = seen.get(s.id);
-    if (before === s.state) return;
-    seen.set(s.id, s.state);
-    const began = before === 'running' || before === 'waiting';
+    if (before === key) return;
+    seen.set(s.id, key);
+    const began = before?.startsWith('running') === true || before === 'waiting';
     const where = machine ? { machine } : {};
+    // A step that says "3 of 7 repositories" reports a percent (CRSP664).
+    const detailPct = s.state === 'running' ? detailPercent(s.detail) : null;
     if (s.state === 'running' || s.state === 'waiting')
       out.push({
         at,
-        pct: pctNow(null),
+        pct: detailPct ?? pctNow(null),
         reason:
           s.state === 'waiting'
             ? (STEP_WORD.waiting ?? '')
-            : 'The step does not report a percent.',
+            : detailPct !== null
+              ? (s.detail ?? '')
+              : 'The step does not report a percent.',
         command: s.text,
         ...where,
         ...(s.state === 'waiting' && s.waits_for
