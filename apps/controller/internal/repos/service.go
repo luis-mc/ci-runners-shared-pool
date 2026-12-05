@@ -77,6 +77,8 @@ type Config struct {
 	// NeedsPool gives the machines and runners the needs of a repository are
 	// matched against (R5.119); nil matches against an empty pool.
 	NeedsPool NeedsPool
+	// ProfileServices reads the services of the profile of a repository (CRSP651).
+	ProfileServices ProfileServices
 	// RunsOnPR builds and opens the runs-on pull request (R5.113); nil means
 	// the feature is off.
 	RunsOnPR RunsOnPullRequests

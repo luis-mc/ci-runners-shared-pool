@@ -3421,3 +3421,17 @@ The shared parts of the Part 4 pages take their words from the pages; the parts 
 | Delete failed, the runner stays: {reason} | The reason of a pool runner whose delete could not remove a registration. |
 | Registering {runner} for {repository}, {n} of {m} | The detail line of the running Adjust the pool runners step. |
 
+## Databases from job needs words (CRSP651)
+
+The words of a Needs row whose jobs expect a database: the old pool's `db.env` file, or a `services:` block with a database image. The row uses the Needs part: status, Why, Next step. The server gives the Why; the page adds no other copy.
+
+| Place | Word |
+|---|---|
+| Needs column, a database need | labels database |
+| Why, jobs read db.env and the profile has no database | These jobs read the old pool's db.env file, and this repository's profile starts no database. The switch pull request moves them to `crsp services-env` and adds the postgres service to the profile. |
+| Why, jobs have a services: block and the profile has no database | crsp pool runners do not run services: containers, so these jobs get no database from their services: block. Give the profile the postgres service and run `crsp services-env` in the job; the switch pull request adds the service. |
+| Why, jobs have a services: block and the profile has the database | crsp pool runners do not run services: containers, so these jobs get no database from their services: block. The profile has the postgres service: add a step that runs `crsp services-env`. |
+| Switch pull request, step name | Load the pool database settings |
+| Switch pull request, text | These jobs read the database settings from the old pool's db.env file. They now run `crsp services-env` first, which writes the same variable names to the job, and the repository's profile gets the `postgres` service: {jobs}. |
+| Switch pull request, jobs left | These jobs also use db.env in a way crsp did not rewrite; read the variables from the job environment instead: {jobs}. |
+| Switch pull request, services: jobs | crsp pool runners do not run `services:` containers. These jobs keep their `services:` block, which only works on GitHub-hosted runners; the profile's `postgres` service gives a pool job a database, and `crsp services-env` loads its settings: {jobs}. |

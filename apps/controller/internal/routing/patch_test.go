@@ -1,6 +1,9 @@
 package routing_test
 
 import (
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -196,5 +199,83 @@ func TestMakePatchMixedFileAndPerJobPresent(t *testing.T) {
 	}
 	if !strings.Contains(p.Diff(), "+    runs-on: ${{ fromJSON(vars.CRSP_C || vars.CRSP_RUNS_ON_WINDOWS || vars.CI_RUNS_ON_WINDOWS) }}") {
 		t.Fatalf("diff %s", p.Diff())
+	}
+}
+
+const dbYML = `name: ci
+on: push
+jobs:
+  unit:
+    runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          set -a; . "$HOME/db.env"; set +a
+          go test ./...
+  docker:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+    steps:
+      - run: make
+`
+
+// R5.204 (CRSP651): the Switch PR moves db.env to `crsp services-env` and
+// says what it leaves; the diff still applies with git.
+func TestMakePatchMovesDBEnvAndNamesServicesJobs(t *testing.T) {
+	p := routing.MakePatch(map[string][]byte{".github/workflows/ci.yml": []byte(dbYML)})
+	if len(p.Files) != 1 {
+		t.Fatalf("patch %+v", p)
+	}
+	got := string(p.Files[0].New)
+	for _, want := range []string{
+		"vars.CRSP_UNIT || vars.CRSP_RUNS_ON_LINUX",
+		"      - name: Load the pool database settings\n        run: crsp services-env\n      - name: Test\n        run: |\n          go test ./...",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "db.env") {
+		t.Errorf("db.env is still read:\n%s", got)
+	}
+	if len(p.Database) != 1 || len(p.Services) != 1 || p.Services[0].Job != "docker" {
+		t.Fatalf("database %v services %v", p.Database, p.Services)
+	}
+	note := p.DatabaseNote()
+	if !strings.Contains(note, "crsp services-env") || !strings.Contains(note, "do not run `services:` containers") {
+		t.Fatalf("note %q", note)
+	}
+	if !routing.MakePatch(map[string][]byte{".github/workflows/ci.yml": p.Files[0].New}).Empty() {
+		t.Fatal("a second patch is not empty")
+	}
+	dir := t.TempDir()
+	run := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("no git")
+	}
+	if err := os.MkdirAll(filepath.Join(dir, ".github/workflows"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, ".github/workflows/ci.yml"), []byte(dbYML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "d.patch"), []byte(p.Diff()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	run("init", "-q")
+	run("apply", "d.patch")
+	applied, _ := os.ReadFile(filepath.Join(dir, ".github/workflows/ci.yml"))
+	if string(applied) != got {
+		t.Fatalf("git apply gave\n%s", applied)
 	}
 }
