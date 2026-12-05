@@ -63,6 +63,7 @@ func Register(reg *doctor.Registry) {
 		doctor.NewCheck("timers.mode", doctor.GroupMachine, M1, false, timersMode),
 		doctor.NewCheck("listener.gate", doctor.GroupMachine, M1, false, listenerGate),
 		doctor.NewCheck("demand.quiet", doctor.GroupRepository, M1, false, demandQuiet),
+		doctor.NewCheck("jobs.ingest", doctor.GroupController, M1, false, jobsIngest),
 		doctor.NewCheck("repo.vars", doctor.GroupRepository, M1, false, repoVars),
 		doctor.NewCheck("repo.vars.runner", doctor.GroupRepository, M1, false, repoVarsRunner),
 		doctor.NewCheck("repo.waiting", doctor.GroupRepository, M1, false, repoWaiting),
