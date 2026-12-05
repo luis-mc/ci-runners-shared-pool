@@ -73,6 +73,17 @@ func toRepositoryNeedLayer(l needs.LayerNeed) *gen.RepositoryNeedLayer {
 		done, total := l.RunnersRestarted, l.RunnersTotal
 		out.RunnersRestarted, out.RunnersTotal = &done, &total
 	}
+	if b := l.Build; b != nil {
+		out.Build = &gen.RepositoryNeedLayerBuild{Step: b.Step, StepsTotal: b.StepsTotal, StepName: optStr(b.StepName)}
+		if b.TypicalSeconds > 0 {
+			t := float32(b.TypicalSeconds)
+			out.Build.TypicalSeconds = &t
+		}
+		if !b.StartedAt.IsZero() {
+			at := b.StartedAt
+			out.Build.StartedAt = &at
+		}
+	}
 	return out
 }
 

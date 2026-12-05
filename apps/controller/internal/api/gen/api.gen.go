@@ -3753,15 +3753,18 @@ func (e RepositoryNeedSize) Valid() bool {
 
 // Defines values for RepositoryNeedStatus.
 const (
-	RepositoryNeedStatusNeedsFix    RepositoryNeedStatus = "needs_fix"
-	RepositoryNeedStatusNeedsRunner RepositoryNeedStatus = "needs_runner"
-	RepositoryNeedStatusNotServed   RepositoryNeedStatus = "not_served"
-	RepositoryNeedStatusReady       RepositoryNeedStatus = "ready"
+	RepositoryNeedStatusGettingReady RepositoryNeedStatus = "getting_ready"
+	RepositoryNeedStatusNeedsFix     RepositoryNeedStatus = "needs_fix"
+	RepositoryNeedStatusNeedsRunner  RepositoryNeedStatus = "needs_runner"
+	RepositoryNeedStatusNotServed    RepositoryNeedStatus = "not_served"
+	RepositoryNeedStatusReady        RepositoryNeedStatus = "ready"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedStatus enum.
 func (e RepositoryNeedStatus) Valid() bool {
 	switch e {
+	case RepositoryNeedStatusGettingReady:
+		return true
 	case RepositoryNeedStatusNeedsFix:
 		return true
 	case RepositoryNeedStatusNeedsRunner:
@@ -3924,16 +3927,19 @@ func (e RepositoryNeedRunnerOs) Valid() bool {
 
 // Defines values for RepositoryNeedsStatus.
 const (
-	RepositoryNeedsStatusNeedsFix    RepositoryNeedsStatus = "needs_fix"
-	RepositoryNeedsStatusNeedsRunner RepositoryNeedsStatus = "needs_runner"
-	RepositoryNeedsStatusNotScanned  RepositoryNeedsStatus = "not_scanned"
-	RepositoryNeedsStatusNotServed   RepositoryNeedsStatus = "not_served"
-	RepositoryNeedsStatusReady       RepositoryNeedsStatus = "ready"
+	RepositoryNeedsStatusGettingReady RepositoryNeedsStatus = "getting_ready"
+	RepositoryNeedsStatusNeedsFix     RepositoryNeedsStatus = "needs_fix"
+	RepositoryNeedsStatusNeedsRunner  RepositoryNeedsStatus = "needs_runner"
+	RepositoryNeedsStatusNotScanned   RepositoryNeedsStatus = "not_scanned"
+	RepositoryNeedsStatusNotServed    RepositoryNeedsStatus = "not_served"
+	RepositoryNeedsStatusReady        RepositoryNeedsStatus = "ready"
 )
 
 // Valid indicates whether the value is a known member of the RepositoryNeedsStatus enum.
 func (e RepositoryNeedsStatus) Valid() bool {
 	switch e {
+	case RepositoryNeedsStatusGettingReady:
+		return true
 	case RepositoryNeedsStatusNeedsFix:
 		return true
 	case RepositoryNeedsStatusNeedsRunner:
@@ -10926,7 +10932,7 @@ type Repository struct {
 	InstallationId    int64  `json:"installation_id"`
 	Name              string `json:"name"`
 
-	// NeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
+	// NeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet. getting_ready (CRSP629): crsp itself is adding what a need lacks, such as a layer being built; nothing is asked of the user, and it is not a fix.
 	NeedsStatus *RepositoryNeedsStatus `json:"needs_status,omitempty"`
 
 	// NeedsWhy OPS99. Why a repository that uses the pool is not ready: the first need that waits (a runner to add comes before a fix), with its plain sentence and next step, so the list can say what is wrong and how to fix it. Absent when needs_status is ready, not_served or not_scanned.
@@ -11086,6 +11092,9 @@ type RepositoryNeedJob struct {
 
 // RepositoryNeedLayer CRSP522, runners R5.32. A pool layer the jobs need (a need whose jobs drive a browser needs `browsers`). Present only on a layer need.
 type RepositoryNeedLayer struct {
+	// Build CRSP629. The image build that brings the layer, while it runs: the step it is at, the steps there are and how long such a build typically takes, so the page can show progress and the expected time.
+	Build *RepositoryNeedLayerBuild `json:"build,omitempty"`
+
 	// DetectedBy What the scan found, such as `@playwright/test in package.json` or `npx playwright install in .github/workflows/ci.yml`.
 	DetectedBy []string `json:"detected_by"`
 
@@ -11120,6 +11129,17 @@ type RepositoryNeedLayerRoute string
 
 // RepositoryNeedLayerState off: the pool lacks it. adding: files are being installed or runners restarted. checking: the launch check runs. on: the layer is on and its launch check passed (the need is then ready). check_failed: the layer is in place but the launch check failed; `reason` says why. waits_idle: the image has the layer and the pool switches to it when idle.
 type RepositoryNeedLayerState string
+
+// RepositoryNeedLayerBuild CRSP629. The image build that brings the layer, while it runs: the step it is at, the steps there are and how long such a build typically takes, so the page can show progress and the expected time.
+type RepositoryNeedLayerBuild struct {
+	StartedAt  *time.Time `json:"started_at,omitempty"`
+	Step       int        `json:"step"`
+	StepName   *string    `json:"step_name,omitempty"`
+	StepsTotal int        `json:"steps_total"`
+
+	// TypicalSeconds Mean seconds of the last done builds of this kind; absent with none.
+	TypicalSeconds *float32 `json:"typical_seconds,omitempty"`
+}
 
 // RepositoryNeedLayerResult defines model for RepositoryNeedLayerResult.
 type RepositoryNeedLayerResult struct {
@@ -11172,11 +11192,11 @@ type RepositoryNeeds struct {
 	RepositoryId int64            `json:"repository_id"`
 	ScannedAt    *time.Time       `json:"scanned_at,omitempty"`
 
-	// Status github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
+	// Status github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet. getting_ready (CRSP629): crsp itself is adding what a need lacks, such as a layer being built; nothing is asked of the user, and it is not a fix.
 	Status RepositoryNeedsStatus `json:"status"`
 }
 
-// RepositoryNeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
+// RepositoryNeedsStatus github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet. getting_ready (CRSP629): crsp itself is adding what a need lacks, such as a layer being built; nothing is asked of the user, and it is not a fix.
 type RepositoryNeedsStatus string
 
 // RepositoryNeedsWhy OPS99. Why a repository that uses the pool is not ready: the first need that waits (a runner to add comes before a fix), with its plain sentence and next step, so the list can say what is wrong and how to fix it. Absent when needs_status is ready, not_served or not_scanned.

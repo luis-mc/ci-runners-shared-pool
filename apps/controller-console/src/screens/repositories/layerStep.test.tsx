@@ -24,17 +24,23 @@ const layer = (over: Partial<Layer> = {}): Layer => ({
   ...over,
 });
 
+const building = (l: Layer) => l.state === 'adding' || l.state === 'checking';
+
 const layerNeed = (l: Layer, over: Partial<Need> = {}): Need =>
   ({
     id: 'pw',
-    status: l.state === 'on' ? 'ready' : 'needs_fix',
+    status: l.state === 'on' ? 'ready' : building(l) ? 'getting_ready' : 'needs_fix',
     os: 'linux',
     container: false,
     hosted: false,
     labels: ['self-hosted', 'linux'],
     served_by: ['home-1'],
     action:
-      l.state === 'on' ? 'none' : l.route === 'image' ? 'rebuild_for_layer' : 'add_layer',
+      l.state === 'on' || building(l)
+        ? 'none'
+        : l.route === 'image'
+          ? 'rebuild_for_layer'
+          : 'add_layer',
     problem:
       l.state === 'on'
         ? undefined
@@ -47,7 +53,7 @@ const layerNeed = (l: Layer, over: Partial<Need> = {}): Need =>
 const needsOf = (n: Need): Needs => ({
   repository_id: 7,
   full_name: 'octo/app',
-  status: n.status === 'ready' ? 'ready' : 'needs_fix',
+  status: n.status === 'ready' || n.status === 'getting_ready' ? n.status : 'needs_fix',
   scanned_at: '2026-11-14T09:00:00Z',
   actions_url: 'https://github.com/octo/app/actions',
   items: [n],
@@ -105,7 +111,7 @@ describe('a Needs row for a layer', () => {
     expect(screen.queryByRole('button', { name: 'Add browsers layer' })).toBeNull();
   });
 
-  it('while crsp adds the layer there is no Needs you, the status says Adding layer and no action is needed (LOOK115)', async () => {
+  it('while crsp adds the layer the row and the header say getting ready, with no fix and no Scan again (LOOK115, CRSP629)', async () => {
     const api = base(() =>
       needsOf(
         layerNeed(layer({ state: 'adding', runners_restarted: 5, runners_total: 13 })),
@@ -116,11 +122,48 @@ describe('a Needs row for a layer', () => {
     expect(
       within(table).getByText('Adding browsers layer: 5 of 13 runners restarted.'),
     ).toBeTruthy();
-    expect(within(table).getByText('Adding layer')).toBeTruthy();
+    expect(within(table).getByText('Getting ready')).toBeTruthy();
     expect(within(table).queryByText('Fixable')).toBeNull();
+    expect(within(table).queryByRole('button', { name: 'Scan again' })).toBeNull();
     expect(within(table).getByText(LAYER_WORDS.noAction)).toBeTruthy();
-    expect(within(table).getByText(LAYER_WORDS.missing('browsers'))).toBeTruthy();
+    expect(within(table).getByText(LAYER_WORDS.gettingReady('browsers'))).toBeTruthy();
+    expect(screen.getByText('getting ready')).toBeTruthy();
+    expect(screen.queryByText('needs a fix')).toBeNull();
     expect(screen.queryByText(/wait for 1 fix/)).toBeNull();
+  });
+
+  it('an image build shows its step and the usual time; a failed build shows its reason and Try again (CRSP629)', async () => {
+    let now = needsOf(
+      layerNeed(
+        layer({
+          route: 'image',
+          state: 'adding',
+          build: { step: 2, steps_total: 5, typical_seconds: 600 },
+        }),
+      ),
+    );
+    const api = base(() => now);
+    renderApp(api, '/setup/pool/octo/app');
+    const table = await screen.findByRole('table', { name: 'What octo/app needs' });
+    expect(within(table).getByText('Getting ready')).toBeTruthy();
+    expect(
+      within(table).getByRole('progressbar', {
+        name: LAYER_WORDS.buildStep('browsers', 2, 5),
+      }),
+    ).toBeTruthy();
+    expect(within(table).getByText(LAYER_WORDS.buildTime(600))).toBeTruthy();
+    expect(within(table).queryByRole('button', { name: 'Scan again' })).toBeNull();
+    now = needsOf(
+      layerNeed(
+        layer({ route: 'image', state: 'check_failed', reason: 'no space left' }),
+        { status: 'needs_fix', action: 'rebuild_for_layer' },
+      ),
+    );
+    expect(
+      await screen.findByText(LAYER_WORDS.buildFailed('browsers', 'no space left')),
+    ).toBeTruthy();
+    expect(within(table).getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(screen.getByText('needs a fix')).toBeTruthy();
   });
 
   it('Always add what jobs need posts always:true and says Automatic', async () => {
