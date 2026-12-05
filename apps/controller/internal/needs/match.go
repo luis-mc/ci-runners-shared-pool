@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/runson"
 )
@@ -15,8 +16,11 @@ const (
 	Ready       = "ready"
 	NeedsRunner = "needs_runner"
 	NeedsFix    = "needs_fix"
-	NotServed   = "not_served"
-	NotScanned  = "not_scanned"
+	// GettingReady: crsp itself is adding what a need lacks (a layer being
+	// built); nothing is asked of the user (CRSP629).
+	GettingReady = "getting_ready"
+	NotServed    = "not_served"
+	NotScanned   = "not_scanned"
 )
 
 // Actions: the one next step of a need.
@@ -72,6 +76,19 @@ type LayerNeed struct {
 	PlaywrightVersion string
 	RunnersRestarted  int
 	RunnersTotal      int
+	// Build is the image build that brings the layer (route image), while
+	// one runs (CRSP629).
+	Build *LayerBuild
+}
+
+// LayerBuild is the progress of an image build that brings a layer: the
+// step it is at, how many steps there are and how long such a build
+// typically takes (CRSP629).
+type LayerBuild struct {
+	Step, StepsTotal int
+	StepName         string
+	TypicalSeconds   float64
+	StartedAt        time.Time
 }
 
 // Fix is the value one press writes for a set_variable need.
@@ -198,6 +215,8 @@ func Status(scanned bool, rs []Result) string {
 		return NeedsRunner
 	case has[NeedsFix]:
 		return NeedsFix
+	case has[GettingReady]:
+		return GettingReady
 	case has[Ready]:
 		return Ready
 	case has[NotServed]:

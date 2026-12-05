@@ -13,6 +13,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poollayers"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry/builds"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 )
 
@@ -126,4 +127,33 @@ func linuxMachineIDs(views []machines.View) []string {
 		}
 	}
 	return out
+}
+
+// imageBuildOf reads the newest image build of a machine for the layer states
+// (CRSP629): a queued or running build is progress; a failed one is the reason
+// the layer did not arrive.
+func imageBuildOf(q builds.Store) func(ctx context.Context, machineID string) (*poollayers.Build, error) {
+	return func(ctx context.Context, machineID string) (*poollayers.Build, error) {
+		list, err := q.List(ctx, machineID, 1)
+		if err != nil || len(list) == 0 {
+			return nil, err
+		}
+		r := list[0]
+		out := &poollayers.Build{}
+		out.Step, out.StepsTotal, out.StepName = r.Step, r.StepsTotal, r.StepName
+		out.TypicalSeconds, out.StartedAt = r.TypicalSeconds, r.StartedAt
+		switch r.State {
+		case builds.StateQueued, builds.StateBuilding:
+			out.Running = true
+		case builds.StateFailed:
+			out.Failed = true
+			out.Why = strings.TrimSpace(r.FailureWhy)
+			if out.Why == "" {
+				out.Why = "the image build failed"
+			}
+		default:
+			return nil, nil
+		}
+		return out, nil
+	}
 }

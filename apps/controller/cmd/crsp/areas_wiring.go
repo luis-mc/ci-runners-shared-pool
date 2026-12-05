@@ -202,6 +202,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	rsvc.SetRunsOnPullRequests(&routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now})
 	// Layers from job needs (CRSP522): adding a layer to the running pools.
 	pl := newPoolLayers(d.Link, cbSettings, logger)
+	pl.Builds = imageBuildOf(d.DB.ImageBuilds())
 	rsvc.SetLayerAdder(pl)
 	// A runner of the pool that lacks a layer the machine has is repaired with
 	// no click: at start (after an update too), then every five minutes (IMG10).
