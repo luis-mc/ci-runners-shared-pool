@@ -70,6 +70,8 @@ async function doSteps(page: Page, steps: readonly Step[]): Promise<void> {
         .getByRole('radio', { name: label, exact: true })
         .or(target.getByRole('button', { name: label, exact: true }));
       await control.first().click({ timeout: 4000 });
+    } else if (s.kind === 'fold') {
+      await page.getByText(new RegExp(s.summary)).first().click({ timeout: 4000 });
     } else {
       await page.getByRole('button', { name: s.name }).first().click({ timeout: 4000 });
     }
@@ -95,6 +97,10 @@ async function openProto(page: Page, e: ParityEntry): Promise<void> {
   await page.goto(`${PROTO}${e.protoUrl}`);
   await page.locator('h1').first().waitFor({ timeout: 15000 });
   await rest(page);
+  // The prototype sends an address it does not know to Now: a wrong table entry must fail here, not pass as Now.
+  const want = new URL(e.protoUrl, PROTO).pathname;
+  const here = new URL(page.url()).pathname;
+  if (here !== want) throw new Error(`the prototype answered ${here} for ${want}`);
   await doSteps(page, e.steps);
 }
 
