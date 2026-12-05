@@ -95,3 +95,12 @@ Each question has a recommendation. Briefs follow the recommendation until the o
 - **Q-S8** Setup sub-pages in the shell: the prototype has none (the hub's "More setup" list replaces the six tabs). Recommendation: follow the prototype; keep `/setup/summary` and `/setup/pool` redirecting to `/setup` and `/setup/repos`; `/setup/machines` redirects to `/pool/machines`.
 - **Q-S9** Runners: the prototype has no runner page or table (filters, bulk delete, per-runner env/dependencies). Recommendation: keep `RunnerPage` and the table under `/setup/runners` for now, reachable from "Manage runners" on a machine, since they hold features (bulk delete, env sets, dependencies) the prototype did not drop deliberately.
 
+
+## Owner answers (05 Dec 19:30-20:00)
+
+- D233 db.env: profile service now (CRSP671) + plan a throwaway VM per job with its own engine.
+- Q-X1 pin LOOK145-prototype-review@073bf500; #770/#772/#773/#786 closed.
+- Q-X2 **no redirects at all**: every old address answers Not found (also overrides Q-N3, Q-S8, Q-D10 recommendations).
+- Q-X3 spread as planned (N1 same). Q-X4 keep `/analytics/queue` (N2: keep page). Q-X5 slots (N5 same).
+- Q-X6 **live tail now** (R1 same): the agent streams the running job's output, secrets masked, in round 1 (P6, P21 change).
+- LOOK150: prototype Setup uses the console's Machines table; Add runners not folded.
