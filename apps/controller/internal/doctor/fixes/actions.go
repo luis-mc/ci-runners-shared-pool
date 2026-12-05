@@ -101,6 +101,8 @@ var (
 	ErrNotSupported = errors.New("not supported by that machine")
 	// ErrRateLimited: too many fixes of one person or one subject in a short time.
 	ErrRateLimited = errors.New("too many fixes in a short time")
+	// ErrBusy: another fix already runs on that machine; the API answers 409.
+	ErrBusy = errors.New("another fix is running on that machine; wait for it to end")
 	// ErrInvalid: the request is malformed.
 	ErrInvalid = errors.New("invalid request")
 )
