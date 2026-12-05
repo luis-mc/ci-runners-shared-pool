@@ -58,3 +58,9 @@ Each entry: time UTC, step, what happened, issue id. Issues: T-n.
 - T-27 BLOCKER (false success): personal-finances-management Done says "jobs run on the pool now", "Labels match", but every job asks ubuntu-latest and runs on GitHub. Done must say "0 of 3 jobs use the pool; Switch to crsp runners to move them" and offer Switch (CRSP630 part 2).
 - T-28 Done page "Loading what the repository needs" shows for >10 s after Apply; the table should come with the result.
 - T-29 Same "Adjust the pool runners ... about 25 s" estimate runs 60-70 s every time (T-21 repeat); 4 repos x ~1 min one at a time.
+- 00:24-00:30 Owner granted App Workflows/Contents/Pull requests write and accepted on the installation. Switch PRs opened from the console: comics-organizer #2022 (17 files), home-automation #6 (5 files), lan-link #25, personal-finances-management #1 (1 file).
+
+### Issues
+- T-30 After the grant, the first retry still said "a permission is missing" until the owner accepted the new permissions on the installation page; the console never said "accept the new permissions on GitHub" and gave no link.
+- T-31 "Opening" press shows no progress for ~20 s; result "Pull request opened on ..." appears off-screen below the button (user must scroll to see it).
+- T-32 personal-finances-management: Switch exists on the repo page but the turn-on Review/Done never offered it (CRSP630 part 2 again).
