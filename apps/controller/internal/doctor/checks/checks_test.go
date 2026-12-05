@@ -439,9 +439,26 @@ func repo(id int64, full string, expected map[string]string) doctor.Repository {
 	return doctor.Repository{ID: id, FullName: full, Owner: o, Name: n, InstallationID: 7, DefaultBranch: "main", Expected: expected}
 }
 
+// D218: an install that still has Actions at read is one finding with one action.
+func TestAppPermissionsActionsWriteMissing(t *testing.T) {
+	g := newGH()
+	g.inst[7] = github.Installation{ID: 7, AccountLogin: "o", AccountType: "User",
+		Permissions: map[string]string{"administration": "write", "actions": "read", "actions_variables": "write", "contents": "read", "metadata": "read"}}
+	env := doctor.Env{GitHub: g, Fleet: &fleet{repos: []doctor.Repository{repo(1, "o/a", nil)}}}
+	fs := run(t, env, "github.app.permissions")
+	if len(fs) != 1 || fs[0].Severity != doctor.Fail {
+		t.Fatalf("findings = %+v", fs)
+	}
+	f := fs[0]
+	if !strings.Contains(f.Title, "Actions permission") || !strings.Contains(f.Detail, "actions (needs write, has read)") ||
+		!strings.Contains(f.Fix.Text, "Accept the new Actions permission") || f.Fix.Link == "" {
+		t.Fatalf("finding = %+v", f)
+	}
+}
+
 func TestAppInstallationAndPermissions(t *testing.T) {
 	g := newGH()
-	full := map[string]string{"administration": "write", "actions": "read", "actions_variables": "write", "contents": "read", "metadata": "read"}
+	full := map[string]string{"administration": "write", "actions": "write", "actions_variables": "write", "contents": "read", "metadata": "read"}
 	g.inst[7] = github.Installation{ID: 7, AccountLogin: "o", AccountType: "User", Permissions: full}
 	g.inst[8] = github.Installation{ID: 8, AccountLogin: "susp", Suspended: true, Permissions: full}
 	g.instErr[9] = github.ErrNotFound
@@ -471,7 +488,7 @@ func TestAppInstallationAndPermissions(t *testing.T) {
 	if sev["o"] != doctor.OK || sev["susp"] != doctor.OK || sev["gone"] != doctor.Skip || sev["org"] != doctor.Fail {
 		t.Fatalf("permission severities = %v", sev)
 	}
-	for _, p := range []string{"administration (needs write, has read)", "actions_variables (needs write, has none)", "organization_self_hosted_runners"} {
+	for _, p := range []string{"administration (needs write, has read)", "actions (needs write, has read)", "actions_variables (needs write, has none)", "organization_self_hosted_runners"} {
 		if !strings.Contains(detail, p) {
 			t.Errorf("detail lacks %q: %s", p, detail)
 		}

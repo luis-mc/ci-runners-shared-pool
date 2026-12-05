@@ -41,6 +41,9 @@ const (
 // OrderOptions are the settings of the order of service beyond R5.8.
 type OrderOptions struct {
 	Shortest ShortestPlace
+	// NoFairShare leaves the fair-share key out: Oldest first and Shortest first do not give each repository a turn.
+	// The zero value keeps fair share on, as R5.8 has it.
+	NoFairShare bool
 	// Median gives the median duration of a job's past runs (by repository, workflow and job name). ok is
 	// false when the job has no history; such a job goes last among equals. Nil means no job has history.
 	Median func(Job) (d time.Duration, ok bool)
@@ -83,8 +86,10 @@ func OrderBy(tickets []Ticket, running map[string]int, limits map[string]int, op
 		if a.EventClass != b.EventClass {
 			return a.EventClass < b.EventClass
 		}
-		if ra, rb := running[a.Job.Repository], running[b.Job.Repository]; ra != rb {
-			return ra < rb
+		if !opt.NoFairShare {
+			if ra, rb := running[a.Job.Repository], running[b.Job.Repository]; ra != rb {
+				return ra < rb
+			}
 		}
 		if opt.Shortest == ShortestBeforeOldest {
 			if c := shorter(a, b); c != 0 {
