@@ -35,7 +35,8 @@ test('Help is the seventh item of the menu and shows the four tabs of the protot
   // Prototype detail: the sections are the four tabs named "Help sections", not a side menu of 13 links.
   const tabs = page.getByRole('tablist', { name: 'Help sections' });
   await expect(tabs.getByRole('tab')).toHaveCount(4);
-  for (const name of TAB_NAMES) await expect(tabs.getByRole('tab', { name })).toBeVisible();
+  for (const name of TAB_NAMES)
+    await expect(tabs.getByRole('tab', { name })).toBeVisible();
   // Prototype detail: the first tab holds the flow of a job as a list of boxes and the two Steps lists.
   await expect(page.getByRole('list', { name: 'What crsp is' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Setting up' })).toBeVisible();
@@ -140,7 +141,9 @@ for (const width of [360, 393, 1278, 1300]) {
 test('the flow fits the frame at 1278 px with long real names', async ({ page }) => {
   await page.setViewportSize({ width: 1278, height: 1248 });
   const long = machine({ name: 'crsp-linux-build-machine-number-1' });
-  await signedIn().on('GET', '/api/v1/machines', { items: [long] }).install(page);
+  await signedIn()
+    .on('GET', '/api/v1/machines', { items: [long] })
+    .install(page);
   await page.goto('/help?tab=decides');
   const flow = page.getByRole('list', { name: 'Where a job goes' });
   await expect(flow).toBeVisible();
