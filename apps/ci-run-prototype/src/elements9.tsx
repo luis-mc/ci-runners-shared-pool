@@ -494,7 +494,10 @@ export function PoolScreen() {
           })}
         </ul>
       </Pane>
-      <Pane title="Sizes" fold={{ summary: 'small to xl; Docker, Tart, host, native Windows' }}>
+      <Pane
+        title="Sizes"
+        fold={{ summary: 'small to xl; Docker, Tart, host, native Windows' }}
+      >
         <p className="p-fold-line">
           A job asks for a size with a label; a backend is how a runner is isolated.{' '}
           <Link className="ds-link" to={SIZES_PATH}>
@@ -586,7 +589,14 @@ export function SharedScreen() {
       <ActionBar
         label="Shared services"
         primary={
-          <LinkButton kind="primary" to={pool[0] ? placePath({ kind: 'pool', page: 'github' }, pool[0].id) : GITHUB_PATH}>
+          <LinkButton
+            kind="primary"
+            to={
+              pool[0]
+                ? placePath({ kind: 'pool', page: 'github' }, pool[0].id)
+                : GITHUB_PATH
+            }
+          >
             {pool.length ? 'Fix the GitHub App' : 'Open the GitHub App'}
           </LinkButton>
         }

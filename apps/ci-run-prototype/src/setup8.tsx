@@ -1105,7 +1105,10 @@ export function RegistryScreen() {
   const [freed, setFreed] = useState<'idle' | 'busy' | 'done'>('idle');
   return (
     <Page>
-      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} here="Image registry" />
+      <Crumbs
+        trail={[{ to: SHARED_PATH, label: 'Shared services' }]}
+        here="Image registry"
+      />
       <PageHeader
         title="Image registry"
         lead="The pool keeps a mirror of the images jobs pull, so a pull comes from your own network first."
@@ -1252,7 +1255,10 @@ export function CloudScreen() {
   if (!d) return null;
   return (
     <Page>
-      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} here="Cloud connectors" />
+      <Crumbs
+        trail={[{ to: SHARED_PATH, label: 'Shared services' }]}
+        here="Cloud connectors"
+      />
       <PageHeader
         title="Cloud connectors"
         lead="When a job waits very long, crsp can let someone else's runner take it. It costs money per minute; off keeps every job on your machines. A repository can set its own exception on its page."

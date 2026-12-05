@@ -32,7 +32,13 @@ import { demoOn, demoValue } from './demo';
 import { Live } from './pages5';
 import { ReadyWizard } from './ready6';
 import { effState } from './setup6';
-import { MACHINES_SETUP_PATH, placeName, placePath, placesOf, type Place } from './places';
+import {
+  MACHINES_SETUP_PATH,
+  placeName,
+  placePath,
+  placesOf,
+  type Place,
+} from './places';
 import { hasProblem, troubleOf } from './setup8';
 import { useSim } from './sim';
 import {
@@ -446,8 +452,8 @@ export function problemsAt(t: number, s: Store): Problem[] {
               ]}
             />
             <p className="p-fold-line">
-              <LinkButton to={`${MACHINES_SETUP_PATH}/add`}>Add a machine</LinkButton> The trend of
-              the wait is in{' '}
+              <LinkButton to={`${MACHINES_SETUP_PATH}/add`}>Add a machine</LinkButton> The
+              trend of the wait is in{' '}
               <Link className="ds-link" to="/analytics">
                 Analytics
               </Link>

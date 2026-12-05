@@ -366,12 +366,7 @@ export function MachineSetupScreen() {
   const nRunner = mine.length - own.length;
   return (
     <Page>
-      <Crumbs
-        trail={[
-          { to: POOL_PATH, label: 'Pool' },
-        ]}
-        here={m.name}
-      />
+      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} here={m.name} />
       <PageHeader
         title={m.name}
         lead={`${m.host}. ${state === 'online' ? (stopped ? 'Stopped for new jobs.' : 'Takes jobs.') : `${state}.`} ${rows.length} runners, ${m.slots} slots (${load.busy} busy).${own.length ? ` ${own.length} ${own.length === 1 ? 'problem' : 'problems'} on the machine.` : ''}${nRunner ? ` ${nRunner} on a runner.` : ''}`}
@@ -675,12 +670,7 @@ export function AddMachineScreen() {
     mine ? order.indexOf(mine.phase) >= order.indexOf(ph) : false;
   return (
     <Page>
-      <Crumbs
-        trail={[
-          { to: POOL_PATH, label: 'Pool' },
-        ]}
-        here="Add a machine"
-      />
+      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} here="Add a machine" />
       <PageHeader
         title="Add a machine"
         lead="Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Setup."
@@ -935,9 +925,7 @@ export function AddRepoScreen() {
   return (
     <Page>
       <Crumbs
-        trail={[
-          { to: REPOSITORIES_PATH, label: 'Repositories' },
-        ]}
+        trail={[{ to: REPOSITORIES_PATH, label: 'Repositories' }]}
         here="Add a repository"
       />
       <PageHeader
@@ -1060,9 +1048,7 @@ export function RepoSetupScreen() {
   return (
     <Page>
       <Crumbs
-        trail={[
-          { to: REPOSITORIES_PATH, label: 'Repositories' },
-        ]}
+        trail={[{ to: REPOSITORIES_PATH, label: 'Repositories' }]}
         here={repoShort(repo)}
       />
       <PageHeader
