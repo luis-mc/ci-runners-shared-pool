@@ -3,7 +3,7 @@ package github
 import "testing"
 
 func TestDiffGrantOptionalPermissions(t *testing.T) { // CRSP607
-	need := PermissionsForRunsOnPR
+	need := []string{"contents_write", "pull_requests_write"}
 	asked := map[string]string{"contents": "write"}
 	accepted := map[string]string{"contents": "read", "pull_requests": "read"}
 	g := DiffGrant(need, asked, accepted)
@@ -37,5 +37,26 @@ func TestOptionalPermissionsAreNotRequired(t *testing.T) { // CRSP607: never sho
 		if _, ok := RequiredPermissions[name]; ok {
 			t.Errorf("%s is in RequiredPermissions", name)
 		}
+	}
+}
+
+func TestGrantReadyWithWorkflowsWrite(t *testing.T) { // CRSP640
+	need := PermissionsForRunsOnPR
+	has := false
+	for _, v := range need {
+		has = has || v == "workflows_write"
+	}
+	if !has {
+		t.Fatalf("the runs-on pull request does not need workflows_write: %v", need)
+	}
+	asked := map[string]string{"contents": "write", "pull_requests": "write", "workflows": "write"}
+	accepted := map[string]string{"contents": "write", "pull_requests": "write"}
+	g := DiffGrant(need, asked, accepted)
+	if g.Ready || g.Next != GrantStepAccept || len(g.Missing) != 1 || g.Missing[0] != "workflows_write" {
+		t.Fatalf("workflows asked, not accepted: %+v", g)
+	}
+	accepted["workflows"] = "write"
+	if g = DiffGrant(need, asked, accepted); !g.Ready {
+		t.Errorf("ready: %+v", g)
 	}
 }

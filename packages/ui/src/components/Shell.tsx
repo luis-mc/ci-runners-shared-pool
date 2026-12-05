@@ -7,7 +7,7 @@ import { Button } from './Button';
 import { useFrameExtras } from './FrameExtras';
 import { useKeyHints } from './KeyHints';
 import { isTextEntry } from './Navigation';
-import { formatTime } from './format';
+import { formatDateTime } from './format';
 import { usePopoverDismiss } from './Popover';
 import { Progress } from './Progress';
 import { Status } from './Status';
@@ -367,7 +367,7 @@ export function UserMenu({
             ) : (
               <p className="ds-text">
                 {githubSignIn.expiresAt
-                  ? `GitHub sign-in: active until ${formatTime(githubSignIn.expiresAt)}`
+                  ? `GitHub sign-in: active until ${formatDateTime(githubSignIn.expiresAt)}`
                   : 'GitHub sign-in: active'}
               </p>
             )

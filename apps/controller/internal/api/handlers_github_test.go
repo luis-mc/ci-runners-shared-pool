@@ -1153,6 +1153,14 @@ func TestRepositoryImageProfileGetSetAndRefuse(t *testing.T) {
 		t.Fatalf("services of the profiles: %d %s", res.StatusCode, b)
 	}
 
+	// CRSP620: Go, Node and Python are not empty: each lists its toolchain.
+	for _, want := range []string{`"toolchains":[{"tool":"go","version":"1.24.0"}]`, `"toolchains":[{"tool":"python","version":"3.13.0"}]`,
+		`"toolchains":[{"tool":"node","version":"22.11.0"},{"tool":"pnpm","version":"10.34.5"}]`} {
+		if !strings.Contains(string(b), want) {
+			t.Fatalf("profile list lacks %s: %s", want, b)
+		}
+	}
+
 	res, b = h.do("GET", "/api/v1/repositories/100/image-profile", nil, owner, nil)
 	if res.StatusCode != 200 || !strings.Contains(string(b), `"chosen":""`) || !strings.Contains(string(b), `"id":"base"`) {
 		t.Fatalf("no choice gives the base profile: %d %s", res.StatusCode, b)

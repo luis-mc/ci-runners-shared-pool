@@ -277,7 +277,7 @@ func TestRepoImageProfile(t *testing.T) {
 		for _, l := range layers {
 			ls = append(ls, map[string]any{"id": l, "name": l, "purpose": ""})
 		}
-		return map[string]any{"id": id, "title": title, "kind": "standard", "layers": ls, "repositories": []string{}}
+		return map[string]any{"id": id, "title": title, "kind": "standard", "layers": ls, "toolchains": []map[string]any{{"tool": "go", "version": "1.24.0"}}, "repositories": []string{}}
 	}
 	f.handle("GET /api/v1/repositories/10/image-profile", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"chosen": "", "profile": prof("base", "Base"), "choices": []any{prof("base", "Base"), prof("rust-cross", "Rust and cross builds", "llvm")}})
@@ -290,7 +290,7 @@ func TestRepoImageProfile(t *testing.T) {
 		t.Fatalf("show: %d %q", code, out)
 	}
 	code, out, errOut := f.run("repo", "image-profile", "luis-mc/comics-organizer", "--set", "rust-cross")
-	if code != 0 || put["profile_id"] != "rust-cross" || !strings.Contains(out, "Layers added:     llvm") || !strings.Contains(errOut, "saved") {
+	if code != 0 || put["profile_id"] != "rust-cross" || !strings.Contains(out, "Layers added:     llvm") || !strings.Contains(out, "Tools installed:  go 1.24.0") || !strings.Contains(errOut, "saved") {
 		t.Fatalf("set: %d %v %q %q", code, put, out, errOut)
 	}
 	if code, _, _ = f.run("repo", "image-profile", "luis-mc/comics-organizer", "--clear"); code != 0 || put["profile_id"] != "" {

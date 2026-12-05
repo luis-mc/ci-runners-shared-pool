@@ -633,7 +633,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 ## 57. Row action
 
 - **Used for:** the one button at the end of a table row that opens the thing the row is: a run, a group (repository, machine, runner, runner type, job type) or a job.
-- **Looks:** a normal button on one line, in a last column of fixed width (`--ds-row-action-width`), the same size in every row and every list. Its words come from the Row action words of content.md: _Open run_, _Open_, _Open job_; an action that acts on the row and opens no page (_Remove_, _Edit_, _Replace_, _Start_, _Register again_, _Delete registration_, _Revoke_) is a press in the same column, with the same one-line word. A table whose rows have different words, some long, asks for the wide column (`--ds-row-action-width-wide`, `action.wide`). A press may carry its own word per row, and a busy word (`Registering`), so a column such as Managed keeps a value and never a button (UX-72). A group's name is already in the row, so the button says only _Open_; a screen reader hears the word and the name (`Open: runner-1`). At phone width it fills the last line of the card.
+- **Looks:** a normal button on one line, in a last column of fixed width (`--ds-row-action-width`), the same size in every row and every list. Its words come from the Row action words of content.md: _Open run_, _Open_, _Open job_; an action that acts on the row and opens no page (_Delete_, _Edit_, _Replace_, _Start_, _Register again_, _Delete registration_, _Revoke_) is a press in the same column, with the same one-line word. A table whose rows have different words, some long, asks for the wide column (`--ds-row-action-width-wide`, `action.wide`). A press may carry its own word per row, and a busy word (`Registering`), so a column such as Managed keeps a value and never a button (UX-72). A group's name is already in the row, so the button says only _Open_; a screen reader hears the word and the name (`Open: runner-1`). At phone width it fills the last line of the card.
 - **Source:** `packages/ui/src/components/RowAction.tsx`, `packages/ui/src/components.css`
 - **Rules:** UX-72, UX-16, UX-8.
 - **Guard:** `packages/ui/src/components/parts.test.tsx`.
@@ -763,7 +763,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 
 ## 68. Date and time
 
-- **Used for:** one moment shown as text: the date, a space, the time (content.md, Dates, times and numbers), in a `time` element that carries the instant. It never breaks across lines, at any width, in a table, a card or a sentence. Shared part: `DateTime` of `@crsp/ui`. A page never writes a bare formatted string where a moment is shown as a cell or a line of its own.
+- **Used for:** one moment shown as text: the date, a space, the time (content.md, Dates, times and numbers), in a `time` element that carries the instant. It says Today 14:05 or Yesterday 09:10 for those two days (D202). It never breaks across lines, at any width, in a table, a card or a sentence. Shared part: `DateTime` of `@crsp/ui`. A page never writes a bare formatted string where a moment is shown as a cell or a line of its own.
 - **Rules:** UX-78, UX-72.
 
 ## 69. Help question card
@@ -1091,7 +1091,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 
 - **Status:** built (CRSP470).
 - **Used for:** the Layout choice of Settings, Look (UX-109): one card per layout, the current one marked.
-- **Looks:** a grid of cards, 3 a row on a desktop, 2 on a tablet, 1 on a phone (component 72), or one row per layout (`variant="rows"`). A card holds a small picture of the layout, its name, its one line, and the current mark (`✓ Current`). The picture is the layout's own `LayoutPreview` (boxes, glyphs or a pixel picture), drawn with the theme in force, `aria-hidden`.
+- **Looks:** a grid of small cards, as many as fit, each 14 rem wide (about 5 a row at 1300 px), 2 a row under 600 px and 1 under 375 px, the same card size in every layout (CRSP658), or one row per layout (`variant="rows"`). A card holds a small picture of the layout, its name, its one line, and the current mark (`✓ Current`). The picture is the layout's own `LayoutPreview` (boxes, glyphs or a pixel picture), drawn with the theme in force, `aria-hidden`, in a fixed 3:2 box.
 - **Props:** `layouts` (`{slug, name, description, preview}`), `current`, `onPick(slug)`, `variant: cards | rows`.
 - **States:** normal, hover, focus-visible, current (`aria-pressed`, marked in words), busy while the new layout loads (`Loading the layout`).
 - **Layouts:** all 16 hand-roll it today (inventory row "Layout picker card"); Terminal uses `Card` and `Button`.

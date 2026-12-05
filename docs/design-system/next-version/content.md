@@ -181,8 +181,8 @@ Used while the service restarts for an update and when an open page is older tha
 |---|---|---|
 | Date | Year-month-day. | 2026-11-02 |
 | Time | 24-hour, local time. | 14:30 |
-| Date and time | Date, a space, then time. Always on one line (UX-78). | 2026-11-02 14:30 |
-| Short date and time | Day, month name, time; only where a cell is narrow (UX-72). The detail shows the full form above. | 18 Nov 13:28 |
+| Date and time | Today or Yesterday and the time when the day is today or yesterday; otherwise the date, a space, then the time. Always on one line (UX-78). The shared `DateTime` part and `formatDateTime` write it; a page never builds it (D202). | Today 14:05, Yesterday 09:10, 2026-11-02 14:30 |
+| Short date and time | Today or Yesterday and the time for those two days; otherwise day, month name, time. Only where a cell is narrow (UX-72). The detail shows the full form above. | Today 13:28, 18 Nov 13:28 |
 | Number | Digits, with a space for thousands. A dot for decimals. | 12 345.5 |
 | Count | A number before the noun. The noun agrees with the count. | 1 item, 3 items |
 | Size | A number and a unit, with a space. | 4.2 MB |
@@ -684,8 +684,8 @@ The words of the pane *Image profile* on a repository's page (registry R5.77, R5
 | Pane title and field | Image profile |
 | Help | The tools the pool image of this repository starts with. |
 | First row | Let crsp decide, with the line: The profile of the stack, or {base profile title}. |
-| Row line, with layers | Adds {layer names, comma separated}. |
-| Row line, none | Adds no layers. |
+| Row line | Adds {tools with versions, then layer names, comma separated}. (Go 1.24.0, Node 22.11.0, pnpm 10.34.5, Python 3.13.0, Rust 1.84.0; an unknown tool keeps its own name.) |
+| Row line, base profile | Adds nothing. |
 | Services line (note under the choice) | Starts {service name} ({image}), comma separated. |
 | Services line, none | Starts no services. |
 | Action | Use this profile; busy: Saving |
@@ -713,6 +713,7 @@ The words of the pane *Switch to crsp runners* on the Repositories list and on a
 | Nothing to switch (LOOK117) | All jobs run on crsp. (a quiet line on a repository's page, in place of the pane, when no runs-on line is on a GitHub-hosted runner) |
 | Link | Open on GitHub |
 | Failure | Could not read the change. {reason} / Could not open the pull request. {reason} |
+| Permission missing (CRSP640) | crsp needs permission to change workflow files. Give the GitHub App Workflows, Contents and Pull requests at write, and accept them on the installation. (a needs-you message with the grant guide beside it; Open the pull request is off with the reason *crsp needs permission to change workflow files*; the guide's own words are the grant words) |
 
 ## First machine words
 
@@ -757,7 +758,7 @@ The state word of a runner on the Runners screen (web-console R5.23, runners R5.
 | failed | The runner did not start. The reason line is the reason of the failure. |
 | offline, with "Waiting for GitHub to release the old session, until {time}" | After a hard restart GitHub still holds the runner's old session for a few minutes. A wait, never a failure (runners R5.95). The reason line ends with the time the wait is over. |
 | offline, with "GitHub still holds the old session of this runner after the wait window; look for a second listener or another machine that uses this runner name" | The wait is over and GitHub still refuses the session (runners R5.95). |
-| Remove | The action on the row of a failed runner (busy word: Removing). Asks first in the question card, which names the runner (UX-9, UX-62). |
+| Delete | The action on the row of a failed runner (busy word: Deleting). Asks first in the question card, which names the runner (UX-9, UX-62). |
 
 ## Linux on a Windows machine words
 
@@ -835,7 +836,7 @@ The words of the first-run fixes (web-console 4.1 and 4.3, CRSP124). The console
 | GitHub saved the App installation. The list below is read again. Tick the repositories you want and press Use pool. | Done message on Repositories after GitHub's return with setup_action install or update. Action: Use pool. |
 | GitHub sent the install request to an owner of the account. The repositories show here when they approve it. | Needs-you message after the return with setup_action request. |
 | No repository is waiting. Install the App on a repository to turn the pool on for it, or open Repositories to see the ones that already use it. | Needs-you message in Turn on the pool when no repository is free. |
-| {n} runners failed. The State column says why. Remove a failed runner with Remove, then add runners again. | Needs-you message in Runners. |
+| {n} runners failed. The State column says why. Tick one and press Delete, then add runners again. | Needs-you message in Runners. |
 | Clear search and filter, Clear search and filters | The action of the "hidden by the search" note in Machines and Runners. |
 | Runners list columns and filter groups (LOOK71) | Columns: Name, Type, Size, System, State, Current job, Managed (the value `yes` or `no`, never a button), then the row action column. Select all N and Clear sit in the filter row; `N selected`, `Delete N runners` and the primary `Add runners` sit in the foot action bar (CRSP426). Type, Size and System are tags (`Tag`): Type is the isolation word (container, VM, microVM, persistent), Size is small, medium, large or xl (*not set* without one), System is Linux, Windows or macOS. Filter groups, each named by its label: System (Linux, Windows, macOS), Isolation (container, VM, microVM), Kind (persistent, ephemeral), Size (small, medium, large, xl). The runner page shows Labels and Created. |
 | Tick {backend} | The action that ticks an installed backend that is not turned on (machine page). |
@@ -1336,7 +1337,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Open | Row action of a group row (By repository, machine, runner, runner type, job type). The group's name is already in the row. |
 | Why | Row action of a job row in the Jobs list (Pool > Jobs): opens the inspector of the job beside the list. A press, not a link. |
 | Open job | Row action of a job row (Jobs view of Queue, Running, Done): opens the Job page. |
-| Remove | Row action of a failed runner (Runners): removes it and does not open a page. A press, not a link. Admin only (busy word: Removing). |
+| Delete | Row action of a failed runner (Runners): deletes it after a question and does not open a page. A press, not a link. Admin only (the question card owns the busy word: Deleting). |
 | Start | Row action of a managed runner whose service is stopped (Runners). A press. Admin only (busy word: Starting). |
 | Register again | Row action of a managed runner that is not registered (Runners). A press. Admin only (busy word: Registering). |
 | Edit | Row action of a user (Settings, Access): opens the change of its role. A press, not a link. Admin only. |
@@ -2427,8 +2428,12 @@ The words of the first-run step that names the pool and of the wizard that renam
 | Theme help | The colours of the console. The choice is saved at once. |
 | A layout's own theme | {layout} (Default) |
 | Swatch sides | Dark, Light |
-| Passing message | Saving the layout. / Saving the theme. |
-| Failure | Could not save the layout. / Could not save the theme. |
+| Passing message | Saving the layout. / Saving the theme. / Saving the graphs. / Saving the text size. / Saving the mode. |
+| Done message (one status line after a change) | Saved the layout. / Saved the theme. / Saved the graphs. / Saved the text size. / Saved the mode. |
+| Frames of the Look page | Layout, Theme, Graphs, Text size, Mode: one frame each, the help line inside it; no frame called Look and no Change it frame (CRSP658) |
+| Now, on the Look page | The layout's name and the mode, as the list row says them: Gate Board, dark (CRSP658) |
+| Fact name on a page that saves at once | When you choose (instead of After Save) |
+| Failure | Could not save the layout. / Could not save the theme. / Could not save the graphs. / Could not save the text size. / Could not save the mode. |
 | Needs-you count | Needs you {n} |
 | Needs-you, nothing to do | Nothing needs you. |
 | Live mark | live; paused · {n} held; as of {time} |
@@ -2639,6 +2644,16 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | Cost table link on a repository's page (CRSP512) | Open the cost table (it opens Size and backends) |
 | Cost table on Size and backends, load failure noun (CRSP512) | the cost table |
 | Repository insight panes without a service (CRSP512; no Try again) | CI checks are not collected by this controller yet.; Guardrails are not collected by this controller yet.; Job slot advice is not made by this controller yet. |
+## Repository check words (CRSP638)
+
+The Why sentences the needs match gives for a job that asks for a label no crsp runner has, and for a runner that is failed. The server gives the sentence; the page adds nothing (CORE-3, CORE-4, CORE-5, UX-6).
+
+| Place | Word |
+|---|---|
+| Why, a label from a variable of an old pool | {variable} asks for {label}, a label no crsp runner has. Switch to crsp runners. |
+| Why, a literal label no runner carries | {systems} runners exist, but none carries {label}, which these jobs ask for. Next step: Add this runner (the new runner gets the label). |
+| {systems} | The systems of the runners that exist: Linux; Windows; Linux and Windows. Some when no runner names its system. |
+
 ## Turn on and Turn off words (CRSP514)
 
 The words of the one Turn on wizard (also Repair) and the one Turn off wizard, both drawn by the shared wizard part and the shared Needs part (CORE-3, CORE-4, CORE-5, CORE-6, UX-30). `{repository}` is a full name, `{n}` a count; the noun follows the count. A plan is fresh for 10 minutes. Turn on also names its second step Review: Check, Check again and Checking are retired words (retired-words).
@@ -2672,6 +2687,9 @@ The words of the one Turn on wizard (also Repair) and the one Turn off wizard, b
 | Review (off), where the jobs go | A job that asks for GitHub-hosted labels (ubuntu-latest, windows-latest) runs on GitHub. A job that reads a removed setting or names a pool label waits until a runner with its labels is set. |
 | Done (on), every job can run (Done) | The jobs of {repository} run on the pool now.; The jobs of these {n} repositories run on the pool now. |
 | Done (on), a fix is left (Needs you, never green) | The pool is on for {repository}, but its jobs cannot run yet. {what is left}; The pool is on for {n} repositories, but some jobs cannot run yet. {what is left} |
+| Done (on), no job uses the pool (Needs you, never green) | The pool is on for {repository}, but 0 of {n} jobs use it: every job names GitHub's own runners. Switch them to crsp runners.; The pool is on for {n} repositories, but no job of {m} repositories uses it: they name only GitHub's own runners. Switch them to crsp runners. |
+| Done (on), no job uses the pool, status | pool on, no job uses it |
+| Done (on), no job uses the pool, Labels | no job asks for them |
 | Done (on), needs not read | The pool is on for {repository}. Could not read what its jobs need: open it in Pool setup and scan again. |
 | Done (off) | The pool is off for {repository}.; The pool is off for {n} repositories. |
 | Done (off), where the jobs go | Jobs that ask for GitHub-hosted labels run on GitHub from now on. A job that asks for a pool label waits, queued, until a runner with that label is set. |
@@ -2856,10 +2874,9 @@ How long a console sign-in lasts (D163) and the sentence the sign-in page shows 
 | Place | Word |
 |---|---|
 | Section title | Sign-in |
-| Section help | A sign-in ends after a time without use or at its maximum age, whichever comes first. Clicks, typing and saving count as use; a page that only refreshes itself does not. |
-| Field | Sign out after no use; help: From 0.25 hours (15 minutes) to 720 hours (30 days). Default 12. |
-| Field | Maximum sign-in age; help: From 1 hour to 2160 hours (90 days). Default 168 (7 days). |
-| Field unit | hours |
+| Section help | How long this browser stays signed in before crsp asks for your sign-in again. Clicks, typing and saving count as use; a page that only refreshes itself does not. |
+| Field | One single choice, Stay signed in: 4 hours; 12 hours; 24 hours; 7 days (LOOK136, D200). A choice sets the time without use and the maximum age to the same length. |
+| Choice shown but not pickable | Another length, {a} hours of no use, {b} hours at most (two values set apart before this change; one of the four replaces it) |
 | Saved | Sign-in length saved. It applies to every sign-in from its next request. |
 | Not owner | Only the owner can change this. |
 | Button | Sign out everywhere; busy: Signing out |
@@ -2962,7 +2979,7 @@ Each row: the name (title), the value as the list shows it (the value form), why
 | Pool | Public repositories | On, or Off | Code from strangers can run on your machines in a public repository. The pool serves private repositories only unless you turn this on. | Public repositories may or may not send jobs to the pool. |
 | You | Look | The layout and theme names of Layout words, for example Radar, dark | The colours of this console on this computer. | The console changes at once for you only. |
 | You | Stay signed in | 4 hours, 12 hours, 24 hours or 7 days | How long this browser stays signed in before crsp asks for your sign-in again. | Applies from your next sign-in. |
-| System | Update window | Nights, 02:00 to 05:00; Whenever the pool is idle; Only when I press Update | When crsp installs a new version. It waits for running jobs to end first. | The next version installs inside this window. |
+| System | Update window | One single choice: Nights, {from} to {until} (Jobs rarely run then.), with the pickers From and Until under it, pre-filled 02:00 and 05:00, 24 hours, 30 minute steps, shown only while Nights is chosen; Whenever the pool is idle; Only when I press Update. The picker labels are From and Until. The bar says Choose a From that differs from Until. while both times are the same (LOOK143, D200). | When crsp installs a new version. It waits for running jobs to end first. | The next version installs inside this window. |
 | System | Notices | Tray icon; Tray icon and email; Nowhere (I look here) | Where a failed job or an offline machine is told to you. | Notices go to the place you pick. |
 | System | Keep job history | {n} days, backup daily | How many days of finished jobs crsp keeps. Older jobs are removed; Analytics cannot reach back further. | Jobs older than this are removed in the next nightly clean-up. |
 | System | Users | {n} admin(s): {logins} | Who may open this console. One person per line, a GitHub login each. | Only these people can sign in. |
@@ -3005,7 +3022,7 @@ The words of the deeper rows (Webhooks, GitHub App key, Budgets, Tray links, Sig
 | After a save | Saved. The list now says: {the new value form}. |
 | An unknown setting | This setting is not in the list. |
 | Switch labels | Public repositories: On: public repositories may use the pool / Off: private repositories only |
-| Choice labels | Radar, dark; Radar, light; Terminal green (Look, from Layout words); 4 hours, 12 hours, 24 hours, 7 days; Nights, 02:00 to 05:00 (help: Jobs rarely run then.); Whenever the pool is idle; Only when I press Update; Tray icon; Tray icon and email; Nowhere (I look here); Off, never; After 10 minutes of waiting; After 30 minutes of waiting |
+| Choice labels | Radar, dark; Radar, light; Terminal green (Look, from Layout words); 4 hours, 12 hours, 24 hours, 7 days; Nights, {from} to {until} (help: Jobs rarely run then.); Whenever the pool is idle; Only when I press Update; Tray icon; Tray icon and email; Nowhere (I look here); Off, never; After 10 minutes of waiting; After 30 minutes of waiting |
 
 ### CLI tokens page words (LOOK130)
 
@@ -3198,6 +3215,9 @@ The block Checked live by crsp on a repository's page. The App reads the Actions
 | Pane | Checked live by crsp ({n}) |
 | Actions settings, ok | Actions settings: ok. Self-hosted runners are allowed; the crsp App can read them. |
 | Actions settings, not readable | Actions settings: crsp cannot read them. The crsp App has no "Actions: read" permission on this repository, so crsp cannot see whether self-hosted runners are allowed. |
+| Organization blocks crsp | Problem: {organization} does not let {repository} run jobs, so crsp cannot serve it. An organization owner can allow it in the organization's Actions settings. Action: Open the organization's Actions settings (opens GitHub). |
+| Runner group not open | Problem: The runner group {group} of {organization} is not open to {repository}, so its jobs wait for a runner. Action: Repair the pool. |
+| Personal account, or the organization's policy not readable | Nothing is said. |
 | Button | Allow crsp to read Actions settings (busy word: Asking); while it asks the line says Actions settings: checking. |
 | GitHub App | The crsp GitHub App is installed on this repository. |
 | Workflows | Its workflows ask for labels the pool knows. |
@@ -3378,3 +3398,15 @@ The shared parts of the Part 4 pages take their words from the pages; the parts 
 | Add runners, the one button of that problem box | `Repair and try again`; busy: `Repairing` |
 | Add runners, when the repair itself fails | `Could not repair. {reason}` |
 | Add runners result, damaged files were set aside (note) | `Some files of runner {name} were damaged. crsp set them aside and started it clean.` |
+
+## Registration lost words (CRSP639)
+
+| Word | Where and meaning |
+|---|---|
+| deleting | The State word of a pool runner whose delete is under way (Runners). The reason says "removing its registrations, {n} of {m} left". The row goes when the last registration is gone. |
+| removing its registrations, {n} of {m} left | The reason of a deleting pool runner. |
+| The registration for {repository} failed: {reason} | The reason of a pool runner that has a failed registration (Runners table and runner page, the same words). {reason} is plain; the recovery prefix and the release tag stay in the audit log. |
+| The registration for {repository} is gone from GitHub. Register again. | The reason of a pool runner whose registration GitHub does not list. |
+| Delete failed, the runner stays: {reason} | The reason of a pool runner whose delete could not remove a registration. |
+| Registering {runner} for {repository}, {n} of {m} | The detail line of the running Adjust the pool runners step. |
+

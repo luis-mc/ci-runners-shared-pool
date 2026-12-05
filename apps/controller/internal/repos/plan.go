@@ -357,7 +357,13 @@ func (s *Service) ApplyPlan(ctx context.Context, p auth.Principal, id string, ap
 		plan.UpdatedAt = s.cfg.Now()
 		_ = s.cfg.Store.UpdatePlan(ctx, plan)
 		s.progress(plan)
-		if err := s.runStep(ctx, p, repos[st.RepositoryID], *st); err != nil {
+		stepCtx := withStepDetail(ctx, func(d string) {
+			st.Detail = d
+			plan.UpdatedAt = s.cfg.Now()
+			_ = s.cfg.Store.UpdatePlan(ctx, plan)
+			s.progress(plan)
+		})
+		if err := s.runStep(stepCtx, p, repos[st.RepositoryID], *st); err != nil {
 			st.State, st.Error = StepFailed, publicError(err)
 			plan.State = PlanFailed
 			for j := i + 1; j < len(plan.Steps); j++ {
@@ -368,7 +374,7 @@ func (s *Service) ApplyPlan(ctx context.Context, p auth.Principal, id string, ap
 			s.progress(plan)
 			return plan, nil
 		}
-		st.State = StepDone
+		st.State, st.Detail = StepDone, ""
 		plan.UpdatedAt = s.cfg.Now()
 		_ = s.cfg.Store.UpdatePlan(ctx, plan)
 		s.progress(plan)

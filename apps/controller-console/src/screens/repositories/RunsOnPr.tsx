@@ -3,12 +3,18 @@
 // the owner presses the button, then links to it. Nothing here merges, and nothing opens a pull request by itself.
 import { Button, CodeBlock, ExternalButton, Message, Pane, Stack, Text } from '@crsp/ui';
 import { useEffect, useState } from 'react';
-import { unwrap, useClient, type Schemas } from '../../api/api';
-import { useCommand } from '../../api/hooks';
+import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
+import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
+import { GrantGuide } from '../GrantGuide';
 
 type Preview = Schemas['RunsOnPullRequestPreview'];
 type Result = Schemas['RunsOnPullRequestResult'];
+
+/** The permissions the pull request needs; it edits files under .github/workflows (CRSP640). */
+const NEEDS = ['workflows_write', 'contents_write', 'pull_requests_write'] as const;
+const NEEDS_WORDS =
+  'crsp needs permission to change workflow files. Give the GitHub App Workflows, Contents and Pull requests at write, and accept them on the installation.';
 
 /** The words of one preview line (content.md, Runs-on pull request words). */
 export function previewLine(p: Preview): string {
@@ -66,14 +72,25 @@ export function RunsOnPrPane({
     );
     setPreviews(r.items);
   });
+  // The grant is read before the press, so a missing permission is said first (UX-38).
+  const [refused, setRefused] = useState(false);
   const open = useCommand(async () => {
-    const r = await unwrap(
-      client.POST('/api/v1/runs-on-pr', {
-        body: all ? { all: true } : { repository_id: repositoryId },
-      }),
-    );
-    setPreviews(undefined);
-    setResults(r.items);
+    setRefused(false);
+    try {
+      const r = await unwrap(
+        client.POST('/api/v1/runs-on-pr', {
+          body: all ? { all: true } : { repository_id: repositoryId },
+        }),
+      );
+      setPreviews(undefined);
+      setResults(r.items);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'needs_permission') {
+        setRefused(true);
+        return;
+      }
+      throw e;
+    }
   });
 
   // A repository's page asks first, and offers the switch only when a runs-on line does not reach crsp (LOOK117).
@@ -107,6 +124,24 @@ export function RunsOnPrPane({
 
   const why = session.whyNot('admin');
   const changing = (previews ?? []).filter((p) => p.state === 'change');
+  const grant = useLoad(
+    () =>
+      changing.length > 0 && why === undefined
+        ? unwrap(
+            client.GET('/api/v1/github/grant', {
+              params: {
+                query: {
+                  permissions: NEEDS.join(','),
+                  ...(repositoryId ? { repository_id: repositoryId } : {}),
+                },
+              },
+            }),
+          )
+        : Promise.resolve(undefined),
+    [changing.length, why, repositoryId],
+  );
+  const grantRead = grant.result.state === 'ready' ? grant.result.data : undefined;
+  const lacking = refused || (grantRead !== undefined && !grantRead.ready);
   const busy = preview.busy || open.busy;
   const action = all ? 'Switch all to crsp runners' : 'Switch to crsp runners';
 
@@ -166,16 +201,32 @@ export function RunsOnPrPane({
                 onPress={() => void open.run()}
                 busy={open.busy}
                 busyLabel="Opening"
-                disabled={busy}
+                disabled={busy || lacking}
+                {...(lacking
+                  ? { reason: 'crsp needs permission to change workflow files' }
+                  : {})}
               >
                 {changing.length === 1
                   ? 'Open the pull request'
                   : 'Open the pull requests'}
               </Button>
             ) : null}
+            {changing.length > 0 && lacking ? (
+              <Stack>
+                <Message tone="needs-you">{NEEDS_WORDS}</Message>
+                <GrantGuide
+                  permissions={NEEDS}
+                  repositoryId={repositoryId}
+                  onReady={() => {
+                    setRefused(false);
+                    grant.reload();
+                  }}
+                />
+              </Stack>
+            ) : null}
           </Stack>
         ) : null}
-        {open.error ? (
+        {open.error && !refused ? (
           <Message tone="problem">Could not open the pull request. {open.error}</Message>
         ) : null}
         {results !== undefined

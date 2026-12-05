@@ -475,6 +475,14 @@ func (c *call) repoImageProfile(args []string) error {
 		}
 		layers = strings.Join(ids, ", ")
 	}
+	tools := "none"
+	if len(out.Profile.Toolchains) > 0 {
+		var ts []string
+		for _, t := range out.Profile.Toolchains {
+			ts = append(ts, t.Tool+" "+t.Version)
+		}
+		tools = strings.Join(ts, ", ")
+	}
 	picked := "none (the stack decides)"
 	if out.Chosen != "" {
 		picked = out.Chosen
@@ -483,8 +491,8 @@ func (c *call) repoImageProfile(args []string) error {
 	for _, ch := range out.Choices {
 		choices = append(choices, ch.Id)
 	}
-	_, _ = fmt.Fprintf(c.env.Stdout, "%s\nChosen profile:  %s\nProfile in force: %s (%s)\nLayers added:     %s\nChoices:          %s\n",
-		repo.FullName, picked, out.Profile.Id, out.Profile.Title, layers, strings.Join(choices, ", "))
+	_, _ = fmt.Fprintf(c.env.Stdout, "%s\nChosen profile:  %s\nProfile in force: %s (%s)\nTools installed:  %s\nLayers added:     %s\nChoices:          %s\n",
+		repo.FullName, picked, out.Profile.Id, out.Profile.Title, tools, layers, strings.Join(choices, ", "))
 	return nil
 }
 

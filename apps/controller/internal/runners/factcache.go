@@ -77,7 +77,11 @@ func serviceMap(found []backend.Found) map[string]backend.Found {
 }
 
 // wantsFacts is true for a record whose state is read from GitHub and the agent.
-func wantsFacts(r Record) bool { return r.State == Idle || r.State == Busy || r.State == Offline }
+// A failed registration of a pool runner is read too: whether GitHub lists it
+// decides what it needs, set up again or registered again (CRSP639).
+func wantsFacts(r Record) bool {
+	return r.State == Idle || r.State == Busy || r.State == Offline || (r.State == Failed && IsRegistration(r))
+}
 
 // factsStale says whether the cache is older than FactsTTL or was never filled,
 // and no refresh runs now.

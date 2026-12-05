@@ -105,6 +105,9 @@ func TestEnterpriseHostRunnerURLAndGrantPages(t *testing.T) { // OPS35
 	if got := a.JobPage("acme/app", 5, 6); got != "https://ghe.example.com/acme/app/actions/runs/5/job/6" {
 		t.Fatalf("job page = %q", got)
 	}
+	if got := a.OrgActionsSettingsPage("acme"); got != "https://ghe.example.com/organizations/acme/settings/actions" {
+		t.Fatalf("org actions page = %q", got)
+	}
 	if got := a.RepoPage("acme/app"); got != "https://ghe.example.com/acme/app" {
 		t.Fatalf("repo page = %q", got)
 	}

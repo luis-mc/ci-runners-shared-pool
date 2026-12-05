@@ -1,6 +1,7 @@
 // Settings > Updates, the From and Until time pickers of the update window (CRSP411, component 36, UX-56):
 // at 360, 393 and 1300 px the two lines share their left edge, the box height and the 44 px keys, nothing
-// scrolls sideways, and a time is set by the keyboard (arrow keys, typing HH:MM) and saved.
+// scrolls sideways, and a time is set by the keyboard (arrow keys, typing HH:MM) and saved. LOOK143: the pickers
+// show only under the Nights choice, and nothing posts until Save.
 import { expect, test, type Page } from '@playwright/test';
 import { signedIn } from './fixtures';
 
@@ -48,6 +49,7 @@ test('the From and Until lines share their edge and height at 360, 393 and 1300 
   page,
 }) => {
   await signedIn().install(page);
+  // LOOK143: a status window reads as the Nights choice, so both From and Until lines are drawn.
   await updatesApi(page, { start: '01:00', end: '05:00' });
   await page.goto('/settings/updates');
   const lines = page.locator('.ds-timepicker__line');
@@ -82,10 +84,14 @@ test('the From and Until lines share their edge and height at 360, 393 and 1300 
   }
 });
 
-test('the Any time lines and the time lines also share their edge', async ({ page }) => {
+test('the From and Until boxes of a new Nights choice also share their edge', async ({
+  page,
+}) => {
   await signedIn().install(page);
   await updatesApi(page, null);
   await page.goto('/settings/updates');
+  // LOOK143: window null is Whenever the pool is idle (no pickers); choosing Nights draws From and Until.
+  await page.getByRole('radio', { name: /Nights, 02:00 to 05:00/ }).click();
   const boxes = page.locator('.ds-timepicker__box');
   await expect(boxes).toHaveCount(2);
   for (const size of WIDTHS) {
@@ -119,6 +125,10 @@ test('a time is set by the keyboard: arrow keys and typing HH:MM, and it is save
   await page.keyboard.type('2230');
   await expect(hours.nth(1)).toHaveAttribute('aria-valuenow', '22');
   await expect(minutes.nth(1)).toHaveAttribute('aria-valuenow', '30');
+  // LOOK143: the Nights title follows the pickers, and typing saves nothing; the POST happens at Save.
+  await expect(page.getByRole('radio', { name: /Nights, 02:00 to 22:30/ })).toBeVisible();
+  expect(calls.filter((c) => c.path.endsWith('/policy'))).toHaveLength(0);
+  await page.getByRole('button', { name: 'Save' }).click();
   await expect
     .poll(() => calls.filter((c) => c.path.endsWith('/policy')).at(-1)?.body)
     .toEqual({ policy: 'automatic_when_idle', window: { start: '02:00', end: '22:30' } });

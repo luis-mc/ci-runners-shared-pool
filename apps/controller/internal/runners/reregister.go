@@ -255,7 +255,7 @@ func (s *Service) reregisterOnRequest(ctx context.Context, r Record, actor strin
 	if !l.ok {
 		return refuse("GitHub could not be read, so the registration of %s is not changed", r.Name)
 	}
-	if listed(l, r) {
+	if registrationNeed(r.State, true, listed(l, r)) == NeedNone && listed(l, r) {
 		return refuse("GitHub lists runner %s; there is nothing to register again", r.Name)
 	}
 	if s.Gate != nil {
@@ -366,6 +366,39 @@ func (s *Service) failReregister(ctx context.Context, r Record, prefix, why, act
 		return
 	}
 	s.audit(ctx, actor, "runner.reregister_failed", r.MachineID, r.ID, r.Name+": "+reason)
+}
+
+// RegNeed says what one registration of a pool runner needs (CRSP639).
+type RegNeed int
+
+const (
+	// NeedNone: nothing to do.
+	NeedNone RegNeed = iota
+	// NeedRegister: GitHub does not list the registration; it is registered again.
+	NeedRegister
+	// NeedSetUp: GitHub lists it but the set-up failed; it is set up again in place.
+	NeedSetUp
+)
+
+// registrationNeed is the one answer to "what does this registration need":
+// the Runners table, the runner page, Register again and the needs matcher
+// all use it, so they never disagree (CRSP639). shown is the state to show,
+// ghKnown says GitHub's list could be read and isListed whether it names the
+// registration.
+func registrationNeed(shown State, ghKnown, isListed bool) RegNeed {
+	switch shown {
+	case NotRegistered:
+		return NeedRegister
+	case Failed:
+		switch {
+		case ghKnown && isListed:
+			return NeedSetUp
+		case ghKnown:
+			return NeedRegister
+		}
+		return NeedSetUp // GitHub unreadable: the press says so, nothing is guessed
+	}
+	return NeedNone
 }
 
 // CanReregister says whether the Runners page offers Register again on a

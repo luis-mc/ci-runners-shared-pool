@@ -101,6 +101,9 @@ type View struct {
 	// CanStart is true when the Runners page offers Start: the service of a
 	// persistent runner is stopped (runners R5.157).
 	CanStart bool
+	// need is what this registration needs (a hidden registration of a pool
+	// runner only); poolView folds it into the pool runner's state.
+	need RegNeed
 }
 
 // ListView lists runners with the state each one really has (UX-19). It
@@ -262,8 +265,15 @@ func (s *Service) views(ctx context.Context, recs []Record, live bool) []View {
 			// An unclean runner takes no new job until its clean-up works (R5.91).
 			why = "needs clean-up, takes no new job: " + r.UncleanReason
 		}
-		out = append(out, View{Record: r, State: state, Reason: why, MachineName: names[r.MachineID],
-			CanReregister: CanReregister(r, state, why), CanStart: CanStart(r, state)})
+		v := View{Record: r, State: state, Reason: why, MachineName: names[r.MachineID],
+			CanReregister: CanReregister(r, state, why), CanStart: CanStart(r, state)}
+		if IsRegistration(r) {
+			// The one answer to "what does it need": Register again and the
+			// pool runner's state follow it (CRSP639).
+			known := wantsFacts(r) && f.GitHubKnown
+			v.need = registrationNeed(state, known, known && f.GitHub != nil)
+		}
+		out = append(out, v)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out

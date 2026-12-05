@@ -279,10 +279,20 @@ export function LookPageSettings() {
   const look = useLook();
   const [status, setStatus] = useState<string | undefined>();
   const change = (patch: LookChange) => {
-    setStatus(
-      patch.layout ? 'Saving the layout.' : patch.theme ? 'Saving the theme.' : undefined,
+    const what = patch.layout
+      ? 'the layout'
+      : patch.theme
+        ? 'the theme'
+        : patch.graphs
+          ? 'the graphs'
+          : patch.textSize !== undefined
+            ? 'the text size'
+            : 'the mode';
+    setStatus(`Saving ${what}.`);
+    // One status line after every change (CRSP658): it says what was saved, or that the save failed.
+    void saveLook(client, patch).then((ok) =>
+      setStatus(ok ? `Saved ${what}.` : `Could not save ${what}.`),
     );
-    void saveLook(client, patch).then(() => setStatus(undefined));
   };
   // CRSP508: a layout may frame the Look page its own way; the choices are the same shared part.
   const Template = useLayout().screens?.look;

@@ -31,6 +31,7 @@ import {
   type RepositoriesTemplateProps,
   type StatusKind,
   EditBar,
+  ExternalButton,
 } from '@crsp/ui';
 import {
   useEffect,
@@ -827,7 +828,17 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
           action={
             <Cluster>
               {r.problem.actions.map((a) =>
-                a.id === 'turn_on_public_repositories' ? (
+                a.id === 'open_org_actions_settings' ? (
+                  a.url ? (
+                    <ExternalButton key={a.id} href={a.url}>
+                      {a.label}
+                    </ExternalButton>
+                  ) : null
+                ) : a.id === 'repair_pool' ? (
+                  <LinkButton key={a.id} to={`/setup/pool/change?to=repair&repo=${r.id}`}>
+                    {a.label}
+                  </LinkButton>
+                ) : a.id === 'turn_on_public_repositories' ? (
                   <Button
                     key={a.id}
                     onPress={() => sw.ask(true)}

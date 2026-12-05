@@ -110,12 +110,51 @@ func appInstallation(ctx context.Context, env doctor.Env) []doctor.Finding {
 	return out
 }
 
+// switchPermissions are what the Switch to crsp runners pull request needs: it
+// edits files under .github/workflows (CRSP640). They are optional: asked on first
+// use, so the check above never lists them.
+var switchPermissions = []struct{ name, want string }{
+	{"contents", "write"}, {"pull_requests", "write"}, {"workflows", "write"},
+}
+
+// switchPermissionWarning is a Warn when a repository of this installation goes
+// by pull request or has a Switch offer open, and the installation lacks a
+// permission that pull request needs.
+func switchPermissionWarning(i installInfo, inst github.Installation, repos []doctor.Repository) (doctor.Finding, bool) {
+	wanted := ""
+	for _, r := range repos {
+		if r.InstallationID == i.id && r.SwitchOpen {
+			wanted = r.FullName
+			break
+		}
+	}
+	if wanted == "" {
+		return doctor.Finding{}, false
+	}
+	var lacks []string
+	for _, p := range switchPermissions {
+		if level(inst.Permissions[p.name]) < level(p.want) {
+			lacks = append(lacks, p.name)
+		}
+	}
+	if len(lacks) == 0 {
+		return doctor.Finding{}, false
+	}
+	return doctor.Finding{
+		Check: "github.app.permissions", Subject: installSubject(i), Severity: doctor.Warn,
+		Title:  "Switch to crsp runners cannot open its pull request on " + i.owner + " yet",
+		Detail: "The pull request for " + wanted + " changes files under .github/workflows. The App lacks: " + strings.Join(lacks, ", ") + " (each at write).",
+		Fix:    doctor.Fix{Text: "Open Switch to crsp runners on the repository and follow the grant steps; accept the new permissions on the installation.", Link: appLink},
+	}, true
+}
+
 // appPermissions: a needed permission is missing or too low (R5.16, github-integration R5.23, R5.24).
 func appPermissions(ctx context.Context, env doctor.Env) []doctor.Finding {
 	insts, out := installations(ctx, env, "github.app.permissions")
 	if out != nil || len(insts) == 0 {
 		return out
 	}
+	repos, _ := env.Fleet.Repositories(ctx)
 	if env.GitHub == nil {
 		return []doctor.Finding{skip("github.app.permissions", controllerSubject, "GitHub is not connected", "The GitHub App is not set up yet.")}
 	}
@@ -164,6 +203,11 @@ func appPermissions(ctx context.Context, env doctor.Env) []doctor.Finding {
 			}
 		}
 		out = append(out, f)
+		if len(missing) == 0 {
+			if w, ok := switchPermissionWarning(i, inst, repos); ok {
+				out = append(out, w)
+			}
+		}
 	}
 	return out
 }

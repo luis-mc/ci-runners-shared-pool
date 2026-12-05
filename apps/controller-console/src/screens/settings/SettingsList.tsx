@@ -1,5 +1,5 @@
 // Settings as the approved prototype has it (LOOK130; settings6.tsx): one list of values in the groups Pool, You and
-// System, then a plain Advanced group, all as row lists. A row opens one setting alone: its field, why it matters,
+// System side by side (CRSP658), then a plain Advanced group, all as row lists. A row opens one setting alone: its field, why it matters,
 // what Save does, Save and Cancel (UX-114). Shared parts only; the words are content.md "Settings rows words".
 import {
   Breadcrumbs,
@@ -8,6 +8,7 @@ import {
   Page,
   PageHeader,
   Pane,
+  PaneColumns,
   RowList,
   Text,
   TextLink,
@@ -63,9 +64,12 @@ export function SettingsListPage() {
         title="Settings"
         lead="One list of values. Click one to change it on its own page."
       />
-      {GROUPS.map((g) => (
-        <Group key={g} group={g} values={values} />
-      ))}
+      <PaneColumns columns={3}>
+        {GROUPS.filter((g) => g !== 'Advanced').map((g) => (
+          <Group key={g} group={g} values={values} />
+        ))}
+      </PaneColumns>
+      <Group group="Advanced" values={values} />
       <Text>
         Last change: {values['last-change'] ?? 'none yet'}{' '}
         <TextLink to="/settings/audit">Open the audit log</TextLink>.
@@ -99,14 +103,18 @@ export function SettingPage() {
       <FactGrid
         items={[
           { name: 'Now', value: now },
-          { name: 'After Save', value: row.effect },
+          { name: row.savesAtOnce ? 'When you choose' : 'After Save', value: row.effect },
         ]}
       />
-      <Pane title="Change it">
-        <SettingHost nowLine={now} onSaved={reload}>
-          <div id={row.anchor}>{row.form(reload)}</div>
-        </SettingHost>
-      </Pane>
+      {row.savesAtOnce ? (
+        <div id={row.anchor}>{row.form(reload)}</div>
+      ) : (
+        <Pane title="Change it">
+          <SettingHost nowLine={now} onSaved={reload}>
+            <div id={row.anchor}>{row.form(reload)}</div>
+          </SettingHost>
+        </Pane>
+      )}
     </Page>
   );
 }

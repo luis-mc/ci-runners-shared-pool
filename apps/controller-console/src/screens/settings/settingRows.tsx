@@ -6,7 +6,8 @@ import { unwrap, useClient } from '../../api/api';
 import { useLifecycle } from '../../api/lifecycle';
 import { useLoad } from '../../api/hooks';
 import { useLook } from '../../shell/lookPreferences';
-import { Cluster, LinkButton, Section, Stack, Text } from '@crsp/ui';
+import { Cluster, LAYOUT_WORDS, LinkButton, Section, Stack, Text } from '@crsp/ui';
+import { NIGHT_FROM, NIGHT_UNTIL, lw } from '@crsp/ui/lifecycle';
 import {
   AppKeySettings,
   BackupsSettings,
@@ -78,6 +79,8 @@ export interface SettingRow {
   fallback: string;
   /** The form of the page; `reload` re-reads the list values after a save. */
   form: (reload: () => void) => ReactNode;
+  /** Every choice saves at once (Look): the page shows no Save bar and no Change it frame (CRSP658). */
+  savesAtOnce?: boolean;
 }
 
 export const SETTING_ROWS: readonly SettingRow[] = [
@@ -124,6 +127,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     aside: 'Change',
     fallback: 'Radar, dark',
     form: () => <LookPageSettings />,
+    savesAtOnce: true,
   },
   {
     key: 'sign-in',
@@ -375,6 +379,9 @@ export const rowOf = (key: string): SettingRow | undefined =>
 const days = (n: number | undefined, fallback: string) =>
   n === undefined ? fallback : `${n} days`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** The Look row and the page's Now say the same words: the layout's name and the mode (CRSP658). */
+export const lookLine = (slug: string, mode: string) =>
+  `${LAYOUT_WORDS[slug]?.name ?? cap(slug)}, ${mode}`;
 
 /** The value form of every row, read from the API that owns each; a value that could not be read keeps its fallback. */
 export function useSettingValues(): { values: Values; reload: () => void } {
@@ -443,10 +450,13 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       const c = updateChoiceOf(st);
       v['updates'] =
         c === 'night'
-          ? 'Nights, 02:00 to 05:00'
+          ? lw('policy.night', {
+              from: st.window?.start ?? NIGHT_FROM,
+              until: st.window?.end ?? NIGHT_UNTIL,
+            })
           : c === 'idle'
-            ? 'Whenever the pool is idle'
-            : 'Only when I press Update';
+            ? lw('policy.idle')
+            : lw('policy.manual');
     }
     const pr = ok(pub);
     if (pr) v['public'] = pr.enabled ? 'On' : 'Off';
@@ -474,7 +484,7 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     return v;
   }, []);
   const values: Values = {
-    look: `${cap(look.layout.slug)}, ${look.mode}`,
+    look: lookLine(look.layout.slug, look.mode),
     ...(result.state === 'ready' ? result.data : {}),
   };
   return { values, reload };
