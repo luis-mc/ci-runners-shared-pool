@@ -16,7 +16,7 @@ test('a Pool setup row opens its repository page; an unmet need links to #needs'
       stale: { stale: false },
     })
     .install(page);
-  await page.goto('/setup/pool');
+  await page.goto('/setup/repos');
   const row = page.getByRole('link', { name: /^octo\/app$/ });
   await row.focus();
   await page.keyboard.press('Enter');
