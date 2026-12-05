@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/doctor/**"]
 design_system: [UX-4, UX-6, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-31, UX-52, UX-53, UX-58, UX-61, "components 1, 10, 11, 12, 15, 16, 17, 18, 19, 21"]
-last_verified: 2026-12-04
+last_verified: 2026-12-05
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -367,7 +367,7 @@ GitHub App:
 | Check | Finds | Severity | Fix | Admin | M |
 |---|---|---|---|---|---|
 | `github.app.installation` | The App is not installed, or suspended, on an account with a pool repository | fail | Install or unsuspend the App; link to its GitHub page | no | 1 |
-| `github.app.permissions` | A needed permission is missing (fail) or an update waits for approval (warn) | fail, warn | Accept the permission update; link | no | 1 |
+| `github.app.permissions` | A needed permission is missing (fail), an update waits for approval (warn), or a repository goes by pull request or has a Switch offer open and the App lacks Contents, Pull requests or Workflows at write (warn, CRSP640) | fail, warn | Accept the permission update; link | no | 1 |
 | `github.app.token` | No installation token can be made: key missing from the secret store, key rejected, or clock skew | fail | Restore the key, or make a new key in the App settings and store it with `crsp github key set` | no | 1 |
 | `github.ratelimit` | Under 10% of the hourly limit left | warn | Wait for the reset time shown | no | 1 |
 | `github.webhook` | Recent webhook deliveries failed or none arrived in 24 h while jobs ran (built, CRSP77) | warn | Check that GitHub can reach the controller; the polling fallback is in use | no | 1 |

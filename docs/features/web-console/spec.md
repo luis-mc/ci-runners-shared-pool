@@ -15,7 +15,7 @@ design_system:
   - v1 components 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 24 26 27 28 29 31 33 34 36 37
   - v1 content action vocabulary, wizard step names, wizard state words, message wording, empty failed and waiting states, dates times and numbers
   - v1 tokens themes, breakpoints, motion, focus
-last_verified: 2026-12-04
+last_verified: 2026-12-05
 artifact:
 generator: luismc-docs 2.6.0
 ---
@@ -183,6 +183,8 @@ The states named for every list follow the design system: loading (component 16,
 | *Open Hosted fallback* (`hosted_fallback`) | the pane *Hosted fallback* of the repository's page |
 | *Scan again* (`none` on a row that is not ready) | scans again |
 | none, on a ready row | no button |
+
+- **Switch pane asks for the permission first (CRSP640):** before the press the pane reads the grant for Workflows, Contents and Pull requests at write. When one is missing, *Open the pull request* is off with the reason *crsp needs permission to change workflow files* and the grant guide shows beside it; a 409 `needs_permission` after the press shows the same guide. Once the guide reports every permission granted the button works (github-integration R5.125; test in `RunsOnPr.test.tsx`).
 
 - **One shared Needs part (CRSP512, R5.196):** the needs pane, the Needs step of Turn on the pool and of Change pool, and *What now?* draw the same part: the row words *Ready*, *Fixable*, *Missing a runner*, *Not served*, *Can't tell*, and a visible next step on every row that is not ready (the table above). The list of next steps is a record over the contract's action enum, so a new action kind fails the typecheck and the test that reads `openapi.yaml`.
 - **Done of Turn on the pool (CRSP498, R5.194):** the scan runs as part of the plan. Done shows *What the pool can run now*: one line per repository with its status and, when it is not ready, *See what it needs* (the needs pane). It says *This repository can run its jobs.* when it can, and says plainly when the needs could not be read; the turn-on result above it stands either way.
