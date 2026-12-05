@@ -42,8 +42,8 @@ function Group({
   group: SettingGroup;
   values: Record<string, string>;
 }) {
-  const items = SETTING_DEFS.filter((d) => d.group === group).map((d) =>
-    rowOf(d, values[d.key] ?? d.value),
+  const items = SETTING_DEFS.filter((d) => d.group === group && d.key !== 'cloud').map(
+    (d) => rowOf(d, values[d.key] ?? d.value),
   );
   if (group === 'System')
     items.push({
@@ -227,7 +227,10 @@ export function AuditScreen() {
   return (
     <Page>
       <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} here="Audit log" />
-      <PageHeader title="Audit log" lead="What people changed, newest first." />
+      <PageHeader
+        title="Audit log"
+        lead="What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask."
+      />
       <Switch label="Show machine reports" on={machines} onChange={setMachines} />
       <Pane
         title={machines ? 'Changes and machine reports' : 'Changes'}

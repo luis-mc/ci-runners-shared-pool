@@ -320,9 +320,25 @@ const INITIAL_AUDIT: readonly AuditEntry[] = [
     id: 'evt_9a20',
     at: 'Today 07:41:55',
     who: 'crsp',
-    kind: 'person',
+    kind: 'machine',
     text: 'crsp installed v0.1.28 in the update window.',
     code: 'update.install version=0.1.28 window=night actor=system evt=evt_9a20',
+  },
+  {
+    id: 'evt_9a1e',
+    at: 'Today 07:45:12',
+    who: 'crsp',
+    kind: 'machine',
+    text: 'crsp cleared 3.2 GB of old Go build cache on Linux server to keep 20% of the disk free.',
+    code: 'cache.evict machine=linuxsrv kind=go freed=3.2GB reason=low_disk actor=system',
+  },
+  {
+    id: 'evt_9a1d',
+    at: 'Today 07:42:31',
+    who: 'crsp',
+    kind: 'machine',
+    text: 'crsp made 2 runners on Mac mini and registered them with GitHub.',
+    code: 'runner.create machine=macmini count=2 backend=tart-vm actor=system',
   },
   {
     id: 'evt_9a1c',
@@ -331,6 +347,14 @@ const INITIAL_AUDIT: readonly AuditEntry[] = [
     kind: 'machine',
     text: 'Mac mini reported its Tart VM image is current.',
     code: 'agent.report machine=macmini image=macos15-xcode16 digest=sha256:3be1 evt=evt_9a1c',
+  },
+  {
+    id: 'evt_98c8',
+    at: 'Yesterday 23:12',
+    who: 'crsp',
+    kind: 'machine',
+    text: 'crsp rebuilt the crsp-linux image after Node 22 changed in a workflow.',
+    code: 'image.build image=crsp-linux tag=24.04 reason=layer_changed actor=system',
   },
   {
     id: 'evt_98c4',
@@ -407,6 +431,9 @@ export interface Store {
   hidden: Readonly<Record<string, true>>;
   /** Actions settings fixed by asking for the App permission (repo -> phase). */
   perm: Readonly<Record<string, 'asking' | 'ok'>>;
+  /** LOOK138: on/off states the person flipped in Setup (a machine stopped, a repository off, a drain waited longer). */
+  flags: Readonly<Record<string, boolean>>;
+  poolName: string;
 }
 
 let state: Store = {
@@ -425,6 +452,8 @@ let state: Store = {
   applied: {},
   hidden: {},
   perm: {},
+  flags: {},
+  poolName: 'crsp-home',
 };
 
 const listeners = new Set<() => void>();
@@ -488,6 +517,38 @@ export function runFix(id: string, ms: number, audit?: Omit<AuditEntry, 'id' | '
       return { busy, fixed: { ...s.fixed, [id]: true } };
     });
     if (audit) log(audit);
+  });
+}
+
+/** LOOK138: flip a Setup on/off state after a moment (busy while it runs), and write the audit line. */
+export function flip(
+  key: string,
+  value: boolean,
+  ms: number,
+  audit?: Omit<AuditEntry, 'id' | 'at'>,
+) {
+  if (state.busy[key]) return;
+  set((s) => ({ busy: { ...s.busy, [key]: true } }));
+  after(ms, () => {
+    set((s) => {
+      const busy = { ...s.busy };
+      delete busy[key];
+      return { busy, flags: { ...s.flags, [key]: value } };
+    });
+    if (audit) log(audit);
+  });
+}
+
+export function renamePool(name: string) {
+  const old = state.poolName;
+  const next = name.trim();
+  if (!next || next === old) return;
+  set({ poolName: next });
+  log({
+    kind: 'person',
+    who: 'luis-mc',
+    text: `luis-mc renamed the pool from ${old} to ${next}.`,
+    code: `pool.rename old=${old} new=${next} actor=luis-mc`,
   });
 }
 
