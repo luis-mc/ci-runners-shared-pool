@@ -59,8 +59,9 @@ func TestVMIsNeverLessThanContainerUse(t *testing.T) {
 	if got := wslVM(ws, priv, 9*g); got != 9*g {
 		t.Fatalf("vm = %d, want containers 9 GiB", got)
 	}
-	// Host used 19 of 31.7 GiB (59.9%) with a trimmed 5.7 GiB working set; the
-	// VM really holds 9.8 GiB, so real use is 19 - 5.7 + 9.8 = 23.1 GiB.
+	// Host used 19 of 31.7 GiB (59.9%). The figure stays what Windows reports:
+	// the VM's private bytes are commit, not memory in use, so they never
+	// replace the working set (CRSP667). The VM share is reported apart.
 	total := gibs(31.7)
 	p := winProbe(fakeCmd{[]string{"powershell"}, psOut(ws, gibs(9.8)), true})
 	p.winMem, p.winTotal = []float64{59.9}, total
@@ -68,8 +69,8 @@ func TestVMIsNeverLessThanContainerUse(t *testing.T) {
 	s := NewSampler(p)
 	s.Refresh()
 	r := s.Sample()
-	if !r.MemoryKnown || r.MemoryPct < 72.5 || r.MemoryPct > 73.5 {
-		t.Fatalf("memory = %v, want about 72.9 (VM corrected)", r.MemoryPct)
+	if !r.MemoryKnown || r.MemoryPct != 59.9 {
+		t.Fatalf("memory = %v, want the host's own 59.9", r.MemoryPct)
 	}
 	if r.WSLVMBytes != gibs(9.8) {
 		t.Fatalf("WSLVMBytes = %d", r.WSLVMBytes)

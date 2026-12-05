@@ -43,7 +43,7 @@ func cmdOrgPool() *command {
 						}
 						rows = append(rows, []string{o.Organization, state, o.GroupName, strings.Join(o.Repositories, ",")})
 					}
-					output.Table(c.env.Stdout, output.MaxWidth, []string{"ACCOUNT", "RUNNERS", "GROUP", "REPOSITORIES"}, rows)
+					output.Table(c.env.Stdout, c.tableWidth(), []string{"ACCOUNT", "RUNNERS", "GROUP", "REPOSITORIES"}, rows)
 					return nil
 				}},
 			{name: "on", summary: "use organization runners in a runner group for the selected repositories", args: "ORGANIZATION", run: set(true)},

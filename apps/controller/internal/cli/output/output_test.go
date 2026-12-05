@@ -65,3 +65,40 @@ func TestJSONGolden(t *testing.T) {
 		t.Fatalf("%q", b.String())
 	}
 }
+
+// CRSP667: the width comes from the terminal; a pipe is never cut.
+func TestTableWidthGolden(t *testing.T) {
+	headers := []string{"NAME", "STATE", "MACHINE", "KIND", "LABELS"}
+	rows := [][]string{
+		{"gameroompc-persistent-1", "idle", "GameRoomPC", "persistent", "self-hosted,crsp-home,linux,x64"},
+		{"gameroompc-persistent-2", "offline", "GameRoomPC", "persistent", "self-hosted,crsp-home,linux,x64"},
+	}
+	for _, tc := range []struct {
+		name  string
+		width int
+		want  string
+	}{
+		{"piped", 0, "NAME                     STATE    MACHINE     KIND        LABELS\n" +
+			"gameroompc-persistent-1  idle     GameRoomPC  persistent  self-hosted,crsp-home,linux,x64\n" +
+			"gameroompc-persistent-2  offline  GameRoomPC  persistent  self-hosted,crsp-home,linux,x64\n"},
+		{"tty 200", 200, "NAME                     STATE    MACHINE     KIND        LABELS\n" +
+			"gameroompc-persistent-1  idle     GameRoomPC  persistent  self-hosted,crsp-home,linux,x64\n" +
+			"gameroompc-persistent-2  offline  GameRoomPC  persistent  self-hosted,crsp-home,linux,x64\n"},
+		{"tty 80", 80, "NAME                     STATE    MACHINE     KIND        LABELS\n" +
+			"gameroompc-persistent-1  idle     GameRoomPC  persistent  self-hosted,crsp-home,linux,x64\n" +
+			"gameroompc-persistent-2  offline  GameRoomPC  persistent  self-hosted,crsp-home,linux,x64\n"},
+	} {
+		var b bytes.Buffer
+		output.Table(&b, tc.width, headers, rows)
+		if tc.name == "tty 80" {
+			// 80 columns: the longest other column gives way, the name never does.
+			if !strings.Contains(b.String(), "gameroompc-persistent-2") || !strings.Contains(b.String(), "…") {
+				t.Errorf("%s:\n%s", tc.name, b.String())
+			}
+			continue
+		}
+		if b.String() != tc.want {
+			t.Errorf("%s:\n%s\nwant:\n%s", tc.name, b.String(), tc.want)
+		}
+	}
+}

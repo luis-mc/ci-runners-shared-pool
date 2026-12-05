@@ -159,7 +159,7 @@ Milestones (M1 to M8) are those of the product brief (`docs/overview/product.md`
 
 ### Output and exit codes
 
-**R5.10** — By default, list commands MUST print an aligned table to stdout with a header row. Messages, progress and questions MUST go to stderr. Dates, times and numbers MUST follow the content rules (for example `2026-11-02 14:30`, `12 345`, `45%`).
+**R5.10** — `crsp runner list` has a STATE column (idle, busy, offline, failed, not registered, and the other states the API reports) and a REASON column with the first sentence of why a runner is not idle or busy. `crsp pool` and `crsp settings`, with no verb or with `show`, print the current values. `crsp doctor` lists problems before passing checks and machine-level causes before the per-runner rows they cause; more than three rows of one check and result fold into one row with a count, and `--all` lists every row. By default, list commands MUST print an aligned table to stdout with a header row. Messages, progress and questions MUST go to stderr. Dates, times and numbers MUST follow the content rules (for example `2026-11-02 14:30`, `12 345`, `45%`).
 
 **R5.11** — With `--json`, a command MUST print one JSON document to stdout that matches the contract's response schema. `job watch --json` MUST print one JSON event per line. On failure, `--json` MUST print the contract's `ErrorEnvelope` to stderr.
 
@@ -265,7 +265,7 @@ A command that Ctrl-C cut off may still run on the machine until its own timeout
 
 **R6.6** — The role check MUST happen on the controller. A viewer's change command MUST fail with exit 3 and a plain message naming the role it needs.
 
-**R6.7** — Human output MUST fit 80 columns for the default columns of every list command; longer cells are cut with an ellipsis. `--json` output is never cut.
+**R6.7** — Human output takes its width from the terminal. On a terminal, a list command fits the terminal's columns: the widest column after the first gives way with an ellipsis, and `crsp runner list` drops its least useful columns (OS, backend, dependencies, age, job, kind, labels) before it cuts a word. The first column, the name, is never cut unless it is wider than the terminal less 20. When output is not a terminal (a pipe or a file) and with `--json`, nothing is cut. (CRSP667)
 
 **R6.8** — The `--json` output of a command MUST stay stable within a major version of the contract. A field may be added; a field is never renamed or removed without a new major version.
 
@@ -343,7 +343,7 @@ Tests are planned unless marked built. Planned paths are written in plain text u
 | R6.4 | built: apps/controller/internal/cli/completion_test.go BenchmarkOfflineCommands, TestScriptsAndOfflineCompletion |
 | R6.5 | built: apps/controller/internal/cli/resources_test.go TestJobList1000; apps/controller/internal/cli/core_test.go TestCallTimeout |
 | R6.6 | built: apps/controller/internal/cli/resources_test.go TestViewerChangeExits3 |
-| R6.7 | built: apps/controller/internal/cli/output/output_test.go TestFits80Columns |
+| R6.7 | built: apps/controller/internal/cli/output/output_test.go TestFits80Columns, TestTableWidthGolden; apps/controller/internal/cli/cmd_tables_test.go |
 | R6.8 | built: apps/controller/internal/cli/output/output_test.go TestJSONGolden |
 | R5.60 | removed (CRSP227) |
 | R5.61 | built: apps/controller/internal/cli/cmd_machine_settings_test.go TestMachineSettingsShowsThePolicy, TestMachineSettingsSetsThePolicy, TestMachineSettingsRefusesBadValues |

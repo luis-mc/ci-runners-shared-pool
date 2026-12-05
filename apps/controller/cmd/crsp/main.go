@@ -23,6 +23,8 @@ import (
 	"syscall"
 	"time"
 
+	"golang.org/x/term"
+
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentinstallers"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
@@ -95,6 +97,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		Stdout:        stdout,
 		Stderr:        stderr,
 		IsTerminal:    stdinIsTerminal,
+		TermWidth:     stdoutWidth,
 		OpenBrowser:   openBrowser,
 		Version:       version,
 		GoVersion:     goVersion(),
@@ -120,6 +123,19 @@ func goVersion() string {
 		return info.GoVersion
 	}
 	return runtime.Version()
+}
+
+// stdoutWidth is the width of the terminal stdout is, or 0 for a pipe or file.
+func stdoutWidth() int {
+	fd := int(os.Stdout.Fd()) //nolint:gosec // a file descriptor fits int
+	if !term.IsTerminal(fd) {
+		return 0
+	}
+	w, _, err := term.GetSize(fd)
+	if err != nil || w <= 0 {
+		return 0
+	}
+	return w
 }
 
 func stdinIsTerminal() bool {

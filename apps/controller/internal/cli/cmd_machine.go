@@ -93,7 +93,7 @@ func cmdMachine() *command {
 						}
 						rows = append(rows, []string{m.Name, machineState(m), string(m.Os), backendNames(m), fmt.Sprint(m.SlotsUsed), fmt.Sprint(free), mem, cpu})
 					}
-					output.Table(c.env.Stdout, output.MaxWidth, []string{"NAME", "STATE", "OS", "BACKENDS", "USED", "FREE", "MEM", "CPU"}, rows)
+					output.Table(c.env.Stdout, c.tableWidth(), []string{"NAME", "STATE", "OS", "BACKENDS", "USED", "FREE", "MEM", "CPU"}, rows)
 					return nil
 				}},
 			{name: "add", summary: "print a join command with a one-time code", args: "[--name NAME] [--expires 15m]",

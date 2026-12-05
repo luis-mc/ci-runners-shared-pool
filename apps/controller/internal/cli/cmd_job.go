@@ -127,7 +127,7 @@ func (c *call) listJobs(state string) error {
 		}
 		rows = append(rows, []string{j.Repository, j.JobName, string(j.State), res, output.Time(j.QueuedAt)})
 	}
-	output.Table(c.env.Stdout, output.MaxWidth, []string{"REPOSITORY", "JOB", "STATE", "RESULT", "QUEUED"}, rows)
+	output.Table(c.env.Stdout, c.tableWidth(), []string{"REPOSITORY", "JOB", "STATE", "RESULT", "QUEUED"}, rows)
 	return nil
 }
 
