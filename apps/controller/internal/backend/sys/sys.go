@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
+	"io"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -78,8 +79,10 @@ type Deps struct {
 	// value takes the github.com defaults.
 	Addresses addresses.Set
 	Fetch     Fetcher
-	Verify    func(path, sha256 string) error
-	Redact    func(string) string
+	// RunnerCacheDir keeps the runner package per version on this machine; "" keeps none (CRSP655).
+	RunnerCacheDir string
+	Verify         func(path, sha256 string) error
+	Redact         func(string) string
 	// Secret teaches Redact a one-time value (token, JIT config) before it is used (runners R5.11).
 	Secret  func(string)
 	LogLine func(step, msg string)
@@ -222,4 +225,27 @@ func (OSFS) ReadDir(dir string) ([]string, error) {
 		names = append(names, e.Name())
 	}
 	return names, nil
+}
+
+// Copier copies a file without holding it in memory; a file system that can is used for the runner package cache.
+type Copier interface {
+	Copy(src, dst string) error
+}
+
+// Copy implements Copier.
+func (OSFS) Copy(src, dst string) error {
+	in, err := os.Open(src) //nolint:gosec // the agent's own cache path
+	if err != nil {
+		return err
+	}
+	defer func() { _ = in.Close() }()
+	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600) //nolint:gosec // the agent's own download path
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		_ = out.Close()
+		return err
+	}
+	return out.Close()
 }

@@ -1,6 +1,7 @@
 // One runner (runners R5.89, R5.90): its kind, and for a persistent runner the setting "Keep downloaded
 // dependencies" (saved at once), the size of its own dependency cache with "Clear now", and why it is not clean.
 import {
+  ActionBar,
   Breadcrumbs,
   Button,
   CheckRow,
@@ -269,15 +270,21 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
                 },
               ]}
             />
-            <Button
-              onPress={() => void clear.run()}
-              busy={clear.busy}
-              busyLabel="Clearing"
-              disabled={!admin}
-              reason={why}
-            >
-              Clear now
-            </Button>
+            {/* UX-4: the page's one primary sits in the sticky action bar (CRSP654 removed Save). */}
+            <ActionBar
+              primary={
+                <Button
+                  kind="primary"
+                  onPress={() => void clear.run()}
+                  busy={clear.busy}
+                  busyLabel="Clearing"
+                  disabled={!admin}
+                  reason={why}
+                >
+                  Clear now
+                </Button>
+              }
+            />
             {r.state === 'busy' ? (
               <Text tone="muted">A job is running. Clearing waits for it to finish.</Text>
             ) : null}

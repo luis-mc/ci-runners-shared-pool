@@ -87,14 +87,14 @@ func TestMachineReportCarriesSymlink(t *testing.T) {
 	fake := func(context.Context, Sys) *agentv1.SymlinkReport {
 		return &agentv1.SymlinkReport{Known: true, CanLink: true, DeveloperMode: true}
 	}
-	rep := buildMachineReportWith(context.Background(), OSSys{}, &agentv1.Facts{}, nil, nil, fake, time.Unix(1, 0))
+	rep := buildMachineReportWith(context.Background(), symSys{goos: "linux"}, &agentv1.Facts{}, nil, nil, fake, time.Unix(1, 0))
 	if s := rep.GetSymlink(); !s.GetKnown() || !s.GetCanLink() || !s.GetDeveloperMode() {
 		t.Fatalf("%+v", s)
 	}
-	if buildMachineReportWith(context.Background(), OSSys{}, &agentv1.Facts{}, nil, nil, nil, time.Unix(1, 0)).GetSymlink() != nil {
+	if buildMachineReportWith(context.Background(), symSys{goos: "linux"}, &agentv1.Facts{}, nil, nil, nil, time.Unix(1, 0)).GetSymlink() != nil {
 		t.Fatal("no prober must report none")
 	}
-	if buildMachineReport(context.Background(), OSSys{}, &agentv1.Facts{}, nil, nil, time.Unix(1, 0)).GetSymlink() == nil {
+	if buildMachineReport(context.Background(), symSys{goos: "linux"}, &agentv1.Facts{}, nil, nil, time.Unix(1, 0)).GetSymlink() == nil {
 		t.Fatal("default must probe")
 	}
 }
