@@ -46,7 +46,7 @@ describe('Size and backends', () => {
       reserve_after_passes: 3,
       reserve_after_minutes: 10,
     });
-    renderApp(api, '/setup/size');
+    renderApp(api, '/setup/sizes');
     const sizes = await screen.findByRole('table', { name: 'Size classes' });
     expect(
       within(sizes)
@@ -88,7 +88,7 @@ describe('Size and backends', () => {
       cost_table: [cost('kafka', true), cost('redis', false), cost('postgres', true)],
       file_error: '',
     });
-    renderApp(api, '/setup/size');
+    renderApp(api, '/setup/sizes');
     const t = await screen.findByRole('table', { name: 'Cost table' });
     for (const k of ['kafka', 'redis', 'postgres'])
       expect(within(t).getByText(k)).toBeTruthy();

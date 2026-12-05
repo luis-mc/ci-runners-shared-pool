@@ -111,7 +111,7 @@ describe('Enable for public repositories (settings)', () => {
 
 describe('Repositories: public repositories on the Pool setup page', () => {
   it('does not list a public repository while the setting is off and offers the setting (UX-8)', async () => {
-    renderApp(list(setting(signedIn(), false)), '/setup/pool');
+    renderApp(list(setting(signedIn(), false)), '/setup/repos');
     expect(await screen.findByRole('checkbox', { name: 'octo/app' })).toBeTruthy();
     expect(screen.queryByRole('checkbox', { name: 'octo/site' })).toBeNull();
     expect(
@@ -123,7 +123,7 @@ describe('Repositories: public repositories on the Pool setup page', () => {
   });
 
   it('lists a public repository like any other while the setting is on', async () => {
-    renderApp(list(setting(signedIn(), true), [priv, pub]), '/setup/pool');
+    renderApp(list(setting(signedIn(), true), [priv, pub]), '/setup/repos');
     const site = await screen.findByRole<HTMLInputElement>('checkbox', {
       name: 'octo/site',
     });
@@ -147,7 +147,7 @@ describe('Repositories: the problem of a public repository', () => {
     };
     const bad = { ...pub, pool_on: true, problem };
     const api = setting(signedIn(), false).on('GET', '/api/v1/repositories/:id', bad);
-    renderApp(list(api, [priv, bad]), '/setup/pool/octo/site');
+    renderApp(list(api, [priv, bad]), '/setup/repos/octo/site');
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText(problem.text)).toBeTruthy();
     expect(
@@ -176,7 +176,7 @@ describe('Repositories: the organization policy problem (CRSP614)', () => {
     };
     const bad = { ...priv, pool_on: true, problem };
     const api = setting(signedIn(), true).on('GET', '/api/v1/repositories/:id', bad);
-    renderApp(list(api, [bad]), '/setup/pool/octo/app');
+    renderApp(list(api, [bad]), '/setup/repos/octo/app');
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText(problem.text)).toBeTruthy();
     const open = within(alert).getByRole('button', {
@@ -195,7 +195,7 @@ describe('Repositories: the organization policy problem (CRSP614)', () => {
     };
     const bad = { ...priv, pool_on: true, problem };
     const api = setting(signedIn(), true).on('GET', '/api/v1/repositories/:id', bad);
-    renderApp(list(api, [bad]), '/setup/pool/octo/app');
+    renderApp(list(api, [bad]), '/setup/repos/octo/app');
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText(problem.text)).toBeTruthy();
     expect(within(alert).getByRole('button', { name: 'Repair the pool' })).toBeTruthy();
@@ -204,7 +204,7 @@ describe('Repositories: the organization policy problem (CRSP614)', () => {
 
 describe('Turn on the pool and Add runners while public repositories are off', () => {
   it('Turn on the pool does not list a public repository and says why, with a link', async () => {
-    renderApp(list(setting(signedIn(), false)), '/setup/pool/turn-on');
+    renderApp(list(setting(signedIn(), false)), '/setup/repos/add');
     expect(await screen.findByText(/1 public repository is not listed/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open the setting' })).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: 'Select octo/app' })).toBeTruthy();

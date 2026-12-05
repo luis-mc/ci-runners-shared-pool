@@ -6,7 +6,7 @@ const OLD_TO_NEW: readonly (readonly [RegExp, string])[] = [
   [/^\/pool\/(machines|runners|images|size)(?=[/?#]|$)/, '/setup/$1'],
   [/^\/(machines|runners|images)(?=[/?#]|$)/, '/setup/$1'],
   [/^\/caches(?=[/?#]|$)/, '/setup/images?tab=caches'],
-  [/^\/repositories(?=[/?#]|$)/, '/setup/pool'],
+  [/^\/repositories(?=[/?#]|$)/, '/setup/repos'],
   [/^\/jobs\/run\//, '/pool/runs/'],
   [/^\/jobs(?=[/?#]|$)/, '/pool/jobs'],
 ];
