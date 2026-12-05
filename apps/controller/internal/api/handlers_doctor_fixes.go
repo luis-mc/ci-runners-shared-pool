@@ -42,7 +42,7 @@ func fixFail(err error) (int, gen.ErrorEnvelope) {
 		return http.StatusConflict, errEnvelope(CodeConflict, fixes.StaleWords)
 	case errors.Is(err, fixes.ErrFixNotFound):
 		return http.StatusNotFound, errEnvelope(CodeNotFound, "no such fix")
-	case errors.Is(err, fixes.ErrNotLatest), errors.Is(err, fixes.ErrNotAllowed):
+	case errors.Is(err, fixes.ErrNotLatest), errors.Is(err, fixes.ErrNotAllowed), errors.Is(err, fixes.ErrBusy):
 		return http.StatusConflict, errEnvelope(CodeConflict, err.Error())
 	case errors.Is(err, fixes.ErrRateLimited):
 		return http.StatusTooManyRequests, errEnvelope(CodeRateLimited, err.Error())
