@@ -201,6 +201,12 @@ func TestServicePolicyIsKept(t *testing.T) {
 	if _, err := f.svc.SetPolicy(context.Background(), lifecycle.PolicyAutomatic, &lifecycle.Window{Start: "25:00", End: "03:00"}); err == nil {
 		t.Fatal("a bad window was accepted")
 	}
+	if _, err := f.svc.SetPolicy(context.Background(), lifecycle.PolicyAutomatic, &lifecycle.Window{Start: "03:00", End: "03:00"}); err == nil {
+		t.Fatal("a window whose start equals its end was accepted (LOOK143)")
+	}
+	if _, err := f.svc.SetPolicy(context.Background(), lifecycle.PolicyAutomatic, &lifecycle.Window{Start: "22:00", End: "05:00"}); err != nil {
+		t.Fatalf("a window that crosses midnight is fine: %v", err)
+	}
 	w := &lifecycle.Window{Start: "01:00", End: "05:00"}
 	if _, err := f.svc.SetPolicy(context.Background(), lifecycle.PolicyAskFirst, w); err != nil {
 		t.Fatal(err)

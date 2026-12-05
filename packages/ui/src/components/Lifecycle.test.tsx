@@ -265,23 +265,43 @@ describe('UpdatesCard states', () => {
       'night',
     );
     expect(updateChoiceOf('automatic_when_idle', { start: '01:00', end: '05:00' })).toBe(
-      'custom',
+      'night',
     );
   });
-  it('shows another window set earlier as a fourth line that cannot be picked', () => {
-    wrap(
+  it('shows Nights with its own times, pickers only under Nights, and reports a pick (LOOK143)', () => {
+    const onWindow = vi.fn();
+    const { rerender } = wrap(
       <UpdatesCard
         policy="automatic_when_idle"
         state="idle"
         current="1.4.0"
-        window={{ start: '01:00', end: '05:00' }}
+        window={{ start: '22:00', end: '05:30' }}
+        onWindow={onWindow}
       />,
     );
-    const other = screen.getByRole<HTMLInputElement>('radio', {
-      name: /Another window, 01:00 to 05:00/,
+    expect(
+      screen.getByRole<HTMLInputElement>('radio', { name: /Nights, 22:00 to 05:30/ })
+        .checked,
+    ).toBe(true);
+    expect(screen.getAllByRole('radio').length).toBe(3);
+    const from = screen.getByRole('group', { name: 'From' });
+    fireEvent.keyDown(within(from).getByRole('spinbutton', { name: 'Hours' }), {
+      key: 'ArrowUp',
     });
-    expect(other.checked).toBe(true);
-    expect(other.disabled).toBe(true);
+    expect(onWindow).toHaveBeenCalledWith({ from: '23:00', until: '05:30' });
+    rerender(
+      <MemoryRouter>
+        <UpdatesCard
+          policy="ask_first"
+          state="idle"
+          current="1.4.0"
+          window={{ start: '22:00', end: '05:30' }}
+          onWindow={onWindow}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('group', { name: 'From' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Until' })).toBeNull();
   });
   it('locks the policy when an admin set it', () => {
     wrap(<UpdatesCard policy="ask_first" state="idle" current="1.4.0" lockedBy="IT" />);

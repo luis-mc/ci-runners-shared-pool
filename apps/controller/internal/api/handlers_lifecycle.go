@@ -167,10 +167,9 @@ func updateChoice(policy string, w *lifecycle.Window) gen.LifecycleStatusChoice 
 		return gen.LifecycleStatusChoiceManual
 	case w == nil:
 		return gen.LifecycleStatusChoiceIdle
-	case w.Start == nightStart && w.End == nightEnd:
-		return gen.LifecycleStatusChoiceNight
 	}
-	return gen.LifecycleStatusChoiceCustom
+	// Any window is the one "Nights" choice with its own From and Until (LOOK143); a window may cross midnight.
+	return gen.LifecycleStatusChoiceNight
 }
 
 // SetUpdatePolicy implements POST /api/v1/update/policy.
