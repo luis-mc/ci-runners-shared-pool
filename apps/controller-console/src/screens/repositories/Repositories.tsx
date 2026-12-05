@@ -282,9 +282,9 @@ export function RepositoriesList() {
   useEffect(() => {
     if (seeded.current || !items) return;
     seeded.current = true;
-    setPicked(
-      new Set(items.items.filter((r) => r.pool_on && broken(r)).map((r) => r.id)),
-    );
+    // Added to what is ticked already: a tick made before this runs is kept.
+    const start = items.items.filter((r) => r.pool_on && broken(r)).map((r) => r.id);
+    setPicked((p) => new Set([...p, ...start]));
   }, [items]);
   const stale = items?.stale.stale === true;
   // Stale without a reason: the controller's GitHub sync is still running (CRSP657). The list answered at once from
