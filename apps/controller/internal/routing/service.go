@@ -71,6 +71,9 @@ type Service struct {
 	// PROwners are the owners whose repositories get the pull request;
 	// empty means "luis-mc".
 	PROwners []string
+	// CrspLabels gives the label sets of the crsp runners, each with its system
+	// and architecture; nil means a non-hosted label counts as reaching crsp.
+	CrspLabels func(ctx context.Context) [][]string
 }
 
 func (s *Service) now() time.Time {
@@ -595,7 +598,11 @@ func (s *Service) PatchFor(ctx context.Context, r Repo) (Patch, error) {
 	if err != nil {
 		return Patch{}, err
 	}
-	return MakePatchWith(files, s.repoVars(ctx, r)), nil
+	var sets [][]string
+	if s.CrspLabels != nil {
+		sets = s.CrspLabels(ctx)
+	}
+	return MakePatchForRunners(files, s.repoVars(ctx, r), sets), nil
 }
 
 // repoVars reads the stored variables of a repository as name to value. nil

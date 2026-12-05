@@ -2639,6 +2639,16 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | Cost table link on a repository's page (CRSP512) | Open the cost table (it opens Size and backends) |
 | Cost table on Size and backends, load failure noun (CRSP512) | the cost table |
 | Repository insight panes without a service (CRSP512; no Try again) | CI checks are not collected by this controller yet.; Guardrails are not collected by this controller yet.; Job slot advice is not made by this controller yet. |
+## Repository check words (CRSP638)
+
+The Why sentences the needs match gives for a job that asks for a label no crsp runner has, and for a runner that is failed. The server gives the sentence; the page adds nothing (CORE-3, CORE-4, CORE-5, UX-6).
+
+| Place | Word |
+|---|---|
+| Why, a label from a variable of an old pool | {variable} asks for {label}, a label no crsp runner has. Switch to crsp runners. |
+| Why, a literal label no runner carries | {systems} runners exist, but none carries {label}, which these jobs ask for. Next step: Add this runner (the new runner gets the label). |
+| {systems} | The systems of the runners that exist: Linux; Windows; Linux and Windows. Some when no runner names its system. |
+
 ## Turn on and Turn off words (CRSP514)
 
 The words of the one Turn on wizard (also Repair) and the one Turn off wizard, both drawn by the shared wizard part and the shared Needs part (CORE-3, CORE-4, CORE-5, CORE-6, UX-30). `{repository}` is a full name, `{n}` a count; the noun follows the count. A plan is fresh for 10 minutes. Turn on also names its second step Review: Check, Check again and Checking are retired words (retired-words).

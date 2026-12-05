@@ -197,7 +197,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		FallbackGrace: fallbackGrace(d), OverflowLabel: overflowLabel(d), OverflowTargets: overflowTargets(d), Rate: overflowRate(&history.Rates{DB: d.DB}), FactsReported: factsReported(d, d.Now()), PublicRepositories: publicRepositories(d), Now: d.Now})
 	// The runs-on pull request (R5.113): built and opened only by the owner's
 	// explicit call; no loop or webhook of this wiring opens one.
-	rsvc.SetRunsOnPullRequests(&routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now})
+	routeSvc := &routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now}
+	rsvc.SetRunsOnPullRequests(routeSvc)
 	// Layers from job needs (CRSP522): adding a layer to the running pools.
 	pl := newPoolLayers(d.Link, cbSettings, logger)
 	pl.Builds = imageBuildOf(d.DB.ImageBuilds())
@@ -406,6 +407,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	})
 	rsvc.SetFleet(runnerSvc)
 	// What each repository's workflows need is matched against these (github-integration R5.119).
+	routeSvc.CrspLabels = crspRunnerLabels(rstore)
 	rsvc.SetNeedsPool(needsPool{machines: d.Machines, runners: rstore, cache: &poolCache{}})
 	// Layers from job needs (CRSP522): the setting; the layer adder is set where the runners are wired.
 	rsvc.SetLayersMode(cbSettings)

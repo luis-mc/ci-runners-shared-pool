@@ -331,8 +331,23 @@ func matchOne(n Need, pool Pool, repo Repo) Result {
 	}
 	if len(candidates) > 0 {
 		missing := missingLabels(candidates, n.Labels)
+		// A variable from an old pool (not a CRSP_* one) names a label no crsp
+		// runner has: the way out is the switch to crsp runners (CRSP638).
+		if n.Variable != "" && n.VariableSet && !strings.HasPrefix(n.Variable, "CRSP_") {
+			r.Status, r.Action = NeedsFix, ActChangeWorkflow
+			r.Problem = n.Variable + " asks for " + strings.Join(missing, ", ") + ", a label no crsp runner has. Switch to crsp runners."
+			return r
+		}
+		// A literal capability label (runs-on: [self-hosted, kvm]) is not a
+		// line the switch changes: the fix is a runner that carries it.
+		if n.Variable == "" && n.Unresolved == "" {
+			if fix, ok := literalLabelFix(n, candidates, missing, pool, repo); ok {
+				fix.Problem = systemWords(candidates, n.OS) + " runners exist, but none carries " + strings.Join(missing, ", ") + ", which these jobs ask for."
+				return fix.Result(r)
+			}
+		}
 		r.Status, r.Action = NeedsFix, ActChangeWorkflow
-		r.Problem = fmt.Sprintf("%s runners exist, but none carries %s, which these jobs ask for.", osTitle(n.OS), strings.Join(missing, ", "))
+		r.Problem = fmt.Sprintf("%s runners exist, but none carries %s, which these jobs ask for.", systemWords(candidates, n.OS), strings.Join(missing, ", "))
 		return r
 	}
 	// Nobody serves it: which runner to add, and where it fits.
@@ -371,6 +386,70 @@ func matchOne(n Need, pool Pool, repo Repo) Result {
 	}
 	r.Problem += ". Add a " + osTitle(os) + " machine first, then a runner on it."
 	return r
+}
+
+// literalFix is the Add runner answer for a literal capability label.
+type literalFix struct {
+	Problem string
+	Add     *AddRunner
+}
+
+// Result fills the need's result with the fix.
+func (f literalFix) Result(r Result) Result {
+	r.Status, r.Action, r.AddRunner, r.Problem = NeedsRunner, ActAddRunner, f.Add, f.Problem
+	return r
+}
+
+// literalLabelFix: add one runner that carries the missing labels, on the
+// best machine of the need's system (linux by default).
+func literalLabelFix(n Need, candidates []Runner, missing []string, pool Pool, repo Repo) (literalFix, bool) {
+	var labels []string
+	for _, l := range missing {
+		if !generic(l) {
+			labels = append(labels, l)
+		}
+	}
+	if len(labels) == 0 {
+		return literalFix{}, false
+	}
+	os := n.OS
+	if os == "" {
+		os = "linux"
+	}
+	add := &AddRunner{OS: os, Count: 1, Labels: labels, Kind: "persistent"}
+	if repo.EphemeralOnly {
+		add.Kind = "ephemeral"
+	}
+	m, ok := bestMachine(pool.Machines, os, n.Arch, n.Container, add.Kind == "ephemeral")
+	if !ok {
+		return literalFix{}, false
+	}
+	add.MachineID, add.MachineName = m.ID, m.Name
+	return literalFix{Add: add}, true
+}
+
+// systemWords names the systems of the runners that exist ("Linux and Windows
+// runners"); "" runners say just "Runners" when no system is known.
+func systemWords(rs []Runner, os string) string {
+	if os != "" {
+		return osTitle(os)
+	}
+	seen := map[string]bool{}
+	var names []string
+	for _, ru := range rs {
+		if t := osTitle(ru.OS); t != "this system" && !seen[t] {
+			seen[t] = true
+			names = append(names, t)
+		}
+	}
+	sort.Strings(names)
+	switch len(names) {
+	case 0:
+		return "Some"
+	case 1:
+		return names[0]
+	}
+	return strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1]
 }
 
 // implied labels GitHub gives every self-hosted runner: its OS and arch.

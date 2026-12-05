@@ -59,3 +59,43 @@ func TestForRepo(t *testing.T) {
 		t.Error("pool runners serve pool repositories only")
 	}
 }
+
+func poolRunnerFixture() (runners.Record, repos.Repository) {
+	return runners.Record{ID: "p1", Name: "win-1", Scope: runners.Scope{Kind: "pool"}, State: runners.Idle},
+		repos.Repository{ID: 7, Owner: "acme", PoolOn: true}
+}
+
+// CRSP638: a failed registration for the repository is not an idle runner.
+func TestNeedsPoolFailedRegistrationIsNotReady(t *testing.T) {
+	parent, r := poolRunnerFixture()
+	regs := []runners.Record{
+		{PoolRunnerID: "p1", Scope: runners.Scope{Kind: "repository", RepositoryID: 8}, State: runners.Idle},
+		{PoolRunnerID: "p1", Scope: runners.Scope{Kind: "repository", RepositoryID: 7}, State: runners.Failed},
+	}
+	if got, _ := poolRunnerState(parent, regs, r); got != runners.Failed {
+		t.Errorf("state = %s, want failed", got)
+	}
+	regs[1].State, regs[1].UncleanReason = runners.Idle, "left files"
+	if got, unclean := poolRunnerState(parent, regs, r); got != runners.Idle || !unclean {
+		t.Errorf("state = %s unclean=%v", got, unclean)
+	}
+}
+
+func TestNeedsPoolRollupWhenNoRegistrationForRepo(t *testing.T) {
+	parent, r := poolRunnerFixture()
+	other := func(s runners.State) runners.Record {
+		return runners.Record{PoolRunnerID: "p1", Scope: runners.Scope{Kind: "repository", RepositoryID: 9}, State: s}
+	}
+	if got, _ := poolRunnerState(parent, []runners.Record{other(runners.Failed), other(runners.Offline)}, r); got != runners.Failed {
+		t.Errorf("all bad: %s, want failed", got)
+	}
+	if got, _ := poolRunnerState(parent, []runners.Record{other(runners.Offline)}, r); got != runners.Offline {
+		t.Errorf("offline: %s", got)
+	}
+	if got, _ := poolRunnerState(parent, []runners.Record{other(runners.Failed), other(runners.Busy)}, r); got != runners.Idle {
+		t.Errorf("one working: %s, want the runner's own state", got)
+	}
+	if got, _ := poolRunnerState(parent, nil, r); got != runners.Idle {
+		t.Errorf("no registrations: %s", got)
+	}
+}
