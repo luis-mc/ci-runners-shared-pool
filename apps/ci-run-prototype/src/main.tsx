@@ -38,13 +38,14 @@ import { serviceOf, useStore } from './store';
 import { MachinesScreen } from './machines8';
 import {
   GithubScreen,
-  MachinesScreen9,
   NotFoundScreen,
+  PoolScreen,
   RepositoriesScreen,
   RunnerScreen,
-  SetupHub,
+  SetupIndex,
+  SharedScreen,
 } from './elements9';
-import { CloudScreen } from './setup8';
+import { CloudScreen, RegistryScreen } from './setup8';
 import {
   AnalyticsScreen,
   ChartsScreen,
@@ -69,6 +70,17 @@ import { SimProvider, useSim } from './sim';
 import { clock, machinesOnline } from './data';
 import { applyChosenLook } from './look';
 import { MACHINES_PATH, NOW_PATH } from './pool';
+import {
+  CLOUD_PATH,
+  GITHUB_PATH,
+  IMAGES_PATH,
+  MACHINES_SETUP_PATH,
+  POOL_PATH,
+  REGISTRY_PATH,
+  REPOSITORIES_PATH,
+  SHARED_PATH,
+  SIZES_PATH,
+} from './places';
 
 const LAYOUT = applyChosenLook();
 const VISUAL = VISUALS[LAYOUT.slug];
@@ -83,9 +95,16 @@ const POOL_PAGES = [
   { to: MACHINES_PATH, label: 'Machines' },
 ] as const;
 
+/** LOOK155: Setup's three tabs. Every Setup address lives under one of them, so the tab row marks the right one. */
+const SETUP_PAGES = [
+  { to: REPOSITORIES_PATH, label: 'Repositories' },
+  { to: POOL_PATH, label: 'Pool' },
+  { to: SHARED_PATH, label: 'Shared services' },
+] as const;
+
 const AREAS: readonly NavItem[] = [
   { to: '/pool', label: 'Now', pages: POOL_PAGES },
-  { to: '/setup', label: 'Setup' },
+  { to: '/setup', label: 'Setup', pages: SETUP_PAGES },
   { to: '/doctor', label: 'Doctor' },
   { to: '/analytics', label: 'Analytics' },
   { to: '/settings', label: 'Settings' },
@@ -151,6 +170,27 @@ function PoolTabs() {
   );
 }
 
+/** Setup's tab row for a layout whose frame does not draw it: the shared `Tabs`, current by the address prefix. */
+function SetupTabs() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const rail = useMenuPlacement() === 'rail';
+  if (FRAME_DRAWS_PAGES || rail || !pathname.startsWith('/setup')) return null;
+  const current = SETUP_PAGES.find(
+    (p) => pathname === p.to || pathname.startsWith(`${p.to}/`),
+  )?.to;
+  if (!current) return null;
+  return (
+    <Tabs
+      label="Setup sections"
+      section
+      tabs={SETUP_PAGES.map((p) => ({ id: p.to, label: p.label }))}
+      current={current}
+      onChange={(to) => void navigate(to)}
+    />
+  );
+}
+
 /** `/?preset=<id>` opens the element the preset is about; any other address stays where it is. */
 function PresetOpen() {
   const { pathname } = useLocation();
@@ -196,6 +236,7 @@ function Shell() {
       <PresetOpen />
       <ServiceBanner service={serviceOf(store)} />
       <PoolTabs />
+      <SetupTabs />
       <Routes>
         {/* The address of the area (the top menu's Now) shows Now; every other unknown address answers Not found. */}
         <Route path="/" element={<NowScreen />} />
@@ -214,19 +255,24 @@ function Shell() {
         <Route path={`${MACHINES_PATH}/:id`} element={<MachineScreen />} />
         <Route path={MACHINES_PATH} element={<MachinesScreen />} />
         {/* LOOK122: Setup, Doctor, Analytics, Settings and Help, round 2 (setup6, doctor6, analytics6, settings6, help6). */}
-        {/* LOOK153: Setup = Repositories + Machines (runners live in a machine); a problem shows on its element. */}
-        <Route path="/setup" element={<SetupHub />} />
-        <Route path="/setup/repositories" element={<RepositoriesScreen />} />
-        <Route path="/setup/repositories/add" element={<AddRepoScreen />} />
-        <Route path="/setup/repositories/:owner/:name" element={<RepoSetupScreen />} />
-        <Route path="/setup/machines" element={<MachinesScreen9 />} />
-        <Route path="/setup/machines/add" element={<AddMachineScreen />} />
-        <Route path="/setup/machines/:id" element={<MachineSetupScreen />} />
-        <Route path="/setup/machines/:id/runners/:runner" element={<RunnerScreen />} />
-        <Route path="/setup/github" element={<GithubScreen />} />
-        <Route path="/setup/images" element={<ImagesScreen />} />
-        <Route path="/setup/sizes" element={<SizesScreen />} />
-        <Route path="/setup/cloud" element={<CloudScreen />} />
+        {/* LOOK155: Setup has three tabs, each with its own addresses; an address that is gone answers Not found. */}
+        <Route path="/setup" element={<SetupIndex />} />
+        <Route path={REPOSITORIES_PATH} element={<RepositoriesScreen />} />
+        <Route path={`${REPOSITORIES_PATH}/add`} element={<AddRepoScreen />} />
+        <Route path={`${REPOSITORIES_PATH}/:owner/:name`} element={<RepoSetupScreen />} />
+        <Route path={POOL_PATH} element={<PoolScreen />} />
+        <Route path={SIZES_PATH} element={<SizesScreen />} />
+        <Route path={`${MACHINES_SETUP_PATH}/add`} element={<AddMachineScreen />} />
+        <Route path={`${MACHINES_SETUP_PATH}/:id`} element={<MachineSetupScreen />} />
+        <Route
+          path={`${MACHINES_SETUP_PATH}/:id/runners/:runner`}
+          element={<RunnerScreen />}
+        />
+        <Route path={SHARED_PATH} element={<SharedScreen />} />
+        <Route path={CLOUD_PATH} element={<CloudScreen />} />
+        <Route path={REGISTRY_PATH} element={<RegistryScreen />} />
+        <Route path={IMAGES_PATH} element={<ImagesScreen />} />
+        <Route path={GITHUB_PATH} element={<GithubScreen />} />
         <Route path="/doctor" element={<DoctorScreen />} />
         <Route path="/analytics" element={<AnalyticsScreen />} />
         <Route path="/analytics/suggestions" element={<SuggestionsScreen />} />

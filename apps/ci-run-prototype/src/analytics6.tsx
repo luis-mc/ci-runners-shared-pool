@@ -582,7 +582,7 @@ export function suggestions(range: RangeId): Suggestion[] {
       title: 'Add a second Mac',
       why: 'macOS jobs wait longest; one Mac mini runs 2 VMs at a time.',
       minutes: Math.round(310 * f),
-      to: { to: '/setup/machines/add', label: 'Add a machine' },
+      to: { to: '/setup/pool/machines/add', label: 'Add a machine' },
     },
     {
       id: 'cache-node',

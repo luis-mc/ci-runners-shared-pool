@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import {
   Button,
   CheckRow,
+  ActionBar,
   ChoiceField,
   FactGrid,
   Message,
@@ -44,6 +45,7 @@ import {
 } from './store';
 import { useSim } from './sim';
 import { Crumbs } from './ui6';
+import { CLOUD_PATH, IMAGES_PATH, SHARED_PATH } from './places';
 
 /** Demo trouble is switched on by a preset (`?problem=runners`, `image`, `repooff`), as the machine problems are. */
 export const hasProblem = (k: string) =>
@@ -632,7 +634,7 @@ export function RepoCloudRow({ repo }: { repo: string }) {
   const [saved, setSaved] = useState('follow');
   return (
     <Pane
-      title="Cloud overflow"
+      title="Cloud connectors"
       fold={{
         summary:
           v === 'follow'
@@ -645,7 +647,7 @@ export function RepoCloudRow({ repo }: { repo: string }) {
       <p className="p-fold-line">
         The pool setting is{' '}
         {pool === 'off' ? 'off' : `on, after ${pool} minutes of waiting`}.{' '}
-        <Link className="ds-link" to="/setup/cloud">
+        <Link className="ds-link" to={CLOUD_PATH}>
           Change it in Setup
         </Link>
         . Here you only set an exception for {repoShort(repo)}.
@@ -687,7 +689,7 @@ export function DetectedImageRow({ labels }: { labels: readonly string[] }) {
     <p className="p-fold-line">
       <b>Detected image:</b> {d.name}, with {d.layers}. Found in the workflows; crsp keeps
       it up to date.{' '}
-      <Link className="ds-link" to="/setup/images">
+      <Link className="ds-link" to={IMAGES_PATH}>
         Override it in Setup &gt; Images
       </Link>
       .
@@ -995,7 +997,6 @@ export function ImageProblems({ s }: { s: Store }) {
 export function ImageFolds() {
   const [kinds, setKinds] = useState({ pnpm: true, go: true, docker: true });
   const [imp, setImp] = useState<'idle' | 'busy' | 'done'>('idle');
-  const [freed, setFreed] = useState<'idle' | 'busy' | 'done'>('idle');
   const [repo, setRepo] = useState('luis-mc/moobable');
   const [pk, setPk] = useState('');
   const [pkSaved, setPkSaved] = useState('');
@@ -1078,26 +1079,6 @@ export function ImageFolds() {
           onChange={(v) => setKinds((k) => ({ ...k, docker: v }))}
         />
       </Pane>
-      <Pane
-        title="Registry"
-        fold={{ summary: 'Mirror on, 8.4 GB of 20 GB, 118 pulls today' }}
-      >
-        <FactGrid
-          items={[
-            { name: 'Mirror', value: 'On: pulls come from the pool first' },
-            { name: 'Budget', value: '8.4 GB of 20 GB' },
-            { name: 'Pulls today', value: '118, 112 from the mirror' },
-            { name: 'Space freed', value: 'About 12 GB of pulls a day' },
-          ]}
-        />
-        <Button
-          busy={freed === 'busy'}
-          busyLabel="Cleaning"
-          onPress={() => go((v) => setFreed(v))}
-        >
-          {freed === 'done' ? 'Cleaned just now' : 'Clean the registry'}
-        </Button>
-      </Pane>
       <Pane title="Downloads" fold={{ summary: 'Files for a machine without internet' }}>
         <ul className="p-plain">
           <li>actions-runner-linux-x64-2.330.0.tar.gz, 187 MB</li>
@@ -1118,6 +1099,46 @@ export function ImageFolds() {
 
 // ---------------------------------------------------------------------------------------------------------------
 // Size and backends
+
+/** Setup > Shared services > Image registry. */
+export function RegistryScreen() {
+  const [freed, setFreed] = useState<'idle' | 'busy' | 'done'>('idle');
+  return (
+    <Page>
+      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} here="Image registry" />
+      <PageHeader
+        title="Image registry"
+        lead="The pool keeps a mirror of the images jobs pull, so a pull comes from your own network first."
+      />
+      <Pane title="Mirror">
+        <FactGrid
+          items={[
+            { name: 'Mirror', value: 'On: pulls come from the pool first' },
+            { name: 'Budget', value: '8.4 GB of 20 GB' },
+            { name: 'Pulls today', value: '118, 112 from the mirror' },
+            { name: 'Space freed', value: 'About 12 GB of pulls a day' },
+          ]}
+        />
+      </Pane>
+      <ActionBar
+        label="Image registry"
+        primary={
+          <Button
+            kind="primary"
+            busy={freed === 'busy'}
+            busyLabel="Cleaning"
+            onPress={() => {
+              setFreed('busy');
+              window.setTimeout(() => setFreed('done'), 1600);
+            }}
+          >
+            {freed === 'done' ? 'Cleaned just now' : 'Clean the registry'}
+          </Button>
+        }
+      />
+    </Page>
+  );
+}
 
 export function DemandPane() {
   const { t } = useSim();
@@ -1231,9 +1252,9 @@ export function CloudScreen() {
   if (!d) return null;
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} here="Cloud overflow" />
+      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} here="Cloud connectors" />
       <PageHeader
-        title="Cloud overflow"
+        title="Cloud connectors"
         lead="When a job waits very long, crsp can let someone else's runner take it. It costs money per minute; off keeps every job on your machines. A repository can set its own exception on its page."
       />
       <Live

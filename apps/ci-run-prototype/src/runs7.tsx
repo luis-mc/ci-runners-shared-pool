@@ -1199,7 +1199,7 @@ export function Job7Screen() {
     ask.run(900, () => {
       if (job.wait === 'concurrency') return void nav(runUrl(8142));
       if (job.wait === 'drained') return void nav('/pool/machines/winbuild');
-      if (job.wait === 'no_runner') return void nav('/setup/machines');
+      if (job.wait === 'no_runner') return void nav('/setup/pool');
       setSaid(w?.done ?? '');
     });
   const facts = [

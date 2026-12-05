@@ -309,8 +309,8 @@ export function RepoSetupScreen() {
   return (
     <Page>
       <nav aria-label="Where you are" className="p-crumbs">
-        <Link className="ds-link" to="/setup">
-          Setup
+        <Link className="ds-link" to="/setup/repositories">
+          Repositories
         </Link>{' '}
         › {repoShort(repo)}
       </nav>
@@ -1062,8 +1062,8 @@ const HOW: readonly { q: string; a: string; to: string; link: string; code?: str
       q: 'Make a workflow run on the pool',
       a: 'Turn the repository on in Setup, then put this line in the job. crsp checks that a machine has the labels.',
       code: 'runs-on: [self-hosted, crsp-pool, linux, x64]',
-      to: '/setup',
-      link: 'Open Setup',
+      to: '/setup/repositories',
+      link: 'Open Repositories',
     },
     {
       q: 'See why my job waits',
@@ -1086,8 +1086,8 @@ const HOW: readonly { q: string; a: string; to: string; link: string; code?: str
     {
       q: 'Run macOS jobs',
       a: 'Add a Mac in Setup. crsp makes its VM runners; use the macos and arm64 labels.',
-      to: '/setup',
-      link: 'Open Setup',
+      to: '/setup/pool/machines/add',
+      link: 'Open Add a machine',
     },
     {
       q: 'Give CI less of my PC',

@@ -242,7 +242,7 @@ const HOW: readonly How[] = [
       label: 'Install on Linux',
       text: 'curl -fsSL https://crsp.local:8443/install.sh | sudo sh -s -- --join crsp-home --token CRSP-7Q4F-92KD',
     },
-    extra: { to: '/setup/machines/add', label: 'Open Add a machine' },
+    extra: { to: '/setup/pool/machines/add', label: 'Open Add a machine' },
   },
   {
     q: 'See why my job waits',

@@ -1,7 +1,7 @@
 // LOOK122: Setup, round 2. Setup > Machines > a machine shows its runners and how they are made and managed; Runners,
 // Images and caches, Size and backends are real pages; adding a repository asks per repository how runs-on changes
 // (D172); a repository's page checks the crsp App's read permission live (D171).
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ActionBar,
@@ -51,7 +51,14 @@ import {
   machineProblems,
   problemsOn,
 } from './elements9';
-import { MACHINES_SETUP_PATH, REPOSITORIES_PATH, runnerPath, type Place } from './places';
+import {
+  MACHINES_SETUP_PATH,
+  POOL_PATH,
+  REPOSITORIES_PATH,
+  SHARED_PATH,
+  runnerPath,
+  type Place,
+} from './places';
 import { useSim } from './sim';
 import {
   addMachine,
@@ -87,7 +94,7 @@ import {
 } from './setup8';
 
 const MAX_RUNNERS = 8;
-export const machineSetupPath = (id: string) => `/setup/machines/${id}`;
+export const machineSetupPath = (id: string) => `/setup/pool/machines/${id}`;
 
 /** The state of a machine now: the clock's, unless the person fixed it in Doctor (a fix `m-<id>` or `drain-<id>`). */
 export function effState(m: MachineDef, t: number, s: Store): MachineState {
@@ -255,7 +262,15 @@ function RunnerRow({
 
 type Count = '1' | '2' | '3' | '4';
 
-function AddRunners({ m, count }: { m: MachineDef; count: number }) {
+export function AddRunners({
+  m,
+  count,
+  head,
+}: {
+  m: MachineDef;
+  count: number;
+  head?: ReactNode;
+}) {
   const all = [
     ...new Set([
       ...m.runners.flatMap((r) => r.labels),
@@ -269,6 +284,7 @@ function AddRunners({ m, count }: { m: MachineDef; count: number }) {
   const over = Number(n) > room;
   return (
     <Pane title="Add runners">
+      {head}
       <p className="p-fold-line">
         Room for {Math.max(room, 0)} more on {m.name}.
       </p>
@@ -352,8 +368,7 @@ export function MachineSetupScreen() {
     <Page>
       <Crumbs
         trail={[
-          { to: '/setup', label: 'Setup' },
-          { to: MACHINES_SETUP_PATH, label: 'Machines' },
+          { to: POOL_PATH, label: 'Pool' },
         ]}
         here={m.name}
       />
@@ -423,7 +438,7 @@ export function MachineSetupScreen() {
         label={m.name}
         primary={
           <Button
-            kind="primary"
+            {...(mine.length ? {} : { kind: 'primary' as const })}
             busy={Boolean(s.busy[`stop-${m.id}`])}
             busyLabel={stopped ? 'Resuming' : 'Stopping'}
             onPress={() =>
@@ -492,7 +507,7 @@ export function ImagesScreen() {
   ];
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} here="Images and caches" />
+      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} here="Images" />
       <PageHeader
         title="Images and caches"
         lead="One image per system, built and kept up to date by crsp. Caches make jobs start warm. Nothing here needs a click to work; the buttons are for when you want it now."
@@ -586,7 +601,7 @@ export function SizesScreen() {
   ] as const;
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} here="Size and backends" />
+      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} here="Sizes" />
       <PageHeader
         title="Size and backends"
         lead="A job asks for a size with a label. A backend is how a runner is isolated. Each switch saves at once."
@@ -662,8 +677,7 @@ export function AddMachineScreen() {
     <Page>
       <Crumbs
         trail={[
-          { to: '/setup', label: 'Setup' },
-          { to: MACHINES_SETUP_PATH, label: 'Machines' },
+          { to: POOL_PATH, label: 'Pool' },
         ]}
         here="Add a machine"
       />
@@ -799,8 +813,8 @@ export function AddMachineScreen() {
           {mine.phase === 'ready' ? (
             <p className="p-fold-line">
               {mine.name} is in the pool with 2 runners.{' '}
-              <Link className="ds-link" to="/setup">
-                Back to Setup
+              <Link className="ds-link" to={POOL_PATH}>
+                Back to Pool
               </Link>
               .
             </p>
@@ -922,7 +936,6 @@ export function AddRepoScreen() {
     <Page>
       <Crumbs
         trail={[
-          { to: '/setup', label: 'Setup' },
           { to: REPOSITORIES_PATH, label: 'Repositories' },
         ]}
         here="Add a repository"
@@ -992,7 +1005,7 @@ export function AddRepoScreen() {
           <ActionBar
             label="Add repository"
             status={`${repoShort(repo)}: ${how === 'pr' ? 'crsp opens a pull request' : 'you change the line'}`}
-            secondary={<LinkButton to="/setup">Cancel</LinkButton>}
+            secondary={<LinkButton to={REPOSITORIES_PATH}>Cancel</LinkButton>}
             primary={
               <Button kind="primary" onPress={() => addRepo(repo, how)}>
                 Add repository
@@ -1048,7 +1061,6 @@ export function RepoSetupScreen() {
     <Page>
       <Crumbs
         trail={[
-          { to: '/setup', label: 'Setup' },
           { to: REPOSITORIES_PATH, label: 'Repositories' },
         ]}
         here={repoShort(repo)}

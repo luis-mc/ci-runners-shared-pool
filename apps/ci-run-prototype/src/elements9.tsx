@@ -2,11 +2,12 @@
 // the two lists, the runner page, the GitHub App page and Not found. Problems come from Doctor (`problemsAt`) and are
 // drawn by the one `ProblemRow`; a list row says "Needs you" and shows the same title. Demo data only.
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import {
   ActionBar,
   Button,
   Chips,
+  ChoiceField,
   CodeBlock,
   FactGrid,
   LinkButton,
@@ -36,9 +37,15 @@ import { LeftoverPane, ProblemRow, problemsAt, type Problem } from './doctor6';
 import { Live, repoJobs } from './pages5';
 import { ReadyWizard } from './ready6';
 import {
+  CLOUD_PATH,
   GITHUB_PATH,
+  IMAGES_PATH,
   MACHINES_SETUP_PATH,
+  POOL_PATH,
+  REGISTRY_PATH,
   REPOSITORIES_PATH,
+  SHARED_PATH,
+  SIZES_PATH,
   machineSetup,
   placePath,
   repositoryPath,
@@ -47,7 +54,7 @@ import {
   samePlace,
   type Place,
 } from './places';
-import { effState, repoState6, runnersOf } from './setup6';
+import { AddRunners, effState, repoState6, runnersOf } from './setup6';
 import { PoolSummary, hasProblem } from './setup8';
 import { useSim } from './sim';
 import { setRunnerPhase, useStore, type Store } from './store';
@@ -268,7 +275,6 @@ export function RepositoriesScreen() {
   ];
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} here="Repositories" />
       <PageHeader
         title="Repositories"
         lead={`${rows.length} repositories ${rows.length === 1 ? 'uses' : 'use'} the pool.${need ? ` ${need} ${need === 1 ? 'needs' : 'need'} you.` : ''}`}
@@ -387,7 +393,9 @@ function machineRows(t: number, s: Store, problems: readonly Problem[]): Machine
   );
 }
 
-export function MachinesScreen9() {
+// The Pool tab
+
+export function PoolScreen() {
   const { t } = useSim();
   const s = useStore();
   const problems = usePoolProblems();
@@ -400,6 +408,10 @@ export function MachinesScreen9() {
       (!state || r.filter === state) &&
       r.name.toLowerCase().includes(q.trim().toLowerCase()),
   );
+  const runnerCount = MACHINES.reduce((n, m) => n + runnersOf(m, s).length, 0);
+  const slotCount = MACHINES.reduce((n, m) => n + m.slots, 0);
+  const [addTo, setAddTo] = useState(MACHINES[0]?.id ?? '');
+  const addMachine = MACHINES.find((m) => m.id === addTo);
   const columns: Column<MachineRow>[] = [
     {
       id: 'name',
@@ -442,10 +454,12 @@ export function MachinesScreen9() {
   ];
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} here="Machines" />
       <PageHeader
-        title="Machines"
-        lead={`${rows.length} machines.${need ? ` ${need} ${need === 1 ? 'needs' : 'need'} you.` : ''}`}
+        title="Pool"
+        lead={`${rows.length} machines, ${runnerCount} runners, ${slotCount} slots.${need ? ` ${need} ${need === 1 ? 'machine needs' : 'machines need'} you.` : ' Nothing needs you.'}`}
+      />
+      <Live
+        text={`Live. A problem shows here and on its machine or runner the moment it starts (${clock(t)}).`}
       />
       <Pane title="Machines" count={rows.length}>
         <ListToolbar
@@ -463,8 +477,48 @@ export function MachinesScreen9() {
         />
         <Table caption="Machines" columns={columns} rows={shown} rowKey={(r) => r.id} />
       </Pane>
+      <Pane title="Runners and slots" count={runnerCount}>
+        <ul className="p-plain">
+          {MACHINES.map((m) => {
+            const mine = runnersOf(m, s);
+            const load = machineLoadAt(m, t);
+            return (
+              <li key={m.id}>
+                <Link className="ds-link" to={machineSetup(m.id)}>
+                  {m.name}
+                </Link>
+                : {mine.length} {mine.length === 1 ? 'runner' : 'runners'}, {load.busy} of{' '}
+                {m.slots} slots busy
+              </li>
+            );
+          })}
+        </ul>
+      </Pane>
+      <Pane title="Sizes" fold={{ summary: 'small to xl; Docker, Tart, host, native Windows' }}>
+        <p className="p-fold-line">
+          A job asks for a size with a label; a backend is how a runner is isolated.{' '}
+          <Link className="ds-link" to={SIZES_PATH}>
+            Open sizes and backends
+          </Link>
+        </p>
+      </Pane>
+      {addMachine ? (
+        <AddRunners
+          key={addMachine.id}
+          m={addMachine}
+          count={runnersOf(addMachine, s).length}
+          head={
+            <ChoiceField
+              label="Machine"
+              value={addTo}
+              onChange={setAddTo}
+              choices={MACHINES.map((m) => ({ value: m.id, label: m.name }))}
+            />
+          }
+        />
+      ) : null}
       <ActionBar
-        label="Machines"
+        label="Pool"
         primary={
           <LinkButton kind="primary" to={`${MACHINES_SETUP_PATH}/add`}>
             Add a machine
@@ -476,94 +530,48 @@ export function MachinesScreen9() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// The hub
+// Setup index and the Shared services tab
 
-export function SetupHub() {
-  const { t } = useSim();
+/** `/setup` opens the Repositories tab, or Pool while the pool has no machine. */
+export function SetupIndex() {
+  return <Navigate replace to={MACHINES.length === 0 ? POOL_PATH : REPOSITORIES_PATH} />;
+}
+
+export function SharedScreen() {
   const s = useStore();
   const problems = usePoolProblems();
-  const repos = repoRows(t, s, problems);
-  const machines = machineRows(t, s, problems);
-  const needRepos = repos.filter((r) => r.problems.length);
-  const needMachines = machines.filter((r) => r.problems.length);
-  const runners = MACHINES.reduce((n, m) => n + runnersOf(m, s).length, 0);
-  const slots = MACHINES.reduce((n, m) => n + m.slots, 0);
-  const online = machines.filter((r) => r.filter === 'active').length;
   const pool = problems.filter((p) => p.at?.some((x) => x.kind === 'pool'));
-  const noMachine = machines.length === 0;
   const cloud = s.settings.cloud ?? 'off';
-  const need = [
-    needRepos.length
-      ? `${needRepos.length} ${needRepos.length === 1 ? 'repository' : 'repositories'}`
-      : '',
-    needMachines.length
-      ? `${needMachines.length} ${needMachines.length === 1 ? 'machine' : 'machines'}`
-      : '',
-  ].filter(Boolean);
   return (
     <Page>
       <PageHeader
-        title="Setup"
-        lead={`${need.length ? `${need.join(' and ')} need you. ` : 'Nothing needs you. '}${online} of ${machines.length} machines take jobs.`}
+        title="Shared services"
+        lead={`What every machine and repository uses. ${pool.length ? `${pool.length} ${pool.length === 1 ? 'problem needs' : 'problems need'} you.` : 'Nothing needs you.'}`}
       />
-      <Live
-        text={`Live. A problem shows here and on its repository or machine the moment it starts (${clock(t)}).`}
-      />
-      <div className="p-two">
-        <Pane title="Repositories" count={repos.length} to={REPOSITORIES_PATH}>
-          <p className="p-fold-line">{repos.length - needRepos.length} use the pool</p>
-          {needRepos.length ? (
-            <ul className="p-plain">
-              <li>
-                <Status kind="failed" word="Needs you" /> {needRepos.length}{' '}
-                {needRepos.length === 1 ? 'needs' : 'need'} you
-              </li>
-              {needRepos.slice(0, 3).map((r) => (
-                <li key={r.repo}>
-                  <Link className="ds-link" to={repositoryPath(r.repo)}>
-                    {r.name}
-                  </Link>
-                  : {r.problems[0]?.title}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <p className="p-fold-line">
-            <Link className="ds-link" to={REPOSITORIES_PATH}>
-              Open repositories
-            </Link>
-          </p>
-        </Pane>
-        <Pane title="Machines" count={machines.length} to={MACHINES_SETUP_PATH}>
-          <p className="p-fold-line">
-            {machines.length} machines, {runners} runners, {slots} slots
-          </p>
-          {needMachines.length ? (
-            <ul className="p-plain">
-              <li>
-                <Status kind="failed" word="Needs you" /> {needMachines.length}{' '}
-                {needMachines.length === 1 ? 'needs' : 'need'} you
-              </li>
-              {needMachines.slice(0, 3).map((r) => (
-                <li key={r.id}>
-                  <Link className="ds-link" to={machineSetup(r.id)}>
-                    {r.name}
-                  </Link>
-                  : {r.problems[0]?.title}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <p className="p-fold-line">
-            <Link className="ds-link" to={MACHINES_SETUP_PATH}>
-              Open machines
-            </Link>
-          </p>
-        </Pane>
-      </div>
-      <Pane title="Pool settings" count={5}>
+      <Pane title="Shared services" count={4}>
         <RowList
           items={[
+            {
+              key: 'c',
+              title: 'Cloud connectors',
+              line:
+                cloud === 'off'
+                  ? 'Off: every job stays on your machines'
+                  : `After ${cloud} minutes of waiting; AWS is coming`,
+              to: CLOUD_PATH,
+            },
+            {
+              key: 'r',
+              title: 'Image registry',
+              line: 'Mirror on, 8.4 GB of 20 GB, 118 pulls today',
+              to: REGISTRY_PATH,
+            },
+            {
+              key: 'i',
+              title: 'Images',
+              line: 'Base images up to date, cached images and layers, 14 GB of caches',
+              to: IMAGES_PATH,
+            },
             {
               key: 'g',
               title: 'GitHub App',
@@ -572,57 +580,16 @@ export function SetupHub() {
                 : 'Installed on luis-mc, the webhook answers',
               to: GITHUB_PATH,
             },
-            {
-              key: 'z',
-              title: 'Sizes and backends',
-              line: 'small to xl; Docker, Tart, host, native Windows',
-              to: '/setup/sizes',
-            },
-            {
-              key: 'i',
-              title: 'Images and caches',
-              line: 'Linux and macOS images up to date, 14 GB of caches',
-              to: '/setup/images',
-            },
-            {
-              key: 'c',
-              title: 'Cloud overflow',
-              line:
-                cloud === 'off'
-                  ? 'Off: every job stays on your machines'
-                  : `After ${cloud} minutes of waiting; AWS is coming`,
-              to: '/setup/cloud',
-            },
-            {
-              key: 'n',
-              title: 'Pool name',
-              line: s.poolName,
-              aside: 'Rename',
-              to: `${GITHUB_PATH}#pool-name`,
-            },
           ]}
         />
       </Pane>
       <ActionBar
-        label="Setup"
-        {...(noMachine
-          ? {
-              primary: (
-                <LinkButton kind="primary" to={`${MACHINES_SETUP_PATH}/add`}>
-                  Add a machine
-                </LinkButton>
-              ),
-            }
-          : {
-              primary: (
-                <LinkButton kind="primary" to={`${REPOSITORIES_PATH}/add`}>
-                  Add a repository
-                </LinkButton>
-              ),
-              secondary: (
-                <LinkButton to={`${MACHINES_SETUP_PATH}/add`}>Add a machine</LinkButton>
-              ),
-            })}
+        label="Shared services"
+        primary={
+          <LinkButton kind="primary" to={pool[0] ? placePath({ kind: 'pool', page: 'github' }, pool[0].id) : GITHUB_PATH}>
+            {pool.length ? 'Fix the GitHub App' : 'Open the GitHub App'}
+          </LinkButton>
+        }
       />
     </Page>
   );
@@ -637,7 +604,7 @@ export function GithubScreen() {
   const repos = allRepos(s).length;
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} here="GitHub App" />
+      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} here="GitHub App" />
       <PageHeader
         title="GitHub App"
         lead={`The crsp App is installed on luis-mc and sees ${repos} repositories. ${problems.length ? `${problems.length} ${problems.length === 1 ? 'problem needs' : 'problems need'} you.` : 'Its webhook answers.'}`}
@@ -713,8 +680,7 @@ export function RunnerScreen() {
     <Page>
       <Crumbs
         trail={[
-          { to: '/setup', label: 'Setup' },
-          { to: MACHINES_SETUP_PATH, label: 'Machines' },
+          { to: POOL_PATH, label: 'Pool' },
           { to: machineSetup(m.id), label: m.name },
         ]}
         here={runner}

@@ -2937,7 +2937,7 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 
 ## Setup element words, LOOK153
 
-Setup has two elements, Repositories and Machines (a runner lives inside its machine), and a Pool settings list. A problem shows on its element with the same title, fix text and Fix button as Doctor (prototype only; no rule, token or component changed).
+LOOK155 replaced the hub below with three tabs (see "Setup tabs words, LOOK155"). Setup has two elements, Repositories and Machines (a runner lives inside its machine). A problem shows on its element with the same title, fix text and Fix button as Doctor (prototype only; no rule, token or component changed).
 
 | Word | Where |
 |---|---|
@@ -2954,3 +2954,22 @@ Setup has two elements, Repositories and Machines (a runner lives inside its mac
 | Fix it in Setup / Open {machine} in Setup | The one line that replaces the Problems pane of the live machine page. |
 | Not found | The page every unknown address shows; there are no redirects. |
 | Live log | The last lines of the job a runner runs, on its page. |
+
+## Setup tabs words, LOOK155
+
+Setup stays one main section and draws three tabs with the shared tab row: Repositories, Pool, Shared services. Every Setup address lives under its tab (`/setup/repositories`, `/setup/pool`, `/setup/shared`), so the row marks the right tab on every page of it; `/setup` opens Repositories (Pool while there is no machine). An address that is gone answers Not found, with no redirect (prototype only; no rule, token or component changed; CORE-1, CORE-3, CORE-5, UX-4).
+
+| Word | Where |
+|---|---|
+| Repositories / Pool / Shared services | The three tabs of Setup. |
+| Pool | The title of the Pool tab: "{n} machines, {n} runners, {n} slots." and how many machines need you. |
+| Runners and slots | The pane of the Pool tab that says, for each machine, its runners and how many of its slots are busy. |
+| Sizes | The pane of the Pool tab that links to Sizes and backends (runner sizes small to xl, and the backends). |
+| Add runners | The open pane (never folded) to add runners to a machine; its first field, Machine, picks the machine. |
+| Add a machine | The one primary of the Pool tab. |
+| Shared services | The title of the Shared services tab: what every machine and repository uses. |
+| Cloud connectors | A line of the Shared services tab and its page: where a long-waiting job may run in the cloud (today's cloud overflow). |
+| Image registry | A line and a page: the mirror of the images jobs pull, with Clean the registry (the one primary of that page). |
+| Images | A line and a page: base image, cached images, layers and caches. |
+| GitHub App | A line and a page of Shared services. Its action is Open the GitHub App, or Fix the GitHub App while a problem needs you. |
+| Shared services: GitHub App | The Where words of a Doctor problem about the App. |

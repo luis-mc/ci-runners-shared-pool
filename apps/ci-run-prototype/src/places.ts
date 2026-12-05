@@ -1,3 +1,4 @@
+// LOOK155: Setup has three tabs (Repositories, Pool, Shared services); every address lives under its tab.
 // LOOK153: where a Doctor problem lives. Every problem belongs to one element of Setup: a repository, a machine, a
 // runner (it lives on a machine) or a pool setting. The element's page shows the problem with the same title, fix text
 // and Fix button as Doctor; Doctor says "Where" and opens the element at the problem (`#problem-<id>`).
@@ -11,12 +12,18 @@ export type Place =
   | { kind: 'pool'; page: 'github' };
 
 export const REPOSITORIES_PATH = '/setup/repositories';
-export const MACHINES_SETUP_PATH = '/setup/machines';
+export const POOL_PATH = '/setup/pool';
+export const SHARED_PATH = '/setup/shared';
+export const MACHINES_SETUP_PATH = `${POOL_PATH}/machines`;
+export const SIZES_PATH = `${POOL_PATH}/sizes`;
+export const CLOUD_PATH = `${SHARED_PATH}/cloud`;
+export const REGISTRY_PATH = `${SHARED_PATH}/registry`;
+export const IMAGES_PATH = `${SHARED_PATH}/images`;
 export const repositoryPath = (repo: string) => `${REPOSITORIES_PATH}/${repo}`;
 export const machineSetup = (id: string) => `${MACHINES_SETUP_PATH}/${id}`;
 export const runnerPath = (machine: string, runner: string) =>
   `${MACHINES_SETUP_PATH}/${machine}/runners/${runner}`;
-export const GITHUB_PATH = '/setup/github';
+export const GITHUB_PATH = `${SHARED_PATH}/github`;
 
 const machineName = (id: string) => MACHINES.find((m) => m.id === id)?.name ?? id;
 
@@ -45,7 +52,7 @@ export function placeName(pl: Place): string {
     case 'runner':
       return `Runner ${pl.runner} (${machineName(pl.machine)})`;
     case 'pool':
-      return 'Pool: GitHub App';
+      return 'Shared services: GitHub App';
   }
 }
 
