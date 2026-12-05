@@ -15,7 +15,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
-import { useTabPart } from './TabForm';
+import { useTabPart } from './SettingHost';
 
 type Period = NonNullable<Schemas['Settings']['insights_update_period']>;
 

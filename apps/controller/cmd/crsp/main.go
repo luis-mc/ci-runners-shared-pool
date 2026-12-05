@@ -36,6 +36,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/listenaddr"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/logging"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/queueorder"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry/mirror"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
@@ -200,7 +201,7 @@ func runController() error {
 	queue := scheduler.NewEngine(db, scheduler.WithLogger(logger), scheduler.WithAccepting(func(id string) (bool, string) {
 		p := mr.Service.Policy(id)
 		return p.Accepting, p.PauseReason
-	}))
+	}), scheduler.WithOrder((&queueorder.Source{Queue: ops.Settings, Data: db.Jobs()}).Options))
 	go scheduler.RunSweeper(ctx, queue, logger, 30*time.Second)
 	// The agent's holder report is the heartbeat of the slot leases of its running jobs (scheduling R5.70).
 	mr.Service.SetRunningObserver(func(id string, jobs []machines.JobRef) {

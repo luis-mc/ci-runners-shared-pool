@@ -35,11 +35,11 @@ type Facts struct {
 // service runs; anything else shows what is real.
 func Truth(r Record, f Facts) (State, string) {
 	switch r.State {
-	case Creating, Draining, Updating, Removing:
+	case Creating, Paused, Draining, Updating, Removing:
 		if r.Reason != "" {
 			return r.State, r.Reason
 		}
-		return r.State, map[State]string{Creating: "it is being set up", Draining: "it ends its job, then it is removed",
+		return r.State, map[State]string{Creating: "it is being set up", Paused: "it takes no new job until you resume it", Draining: "it ends its job, then it takes no new job",
 			Updating: "its files are being replaced", Removing: "it is being removed"}[r.State]
 	case Failed:
 		if r.Reason == "" {

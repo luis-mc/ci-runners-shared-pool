@@ -211,7 +211,10 @@ function entry(
 export function entries(scope: Scope): ParityEntry[] {
   const out: ParityEntry[] = [];
   if (scope === 'smoke') {
-    const page = PAGES.find((p) => p.id === 'setup') as PageDef;
+    // The smoke page is Setup unless a run names another (the page a task touches): PARITY_SMOKE_PAGE=settings-audit.
+    const page = PAGES.find(
+      (p) => p.id === (process.env.PARITY_SMOKE_PAGE ?? 'setup'),
+    ) as PageDef;
     for (const layout of LAYOUT_SLUGS)
       out.push(entry(page, layout, 'default', null, WIDTHS[0], scope));
     return out;

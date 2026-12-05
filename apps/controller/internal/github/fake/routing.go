@@ -21,6 +21,7 @@ type FakePR struct {
 	Head   string
 	Base   string
 	Open   bool
+	Merged bool
 }
 
 // routingState is the per-fake state of these routes.
@@ -171,6 +172,20 @@ func (s *Server) routingRoute(w http.ResponseWriter, r *http.Request, full, rest
 			}
 		}
 		writeJSON(w, 200, items)
+	case strings.HasPrefix(rest, "pulls/") && r.Method == "GET":
+		n, _ := strconv.Atoi(strings.TrimPrefix(rest, "pulls/"))
+		for _, p := range st.prs[full] {
+			if p.Number == n {
+				state := "closed"
+				if p.Open {
+					state = "open"
+				}
+				writeJSON(w, 200, map[string]any{"number": p.Number, "state": state, "merged": p.Merged,
+					"html_url": fmt.Sprintf("https://github.example/%s/pull/%d", full, p.Number)})
+				return true
+			}
+		}
+		notFound(w)
 	case rest == "pulls" && r.Method == "POST":
 		var in struct{ Title, Body, Head, Base string }
 		_ = json.NewDecoder(r.Body).Decode(&in)
@@ -181,4 +196,15 @@ func (s *Server) routingRoute(w http.ResponseWriter, r *http.Request, full, rest
 		return false
 	}
 	return true
+}
+
+// ClosePullRequest closes a pull request of the fake, merged or not.
+func (s *Server) ClosePullRequest(full string, number int, merged bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, p := range s.rs().prs[full] {
+		if p.Number == number {
+			p.Open, p.Merged = false, merged
+		}
+	}
 }

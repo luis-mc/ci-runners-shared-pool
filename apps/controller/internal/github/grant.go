@@ -37,6 +37,20 @@ type Grant struct {
 	Missing []string
 }
 
+// ActionsWrite names the optional permission re-run and cancel need: the
+// Actions permission at write level. The App is made without it, so it is
+// never listed as missing; it is asked on first use through the grant flow.
+const ActionsWrite = "actions:write"
+
+// splitNeed reads a need written "name" or "name:level".
+func splitNeed(need string) (name, level string) {
+	name, level, ok := strings.Cut(need, ":")
+	if !ok {
+		return need, NeedLevel(need)
+	}
+	return name, level
+}
+
 // NeedLevel is the level a permission is needed at: the level of
 // RequiredPermissions, or write for a name it does not list.
 func NeedLevel(name string) string {
@@ -46,8 +60,15 @@ func NeedLevel(name string) string {
 	return "write"
 }
 
-func holds(m map[string]string, name string) bool {
-	return accessRank[m[name]] >= accessRank[NeedLevel(name)]
+// holds says the map grants a need: a contract name of OptionalPermissions
+// ("actions_write"), "name:level" at that level, or "name" at the level the App
+// is made with.
+func holds(m map[string]string, need string) bool {
+	if o, ok := OptionalPermissions[need]; ok {
+		return accessRank[m[o.GitHub]] >= accessRank[o.Level]
+	}
+	name, level := splitNeed(need)
+	return accessRank[m[name]] >= accessRank[level]
 }
 
 // DiffGrant compares the needed permissions with what the App asks for
