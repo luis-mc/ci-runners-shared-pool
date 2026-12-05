@@ -6,7 +6,9 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -233,6 +235,22 @@ func nameInfix(sc Scope, os string) string {
 	return "-pool"
 }
 
+// FolderLister is an Agent that can tell which runner folders a machine's
+// persistent pool still holds (CRSP635). An agent without it is treated as not
+// reachable for this question.
+type FolderLister interface {
+	PersistentFolders(ctx context.Context, machineID string) ([]string, error)
+}
+
+// folderParent strips a registration folder (`<parent>-r<id>` or
+// `<parent>-g-<org>`) back to the pool runner it belongs to.
+var folderParent = regexp.MustCompile(`^(.+?)-(?:r[0-9]+|g-.+)$`)
+
+// freeName gives the next default name of a runner on a machine. A name is
+// taken when a record has it or when the machine still holds a folder of that
+// runner, so a new runner never starts on state a removed one left (CRSP635).
+// When the machine cannot say what it holds, only the highest number in use
+// counts: the next one is above it, never a gap below it.
 func (s *Service) freeName(ctx context.Context, m Machine, taken map[string]bool, infix string) (string, error) {
 	existing, err := s.Store.ListRunners(ctx, Filter{MachineID: m.ID})
 	if err != nil {
@@ -241,11 +259,35 @@ func (s *Service) freeName(ctx context.Context, m Machine, taken map[string]bool
 	for _, r := range existing {
 		taken[r.Name] = true
 	}
+	known := false
+	if fl, ok := s.Agent.(FolderLister); ok && infix != "" {
+		if folders, err := fl.PersistentFolders(ctx, m.ID); err == nil {
+			known = true
+			for _, f := range folders {
+				taken[f] = true
+				if g := folderParent.FindStringSubmatch(f); g != nil {
+					taken[g[1]] = true
+				}
+			}
+		}
+	}
 	base := strings.Trim(strings.ToLower(nonSlug.Replace(m.Name)), "-")
 	if base == "" {
 		base = "runner"
 	}
-	for n := 1; ; n++ {
+	start := 1
+	if !known && infix != "" {
+		for n := range taken {
+			var k int
+			if rest, ok := strings.CutPrefix(n, base+infix+"-"); ok {
+				if v, err := strconv.Atoi(rest); err == nil && v > 0 {
+					k = v
+				}
+			}
+			start = max(start, k+1)
+		}
+	}
+	for n := start; ; n++ {
 		name := fmt.Sprintf("%s%s-%d", base, infix, n)
 		if !taken[name] {
 			taken[name] = true
@@ -728,6 +770,7 @@ func (s *Service) addRunner(ctx context.Context, a AddSpec, actor string) error 
 	// add itself made is removed when it fails.
 	before, listErr := s.GitHub.ListRunners(ctx, t.InstallationID, t.Scope)
 	h, err := s.Agent.AddRunner(ctx, a.MachineID, spec, backend.StartConfig{Registration: token})
+	s.auditSetAside(ctx, actor, a, id, h.SetAside)
 	if err != nil {
 		if h.Ref != "" {
 			// The service exists though it did not start; keep its name so a
@@ -1137,4 +1180,17 @@ func (s *Service) poolFor(labels []string) string {
 		}
 	}
 	return s.poolName()
+}
+
+// auditSetAside writes one audit row for each runner whose damaged files the
+// agent set aside during an add (CRSP635): the machine, the runner name, the
+// reason and the folder they were moved to.
+func (s *Service) auditSetAside(ctx context.Context, actor string, a AddSpec, id string, aside []backend.SetAside) {
+	for _, x := range aside {
+		subject := x.Name
+		if x.Name == a.Name {
+			subject = id
+		}
+		s.audit(ctx, actor, "runner.state_set_aside", a.MachineID, subject, fmt.Sprintf("%s: %s (%s)", x.Name, x.Reason, x.Path))
+	}
 }
