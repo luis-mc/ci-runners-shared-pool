@@ -50,7 +50,7 @@ describe('attentionOf', () => {
       [
         'octo/infra waits for a runner with the label pool-infra. Open the repository to fix its runs-on variable.',
         'Open',
-        '/setup/pool',
+        '/setup/repos',
       ],
     ]);
   });

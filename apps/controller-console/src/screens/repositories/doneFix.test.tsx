@@ -91,7 +91,7 @@ it('a fix at Done keeps its words and Done turns green', async () => {
         needs: needs([readyNeed], 'ready'),
       };
     });
-  renderApp(api, '/setup/pool/turn-on?repo=7');
+  renderApp(api, '/setup/repos/add?repo=7');
   await screen.findByRole('checkbox', { name: 'Select octo/app' });
   await waitFor(() =>
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
