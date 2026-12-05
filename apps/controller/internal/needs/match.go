@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/runson"
 )
@@ -15,8 +16,11 @@ const (
 	Ready       = "ready"
 	NeedsRunner = "needs_runner"
 	NeedsFix    = "needs_fix"
-	NotServed   = "not_served"
-	NotScanned  = "not_scanned"
+	// GettingReady: crsp itself is adding what a need lacks (a layer being
+	// built); nothing is asked of the user (CRSP629).
+	GettingReady = "getting_ready"
+	NotServed    = "not_served"
+	NotScanned   = "not_scanned"
 )
 
 // Actions: the one next step of a need.
@@ -72,6 +76,19 @@ type LayerNeed struct {
 	PlaywrightVersion string
 	RunnersRestarted  int
 	RunnersTotal      int
+	// Build is the image build that brings the layer (route image), while
+	// one runs (CRSP629).
+	Build *LayerBuild
+}
+
+// LayerBuild is the progress of an image build that brings a layer: the
+// step it is at, how many steps there are and how long such a build
+// typically takes (CRSP629).
+type LayerBuild struct {
+	Step, StepsTotal int
+	StepName         string
+	TypicalSeconds   float64
+	StartedAt        time.Time
 }
 
 // Fix is the value one press writes for a set_variable need.
@@ -198,6 +215,8 @@ func Status(scanned bool, rs []Result) string {
 		return NeedsRunner
 	case has[NeedsFix]:
 		return NeedsFix
+	case has[GettingReady]:
+		return GettingReady
 	case has[Ready]:
 		return Ready
 	case has[NotServed]:
@@ -250,8 +269,11 @@ func matchOne(n Need, pool Pool, repo Repo) Result {
 		return r
 	}
 	if n.Hosted {
-		r.Status, r.Action = NotServed, ActHostedFallback
-		r.Problem = "These jobs ask for GitHub's own runners (" + strings.Join(n.Labels, ", ") + "). crsp does not serve them, so they run on GitHub."
+		// Switching the runs-on lines is the way onto the pool; Hosted fallback
+		// stays a second option on the page (CRSP630).
+		r.Status, r.Action = NotServed, ActChangeWorkflow
+		r.Problem = "These jobs name GitHub's own runners (" + strings.Join(n.Labels, ", ") + "), so they still run on GitHub. " +
+			"To run them on your pool, switch them to crsp runners: crsp opens one pull request that changes these runs-on lines."
 		return r
 	}
 	var candidates []Runner // right system for the need
@@ -480,4 +502,20 @@ func variableFix(n Need, candidates []Runner, repo Repo) (Fix, bool) {
 func ID(key string) string {
 	sum := sha256.Sum256([]byte(key))
 	return hex.EncodeToString(sum[:6])
+}
+
+// TurnOnWords words the needs of a repository whose pool is off (CRSP630).
+// live is the match as things stand, after the same needs matched as if the
+// pool were on. A need that waits for a runner the live match does not count
+// only because the pool is off keeps its status (it is true now) but says what
+// to do: turn the pool on, and which runners then take the jobs.
+func TurnOnWords(live, after []Result) []Result {
+	for i := range live {
+		if i >= len(after) || live[i].Status != NeedsRunner || after[i].Status != Ready || len(after[i].ServedBy) == 0 {
+			continue
+		}
+		live[i].Action, live[i].AddRunner = ActNone, nil
+		live[i].Problem = "Turn the pool on for this repository; then " + strings.Join(after[i].ServedBy, ", ") + " take these jobs."
+	}
+	return live
 }

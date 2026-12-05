@@ -629,12 +629,12 @@ func TestDeviceFlowDenied(t *testing.T) {
 }
 
 func TestMissingPermissions(t *testing.T) { // R5.24
-	full := map[string]string{"administration": "write", "actions": "read", "actions_variables": "write",
+	full := map[string]string{"administration": "write", "actions": "write", "actions_variables": "write",
 		"contents": "read", "metadata": "read", "organization_self_hosted_runners": "write"}
 	if m := MissingPermissions(full); len(m) != 0 {
 		t.Fatalf("%v", m)
 	}
-	weak := map[string]string{"administration": "read", "actions": "write", "contents": "read", "metadata": "read"}
+	weak := map[string]string{"administration": "read", "actions": "admin", "contents": "read", "metadata": "read"}
 	got := MissingPermissions(weak)
 	want := []string{"actions_variables", "administration", "organization_self_hosted_runners"}
 	if fmt.Sprint(got) != fmt.Sprint(want) {

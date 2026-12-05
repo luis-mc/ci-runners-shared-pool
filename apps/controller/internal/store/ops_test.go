@@ -76,3 +76,36 @@ func TestJobHistoryRetention(t *testing.T) {
 		t.Fatalf("trim n=%d err=%v", n, err)
 	}
 }
+
+// CRSP613: the live view hears of an audit row only after it is committed.
+func TestAuditNotifyAfterCommitOnly(t *testing.T) {
+	ctx := context.Background()
+	s, err := Open(ctx, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = s.Close() }()
+	var got []int64
+	s.SetAuditNotify(func(id int64) { got = append(got, id) })
+
+	id, err := s.InsertAudit(ctx, AuditEntry{Actor: "a", Action: "x"})
+	if err != nil || len(got) != 1 || got[0] != id {
+		t.Fatalf("committed row: id %d, err %v, told %v", id, err, got)
+	}
+	err = s.WithTx(ctx, func(tx *Tx) error {
+		if _, err := tx.InsertAudit(AuditEntry{Actor: "a", Action: "y"}); err != nil {
+			return err
+		}
+		if len(got) != 1 {
+			t.Fatalf("told before the commit: %v", got)
+		}
+		return context.Canceled // roll back
+	})
+	if err == nil || len(got) != 1 {
+		t.Fatalf("a rolled back row was told: err %v, told %v", err, got)
+	}
+	s.SetAuditNotify(nil)
+	if _, err := s.InsertAudit(ctx, AuditEntry{Actor: "a", Action: "z"}); err != nil || len(got) != 1 {
+		t.Fatalf("told after the hook was removed: %v, %v", err, got)
+	}
+}

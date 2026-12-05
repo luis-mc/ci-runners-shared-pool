@@ -19,7 +19,7 @@ func TestManifestPermissionsExact(t *testing.T) { // R5.23
 		t.Fatal(err)
 	}
 	want := map[string]string{
-		"administration": "write", "actions": "read", "actions_variables": "write",
+		"administration": "write", "actions": "write", "actions_variables": "write",
 		"contents": "read", "metadata": "read", "organization_self_hosted_runners": "write",
 	}
 	if !reflect.DeepEqual(m.DefaultPermissions, want) {

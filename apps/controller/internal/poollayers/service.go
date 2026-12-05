@@ -59,6 +59,15 @@ type Rebuilder interface {
 	Built(ctx context.Context, machineID, imageLayerID string) (bool, error)
 }
 
+// Build is the newest image build of a machine, as the layer states need it
+// (CRSP629): Failed says it ended in failure and Why is the reason.
+type Build struct {
+	needs.LayerBuild
+	Running bool
+	Failed  bool
+	Why     string
+}
+
 // Steps' timeouts.
 const (
 	addTimeout   = 30 * time.Minute
@@ -82,6 +91,9 @@ type Service struct {
 	Steps   Steps
 	Images  ImageLayers
 	Rebuild Rebuilder
+	// Builds reads the newest image build of a machine; nil when the wiring
+	// has none (CRSP629).
+	Builds func(ctx context.Context, machineID string) (*Build, error)
 	// Packages of the browsers layer; nil means BrowserPackages.
 	Packages []string
 	// Poll is how often a runner's restart is looked at; 0 means 10 seconds.
@@ -421,6 +433,9 @@ func (s *Service) Status(ctx context.Context, layer string, machineIDs []string)
 		if err != nil {
 			return Status{}, err
 		}
+		if one.Build != nil && (out.Build == nil || one.Build.Step > out.Build.Step) {
+			out.Build = one.Build
+		}
 		out.RunnersRestarted += one.RunnersRestarted
 		out.RunnersTotal += one.RunnersTotal
 		if out.PlaywrightVersion == "" {
@@ -596,7 +611,20 @@ func (s *Service) imageStatus(ctx context.Context, r Route, machineID string) (S
 	if built {
 		return Status{State: needs.LayerOn}, nil
 	}
-	return Status{State: needs.LayerAdding, Reason: "the image is rebuilt with the layer; the pool moves to it once no job runs"}, nil
+	st := Status{State: needs.LayerAdding, Reason: "the image is rebuilt with the layer; the pool moves to it once no job runs"}
+	if s.Builds != nil {
+		if b, err := s.Builds(ctx, machineID); err == nil && b != nil {
+			switch {
+			case b.Failed:
+				// A build that failed is a real problem with its reason and Retry.
+				return Status{State: needs.LayerCheckFailed, Reason: b.Why}, nil
+			case b.Running:
+				lb := b.LayerBuild
+				st.Build = &lb
+			}
+		}
+	}
+	return st, nil
 }
 
 // Idle implements Adder: no runner of the machines' pools has a job.

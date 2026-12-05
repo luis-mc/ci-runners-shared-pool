@@ -10,11 +10,12 @@ import (
 
 // needsStatusText is the plain word of a status, as the console says it.
 var needsStatusText = map[string]string{
-	"ready":        "Ready",
-	"needs_runner": "Needs a runner",
-	"needs_fix":    "Needs a fix",
-	"not_served":   "Runs on GitHub only",
-	"not_scanned":  "Not scanned",
+	"ready":         "Ready",
+	"needs_runner":  "Needs a runner",
+	"needs_fix":     "Needs a fix",
+	"getting_ready": "Getting ready",
+	"not_served":    "Runs on GitHub only",
+	"not_scanned":   "Not scanned",
 }
 
 func needWhat(n client.RepositoryNeed) string {
@@ -58,7 +59,7 @@ func (c *call) repoNeeds(args []string) error {
 	}
 	var rep client.RepositoryNeeds
 	if flagSet(c.fs, "scan") && c.fs.Lookup("scan").Value.String() == "true" {
-		r, err := s.client.ScanRepositoryNeedsWithResponse(c.env.Context, repo.Id)
+		r, err := s.client.ScanRepositoryNeedsWithResponse(c.env.Context, repo.Id, nil)
 		if err != nil {
 			return s.transport(err)
 		}
@@ -69,7 +70,7 @@ func (c *call) repoNeeds(args []string) error {
 			rep = *r.JSON200
 		}
 	} else {
-		r, err := s.client.GetRepositoryNeedsWithResponse(c.env.Context, repo.Id)
+		r, err := s.client.GetRepositoryNeedsWithResponse(c.env.Context, repo.Id, nil)
 		if err != nil {
 			return s.transport(err)
 		}
