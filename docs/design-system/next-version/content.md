@@ -837,6 +837,16 @@ The words of the first-run fixes (web-console 4.1 and 4.3, CRSP124). The console
 | GitHub sent the install request to an owner of the account. The repositories show here when they approve it. | Needs-you message after the return with setup_action request. |
 | No repository is waiting. Install the App on a repository to turn the pool on for it, or open Repositories to see the ones that already use it. | Needs-you message in Turn on the pool when no repository is free. |
 | {n} runners failed. The State column says why. Tick one and press Delete, then add runners again. | Needs-you message in Runners. |
+| {n} runners failed. The State column says why. Press Register again on its row, or tick it and press Delete, then add runners again. | Needs-you message in Runners when every failed runner offers Register again. |
+| {n} runners failed. The State column says why. Press Register again on a row that offers it. Tick any other one and press Delete, then add runners again. | Needs-you message in Runners when only some failed runners offer Register again. |
+| {ready} of {total} runners ready | Pool status in the header when a machine is online but a runner cannot take a job. Failed tone at 0 ready, waiting tone else. |
+| See why | Link beside the pool status, to the Doctor. |
+| The container engine on {machine} does not answer. | Under the State of an offline container runner whose machine is online and reports no container engine. |
+| Fix the engine | Link under that sentence, to Get this machine ready on the machine. |
+| The doctor is looking at the pool now. | Doctor, while its first run goes. |
+| {machine} did not answer in time. Its container engine does not answer. Restart Docker Desktop on {machine}, or start the engine, then press Try again. | Get this machine ready, step Look, when the check gets no answer in 60 seconds. |
+| The container engine does not answer. | Detail of the engine item when the machine could not read its engine in time; the offer is Start Docker. |
+| {finding title}. {fix text} | Overview, the worst finding of the Doctor (failure first), with Open. |
 | Clear search and filter, Clear search and filters | The action of the "hidden by the search" note in Machines and Runners. |
 | Runners list columns and filter groups (LOOK71) | Columns: Name, Type, Size, System, State, Current job, Managed (the value `yes` or `no`, never a button), then the row action column. Select all N and Clear sit in the filter row; `N selected`, `Delete N runners` and the primary `Add runners` sit in the foot action bar (CRSP426). Type, Size and System are tags (`Tag`): Type is the isolation word (container, VM, microVM, persistent), Size is small, medium, large or xl (*not set* without one), System is Linux, Windows or macOS. Filter groups, each named by its label: System (Linux, Windows, macOS), Isolation (container, VM, microVM), Kind (persistent, ephemeral), Size (small, medium, large, xl). The runner page shows Labels and Created. |
 | Tick {backend} | The action that ticks an installed backend that is not turned on (machine page). |

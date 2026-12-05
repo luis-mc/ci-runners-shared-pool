@@ -6,6 +6,8 @@ export const TIMING = {
   /** How often an open Review or Check looks whether its plan is older than 10 minutes (CRSP514). */
   planFreshCheckMs: 30_000,
   dependencyPollMs: 1000,
+  /** How long the machine check waits for an answer before the page says the engine does not answer (CRSP665). */
+  dependencyCheckMs: 60_000,
   cachePollMs: 3000,
   layerPollMs: 3000,
   /** How often the repository list reads again while its first GitHub sync runs (CRSP657). */

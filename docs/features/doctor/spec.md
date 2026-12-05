@@ -80,13 +80,13 @@ Layout:
 - Search bar and filter chips: severity, group (Machines, Backends, Runners, GitHub App, Repositories, Workflows, Controller) and machine (UX-31; components 11, 12, 21).
 - Findings as list rows, worst first, grouped by subject (UX-25; components 15). Each row: the status word and glyph (UX-58), the title, the subject, the fix in words, the command with a copy button, and a link to the screen where the fix is done. A runner subject names its isolation (UX-61). A check that needs admin says "needs admin" in words.
 - Long lists use the shared pager (UX-11; components 10).
-- The overview screen shows the doctor's worst severity and counts as a link to this screen, with no command button (UX-52).
+- The overview screen shows the doctor's worst severity and counts as a link to this screen, with no command button (UX-52), and the worst finding itself (a failure before a warning) with its fix and an Open link (CRSP665). The console also starts a run in the background when the pool changes for the worse (runners ready fall below runners in the pool), once for each new count.
 
 States:
 
 | State | What the screen shows |
 |---|---|
-| Never run | Empty state: "No checks have run yet." with Run checks (UX-6; components 19) |
+| Never run | The screen starts a run by itself when it opens with no run or one older than 10 minutes and the user is an admin, so it says "The doctor is looking at the pool now." (CRSP665). Without admin rights, or if the start fails: "No checks have run yet." with Run checks (UX-6; components 19) |
 | Running | Progress bar with checks done, n of N, and the check in hand (UX-29; components 16). Findings appear as they come |
 | All healthy | Done tone: "All N checks passed." (UX-26; components 18) |
 | Findings | The list, worst first. Problem and Needs you tones never by colour alone (UX-26, UX-17) |
