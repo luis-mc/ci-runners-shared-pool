@@ -14,10 +14,24 @@ type Profile = Schemas['ImageProfile'];
 /** The value of the "let crsp decide" row: no profile is picked. */
 export const DECIDE = '';
 
-/** The layers a profile adds, in words: "Adds LLVM cross-compiler." or "Adds no layers.". */
-export function layersLine(p: Pick<Profile, 'layers'>): string {
-  if (p.layers.length === 0) return 'Adds no layers.';
-  return `Adds ${p.layers.map((l) => l.name).join(', ')}.`;
+const TOOL_NAMES: Record<string, string> = {
+  go: 'Go',
+  node: 'Node',
+  pnpm: 'pnpm',
+  python: 'Python',
+  rust: 'Rust',
+};
+
+/** A toolchain in words: "Go 1.24.0". An unknown tool keeps its own name. */
+function toolName(t: { tool: string; version: string }): string {
+  return `${TOOL_NAMES[t.tool] ?? t.tool} ${t.version}`;
+}
+
+/** What a profile adds, in words: the tools it installs, then its layers ("Adds Go 1.24.0.", "Adds Rust 1.84.0, LLVM cross-compiler."), or "Adds nothing." on the base profile. */
+export function layersLine(p: Pick<Profile, 'layers' | 'toolchains'>): string {
+  const parts = [...p.toolchains.map(toolName), ...p.layers.map((l) => l.name)];
+  if (parts.length === 0) return 'Adds nothing.';
+  return `Adds ${parts.join(', ')}.`;
 }
 
 /** The services a profile starts beside each job, in words: "Starts redis (redis:7).". */

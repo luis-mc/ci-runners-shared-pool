@@ -684,8 +684,8 @@ The words of the pane *Image profile* on a repository's page (registry R5.77, R5
 | Pane title and field | Image profile |
 | Help | The tools the pool image of this repository starts with. |
 | First row | Let crsp decide, with the line: The profile of the stack, or {base profile title}. |
-| Row line, with layers | Adds {layer names, comma separated}. |
-| Row line, none | Adds no layers. |
+| Row line | Adds {tools with versions, then layer names, comma separated}. (Go 1.24.0, Node 22.11.0, pnpm 10.34.5, Python 3.13.0, Rust 1.84.0; an unknown tool keeps its own name.) |
+| Row line, base profile | Adds nothing. |
 | Services line (note under the choice) | Starts {service name} ({image}), comma separated. |
 | Services line, none | Starts no services. |
 | Action | Use this profile; busy: Saving |
