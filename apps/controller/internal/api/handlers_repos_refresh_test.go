@@ -84,3 +84,46 @@ func waitFor(t *testing.T, ok func() bool) {
 	}
 	t.Fatal("condition not reached in 5 s")
 }
+
+// CRSP645: a first listing (nothing stored) never waits for GitHub past firstListWait. A blocked GitHub gets the
+// stored (empty) list with a stale reason inside the deadline, a second request is not held by the slow sync, and the
+// rows arrive on a later read once GitHub answers.
+func TestFirstRepositoryListDoesNotHangOnSlowGitHub(t *testing.T) {
+	old := firstListWait
+	firstListWait = 300 * time.Millisecond
+	t.Cleanup(func() { firstListWait = old })
+
+	var gh *gatedGitHub
+	h := newHarnessWith(t, nil, func(c *repos.Config, _ *Options) {
+		gh = &gatedGitHub{GitHub: c.GitHub, gate: make(chan struct{})}
+		c.GitHub = gh
+	})
+	owner, _ := h.setup(1, "alice")
+	h.fake.AddInstall(10, "alice", "User", 1)
+	h.fake.AddRepo(100, 10, "alice", "app", true, 1)
+
+	start := time.Now()
+	res, b := h.do("GET", "/api/v1/github/repositories?pool=on&limit=100", nil, owner, nil)
+	if d := time.Since(start); d > 3*time.Second {
+		t.Fatalf("first listing took %s with GitHub blocked", d)
+	}
+	if res.StatusCode != 200 || !strings.Contains(string(b), `"stale":true`) || !strings.Contains(string(b), `"reason":"unreachable"`) {
+		t.Fatalf("want 200 with stale unreachable: %d %s", res.StatusCode, b)
+	}
+
+	// A second request while the first sync is still held: answers at once, asks GitHub no second time.
+	start = time.Now()
+	res, b = h.do("GET", "/api/v1/github/repositories?pool=on&limit=100", nil, owner, nil)
+	if d := time.Since(start); d > 3*time.Second || res.StatusCode != 200 {
+		t.Fatalf("second request held by the slow refresh: %s %d %s", time.Since(start), res.StatusCode, b)
+	}
+	if n := gh.calls.Load(); n != 1 {
+		t.Fatalf("GitHub asked %d times, want 1 (single flight)", n)
+	}
+
+	close(gh.gate)
+	waitFor(t, func() bool {
+		_, b := h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
+		return strings.Contains(string(b), "alice/app")
+	})
+}
