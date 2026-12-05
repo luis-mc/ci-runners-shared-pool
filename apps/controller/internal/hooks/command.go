@@ -114,6 +114,21 @@ type helloOnce struct {
 	err   error
 }
 
+// JobDBStart and JobDBStop pass the call on when the client has them.
+func (h *helloOnce) JobDBStart(ctx context.Context, runnerName string) (string, error) {
+	if db, ok := h.Client.(JobDBClient); ok {
+		return db.JobDBStart(ctx, runnerName)
+	}
+	return "", ErrUnreachable
+}
+
+func (h *helloOnce) JobDBStop(ctx context.Context, runnerName string) error {
+	if db, ok := h.Client.(JobDBClient); ok {
+		return db.JobDBStop(ctx, runnerName)
+	}
+	return ErrUnreachable
+}
+
 func (h *helloOnce) Hello(ctx context.Context) (Hello, error) {
 	if !h.done {
 		h.hello, h.err = h.Client.Hello(ctx)
@@ -211,7 +226,11 @@ func runStarted(ctx context.Context, args []string, e Env) int {
 	if Enabled(e.Getenv) {
 		cfg.Clean = func() CleanResult { return e.cleaner(PhaseStarted, log).Clean() }
 	}
-	return RunGate(ctx, cfg)
+	code := RunGate(ctx, cfg)
+	if code != 0 || !jobDatabaseOn(e.Getenv) {
+		return code
+	}
+	return startJobDatabase(ctx, cfg.Client, e, log)
 }
 
 func runCompleted(ctx context.Context, args []string, e Env) int {
@@ -228,6 +247,9 @@ func runCompleted(ctx context.Context, args []string, e Env) int {
 	var clean func() CleanResult
 	if Enabled(e.Getenv) {
 		clean = func() CleanResult { return e.cleaner(PhaseCompleted, logf).Clean() }
+	}
+	if jobDatabaseOn(e.Getenv) {
+		stopJobDatabase(ctx, e.client(), e, logf)
 	}
 	return RunJobDone(ctx, DoneConfig{Clean: clean,
 		Client: e.client(), Job: jobFromEnv(e.Getenv), Workspace: e.Getenv("GITHUB_WORKSPACE"), KeepWork: *keep,

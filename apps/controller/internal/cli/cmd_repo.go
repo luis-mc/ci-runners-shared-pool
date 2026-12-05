@@ -142,13 +142,14 @@ func cmdRepo() *command {
 				run: func(c *call, args []string) error { return c.setPool(args, "on") }},
 			{name: "disable", summary: "turn the pool off for a repository", args: "OWNER/NAME [--yes]", flags: func(c *call, fs *flag.FlagSet) { yesFlag(fs) },
 				run: func(c *call, args []string) error { return c.setPool(args, "off") }},
-			{name: "policy", summary: "show or change a repository's policy", args: "OWNER/NAME [--labels A,B] [--max-parallel N] [--priority N] [--allow-fork-prs] [--runner-kind ephemeral-only|any-runner|default] [--yes]",
+			{name: "policy", summary: "show or change a repository's policy", args: "OWNER/NAME [--labels A,B] [--max-parallel N] [--priority N] [--allow-fork-prs] [--runner-kind ephemeral-only|any-runner|default] [--database[=false]] [--yes]",
 				flags: func(c *call, fs *flag.FlagSet) {
 					fs.String("labels", "", "generic labels, comma separated")
 					fs.Int("max-parallel", 0, "most jobs at once")
 					fs.Int("priority", 0, "higher goes first")
 					fs.Bool("allow-fork-prs", false, "run jobs from fork pull requests")
 					fs.String("runner-kind", "", "which runners take the jobs: ephemeral-only, any-runner, or default (public: ephemeral-only, private: any-runner)")
+					fs.Bool("database", false, "start one database for each job and write the old pool's db.env (--database=false turns it off)")
 					yesFlag(fs)
 				},
 				run: func(c *call, args []string) error { return c.repoPolicy(args) }},
@@ -333,6 +334,10 @@ func (c *call) repoPolicy(args []string) error {
 			_, _ = fmt.Fprintf(c.env.Stderr, "Warning: %s is a public repository. With Any runner, its jobs may run on a persistent runner that keeps files between jobs, and anyone who can open a pull request can start those jobs. Ephemeral only is the safe choice.\n", repo.FullName)
 		}
 	}
+	if set["database"] {
+		b := c.fs.Lookup("database").Value.String() == "true"
+		upd.JobDatabase, changed = &b, true
+	}
 	policy := repo.Policy
 	if changed {
 		r, err := s.client.UpdateRepositoryPolicyWithResponse(c.env.Context, repo.Id, upd)
@@ -349,8 +354,9 @@ func (c *call) repoPolicy(args []string) error {
 	if c.g.json {
 		return output.JSON(c.env.Stdout, policy)
 	}
-	_, _ = fmt.Fprintf(c.env.Stdout, "Repository:      %s\nLabels:          %s\nMax parallel:    %d\nPriority:        %d\nFork PRs:        %s\nRunner type:     %s\n",
-		repo.FullName, strings.Join(policy.Labels, ", "), policy.MaxParallelJobs, policy.Priority, onOff(policy.AllowForkPullRequests), repoKindText(policy))
+	_, _ = fmt.Fprintf(c.env.Stdout, "Repository:      %s\nLabels:          %s\nMax parallel:    %d\nPriority:        %d\nFork PRs:        %s\nRunner type:     %s\nDatabase per job: %s\n",
+		repo.FullName, strings.Join(policy.Labels, ", "), policy.MaxParallelJobs, policy.Priority, onOff(policy.AllowForkPullRequests), repoKindText(policy),
+		onOff(policy.JobDatabase != nil && *policy.JobDatabase))
 	if changed {
 		_, _ = fmt.Fprintln(c.env.Stderr, "Policy saved.")
 	}

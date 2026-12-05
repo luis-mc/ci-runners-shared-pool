@@ -183,6 +183,9 @@ func (b *Backend) want(r backend.RunnerSpec, user string) (persistent.Meta, stri
 	}
 	// The package proxy of the runner's repository, when the hub answered at start (caches R5.76).
 	maps.Copy(kv, r.PackageEnv)
+	if r.JobDatabase {
+		kv[hygiene.EnvJobDatabase] = "1" // hooks ask the agent for one database per job (runners R5.205)
+	}
 	kv["ACTIONS_RUNNER_HOOK_JOB_STARTED"] = folder + "/hooks/job-started.sh"
 	kv["ACTIONS_RUNNER_HOOK_JOB_COMPLETED"] = folder + "/hooks/job-completed.sh"
 	env := persistent.Env(kv)

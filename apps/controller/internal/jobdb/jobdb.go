@@ -79,13 +79,38 @@ type Access struct {
 	Key  string
 	Host string
 	Port string
-	Path string // the db.env that was written
+	Path string // the db.env that was written; empty after Create
+	// Text is the content of db.env. It holds the password: callers write it
+	// to a file readable by its owner only and never log it.
+	Text string
 }
 
 // Start makes the job's database and waits until it answers, then writes
 // home/db.env. On any failure everything it made is removed. A second Start of
 // the same job replaces the first: one database per job.
 func (m *Manager) Start(ctx context.Context, runnerName, home string) (Access, error) {
+	a, err := m.Create(ctx, runnerName)
+	if err != nil {
+		return Access{}, err
+	}
+	path := filepath.Join(home, FileName)
+	write := m.WriteFile
+	if write == nil {
+		write = func(p string, b []byte) error { return os.WriteFile(p, b, 0o600) }
+	}
+	if err := write(path, []byte(a.Text)); err != nil {
+		_ = m.Stop(context.WithoutCancel(ctx), runnerName, home)
+		return Access{}, fmt.Errorf("jobdb: cannot write %s: %w", FileName, err)
+	}
+	a.Path = path
+	return a, nil
+}
+
+// Create makes the job's database and waits until it answers; it writes no
+// file. The agent uses it for a hook that writes db.env in its own home (the
+// agent and the runner are not the same user). On any failure everything it
+// made is removed.
+func (m *Manager) Create(ctx context.Context, runnerName string) (Access, error) {
 	key := Key(runnerName)
 	if key == "" {
 		return Access{}, errors.New("jobdb: the job has no runner name")
@@ -99,7 +124,7 @@ func (m *Manager) Start(ctx context.Context, runnerName, home string) (Access, e
 		m.Learn(pw)
 	}
 	fail := func(err error) (Access, error) {
-		_ = m.Stop(context.WithoutCancel(ctx), runnerName, home)
+		_ = m.remove(context.WithoutCancel(ctx), key)
 		return Access{}, err
 	}
 	env := map[string]string{"POSTGRES_PASSWORD": pw}
@@ -120,16 +145,8 @@ func (m *Manager) Start(ctx context.Context, runnerName, home string) (Access, e
 	if err := m.waitHealthy(ctx, key, pw); err != nil {
 		return fail(err)
 	}
-	path := filepath.Join(home, FileName)
 	text := runners.DBAccess{Host: host, Port: hostPort, User: user, Database: name, Password: pw}.DBEnvFile()
-	write := m.WriteFile
-	if write == nil {
-		write = func(p string, b []byte) error { return os.WriteFile(p, b, 0o600) }
-	}
-	if err := write(path, []byte(text)); err != nil {
-		return fail(fmt.Errorf("jobdb: cannot write %s: %w", FileName, err))
-	}
-	return Access{Key: key, Host: host, Port: hostPort, Path: path}, nil
+	return Access{Key: key, Host: host, Port: hostPort, Text: text}, nil
 }
 
 // Stop removes the job's database and its db.env. A missing one is not an error.

@@ -44,6 +44,7 @@ func profilePoolSettings(r *profiles.Resolver, names repositoryNamer) func(ctx c
 		if pr, ok := names.(policyReader); ok {
 			if pol, err := pr.GetPolicy(ctx, sc.RepositoryID); err == nil && pol.JobDatabase {
 				setup.Database = &backend.PoolDatabase{}
+				setup.JobDatabase = true
 			}
 		}
 		return setup, nil

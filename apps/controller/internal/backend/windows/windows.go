@@ -251,6 +251,9 @@ func (b *Backend) want(r backend.RunnerSpec, account string) (persistent.Meta, s
 	}
 	// The package proxy of the runner's repository, when the hub answered at start (caches R5.76).
 	maps.Copy(kv, r.PackageEnv)
+	if r.JobDatabase {
+		kv[hygiene.EnvJobDatabase] = "1" // hooks ask the agent for one database per job (runners R5.205)
+	}
 	kv["ACTIONS_RUNNER_HOOK_JOB_STARTED"] = Join(hookDir, "job-started.ps1")
 	kv["ACTIONS_RUNNER_HOOK_JOB_COMPLETED"] = Join(hookDir, "job-completed.ps1")
 	kv["PSExecutionPolicyPreference"] = "RemoteSigned"

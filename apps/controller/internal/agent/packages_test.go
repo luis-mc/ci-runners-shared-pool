@@ -51,3 +51,13 @@ func TestMachineReportCarriesPackageFailures(t *testing.T) {
 		t.Fatalf("%+v", rep.PackageFailures)
 	}
 }
+
+// R5.205: the rule of the repository reaches the agent in the runner spec.
+func TestSpecFromProtoCarriesTheJobDatabaseRule(t *testing.T) {
+	if !SpecFromProto(&agentv1.RunnerSpec{JobDatabase: true}).JobDatabase {
+		t.Fatal("the rule is lost")
+	}
+	if SpecFromProto(&agentv1.RunnerSpec{}).JobDatabase {
+		t.Fatal("the rule is on by default")
+	}
+}
