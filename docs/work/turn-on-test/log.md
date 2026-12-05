@@ -49,3 +49,12 @@ Each entry: time UTC, step, what happened, issue id. Issues: T-n.
 - T-23 Words: "this system runners exist, but none carries kvm" (broken sentence; name the system). kvm row offers "Switch to crsp runners" although the switch diff does not obviously route the kvm job; check that the PR fixes that row or say what will.
 - T-24 BLOCKER Switch PR fails "a permission is missing": a PR that edits .github/workflows needs the App's Workflows write (and Contents + Pull requests write). Name the permission and give the grant button (D218 grant flow, CRSP607/CRSP632); Doctor should find it before the user presses.
 - T-25 Done page repeats "Needs you" 3 times (Result, What now, the repo box) for one fix.
+- 00:01 home-automation: Review 3 fixes (2x Linux "Missing a runner" labels self-hosted,linux,pool-main; ci-fallback "Can't tell"; dev-standards ubuntu-latest "Not served"; browsers "Adding layer"). Turned on. Done page stuck on "Loading what the repository needs" (>10 s); Pool setup list then says "CI_RUNS_ON asks for pool-main ...".
+- 00:03 lan-link: same shape (labels pool-main "Missing a runner"; windows-latest "Not served"; ci-fallback "Can't tell"). Turned on; adjust step again ~60 s. Done: Linux row turns "Fixable".
+- 00:05 personal-finances-management: Review shows only "GitHub-hosted ubuntu-latest: Not served". No Switch offered, no "Needs you". Turned on. Done page: "Done. The jobs ... run on the pool now", Runner online, Labels match.
+
+### Issues
+- T-26 Labels "self-hosted, linux, pool-main" (old pool label) reported "Missing a runner / Add this runner" though the fix is Switch to crsp runners (or a pool-main label); "Add this runner" would just add a runner that still lacks pool-main. Map old pool labels to the Switch fix.
+- T-27 BLOCKER (false success): personal-finances-management Done says "jobs run on the pool now", "Labels match", but every job asks ubuntu-latest and runs on GitHub. Done must say "0 of 3 jobs use the pool; Switch to crsp runners to move them" and offer Switch (CRSP630 part 2).
+- T-28 Done page "Loading what the repository needs" shows for >10 s after Apply; the table should come with the result.
+- T-29 Same "Adjust the pool runners ... about 25 s" estimate runs 60-70 s every time (T-21 repeat); 4 repos x ~1 min one at a time.
