@@ -1459,9 +1459,7 @@ export function Checks7Screen() {
   ];
   return (
     <Page>
-      <Crumbs
-        trail={[{ to: NOW_PATH, label: 'Now' }]}
-      />
+      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} />
       <PageHeader
         title={R7_COMMIT.message}
         lead={`${R7_COMMIT.repo} · pull request #${R7_COMMIT.pr} · ${R7_COMMIT.branch} · commit ${R7_COMMIT.sha}`}

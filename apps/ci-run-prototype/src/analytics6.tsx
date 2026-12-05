@@ -87,9 +87,7 @@ function RangeBar() {
 function Head({ title, lead, trail }: { title: string; lead: string; trail?: boolean }) {
   return (
     <>
-      {trail ? (
-        <Crumbs trail={[{ to: '/analytics', label: 'Analytics' }]} />
-      ) : null}
+      {trail ? <Crumbs trail={[{ to: '/analytics', label: 'Analytics' }]} /> : null}
       <PageHeader title={title} lead={lead} />
       <RangeBar />
     </>
