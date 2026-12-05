@@ -420,7 +420,7 @@ export function AddRunnersWizard() {
       setPlan(p);
       await apply(p);
     } catch (err) {
-      setRepairError(plainProblem(errorText(err), picked?.name));
+      setRepairError(plainProblem(errorText(err), picked?.name).what);
     } finally {
       setRepairing(false);
     }
@@ -430,7 +430,7 @@ export function AddRunnersWizard() {
   const tryAgain = () => {
     const why = problem;
     startAgain();
-    if (why) setRefusal(plainProblem(why, picked?.name));
+    if (why) setRefusal(plainProblem(why, picked?.name).what);
   };
 
   const startAgain = () => {
@@ -639,7 +639,8 @@ export function AddRunnersWizard() {
             }
           >
             {failed.length} failed, {done.length} done.{' '}
-            {plainProblem(problem, picked?.name)}
+            {plainProblem(problem, picked?.name).what}{' '}
+            {plainProblem(problem, picked?.name).next}
           </Message>
         ) : null}
         {repairError ? (
@@ -670,7 +671,7 @@ export function AddRunnersWizard() {
             ...done.map((s) => ({ name: s.text, value: 'done' })),
             ...failed.map((s) => ({
               name: s.text,
-              value: `failed: ${plainProblem(s.error ?? 'no reason given', picked?.name)}`,
+              value: `failed: ${plainProblem(s.error ?? 'no reason given', picked?.name).what}`,
             })),
             ...left.map((s) => ({ name: s.text, value: 'left' })),
             ...(plan ? [] : [{ name: 'Runners added', value: '0' }]),

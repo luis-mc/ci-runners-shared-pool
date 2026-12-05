@@ -2657,6 +2657,9 @@ The words of the one Turn on wizard (also Repair) and the one Turn off wizard, b
 | Review (on), nothing to fix | Every job of {repository} has a runner. |
 | Review (on), fixes left (Needs you) | 1 fix is left: {next step} in {repository}. Fix it here before you turn the pool on, or after: the jobs wait for it either way.; {n} fixes are left. Next: {next step} in {repository}. Fix them here ... |
 | Review (on), reading | Reading the workflow files of {repository} |
+| Review (on), a row of jobs on GitHub's own runners | These jobs name GitHub's own runners ({labels}), so they still run on GitHub. To run them on your pool, switch them to crsp runners: crsp opens one pull request that changes these runs-on lines. |
+| Review (on), a row for a repository whose pool is off (Needs page) | Turn the pool on for this repository; then {runners} take these jobs. |
+| Review (on), every job on GitHub's own runners | Every job of {repository} names GitHub's own runners, so turning the pool on changes nothing until the switch pull request is merged.; {n} repositories name only GitHub's own runners, so turning the pool on changes nothing there until the switch pull request is merged. |
 | Details fold, one line per step | Turn the pool on; Turn the pool off; Save {variable}; Remove {variable}; Adjust the pool runners; Read the settings back; Add a runner; Stop the old service; Remove the old runner; Delete the old folder |
 | Details fold, a step that needs a yes | {line} (needs your yes) |
 | Apply, the step in hand | Turning the pool on for {repository}, about 1 s; Saving {variable} in {repository}, about 2 s; Removing {variable} from {repository}, about 2 s; Adjusting the pool runners for {repository}, about 25 s; Reading the settings of {repository} back, about 3 s |
@@ -2745,14 +2748,18 @@ The words of a Needs row whose jobs need a pool layer the pool lacks (the browse
 | Rebuild started | The image rebuild started. The row turns Ready when the runners use the new image. |
 | Check failed (Needs you) | {Layer} layer is in place, but the launch check failed: {why}. Press Try again, or rebuild the image from Setup, Size and backends. |
 | Refused | Could not add {layer} layer. {why} |
-| Automatic mode, the image builds (IMG8) | Building image with {layer} layer: the pool switches to it when it is idle. No job is stopped. |
+| Automatic mode, the image builds (IMG8, CRSP629) | crsp is adding the {layer} layer; jobs that need it wait until it is ready. |
 | Automatic mode, switching (IMG8) | Switching when idle: the pool moves to the new image when no job runs. |
 | Automatic mode, the retry button after a failed check (IMG8) | Try again |
 | Automatic mode set from the row | Layers from job needs is now Automatic. Change it in Settings, Pool. |
 | A run that waits, wait reason (run page and the All list) | Waits for: {layer} layer |
 | A run that waits, the line under it | A job of this run needs {layer} layer, which this pool lacks. |
-| Needs row while crsp adds the layer (LOOK115), Status | Adding layer (the Needs banner "Needs you" is not shown: nothing waits for the user) |
-| Needs row while crsp adds the layer, Why | Jobs of this repository need {layer} layer, which this pool lacks. |
+| Needs row while crsp adds the layer (LOOK115, CRSP629), Status | Getting ready (neutral; the Needs banner "Needs you" is not shown: nothing waits for the user) |
+| Needs row while crsp adds the layer, Why | crsp is adding the {layer} layer; jobs that need it wait until it is ready. |
+| Header of the needs pane while a layer is added and no row needs the user | getting ready (never "needs a fix") |
+| Image build of the layer, progress label | Building the image with {layer} layer: step {n} of {N} |
+| Image build of the layer, usual time | Usually takes about {duration}. |
+| Image build of the layer failed (Problem; Next step Try again) | The image build with {layer} layer failed: {why} |
 | Needs row while crsp adds the layer, Next step, under the progress | No action needed: crsp is adding it. |
 | Pool history line (Automatic) | Added {layer} layer for {repository}: its jobs need it. With several repositories: for {repository}, {repository}. |
 | Audit line, the one-time move (IMG8) | Layers from job needs moved to Automatic once. Ask first is still a choice in Settings, Repositories. |

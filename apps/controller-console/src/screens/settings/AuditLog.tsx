@@ -23,7 +23,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { saveExport } from '../../api/download';
-import { useRefreshTick } from '../../api/machines';
+import { useVersion } from '../../live/LiveProvider';
 import { useCommand } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
@@ -32,9 +32,6 @@ import type { Loaded } from '../../api/hooks';
 type Event = Schemas['AuditEvent'];
 
 const PAGE = 100;
-
-/** How often the page asks for newer changes. The live stream carries no audit event, so a short timer stands in. */
-export const AUDIT_REFRESH_MS = 5_000;
 
 /** The facts a row keeps for Details: the code, who, what it touched and the event id, never in the sentence (UX-117). */
 function detailsOf(e: Event): string {
@@ -70,7 +67,8 @@ export function AuditLogSettings() {
   const [next, setNext] = useState<string | undefined>(undefined);
   const [result, setResult] = useState<Loaded<Event[]>>({ state: 'loading' });
   const [tick, setTick] = useState(0);
-  const refresh = useRefreshTick(AUDIT_REFRESH_MS);
+  // The live stream tells the page each time a row is written (audit.added); no timer asks for it (CRSP613).
+  const refresh = useVersion('audit');
   const first = useRef(true);
   const kind = machines ? undefined : ('person' as const);
   const query = kind ? { kind } : {};
@@ -115,7 +113,7 @@ export function AuditLogSettings() {
           return fresh.length ? [...fresh, ...old] : old;
         });
       })
-      .catch(() => undefined); // the next tick tries again; the list on screen stays
+      .catch(() => undefined); // the next audit.added tries again; the list on screen stays
     return () => {
       live = false;
     };

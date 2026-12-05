@@ -247,8 +247,18 @@ func matchLayer(r Result, pool Pool) Result {
 	if st.Route == RouteImage {
 		r.Action = ActRebuildForLayer
 	}
+	if LayerBuilding(st) {
+		// crsp is already adding it: a neutral state, nothing is asked of the
+		// user (CRSP629).
+		r.Status, r.Action = GettingReady, ActNone
+	}
 	r.Problem = layerProblem(st)
 	return r
+}
+
+// LayerBuilding says whether crsp itself is adding the layer or checking it.
+func LayerBuilding(st LayerNeed) bool {
+	return st.State == LayerAdding || st.State == LayerChecking
 }
 
 // layerProblem is the Why of a layer need, in the words of content.md
@@ -258,6 +268,9 @@ func layerProblem(st LayerNeed) string {
 	Name := strings.ToUpper(name[:1]) + name[1:]
 	switch st.State {
 	case LayerAdding:
+		if st.RunnersTotal == 0 {
+			return GettingReadyWords(name)
+		}
 		return "Adding " + name + " layer: " + strconv.Itoa(st.RunnersRestarted) + " of " + strconv.Itoa(st.RunnersTotal) + " runners restarted."
 	case LayerChecking:
 		return "Checking that a browser starts."
@@ -275,6 +288,12 @@ func layerProblem(st LayerNeed) string {
 		return "The jobs download the browsers themselves, but the pool lacks the system libraries the browsers need to start."
 	}
 	return Name + " layer is off on this pool. Found: " + strings.Join(st.DetectedBy, ", ") + "."
+}
+
+// GettingReadyWords is the Why of a layer crsp is adding itself (content.md,
+// "Layers from job needs words (CRSP522)"; CRSP629).
+func GettingReadyWords(name string) string {
+	return "crsp is adding the " + name + " layer; jobs that need it wait until it is ready."
 }
 
 // LayerWord is the short name of a layer in sentences (content.md: {layer} is

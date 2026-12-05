@@ -73,6 +73,17 @@ func toRepositoryNeedLayer(l needs.LayerNeed) *gen.RepositoryNeedLayer {
 		done, total := l.RunnersRestarted, l.RunnersTotal
 		out.RunnersRestarted, out.RunnersTotal = &done, &total
 	}
+	if b := l.Build; b != nil {
+		out.Build = &gen.RepositoryNeedLayerBuild{Step: b.Step, StepsTotal: b.StepsTotal, StepName: optStr(b.StepName)}
+		if b.TypicalSeconds > 0 {
+			t := float32(b.TypicalSeconds)
+			out.Build.TypicalSeconds = &t
+		}
+		if !b.StartedAt.IsZero() {
+			at := b.StartedAt
+			out.Build.StartedAt = &at
+		}
+	}
 	return out
 }
 
@@ -88,7 +99,7 @@ func (s *server) GetRepositoryNeeds(ctx context.Context, req gen.GetRepositoryNe
 	if _, err := a.Repos.Get(ctx, s.principal(ctx), req.RepositoryId); err != nil {
 		return fail(err)
 	}
-	rep, err := a.Repos.Needs(ctx, req.RepositoryId)
+	rep, err := a.Repos.NeedsAsOn(ctx, req.RepositoryId, req.Params.AsOn != nil && *req.Params.AsOn)
 	if err != nil {
 		return fail(err)
 	}
@@ -108,7 +119,7 @@ func (s *server) ScanRepositoryNeeds(ctx context.Context, req gen.ScanRepository
 		return fail(err)
 	}
 	_ = a.Repos.ScanNeeds(ctx, req.RepositoryId) // stored with the record as its error
-	rep, err := a.Repos.Needs(ctx, req.RepositoryId)
+	rep, err := a.Repos.NeedsAsOn(ctx, req.RepositoryId, req.Params.AsOn != nil && *req.Params.AsOn)
 	if err != nil {
 		return fail(err)
 	}

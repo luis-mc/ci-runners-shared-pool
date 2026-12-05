@@ -466,6 +466,7 @@ const lostLog = "VssOAuthTokenRequestException: Registration was not found or is
 type sup struct {
 	t               *testing.T
 	state, deps, rn string
+	path            string
 }
 
 func newSup(t *testing.T) *sup {
@@ -497,7 +498,25 @@ func (s *sup) ended() {
 	(&pool{t: s.t}).write(filepath.Join(s.rn, "r1.pid"), "999999")
 }
 
+// getent puts a `getent` first on PATH that prints a passwd line with home as
+// the home of any user ("" prints nothing: the user has no passwd entry).
+func (s *sup) getent(home string) {
+	s.t.Helper()
+	dir := s.t.TempDir()
+	body := "#!/bin/sh\nexit 2\n"
+	if home != "" {
+		body = "#!/bin/sh\necho \"runner:x:1001:1001::" + home + ":/bin/sh\"\n"
+	}
+	if err := os.WriteFile(filepath.Join(dir, "getent"), []byte(body), 0o755); err != nil {
+		s.t.Fatal(err)
+	}
+	s.path = dir
+}
+
 func (s *sup) env() []string {
+	if s.path != "" {
+		return append(os.Environ(), "PATH="+s.path+string(os.PathListSeparator)+os.Getenv("PATH"), "CRSP_STATE_DIR="+s.state, "CRSP_DEPS_DIR="+s.deps, "CRSP_SUPERVISOR_RUN="+s.rn, "CRSP_SUPERVISOR_ONCE=1")
+	}
 	return append(os.Environ(), "CRSP_STATE_DIR="+s.state, "CRSP_DEPS_DIR="+s.deps, "CRSP_SUPERVISOR_RUN="+s.rn, "CRSP_SUPERVISOR_ONCE=1")
 }
 
@@ -763,6 +782,7 @@ func TestSupervisorGivesEachRunnerAWritableHome(t *testing.T) {
 		t.Skip("the pool container is Linux")
 	}
 	s := newSup(t)
+	s.getent("") // the container user has no passwd entry
 	run := filepath.Join(s.state, "r1", "run.sh")
 	body := "#!/bin/sh\n" +
 		"mkdir -p \"$HOME/.cache\" && : >\"$HOME/.cache/probe\" || exit 1\n" +
@@ -793,5 +813,43 @@ func TestSupervisorGivesEachRunnerAWritableHome(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(s.deps, "r1", "home", ".cache", "probe")); err != nil {
 		t.Errorf("a write to $HOME/.cache did not land in the runner's deps folder: %v", err)
+	}
+}
+
+// CRSP642: rustup refuses to run when $HOME differs from the home of the passwd
+// entry ("$HOME differs from euid-obtained home directory"). With a passwd entry
+// the supervisor gives every runner that home, and the caches stay per runner.
+func TestSupervisorHomeEqualsThePasswdHome(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("the pool container is Linux")
+	}
+	s := newSup(t)
+	pwHome := t.TempDir()
+	s.getent(pwHome)
+	run := filepath.Join(s.state, "r1", "run.sh")
+	body := "#!/bin/sh\n" +
+		"test \"$HOME\" = \"$(getent passwd \"$(id -u)\" | cut -d: -f6)\" && echo same >\"$CRSP_RUNNER_DIR/home.cmp\"\n" +
+		"printf '%s\\n%s\\n' \"$HOME\" \"$XDG_CACHE_HOME\" >\"$CRSP_RUNNER_DIR/home.out\"\n"
+	if err := os.WriteFile(run, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	s.tick()
+	var got []byte
+	for i := 0; i < 100; i++ {
+		var err error
+		if got, err = os.ReadFile(filepath.Join(s.state, "r1", "home.out")); err == nil {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	lines := strings.Split(strings.TrimSpace(string(got)), "\n")
+	if len(lines) != 2 || lines[0] != pwHome {
+		t.Fatalf("HOME must be the passwd home %q: %q", pwHome, got)
+	}
+	if want := filepath.Join(s.deps, "r1", "cache"); lines[1] != want {
+		t.Errorf("the cache folder stays per runner: got %q, want %q", lines[1], want)
+	}
+	if !exists(filepath.Join(s.state, "r1", "home.cmp")) {
+		t.Error("the runner's own check HOME == passwd home failed")
 	}
 }

@@ -480,6 +480,13 @@ export function RepositoryWizard({
     (reports[r.id]?.open ?? []).map((need) => ({ fullName: r.full_name, need })),
   );
   const checkLeft = leftWords(open);
+  // A repository whose every job names GitHub's own runners: turning on changes nothing until the switch PR merges (CRSP630).
+  const hostedOnly = named
+    .filter((r) => {
+      const items = reports[r.id]?.needs?.items ?? [];
+      return items.length > 0 && items.every((n) => n.status === 'not_served');
+    })
+    .map((r) => r.full_name);
 
   const staleMessage = stale ? (
     <Message
@@ -659,6 +666,13 @@ export function RepositoryWizard({
             {`${checkLeft} Fix ${open.length === 1 ? 'it' : 'them'} here before you ${dir === 'on' ? 'turn the pool on' : 'repair'}, or after: the jobs wait for ${open.length === 1 ? 'it' : 'them'} either way.`}
           </Message>
         ) : null}
+        {dir === 'on' && hostedOnly.length > 0 ? (
+          <Message tone="note">
+            {hostedOnly.length === 1
+              ? `Every job of ${hostedOnly[0]} names GitHub's own runners, so turning the pool on changes nothing until the switch pull request is merged.`
+              : `${hostedOnly.length} repositories name only GitHub's own runners, so turning the pool on changes nothing there until the switch pull request is merged.`}
+          </Message>
+        ) : null}
         {named.map((r) => (
           <RepositoryCheck
             key={r.id}
@@ -666,6 +680,7 @@ export function RepositoryWizard({
             fullName={r.full_name}
             back={checkBack}
             scanOnOpen
+            asOn={dir === 'on'}
             onNeeds={(x) => setReports((m) => ({ ...m, [x.repositoryId]: x }))}
           />
         ))}

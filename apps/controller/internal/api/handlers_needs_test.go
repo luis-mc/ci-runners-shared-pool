@@ -60,7 +60,7 @@ func TestRepositoryNeedsAPI(t *testing.T) {
 				t.Errorf("win: %+v", it)
 			}
 		case "lint":
-			if it.Status != "not_served" || it.Action != "hosted_fallback" {
+			if it.Status != "not_served" || it.Action != "change_workflow" {
 				t.Errorf("lint: %+v", it)
 			}
 		}
