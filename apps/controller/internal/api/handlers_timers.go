@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/timers"
 )
 
@@ -77,6 +78,8 @@ func timerFailure(err error) (int, gen.ErrorEnvelope) {
 		return http.StatusConflict, timerEnvelope(CodeConflict, "The timer has not run out, so there is nothing to do yet.")
 	case errors.Is(err, timers.ErrExtendedOnce):
 		return http.StatusConflict, timerEnvelope(CodeConflict, "This timer was extended once already.")
+	case errors.Is(err, github.ErrCancelNeedsWrite):
+		return http.StatusConflict, timerEnvelope(needsPermissionCode, "Crsp cannot cancel the run: the GitHub App does not have the Actions permission at write level yet. Accept the new permission in Settings, then try again.")
 	case errors.Is(err, timers.ErrCovered):
 		return http.StatusConflict, timerEnvelope(CodeConflict, "The run timer ran out too. Crsp cancels the run, not this job alone.")
 	}

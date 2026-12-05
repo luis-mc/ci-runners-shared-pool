@@ -171,12 +171,12 @@ func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag st
 	b.unpinPool(pool)
 	if IsPersistentPool(pool) && uid != oldUID {
 		// The uid really changes (or the old one was unknown): the volumes go to
-		// the new uid, all of them, before the new pool starts.
+		// the new uid, runner folder by runner folder, before the new pool starts.
 		img := newTag
 		if ValidateImageRef(newTag) != nil && oldImage != "" {
 			img = oldImage
 		}
-		if err := b.step(ctx, "pool volumes", ownVolumesArgs(img, uid), ""); err != nil {
+		if _, err := b.ownVolumes(ctx, img, uid, nil); err != nil {
 			return err
 		}
 	}

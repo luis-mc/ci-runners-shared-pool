@@ -24,7 +24,8 @@ for d in "$L"/*/ "$L"/.*.tmp/; do
     continue
     ;;
   esac
-  if [ -f "$d/.done" ]; then echo "version|$v|done"; else echo "version|$v|adding"; fi
+  # a layer the pool user did not make (the pool uid changed) needs a fresh add
+  if [ -f "$d/.done" ] && [ "$(stat -c %u "$d" 2>/dev/null)" = "$(id -u)" ]; then echo "version|$v|done"; else echo "version|$v|adding"; fi
   [ -f "$d/check" ] && grep '|' "$d/check" | sed "s#^#check|$v|#"
 done
 for e in "$STATE"/runners.d/*.env; do

@@ -6753,10 +6753,10 @@ export interface components {
             checked_at?: string;
         };
         /**
-         * @description github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet.
+         * @description github-integration R5.119. ready: a runner can take every job that should run in the pool. needs_runner: some job has no compatible runner. needs_fix: a compatible runner exists but labels, variables, state or policy keep it from the jobs. not_served: every job asks for GitHub-hosted runners only. not_scanned: no scan yet. getting_ready (CRSP629): crsp itself is adding what a need lacks, such as a layer being built; nothing is asked of the user, and it is not a fix.
          * @enum {string}
          */
-        RepositoryNeedsStatus: "ready" | "needs_runner" | "needs_fix" | "not_served" | "not_scanned";
+        RepositoryNeedsStatus: "ready" | "needs_runner" | "needs_fix" | "getting_ready" | "not_served" | "not_scanned";
         /** @description OPS99. Why a repository that uses the pool is not ready: the first need that waits (a runner to add comes before a fix), with its plain sentence and next step, so the list can say what is wrong and how to fix it. Absent when needs_status is ready, not_served or not_scanned. */
         RepositoryNeedsWhy: {
             /** @description The need's id; the needs pane of the repository shows its button. */
@@ -6794,7 +6794,7 @@ export interface components {
             /** @description Stable key of the need within the repository. */
             id: string;
             /** @enum {string} */
-            status: "ready" | "needs_runner" | "needs_fix" | "not_served";
+            status: "ready" | "needs_runner" | "needs_fix" | "getting_ready" | "not_served";
             /**
              * @description Absent when the workflow does not say.
              * @enum {string}
@@ -6874,6 +6874,17 @@ export interface components {
             runners_restarted?: number;
             /** @description Runners that need the new environment (route files). */
             runners_total?: number;
+            build?: components["schemas"]["RepositoryNeedLayerBuild"];
+        };
+        /** @description CRSP629. The image build that brings the layer, while it runs: the step it is at, the steps there are and how long such a build typically takes, so the page can show progress and the expected time. */
+        RepositoryNeedLayerBuild: {
+            step: number;
+            steps_total: number;
+            step_name?: string;
+            /** @description Mean seconds of the last done builds of this kind; absent with none. */
+            typical_seconds?: number;
+            /** Format: date-time */
+            started_at?: string;
         };
         RepositoryNeedLayerResult: {
             /**
@@ -8624,7 +8635,7 @@ export interface components {
         LiveEvent: {
             id: string;
             /** @enum {string} */
-            type: "snapshot" | "job.queued" | "job.waiting" | "job.started" | "job.finished" | "machine.load" | "machine.state" | "runner.state" | "saved.today" | "doctor.progress" | "plan.progress" | "change.progress" | "image.state" | "image.build" | "cache.state" | "update.status";
+            type: "snapshot" | "job.queued" | "job.waiting" | "job.started" | "job.finished" | "machine.load" | "machine.state" | "runner.state" | "saved.today" | "doctor.progress" | "plan.progress" | "change.progress" | "image.state" | "image.build" | "cache.state" | "update.status" | "audit.added";
             /** Format: date-time */
             at: string;
             /** @description True on a snapshot sent because missed events were no longer kept (R5.3). */
@@ -8645,6 +8656,7 @@ export interface components {
             image_build?: components["schemas"]["ImageBuild"];
             cache?: components["schemas"]["Cache"];
             update?: components["schemas"]["UpdateStatus"];
+            audit?: components["schemas"]["AuditEvent"];
         };
         DoctorScope: {
             machines?: string[];
@@ -12449,7 +12461,10 @@ export interface operations {
     };
     getRepositoryNeeds: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on. */
+                as_on?: boolean;
+            };
             header?: never;
             path: {
                 /** @description The numeric GitHub repository id. */
@@ -12473,7 +12488,10 @@ export interface operations {
     };
     scanRepositoryNeeds: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on. */
+                as_on?: boolean;
+            };
             header?: never;
             path: {
                 /** @description The numeric GitHub repository id. */
