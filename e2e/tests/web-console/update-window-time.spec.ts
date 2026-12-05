@@ -196,7 +196,10 @@ for (const { layout, theme } of LOOK144_LAYOUTS)
         return out;
       };
       const xs = await lefts();
-      expect(Math.max(...xs) - Math.min(...xs), `radio x ${xs}`).toBeLessThanOrEqual(1);
+      expect(
+        Math.max(...xs) - Math.min(...xs),
+        `radio x ${xs.join(', ')}`,
+      ).toBeLessThanOrEqual(1);
       const labelXs = await page.evaluate(() =>
         Array.from(document.querySelectorAll('.ds-choice__row')).map(
           (row) => row.querySelector('.ds-choice__text')!.getBoundingClientRect().left,

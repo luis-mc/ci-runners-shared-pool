@@ -153,6 +153,10 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
     onChanged();
   });
 
+  // UX-4: one primary. The fix in the message leads when there is one; else Clear now.
+  const fixShown = Boolean(
+    (r.can_reregister && r.reason) || (r.can_start && !r.can_reregister),
+  );
   return (
     <Stack>
       <PageHeader title={r.name} />
@@ -165,6 +169,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
           tone="needs-you"
           action={
             <Button
+              kind="primary"
               onPress={() => void again.run()}
               busy={again.busy}
               busyLabel="Registering"
@@ -186,6 +191,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
           tone="needs-you"
           action={
             <Button
+              kind="primary"
               onPress={() => void start.run()}
               busy={start.busy}
               busyLabel="Starting"
@@ -270,6 +276,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
               ]}
             />
             <Button
+              kind={fixShown ? 'default' : 'primary'}
               onPress={() => void clear.run()}
               busy={clear.busy}
               busyLabel="Clearing"

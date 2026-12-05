@@ -1,7 +1,7 @@
 // CRSP654 (owner D227): the runner page saves "Keep downloaded dependencies" when it is clicked and says Saved; the
 // page has no Cancel/Save bar, because that is its only setting. A failed save puts the box back.
 import { expect, test } from '@playwright/test';
-import { runner, signedIn } from './fixtures';
+import { runner, signedIn, type Call } from './fixtures';
 
 const PATCH = '/api/v1/runners/r1/settings';
 
@@ -11,7 +11,7 @@ test('runner page: Keep downloaded dependencies saves on click and says Saved, w
   let keep = true;
   const mock = signedIn()
     .on('GET', '/api/v1/runners/r1', () => runner({ keep_dependencies: keep }))
-    .on('PATCH', PATCH, (call) => {
+    .on('PATCH', PATCH, (call: Call) => {
       keep = (call.body as { keep_dependencies: boolean }).keep_dependencies;
       return {};
     });
