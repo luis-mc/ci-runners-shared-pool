@@ -41,6 +41,7 @@ import {
   SizesScreen,
 } from './setup6';
 import { MachinesScreen } from './machines8';
+import { CloudScreen } from './setup8';
 import { DoctorScreen } from './doctor6';
 import {
   AnalyticsScreen,
@@ -187,6 +188,8 @@ function Shell() {
         <Route path="/setup/runners" element={<RunnersScreen />} />
         <Route path="/setup/images" element={<ImagesScreen />} />
         <Route path="/setup/sizes" element={<SizesScreen />} />
+        <Route path="/setup/cloud" element={<CloudScreen />} />
+        <Route path="/settings/cloud" element={<Navigate to="/setup/cloud" replace />} />
         <Route path="/setup/repos/add" element={<AddRepoScreen />} />
         <Route path="/setup/repos/:owner/:name" element={<RepoSetupScreen />} />
         <Route path="/doctor" element={<DoctorScreen />} />

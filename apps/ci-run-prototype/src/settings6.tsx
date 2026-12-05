@@ -42,8 +42,8 @@ function Group({
   group: SettingGroup;
   values: Record<string, string>;
 }) {
-  const items = SETTING_DEFS.filter((d) => d.group === group).map((d) =>
-    rowOf(d, values[d.key] ?? d.value),
+  const items = SETTING_DEFS.filter((d) => d.group === group && d.key !== 'cloud').map(
+    (d) => rowOf(d, values[d.key] ?? d.value),
   );
   if (group === 'System')
     items.push({

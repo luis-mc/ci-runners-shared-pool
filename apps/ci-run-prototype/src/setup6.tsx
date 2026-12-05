@@ -64,6 +64,27 @@ import {
   type Store,
 } from './store';
 import { Crumbs, RowList } from './ui6';
+import {
+  DemandPane,
+  DetectedImageRow,
+  ImageFolds,
+  ImageProblems,
+  LiveExtras,
+  MachineActionsPane,
+  MachineLimitsPane,
+  MachineProblems,
+  MachineSlotLines,
+  PoolSummary,
+  RepairRow,
+  RepoCloudRow,
+  RepoOffPane,
+  RepoRulesPane,
+  RolloutAndSizes,
+  StuckPane,
+  TroubleRows,
+  hasProblem,
+  troubleOf,
+} from './setup8';
 
 const MAX_RUNNERS = 8;
 export const machineSetupPath = (id: string) => `/setup/machines/${id}`;
@@ -296,6 +317,11 @@ export function MachineSetupScreen() {
   const state = effState(m, t, s);
   const load = machineLoadAt(m, t);
   const win = machineWindowAt(m, t);
+  const trouble = troubleOf(s).filter((x) => x.machineId === m.id);
+  const idle = rows.filter(
+    (r) => !JOBS.some((j) => j.runner === r.name && jobAt(j, t).state === 'running'),
+  );
+  const busyNow = idle.length < rows.length && rows.length <= 3;
   return (
     <Page>
       <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} here={m.name} />
@@ -306,7 +332,21 @@ export function MachineSetupScreen() {
       <Live
         text={`Live. ${state === 'online' ? `${m.name} is online.` : `${m.name} is ${state}${win ? `: ${win.why}` : ''}.`} Runner states change here as they happen (${clock(t)}).`}
       />
-      <Pane title="Runners" count={rows.length}>
+      <MachineProblems m={m} state={state} s={s} t={t} />
+      {trouble.length ? (
+        <Pane title="Runners to fix" count={trouble.length} tone="problem">
+          <TroubleRows items={trouble} s={s} />
+        </Pane>
+      ) : null}
+      <Pane
+        title="Runners"
+        count={rows.length}
+        fold={
+          rows.length > 3 && !busyNow
+            ? { summary: `${rows.length} runners, ${rows.length - idle.length} busy` }
+            : undefined
+        }
+      >
         <ul className="p-plain">
           {rows.map((r) => (
             <RunnerRow key={r.name} m={m} r={r} t={t} s={s} />
@@ -322,6 +362,8 @@ export function MachineSetupScreen() {
         </p>
       </Pane>
       <AddRunners m={m} count={rows.length} />
+      <MachineActionsPane m={m} s={s} />
+      <MachineLimitsPane m={m} />
     </Page>
   );
 }
@@ -331,6 +373,7 @@ export function RunnersScreen() {
   const { t } = useSim();
   const s = useStore();
   const total = MACHINES.reduce((n, m) => n + runnersOf(m, s).length, 0);
+  const trouble = troubleOf(s);
   return (
     <Page>
       <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} here="Runners" />
@@ -338,6 +381,11 @@ export function RunnersScreen() {
         title="Runners"
         lead={`${total} runners on ${MACHINES.length} machines. crsp creates them when you add a machine or press Add runners, keeps them registered, and removes them when you ask.`}
       />
+      {trouble.length ? (
+        <Pane title="Needs a fix" count={trouble.length} tone="problem">
+          <TroubleRows items={trouble} s={s} />
+        </Pane>
+      ) : null}
       <Pane title="By machine" count={MACHINES.length}>
         <ul className="p-plain">
           {MACHINES.map((m) => {
@@ -374,6 +422,7 @@ type Work = Record<string, 'busy' | 'done'>;
 
 /** Setup > Images and caches. */
 export function ImagesScreen() {
+  const s = useStore();
   const [built, setBuilt] = useState<Work>({});
   const [cleared, setCleared] = useState<Work>({});
   const run = (set: (f: (x: Work) => Work) => void, key: string) => {
@@ -423,6 +472,7 @@ export function ImagesScreen() {
         title="Images and caches"
         lead="One image per system, built and kept up to date by crsp. Caches make jobs start warm. Nothing here needs a click to work; the buttons are for when you want it now."
       />
+      <ImageProblems s={s} />
       <div className="p-two">
         <Pane title="Images" count={images.length}>
           <ul className="p-plain">
@@ -478,6 +528,7 @@ export function ImagesScreen() {
           </p>
         </Pane>
       </div>
+      <ImageFolds />
     </Page>
   );
 }
@@ -548,15 +599,25 @@ export function SizesScreen() {
           </ul>
         </Pane>
       </div>
+      <DemandPane />
+      <MachineSlotLines />
     </Page>
   );
 }
 
+const CODE = 'CRSP-7Q4F-92KD';
 type Os = 'linux' | 'macos' | 'windows';
 
 /** Setup > Add a machine: the exact command per system, then the machine reports in. */
+type Way = 'command' | 'thispc' | 'ssh' | 'installer';
+
 export function AddMachineScreen() {
   const s = useStore();
+  const { t } = useSim();
+  const [way, setWay] = useState<Way>('command');
+  const [host, setHost] = useState('studio-mac.local');
+  const [user, setUser] = useState('luis');
+  const [trust, setTrust] = useState(false);
   const [os, setOs] = useState<Os>('linux');
   const [name, setName] = useState('Studio Mac');
   const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'newmachine';
@@ -579,7 +640,7 @@ export function AddMachineScreen() {
         title="Add a machine"
         lead="Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Setup."
       />
-      <Pane title="1. Pick the system and name it">
+      <Pane title="1. System and name">
         <Segmented<Os>
           label="System of the new machine"
           allLabel={null}
@@ -599,23 +660,84 @@ export function AddMachineScreen() {
           width="short"
         />
       </Pane>
-      <Pane title="2. Run this on the new machine">
-        <CodeBlock label="Install command" text={cmd} />
+      <Pane title="2. How to add it">
+        <Segmented<Way>
+          label="How the machine joins"
+          allLabel={null}
+          value={way}
+          onChange={(v) => v && setWay(v)}
+          options={[
+            { value: 'command', label: 'Run a command' },
+            { value: 'thispc', label: 'This PC' },
+            { value: 'ssh', label: 'Over SSH' },
+            { value: 'installer', label: 'Installer file' },
+          ]}
+        />
         <p className="p-fold-line">
-          {os === 'linux'
-            ? 'Needs Docker and a user that may use sudo.'
-            : os === 'macos'
-              ? 'Needs Apple silicon; crsp installs Tart for macOS jobs.'
-              : 'Run in an Administrator PowerShell. Jobs run as native Windows services.'}
+          The join code {CODE} works until {clock(t + 14 * 60)} ({14} minutes from now).
+          After that crsp makes a new one for you.
         </p>
+        {way === 'command' ? (
+          <>
+            <CodeBlock label="Install command" text={cmd} />
+            <p className="p-fold-line">
+              {os === 'linux'
+                ? 'Needs Docker and a user that may use sudo.'
+                : os === 'macos'
+                  ? 'Needs Apple silicon; crsp installs Tart for macOS jobs.'
+                  : 'Run in an Administrator PowerShell. Jobs run as native Windows services.'}
+            </p>
+          </>
+        ) : null}
+        {way === 'thispc' ? (
+          <p className="p-fold-line">
+            crsp adds the computer that runs this console. It needs no command: crsp
+            installs its agent here and makes the runners.
+          </p>
+        ) : null}
+        {way === 'ssh' ? (
+          <>
+            <TextField label="Host" value={host} onChange={setHost} width="short" />
+            <TextField label="User" value={user} onChange={setUser} width="short" />
+            <p className="p-fold-line">
+              Host key of {host}:{' '}
+              <code>SHA256:Qe4mZ0b1xV3nR7uYk2pLhT8cDw5sAaF9jGgN6oIiH1E</code>
+            </p>
+            <CheckRow
+              label="This is the key my machine shows"
+              checked={trust}
+              onChange={setTrust}
+              help="crsp connects only to a host whose key you checked."
+            />
+          </>
+        ) : null}
+        {way === 'installer' ? (
+          <p className="p-fold-line">
+            <a
+              className="ds-link"
+              href="https://crsp.local:8443/download/installer"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Download the{' '}
+              {os === 'linux' ? 'Linux' : os === 'macos' ? 'macOS' : 'Windows'} installer
+            </a>
+            , copy it to the machine and open it. It carries the join code.
+          </p>
+        ) : null}
         <Button
           kind="primary"
-          disabled={Boolean(mine)}
+          disabled={Boolean(mine) || (way === 'ssh' && !trust)}
+          reason={mine ? 'It is joining.' : 'Check the host key first.'}
           busy={mine?.phase === 'waiting'}
           busyLabel="Waiting for the machine"
           onPress={() => addMachine(id, name || 'New machine', os)}
         >
-          I ran it
+          {way === 'command' || way === 'installer'
+            ? 'I ran it'
+            : way === 'thispc'
+              ? 'Add this PC'
+              : 'Connect and install'}
         </Button>
       </Pane>
       {mine ? (
@@ -671,6 +793,7 @@ export function SetupScreen() {
       .map((r) => r.repo),
   ];
   const states = repos.map((r) => repoState6(r, t, s));
+  const trouble = troubleOf(s);
   const fix = states.filter((x) => x.kind !== 'ok');
   const fine = states.filter((x) => x.kind === 'ok');
   const online =
@@ -686,6 +809,11 @@ export function SetupScreen() {
       <Live
         text={`Live. A repository's state changes here the moment its next job does (${clock(t)}).`}
       />
+      {trouble.length ? (
+        <Pane title="Runners to fix" count={trouble.length} tone="problem">
+          <TroubleRows items={trouble} s={s} />
+        </Pane>
+      ) : null}
       <div className="p-two">
         <Pane title="Repositories" count={repos.length}>
           <ul className="p-plain">
@@ -752,7 +880,8 @@ export function SetupScreen() {
           </ul>
         </Pane>
       </div>
-      <Pane title="More setup" count={3}>
+      <PoolSummary s={s} runnerCount={runners} />
+      <Pane title="More setup" count={4}>
         <RowList
           items={[
             {
@@ -766,6 +895,15 @@ export function SetupScreen() {
               title: 'Images and caches',
               line: 'Linux image, macOS VM image, 14 GB of caches',
               to: '/setup/images',
+            },
+            {
+              key: 'c',
+              title: 'Cloud overflow',
+              line:
+                (s.settings.cloud ?? 'off') === 'off'
+                  ? 'Off: every job stays on your machines'
+                  : `After ${s.settings.cloud} minutes of waiting; AWS is coming`,
+              to: '/setup/cloud',
             },
             {
               key: 'z',
@@ -890,6 +1028,7 @@ export function AddRepoScreen() {
   const s = useStore();
   const free = NEW_REPOS.filter((r) => !s.repos[r]?.added);
   const [repo, setRepo] = useState<string>(free[0] ?? NEW_REPOS[0]);
+  const onPool = [...REPOS, ...NEW_REPOS.filter((r) => s.repos[r]?.added)];
   const [how, setHow2] = useState<'pr' | 'self'>('pr');
   const done = s.repos[repo]?.added ? s.repos[repo] : undefined;
   return (
@@ -921,8 +1060,33 @@ export function AddRepoScreen() {
               label="Repository"
               value={repo}
               onChange={setRepo}
-              choices={free.map((r) => ({ value: r, label: r }))}
+              choices={[
+                ...free.map((r) => ({ value: r, label: r })),
+                ...onPool.map((r) => ({
+                  value: r,
+                  label: r,
+                  disabledReason: 'Already on the pool.',
+                })),
+                {
+                  value: 'luis-mc/old-notes',
+                  label: 'luis-mc/old-notes',
+                  disabledReason: 'Archived on GitHub: it cannot run jobs.',
+                },
+              ]}
             />
+            <p className="p-fold-line">
+              The crsp App sees {NEW_REPOS.length + REPOS.length + 1} repositories.
+              Missing one?{' '}
+              <a
+                className="ds-link"
+                href="https://github.com/apps/crsp/installations/new"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Install the crsp App on more repositories
+              </a>
+              .
+            </p>
           </Pane>
           <Pane title="2. runs-on">
             <ChoiceField
@@ -981,10 +1145,25 @@ export function RepoSetupScreen() {
   // The App's permission: padevia lacks "Actions: read" until crsp asks for it (D171).
   const lacksPerm = repoShort(repo) === 'padevia' && s.perm[repo] !== 'ok';
   const stamp = clock(Math.floor(t / 10) * 10);
+  const off =
+    s.flags[`off-${repo}`] ?? (hasProblem('repooff') && repoShort(repo) === 'lan-link');
+  const stuck = [...lines.values()].filter((l) => servedBy(l.labels).length === 0).length;
+  const allLabels = [...lines.values()].flatMap((l) => l.labels);
   return (
     <Page>
       <Crumbs trail={[{ to: '/setup', label: 'Setup' }]} here={repoShort(repo)} />
-      <PageHeader title={repoShort(repo)} lead={`${repo}: ${st.word}. ${st.missing}`} />
+      <PageHeader
+        title={repoShort(repo)}
+        lead={off ? `${repo}: off the pool.` : `${repo}: ${st.word}. ${st.missing}`}
+      />
+      {off ? (
+        <RepoOffPane
+          repo={repo}
+          off
+          why="You turned it off yesterday 22:10 because its workflows moved back to GitHub-hosted runners."
+        />
+      ) : null}
+      <StuckPane repo={repo} stuck={stuck} s={s} />
       <Live
         text={`Live. Checked against the machines that are online now (${clock(t)}).`}
       />
@@ -1016,7 +1195,7 @@ export function RepoSetupScreen() {
             })}
           </ul>
         </Pane>
-        <Pane title="Checked live by crsp" count={4}>
+        <Pane title="Checked live by crsp" count={6}>
           <ul className="p-plain">
             <li>
               <Status
@@ -1063,10 +1242,12 @@ export function RepoSetupScreen() {
             <li>
               <Status kind="ok" word="ok" /> Fork pull requests do not run on the pool.
             </li>
+            <LiveExtras repo={repo} polling={lacksPerm} t={t} />
           </ul>
           <p className="p-fold-line">
             Last checked {stamp}; crsp checks again every 10 seconds.
           </p>
+          <RepairRow repo={repo} s={s} />
         </Pane>
       </div>
       <Pane
@@ -1101,6 +1282,17 @@ export function RepoSetupScreen() {
         </p>
         {mode === 'pr' ? <PrProgress repo={repo} /> : <SelfEdit repo={repo} />}
       </Pane>
+      <DetectedImageRow labels={allLabels.length ? allLabels : ['linux']} />
+      <RepoCloudRow repo={repo} />
+      <RepoRulesPane repo={repo} />
+      <RolloutAndSizes
+        jobsSeen={jobs.length}
+        lines={[...lines.values()].map((l) => ({
+          ...l,
+          served: servedBy(l.labels).length > 0,
+        }))}
+      />
+      {off ? null : <RepoOffPane repo={repo} off={false} why="" />}
       <Pane
         title="Its last jobs"
         count={jobs.length}

@@ -88,6 +88,27 @@ export const PRESETS = [
     note: 'The Linux server disk is 94% full (Doctor shows the fix)',
   },
   {
+    id: 'runners',
+    label: 'Runner trouble',
+    t: 255,
+    problem: 'runners',
+    note: 'Four runners need a fix in Setup: failed, not managed, offline, wrong labels; a CPU cap failed',
+  },
+  {
+    id: 'imagefail',
+    label: 'Image failed',
+    t: 255,
+    problem: 'image',
+    note: 'The macOS image build failed (Setup > Images and caches)',
+  },
+  {
+    id: 'repooff',
+    label: 'Repo off',
+    t: 255,
+    problem: 'repooff',
+    note: 'lan-link is off the pool (Setup > lan-link)',
+  },
+  {
     id: 'offline',
     label: 'Offline',
     t: 755,
@@ -115,6 +136,11 @@ const SimContext = createContext<Sim>({
 function initial(): { t: number; paused: boolean } {
   const q = new URLSearchParams(window.location.search);
   const preset = PRESETS.find((p) => p.id === q.get('preset'));
+  const problem = (preset as { problem?: string } | undefined)?.problem;
+  if (problem && !q.has('problem')) {
+    q.set('problem', problem);
+    window.history.replaceState(null, '', `${window.location.pathname}?${q.toString()}`);
+  }
   const t = preset ? preset.t : Number(q.get('t') ?? '30');
   return { t: Number.isFinite(t) ? t : 30, paused: q.get('pause') === '1' };
 }

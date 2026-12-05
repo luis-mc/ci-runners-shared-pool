@@ -428,6 +428,9 @@ export interface Store {
   applied: Readonly<Record<string, true>>;
   /** Actions settings fixed by asking for the App permission (repo -> phase). */
   perm: Readonly<Record<string, 'asking' | 'ok'>>;
+  /** LOOK138: on/off states the person flipped in Setup (a machine stopped, a repository off, a drain waited longer). */
+  flags: Readonly<Record<string, boolean>>;
+  poolName: string;
 }
 
 let state: Store = {
@@ -445,6 +448,8 @@ let state: Store = {
   machinesAdded: [],
   applied: {},
   perm: {},
+  flags: {},
+  poolName: 'crsp-home',
 };
 
 const listeners = new Set<() => void>();
@@ -508,6 +513,38 @@ export function runFix(id: string, ms: number, audit?: Omit<AuditEntry, 'id' | '
       return { busy, fixed: { ...s.fixed, [id]: true } };
     });
     if (audit) log(audit);
+  });
+}
+
+/** LOOK138: flip a Setup on/off state after a moment (busy while it runs), and write the audit line. */
+export function flip(
+  key: string,
+  value: boolean,
+  ms: number,
+  audit?: Omit<AuditEntry, 'id' | 'at'>,
+) {
+  if (state.busy[key]) return;
+  set((s) => ({ busy: { ...s.busy, [key]: true } }));
+  after(ms, () => {
+    set((s) => {
+      const busy = { ...s.busy };
+      delete busy[key];
+      return { busy, flags: { ...s.flags, [key]: value } };
+    });
+    if (audit) log(audit);
+  });
+}
+
+export function renamePool(name: string) {
+  const old = state.poolName;
+  const next = name.trim();
+  if (!next || next === old) return;
+  set({ poolName: next });
+  log({
+    kind: 'person',
+    who: 'luis-mc',
+    text: `luis-mc renamed the pool from ${old} to ${next}.`,
+    code: `pool.rename old=${old} new=${next} actor=luis-mc`,
   });
 }
 
