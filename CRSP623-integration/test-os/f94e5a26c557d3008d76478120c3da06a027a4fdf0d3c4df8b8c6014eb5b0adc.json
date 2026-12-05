@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "test-os",
+  "key": "f94e5a26c557d3008d76478120c3da06a027a4fdf0d3c4df8b8c6014eb5b0adc",
+  "state": "success",
+  "sha": "a668da69e3ad1305acb1538b5f52eebd862e2449",
+  "branch": "CRSP623-integration",
+  "seconds": 0.0,
+  "at": "2026-12-05T08:58:01Z"
+}
