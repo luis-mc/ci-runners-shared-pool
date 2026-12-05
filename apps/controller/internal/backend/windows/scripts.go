@@ -147,6 +147,38 @@ for ($n = 0; $n -lt 30; $n++) {
 if ($gone) { Write-Output 'service-gone' } else { Write-Output 'service-pending' }
 `
 
+	// scriptDeleteSameDisplay removes every service of crsp's own that carries
+	// the display name of the runner CRSP_RUNNER under another service name
+	// (Windows keeps display names unique, so such a service makes New-Service
+	// say "already exists"), and CRSP_SERVICE itself is left to the by-name
+	// steps. A service is crsp's own when its display name starts with
+	// "CRSP runner " or its binary is under CRSP_ROOT. Prints one line,
+	// display-clear, with the names it deleted (CRSP664).
+	scriptDeleteSameDisplay = scriptHeader + `
+$want = 'CRSP runner ' + $env:CRSP_RUNNER
+$root = ([string]$env:CRSP_ROOT).TrimEnd('\')
+$gone = @()
+foreach ($svc in @(Get-CimInstance -ClassName Win32_Service -ErrorAction SilentlyContinue)) {
+    if ([string]$svc.DisplayName -ine $want) { continue }
+    if ([string]$svc.Name -ieq $env:CRSP_SERVICE) { continue }
+    $path = ([string]$svc.PathName).Replace('"', '')
+    if (-not ($root -and $path.StartsWith($root + '\', [System.StringComparison]::OrdinalIgnoreCase)) -and -not ([string]$svc.DisplayName).StartsWith('CRSP runner ')) { continue }
+    if ($svc.State -ne 'Stopped') { Stop-Service -Name $svc.Name -Force -ErrorAction SilentlyContinue }
+    $old = Get-WmiObject -Class Win32_Service -Filter ("Name='" + ([string]$svc.Name).Replace("'", "''") + "'") -ErrorAction SilentlyContinue
+    if ($old) {
+        $r = $old.Delete()
+        if ($r.ReturnValue -ne 0 -and $r.ReturnValue -ne 16) { throw "deleting the service $($svc.Name) failed with code $($r.ReturnValue)" }
+    }
+    $gone += $svc.Name
+}
+for ($n = 0; $n -lt 30; $n++) {
+    $left = @(Get-CimInstance -ClassName Win32_Service -ErrorAction SilentlyContinue | Where-Object { ([string]$_.DisplayName -ieq $want) -and ([string]$_.Name -ine $env:CRSP_SERVICE) -and ($gone -contains $_.Name) })
+    if ($left.Count -eq 0) { break }
+    Start-Sleep -Seconds 1
+}
+if ($left -and $left.Count -gt 0) { Write-Output 'display-pending' } else { Write-Output ('display-clear ' + ($gone -join ',')) }
+`
+
 	// scriptRegisterService creates the service as the account and starts it
 	// (runners R5.15, R5.18). CRSP_SERVICE, CRSP_FOLDER, CRSP_ACCOUNT,
 	// CRSP_PASSWORD.
@@ -279,7 +311,7 @@ $svc = Get-CimInstance -ClassName Win32_Service -Filter ("Name='" + $env:CRSP_SE
 if ($svc) {
     if ($svc.State -ne 'Stopped') { Stop-Service -Name $env:CRSP_SERVICE -Force }
     $r = Invoke-CimMethod -InputObject $svc -MethodName Delete
-    if ($r.ReturnValue -ne 0) { throw "deleting the service failed with code $($r.ReturnValue)" }
+    if ($r.ReturnValue -ne 0 -and $r.ReturnValue -ne 16) { throw "deleting the service failed with code $($r.ReturnValue)" }
 }
 `
 

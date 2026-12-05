@@ -461,6 +461,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 
 	// Doctor: the M1 check registry over the controller's own data.
 	fleet := doctorFleet{machines: d.Machines, runners: rstore, repos: repoStore, rsvc: rsvc, health: d.Health}
+	// An open engine finding holds back the automatic register again of its container runners (CRSP664).
+	runnerSvc.EngineDown = engineDown(reportSources{fleet: fleet, link: d.Link})
 	docEng, docSvc := wire.NewDoctor(wire.DoctorDeps{
 		Fleet: fleet,
 		GitHub: func(context.Context) (doctor.GitHub, error) {
