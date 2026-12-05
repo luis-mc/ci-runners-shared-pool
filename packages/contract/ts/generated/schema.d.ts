@@ -3088,7 +3088,7 @@ export interface paths {
         put?: never;
         /**
          * Re-run one job through GitHub
-         * @description Part 4 port. Asks GitHub to re-run the job (POST /repos/{owner}/{repo}/actions/jobs/{id}/rerun). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
+         * @description Part 4 port. Asks GitHub to re-run the failed jobs of the job's run (POST /repos/{owner}/{repo}/actions/runs/{id}/rerun-failed-jobs). Needs the optional App permission `actions: write`, asked on first use through the grant flow: without it the call answers 409 `needs_permission` with the grant info. One audit row.
          */
         post: operations["rerunJob"];
         delete?: never;
@@ -12645,6 +12645,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunsOnPullRequestResultList"];
+                };
+            };
+            /** @description The GitHub App lacks the optional permissions `contents: write` and `pull_requests: write` (`error.code` is `needs_permission`); `grant` shows the steps to give them. Asked on first use (CRSP607). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
                 };
             };
             default: components["responses"]["Error"];

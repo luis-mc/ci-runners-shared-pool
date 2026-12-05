@@ -51,7 +51,7 @@ func (e *Engine) Status(ctx context.Context, machineID string) (Status, error) {
 			}
 			limits[t.Job.Repository] = p.MaxParallel
 		}
-		for _, o := range slots.Order(tickets, running, limits) {
+		for _, o := range e.orderBy(tickets, running, limits) {
 			t := o.Ticket
 			st.Tickets = append(st.Tickets, Ticket{GateID: t.ID, Job: fromJob(t.Job), Priority: t.Priority, Class: t.EventClass,
 				QueuedAt: t.QueuedAt(), BeatAt: t.BeatAt, ExpiresAt: t.ExpiresAt, Place: o.Place, Reason: WaitReason(t.WaitReason)})

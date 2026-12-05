@@ -109,7 +109,7 @@ describe('Notices page', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.queryByRole('textbox')).toBeNull();
     const link = screen.getByRole('button', { name: 'Open notification settings' });
-    expect(link.getAttribute('href')).toContain('/settings/networking');
+    expect(link.getAttribute('href')).toContain('/settings/notices');
   });
 
   it('is reached from the Notifications settings', async () => {
@@ -117,7 +117,7 @@ describe('Notices page', () => {
       signedIn()
         .on('GET', '/api/v1/notification-channels', { items: [] })
         .on('GET', '/api/v1/notices', { items: [] }),
-      '/settings/notifications',
+      '/settings/notices',
     );
     fireEvent.click(await screen.findByRole('button', { name: 'See the notices' }));
     await waitFor(() =>

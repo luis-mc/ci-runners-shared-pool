@@ -252,7 +252,7 @@ func TestGoneJobLosesVariable(t *testing.T) {
 }
 
 // R5.107: the pull request opens once, on the owner's repositories only.
-func TestOpenPROnceAndOnlyForOwner(t *testing.T) {
+func TestOpenPROnceAndForAnyOwner(t *testing.T) {
 	s, f, _ := newSvc(t)
 	ctx := context.Background()
 	res, err := s.OpenPR(ctx, repo)
@@ -267,14 +267,15 @@ func TestOpenPROnceAndOnlyForOwner(t *testing.T) {
 		t.Fatalf("second call opened another: %d", len(f.prs))
 	}
 	other := routing.Repo{Installation: 2, Owner: "someone", Name: "app", DefaultBranch: "main"}
-	if _, err := s.OpenPR(ctx, other); !errors.Is(err, routing.ErrNotOwned) || len(f.prs) != 1 {
-		t.Fatalf("err %v", err)
+	// CRSP607: no owner gate; who may ask is decided by the repository service.
+	if res, err := s.OpenPR(ctx, other); err != nil || !res.Created || len(f.prs) != 2 {
+		t.Fatalf("a repository of another owner gets its pull request: %+v %v", res, err)
 	}
 	if p, err := s.PatchFor(ctx, other); err != nil || p.Empty() || p.Diff() == "" {
 		t.Fatalf("doctor patch %v %v", p, err)
 	}
 	f.files = map[string][]byte{"x.yml": []byte("jobs:\n  a:\n    runs-on: [self-hosted, linux]\n")}
-	if res, err := s.OpenPR(ctx, routing.Repo{Installation: 3, Owner: "luis-mc", Name: "plain", DefaultBranch: "main"}); err != nil || !res.Empty || len(f.prs) != 1 {
+	if res, err := s.OpenPR(ctx, routing.Repo{Installation: 3, Owner: "luis-mc", Name: "plain", DefaultBranch: "main"}); err != nil || !res.Empty || len(f.prs) != 2 {
 		t.Fatalf("nothing to change must open nothing: %+v %v", res, err)
 	}
 }

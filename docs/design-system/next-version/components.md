@@ -1410,7 +1410,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Status:** proposed (LOOK126, prototype `p-two` and `p-three`); built in `packages/ui` by LOOK127; amends component 72 (Card grid); the owner approves this entry.
 - **Used for:** two or three panes side by side that each hold their own list: the Settings groups, the three Analytics questions, Repositories and Machines on Setup, Doctor's leftover lists.
 - **When not:** equal cards of one kind (component 72 Card grid); a form (component 43).
-- **Anatomy:** a grid of panes with the card gap; `columns` 2 or 3 says how many fit at most.
+- **Anatomy:** a grid of panes; side by side they are the card gap apart, one above the other (a phone, or a wrapped row) they are a section gap apart (`--ds-space-6`, UX-10); `columns` 2 or 3 says how many fit at most.
 - **Looks:** columns as wide as 420 px (two) or 280 px (three) at least, otherwise they stack; panes at the top of the row (`align-items: start`, not stretched), so a short pane does not grow to the height of a long one (this is the difference from component 72); a pane never makes its column wider than its share, and its body does not scroll sideways (UX-49).
 - **States:** a layout only; no state of its own.
 - **Narrow screens:** one column at 360 and 393 px; the order of the panes is the reading order (UX-14).
@@ -1418,3 +1418,18 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/PaneColumns.tsx` (`PaneColumns`), `components.css` (`.ds-pane-columns`).
 - **Rules:** CORE-2, CORE-7, UX-10, UX-14, UX-15, UX-16, UX-49, UX-81.
 - **Guard:** `packages/ui/src/components/PaneColumns.test.tsx`; the DOM layout check of the parts at 360, 393 and 1300 px under all 16 layout root classes (run once in LOOK127: no sideways scroll, no part outside the page, 32 bars of full row width at 0 to 500 values) and on the routes that use it.
+
+## 117. Help flow, answer and list
+
+- **Status:** proposed (LOOK132, prototype `help6.tsx`: `Flow`, the `details` of How do I… and the `p-plain` lists); built in `packages/ui` by LOOK132; the owner approves this entry.
+- **Used for:** the four tabs of Help: `HelpFlow` is a short flow of boxes with an arrow between them (a title and one line in each; the box where a job runs is `end`, a box where it may wait is `stop`); `HelpAnswer` is one answer as a fold (the question, then steps, a copyable value and a line); `HelpList` is a plain list of short lines, each with its word in bold, in one column or in columns (the glossary).
+- **When not:** a flow with more than about six boxes, or a flow that is a task to do (a wizard, component 4); a list where every row matters (component 109).
+- **Anatomy:** boxes in a row that wraps, each at least 9 em wide, an arrow before the title of every box but the first; a fold with its summary; list lines with a small gap.
+- **Looks:** the box edge is the border colour; `end` has the done colour and `stop` the needs-you colour, never by colour alone: the box text says the same (UX-58). The fold is the shared Details look (`ds-details`, UX-49).
+- **States:** the fold is closed or open; nothing else.
+- **Keyboard and screen reader:** the flow is a list with one item for each box (the arrows are hidden); the fold is a native `details`.
+- **Narrow screens:** boxes wrap, the arrow stays with the box it leads to; long words break; no sideways scroll (UX-49).
+- **Props:** `HelpFlow`: `label`, `boxes` (`title`, `text`, `end?`, `stop?`). `HelpAnswer`: `question`, `open?`, children. `HelpList`: `items` (`lead?`, `text`), `label?`, `columns?`. The parts never invent a word: the words come from content.md, Help words, Part 4.
+- **Source:** `packages/ui/src/components/Help.tsx`, `components.css` (`.ds-helpflow`, `.ds-helpanswer`, `.ds-helplist`).
+- **Rules:** CORE-3, CORE-5, CORE-6, UX-10, UX-49, UX-58.
+- **Guard:** `packages/ui/src/components/Help.test.tsx`; the DOM layout check of Help at 360, 393 and 1300 px (`e2e/tests/web-console/help.spec.ts`).

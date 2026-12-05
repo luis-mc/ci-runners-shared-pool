@@ -22,6 +22,8 @@ const SAMPLE: Record<string, string> = {
   id: '1',
   imageId: 'img_m1_linux',
   machineId: 'm1',
+  // CRSP636: /settings/:key opens one setting of the prototype list (settingRows.tsx); an unknown key shows no page heading.
+  key: 'memory',
 };
 export const NOT_FOUND_URL = '/no/such/page';
 

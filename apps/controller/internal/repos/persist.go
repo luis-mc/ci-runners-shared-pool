@@ -22,16 +22,17 @@ const saveDelay = 200 * time.Millisecond
 
 // snapshot is the stored form of the MemStore.
 type snapshot struct {
-	Installs []Installation         `json:"installations"`
-	Repos    []Repository           `json:"repositories"`
-	Policies map[int64]Policy       `json:"policies"`
-	Vars     []ManagedVariable      `json:"variables"`
-	Findings map[int64][]Finding    `json:"findings"`
-	Checked  map[int64]time.Time    `json:"checked"`
-	Plans    map[string]Plan        `json:"plans"`
-	Fallback map[string]int64       `json:"fallback"`
-	OrgPools map[int64]OrgPool      `json:"org_pools"`
-	Needs    map[int64]needs.Record `json:"needs,omitempty"`
+	Installs []Installation           `json:"installations"`
+	Repos    []Repository             `json:"repositories"`
+	Policies map[int64]Policy         `json:"policies"`
+	Vars     []ManagedVariable        `json:"variables"`
+	Findings map[int64][]Finding      `json:"findings"`
+	Checked  map[int64]time.Time      `json:"checked"`
+	Plans    map[string]Plan          `json:"plans"`
+	Fallback map[string]int64         `json:"fallback"`
+	OrgPools map[int64]OrgPool        `json:"org_pools"`
+	Needs    map[int64]needs.Record   `json:"needs,omitempty"`
+	RunsOn   map[int64]RunsOnSettings `json:"runs_on,omitempty"`
 }
 
 // NewPersistentStore returns a store that is read from p at once and written
@@ -84,6 +85,12 @@ func (m *MemStore) restore(body []byte) error {
 	for k, v := range sn.OrgPools {
 		m.orgPools[k] = v
 	}
+	if len(sn.RunsOn) > 0 {
+		m.runsOn = map[int64]RunsOnSettings{}
+		for k, v := range sn.RunsOn {
+			m.runsOn[k] = v
+		}
+	}
 	if len(sn.Needs) > 0 {
 		m.needs = map[int64]needs.Record{}
 		for k, v := range sn.Needs {
@@ -97,7 +104,7 @@ func (m *MemStore) restore(body []byte) error {
 // installations are kept: a removal is a state too.
 func (m *MemStore) encode() ([]byte, error) {
 	sn := snapshot{Policies: m.policies, Findings: m.findings, Checked: m.checked, Plans: m.plans,
-		Fallback: m.fallback, OrgPools: m.orgPools, Needs: m.needs}
+		Fallback: m.fallback, OrgPools: m.orgPools, Needs: m.needs, RunsOn: m.runsOn}
 	for _, i := range m.installs {
 		sn.Installs = append(sn.Installs, i)
 	}

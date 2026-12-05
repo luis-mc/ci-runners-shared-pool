@@ -28,7 +28,9 @@ const pagesOf = (area: NavItem): [string, Page[]] => [
 ];
 
 export const AREA_PAGES: Readonly<Record<string, readonly Page[]>> = Object.fromEntries(
-  [setupArea, poolArea, analyticsArea, settingsArea].map(pagesOf),
+  [setupArea, poolArea, analyticsArea, settingsArea]
+    .map(pagesOf)
+    .filter(([, pages]) => pages.length > 0),
 );
 
 /** The areas of the window with their sub-pages. */

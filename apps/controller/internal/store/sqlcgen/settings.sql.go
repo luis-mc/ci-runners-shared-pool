@@ -243,7 +243,7 @@ WHERE (?1 IS NULL OR actor = ?1)
   AND (?4 IS NULL OR subject = ?4)
   AND (?5 IS NULL OR at >= ?5)
   AND (?6 IS NULL OR at <= ?6)
-  AND (?7 IS NULL OR (?7 = 'machine') = (source = 'agent'))
+  AND (?7 IS NULL OR (?7 = 'machine') = (source IN ('agent', 'system')))
   AND id < ?8
 ORDER BY id DESC
 LIMIT ?9

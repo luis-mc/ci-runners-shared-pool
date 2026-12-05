@@ -1,5 +1,6 @@
-// The real numbers the Help page shows (LOOK48): the machines, the queue and the runners, read from the API. Help
-// never fails because of them: a part with no data shows its short meaning and its picture draws the example.
+// The live numbers and values Help shows (LOOK48, LOOK132): the machines, the queue, the limits, the runs-on lines
+// of this pool, read from the API. Help never fails because of them: a part with no data shows the
+// words of the prototype and no number (content.md, How do I: the values are the live ones of the pool).
 import type { Schemas } from '../../api/api';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
@@ -7,14 +8,38 @@ import { useMachines } from '../../api/machines';
 import { useVersion } from '../../live/LiveProvider';
 
 export interface HelpData {
-  machines: readonly Schemas['Machine'][];
-  /** The machine the pictures draw: the first one that is online, else the first. */
-  machine: Schemas['Machine'] | undefined;
-  /** One live example for each part of the picture; a part with no data has none. */
-  examples: Readonly<Record<string, string>>;
-  /** The repositories the pool serves, as far as the queue and the running jobs name them. */
-  repositories: readonly string[];
+  online: number;
+  machines: number;
+  running: number;
+  /** Jobs waiting, and why: the four reasons of How crsp decides. */
+  waiting: {
+    total: number;
+    slot: number;
+    memory: number;
+    machine: number;
+    labels: number;
+  };
+  /** The share of each machine jobs may use, as the pool has it; undefined with no machine. */
+  memoryPct: string | undefined;
+  cpuPct: string | undefined;
+  /** The job and run timers of the pool (`timer-settings`), or undefined while unknown. */
+  timers: { jobMinutes: number; runMinutes: number; enforce: boolean } | undefined;
+  /** The labels of the Linux and of the macOS runners of this pool: the value of CRSP_RUNS_ON_LINUX and CRSP_RUNS_ON_MACOS. */
+  linuxLabels: string;
+  macLabels: string;
+  /** The one command that adds a Linux machine, without a join code; undefined while unknown. */
 }
+
+const range = (values: number[]): string | undefined => {
+  if (values.length === 0) return undefined;
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  return lo === hi ? `${lo}%` : `${lo}% to ${hi}%`;
+};
+
+/** The value crsp writes in a CRSP_RUNS_ON_<OS> variable: a JSON list of labels. */
+const labelList = (labels: readonly string[] | undefined, fallback: string[]): string =>
+  JSON.stringify(labels && labels.length > 0 ? labels : fallback);
 
 export function useHelpData(): HelpData {
   const client = useClient();
@@ -31,32 +56,42 @@ export function useHelpData(): HelpData {
     [],
     [rv],
   ).result;
+  const timers = useLoad(
+    (signal) => unwrap(client.GET('/api/v1/timer-settings', { signal })),
+    [],
+  ).result;
 
-  const machines = machinesList.state === 'ready' ? machinesList.data.items : [];
-  const machine = machines.find((m) => m.online) ?? machines[0];
+  const machines: readonly Schemas['Machine'][] =
+    machinesList.state === 'ready' ? machinesList.data.items : [];
   const o = overview.state === 'ready' ? overview.data : undefined;
-  const job = o?.running[0] ?? o?.queued?.[0];
+  const queued = o?.queued ?? [];
+  const by = (...reasons: string[]) =>
+    queued.filter((j) => j.wait_reason && reasons.includes(j.wait_reason)).length;
   const runnerList = runners.state === 'ready' ? runners.data.items : [];
-  const runner = runnerList.find((r) => r.current_job) ?? runnerList[0];
+  const labelsOf = (os: string) => runnerList.find((r) => r.os === os)?.labels;
 
-  const examples: Record<string, string> = {};
-  if (job) {
-    examples.repository = job.repository;
-    examples.run = `#${job.run_id}${job.trigger ? `, ${job.trigger}` : ''}`;
-    examples.job = `${job.job_name} + labels`;
-  }
-  if (o)
-    examples.queue = o.queued_count === 0 ? 'none waiting' : `${o.queued_count} waiting`;
-  if (machines.length > 0) {
-    const total = machines.reduce((n, m) => n + m.settings.job_slots, 0);
-    const used = machines.reduce((n, m) => n + m.slots_used, 0);
-    examples.slot = `${used} of ${total} busy`;
-  }
-  if (runner) examples.runner = runner.name;
-  if (machine) examples.machine = machine.name;
-
-  const repositories = [
-    ...new Set([...(o?.running ?? []), ...(o?.queued ?? [])].map((j) => j.repository)),
-  ];
-  return { machines, machine, examples, repositories };
+  return {
+    online: machines.filter((m) => m.online).length,
+    machines: machines.length,
+    running: o?.running.length ?? 0,
+    waiting: {
+      total: o?.queued_count ?? 0,
+      slot: by('free_slot'),
+      memory: by('over_memory', 'load_over_budget'),
+      machine: by('machine_drained'),
+      labels: by('no_runner_with_labels'),
+    },
+    memoryPct: range(machines.map((m) => m.settings.budget_memory_pct)),
+    cpuPct: range(machines.map((m) => m.settings.budget_cpu_pct)),
+    timers:
+      timers.state === 'ready'
+        ? {
+            jobMinutes: timers.data.job_minutes,
+            runMinutes: timers.data.run_minutes,
+            enforce: timers.data.enforce,
+          }
+        : undefined,
+    linuxLabels: labelList(labelsOf('linux'), ['self-hosted', 'linux', 'x64']),
+    macLabels: labelList(labelsOf('macos'), ['self-hosted', 'macos', 'arm64']),
+  };
 }
