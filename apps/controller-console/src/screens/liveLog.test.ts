@@ -2,7 +2,7 @@
 // its command when it begins and its result when it ends.
 import { describe, expect, it } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { planNotes, useLiveLog } from './liveLog';
+import { detailPercent, planNotes, useLiveLog } from './liveLog';
 
 const plan = (states: string[]) =>
   ({
@@ -17,6 +17,46 @@ const plan = (states: string[]) =>
       ...(state === 'failed' ? { error: 'no space' } : {}),
     })),
   }) as never;
+
+describe('step progress (CRSP664)', () => {
+  const running = (detail?: string) =>
+    ({
+      id: 'p1',
+      state: 'applying',
+      steps: [
+        {
+          id: 's0',
+          action: 'add_runner',
+          text: 'Add runner',
+          needs_yes: false,
+          state: 'running',
+          ...(detail ? { detail } : {}),
+        },
+      ],
+    }) as never;
+
+  it('reads n of m as a percent', () => {
+    expect(detailPercent('Registering a for b, 3 of 7 repositories')).toBe(29);
+    expect(detailPercent('Registering a for b, 1 of 7 repositories')).toBe(0);
+    expect(detailPercent(undefined)).toBeNull();
+    expect(detailPercent('no count here')).toBeNull();
+  });
+
+  it('writes a note with the percent each time the count moves', () => {
+    const seen = new Map<string, string>();
+    const a = planNotes(running('Registering a for b, 2 of 7 repositories'), seen);
+    expect(a).toMatchObject([{ pct: 14, reason: 'Registering a for b, 2 of 7 repositories' }]);
+    expect(planNotes(running('Registering a for b, 2 of 7 repositories'), seen)).toEqual([]);
+    const b = planNotes(running('Registering a for c, 3 of 7 repositories'), seen);
+    expect(b).toMatchObject([{ pct: 29 }]);
+  });
+
+  it('keeps the old words for a step with no count', () => {
+    expect(planNotes(running(), new Map())).toMatchObject([
+      { pct: null, reason: 'The step does not report a percent.' },
+    ]);
+  });
+});
 
 describe('live log', () => {
   it('drops a row that repeats the last one', () => {

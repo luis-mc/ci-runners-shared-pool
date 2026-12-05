@@ -2211,6 +2211,7 @@ The rows the console writes into the Terminal and the phases of the weighted bar
 | Console side of a row | This console, controller; The service, controller |
 | Add runners, phases | one per plan step, in the step's own words |
 | Add runners, lines | Done; Skipped, nothing to do; Waiting for {step}; Failed: {reason}; The step does not report a percent.; Waiting for the step before it |
+| Add runners, reasons while it registers | Registering {runner} for {repository}, {n} of {m} repositories |
 
 ### Pool setup words (CRSP340)
 
