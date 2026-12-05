@@ -85,7 +85,7 @@ function world(): MockApi {
 }
 
 async function afterFix(api: MockApi) {
-  renderApp(api, '/setup/pool/octo/app');
+  renderApp(api, '/setup/repos/octo/app');
   const table = await screen.findByRole('table', { name: 'What octo/app needs' });
   // Before the fix nothing about runs is read or said.
   expect(api.count('GET', '/api/v1/repositories/7/stuck-runs')).toBe(0);
@@ -222,7 +222,7 @@ describe('Run them again', () => {
       runs: [],
       limit_hours: 24,
     });
-    renderApp(api, '/setup/pool/octo/app');
+    renderApp(api, '/setup/repos/octo/app');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     fireEvent.click(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' }));
     await waitFor(() =>

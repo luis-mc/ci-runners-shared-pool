@@ -54,7 +54,7 @@ describe('Radar Pool setup', () => {
           },
         ],
       });
-    const { container } = renderApp(api, '/setup/pool');
+    const { container } = renderApp(api, '/setup/repos');
     await waitFor(() => expect(container.querySelector('ul.rdr-route')).not.toBeNull());
     const cards = container.querySelectorAll('ul.rdr-route > li');
     expect(cards).toHaveLength(2);

@@ -101,7 +101,20 @@ func (osEnv) LookupHost(ctx context.Context, host string) error {
 	return err
 }
 
-func (osEnv) RunTimeout(argv []string, d time.Duration) (Result, bool) {
+// timedBase is a Base that runs the slow commands itself, so a test never starts a real one (CRSP668).
+type timedBase interface {
+	RunTimeout(argv []string, d time.Duration) (Result, bool)
+}
+
+func (o osEnv) RunTimeout(argv []string, d time.Duration) (Result, bool) {
+	if t, ok := o.Base.(timedBase); ok {
+		return t.RunTimeout(argv, d)
+	}
+	return ExecTimeout(argv, d)
+}
+
+// ExecTimeout runs argv on this machine with a time limit.
+func ExecTimeout(argv []string, d time.Duration) (Result, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), d)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, argv[0], argv[1:]...).Output() //nolint:gosec // fixed argv, no user input

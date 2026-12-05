@@ -727,6 +727,6 @@ export function openTarget(model: OrbitModel, id: string): string | null {
   const j = idx.job.get(id);
   if (j) return `/pool/jobs/${j.jobId}`;
   const r = idx.repo.get(id);
-  if (r) return `/setup/pool/${r.name.split('/').map(encodeURIComponent).join('/')}`;
+  if (r) return `/setup/repos/${r.name.split('/').map(encodeURIComponent).join('/')}`;
   return null;
 }

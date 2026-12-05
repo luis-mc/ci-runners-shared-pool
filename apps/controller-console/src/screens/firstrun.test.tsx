@@ -158,7 +158,7 @@ describe('Add runners (findings 10, 11, 12)', () => {
 describe('Turn on the pool (findings 11, 14)', () => {
   it('ticks the only repository', async () => {
     const api = signedIn().on('GET', '/api/v1/github/repositories', page([repository()]));
-    renderApp(api, '/setup/pool/turn-on');
+    renderApp(api, '/setup/repos/add');
     const box = await screen.findByRole<HTMLInputElement>('checkbox', {
       name: 'Select octo/app',
     });
@@ -167,7 +167,7 @@ describe('Turn on the pool (findings 11, 14)', () => {
 
   it('gives an action when no repository is free: install the App', async () => {
     const api = signedIn().on('GET', '/api/v1/github/repositories', page([]));
-    renderApp(api, '/setup/pool/turn-on');
+    renderApp(api, '/setup/repos/add');
     expect(await screen.findByRole('button', { name: 'Add a repository' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open Repositories' })).toBeTruthy();
   });
@@ -176,7 +176,7 @@ describe('Turn on the pool (findings 11, 14)', () => {
 describe('Repositories after GitHub installed the App (finding 14)', () => {
   it('tells it from setup_action, reads the list and cleans the address', async () => {
     const api = signedIn().on('GET', '/api/v1/github/repositories', page([repository()]));
-    renderApp(api, '/setup/pool?installation_id=1&setup_action=install');
+    renderApp(api, '/setup/repos?installation_id=1&setup_action=install');
     expect(await screen.findByText(/GitHub saved the App installation/)).toBeTruthy();
     expect(
       await screen.findByRole('region', { name: /^Not using the pool/ }),
