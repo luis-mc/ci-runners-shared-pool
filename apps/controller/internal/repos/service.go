@@ -107,8 +107,9 @@ type Service struct {
 
 	actions map[int64]actionsEntry // repository id -> last Actions settings read (CRSP607)
 
-	needsMem *memNeeds // needs records when the Store keeps none
-	layers   layerDeps // CRSP522: the layer adder and the setting Layers from job needs
+	needsMem *memNeeds   // needs records when the Store keeps none
+	layers   layerDeps   // CRSP522: the layer adder and the setting Layers from job needs
+	layerSt  layerStates // CRSP657: the last layer states read from the machines, for list rows
 
 	started time.Time
 	absent  map[string]absence // repository/variable -> when its OS capacity was first and last seen absent

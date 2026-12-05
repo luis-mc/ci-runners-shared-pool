@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -14,14 +15,26 @@ import (
 // gatedGitHub holds the App's installation listing until a test opens the gate, and counts how often it was asked.
 type gatedGitHub struct {
 	repos.GitHub
+	mu    sync.Mutex
 	gate  chan struct{}
 	calls atomic.Int64
 }
 
+// hold makes GitHub slow from now on and returns the gate that lets it answer again.
+func (g *gatedGitHub) hold() chan struct{} {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.gate = make(chan struct{})
+	return g.gate
+}
+
 func (g *gatedGitHub) ListAppInstallations(ctx context.Context) ([]github.Installation, error) {
 	g.calls.Add(1)
+	g.mu.Lock()
+	gate := g.gate
+	g.mu.Unlock()
 	select {
-	case <-g.gate:
+	case <-gate:
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
@@ -45,10 +58,12 @@ func TestRepositoryListShowsStoredRowsWhileGitHubRefreshes(t *testing.T) {
 	h.fake.AddInstall(10, "alice", "User", 1)
 	h.fake.AddRepo(100, 10, "alice", "app", true, 1)
 
-	if res, b := h.do("GET", "/api/v1/github/repositories", nil, owner, nil); res.StatusCode != 200 || !strings.Contains(string(b), "alice/app") {
-		t.Fatalf("first listing: %d %s", res.StatusCode, b)
-	}
-	gh.gate = make(chan struct{}) // GitHub is slow from now on
+	// The first listing starts the sync and answers at once; a later read has the rows (CRSP657).
+	waitFor(t, func() bool {
+		res, b := h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
+		return res.StatusCode == 200 && strings.Contains(string(b), "alice/app")
+	})
+	gate = gh.hold() // GitHub is slow from now on
 	h.fake.AddRepo(101, 10, "alice", "lib", true, 1)
 	before := gh.calls.Load()
 
@@ -63,12 +78,16 @@ func TestRepositoryListShowsStoredRowsWhileGitHubRefreshes(t *testing.T) {
 	if d := time.Since(start); d > 2*time.Second {
 		t.Fatalf("four calls took %s while GitHub was held: the page waited for GitHub", d)
 	}
-	waitFor(t, func() bool { return gh.calls.Load() > before })
-	if n := gh.calls.Load() - before; n != 1 {
-		t.Fatalf("GitHub was asked %d times for one refresh, want 1 (one sync at a time)", n)
+	// A sync that started before the hold may still finish; the next read then starts the one held sync.
+	waitFor(t, func() bool {
+		_, _ = h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
+		return gh.calls.Load() > before
+	})
+	if n := gh.calls.Load() - before; n > 2 {
+		t.Fatalf("GitHub was asked %d times while one refresh was held, want at most 2 (one sync at a time)", n)
 	}
 
-	close(gh.gate) // GitHub answers: the next read has the new row
+	close(gate) // GitHub answers: the next read has the new row
 	waitFor(t, func() bool {
 		_, b := h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
 		return strings.Contains(string(b), "alice/lib")
@@ -85,14 +104,10 @@ func waitFor(t *testing.T, ok func() bool) {
 	t.Fatal("condition not reached in 5 s")
 }
 
-// CRSP645: a first listing (nothing stored) never waits for GitHub past firstListWait. A blocked GitHub gets the
-// stored (empty) list with a stale reason inside the deadline, a second request is not held by the slow sync, and the
-// rows arrive on a later read once GitHub answers.
+// CRSP645, CRSP657: a first listing (nothing stored) never waits for GitHub. A blocked GitHub gets the stored (empty)
+// list at once, stale without a reason while the sync runs; a second request is not held by the slow sync and asks
+// GitHub no second time; the rows arrive on a later read once GitHub answers.
 func TestFirstRepositoryListDoesNotHangOnSlowGitHub(t *testing.T) {
-	old := firstListWait
-	firstListWait = 300 * time.Millisecond
-	t.Cleanup(func() { firstListWait = old })
-
 	var gh *gatedGitHub
 	h := newHarnessWith(t, nil, func(c *repos.Config, _ *Options) {
 		gh = &gatedGitHub{GitHub: c.GitHub, gate: make(chan struct{})}
@@ -102,21 +117,17 @@ func TestFirstRepositoryListDoesNotHangOnSlowGitHub(t *testing.T) {
 	h.fake.AddInstall(10, "alice", "User", 1)
 	h.fake.AddRepo(100, 10, "alice", "app", true, 1)
 
-	start := time.Now()
-	res, b := h.do("GET", "/api/v1/github/repositories?pool=on&limit=100", nil, owner, nil)
-	if d := time.Since(start); d > 3*time.Second {
-		t.Fatalf("first listing took %s with GitHub blocked", d)
+	for range 2 {
+		start := time.Now()
+		res, b := h.do("GET", "/api/v1/github/repositories?pool=on&limit=100", nil, owner, nil)
+		if d := time.Since(start); d > time.Second {
+			t.Fatalf("first listing took %s with GitHub blocked", d)
+		}
+		if res.StatusCode != 200 || !strings.Contains(string(b), `"stale":true`) || strings.Contains(string(b), `"reason"`) {
+			t.Fatalf("want 200, stale, no reason while the sync runs: %d %s", res.StatusCode, b)
+		}
 	}
-	if res.StatusCode != 200 || !strings.Contains(string(b), `"stale":true`) || !strings.Contains(string(b), `"reason":"unreachable"`) {
-		t.Fatalf("want 200 with stale unreachable: %d %s", res.StatusCode, b)
-	}
-
-	// A second request while the first sync is still held: answers at once, asks GitHub no second time.
-	start = time.Now()
-	res, b = h.do("GET", "/api/v1/github/repositories?pool=on&limit=100", nil, owner, nil)
-	if d := time.Since(start); d > 3*time.Second || res.StatusCode != 200 {
-		t.Fatalf("second request held by the slow refresh: %s %d %s", time.Since(start), res.StatusCode, b)
-	}
+	waitFor(t, func() bool { return gh.calls.Load() == 1 })
 	if n := gh.calls.Load(); n != 1 {
 		t.Fatalf("GitHub asked %d times, want 1 (single flight)", n)
 	}

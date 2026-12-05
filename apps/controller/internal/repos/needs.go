@@ -174,6 +174,12 @@ func (s *Service) Needs(ctx context.Context, repoID int64) (NeedsReport, error) 
 // needsMatched is Needs with the Linux machines a layer of the repository is
 // added to (CRSP522).
 func (s *Service) needsMatched(ctx context.Context, repoID int64) (NeedsReport, []string, error) {
+	return s.needsMatchedWith(ctx, repoID, false)
+}
+
+// needsMatchedWith is needsMatched; with cached the layer states are the last
+// ones read from the machines, so a list row never waits for an agent (CRSP657).
+func (s *Service) needsMatchedWith(ctx context.Context, repoID int64, cached bool) (NeedsReport, []string, error) {
 	r, err := s.cfg.Store.GetRepository(ctx, repoID)
 	if err != nil {
 		return NeedsReport{}, nil, err
@@ -196,7 +202,7 @@ func (s *Service) needsMatched(ctx context.Context, repoID int64) (NeedsReport, 
 	if err != nil {
 		return NeedsReport{}, nil, err
 	}
-	s.fillLayers(ctx, rec, &pool)
+	s.fillLayers(ctx, rec, &pool, cached)
 	rep.Results = needs.Match(rec, pool, repo)
 	s.layersWithoutClick(ctx, rep.Results)
 	rep.Status = needs.Status(true, rep.Results)
@@ -221,8 +227,10 @@ type NeedsWhy struct {
 
 // NeedsSummary is the status and, for needs_runner and needs_fix, the first
 // need that waits: a runner to add comes before a fix, as Status ranks them.
+// It never asks a machine's agent: the layer states are the last ones read
+// (CRSP657).
 func (s *Service) NeedsSummary(ctx context.Context, r Repository) (string, *NeedsWhy) {
-	rep, err := s.Needs(ctx, r.ID)
+	rep, _, err := s.needsMatchedWith(ctx, r.ID, true)
 	if err != nil {
 		return needs.NotScanned, nil
 	}
