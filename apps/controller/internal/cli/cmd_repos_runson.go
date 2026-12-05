@@ -111,7 +111,7 @@ func (c *call) runsOnPR() error {
 		}
 		rows = append(rows, []string{it.FullName, what, deref(it.Url)})
 	}
-	output.Table(c.env.Stdout, output.MaxWidth, []string{"REPOSITORY", "RESULT", "PULL REQUEST"}, rows)
+	output.Table(c.env.Stdout, c.tableWidth(), []string{"REPOSITORY", "RESULT", "PULL REQUEST"}, rows)
 	if failed > 0 {
 		return fail(ExitFailed, "%d repository(ies) failed.", failed)
 	}

@@ -55,3 +55,7 @@ func asExit(err error, target **exitError) bool {
 func clientListParams() client.ListRepositoriesParams { return client.ListRepositoriesParams{} }
 
 func clientRunnersParams() client.ListRunnersParams { return client.ListRunnersParams{} }
+
+// tableWidth is the width a list table may use: the terminal's columns, or 0
+// (never cut) when output is not a terminal (cli R6.7).
+func (c *call) tableWidth() int { return c.env.TermWidth() }

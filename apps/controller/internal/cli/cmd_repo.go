@@ -135,7 +135,7 @@ func cmdRepo() *command {
 						}
 						rows = append(rows, []string{r.FullName, pool, strings.Join(r.Policy.Labels, ","), fmt.Sprint(r.Policy.MaxParallelJobs), fmt.Sprint(r.Policy.Priority), varSummary(r.Variables)})
 					}
-					output.Table(c.env.Stdout, output.MaxWidth, []string{"REPOSITORY", "POOL", "LABELS", "MAX", "PRIO", "VARIABLES"}, rows)
+					output.Table(c.env.Stdout, c.tableWidth(), []string{"REPOSITORY", "POOL", "LABELS", "MAX", "PRIO", "VARIABLES"}, rows)
 					return nil
 				}},
 			{name: "enable", summary: "turn the pool on for a repository", args: "OWNER/NAME [--yes]", flags: func(c *call, fs *flag.FlagSet) { yesFlag(fs) },
