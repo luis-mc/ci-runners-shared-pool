@@ -150,7 +150,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
       {r.unclean_reason ? (
         <Message tone="problem">{uncleanText(r.unclean_reason)}</Message>
       ) : null}
-      {r.can_reregister ? (
+      {r.can_reregister && r.reason ? (
         <Message
           tone="needs-you"
           action={
@@ -165,7 +165,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
             </Button>
           }
         >
-          {r.reason ?? 'GitHub does not list this runner.'}
+          {r.reason}
         </Message>
       ) : null}
       {again.error ? (

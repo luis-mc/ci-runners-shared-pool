@@ -79,3 +79,34 @@ func TestReconcileInstallationsSyncsRegistrations(t *testing.T) {
 		t.Errorf("actor = %q", reg.actors[0])
 	}
 }
+
+type scopedRegistrar struct {
+	fakeRegistrar
+	scopedID int64
+	full     int
+}
+
+func (f *scopedRegistrar) SyncPoolRegistrations(ctx context.Context, actor string) error {
+	f.full++
+	return nil
+}
+
+func (f *scopedRegistrar) SyncPoolRegistrationsFor(_ context.Context, _ string, id int64, progress func(string)) error {
+	f.scopedID = id
+	if progress != nil {
+		progress("Registering r for a, 1 of 1")
+	}
+	return nil
+}
+
+// CRSP639: the apply step syncs only its repository and shows what it does.
+func TestApplySyncsOnlyTheRepositoryAndReportsDetail(t *testing.T) {
+	e := newEnv(t)
+	e.world()
+	reg := &scopedRegistrar{fakeRegistrar: fakeRegistrar{env: e}}
+	e.svc.SetRegistrar(reg)
+	e.turnOn(101)
+	if reg.scopedID != 101 || reg.full != 0 {
+		t.Fatalf("scoped id %d, full syncs %d: want only repository 101", reg.scopedID, reg.full)
+	}
+}

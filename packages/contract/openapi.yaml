@@ -11046,6 +11046,9 @@ components:
           enum: [planned, running, done, failed, skipped, waiting]
         error:
           type: string
+        detail:
+          type: string
+          description: What a running step does now, such as which registration it makes, 2 of 3.
         repository_id:
           type: integer
           format: int64
