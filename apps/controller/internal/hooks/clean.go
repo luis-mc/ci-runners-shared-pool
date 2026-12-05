@@ -133,18 +133,27 @@ func (c *Cleaner) Clean() (res CleanResult) {
 		}
 	}()
 	keep := hygiene.ReadKeep(osReader{}, folder)
-	c.endProcesses(&res)
-	// A second pass removes what a process held open a moment ago.
-	for attempt := 0; attempt < 3; attempt++ {
+	// A process that ends is not at once done with its files: the removal is
+	// tried again, with a longer wait each time, and leftovers are ended again
+	// before each try. Only then is the runner reported unclean, and the
+	// process that still holds the files is named.
+	work := workDir(c.Getenv, folder)
+	wait := 200 * time.Millisecond
+	for attempt := 0; attempt < cleanAttempts; attempt++ {
 		pass := CleanResult{}
+		c.endProcesses(work, &pass)
 		c.sweep(folder, keep, &pass)
-		if len(pass.Failed) == 0 || attempt == 2 {
+		if len(pass.Failed) == 0 || attempt == cleanAttempts-1 {
 			res.Removed = append(res.Removed, pass.Removed...)
 			res.Failed = append(res.Failed, pass.Failed...)
+			if len(pass.Failed) > 0 {
+				c.nameHolders(work, &res)
+			}
 			break
 		}
 		res.Removed = append(res.Removed, pass.Removed...)
-		c.sleep(200 * time.Millisecond)
+		c.sleep(wait)
+		wait *= 2
 	}
 	if !keep {
 		c.emptyDependencies(folder, &res)
@@ -153,15 +162,26 @@ func (c *Cleaner) Clean() (res CleanResult) {
 	return res
 }
 
-func (c *Cleaner) endProcesses(res *CleanResult) {
-	if c.Procs == nil || c.End == nil || c.rootOrUnknown() {
-		return
+// cleanAttempts is how many times a clean-up tries to remove what a job left;
+// the waits between tries are 0.2, 0.4, 0.8, 1.6 and 3.2 seconds.
+const cleanAttempts = 6
+
+// underFolder is true when path lies inside dir (case does not matter).
+func underFolder(path, dir string) bool {
+	if path == "" || dir == "" {
+		return false
 	}
-	all, err := c.Procs()
-	if err != nil {
-		c.logf("the process list cannot be read (%v)", err)
-		return
-	}
+	sep := string(filepath.Separator)
+	p := strings.ToLower(strings.ReplaceAll(path, "/", sep))
+	d := strings.ToLower(strings.TrimRight(strings.ReplaceAll(dir, "/", sep), sep))
+	return strings.HasPrefix(p, d+sep)
+}
+
+// holders are the live processes that may hold the job's files: those the
+// runner account owns, and those whose program lies in this runner's _work
+// folder whoever owns them. The hook's own chain, the runner itself and every
+// process of another runner or of the owner are never among them.
+func (c *Cleaner) holders(work string, all []ProcInfo) []ProcInfo {
 	byPID := map[int64]ProcInfo{}
 	for _, p := range all {
 		byPID[p.PID] = p
@@ -175,20 +195,62 @@ func (c *Cleaner) endProcesses(res *CleanResult) {
 		keep[p.PPID] = true
 		pid = p.PPID
 	}
-	var victims []ProcInfo
+	var out []ProcInfo
 	for _, p := range all {
 		name := strings.TrimSuffix(strings.ToLower(p.Name), ".exe")
-		if p.Owner != c.Self || keep[p.PID] || runnerProcessNames[name] {
+		if keep[p.PID] || runnerProcessNames[name] {
 			continue
 		}
-		victims = append(victims, p)
+		if p.Owner == c.Self || underFolder(p.Path, work) {
+			out = append(out, p)
+		}
 	}
+	return out
+}
+
+// nameHolders adds to the last failed entry the processes that still hold the
+// job's files, so the owner sees who it is.
+func (c *Cleaner) nameHolders(work string, res *CleanResult) {
+	if c.Procs == nil || c.rootOrUnknown() || len(res.Failed) == 0 {
+		return
+	}
+	all, err := c.Procs()
+	if err != nil {
+		return
+	}
+	var names []string
+	for _, p := range c.holders(work, all) {
+		names = append(names, fmt.Sprintf("%s (%d)", p.Name, p.PID))
+	}
+	if len(names) == 0 {
+		return
+	}
+	if len(names) > 3 {
+		names = append(names[:3], fmt.Sprintf("and %d more", len(names)-3))
+	}
+	res.Failed[0] += ", held by " + strings.Join(names, ", ")
+}
+
+func (c *Cleaner) endProcesses(work string, res *CleanResult) {
+	if c.Procs == nil || c.End == nil || c.rootOrUnknown() {
+		return
+	}
+	all, err := c.Procs()
+	if err != nil {
+		c.logf("the process list cannot be read (%v)", err)
+		return
+	}
+	victims := c.holders(work, all)
 	// Newest first: children go before the parent that would start them again.
 	sort.Slice(victims, func(i, j int) bool { return victims[i].PID > victims[j].PID })
 	for _, p := range victims {
 		if err := c.End(p.PID); err != nil && processAlive(c, p.PID) {
 			res.Failed = append(res.Failed, fmt.Sprintf("the process %s (%d), which will not end", p.Name, p.PID))
 			continue
+		}
+		// Ending is not instant: wait for it to leave, so its files are free.
+		for i := 0; i < 20 && processAlive(c, p.PID); i++ {
+			c.sleep(100 * time.Millisecond)
 		}
 		res.Removed = append(res.Removed, fmt.Sprintf("process %s (%d)", p.Name, p.PID))
 	}
