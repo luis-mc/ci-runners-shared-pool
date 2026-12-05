@@ -13,4 +13,7 @@ type Proc struct {
 	// SID on Windows. It has the form Self returns.
 	Owner string
 	Name  string
+	// Path is the program file of the process, "" when unknown (Windows fills
+	// it; a job's leftover is found by it when its owner is not the runner's).
+	Path string
 }
