@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/doctor/**"]
 design_system: [UX-4, UX-6, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-31, UX-52, UX-53, UX-58, UX-61, "components 1, 10, 11, 12, 15, 16, 17, 18, 19, 21"]
-last_verified: 2026-12-02
+last_verified: 2026-12-04
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -598,6 +598,8 @@ Rows that name a file without "planned" are built. Planned rows have no test yet
 | D6 | Which milestone starts the doctor | Milestone 1, with the checks of milestone 1 parts, since every milestone ends with the doctor covering its parts | 2026-11-14 |
 
 ## 11. Not built yet
+
+Contract only (CRSP602, Part 4 port): `DoctorFinding` gains `finding_id`, `action.id` values `resume_machine`, `restart_agent`, `reconnect_via_peer`, `start_engine`, `clean_disk` and `rerun_job`, `manual[]` steps by operating system and `capacity_hint` (only while jobs wait). New operations `POST /api/v1/doctor/fixes`, `GET /api/v1/doctor/fixes/{fixId}` (state queued, running, done or failed, with progress and message) and `POST /api/v1/doctor/leftovers/remove` (pool-wide, one audit row). All answer 501 until the fix engine is built.
 
 The seams that change as it is built:
 

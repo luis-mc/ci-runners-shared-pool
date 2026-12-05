@@ -7055,3 +7055,125 @@ fieldset.ds-chips {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* Components 109 to 116 (LOOK127): the shared parts of the redesigned pages. Tokens only; every layout root class
+   restyles the frame through the part's hooks and never changes its structure (UX-105). */
+
+/* Small text under a name: one quiet line, never clipped (UX-16). */
+.ds-sub {
+  display: block;
+  margin: var(--ds-space-1) 0 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  overflow-wrap: anywhere;
+}
+/* A quiet line under a pane's first words, and the line before an action row. */
+.ds-fold-line {
+  margin: var(--ds-space-2) 0 0;
+  color: var(--ds-color-text-muted);
+}
+.ds-plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ds-plain-list li {
+  padding: var(--ds-space-1) 0;
+  overflow-wrap: anywhere;
+}
+
+/* Component 109: row list. The rows are open rows (UX-72); the list is one tight stack. */
+.ds-row-list {
+  min-inline-size: 0;
+}
+
+/* Component 110: trend bars. 32 bars, the full width of the row, one fixed height, at every range. */
+.ds-trend-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ds-border-medium);
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--ds-space-5);
+  overflow: hidden;
+}
+.ds-trend-bars__bar {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  background: var(--ds-color-done);
+}
+.ds-trend-bars[data-tone='needs'] .ds-trend-bars__bar {
+  background: var(--ds-color-needs-you);
+}
+
+/* Component 111: range control. The choice and its note in one row that wraps. */
+.ds-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: center;
+  min-inline-size: 0;
+}
+
+/* Component 116: pane columns (amends 72). Columns as many as fit, one on a phone; a column never widens the page. */
+.ds-pane-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--ds-space-3);
+  align-items: start;
+  min-inline-size: 0;
+}
+.ds-pane-columns[data-columns='3'] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.ds-pane-columns > * {
+  min-inline-size: 0;
+}
+.ds-pane-columns .ds-pane__body {
+  overflow: hidden;
+  min-inline-size: 0;
+}
+
+/* Components 113 and 114: a row with its words on the left and its actions on the right, wrapping on a phone. */
+.ds-problem {
+  padding: 0;
+  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.ds-problem:last-child {
+  border-bottom: 0;
+}
+.ds-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: baseline;
+  padding: var(--ds-space-2) 0;
+}
+.ds-row__main {
+  flex: 1 1 18em;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ds-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: center;
+}
+
+/* Component 115: folded checks. */
+.ds-folded-checks__body {
+  display: grid;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ds-folded-checks__os ol {
+  margin: var(--ds-space-1) 0 0;
+  padding-inline-start: var(--ds-space-5);
+}
+
+/* Component 112: the Back link of a sub-page, last in the trail, after a dot. */
+.ds-breadcrumbs__list li.ds-breadcrumbs__back::before {
+  content: '·';
+}

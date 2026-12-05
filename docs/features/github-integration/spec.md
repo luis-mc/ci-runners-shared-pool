@@ -605,6 +605,8 @@ Rows marked planned are not built yet; the others name the test files. The fake 
 
 ## 11. Not built yet
 
+Contract only (CRSP602, Part 4 port): `Repository` gains `runs_on_change` (`pr` or `copy`), `actions_settings` (`ok`, `not_allowed` or `cannot_read`, with `self_hosted_allowed` and `missing_permission`) and `runs_on_pr` (opened, merged or closed, with phases); `PUT /api/v1/repositories/{repositoryId}/runs-on-change`; the shared optional-permission grant shape `OptionalPermissionGrant` (`actions_write`, `contents_write`, `pull_requests_write`), which is never shown as missing. Stubs answer 501.
+
 Built by CRSP19: the requirements marked built. Still NOT YET IMPLEMENTED: R5.6 (hourly health loop), R5.7, R5.22 (webhook-driven), R5.33 (the yes path; the sweep is built by CRSP80), R5.35 (built later by CRSP79), R5.38, R6.1 (key import from a file), R6.4. The controller wiring is built by CRSP41 (`apps/controller/cmd/crsp/areas_wiring.go`: the App record, users, sessions, repositories and the one-time setup link printed at start; the webhook route; the CRSP_RUNS_ON restore every 10 minutes). The production SQL store is also open: users, sessions and the App record last until the controller restarts. The web screens are open too. The seams:
 
 - The HTTP contract: `packages/contract/openapi.yaml` gains the operations of section 7.

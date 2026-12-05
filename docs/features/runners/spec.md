@@ -1043,6 +1043,8 @@ Open questions for the owner (proposed answers are in the requirements until dec
 
 ## 11. Not built yet
 
+Contract only (CRSP602, Part 4 port): `POST /api/v1/runners/{runnerId}/pause`, `/resume` and `/drain`, and the runner state `paused`. They answer 501 until the backend is built.
+
 Not built for job services (CRSP456, R5.184): a real-Docker test (the integration tier runs no Docker, so the runtime is tested against a fake container runtime).
 
 Not built for the tool store (OPS75, R5.110 to R5.119): the console screens; the call of `JobToolFlow.Prepare` and `Finish` from the runner hooks and the Windows and macOS backends; the agent link message that carries the scan input (stack files and `.crsp.yml` text) to the agent and the `ToolPlanReport` back to `doctor.Runner.ToolPlan`; the API endpoint for the housekeeping setting; the real install paths have never run on a Windows or macOS machine (compiled and vetted only).
