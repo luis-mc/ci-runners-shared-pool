@@ -7119,7 +7119,9 @@ fieldset.ds-chips {
 .ds-pane-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-  gap: var(--ds-space-3);
+  /* CRSP636: panes one above the other are a section gap apart (UX-10); side by side they keep the small gap. */
+  row-gap: var(--ds-space-6);
+  column-gap: var(--ds-space-3);
   align-items: start;
   min-inline-size: 0;
 }
