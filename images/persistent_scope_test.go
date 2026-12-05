@@ -156,7 +156,7 @@ func TestCheckRunnerLeavesABusyRunnerAlone(t *testing.T) {
 	}
 }
 
-func TestAddRunnerNewMovesALeftOverFolderAside(t *testing.T) {
+func TestAddRunnerMovesALeftOverFolderAside(t *testing.T) {
 	a := newAddRig(t, "exit 0")
 	deps := filepath.Join(filepath.Dir(a.state), "deps")
 	old := filepath.Join(a.state, "pool-1-r7")
@@ -168,20 +168,16 @@ func TestAddRunnerNewMovesALeftOverFolderAside(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	run := func(extra ...string) {
-		cmd := exec.CommandContext(a.t.Context(), "sh", append([]string{a.add, "pool-1-r7", "https://github.com/o/r", "linux", "", "1"}, extra...)...)
+	run := func() {
+		cmd := exec.CommandContext(a.t.Context(), "sh", a.add, "pool-1-r7", "https://github.com/o/r", "linux", "", "1")
 		cmd.Env = append(os.Environ(), "CRSP_STATE_DIR="+a.state, "CRSP_DEPS_DIR="+deps, "CRSP_SUPERVISOR_RUN="+a.run, "CRSP_RUNNER_SRC="+a.src, "CRSP_ADD_WAIT=0")
 		cmd.Stdin = strings.NewReader("tok\n")
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatal(err, string(out))
 		}
 	}
-	// an add that is not new reuses the folder
+	// a folder with no entry file and no .lost marker is left over: never reused
 	run()
-	if !exists(filepath.Join(old, "old-state")) {
-		t.Fatal("a plain add moved the folder")
-	}
-	run("1")
 	if exists(filepath.Join(old, "old-state")) || !exists(filepath.Join(old, "config.sh")) {
 		t.Error("the new add did not start from a fresh copy")
 	}
@@ -189,6 +185,14 @@ func TestAddRunnerNewMovesALeftOverFolderAside(t *testing.T) {
 	d, _ := filepath.Glob(filepath.Join(deps, ".damaged", "pool-1-r7.leftover.*"))
 	if len(m) != 1 || len(d) != 1 {
 		t.Fatalf("left-over state not set aside: %v %v", m, d)
+	}
+	// the runner is registered now (entry file there): another add keeps its folder
+	if err := os.WriteFile(filepath.Join(old, "kept"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	run()
+	if !exists(filepath.Join(old, "kept")) {
+		t.Error("an add of a registered runner moved its folder")
 	}
 }
 
