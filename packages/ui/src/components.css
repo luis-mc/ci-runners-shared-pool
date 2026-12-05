@@ -1493,8 +1493,9 @@ body {
   box-sizing: border-box;
 }
 /* A check box or radio draws its 16 px box inside a 44 px hit area: pull the area left so the drawn box
-   starts on the same edge as the fields above it (LOOK25, CORE-7). */
-.ds-choice__row:not([data-card], [data-structured]) > :is(.ds-checkbox, .ds-radio) {
+   starts on the same edge as the fields above it (LOOK25, CORE-7). LOOK144: a row with a description is pulled the
+   same, so it no longer sits 15 px right of the plain rows beside it. */
+.ds-choice__row:not([data-card]) > :is(.ds-checkbox, .ds-radio) {
   margin-inline-start: calc((var(--ds-icon-size) - var(--ds-target-min)) / 2);
 }
 .ds-field[data-width='full'] {
@@ -1775,6 +1776,9 @@ legend > .ds-field__changed {
   align-items: flex-start;
   padding-inline-end: var(--ds-space-3);
   border-inline-start: var(--ds-border-thick, 4px) solid transparent;
+  /* LOOK144: the start bar hangs in the margin, so it never pushes the radio and the label right: every row of a
+     list, with or without a description, keeps the radio on the list's own left edge. */
+  margin-inline-start: calc(-1 * var(--ds-border-thick, 4px));
   cursor: pointer;
 }
 .ds-choice__row[data-structured]:hover {
@@ -1801,7 +1805,10 @@ legend > .ds-field__changed {
   font-size: var(--ds-size-2);
 }
 .ds-choice__extra {
-  padding-inline-start: calc(var(--ds-target-min) + var(--ds-space-3));
+  /* LOOK144: the radio's hit area is pulled left, so its net width is the mean of the area and the drawn box. */
+  padding-inline-start: calc(
+    (var(--ds-target-min) + var(--ds-icon-size)) / 2 + var(--ds-space-3)
+  );
   padding-block-end: var(--ds-space-2);
 }
 .ds-choice__reason {
