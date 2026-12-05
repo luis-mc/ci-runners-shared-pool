@@ -37,9 +37,17 @@ func TestPersistentRunArgsAreLongLivedAndSafe(t *testing.T) {
 }
 
 func TestOwnVolumesIsOneShotWithOnlyChown(t *testing.T) {
-	a := ownVolumesArgs("img", 1001)
+	a := ownVolumesArgs("img", 1001, nil)
 	if !slices.Contains(a, "--network") || !slices.Contains(a, "CHOWN") || slices.Contains(a, "--privileged") {
 		t.Fatalf("%v", a)
+	}
+	// CRSP635: the capability set is unchanged (only CHOWN is added) and no tree
+	// of the volumes is named in the arguments.
+	if n := strings.Count(strings.Join(a, " "), "--cap-add"); n != 1 {
+		t.Errorf("%d capabilities added: %v", n, a)
+	}
+	if slices.Contains(a, "-R") || slices.Contains(a, "chown") {
+		t.Errorf("the arguments run chown themselves, not the script: %v", a)
 	}
 }
 
@@ -135,18 +143,137 @@ func TestPersistentExecsNeverNameTheUser(t *testing.T) {
 	}
 }
 
-// OPS62: a pool that exists has its volumes given to its own uid again.
-func TestExistingPersistentPoolVolumesAreRepaired(t *testing.T) {
+// OPS62, CRSP635: a pool that exists with the right owner is left alone (no
+// one-shot container at all); one with a wrong owner has its volumes given to
+// its own uid again, runner folder by runner folder.
+func TestExistingPersistentPoolVolumesAreRepairedOnlyWhenWrong(t *testing.T) {
 	r := newPersistentRig(t, 64000)
 	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
 		t.Fatal(err)
 	}
-	r.f.chowned = nil
+	r.f.chowned, r.f.chownScope = nil, nil
 	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
 		t.Fatalf("second start: %v", err)
 	}
-	if len(r.f.chowned) != 1 || r.f.chowned[0] != "64000:64000" {
-		t.Errorf("volumes owned as %v, want [64000:64000]", r.f.chowned)
+	if len(r.f.chowned) != 0 {
+		t.Fatalf("the right owner was chowned again: %v", r.f.chowned)
+	}
+	r.f.containers[PersistentPool].volOwner = "1001:1001"
+	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatalf("third start: %v", err)
+	}
+	if len(r.f.chowned) != 1 || r.f.chowned[0] != "64000:64000" || len(r.f.chownScope[0]) != 0 {
+		t.Errorf("volumes owned as %v scope %v, want [64000:64000] and every runner folder", r.f.chowned, r.f.chownScope)
+	}
+}
+
+// CRSP635: with the right top owner, only the runner being added is looked at,
+// and only when its own folder belongs to someone else.
+func TestAddScopesTheOwnerStepToTheRunnerBeingAdded(t *testing.T) {
+	r := newPersistentRig(t, 64000)
+	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatal(err)
+	}
+	c := r.f.containers[PersistentPool]
+	c.folders = map[string]string{"p1": "64000", "other": "1001"}
+	r.f.chowned, r.f.chownScope = nil, nil
+	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.f.chowned) != 0 {
+		t.Fatalf("a folder with the right owner was chowned: %v %v", r.f.chowned, r.f.chownScope)
+	}
+	c.folders["p1"] = "1001"
+	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.f.chownScope) != 1 || !slices.Equal(r.f.chownScope[0], []string{"p1"}) {
+		t.Fatalf("scope %v, want only p1", r.f.chownScope)
+	}
+	if c.folders["other"] != "1001" {
+		t.Error("another runner's folder was touched")
+	}
+}
+
+// CRSP635: the script that runs in the one-shot container never walks /state,
+// /deps or the layers as a tree: the one recursive chown is on one runner folder.
+func TestOwnVolumesScriptHasOneRecursiveChownOnARunnerFolder(t *testing.T) {
+	body := ownVolumesScript()
+	var rec []string
+	for _, ln := range strings.Split(body, "\n") {
+		if t := strings.TrimSpace(ln); strings.Contains(t, "chown -R") && !strings.HasPrefix(t, "#") {
+			rec = append(rec, t)
+		}
+	}
+	if len(rec) != 1 || !strings.Contains(rec[0], `"$own" "$d"`) {
+		t.Fatalf("recursive chown lines: %v", rec)
+	}
+	if strings.Contains(body, `-R "$own" "$DEPS/layers`) || strings.Contains(body, `-R "$own" "$STATE"`) || strings.Contains(body, `-R "$own" "$DEPS"`) {
+		t.Error("a whole volume or the layers are walked")
+	}
+}
+
+// CRSP635: a runner folder the owner step cannot give away (a damaged disk)
+// never fails the add; its damaged files are set aside and the add goes on.
+func TestAddSetsAsideARunnerFolderTheOwnerStepCouldNotGiveAway(t *testing.T) {
+	r := newPersistentRig(t, 64000)
+	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatal(err)
+	}
+	c := r.f.containers[PersistentPool]
+	c.volOwner = "1001:1001"
+	c.folders = map[string]string{"pool-4-r1": "1001", "pool-4-r2": "1001"}
+	r.f.failOwn = map[string]string{"pool-4-r1": "externals/node20/bin/node: Bad message", "pool-4-r2": "x: Operation not permitted"}
+	r.f.damaged = map[string]bool{"pool-4-r1": true}
+	h, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"})
+	if err != nil {
+		t.Fatalf("a damaged folder of another runner failed the add: %v", err)
+	}
+	if len(h.SetAside) != 1 || h.SetAside[0].Name != "pool-4-r1" || !strings.Contains(h.SetAside[0].Reason, "set aside") || !strings.Contains(h.SetAside[0].Path, ".damaged/pool-4-r1.") {
+		t.Fatalf("set aside: %+v", h.SetAside)
+	}
+	if _, there := c.folders["pool-4-r1"]; there {
+		t.Error("the damaged folder is still in place")
+	}
+	if !slices.Contains(r.f.checked, "pool-4-r2") {
+		t.Errorf("a failed folder was not looked at: %v", r.f.checked)
+	}
+	if _, there := c.folders["pool-4-r2"]; !there {
+		t.Error("a folder that is not damaged was moved")
+	}
+}
+
+// CRSP635: the runner's own damaged leftovers are set aside before it registers.
+func TestStartPersistentSetsAsideItsOwnDamagedFolder(t *testing.T) {
+	r := newPersistentRig(t, 64000)
+	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatal(err)
+	}
+	r.f.damaged = map[string]bool{"p1": true}
+	r.f.containers[PersistentPool].folders = map[string]string{"p1": "64000"}
+	h, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"})
+	if err != nil || len(h.SetAside) != 1 || h.SetAside[0].Name != "p1" {
+		t.Fatalf("h=%+v err=%v", h, err)
+	}
+	calls := r.f.text()
+	if strings.Index(calls, "check-runner.sh p1") > strings.LastIndex(calls, "add-runner.sh p1") {
+		t.Errorf("the check came after the register:\n%s", calls)
+	}
+}
+
+// CRSP635: a pool with no folders, or none running, reports none.
+func TestPersistentFoldersListsRunnerFoldersOnly(t *testing.T) {
+	r := newPersistentRig(t, 64000)
+	if got, err := r.b.PersistentFolders(ctx); err != nil || len(got) != 0 {
+		t.Fatalf("no pool: %v %v", got, err)
+	}
+	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatal(err)
+	}
+	r.f.containers[PersistentPool].folders = map[string]string{"box-pool-3-r9": "64000", "box-pool-4-g-acme": "64000"}
+	got, err := r.b.PersistentFolders(ctx)
+	if err != nil || !slices.Equal(got, []string{"box-pool-3-r9", "box-pool-4-g-acme"}) {
+		t.Fatalf("%v %v", got, err)
 	}
 }
 
@@ -357,15 +484,6 @@ func runArgsOf(t *testing.T, c *fakeC) string {
 	return strings.Join(c.args, " ")
 }
 
-// CRSP597: the volume owner chown is recursive, so runner folders and logs follow.
-func TestOwnVolumesIsRecursive(t *testing.T) {
-	a := ownVolumesArgs("img", 1001)
-	i := slices.Index(a, "chown")
-	if i < 0 || a[i+1] != "-R" || a[i+2] != "1001:1001" {
-		t.Fatalf("not a recursive chown: %v", a)
-	}
-}
-
 // CRSP597: a swap with no id source (the agent) keeps the old container's user
 // and does not touch the volumes.
 func TestSwapKeepsThePoolUser(t *testing.T) {
@@ -391,7 +509,7 @@ func TestSwapKeepsThePoolUser(t *testing.T) {
 
 // CRSP597: when the uid really changes, the volumes follow it, recursively,
 // before the new pool is created.
-func TestSwapChownsVolumesRecursivelyWhenTheUIDChanges(t *testing.T) {
+func TestSwapChownsVolumesWhenTheUIDChanges(t *testing.T) {
 	r := newRig(t, func(*Config) {})
 	r.f.containers[PersistentPool] = &fakeC{running: true, key: "old", image: "crsp-pool:old", files: map[string]string{},
 		args: []string{"run", "--user", "64000:64000"}}
@@ -401,8 +519,8 @@ func TestSwapChownsVolumesRecursivelyWhenTheUIDChanges(t *testing.T) {
 	if err := r.b.swap(ctx, "", "", PersistentPool, "old", "crsp-pool:new0001", &res); err != nil {
 		t.Fatal(err)
 	}
-	if len(r.f.chowned) != 1 || r.f.chowned[0] != "1001:1001" || !r.f.chownRecursive[0] {
-		t.Fatalf("chowned %v recursive %v", r.f.chowned, r.f.chownRecursive)
+	if len(r.f.chowned) != 1 || r.f.chowned[0] != "1001:1001" || len(r.f.chownScope[0]) != 0 {
+		t.Fatalf("chowned %v scope %v", r.f.chowned, r.f.chownScope)
 	}
 	if got := r.f.containers[PersistentPool].user(); got != "1001:1001" {
 		t.Errorf("pool runs as %q", got)
@@ -410,13 +528,13 @@ func TestSwapChownsVolumesRecursivelyWhenTheUIDChanges(t *testing.T) {
 }
 
 // CRSP597: a running pool whose volumes belong to another uid is repaired
-// recursively; a healthy one is left alone.
+// runner folder by runner folder; a healthy one is left alone.
 func TestHealPersistentVolumes(t *testing.T) {
 	r := newPersistentRig(t, 1001)
 	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
 		t.Fatal(err)
 	}
-	r.f.chowned, r.f.chownRecursive = nil, nil
+	r.f.chowned, r.f.chownScope = nil, nil
 	if fixed, err := r.b.HealPersistentVolumes(ctx); err != nil || fixed {
 		t.Fatalf("healthy pool: fixed=%v err=%v", fixed, err)
 	}
@@ -428,8 +546,8 @@ func TestHealPersistentVolumes(t *testing.T) {
 	if err != nil || !fixed {
 		t.Fatalf("broken pool: fixed=%v err=%v", fixed, err)
 	}
-	if len(r.f.chowned) != 1 || r.f.chowned[0] != "1001:1001" || !r.f.chownRecursive[0] {
-		t.Fatalf("chowned %v recursive %v", r.f.chowned, r.f.chownRecursive)
+	if len(r.f.chowned) != 1 || r.f.chowned[0] != "1001:1001" || len(r.f.chownScope[0]) != 0 {
+		t.Fatalf("chowned %v scope %v", r.f.chowned, r.f.chownScope)
 	}
 	if fixed, err := r.b.HealPersistentVolumes(ctx); err != nil || fixed {
 		t.Fatalf("after repair: fixed=%v err=%v", fixed, err)

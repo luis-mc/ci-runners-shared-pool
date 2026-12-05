@@ -13893,6 +13893,7 @@ components:
               image.build,
               cache.state,
               update.status,
+              audit.added,
             ]
         at:
           type: string
@@ -13932,6 +13933,8 @@ components:
           $ref: '#/components/schemas/Cache'
         update:
           $ref: '#/components/schemas/UpdateStatus'
+        audit:
+          $ref: '#/components/schemas/AuditEvent'
       example:
         id: '1042'
         type: machine.load

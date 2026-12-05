@@ -16,6 +16,17 @@ DPKG_DEB=${CRSP_DPKG_DEB:-dpkg-deb}
 [ "$layer" = browsers ] || { echo "layer $layer cannot be added to a running pool" >&2; exit 2; }
 case "$version" in "" | *[!0-9.]* | .* | *. | *..*) echo "version $version cannot be used" >&2; exit 2 ;; esac
 base=$DEPS/layers/$layer/$version
+# A folder another user made (the pool uid changed) cannot be written or removed
+# by this user and is never given away with a tree-wide chown (CRSP635): it is
+# renamed into .damaged and the layer is added again.
+me=$(id -u)
+aside() {
+  [ -e "$1" ] || return 0
+  [ "$(stat -c %u "$1" 2>/dev/null)" = "$me" ] && return 0
+  mkdir -p "$DEPS/.damaged" && mv "$1" "$DEPS/.damaged/$(basename "$1").$(date -u +%Y%m%dT%H%M%SZ)"
+}
+aside "$base" || exit 1
+aside "$DEPS/layers/.apt" || exit 1
 if [ -f "$base/.done" ]; then
   echo "already $version"
   exit 0
@@ -63,6 +74,10 @@ for d in "$A/cache/archives"/*.deb; do
   "$DPKG_DEB" -x "$d" "$tmp/root" || { echo "$(basename "$d") could not be unpacked" >&2; rm -rf "$tmp"; exit 1; }
 done
 rm -f "$A/cache/archives"/*.deb
+# A layer never needs a setuid or setgid file: every runner runs with
+# no-new-privileges, and such a file cannot be given to another owner by the
+# one-shot owner step, which has no right to change that bit (CRSP635).
+find "$tmp/root" -perm /6000 -type f -exec chmod ug-s {} + 2>/dev/null
 
 # The folders the libraries are in, as they will be after the move.
 libs=$(find "$tmp/root" -name '*.so*' \( -type f -o -type l \) 2>/dev/null | sed 's#/[^/]*$##' | sort -u |

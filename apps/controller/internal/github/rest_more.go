@@ -12,7 +12,7 @@ import (
 // (R5.23), as GitHub names them in a manifest and in an installation.
 var RequiredPermissions = map[string]string{
 	"administration":                   "write",
-	"actions":                          "read",
+	"actions":                          "write",
 	"actions_variables":                "write",
 	"contents":                         "read",
 	"metadata":                         "read",

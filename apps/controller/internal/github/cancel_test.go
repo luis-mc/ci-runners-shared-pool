@@ -100,13 +100,16 @@ func TestRerunFailedJobs(t *testing.T) {
 	}
 }
 
-// Optional permissions are never missing: the App is made without actions:write, and the grant asks for it by "name:level".
-func TestActionsWriteIsOptional(t *testing.T) {
+// The App is made with actions:write (D218), so an install at read level is missing it, and the grant asks for it by "name:level".
+func TestActionsWriteIsRequired(t *testing.T) {
 	if got := MissingPermissions(RequiredPermissions); len(got) != 0 {
 		t.Fatalf("required set is missing %v", got)
 	}
-	if _, ok := RequiredPermissions["actions"]; !ok || RequiredPermissions["actions"] != "read" {
-		t.Fatal("the App is made with actions at read level")
+	if _, ok := RequiredPermissions["actions"]; !ok || RequiredPermissions["actions"] != "write" {
+		t.Fatal("the App is made with actions at write level")
+	}
+	if got := MissingPermissions(map[string]string{"actions": "read", "actions_variables": "write", "administration": "write", "contents": "read", "metadata": "read", "organization_self_hosted_runners": "write"}); len(got) != 1 || got[0] != "actions" {
+		t.Fatalf("an install at actions read must miss actions: %v", got)
 	}
 	read := map[string]string{"actions": "read"}
 	if g := DiffGrant([]string{ActionsWrite}, read, read); g.Ready || g.Next != GrantStepAsk || len(g.Missing) != 1 || g.Missing[0] != ActionsWrite {
@@ -118,7 +121,7 @@ func TestActionsWriteIsOptional(t *testing.T) {
 	if g := DiffGrant([]string{ActionsWrite}, nil, map[string]string{"actions": "write"}); !g.Ready {
 		t.Fatalf("accepted: %+v", g)
 	}
-	if g := DiffGrant([]string{"actions"}, read, read); !g.Ready {
-		t.Fatalf("plain name keeps its level: %+v", g)
+	if g := DiffGrant([]string{"actions"}, read, read); g.Ready {
+		t.Fatalf("plain name is needed at the required write level: %+v", g)
 	}
 }

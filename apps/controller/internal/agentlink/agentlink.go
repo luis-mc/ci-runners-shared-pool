@@ -238,10 +238,15 @@ func (a *Agent) AddRunner(ctx context.Context, machineID string, spec backend.Ru
 		}
 		return &agentv1.SessionResponse{Message: &agentv1.SessionResponse_AddRunner{AddRunner: add}}
 	})
-	if err != nil {
-		return backend.Handle{}, err
+	h := backend.Handle{}
+	for _, x := range r.GetSetAside() {
+		h.SetAside = append(h.SetAside, backend.SetAside{Name: x.GetName(), Reason: x.GetReason(), Path: x.GetPath()})
 	}
-	return backend.Handle{RunnerID: spec.ID, Ref: r.GetServiceRef()}, nil
+	if err != nil {
+		return h, err
+	}
+	h.RunnerID, h.Ref = spec.ID, r.GetServiceRef()
+	return h, nil
 }
 
 // StopService stops a runner's service without removing anything.
