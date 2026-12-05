@@ -158,8 +158,13 @@ describe('Repository detail in panes', () => {
     expect(rule.checked).toBe(false);
     fireEvent.click(rule);
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(a.count('PATCH', '/api/v1/repositories/7/policy')).toBe(1));
-    const sent = a.calls.find((c) => c.method === 'PATCH')?.body as Record<string, unknown>;
+    await waitFor(() =>
+      expect(a.count('PATCH', '/api/v1/repositories/7/policy')).toBe(1),
+    );
+    const sent = a.calls.find((c) => c.method === 'PATCH')?.body as Record<
+      string,
+      unknown
+    >;
     expect(sent['job_database']).toBe(true);
   });
 
