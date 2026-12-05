@@ -281,3 +281,47 @@ func TestAddRetriesAfterAlreadyExists(t *testing.T) {
 		t.Errorf("New-Service ran %d times, want 2", made)
 	}
 }
+
+// CRSP676: the service make is idempotent in place: an existing service that
+// crsp owns is set up again (never a failure), and another program's is named.
+func TestRegisterScriptReusesOwnService(t *testing.T) {
+	for _, want := range []string{
+		"already exists", "Set-OwnService", ".Change(", "DeleteFlag", "CRSP runner ",
+		"belongs to another program", "CRSP_ROOT",
+	} {
+		if !strings.Contains(scriptRegisterService, want) {
+			t.Errorf("register script lacks %q", want)
+		}
+	}
+	// the password goes only through the environment, never an argument
+	if strings.Contains(scriptRegisterService, "sc.exe") {
+		t.Error("the password must not be an argument")
+	}
+}
+
+// CRSP676: a leftover service of an earlier attempt (same repository, so the
+// same name) and a retry in one attempt: every New-Service call carries the
+// runners folder, so the script can tell crsp's own from another's, and a
+// second "already exists" after the clean-up is a plain failure, not a loop.
+func TestRegisterCarriesRootAndStopsAfterOneRetry(t *testing.T) {
+	r := newRig(t)
+	prev := r.cmd.Fallback
+	tries := 0
+	r.cmd.Fallback = func(c sys.Command) (sys.Result, bool) {
+		if strings.Contains(c.Stdin, "New-Service") {
+			tries++
+			if c.Env["CRSP_ROOT"] == "" || c.Env["CRSP_RUNNER"] == "" {
+				t.Errorf("register env lacks root or runner: %v", c.Env)
+			}
+			return sys.Result{ExitCode: 1, Stderr: "The specified service already exists"}, true
+		}
+		if prev != nil {
+			return prev(c)
+		}
+		return sys.Result{}, false
+	}
+	err := start(t, r, r.spec(), backend.StartConfig{Registration: "REGTOKEN"})
+	if err == nil || tries != 2 {
+		t.Fatalf("err = %v after %d tries, want a plain failure after 2", err, tries)
+	}
+}
