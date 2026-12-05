@@ -13,6 +13,7 @@ import (
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/load"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
 )
 
 type fixRule struct {
@@ -238,6 +239,17 @@ func TestParseReclaimed(t *testing.T) {
 type memFS struct {
 	mu sync.Mutex
 	m  fstest.MapFS
+	// real maps a path to where its links resolve to; a path not in it resolves to itself.
+	real map[string]string
+}
+
+// Lstat is Stat: a MapFS entry with ModeSymlink is described, never followed.
+func (f *memFS) Lstat(p string) (fs.FileInfo, error) { return fs.Lstat(f.m, p) }
+func (f *memFS) EvalSymlinks(p string) (string, error) {
+	if r, ok := f.real[p]; ok {
+		return r, nil
+	}
+	return p, nil
 }
 
 func (f *memFS) ReadDir(d string) ([]fs.DirEntry, error) { return fs.ReadDir(f.m, d) }
@@ -252,7 +264,7 @@ func (f *memFS) RemoveAll(p string) error {
 	}
 	return nil
 }
-func (f *memFS) has(p string) bool { _, err := fs.Stat(f.m, p); return err == nil }
+func (f *memFS) has(p string) bool { _, err := fs.Lstat(f.m, p); return err == nil }
 
 type fakeRunners []CacheRunner
 
@@ -261,7 +273,7 @@ func (r fakeRunners) Runners(context.Context) ([]CacheRunner, error) { return r,
 func cleanFixture(goos string) (*fixSys, *memFS, Config) {
 	sys := &fixSys{goos: goos, rules: []*fixRule{
 		okRule("docker version", "27.0.1"),
-		okRule("docker image prune --all --force", "Total reclaimed space: 2GB"),
+		okRule("docker image prune --all --force --filter label=crsp.image-key --filter until=168h", "Total reclaimed space: 2GB"),
 		okRule("docker builder prune --all --force", "Total reclaimed space: 500MB"),
 	}}
 	mem := &memFS{m: fstest.MapFS{
@@ -401,5 +413,107 @@ func TestNetworkFactsPerOS(t *testing.T) {
 	applyNetwork(f, mac)
 	if len(f.MacAddresses) != 1 || f.MacAddresses[0] != "aa:bb:cc:dd:ee:03" || len(f.IpAddresses) != 1 || f.IpAddresses[0] != "10.0.0.7" {
 		t.Fatalf("mac %v %v", f.MacAddresses, f.IpAddresses)
+	}
+}
+
+// Guard 3: Clean up never follows a link or junction and never leaves the runner folder.
+func TestCleanDiskNeverFollowsLinks(t *testing.T) {
+	link := func() *fstest.MapFile { return &fstest.MapFile{Mode: fs.ModeSymlink, Data: []byte("/etc")} }
+	junction := func() *fstest.MapFile { return &fstest.MapFile{Mode: fs.ModeIrregular} }
+	cases := map[string]struct {
+		files fstest.MapFS
+		real  map[string]string
+		gone  []string // removed
+		kept  []string // untouched
+	}{
+		"entry is a symlink": {
+			files: fstest.MapFS{"r/a/_work/lnk": link(), "r/a/_work/ok/f": {Data: []byte("x")}, "outside/secret": {Data: []byte("s")}},
+			gone:  []string{"r/a/_work/ok"}, kept: []string{"r/a/_work/lnk", "outside/secret"},
+		},
+		"entry is a junction": {
+			files: fstest.MapFS{"r/a/_work/j": junction(), "outside/secret": {Data: []byte("s")}},
+			kept:  []string{"r/a/_work/j", "outside/secret"},
+		},
+		"link deep inside an entry": {
+			files: fstest.MapFS{"r/a/_work/job/deep/lnk": link(), "r/a/_work/job/f": {Data: []byte("x")}},
+			kept:  []string{"r/a/_work/job/f", "r/a/_work/job/deep/lnk"},
+		},
+		"work folder is a link": {
+			files: fstest.MapFS{"r/a/_work": link(), "outside/secret": {Data: []byte("s")}},
+			kept:  []string{"r/a/_work", "outside/secret"},
+		},
+		"work folder resolves outside the runner folder": {
+			files: fstest.MapFS{"r/a/_work/job/f": {Data: []byte("x")}},
+			real:  map[string]string{"r/a/_work": "/data/other/_work"},
+			kept:  []string{"r/a/_work/job/f"},
+		},
+		"runner folder is a link to another place": {
+			files: fstest.MapFS{"r/a/_work/job/f": {Data: []byte("x")}},
+			real:  map[string]string{"r/a": "/data/x", "r/a/_work": "/data/x/other"},
+			kept:  []string{"r/a/_work/job/f"},
+		},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			sys := &fixSys{goos: "linux", rules: []*fixRule{okRule("docker version", "27")}}
+			mem := &memFS{m: c.files, real: c.real}
+			l, s := newFixLink(sys, Config{CacheFS: mem, Caches: fakeRunners{{Name: "a", Folder: "r/a"}}})
+			l.cleanDisk(t.Context(), &agentv1.CleanDisk{CommandId: "c1", Targets: []agentv1.CleanTarget{agentv1.CleanTarget_CLEAN_TARGET_RUNNER_WORK}})
+			r := s.fix(t)
+			if len(c.gone) == 0 && r.GetBytesFreed() != 0 {
+				t.Fatalf("freed %d bytes", r.GetBytesFreed())
+			}
+			for _, p := range c.kept {
+				if !mem.has(p) {
+					t.Errorf("%s was removed", p)
+				}
+			}
+			for _, p := range c.gone {
+				if mem.has(p) {
+					t.Errorf("%s stayed", p)
+				}
+			}
+			if r.GetOutcome() != FixFailed {
+				t.Errorf("a refused link must be told, got %v", r)
+			}
+		})
+	}
+}
+
+// Guard 3: a file system that cannot tell links apart is never cleaned.
+type noLinkFS struct{ fs runnercache.FS }
+
+func (n noLinkFS) ReadDir(d string) ([]fs.DirEntry, error) { return n.fs.ReadDir(d) }
+func (n noLinkFS) Stat(p string) (fs.FileInfo, error)      { return n.fs.Stat(p) }
+func (n noLinkFS) RemoveAll(p string) error                { return n.fs.RemoveAll(p) }
+
+func TestCleanDiskFailsClosedWithoutLstat(t *testing.T) {
+	sys := &fixSys{goos: "linux", rules: []*fixRule{okRule("docker version", "27")}}
+	mem := &memFS{m: fstest.MapFS{"r/a/_work/job/f": {Data: []byte("x")}}}
+	l, s := newFixLink(sys, Config{CacheFS: noLinkFS{mem}, Caches: fakeRunners{{Name: "a", Folder: "r/a"}}})
+	l.cleanDisk(t.Context(), &agentv1.CleanDisk{CommandId: "c1", Targets: []agentv1.CleanTarget{agentv1.CleanTarget_CLEAN_TARGET_RUNNER_WORK}})
+	if r := s.fix(t); r.GetOutcome() != FixFailed || !mem.has("r/a/_work/job/f") {
+		t.Fatalf("%v", r)
+	}
+}
+
+// Image prune removes only crsp images older than the age; the default is 7 days.
+func TestImagePruneOnlyOldCrspImages(t *testing.T) {
+	want := "image prune --all --force --filter label=crsp.image-key --filter until=168h"
+	if got := strings.Join(imagePruneArgs(0), " "); got != want {
+		t.Fatalf("default: %q", got)
+	}
+	if got := strings.Join(imagePruneArgs(48*time.Hour), " "); !strings.HasSuffix(got, "until=48h") || !strings.Contains(got, "label=crsp.image-key") {
+		t.Fatalf("48h: %q", got)
+	}
+	if got := strings.Join(imagePruneArgs(time.Second), " "); !strings.HasSuffix(got, "until=1h") {
+		t.Fatalf("a tiny age must be raised to 1h: %q", got)
+	}
+	sys, _, cfg := cleanFixture("linux")
+	sys.rules = append([]*fixRule{okRule("docker image prune --all --force --filter label=crsp.image-key --filter until=168h", "Total reclaimed space: 2GB")}, sys.rules...)
+	l, s := newFixLink(sys, cfg)
+	l.cleanDisk(t.Context(), &agentv1.CleanDisk{CommandId: "c1", Targets: []agentv1.CleanTarget{agentv1.CleanTarget_CLEAN_TARGET_IMAGES}})
+	if r := s.fix(t); !r.GetOk() || !sys.ran("docker image prune --all --force --filter label=crsp.image-key --filter until=168h") {
+		t.Fatalf("%v %v", r, sys.calls)
 	}
 }
