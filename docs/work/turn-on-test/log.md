@@ -75,3 +75,4 @@ Each entry: time UTC, step, what happened, issue id. Issues: T-n.
 - T-35 Console never showed these failures: the repo page still says "needs a fix" for unrelated rows; no "first runs on the pool failed" feedback.
 - 00:40 T-33 -> CRSP642 (Sonnet). T-34 (pool DB service) needs a design decision: morning question.
 - 01:45 T-36 comics-organizer #2022: pool-4 runner "not clean" (leftover _work/.../crates), crsp's Set up/Stop/Complete steps fail -> 5 Linux suites red. -> CRSP643. comics also uses pool-db-env (T-34).
+- 04:08 T-37 GET /api/v1/github/repositories pending >60 s: repo page "Loading the repository" and Add runners "Reading machines" hang, no error. -> CRSP645. Blocks D232 (kvm runner via console) until fixed or the call recovers.
