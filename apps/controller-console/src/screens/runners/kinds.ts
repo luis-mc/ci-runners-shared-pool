@@ -135,3 +135,24 @@ export function sentence(text: string): string {
 export function oneStop(text: string): string {
   return text.trim().replace(/\.{2,}$/, '.');
 }
+
+/** The raw text of a failed storage step of a Linux runner on a Windows machine (the pool volumes), or the plain
+ * sentence the controller already made of it (CRSP635). */
+export function isStorageProblem(text: string | undefined): boolean {
+  return /pool volumes|prepare its storage|Bad message|chown/i.test(text ?? '');
+}
+
+/** A failed add in words the owner can act on (CRSP635). The raw text stays in the Command log; the result list and
+ * the problem box show this. The old advice to remove the runner and fix the cause is never part of it. */
+export function plainProblem(text: string | undefined, machineName?: string): string {
+  const raw = (text ?? '').trim();
+  if (!raw) return 'A step failed.';
+  if (isStorageProblem(raw)) {
+    return `crsp could not prepare its storage for Linux runners on ${machineName ?? 'the machine'}.`;
+  }
+  const failed = /was added but is failed:\s*(.+)$/is.exec(raw);
+  const reason = (failed?.[1] ?? raw)
+    .replace(/\.?\s*It stays in Runners as failed;.*$/is, '')
+    .replace(/\.?\s*Open Runners, remove it, fix the cause,? then add it again\.?$/is, '');
+  return sentence(reason);
+}

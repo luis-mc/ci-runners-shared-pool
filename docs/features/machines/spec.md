@@ -16,7 +16,7 @@ code:
   - apps/controller/internal/machinehealth/**
   - apps/controller/internal/dockercompact/**
 design_system: [UX-4, UX-5, UX-6, UX-9, UX-13, UX-16, UX-17, UX-18, UX-19, UX-22, UX-26, UX-29, UX-30, UX-38, UX-41, UX-52, UX-53, UX-58, UX-62]
-last_verified: 2026-12-02
+last_verified: 2026-12-05
 last_verified: 2026-12-03
 artifact:
 generator: luismc-docs 2.6.1

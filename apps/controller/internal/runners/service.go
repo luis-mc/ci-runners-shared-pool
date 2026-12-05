@@ -111,10 +111,12 @@ type Service struct {
 	// registrations of one runner but cannot stop the second one.
 	Pauser ServicePauser
 
-	poolMu   sync.Mutex // one pool reconcile at a time
-	slotMu   sync.Mutex // guards draining and paused
-	draining map[string]bool
-	paused   map[string]bool
+	poolMu     sync.Mutex // one pool reconcile at a time
+	slotMu     sync.Mutex // guards draining and paused
+	asideMu    sync.Mutex // guards asideNotes
+	asideNotes []string   // plain notes about state set aside, for the step that ran
+	draining   map[string]bool
+	paused     map[string]bool
 
 	hygMu        sync.Mutex      // guards clearPending
 	clearPending map[string]bool // machine|runner name -> a cache clear was asked
@@ -603,12 +605,15 @@ func (s *Service) Apply(ctx context.Context, planID string, approved []string, a
 		}
 		st.State = "running"
 		_ = s.Store.SavePlan(ctx, p)
+		_ = s.takeAsideNote()
 		if err := s.runStep(ctx, p, *st, actor); err != nil {
 			st.State, st.Error = "failed", err.Error()
 			// A failed step stops the plan: later steps that wait on it are skipped.
 			continue
 		}
-		st.State, st.Error = "done", ""
+		// A done step has no error; when the add set damaged files aside, its
+		// text says so in plain words (CRSP635).
+		st.State, st.Error = "done", s.takeAsideNote()
 		_ = s.Store.SavePlan(ctx, p)
 		s.progress(p)
 	}
@@ -1192,5 +1197,18 @@ func (s *Service) auditSetAside(ctx context.Context, actor string, a AddSpec, id
 			subject = id
 		}
 		s.audit(ctx, actor, "runner.state_set_aside", a.MachineID, subject, fmt.Sprintf("%s: %s (%s)", x.Name, x.Reason, x.Path))
+		s.asideMu.Lock()
+		s.asideNotes = append(s.asideNotes, "Some files of runner "+x.Name+" were damaged. crsp set them aside and started it clean.")
+		s.asideMu.Unlock()
 	}
+}
+
+// takeAsideNote returns the plain sentences about state set aside since the last
+// call, and forgets them.
+func (s *Service) takeAsideNote() string {
+	s.asideMu.Lock()
+	defer s.asideMu.Unlock()
+	n := strings.Join(s.asideNotes, " ")
+	s.asideNotes = nil
+	return n
 }

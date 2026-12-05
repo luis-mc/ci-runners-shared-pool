@@ -99,6 +99,11 @@ func TestAddWritesAnAuditRowForSetAsideState(t *testing.T) {
 			rows = append(rows, e)
 		}
 	}
+	for _, st := range func() []Step { pl, _ := r.store.GetPlan(ctx, p.ID); return pl.Steps }() {
+		if st.State == "done" && !strings.Contains(st.Error, "Some files of runner box-pool-4-r1 were damaged. crsp set them aside and started it clean.") {
+			t.Errorf("the done step carries no plain note: %q", st.Error)
+		}
+	}
 	if len(rows) != 1 || !strings.Contains(rows[0], "|m1|") || !strings.Contains(rows[0], "box-pool-4-r1") || !strings.Contains(rows[0], "/state/.damaged/") {
 		t.Fatalf("audit rows: %v", rows)
 	}
