@@ -73,3 +73,4 @@ Each entry: time UTC, step, what happened, issue id. Issues: T-n.
 - T-33 BLOCKER pool runner sets HOME to /deps/<runner>/home while the passwd home of the runner user is /home/runner; rustup refuses to run. Fix: make the runner user's passwd home match HOME (or set HOME to the passwd home and keep per-runner dirs elsewhere).
 - T-34 Pool has no database service for repos whose CI expects the old pool's pool-db-env / $HOME/db.env (lan-link, likely home-automation). crsp's profile says "Starts no services"; the turn-on Review never warned. Needs a services feature or a Review row "this repo's jobs expect a database service".
 - T-35 Console never showed these failures: the repo page still says "needs a fix" for unrelated rows; no "first runs on the pool failed" feedback.
+- 00:40 T-33 -> CRSP642 (Sonnet). T-34 (pool DB service) needs a design decision: morning question.
