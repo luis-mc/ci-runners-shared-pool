@@ -54,7 +54,12 @@ func dbHookEnv(t *testing.T, w *world, d *dbAgent, rule string) (hooks.Env, *byt
 	}
 	done := make(chan error, 1)
 	go func() { done <- hooks.Serve(ln, d) }()
-	t.Cleanup(func() { _ = ln.Close(); <-done })
+	t.Cleanup(func() {
+		_ = ln.Close()
+		if err := <-done; err != nil {
+			t.Logf("serve: %v", err)
+		}
+	})
 	home := t.TempDir()
 	env := map[string]string{
 		hooks.SocketEnv: sock, "GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": "5", "GITHUB_JOB": "test",
@@ -144,7 +149,12 @@ func TestHookFailsWhenTheAgentHasNoJobDatabase(t *testing.T) {
 	}
 	done := make(chan error, 1)
 	go func() { done <- hooks.Serve(ln, agent{w.eng, slots.Defaults()}) }()
-	t.Cleanup(func() { _ = ln.Close(); <-done })
+	t.Cleanup(func() {
+		_ = ln.Close()
+		if err := <-done; err != nil {
+			t.Logf("serve: %v", err)
+		}
+	})
 	env := map[string]string{hooks.SocketEnv: ln.Addr().String(), "GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": "6", "GITHUB_JOB": "t",
 		"RUNNER_NAME": "pool-1", "HOME": t.TempDir(), "CRSP_HOLDER_PID": "4242", hygiene.EnvJobDatabase: "1"}
 	e.Getenv = func(k string) string { return env[k] }
