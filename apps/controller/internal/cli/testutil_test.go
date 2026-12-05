@@ -65,11 +65,11 @@ type fixture struct {
 	terminal bool
 	// termWidth is the columns of a fake terminal stdout; 0 is a pipe.
 	termWidth int
-	stdin    string
-	opened   []string
-	now      time.Time
-	ctx      context.Context
-	cancel   context.CancelFunc
+	stdin     string
+	opened    []string
+	now       time.Time
+	ctx       context.Context
+	cancel    context.CancelFunc
 }
 
 func newFixture(t *testing.T) *fixture {
