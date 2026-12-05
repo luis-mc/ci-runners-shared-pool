@@ -45,8 +45,12 @@ describe('step progress (CRSP664)', () => {
   it('writes a note with the percent each time the count moves', () => {
     const seen = new Map<string, string>();
     const a = planNotes(running('Registering a for b, 2 of 7 repositories'), seen);
-    expect(a).toMatchObject([{ pct: 14, reason: 'Registering a for b, 2 of 7 repositories' }]);
-    expect(planNotes(running('Registering a for b, 2 of 7 repositories'), seen)).toEqual([]);
+    expect(a).toMatchObject([
+      { pct: 14, reason: 'Registering a for b, 2 of 7 repositories' },
+    ]);
+    expect(planNotes(running('Registering a for b, 2 of 7 repositories'), seen)).toEqual(
+      [],
+    );
     const b = planNotes(running('Registering a for c, 3 of 7 repositories'), seen);
     expect(b).toMatchObject([{ pct: 29 }]);
   });

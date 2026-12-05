@@ -121,7 +121,8 @@ export function planNotes(
     // A page that groups steps (one phase per repository) knows how far its phase is after each step (CRSP405).
     const pctNow = (fallback: number | null) => (by ? by.pctOf(plan, at) : fallback);
     // A running step that names its progress writes a note each time the progress changes (CRSP664).
-    const key = s.state === 'running' && s.detail ? `${s.state}\u0000${s.detail}` : s.state;
+    const key =
+      s.state === 'running' && s.detail ? `${s.state}\u0000${s.detail}` : s.state;
     const before = seen.get(s.id);
     if (before === key) return;
     seen.set(s.id, key);
