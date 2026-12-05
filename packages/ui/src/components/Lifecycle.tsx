@@ -171,7 +171,7 @@ export function notStarted(refusal: string | undefined): refusal is NotStartedRe
   return refusal !== undefined && (NOT_STARTED as readonly string[]).includes(refusal);
 }
 
-/** The three ways to say when crsp installs (LOOK136, D200). Nights carries its own From and Until (LOOK143). */
+/** The three ways to say when crsp installs (LOOK136, D200). The night choice is Between set hours, with its own From and Until (LOOK143, LOOK144). */
 export type UpdateChoice = 'night' | 'idle' | 'manual';
 const UPDATE_CHOICES = ['night', 'idle', 'manual'] as const;
 
@@ -491,27 +491,32 @@ export function UpdatesCard(p: UpdatesCardProps) {
               label:
                 k === 'night' ? lw('policy.night', { from, until }) : lw(`policy.${k}`),
               ...(k === 'night' ? { description: lw('policy.night.detail') } : {}),
+              // LOOK144: the From and Until pickers sit right under the set-hours option, only while it is picked.
+              ...(k === 'night' && p.onWindow && !locked
+                ? {
+                    extra: (
+                      <Stack gap="tight">
+                        <TimePicker
+                          label={lw('policy.from')}
+                          value={from}
+                          step={30}
+                          onChange={(v) => p.onWindow?.({ from: v, until })}
+                        />
+                        <TimePicker
+                          label={lw('policy.until')}
+                          value={until}
+                          step={30}
+                          onChange={(v) => p.onWindow?.({ from, until: v })}
+                        />
+                      </Stack>
+                    ),
+                  }
+                : {}),
               disabledReason: locked
                 ? lw('updates.locked_by', { who: p.lockedBy ?? '' })
                 : undefined,
             }))}
           />
-          {choice === 'night' && p.onWindow && !locked ? (
-            <>
-              <TimePicker
-                label={lw('policy.from')}
-                value={from}
-                step={30}
-                onChange={(v) => p.onWindow?.({ from: v, until })}
-              />
-              <TimePicker
-                label={lw('policy.until')}
-                value={until}
-                step={30}
-                onChange={(v) => p.onWindow?.({ from, until: v })}
-              />
-            </>
-          ) : null}
         </Stack>
       </Pane>
     </div>

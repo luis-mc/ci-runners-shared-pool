@@ -91,7 +91,7 @@ test('the From and Until boxes of a new Nights choice also share their edge', as
   await updatesApi(page, null);
   await page.goto('/settings/updates');
   // LOOK143: window null is Whenever the pool is idle (no pickers); choosing Nights draws From and Until.
-  await page.getByRole('radio', { name: /Nights, 02:00 to 05:00/ }).click();
+  await page.getByRole('radio', { name: /Between set hours, 02:00 to 05:00/ }).click();
   const boxes = page.locator('.ds-timepicker__box');
   await expect(boxes).toHaveCount(2);
   for (const size of WIDTHS) {
@@ -126,10 +126,97 @@ test('a time is set by the keyboard: arrow keys and typing HH:MM, and it is save
   await expect(hours.nth(1)).toHaveAttribute('aria-valuenow', '22');
   await expect(minutes.nth(1)).toHaveAttribute('aria-valuenow', '30');
   // LOOK143: the Nights title follows the pickers, and typing saves nothing; the POST happens at Save.
-  await expect(page.getByRole('radio', { name: /Nights, 02:00 to 22:30/ })).toBeVisible();
+  await expect(
+    page.getByRole('radio', { name: /Between set hours, 02:00 to 22:30/ }),
+  ).toBeVisible();
   expect(calls.filter((c) => c.path.endsWith('/policy'))).toHaveLength(0);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect
     .poll(() => calls.filter((c) => c.path.endsWith('/policy')).at(-1)?.body)
     .toEqual({ policy: 'automatic_when_idle', window: { start: '02:00', end: '22:30' } });
 });
+
+// LOOK144: the set-hours option names its hours (never "Nights"), the From and Until pickers sit right under it
+// only while it is picked, and the three radios share one left edge, in Terminal (current) and Bulletin, at 393
+// and 1300 px (UX-12, UX-22, component 13). The 1300 px run saves a screenshot when LOOK144_SHOTS is set.
+const LOOK144_LAYOUTS = [
+  { layout: 'current', theme: 'default' },
+  { layout: 'bulletin', theme: 'bulletin-default' },
+] as const;
+for (const { layout, theme } of LOOK144_LAYOUTS)
+  for (const size of [WIDTHS[1], WIDTHS[2]])
+    test(`LOOK144 ${layout} at ${size.width} px: set hours, pickers under it, radios on one edge`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await signedIn()
+        .on('GET', '/api/v1/me/preferences', {
+          layout,
+          theme,
+          mode: 'dark',
+          textSize: 100,
+          graphs: 'blocks',
+        })
+        .install(page);
+      await updatesApi(page, { start: '13:00', end: '05:00' });
+      await page.goto('/settings/updates');
+      const setHours = page.getByRole('radio', {
+        name: /Between set hours, 13:00 to 05:00/,
+      });
+      await expect(setHours).toBeChecked();
+      // LOOK144 words: the live hours, the new hint, and no "Nights" anywhere in the option.
+      await expect(page.getByText('crsp updates only inside these hours.')).toBeVisible();
+      await expect(page.getByText(/Nights|Jobs rarely run then/)).toHaveCount(0);
+
+      // LOOK144 placement: the From and Until pickers are in the set-hours option, after its radio in DOM order.
+      const option = page.locator('.ds-choice__option', { has: setHours });
+      await expect(option.getByRole('group', { name: 'From' })).toBeVisible();
+      await expect(option.getByRole('group', { name: 'Until' })).toBeVisible();
+      const radios = page.getByRole('radio');
+      await expect(radios).toHaveCount(3);
+      const order = await page.evaluate(() => {
+        const radio = document.querySelector('input.ds-radio[value="night"]')!;
+        const from = document.querySelector('.ds-timepicker__line')!;
+        const idle = document.querySelector('input.ds-radio[value="idle"]')!;
+        return {
+          afterNight: Boolean(
+            radio.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING,
+          ),
+          beforeIdle: Boolean(
+            from.compareDocumentPosition(idle) & Node.DOCUMENT_POSITION_FOLLOWING,
+          ),
+        };
+      });
+      expect(order).toEqual({ afterNight: true, beforeIdle: true });
+
+      // LOOK144 alignment: the three radios share one left x, and so do their labels.
+      const lefts = async () => {
+        const out: number[] = [];
+        for (const r of await radios.all()) out.push((await r.boundingBox())!.x);
+        return out;
+      };
+      const xs = await lefts();
+      expect(
+        Math.max(...xs) - Math.min(...xs),
+        `radio x ${xs.join(', ')}`,
+      ).toBeLessThanOrEqual(1);
+      const labelXs = await page.evaluate(() =>
+        Array.from(document.querySelectorAll('.ds-choice__row')).map(
+          (row) => row.querySelector('.ds-choice__text')!.getBoundingClientRect().left,
+        ),
+      );
+      expect(Math.max(...labelXs) - Math.min(...labelXs)).toBeLessThanOrEqual(1);
+
+      if (size.width === 1300 && process.env.LOOK144_SHOTS) {
+        await page.setViewportSize({ width: 1300, height: 1300 });
+        await page.locator('fieldset.ds-choice').screenshot({
+          path: `${process.env.LOOK144_SHOTS}/${layout}-1300-set-hours.png`,
+        });
+      }
+
+      // LOOK144: another option hides the pickers, and the radios stay on one edge.
+      await page.getByRole('radio', { name: /Whenever the pool is idle/ }).click();
+      await expect(page.locator('.ds-timepicker__line')).toHaveCount(0);
+      const xs2 = await lefts();
+      expect(Math.max(...xs2) - Math.min(...xs2)).toBeLessThanOrEqual(1);
+    });

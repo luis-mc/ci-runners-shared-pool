@@ -257,7 +257,7 @@ const poolDriver: WizardDriver = {
         items: [],
       })
       .on('POST', '/api/v1/repositories/:id/needs/scan', READY_NEEDS);
-    let path = '/setup/pool/turn-on';
+    let path = '/setup/repos/add';
     if (state === 'loading') api.on('GET', '/api/v1/github/repositories', never);
     if (state === 'planning') api.on('POST', '/api/v1/repository-plans', never);
     if (state === 'running')
@@ -746,7 +746,7 @@ const renameDriver: WizardDriver = {
       env_override: false,
     });
     let stopAsked = false;
-    let path = '/setup/pool/rename';
+    let path = '/setup/repos/rename';
     if (state === 'loading') api.on('GET', '/api/v1/pool/name', never);
     if (state === 'planning') api.on('POST', '/api/v1/pool/renames', never);
     else api.on('POST', '/api/v1/pool/renames', rnPlanned());
@@ -884,7 +884,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
       .on('GET', '/api/v1/runner-plans/:id', rplan('done'));
     renderApp(
       api,
-      `/setup/runners/add?plan=rp1&return=${encodeURIComponent('/setup/pool/turn-on?plan=p1&check=1')}`,
+      `/setup/runners/add?plan=rp1&return=${encodeURIComponent('/setup/repos/add?plan=p1&check=1')}`,
     );
     expect(
       await screen.findByRole('button', { name: 'Back to Turn on the pool' }),
@@ -957,7 +957,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
         })
         .on('GET', '/api/v1/repositories/:id/needs', READY_NEEDS)
         .on('POST', '/api/v1/repositories/:id/needs/scan', READY_NEEDS);
-      renderApp(api, repo ? '/setup/pool/turn-on' : '/setup/runners/add');
+      renderApp(api, repo ? '/setup/repos/add' : '/setup/runners/add');
       if (repo) await tickOnce('Select octo/app');
       else await screen.findByRole('textbox', { name: /Labels/ });
       await press('Next');

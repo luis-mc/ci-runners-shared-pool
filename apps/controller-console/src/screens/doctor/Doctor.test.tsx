@@ -511,7 +511,7 @@ describe('Doctor LOOK64: Open buttons and the Checks list', () => {
     expect(openTarget({ check: 'machine.online', fix: { text: 'x' } })).toBe(
       '/setup/machines',
     );
-    expect(openTarget({ check: 'repo.var', fix: { text: 'x' } })).toBe('/setup/pool');
+    expect(openTarget({ check: 'repo.var', fix: { text: 'x' } })).toBe('/setup/repos');
     expect(openTarget({ check: 'zzz.q', fix: { text: 'x' } })).toBe('/doctor');
   });
 

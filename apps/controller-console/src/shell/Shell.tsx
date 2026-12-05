@@ -241,7 +241,7 @@ async function findNamed(client: Client): Promise<Command[]> {
         id: `repo:${r.id}`,
         label: r.full_name,
         hint: 'repository',
-        to: `/setup/pool/${r.owner}/${r.name}`,
+        to: `/setup/repos/${r.owner}/${r.name}`,
       });
   return out;
 }
@@ -284,7 +284,7 @@ function paletteItems(
         id: 'cmd:pool-on',
         label: 'Turn on the pool',
         hint: 'command',
-        to: '/setup/pool',
+        to: '/setup/repos',
       },
     );
   }
@@ -501,7 +501,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <Message
         key="hosted-fallback"
         tone="needs-you"
-        action={<TextLink to="/setup/pool">Open Repositories</TextLink>}
+        action={<TextLink to="/setup/repos">Open Repositories</TextLink>}
       >
         {hosted === 1
           ? '1 repository runs on GitHub-hosted runners because no crsp machine is up.'

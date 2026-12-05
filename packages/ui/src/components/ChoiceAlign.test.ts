@@ -21,9 +21,7 @@ const calc = (body: string, prop: string): string => {
 describe('a choice row keeps its drawn box on the text edge', () => {
   it('pulls the hit area left by the inset the box is drawn at', () => {
     const pull = calc(
-      rule(
-        '.ds-choice__row:not([data-card], [data-structured]) > :is(.ds-checkbox, .ds-radio) {',
-      ),
+      rule('.ds-choice__row:not([data-card]) > :is(.ds-checkbox, .ds-radio) {'),
       'margin-inline-start',
     );
     const inset = calc(

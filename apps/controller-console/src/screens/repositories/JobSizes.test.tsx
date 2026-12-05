@@ -56,7 +56,7 @@ const sizes = (
 };
 
 const open = async (api: MockApi) => {
-  renderApp(api, '/setup/pool/octo/app');
+  renderApp(api, '/setup/repos/octo/app');
   return screen.findByRole('table', { name: 'Job sizes' });
 };
 
@@ -146,7 +146,7 @@ describe('Job sizes', () => {
   });
 
   it('shows an empty sentence', async () => {
-    renderApp(sizes([]), '/setup/pool/octo/app');
+    renderApp(sizes([]), '/setup/repos/octo/app');
     expect(
       await screen.findByText(/No jobs are known for this repository yet/),
     ).toBeTruthy();
@@ -166,7 +166,7 @@ describe('Job sizes', () => {
           },
         ],
       }),
-      '/setup/pool/octo/app',
+      '/setup/repos/octo/app',
     );
     await screen.findByRole('table', { name: 'Job sizes' });
     expect(screen.queryByRole('table', { name: 'Cost table' })).toBeNull();
@@ -174,11 +174,11 @@ describe('Job sizes', () => {
     const link = screen.getByRole('button', {
       name: 'Open the cost table',
     });
-    expect(link.getAttribute('href')).toBe('/setup/size#cost-table');
+    expect(link.getAttribute('href')).toBe('/setup/sizes#cost-table');
   });
 
   it('shows loading first', () => {
-    renderApp(sizes([row()]), '/setup/pool/octo/app');
+    renderApp(sizes([row()]), '/setup/repos/octo/app');
     expect(screen.queryByRole('table', { name: 'Job sizes' })).toBeNull();
   });
 });

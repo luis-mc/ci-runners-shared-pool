@@ -134,7 +134,7 @@ function howTo(d: HelpData): How[] {
         },
       ],
       extra: {
-        to: '/setup/pool',
+        to: '/setup/repos',
         label: 'Open Repositories',
       },
     },
