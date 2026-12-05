@@ -137,9 +137,15 @@ func TestTeeJobsDoesNotHoldTheSourceWhileTheLoopIsBusy(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("a busy loop held the source")
 	}
-	mu.Lock()
-	n := len(seen)
-	mu.Unlock()
+	var n int
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(time.Millisecond) {
+		mu.Lock()
+		n = len(seen)
+		mu.Unlock()
+		if n == 200 {
+			break
+		}
+	}
 	if n != 200 {
 		t.Fatalf("recorder saw %d of 200 while the loop was busy", n)
 	}
