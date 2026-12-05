@@ -737,6 +737,36 @@ jobs:
           tags: crsp-linux-base:ci
           load: true
           cache-from: type=gha,scope=base-${{ matrix.arch }}
+      # CRSP635 (runners R5.198): the owner step of the pool volumes is scoped and
+      # works with only CAP_CHOWN. This is also the confirmation of the cause of the
+      # `Operation not permitted` on the setuid files of a browsers layer: a chown
+      # of a setuid file must clear the bit, which needs CAP_FSETID, so a walk over
+      # the layers fails, and the scoped step never walks them. EBADMSG cannot be
+      # made here; it is covered by the fake-find unit test.
+      - name: Pool volume owner step is scoped and never touches the layers
+        run: |
+          set -eu
+          S=crsp-ci-owner-state D=crsp-ci-owner-deps
+          docker volume create "$S" >/dev/null; docker volume create "$D" >/dev/null
+          # x-r1: the pool's own folder with an owner-only (0700) folder inside, as apt
+          # makes; x-r2: a runner folder of another owner; the layers hold a setuid file.
+          docker run --rm --user 0:0 -v "$S:/state" -v "$D:/deps" crsp-linux-base:ci bash -ec '
+            mkdir -p /state/x-r1/a/partial /state/x-r2/_work /deps/x-r1 /deps/layers/browsers/1/root/usr/bin
+            chmod 0700 /state/x-r1/a/partial
+            chown -R 1001:1001 /state/x-r1 /deps/x-r1
+            chown -R 1002:1002 /state/x-r2
+            : >/deps/layers/browsers/1/root/usr/bin/su; chmod 4755 /deps/layers/browsers/1/root/usr/bin/su
+            chown 1002:1002 /state /deps'
+          out="$(docker run --rm -i --network none --read-only --cap-drop ALL --cap-add CHOWN --security-opt no-new-privileges --user 0:0 \
+            -v "$S:/state" -v "$D:/deps" crsp-linux-base:ci sh -s -- 1001 <images/persistent/own-volumes.sh)"
+          echo "owner step output: [$out]"
+          test -z "$out"
+          docker run --rm -v "$S:/state" -v "$D:/deps" crsp-linux-base:ci bash -ec '
+            test "$(stat -c %u /state)" = 1001; test "$(stat -c %u /deps)" = 1001
+            test "$(stat -c %u /state/x-r1)" = 1001
+            test "$(stat -c %u /state/x-r2)" = 1001; test "$(stat -c %u /state/x-r2/_work)" = 1001
+            test -u /deps/layers/browsers/1/root/usr/bin/su'
+          docker volume rm "$S" "$D" >/dev/null
       - name: Job user is not root and tools run
         run: |
           docker run --rm crsp-linux-base:ci bash -ec 'test "$(id -u)" != 0; node --version; corepack --version; command -v pnpm; gh --version | head -1; crsp version'

@@ -366,3 +366,31 @@ func TestShortestFirst(t *testing.T) {
 		t.Fatalf("priority first: %s", got)
 	}
 }
+
+// The three queue orders after the fixed rules (priority, event class). Ties fall to the random suffix.
+func TestQueueOrdersTable(t *testing.T) {
+	mk := func(id, repo string, ns int64, rnd int64) slots.Ticket {
+		t := tk(id, repo, 0, 1, ns)
+		t.Job.Job = id
+		t.Random = rnd
+		return t
+	}
+	med := map[string]time.Duration{"a": 9 * time.Minute, "b": time.Minute, "c": time.Minute, "d": 5 * time.Minute}
+	median := func(j slots.Job) (time.Duration, bool) { d, ok := med[j.Job]; return d, ok }
+	// a, b, c wait in repo o/x; d waits in o/y. b and c tie on both age and median.
+	ts := []slots.Ticket{mk("a", "o/x", 1, 1), mk("b", "o/x", 2, 2), mk("c", "o/x", 2, 3), mk("d", "o/y", 3, 4)}
+	running := map[string]int{"o/x": 2, "o/y": 0}
+	for _, c := range []struct {
+		name string
+		opt  slots.OrderOptions
+		want string
+	}{
+		{"oldest first", slots.OrderOptions{NoFairShare: true}, "a,b,c,d"},
+		{"shortest first", slots.OrderOptions{NoFairShare: true, Shortest: slots.ShortestBeforeOldest, Median: median}, "b,c,d,a"},
+		{"fair share", slots.OrderOptions{}, "d,a,b,c"},
+	} {
+		if got := ids(slots.OrderBy(ts, running, nil, c.opt)); got != c.want {
+			t.Errorf("%s: got %s, want %s", c.name, got, c.want)
+		}
+	}
+}

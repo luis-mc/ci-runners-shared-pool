@@ -346,19 +346,25 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 
 // step runs one engine call. The error text is redacted first.
 func (b *Backend) step(ctx context.Context, step string, args []string, stdin string) error {
+	_, err := b.stepOut(ctx, step, args, stdin)
+	return err
+}
+
+// stepOut is step that also gives the standard output of the call.
+func (b *Backend) stepOut(ctx context.Context, step string, args []string, stdin string) (string, error) {
 	c, err := b.eng.Command(args...)
 	if err != nil {
-		return err
+		return "", err
 	}
 	c.Stdin = stdin
 	res, err := b.d.Cmd.Run(ctx, c)
 	if err != nil {
-		return fmt.Errorf("%s: %s", step, b.redact(err.Error()))
+		return "", fmt.Errorf("%s: %s", step, b.redact(err.Error()))
 	}
 	if res.ExitCode != 0 {
-		return fmt.Errorf("%s failed (exit %d): %s", step, res.ExitCode, b.redact(strings.TrimSpace(res.Stderr)))
+		return "", fmt.Errorf("%s failed (exit %d): %s", step, res.ExitCode, b.redact(strings.TrimSpace(res.Stderr)))
 	}
-	return nil
+	return res.Stdout, nil
 }
 
 func (b *Backend) run(ctx context.Context, args ...string) (sys.Result, error) {

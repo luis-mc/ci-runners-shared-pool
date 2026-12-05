@@ -1504,6 +1504,17 @@ paths:
       x-rate-limit: 600/minute/user
       parameters:
         - $ref: '#/components/parameters/RepositoryId'
+        - name: as_on
+          in: query
+          required: false
+          description: >-
+            CRSP630. True judges the repository as if its pool were on (the
+            turn-on Review): the pool's runners count and the variables crsp
+            sets are taken as set. Omitted or false tells the truth as it
+            stands; for a repository whose pool is off, a need the pool would
+            serve says to turn the pool on.
+          schema:
+            type: boolean
       responses:
         '200':
           description: The needs.
@@ -1527,6 +1538,17 @@ paths:
       x-rate-limit: 30/minute/user
       parameters:
         - $ref: '#/components/parameters/RepositoryId'
+        - name: as_on
+          in: query
+          required: false
+          description: >-
+            CRSP630. True judges the repository as if its pool were on (the
+            turn-on Review): the pool's runners count and the variables crsp
+            sets are taken as set. Omitted or false tells the truth as it
+            stands; for a repository whose pool is off, a need the pool would
+            serve says to turn the pool on.
+          schema:
+            type: boolean
       responses:
         '200':
           description: The needs after the scan.
@@ -10513,8 +10535,10 @@ components:
         should run in the pool. needs_runner: some job has no compatible
         runner. needs_fix: a compatible runner exists but labels, variables,
         state or policy keep it from the jobs. not_served: every job asks for
-        GitHub-hosted runners only. not_scanned: no scan yet.
-      enum: [ready, needs_runner, needs_fix, not_served, not_scanned]
+        GitHub-hosted runners only. not_scanned: no scan yet. getting_ready
+        (CRSP629): crsp itself is adding what a need lacks, such as a layer
+        being built; nothing is asked of the user, and it is not a fix.
+      enum: [ready, needs_runner, needs_fix, getting_ready, not_served, not_scanned]
     RepositoryNeedsWhy:
       type: object
       description: >-
@@ -10591,7 +10615,7 @@ components:
           description: Stable key of the need within the repository.
         status:
           type: string
-          enum: [ready, needs_runner, needs_fix, not_served]
+          enum: [ready, needs_runner, needs_fix, getting_ready, not_served]
         os:
           type: string
           enum: [linux, windows, macos]
@@ -10754,6 +10778,28 @@ components:
         runners_total:
           type: integer
           description: Runners that need the new environment (route files).
+        build:
+          $ref: '#/components/schemas/RepositoryNeedLayerBuild'
+    RepositoryNeedLayerBuild:
+      type: object
+      description: >-
+        CRSP629. The image build that brings the layer, while it runs: the
+        step it is at, the steps there are and how long such a build typically
+        takes, so the page can show progress and the expected time.
+      required: [step, steps_total]
+      properties:
+        step:
+          type: integer
+        steps_total:
+          type: integer
+        step_name:
+          type: string
+        typical_seconds:
+          type: number
+          description: Mean seconds of the last done builds of this kind; absent with none.
+        started_at:
+          type: string
+          format: date-time
     RepositoryNeedLayerResult:
       type: object
       required: [outcome, mode, needs]
@@ -13847,6 +13893,7 @@ components:
               image.build,
               cache.state,
               update.status,
+              audit.added,
             ]
         at:
           type: string
@@ -13886,6 +13933,8 @@ components:
           $ref: '#/components/schemas/Cache'
         update:
           $ref: '#/components/schemas/UpdateStatus'
+        audit:
+          $ref: '#/components/schemas/AuditEvent'
       example:
         id: '1042'
         type: machine.load

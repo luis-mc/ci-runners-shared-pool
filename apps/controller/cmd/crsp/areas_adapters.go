@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
@@ -353,6 +354,9 @@ func (a linkAgent) CleanUp(ctx context.Context, id, service string) error {
 type runnerAudit struct{ auth *auth.Service }
 
 func (r runnerAudit) Audit(ctx context.Context, actor, action, machineID, subject, detail string) {
+	if audit.Covered(ctx) {
+		return // a Doctor fix writes the one row itself
+	}
 	if machineID != "" {
 		detail = strings.TrimSpace("machine " + machineID + " " + detail)
 	}
