@@ -49,6 +49,20 @@ type Store struct {
 	jobsGen atomic.Int64
 	agg     aggCache
 	samples sampleCache
+
+	// onAudit is told the id of each audit row once its transaction has committed (CRSP613).
+	onAudit atomic.Pointer[func(id int64)]
+}
+
+// SetAuditNotify sets the function called with the id of every audit row after the row is committed,
+// so the live view can tell the console. It is never called for a row that was rolled back. Nil removes it.
+// The function must not block: it runs on the writer's goroutine.
+func (s *Store) SetAuditNotify(f func(id int64)) {
+	if f == nil {
+		s.onAudit.Store(nil)
+		return
+	}
+	s.onAudit.Store(&f)
 }
 
 // Open opens (creating if needed) the database in dataDir and applies pending
@@ -176,12 +190,18 @@ func (s *Store) WithTx(ctx context.Context, fn func(tx *Tx) error) error {
 	if err != nil {
 		return fmt.Errorf("begin: %w", err)
 	}
-	if err := fn(&Tx{ctx: ctx, q: s.q.WithTx(sqlTx)}); err != nil {
+	tx := &Tx{ctx: ctx, q: s.q.WithTx(sqlTx)}
+	if err := fn(tx); err != nil {
 		_ = sqlTx.Rollback()
 		return err
 	}
 	if err := sqlTx.Commit(); err != nil {
 		return fmt.Errorf("commit: %w", err)
+	}
+	if f := s.onAudit.Load(); f != nil {
+		for _, id := range tx.audited {
+			(*f)(id)
+		}
 	}
 	return nil
 }
@@ -190,6 +210,8 @@ func (s *Store) WithTx(ctx context.Context, fn func(tx *Tx) error) error {
 type Tx struct {
 	ctx context.Context
 	q   *sqlcgen.Queries
+	// audited holds the ids of the audit rows this transaction wrote; WithTx announces them after the commit.
+	audited []int64
 }
 
 // Enqueue adds a job inside the transaction.

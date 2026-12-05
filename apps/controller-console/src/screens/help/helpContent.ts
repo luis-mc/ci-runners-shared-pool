@@ -124,8 +124,8 @@ export const HELP_WORDS = {
       'Every job starts clean: a new container or VM clone, or a wiped folder.',
     ],
     order: [
-      'A job goes first when its repository has the higher priority. Then ready pull requests and the default branch go before other pushes. Then the repository with the fewest jobs running. Then the job that waited longest.',
-      'Settings → Advanced → Queue order → Shortest first puts jobs that usually end fast ahead of the longest wait. The first three steps stay.',
+      'A job goes first when its repository has the higher priority. Then ready pull requests and the default branch go before other pushes. Then, only with Fair share, the repository with the fewest jobs running. Then the job that waited longest.',
+      'Settings → Advanced → Queue order picks the last steps. Oldest first: the longest wait goes first. Shortest first: jobs that usually end fast go ahead of the longest wait. Fair share: each repository gets a turn. The first two steps stay.',
       'A newer push to the same branch cancels the older run, so it frees its place.',
     ],
   },

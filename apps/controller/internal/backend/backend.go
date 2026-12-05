@@ -186,9 +186,20 @@ type StartConfig struct {
 
 // Handle names a started runner for later calls.
 type Handle struct {
+	// SetAside lists the runners whose damaged files this call set aside
+	// (CRSP635); the controller writes one audit row for each.
+	SetAside []SetAside
 	RunnerID string
 	// Ref is backend-specific: a service name, unit, container or VM id.
 	Ref string
+}
+
+// SetAside is one runner whose damaged files were moved out of the way so the
+// runner starts clean (CRSP635). Path is the place they were moved to.
+type SetAside struct {
+	Name   string
+	Reason string
+	Path   string
 }
 
 // LogLine is one setup or runner log line, already redacted (R5.11).

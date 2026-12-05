@@ -210,6 +210,9 @@ func (s *server) ListAuditEvents(ctx context.Context, req gen.ListAuditEventsReq
 	return gen.ListAuditEvents200JSONResponse(out), nil
 }
 
+// AuditEventJSON is the `audit` field of an audit.added live event: the row as the audit list shows it.
+func AuditEventJSON(e audit.Event) gen.AuditEvent { return toGenAuditEvent(e) }
+
 func toGenAuditEvent(e audit.Event) gen.AuditEvent {
 	ev := gen.AuditEvent{
 		Id: e.ID, At: e.At, Action: e.Action, Actor: e.Actor, Summary: e.Summary,

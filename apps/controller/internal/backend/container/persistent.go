@@ -79,22 +79,63 @@ func PersistentRunArgs(p PersistentSpec) ([]string, error) {
 	return a, nil
 }
 
-// ownVolumesArgs makes the two named volumes, and everything in them, the pool
-// user's (chown -R: a swap or a repair must reach the runner folders and the
-// run logs, not only the two top folders). It is a one-shot container that
-// only changes the owner: no network, a read-only root, and the one capability
-// CHOWN. It is not a job container and never runs a job.
-func ownVolumesArgs(image string, uid int) []string {
-	own := fmt.Sprintf("%d:%d", uid, uid)
-	return []string{"run", "--rm", "--network", "none", "--read-only", "--cap-drop", CapDrop, "--cap-add", "CHOWN",
+// ownVolumesScript is own-volumes.sh, the body of the one-shot owner step. It is
+// passed on standard input, so no quoting rule of a host shell touches it.
+func ownVolumesScript() string {
+	b, err := images.FS.ReadFile("persistent/own-volumes.sh")
+	if err != nil {
+		return "exit 1\n"
+	}
+	return string(b)
+}
+
+// ownVolumesArgs gives the pool's two named volumes to the pool user, in scope
+// (CRSP635): the two top folders and the small shared ones always, one runner's
+// own two folders only when their owner is wrong, and /deps/layers never as a
+// tree. runners names the runner folders to look at; none means every runner
+// folder of the volumes. It is a one-shot container that only changes owners: no
+// network, a read-only root, and the one capability CHOWN. It is not a job
+// container and never runs a job. The script goes in on standard input.
+func ownVolumesArgs(image string, uid int, runners []string) []string {
+	a := []string{"run", "--rm", "-i", "--network", "none", "--read-only", "--cap-drop", CapDrop, "--cap-add", "CHOWN",
 		"--security-opt", "no-new-privileges", "--user", "0:0",
 		"-v", PersistentPool + "-state:" + StateDir, "-v", PersistentPool + "-deps:" + DepsDir,
-		image, "chown", "-R", own, StateDir, DepsDir}
+		image, "sh", "-s", "--", strconv.Itoa(uid)}
+	return append(a, runners...)
+}
+
+// ownFailure is a runner folder the owner step could not give away.
+type ownFailure struct{ Name, Reason string }
+
+// parseOwnFailures reads the `FAILED|NAME|REASON` lines of own-volumes.sh.
+func parseOwnFailures(out string) []ownFailure {
+	var res []ownFailure
+	for _, ln := range strings.Split(strings.ReplaceAll(out, "\r\n", "\n"), "\n") {
+		f := strings.SplitN(strings.TrimSpace(ln), "|", 3)
+		if len(f) == 3 && f[0] == "FAILED" && safeName.MatchString(f[1]) {
+			res = append(res, ownFailure{Name: f[1], Reason: f[2]})
+		}
+	}
+	return res
+}
+
+// ownVolumes runs the scoped owner step. A runner folder that cannot be given
+// away never fails the step: it is returned, and the caller looks at it.
+func (b *Backend) ownVolumes(ctx context.Context, image string, uid int, runners []string) ([]ownFailure, error) {
+	out, err := b.stepOut(ctx, "pool volumes", ownVolumesArgs(image, uid, runners), ownVolumesScript())
+	if err != nil {
+		return nil, err
+	}
+	failed := parseOwnFailures(out)
+	for _, f := range failed {
+		b.log("pool volumes", "runner "+f.Name+": its folder could not be given to the pool user: "+b.redact(f.Reason))
+	}
+	return failed, nil
 }
 
 // persistentFiles are the scripts written into the state volume.
 var persistentFiles = []string{"clean.sh", "job-started.sh", "job-completed.sh", "pool-supervisor.sh", "add-runner.sh", "report.sh", "list.sh",
-	"add-layer.sh", "check-layer.sh", "layer-state.sh", "layer-runner.sh", "layers-sync.sh"}
+	"add-layer.sh", "check-layer.sh", "layer-state.sh", "layer-runner.sh", "layers-sync.sh", "check-runner.sh"}
 
 // IsPersistentPool tells the persistent pool's ref from a job pool's.
 func IsPersistentPool(pool string) bool { return pool == PersistentPool }
@@ -130,8 +171,17 @@ func (b *Backend) StartPersistent(ctx context.Context, r backend.RunnerSpec, cfg
 	if b.draining[PersistentPool] {
 		return h, ErrDraining
 	}
-	if err := b.ensurePersistentPool(ctx, r); err != nil {
+	aside, err := b.ensurePersistentPool(ctx, r)
+	h.SetAside = aside
+	if err != nil {
 		return h, err
+	}
+	// Leftover state of this name (a runner that was removed badly, a damaged
+	// disk) is looked at before the runner is registered (CRSP635).
+	if a, ok, err := b.setAside(ctx, r.Name); err != nil {
+		b.log("set aside", "runner "+r.Name+": "+b.redact(err.Error()))
+	} else if ok {
+		h.SetAside = append(h.SetAside, a)
 	}
 	keep := "1"
 	if !r.KeepDependencies {
@@ -160,59 +210,78 @@ func (b *Backend) withImage(ctx context.Context, r backend.RunnerSpec) (backend.
 	return r, nil
 }
 
-func (b *Backend) ensurePersistentPool(ctx context.Context, r backend.RunnerSpec) error {
+func (b *Backend) ensurePersistentPool(ctx context.Context, r backend.RunnerSpec) ([]backend.SetAside, error) {
 	exists, running, _, err := b.poolState(ctx, PersistentPool)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if exists && !running {
 		if err := b.step(ctx, "pool start", []string{"start", PersistentPool}, ""); err != nil {
-			return err
+			return nil, err
 		}
 	}
+	var failed []ownFailure
 	if exists {
-		if err := b.repairPersistentVolumes(ctx); err != nil {
-			return err
+		if failed, err = b.repairPersistentVolumes(ctx, r.Name); err != nil {
+			return nil, err
 		}
 	}
 	if !exists {
 		tag, key, err := b.persistentImage(ctx, r)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if err := ValidateImageRef(tag); err != nil {
-			return err
+			return nil, err
 		}
 		uid, err := b.identity(ctx, PersistentPool)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if uid == 0 {
 			uid = JobUID
 		}
-		if err := b.step(ctx, "pool volumes", ownVolumesArgs(tag, uid), ""); err != nil {
-			return err
+		if _, err := b.ownVolumes(ctx, tag, uid, nil); err != nil {
+			return nil, err
 		}
 		args, err := PersistentRunArgs(PersistentSpec{ImageTag: tag, ImageKey: key, Limits: b.limitsFor(r), UID: uid})
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if err := b.step(ctx, "pool create", args, ""); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return b.writePersistentFiles(ctx)
+	if err := b.writePersistentFiles(ctx); err != nil {
+		return nil, err
+	}
+	// A runner folder the owner step could not give away is looked at now that
+	// the scripts are in place: damaged files are set aside, the add goes on.
+	return b.setAsideFailed(ctx, failed), nil
 }
 
-// repairPersistentVolumes gives the two volumes of an existing pool to the uid
-// the container was made with (its Config.User), the user every exec runs as.
-// A volume left with another owner is repaired here, never left broken (OPS62).
-func (b *Backend) repairPersistentVolumes(ctx context.Context) error {
+// repairPersistentVolumes gives the volumes of an existing pool to the uid the
+// container was made with (its Config.User), the user every exec runs as, and
+// only when they belong to someone else: it looks first (one stat) and does
+// nothing when the owner is right. A wrong owner is repaired for every runner
+// folder; with the right owner only the runner being added is looked at. A
+// volume left with another owner is repaired here, never left broken (OPS62).
+func (b *Backend) repairPersistentVolumes(ctx context.Context, name string) ([]ownFailure, error) {
 	uid, image, ok, err := b.persistentConfigUser(ctx)
 	if err != nil || !ok {
-		return err
+		return nil, err
 	}
-	return b.step(ctx, "pool volumes", ownVolumesArgs(image, uid), "")
+	wrong, err := b.wrongVolumeOwners(ctx, uid)
+	if err != nil {
+		return nil, err
+	}
+	if len(wrong) > 0 {
+		return b.ownVolumes(ctx, image, uid, nil)
+	}
+	if name != "" && b.runnerFolderWrong(ctx, uid, name) {
+		return b.ownVolumes(ctx, image, uid, []string{name})
+	}
+	return nil, nil
 }
 
 // persistentConfigUser reads the uid and the image of the existing pool
@@ -242,8 +311,8 @@ func (b *Backend) persistentConfigUser(ctx context.Context) (uid int, image stri
 
 // HealPersistentVolumes finds a running persistent pool whose volumes belong
 // to another uid than its Config.User (a swap that changed the uid, or one
-// made before the swap kept it) and gives them back to the pool user, all of
-// it, with the one-shot chown. The supervisor inside then starts the runners
+// made before the swap kept it) and gives them back to the pool user, each
+// runner folder with the one-shot chown, in scope (CRSP635). The supervisor inside then starts the runners
 // again by itself; no runner is restarted and no job is cut (ownership only).
 // It returns true when it repaired something. A pool that is not there or not
 // running is left to its next start (CRSP597).
@@ -258,26 +327,16 @@ func (b *Backend) HealPersistentVolumes(ctx context.Context) (bool, error) {
 	if err != nil || !ok {
 		return false, err
 	}
-	res, err := b.run(ctx, "exec", PersistentPool, "stat", "-c", "%u", StateDir, DepsDir)
+	wrong, err := b.wrongVolumeOwners(ctx, uid)
+	if err != nil || len(wrong) == 0 {
+		return false, err
+	}
+	b.log("heal", fmt.Sprintf("the pool volumes belong to uid %s, the pool runs as %d; giving them back, runner by runner", strings.Join(wrong, ","), uid))
+	failed, err := b.ownVolumes(ctx, image, uid, nil)
 	if err != nil {
 		return false, err
 	}
-	if res.ExitCode != 0 {
-		return false, fmt.Errorf("stat the pool volumes: %s", b.redact(strings.TrimSpace(res.Stderr)))
-	}
-	var wrong []string
-	for _, o := range strings.Fields(res.Stdout) {
-		if o != strconv.Itoa(uid) {
-			wrong = append(wrong, o)
-		}
-	}
-	if len(wrong) == 0 {
-		return false, nil
-	}
-	b.log("heal", fmt.Sprintf("the pool volumes belong to uid %s, the pool runs as %d; giving them back, recursively", strings.Join(wrong, ","), uid))
-	if err := b.step(ctx, "pool volumes", ownVolumesArgs(image, uid), ""); err != nil {
-		return false, err
-	}
+	b.setAsideFailed(ctx, failed)
 	b.log("heal", fmt.Sprintf("the pool volumes now belong to uid %d; the supervisor starts the runners again", uid))
 	return true, nil
 }
@@ -463,8 +522,12 @@ func (b *Backend) PreparePool(ctx context.Context, arch string, persistent bool)
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if err := b.ensurePersistentPool(ctx, r); err != nil {
+	aside, err := b.ensurePersistentPool(ctx, r)
+	if err != nil {
 		return r.Image, err
+	}
+	if len(aside) > 0 {
+		b.log("prepare pool", fmt.Sprintf("%d runner folder(s) with damaged files were set aside", len(aside)))
 	}
 	b.log("prepare pool", PersistentPool+" is ready")
 	return r.Image, nil
