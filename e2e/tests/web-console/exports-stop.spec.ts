@@ -12,6 +12,7 @@ const event = (id: number, action: string) => ({
   target_type: 'machine',
   target_id: 'm1',
   summary: `did ${action}`,
+  sentence: `octo did ${action}`,
   result: 'done',
 });
 
@@ -33,7 +34,8 @@ test('Audit log: Export saves a file named for what it holds, then the stamp (UX
     }),
   );
   await page.goto('/settings/audit');
-  await expect(page.getByRole('table', { name: 'Audit log' })).toBeVisible();
+  // CRSP636, prototype detail (LOOK131): the audit log is a list of sentences, not a table.
+  await expect(page.getByRole('list', { name: 'Audit log' })).toBeVisible();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export' }).click();
   expect((await download).suggestedFilename()).toBe('crsp-audit-2026-11-14-1005.csv');

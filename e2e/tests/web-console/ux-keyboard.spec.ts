@@ -119,9 +119,11 @@ test('Left and Right move along the top menu', async ({ page }) => {
   await expect(links.nth(n - 1)).not.toBeFocused();
 });
 
-test('Left and Right move and choose along the Settings tabs', async ({ page }) => {
-  await openRoute(page, { url: '/settings/access', signedOut: false });
-  const tabs = page.getByRole('tablist', { name: 'Settings sections' }).getByRole('tab');
+// CRSP636, prototype detail (LOOK130, LOOK132): Settings is a list of rows with no tabs; the tab row of the prototype is
+// the Help sections, which uses the same shared Tabs part, so the same keys are checked there.
+test('Left and Right move and choose along the Help tabs', async ({ page }) => {
+  await openRoute(page, { url: '/help', signedOut: false });
+  const tabs = page.getByRole('tablist', { name: 'Help sections' }).getByRole('tab');
   const n = await tabs.count();
   expect(n).toBeGreaterThan(2);
   // A tab changes the address, which draws the page again; the choice settles first, then focus is checked.
