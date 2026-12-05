@@ -59,7 +59,7 @@ func (c *call) repoNeeds(args []string) error {
 	}
 	var rep client.RepositoryNeeds
 	if flagSet(c.fs, "scan") && c.fs.Lookup("scan").Value.String() == "true" {
-		r, err := s.client.ScanRepositoryNeedsWithResponse(c.env.Context, repo.Id)
+		r, err := s.client.ScanRepositoryNeedsWithResponse(c.env.Context, repo.Id, nil)
 		if err != nil {
 			return s.transport(err)
 		}
@@ -70,7 +70,7 @@ func (c *call) repoNeeds(args []string) error {
 			rep = *r.JSON200
 		}
 	} else {
-		r, err := s.client.GetRepositoryNeedsWithResponse(c.env.Context, repo.Id)
+		r, err := s.client.GetRepositoryNeedsWithResponse(c.env.Context, repo.Id, nil)
 		if err != nil {
 			return s.transport(err)
 		}

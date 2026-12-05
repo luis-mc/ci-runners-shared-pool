@@ -1504,6 +1504,17 @@ paths:
       x-rate-limit: 600/minute/user
       parameters:
         - $ref: '#/components/parameters/RepositoryId'
+        - name: as_on
+          in: query
+          required: false
+          description: >-
+            CRSP630. True judges the repository as if its pool were on (the
+            turn-on Review): the pool's runners count and the variables crsp
+            sets are taken as set. Omitted or false tells the truth as it
+            stands; for a repository whose pool is off, a need the pool would
+            serve says to turn the pool on.
+          schema:
+            type: boolean
       responses:
         '200':
           description: The needs.
@@ -1527,6 +1538,17 @@ paths:
       x-rate-limit: 30/minute/user
       parameters:
         - $ref: '#/components/parameters/RepositoryId'
+        - name: as_on
+          in: query
+          required: false
+          description: >-
+            CRSP630. True judges the repository as if its pool were on (the
+            turn-on Review): the pool's runners count and the variables crsp
+            sets are taken as set. Omitted or false tells the truth as it
+            stands; for a repository whose pool is off, a need the pool would
+            serve says to turn the pool on.
+          schema:
+            type: boolean
       responses:
         '200':
           description: The needs after the scan.
