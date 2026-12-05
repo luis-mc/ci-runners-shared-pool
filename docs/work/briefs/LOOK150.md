@@ -1,0 +1,10 @@
+# LOOK150: prototype Setup: the console's machines table; Add runners not folded
+
+STEP ZERO: `git fetch origin CRSP590-work-notes && git show origin/CRSP590-work-notes:docs/work/agent-common.md` and follow it (Node 24, `git config core.hooksPath .githooks`, `git fetch --unshallow`). Branch `LOOK150-proto-setup` off **origin/LOOK145-prototype-review** (the pinned prototype, owner Q-X1), push first, DRAFT PR into `LOOK145-prototype-review` (not main). Repo is PUBLIC. Never --no-verify, never touch .gitleaksignore/.gitleaks.toml, no AI attribution, never force-push. Final message: READY or NOT READY, head sha, PR, what changed, screenshots taken (paths), tests.
+
+Owner (05 Dec 19:50), in `apps/ci-run-prototype` only:
+
+1. **Setup machines list = the console's Machines table.** The owner likes the console's Setup > Machines table (`apps/controller-console`, Setup > Machines, the pane "Machines {n}"): a search box "Search machines", filter chips "Online", "Finishing jobs", "Not taking jobs", a count "{n} machine(s)", and a table with columns **Machine** (link to the machine), **System** ("windows x64"), **Pool** ("3 CPU / 5 GiB"), **Load budget** ("85% memory, 60% CPU"), **State** ("✓ Taking jobs" etc.), **Action** (link "Change the pool size"). Use that table (same columns, words, chips, search) wherever the prototype's Setup shows the machine list, in every layout, built from the shared `packages/ui` parts (Table, chips, search) the console uses; no hand-made table, no app CSS. Demo data from the prototype's existing machines.
+2. **Add runners is not a fold.** On the prototype's machine Setup page, the "Add runners" section ("Room for N more on <machine>", the 1-4 runners segmented choice, label checkboxes, explanation, "Create N runner(s)") is a plain always-open pane, not a collapsible/disclosure section. Keep its content and words.
+
+Check every layout at 360, 393 and 1300 px (the prototype's own layout/scan tests); fix any test that asserted the fold. Screenshots of both changes in one layout (radar) attached to the PR body as paths in the branch under `docs/work/shots/LOOK150/` (that folder is on your branch only).
