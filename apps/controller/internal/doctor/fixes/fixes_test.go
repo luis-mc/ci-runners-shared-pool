@@ -532,3 +532,33 @@ func TestFindingFromLatestRunIsFixedAndOldOneIsNot(t *testing.T) {
 }
 
 var reported bool
+
+// coveredBackend notes whether the engine told the service the fix's one audit row is the engine's (D201).
+type coveredBackend struct {
+	*fakeBackend
+	covered bool
+}
+
+func (b *coveredBackend) ReconnectViaPeer(ctx context.Context, _, _ string) error {
+	b.covered = audit.Covered(ctx)
+	return nil
+}
+
+func TestBackendRunsCoveredSoTheServiceSkipsItsRow(t *testing.T) {
+	e, _, _, au := setup(offline())
+	cb := &coveredBackend{fakeBackend: &fakeBackend{}}
+	e.Backend = cb
+	if _, err := e.Start(context.Background(), admin, Request{FindingID: "machine.online:m1", ActionID: ReconnectViaPeer}); err != nil {
+		t.Fatal(err)
+	}
+	e.Wait()
+	if !cb.covered {
+		t.Fatal("the backend did not run with the audit row marked as the engine's")
+	}
+	if len(au.rows) != 1 {
+		t.Fatalf("want exactly one audit row for the fix, got %+v", au.rows)
+	}
+	if audit.Covered(context.Background()) {
+		t.Fatal("a plain context must not be covered")
+	}
+}

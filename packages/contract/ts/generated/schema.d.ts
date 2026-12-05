@@ -8616,7 +8616,7 @@ export interface components {
         LiveEvent: {
             id: string;
             /** @enum {string} */
-            type: "snapshot" | "job.queued" | "job.waiting" | "job.started" | "job.finished" | "machine.load" | "machine.state" | "runner.state" | "saved.today" | "doctor.progress" | "plan.progress" | "change.progress" | "image.state" | "image.build" | "cache.state" | "update.status";
+            type: "snapshot" | "job.queued" | "job.waiting" | "job.started" | "job.finished" | "machine.load" | "machine.state" | "runner.state" | "saved.today" | "doctor.progress" | "plan.progress" | "change.progress" | "image.state" | "image.build" | "cache.state" | "update.status" | "audit.added";
             /** Format: date-time */
             at: string;
             /** @description True on a snapshot sent because missed events were no longer kept (R5.3). */
@@ -8637,6 +8637,7 @@ export interface components {
             image_build?: components["schemas"]["ImageBuild"];
             cache?: components["schemas"]["Cache"];
             update?: components["schemas"]["UpdateStatus"];
+            audit?: components["schemas"]["AuditEvent"];
         };
         DoctorScope: {
             machines?: string[];

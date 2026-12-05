@@ -225,6 +225,9 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	hub, live := wire.NewLive(overviewSrc, events.Options{})
 	c.Hub = hub
 	c.closers = append(c.closers, hub.Stop)
+	// Every audit row that commits is told to the live view, so the Audit log page needs no timer (CRSP613).
+	d.DB.SetAuditNotify(auditNotifier(ctx, logger, audit.New(d.DB), hub))
+	c.closers = append(c.closers, func() { d.DB.SetAuditNotify(nil) })
 
 	// Job writes tell the live view (job.queued, job.started, job.finished) and rebuild the groups and
 	// stats cache in the background, so no page scans past jobs (observability R5.4, R6.2).
