@@ -153,7 +153,12 @@ export function SettingScreen() {
           />
         ) : null}
         {f.t === 'choice' && d.key === 'updates' ? (
-          <UpdateWindowField value={value} changed={changed} label={d.name} onChange={edit} />
+          <UpdateWindowField
+            value={value}
+            changed={changed}
+            label={d.name}
+            onChange={edit}
+          />
         ) : null}
         {f.t === 'choice' && d.key !== 'updates' ? (
           <ChoiceField
@@ -275,7 +280,11 @@ function UpdateWindowField(p: {
         value={choice}
         changed={p.changed}
         choices={[
-          { value: 'night', label: `Nights, ${from} to ${until}`, description: 'Jobs rarely run then.' },
+          {
+            value: 'night',
+            label: `Nights, ${from} to ${until}`,
+            description: 'Jobs rarely run then.',
+          },
           { value: 'idle', label: 'Whenever the pool is idle' },
           { value: 'manual', label: 'Only when I press Update' },
         ]}
@@ -283,8 +292,18 @@ function UpdateWindowField(p: {
       />
       {choice === 'night' ? (
         <>
-          <TimePicker label="From" value={from} step={30} onChange={(v) => p.onChange(night(v, until))} />
-          <TimePicker label="Until" value={until} step={30} onChange={(v) => p.onChange(night(from, v))} />
+          <TimePicker
+            label="From"
+            value={from}
+            step={30}
+            onChange={(v) => p.onChange(night(v, until))}
+          />
+          <TimePicker
+            label="Until"
+            value={until}
+            step={30}
+            onChange={(v) => p.onChange(night(from, v))}
+          />
           {from === until ? (
             <Message tone="problem">Choose a From that differs from Until.</Message>
           ) : null}
