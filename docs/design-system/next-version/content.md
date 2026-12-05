@@ -2921,6 +2921,11 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 | crsp doctor | The command line above Doctor. |
 | ✓ 0 / ✗ 1 | The exit mark of a block; hidden from assistive technology, the count and the words carry the state. |
 
+## Load deadline words (CRSP645)
+
+| Word | Where |
+|---|---|
+| The controller did not answer in time. | Failed state of any list or page load that ran past 30 seconds; Try again loads it again. |
 ## Settings rows words (LOOK126, Part 4 port)
 
 Every word of the Settings list and of each setting's own page, from the approved prototype (`settings6.tsx`, `store.ts`, pinned `d39fc0e8`) and the settings the prototype did not list. Built from the shared Pane, Row list (component 109), Breadcrumbs with Back (component 112), Fact grid, the field parts and the Action bar (UX-114, UX-112, CORE-1, CORE-3, CORE-5). There is no Update channel row: the channel is not a setting a person changes here.
