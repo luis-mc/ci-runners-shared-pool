@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent/install"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/depsetup"
@@ -95,9 +96,53 @@ func (l *link) fromController(ctx context.Context, name, dest string, onProgress
 
 // depsCheck answers DepsCheck with one DepsReport (it reads only).
 func (l *link) depsCheck(m *agentv1.DepsCheck) {
-	rep := DetectDeps(l.cfg.sys(), m.GetRunnerOs(), m.GetRunnerKind())
+	rep := detectDepsWithin(l.cfg.sys(), m.GetRunnerOs(), m.GetRunnerKind(), depsCheckDeadline)
 	rep.CommandId = m.GetCommandId()
 	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_DepsReport{DepsReport: rep}})
+}
+
+// depsCheckDeadline is how long the agent reads the machine before it says the engine does not answer (CRSP665).
+// The controller waits longer (agentlink.DepsCheckWait), so the page always gets an answer.
+var depsCheckDeadline = 30 * time.Second
+
+// detectDepsWithin is DetectDeps with a deadline. A container engine that hangs makes the docker probes hang; the
+// report then says the engine does not answer, never nothing.
+func detectDepsWithin(sys Sys, runnerOS, runnerKind string, limit time.Duration) *agentv1.DepsReport {
+	done := make(chan *agentv1.DepsReport, 1)
+	go func() { done <- DetectDeps(sys, runnerOS, runnerKind) }()
+	t := time.NewTimer(limit)
+	defer t.Stop()
+	select {
+	case rep := <-done:
+		return rep
+	case <-t.C:
+		return unansweringReport(sys, runnerOS)
+	}
+}
+
+// EngineNoAnswer is the detail of an engine item whose engine did not answer in time.
+const EngineNoAnswer = "The container engine does not answer."
+
+// unansweringReport is what the machine says when reading it timed out: the engine is installed but stopped (it
+// does not answer), so the offer is Start, with the restart steps.
+func unansweringReport(sys Sys, runnerOS string) *agentv1.DepsReport {
+	rep := &agentv1.DepsReport{Os: sys.GOOS(), Arch: sys.Arch(), Admin: isAdmin(sys)}
+	if runnerOS != "linux" {
+		return rep
+	}
+	switch sys.GOOS() {
+	case "windows":
+		id := depsetup.ItemDockerWSL2
+		if sys.Exists(dockerDesktopExe) {
+			id = depsetup.ItemDockerDesktop
+		}
+		rep.Items = append(rep.Items, item(depsetup.ItemWSL2, depsetup.StateOK, "", ""), item(id, depsetup.StateStopped, "", EngineNoAnswer))
+	case "darwin":
+		rep.Items = append(rep.Items, item(depsetup.ItemDockerDesktop, depsetup.StateStopped, "", EngineNoAnswer))
+	default:
+		rep.Items = append(rep.Items, item(depsetup.ItemDockerEngine, depsetup.StateStopped, "", EngineNoAnswer))
+	}
+	return rep
 }
 
 // depsBusy is the final event of a job that could not start.
