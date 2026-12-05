@@ -19,6 +19,37 @@ export const LOAD_DEADLINE_MS = 30_000;
 export const LOAD_TIMEOUT_TEXT = 'The controller did not answer in time.';
 
 /**
+ * Runs a load that is not a `useLoad` (a wizard's first read, a refresh a page starts itself) under the same
+ * deadline: past `ms` the request is aborted and the promise fails with `LOAD_TIMEOUT_TEXT`, so the page shows its
+ * failed state with Try again instead of reading forever (CRSP657). `outer` aborts it early (the page went away).
+ */
+export function withDeadline<T>(
+  load: (signal: AbortSignal) => Promise<T>,
+  outer?: AbortSignal,
+  ms: number = LOAD_DEADLINE_MS,
+): Promise<T> {
+  const abort = new AbortController();
+  const stop = () => abort.abort();
+  outer?.addEventListener('abort', stop);
+  return new Promise<T>((resolve, reject) => {
+    const deadline = setTimeout(() => {
+      abort.abort();
+      reject(new Error(LOAD_TIMEOUT_TEXT));
+    }, ms);
+    load(abort.signal).then(
+      (v) => {
+        clearTimeout(deadline);
+        resolve(v);
+      },
+      (e: unknown) => {
+        clearTimeout(deadline);
+        reject(e instanceof Error ? e : new Error(errorText(e)));
+      },
+    );
+  }).finally(() => outer?.removeEventListener('abort', stop));
+}
+
+/**
  * `deps` name the data: when one changes, the old request is aborted, the old answer is dropped and a new request
  * starts at once. `refreshOn` say the same data may have changed (a live event, a poll tick): a burst of them is one
  * request (CRSP290, CRSP440). A refresh while a request is in flight marks the data stale and one more request runs
