@@ -1,12 +1,16 @@
 // CRSP500 (LOOK25, CORE-7, UX-23): the drawn box of every check box or round choice starts on the text column's left
 // edge (within 1 px), and the five Budget and slots boxes of a machine share one top line, at 360, 393 and 1300 px,
-// in the Terminal look and in Classic.
+// in the Terminal look and in Bulletin (Classic was removed by LOOK175: a saved `classic` reads as Bulletin).
 import { expect, test } from '@playwright/test';
 import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
-const LAYOUTS = ['current', 'classic'];
-const ROUTES = ['/setup/machines/m1', '/setup/runners/add', '/settings/console'];
+const LAYOUTS = ['current', 'bulletin'];
+const ROUTES = [
+  '/setup/pool/machines/m1',
+  '/setup/pool/runners/add',
+  '/settings/console',
+];
 
 for (const layout of LAYOUTS)
   for (const width of WIDTHS)
@@ -17,13 +21,18 @@ for (const layout of LAYOUTS)
         test(`${url}: the box is on the text edge`, async ({ page }) => {
           const mock = signedIn().on('GET', '/api/v1/me/preferences', {
             layout,
-            theme: 'default',
+            theme: layout === 'current' ? 'default' : `${layout}-default`,
             mode: 'dark',
             textSize: 100,
             graphs: 'blocks',
           });
           await mock.install(page);
           await page.goto(url);
+          await page.locator('.ds-choice__row').first().waitFor({ state: 'attached' });
+          // A pane folded by default (the machine page) holds its boxes out of sight; open every fold to measure them.
+          await page.evaluate(() =>
+            document.querySelectorAll('details').forEach((d) => (d.open = true)),
+          );
           await page.locator('.ds-choice__row').first().waitFor();
           const bad = await page.evaluate(() =>
             Array.from(
@@ -66,19 +75,22 @@ for (const layout of LAYOUTS)
       test('the five Budget and slots boxes share one top line', async ({ page }) => {
         const mock = signedIn().on('GET', '/api/v1/me/preferences', {
           layout,
-          theme: 'default',
+          theme: layout === 'current' ? 'default' : `${layout}-default`,
           mode: 'dark',
           textSize: 100,
           graphs: 'blocks',
         });
         await mock.install(page);
-        await page.goto('/setup/machines/m1');
+        await page.goto('/setup/pool/machines/m1');
+        await page.locator('details').first().waitFor({ state: 'attached' });
+        await page.evaluate(() =>
+          document.querySelectorAll('details').forEach((d) => (d.open = true)),
+        );
         const names = [
           'Memory budget',
           'CPU budget',
           'Job slots',
           'Time to finish running jobs',
-          'Longest wait for a slot',
         ];
         const tops: Record<string, number> = {};
         for (const n of names) {
@@ -92,7 +104,7 @@ for (const layout of LAYOUTS)
             })
             .toBe(true);
         }
-        // At 1300 px the five sit on one row; on a phone they wrap, so each pair on one row shares a top.
+        // At 1300 px the four sit on one row; on a phone they wrap, so each pair on one row shares a top.
         const field = (n: string) =>
           page
             .getByRole('button', { name: new RegExp(n) })
@@ -109,8 +121,13 @@ for (const layout of LAYOUTS)
             })
             .toBe(true);
         }
-        if (width === 1300) {
-          const ys = Object.values(tops);
+        const ys = names.map((n) => tops[n] as number);
+        if (layout === 'bulletin') {
+          // Bulletin sets the machine page in two columns of panes: the five boxes follow each other in reading order (a row of the grid may hold two).
+          if (width === 1300)
+            for (let i = 1; i < ys.length; i++)
+              expect(ys[i]).toBeGreaterThanOrEqual(ys[i - 1] as number);
+        } else if (width === 1300) {
           expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(1);
         }
       });

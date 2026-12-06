@@ -319,7 +319,7 @@ describe('First run banner (R5.15)', () => {
       expect(screen.queryByRole('group', { name: 'Add a machine' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Add another machine' })).toBeNull();
       expect(
-        screen.getByText('You can add more machines later, in Setup, Machines.'),
+        screen.getByText('You can add more machines later, in Setup, Pool.'),
       ).toBeTruthy();
       // The next step is the one in view: Turn on the first repository.
       expect(await screen.findByRole('group', { name: 'Turn on the pool' })).toBeTruthy();
@@ -341,7 +341,7 @@ describe('First run banner (R5.15)', () => {
         ),
       ).toBeTruthy();
       const link = screen.getByRole('button', { name: 'Get this machine ready' });
-      expect(link.getAttribute('href')).toContain('/setup/machines/m2/ready');
+      expect(link.getAttribute('href')).toContain('/setup/pool/machines/m2/ready');
       // An offline machine is not offered an install (DEP12).
       expect(screen.queryByText(/old-pc/)).toBeNull();
     });

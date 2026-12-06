@@ -1,79 +1,105 @@
 // CRSP35: the jobs and doctor screens against the mocked API: the queue and its wait reason, the history and its
 // filters, Export of the filter, the detail with its GitHub link, and a doctor run from busy to done.
 import { expect, test } from '@playwright/test';
-import { signedIn } from './fixtures';
-import { doneJob, finding, jobsAndDoctor } from './jobs-doctor-fixtures';
+import { signedIn, type Call } from './fixtures';
+import {
+  doneJob,
+  finding,
+  jobsAndDoctor,
+  queuedJob,
+  runningJob,
+} from './jobs-doctor-fixtures';
 
-test('Jobs: the waiting runs say why a run waits, Passed lists finished runs', async ({
+// CRSP695: the Jobs list of Pool is gone by design (port plan P13, P16). Waiting and running work is on Now; the finished jobs
+// are Pool > History, with a server search, the Result filter, a range and the CSV export.
+test('Now: a waiting job says why it waits; History: Passed lists finished jobs', async ({
   page,
 }) => {
-  await jobsAndDoctor(signedIn())
+  const mock = jobsAndDoctor(signedIn())
     .on('GET', '/api/v1/machines', { items: [] })
-    .install(page);
-  await page.goto('/pool/jobs?state=queued');
-  await expect(page.getByRole('heading', { level: 1, name: 'Pool' })).toBeVisible();
-  const queue = page.getByRole('table', { name: 'Waiting runs' });
-  // CRSP521: one row per run; the short reason is on the row's own line, no Why button.
-  await expect(queue.getByText('waits for a slot', { exact: true })).toBeVisible();
-  await expect(queue.getByRole('button', { name: 'Why' })).toHaveCount(0);
+    .on('GET', '/api/v1/overview', {
+      machines: [],
+      queued_count: 1,
+      queued: [queuedJob],
+      running: [runningJob],
+      last_event_id: '1',
+    });
+  await mock.install(page);
+  await page.goto('/pool/now');
+  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
+  // The wait is said in words on the job's own row (the shared job row, no Why button).
+  await expect(
+    page.getByText('waits for a free slot on any Linux machine', { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Why' })).toHaveCount(0);
+  await page.goto('/pool/history');
+  await page.getByText(/^Filters: any result/).click();
   await page
     .getByRole('group', { name: 'Result' })
     .getByRole('button', { name: 'Passed' })
     .click();
-  const done = page.getByRole('table', { name: 'Passed runs' });
-  await expect(done.getByRole('button', { name: /^Details: / })).toHaveCount(3);
+  await expect
+    .poll(() =>
+      mock.calls.some(
+        (c) => c.path === '/api/v1/jobs' && c.query.get('result') === 'success',
+      ),
+    )
+    .toBe(true);
+  const done = page.getByRole('table', { name: 'Finished jobs' });
+  await expect(done.getByRole('link', { name: /^test-\d$/ })).toHaveCount(3);
 });
 
-test('Jobs: the Done range asks for a from date, and Export asks for the same list', async ({
+test('History: the range asks for a from date, and Export asks for the same list', async ({
   page,
 }) => {
   const mock = jobsAndDoctor(signedIn()).on('GET', '/api/v1/machines', { items: [] });
   await mock.install(page);
-  await page.goto('/pool/jobs?state=done');
-  await expect(page.getByRole('table', { name: 'Done runs' })).toBeVisible();
-  await page.getByLabel('Range').selectOption('7');
+  await page.goto('/pool/history');
+  await expect(page.getByRole('table', { name: 'Finished jobs' })).toBeVisible();
+  await page.getByText(/^Filters: any result/).click();
+  await page.getByLabel('How far back').selectOption('7');
   await expect
     .poll(() =>
       mock.calls.some(
         (c) =>
-          c.path === '/api/v1/runs' &&
+          c.path === '/api/v1/jobs' &&
           c.query.get('state') === 'done' &&
           Date.now() - Date.parse(c.query.get('from') ?? '') < 7.1 * 86_400_000,
       ),
     )
     .toBe(true);
-  // CRSP521: the file is made in the console from the same list the screen shows; the press asks for it again.
-  const before = mock.calls.filter((c) => c.path === '/api/v1/runs').length;
+  // The file is made in the console from the same filter the screen uses; the press asks for the list again.
+  const before = mock.calls.filter((c) => c.path === '/api/v1/jobs').length;
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export CSV' }).click();
+  await page.getByRole('button', { name: 'Export as CSV' }).click();
   expect((await download).suggestedFilename()).toMatch(/\.csv$/);
-  expect(mock.calls.filter((c) => c.path === '/api/v1/runs').length).toBeGreaterThan(
+  expect(mock.calls.filter((c) => c.path === '/api/v1/jobs').length).toBeGreaterThan(
     before,
   );
 });
 
-test('Jobs: Details goes straight to the Run page', async ({ page }) => {
+test('History: a job goes straight to the job page', async ({ page }) => {
   await jobsAndDoctor(signedIn())
     .on('GET', '/api/v1/machines', { items: [] })
     .install(page);
-  await page.goto('/pool/jobs');
+  await page.goto('/pool/history');
   await page
-    .getByRole('button', { name: /^Details: / })
+    .getByRole('table', { name: 'Finished jobs' })
+    .getByRole('link', { name: /^test-\d$/ })
     .first()
     .click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('ci.yml on');
-  await expect(page.getByRole('region', { name: 'Job graph' })).toBeVisible();
+  await expect(page).toHaveURL(/\/pool\/now\/jobs\/\d+/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('test-');
 });
 
-test('Jobs: an empty pool says so', async ({ page }) => {
+test('History: an empty pool says so', async ({ page }) => {
   await jobsAndDoctor(signedIn(), [])
     .on('GET', '/api/v1/jobs', { items: [], total: 0, stale: { stale: false } })
-    .on('GET', '/api/v1/jobs/groups', { items: [] })
     .on('GET', '/api/v1/machines', { items: [] })
     .install(page);
-  await page.goto('/pool/jobs?group=repository');
+  await page.goto('/pool/history');
   await expect(
-    page.getByText('No jobs yet. Jobs show here when a workflow runs on the pool.'),
+    page.getByText('No job matches. Clear the search or widen the filters to see them.'),
   ).toBeVisible();
 });
 
@@ -102,14 +128,18 @@ test('Doctor: opens with a run of its own (CRSP665), then Run checks again is bu
     }));
   await mock.install(page);
   await page.goto('/doctor');
-  await expect(page.getByRole('region', { name: 'Fix: Machines' })).toContainText(
-    'build-2 is offline',
-  );
-  await expect(page.getByRole('region', { name: 'Fix: Workflow labels' })).toContainText(
-    'failed',
-  );
+  // LOOK171: one Needs you list holds every problem (the fix first), the Checks pane folds the checks by area.
+  const needs = page.getByRole('region', { name: 'Needs you' });
+  await expect(needs).toContainText('build-2 is offline');
+  await expect(needs).toContainText('No online runner carries');
+  await expect(needs).toContainText('failed');
+  await expect(
+    page
+      .getByRole('region', { name: 'Checks' })
+      .getByText('Machines: 0 pass, 1 with a problem above'),
+  ).toBeVisible();
   // The run the page started on open: busy, with its progress bar.
-  await expect(page.getByRole('button', { name: 'Running the doctor' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Checking/ })).toBeDisabled();
   await expect(
     page.getByRole('progressbar', { name: 'Running the doctor' }),
   ).toBeVisible();
@@ -121,7 +151,7 @@ test('Doctor: opens with a run of its own (CRSP665), then Run checks again is bu
   // A run the user asks for: busy again until it ends.
   state = 'running';
   await page.getByRole('button', { name: 'Run checks again' }).click();
-  await expect(page.getByRole('button', { name: 'Running the doctor' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Checking/ })).toBeDisabled();
   await expect(
     page.getByRole('progressbar', { name: 'Running the doctor' }),
   ).toBeVisible();
@@ -154,42 +184,46 @@ test('Jobs and Doctor are in the menu and no longer say they arrive later', asyn
   await expect(page.getByText(/arrives in milestone/)).toHaveCount(0);
 });
 
-// LOOK41 (owner decision 20 Nov 2026, option 11 of CRSP211): one list with a result filter, a search box with focus,
-// Up, Down, j and k through every control and row (CRSP521: the details panel is gone; Details opens the run page).
-test('Jobs: the list starts with focus in the search box and the search narrows it', async ({
+// LOOK41 (owner decision 20 Nov 2026, option 11 of CRSP211), CRSP695: History keeps the list's keys: the search box has
+// focus, the search runs on the server (Q-N10) and narrows the list, and Down, Up, j and k go through every control and row.
+const searched = (mock: ReturnType<typeof jobsAndDoctor>) =>
+  mock.on('GET', '/api/v1/jobs', (call: Call) => {
+    const q = call.query.get('q');
+    const items = q ? [] : [1, 2, 3].map((i) => doneJob(i));
+    return { items, total: items.length, stale: { stale: false } };
+  });
+
+test('History: the list starts with focus in the search box and the search narrows it', async ({
   page,
 }) => {
-  await jobsAndDoctor(signedIn())
-    .on('GET', '/api/v1/machines', { items: [] })
-    .install(page);
-  await page.goto('/pool/jobs');
+  const mock = searched(
+    jobsAndDoctor(signedIn()).on('GET', '/api/v1/machines', { items: [] }),
+  );
+  await mock.install(page);
+  await page.goto('/pool/history');
   const box = page.getByRole('textbox', { name: /Search/ });
   await expect(box).toBeFocused();
-  const rows = page.locator('table.ds-table tbody tr[data-list-row]');
+  const rows = page.locator('table.ds-table tbody tr');
   await expect(rows.first()).toBeVisible();
-  const all = await rows.count();
-  expect(all).toBeGreaterThan(1);
-  await page.keyboard.type('state:wait');
-  await expect(rows).not.toHaveCount(all);
-  await expect(rows.first()).toContainText('waiting');
-  await page.keyboard.press('Control+A');
+  expect(await rows.count()).toBeGreaterThan(1);
   await page.keyboard.type('nothing-like-this-at-all');
-  await expect(page.getByText(/Nothing matches/)).toBeVisible();
+  await expect
+    .poll(() => mock.calls.some((c) => c.query.get('q') === 'nothing-like-this-at-all'))
+    .toBe(true);
+  await expect(page.getByText(/No job matches/).first()).toBeVisible();
 });
 
-test('Jobs: Down, Up, j and k move from the search box through the filters to the rows', async ({
+test('History: Down, Up, j and k move from the search box through the filters to the rows', async ({
   page,
 }) => {
   await jobsAndDoctor(signedIn())
     .on('GET', '/api/v1/machines', { items: [] })
     .install(page);
-  await page.goto('/pool/jobs');
+  await page.goto('/pool/history');
   await expect(page.getByRole('textbox', { name: /Search/ })).toBeFocused();
   const rows = page.locator('table.ds-table tbody tr[data-list-row]');
   await expect(rows.first()).toBeVisible();
-  // After the search box come the Result choices (Down walks them), then the filter drop-downs, which keep
-  // Up and Down for their own options (the keys of a select): Tab passes them. Then the rows, which Down, Up, `j` and
-  // `k` walk.
+  // After the search box come the Group by choices (Down walks them), then the rows, which Down, Up, `j` and `k` walk.
   const walk = async (key: string, until: () => Promise<boolean>) => {
     for (let i = 0; i < 40 && !(await until()); i++) await page.keyboard.press(key);
     expect(await until()).toBe(true);
@@ -211,25 +245,182 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
     .on('GET', '/api/v1/machines', { items: [] })
     .install(page);
   await page.goto('/pool');
-  await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
+  // CRSP695: Now, History, the layout's visual and Machines (port plan P16, Q-N4).
+  await expect(page.getByRole('tab', { name: 'Now' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
   expect(await page.getByRole('tab').allTextContents()).toEqual([
-    'Overview',
-    'Live',
-    'Queue Analysis',
-    'Jobs',
+    'Now',
+    'History',
+    process.env.E2E_LAYOUT === 'bulletin' ? 'Pool map' : 'Steps',
     'Machines',
   ]);
+  // LOOK173: Analytics has no tab row; its pages are reached from the landing's rows.
   await page.goto('/analytics');
-  await expect(page.getByRole('tab', { name: 'Suggestions' })).toBeVisible();
-  expect(await page.getByRole('tab').allTextContents()).toEqual([
-    'Suggestions',
-    'Insights',
-    'Savings',
-    'Compare',
-    'Charts',
-    'Run elsewhere',
-  ]);
+  await expect(page.getByRole('heading', { level: 1, name: 'Analytics' })).toBeVisible();
+  await expect(
+    page.getByRole('group', { name: 'Range for all of Analytics' }),
+  ).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveCount(0);
+});
+
+// LOOK179 (port P21, prototype `Job7Screen`): the job page. Each case names the prototype detail it checks.
+const LOG_STEPS = [
+  { number: 1, name: 'Set up job', state: 'passed', lines: 1, seconds: 10 },
+  { number: 2, name: 'Unit tests', state: 'failed', lines: 2, seconds: 64 },
+];
+const LOG_LINES: Record<number, unknown[]> = {
+  1: [{ n: 1, text: 'Current runner version', kind: 'plain' }],
+  2: [
+    { n: 1, text: '2 tests failed', kind: 'plain' },
+    { n: 2, text: 'Error: expected 3 got 4', kind: 'error' },
+  ],
+};
+
+test('Job page: a failed job shows the failed step first and links to its error line', async ({
+  page,
+}) => {
+  await jobsAndDoctor(signedIn())
+    .on('GET', '/api/v1/jobs/:id', {
+      ...doneJob(9, { result: 'failure' }),
+      steps: [
+        {
+          number: 1,
+          name: 'Set up job',
+          state: 'done',
+          result: 'success',
+          run_seconds: 10,
+        },
+        {
+          number: 2,
+          name: 'Unit tests',
+          state: 'done',
+          result: 'failure',
+          run_seconds: 64,
+        },
+      ],
+      history: [],
+      attempts: [{ attempt: 1, job_id: 9, result: 'failure', state: 'done' }],
+    })
+    .on('GET', '/api/v1/jobs/:id/log', (c: Call) => {
+      const step = Number(c.query.get('step') ?? 2);
+      return { available: true, step, steps: LOG_STEPS, lines: LOG_LINES[step] ?? [] };
+    })
+    .install(page);
+  await page.goto('/pool/now/jobs/9');
+  // prototype: the result line and the problem message "Failed at step N, <name>, after <dur>."
+  await expect(
+    page.getByText(/Failed at step 2 of 2, Unit tests, after 1 min 4 s/).first(),
+  ).toBeVisible();
+  // prototype: "Show the error in the log" opens the failed step at its first error line (`?line=step:n`)
+  const link = page.getByRole('button', { name: 'Show the error in the log' });
+  await expect(link).toHaveAttribute('href', /\?line=2:2$/);
+  // prototype: the failed step is open, its error line in the log
+  await expect(page.getByText('Error: expected 3 got 4').last()).toBeVisible();
+  // prototype: Re-run this job is the one primary action of a finished job
+  await expect(page.getByRole('button', { name: 'Re-run this job' })).toBeVisible();
+});
+
+test('Job page: a running job says the log is ready when the job ends and offers Stop the run', async ({
+  page,
+}) => {
+  await jobsAndDoctor(signedIn())
+    .on('GET', '/api/v1/jobs/:id', {
+      ...doneJob(9, { state: 'running', result: undefined, completed_at: undefined }),
+      steps: [],
+      history: [],
+      attempts: [],
+    })
+    .on('GET', '/api/v1/jobs/:id/log', {
+      available: false,
+      reason: 'running',
+      steps: [],
+      lines: [],
+    })
+    .install(page);
+  await page.goto('/pool/now/jobs/9');
+  // Q-X6: GitHub serves the log after the job ends
+  await expect(page.getByText('The log is ready when the job ends.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stop the run' })).toBeVisible();
+});
+
+test('Job page: a job that waits for approval says why and has the one next action', async ({
+  page,
+}) => {
+  await jobsAndDoctor(signedIn())
+    .on('GET', '/api/v1/jobs/:id', {
+      ...doneJob(9, { state: 'queued', result: undefined, wait_reason: 'fork_approval' }),
+      steps: [],
+      history: [],
+      attempts: [],
+    })
+    .install(page);
+  await page.goto('/pool/now/jobs/9');
+  // prototype: Pane "Why it waits" with the word, the sentence and "Next: <b>action</b>."
+  const why = page.getByRole('region', { name: 'Why it waits' });
+  await expect(why.getByText('Waits for approval')).toBeVisible();
+  await expect(why.getByText('Approve on GitHub')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve on GitHub' })).toBeVisible();
+});
+
+// LOOK180 (P24, prototype doctor6.tsx LeftoverPane): the pool-wide leftovers pane asks first, removes machine by
+// machine and says what happened to each item. Needs the page to mount `LeftoversPane` (see the PR body).
+test('Doctor: the leftovers pane asks first and says removed, kept and already gone per item', async ({
+  page,
+}) => {
+  const leftovers = (id: string, name: string, items: unknown[]) =>
+    finding({
+      check: 'machine.runner_leftovers',
+      subject: { kind: 'machine', id, name },
+      severity: 'warn',
+      title: `Runner leftovers on ${name}`,
+      finding_id: `machine.runner_leftovers:${id}`,
+      action: { id: 'remove_runner_leftovers', label: 'Remove' },
+      items,
+    });
+  const mock = jobsAndDoctor(signedIn())
+    .on('GET', '/api/v1/doctor/findings', {
+      items: [
+        leftovers('m1', 'GameRoomPC', [
+          {
+            kind: 'service',
+            name: 'actions.runner.win-1',
+            why: 'service of a runner that is gone',
+          },
+          {
+            kind: 'folder',
+            name: 'C:\\actions-runner\\win-1',
+            size_bytes: 100000000,
+            why: 'work folder of a runner that is gone',
+          },
+        ]),
+      ],
+      last_run_at: new Date().toISOString(),
+    })
+    .on('POST', '/api/v1/machines/m1/runner-leftovers/remove', {
+      results: [
+        { kind: 'service', name: 'actions.runner.win-1', outcome: 'removed', steps: [] },
+        {
+          kind: 'folder',
+          name: 'C:\\actions-runner\\win-1',
+          outcome: 'refused',
+          error: 'a file in it is open',
+          steps: [],
+        },
+      ],
+    });
+  await mock.install(page);
+  await page.goto('/doctor');
+  await expect(page.getByText('Remove 2 leftovers?').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Remove 2 items' }).click();
+  // Asks first: nothing was sent before the answer.
+  expect(
+    mock.calls.some(
+      (c) => c.method === 'POST' && c.path.endsWith('runner-leftovers/remove'),
+    ),
+  ).toBe(false);
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page.getByText('Leftovers: 1 of 2 removed')).toBeVisible();
+  await expect(page.getByText('kept', { exact: true })).toBeVisible();
 });

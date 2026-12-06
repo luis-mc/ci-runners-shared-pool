@@ -16,7 +16,7 @@ const offline = {
   state: 'firing',
   tone: 'problem',
   summary: 'build-02 stopped answering at 14:30 UTC.',
-  link: '/setup/machines/m1',
+  link: '/setup/pool/machines/m1',
   flaps: 2,
   at: '2026-11-25T14:30:00Z',
   deliveries: [

@@ -446,7 +446,7 @@ export function RepositoryWizard({
   const asked = params.get('return');
   const returnTo =
     asked && /^\/setup\/[A-Za-z0-9_./#-]*$/.test(asked) ? asked : undefined;
-  const leave = () => void navigate(returnTo ?? '/setup/repos');
+  const leave = () => void navigate(returnTo ?? '/setup/repositories');
   // Where a wizard opened from a row of the Needs part comes back to: this Check, or this Done.
   const choiceQuery = (() => {
     const q = new URLSearchParams();
@@ -455,7 +455,7 @@ export function RepositoryWizard({
     if (returnTo) q.set('return', returnTo);
     return q;
   })();
-  const base = pick ? '/setup/repos/add' : '/setup/repos/change';
+  const base = pick ? '/setup/repositories/turn-on' : '/setup/repositories/change';
   const checkBack = `${base}?${choiceQuery.toString()}`;
   const doneBack = plan
     ? `${base}?${(() => {
@@ -562,7 +562,7 @@ export function RepositoryWizard({
                     ) : (
                       <InstallAppButton label="Add a repository" onOpen={github.watch} />
                     )}
-                    <LinkButton to="/setup/repos">Open Repositories</LinkButton>
+                    <LinkButton to="/setup/repositories">Open Repositories</LinkButton>
                   </Cluster>
                 }
               >
@@ -897,7 +897,7 @@ export function RepositoryWizard({
             donePrimary: pick
               ? {
                   label: 'Open Repositories',
-                  onPress: () => void navigate('/setup/repos'),
+                  onPress: () => void navigate('/setup/repositories'),
                 }
               : {
                   label: returnTo ? 'Back to the repository' : 'Back to the repositories',

@@ -24,23 +24,12 @@ import {
   TextField,
   TextLink,
   formatPast,
-  useLayout,
   useNow,
-  type RepositoriesScreenData,
-  type RepositoriesSlots,
-  type RepositoriesTemplateProps,
   type StatusKind,
   EditBar,
   ExternalButton,
 } from '@crsp/ui';
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { signInUrl } from '../../auth/session';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
@@ -63,7 +52,6 @@ import {
 } from './runnerKinds';
 import {
   FALLBACK_COST_ITEMS,
-  HostedFields,
   WhereJobsGo,
   hostedBody,
   hostedChanged,
@@ -73,6 +61,7 @@ import {
   turnsFallbackOn,
   type HostedState,
 } from './fallback';
+import { RepoCloud } from './RepoCloud';
 import { InstallAppButton } from './InstallApp';
 import { idsOf } from './planSummary';
 import { useGitHubRefresh } from './useGitHubRefresh';
@@ -307,10 +296,8 @@ export function RepositoriesList() {
   const blocked = admin ? undefined : session.whyNot('admin');
   const go = (to: 'on' | 'off' | 'repair', rows: Repository[]) =>
     void navigate(
-      `/setup/repos/change?to=${to}&${rows.map((r) => `repo=${r.id}`).join('&')}`,
+      `/setup/repositories/change?to=${to}&${rows.map((r) => `repo=${r.id}`).join('&')}`,
     );
-  // CRSP508: a layout may arrange the page its own way, over the same parts; the slots below are those parts.
-  const Template = useLayout().screens?.repositories;
   const build = (data: NonNullable<typeof items>) => {
     // Only repositories of an active type are listed (LOOK D16); the rest are counted in a note.
     const unlisted = data.items.filter((r) => publicWhileOff(r, enabled));
@@ -341,7 +328,7 @@ export function RepositoriesList() {
           </Pane>
         ),
       };
-    const slots: RepositoriesSlots = {
+    const slots = {
       health: <PoolHealth all={data.items} listed={listed} needsYou={g.bad.length} />,
       listNotes: (
         <>
@@ -475,7 +462,7 @@ export function RepositoriesList() {
           tone={returned === 'request' ? 'needs-you' : 'done'}
           action={
             returned === 'request' ? undefined : (
-              <LinkButton to="/setup/repos">Pool setup</LinkButton>
+              <LinkButton to="/setup/repositories">Pool setup</LinkButton>
             )
           }
         >
@@ -520,70 +507,7 @@ export function RepositoriesList() {
       {runsOnPr}
     </Page>
   );
-  if (!Template) return page;
-  const built = items ? build(items) : undefined;
-  return (
-    <RepositoriesHost
-      Template={Template}
-      repositories={built?.slots ? items?.items : undefined}
-      slots={{
-        ...built?.slots,
-        notices: (
-          <>
-            {notices}
-            <Load result={result} what="repositories" reload={reload}>
-              {(data) => build(data).empty ?? null}
-            </Load>
-          </>
-        ),
-        githubApp,
-        runsOnPr,
-        more,
-      }}
-    >
-      {page}
-    </RepositoriesHost>
-  );
-}
-
-/** The Radar-style arrangement reads which labels each repository asks for and how many runners carry them. */
-function RepositoriesHost({
-  Template,
-  repositories,
-  slots,
-  children,
-}: {
-  Template: ComponentType<RepositoriesTemplateProps>;
-  repositories: readonly Repository[] | undefined;
-  slots: RepositoriesSlots;
-  children: ReactNode;
-}) {
-  const client = useClient();
-  const runners = useLoad(() => unwrap(client.GET('/api/v1/runners')), []);
-  const carriedBy: Record<string, number> = {};
-  const ready = runners.result.state === 'ready' ? runners.result.data.items : [];
-  for (const r of ready)
-    if (r.state === 'idle' || r.state === 'busy')
-      for (const l of r.labels) carriedBy[l] = (carriedBy[l] ?? 0) + 1;
-  const data: RepositoriesScreenData | undefined = repositories && {
-    repositories: repositories.map((r) => ({
-      name: r.full_name,
-      poolOn: r.pool_on,
-      labels: r.policy.labels.filter((l) => l !== 'self-hosted'),
-    })),
-    carriedBy,
-    runnersKnown: runners.result.state === 'ready',
-  };
-  return (
-    <Template
-      title="Pool setup"
-      lead="Choose which repositories use the pool."
-      data={data}
-      slots={slots}
-    >
-      {children}
-    </Template>
-  );
+  return page;
 }
 
 export function RepositoryDetail() {
@@ -613,7 +537,7 @@ export function RepositoryDetail() {
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/setup/repos', label: 'Repositories' },
+          { to: '/setup/repositories', label: 'Repositories' },
           // The name is the page title; the trail says where the page is, once (CRSP514).
           { label: 'Repository' },
         ]}
@@ -820,7 +744,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
                       ? 'Public repositories are off. Turn them on in Settings first.'
                       : undefined
               }
-              onPress={() => void navigate(`/setup/repos/add?repo=${r.id}`)}
+              onPress={() => void navigate(`/setup/repositories/add?repo=${r.id}`)}
             >
               Use pool
             </Button>
@@ -842,7 +766,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
                 ) : a.id === 'repair_pool' ? (
                   <LinkButton
                     key={a.id}
-                    to={`/setup/repos/change?to=repair&repo=${r.id}`}
+                    to={`/setup/repositories/change?to=repair&repo=${r.id}`}
                   >
                     {a.label}
                   </LinkButton>
@@ -1022,7 +946,9 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
               {r.pool_on && r.ephemeral_capacity === false ? (
                 <Message
                   tone="needs-you"
-                  action={<LinkButton to="/setup/runners/add">Add runners</LinkButton>}
+                  action={
+                    <LinkButton to="/setup/pool/runners/add">Add runners</LinkButton>
+                  }
                 >
                   {NO_CAPACITY}
                 </Message>
@@ -1035,9 +961,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
               ) : null}
             </Stack>
           </Pane>
-          <Pane title="Hosted fallback" id="hosted-fallback">
-            <HostedFields r={r} value={hosted} onChange={setHosted} />
-          </Pane>
+          <RepoCloud r={r} value={hosted} onChange={setHosted} />
           <Pane title="Extra packages">
             <Stack>
               <TextAreaField

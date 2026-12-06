@@ -11,6 +11,7 @@ export function DoctorChecks({
   disabled,
   reason,
   onRun,
+  withRun,
 }: {
   items: readonly Finding[];
   hasRun: boolean;
@@ -18,6 +19,8 @@ export function DoctorChecks({
   disabled: boolean;
   reason: string | undefined;
   onRun: () => void;
+  /** The pane carries Run checks again only while the action bar's primary is a fix, so the screen has one such button. */
+  withRun: boolean;
 }) {
   const problems = items.filter(isProblem);
   const areas = [...new Set(items.map((f) => areaOf(f.check)))].sort(areaOrder);
@@ -26,15 +29,17 @@ export function DoctorChecks({
       title="Checks"
       count={items.length}
       actions={
-        <Button
-          busy={busy}
-          busyLabel="Checking"
-          disabled={disabled}
-          reason={reason}
-          onPress={onRun}
-        >
-          {hasRun ? 'Run checks again' : 'Run checks'}
-        </Button>
+        withRun ? (
+          <Button
+            busy={busy}
+            busyLabel="Checking"
+            disabled={disabled}
+            reason={reason}
+            onPress={onRun}
+          >
+            {hasRun ? 'Run checks again' : 'Run checks'}
+          </Button>
+        ) : undefined
       }
     >
       {problems.length === 0 ? (

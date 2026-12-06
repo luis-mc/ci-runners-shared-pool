@@ -32,7 +32,80 @@ function api(
           })
         : machineStats('24h'),
     )
-    .on('GET', '/api/v1/runners', { items: opts.runners ?? [runner()] });
+    .on('GET', '/api/v1/runners', { items: opts.runners ?? [runner()] })
+    .on('GET', '/api/v1/jobs', { items: [], total: 0 })
+    .on('GET', '/api/v1/timeline', () => {
+      const at = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
+      return {
+        now: at(0),
+        from: at(-120),
+        to: at(120),
+        more_before: false,
+        rows: [
+          {
+            key: 'm1:1',
+            machine_id: 'm1',
+            machine_name: 'build-1',
+            slot: 1,
+            label: 'build-1 slot 1',
+          },
+        ],
+        bars: [
+          {
+            id: 'a',
+            job_id: 1,
+            row_id: 'm1:1',
+            state: 'running',
+            label: 'unit tests',
+            repository: 'o/r',
+            start: at(-20),
+          },
+          {
+            id: 'b',
+            job_id: 2,
+            row_id: 'm1:1',
+            state: 'forecast',
+            label: 'lint',
+            repository: 'o/r',
+            start: at(30),
+            end_lo: at(40),
+            end_hi: at(50),
+          },
+        ],
+      };
+    })
+    .on('GET', '/api/v1/machines/:id/uptime', {
+      machine_id: 'm1',
+      watched: true,
+      since: '2026-01-01T00:00:00Z',
+      windows: [
+        {
+          window: '24h',
+          covered_seconds: 1,
+          online_seconds: 1,
+          taking_seconds: 1,
+          uptime_pct: 100,
+          taking_pct: 100,
+        },
+        {
+          window: '7d',
+          covered_seconds: 1,
+          online_seconds: 1,
+          taking_seconds: 1,
+          uptime_pct: 99.4,
+          taking_pct: 99,
+        },
+        {
+          window: '30d',
+          covered_seconds: 1,
+          online_seconds: 1,
+          taking_seconds: 1,
+          uptime_pct: 99,
+          taking_pct: 99,
+        },
+      ],
+      periods: [],
+    });
 }
 
 describe('Pool > Machines table (LOOK168)', () => {
@@ -122,54 +195,57 @@ describe('Pool > Machines table (LOOK168)', () => {
   });
 });
 
-describe('the machine page', () => {
-  it('shows every metric, the disks, the job stats, the runners and the Jobs over time section', async () => {
+describe('the machine page (LOOK177)', () => {
+  it('draws the prototype panes in order, one page for every layout', async () => {
     renderApp(api(), '/pool/machines/m1');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'build-1' }),
     ).toBeTruthy();
+    // Q-M1: the crumbs read Machines > name.
     const crumbs = screen.getByRole('navigation', { name: 'You are here' });
     expect(within(crumbs).getByText('Machines')).toBeTruthy();
-    await screen.findByText('Key numbers');
     for (const name of [
+      'Needs a look',
+      'Running here',
+      'Runners',
       'Disks',
-      'Memory and swap',
-      'Network and clock',
-      'Restarts, sleep and power',
-      'Versions and Docker',
-      'Heat and load',
       'Job stats',
       'Jobs over time',
+      'Machine facts',
     ])
-      expect(screen.getByRole('region', { name })).toBeTruthy();
-    const disks = screen.getByRole('table', { name: 'Disks of this machine' });
-    expect(within(disks).getByText('Docker disk')).toBeTruthy();
-    expect(within(disks).getByText('6.5')).toBeTruthy();
-    expect(within(disks).getByText('free space is not falling')).toBeTruthy();
-    const runners = await screen.findByRole('table', { name: 'Runners of this machine' });
-    expect(within(runners).getByText('crsp-linux-1')).toBeTruthy();
-    expect(screen.getByText('Docker 27.1')).toBeTruthy();
+      expect(await screen.findByRole('region', { name })).toBeTruthy();
+    // The old sections are gone.
+    expect(screen.queryByText('Key numbers')).toBeNull();
+    expect(screen.queryByText('Memory and swap')).toBeNull();
+    // Q-M6: no action here, one link to Setup.
+    const manage = (await screen.findByText('Manage build-1')).closest('a');
+    expect(manage?.getAttribute('href')).toBe('/setup/pool/machines/m1');
+    expect(screen.getAllByRole('meter').length).toBeGreaterThanOrEqual(3);
   });
 
-  it('reads unknown on Windows with the reason for each value the machine could not give', async () => {
+  it('merges the volumes of one drive into one disks row', async () => {
+    renderApp(api(), '/pool/machines/m1');
+    const disks = await screen.findByRole('table', { name: 'Disks of this machine' });
+    expect(within(disks).getByText('Docker in use')).toBeTruthy();
+  });
+
+  it('reads * for what a Windows machine does not report, with one footnote', async () => {
     renderApp(
       api({ machines: [machine({ os: 'windows' })], health: unknownHealth() }),
       '/pool/machines/m1',
     );
-    await screen.findByText('Key numbers');
-    expect(screen.getAllByText(/^unknown on Windows/).length).toBeGreaterThan(15);
-    expect(screen.getAllByText('unknown on Windows: no sensor').length).toBeGreaterThan(
-      0,
+    const facts = await screen.findByRole('region', { name: 'Machine facts' });
+    fireEvent.click(within(facts).getByText(/facts: /));
+    await waitFor(() =>
+      expect(within(facts).getAllByText('*').length).toBeGreaterThan(10),
     );
-    expect(screen.queryByText(/^unknown on Linux/)).toBeNull();
+    expect(within(facts).getAllByText(/^\* Unknown on Windows/)).toHaveLength(1);
   });
 
   it('switches the job stats window on the page', async () => {
     const mock = api();
     renderApp(mock, '/pool/machines/m1');
-    const section = await screen.findByRole('region', {
-      name: 'Job stats',
-    });
+    const section = await screen.findByRole('region', { name: 'Job stats' });
     await within(section).findByText('Jobs that finished in the last 24 hours.');
     fireEvent.click(within(section).getByRole('button', { name: '7 days' }));
     await within(section).findByText('Jobs that finished in the last 7 days.');
@@ -180,5 +256,15 @@ describe('the machine page', () => {
         ),
       ).toBe(true),
     );
+  });
+
+  it('shows the busy-slots strip and Show slots draws each slot', async () => {
+    renderApp(api(), '/pool/machines/m1');
+    const pane = await screen.findByRole('region', { name: 'Jobs over time' });
+    const show = within(pane).getByRole('button', { name: 'Show slots' });
+    fireEvent.click(show);
+    expect(await within(pane).findByRole('button', { name: 'Hide slots' })).toBeTruthy();
+    expect(within(pane).getByText(/^Running now:/)).toBeTruthy();
+    expect(within(pane).getByText(/^Next:/)).toBeTruthy();
   });
 });

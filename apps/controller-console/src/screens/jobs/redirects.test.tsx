@@ -40,7 +40,7 @@ describe('new addresses', () => {
     ['/pool/machines', 'Machines'],
     ['/analytics/queue', 'Queue analysis'],
     ['/analytics', 'Analytics'],
-    ['/setup/repos', 'Setup'],
+    ['/setup/repositories', 'Setup'],
   ])('%s opens its screen', async (path, title) => {
     renderApp(jobsApi(), path);
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();

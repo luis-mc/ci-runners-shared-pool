@@ -359,12 +359,10 @@ describe('sessions (R5.8 to R5.12)', () => {
     const api = signedIn().on('GET', '/api/v1/me', () =>
       apiError(401, 'unauthenticated', 'Sign in.'),
     );
-    renderApp(api, '/setup/machines');
+    renderApp(api, '/setup/pool');
     const button = await screen.findByRole('button', { name: 'Sign in with GitHub' });
     fireEvent.click(button);
-    expect(assign).toHaveBeenCalledWith(
-      '/auth/github/login?return_to=%2Fsetup%2Fmachines',
-    );
+    expect(assign).toHaveBeenCalledWith('/auth/github/login?return_to=%2Fsetup%2Fpool');
   });
 
   it('says the tray link expired and offers GitHub sign-in (tray R5.7)', async () => {
@@ -379,7 +377,7 @@ describe('sessions (R5.8 to R5.12)', () => {
 
   it('refuses a return path that is not on this origin (R5.9)', async () => {
     const { safeReturnPath } = await import('../auth/session');
-    expect(safeReturnPath('/setup/machines/m1')).toBe('/setup/machines/m1');
+    expect(safeReturnPath('/setup/pool/machines/m1')).toBe('/setup/pool/machines/m1');
     expect(safeReturnPath('//evil.example')).toBe('/');
     expect(safeReturnPath('https://evil.example/x')).toBe('/');
     expect(safeReturnPath('/\\evil')).toBe('/');
@@ -401,16 +399,14 @@ describe('sessions (R5.8 to R5.12)', () => {
     const api = signedIn().on('GET', '/api/v1/machines', () =>
       apiError(401, 'session_expired', 'The session ended.'),
     );
-    renderApp(api, '/setup/machines');
+    renderApp(api, '/setup/pool');
     const dialog = await screen.findByRole('dialog', { name: 'Session ended' });
     expect(
       within(dialog).getByRole('button', { name: 'Sign in with GitHub' }),
     ).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Setup' })).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Sign in with GitHub' }));
-    expect(assign).toHaveBeenCalledWith(
-      '/auth/github/login?return_to=%2Fsetup%2Fmachines',
-    );
+    expect(assign).toHaveBeenCalledWith('/auth/github/login?return_to=%2Fsetup%2Fpool');
   });
 
   it('signs out on the server and goes to sign-in (R5.12)', async () => {
@@ -447,16 +443,14 @@ describe('sessions (R5.8 to R5.12)', () => {
         github_signin: { state: 'ended' },
       })
       .on('POST', '/api/v1/auth/logout', undefined);
-    renderApp(api, '/setup/machines');
+    renderApp(api, '/setup/pool');
     await screen.findByRole('heading', { level: 1, name: 'Setup' });
     expect(screen.getByRole('img', { name: 'GitHub sign-in ended' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /octo/ }));
     expect(screen.getByText('GitHub sign-in: ended')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Sign in with GitHub again' }));
     await waitFor(() =>
-      expect(assign).toHaveBeenCalledWith(
-        '/auth/github/login?return_to=%2Fsetup%2Fmachines',
-      ),
+      expect(assign).toHaveBeenCalledWith('/auth/github/login?return_to=%2Fsetup%2Fpool'),
     );
     expect(api.count('POST', '/api/v1/auth/logout')).toBe(1);
   });
@@ -479,7 +473,7 @@ describe('sessions (R5.8 to R5.12)', () => {
 
   it('shows a machine list through the same shell', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
-    renderApp(api, '/setup/machines');
+    renderApp(api, '/setup/pool');
     expect(await screen.findByRole('link', { name: 'build-1' })).toBeTruthy();
   });
 });
@@ -531,7 +525,7 @@ describe('a runner service that did not start', () => {
 
   it('shows a Problem banner naming the machine, the runner and the reason, with Start', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [broken()] });
-    renderApp(api, '/setup/runners');
+    renderApp(api, '/setup/pool/runners');
     const banner = await screen.findByText(
       /crsp-gameroompc-1 on GameRoomPC did not start/,
     );
@@ -549,7 +543,7 @@ describe('a runner service that did not start', () => {
         fixed = true;
         return { status: 202 };
       });
-    renderApp(api, '/setup/runners');
+    renderApp(api, '/setup/pool/runners');
     fireEvent.click(await screen.findByRole('button', { name: 'Start it' }));
     await waitFor(() =>
       expect(api.count('POST', '/api/v1/machines/m9/redetect')).toBe(1),
@@ -564,8 +558,8 @@ describe('a runner service that did not start', () => {
   it('shows no banner for a machine without a problem or one that is offline', async () => {
     const off = { ...broken(), online: false };
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine(), off] });
-    renderApp(api, '/setup/runners');
-    await screen.findByRole('tab', { name: 'Runners', selected: true });
+    renderApp(api, '/setup/pool/runners');
+    await screen.findByRole('tab', { name: 'Pool', selected: true });
     expect(screen.queryByText(/did not start/)).toBeNull();
   });
 });

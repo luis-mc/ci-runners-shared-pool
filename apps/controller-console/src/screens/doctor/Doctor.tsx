@@ -25,6 +25,7 @@ import { areaOf, areaOrder, isProblem, severityStatus } from './areas';
 import { DoctorChecks } from './DoctorChecks';
 import { FindingRow, leftoverText, resultText } from './FixIt';
 import { canFix, asksFirst, useFixes, type Finding } from './fixClient';
+import { LeftoversPane } from './Leftovers';
 import { checkScope } from './ManualFold';
 import { openTarget } from './serverLinks';
 
@@ -155,13 +156,20 @@ export function DoctorScreen() {
       setRemovals((prev) => ({ ...prev, [m]: { name, results } })),
     [],
   );
+  const onLeftoversRemoved = useCallback(
+    () => void start.run({ checks: ['machine.runner_leftovers'] }),
+    [start],
+  );
   const busyRun = running || start.busy;
 
   const data = result.state === 'ready' ? result.data : undefined;
   const problemsAll = data?.items.filter(isProblem) ?? [];
   const fixable = problemsAll.filter((f) => canFix(f) && !asksFirst(f));
   const empty = data !== undefined && data.items.length === 0 && !data.last_run_at;
-  const check = !data || empty;
+  // The bar's one primary (UX-4, UX-71): Run checks while nothing was read or crsp has no fix of its own to offer,
+  // else Fix it / Fix all N. A screen that offers an action has exactly one primary.
+  const check = !data || empty || (!fixes.all.running && fixable.length === 0);
+  const runWord = hasRun ? 'Run checks again' : 'Run checks';
   return (
     <Page>
       <PageHeader
@@ -173,6 +181,10 @@ export function DoctorScreen() {
       <Load result={result} what="the doctor findings" reload={reload}>
         {(data) => {
           const problems = data.items.filter(isProblem);
+          // Runner leftovers have their own pane (LOOK180): one Remove for the pool, a result per item.
+          const needsYou = problems.filter(
+            (f) => f.action?.id !== 'remove_runner_leftovers',
+          );
           return (
             <Stack>
               {start.error ? (
@@ -231,10 +243,16 @@ export function DoctorScreen() {
                     {`Runner leftovers on ${name}: ${results.map(resultText).join(', ')}.`}
                   </Message>
                 ))}
-              {problems.length > 0 ? (
-                <Pane title="Needs you" count={problems.length}>
+              <LeftoversPane
+                findings={data.items}
+                admin={admin}
+                why={why}
+                onRemoved={onLeftoversRemoved}
+              />
+              {needsYou.length > 0 ? (
+                <Pane title="Needs you" count={needsYou.length}>
                   <ul className="ds-plain-list">
-                    {problems.map((f) => (
+                    {needsYou.map((f) => (
                       <FindingRow
                         key={`${f.check}:${f.subject.id}`}
                         f={f}
@@ -258,47 +276,40 @@ export function DoctorScreen() {
                   disabled={!admin}
                   reason={why}
                   onRun={() => void start.run()}
+                  withRun={!check}
                 />
               ) : null}
             </Stack>
           );
         }}
       </Load>
-      {!data || empty || fixes.all.running || problemsAll.some(canFix) ? (
-        <ActionBar
-          status={
-            fixes.all.running
-              ? `Fixing ${fixes.all.done + 1} of ${fixes.all.total}.`
-              : fixable.length > 0
-                ? `${formatCount(fixable.length, 'problem')} crsp can fix for you.`
-                : undefined
-          }
-          primary={
-            <Button
-              kind="primary"
-              busy={check ? busyRun : fixes.all.running}
-              busyLabel={
-                check ? 'Checking' : `Fixing ${fixes.all.done + 1} of ${fixes.all.total}`
-              }
-              disabled={!admin || (!check && (fixable.length === 0 || fixes.busy))}
-              reason={
-                !admin
-                  ? why
-                  : !check && fixable.length === 0
-                    ? 'Each fix left asks first. Press its own Fix it.'
-                    : undefined
-              }
-              onPress={() => (check ? void start.run() : void fixes.startAll(fixable))}
-            >
-              {check
-                ? 'Run checks'
-                : fixable.length === 1
-                  ? 'Fix it'
-                  : `Fix all ${fixable.length}`}
-            </Button>
-          }
-        />
-      ) : null}
+      <ActionBar
+        status={
+          fixes.all.running
+            ? `Fixing ${fixes.all.done + 1} of ${fixes.all.total}.`
+            : fixable.length > 0
+              ? `${formatCount(fixable.length, 'problem')} crsp can fix for you.`
+              : undefined
+        }
+        primary={
+          <Button
+            kind="primary"
+            busy={check ? busyRun : fixes.all.running}
+            busyLabel={
+              check ? 'Checking' : `Fixing ${fixes.all.done + 1} of ${fixes.all.total}`
+            }
+            disabled={!admin || (!check && fixes.busy)}
+            reason={!admin ? why : undefined}
+            onPress={() => (check ? void start.run() : void fixes.startAll(fixable))}
+          >
+            {check
+              ? runWord
+              : fixable.length === 1
+                ? 'Fix it'
+                : `Fix all ${fixable.length}`}
+          </Button>
+        }
+      />
     </Page>
   );
 }

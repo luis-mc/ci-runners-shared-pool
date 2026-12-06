@@ -4,7 +4,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TIMING } from '../../timing';
 import { MockApi, apiError, machine, renderApp, signedIn } from '../../testing/mock';
-import { downloadWords, progressOf } from './AddMachine';
+import { downloadWords, progressOf, systemNote } from './AddMachine';
 
 afterEach(cleanup);
 beforeEach(() => {
@@ -64,14 +64,14 @@ describe('Copy and wait', () => {
   it('puts the system and the join method side by side in one field grid (CRSP412, CORE-7)', async () => {
     renderApp(
       api(() => code()),
-      '/setup/machines/add',
+      '/setup/pool/machines/add',
     );
     const grid = (await screen.findByRole('radio', { name: 'Linux' })).closest(
       '.ds-field-grid',
     );
     expect(grid).toBeTruthy();
     expect(
-      screen.getByRole('radio', { name: 'Copy a command' }).closest('.ds-field-grid'),
+      screen.getByRole('radio', { name: 'Run a command' }).closest('.ds-field-grid'),
     ).toBe(grid);
   });
 
@@ -84,13 +84,13 @@ describe('Copy and wait', () => {
         return code({ state: 'joined', progress: 'connected', machine_id: 'm1' });
       return code({ state: 'joined', progress: 'ready', machine_id: 'm1' });
     });
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
-    fireEvent.click(screen.getByRole('radio', { name: 'Copy a command' }));
-    await press('Next');
+    fireEvent.click(screen.getByRole('radio', { name: 'Run a command' }));
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     await screen.findByText(/Nothing has changed yet/);
     expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull();
-    await press('Join a machine');
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     const block = await screen.findByLabelText('Join command');
     expect(block.textContent).toContain('--join-code CODE-1');
     expect(screen.getAllByRole('button', { name: 'Copy' })).toHaveLength(1);
@@ -103,10 +103,10 @@ describe('Copy and wait', () => {
     const a = api(() =>
       code({ state: 'joined', progress: 'connected', machine_id: 'm1' }),
     );
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
-    await press('Next');
-    await press('Join a machine');
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     await screen.findByLabelText('Join command');
     await waitFor(() =>
       expect(a.count('GET', '/api/v1/join-codes/j1')).toBeGreaterThan(2),
@@ -119,20 +119,20 @@ describe('Copy and wait', () => {
   it('offers the SSH choice for Windows with its note', async () => {
     renderApp(
       api(() => code()),
-      '/setup/machines/add',
+      '/setup/pool/machines/add',
     );
     await screen.findByRole('radio', { name: 'Windows' });
     fireEvent.click(screen.getByRole('radio', { name: 'Windows' }));
-    expect(screen.getByRole('radio', { name: 'I have SSH' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Over SSH' })).toBeTruthy();
     expect(screen.getByText(/Run the command in an administrator terminal/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('radio', { name: 'I have SSH' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Over SSH' }));
     expect(screen.getByText(/needs the OpenSSH server/)).toBeTruthy();
   });
 });
 
-describe('I have SSH', () => {
+describe('Over SSH', () => {
   const fill = () => {
-    fireEvent.click(screen.getByRole('radio', { name: 'I have SSH' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Over SSH' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Host' }), {
       target: { value: 'build1.lan' },
     });
@@ -147,11 +147,11 @@ describe('I have SSH', () => {
   it('asks for what is missing before Review', async () => {
     renderApp(
       api(() => code()),
-      '/setup/machines/add',
+      '/setup/pool/machines/add',
     );
     await screen.findByRole('radio', { name: 'Linux' });
-    fireEvent.click(screen.getByRole('radio', { name: 'I have SSH' }));
-    await press('Next');
+    fireEvent.click(screen.getByRole('radio', { name: 'Over SSH' }));
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     expect(await screen.findByText('Enter the host name or address.')).toBeTruthy();
     expect(screen.getByText('Paste the SSH key file.')).toBeTruthy();
     expect(screen.queryByText(/Nothing has changed yet/)).toBeNull();
@@ -170,13 +170,13 @@ describe('I have SSH', () => {
         ]);
       return Response.json(code(), { status: 201 });
     });
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
     fill();
-    await press('Next');
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     await screen.findByText(/Nothing has changed yet/);
     expect(screen.getByText('Over SSH as ci on build1.lan')).toBeTruthy();
-    await press('Join a machine');
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     const dialog = await screen.findByRole('dialog', { name: 'Is this the host key?' });
     expect(within(dialog).getByText(/SHA256:hostkey/)).toBeTruthy();
     expect(posts).toBe(1);
@@ -203,11 +203,11 @@ describe('I have SSH', () => {
       '/api/v1/join-codes/ssh',
       apiError(400, 'bad_request', 'the install command did not finish on build1.lan'),
     );
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
     fill();
-    await press('Next');
-    await press('Join a machine');
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     expect(await screen.findByText(/Could not join over SSH/)).toBeTruthy();
     expect(screen.getByText(/did not finish on build1.lan/)).toBeTruthy();
   });
@@ -225,13 +225,13 @@ describe('I have SSH', () => {
         'the SSH user is not an administrator on this machine',
       );
     });
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Windows' });
     fireEvent.click(screen.getByRole('radio', { name: 'Windows' }));
     fill();
     expect(screen.getByText(/needs the OpenSSH server/)).toBeTruthy();
-    await press('Next');
-    await press('Join a machine');
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     const dialog = await screen.findByRole('dialog', { name: 'Is this the host key?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Yes, sign in' }));
     expect(await screen.findByText(/not an administrator on this machine/)).toBeTruthy();
@@ -245,7 +245,7 @@ describe('I have SSH', () => {
 
 // machines R5.65 (CRSP122): "Download an installer" is one more entry of the join choice. The file is made
 // only when Join a machine is pressed; the wizard then waits on the code's progress like a copied command.
-describe('Download an installer', () => {
+describe('Installer file', () => {
   let saved: { name: string; type: string }[] = [];
   beforeEach(() => {
     saved = [];
@@ -280,14 +280,14 @@ describe('Download an installer', () => {
         ? code()
         : code({ state: 'joined', progress: 'ready', machine_id: 'm1' });
     }).on('POST', '/api/v1/join-files', () => file());
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
-    fireEvent.click(screen.getByRole('radio', { name: 'Download an installer' }));
-    await press('Next');
+    fireEvent.click(screen.getByRole('radio', { name: 'Installer file' }));
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     await screen.findByText('A downloaded installer');
     expect(a.count('POST', '/api/v1/join-files')).toBe(0);
     expect(a.count('POST', '/api/v1/join-codes')).toBe(0);
-    await press('Join a machine');
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     await screen.findByText(/crsp-join-linux-until-20991114T1015Z\.sh/);
     expect(a.count('POST', '/api/v1/join-files')).toBe(1);
     expect(a.count('POST', '/api/v1/join-codes')).toBe(0);
@@ -304,12 +304,12 @@ describe('Download an installer', () => {
     const a = api(() => code()).on('POST', '/api/v1/join-files', () =>
       file('crsp-join-windows-until-20991114T1015Z.cmd'),
     );
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Windows' });
     fireEvent.click(screen.getByRole('radio', { name: 'Windows' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Download an installer' }));
-    await press('Next');
-    await press('Join a machine');
+    fireEvent.click(screen.getByRole('radio', { name: 'Installer file' }));
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     await screen.findByText(/double-click it and accept the administrator prompt/);
     expect(a.calls.find((c) => c.path === '/api/v1/join-files')?.body).toMatchObject({
       os: 'windows',
@@ -324,11 +324,11 @@ describe('Download an installer', () => {
         'This controller has no release packages. Copy the command instead.',
       ),
     );
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
-    fireEvent.click(screen.getByRole('radio', { name: 'Download an installer' }));
-    await press('Next');
-    await press('Join a machine');
+    fireEvent.click(screen.getByRole('radio', { name: 'Installer file' }));
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     await screen.findByText(/Could not make the installer\./);
     expect(screen.getByText(/Copy the command instead/)).toBeTruthy();
     expect(saved).toHaveLength(0);
@@ -358,9 +358,9 @@ describe('Add this PC', () => {
         inPool = true;
         return { in_pool: false, can_add: false, adding: true };
       });
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await press('Add this PC');
-    expect(screen.queryByText('Operating system of the machine')).toBeNull();
+    expect(screen.queryByText('System of the new machine')).toBeNull();
     expect(screen.queryByText('How the machine joins')).toBeNull();
     expect(await screen.findByText('The machine joined the pool.')).toBeTruthy();
     expect(a.count('POST', '/api/v1/this-pc')).toBe(1);
@@ -374,11 +374,11 @@ describe('Add this PC', () => {
       can_add: true,
       adding: false,
     });
-    renderApp(a, '/setup/machines/add');
-    const which = await screen.findByRole('radio', { name: 'Another machine' });
+    renderApp(a, '/setup/pool/machines/add');
+    const which = await screen.findByRole('radio', { name: 'Run a command' });
     fireEvent.click(which);
-    expect(await screen.findByText('Operating system of the machine')).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Download an installer' })).toBeTruthy();
+    expect(await screen.findByText('System of the new machine')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Installer file' })).toBeTruthy();
   });
 
   it('is not offered while the controller PC is in the pool', async () => {
@@ -388,8 +388,29 @@ describe('Add this PC', () => {
       can_add: false,
       adding: false,
     });
-    renderApp(a, '/setup/machines/add');
-    expect(await screen.findByText('Operating system of the machine')).toBeTruthy();
+    renderApp(a, '/setup/pool/machines/add');
+    expect(await screen.findByText('System of the new machine')).toBeTruthy();
     expect(screen.queryByRole('radio', { name: 'Add this PC' })).toBeNull();
+  });
+});
+
+describe('Runners step and system notes', () => {
+  it('shows Runners created between Agent connected and Machine ready (P11)', async () => {
+    const a = api(() =>
+      code({ state: 'joined', progress: 'runners_ready', machine_id: 'm1' }),
+    );
+    renderApp(a, '/setup/pool/machines/add');
+    await screen.findByRole('radio', { name: 'Linux' });
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
+    await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
+    await screen.findByLabelText('Join command');
+    expect(await screen.findByText('Runners created')).toBeTruthy();
+    expect(screen.queryByText('The machine joined the pool.')).toBeNull();
+  });
+
+  it('says the note for each system', () => {
+    expect(systemNote('linux')).toMatch(/Docker/);
+    expect(systemNote('macos')).toMatch(/Tart/);
+    expect(systemNote('windows')).toMatch(/Administrator PowerShell/);
   });
 });

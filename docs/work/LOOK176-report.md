@@ -13,10 +13,13 @@ Why NOT READY: the prototype-versus-console parity check at 1300 and 393 px and 
 - Old addresses `/pool/live`, `/pool/queue`, `/pool/jobs`, `/pool/jobs/<id>`, `/pool/runs/<id>` are Not found (guard test `oldPaths.test.ts`).
 
 ## Tests
-vitest 155 files, 1327 tests pass; tsc, eslint, prettier clean; `docs_check.py --strict` 0 errors, 0 warnings. New: `shell/header.test.tsx`.
+After the merge of CRSP682-integration: vitest 160 files, 1364 tests pass (first JavaScript 273 461 gzip, target 278 000); tsc, eslint, prettier clean; `docs_check.py --strict` 0 errors, 0 warnings. New: `shell/header.test.tsx`.
 
 ## E2E
-Patch only: `docs/work/LOOK176-e2e.patch` (routes.ts reads `poolRoutes` and `queueRoute`; Overview heading to Now; `/pool` to `/pool/now`; perf live-event test uses the "See why" link). Not run. The perf test's `queued_count: 37` assertion may not hold on the Now page; check it. Other listed specs (ux-routes, ux-keyboard, console-review, pool-setup-row-links, notifications, updates-lifecycle, update-window-time, offline-internet) need a run to see what breaks.
+`docs/work/LOOK176-e2e.patch` is now a note with no diff: after the merge of CRSP682-integration the earlier patch applies in reverse, so every change it held is already in `e2e/` (CRSP694, CRSP696). Not run here. The other listed specs (ux-routes, ux-keyboard, console-review, pool-setup-row-links, notifications, updates-lifecycle, update-window-time, offline-internet) still need a browser run.
+
+## Merge of CRSP682-integration
+Base already held LOOK176 (CRSP694 join) and later rewrites of the run, job, machine, History, Shell and Doctor pages, so every code conflict took base's version; the files base deleted (DoNext, RunBoardTemplated, runnerBoards, jobs/elsewhere.test, setup/summary.test) stay deleted (nothing imports them). The LOOK176 words and CHANGES entry are already in design-system v5; next-version is base's fresh copy of v5. No console source names `/pool/live`, `/pool/queue`, `/pool/jobs` or `/pool/runs` outside the Not found test.
 
 ## Outside the owned list (flagged)
 - `vite.config.ts`: layout registry and visuals stay lazy chunks. `bundle-size.test.ts`: ON_DEMAND gained `plainVisual` and `words`.

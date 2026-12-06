@@ -15,7 +15,7 @@ test('The rule A database for each job saves and the page says Saved.', async ({
     .on('GET', '/api/v1/repositories/:id', repository())
     .on('PATCH', POLICY, saved);
   await mock.install(page);
-  await page.goto('/setup/repos/octo/app');
+  await page.goto('/setup/repositories/octo/app');
   const rule = page.getByRole('checkbox', RULE);
   await expect(rule).not.toBeChecked();
   await rule.check();
@@ -35,7 +35,7 @@ test('A failed save says so, and Cancel puts the rule back', async ({ page }) =>
     .on('GET', '/api/v1/repositories/:id', repository())
     .on('PATCH', POLICY, failure(500, 'internal', 'The controller could not save.'));
   await mock.install(page);
-  await page.goto('/setup/repos/octo/app');
+  await page.goto('/setup/repositories/octo/app');
   const rule = page.getByRole('checkbox', RULE);
   await rule.check();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
