@@ -3573,3 +3573,18 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | Run failed, Run back to green | The two run notice types: the Event column of Notices and the event checks of a notification channel (LOOK170). |
 | Steps; Each machine’s slots, then every job by the step it is in. Open a job for its screen. | The name and lead of the plain visual page (Terminal, Neon, Phosphor). |
 | Pool map; Gates; Telemetry; Yard; Session; Radar; Worksheet | The tab names of the visual pages of the layouts that have a picture of their own (their leads are the one-line sentences in `packages/ui/src/layouts/visuals.ts`). |
+
+## Doctor words: Leftovers pane (LOOK180)
+
+| Words | Where |
+| --- | --- |
+| Remove {n} leftovers? / Removing {n} leftovers / Leftovers: {k} of {n} removed | The pane title before, during and after the removal. |
+| These {n} items were made by an older install and no runner of this pool owns them. Removing them frees about {size}. | The lead before the removal. |
+| Services are stopped, then deleted; folders are deleted. The runners that work now are not touched. | The status line before the removal. |
+| Remove {n} items; Removing {done} of {n} | The danger button and its busy word. |
+| {done} of {n} removed. | The status line while it runs. |
+| service, folder, account, download; queued; removed; already gone; kept; failed | The status word of one item. |
+| Result: kept: {reason}. | The result of an item the agent did not remove. |
+| {k} item was kept, see its line below. {k} could not be removed, see its line below. The runners that work were not touched. | The lead after the removal. |
+| Each item below is removed from its machine. This cannot be undone. | The question card intro. |
+| Could not remove the leftovers. {reason} | The error line. |

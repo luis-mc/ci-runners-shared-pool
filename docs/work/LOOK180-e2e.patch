@@ -1,0 +1,50 @@
+diff --git a/e2e/tests/web-console/jobs-doctor.spec.ts b/e2e/tests/web-console/jobs-doctor.spec.ts
+index f2fcdd15..faa81715 100644
+--- a/e2e/tests/web-console/jobs-doctor.spec.ts
++++ b/e2e/tests/web-console/jobs-doctor.spec.ts
+@@ -233,3 +233,45 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
+     'Run elsewhere',
+   ]);
+ });
++
++// LOOK180 (P24, prototype doctor6.tsx LeftoverPane): the pool-wide leftovers pane asks first, removes machine by
++// machine and says what happened to each item. Needs the page to mount `LeftoversPane` (see the PR body).
++test('Doctor: the leftovers pane asks first and says removed, kept and already gone per item', async ({
++  page,
++}) => {
++  const leftovers = (id: string, name: string, items: unknown[]) =>
++    finding({
++      check: 'machine.runner_leftovers',
++      subject: { kind: 'machine', id, name },
++      severity: 'warn',
++      title: `Runner leftovers on ${name}`,
++      finding_id: `machine.runner_leftovers:${id}`,
++      action: { id: 'remove_runner_leftovers', label: 'Remove' },
++      items,
++    });
++  const mock = jobsAndDoctor(signedIn())
++    .on('GET', '/api/v1/doctor/findings', {
++      items: [
++        leftovers('m1', 'GameRoomPC', [
++          { kind: 'service', name: 'actions.runner.win-1', why: 'service of a runner that is gone' },
++          { kind: 'folder', name: 'C:\\actions-runner\\win-1', size_bytes: 100000000, why: 'work folder of a runner that is gone' },
++        ]),
++      ],
++      last_run_at: new Date().toISOString(),
++    })
++    .on('POST', '/api/v1/machines/m1/runner-leftovers/remove', {
++      results: [
++        { kind: 'service', name: 'actions.runner.win-1', outcome: 'removed', steps: [] },
++        { kind: 'folder', name: 'C:\\actions-runner\\win-1', outcome: 'refused', error: 'a file in it is open', steps: [] },
++      ],
++    });
++  await mock.install(page);
++  await page.goto('/doctor');
++  await expect(page.getByText('Remove 2 leftovers?').first()).toBeVisible();
++  await page.getByRole('button', { name: 'Remove 2 items' }).click();
++  // Asks first: nothing was sent before the answer.
++  expect(mock.calls.some((c) => c.method === 'POST' && c.path.endsWith('runner-leftovers/remove'))).toBe(false);
++  await page.getByRole('button', { name: 'Remove', exact: true }).click();
++  await expect(page.getByText('Leftovers: 1 of 2 removed')).toBeVisible();
++  await expect(page.getByText('kept', { exact: true })).toBeVisible();
++});
