@@ -33,3 +33,6 @@ __pycache__/
 /crsp
 /crsp.exe
 apps/web/node_modules/.site-e2e/
+
+# dev-standards tools checkout (CRSP699), cached by the pre-push hook and CI
+.dev-standards-tools/
