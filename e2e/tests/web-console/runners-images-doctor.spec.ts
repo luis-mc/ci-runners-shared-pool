@@ -42,17 +42,19 @@ const STATES: {
     primaries: 1,
   },
   {
+    // LOOK187, prototype ImagesScreen: one page at /setup/shared/images, h1 'Images and caches', pane 'Images'.
     name: 'images empty',
-    path: '/setup/images',
-    h1: 'Setup',
+    path: '/setup/shared/images',
+    h1: 'Images and caches',
     pane: 'Images',
     empty: ['/api/v1/images', { items: [] }],
     primaries: 1,
   },
   {
+    // LOOK187: no ?tab= row; Caches is the pane beside Images (prototype ImagesScreen).
     name: 'caches empty',
-    path: '/setup/images?tab=caches',
-    h1: 'Setup',
+    path: '/setup/shared/images',
+    h1: 'Images and caches',
     pane: 'Caches',
     empty: ['/api/v1/caches', { items: [] }],
     primaries: 1,
@@ -66,8 +68,8 @@ const STATES: {
   },
   {
     name: 'images failed',
-    path: '/setup/images',
-    h1: 'Setup',
+    path: '/setup/shared/images',
+    h1: 'Images and caches',
     failed: '/api/v1/images',
     primaries: 1,
   },

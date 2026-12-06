@@ -4,7 +4,7 @@ import { busyQueue } from './queue-fixtures';
 import { signedIn } from './fixtures';
 import { jobsAndDoctor } from './jobs-doctor-fixtures';
 
-// CRSP391: Pool > Queue Analysis with 16 waiting jobs. One row per job (about a third of the old card);
+// CRSP391, CRSP695: Analytics > Queue analysis (it moved from Pool, port plan Q-X4) with 16 waiting jobs. One row per job (about a third of the old card);
 // the running pane takes the full width of the page like the queue pane; the reason is said once above the table;
 // at 393 px a row is two lines and the page does not scroll sideways.
 for (const size of [
@@ -16,7 +16,7 @@ for (const size of [
     await page.setViewportSize(size);
     const mock = jobsAndDoctor(signedIn()).on('GET', '/api/v1/overview', busyQueue());
     await mock.install(page);
-    await page.goto('/pool/queue');
+    await page.goto('/analytics/queue');
     const table = page.getByRole('table', { name: 'Queue, in start order' });
     await expect(table).toBeVisible();
     await page.waitForLoadState('networkidle');

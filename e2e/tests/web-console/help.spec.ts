@@ -21,13 +21,14 @@ const real = machine({
 
 const TAB_NAMES = ['What crsp is', 'How crsp decides', 'How do I…', 'Words'];
 
-test('Help is the seventh item of the menu and shows the four tabs of the prototype', async ({
+test('Help is the sixth item of the menu and shows the four tabs of the prototype', async ({
   page,
 }) => {
   await signedIn().install(page);
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Areas' });
-  await expect(nav.getByRole('link')).toHaveCount(7);
+  // CRSP695: the Overview is gone (port plan P16), so the menu is Now, Setup, Analytics, Doctor, Settings and Help.
+  await expect(nav.getByRole('link')).toHaveCount(6);
   await nav.getByRole('link', { name: 'Help' }).click();
   await expect(page).toHaveURL(/\/help$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
@@ -91,18 +92,6 @@ test('Escape closes the term answer', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Slots' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('group', { name: 'Slots' })).toHaveCount(0);
-});
-
-test('the first-run Overview shows the picture and Open Help', async ({ page }) => {
-  await signedIn()
-    .on('GET', '/api/v1/machines', { items: [] })
-    .on('GET', '/api/v1/runners', { items: [] })
-    .install(page);
-  await page.goto('/');
-  const picture = page.getByRole('region', { name: 'How a job gets run' });
-  await expect(picture).toBeVisible();
-  await picture.getByRole('button', { name: 'Open Help' }).click();
-  await expect(page).toHaveURL(/\/help$/);
 });
 
 // Prototype detail: the old /help/<section> addresses are gone; the four tabs are `?tab=` of /help.

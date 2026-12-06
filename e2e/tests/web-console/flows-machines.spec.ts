@@ -44,9 +44,9 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
   ).toBeVisible();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Nothing has changed yet.')).toBeVisible();
-  // RES3: Review says what comes next; the command with the join code shows only after Join a machine.
+  // RES3, LOOK186: Review says what comes next; the command with the join code shows only after Get the command (the code is made on press).
   await expect(page.getByText('Next you get one command')).toBeVisible();
-  await page.getByRole('button', { name: 'Join a machine' }).click();
+  await page.getByRole('button', { name: 'Get the command' }).click();
   await expect(page.getByLabel('Join command')).toContainText('--code ABCD-1234');
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
   // The primary is busy and says so; the code is never in the address (R6.4).
@@ -57,7 +57,7 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
     timeout: 10_000,
   });
   await expect(page.getByText('build-1')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Machines' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back to Pool' })).toBeVisible();
 });
 
 test('Add a machine: Stop withdraws the code and the wizard still ends at Done', async ({

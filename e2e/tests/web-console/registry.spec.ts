@@ -58,7 +58,7 @@ test('the registry answering 501 shows the failed state, not a blank page', asyn
     failure(501, 'not_implemented', 'Not built yet.'),
   );
   await mock.install(page);
-  await page.goto('/setup/images?tab=registry');
+  await page.goto('/setup/shared/registry');
   await expect(page.getByText('Could not load the registry.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
@@ -66,7 +66,7 @@ test('the registry answering 501 shows the failed state, not a blank page', asyn
 // UX-4: the registry tab has one primary, the first recommendation that waits for the owner.
 test('the registry tab has one primary: the newer image', async ({ page }) => {
   await jobsAndDoctor(signedIn()).install(page);
-  await page.goto('/setup/images?tab=registry');
+  await page.goto('/setup/shared/registry');
   const bar = page.locator('.ds-action-bar');
   await expect(bar.getByRole('button', { name: 'Review the newer image' })).toBeVisible();
   await expect(bar.locator('[data-kind="primary"]')).toHaveCount(1);
@@ -76,7 +76,7 @@ test('the registry tab has one primary: the newer image', async ({ page }) => {
 // R5.40: a list never deletes.
 test('no row of the registry lists has a Delete button', async ({ page }) => {
   await jobsAndDoctor(signedIn()).install(page);
-  await page.goto('/setup/images?tab=registry');
+  await page.goto('/setup/shared/registry');
   await expect(
     page.getByRole('heading', { name: 'Images in the registry' }),
   ).toBeVisible();

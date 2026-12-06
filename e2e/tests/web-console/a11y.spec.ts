@@ -24,7 +24,7 @@ const screens = [
   },
   {
     name: 'jobs empty',
-    url: '/pool',
+    url: '/pool/now',
     signedOut: false,
     recovery: false,
     emptyJobs: true,

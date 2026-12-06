@@ -41,7 +41,7 @@ test('an unknown path shows not found with a link to the overview', async ({ pag
   await page.goto('/no/such/page');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   await page.getByRole('link', { name: 'Open the overview' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
 });
 
 test('a user with no access gets the no-access page and no data', async ({ page }) => {

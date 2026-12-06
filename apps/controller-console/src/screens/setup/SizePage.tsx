@@ -6,6 +6,7 @@ import {
   LinkButton,
   Message,
   Page,
+  PageHeader,
   Pane,
   Section,
   Status,
@@ -183,9 +184,11 @@ export function SizePage() {
   ];
   return (
     <Page>
-      <Text tone="muted">
-        How many jobs each machine runs at once, and how it isolates them.
-      </Text>
+      <LinkButton to="/setup/pool">← Back to Pool</LinkButton>
+      <PageHeader
+        title="Sizes and backends"
+        lead="How many jobs each machine runs at once, and how it isolates them."
+      />
       <SizeClasses />
       <Load result={result} what="the machines" reload={reload}>
         {(data) =>

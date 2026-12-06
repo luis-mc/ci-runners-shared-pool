@@ -5,7 +5,7 @@ import { signedIn } from './fixtures';
 test('Ctrl+K opens the palette, finds an area and goes to it', async ({ page }) => {
   await signedIn().install(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
   await page.keyboard.press('Control+K');
   const dialog = page.getByRole('dialog', { name: 'Commands' });
   await expect(dialog).toBeVisible();
@@ -24,7 +24,7 @@ test('the palette lists a command only to a role that may use it', async ({ page
     added_at: '2026-11-02T10:00:00Z',
   }).install(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
   await page.keyboard.press('Control+K');
   const dialog = page.getByRole('dialog', { name: 'Commands' });
   await expect(dialog).toBeVisible();
@@ -34,7 +34,7 @@ test('the palette lists a command only to a role that may use it', async ({ page
 test('? lists the shortcuts and Escape closes the list', async ({ page }) => {
   await signedIn().install(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
   await page.keyboard.press('?');
   await expect(page.getByRole('dialog', { name: 'Shortcuts' })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -85,7 +85,7 @@ test('the palette opens with focus in its search box and Down moves into the res
 }) => {
   await signedIn().install(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
   await page.keyboard.press('Control+K');
   const dialog = page.getByRole('dialog', { name: 'Commands' });
   await expect(dialog.getByRole('textbox')).toBeFocused();

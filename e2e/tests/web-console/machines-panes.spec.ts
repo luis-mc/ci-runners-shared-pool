@@ -21,7 +21,8 @@ for (const width of [360, 393, 1300]) {
       ).toBe(true);
     });
 
-    test('the detail has one primary, one foot and Remove in its pane', async ({
+    // LOOK185, prototype MachineActionsPane: Remove is a row of the Machine actions pane, not a pane of its own.
+    test('the detail has one primary, one foot and Remove in Machine actions', async ({
       page,
     }) => {
       await signedIn().install(page);
@@ -33,8 +34,8 @@ for (const width of [360, 393, 1300]) {
       await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(1);
       await expect(
         page
-          .getByRole('region', { name: 'Remove from the pool' })
-          .getByRole('button', { name: 'Remove from the pool' }),
+          .getByRole('region', { name: 'Machine actions' })
+          .getByRole('button', { name: 'Remove from pool' }),
       ).toBeVisible();
       await expect(
         page.locator('button[data-primary]').filter({ hasText: 'Save' }),

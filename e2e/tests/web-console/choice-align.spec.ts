@@ -24,6 +24,9 @@ for (const layout of LAYOUTS)
           });
           await mock.install(page);
           await page.goto(url);
+          await page.locator('.ds-choice__row').first().waitFor({ state: 'attached' });
+          // A pane folded by default (the machine page) holds its boxes out of sight; open every fold to measure them.
+          await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
           await page.locator('.ds-choice__row').first().waitFor();
           const bad = await page.evaluate(() =>
             Array.from(
@@ -73,12 +76,13 @@ for (const layout of LAYOUTS)
         });
         await mock.install(page);
         await page.goto('/setup/pool/machines/m1');
+        await page.locator('details').first().waitFor({ state: 'attached' });
+        await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
         const names = [
           'Memory budget',
           'CPU budget',
           'Job slots',
           'Time to finish running jobs',
-          'Longest wait for a slot',
         ];
         const tops: Record<string, number> = {};
         for (const n of names) {
@@ -92,7 +96,7 @@ for (const layout of LAYOUTS)
             })
             .toBe(true);
         }
-        // At 1300 px the five sit on one row; on a phone they wrap, so each pair on one row shares a top.
+        // At 1300 px the four sit on one row; on a phone they wrap, so each pair on one row shares a top.
         const field = (n: string) =>
           page
             .getByRole('button', { name: new RegExp(n) })
@@ -111,10 +115,10 @@ for (const layout of LAYOUTS)
         }
         const ys = names.map((n) => tops[n] as number);
         if (layout === 'bulletin') {
-          // Bulletin sets the machine page in two columns of panes: the five boxes are one column of rows, in order.
+          // Bulletin sets the machine page in two columns of panes: the five boxes follow each other in reading order (a row of the grid may hold two).
           if (width === 1300)
             for (let i = 1; i < ys.length; i++)
-              expect(ys[i]).toBeGreaterThan(ys[i - 1] as number);
+              expect(ys[i]).toBeGreaterThanOrEqual(ys[i - 1] as number);
         } else if (width === 1300) {
           expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(1);
         }

@@ -57,15 +57,14 @@ for (const width of [360, 393, 1300]) {
         page.getByRole('heading', { level: 1, name: 'build-1' }),
       ).toBeVisible();
       for (const name of [
-        'Key numbers',
+        // Prototype MachineScreen: Needs a look, Running here, Runners, Disks, Job stats, Jobs over time, Machine facts.
+        'Needs a look',
+        'Running here',
+        'Runners',
         'Disks',
-        'Memory and swap',
-        'Network and clock',
-        'Restarts, sleep and power',
-        'Versions and Docker',
-        'Heat and load',
         'Job stats',
         'Jobs over time',
+        'Machine facts',
       ])
         await expect(page.getByRole('region', { name })).toBeVisible();
       await expect(page.locator('h1')).toHaveCount(1);
@@ -80,10 +79,11 @@ for (const width of [360, 393, 1300]) {
         .on('GET', '/api/v1/machines/:id/health', unknownWindows);
       await mock.install(page);
       await page.goto('/pool/machines/m1');
-      await expect(page.getByRole('region', { name: 'Heat and load' })).toContainText(
-        'unknown on Windows: no sensor',
-      );
-      await expect(page.getByText(/unknown on Linux/)).toHaveCount(0);
+      // Prototype MachineFactsPane: a fact the system does not report is `*`, with one footnote.
+      const facts = page.getByRole('region', { name: 'Machine facts' });
+      await facts.getByText(/facts: /).click();
+      await expect(facts.getByText(/^\* Unknown on Windows/)).toHaveCount(1);
+      await expect(page.getByText(/Unknown on Linux/)).toHaveCount(0);
     });
   });
 }

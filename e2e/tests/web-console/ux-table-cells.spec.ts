@@ -1,9 +1,10 @@
 // CRSP210: a table never cuts a value and never lets a cell cover the next one or the action column. The DOM layout
-// judge's `clipped-text` rule runs on the Jobs Live and Done tables and the Runners table at 360, 393 and
+// judge's `clipped-text` rule runs on the History and queue analysis tables and the Runners table at 360, 393 and
 // 1300 px, with seeded data that has long workflow paths, long branch names, long wait reasons and long state reasons.
 import { expect, test } from '@playwright/test';
 import { measureDomLayout, judgeLayout } from '../../../scripts/design/dom-layout';
 import { failure, runner, signedIn } from './fixtures';
+import { busyQueue } from './queue-fixtures';
 import { jobsAndDoctor, queuedJob, runningJob, doneJob } from './jobs-doctor-fixtures';
 
 const WORKFLOW = '.github/workflows/continuous-integration-and-release-pipeline.yml';
@@ -68,6 +69,7 @@ function seeded() {
       ]);
     return page([longRun({})]);
   });
+  mock.on('GET', '/api/v1/overview', busyQueue());
   mock.on('GET', '/api/v1/runners', {
     items: [
       runner(),
@@ -92,15 +94,12 @@ function seeded() {
   return mock;
 }
 
+// CRSP695: the Jobs lists of Pool (Live, Waiting, Running, Done) are gone by design (port plan P13, P16); the tables that
+// show the same long values now are History (finished jobs, with the long workflow, branch and repository) and the queue
+// analysis (waiting jobs with the long wait reason). The Runners table is unchanged.
 const SCREENS = [
-  { name: 'Jobs, Live', path: '/pool/jobs?view=runs', ready: 'All runs' },
-  { name: 'Jobs, Waiting', path: '/pool/jobs?state=queued', ready: 'Waiting runs' },
-  {
-    name: 'Jobs, Running',
-    path: '/pool/jobs?state=running&view=runs',
-    ready: 'Running runs',
-  },
-  { name: 'Jobs, Done', path: '/pool/jobs?state=done&view=runs', ready: 'Done runs' },
+  { name: 'History', path: '/pool/history', ready: 'Finished jobs' },
+  { name: 'Queue analysis', path: '/analytics/queue', ready: 'Queue' },
   { name: 'Runners', path: '/setup/pool/runners', ready: 'Runners on' },
 ];
 

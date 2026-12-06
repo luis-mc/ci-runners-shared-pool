@@ -100,7 +100,9 @@ export function consoleRoutes(): ConsoleRoute[] {
   const appFile = 'apps/controller-console/src/App.tsx';
   let source = readFileSync(resolve(appFile), 'utf8');
   const modules = [
-    ...source.matchAll(/import \{ (\w+Routes) \} from '\.\/(screens\/[\w/-]+)';/g),
+    ...source.matchAll(
+      /import \{ (\w+Routes|queueRoute) \} from '\.\/(screens\/[\w/-]+)';/g,
+    ),
   ];
   if (modules.length < 6)
     throw new Error(
