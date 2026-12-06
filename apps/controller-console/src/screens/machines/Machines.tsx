@@ -7,11 +7,9 @@ import {
   CardGrid,
   LevelBar,
   MeterList,
-  SegMeter,
   LinkButton,
   Chips,
   CheckRow,
-  Cluster,
   Empty,
   ErrorSummary,
   Facts,
@@ -29,7 +27,6 @@ import {
   Status,
   Table,
   Breadcrumbs,
-  useLayout,
   Text,
   TextLink,
   formatPast,
@@ -58,19 +55,15 @@ import { Ask, Load } from '../common';
 import { machineStatus } from '../overview/Overview';
 import { unitStatus } from '../overview/OverviewPanes';
 import { MachineDockerDiskSection } from './MachineDockerDisk';
-import MachineLeavePool from './MachineLeavePool';
 import { MachineUptimeSection } from './MachineUptime';
+import { MachineActionsPane } from './MachineActions';
+import { MachineLimitsPane } from './MachineLimits';
+import { MachineRunners } from '../runners/MachineRunners';
 import { MachinePolicySection, PolicyStatus, takingState } from './MachinePolicy';
-import { usePoolMap } from './poolMap';
 import { usePoolSize } from './PoolSize';
 import { RecoverySection } from './Recovery';
 
 type Machine = Schemas['Machine'];
-
-/** The longest the job-started hook holds a job: the cap of scheduling R5.75. The saved value is 1 or 2. */
-const GATE_WAIT_MAX = 2;
-/** The address part the Doctor fix opens the page at (apps/controller/internal/doctor/checks GateMaxWaitAnchor). */
-const GATE_WAIT_ANCHOR = 'gate-max-wait';
 
 const STATES = [
   { value: 'active', label: 'Online' },
@@ -128,38 +121,6 @@ function poolMeters(m: Machine) {
   );
 }
 
-/** The pool as two one-line meters (CPU, memory), the way the Terminal prototype draws it in the list. */
-function poolRows(m: Machine) {
-  const cpus = m.settings.pool_cpus ?? 0;
-  const gib = Number((m.settings.pool_memory_gib ?? 0).toFixed(1));
-  const cores = m.facts?.cores;
-  const total = m.facts?.memory_bytes
-    ? Number((m.facts.memory_bytes / 2 ** 30).toFixed(1))
-    : undefined;
-  return (
-    <>
-      {cpus > 0 && cores ? (
-        <SegMeter
-          label="CPU in the pool"
-          value={(cpus / cores) * 100}
-          text={`CPU in the pool ${cpus} of ${cores} CPU`}
-        />
-      ) : (
-        <Text>{`CPU in the pool ${cpus > 0 ? `${cpus} CPU` : 'not set'}`}</Text>
-      )}
-      {gib > 0 && total ? (
-        <SegMeter
-          label="Memory in the pool"
-          value={(gib / total) * 100}
-          text={`Memory in the pool ${gib} of ${total} GiB`}
-        />
-      ) : (
-        <Text>{`Memory in the pool ${gib > 0 ? `${gib} GiB` : 'not set'}`}</Text>
-      )}
-    </>
-  );
-}
-
 export function PoolSizeCard({ m }: { m: Machine }) {
   return (
     <Card title={`${m.name}: pool size`}>
@@ -184,13 +145,6 @@ export function MachinesList() {
   const { result, reload } = useMachines();
   const [q, setQ] = useState('');
   const [state, setState] = useState<'' | 'active' | 'draining' | 'drained'>('');
-  // CRSP508: a layout may arrange the list its own way, over the same parts.
-  const Template = useLayout().screens?.machines;
-  const pool = usePoolMap(
-    result.state === 'ready' || (result.state === 'failed' && result.data)
-      ? result.data?.items
-      : undefined,
-  );
   // Mission Control (CRSP534): the list draws every machine as a unit row: its state with the second line, the action
   // in a column of its own and no pool size cards under the list.
   const unit = useMachineCardForm() === 'unit';
@@ -249,7 +203,7 @@ export function MachinesList() {
       sort: (m) => machineStatus(m).word,
     },
     // CRSP541: a layout that folds the pool size cards into the list gets their link as a column (the prototype's Action).
-    ...(Template || unit || rowActions
+    ...(unit || rowActions
       ? [
           {
             id: 'action',
@@ -266,11 +220,6 @@ export function MachinesList() {
         ]
       : []),
   ];
-  // CRSP575: the list outside its pane draws the pool as the two bars, like its prototype.
-  const outsideColumns = columns.map((c) =>
-    c.id === 'pool' ? { ...c, cell: (m: Machine) => poolRows(m) } : c,
-  );
-
   // The Action column and the counts on the filters are for a layout that shows them (slot `listWithActions`).
   const actionColumn: Column<Machine> = {
     id: 'action',
@@ -355,101 +304,6 @@ export function MachinesList() {
       </Load>
     );
   };
-  // CRSP575: a layout that draws the list outside its pane shows the action as a link, like its prototype.
-  const actionLink: Column<Machine> = {
-    id: 'action',
-    header: 'Action',
-    cell: (m) => <TextLink to={`/setup/machines/${m.id}`}>Change the pool size</TextLink>,
-  };
-  const listOfOutside = (extras: boolean, outside = false) => (
-    <Load result={result} what="machines" reload={reload}>
-      {(data) => {
-        const rows = data.items.filter(
-          (m) =>
-            (!state || inState(m, state)) &&
-            m.name.toLowerCase().includes(q.trim().toLowerCase()),
-        );
-        if (data.items.length === 0)
-          return <Empty title="No machines yet. Use Add a machine above to start." />;
-        const head = (
-          <ListToolbar
-            label="Machines"
-            search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
-            filters={
-              <Chips
-                label="State"
-                options={
-                  extras
-                    ? STATES.map((o) => ({
-                        ...o,
-                        label: `${o.label} ${data.items.filter((m) => !!o.value && inState(m, o.value)).length}`,
-                      }))
-                    : stateOptions
-                }
-                value={state}
-                onChange={setState}
-              />
-            }
-            count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
-          />
-        );
-        const body =
-          rows.length === 0 ? (
-            <Message
-              tone="note"
-              action={
-                <Button
-                  onPress={() => {
-                    setQ('');
-                    setState('');
-                  }}
-                >
-                  Clear search and filter
-                </Button>
-              }
-            >
-              {data.items.length} machines are hidden by the search and the filter. Clear
-              them to see all.
-            </Message>
-          ) : (
-            <Table
-              caption="Machines"
-              title={outside ? 'Machines' : undefined}
-              columns={
-                extras
-                  ? [
-                      ...(outside ? outsideColumns : columns).filter(
-                        (c) => c.id !== 'action',
-                      ),
-                      outside ? actionLink : actionColumn,
-                    ]
-                  : columns
-              }
-              rows={rows}
-              rowKey={(m) => m.id}
-            />
-          );
-        // CRSP575: a layout that draws the list outside its pane puts the search and the filter above the table.
-        if (outside)
-          return (
-            <>
-              {head}
-              {body}
-            </>
-          );
-        return (
-          <Pane
-            title="Machines"
-            count={data.items.length}
-            cli={extras ? 'crsp machine list' : undefined}
-          >
-            {head}
-            {body}
-          </Pane>
-        );
-      }}
-    </Load>
-  );
   const list = listOf(false);
   const sizes =
     !unit && !rowActions && result.state === 'ready' && result.data.items.length > 0 ? (
@@ -480,23 +334,7 @@ export function MachinesList() {
       {actions}
     </Page>
   );
-  if (!Template) return page;
-  return (
-    <Template
-      title="Machines"
-      lead=""
-      data={{ pool }}
-      slots={{
-        list,
-        listWithActions: listOf(true),
-        listOutside: listOfOutside(true, true),
-        sizes,
-        actions,
-      }}
-    >
-      {page}
-    </Template>
-  );
+  return page;
 }
 
 export function MachineDetail() {
@@ -555,11 +393,6 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           word: `Finishing ${finishing} ${finishing === 1 ? 'job' : 'jobs'} (up to ${m.settings.drain_timeout_minutes} min)`,
         }
       : { kind: t.kind, word: t.word };
-  // CRSP508: a layout may arrange the machine its own way, over the same parts.
-  const Template = useLayout().screens?.machine;
-  const pool = usePoolMap();
-  const jobs = (m.running_jobs ?? []).map((j) => `${j.repository} ${j.job_name}`);
-
   // Doctor fixes open this page at a field (#gate-max-wait): scroll to it once the page is drawn.
   const { hash } = useLocation();
   useEffect(() => {
@@ -571,8 +404,6 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
   const [cpu, setCpu] = useState(m.settings.budget_cpu_pct);
   const [slots, setSlots] = useState(m.settings.job_slots);
   const [drain, setDrain] = useState(m.settings.drain_timeout_minutes);
-  const gateSaved = m.settings.gate_max_wait_minutes ?? GATE_WAIT_MAX;
-  const [gate, setGate] = useState(gateSaved);
   const [allowed, setAllowed] = useState<string[]>(m.settings.allowed_backends);
   // The floor in force: the console value, else what the agent started with (runners R5.83, OPS86).
   const floorOff = m.policy?.disk_floor_off === true;
@@ -587,7 +418,6 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
     (cpu !== m.settings.budget_cpu_pct ? 1 : 0) +
     (slots !== m.settings.job_slots ? 1 : 0) +
     (drain !== m.settings.drain_timeout_minutes ? 1 : 0) +
-    (gate !== gateSaved ? 1 : 0) +
     (!floorOff && floor !== floorSaved ? 1 : 0) +
     (allowed.slice().sort().join() !== m.settings.allowed_backends.slice().sort().join()
       ? 1
@@ -599,13 +429,11 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
       budget_cpu_pct: cpu,
       job_slots: slots,
       drain_timeout_minutes: drain,
-      // Sent only when changed: a stored longer value must not block saving the other fields.
-      ...(gate !== gateSaved ? { gate_max_wait_minutes: gate } : {}),
       allowed_backends: allowed as Schemas['BackendName'][],
       // Sent only when changed: saving other fields must not pin the value of the start.
       ...(!floorOff && floor !== floorSaved ? { disk_floor_gib: floor } : {}),
     }),
-    [mem, cpu, slots, drain, gate, gateSaved, allowed, floor, floorOff, floorSaved],
+    [mem, cpu, slots, drain, allowed, floor, floorOff, floorSaved],
   );
 
   const saveAsk = useQuestion(
@@ -628,10 +456,6 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
     if (cpu < 1 || cpu > 100)
       problems.push(`${BUDGET_WORDS.cpu.label} must be from 1% to 100%.`);
     if (slots < 1) problems.push(`${BUDGET_WORDS.slots.label} must be at least 1.`);
-    if (gate !== gateSaved && (gate < 1 || gate > GATE_WAIT_MAX))
-      problems.push(
-        `${BUDGET_WORDS.gate.label} must be from 1 to ${GATE_WAIT_MAX} minutes.`,
-      );
     if (!floorOff && (floor < 1 || floor > 2000))
       problems.push('Free disk to keep must be from 1 GB to 2000 GB.');
     setErrors(problems);
@@ -669,62 +493,10 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
     }
   });
 
-  const drainQ = useQuestion(
-    () =>
-      unwrap(
-        client.POST('/api/v1/machines/{machineId}/drain', {
-          params: { path: { machineId: m.id } },
-          body: {},
-        }),
-      ),
-    onChanged,
-  );
-  const resume = useCommand(async () => {
-    await unwrap(
-      client.POST('/api/v1/machines/{machineId}/resume', {
-        params: { path: { machineId: m.id }, query: { confirm: true } },
-      }),
-    );
-    onChanged();
-  });
   const untickedUsable = m.backends.filter((b) => b.usable && !allowed.includes(b.name));
   const f = m.facts;
-  const hint = stopped
-    ? 'New jobs are stopped. Resume takes jobs again.'
-    : 'Running jobs finish first. Resume takes jobs again.';
-  const action = stopped ? (
-    <Button
-      onPress={() => void resume.run()}
-      busy={resume.busy}
-      busyLabel="Resuming"
-      disabled={!admin}
-      reason={why}
-    >
-      Resume
-    </Button>
-  ) : (
-    <Button
-      onPress={() =>
-        drainQ.ask(
-          [
-            'Running jobs finish first, for up to ' +
-              `${m.settings.drain_timeout_minutes} min.`,
-            'Nothing is removed. Resume undoes it.',
-          ],
-          jobs,
-        )
-      }
-      disabled={!admin}
-      reason={why}
-    >
-      Stop new jobs
-    </Button>
-  );
   const notices = (
     <>
-      {resume.error ? (
-        <Message tone="problem">Could not resume. {resume.error}</Message>
-      ) : null}
       {m.pending_change ? (
         <DrainHolder
           machineId={m.id}
@@ -764,37 +536,15 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           ]}
         />
       </Section>
-      <MachineUptimeSection machineId={m.id} />
       <RecoverySection m={m} onChanged={onChanged} />
-      <Section title="Service">
-        <Stack gap="tight">
-          <Text>
-            Stop and start the service after the running jobs end. No running job is
-            stopped.
-          </Text>
-          <Cluster>
-            <Button
-              onPress={() =>
-                void navigate(
-                  m.is_controller
-                    ? '/settings/updates/review?kind=restart'
-                    : `/setup/machines/${m.id}/restart`,
-                )
-              }
-              disabled={!admin || (!m.online && !m.is_controller)}
-              reason={
-                !admin
-                  ? why
-                  : !m.online && !m.is_controller
-                    ? 'The machine is offline.'
-                    : undefined
-              }
-            >
-              Restart the service
-            </Button>
-          </Cluster>
-        </Stack>
-      </Section>
+      <MachineRunners m={m} />
+      <MachineActionsPane
+        m={m}
+        onChanged={onChanged}
+        onRemoved={() => void navigate('/setup/machines')}
+      />
+      <MachineLimitsPane m={m} onChanged={onChanged} />
+      <MachineUptimeSection machineId={m.id} />
       <MachinePolicySection m={m} onChanged={onChanged} />
       <MachineDockerDiskSection m={m} onChanged={onChanged} />
       <form
@@ -887,22 +637,6 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
                 changed={drain !== m.settings.drain_timeout_minutes}
                 onChange={setDrain}
               />
-              <NumberField
-                anchorId={GATE_WAIT_ANCHOR}
-                label={BUDGET_WORDS.gate.label}
-                help={BUDGET_WORDS.gate.help}
-                value={gate}
-                unit={BUDGET_WORDS.gate.unit}
-                min={1}
-                max={GATE_WAIT_MAX}
-                changed={gate !== gateSaved}
-                error={
-                  gateSaved > GATE_WAIT_MAX && gate === gateSaved
-                    ? `Saved as ${gateSaved} minutes. The hook cuts the wait to ${GATE_WAIT_MAX}. Set ${GATE_WAIT_MAX} or less and press Save.`
-                    : undefined
-                }
-                onChange={setGate}
-              />
             </FieldGrid>
           </Section>
           <Section title="Disk">
@@ -942,15 +676,6 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           {poolSize.section}
         </Stack>
       </form>
-      {/* A machine leaves the pool here; crsp is never uninstalled from this page (CRSP496). */}
-      <MachineLeavePool
-        machineId={m.id}
-        name={m.name}
-        online={m.online}
-        isController={m.is_controller}
-        disabled={!admin}
-        onRemoved={() => void navigate('/setup/machines')}
-      />
       {saved ? <Message tone="done">Settings saved.</Message> : null}
       {save.error ? (
         <Message tone="problem">Could not save. {save.error} Try again.</Message>
@@ -966,7 +691,6 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
         setCpu(m.settings.budget_cpu_pct);
         setSlots(m.settings.job_slots);
         setDrain(m.settings.drain_timeout_minutes);
-        setGate(gateSaved);
         setFloor(floorSaved);
         setAllowed(m.settings.allowed_backends);
         setErrors([]);
@@ -983,16 +707,6 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
   const dialogs = (
     <>
       <Ask
-        title={`Stop new jobs on ${m.name}?`}
-        action="Stop new jobs"
-        busyLabel="Stopping new jobs"
-        q={drainQ.question}
-        busy={drainQ.busy}
-        error={drainQ.error}
-        onCancel={drainQ.cancel}
-        onConfirm={() => void drainQ.confirm()}
-      />
-      <Ask
         title="Save these settings?"
         action="Save"
         busyLabel="Saving"
@@ -1004,25 +718,14 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
       />
     </>
   );
-  const page = (
+  return (
     <>
-      <PageHeader title={m.name} lead={`${m.os} ${m.arch}`} hint={hint} action={action} />
+      <PageHeader title={m.name} lead={`${m.os} ${m.arch}`} />
       {notices}
       {sections}
       {edit}
       {dialogs}
     </>
-  );
-  if (!Template) return page;
-  return (
-    <Template
-      title={m.name}
-      lead={`${m.os} ${m.arch}`}
-      data={{ machineId: m.id, name: m.name, hint, pool }}
-      slots={{ action, notices, sections, edit, dialogs }}
-    >
-      {page}
-    </Template>
   );
 }
 
