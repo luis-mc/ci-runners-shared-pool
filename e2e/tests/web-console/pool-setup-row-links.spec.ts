@@ -20,8 +20,8 @@ test('a Pool setup row opens its repository page; an unmet need links to #needs'
   const row = page.getByRole('link', { name: /^octo\/app$/ });
   await row.focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/setup\/repos\/octo\/app$/);
+  await expect(page).toHaveURL(/\/setup\/repositories\/octo\/app$/);
   await page.goBack();
   await page.getByRole('link', { name: 'needs a fix' }).first().click();
-  await expect(page).toHaveURL(/\/setup\/repos\/octo\/app#needs$/);
+  await expect(page).toHaveURL(/\/setup\/repositories\/octo\/app#needs$/);
 });

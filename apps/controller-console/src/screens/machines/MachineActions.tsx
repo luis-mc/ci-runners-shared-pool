@@ -2,7 +2,7 @@
 // the pool, each as one inline row. Restart keeps the wizard route (Q-M7): the row opens it. Stop and Remove ask in
 // the row itself, naming what happens, never in a dialog.
 import { BulletList, Button, Cluster, Message, Pane, Stack, Text } from '@crsp/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useQuestion } from '../../api/hooks';
@@ -99,6 +99,20 @@ export function MachineActionsPane({
     removeQ.cancel();
     setRemoving(false);
   };
+
+  // UX-46: Escape closes a question in its row and changes nothing.
+  const asking = Boolean(drain.question) || (removing && Boolean(removeQ.question));
+  useEffect(() => {
+    if (!asking) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      drain.cancel();
+      cancelRemove();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the cancel callbacks change at every render; the key handler only needs the asking flag
+  }, [asking]);
 
   const restartOff = !admin || (!m.online && !m.is_controller);
   return (

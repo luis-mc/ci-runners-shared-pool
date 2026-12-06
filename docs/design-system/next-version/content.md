@@ -566,7 +566,7 @@ The words of the Add a machine wizard (machines R5.3a, R5.4a), the runner states
 
 | Where | Word |
 |---|---|
-| System choice | System of the new machine (help: The machine runs the agent. Pick the system it has.): Linux, macOS, Windows |
+| System choice | System of the new machine (help: Pick the system it has.): Linux, macOS, Windows |
 | Join choice | How the machine joins: Run a command, This PC (only while the controller PC is not in the pool), Over SSH, Installer file |
 | Join code line | The join code is made when you go on. It works once and runs out after 15 minutes; then crsp makes a new one for you. |
 | System note | Linux: Needs Docker and a user that may use sudo. / macOS: Needs Apple silicon; crsp installs Tart for macOS jobs. / Windows: Run it in an Administrator PowerShell. Jobs run as native Windows services. |
@@ -3818,7 +3818,7 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | 1. Repository; 2. runs-on | The two pane titles. |
 | Already on the pool.; Archived on GitHub: it cannot run jobs. | The reason a repository cannot be picked. |
 | The crsp App sees {n} repositories. Missing one? | The line above the install button. |
-| Install the crsp App on more repositories | The install button. |
+| Install the App on more | The install button (one short line: a label is whole, UX-72). |
 | Who changes runs-on in its workflows | The label of the choice. |
 | Change runs-on for me with a pull request; crsp opens one pull request that changes the runs-on lines. You review and merge it on GitHub. | The first way. |
 | I'll change it myself; crsp shows the exact line to copy and the line to change. | The second way. |

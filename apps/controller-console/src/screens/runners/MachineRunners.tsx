@@ -275,7 +275,6 @@ export function AddRunnersInline({
           </Text>
           <BulletList items={(plan?.steps ?? []).map((s) => s.text)} />
           <Button
-            kind="primary"
             onPress={() => void create.run()}
             busy={state === 'working'}
             busyLabel="Creating"

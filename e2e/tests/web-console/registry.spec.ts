@@ -11,7 +11,8 @@ import { registryApi } from './registry-fixtures';
 const WIDTHS = [360, 393, 1300] as const;
 
 const SCREENS: { name: string; path: string; h1: string }[] = [
-  { name: 'registry tab', path: '/setup/images?tab=registry', h1: 'Setup' },
+  // LOOK187: the registry has its own page under Shared services (prototype RegistryScreen).
+  { name: 'registry page', path: '/setup/shared/registry', h1: 'Image registry' },
   { name: 'image page', path: '/setup/shared/registry/img_docsv4', h1: 'Node web' },
   { name: 'budgets', path: '/setup/shared/registry/budgets', h1: 'Registry budgets' },
   {
@@ -96,7 +97,7 @@ test('the registry refuses to delete an image a runner uses', async ({ page }) =
   await expect(page.locator('h1')).toHaveText('Go, Node and Postgres');
 });
 
-test('the registry deletes an unused image after a yes and goes back to the tab', async ({
+test('the registry deletes an unused image after a yes and goes back to the registry page', async ({
   page,
 }) => {
   const mock = jobsAndDoctor(signedIn());
@@ -106,7 +107,9 @@ test('the registry deletes an unused image after a yes and goes back to the tab'
   const card = page.getByRole('dialog');
   await expect(card.getByText(/3\.9 GB freed/)).toBeVisible();
   await card.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(page.getByRole('tab', { name: 'Registry' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Image registry' }),
+  ).toBeVisible();
   expect(
     mock.calls.filter((c) => c.method === 'DELETE' && c.query.get('confirm') === 'true'),
   ).toHaveLength(1);

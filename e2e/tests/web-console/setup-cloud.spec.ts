@@ -21,7 +21,7 @@ test('cloud overflow: the wait comes first, AWS EC2 stays, Save sends the wait',
   // Q-S2: AWS EC2 is kept (the prototype's "Coming later" is wrong).
   await expect(page.getByRole('checkbox', { name: /Use AWS EC2 runners/ })).toBeVisible();
   const bar = page.getByRole('region', { name: 'Cloud overflow' });
-  await expect(bar.getByText('Nothing changed yet.')).toBeVisible();
+  await expect(bar.locator('.ds-action-bar__status')).toHaveText('Nothing changed yet.');
   await page.getByRole('radio', { name: /After 10 minutes of waiting/ }).check();
   await expect(bar.getByText('Unsaved change')).toBeVisible();
   await bar.getByRole('button', { name: 'Save' }).click();

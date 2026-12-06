@@ -151,7 +151,7 @@ for (const { width, height } of WIDTHS) {
         await open(page, '/setup/pool/machines/add', width, height);
         const os = await page.getByRole('radio', { name: 'Linux' }).boundingBox();
         const join = await page
-          .getByRole('radio', { name: 'Copy a command' })
+          .getByRole('radio', { name: 'Run a command' })
           .boundingBox();
         // side by side: the join list starts right of the system list, on the same band (the help lines differ).
         expect((join?.x ?? 0) - (os?.x ?? 0)).toBeGreaterThan(200);

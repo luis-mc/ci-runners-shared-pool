@@ -5,7 +5,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { expectDomLayout } from '../../../scripts/design/dom-layout';
-import { failure, signedIn } from './fixtures';
+import { failure, openFolds, signedIn } from './fixtures';
 import { jobsAndDoctor } from './jobs-doctor-fixtures';
 
 const WIDTHS = [360, 393, 1300] as const;
@@ -107,6 +107,8 @@ for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(s.path);
       await expect(page.getByRole('heading', { level: 1, name: s.h1 })).toBeVisible();
+      // The Caches pane sits in the fold Cache use (prototype ImagesScreen).
+      if (s.pane === 'Caches') await openFolds(page);
       if (s.pane) await expect(page.getByRole('region', { name: s.pane })).toBeVisible();
       if (s.failed) await expect(page.getByRole('alert')).toBeVisible();
       await page.waitForLoadState('networkidle');

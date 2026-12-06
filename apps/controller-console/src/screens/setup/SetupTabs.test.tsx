@@ -10,7 +10,11 @@ const api = () =>
   signedIn()
     .on('GET', '/api/v1/machines', { items: [machine()] })
     .on('GET', '/api/v1/runners', { items: [] })
-    .on('GET', '/api/v1/github/repositories', { items: [], next_cursor: null, stale: { stale: false } });
+    .on('GET', '/api/v1/github/repositories', {
+      items: [],
+      next_cursor: null,
+      stale: { stale: false },
+    });
 
 describe('the three Setup tabs', () => {
   it('opens the Repositories tab from /setup', async () => {

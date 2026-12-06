@@ -24,6 +24,9 @@ const SUB_PAGES: Readonly<Record<string, string>> = {
   finding: 'Findings',
 };
 
+/** Pages that draw their own title (the Suggestions list and a suggestion): the frame leaves its title out, so a page has one h1. */
+const OWN_TITLE = new Set(['suggestions']);
+
 export function AnalyticsLayout() {
   const { pathname } = useLocation();
   const { days, setDays } = useAnalyticsRange();
@@ -37,14 +40,16 @@ export function AnalyticsLayout() {
           back="← Back to {name}"
         />
       ) : null}
-      <PageHeader
-        title="Analytics"
-        lead={
-          sub
-            ? `From ${rangeWords(days)}.`
-            : `What would make the pool faster, from ${rangeWords(days)}.`
-        }
-      />
+      {OWN_TITLE.has(segment) ? null : (
+        <PageHeader
+          title="Analytics"
+          lead={
+            sub
+              ? `From ${rangeWords(days)}.`
+              : `What would make the pool faster, from ${rangeWords(days)}.`
+          }
+        />
+      )}
       <RangeControl<string>
         label="Range for all of Analytics"
         note="Every number and chart on Analytics and its pages follows this range."

@@ -482,7 +482,7 @@ export function AddMachineWizard({ onDone }: Props) {
         <FieldGrid>
           <ChoiceChips
             label="System of the new machine"
-            help="The machine runs the agent. Pick the system it has."
+            help="Pick the system it has."
             value={os}
             onChange={(v) => setOs(v as OS)}
             choices={[

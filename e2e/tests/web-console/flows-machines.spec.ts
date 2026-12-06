@@ -1,7 +1,15 @@
 // The machine flows of the console against the mocked API: add a machine, Agent recovery, delete runners, runner
 // isolation, and Images and caches (split from flows.spec.ts, LOOK129; the assertions are unchanged).
 import { expect, test } from '@playwright/test';
-import { cache, failure, needingRecovery, runner, signedIn, type Call } from './fixtures';
+import {
+  cache,
+  failure,
+  needingRecovery,
+  openFolds,
+  runner,
+  signedIn,
+  type Call,
+} from './fixtures';
 
 const join = (state: string, extra: object = {}) => ({
   id: 'j1',
@@ -85,7 +93,7 @@ test('Add a machine: Stop withdraws the code and the wizard still ends at Done',
   await mock.install(page);
   await page.goto('/setup/pool/machines/add');
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Join a machine' }).click();
+  await page.getByRole('button', { name: 'Get the command' }).click();
   await page.getByRole('button', { name: 'Stop' }).click();
   await expect(page.getByText(/The join code is withdrawn/)).toBeVisible();
   expect(mock.count('DELETE', '/api/v1/join-codes/j1')).toBe(1);
@@ -170,10 +178,14 @@ test('Images and caches opens from the menu and says that there are no images ye
   await mock.install(page);
   await page.goto('/');
   await page.getByRole('link', { name: 'Setup', exact: true }).click();
-  await page.getByRole('tab', { name: 'Images and caches', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();
-  await expect(page.getByText(/Each machine has one Linux image\./)).toBeVisible();
-  await page.getByRole('tab', { name: 'Caches', exact: true }).click();
+  // LOOK187: Images and caches is a page under the Shared services tab (prototype ImagesScreen), with Caches as a pane.
+  await page.getByRole('tab', { name: 'Shared services', exact: true }).click();
+  await page.getByRole('button', { name: /^Images and caches/ }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Images and caches' }),
+  ).toBeVisible();
+  await expect(page.getByText(/Each machine keeps an image/)).toBeVisible();
+  await openFolds(page);
   const card = page.getByRole('region', { name: 'Tool cache of crsp-linux-1' });
   await expect(card).toContainText('3.2 GB of 10.0 GB (32%)');
   await expect(card).toContainText('never');
@@ -198,17 +210,18 @@ test('Wipe a cache asks first, names the cache, its size and the job, and wipes 
     });
   await mock.install(page);
   await page.goto('/setup/shared/images');
-  await page.getByRole('button', { name: 'Wipe', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Wipe Tool cache of crsp-linux-1?' });
+  await openFolds(page);
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Clear Tool cache of crsp-linux-1?' });
   await expect(dialog).toContainText('Tool cache of crsp-linux-1, 3.2 GB');
   await expect(dialog).toContainText('octo/app e2e');
   expect(mock.calls.filter((c) => c.query.get('confirm')).length).toBe(0);
-  await dialog.getByRole('button', { name: 'Wipe' }).click();
+  await dialog.getByRole('button', { name: 'Clear' }).click();
   await expect
     .poll(() => mock.calls.filter((c) => c.query.get('confirm') === 'true').length)
     .toBe(1);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Wiping' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Clearing' })).toBeDisabled();
   await expect(page.getByRole('region', { name: 'Running work' })).toContainText(
     'Wiping Tool cache of crsp-linux-1, waiting for octo/app e2e',
   );

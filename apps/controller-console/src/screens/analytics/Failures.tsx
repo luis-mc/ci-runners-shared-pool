@@ -1,6 +1,7 @@
 // Analytics > Run failures (LOOK183, Q-A12): the workflows that fail most, and how many of those failures pass on a
 // second try, over the one shared range. This file passes data only.
 import {
+  ActionBar,
   BarList,
   LinkButton,
   Message,
@@ -91,22 +92,26 @@ export function Failures() {
                 <Text tone="muted">{W.covered(f.covered_days, f.days)}</Text>
               ) : null}
               {worst ? (
-                <Message
-                  tone="note"
-                  action={
-                    worst.latest_failed_run_id === undefined ? undefined : (
-                      <LinkButton to={`/pool/now/runs/${worst.latest_failed_run_id}`}>
-                        {W.openLatest}
-                      </LinkButton>
-                    )
-                  }
-                >
+                <Message tone="note">
                   {W.worst(
                     `${shortName(worst.repository)} ${worst.workflow}`,
                     pct(worst),
                   )}
                 </Message>
               ) : null}
+              {worst?.latest_failed_run_id === undefined ? null : (
+                <ActionBar
+                  label="Open the latest failed run"
+                  primary={
+                    <LinkButton
+                      kind="primary"
+                      to={`/pool/now/runs/${worst.latest_failed_run_id}`}
+                    >
+                      {W.openLatest}
+                    </LinkButton>
+                  }
+                />
+              )}
               <Pane title={W.ratePane} count={items.length}>
                 <BarList label={W.rateLabel} items={items} empty={W.noWorkflows} />
               </Pane>

@@ -398,8 +398,12 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
   // Doctor fixes open this page at a field (#gate-max-wait): scroll to it once the page is drawn.
   const { hash } = useLocation();
   useEffect(() => {
-    if (hash)
-      document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'center' });
+    if (!hash) return;
+    const target = document.getElementById(hash.slice(1));
+    // The field may sit in a folded pane: open the folds around it first, so the link lands on something you can see.
+    for (let e = target?.parentElement; e; e = e.parentElement)
+      if (e instanceof HTMLDetailsElement) e.open = true;
+    target?.scrollIntoView?.({ block: 'center' });
   }, [hash]);
 
   const [mem, setMem] = useState(m.settings.budget_memory_pct);

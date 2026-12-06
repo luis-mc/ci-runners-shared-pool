@@ -72,7 +72,7 @@ for (const width of [360, 393, 1300]) {
     test('the term opens its answer by press and by keyboard, and Escape closes it', async ({
       page,
     }) => {
-      await open(page, '/setup/machines/m1');
+      await open(page, '/setup/pool/machines/m1');
       const term = page.getByRole('button', { name: 'Slots in use', exact: true });
       await term.click();
       const panel = page.getByRole('group', { name: 'Slots', exact: true });

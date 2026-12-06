@@ -1,7 +1,7 @@
 // CRSP161: the machines screens are panes, the detail has one primary and one page foot, Remove is in its pane,
 // and a machine that cannot load keeps its h1 (UX-4, UX-10, UX-17, UX-24, UX-37). At 360, 393 and 1300 px.
 import { expect, test } from '@playwright/test';
-import { failure, signedIn } from './fixtures';
+import { failure, openFolds, signedIn } from './fixtures';
 
 for (const width of [360, 393, 1300]) {
   test.describe(`machines at ${width} px`, () => {
@@ -32,6 +32,7 @@ for (const width of [360, 393, 1300]) {
       ).toBeVisible();
       await expect(page.getByRole('button', { name: 'Save' })).toHaveCount(1);
       await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(1);
+      await openFolds(page);
       await expect(
         page
           .getByRole('region', { name: 'Machine actions' })

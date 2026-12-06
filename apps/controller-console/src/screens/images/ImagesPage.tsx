@@ -4,6 +4,7 @@
 // row per machine image as before, grouped by system, with the prototype's row words. The page passes data; the
 // shared parts draw it. The route is wired by the Setup switch task (P38); this file only exports the element.
 import {
+  ActionBar,
   Breadcrumbs,
   Button,
   ChoiceField,
@@ -589,17 +590,29 @@ function PackagesForm({
         onChange={setText}
         help="System packages, one for each line, for example ffmpeg."
       />
-      <Button
-        kind="primary"
-        onPress={() => void save.run()}
-        busy={save.busy}
-        busyLabel="Saving"
-        disabled={!admin || shown === base}
-        reason={admin ? 'Nothing changed yet.' : why}
-        reasonQuiet
-      >
-        Save packages
-      </Button>
+      <ActionBar
+        label="Extra packages"
+        status={
+          save.busy
+            ? 'Saving'
+            : shown === base
+              ? 'Nothing changed yet.'
+              : 'Unsaved change'
+        }
+        primary={
+          <Button
+            kind="primary"
+            onPress={() => void save.run()}
+            busy={save.busy}
+            busyLabel="Saving"
+            disabled={!admin || shown === base}
+            reason={admin ? 'Nothing changed yet.' : why}
+            reasonQuiet
+          >
+            Save packages
+          </Button>
+        }
+      />
       {save.error ? (
         <Message tone="problem">{`Could not save the packages. ${save.error}`}</Message>
       ) : null}

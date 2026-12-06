@@ -6,7 +6,11 @@ import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
 const LAYOUTS = ['current', 'bulletin'];
-const ROUTES = ['/setup/pool/machines/m1', '/setup/pool/runners/add', '/settings/console'];
+const ROUTES = [
+  '/setup/pool/machines/m1',
+  '/setup/pool/runners/add',
+  '/settings/console',
+];
 
 for (const layout of LAYOUTS)
   for (const width of WIDTHS)
@@ -26,7 +30,9 @@ for (const layout of LAYOUTS)
           await page.goto(url);
           await page.locator('.ds-choice__row').first().waitFor({ state: 'attached' });
           // A pane folded by default (the machine page) holds its boxes out of sight; open every fold to measure them.
-          await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+          await page.evaluate(() =>
+            document.querySelectorAll('details').forEach((d) => (d.open = true)),
+          );
           await page.locator('.ds-choice__row').first().waitFor();
           const bad = await page.evaluate(() =>
             Array.from(
@@ -77,7 +83,9 @@ for (const layout of LAYOUTS)
         await mock.install(page);
         await page.goto('/setup/pool/machines/m1');
         await page.locator('details').first().waitFor({ state: 'attached' });
-        await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+        await page.evaluate(() =>
+          document.querySelectorAll('details').forEach((d) => (d.open = true)),
+        );
         const names = [
           'Memory budget',
           'CPU budget',

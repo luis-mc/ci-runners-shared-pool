@@ -67,7 +67,7 @@ test('a link of a How do I answer goes to its console screen', async ({ page }) 
   await page.goto('/help?tab=how');
   // Prototype detail: each answer ends with "Also:" and one link; the first answer is open.
   await page.getByRole('link', { name: 'Open Repositories' }).click();
-  await expect(page).toHaveURL(/\/setup\/repos$/);
+  await expect(page).toHaveURL(/\/setup\/repositories$/);
 });
 
 test('the term Slots in use opens a short answer that links to its place in Help', async ({
