@@ -111,7 +111,7 @@ export function MachineActionsPane({
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the cancel callbacks change at every render; the key handler only needs the asking flag
+    // The cancel callbacks change at every render; the key handler only needs the asking flag.
   }, [asking]);
 
   const restartOff = !admin || (!m.online && !m.is_controller);

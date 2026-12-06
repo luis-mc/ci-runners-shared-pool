@@ -348,7 +348,6 @@ function columns(): Column<Runner>[] {
 /** The runners of one machine and the inline Add runners pane. */
 export function MachineRunners({ m }: { m: Machine }) {
   const client = useClient();
-  const session = useSession();
   const v = useVersion('runners');
   const { result, reload } = useLoad(
     (signal) =>
@@ -361,8 +360,6 @@ export function MachineRunners({ m }: { m: Machine }) {
     [m.id],
     [v],
   );
-  const admin = session.can('admin');
-  const why = session.whyNot('admin');
   return (
     <>
       <Load result={result} what="the runners" reload={reload}>
