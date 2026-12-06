@@ -274,6 +274,7 @@ func TestMakePatchMovesDBEnvAndNamesServicesJobs(t *testing.T) {
 		t.Fatal(err)
 	}
 	run("init", "-q")
+	run("config", "core.autocrlf", "false") // the machine's own setting would turn the result into CRLF
 	run("apply", "d.patch")
 	applied, _ := os.ReadFile(filepath.Join(dir, ".github/workflows/ci.yml"))
 	if string(applied) != got {
