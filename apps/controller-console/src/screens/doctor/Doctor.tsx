@@ -161,6 +161,7 @@ export function DoctorScreen() {
   const problemsAll = data?.items.filter(isProblem) ?? [];
   const fixable = problemsAll.filter((f) => canFix(f) && !asksFirst(f));
   const empty = data !== undefined && data.items.length === 0 && !data.last_run_at;
+  const check = !data || empty;
   return (
     <Page>
       <PageHeader
@@ -199,13 +200,15 @@ export function DoctorScreen() {
                 </Message>
               ) : null}
               {empty ? (
-                <Empty
-                  title={
-                    busyRun
-                      ? 'The doctor is looking at the pool now.'
-                      : 'No checks have run yet. Use Run checks below to look for problems.'
-                  }
-                />
+                <Pane title="Findings">
+                  <Empty
+                    title={
+                      busyRun
+                        ? 'The doctor is looking at the pool now.'
+                        : 'No checks have run yet. Use Run checks below to look for problems.'
+                    }
+                  />
+                </Pane>
               ) : problems.length === 0 ? (
                 <Message tone="done">Nothing to fix. Every check passes.</Message>
               ) : null}
@@ -261,7 +264,7 @@ export function DoctorScreen() {
           );
         }}
       </Load>
-      {data && (empty || fixes.all.running || problemsAll.some(canFix)) ? (
+      {!data || empty || fixes.all.running || problemsAll.some(canFix) ? (
         <ActionBar
           status={
             fixes.all.running
@@ -273,21 +276,21 @@ export function DoctorScreen() {
           primary={
             <Button
               kind="primary"
-              busy={empty ? busyRun : fixes.all.running}
+              busy={check ? busyRun : fixes.all.running}
               busyLabel={
-                empty ? 'Checking' : `Fixing ${fixes.all.done + 1} of ${fixes.all.total}`
+                check ? 'Checking' : `Fixing ${fixes.all.done + 1} of ${fixes.all.total}`
               }
-              disabled={!admin || (!empty && (fixable.length === 0 || fixes.busy))}
+              disabled={!admin || (!check && (fixable.length === 0 || fixes.busy))}
               reason={
                 !admin
                   ? why
-                  : !empty && fixable.length === 0
+                  : !check && fixable.length === 0
                     ? 'Each fix left asks first. Press its own Fix it.'
                     : undefined
               }
-              onPress={() => (empty ? void start.run() : void fixes.startAll(fixable))}
+              onPress={() => (check ? void start.run() : void fixes.startAll(fixable))}
             >
-              {empty
+              {check
                 ? 'Run checks'
                 : fixable.length === 1
                   ? 'Fix it'

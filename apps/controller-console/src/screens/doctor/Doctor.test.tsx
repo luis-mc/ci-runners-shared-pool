@@ -219,6 +219,7 @@ describe('Doctor screen', () => {
     const buttons = screen.getAllByRole('button', { name: 'Run checks' });
     expect(buttons.length).toBe(1);
     expect(screen.getByRole('heading', { level: 1, name: 'Doctor' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Findings' })).toBeTruthy();
     fireEvent.click(buttons[0] as HTMLElement);
     await waitFor(() => expect(api.count('POST', '/api/v1/doctor/runs')).toBe(1));
   });
