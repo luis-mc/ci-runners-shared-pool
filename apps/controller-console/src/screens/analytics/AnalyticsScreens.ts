@@ -3,5 +3,6 @@
 export { AnalyticsLayout } from './AnalyticsLayout';
 export { Compare } from './Compare';
 export { Savings } from './Savings';
-export { ChartsTab } from '../jobs/Charts';
+export { ChartsTab } from './Charts';
 export { ElsewhereTab } from '../jobs/Elsewhere';
+export { Failures } from './Failures';

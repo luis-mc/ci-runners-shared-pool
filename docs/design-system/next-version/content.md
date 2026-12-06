@@ -3573,3 +3573,24 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | Run failed, Run back to green | The two run notice types: the Event column of Notices and the event checks of a notification channel (LOOK170). |
 | Steps; Each machine’s slots, then every job by the step it is in. Open a job for its screen. | The name and lead of the plain visual page (Terminal, Neon, Phosphor). |
 | Pool map; Gates; Telemetry; Yard; Session; Radar; Worksheet | The tab names of the visual pages of the layouts that have a picture of their own (their leads are the one-line sentences in `packages/ui/src/layouts/visuals.ts`). |
+
+## Analytics: Charts and Run failures (LOOK183)
+
+| Word | Where |
+| --- | --- |
+| Jobs, waits and load per day over {range in words}, the busiest hours and what comes next. | The lead of Charts. |
+| Jobs per day; Wait per day, slow end; CPU and memory, pool average; Forecast: next 7 days; Forecast against what happened; CPU per machine, today; Run time per day; Export; Busiest hours | The pane titles of Charts, in this order. |
+| Jobs by weekday and hour of the day | The fold summary of Busiest hours. |
+| {n}% of the days were within 20% of the forecast. The aim is about 80%. | The sentence of Forecast against what happened. |
+| No day of this range had a forecast yet. | The same sentence with no forecast. |
+| No jobs in this range. No waits in this range. No load data. Not enough history. No runs in this range. | The empty text of each chart. |
+| No machine yet, so there is no CPU to draw. No load measured today. | The empty lines of CPU per machine, today. |
+| Export as CSV | The export button (the daily summaries of the range). |
+| Which repositories and workflows fail most, and how many of those failures pass on a second try. | The lead of Run failures. |
+| Failure rate by workflow; Flake rate | The pane titles of Run failures. |
+| {repo} {workflow} fails most often: {n}% of its runs. | The note above the panes. |
+| Open the latest failed run | The note's button. |
+| {n}% failed ({f} of {r} runs, {k} flaky) | The text of a bar. |
+| A flaky failure passes on a re-run with no change. {k} of {f} failures were flaky. | The sentence under Flake rate. |
+| No workflow failed in this range. No failures in this range. | The empty lines of the two panes. |
+| History reaches back {have} of {want} days. | The note when the history is shorter than the range. |

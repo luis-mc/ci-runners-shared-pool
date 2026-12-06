@@ -19,6 +19,9 @@ const Savings = onDemand(() => loadAnalytics().then((m) => m.Savings), {
 const ChartsTab = onDemand(() => loadAnalytics().then((m) => m.ChartsTab), {
   loading: 'Loading',
 });
+const FailuresTab = onDemand(() => loadAnalytics().then((m) => m.Failures), {
+  loading: 'Loading',
+});
 const ElsewhereTab = onDemand(() => loadAnalytics().then((m) => m.ElsewhereTab), {
   loading: 'Loading',
 });
@@ -54,6 +57,7 @@ export const analyticsRoutes = (
       <Route path="savings" element={<Savings />} />
       <Route path="compare" element={<Compare />} />
       <Route path="charts" element={<ChartsTab />} />
+      <Route path="failures" element={<FailuresTab />} />
       <Route path="elsewhere" element={<ElsewhereTab />} />
     </Route>
     <Route path="analytics/finding/:id" element={<FindingPage />} />
