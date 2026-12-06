@@ -229,6 +229,12 @@ function JobsPane({ run, now }: { run: RunItem; now: number }) {
             rows={front}
             rowKey={(r) => String(r.job.id)}
             fold="lines"
+            oneLine
+            action={{
+              label: 'Open job',
+              to: (r) => jobPath(r.job.id),
+              name: (r) => r.job.job_name,
+            }}
           />
         ) : null}
         {rest.length > 0 ? (
@@ -241,6 +247,12 @@ function JobsPane({ run, now }: { run: RunItem; now: number }) {
               rows={rest}
               rowKey={(r) => String(r.job.id)}
               fold="lines"
+              oneLine
+              action={{
+                label: 'Open job',
+                to: (r) => jobPath(r.job.id),
+                name: (r) => r.job.job_name,
+              }}
             />
           </Disclosure>
         ) : null}
