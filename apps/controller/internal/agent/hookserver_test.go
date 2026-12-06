@@ -5,7 +5,9 @@ package agent_test
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -13,12 +15,28 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/hooks"
 )
 
+// shortSocketPath is a socket path under the 104-byte macOS (108 Linux) limit:
+// t.TempDir() on macOS is far longer. The directory is removed with the test.
+func shortSocketPath(t *testing.T) string {
+	t.Helper()
+	base := ""
+	if runtime.GOOS == "darwin" {
+		base = "/tmp"
+	}
+	dir, err := os.MkdirTemp(base, "hs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	return filepath.Join(dir, "a.sock")
+}
+
 // R5.205 d: the agent serves the hook socket and a hook client gets and
 // removes the database of its job over it. The engine is a fake: no container
 // engine runs.
 func TestHookSocketServesTheJobDatabase(t *testing.T) {
 	f := &dbEngine{containers: map[string]string{"crsp-jobdb-dead": "dead"}}
-	path := filepath.Join(t.TempDir(), "agent.sock")
+	path := shortSocketPath(t)
 	stop, err := agent.StartHookServer(path, newJobDatabase(f))
 	if err != nil {
 		t.Fatal(err)
@@ -56,7 +74,7 @@ func TestRunServesTheHookSocketUntilItStops(t *testing.T) {
 	c := startController(t)
 	code, _ := c.Svc.CreateJoinCode(context.Background(), "owner", 0)
 	cfg := fastConfig(t, c, code.Code)
-	cfg.HookSocket = filepath.Join(t.TempDir(), "agent.sock")
+	cfg.HookSocket = shortSocketPath(t)
 	f := &dbEngine{}
 	cfg.JobDBFor = func(g *agent.Gate) *agent.JobDatabase {
 		d := newJobDatabase(f)

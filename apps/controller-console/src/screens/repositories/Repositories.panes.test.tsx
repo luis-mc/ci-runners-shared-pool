@@ -150,7 +150,7 @@ describe('Repository detail in panes', () => {
   it('saves the rule "A database for each job" (runners R5.205), off until it is chosen', async () => {
     const r = repository();
     const a = detail(r).on('PATCH', '/api/v1/repositories/:id/policy', r.policy);
-    renderApp(a, '/setup/pool/octo/app');
+    renderApp(a, '/setup/repos/octo/app');
     await repoHeading('octo/app');
     const rule = screen.getByRole<HTMLInputElement>('checkbox', {
       name: /^A database for each job/,
