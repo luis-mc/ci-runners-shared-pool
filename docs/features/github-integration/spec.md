@@ -488,6 +488,10 @@ flowchart LR
 
 **Ports.** The console and API listen on 8460 by default (product brief). The current config default is `127.0.0.1:8080` (`apps/controller/internal/config/config.go`); M1 moves it to 8460 so the dev callback URL holds.
 
+### Add a repository page (LOOK189)
+
+The page `AddRepositoryPage` (`screens/repositories/AddRepository.tsx`) follows the prototype: pane "1. Repository" (a repository on the pool is off with "Already on the pool.", an archived one with "Archived on GitHub: it cannot run jobs."), pane "2. runs-on" (a pull request, or the person changes the line), and the bar "Add repository". Turning the pool on stays the shared wizard (Q-S1). With a pull request the page then shows its steps as a progress list and a link "Review it on GitHub"; crsp never merges it (Q-S3, recommendation followed). With the self choice it shows the runs-on change to copy. A repository's fallback mode is the pane `RepoCloud` (Hosted fallback; console words, Q-S2). The Repositories list no longer has a layout template. The route is wired by the setup switch task.
+
 ## 8. Failure modes
 
 | Dependency | Fails | Behaviour | Why |

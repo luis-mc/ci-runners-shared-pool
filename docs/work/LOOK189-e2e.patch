@@ -1,0 +1,19 @@
+diff --git a/e2e/tests/web-console/repositories-panes.spec.ts b/e2e/tests/web-console/repositories-panes.spec.ts
+index c4087888..5939803b 100644
+--- a/e2e/tests/web-console/repositories-panes.spec.ts
++++ b/e2e/tests/web-console/repositories-panes.spec.ts
+@@ -34,6 +34,14 @@ const SCREENS = [
+     panes: ['Repositories to turn on'],
+     primaries: ['Next'],
+   },
++  // LOOK189, prototype AddRepoScreen: two numbered panes and the one primary "Add repository". The address is the
++  // one the setup switch task (P38) wires; this entry runs at the join.
++  {
++    name: 'add a repository',
++    path: '/setup/repositories/add',
++    panes: ['1. Repository', '2. runs-on'],
++    primaries: ['Add repository'],
++  },
+ ];
+ 
+ for (const width of WIDTHS) {
