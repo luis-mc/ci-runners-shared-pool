@@ -13,8 +13,8 @@ import {
   useNow,
   type OverviewScreenData,
 } from '@crsp/ui';
-import { VISUALS, type LayoutVisual } from '@crsp/ui/visuals';
-import { Suspense, useMemo } from 'react';
+import { VISUALS, type LayoutVisual, type VisualPool } from '@crsp/ui/visuals';
+import { Suspense, useMemo, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
@@ -121,17 +121,23 @@ function Body({ visual }: { visual: LayoutVisual }) {
   const names = repos.result.state === 'ready' ? repos.result.data : undefined;
   const tl = timeline.result.state === 'ready' ? timeline.result.data : undefined;
   const changedAt = live.lastEventAt ?? readAt;
+  // The pool at each second of the last minute (Pulses draws it); the console keeps no history of its own.
+  const seen = useRef<VisualPool[]>([]);
   const props = useMemo(() => {
     if (!overview || !list) return undefined;
     const finishedJobs = done ?? [];
+    const now = visualPool(
+      overview,
+      list.map((m) => withLiveLoad(m, overview)),
+      finishedJobs,
+      nowMs,
+      changedAt,
+    );
+    const past = seen.current.filter((p) => p.nowMs < nowMs && nowMs - p.nowMs < 60_000);
+    const history = [...past, now];
+    seen.current = history;
     return {
-      pool: visualPool(
-        overview,
-        list.map((m) => withLiveLoad(m, overview)),
-        finishedJobs,
-        nowMs,
-        changedAt,
-      ),
+      pool: { ...now, history },
       data: overviewViewOf(
         overview,
         list,

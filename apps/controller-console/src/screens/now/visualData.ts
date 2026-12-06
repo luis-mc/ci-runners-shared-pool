@@ -124,7 +124,7 @@ export function visualMachines(
   });
 }
 
-/** The pool at one moment. `history` stays empty: the console keeps no per-second history. */
+/** The pool at one moment. `history` starts empty; the page fills it with the seconds it has seen. */
 export function visualPool(
   overview: Schemas['Overview'],
   machines: readonly Machine[],
