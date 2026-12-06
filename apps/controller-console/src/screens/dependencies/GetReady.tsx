@@ -15,6 +15,7 @@ import {
   Message,
   Page,
   PageHeader,
+  Pane,
   Section,
   Stack,
   Text,
@@ -38,13 +39,15 @@ import {
   headline,
   installLabel,
   installNote,
+  readyGuide,
+  readyLabel,
+  reviewIntro,
   itemFacts,
   itemWords,
   jobActive,
   overallValue,
   progressLine,
   recommended,
-  reviewLabel,
   reviewSummary,
   toProgressEvent,
   undoItems,
@@ -69,6 +72,8 @@ export interface GetReadyProps {
   onUseAnother?: (() => void) | undefined;
   /** The user leaves with the plan kept ("Later"). */
   onLeave?: (() => void) | undefined;
+  /** The wizard sits inside a pane of another page (the Doctor): the prototype's `Get this machine ready` pane. */
+  embedded?: boolean | undefined;
   /** The job that now belongs to this run, for the host to keep in its address. */
   onJob?: ((id: string | undefined) => void) | undefined;
 }
@@ -481,6 +486,7 @@ export function GetReadyWizard(p: GetReadyProps) {
     body = (
       <Stack>
         <Text>{`crsp will install ${names} on ${machine}.`}</Text>
+        <Text>{reviewIntro(machine, choice.item_ids.length)}</Text>
         <CardGrid>
           {choice.facts.map((f) => (
             <Card key={f.name} title={f.name}>
@@ -501,7 +507,7 @@ export function GetReadyWizard(p: GetReadyProps) {
       </Stack>
     );
     primary = {
-      label: reviewLabel(choice),
+      label: readyLabel(machine),
       busyLabel: 'Installing',
       onPress: () => void begin('install', needsTick && licence),
       disabled: !admin || lacksTick || Boolean(blocked),
@@ -536,7 +542,7 @@ export function GetReadyWizard(p: GetReadyProps) {
           : doing === 'start'
             ? 'Start Docker'
             : choice
-              ? reviewLabel(choice)
+              ? readyLabel(machine)
               : 'Install',
       busyLabel:
         doing === 'undo'
@@ -588,7 +594,7 @@ export function GetReadyWizard(p: GetReadyProps) {
         <Message tone="note" dismissible={false}>
           {undone
             ? 'Undone. What this run added was removed. Software that was there before was not touched.'
-            : `Stopped. ${added.length === 0 ? 'Nothing was installed yet.' : `${added.length} ${added.length === 1 ? 'item was' : 'items were'} installed.`} The rest was not started.`}
+            : `Stopped before the next step. ${added.length === 0 ? 'Nothing was installed yet.' : `${added.length} ${added.length === 1 ? 'item was' : 'items were'} installed.`} What was installed stays; Continue picks up where it stopped.`}
         </Message>
         <Facts
           items={doneRows(job ?? emptyJob, items).filter(
@@ -645,7 +651,7 @@ export function GetReadyWizard(p: GetReadyProps) {
     title = 'Result';
     body = (
       <Stack>
-        <Message tone="done">{`${machine} is ready. Docker answers and a test container ran.`}</Message>
+        <Message tone="done">{`${machine} is ready. Docker runs and its Linux runners take jobs again.`}</Message>
         <Facts items={job ? doneRows(job, items) : []} />
         {added.length > 0 ? (
           <Text>
@@ -678,7 +684,7 @@ export function GetReadyWizard(p: GetReadyProps) {
     };
   }
 
-  return (
+  const wizard = (
     <Wizard
       name="Get this machine ready"
       steps={STEPS}
@@ -700,7 +706,7 @@ export function GetReadyWizard(p: GetReadyProps) {
       stopping={stopping}
       onStop={() => void stop()}
       backLabel={
-        phase === 'ready-to-review' ? 'Cancel' : phase === 'paused' ? 'Later' : undefined
+        phase === 'ready-to-review' ? 'Not now' : phase === 'paused' ? 'Later' : undefined
       }
       onBack={() => {
         if (phase === 'ready-to-review') {
@@ -718,12 +724,21 @@ export function GetReadyWizard(p: GetReadyProps) {
       primary={primary}
       endPrimary={endPrimary}
       review={phase === 'ready-to-review'}
+      embedded={p.embedded}
+      guide={phase === 'ready-to-review' ? readyGuide(machine) : undefined}
       failedAt={failedAt}
       onTryAgain={again}
       donePrimary={{ label: p.doneLabel ?? 'Continue', onPress: p.onDone }}
     >
       <Section title={title}>{body}</Section>
     </Wizard>
+  );
+  return p.embedded ? (
+    <Pane title="Get this machine ready" tone="needs">
+      {wizard}
+    </Pane>
+  ) : (
+    wizard
   );
 }
 

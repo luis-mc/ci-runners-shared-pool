@@ -2039,7 +2039,9 @@ The words of the wizard "Get this machine ready" and of its doors. Built from th
 | Run these steps on {machine}, then press Try again. | Above the copyable steps. |
 | crsp cannot reach {machine}. | Offline machine. No install is offered. Primary Try again. |
 | crsp will install {items} on {machine}. | First line of Review. |
-| Install {n} items / Install 1 item (busy: Installing) | The primary of Review. Cancel is on its left. |
+| Get {machine} ready (busy: Installing) | The primary of Review. Not now is on its left (LOOK172). |
+| crsp found what {machine} lacks to run its Linux runners. Nothing is installed until you press the button. | Guide above Review. |
+| {n} things will be installed or started on {machine}. Jobs that run now are not interrupted. | First line under the guide of Review (`{n} thing` for one). |
 | Version, Comes from, Download, Disk space, Time, Administrator, Restart, Licence, To undo | The facts of each item on Review. Needed / Not needed, Likely / Not expected. |
 | Download {size}, disk space {size} of {size} free, about {n} minutes, needs an administrator, one restart. | The summary line of Review. |
 | I have the right to use Docker Desktop | Licence tick; the primary stays off until it is ticked. |
@@ -2048,11 +2050,11 @@ The words of the wizard "Get this machine ready" and of its doors. Built from th
 | On {machine}. You can leave this page; the work goes on. | Line of the work step. |
 | Restart needed to finish. | Paused. Primary Restart this PC now (asks first), other Later. |
 | Restart {machine} now? / The machine restarts at once. crsp goes on when it is connected again. | The question before the restart. |
-| Stopped. {n} items were installed. The rest was not started. | Stopped. Primary Continue, other Undo what was installed. |
+| Stopped before the next step. {n} items were installed. What was installed stays; Continue picks up where it stopped. | Stopped. Primary Continue, other Undo what was installed. |
 | Undo what was installed on {machine}? / Only what crsp added in this run goes. Software that was there before stays. | The question before the undo; it names each item. |
 | Undone. What this run added was removed. Software that was there before was not touched. | After the undo. |
 | Installing {items} did not finish. {why} {what next} | Failed. Primary Try again; others Show the steps for myself, Undo what was installed. |
-| {machine} is ready. Docker answers and a test container ran. | Done. |
+| {machine} is ready. Docker runs and its Linux runners take jobs again. | Done. |
 | Installed by crsp: Nothing, Engine version | Rows of Done. |
 | To undo, remove only what is listed above. crsp can do it for you: Undo what was installed. | Done, how to undo. |
 | Continue, Continue where you were, Open the machine | Primary of Done (back to the task, or the machine page). |
