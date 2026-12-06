@@ -225,6 +225,17 @@ func (s *JobsStore) RunsWithJobs(ctx context.Context, rows []jobsdata.RunRow) ([
 			}
 		}
 	}
+	var flat []jobsdata.Job
+	for i := range out {
+		flat = append(flat, out[i].Jobs...)
+	}
+	if err := s.decorateJobs(ctx, flat); err != nil {
+		return nil, err
+	}
+	for i, n := 0, 0; i < len(out); i++ {
+		copy(out[i].Jobs, flat[n:n+len(out[i].Jobs)])
+		n += len(out[i].Jobs)
+	}
 	type gkey struct {
 		repo          int64
 		workflow, sha string
