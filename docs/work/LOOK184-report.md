@@ -22,3 +22,6 @@ Base `origin/CRSP682-integration` (4bfd15e9). Branch `LOOK184-tests-guardrails`.
 
 ## Tests
 - vitest `apps/controller-console`: new `TestsGuardrailsPanes.test.tsx`, updated `Views.test.tsx`, `bundle-size.test.ts`; tsc clean.
+
+## E2E
+`docs/work/LOOK184-e2e.patch` adds `e2e/tests/web-console/analytics-tests.spec.ts` (Tests folds and formats line, Guardrails G1 to G7 words and 8-week bars; no sideways scroll at 360, 393, 1300 px). Not run: the cloud has no built binary and browser gate. `ux-meter-lists.spec.ts` needs no change: its lists are label/bar/value rows (`.ds-level`, `.ds-bars__row`) and neither new pane has them. The session applies the patch with `git apply` and runs it on the PC at the join.
