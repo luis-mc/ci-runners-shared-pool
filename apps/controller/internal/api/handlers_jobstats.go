@@ -117,12 +117,15 @@ func (s *server) GetJobStats(ctx context.Context, req gen.GetJobStatsRequestObje
 	if etag, ok := s.notModified(ctx, s.now()); ok {
 		return notModifiedResponse{etag}, nil
 	}
+	wide, hasWide := s.wideHistory(ctx, days, f)
 	st, err := s.opts.JobsData.Stats(ctx, days, f)
 	if err != nil {
 		s.opts.Logger.Error("job stats", "err", err)
 		return fail(http.StatusInternalServerError, CodeInternal, "internal error")
 	}
-	return gen.GetJobStats200JSONResponse(toJobStats(st)), nil
+	out := toJobStats(st)
+	s.addDayExtras(ctx, &out, days, wide, hasWide, st)
+	return gen.GetJobStats200JSONResponse(out), nil
 }
 
 // ListJobSummaries implements GET /api/v1/jobs/summaries.

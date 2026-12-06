@@ -10,6 +10,7 @@ type Duplicate struct {
 	TestID, Name, Suite, File string
 	Kind                      TestKind
 	JobIdents                 []string
+	Files                     []string      // the distinct files that hold the copies
 	Runs                      int           // runs of the workflow where it happened
 	Extra                     time.Duration // the time of the extra runs: every job's run but the longest
 	LastSeen                  time.Time
@@ -70,6 +71,9 @@ func DuplicateTests(rows []Row) []Duplicate {
 				ids = append(ids, k.testID)
 			}
 			d.JobIdents = appendUnique(d.JobIdents, jk)
+			if p.row.File != "" {
+				d.Files = appendUnique(d.Files, p.row.File)
+			}
 			sum += p.dur
 			if p.dur > longest {
 				longest = p.dur
@@ -85,6 +89,7 @@ func DuplicateTests(rows []Row) []Duplicate {
 	for _, id := range ids {
 		d := *by[id]
 		sort.Strings(d.JobIdents)
+		sort.Strings(d.Files)
 		out = append(out, d)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
