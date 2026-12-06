@@ -1,4 +1,4 @@
-READY
+NOT READY
 
 # LOOK177 report: machine page (port P18)
 
@@ -8,5 +8,5 @@ Built: `screens/pool/machine/{MachineHead,NeedsALook,LoadMeters,RunningHere,Runn
 
 Tests: vitest `src/screens` 1255 passed; eslint and tsc clean on touched files.
 
-Parity not run in the cloud (no prototype server and browser run here): needs the harness on the owner PC.
+Parity pairs, e2e patch run and 16-layout smoke are not run in the cloud; they gate READY at the join on the owner PC.
 Differences: Days until full with no figure reads the API note or "not enough samples yet" (prototype: "free space is not falling"); jobs on Running here show repository and step name instead of the demo's run title.
