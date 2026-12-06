@@ -34,7 +34,31 @@ permissions:
   contents: read
 
 jobs:
+  # CRSP701: a push to main whose tree equals a green pull request head skips this workflow
+  # (scripts/ci/same_tree_gate.py). Fail closed: any doubt runs everything.
+  gate:
+    name: gate
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      skip: ${{ steps.same-tree.outputs.skip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts/ci
+            .github/actions/same-tree-gate
+      - id: same-tree
+        uses: ./.github/actions/same-tree-gate
+
   msi:
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     name: msi ${{ matrix.goarch }}
     runs-on: windows-latest
     timeout-minutes: 20

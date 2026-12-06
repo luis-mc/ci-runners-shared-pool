@@ -111,7 +111,15 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           case "$EVENT" in
-            push) python3 scripts/delivery/ci_skip_check.py ;;
+            push)
+              # CRSP701: the same tree as a green pull request head (every run on it green) skips first;
+              # anything else falls back to the older per-workflow check below (both fail closed).
+              GITHUB_OUTPUT="$RUNNER_TEMP/same-tree.out" python3 scripts/ci/same_tree_gate.py
+              if grep -qx 'skip=true' "$RUNNER_TEMP/same-tree.out"; then
+                cat "$RUNNER_TEMP/same-tree.out" >> "$GITHUB_OUTPUT"
+              else
+                python3 scripts/delivery/ci_skip_check.py
+              fi ;;
             pull_request) python3 scripts/ci/pr_config_only.py ;;
             *) echo "skip=false" >> "$GITHUB_OUTPUT" ;;
           esac

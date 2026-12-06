@@ -1,0 +1,32 @@
+name: Same tree as a green pull request (CRSP701)
+description: >-
+  On a push to main, outputs skip=true when the pushed commit has the same tree as the
+  head of the pull request it merged and every workflow run on that head concluded
+  success. Any other case (no pull request, a different tree, a red or missing run, an
+  API error) outputs skip=false: fail closed. Needs the repository checked out (scripts/ci)
+  and `actions: read` and `pull-requests: read` for the token. Release and publish
+  workflows do not use it.
+inputs:
+  token:
+    description: Token for gh api
+    default: ${{ github.token }}
+outputs:
+  skip:
+    description: 'true only on a proven same-tree, all-green match'
+    value: ${{ steps.gate.outputs.skip }}
+  reason:
+    description: One line saying why
+    value: ${{ steps.gate.outputs.reason }}
+runs:
+  using: composite
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+      run: |
+        python3 scripts/ci/same_tree_gate.py || echo "skip=false" >> "$GITHUB_OUTPUT"
+        if [ "$(grep -c '^skip=true' "$GITHUB_OUTPUT" 2>/dev/null || true)" != "0" ]; then
+          echo "::notice::$(grep '^reason=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2-)"
+        fi
