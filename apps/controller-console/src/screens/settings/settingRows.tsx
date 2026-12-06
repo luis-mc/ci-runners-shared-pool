@@ -522,7 +522,8 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     const last = ok(audit)?.items.find((x) => x.kind === 'person');
     if (last) v['last-change'] = last.sentence;
     const ch = ok(channels);
-    if (ch) v['notices'] = noticesLine(ch.items.filter((c) => c.enabled).map((c) => c.kind));
+    if (ch)
+      v['notices'] = noticesLine(ch.items.filter((c) => c.enabled).map((c) => c.kind));
     if (s && s.overflow_after_minutes !== undefined)
       v['cloud'] =
         s.overflow_after_minutes > 0

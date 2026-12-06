@@ -251,12 +251,21 @@ describe('Settings list columns and Look page (CRSP658)', () => {
         candidates: [],
       })
       .on('GET', '/api/v1/settings', { overflow_after_minutes: 30 })
-      .on('GET', '/api/v1/app/webhook', { state: 'on', address: 'https://hooks.example.com' })
+      .on('GET', '/api/v1/app/webhook', {
+        state: 'on',
+        address: 'https://hooks.example.com',
+      })
       .on('GET', '/api/v1/setup', {
         has_app: true,
         has_owner: true,
         setup_link_redeemed: true,
-        app: { id: 1, slug: 'crsp-home', owner_login: 'luis-mc', html_url: '', webhook_active: true },
+        app: {
+          id: 1,
+          slug: 'crsp-home',
+          owner_login: 'luis-mc',
+          html_url: '',
+          webhook_active: true,
+        },
       });
     renderApp(a, '/settings');
     const text = async (name: RegExp, want: string) => {
@@ -278,12 +287,26 @@ describe('Settings list columns and Look page (CRSP658)', () => {
   it('says the last change as the sentence of the newest person entry, asking for people only', async () => {
     const a = api().on('GET', '/api/v1/audit', (c) => ({
       items: [
-        { id: 'e1', kind: 'person', actor: 'luis-mc', action: 'settings.set', sentence: 'luis-mc set Job timeout from 360 to 120 minutes.' },
+        {
+          id: 'e1',
+          kind: 'person',
+          actor: 'luis-mc',
+          action: 'settings.set',
+          sentence: 'luis-mc set Job timeout from 360 to 120 minutes.',
+        },
       ],
       query: c.query,
     }));
     renderApp(a, '/settings');
-    await screen.findByText(/Last change: luis-mc set Job timeout from 360 to 120 minutes\./);
-    expect(a.calls.some((c) => c.path.startsWith('/api/v1/audit') && String(c.query ?? c.path).includes('person'))).toBe(true);
+    await screen.findByText(
+      /Last change: luis-mc set Job timeout from 360 to 120 minutes\./,
+    );
+    expect(
+      a.calls.some(
+        (c) =>
+          c.path.startsWith('/api/v1/audit') &&
+          String(c.query ?? c.path).includes('person'),
+      ),
+    ).toBe(true);
   });
 });
