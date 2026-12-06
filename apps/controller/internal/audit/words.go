@@ -268,6 +268,7 @@ var templates = map[string]string{
 	"fallback.retargeted":                        "The GitHub-hosted fallback moved to other runners[: {note}]",
 	"fallback.started":                           "The GitHub-hosted fallback started[: {note}]",
 	"image.layers.set":                           "{who} changed the image layers[: {note}]",
+	"insight.unhide":                             "{who} showed a hidden finding again[: {note}]",
 	"job.reconciled":                             "crsp corrected the state of a job[: {note}]",
 	"join_code.create":                           "{who} made a join code[: {note}]",
 	"join_code.revoke":                           "{who} cancelled a join code",

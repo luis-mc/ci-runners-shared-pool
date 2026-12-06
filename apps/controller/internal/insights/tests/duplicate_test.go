@@ -28,3 +28,17 @@ func TestSameIdTwoJobs(t *testing.T) {
 		t.Fatalf("%+v", d)
 	}
 }
+
+// TestDuplicateFilesAndCopies: the files that hold the copies, and how many copies there are (P9).
+func TestDuplicateFilesAndCopies(t *testing.T) {
+	a := row("dup", "unit", 1, 1, "s", Passed, time.Minute)
+	a.File = "a_test.go"
+	b := row("dup", "coverage", 1, 1, "s", Passed, time.Minute)
+	b.File = "b_test.go"
+	c := row("dup", "lint", 1, 1, "s", Passed, time.Minute)
+	c.File = "a_test.go"
+	got := DuplicateTests([]Row{a, b, c})
+	if len(got) != 1 || len(got[0].JobIdents) != 3 || len(got[0].Files) != 2 || got[0].Files[0] != "a_test.go" || got[0].Files[1] != "b_test.go" {
+		t.Fatalf("%+v", got)
+	}
+}
