@@ -377,14 +377,16 @@ export function OverflowForm({
       <Pane title="Minutes and money used this month" level={3}>
         <UsageTable saved={saved} usage={usage} />
       </Pane>
-      <OrderList
-        label="Overflow order"
-        items={KINDS}
-        value={targets.map((t) => t.kind)}
-        onChange={(order) =>
-          setTargets(order.map((k) => targets.find((t) => t.kind === k) as Target))
-        }
-      />
+      <Pane title="Order" level={3}>
+        <OrderList
+          label="Overflow order"
+          items={KINDS}
+          value={targets.map((t) => t.kind)}
+          onChange={(order) =>
+            setTargets(order.map((k) => targets.find((t) => t.kind === k) as Target))
+          }
+        />
+      </Pane>
       {targets.map((t) => (
         <Pane key={t.kind} title={NAME[t.kind]} level={3}>
           <Stack>

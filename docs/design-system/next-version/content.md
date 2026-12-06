@@ -2411,6 +2411,7 @@ Where an update shows (CRSP364, CRSP368). The progress lives only in the Updates
 | Minutes help, both limits | 0 means no limit. When a repository has used them, the next target is tried. A target is used only while both limits have minutes left. |
 | Where jobs go now | Pane: Where jobs go now. Table: Repository, Jobs go to, Why. Jobs go to: {target}, Cloud runners, Waiting, minutes used up, Waiting for a machine. Why: No crsp machine is up. / Every target has used its minutes. / Overflow has not started for this repository. Empty: No repository is on cloud overflow now. |
 | Minutes used | Pane: Minutes and money used this month. Table: Target, Used this month ({n} min), Money used this month (${n.nn}, or No rate), Monthly budget (${n.nn}, or No budget, or ${n.nn}, no rate, budget not enforced), Total limit, Limit per repository ({n} min or No limit). Empty: No cloud target is on. |
+| Overflow order | Pane: Order (level 3) around the order list of the cloud targets. |
 | System checkboxes | {target} serve Linux, {target} serve Windows, {target} serve macOS |
 | Saved | Cloud overflow saved. |
 | Save failed | Could not save. {reason} |
