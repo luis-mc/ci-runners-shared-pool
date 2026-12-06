@@ -181,7 +181,7 @@ const SCREENS: {
       m.on('GET', '/api/v1/overview', busyQueue()),
   },
   { name: 'pool history', path: '/pool/history', ready: 'History' },
-  { name: 'pool machines', path: '/pool/machines', ready: 'Pool' },
+  { name: 'pool machines', path: '/pool/machines', ready: 'Machines' },
   { name: 'analytics suggestions', path: '/analytics', ready: 'Analytics' },
   { name: 'analytics insights', path: '/analytics/insights', ready: 'Analytics' },
   { name: 'analytics run elsewhere', path: '/analytics/elsewhere', ready: 'Analytics' },
