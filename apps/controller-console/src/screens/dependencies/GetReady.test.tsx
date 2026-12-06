@@ -349,7 +349,8 @@ describe('Get this machine ready (spec 4)', () => {
       screen.getByRole('checkbox', { name: /right to use Docker Desktop/ }),
     );
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Get Office PC ready' }).disabled,
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Get Office PC ready' })
+        .disabled,
     ).toBe(false);
     await press('Get Office PC ready');
     await waitFor(() => expect(jobPosts(a)).toBe(1));
