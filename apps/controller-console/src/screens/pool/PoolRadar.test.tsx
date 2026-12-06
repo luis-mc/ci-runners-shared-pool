@@ -75,7 +75,7 @@ describe('the Radar template of Pool', () => {
 });
 
 describe('the Radar template of a run', () => {
-  it('draws the board of the run between its head and its details, and the console page without a template', async () => {
+  it('draws the one shared run page in Radar too: no board of its own (LOOK178, one page body in every layout)', async () => {
     const api = jobsApi({ run: runItem() }).on('GET', '/api/v1/me/preferences', {
       layout: 'radar',
       theme: 'radar-default',
@@ -86,12 +86,9 @@ describe('the Radar template of a run', () => {
     const { container } = renderApp(api, '/pool/runs/100');
     await screen.findByText('ci.yml on OPS34-jobs-section');
     await waitFor(() =>
-      expect(screen.getByRole('region', { name: 'Where the jobs are' })).toBeTruthy(),
+      expect(screen.getByRole('region', { name: 'Jobs' })).toBeTruthy(),
     );
-    expect(container.querySelectorAll('.ds-stepboard__cell').length).toBe(6);
-    expect(container.querySelector('.rdr-board__status')?.textContent).toMatch(
-      /^Run 100 on octo\/app/,
-    );
+    expect(container.querySelector('.ds-stepboard')).toBeNull();
     cleanup();
     const plain = renderApp(jobsApi({ run: runItem() }), '/pool/runs/100', {
       layout: 'neon',

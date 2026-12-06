@@ -1,91 +1,253 @@
-// R5.106, R5.112 (OPS34): the Run page: the run's facts, its jobs as a waterfall and as a graph drawn from the
-// `needs` of the workflow file, "expands at run time" for a matrix, the timing fallback with its note, attempts.
+// LOOK178 (prototype runs7 `Run7Screen`): the run page. Header and result line, the failure first with its log,
+// the jobs (graph and list, problems first), annotations, artifacts, Re-run and Stop, and the folded extras (Q-R6).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { apiError, renderApp as baseRenderApp } from '../../testing/mock';
-import { jobsApi, runItem } from '../../testing/jobsData';
-
-// LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
-const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
-  baseRenderApp(api, path, { layout: 'neon', ...opts });
+import { apiError, renderApp } from '../../testing/mock';
+import { job, jobsApi, runItem, type RunItem } from '../../testing/jobsData';
 
 afterEach(cleanup);
 
-describe('Run page', () => {
-  it('shows the facts, the breadcrumb and the one h1', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/pool/runs/100?attempt=1');
-    expect(await screen.findByText('ci.yml on OPS34-jobs-section')).toBeTruthy();
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    const crumbs = screen.getByRole('navigation', { name: 'You are here' });
-    expect(within(crumbs).getByText('octo/app')).toBeTruthy();
-    expect(within(crumbs).getByText('Run #100, attempt 1')).toBeTruthy();
-    expect(screen.getByText('OPS34')).toBeTruthy(); // the task id the controller read from the branch
-    expect(screen.getByText('not reported')).toBeTruthy(); // the worktree is never guessed
+const failedRun = (over: Partial<RunItem> = {}): RunItem =>
+  runItem({
+    title: 'Add import dates (#412)',
+    actor: 'luis',
+    result: 'failure',
+    jobs: [
+      job({
+        id: 11,
+        job_name: 'lint',
+        node_id: 'lint',
+        run_seconds: 50,
+      }),
+      job({
+        id: 12,
+        job_name: 'test',
+        node_id: 'test',
+        needs: ['lint'],
+        result: 'failure',
+        run_seconds: 72,
+        steps_total: 7,
+        failed_step: { number: 3, name: 'Unit tests', seconds: 72 },
+      }),
+      job({
+        id: 13,
+        job_name: 'build',
+        node_id: 'build',
+        needs: ['test'],
+        result: 'skipped',
+        run_seconds: undefined,
+      }),
+    ],
+    edges: [
+      ['lint', 'test'],
+      ['test', 'build'],
+    ],
+    critical_path: [],
+    ...over,
   });
 
-  it('asks for the attempt named in the address', async () => {
+const withLog = (run: RunItem) =>
+  jobsApi({ run })
+    .on('GET', '/api/v1/jobs/:jobId/log', () => ({
+      available: true,
+      step: 3,
+      steps: [{ number: 3, name: 'Unit tests', state: 'failed' }],
+      lines: [
+        { n: 1, kind: 'command', text: 'pnpm test' },
+        { n: 2, kind: 'plain', text: 'running 12 tests' },
+        { n: 3, kind: 'error', text: 'Error: expected 3 to equal 4' },
+      ],
+    }))
+    .on('GET', '/api/v1/runs/:runId/annotations', () => ({
+      available: true,
+      items: [
+        {
+          level: 'error',
+          message: 'expected 3 to equal 4',
+          path: 'src/sum.test.ts',
+          start_line: 9,
+          job_id: 12,
+          job_name: 'test',
+        },
+        {
+          level: 'warning',
+          message: 'slow test',
+          path: 'src/sum.test.ts',
+          start_line: 2,
+        },
+      ],
+    }))
+    .on('GET', '/api/v1/runs/:runId/artifacts', () => ({
+      available: true,
+      items: [
+        {
+          id: '5',
+          name: 'coverage',
+          size_bytes: 2048,
+          expired: false,
+          expires_at: '2026-12-01T00:00:00Z',
+          download_url: '/api/v1/runs/100/artifacts/5/download',
+        },
+      ],
+    }));
+
+describe('Run page', () => {
+  it('shows the title, the lead, the result line and the crumb; one h1', async () => {
+    renderApp(withLog(failedRun()), '/pool/runs/100');
+    expect(await screen.findByText('Add import dates (#412)')).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(
+      screen.getByText(
+        'octo/app · ci.yml · OPS34-jobs-section · push · started by luis · attempt 1 · commit a1b2c3d',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/1 failed, 1 passed, 1 skipped/)).toBeTruthy();
+    const crumbs = screen.getByRole('navigation', { name: 'You are here' });
+    expect(within(crumbs).getByRole('link', { name: 'Now' })).toBeTruthy();
+    expect(within(crumbs).getByText('octo/app #100')).toBeTruthy();
+  });
+
+  it('puts the failure first: the failed step, the error lines and a link to the log at the error', async () => {
+    renderApp(withLog(failedRun()), '/pool/runs/100');
+    expect(
+      await screen.findByText(
+        'test failed at step 3, Unit tests, after 1 min 12 s (the only failed job).',
+      ),
+    ).toBeTruthy();
+    const link = screen.getByRole('button', { name: 'Open the log at the error' });
+    expect(link.getAttribute('href')).toBe('/pool/now/jobs/12?line=3:1');
+    const pane = await screen.findByRole('region', { name: 'What went wrong' });
+    expect(
+      within(pane).getAllByText('Error: expected 3 to equal 4').length,
+    ).toBeGreaterThan(0);
+    expect(within(pane).getByText('Last 3 lines of the step')).toBeTruthy();
+  });
+
+  it('lists the failed job first, with its sentence, and folds the other jobs', async () => {
+    renderApp(withLog(failedRun()), '/pool/runs/100');
+    const jobs = await screen.findByRole('region', { name: 'Jobs' });
+    expect(
+      within(jobs).getByText('Failed at step 3 of 7, Unit tests, after 1 min 12 s'),
+    ).toBeTruthy();
+    expect(within(jobs).getByText('2 other jobs (skipped, passed)')).toBeTruthy();
+    expect(within(jobs).getByText('Skipped because a job it needs failed')).toBeTruthy();
+  });
+
+  it('says why a job waits and what the run waits for', async () => {
+    const run = runItem({
+      state: 'running',
+      result: undefined,
+      completed_at: undefined,
+      jobs: [
+        job({
+          id: 21,
+          job_name: 'deploy',
+          node_id: 'deploy',
+          state: 'queued',
+          result: undefined,
+          wait_reason: 'reviewer',
+          wait_detail: { reviewers: ['ops'], environment: 'production' },
+        }),
+        job({
+          id: 22,
+          job_name: 'smoke',
+          node_id: 'smoke',
+          state: 'queued',
+          result: undefined,
+          needs: ['deploy'],
+        }),
+      ],
+      edges: [['deploy', 'smoke']],
+      critical_path: [],
+    });
+    renderApp(jobsApi({ run }), '/pool/runs/100');
+    expect(
+      await screen.findByText(
+        '1 job waits, for 1 reason. Each job below says why and what to do.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('Needs approval from ops for production.')).toBeTruthy();
+    expect(screen.getByText(/1 waiting, 1 not queued yet/)).toBeTruthy();
+    expect(screen.getByText('Queues after deploy finish')).toBeTruthy();
+  });
+
+  it('offers Stop while the run goes and Re-run when it ended', async () => {
+    const live = runItem({
+      state: 'running',
+      result: undefined,
+      completed_at: undefined,
+    });
+    const { unmount } = renderApp(jobsApi({ run: live }), '/pool/runs/100');
+    expect(await screen.findByRole('button', { name: 'Stop the run' })).toBeTruthy();
+    expect(screen.getByText('The run is still going.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Re-run/ })).toBeNull();
+    unmount();
+    cleanup();
+    renderApp(withLog(failedRun()), '/pool/runs/100');
+    expect(
+      await screen.findByRole('button', { name: 'Re-run 1 failed job' }),
+    ).toBeTruthy();
+    expect(screen.getByText('1 of 3 jobs failed.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open on GitHub' })).toBeTruthy();
+  });
+
+  it('opens the Re-run dialog and asks GitHub for the failed jobs', async () => {
+    const api = withLog(failedRun()).on('POST', '/api/v1/runs/:runId/rerun', () => ({
+      accepted: true,
+      attempt: 2,
+    }));
+    renderApp(api, '/pool/runs/100');
+    fireEvent.click(await screen.findByRole('button', { name: 'Re-run 1 failed job' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Re-run 1 failed job' }));
+    await waitFor(() =>
+      expect(api.calls.some((c) => c.path === '/api/v1/runs/100/rerun')).toBe(true),
+    );
+    expect(await screen.findByText(/Attempt 2 asked/)).toBeTruthy();
+  });
+
+  it('groups the annotations by file and lists the artifacts with a Download', async () => {
+    renderApp(withLog(failedRun()), '/pool/runs/100');
+    const ann = await screen.findByRole('region', { name: 'Annotations' });
+    expect(
+      await within(ann).findByText('1 error, 1 warning, 0 notices in 1 file'),
+    ).toBeTruthy();
+    expect(within(ann).getByText('src/sum.test.ts')).toBeTruthy();
+    const art = await screen.findByRole('region', { name: 'Artifacts' });
+    expect(await within(art).findByText('coverage (2.0 KB)')).toBeTruthy();
+  });
+
+  it('says annotations are not available when GitHub has not let crsp read them', async () => {
+    const api = jobsApi({ run: runItem() }).on(
+      'GET',
+      '/api/v1/runs/:runId/annotations',
+      () => ({ available: false, items: [], missing_permission: 'checks_read' }),
+    );
+    renderApp(api, '/pool/runs/100');
+    expect(
+      await screen.findByText(
+        'Annotations are not available: GitHub has not let crsp read them.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('keeps attempts, the timeline and the forecast in one folded pane, and links earlier attempts', async () => {
     const api = jobsApi({ run: runItem({ attempt: 2, attempts: [1, 2] }) });
     renderApp(api, '/pool/runs/100?attempt=2');
-    await screen.findByText('ci.yml on OPS34-jobs-section');
+    await screen.findByRole('region', { name: 'Jobs' });
     const call = api.calls.find((c) => c.path === '/api/v1/runs/100');
     expect(call?.query.get('attempt')).toBe('2');
-    expect(screen.getByRole('tab', { name: 'Attempt 2' })).toBeTruthy();
+    const earlier = screen.getByRole('link', { name: 'attempt 1' });
+    expect(earlier.getAttribute('href')).toBe('/pool/now/runs/100?attempt=1');
+    expect(screen.getByText('2 attempts, facts, timeline and forecast')).toBeTruthy();
   });
 
-  it('draws the jobs as a graph from the workflow file and marks a matrix as expanding at run time', async () => {
+  it('links to the checks of the commit', async () => {
     renderApp(jobsApi({ run: runItem() }), '/pool/runs/100');
-    await screen.findByText('ci.yml on OPS34-jobs-section');
-    expect(
-      await screen.findByText(/Arrows come from the workflow file at commit a1b2c3d/),
-    ).toBeTruthy();
-    // A layout's frame loads on demand and the page is drawn again when it arrives: wait for the words, do not read once.
-    expect((await screen.findAllByText(/expands at run time/)).length).toBeGreaterThan(0);
-    expect((await screen.findAllByText('lint')).length).toBeGreaterThan(0);
-  });
-
-  it('falls back to the overlap in time and says it is a guess', async () => {
-    renderApp(
-      jobsApi({
-        run: runItem({
-          edges: [],
-          critical_path: [],
-          graph: { source: 'timing_overlap', dynamic_nodes: [] },
-        }),
-      }),
-      '/pool/runs/100',
-    );
-    expect(
-      await screen.findByText(/could not be read, so no arrows are drawn/),
-    ).toBeTruthy();
-    expect(screen.getByText(/a guess from timing, not from the workflow/)).toBeTruthy();
-  });
-
-  it('shows the end of an open run as a range with its basis', async () => {
-    renderApp(
-      jobsApi({
-        run: runItem({
-          state: 'running',
-          result: undefined,
-          completed_at: undefined,
-          eta: { p50: 420, lo: 360, hi: 540 },
-        }),
-      }),
-      '/pool/runs/100',
-    );
-    expect(
-      await screen.findByText(/in about 6 to 9 min, along the longest chain of 2 jobs/),
-    ).toBeTruthy();
-  });
-
-  it('opens a job of the run on the Job page', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/pool/runs/100');
-    await screen.findByText('ci.yml on OPS34-jobs-section');
-    const timeline = screen.getByRole('region', { name: 'Timeline' });
-    fireEvent.click(
-      within(timeline).getAllByRole('button', { name: /lint/ })[0] as HTMLElement,
-    );
-    await waitFor(() =>
-      expect(screen.getAllByRole('heading', { level: 1 }).length).toBe(1),
+    fireEvent.click(await screen.findByText('More facts of the run'));
+    const link = screen.getByRole('link', { name: 'all checks of a1b2c3d' });
+    expect(link.getAttribute('href')).toBe(
+      '/pool/now/checks/a1b2c3d4e5f6?repository=octo%2Fapp',
     );
   });
 
@@ -110,60 +272,9 @@ describe('Run page', () => {
     );
   });
 
-  it('lists every job once in one Jobs table that the graph and the timeline point to', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/pool/runs/100');
-    await screen.findByText('ci.yml on OPS34-jobs-section');
-    expect(screen.queryByText('Show as table')).toBeNull();
-    const jobs = screen.getByRole('region', { name: 'Jobs' });
-    const table = within(jobs).getByRole('table', { name: 'Jobs of run 100' });
-    const heads = within(table)
-      .getAllByRole('columnheader')
-      .map((h) => h.textContent);
-    expect(heads).toEqual(
-      expect.arrayContaining([
-        'Job',
-        'Stage',
-        'Needs',
-        'Result',
-        'Runner and machine',
-        'Waited',
-        'Ran',
-        'Forecast',
-        'Critical path',
-      ]),
-    );
-    expect(within(table).getAllByRole('row')).toHaveLength(4); // head and 3 jobs
-    expect(within(table).getAllByText('critical path').length).toBeGreaterThan(0);
-    const holder = table.closest('[id]');
-    expect(holder?.id).toBeTruthy();
-    const charts = screen
-      .getAllByRole('group', { name: /^Jobs of run 100/ })
-      .filter((g) => g.getAttribute('aria-describedby') === holder?.id);
-    expect(charts).toHaveLength(2); // the graph and the timeline
-  });
-
-  it('says "1 job" for a run of one job', async () => {
-    const one = runItem();
-    renderApp(
-      jobsApi({
-        run: runItem({ jobs: [one.jobs[0] as (typeof one.jobs)[number]], edges: [] }),
-      }),
-      '/pool/runs/100',
-    );
-    expect(await screen.findByText(/This run has 1 job;/)).toBeTruthy();
-    expect(screen.queryByText(/1 jobs/)).toBeNull();
-  });
-
-  it('shows the pull request only under Pull request and hides a worktree equal to the branch', async () => {
-    renderApp(
-      jobsApi({
-        run: runItem({ pull_request: 52, worktree: 'OPS34-jobs-section' }),
-      }),
-      '/pool/runs/100',
-    );
-    await screen.findByText('ci.yml on OPS34-jobs-section');
-    expect(screen.getAllByText('#52')).toHaveLength(1);
-    expect(screen.getByText('a1b2c3d, push')).toBeTruthy();
-    expect(screen.queryByText('Worktree')).toBeNull();
+  it('has no Mission Control board: every layout shows the same page body', async () => {
+    renderApp(jobsApi({ run: runItem() }), '/pool/runs/100', { layout: 'neon' });
+    expect(await screen.findByRole('region', { name: 'Jobs' })).toBeTruthy();
+    expect(screen.queryByText('Where the jobs are')).toBeNull();
   });
 });
