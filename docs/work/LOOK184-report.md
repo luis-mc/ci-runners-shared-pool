@@ -1,4 +1,4 @@
-READY
+NOT READY
 
 # LOOK184 report (port plan P30: Tests and Guardrails)
 
@@ -25,3 +25,6 @@ Base `origin/CRSP682-integration` (4bfd15e9). Branch `LOOK184-tests-guardrails`.
 
 ## E2E
 `docs/work/LOOK184-e2e.patch` adds `e2e/tests/web-console/analytics-tests.spec.ts` (Tests folds and formats line, Guardrails G1 to G7 words and 8-week bars; no sideways scroll at 360, 393, 1300 px). Not run: the cloud has no built binary and browser gate. `ux-meter-lists.spec.ts` needs no change: its lists are label/bar/value rows (`.ds-level`, `.ds-bars__row`) and neither new pane has them. The session applies the patch with `git apply` and runs it on the PC at the join.
+
+## Why NOT READY
+Parity pairs (1300 and 393 px, Radar presets, Terminal and Bulletin, 16-layout smoke) and the e2e spec were not run: the cloud has no prototype server run, parity harness or built binary. Code, unit tests and docs are done. The session runs parity and applies the e2e patch at the join.
