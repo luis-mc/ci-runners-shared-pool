@@ -2,6 +2,7 @@
 // Apply. One action, not a job that can be stopped, so it is not a wizard; the plan state (running, done, failed)
 // comes from the plan API and the button says "Applying" while it works.
 import {
+  ActionBar,
   BulletList,
   Button,
   CodeBlock,
@@ -142,15 +143,19 @@ export function ReviewBlock({
         </Message>
       ) : null}
       {canApply && state !== 'done' ? (
-        <Button
-          kind="primary"
-          busy={busy || running}
-          busyLabel={W.applying}
-          disabled={locked}
-          onPress={() => void apply()}
-        >
-          {W.apply}
-        </Button>
+        <ActionBar
+          primary={
+            <Button
+              kind="primary"
+              busy={busy || running}
+              busyLabel={W.applying}
+              disabled={locked}
+              onPress={() => void apply()}
+            >
+              {W.apply}
+            </Button>
+          }
+        />
       ) : null}
     </Stack>
   );
