@@ -7,21 +7,11 @@ import { jobsApi } from '../../testing/jobsData';
 afterEach(cleanup);
 
 describe('Do next', () => {
-  it('opens Analytics on Suggestions, first of six tabs, and ranks by minutes saved', async () => {
+  it('opens Analytics on Suggestions, with no tab row, and ranks by minutes saved', async () => {
     renderApp(jobsApi(), '/analytics');
     await screen.findByRole('region', { name: 'Suggestions, best first' });
-    const tabs = screen.getAllByRole('tab').map((t) => t.textContent);
-    expect(tabs).toEqual([
-      'Suggestions',
-      'Insights',
-      'Savings',
-      'Compare',
-      'Charts',
-      'Run elsewhere',
-    ]);
-    expect(
-      screen.getByRole('tab', { name: 'Suggestions' }).getAttribute('aria-selected'),
-    ).toBe('true');
+    // LOOK173: Analytics has no tab row; its pages are reached from the landing's rows.
+    expect(screen.queryAllByRole('tab')).toEqual([]);
     const rows = screen.getAllByRole('row').map((r) => r.textContent ?? '');
     const at = (t: string) => rows.findIndex((r) => r.includes(t));
     expect(at('wait a median')).toBeLessThan(at('no timeout'));

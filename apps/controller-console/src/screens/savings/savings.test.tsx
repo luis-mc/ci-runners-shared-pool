@@ -93,7 +93,11 @@ describe('minutes and money saved', () => {
     const mock = jobsApi().on('GET', '/api/v1/savings', report());
     renderApp(mock, '/analytics/savings');
     await screen.findByRole('table', { name: 'By repository' });
-    fireEvent.click(screen.getByRole('button', { name: '7 days' }));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Range' })).getByRole('button', {
+        name: '7 days',
+      }),
+    );
     await waitFor(() =>
       expect(
         mock.calls.some(
@@ -101,7 +105,11 @@ describe('minutes and money saved', () => {
         ),
       ).toBe(true),
     );
-    fireEvent.click(screen.getByRole('button', { name: '30 days' }));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Range' })).getByRole('button', {
+        name: '30 days',
+      }),
+    );
     await waitFor(() =>
       expect(
         mock.calls.some(
@@ -109,7 +117,11 @@ describe('minutes and money saved', () => {
         ),
       ).toBe(true),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'A range' }));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Range' })).getByRole('button', {
+        name: 'A range',
+      }),
+    );
     await waitFor(() =>
       expect(
         mock.calls.some(

@@ -1,6 +1,6 @@
 // R5.110 (OPS34; UX-33, UX-41): Charts: 14 days first with a switch to 7 or 30, each chart with a text alternative,
 // the share of jobs inside their forecast, the busiest hours, the daily summaries export, and the retention words.
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, renderApp } from '../../testing/mock';
 import { jobsApi } from '../../testing/jobsData';
@@ -88,7 +88,12 @@ describe('Charts', () => {
     expect(
       api.calls.find((c) => c.path === '/api/v1/jobs/stats')?.query.get('days'),
     ).toBe('14');
-    fireEvent.click(screen.getByRole('button', { name: '7 days' }));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Range of the charts' })).getByRole(
+        'button',
+        { name: '7 days' },
+      ),
+    );
     await waitFor(() =>
       expect(
         api.calls
@@ -97,7 +102,12 @@ describe('Charts', () => {
           ?.query.get('days'),
       ).toBe('7'),
     );
-    fireEvent.click(screen.getByRole('button', { name: '30 days' }));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Range of the charts' })).getByRole(
+        'button',
+        { name: '30 days' },
+      ),
+    );
     await waitFor(() =>
       expect(
         api.calls
