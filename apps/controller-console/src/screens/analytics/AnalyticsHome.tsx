@@ -352,8 +352,8 @@ function More({ days }: { days: RangeDays }) {
     : 'The changes that would save the most minutes, ranked';
   const sav =
     savings.result.state === 'ready'
-      ? `${money(savings.result.data.total.money)} and ${Math.round(savings.result.data.total.minutes)} minutes against GitHub-hosted runners`
-      : 'What running on the pool saved against GitHub-hosted runners';
+      ? `${money(savings.result.data.total.money)} and ${Math.round(savings.result.data.total.minutes)} minutes against GitHub runners`
+      : 'What running on the pool saved against GitHub runners';
   const els =
     elsewhere.result.state === 'ready'
       ? elsewhereLine(elsewhere.result.data.items.length)

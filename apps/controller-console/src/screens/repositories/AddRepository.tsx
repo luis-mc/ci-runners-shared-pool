@@ -249,10 +249,7 @@ export function AddRepositoryPage() {
                 The crsp App sees {rows.length}{' '}
                 {rows.length === 1 ? 'repository' : 'repositories'}. Missing one?
               </Text>
-              <InstallAppButton
-                label="Install the App on more"
-                onReturn={reload}
-              />
+              <InstallAppButton label="Install the App on more" onReturn={reload} />
             </Stack>
           </Pane>
           <Pane title="2. runs-on">

@@ -33,6 +33,7 @@ import {
   waitingText,
 } from './gateWords';
 import { KIND_NAMES } from './kinds';
+import { RunnerActions } from './MachineRunners';
 import { RunnerJobs } from './RunnerJobs';
 
 type Runner = Schemas['Runner'];
@@ -223,6 +224,15 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
               : []),
           ]}
         />
+      </Section>
+      <Section title="Runner actions">
+        <Stack>
+          <Text tone="muted">
+            Pause stops new jobs and keeps the runner. Drain lets its job finish, then
+            stops. Remove deletes it from the machine and GitHub; crsp can make it again.
+          </Text>
+          <RunnerActions r={r} admin={admin} why={why} onChanged={onChanged} />
+        </Stack>
       </Section>
       {gate && gateRow ? (
         <Section title={GATE_SECTION}>

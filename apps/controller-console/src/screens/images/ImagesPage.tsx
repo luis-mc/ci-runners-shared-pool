@@ -139,6 +139,9 @@ function ImagesBody({
       <PaneColumns>
         <Pane title="Images" count={images.length}>
           <Stack>
+            <Text tone="muted">
+              {foundLayers(images)} crsp rebuilds when one changes.
+            </Text>
             {images.length === 0 ? (
               <Empty title="No images yet. A machine shows one here once it can run container jobs." />
             ) : (
@@ -160,9 +163,6 @@ function ImagesBody({
                 );
               })
             )}
-            <Text tone="muted">
-              {foundLayers(images)} crsp rebuilds when one changes.
-            </Text>
           </Stack>
         </Pane>
         <CachesPane nameOf={nameOf} />

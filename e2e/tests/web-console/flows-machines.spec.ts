@@ -186,9 +186,10 @@ test('Images and caches opens from the menu and says that there are no images ye
   ).toBeVisible();
   await expect(page.getByText(/Each machine keeps an image/)).toBeVisible();
   await openFolds(page);
-  const card = page.getByRole('region', { name: 'Tool cache of crsp-linux-1' });
-  await expect(card).toContainText('3.2 GB of 10.0 GB (32%)');
-  await expect(card).toContainText('never');
+  // A cache is one status row (prototype ImagesScreen): its name and size, the machine it is on, and Clear.
+  const row = page.getByText('Tool cache of crsp-linux-1: 3.2 GB');
+  await expect(row).toBeVisible();
+  await expect(page.getByText('On build-1.')).toBeVisible();
 });
 
 test('Wipe a cache asks first, names the cache, its size and the job, and wipes on yes', async ({

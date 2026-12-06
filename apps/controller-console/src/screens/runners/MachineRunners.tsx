@@ -45,7 +45,8 @@ export function roomFor(count: number): number {
   return Math.max(MAX_RUNNERS - count, 0);
 }
 
-function RunnerActions({
+/** Pause or resume, drain and remove one runner; Remove asks in place and Escape closes the question (UX-46). */
+export function RunnerActions({
   r,
   admin,
   why,
@@ -83,6 +84,14 @@ function RunnerActions({
     setConfirm(false);
     onChanged();
   });
+  useEffect(() => {
+    if (!confirm) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setConfirm(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [confirm]);
   const off = !admin;
   const error = act.error ?? remove.error;
   return (
@@ -302,11 +311,7 @@ export function AddRunnersInline({
   );
 }
 
-function columns(
-  admin: boolean,
-  why: string | undefined,
-  onChanged: () => void,
-): Column<Runner>[] {
+function columns(): Column<Runner>[] {
   return [
     {
       id: 'state',
@@ -334,7 +339,8 @@ function columns(
     {
       id: 'act',
       header: 'Actions',
-      cell: (r) => <RunnerActions r={r} admin={admin} why={why} onChanged={onChanged} />,
+      // The row opens the runner's own page; Pause, Drain and Remove are there (design system, Row action words: Open).
+      cell: (r) => <LinkButton to={`/setup/pool/runners/${r.id}`}>Open</LinkButton>,
     },
   ];
 }
@@ -378,16 +384,14 @@ export function MachineRunners({ m }: { m: Machine }) {
                 ) : (
                   <Table
                     caption={`Runners on ${m.name}`}
-                    columns={columns(admin, why, reload)}
+                    columns={columns()}
                     rows={rows}
                     rowKey={(r) => r.id}
                     rowLabel={(r) => r.name}
                   />
                 )}
                 <Text tone="muted">
-                  Pause stops new jobs and keeps the runner. Drain lets its job finish,
-                  then stops. Remove deletes it from the machine and GitHub; crsp can make
-                  it again.
+                  Open a runner to pause it, drain it or remove it.
                 </Text>
                 <LinkButton to={`/setup/pool/runners?machine=${m.id}`}>
                   See this machine&apos;s runners

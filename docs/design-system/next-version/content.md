@@ -3431,7 +3431,7 @@ Pane `More analytics` with the count. End word: Open.
 | Row | Value line |
 |---|---|
 | Suggestions | {n} changes would save about {n} minutes in {range in words} |
-| Savings | ${amount} and {n} minutes against GitHub-hosted runners |
+| Savings | ${amount} and {n} minutes against GitHub runners |
 | Compare | One repository's jobs on crsp and on GitHub-hosted runners |
 | Charts | CPU, memory, jobs and waits per day, busiest hours, forecast |
 | Run elsewhere | {n} jobs ran on another runner instead of the pool |

@@ -38,7 +38,7 @@ import {
   ActionBar,
   EditBar,
 } from '@crsp/ui';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   Navigate,
   useLocation,
@@ -139,7 +139,8 @@ function inState(m: Machine, state: string): boolean {
   return state === 'active' ? m.state === 'active' && m.online : m.state === state;
 }
 
-export function MachinesList() {
+/** `more` is a pane the page adds right under the list (Setup > Pool: the ways in to runners and sizes). */
+export function MachinesList({ more }: { more?: ReactNode } = {}) {
   const session = useSession();
   const navigate = useNavigate();
   const { result, reload } = useMachines();
@@ -332,6 +333,7 @@ export function MachinesList() {
   const page = (
     <Page>
       {list}
+      {more}
       {sizes}
       {actions}
     </Page>

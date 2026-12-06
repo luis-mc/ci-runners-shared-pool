@@ -81,16 +81,25 @@ describe('Limits', () => {
 });
 
 describe('Runners of the machine', () => {
-  it('lists the runners with Pause, Drain and Remove, and Remove asks in the row', async () => {
-    const api = page();
+  it('lists the runners with one row action, Open, and Pause, Drain and Remove are on the runner page', async () => {
+    const api = page().on(
+      'GET',
+      '/api/v1/runners/:id',
+      runner({ id: 'r1', name: 'crsp-1', machine_id: 'm1', state: 'idle' }),
+    );
     renderApp(api, '/setup/pool/machines/m1');
     const row = (await screen.findByText('crsp-1')).closest('tr') as HTMLElement;
-    expect(within(row).getByRole('button', { name: 'Pause' })).toBeTruthy();
-    expect(within(row).getByRole('button', { name: 'Drain' })).toBeTruthy();
-    fireEvent.click(within(row).getByRole('button', { name: 'Remove' }));
-    expect(within(row).getByText('Remove crsp-1?')).toBeTruthy();
-    fireEvent.click(within(row).getByRole('button', { name: 'Cancel' }));
-    expect(within(row).queryByText('Remove crsp-1?')).toBeNull();
+    expect(within(row).getByRole('button', { name: 'Open' })).toBeTruthy();
+    expect(within(row).queryByRole('button', { name: 'Pause' })).toBeNull();
+    cleanup();
+    renderApp(api, '/setup/pool/runners/r1');
+    const actions = await screen.findByRole('region', { name: 'Runner actions' });
+    expect(within(actions).getByRole('button', { name: 'Pause' })).toBeTruthy();
+    expect(within(actions).getByRole('button', { name: 'Drain' })).toBeTruthy();
+    fireEvent.click(within(actions).getByRole('button', { name: 'Remove' }));
+    expect(screen.getByText('Remove crsp-1?')).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByText('Remove crsp-1?')).toBeNull();
   });
 
   it('reviews the steps inside the pane before it creates runners', async () => {

@@ -1611,6 +1611,7 @@ legend > .ds-field__changed {
 }
 .ds-choice {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-1);
   margin: 0;
   padding: 0;
@@ -1622,6 +1623,14 @@ legend > .ds-field__changed {
   align-items: center;
   gap: var(--ds-space-3);
   min-block-size: var(--ds-target-min);
+}
+/* A long name (a repository with a long name) wraps inside its row and never crosses the border of its pane. */
+.ds-choice__row {
+  max-inline-size: 100%;
+}
+.ds-choice__row > :not(input) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 /* LOOK113: a row that opens a page. The name is the link; it is stretched over the whole row, the check box and the
    note's own link sit above it, so a press anywhere else opens the page and Enter on the link does too. */
@@ -7155,7 +7164,7 @@ fieldset.ds-chips {
   /* CRSP636: panes one above the other are a section gap apart (UX-10); side by side they keep the small gap. */
   row-gap: var(--ds-space-6);
   column-gap: var(--ds-space-3);
-  align-items: start;
+  align-items: stretch; /* panes side by side end on one line, so the gap under them is the section gap (UX-10) */
   min-inline-size: 0;
 }
 .ds-pane-columns[data-columns='3'] {
