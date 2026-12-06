@@ -304,6 +304,8 @@ var templates = map[string]string{
 	"machine.recovery.armed":                     "{who} armed machine recovery",
 	"machine.recovery.served":                    "A machine received a recovery update[: {note}]",
 	"machine.redetect":                           "{who} asked a machine to check itself again",
+	"machine.drain.extend":                       "{who} waited longer for a machine to drain[: {note}]",
+	"machine.reach":                              "{who} tried to reach a machine again[: {note}]",
 	"machine.rejoin":                             "A machine rejoined the pool[: {note}]",
 	"machine.remove":                             "{who} removed a machine[: {note}]",
 	"machine.remove.runner":                      "{who} removed a runner from a machine[: {note}]",
