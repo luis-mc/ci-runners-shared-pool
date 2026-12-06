@@ -15,8 +15,8 @@ test.describe.configure({ mode: 'parallel' });
 const routes = [
   ...consoleRoutes(),
   {
-    pattern: '/setup/images?tab=registry',
-    url: '/setup/images?tab=registry',
+    pattern: '/setup/shared/registry',
+    url: '/setup/shared/registry',
     signedOut: false,
   },
   { pattern: 'not found', url: NOT_FOUND_URL, signedOut: false },

@@ -84,25 +84,25 @@ const SCREENS: {
       });
     },
   },
-  { name: 'repositories', path: '/setup/repos', ready: 'Setup' },
+  { name: 'repositories', path: '/setup/repositories', ready: 'Setup' },
   {
     name: 'repositories with a public row while the setting is off',
-    path: '/setup/repos',
+    path: '/setup/repositories',
     ready: 'Setup',
     publicRows: true,
   },
-  { name: 'repository detail', path: '/setup/repos/octo/app', ready: 'octo/app' },
+  { name: 'repository detail', path: '/setup/repositories/octo/app', ready: 'octo/app' },
   {
     name: 'repository policy',
-    path: '/setup/repos/octo/app',
+    path: '/setup/repositories/octo/app',
     ready: 'octo/app',
     policy: true,
   },
-  { name: 'turn on the pool', path: '/setup/repos/add', ready: 'Turn on the pool' },
-  { name: 'setup summary', path: '/setup/summary', ready: 'Setup' },
+  { name: 'turn on the pool', path: '/setup/repositories/turn-on', ready: 'Turn on the pool' },
+  { name: 'setup summary', path: '/setup/pool', ready: 'Setup' },
   {
     name: 'setup size and backends',
-    path: '/setup/sizes',
+    path: '/setup/pool/sizes',
     ready: 'Setup',
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/runner-classes', {
@@ -120,22 +120,22 @@ const SCREENS: {
         reserve_after_minutes: 10,
       }),
   },
-  { name: 'machines', path: '/setup/machines', ready: 'Setup' },
-  { name: 'machine detail', path: '/setup/machines/m1', ready: 'build-1' },
+  { name: 'machines', path: '/setup/pool', ready: 'Setup' },
+  { name: 'machine detail', path: '/setup/pool/machines/m1', ready: 'build-1' },
   {
     name: 'machine detail stopped',
-    path: '/setup/machines/m1',
+    path: '/setup/pool/machines/m1',
     ready: 'build-1',
     stopped: true,
   },
   {
     name: 'machine detail needing recovery',
-    path: '/setup/machines/m1',
+    path: '/setup/pool/machines/m1',
     ready: 'build-1',
     recovery: true,
   },
-  { name: 'add a machine', path: '/setup/machines/add', ready: 'Add a machine' },
-  { name: 'runners', path: '/setup/runners', ready: 'Setup' },
+  { name: 'add a machine', path: '/setup/pool/machines/add', ready: 'Add a machine' },
+  { name: 'runners', path: '/setup/pool/runners', ready: 'Setup' },
   { name: 'pool overview', path: '/pool', ready: 'Pool' },
   { name: 'pool live', path: '/pool/live', ready: 'Pool' },
   { name: 'pool queue analysis', path: '/pool/queue', ready: 'Pool' },
@@ -199,11 +199,11 @@ const SCREENS: {
         last_run_at: '2026-11-14T10:00:12Z',
       }),
   },
-  { name: 'add runners', path: '/setup/runners/add', ready: 'Add runners' },
-  { name: 'images', path: '/setup/images', ready: 'Setup' },
-  { name: 'image detail', path: '/setup/images/img_m1_linux', ready: 'build-1' },
-  { name: 'caches', path: '/setup/images?tab=caches', ready: 'Setup' },
-  { name: 'downloads', path: '/setup/images?tab=downloads', ready: 'Setup' },
+  { name: 'add runners', path: '/setup/pool/runners/add', ready: 'Add runners' },
+  { name: 'images', path: '/setup/shared/images', ready: 'Setup' },
+  { name: 'image detail', path: '/setup/shared/images/img_m1_linux', ready: 'build-1' },
+  { name: 'caches', path: '/setup/shared/images', ready: 'Setup' },
+  { name: 'downloads', path: '/setup/shared/images?tab=downloads', ready: 'Setup' },
   // CRSP636, prototype detail (LOOK130): Settings is a list of rows and each setting opens alone at /settings/<key>, so the
   // old tab addresses redirect to a page whose one heading is the setting's name.
   { name: 'settings access', path: '/settings/access', ready: 'Users' },
@@ -372,7 +372,7 @@ for (const width of [1300, 393, 360]) {
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
     const measure = async (word: string) => {
-      await page.goto('/setup/machines/m1');
+      await page.goto('/setup/pool/machines/m1');
       const button = page.getByRole('button', { name: word, exact: true });
       await expect(button).toBeVisible();
       const header = (await page.locator('.ds-page-header').boundingBox())!;
@@ -396,7 +396,7 @@ for (const width of [1300, 393, 360]) {
 }
 
 // UX-15: on a wide screen the step bar of a wizard is one row, not a wrapped narrow column (CRSP124).
-for (const path of ['/setup/repos/add', '/setup/runners/add', '/setup/machines/add']) {
+for (const path of ['/setup/repositories/turn-on', '/setup/pool/runners/add', '/setup/pool/machines/add']) {
   test(`step bar is one row at 1300 px: ${path}`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
@@ -416,7 +416,7 @@ for (const path of ['/setup/repos/add', '/setup/runners/add', '/setup/machines/a
 // CRSP132, UX-11: on a wide screen the toolbar above a list is one row (search, filters, selection, count, actions).
 // Pool > Jobs has no toolbar above its list since LOOK62: its search and filters sit in the Filters pane, judged by
 // e2e/tests/web-console/pool-jobs.spec.ts at 360, 393 and 1300 px. Pool setup has no toolbar since CRSP359 (tick rows in groups).
-for (const path of ['/setup/machines', '/setup/runners']) {
+for (const path of ['/setup/pool', '/setup/pool/runners']) {
   test(`list toolbar is one row at 1300 px: ${path}`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
@@ -520,7 +520,7 @@ test('setup without a link names the tray, not a terminal', async ({ page }) => 
 // LOOK36, UX-69, tokens (spacing): a tab row and the page under it. At every width the page title is one section gap
 // (--ds-space-6) under the tab row, and the phone's Menu button, the first tab label of every row and the title
 // start on the frame's one left edge. A tab row follows component 3: it wraps onto more rows, no label is cut.
-for (const path of ['/setup/summary', '/setup/machines', '/help']) {
+for (const path of ['/setup/pool', '/setup/pool', '/help']) {
   for (const width of [1300, 393, 360]) {
     test(`tab row, title gap and left edges at ${width} px: ${path}`, async ({
       page,
@@ -663,7 +663,7 @@ for (const width of [1300, 393, 360]) {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/setup/machines/m1');
+    await page.goto('/setup/pool/machines/m1');
     await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
     await expect(page.getByText('Time to finish running jobs')).toBeVisible();
     const rows = await page.evaluate(() => {

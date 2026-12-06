@@ -21,14 +21,14 @@ const STATES: {
 }[] = [
   {
     name: 'runners with rows',
-    path: '/setup/runners',
+    path: '/setup/pool/runners',
     h1: 'Setup',
     pane: 'Runners',
     primaries: 1,
   },
   {
     name: 'runners empty',
-    path: '/setup/runners',
+    path: '/setup/pool/runners',
     h1: 'Setup',
     pane: 'Runners',
     empty: ['/api/v1/runners', { items: [] }],
@@ -36,7 +36,7 @@ const STATES: {
   },
   {
     name: 'runners failed',
-    path: '/setup/runners',
+    path: '/setup/pool/runners',
     h1: 'Setup',
     failed: '/api/v1/runners',
     primaries: 1,
@@ -59,7 +59,7 @@ const STATES: {
   },
   {
     name: 'image detail',
-    path: '/setup/images/img_m1_linux',
+    path: '/setup/shared/images/img_m1_linux',
     h1: 'build-1',
     pane: 'Layers',
     primaries: 1,
@@ -131,7 +131,7 @@ test('runners: Select all N and Clear sit in the toolbar inside the pane (UX-12)
 }) => {
   const mock = jobsAndDoctor(signedIn());
   await mock.install(page);
-  await page.goto('/setup/runners');
+  await page.goto('/setup/pool/runners');
   const pane = page.getByRole('region', { name: 'Runners' });
   await expect(pane.getByRole('button', { name: /^Select all \d+$/ })).toBeVisible();
   await expect(

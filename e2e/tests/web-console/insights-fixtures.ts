@@ -48,6 +48,36 @@ export const insightsApi = (mock: Mock): Mock =>
         { key: 'octo/app build', jobs: 4, wait: stats(2), hold: stats(1), run: stats(3) },
       ],
     })
+    .on('GET', '/api/v1/insights/trends', {
+      days: 14,
+      covered_days: 14,
+      repositories: [
+        {
+          repository_id: 1,
+          repository: 'octo/app',
+          jobs: 10,
+          median_seconds: 260,
+          previous_jobs: 10,
+          previous_median_seconds: 230,
+          change_percent: 13,
+          flaky: 1,
+          points: Array.from({ length: 32 }, (_, i) => ({
+            at: at(-i),
+            median_seconds: 200 + i,
+            jobs: 1,
+          })),
+        },
+      ],
+    })
+    .on('GET', '/api/v1/insights/failure-causes', {
+      days: 14,
+      covered_days: 14,
+      total: 6,
+      code: 3,
+      flaky: 1,
+      runner: 1,
+      cancelled: 1,
+    })
     .on('GET', '/api/v1/insights/timeline', {
       from: at(-360),
       to: at(0),

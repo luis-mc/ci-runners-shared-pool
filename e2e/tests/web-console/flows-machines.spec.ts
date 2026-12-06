@@ -38,7 +38,7 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
       joined ? join('joined', { machine_id: 'm1' }) : join('waiting'),
     );
   await mock.install(page);
-  await page.goto('/setup/machines/add');
+  await page.goto('/setup/pool/machines/add');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Add a machine' }),
   ).toBeVisible();
@@ -83,7 +83,7 @@ test('Add a machine: Stop withdraws the code and the wizard still ends at Done',
     .on('GET', '/api/v1/join-codes/:id', join('waiting'))
     .on('DELETE', '/api/v1/join-codes/:id', undefined);
   await mock.install(page);
-  await page.goto('/setup/machines/add');
+  await page.goto('/setup/pool/machines/add');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Join a machine' }).click();
   await page.getByRole('button', { name: 'Stop' }).click();
@@ -105,7 +105,7 @@ test('Agent recovery: the state is shown, Recover is locked while it runs, then 
       return undefined;
     });
   await mock.install(page);
-  await page.goto('/setup/machines');
+  await page.goto('/setup/pool');
   await expect(page.getByRole('row', { name: /build-1/ })).toContainText(
     /needs recovery/i,
   );
@@ -144,7 +144,7 @@ test('Delete runners names each runner and its job, then deletes with the yes', 
     })
     .on('DELETE', '/api/v1/runners/:id', runner());
   await mock.install(page);
-  await page.goto('/setup/runners');
+  await page.goto('/setup/pool/runners');
   await page.getByRole('checkbox', { name: 'Select crsp-linux-1' }).check();
   await page.getByRole('button', { name: 'Delete 1 runner' }).click();
   const dialog = page.getByRole('dialog', { name: 'Delete these runners?' });
@@ -156,7 +156,7 @@ test('Delete runners names each runner and its job, then deletes with the yes', 
 
 test('Runners show their isolation in words', async ({ page }) => {
   await signedIn().install(page);
-  await page.goto('/setup/runners');
+  await page.goto('/setup/pool/runners');
   await expect(page.getByText('persistent', { exact: true }).first()).toBeVisible();
   await expect(
     page.locator('[title*="persistent, state kept between jobs"]').first(),
@@ -197,7 +197,7 @@ test('Wipe a cache asks first, names the cache, its size and the job, and wipes 
       return cache({ state: 'wiping', waiting_for: ['octo/app e2e'] });
     });
   await mock.install(page);
-  await page.goto('/setup/images?tab=caches');
+  await page.goto('/setup/shared/images');
   await page.getByRole('button', { name: 'Wipe', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Wipe Tool cache of crsp-linux-1?' });
   await expect(dialog).toContainText('Tool cache of crsp-linux-1, 3.2 GB');

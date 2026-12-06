@@ -101,7 +101,7 @@ const SCREENS = [
     ready: 'Running runs',
   },
   { name: 'Jobs, Done', path: '/pool/jobs?state=done&view=runs', ready: 'Done runs' },
-  { name: 'Runners', path: '/setup/runners', ready: 'Runners on' },
+  { name: 'Runners', path: '/setup/pool/runners', ready: 'Runners on' },
 ];
 
 for (const s of SCREENS) {

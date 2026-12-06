@@ -18,19 +18,39 @@ for (const width of [360, 393, 1300]) {
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       ).toBe(true);
 
-    test('Suggestions: the five columns, the fix inline and the one primary', async ({
+    // Prototype AnalyticsScreen (analytics6.tsx): two tiles, three question panes, folded Tests and Guardrails and the
+    // More rows with one suggestions line (Q-A1, Q-A13). No tab row, no Do next table.
+    test('Landing: the tiles, the three panes, the folds and the More rows', async ({
       page,
     }) => {
       await analytics().install(page);
       await page.goto('/analytics');
-      const pane = page.getByRole('region', { name: 'Suggestions, best first' });
-      for (const h of ['#', 'Change', 'Sure?', 'Saves a week', 'Who decides'])
-        await expect(
-          pane.getByRole('columnheader', { name: h, exact: true }),
-        ).toBeVisible();
-      await expect(pane.getByText(/^Fix: /).first()).toBeVisible();
+      for (const name of [
+        'Slower?',
+        'Waiting why?',
+        'Runner or code?',
+        'Tests',
+        'Guardrails',
+        'More analytics',
+      ])
+        await expect(page.getByRole('region', { name })).toBeVisible();
+      await expect(page.getByText('Pass rate')).toBeVisible();
+      await expect(page.getByText('Pool busy')).toBeVisible();
+      const more = page.getByRole('region', { name: 'More analytics' });
+      for (const row of [
+        'Suggestions',
+        'Savings',
+        'Compare',
+        'Charts',
+        'Run elsewhere',
+        'Run failures',
+        'Insights',
+        'Queue analysis',
+      ])
+        await expect(more.getByText(row, { exact: true })).toBeVisible();
+      await expect(page.getByRole('tablist')).toHaveCount(0);
       await expect(
-        page.getByRole('button', { name: 'Review the first change' }),
+        page.getByRole('group', { name: 'Range for all of Analytics' }),
       ).toBeVisible();
       await noSideways(page);
     });

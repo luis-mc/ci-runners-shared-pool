@@ -6,7 +6,7 @@ import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
 const LAYOUTS = ['current', 'bulletin'];
-const ROUTES = ['/setup/machines/m1', '/setup/runners/add', '/settings/console'];
+const ROUTES = ['/setup/pool/machines/m1', '/setup/pool/runners/add', '/settings/console'];
 
 for (const layout of LAYOUTS)
   for (const width of WIDTHS)
@@ -72,7 +72,7 @@ for (const layout of LAYOUTS)
           graphs: 'blocks',
         });
         await mock.install(page);
-        await page.goto('/setup/machines/m1');
+        await page.goto('/setup/pool/machines/m1');
         const names = [
           'Memory budget',
           'CPU budget',

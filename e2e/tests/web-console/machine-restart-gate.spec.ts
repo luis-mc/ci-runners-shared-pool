@@ -44,7 +44,7 @@ test('the machine page has Gate maximum wait, saved by the one Save', async ({
 }) => {
   const mock = signedIn().on('PATCH', '/api/v1/machines/:id', machine());
   await mock.install(page);
-  await page.goto('/setup/machines/m1#gate-max-wait');
+  await page.goto('/setup/pool/machines/m1#gate-max-wait');
   const field = page.getByRole('button', { name: /Longest wait for a slot/ });
   await expect(field).toBeVisible();
   await expect(field).toBeInViewport();
@@ -78,7 +78,7 @@ test('Restart the service: Review names the job, Restarting, then Done', async (
       return change('waiting');
     });
   await mock.install(page);
-  await page.goto('/setup/machines/m1');
+  await page.goto('/setup/pool/machines/m1');
   await page.getByRole('button', { name: 'Restart the service' }).click();
   await expect(page.getByRole('group', { name: 'Restart the service' })).toBeVisible();
   await expect(page.getByText('octo/app e2e')).toBeVisible();
