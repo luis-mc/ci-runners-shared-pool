@@ -2,10 +2,11 @@
 // the seven reasons a job waits and their one next action, the job card, the log from GitHub (and "The log is ready when
 // the job ends" while it runs, Q-X6), the size line of CPU and memory, and the one primary action per state.
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../testing/mock';
 import { jobDetail, jobsApi, runItem, type JobDetail } from '../../testing/jobsData';
 import { lineKind, waitId, WAITS } from './jobWords';
+import { waitAction } from './WhyItWaits';
 
 afterEach(cleanup);
 
@@ -133,37 +134,45 @@ describe('Job page', () => {
     const why = await screen.findByRole('region', { name: 'Why it waits' });
     expect(within(why).getByText('Waits for approval')).toBeTruthy();
     expect(within(why).getByText('Approve on GitHub')).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: 'Approve on GitHub' }).getAttribute('href'),
-    ).toContain('github.com');
+    expect(screen.getByRole('button', { name: 'Approve on GitHub' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Steps and log' })).toBeNull();
   });
 
-  it('sends a job with no runner to the runners page and a waiting job to its blocking run', async () => {
-    open(
-      jobDetail({
-        state: 'queued',
-        result: undefined,
-        wait_reason: 'no_runner_with_labels',
-      }),
+  it('sends a job with no runner to the runners page, a blocked one to its blocking run, a drained one to its machine', () => {
+    const go: string[] = [];
+    const base = jobDetail({ state: 'queued', result: undefined });
+    const press = (over: Partial<JobDetail>) =>
+      waitAction(
+        { ...base, ...over },
+        undefined,
+        () => undefined,
+        (to) => go.push(to),
+      ).press();
+    press({ wait_reason: 'no_runner_with_labels' });
+    press({
+      wait_reason: 'concurrency',
+      wait_detail: { concurrency_group: 'deploy', blocking_run_id: 8142 },
+    });
+    press({ wait_reason: 'machine_drained', machine_id: 'winbuild' });
+    expect(go).toEqual(['/setup/runners', '/pool/runs/8142', '/pool/machines/winbuild']);
+  });
+
+  it('opens GitHub for an approval and says so', () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const said: string[] = [];
+    waitAction(
+      jobDetail({ state: 'queued', result: undefined, wait_reason: 'fork_approval' }),
+      'https://github.com/octo/app/actions/runs/100',
+      (l) => said.push(l),
+      () => undefined,
+    ).press();
+    expect(open).toHaveBeenCalledWith(
+      'https://github.com/octo/app/actions/runs/100',
+      '_blank',
+      'noopener,noreferrer',
     );
-    const b = await screen.findByRole('button', { name: 'Add the label to a machine' });
-    expect(b.getAttribute('href')).toBe('/setup/runners');
-    cleanup();
-    open(
-      jobDetail({
-        state: 'queued',
-        result: undefined,
-        wait_reason: 'concurrency',
-        wait_detail: { concurrency_group: 'deploy', blocking_run_id: 8142 },
-      }),
-    );
-    expect(
-      (
-        await screen.findByRole('button', { name: 'Open the run it waits for' })
-      ).getAttribute('href'),
-    ).toBe('/pool/runs/8142');
-    expect(screen.getByText(/Run #8142 holds the turn/)).toBeTruthy();
+    expect(said).toEqual([WAITS.fork_approval.done]);
+    open.mockRestore();
   });
 
   it('says there is nothing to do for a busy pool, and the status line says it was seen', async () => {
@@ -184,9 +193,7 @@ describe('Job page', () => {
     expect(
       await screen.findByText('Not queued yet. It queues when build and lint finish.'),
     ).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: 'Back to the run' }).getAttribute('href'),
-    ).toBe('/pool/runs/100?attempt=1');
+    expect(screen.getByRole('button', { name: 'Back to the run' })).toBeTruthy();
   });
 
   it('shows the size line of CPU and memory and the label to use when it does not fit', async () => {

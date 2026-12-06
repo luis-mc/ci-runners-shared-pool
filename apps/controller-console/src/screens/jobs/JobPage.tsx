@@ -20,7 +20,7 @@ import {
   type LogStep,
 } from '@crsp/ui';
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Load } from '../common';
 import type { Schemas } from '../../api/api';
 import { useJobDetail, useRun } from './api';
@@ -28,7 +28,7 @@ import { DebugCard } from './DebugCard';
 import { JobLog, useJobLog } from './JobLog';
 import { JobResources } from './JobResources';
 import { ResourcesPane, StepsSource, runsOnWords } from '../insights/JobInsights';
-import { WhyItWaits, waitAction } from './WhyItWaits';
+import { WhyItWaits, waitAction, type MainAction } from './WhyItWaits';
 import { RerunDialog } from '../runs/RerunDialog';
 import { StopDialog } from '../runs/StopDialog';
 import type { RunActionRun } from '../runs/runActions';
@@ -138,7 +138,13 @@ function JobBody({ j }: { j: JobDetail }) {
           }))
         : [{ id: j.id, name: j.job_name, state: running ? 'running' : j.state }],
   };
+  const navigate = useNavigate();
   const runTo = `/pool/runs/${j.run_id}?attempt=${j.run_attempt}`;
+  const main: MainAction = waiting
+    ? waitAction(j, url, setSaid, (to) => void navigate(to))
+    : ranNothing
+      ? { label: 'Back to the run', press: () => void navigate(runTo) }
+      : { label: 'Re-run this job', press: () => setDialog('rerun') };
   const errTo = errorLine(j.steps, lines) ?? '';
   return (
     <Stack>
@@ -186,19 +192,13 @@ function JobBody({ j }: { j: JobDetail }) {
           url ? <ExternalButton href={url}>Open on GitHub</ExternalButton> : undefined
         }
         primary={
-          waiting ? (
-            waitAction(j, url, setSaid)
-          ) : running ? (
+          running ? (
             <Button kind="stop" onPress={() => setDialog('stop')}>
               Stop the run
             </Button>
-          ) : ranNothing ? (
-            <LinkButton kind="primary" to={runTo}>
-              Back to the run
-            </LinkButton>
           ) : (
-            <Button kind="primary" onPress={() => setDialog('rerun')}>
-              Re-run this job
+            <Button kind="primary" onPress={main.press}>
+              {main.label}
             </Button>
           )
         }
