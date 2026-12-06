@@ -1,63 +1,61 @@
-// Analytics (LOOK56): what could be better. Tabs: Suggestions, Insights, Charts, Run elsewhere. Something that is wrong
-// now is in Doctor, not here.
-import { Page, PageHeader, Tabs } from '@crsp/ui';
-import { useFrameDrawsPages } from '../../shell/areaPages';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+// Analytics (LOOK173): the frame every Analytics page sits in. A title, a crumb line on a sub-page, and the one range
+// bar; no tab row. The pages are reached from the landing's rows, not from tabs. Something that is wrong now is in
+// Doctor, not here.
+import { Breadcrumbs, Page, PageHeader, RangeControl } from '@crsp/ui';
+import { Outlet, useLocation } from 'react-router-dom';
+import {
+  ANALYTICS_RANGE_OPTIONS,
+  parseDays,
+  rangeWords,
+  useAnalyticsRange,
+  type RangeDays,
+} from './range';
 
-export const ANALYTICS_TABS = [
-  {
-    id: 'suggestions',
-    label: 'Suggestions',
-    to: '/analytics',
-    lead: 'Changes that would make the pool faster. Ranked by the time they save.',
-  },
-  {
-    id: 'insights',
-    label: 'Insights',
-    to: '/analytics/insights',
-    lead: 'Where the time goes, from past runs.',
-  },
-  {
-    id: 'savings',
-    label: 'Savings',
-    to: '/analytics/savings',
-    lead: 'Minutes and money the pool saved against GitHub-hosted runners.',
-  },
-  {
-    id: 'compare',
-    label: 'Compare',
-    to: '/analytics/compare',
-    lead: 'The same jobs on crsp and on GitHub-hosted runners.',
-  },
-  { id: 'charts', label: 'Charts', to: '/analytics/charts', lead: 'Numbers over time.' },
-  {
-    id: 'elsewhere',
-    label: 'Run elsewhere',
-    to: '/analytics/elsewhere',
-    lead: 'Jobs that another runner ran, not your pool.',
-  },
-] as const;
+/** The name of a sub-page in the crumb line, by the first part of its address under `/analytics`. */
+const SUB_PAGES: Readonly<Record<string, string>> = {
+  suggestions: 'Suggestions',
+  insights: 'Insights',
+  savings: 'Savings',
+  compare: 'Compare',
+  charts: 'Charts',
+  elsewhere: 'Run elsewhere',
+  failures: 'Run failures',
+  tests: 'Tests',
+  guardrails: 'Guardrails',
+  finding: 'Findings',
+};
 
 export function AnalyticsLayout() {
-  const navigate = useNavigate();
-  const framed = useFrameDrawsPages();
   const { pathname } = useLocation();
+  const { days, setDays } = useAnalyticsRange();
   const segment = pathname.split('/')[2] ?? '';
-  const tab = ANALYTICS_TABS.find((t) => t.id === segment) ?? ANALYTICS_TABS[0];
+  const sub = segment === '' ? undefined : (SUB_PAGES[segment] ?? segment);
   return (
     <Page>
-      <PageHeader title="Analytics" lead={tab.lead} />
-      {framed ? null : (
-        <Tabs
-          label="Analytics sections"
-          section
-          tabs={ANALYTICS_TABS}
-          current={tab.id}
-          onChange={(id) =>
-            void navigate(ANALYTICS_TABS.find((t) => t.id === id)?.to ?? '/analytics')
-          }
+      {sub ? (
+        <Breadcrumbs
+          trail={[{ to: '/analytics', label: 'Analytics' }, { label: sub }]}
+          back="← Back to {name}"
         />
-      )}
+      ) : null}
+      <PageHeader
+        title="Analytics"
+        lead={
+          sub
+            ? `From ${rangeWords(days)}.`
+            : `What would make the pool faster, from ${rangeWords(days)}.`
+        }
+      />
+      <RangeControl<string>
+        label="Range for all of Analytics"
+        note="Every number and chart on Analytics and its pages follows this range."
+        value={String(days)}
+        options={ANALYTICS_RANGE_OPTIONS}
+        onChange={(v) => {
+          const d = parseDays(v);
+          if (d !== undefined) setDays(d as RangeDays);
+        }}
+      />
       <Outlet />
     </Page>
   );

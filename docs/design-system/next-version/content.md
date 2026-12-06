@@ -3296,9 +3296,11 @@ The Analytics page and its sub-pages (`analytics6.tsx`; UX-113, UX-112, UX-118, 
 | Where | Words |
 |---|---|
 | Control label | Range for all of Analytics |
-| Choices (default 14 days) | 24 h, 7 days, 14 days, 30 days, 90 days |
-| Range in words (used in sentences) | the last 24 hours; the last 7 days; the last 14 days; the last 30 days; the last 90 days |
+| Choices (default 14 days) | 1 day, 7 days, 14 days, 30 days, 90 days (Q-A2: 1 day, not 24 h) |
+| Range in words (used in sentences) | the last day; the last 7 days; the last 14 days; the last 30 days; the last 90 days |
 | Help beside it | Every number and chart on Analytics and its pages follows this range. |
+| Sub-page lead (frame) | From {range in words}. |
+| Sub-page crumb | Analytics, then the page name (Suggestions, Insights, Savings, Compare, Charts, Run elsewhere, Run failures, Tests, Guardrails, Findings); Back link: ← Back to Analytics. |
 | Live line | Today's numbers include every job up to {time}; they move as jobs finish. |
 
 ### The three questions
