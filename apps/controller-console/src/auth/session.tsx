@@ -51,6 +51,44 @@ export function safeReturnPath(raw: string | null | undefined): string {
   return raw;
 }
 
+const WANTED_SLOT = 'crsp.wantedPage';
+
+/**
+ * Keeps the wanted path across the sign-in trip (CRSP704): the router state is lost when the address is typed
+ * again, so the path is also held in sessionStorage. Only a same-origin relative path is kept; the sign-in page
+ * itself is never the wanted page. Storage can be blocked: every access is guarded.
+ */
+export function rememberReturnPath(path: string): void {
+  const safe = safeReturnPath(path);
+  if (safe === '/' || safe === '/sign-in' || safe.startsWith('/sign-in?') || safe.startsWith('/sign-in/'))
+    return;
+  try {
+    window.sessionStorage.setItem(WANTED_SLOT, safe);
+  } catch {
+    /* storage blocked: the router state still carries the path */
+  }
+}
+
+/** The path kept by `rememberReturnPath`, checked again as a same-origin relative path; undefined when none. */
+export function rememberedReturnPath(): string | undefined {
+  try {
+    const raw = window.sessionStorage.getItem(WANTED_SLOT);
+    if (!raw) return undefined;
+    const safe = safeReturnPath(raw);
+    return safe === '/' ? undefined : safe;
+  } catch {
+    return undefined;
+  }
+}
+
+export function forgetReturnPath(): void {
+  try {
+    window.sessionStorage.removeItem(WANTED_SLOT);
+  } catch {
+    /* nothing to forget */
+  }
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const api = useApi();
   const [state, setState] = useState<SessionState>({ status: 'loading' });

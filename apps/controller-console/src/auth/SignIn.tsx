@@ -14,7 +14,13 @@ import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type SignedOutReason } from '../api/api';
 import { useLoad } from '../api/hooks';
 import { CallbackGuide } from './CallbackGuide';
-import { signInUrl, safeReturnPath, useSession } from './session';
+import {
+  forgetReturnPath,
+  rememberedReturnPath,
+  safeReturnPath,
+  signInUrl,
+  useSession,
+} from './session';
 
 const SIGN_IN_FAILURES: Record<string, string> = {
   state_missing: 'The sign-in took too long or was already used. Try again.',
@@ -53,11 +59,14 @@ export function SignInPage() {
   const location = useLocation();
   const [starting, setStarting] = useState(false);
   const from = (location.state as { from?: string } | null)?.from;
-  const returnTo = safeReturnPath(params.get('return_to') ?? from);
+  const returnTo = safeReturnPath(params.get('return_to') ?? from ?? rememberedReturnPath());
   const failed = params.get('error');
   const { result: setup } = useLoad(() => unwrap(client.GET('/api/v1/setup')), []);
 
-  if (session.state.status === 'ready') return <Navigate to={returnTo} replace />;
+  if (session.state.status === 'ready') {
+    forgetReturnPath();
+    return <Navigate to={returnTo} replace />;
+  }
 
   if (session.state.status === 'no-access') {
     const login = session.state.login;
