@@ -15,7 +15,19 @@ const ROUTES = [
 for (const layout of LAYOUTS)
   for (const width of WIDTHS)
     test.describe(`choice rows, ${layout} at ${width} px`, () => {
-      test.use({ viewport: { width, height: 900 } });
+      test.use({
+        viewport: { width, height: 900 },
+        // The page starts on the layout under test, so it never switches layout (and remounts) while a box is measured.
+        storageState: {
+          cookies: [],
+          origins: [
+            {
+              origin: 'http://127.0.0.1:18080',
+              localStorage: [{ name: 'crsp.look', value: JSON.stringify({ layout }) }],
+            },
+          ],
+        },
+      });
 
       for (const url of ROUTES)
         test(`${url}: the box is on the text edge`, async ({ page }) => {

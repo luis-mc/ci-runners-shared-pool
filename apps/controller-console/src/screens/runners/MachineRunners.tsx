@@ -17,7 +17,7 @@ import {
   TextLink,
   type Column,
 } from '@crsp/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -84,7 +84,8 @@ export function RunnerActions({
     setConfirm(false);
     onChanged();
   });
-  useEffect(() => {
+  // A layout effect: Escape is heard from the moment the question shows.
+  useLayoutEffect(() => {
     if (!confirm) return undefined;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setConfirm(false);
