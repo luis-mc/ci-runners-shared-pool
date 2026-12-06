@@ -154,7 +154,11 @@ describe('Job page', () => {
       wait_detail: { concurrency_group: 'deploy', blocking_run_id: 8142 },
     });
     press({ wait_reason: 'machine_drained', machine_id: 'winbuild' });
-    expect(go).toEqual(['/setup/runners', '/pool/now/runs/8142', '/pool/machines/winbuild']);
+    expect(go).toEqual([
+      '/setup/runners',
+      '/pool/now/runs/8142',
+      '/pool/machines/winbuild',
+    ]);
   });
 
   it('opens GitHub for an approval and says so', () => {

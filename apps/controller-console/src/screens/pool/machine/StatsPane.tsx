@@ -123,9 +123,7 @@ export function StatsPane({
   return (
     <Pane title="Job stats" fold={{ summary, open: true }}>
       <Load result={stats.result} what="the job stats" reload={stats.reload}>
-        {(d) => (
-          <Body runners={runners} d={d} window={window} setWindow={setWindow} />
-        )}
+        {(d) => <Body runners={runners} d={d} window={window} setWindow={setWindow} />}
       </Load>
     </Pane>
   );
