@@ -145,6 +145,10 @@ type RunnerSpec struct {
 	// and pip values when the hub answered, else nothing. The persistent
 	// backends write it into the runner's environment.
 	PackageEnv map[string]string
+	// JobDatabase is the repository's rule "A database for each job" (runners
+	// R5.205). A native runner gets it in its environment; its hooks then ask
+	// the agent for one database for each job.
+	JobDatabase bool
 }
 
 // PoolSetup is the part of a repository's pool settings the container backend
@@ -164,6 +168,8 @@ type PoolSetup struct {
 	// Services are the services of the repository's image profile, started
 	// beside each job (runners R5.183). A built-in postgres turns on Database.
 	Services []jobsvc.Spec
+	// JobDatabase is the repository's rule "A database for each job" (runners R5.205).
+	JobDatabase bool
 }
 
 // PoolDatabase is what a repository declares for its Postgres login.

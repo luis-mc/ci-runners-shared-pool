@@ -230,7 +230,7 @@ func TestMatchNeedsFix(t *testing.T) {
 	t.Run("no container backend", func(t *testing.T) {
 		p := linuxPool()
 		p.Runners[0].Container = false
-		r := one(t, "jobs:\n  t:\n    runs-on: [self-hosted, linux]\n    services:\n      db:\n        image: postgres\n", nil, p, Repo{PoolOn: true})
+		r := one(t, "jobs:\n  t:\n    runs-on: [self-hosted, linux]\n    container: alpine\n", nil, p, Repo{PoolOn: true})
 		if r.Status != NeedsFix || !strings.Contains(r.Problem, "cannot start containers") {
 			t.Errorf("got %+v", r)
 		}
