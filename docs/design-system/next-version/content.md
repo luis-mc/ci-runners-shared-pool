@@ -3146,6 +3146,31 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | Leftovers | {n} runner services left by an older install | They take no jobs; removing them frees their names and disk. |
 | Link | Open {machine} (to the machine's page) |
 
+### Fix it, as built (LOOK171)
+
+The words the console draws that are not in the tables above (`apps/controller-console/src/screens/doctor`). The words of a button come from the action of the finding; the busy word is the shared button's.
+
+| Where | Words |
+|---|---|
+| Nothing to fix (no problem) | Nothing to fix. Every check passes. (replaces the line above that names machines, which the doctor cannot check as a whole) |
+| Checks pane, no problem | No check has a problem. |
+| Checks pane, a problem line | the status word problem, then the title of the finding |
+| Checks pane, fold per area | {area}: {n} pass; {area}: {n} pass, {m} with a problem above (areas are the server's: Machines, Backends, Runners, GitHub registration, Repository variables, Workflow labels, Controller) |
+| Checks pane, fold, none pass | No check passes yet. |
+| Checks pane button | Run checks (before the first run), Run checks again; busy word Checking; secondary, never the primary of the page |
+| Busy words of Fix it | Resuming (Stop draining), Reconnecting (Reconnect it), Starting (Start Docker), Cleaning up (Clean up now), Restarting (Restart the agent), Sending (Send a test delivery) |
+| What crsp will do | Fix it: crsp will let the machine take jobs again. / reconnect it through another machine. / start the container engine. / remove unused images and the build cache, never volumes. / restart the agent. / ask GitHub for a test delivery. |
+| Ask first (a fix that removes something) | pane title {button}?; lead crsp will {what it does}. This cannot be undone.; line Nothing is done until you say yes.; buttons {button} (danger) and Cancel; busy line {busy word}. This can take a minute. |
+| Result of a fix | the message the fix returned, as a done or a problem message under the row |
+| Details fold | Details; What crsp saw: {detail}; Target: {name}; Needs an administrator: yes, the person who signs in on that machine. / Needs an administrator: no, crsp does it with its own access.; the command to copy |
+| Manual fold | I'll do it myself; the button inside it I did this, check again (busy word Checking) |
+| Link of a row | Open {machine or runner} |
+| Fix all, status | {n} problem(s) crsp can fix for you. / Fixing {i} of {n}. |
+| Fix all, button | Fix it (one problem), Fix all {n}; busy word Fixing {i} of {n} |
+| Fix all, disabled reason | Each fix left asks first. Press its own Fix it. |
+| Fix all, done | Fixed {n} of {m}. |
+| Fix all, stopped | Fix all stopped at {title}. {message of the fix} |
+
 ### I'll do it myself (folded, UX-116)
 
 | Where | Words |
