@@ -36,6 +36,7 @@ import { KIND_NAMES, OS_WORD, engineCause, oneStop } from './kinds';
 import { useMachines } from '../../api/machines';
 import { keepsText, uncleanText } from './RunnerPage';
 import { RunnerFilterBar } from './RunnerFilters';
+import { RunnersByMachine, runnersLead } from './RunnersByMachine';
 
 type Runner = Schemas['Runner'];
 type SizeClass = NonNullable<Runner['size_class']>;
@@ -437,8 +438,9 @@ export function RunnersList() {
   return (
     <Page>
       <Text tone="muted">
-        The runners of the pool, by machine. They serve every repository that uses the
-        pool.
+        {result.state === 'ready'
+          ? runnersLead(result.data.items.length, machineList.length)
+          : 'The runners of the pool, by machine. They serve every repository that uses the pool.'}
       </Text>
       <Load result={result} what="runners" reload={reload}>
         {(data) => {
@@ -461,6 +463,9 @@ export function RunnersList() {
           return (
             <Stack>
               <SummaryLine {...runnerSummary(data.items)} />
+              {machineList.length > 0 ? (
+                <RunnersByMachine machines={machineList} runners={data.items} />
+              ) : null}
               {again.error ? (
                 <Message tone="problem">{`Could not register again. ${again.error}`}</Message>
               ) : null}

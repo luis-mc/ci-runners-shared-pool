@@ -1,6 +1,6 @@
 // CRSP511: the Machines list and the Machine page under the Bulletin layout hand their data and parts to its
 // templates; Terminal draws the same pages with no Action column and no command line.
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, signedIn } from '../../testing/mock';
 
@@ -8,14 +8,6 @@ afterEach(() => {
   cleanup();
   window.localStorage.clear();
 });
-
-const bulletin = {
-  layout: 'bulletin',
-  theme: 'bulletin-default',
-  mode: 'dark',
-  textSize: 100,
-  graphs: 'blocks',
-};
 
 describe('Machines under Bulletin', () => {
   it('draws the shipped list in Terminal: no Action column, the pool size cards kept', async () => {
