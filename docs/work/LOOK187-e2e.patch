@@ -1,0 +1,80 @@
+diff --git a/e2e/tests/web-console/registry.spec.ts b/e2e/tests/web-console/registry.spec.ts
+index 47e933af..28790fb0 100644
+--- a/e2e/tests/web-console/registry.spec.ts
++++ b/e2e/tests/web-console/registry.spec.ts
+@@ -11,7 +11,8 @@ import { registryApi } from './registry-fixtures';
+ const WIDTHS = [360, 393, 1300] as const;
+ 
+ const SCREENS: { name: string; path: string; h1: string }[] = [
+-  { name: 'registry tab', path: '/setup/images?tab=registry', h1: 'Setup' },
++  // LOOK187: the registry has its own page under Shared services (prototype RegistryScreen).
++  { name: 'registry page', path: '/setup/shared/registry', h1: 'Image registry' },
+   { name: 'image page', path: '/setup/images/registry/img_docsv4', h1: 'Node web' },
+   { name: 'budgets', path: '/setup/images/registry/budgets', h1: 'Registry budgets' },
+   {
+@@ -58,7 +59,7 @@ test('the registry answering 501 shows the failed state, not a blank page', asyn
+     failure(501, 'not_implemented', 'Not built yet.'),
+   );
+   await mock.install(page);
+-  await page.goto('/setup/images?tab=registry');
++  await page.goto('/setup/shared/registry');
+   await expect(page.getByText('Could not load the registry.')).toBeVisible();
+   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+ });
+@@ -66,7 +67,7 @@ test('the registry answering 501 shows the failed state, not a blank page', asyn
+ // UX-4: the registry tab has one primary, the first recommendation that waits for the owner.
+ test('the registry tab has one primary: the newer image', async ({ page }) => {
+   await jobsAndDoctor(signedIn()).install(page);
+-  await page.goto('/setup/images?tab=registry');
++  await page.goto('/setup/shared/registry');
+   const bar = page.locator('.ds-action-bar');
+   await expect(bar.getByRole('button', { name: 'Review the newer image' })).toBeVisible();
+   await expect(bar.locator('[data-kind="primary"]')).toHaveCount(1);
+@@ -76,7 +77,7 @@ test('the registry tab has one primary: the newer image', async ({ page }) => {
+ // R5.40: a list never deletes.
+ test('no row of the registry lists has a Delete button', async ({ page }) => {
+   await jobsAndDoctor(signedIn()).install(page);
+-  await page.goto('/setup/images?tab=registry');
++  await page.goto('/setup/shared/registry');
+   await expect(
+     page.getByRole('heading', { name: 'Images in the registry' }),
+   ).toBeVisible();
+diff --git a/e2e/tests/web-console/runners-images-doctor.spec.ts b/e2e/tests/web-console/runners-images-doctor.spec.ts
+index a2d792bf..3c217c80 100644
+--- a/e2e/tests/web-console/runners-images-doctor.spec.ts
++++ b/e2e/tests/web-console/runners-images-doctor.spec.ts
+@@ -42,17 +42,19 @@ const STATES: {
+     primaries: 1,
+   },
+   {
++    // LOOK187, prototype ImagesScreen: one page at /setup/shared/images, h1 'Images and caches', pane 'Images'.
+     name: 'images empty',
+-    path: '/setup/images',
+-    h1: 'Setup',
++    path: '/setup/shared/images',
++    h1: 'Images and caches',
+     pane: 'Images',
+     empty: ['/api/v1/images', { items: [] }],
+     primaries: 1,
+   },
+   {
++    // LOOK187: no ?tab= row; Caches is the pane beside Images (prototype ImagesScreen).
+     name: 'caches empty',
+-    path: '/setup/images?tab=caches',
+-    h1: 'Setup',
++    path: '/setup/shared/images',
++    h1: 'Images and caches',
+     pane: 'Caches',
+     empty: ['/api/v1/caches', { items: [] }],
+     primaries: 1,
+@@ -66,8 +68,8 @@ const STATES: {
+   },
+   {
+     name: 'images failed',
+-    path: '/setup/images',
+-    h1: 'Setup',
++    path: '/setup/shared/images',
++    h1: 'Images and caches',
+     failed: '/api/v1/images',
+     primaries: 1,
+   },
