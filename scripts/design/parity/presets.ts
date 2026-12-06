@@ -6,7 +6,7 @@
 //             default preset, since their series follow the range and not the pool
 //   terminal  every page, default preset, 1300 and 393 px (layout `current`)
 //   bulletin  every page, default preset, 1300 and 393 px
-//   smoke     16 layouts, one page (Setup), default preset, 1300 px
+//   smoke     10 layouts, one page (Setup), default preset, 1300 px
 // Always the prototype's `pause=1` and a fixed clock `t` (a preset names its own; the default is `t=30`).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
