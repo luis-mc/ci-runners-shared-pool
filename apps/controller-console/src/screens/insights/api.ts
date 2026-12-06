@@ -8,6 +8,7 @@ type S = Schemas;
 
 export const useFindings = (
   repositoryId: number | undefined,
+  state?: 'open' | 'resolved' | 'hidden',
 ): Hook<S['InsightFindingList']> => {
   const client = useClient();
   return useLoad(
@@ -15,11 +16,14 @@ export const useFindings = (
       unwrap(
         client.GET('/api/v1/insights/findings', {
           params: {
-            query: repositoryId === undefined ? {} : { repository_id: repositoryId },
+            query: {
+              ...(repositoryId === undefined ? {} : { repository_id: repositoryId }),
+              ...(state ? { state } : {}),
+            },
           },
         }),
       ),
-    [repositoryId],
+    [repositoryId, state],
   );
 };
 
@@ -142,6 +146,21 @@ export const dismissFinding = (
 ): Promise<S['InsightFinding']> =>
   unwrap(
     client.POST('/api/v1/insights/findings/{findingId}/dismiss', {
+      params: { path: { findingId } },
+    }),
+  );
+
+/** The plan as the controller holds it now (the state of a change that is running). */
+export const getPlan = (client: ApiClient, planId: string): Promise<S['InsightPlan']> =>
+  unwrap(client.GET('/api/v1/insights/plans/{planId}', { params: { path: { planId } } }));
+
+/** Shows a hidden finding again (P9). */
+export const unhideFinding = (
+  client: ApiClient,
+  findingId: number,
+): Promise<S['InsightFinding']> =>
+  unwrap(
+    client.POST('/api/v1/insights/findings/{findingId}/unhide', {
       params: { path: { findingId } },
     }),
   );

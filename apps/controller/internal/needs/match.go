@@ -148,6 +148,9 @@ type Repo struct {
 	// values the product writes for it.
 	Vars     map[string]string
 	Expected map[string]string
+	// Database says the repository's profile lists the postgres service, which
+	// gives each job a database on a pool runner (CRSP651).
+	Database bool
 }
 
 // AddRunner prefills the Add runners wizard.
@@ -241,6 +244,9 @@ func matchOne(n Need, pool Pool, repo Repo) Result {
 	r := Result{Need: n, ServedBy: []string{}, Action: ActNone}
 	if n.Layer != "" {
 		return matchLayer(r, pool)
+	}
+	if n.Database != "" {
+		return matchDatabase(r, repo)
 	}
 	// A CRSP_RUNS_ON_* variable that is missing or differs from what the
 	// product writes: the fix is the repair plan.

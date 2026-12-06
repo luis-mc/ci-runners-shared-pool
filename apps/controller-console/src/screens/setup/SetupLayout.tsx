@@ -1,24 +1,23 @@
-// Setup (LOOK56, LOOK69): where the pool is configured. One title and lead, then one row of tabs above each list
-// page, like Pool; the list pages carry no h1 of their own. Add and detail pages sit
-// under /setup too but show no tabs: they have a breadcrumb back. Nothing that runs is shown here (see Pool).
+// Setup (LOOK192, owner choice D300): where the pool is configured, in three tabs drawn with the shared tab row:
+// Repositories, Pool and Shared services. One title and lead above them; the three tab pages carry no h1 of their own.
+// Every other Setup page (add, detail, wizard) sits outside this layout and shows one place line with a way back.
 import { Page, PageHeader, Tabs } from '@crsp/ui';
 import { useFrameDrawsPages } from '../../shell/areaPages';
+import { POOL_PATH, REPOSITORIES_PATH, SHARED_PATH } from '../../shell/areas/setup';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 export const SETUP_TABS = [
-  { id: 'summary', label: 'Summary', to: '/setup/summary' },
-  { id: 'machines', label: 'Machines', to: '/setup/machines' },
-  { id: 'runners', label: 'Runners', to: '/setup/runners' },
-  { id: 'images', label: 'Images and caches', to: '/setup/images' },
-  { id: 'sizes', label: 'Size and backends', to: '/setup/sizes' },
-  { id: 'repos', label: 'Pool setup', to: '/setup/repos' },
+  { id: 'repositories', label: 'Repositories', to: REPOSITORIES_PATH },
+  { id: 'pool', label: 'Pool', to: POOL_PATH },
+  { id: 'shared', label: 'Shared services', to: SHARED_PATH },
 ] as const;
 
-/** The `crsp` command of a section, under the title where the layout shows command lines (CRSP511). */
-const SETUP_CLI: Partial<Record<(typeof SETUP_TABS)[number]['id'], string>> = {
-  machines: 'crsp machine list',
-  runners: 'crsp runner list',
-  repos: 'crsp repo list',
+type TabId = (typeof SETUP_TABS)[number]['id'];
+
+/** The `crsp` command of a tab, under the title where the layout shows command lines (CRSP511). */
+const SETUP_CLI: Partial<Record<TabId, string>> = {
+  repositories: 'crsp repo list',
+  pool: 'crsp machine list',
 };
 
 export function SetupLayout() {
@@ -26,13 +25,13 @@ export function SetupLayout() {
   const framed = useFrameDrawsPages();
   const { pathname } = useLocation();
   const segment = pathname.split('/')[2] ?? '';
-  const current = SETUP_TABS.find((t) => t.id === segment)?.id ?? 'summary';
+  const current: TabId = SETUP_TABS.find((t) => t.id === segment)?.id ?? 'repositories';
   return (
     <>
       <Page>
         <PageHeader
           title="Setup"
-          lead="Machines, runners and sizes. Change things here."
+          lead="Repositories, the pool and the services every machine shares. Change things here."
           cli={SETUP_CLI[current]}
         />
         {framed ? null : (
@@ -42,7 +41,7 @@ export function SetupLayout() {
             tabs={SETUP_TABS}
             current={current}
             onChange={(id) =>
-              void navigate(SETUP_TABS.find((t) => t.id === id)?.to ?? '/setup/summary')
+              void navigate(SETUP_TABS.find((t) => t.id === id)?.to ?? REPOSITORIES_PATH)
             }
           />
         )}

@@ -24,16 +24,16 @@ const openJob = arg('open-job', '');
 
 const routes = [
   '/',
-  '/setup/summary',
-  '/setup/machines',
-  '/setup/runners',
-  '/setup/images',
-  '/setup/sizes',
-  '/setup/repos',
-  '/setup/repos/perf-org/repo1',
-  '/setup/machines/m1',
-  '/setup/machines/m2',
-  '/setup/runners/r-1-1',
+  '/setup/shared',
+  '/setup/pool',
+  '/setup/pool/runners',
+  '/setup/shared/images',
+  '/setup/pool/sizes',
+  '/setup/repositories',
+  '/setup/repositories/perf-org/repo1',
+  '/setup/pool/machines/m1',
+  '/setup/pool/machines/m2',
+  '/setup/pool/runners/r-1-1',
   '/pool',
   '/pool/live',
   '/pool/queue',
@@ -61,8 +61,8 @@ const routes = [
   '/settings/updates',
   '/settings/data',
   '/settings/audit',
-  '/setup/images/registry/budgets',
-  '/setup/images/registry/mirror',
+  '/setup/shared/registry/budgets',
+  '/setup/shared/registry/mirror',
 ].filter((r) => !only || r.includes(only));
 if (openJob) routes.push(`/pool/jobs/${openJob}`);
 

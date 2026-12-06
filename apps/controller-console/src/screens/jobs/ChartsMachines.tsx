@@ -1,15 +1,13 @@
-// Analytics > Charts, the two charts above the rest (LOOK65): the CPU of each machine today, and how a reservation frees
-// room for a big job. Both are drawn by the shared trend chart; this file passes data only (UX-41).
-import { Empty, Section, Stack, Text, TrendChart } from '@crsp/ui';
+// Analytics > Charts: the CPU of each machine today (LOOK183), and the reservation example that Queue analysis shows
+// (Q-A11). Both are drawn by the shared trend chart; this file passes data only (UX-41).
+import { Empty, Pane, Stack, TrendChart } from '@crsp/ui';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
-import { useMachines } from '../../api/machines';
 import { Load } from '../common';
 
 export const CPU_WORDS = {
-  title: (name: string) => `${name}: CPU today`,
-  series: 'CPU in use',
-  empty: 'No load measured on this machine today.',
+  title: 'CPU per machine, today',
+  empty: 'No load measured today.',
   none: 'No machine yet, so there is no CPU to draw.',
   hint: 'Percent of the CPU the machine gives the pool, measured every 15 seconds since midnight.',
 } as const;
@@ -20,64 +18,54 @@ const startOfToday = (): Date => {
   return d;
 };
 
-function MachineCpu({ id, name }: { id: string; name: string }) {
+/** One pane, one chart, a line for each machine: its CPU since midnight (the prototype's "CPU per machine, today"). */
+export function CpuPerMachine() {
   const client = useClient();
   const { result, reload } = useLoad(
-    () =>
-      unwrap(
-        client.GET('/api/v1/machines/{machineId}/load', {
-          params: {
-            path: { machineId: id },
-            query: { from: startOfToday().toISOString(), to: new Date().toISOString() },
-          },
-        }),
-      ),
-    [client, id],
+    async (signal) => {
+      const list = await unwrap(client.GET('/api/v1/machines', { signal }));
+      const query = {
+        from: startOfToday().toISOString(),
+        to: new Date().toISOString(),
+      };
+      return Promise.all(
+        list.items.map(async (m) => ({
+          id: m.id,
+          name: m.name || m.id,
+          load: await unwrap(
+            client.GET('/api/v1/machines/{machineId}/load', {
+              params: { path: { machineId: m.id }, query },
+              signal,
+            }),
+          ),
+        })),
+      );
+    },
+    [client],
   );
   return (
-    <Section title={CPU_WORDS.title(name)}>
-      <Load result={result} what="the CPU of this machine" reload={reload}>
-        {(h) => (
-          <TrendChart
-            label={CPU_WORDS.title(name)}
-            unit="percent"
-            emptyText={CPU_WORDS.empty}
-            series={[
-              {
-                id: 'cpu',
-                label: CPU_WORDS.series,
-                points: h.items
+    <Pane title={CPU_WORDS.title}>
+      <Load result={result} what="the CPU of the machines" reload={reload}>
+        {(machines) =>
+          machines.length === 0 ? (
+            <Empty title={CPU_WORDS.none} />
+          ) : (
+            <TrendChart
+              label={CPU_WORDS.title}
+              unit="percent"
+              emptyText={CPU_WORDS.empty}
+              series={machines.map((m) => ({
+                id: m.id,
+                label: m.name,
+                points: m.load.items
                   .filter((p) => p.cpu_pct !== undefined)
                   .map((p) => ({ x: Date.parse(p.at), y: p.cpu_pct as number })),
-              },
-            ]}
-          />
-        )}
+              }))}
+            />
+          )
+        }
       </Load>
-    </Section>
-  );
-}
-
-/** One pane per machine: its CPU since midnight. */
-export function MachineCpuToday() {
-  const { result, reload } = useMachines();
-  return (
-    <Load result={result} what="the machines" reload={reload}>
-      {(list) =>
-        list.items.length === 0 ? (
-          <Section title="CPU today">
-            <Empty title={CPU_WORDS.none} />
-          </Section>
-        ) : (
-          <Stack>
-            <Text tone="muted">{CPU_WORDS.hint}</Text>
-            {list.items.map((m) => (
-              <MachineCpu key={m.id} id={m.id} name={m.name || m.id} />
-            ))}
-          </Stack>
-        )
-      }
-    </Load>
+    </Pane>
   );
 }
 
@@ -136,13 +124,5 @@ export function ReservationCharts() {
         series={series(exampleWith(), 'with', RESERVATION_WORDS.free)}
       />
     </Stack>
-  );
-}
-
-export function ReservationExample() {
-  return (
-    <Section title={RESERVATION_WORDS.title} hint={RESERVATION_WORDS.hint}>
-      <ReservationCharts />
-    </Section>
   );
 }

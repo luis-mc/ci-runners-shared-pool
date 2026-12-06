@@ -21,8 +21,11 @@ import { SlotTimeline } from '../pool/SlotTimeline';
 import { LabelWaits } from './LabelWaits';
 import { Load } from '../common';
 import { useGroups, useJobList, useStats } from '../jobs/api';
-import { groupLink } from '../jobs/Groups';
 import { passChange, passRate, periods, waitChange } from '../jobs/overviewStats';
+
+/** Where a repository row goes: History, searched for the repository. */
+const groupLink = (row: { name: string }): string =>
+  `/pool/history?q=${encodeURIComponent(row.name)}`;
 
 function usePoolBusy(): { used: number; slots: number } | undefined {
   const client = useClient();
@@ -58,7 +61,7 @@ export function Insights() {
                   tone="warn"
                   {...(queued === undefined ? {} : { value: String(queued) })}
                   unit={queued === 1 ? 'job' : 'jobs'}
-                  to="/pool/jobs?state=queued"
+                  to="/pool/now"
                   linkName="Open the jobs that wait now"
                 />
                 <StatTile
@@ -80,7 +83,7 @@ export function Insights() {
                   {...(pass ? { change: pass.change, changeText: pass.text } : {})}
                   trend={last.passSeries}
                   trendUnit="percent"
-                  to="/pool/jobs"
+                  to="/pool/history"
                   linkName="Open the finished jobs"
                 />
                 <StatTile
@@ -92,7 +95,7 @@ export function Insights() {
                         changeText: `${pool.used} of ${pool.slots} slots in use`,
                       }
                     : {})}
-                  to="/setup/machines"
+                  to="/setup/pool"
                   linkName="Open the machines"
                 />
               </StatGrid>
@@ -109,7 +112,7 @@ export function Insights() {
                     unit="seconds"
                   />
                 </Card>
-                <Card title="Busiest repositories" to="/pool/jobs?group=repository">
+                <Card title="Busiest repositories" to="/pool/history">
                   <Load
                     result={groups.result}
                     what="the repositories"
@@ -125,7 +128,7 @@ export function Insights() {
                             value: r.done + r.running + r.queued,
                             text: `${r.done + r.running + r.queued} jobs`,
                             linkName: `Open the jobs of ${r.name}`,
-                            to: groupLink('repository', r),
+                            to: groupLink(r),
                           }))
                           .sort((a, b) => b.value - a.value)
                           .slice(0, 5)}
@@ -133,7 +136,7 @@ export function Insights() {
                     )}
                   </Load>
                 </Card>
-                <Card title="Failed jobs" to="/pool/jobs?state=done">
+                <Card title="Failed jobs" to="/pool/history?result=failed">
                   <Text>
                     {last.jobs === 0
                       ? 'No finished jobs in the last 7 days.'

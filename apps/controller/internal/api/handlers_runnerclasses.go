@@ -16,6 +16,22 @@ type RunnerClassService interface {
 	Save(ctx context.Context, in runners.ClassInput, by string) (runners.ClassView, error)
 }
 
+// classGoodFor says in words what a class suits (port P11, Setup "Good for"
+// column). A class without words answers nothing.
+func classGoodFor(class string) string {
+	switch class {
+	case "small":
+		return "Linting, formatting and small tests"
+	case "medium":
+		return "Most builds and test suites"
+	case "large":
+		return "Large builds, integration tests and Docker images"
+	case "xl":
+		return "The heaviest builds, such as whole-repository compiles"
+	}
+	return ""
+}
+
 func genRunnerClasses(v runners.ClassView) gen.RunnerClasses {
 	out := gen.RunnerClasses{Preset: v.Preset, Classes: []gen.RunnerClassSize{}, Hints: append([]string{}, v.Hints...),
 		Unheld: []string{}, Presets: []gen.RunnerClassesPresets{},
@@ -24,7 +40,7 @@ func genRunnerClasses(v runners.ClassView) gen.RunnerClasses {
 		out.Presets = append(out.Presets, gen.RunnerClassesPresets(p))
 	}
 	for _, s := range v.Sizes.List() {
-		out.Classes = append(out.Classes, gen.RunnerClassSize{Class: gen.RunnerClassSizeClass(s.Class), Cpus: s.CPUs, MemoryGib: s.MemoryGiB})
+		out.Classes = append(out.Classes, gen.RunnerClassSize{Class: gen.RunnerClassSizeClass(s.Class), Cpus: s.CPUs, MemoryGib: s.MemoryGiB, GoodFor: optStr(classGoodFor(string(s.Class)))})
 	}
 	for _, c := range v.Unheld {
 		out.Unheld = append(out.Unheld, string(c))

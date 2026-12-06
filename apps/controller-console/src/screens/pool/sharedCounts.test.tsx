@@ -41,14 +41,11 @@ describe('pool counts with the prototype sample', () => {
     expect(poolCounts(sample()).noRunner).toBe(5);
   });
 
-  it('the Pool tiles and the queue plan show the same 11 waiting jobs', async () => {
-    const api = signedIn().on('GET', '/api/v1/overview', sample());
-    renderApp(api, '/pool', { stream: false });
-    const plan = await screen.findByRole('region', { name: 'Queue plan' });
-    expect(plan.textContent).toContain('11');
-    expect(document.body.textContent).toMatch(
-      /8 running, 1 starting, 11 queued, 5 with no runner that fits/,
-    );
+  it('Now and the queue analysis show the same 11 waiting jobs and 5 that no runner fits', async () => {
+    const api = () => signedIn().on('GET', '/api/v1/overview', sample());
+    renderApp(api(), '/analytics/queue', { stream: false });
+    expect(await screen.findByRole('button', { name: 'No runner fits 5' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^All 11$/ })).toBeTruthy();
   });
 });
 

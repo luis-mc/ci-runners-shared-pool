@@ -101,6 +101,9 @@ type Options struct {
 	// MinProtocol is the lowest agent link protocol version a Session accepts
 	// (operations R5.44); an older agent keeps only the recovery call. 0 accepts all.
 	MinProtocol int32
+	// Reach asks another machine to wake or reconnect machineID for "Try to
+	// reach it again". Nil means no peer is tried.
+	Reach func(ctx context.Context, actor, machineID string) error
 }
 
 // PoolDefaults are the settings a new machine starts with.

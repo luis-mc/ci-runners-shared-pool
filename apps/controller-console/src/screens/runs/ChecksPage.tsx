@@ -111,6 +111,13 @@ export function ChecksPage() {
           <PageHeader title={`Checks of ${shortSha(sha)}`} />
           <GrantGuide permissions={CHECKS_PERMISSIONS} onReady={reload} />
         </>
+      ) : result.state === 'loading' || (result.state === 'failed' && !result.data) ? (
+        <>
+          <PageHeader title={`Checks of ${shortSha(sha)}`} />
+          <Load result={result} what="the checks" reload={reload}>
+            {(d) => <ChecksBody d={d} reload={reload} />}
+          </Load>
+        </>
       ) : (
         <Load result={result} what="the checks" reload={reload}>
           {(d) => <ChecksBody d={d} reload={reload} />}
@@ -159,6 +166,7 @@ function ChecksBody({ d, reload }: { d: CommitChecks; reload: () => void }) {
         rows={rows}
         rowKey={(c) => `${c.name}:${c.run_id ?? 0}:${c.job_id ?? 0}`}
         fold="lines"
+        oneLine
       />
       <ActionBar
         status={statusLine(rows)}

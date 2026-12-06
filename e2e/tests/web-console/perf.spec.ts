@@ -63,7 +63,7 @@ test('the first screen is usable within the budget', async ({ page }) => {
   await signedIn().install(page);
   const start = Date.now();
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible({
+  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible({
     timeout: budgets.firstScreenUsableMs,
   });
   await expect(page.getByRole('navigation', { name: 'Areas' })).toBeVisible();
@@ -83,7 +83,7 @@ test('the first JavaScript is within the gzip budget', async ({ page }) => {
     sizes[res.url()] = gzipSync(await res.body()).length;
   });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
   await page.waitForLoadState('networkidle');
   const total = Object.values(sizes).reduce((a, b) => a + b, 0);
   console.log(
@@ -97,8 +97,8 @@ test('a live event shows on screen within the budget', async ({ page }) => {
   await signedIn().install(page);
   await fakeStream(page);
   await page.goto('/');
-  // LOOK61: the Queued count of the Overview is the second tile.
-  const queued = page.getByRole('link', { name: 'Open the queue plan' });
+  // LOOK176: the Queued count of the Now page is the second tile.
+  const queued = page.getByRole('link', { name: 'See why' });
   await expect(queued).toBeVisible();
   await expect(queued).toContainText('2');
   const start = Date.now();

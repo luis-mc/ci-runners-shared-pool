@@ -59,6 +59,11 @@ type Config struct {
 	Updater Updater
 	// UpdaterFor builds the Updater once the gate exists (the agent command sets it).
 	UpdaterFor func(*Gate) Updater
+	// HookSocket is the socket the runner hooks call (runners R5.205 d); empty
+	// serves none. JobDBFor builds the database of each job once the gate
+	// exists; the socket is served only when both are set.
+	HookSocket string
+	JobDBFor   func(*Gate) *JobDatabase
 	// Caches lists the runners whose cache folders the agent measures and wipes
 	// (caches R5.36, web-console R5.25); nil reports none.
 	Caches CacheSource
@@ -279,6 +284,13 @@ func Run(ctx context.Context, cfg Config) error {
 	// A boot can take the logon right of a runner service account away; give it back now (runners R5.89).
 	wg.Add(1)
 	go func() { defer wg.Done(); healAtStart(ctx, cfg) }()
+	if cfg.HookSocket != "" && cfg.JobDBFor != nil {
+		if stopHooks, err := StartHookServer(cfg.HookSocket, cfg.JobDBFor(cfg.Gate)); err != nil {
+			log.Warn("the hook socket did not start", "err", err)
+		} else {
+			defer stopHooks()
+		}
+	}
 	sctx, stopSampling := context.WithCancel(ctx)
 	defer func() { stopSampling(); wg.Wait() }()
 	wg.Add(1)

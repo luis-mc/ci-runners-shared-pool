@@ -1,6 +1,7 @@
-// CRSP406 (design system UX-93, component 66): a term explains itself. On Pool > Machines the Memory, CPU and Slots rows
-// of a machine card are one list: their labels, bars and values share edges and one row height, the Slots label is the
-// term (a dotted underlined button named by its words), and no control in the whole screen is named only "?".
+// CRSP406, CRSP695 (design system UX-93, component 66): a term explains itself. The Pool > Live machine card is gone by
+// design (port plan P17/P18). On the machine page the Memory, CPU and Runners meters are one row of meters (component 128):
+// they share one top and one height and no control is named only "?". The term button (a dotted underlined button named
+// by its words) is on the machine's Setup page (Slots in use) and opens its answer by press and by keyboard.
 import { expect, test } from '@playwright/test';
 import { judgeLayout, measureDomLayout } from '../../../scripts/design/dom-layout';
 import { machine, signedIn } from './fixtures';
@@ -22,57 +23,36 @@ const big = machine({
 });
 
 for (const width of [360, 393, 1300]) {
-  test.describe(`term help on Pool > Machines at ${width} px`, () => {
+  test.describe(`term help on the machine pages at ${width} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    async function open(page: import('@playwright/test').Page) {
+    async function open(page: import('@playwright/test').Page, url: string) {
       await signedIn()
         .on('GET', '/api/v1/machines', { items: [big] })
         .on('GET', '/api/v1/machines/:id', big)
         .install(page);
-      await page.goto('/pool/machines');
-      const card = page.getByRole('region', { name: 'GameRoomPC' });
-      await expect(card.getByRole('meter', { name: 'Slots' })).toBeVisible();
+      await page.goto(url);
       await frames(page);
-      return card;
     }
 
-    test('Memory, CPU and Slots rows share edges and height, and no control is named ?', async ({
+    test('Memory, CPU and Runners meters share a top and a height, and no control is named ?', async ({
       page,
     }) => {
-      const card = await open(page);
-      const rect = async (name: string) => {
-        const row = card
-          .locator('.ds-level')
-          .filter({ has: page.getByRole('meter', { name }) });
-        const [bar, label, value, whole] = await Promise.all([
-          row.locator('.ds-level__bar').boundingBox(),
-          row.locator('.ds-level__name').boundingBox(),
-          row.locator('.ds-level__text, .ds-level__rest').boundingBox(),
-          row.boundingBox(),
-        ]);
-        return { bar: bar!, label: label!, value: value!, whole: whole! };
-      };
-      const [mem, cpu, slots] = [
-        await rect('Memory'),
-        await rect('CPU'),
-        await rect('Slots'),
-      ];
-      for (const r of [cpu, slots]) {
-        expect(Math.abs(r.bar.x - mem.bar.x)).toBeLessThanOrEqual(1);
-        expect(
-          Math.abs(r.bar.x + r.bar.width - (mem.bar.x + mem.bar.width)),
-        ).toBeLessThanOrEqual(1);
-        expect(Math.abs(r.label.x - mem.label.x)).toBeLessThanOrEqual(1);
-        expect(
-          Math.abs(r.value.x + r.value.width - (mem.value.x + mem.value.width)),
-        ).toBeLessThanOrEqual(1);
-        expect(Math.abs(r.whole.height - mem.whole.height)).toBeLessThanOrEqual(1);
+      await open(page, '/pool/machines/m1');
+      const meters = page.getByRole('meter');
+      await expect(meters.first()).toBeVisible();
+      const boxes: { x: number; y: number; width: number; height: number }[] = [];
+      for (const name of ['Memory', 'CPU', 'Runners']) {
+        const box = await page.getByRole('meter', { name, exact: true }).boundingBox();
+        expect(box, name).not.toBeNull();
+        boxes.push(box!);
       }
-      // the term is the trigger: a button named by its words, with no ? anywhere
-      await expect(
-        card.getByRole('button', { name: 'Slots', exact: true }),
-      ).toBeVisible();
+      for (const b of boxes.slice(1)) {
+        expect(Math.abs(b.height - boxes[0]!.height)).toBeLessThanOrEqual(1);
+        // Side by side on a wide screen, one above the other on a phone: either way each meter is as wide as the first.
+        expect(Math.abs(b.width - boxes[0]!.width)).toBeLessThanOrEqual(1);
+        if (width >= 600) expect(Math.abs(b.y - boxes[0]!.y)).toBeLessThanOrEqual(1);
+      }
       const lone = await page.evaluate(
         () =>
           Array.from(document.querySelectorAll('button, [role=button], a')).filter(
@@ -86,16 +66,16 @@ for (const width of [360, 393, 1300]) {
         ready: () => frames(page),
       });
       const mine = problems.filter((p) => p.rule === 'meter-align');
-      expect(judgeLayout('pool machines term help', mine, []).unknown).toEqual([]);
+      expect(judgeLayout('machine page term help', mine, []).unknown).toEqual([]);
     });
 
     test('the term opens its answer by press and by keyboard, and Escape closes it', async ({
       page,
     }) => {
-      const card = await open(page);
-      const term = card.getByRole('button', { name: 'Slots', exact: true });
+      await open(page, '/setup/pool/machines/m1');
+      const term = page.getByRole('button', { name: 'Slots in use', exact: true });
       await term.click();
-      const panel = page.getByRole('group', { name: 'Slots' });
+      const panel = page.getByRole('group', { name: 'Slots', exact: true });
       await expect(panel).toBeVisible();
       await expect(
         panel.getByRole('link', { name: 'More about this in Help' }),

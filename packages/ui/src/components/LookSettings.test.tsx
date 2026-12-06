@@ -26,7 +26,7 @@ describe('Layout picker', () => {
   const cards = [
     { slug: 'current', name: 'Terminal', description: 'One.', preview: <i /> },
     { slug: 'neon', name: 'Neon', description: 'Two.', preview: <i /> },
-    { slug: 'tree', name: 'Tree', description: 'Three.', preview: <i /> },
+    { slug: 'radar', name: 'Radar', description: 'Three.', preview: <i /> },
   ];
   it('marks the current card in words and aria-pressed, and picks another', () => {
     const onPick = vi.fn();
@@ -50,7 +50,7 @@ describe('Layout picker', () => {
     fireEvent.click(buttons[1]!);
     expect(onPick).not.toHaveBeenCalled();
     fireEvent.click(buttons[2]!);
-    expect(onPick).toHaveBeenCalledWith('tree');
+    expect(onPick).toHaveBeenCalledWith('radar');
   });
   it('moves focus between cards with the arrows', () => {
     render(

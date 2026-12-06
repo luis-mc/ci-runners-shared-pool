@@ -38,7 +38,7 @@ describe('Size and backends', () => {
       preset: 'standard',
       presets: ['standard', 'compact', 'memory-heavy', 'custom'],
       classes: [
-        { class: 'small', cpus: 2, memory_gib: 4 },
+        { class: 'small', cpus: 2, memory_gib: 4, good_for: 'Linting and small tests' },
         { class: 'xl', cpus: 16, memory_gib: 32 },
       ],
       hints: [],
@@ -46,13 +46,14 @@ describe('Size and backends', () => {
       reserve_after_passes: 3,
       reserve_after_minutes: 10,
     });
-    renderApp(api, '/setup/sizes');
+    renderApp(api, '/setup/pool/sizes');
     const sizes = await screen.findByRole('table', { name: 'Size classes' });
     expect(
       within(sizes)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Class', 'CPU', 'Memory']);
+    ).toEqual(['Class', 'CPU', 'Memory', 'Good for']);
+    expect(within(sizes).getByText('Linting and small tests')).toBeTruthy();
     expect(within(sizes).getByText('16')).toBeTruthy();
     expect(within(sizes).getByText('32 GiB')).toBeTruthy();
     const backends = await screen.findByRole('table', { name: 'Backends' });
@@ -88,7 +89,9 @@ describe('Size and backends', () => {
       cost_table: [cost('kafka', true), cost('redis', false), cost('postgres', true)],
       file_error: '',
     });
-    renderApp(api, '/setup/sizes');
+    renderApp(api, '/setup/pool/sizes');
+    // LOOK188 (Q-S6): the cost table is a folded pane; the link #cost-table opens it.
+    window.location.hash = '#cost-table';
     const t = await screen.findByRole('table', { name: 'Cost table' });
     for (const k of ['kafka', 'redis', 'postgres'])
       expect(within(t).getByText(k)).toBeTruthy();

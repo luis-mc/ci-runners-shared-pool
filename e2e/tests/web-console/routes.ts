@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 export interface ConsoleRoute {
-  /** The route pattern, for example `/setup/repos/:owner/:name`. */
+  /** The route pattern, for example `/setup/repositories/:owner/:name`. */
   pattern: string;
   /** A URL that opens it: the parameters are filled with the ids of the mocked data. */
   url: string;
@@ -88,7 +88,7 @@ function fragmentOf(file: string): string {
   const text = readFileSync(resolve(file), 'utf8');
   const a = text.indexOf('<>');
   const b = text.lastIndexOf('</>');
-  const markup = a >= 0 && b > a ? text.slice(a + 2, b) : '';
+  const markup = a >= 0 && b > a ? text.slice(a + 2, b) : text;
   if (!markup.includes('<Route'))
     throw new Error(`${file}: no routes found; fix routes.ts`);
   return markup;
@@ -100,7 +100,9 @@ export function consoleRoutes(): ConsoleRoute[] {
   const appFile = 'apps/controller-console/src/App.tsx';
   let source = readFileSync(resolve(appFile), 'utf8');
   const modules = [
-    ...source.matchAll(/import \{ (\w+Routes) \} from '\.\/(screens\/[\w/-]+)';/g),
+    ...source.matchAll(
+      /import \{ (\w+Routes|queueRoute) \} from '\.\/(screens\/[\w/-]+)';/g,
+    ),
   ];
   if (modules.length < 6)
     throw new Error(

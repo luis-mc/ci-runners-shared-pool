@@ -13,6 +13,12 @@ import { busyQueue } from './web-console/queue-fixtures';
 
 // The DOM layout checker (design system, Enforcement kit) on the console's M1 screens, at 360, 393 and 1300 px.
 // It uses the DOM only. The known list (scripts/design/layout.known.json) is empty and only shrinks.
+// The layout's visual page: Terminal (`current`) has Steps, Bulletin has Pool map (port plan Q-N4).
+const VISUAL =
+  process.env.E2E_LAYOUT === 'bulletin'
+    ? { path: 'map', name: 'Pool map' }
+    : { path: 'steps', name: 'Steps' };
+
 const SCREENS: {
   name: string;
   path: string;
@@ -43,12 +49,13 @@ const SCREENS: {
         },
       }),
   },
-  { name: 'overview', path: '/', ready: 'Overview' },
+  // CRSP695: the Overview is Now (port plan P16): `/` and `/pool` open it.
+  { name: 'now', path: '/', ready: 'Now' },
   // LOOK61: machine cards with their size, Next to start and Routing labels filled.
   {
-    name: 'overview with sizes, a queue and labels',
+    name: 'now with sizes, a queue and labels',
     path: '/',
-    ready: 'Overview',
+    ready: 'Now',
     tweak: (m: ReturnType<typeof signedIn>) => {
       const job = (id: number, name: string, label: string) => ({
         id,
@@ -84,35 +91,55 @@ const SCREENS: {
       });
     },
   },
-  { name: 'repositories', path: '/setup/repos', ready: 'Setup' },
+  { name: 'repositories', path: '/setup/repositories', ready: 'Setup' },
   {
     name: 'repositories with a public row while the setting is off',
-    path: '/setup/repos',
+    path: '/setup/repositories',
     ready: 'Setup',
     publicRows: true,
   },
-  { name: 'repository detail', path: '/setup/repos/octo/app', ready: 'octo/app' },
+  { name: 'repository detail', path: '/setup/repositories/octo/app', ready: 'octo/app' },
   {
     name: 'repository policy',
-    path: '/setup/repos/octo/app',
+    path: '/setup/repositories/octo/app',
     ready: 'octo/app',
     policy: true,
   },
-  { name: 'turn on the pool', path: '/setup/repos/add', ready: 'Turn on the pool' },
-  { name: 'setup summary', path: '/setup/summary', ready: 'Setup' },
+  {
+    name: 'turn on the pool',
+    path: '/setup/repositories/turn-on',
+    ready: 'Turn on the pool',
+  },
+  { name: 'setup summary', path: '/setup/pool', ready: 'Setup' },
   {
     name: 'setup size and backends',
-    path: '/setup/sizes',
-    ready: 'Setup',
+    path: '/setup/pool/sizes',
+    ready: 'Sizes and backends',
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/runner-classes', {
         preset: 'standard',
         presets: ['standard', 'compact', 'memory-heavy', 'custom'],
         classes: [
-          { class: 'small', cpus: 2, memory_gib: 4 },
-          { class: 'medium', cpus: 4, memory_gib: 8 },
-          { class: 'large', cpus: 8, memory_gib: 16 },
-          { class: 'xl', cpus: 16, memory_gib: 32 },
+          { class: 'small', cpus: 2, memory_gib: 4, good_for: 'Linting and small tests' },
+          {
+            class: 'medium',
+            cpus: 4,
+            memory_gib: 8,
+            good_for: 'Most builds (the default)',
+          },
+          {
+            class: 'large',
+            cpus: 8,
+            memory_gib: 16,
+            good_for: 'End-to-end tests and bundling',
+          },
+          {
+            class: 'xl',
+            cpus: 16,
+            memory_gib: 32,
+            good_for:
+              'Xcode and Windows builds, the heaviest jobs that need a whole machine to themselves',
+          },
         ],
         hints: [],
         unheld: [],
@@ -120,48 +147,53 @@ const SCREENS: {
         reserve_after_minutes: 10,
       }),
   },
-  { name: 'machines', path: '/setup/machines', ready: 'Setup' },
-  { name: 'machine detail', path: '/setup/machines/m1', ready: 'build-1' },
+  { name: 'machines', path: '/setup/pool', ready: 'Setup' },
+  { name: 'machine detail', path: '/setup/pool/machines/m1', ready: 'build-1' },
   {
     name: 'machine detail stopped',
-    path: '/setup/machines/m1',
+    path: '/setup/pool/machines/m1',
     ready: 'build-1',
     stopped: true,
   },
   {
     name: 'machine detail needing recovery',
-    path: '/setup/machines/m1',
+    path: '/setup/pool/machines/m1',
     ready: 'build-1',
     recovery: true,
   },
-  { name: 'add a machine', path: '/setup/machines/add', ready: 'Add a machine' },
-  { name: 'runners', path: '/setup/runners', ready: 'Setup' },
-  { name: 'pool overview', path: '/pool', ready: 'Pool' },
-  { name: 'pool live', path: '/pool/live', ready: 'Pool' },
-  { name: 'pool queue analysis', path: '/pool/queue', ready: 'Pool' },
+  { name: 'add a machine', path: '/setup/pool/machines/add', ready: 'Add a machine' },
+  { name: 'runners', path: '/setup/pool/runners', ready: 'Setup' },
+  { name: 'pool now', path: '/pool/now', ready: 'Now' },
+  // The layout's own visual page (Pool > Live is gone, port plan P14): Steps for Terminal, Pool map for Bulletin.
+  {
+    name: 'pool visual',
+    path: `/pool/${VISUAL.path}`,
+    ready: VISUAL.name,
+  },
+  { name: 'queue analysis', path: '/analytics/queue', ready: 'Queue analysis' },
   // CRSP391: 16 queued jobs (7 ask for a label no runner has) and long running names: the panes take the full width,
   // the table fits, no text is cut. The screen with no jobs never showed the running pane that overflowed.
   {
-    name: 'pool queue analysis with 16 jobs and running jobs',
-    path: '/pool/queue',
-    ready: 'Pool',
+    name: 'queue analysis with 16 jobs and running jobs',
+    path: '/analytics/queue',
+    ready: 'Queue analysis',
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/overview', busyQueue()),
   },
-  { name: 'pool jobs', path: '/pool/jobs', ready: 'Pool' },
-  { name: 'pool machines', path: '/pool/machines', ready: 'Pool' },
+  { name: 'pool history', path: '/pool/history', ready: 'History' },
+  { name: 'pool machines', path: '/pool/machines', ready: 'Machines' },
   { name: 'analytics suggestions', path: '/analytics', ready: 'Analytics' },
   { name: 'analytics insights', path: '/analytics/insights', ready: 'Analytics' },
   { name: 'analytics run elsewhere', path: '/analytics/elsewhere', ready: 'Analytics' },
   { name: 'help where', path: '/help/where', ready: 'Help' },
   {
-    name: 'pool jobs empty',
-    path: '/pool/jobs',
-    ready: 'Pool',
+    name: 'pool history empty',
+    path: '/pool/history',
+    ready: 'History',
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/jobs', { items: [], stale: { stale: false } }),
   },
-  { name: 'job detail', path: '/pool/jobs/2', ready: 'test-2' },
+  { name: 'job detail', path: '/pool/now/jobs/2', ready: 'test-2' },
   { name: 'doctor', path: '/doctor', ready: 'Doctor' },
   {
     name: 'doctor with runner leftovers',
@@ -199,11 +231,15 @@ const SCREENS: {
         last_run_at: '2026-11-14T10:00:12Z',
       }),
   },
-  { name: 'add runners', path: '/setup/runners/add', ready: 'Add runners' },
-  { name: 'images', path: '/setup/images', ready: 'Setup' },
-  { name: 'image detail', path: '/setup/images/img_m1_linux', ready: 'build-1' },
-  { name: 'caches', path: '/setup/images?tab=caches', ready: 'Setup' },
-  { name: 'downloads', path: '/setup/images?tab=downloads', ready: 'Setup' },
+  { name: 'add runners', path: '/setup/pool/runners/add', ready: 'Add runners' },
+  { name: 'images', path: '/setup/shared/images', ready: 'Images and caches' },
+  { name: 'image detail', path: '/setup/shared/images/img_m1_linux', ready: 'build-1' },
+  { name: 'caches', path: '/setup/shared/images', ready: 'Images and caches' },
+  {
+    name: 'downloads',
+    path: '/setup/shared/images?tab=downloads',
+    ready: 'Images and caches',
+  },
   // CRSP636, prototype detail (LOOK130): Settings is a list of rows and each setting opens alone at /settings/<key>, so the
   // old tab addresses redirect to a page whose one heading is the setting's name.
   { name: 'settings access', path: '/settings/access', ready: 'Users' },
@@ -362,8 +398,8 @@ for (const screen of SCREENS) {
   });
 }
 
-// LOOK32, UX-3: the machine page header keeps Stop new jobs and Resume at the right edge, with the hint right-aligned
-// under the button, and the header and the Facts box do not move between the two states.
+// LOOK185 (prototype MachineActionsPane): Stop new jobs and Resume are one row of the Machine actions pane; the
+// button is at the end of its row and the Facts box does not move between the two states.
 for (const width of [1300, 393, 360]) {
   test(`machine header: action at the end, same height in both states at ${width} px`, async ({
     page,
@@ -372,23 +408,23 @@ for (const width of [1300, 393, 360]) {
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
     const measure = async (word: string) => {
-      await page.goto('/setup/machines/m1');
+      await page.goto('/setup/pool/machines/m1');
+      await page.locator('details').first().waitFor({ state: 'attached' });
+      await page.evaluate(() =>
+        document.querySelectorAll('details').forEach((d) => (d.open = true)),
+      );
       const button = page.getByRole('button', { name: word, exact: true });
       await expect(button).toBeVisible();
       const header = (await page.locator('.ds-page-header').boundingBox())!;
       const b = (await button.boundingBox())!;
-      const hint = (await page.locator('.ds-page-header__hint').boundingBox())!;
       const facts = (await page.getByRole('heading', { name: 'Facts' }).boundingBox())!;
-      return { header, b, hint, facts };
+      return { header, b, facts };
     };
     const before = await measure('Stop new jobs');
     mock.on('GET', '/api/v1/machines/:id', stoppedMachine());
     const after = await measure('Resume');
     for (const m of [before, after]) {
-      const right = m.header.x + m.header.width;
-      if (width >= 600) expect(Math.abs(m.b.x + m.b.width - right)).toBeLessThan(2);
-      expect(m.hint.x + m.hint.width).toBeLessThanOrEqual(right + 1);
-      if (width >= 600) expect(Math.abs(m.hint.x + m.hint.width - right)).toBeLessThan(2);
+      expect(m.b.x + m.b.width).toBeLessThanOrEqual(m.header.x + m.header.width + 1);
     }
     expect(Math.abs(after.header.height - before.header.height)).toBeLessThan(1);
     expect(Math.abs(after.facts.y - before.facts.y)).toBeLessThan(1);
@@ -396,7 +432,11 @@ for (const width of [1300, 393, 360]) {
 }
 
 // UX-15: on a wide screen the step bar of a wizard is one row, not a wrapped narrow column (CRSP124).
-for (const path of ['/setup/repos/add', '/setup/runners/add', '/setup/machines/add']) {
+for (const path of [
+  '/setup/repositories/turn-on',
+  '/setup/pool/runners/add',
+  '/setup/pool/machines/add',
+]) {
   test(`step bar is one row at 1300 px: ${path}`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
@@ -416,7 +456,7 @@ for (const path of ['/setup/repos/add', '/setup/runners/add', '/setup/machines/a
 // CRSP132, UX-11: on a wide screen the toolbar above a list is one row (search, filters, selection, count, actions).
 // Pool > Jobs has no toolbar above its list since LOOK62: its search and filters sit in the Filters pane, judged by
 // e2e/tests/web-console/pool-jobs.spec.ts at 360, 393 and 1300 px. Pool setup has no toolbar since CRSP359 (tick rows in groups).
-for (const path of ['/setup/machines', '/setup/runners']) {
+for (const path of ['/setup/pool', '/setup/pool/runners']) {
   test(`list toolbar is one row at 1300 px: ${path}`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
@@ -484,7 +524,7 @@ for (const width of [360, 393]) {
     await button.click();
     await expect(
       page.getByRole('navigation', { name: 'Areas' }).getByRole('link'),
-    ).toHaveCount(7);
+    ).toHaveCount(6); // CRSP695: the Overview is gone: Now, Setup, Analytics, Doctor, Settings, Help
   });
 }
 
@@ -499,7 +539,10 @@ test('setup done: one primary, Open the overview, and no terminal words', async 
   await expect(page.locator('[data-kind="primary"]')).toHaveCount(1);
   await expect(page.locator('main')).not.toContainText(/crsp open|terminal/i);
   await go.click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  // CRSP695: the Overview is Now (port plan P16); the button keeps its word until Setup (P38) renames it.
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Now', exact: true }),
+  ).toBeVisible();
 });
 
 // CRSP160, UX-6: the first-run text offers the tray's Open, not a command.
@@ -520,7 +563,7 @@ test('setup without a link names the tray, not a terminal', async ({ page }) => 
 // LOOK36, UX-69, tokens (spacing): a tab row and the page under it. At every width the page title is one section gap
 // (--ds-space-6) under the tab row, and the phone's Menu button, the first tab label of every row and the title
 // start on the frame's one left edge. A tab row follows component 3: it wraps onto more rows, no label is cut.
-for (const path of ['/setup/summary', '/setup/machines', '/help']) {
+for (const path of ['/setup/repositories', '/setup/pool', '/setup/shared', '/help']) {
   for (const width of [1300, 393, 360]) {
     test(`tab row, title gap and left edges at ${width} px: ${path}`, async ({
       page,
@@ -663,8 +706,12 @@ for (const width of [1300, 393, 360]) {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/setup/machines/m1');
+    await page.goto('/setup/pool/machines/m1');
     await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
+    // The panes of the machine page are folded; the fields are measured open.
+    await page.evaluate(() =>
+      document.querySelectorAll('details').forEach((d) => (d.open = true)),
+    );
     await expect(page.getByText('Time to finish running jobs')).toBeVisible();
     const rows = await page.evaluate(() => {
       const grid = document.querySelector('.ds-field-grid');
@@ -674,8 +721,9 @@ for (const width of [1300, 393, 360]) {
         box: Math.round(f.querySelector('.ds-number')?.getBoundingClientRect().top ?? -1),
       }));
     });
-    // CRSP500: five fields, the Gate wait is in the grid now (it was wrapped in a div and left it)
-    expect(rows.length).toBe(5);
+    // CRSP500, LOOK183: four fields; the job-started hook wait left this grid for its own row on the machine page
+    // (judged by machine-restart-gate.spec.ts).
+    expect(rows.length).toBe(4);
     const byTop = new Map<number, number[]>();
     for (const r of rows) byTop.set(r.top, [...(byTop.get(r.top) ?? []), r.box]);
     for (const boxes of byTop.values()) expect(new Set(boxes).size).toBe(1);

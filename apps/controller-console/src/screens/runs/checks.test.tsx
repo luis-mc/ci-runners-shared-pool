@@ -1,7 +1,7 @@
 // LOOK166: the commit checks page and its words (prototype Checks7Screen; Q-R2 grant card).
 import { createApiClient } from '@crsp/contract';
 import { ClockProvider } from '@crsp/ui';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ApiProvider } from '../../api/api';
@@ -116,10 +116,10 @@ describe('Checks page', () => {
   it('shows the commit, the result line, the failed check first and links', async () => {
     const api = base().on('GET', '/api/v1/commits/:sha/checks', data());
     show(api);
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveProperty(
-      'textContent',
-      'Retry the upload',
-    );
+    // The page keeps a title while it loads (h1 on every state); wait for the commit's own.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Retry the upload' }),
+    ).toBeTruthy();
     expect(screen.getByText(/octo\/app · pull request #42/)).toBeTruthy();
     expect(screen.getByText('not ready to merge')).toBeTruthy();
     expect(
@@ -184,6 +184,8 @@ describe('Checks page', () => {
       });
     show(api);
     await screen.findByText(/Checks of a1b2c3d/, { selector: 'h1' });
-    expect(api.count('GET', '/api/v1/github/grant')).toBeGreaterThan(0);
+    await waitFor(() =>
+      expect(api.count('GET', '/api/v1/github/grant')).toBeGreaterThan(0),
+    );
   });
 });

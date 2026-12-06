@@ -42,7 +42,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Progress list (CRSP474):** `progressList` is a list of rows `{name, status}` (`done`, `active`, `later`, `failed`) that the wizard draws under the live line: a glyph, the name and the state word (`✓ done`, `▍ working`, `○ waiting`, `✕ failed`). A state is never colour alone (UX-58). The existing `progress` prop stays the one live line.
 - **Guide line and row detail (CRSP497):** `guide` is one plain sentence the wizard draws under its steps, in every phase but loading: what the current step does and what it does not touch (content.md, Setup guidance words). A progress-list row may carry `detail`, one more line under it: the reason of a failed row. The step, lock, Stop and busy state stay in the part.
 - **Log closed (CRSP514):** `liveOpen` (default `true`) says whether the command log of the work starts open. A wizard whose step words already say what runs and how long it takes passes `false`: the log starts closed behind its own button and the person opens it when they want the commands. The step, lock, Stop and busy state stay in the part.
-- **Picture slot (CRSP474):** `picture` is a decorative picture (Greenhouse's pot) drawn after the step content once the wizard is done (`done`, `done-after-reload`). It is hidden from screen readers; the words of Done carry the result.
+- **Picture slot (CRSP474):** `picture` is a decorative picture drawn after the step content once the wizard is done (`done`, `done-after-reload`). It is hidden from screen readers; the words of Done carry the result.
 - **Source:** `src/ui/wizard`
 - **Rules:** UX-5, UX-4, UX-24, UX-30, UX-35.
 - **Guard:** none yet.
@@ -1118,7 +1118,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 - **Used for:** the whole of Settings, Look (the tab named Look, D152) in every layout: Layout picker (94), Theme choice (42 with 95), Graphs (component 13, one row, UX-100), Text size (component 105, D159) and Mode (component 13, one row, UX-100), in that order, each saved at once.
 - **Props:** none from a page; it reads and writes the one preference record per user on the server (`/api/v1/me/preferences`, D153, D154; tokens.md "Theme keys and layouts"); `layoutPreviews` comes from the layout registry.
 - **States:** loading, saving (a passing message), save failed (the Failure words), offline (choices kept locally until saved), signed out or no record (the browser uses the defaults: Terminal, its default theme, System, 100 %, Blocks; D155).
-- **Text size row:** component 105 replaces every form the layouts draw today: the radio list (Terminal), minus and plus (Frames), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row (D160).
+- **Text size row:** component 105 replaces every form the layouts draw today: the radio list (Terminal), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row (D160).
 - **Layouts:** every layout draws its own today (`baseline/Ux.tsx` is the plain one).
 - **Source:** `packages/ui/src/components/LookSettings.tsx` (the part takes the look and one `onChange` patch; the console page `LookPageSettings` in `apps/controller-console/src/screens/settings/Settings.tsx` reads and saves the record through `lookPreferences`), replacing `AppearanceSettings`.
 - **Rules:** UX-109, UX-102, UX-22, UX-100, CORE-4, CORE-5.
@@ -1131,7 +1131,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 - **Looks:** six columns of job cards (board), or the same as a tree or a table; a card says the glyph, the job name, its run and one line of what it is doing; a selected card opens the detail pane (104). Columns fold on a phone; the table stacks.
 - **Props:** `scope: overview | machine | runner | run`, `subject`, `headingLevel`, `bare` (no title or view switch), `view` (remembered per user).
 - **States:** live, paused (`‖ paused · N held`), empty lane (a thin line), selected card (`aria-pressed`), reduced motion (cards do not slide).
-- **Layouts:** all 16 (inventory row "StepBoard"); each frames it.
+- **Layouts:** all 10 (inventory row "StepBoard"); each frames it.
 - **Change when it moves:** read `--ds-*` tokens and the type scale (UX-111: it fixes 13 px today, `parts/StepBoard/StepBoard.css:12`); words from content.md (`ui.steps`).
 - **Source:** `packages/ui/src/components/StepBoard.tsx` and `StepBoard.model.ts` (the six steps, the step machine, lanes), from `apps/console-concepts/src/parts/StepBoard/` and `src/steps.ts`. The part takes its jobs and words as props; it holds no app copy.
 - **Rules:** UX-110, UX-111, UX-58, UX-57, UX-17, CORE-1, CORE-3.
@@ -1199,7 +1199,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 - **Used for:** the slots of one machine: busy and free, with the words.
 - **Looks:** `■■□□ 2 of 4 busy`: one glyph per slot (busy, free, not ready), `aria-hidden`, then the words; a layout may draw the glyphs as bulbs, holes or cells.
 - **Props:** `used`, `total`, `notReady`, `words`. Busy slots come first, then free, then not ready; a count is held between 0 and the total. Each glyph carries `data-slot` (`busy`, `free`, `not-ready`) for a layout to draw.
-- **Layouts:** Ledger, Mission, Pool Map, Sheet, Greenhouse (inventory row "Slot row").
+- **Layouts:** Mission, Sheet (inventory row "Slot row").
 - **Source:** `packages/ui/src/components/SlotRow.tsx` (`SlotRow`, `slotStates`). Not wired into a screen yet.
 - **Rules:** UX-58, UX-86, CORE-3.
 - **Guard:** `packages/ui/src/components/SlotRow.test.tsx`.
@@ -1209,8 +1209,8 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 - **Status:** built (CRSP471), not on a screen yet: the layout tasks place it.
 - **Used for:** the facts and the one action of a selected job, machine or node, beside the view that selected it.
 - **Looks:** a pane at the side from 1100 px, a sheet from the bottom below, full screen on a phone; Close and Escape close it; the view keeps its scroll.
-- **Props:** `title`, `facts`, `action`, `onClose`, `always` (open beside at 1600 px and up, Greenhouse).
-- **Layouts:** inside StepBoard and PoolTree; Radar, Greenhouse, Ledger draw their own.
+- **Props:** `title`, `facts`, `action`, `onClose`, `always` (open beside at 1600 px and up).
+- **Layouts:** inside StepBoard and PoolTree; Radar draws its own.
 - **Source:** `packages/ui/src/components/DetailPane.tsx` (title, facts, action, content slot, Close and Escape), shared by 97 and 98.
 - **Rules:** UX-49, UX-57, UX-107, CORE-4.
 - **Guard:** none yet.
@@ -1218,7 +1218,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 ## 105. Text size choice
 
 - **Status:** built (CRSP470).
-- **Used for:** the Text size row of 96 Look settings (Settings, Look) in all 16 layouts. It replaces every text-size form the layouts draw today: the radio list (Terminal), minus and plus (Frames), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row of the others (D160).
+- **Used for:** the Text size row of 96 Look settings (Settings, Look) in all 10 layouts. It replaces every text-size form the layouts draw today: the radio list (Terminal), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row of the others (D160).
 - **Looks:** a row of seven buttons of equal size, 70 %, 80 %, 90 %, 100 %, 110 %, 120 % and 130 %. Each label is drawn at the size the text will become: the label's font size is the base size times 0.7 to 1.3, so the row reads as a ramp from small to large. 100 % is always the middle button, and the row is balanced around it. The chosen button is filled (the primary fill with its on-colour) and marked by `aria-checked`, not by colour alone. Under the row a sample line, `Sample: <machine> is running 8 jobs, 3 waiting.`, takes the chosen size at once.
 - **Layout by width:** one centred row on wide views. On a phone (360 and 393 px) it wraps symmetric 3 + 1 + 3: three centred lines, `70 80 90`, then `100` alone in the middle, then `110 120 130`. The buttons keep their size on every width; the page never scrolls sideways (UX-107).
 - **Reference markup and CSS** (the owner-approved prototype `textsize-d2.html`; the shared part uses tokens, not these pixel values, and the layout restyles it under its root class):

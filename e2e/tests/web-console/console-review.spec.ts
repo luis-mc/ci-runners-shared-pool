@@ -50,7 +50,7 @@ for (const { width, height } of WIDTHS) {
     test('a wizard keeps its steps on one wrapping row (component 4, not stacked)', async ({
       page,
     }) => {
-      await open(page, '/setup/machines/add', width, height);
+      await open(page, '/setup/pool/machines/add', width, height);
       const n = await page.locator('.ds-steps__item').count();
       expect(n).toBe(4);
       expect(await rows(page, '.ds-steps__item')).toBeLessThan(n);
@@ -73,7 +73,7 @@ for (const { width, height } of WIDTHS) {
     test('Change pool with nothing chosen keeps Turn on off, with the reason (UX-4)', async ({
       page,
     }) => {
-      await open(page, '/setup/repos/change?to=on', width, height);
+      await open(page, '/setup/repositories/change?to=on', width, height);
       await expect(page.getByRole('button', { name: /^Turn on/ })).toBeDisabled();
       await expect(
         page.getByText('Tick the repositories in Pool setup first.'),
@@ -132,8 +132,8 @@ for (const { width, height } of WIDTHS) {
       '/settings/repositories',
       '/settings/data',
       '/settings/themes',
-      '/setup/machines/add',
-      '/setup/machines/m1',
+      '/setup/pool/machines/add',
+      '/setup/pool/machines/m1',
     ])
       test(`no field-row breach on ${url} (component 43)`, async ({ page }) => {
         await open(page, url, width, height);
@@ -148,10 +148,10 @@ for (const { width, height } of WIDTHS) {
       test('short choice lists share one row (CORE-7, component 43)', async ({
         page,
       }) => {
-        await open(page, '/setup/machines/add', width, height);
+        await open(page, '/setup/pool/machines/add', width, height);
         const os = await page.getByRole('radio', { name: 'Linux' }).boundingBox();
         const join = await page
-          .getByRole('radio', { name: 'Copy a command' })
+          .getByRole('radio', { name: 'Run a command' })
           .boundingBox();
         // side by side: the join list starts right of the system list, on the same band (the help lines differ).
         expect((join?.x ?? 0) - (os?.x ?? 0)).toBeGreaterThan(200);

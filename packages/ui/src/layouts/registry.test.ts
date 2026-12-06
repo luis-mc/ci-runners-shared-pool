@@ -14,7 +14,7 @@ import {
 } from './registry';
 import { TEST_LAYOUT } from './__tests__/testLayout';
 
-// The server keeps its own list of the 16 slugs (apps/controller/internal/auth/preferences.go, CRSP468). Read as
+// The server keeps its own list of the 10 slugs (apps/controller/internal/auth/preferences.go, CRSP468). Read as
 // text, so a typo on either side fails here.
 const goFile = join(
   import.meta.dirname,
@@ -28,9 +28,9 @@ function goList(name: string): string[] {
 }
 
 describe('layout slugs', () => {
-  it('are the 16, Terminal first, Bulletin the default (CRSP558)', () => {
-    expect(LAYOUT_SLUGS).toHaveLength(16);
-    expect(new Set(LAYOUT_SLUGS).size).toBe(16);
+  it('are the 10, Terminal first, Bulletin the default (CRSP558)', () => {
+    expect(LAYOUT_SLUGS).toHaveLength(10);
+    expect(new Set(LAYOUT_SLUGS).size).toBe(10);
     expect(LAYOUT_SLUGS[0]).toBe('current');
     expect(DEFAULT_LAYOUT_SLUG).toBe('bulletin');
   });
@@ -55,9 +55,9 @@ describe('layout slugs', () => {
 describe('registry', () => {
   it('holds the registered layouts, each slug once, and the rest pending', () => {
     expect(LAYOUTS.map((l) => l.slug)).toEqual([...LAYOUT_SLUGS]);
-    expect(PENDING_LAYOUT_SLUGS).toHaveLength(16 - LAYOUTS.length);
+    expect(PENDING_LAYOUT_SLUGS).toHaveLength(LAYOUT_SLUGS.length - LAYOUTS.length);
     expect(PENDING_LAYOUT_SLUGS).not.toContain('current');
-    expect(PENDING_LAYOUT_SLUGS).not.toContain('classic');
+    expect(PENDING_LAYOUT_SLUGS).toEqual([]);
   });
 
   it('gives each entry a known default theme and a root class', () => {
@@ -82,7 +82,18 @@ describe('registry', () => {
     expect(layoutOf(undefined).slug).toBe('bulletin');
     expect(layoutOf(42).slug).toBe('bulletin');
     expect(layoutOf('neon').slug).toBe('neon');
-    expect(layoutOf('classic').slug).toBe('classic');
+    expect(layoutOf('radar').slug).toBe('radar');
+  });
+
+  it('knows the ten layouts and none of the six removed ones (LOOK175)', () => {
+    expect(LAYOUT_SLUGS).toHaveLength(10);
+    for (const gone of ['classic', 'tree', 'pulse', 'ledger', 'greenhouse', 'poolmap']) {
+      expect(isLayoutSlug(gone)).toBe(false);
+      expect(layoutOf(gone).slug).toBe('bulletin');
+      const look = resolveLook({ layout: gone, theme: `${gone}-default` });
+      expect(look.layout.slug).toBe('bulletin');
+      expect(look.themeId).toBe('bulletin-default');
+    }
   });
 });
 
@@ -100,7 +111,7 @@ describe('resolveLook', () => {
 
   it('keeps every value of a good record', () => {
     const look = resolveLook(
-      { layout: 'classic', theme: 'nord', mode: 'light', textSize: 70, graphs: 'dots' },
+      { layout: 'sheet', theme: 'nord', mode: 'light', textSize: 70, graphs: 'dots' },
       [TEST_LAYOUT],
     );
     expect(look.layout).toBe(TEST_LAYOUT);
@@ -140,7 +151,7 @@ describe('resolveLook', () => {
     expect(resolveLook({ layout: 'current', theme: 'current-default' }).themeId).toBe(
       'terminal-dracula',
     );
-    const t = resolveLook({ layout: 'classic', theme: 'default' }, [TEST_LAYOUT]);
+    const t = resolveLook({ layout: 'sheet', theme: 'default' }, [TEST_LAYOUT]);
     expect(t.themeId).toBe('nord');
   });
 });
