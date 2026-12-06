@@ -3573,3 +3573,28 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | Run failed, Run back to green | The two run notice types: the Event column of Notices and the event checks of a notification channel (LOOK170). |
 | Steps; Each machine’s slots, then every job by the step it is in. Open a job for its screen. | The name and lead of the plain visual page (Terminal, Neon, Phosphor). |
 | Pool map; Gates; Telemetry; Yard; Session; Radar; Worksheet | The tab names of the visual pages of the layouts that have a picture of their own (their leads are the one-line sentences in `packages/ui/src/layouts/visuals.ts`). |
+
+## Run page words (LOOK178)
+
+| Word | Where |
+| --- | --- |
+| Now; {repository} #{run id} | The crumb of the run page. |
+| {repository} · {workflow file} · {branch} · {trigger} · started by {actor} · attempt {n} · commit {sha} | The lead under the run's title. |
+| failed, running, waiting, passed, cancelled; for {time}; {start} to {end} | The state word and time of the result line. |
+| {n} failed, {n} waiting, {n} running, {n} passed, {n} skipped, {n} cancelled, {n} not queued yet | The count of jobs by state in the result line. |
+| Earlier attempts: attempt {n} | The line that links the other attempts of the run. |
+| {job} failed at step {n}, {step}, after {time} ({n} jobs failed in all / the only failed job). | The problem message of a failed run. |
+| Open the log at the error | Its button (the job page at the first error line). |
+| What went wrong; Last {n} lines of the step; The step wrote no line marked as an error. | The pane with the error lines of the failed step. |
+| {n} job waits, for {n} reason. / {n} jobs wait, for {n} different reasons. Each job below says why and what to do. | The needs-you message of a waiting run. |
+| Jobs; The jobs that failed, wait or run, problems first; The other jobs of the run; {n} other jobs ({states}) | The jobs pane, its two tables and the fold. |
+| State; Job; What happened; Runs on; Time | The column heads of the jobs tables. |
+| Failed at step {n} of {m}, {step}, after {time}; Step {n} of {m}, {step}; Passed in {time}; Cancelled; Skipped; Skipped because a job it needs failed; Queues after {jobs} finish; Not queued yet | One sentence per job. |
+| Needs approval from {people} for {environment}.; Needs a reviewer to approve it.; Waits for run #{id}, group {group}.; A person with write access has to approve this run from a fork. | The wait sentences of a job that needs a person or another run. |
+| Annotations; None; {n} errors, {n} warnings, {n} notices in {n} files; line {n}: {message} | The annotations pane and its fold line. |
+| Artifacts; None yet; {name} ({size}); Kept until {time}.; Expired.; Download; crsp passes the file on from GitHub; nothing is stored here. | The artifacts pane. |
+| {things} are not available: GitHub has not let crsp read them.; {things} are not available right now.; Not available | The panes of annotations and artifacts when GitHub did not answer. |
+| More about this run; Facts, timeline and forecast; {n} attempts, facts, timeline and forecast | The folded pane with the console's extras (Q-R6). |
+| More facts of the run; Checks of this commit: all checks of {sha}; GitHub run id {id} | The fold with the link to the commit checks. |
+| Open on GitHub; Stop the run; Force stop; Use it when Stop did not end the run.; Stop asked; Re-run {n} failed job(s); Re-run all jobs | The action bar. |
+| The run is still going.; Stopping the run.; {n} of {m} jobs failed.; Every job passed.; The run was cancelled. | The state line of the action bar. |

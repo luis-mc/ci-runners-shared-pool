@@ -45,9 +45,9 @@ describe('Run page, started next', () => {
     );
     await screen.findByText('ci.yml on OPS34-jobs-section');
     expect(screen.getByText('follow-up running')).toBeTruthy();
-    expect(screen.getAllByText('success').length).toBeGreaterThan(0); // the run's own result stays
+    expect(screen.getAllByText('passed').length).toBeGreaterThan(0); // the run's own result stays
     const link = screen.getByRole('link', { name: 'Installers' });
-    expect(link.getAttribute('href')).toContain('/pool/runs/900');
+    expect(link.getAttribute('href')).toContain('/pool/now/runs/900');
     expect(link.parentElement?.textContent).toBe('Installers, running');
   });
 

@@ -337,20 +337,16 @@ describe('finished runs', () => {
 });
 
 describe('Details', () => {
-  it('goes to the run page, which lists the jobs, and its back link keeps the filters', async () => {
+  it('goes to the run page, which lists the jobs (LOOK178: its crumb goes back to Now)', async () => {
     renderApp(
       jobsApi({ runs: [runSummary()], run: runItem() }),
       '/pool/jobs?state=success&days=30',
     );
     const table = await screen.findByRole('table', { name: 'Passed runs' });
     fireEvent.click(within(table).getByRole('button', { name: /^Details: / }));
-    expect(await screen.findByRole('region', { name: 'Job graph' })).toBeTruthy();
-    const jobs = await screen.findByRole('table', { name: 'Jobs of run 100' });
-    expect(within(jobs).getByText('Result')).toBeTruthy();
-    expect(within(jobs).getByText('Runner and machine')).toBeTruthy();
-    const back = screen.getAllByRole('link', { name: 'Jobs' })[0] as HTMLAnchorElement;
-    expect(back.getAttribute('href')).toBe('/pool/jobs?state=success&days=30');
-    fireEvent.click(back);
-    expect(await screen.findByRole('table', { name: 'Passed runs' })).toBeTruthy();
+    expect(await screen.findByRole('region', { name: 'Jobs' })).toBeTruthy();
+    const crumbs = screen.getByRole('navigation', { name: 'You are here' });
+    expect(within(crumbs).getByRole('link', { name: 'Now' })).toBeTruthy();
+    expect(within(crumbs).getByText('octo/app #100')).toBeTruthy();
   });
 });
