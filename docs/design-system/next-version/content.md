@@ -2371,6 +2371,19 @@ Where an update shows (CRSP364, CRSP368). The progress lives only in the Updates
 | Save failed | Could not save. {reason} |
 | Refused | AWS EC2 runners need a label while they are on. The label of {target} must be one label of up to 100 characters, without spaces, commas or quotes. Minutes of {target} must be from 0 to 1000000. Total minutes of {target} must be from 0 to 1000000. Budget of {target} must be from 0 to 1000000 dollars. Price per minute of {target} must be from 0 to 1000 dollars. |
 
+## Cloud overflow page words (LOOK190, Q-S2)
+
+The page is Setup, Shared services, Cloud overflow (`/setup/shared/cloud`); Settings, Cloud overflow goes there. The words of the targets stay as in Cloud overflow words.
+
+| Where | Words |
+|---|---|
+| Page title | Cloud overflow |
+| Back link | ← Back to Shared services |
+| Lead | When a job waits very long, crsp can let someone else's runner take it. It costs money per minute; off keeps every job on your machines. A repository can set its own exception on its page. |
+| Now line | Now: off, never. / Now: after {n} minutes of waiting. |
+| Wait pane | Pane: When. Choice: Send a waiting job away. Help: A job that waits this long goes to the first target below. Off keeps every job on your machines. Choices: Off, never; After {n} minutes of waiting (5, 10, 30, 60, or the saved wait). |
+| Bar | Nothing changed yet. / Unsaved change / Saving / Saved; Cancel, Save |
+
 ## Import agent installers words (CRSP347; operations R5.132, web-console R5.177)
 
 The Import agent installers wizard (Settings, Updates) and its entry point. Built from the shared Wizard, FileListField (component 14c), Message, BulletList, Facts and Button parts.
