@@ -636,6 +636,14 @@ export function SizesScreen() {
       </div>
       <DemandPane />
       <MachineSlotLines />
+      <ActionBar
+        label="Sizes"
+        primary={
+          <LinkButton kind="primary" to={POOL_PATH}>
+            Back to Pool
+          </LinkButton>
+        }
+      />
     </Page>
   );
 }

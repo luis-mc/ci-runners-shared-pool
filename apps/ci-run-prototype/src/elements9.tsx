@@ -633,6 +633,14 @@ export function GithubScreen() {
           ]}
         />
       </Pane>
+      <ActionBar
+        label="GitHub App"
+        primary={
+          <LinkButton kind="primary" to={SHARED_PATH}>
+            Back to Shared services
+          </LinkButton>
+        }
+      />
       <div id="pool-name">
         <PoolSummary
           s={s}
@@ -757,7 +765,16 @@ export function RunnerScreen() {
             </Button>
           }
         />
-      ) : null}
+      ) : (
+        <ActionBar
+          label="Runner"
+          primary={
+            <LinkButton kind="primary" to={machineSetup(m.id)}>
+              Back to {m.name}
+            </LinkButton>
+          }
+        />
+      )}
     </Page>
   );
 }
