@@ -150,18 +150,14 @@ export function HistoryPage() {
       header: 'Result',
       cell: (j) => <Status kind={kindOf(resultOf(j))} word={resultOf(j)} />,
       sort: (j) => resultOf(j),
+      // The reason sits beside the result word (UX-72: a status word, its reason and a Details button).
+      long: (j) => ({ full: `${j.job_name}. ${whyOf(j)}.`, short: whyOf(j) }),
     },
     {
       id: 'job',
       header: 'Job',
       grow: 2,
-      cell: (j) => (
-        <>
-          <TextLink to={`/pool/jobs/${j.id}`}>{j.job_name}</TextLink>
-          {j.completed_at ? <Freshness at={whenOf(j)} by={freshnessOf(j)} /> : null}
-        </>
-      ),
-      long: (j) => ({ full: `${j.job_name}. ${whyOf(j)}.`, short: whyOf(j) }),
+      cell: (j) => <TextLink to={`/pool/now/jobs/${j.id}`}>{j.job_name}</TextLink>,
     },
     {
       id: 'repo',
@@ -221,6 +217,9 @@ export function HistoryPage() {
         back="/pool/now"
       />
       {controls()}
+      {first.state === 'loading' || first.data === undefined ? (
+        <PageHeader title="History" lead="Finished jobs of the pool." />
+      ) : null}
       <Load result={first} what="job history" reload={reload}>
         {(page) => {
           const rows = [...page.items, ...mine.items];
@@ -235,6 +234,10 @@ export function HistoryPage() {
           return (
             <>
               <PageHeader title="History" lead={leadOf(total, failed, Number(range))} />
+              {rows[0]?.completed_at ? (
+                // One line for the page, from the newest job: a line in every row would make each row two lines (UX-72).
+                <Freshness at={whenOf(rows[0])} by={freshnessOf(rows[0])} />
+              ) : null}
               {rows.length === 0 ? (
                 <Message tone="note">{NO_MATCH}</Message>
               ) : group === 'none' ? (
@@ -290,6 +293,7 @@ export function HistoryPage() {
                 <ExportButton
                   what="job history"
                   label="Export as CSV"
+                  primary
                   disabled={total === 0}
                   reason={NO_EXPORT}
                   run={exportAll}
@@ -310,6 +314,7 @@ export function HistoryPage() {
           onChange={set(setQuery)}
           label={SEARCH_LABEL}
           placeholder={SEARCH_PLACEHOLDER}
+          autoFocus
         />
         <Disclosure
           summary={filterSummary(result, repo ? repoShort(repo) : '', machineName, range)}

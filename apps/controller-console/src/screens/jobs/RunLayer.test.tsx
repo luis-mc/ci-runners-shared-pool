@@ -48,7 +48,7 @@ describe('Run page, a job waits for a layer', () => {
         },
       },
     );
-    renderApp(api, '/pool/runs/100');
+    renderApp(api, '/pool/now/runs/100');
     expect(
       (await screen.findAllByText('Waits for: browsers layer')).length,
     ).toBeGreaterThan(0);

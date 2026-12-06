@@ -91,20 +91,20 @@ export function needsWhyLine(r: {
       return {
         text,
         label: WHY_STEP.fix_variables,
-        to: repairPath(r.id, r.full_name, '/setup/repos'),
+        to: repairPath(r.id, r.full_name, '/setup/repositories'),
       };
     case 'fix_runner':
-      return { text, label: WHY_STEP.fix_runner, to: '/setup/runners' };
+      return { text, label: WHY_STEP.fix_runner, to: '/setup/pool/runners' };
     default:
       return { text, label: WHY_STEP[w?.action ?? 'none'], to: needsPath(r.full_name) };
   }
 }
 
 /** The address of a repository's page. */
-export const repoPath = (fullName: string) => `/setup/repos/${fullName}`;
+export const repoPath = (fullName: string) => `/setup/repositories/${fullName}`;
 
 /** The address of a repository's page, at its needs pane. */
-export const needsPath = (fullName: string) => `/setup/repos/${fullName}#needs`;
+export const needsPath = (fullName: string) => `/setup/repositories/${fullName}#needs`;
 
 /** The address of the Add runners wizard with what the need asks for filled in as first values. */
 export function addRunnerPath(a: NonNullable<RepositoryNeed['add_runner']>): string {
@@ -113,12 +113,12 @@ export function addRunnerPath(a: NonNullable<RepositoryNeed['add_runner']>): str
   q.set('count', String(Math.max(1, a.count)));
   if (a.labels.length > 0) q.set('labels', a.labels.join(','));
   if (a.kind) q.set('kind', a.kind);
-  return `/setup/runners/add?${q.toString()}`;
+  return `/setup/pool/runners/add?${q.toString()}`;
 }
 
 /** The repair wizard for one repository, coming back to its needs pane. */
 export const repairPath = (repositoryId: number, fullName: string, back?: string) =>
-  `/setup/repos/change?to=repair&repo=${repositoryId}&return=${encodeURIComponent(back ?? needsPath(fullName))}`;
+  `/setup/repositories/change?to=repair&repo=${repositoryId}&return=${encodeURIComponent(back ?? needsPath(fullName))}`;
 
 /** Scroll to the pane the address ends in, once the page has drawn it (the doctor links to `#needs`). */
 export function useHashScroll(ready: boolean) {

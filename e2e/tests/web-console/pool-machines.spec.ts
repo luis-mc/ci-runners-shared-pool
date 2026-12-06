@@ -1,4 +1,4 @@
-// LOOK58c: Pool > Machines cards with health and job stats, and the machine page (/pool/machines/:machineId), at 360,
+// LOOK58c, LOOK168: Pool > Machines as one table, and the machine page (/pool/machines/:machineId), at 360,
 // 393 and 1300 px: no sideways scroll, the card shows the numbers, the switch changes the window, the title opens the
 // page, and a value the machine could not give reads "unknown on <system>".
 import { expect, test } from '@playwright/test';
@@ -15,55 +15,37 @@ for (const width of [360, 393, 1300]) {
   test.describe(`machine health at ${width} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    test('the card shows health badges, key numbers, job stats and runners', async ({
+    test('one table of every machine, problems first, with a needs a look line (machines8 MachinesScreen)', async ({
       page,
     }) => {
-      await signedIn().install(page);
+      const sick = machine({
+        id: 'm2',
+        name: 'GameRoomPC',
+        agent_version: '1.4.2',
+        worst_disk_used_pct: 93,
+        problem: { kind: 'disk', reason: 'The Docker disk is 93% full.' },
+      });
+      await signedIn()
+        .on('GET', '/api/v1/machines', { items: [machine(), sick] })
+        .install(page);
       await page.goto('/pool/machines');
-      const card = page.getByRole('region', { name: 'build-1' });
-      await expect(card.getByText('3 days 3 h')).toBeVisible();
-      await expect(card.getByText('Days until full')).toBeVisible();
-      await expect(card.getByText('Average run time')).toBeVisible();
-      await expect(card.getByText('crsp-linux-1')).toBeVisible();
-      await expect(card.getByRole('link', { name: 'build', exact: true })).toBeVisible();
+      // prototype: one sortable Table inside the pane "All machines"
+      const table = page.getByRole('table', {
+        name: 'Every machine of the pool, problems first',
+      });
+      await expect(table).toBeVisible();
+      await expect(page.getByRole('region', { name: 'All machines' })).toBeVisible();
+      // prototype: problem machines first, then the rest
+      const first = table.getByRole('row').nth(1);
+      await expect(first).toContainText('GameRoomPC');
+      await expect(first).toContainText('needs a look');
+      // prototype: the reason of a problem sits above the table
+      await expect(page.getByText('The Docker disk is 93% full.')).toBeVisible();
+      // prototype: the old card and its runner table are gone
+      await expect(page.getByRole('region', { name: 'build-1' })).toHaveCount(0);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       ).toBe(true);
-    });
-
-    test('the 24 h / 7 days switch asks for the other window', async ({ page }) => {
-      const mock = signedIn();
-      await mock.install(page);
-      await page.goto('/pool/machines');
-      const card = page.getByRole('region', { name: 'build-1' });
-      await card.getByRole('button', { name: '7 days' }).click();
-      await expect(card.getByRole('button', { name: '7 days' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-      await expect
-        .poll(() =>
-          mock.calls.some(
-            (c) => c.path.endsWith('/job-stats') && c.query.get('window') === '7d',
-          ),
-        )
-        .toBe(true);
-    });
-
-    test('a value the machine could not give reads unknown on its system', async ({
-      page,
-    }) => {
-      const mock = signedIn()
-        .on('GET', '/api/v1/machines', { items: [machine({ os: 'windows' })] })
-        .on('GET', '/api/v1/machines/:id', machine({ os: 'windows' }))
-        .on('GET', '/api/v1/machines/:id/health', unknownWindows);
-      await mock.install(page);
-      await page.goto('/pool/machines');
-      const card = page.getByRole('region', { name: 'build-1' });
-      await expect(
-        card.getByText('unknown on Windows: Windows has no load average'),
-      ).toBeVisible();
-      await expect(card.getByText(/unknown on Linux/)).toHaveCount(0);
     });
 
     test('the title opens the machine page with every section', async ({ page }) => {
@@ -75,15 +57,14 @@ for (const width of [360, 393, 1300]) {
         page.getByRole('heading', { level: 1, name: 'build-1' }),
       ).toBeVisible();
       for (const name of [
-        'Key numbers',
+        // Prototype MachineScreen: Needs a look, Running here, Runners, Disks, Job stats, Jobs over time, Machine facts.
+        'Needs a look',
+        'Running here',
+        'Runners',
         'Disks',
-        'Memory and swap',
-        'Network and clock',
-        'Restarts, sleep and power',
-        'Versions and Docker',
-        'Heat and load',
         'Job stats',
         'Jobs over time',
+        'Machine facts',
       ])
         await expect(page.getByRole('region', { name })).toBeVisible();
       await expect(page.locator('h1')).toHaveCount(1);
@@ -98,10 +79,11 @@ for (const width of [360, 393, 1300]) {
         .on('GET', '/api/v1/machines/:id/health', unknownWindows);
       await mock.install(page);
       await page.goto('/pool/machines/m1');
-      await expect(page.getByRole('region', { name: 'Heat and load' })).toContainText(
-        'unknown on Windows: no sensor',
-      );
-      await expect(page.getByText(/unknown on Linux/)).toHaveCount(0);
+      // Prototype MachineFactsPane: a fact the system does not report is `*`, with one footnote.
+      const facts = page.getByRole('region', { name: 'Machine facts' });
+      await facts.getByText(/facts: /).click();
+      await expect(facts.getByText(/^\* Unknown on Windows/)).toHaveCount(1);
+      await expect(page.getByText(/Unknown on Linux/)).toHaveCount(0);
     });
   });
 }

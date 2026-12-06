@@ -35,6 +35,9 @@ type Settings struct {
 	// up before a repository that opted in falls back to GitHub-hosted runners
 	// (github-integration R5.43).
 	FallbackGraceMinutes int
+	// OverflowAfterMinutes sends a waiting job to the cloud after this many
+	// minutes of waiting, next to the no-machine-up rule (Q-S2). 0 is off.
+	OverflowAfterMinutes int
 	// OverflowLabel is the one cloud runner label, of any provider, that an
 	// opted-in repository runs on while no crsp machine is up and its policy
 	// names no label of its own. Empty means the GitHub-hosted defaults
@@ -71,6 +74,7 @@ type Patch struct {
 	BackupKeepDays             *int
 	MaxEventStreams            *int
 	FallbackGraceMinutes       *int
+	OverflowAfterMinutes       *int
 	OverflowLabel              *string
 	OverflowTargets            *[]OverflowTarget
 	AutoUpdate                 *bool
@@ -131,6 +135,7 @@ var Ranges = map[string]Range{
 	"backup_keep_days":               {1, 365},
 	"max_event_streams":              {1, 200},
 	"fallback_grace_minutes":         {1, 60},
+	"overflow_after_minutes":         {0, 1440},
 
 	"insights_ci_data_days":               {7, 365},
 	"insights_ci_data_mib_per_repository": {64, 20480},
@@ -239,6 +244,8 @@ func intField(s *Settings, key string) *int {
 		return &s.MaxEventStreams
 	case "fallback_grace_minutes":
 		return &s.FallbackGraceMinutes
+	case "overflow_after_minutes":
+		return &s.OverflowAfterMinutes
 	case "insights_ci_data_days":
 		return &s.InsightsCIDataDays
 	case "insights_ci_data_mib_per_repository":
@@ -273,6 +280,7 @@ func (s *Service) Update(ctx context.Context, actor audit.Actor, p Patch) (Setti
 		"backup_keep_days":               p.BackupKeepDays,
 		"max_event_streams":              p.MaxEventStreams,
 		"fallback_grace_minutes":         p.FallbackGraceMinutes,
+		"overflow_after_minutes":         p.OverflowAfterMinutes,
 
 		"insights_ci_data_days":               p.InsightsCIDataDays,
 		"insights_ci_data_mib_per_repository": p.InsightsCIDataMiBPerRepository,

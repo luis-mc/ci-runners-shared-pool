@@ -75,6 +75,19 @@ type Run struct {
 	// TriggeredBy is the run that started this one when the source names it (a workflow_run payload), else 0.
 	// The store infers the link for a workflow_run run when this is 0 (followup.go).
 	TriggeredBy int64
+	// Title, Actor and PullRequestTitle are GitHub's display_title, the actor's login and the pull request title
+	// (port P5). Empty until an event carried them; nothing is backfilled.
+	Title, Actor, PullRequestTitle string
+}
+
+// RunMeta is the part of a run's own words an event can carry (port P5): a field left empty keeps its stored value.
+type RunMeta struct{ Title, Actor, PullRequestTitle string }
+
+// StepRef names one step of a job (port P5).
+type StepRef struct {
+	Number  int
+	Name    string
+	Seconds int // how long it took, when it ended
 }
 
 // Job is one job attempt: one GitHub job id.
@@ -123,6 +136,12 @@ type Job struct {
 
 	// Forecast stored when the job started, so Charts can compare it with the actual time (REPORT 4, 5).
 	Forecast *ForecastRecord
+
+	// The run's own words and the step progress (port P5). Read from run_meta and job_progress; empty for a row
+	// older than the migration.
+	RunTitle, Actor, PullRequestTitle string
+	StepsTotal                        int
+	StepCurrent, FailedStep           *StepRef
 }
 
 // ForecastRecord is a forecast as stored with a job.
@@ -248,7 +267,11 @@ type JobFilter struct {
 	From, To     time.Time // on created_at
 	After        int64     // job id of the last job of the previous page
 	Limit        int
-	NoCount      bool // skip the total (ListJobs answers 0): for a caller that walks every page and never shows it
+	// Query is the free text of History (port P5): words, or repo: job: branch: machine: result: label: terms.
+	Query string
+	// Label keeps the jobs that asked for this runner label (port P5).
+	Label   string
+	NoCount bool // skip the total (ListJobs answers 0): for a caller that walks every page and never shows it
 }
 
 // JobDetail is a job with steps, attempts and history.
@@ -286,6 +309,9 @@ const (
 	ByRunner     GroupBy = "runner"
 	ByRunnerType GroupBy = "runner-type"
 	ByJobType    GroupBy = "job-type"
+	// ByResult and ByDay group the jobs by how they ended and by the day they were created (port P5).
+	ByResult GroupBy = "result"
+	ByDay    GroupBy = "day"
 )
 
 // GroupRow is one row of a grouped table.
@@ -364,6 +390,11 @@ type Writer interface {
 	PutGraph(ctx context.Context, g Graph) error
 	// Prune rolls the day's summaries first, then deletes steps, jobs (with runs and attempts left empty) and summaries past Retention.
 	Prune(ctx context.Context, now time.Time, r Retention) (Pruned, error)
+}
+
+// RunMetaWriter is the optional half of a Writer that stores a run's own words (port P5). The SQLite store implements it.
+type RunMetaWriter interface {
+	SetRunMeta(ctx context.Context, repositoryID, runID int64, m RunMeta) error
 }
 
 // Pruned says what a prune removed.

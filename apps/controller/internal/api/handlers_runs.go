@@ -55,6 +55,7 @@ func toRunSummary(r jobsdata.RunRow, now func() int64) gen.RunSummary {
 		Branch: r.Branch, HeadSha: r.HeadSHA, PullRequest: ptr(r.PullRequest), TaskId: ptr(r.TaskID), Worktree: ptr(r.Worktree),
 		Trigger: r.Event, HtmlUrl: r.HTMLURL, State: gen.RunSummaryState(r.State), Result: jobResult(string(r.Conclusion)),
 		CreatedAt: r.CreatedAt, CompletedAt: tptr(r.CompletedAt), JobsTotal: r.JobsTotal, JobsDone: r.JobsDone, JobsFailed: r.JobsFailed,
+		Title: ptr(r.Title), Actor: ptr(r.Actor),
 		StartedAt: tptr(r.StartedAt), JobsPassed: ptr(r.JobsPassed), JobsCancelled: ptr(r.JobsCancelled), JobsSkipped: ptr(r.JobsSkipped),
 	}
 	out.OverallState = gen.RunSummaryOverallState(jobsdata.OverallOf(r.State, followUpsOf(r)))
@@ -236,6 +237,7 @@ func (s *server) GetRun(ctx context.Context, req gen.GetRunRequestObject) (gen.G
 		HtmlUrl: sum.HtmlUrl, State: gen.RunItemState(sum.State), Result: sum.Result, CreatedAt: sum.CreatedAt, StartedAt: sum.StartedAt, CompletedAt: sum.CompletedAt,
 		OverallState: gen.RunItemOverallState(sum.OverallState), FollowUps: sum.FollowUps, FollowUpsOpen: sum.FollowUpsOpen,
 		StartedBy: sum.StartedBy, StartedNext: toStartedNext(d.StartedNext),
+		Title: sum.Title, Actor: sum.Actor, PullRequestTitle: ptr(d.PullRequestTitle),
 		Jobs: v.Jobs, Edges: v.Edges, CriticalPath: v.CriticalPath, Eta: v.Eta, Graph: v.Graph,
 	}), nil
 }

@@ -8,6 +8,23 @@ const analytics = () =>
   insightsApi(signedIn())
     .on('GET', '/api/v1/jobs/stats', { days: [], hours: [], forecast_points: [] })
     .on('GET', '/api/v1/jobs/groups', { items: [] })
+    .on('GET', '/api/v1/insights/elsewhere', {
+      days: 14,
+      covered_days: 14,
+      total_cost_usd: 4.2,
+      items: [
+        {
+          repository: 'octo/app',
+          job_name: 'build',
+          runner_name: 'ubuntu-latest',
+          runner_labels: ['ubuntu-latest'],
+          took_seconds: 120,
+          result: 'success',
+          why: 'labels',
+          cost_usd: 4.2,
+        },
+      ],
+    })
     .on('GET', '/api/v1/jobs', { items: [], total: 0, stale: { stale: false } });
 
 for (const width of [360, 393, 1300]) {
@@ -18,42 +35,136 @@ for (const width of [360, 393, 1300]) {
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       ).toBe(true);
 
-    test('Suggestions: the five columns, the fix inline and the one primary', async ({
+    // Prototype AnalyticsScreen (analytics6.tsx): two tiles, three question panes, folded Tests and Guardrails and the
+    // More rows with one suggestions line (Q-A1, Q-A13). No tab row, no Do next table.
+    test('Landing: the tiles, the three panes, the folds and the More rows', async ({
       page,
     }) => {
       await analytics().install(page);
       await page.goto('/analytics');
-      const pane = page.getByRole('region', { name: 'Suggestions, best first' });
-      for (const h of ['#', 'Change', 'Sure?', 'Saves a week', 'Who decides'])
-        await expect(
-          pane.getByRole('columnheader', { name: h, exact: true }),
-        ).toBeVisible();
-      await expect(pane.getByText(/^Fix: /).first()).toBeVisible();
+      for (const name of [
+        'Slower?',
+        'Waiting why?',
+        'Runner or code?',
+        'Tests',
+        'Guardrails',
+        'More analytics',
+      ])
+        await expect(page.getByRole('region', { name })).toBeVisible();
+      await expect(page.getByText('Pass rate')).toBeVisible();
+      await expect(page.getByText('Pool busy')).toBeVisible();
+      const more = page.getByRole('region', { name: 'More analytics' });
+      for (const row of [
+        'Suggestions',
+        'Savings',
+        'Compare',
+        'Charts',
+        'Run elsewhere',
+        'Run failures',
+        'Insights',
+        'Queue analysis',
+      ])
+        await expect(more.getByText(row, { exact: true })).toBeVisible();
+      await expect(page.getByRole('tablist')).toHaveCount(0);
       await expect(
-        page.getByRole('button', { name: 'Review the first change' }),
+        page.getByRole('group', { name: 'Range for all of Analytics' }),
       ).toBeVisible();
       await noSideways(page);
     });
 
-    test('Charts: the machine CPU and the reservation example come first', async ({
+    test('Charts: the prototype panes on the shared range, no reservation example', async ({
       page,
     }) => {
+      // Prototype ChartsScreen: Jobs per day, Wait, CPU and memory, Forecast next 7 days, then the CPU per machine.
       await analytics().install(page);
       await page.goto('/analytics/charts');
-      await expect(
-        page.getByRole('region', { name: 'build-1: CPU today' }),
-      ).toBeVisible();
+      for (const name of [
+        'Jobs per day',
+        'Wait per day, slow end',
+        'CPU and memory, pool average',
+        'Forecast: next 7 days',
+        'Forecast against what happened',
+        'CPU per machine, today',
+        'Run time per day',
+        'Export',
+      ])
+        await expect(page.getByRole('region', { name })).toBeVisible();
       await expect(
         page.getByRole('region', { name: 'Free CPU, with and without a reservation' }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole('group', { name: 'Range for all of Analytics' }),
       ).toBeVisible();
       await noSideways(page);
     });
 
-    test('Run elsewhere: a plain table', async ({ page }) => {
+    test('Run failures: ranked workflows and the flake rate (prototype Failures7Screen)', async ({
+      page,
+    }) => {
+      await analytics()
+        .on('GET', '/api/v1/insights/workflow-failures', {
+          days: 14,
+          covered_days: 14,
+          items: [
+            {
+              repository: 'octo/app',
+              workflow: 'ci',
+              runs: 10,
+              failed: 5,
+              flaky: 2,
+              latest_failed_run_id: 8141,
+            },
+          ],
+          flake_trend: [{ day: '2026-11-18', value: 0.4 }],
+        })
+        .install(page);
+      await page.goto('/analytics/failures');
+      await expect(
+        page.getByRole('region', { name: 'Failure rate by workflow' }),
+      ).toBeVisible();
+      await expect(page.getByText('50% failed (5 of 10 runs, 2 flaky)')).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Flake rate' })).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'Open the latest failed run' }),
+      ).toBeVisible();
+      await noSideways(page);
+    });
+
+    // Prototype ElsewhereScreen (analytics6.tsx): the lead with count and cost, the pane "Jobs that left the pool",
+    // a row per job with its why sentence and the fold "Move it to the pool".
+    test('Run elsewhere: the lead, the pane and the move fold', async ({ page }) => {
       await analytics().install(page);
       await page.goto('/analytics/elsewhere');
-      await expect(page.getByRole('region', { name: 'Run elsewhere' })).toBeVisible();
+      await expect(
+        page.getByText(
+          '1 job ran on another runner instead of the pool in the last 14 days. That cost $4.20.',
+        ),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('region', { name: 'Jobs that left the pool' }),
+      ).toBeVisible();
+      await expect(page.getByText('Move it to the pool')).toBeVisible();
       await expect(page.getByRole('searchbox')).toHaveCount(0);
+      await noSideways(page);
+    });
+
+    // Prototype SavingsScreen: three tiles, then By repository and By machine; no By system, no custom range (Q-A9).
+    test('Savings: the two panes, no custom range', async ({ page }) => {
+      await analytics().install(page);
+      await page.goto('/analytics/savings');
+      await expect(page.getByRole('region', { name: 'By repository' })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'By machine' })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'By system' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'A range' })).toHaveCount(0);
+      await noSideways(page);
+    });
+
+    // Prototype CompareScreen: the Repository pane and a Compare button; nothing is read before it is pressed (Q-A10).
+    test('Compare: the repository pane and the Compare button', async ({ page }) => {
+      await analytics().install(page);
+      await page.goto('/analytics/compare');
+      await expect(page.getByRole('region', { name: 'Repository' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Compare' })).toBeVisible();
       await noSideways(page);
     });
 
@@ -134,7 +245,7 @@ for (const width of [360, 393, 1300]) {
           ],
         })
         .install(page);
-      await page.goto('/pool/queue');
+      await page.goto('/analytics/queue');
       await expect(
         page.getByRole('button', { name: 'Reserved 1', exact: true }),
       ).toBeVisible();

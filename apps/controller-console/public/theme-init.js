@@ -7,21 +7,15 @@
   var root = document.documentElement;
   var LAYOUTS = [
     'current',
-    'classic',
     'neon',
     'gates',
     'prompt',
-    'tree',
     'bulletin',
     'phosphor',
     'mission',
-    'pulse',
     'pixel',
     'sheet',
-    'ledger',
-    'greenhouse',
     'radar',
-    'poolmap',
   ];
   var COLOUR = ['phosphor', 'tokyo-night', 'catppuccin', 'gruvbox', 'solarized', 'nord'];
   var PALS = ['green', 'amber', 'ice', 'btop', 'dracula', 'mocha'];

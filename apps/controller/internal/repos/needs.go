@@ -318,6 +318,10 @@ func (s *Service) needsRepo(ctx context.Context, r Repository, vars map[string]s
 	for k, v := range vars {
 		repo.Vars[k] = v
 	}
+	if ps := s.profileServices(); ps != nil {
+		// A profile that cannot be read counts as none: the Review then warns.
+		repo.Database, _ = ps.Has(ctx, r.FullName, "postgres")
+	}
 	return repo, nil
 }
 
@@ -334,4 +338,24 @@ func asOnRepo(repo needs.Repo) needs.Repo {
 		out.Vars[k] = v
 	}
 	return out
+}
+
+// ProfileServices says which services the profile of a repository lists.
+// (profiles.Services) implements it.
+type ProfileServices interface {
+	Has(ctx context.Context, repository, service string) (bool, error)
+}
+
+// SetProfileServices sets where the Review reads the profile's services (the
+// database warning, CRSP651); nil means no repository has one.
+func (s *Service) SetProfileServices(p ProfileServices) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.cfg.ProfileServices = p
+}
+
+func (s *Service) profileServices() ProfileServices {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.cfg.ProfileServices
 }

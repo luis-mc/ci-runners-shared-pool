@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/notify/**", "apps/controller/internal/mail/**", "apps/controller-console/src/screens/notices/**", "apps/controller/cmd/crsp/notify_wiring.go"]
 design_system: [UX-6, UX-9, UX-13, UX-18, UX-20, UX-22, UX-26, UX-27, UX-37, UX-38, UX-52, UX-58, components 8, components 14, components 15, components 18]
-last_verified: 2026-12-04
+last_verified: 2026-12-06
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -85,6 +85,8 @@ No mocks yet. The screens below cite the design system v1 by ID and add no rules
 
 **Built screen (CRSP258).** One page, Notices (`/notices`), reached by the button **See the notices** on Settings, Notifications. A table of shared parts (page, section, table, status, empty state) with columns When, Event, About, State, Tone, What happened and Sent. The Sent column is one status word (the worst delivery decides it) and a row opens to one line per delivery: channel, host or address, result, tries, the next try and the last error. A notice that no channel carries says "Kept here only". A viewer sees only the deliveries of their own channels; an admin or the owner sees all. It has no switch and no form; the button **Open notification settings** goes back to Settings.
 
+**Run notices (LOOK170).** The Notices list and the channel form (Settings, Notices) carry two more event types in words: **Run failed** and **Run back to green** (`run.failed`, `run.recovered`; the controller side is port P7, LOOK159). The words are the prototype's; its explanation panes ("How crsp decides", the desktop-toast demo) are design notes and are not built (owner question Q-R7: recommendation followed, no answer yet). No new screen, switch or token.
+
 **Built screen (CRSP37).** One page, Settings, Notices (`/settings/notices`, web-console 4.9, LOOK130), holds all channels instead of the per-event switch grid above: a table (name, kind, where it sends, events, lowest severity, on or off, last test), **Add** and **Edit** open one form that ends with Cancel and Save (UX-24), and each row has **Send test** and **Delete**. **Send test** locks while it runs and says so (UX-13, UX-38); its one result line sits under the table (UX-27). **Delete** asks first and names the channel and the events it stops carrying (UX-62). An email channel needs an address, a mail server, a port and a sender (user name and password are optional); a webhook needs an https address and a signing secret of 16 characters or more, which **Make a secret** fills in. A secret is never shown again: the form says only that one is set, and a field left empty keeps it. Words: Send test, Delete and the event words are in the design system `next-version` content (C7). The page does not yet have the per-event switches with role defaults, the doctor-row severity choice, the job-waiting threshold, the mail-adapter card or the notices list.
 
 **States.**
@@ -110,6 +112,10 @@ No mocks yet. The screens below cite the design system v1 by ID and add no rules
 | `runner.outdated` | A runner's version is older than the pinned version, or GitHub has said it will stop accepting it. | The runner is updated or removed. | Needs you; Problem when GitHub has set a date |
 | `doctor.finding` | The doctor reports a new finding. | The finding is gone on a later run. | By the finding's severity |
 | `update.available` | A newer stable release of `crsp` exists. | The pool runs that version. | Note |
+| `run.failed` | A workflow run ends red (LOOK159). One notice per run, however many of its jobs fail. | Never; the run is over. | Problem |
+| `run.recovered` | The first run that passes after a failure of the same workflow on the same branch (LOOK159). Sent once. | Never. | Done |
+
+**R5.1a** (LOOK159, built in `internal/notify`: `Service.RunFinished`; the run-completion source that calls it is wired with the Now page) — A run notice MUST say which run, the failed job and step when known, and open the failed step in the console (`/pool/now/jobs/<id>?line=<step>:<line>`), else the run. It goes through the channels and the tray like any other event. A cancelled or skipped run makes none.
 
 **R5.2** (built, CRSP258) — Each event MUST have a key of type plus subject. The controller MUST keep one state per key: firing or resolved, with the time of the last change.
 

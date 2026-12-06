@@ -960,6 +960,11 @@ body {
     grid-column: 1 / -1;
     grid-row: 2;
   }
+  /* A long value ("50% failed (5 of 10 runs, 2 flaky)") wraps in the narrow list instead of pushing the page sideways. */
+  .ds-bars .ds-bars__value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 .ds-level__bar {
   block-size: var(--ds-space-2);
@@ -1378,6 +1383,13 @@ body {
     white-space: normal;
     min-inline-size: 0;
   }
+  /* CRSP695: a meter's words ("12 GiB free (31%)") wrap beside its bar in the value column, so a card of a text size of
+     130% never runs out of the phone. */
+  .ds-table td .ds-meter {
+    flex-wrap: wrap;
+    white-space: normal;
+    min-inline-size: 0;
+  }
   .ds-table td.ds-table__pick {
     display: block;
   }
@@ -1599,6 +1611,7 @@ legend > .ds-field__changed {
 }
 .ds-choice {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-1);
   margin: 0;
   padding: 0;
@@ -1610,6 +1623,14 @@ legend > .ds-field__changed {
   align-items: center;
   gap: var(--ds-space-3);
   min-block-size: var(--ds-target-min);
+}
+/* A long name (a repository with a long name) wraps inside its row and never crosses the border of its pane. */
+.ds-choice__row {
+  max-inline-size: 100%;
+}
+.ds-choice__row > :not(input) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 /* LOOK113: a row that opens a page. The name is the link; it is stretched over the whole row, the check box and the
    note's own link sit above it, so a press anywhere else opens the page and Enter on the link does too. */
@@ -7143,7 +7164,7 @@ fieldset.ds-chips {
   /* CRSP636: panes one above the other are a section gap apart (UX-10); side by side they keep the small gap. */
   row-gap: var(--ds-space-6);
   column-gap: var(--ds-space-3);
-  align-items: start;
+  align-items: stretch; /* panes side by side end on one line, so the gap under them is the section gap (UX-10) */
   min-inline-size: 0;
 }
 .ds-pane-columns[data-columns='3'] {
@@ -7612,5 +7633,13 @@ fieldset.ds-chips {
   min-inline-size: 0;
 }
 .ds-meter-row > * {
+  min-inline-size: 0;
+}
+/* CRSP695: a meter of the row says its words after the bar; at a large text size on a phone the words wrap under the bar
+   instead of running out of the page. */
+.ds-meter-row .ds-meter {
+  display: flex;
+  flex-wrap: wrap;
+  white-space: normal;
   min-inline-size: 0;
 }

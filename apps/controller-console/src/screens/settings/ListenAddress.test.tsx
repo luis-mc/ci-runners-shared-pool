@@ -80,9 +80,9 @@ describe('Settings > Console > Network', () => {
     const a = signedIn()
       .on('GET', '/api/v1/settings/listen-address', () => {
         gets += 1;
-        // 1 and 2: the page and the dialog. 3: the controller is gone. 4: still old. 5: answers.
-        if (gets === 3) return new Response('down', { status: 502 });
-        return listen(gets >= 5 ? { running: '192.168.1.20:8460' } : {});
+        // 1 to 3: the setting's Now value, the page and the dialog. 4: the controller is gone. 5: still old. 6: answers.
+        if (gets === 4) return new Response('down', { status: 502 });
+        return listen(gets >= 6 ? { running: '192.168.1.20:8460' } : {});
       })
       .on('POST', '/api/v1/settings/signin-address', () => signinAddress())
       .on('PUT', '/api/v1/settings/listen-address', (c) => ({

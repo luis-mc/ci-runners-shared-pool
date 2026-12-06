@@ -1120,8 +1120,9 @@ html.layout-bulletin {
 }
 
 /* the page's first box sits a spacing step under the rows of chips above it (the prototype's 26 px, on the token scale, so it
-   stays a step at every text size) */
-.layout-bulletin .ds-stack:has(> .ds-segmented) > .ds-stack {
+   stays a step at every text size). Inside a pane body the stack keeps its own gap (CRSP702: the machine page's stats
+   stack got a 16 px top margin on top of its 8 px gap). */
+.layout-bulletin :not(.ds-pane__body) > .ds-stack:has(> .ds-segmented) > .ds-stack {
   margin-block-start: var(--ds-space-4);
 }
 

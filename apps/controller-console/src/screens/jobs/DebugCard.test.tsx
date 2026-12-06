@@ -47,7 +47,7 @@ function render(debug: JobDebug) {
     '/api/v1/jobs/:jobId/debug',
     debug,
   );
-  renderApp(api, '/pool/jobs/12');
+  renderApp(api, '/pool/now/jobs/12');
   return api;
 }
 

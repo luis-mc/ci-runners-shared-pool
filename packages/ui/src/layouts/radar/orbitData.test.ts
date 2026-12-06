@@ -155,9 +155,9 @@ describe('words and targets of a node', () => {
     expect(d?.why).toContain('no runner with its labels');
   });
   it('leads a machine, a repository and a job to their pages', () => {
-    expect(openTarget(model, 'machine:build-1')).toBe('/setup/machines/build-1');
+    expect(openTarget(model, 'machine:build-1')).toBe('/setup/pool/machines/build-1');
     expect(openTarget(model, 'job:4')).toBe('/pool/jobs/4');
-    expect(openTarget(model, 'repo:octo/app')).toBe('/setup/repos/octo/app');
+    expect(openTarget(model, 'repo:octo/app')).toBe('/setup/repositories/octo/app');
     expect(openTarget(model, 'slot:build-1:1')).toBeNull();
   });
   it('knows seven gates', () => {

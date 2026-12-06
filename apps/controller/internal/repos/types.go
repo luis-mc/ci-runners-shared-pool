@@ -66,6 +66,11 @@ type Policy struct {
 	// owner did not choose and the default of the visibility applies
 	// (github-integration R5.60). Read it with EffectiveRunnerKinds.
 	RunnerKinds string
+	// JobDatabase starts one database for each job of the repository and
+	// writes the old pool's db.env, for jobs that cannot take the profile
+	// database (a Windows runner, a repository that keeps reading db.env).
+	// Off by default (runners R5.205).
+	JobDatabase bool
 	UpdatedAt   time.Time
 	UpdatedBy   string
 }
