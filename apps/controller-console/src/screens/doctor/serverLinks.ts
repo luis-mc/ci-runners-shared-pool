@@ -16,3 +16,22 @@ export function consoleAddress(link: string): string {
   for (const [from, to] of OLD_TO_NEW) if (from.test(link)) return link.replace(from, to);
   return link;
 }
+
+/** Where the Open link of a problem goes: the fix link of the finding, else the Setup page of its area. */
+const AREA_PAGE: Record<string, string> = {
+  machine: '/setup/machines',
+  backend: '/setup/sizes',
+  runner: '/setup/runners',
+  github: '/setup/repos',
+  repo: '/setup/repos',
+  workflow: '/setup/repos',
+  controller: '/settings',
+};
+
+export function openTarget(f: {
+  check: string;
+  fix: { text?: string | undefined; link?: string | undefined };
+}): string {
+  if (f.fix.link?.startsWith('/')) return consoleAddress(f.fix.link);
+  return AREA_PAGE[f.check.split('.')[0] ?? ''] ?? '/doctor';
+}
