@@ -12,16 +12,9 @@ describe('GatesMachines', () => {
     expect(GATES_LAYOUT.screens?.machines).toBe(GatesMachines);
     for (const l of LAYOUTS.filter(
       (x) =>
-        ![
-          'gates',
-          'bulletin',
-          'radar',
-          'classic',
-          'current',
-          'prompt',
-          'sheet',
-          'pixel',
-        ].includes(x.slug),
+        !['gates', 'bulletin', 'radar', 'current', 'prompt', 'sheet', 'pixel'].includes(
+          x.slug,
+        ),
     ))
       expect(l.screens?.machines).toBeUndefined();
   });

@@ -12,8 +12,6 @@ export interface AddMachineScreenData {
 export interface AddMachineSlots {
   /** The way back: Machines, then this page. */
   readonly crumbs: ReactNode;
-  /** The Setup sections with Machines open, for a layout that shows them above the wizard (opt-in, LOOK92). */
-  readonly tabs?: ReactNode;
   /** The Setup sections row (Summary, Machines, ...) with Machines open, for a frame that draws the sections above the page. */
   readonly sections?: ReactNode;
   /**

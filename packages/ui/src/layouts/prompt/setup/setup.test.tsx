@@ -47,7 +47,7 @@ describe('Prompt Pool setup', () => {
     expect(html).toBe('<i data-s="plain"></i>');
   });
   it('is the only layout of the five untouched ones that opts in', () => {
-    for (const slug of ['classic', 'current', 'gates', 'pixel', 'sheet'])
+    for (const slug of ['current', 'gates', 'pixel', 'sheet'])
       expect(LAYOUTS.find((l) => l.slug === slug)?.screens?.repositories).not.toBe(
         PromptRepositories,
       );

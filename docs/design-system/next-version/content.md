@@ -2456,7 +2456,7 @@ The words of the first-run step that names the pool and of the wizard that renam
 | Text size choices (component 105) | 70%, 80%, 90%, 100%, 110%, 120%, 130% (built; replaces the drop-down of the Theme words) |
 | Text size sample line | Sample: {machine} is running 8 jobs, 3 waiting. |
 | Text size help | How big the text is, in percent of the standard size. The choice is saved at once. |
-| A layout's own theme, Radar, Pool Map and Pulse | Radar (Default), Pool Map (Default), Pulse (Default) (D151) |
+| A layout's own theme, Radar | Radar (Default) (D151) |
 
 Layout names and their one line (the Layout picker):
 
@@ -2467,19 +2467,13 @@ Layout names and their one line (the Layout picker):
 | Mission Control | One status sentence, then a wall of telemetry in simple colours. |
 | Phosphor | An old terminal: one glowing ink, a legend of function keys along the bottom. |
 | Radar | The pool as a radar: machines on a ring, waiting jobs falling inward. |
-| Pool Map | The pool as a map of machines and their slots. |
-| Pulse | A live strip of pulses along the top, then the pool. |
-| Frames | Every pane in a titled frame, a Needs-you strip on top and count tiles with coloured edges. |
 | Neon | Deep purple-black with flat fills and a glow on live things only. |
 | Gate Board | The seven gates as columns: each waiting job sits where it is stopped. |
 | Pixel | 8-bit and playful: chunky pixels, game-like badges and bars. |
 | Sheet | A keyboard-first spreadsheet: rows, cells, and a cursor. |
-| Ledger | A thermal receipt roll: a narrow strip of lines, newest at the bottom. |
-| Greenhouse | Machines as planters and runners as plants. |
-| Tree | Two outlines side by side: the work that waits and the pool that runs it. |
 | Prompt | A shell session: the place is a prompt line, each section the output of a command. |
 
-The layout's own theme takes the layout's name: "Frames (Default)", "Neon (Default)". The words a layout needs beyond these (Pixel's, Sheet's) are added here when that layout is built, never in the layout's code (UX-108).
+The layout's own theme takes the layout's name: "Neon (Default)", "Radar (Default)". The words a layout needs beyond these (Pixel's, Sheet's) are added here when that layout is built, never in the layout's code (UX-108).
 
 ## Step board, Pool tree and Live mark words (CRSP471)
 
@@ -3462,3 +3456,5 @@ The words the shared parts of the port write themselves; every other word of the
 | done, now, next | The progress words (component 127). |
 | removed, added | The words a screen reader hears before the two lines of a code diff. |
 | * Unknown on {system}: {system} does not report it to crsp. | The footnote of a fact grid (component 107). |
+| Steps; Each machine’s slots, then every job by the step it is in. Open a job for its screen. | The name and lead of the plain visual page (Terminal, Neon, Phosphor). |
+| Pool map; Gates; Telemetry; Yard; Session; Radar; Worksheet | The tab names of the visual pages of the layouts that have a picture of their own (their leads are the one-line sentences in `packages/ui/src/layouts/visuals.ts`). |

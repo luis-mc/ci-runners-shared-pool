@@ -103,7 +103,6 @@ describe('Prompt jobs and run', () => {
     // The layouts that arrange Pool > Jobs or the run, each with its own template (LOOK89 to LOOK108).
     expect(own.sort()).toEqual([
       'bulletin',
-      'classic',
       'gates',
       'pixel',
       'prompt',

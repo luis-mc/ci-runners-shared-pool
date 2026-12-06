@@ -800,18 +800,6 @@ export function AddMachinePage() {
       <AddMachineWizard />
     </Pane>
   );
-  // The Setup sections, for a layout that shows them above the wizard (classic, LOOK92); the add page itself has none.
-  const tabs = (
-    <Tabs
-      label="Setup sections"
-      section
-      tabs={SETUP_TABS}
-      current="machines"
-      onChange={(id) =>
-        void navigate(SETUP_TABS.find((t) => t.id === id)?.to ?? '/setup/summary')
-      }
-    />
-  );
   const page = (
     <Page>
       {crumbs}
@@ -825,7 +813,7 @@ export function AddMachinePage() {
       title="Add a machine"
       lead=""
       data={{ pool }}
-      slots={{ crumbs, wizard, tabs, sections }}
+      slots={{ crumbs, wizard, sections }}
     >
       {page}
     </Template>

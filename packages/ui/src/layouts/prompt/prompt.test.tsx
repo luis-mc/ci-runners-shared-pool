@@ -211,6 +211,6 @@ describe('Prompt screens (LOOK103)', () => {
       'runner',
       'repositories',
     ]);
-    expect(layoutOf('classic').screens?.pool).toBeUndefined();
+    expect(layoutOf('neon').screens?.pool).toBeUndefined();
   });
 });

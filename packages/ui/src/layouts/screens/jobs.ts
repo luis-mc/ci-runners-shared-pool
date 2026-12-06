@@ -20,10 +20,5 @@ export interface JobsSlots {
 
 export type JobsTemplateProps = RouteTemplateProps<JobsScreenData, JobsSlots>;
 
-/**
- * A layout's jobs template. `listsJobs` is the opt-in seam (LOOK90): the list opens as one row per job (the prototype's
- * Classic list) instead of one row per run; `?view=runs` still shows the runs. A template without it changes nothing.
- */
-export type JobsTemplate = ComponentType<JobsTemplateProps> & {
-  readonly listsJobs?: boolean;
-};
+/** A layout's jobs template. */
+export type JobsTemplate = ComponentType<JobsTemplateProps>;

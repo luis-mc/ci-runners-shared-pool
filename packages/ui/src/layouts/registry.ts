@@ -1,5 +1,5 @@
 // The layout contract (web-console 4.9, CRSP467; design system tokens.md, Theme keys and layouts). A layout is a
-// Frame, a root class that scopes its CSS (under `packages/ui/src/layouts/`), a default theme and a Preview. The 16
+// Frame, a root class that scopes its CSS (under `packages/ui/src/layouts/`), a default theme and a Preview. The 10
 // slugs live here and nowhere else in the console; the server keeps its own list (`auth/preferences.go`) and a test
 // compares the two. At this task only Terminal (`current`, the first and default layout, D150) is registered; the
 // later layout tasks add their entry to `LAYOUTS` and take their slug off `PENDING_LAYOUT_SLUGS` by registering it.
@@ -21,24 +21,18 @@ import type { RepositoriesTemplateProps } from './screens/repositories';
 import type { SuggestionsTemplateProps } from './screens/suggestions';
 import type { LookTemplateProps } from './screens/look';
 
-/** The 16 console layouts, in the order the picker shows them: Terminal first (D150). */
+/** The 10 console layouts, in the order the picker shows them: Terminal first (D150). */
 export const LAYOUT_SLUGS = [
   'current',
-  'classic',
   'neon',
   'gates',
   'prompt',
-  'tree',
   'bulletin',
   'phosphor',
   'mission',
-  'pulse',
   'pixel',
   'sheet',
-  'ledger',
-  'greenhouse',
   'radar',
-  'poolmap',
 ] as const;
 export type LayoutSlug = (typeof LAYOUT_SLUGS)[number];
 
@@ -384,37 +378,6 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
 // chunk). Its Frame and Preview arrive with the chunk (the folder's own entry, `NEON_LAYOUT` and the others) the first
 // time the layout is drawn.
 
-/** The routes Classic arranges its own way (LOOK89), in the order they were done. */
-const CLASSIC_SCREEN_KEYS: readonly ScreenKey[] = [
-  'overview',
-  'jobs',
-  'run',
-  'machines',
-  'machine',
-  'runner',
-];
-
-/** Frames (`classic`, CRSP476): the shipped console with the clutter taken out. Its CSS is `layouts/classic/classic.css` under `layout-classic`. */
-export const CLASSIC_LAYOUT = lazyLayout(
-  'classic',
-  () =>
-    import('./classic/index').then((m) => ({
-      Frame: m.ClassicFrame,
-      Preview: m.ClassicPreview,
-      screens: {
-        ...m.CLASSIC_SCREENS,
-        ...m.classicScreens,
-        ...m.CLASSIC_SCREEN_TEMPLATES,
-      },
-    })),
-  { screens: [...CLASSIC_SCREEN_KEYS, 'addMachine', 'repositories'], listsJobs: true },
-);
-
-/** Tree (`tree`, CRSP480): a thin re-skin of the shared parts. Its CSS is `layouts/tree/tree.css` under `layout-tree`. */
-export const TREE_LAYOUT = lazyLayout('tree', () =>
-  import('./tree/index').then((m) => ({ Frame: m.TreeFrame, Preview: m.TreePreview })),
-);
-
 /** The routes Radar arranges its own way (CRSP508). */
 const RADAR_SCREENS: readonly ScreenKey[] = [
   'overview',
@@ -495,7 +458,6 @@ const SHEET_SCREENS: readonly ScreenKey[] = [
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
   TERMINAL_LAYOUT,
-  CLASSIC_LAYOUT,
   lazyLayout('neon', () => import('./neon/index').then((m) => m.NEON_LAYOUT)),
   lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT), {
     jobsFirst: true,
@@ -504,7 +466,6 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT), {
     screens: PROMPT_SCREENS,
   }),
-  TREE_LAYOUT,
   lazyLayout(
     'bulletin',
     () => import('./bulletin/index').then((m) => m.BULLETIN_LAYOUT),
@@ -512,7 +473,6 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   ),
   lazyLayout('phosphor', () => import('./phosphor/index').then((m) => m.PHOSPHOR_LAYOUT)),
   lazyLayout('mission', () => import('./mission/index').then((m) => m.MISSION_LAYOUT)),
-  lazyLayout('pulse', () => import('./pulse/index').then((m) => m.PULSE_LAYOUT)),
   lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT), {
     screens: PIXEL_SCREENS,
     jobsBoard: true,
@@ -521,16 +481,11 @@ export const LAYOUTS: readonly LayoutInfo[] = [
     screens: SHEET_SCREENS,
     headerNeeds: true,
   }),
-  lazyLayout('ledger', () => import('./ledger/index').then((m) => m.LEDGER_LAYOUT)),
-  lazyLayout('greenhouse', () =>
-    import('./greenhouse/index').then((m) => m.GREENHOUSE_LAYOUT),
-  ),
   lazyLayout('radar', () => import('./radar/index').then((m) => m.RADAR_LAYOUT), {
     screens: RADAR_SCREENS,
     statTile: { glyph: true, linkLine: true },
     headerNeeds: true,
   }),
-  lazyLayout('poolmap', () => import('./poolmap/index').then((m) => m.POOLMAP_LAYOUT)),
 ];
 
 /** The slugs with no entry yet: the layout tasks shrink this list to nothing. */

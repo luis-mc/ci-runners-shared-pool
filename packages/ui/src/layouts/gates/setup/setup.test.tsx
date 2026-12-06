@@ -61,7 +61,7 @@ describe('GatesRepositories', () => {
     );
     expect(html).toContain('id="own"');
   });
-  it('is opt-in: Gate Board registers the template, Terminal and Classic keep their page', () => {
+  it('is opt-in: Gate Board registers the template, Terminal keeps its page', () => {
     expect(GATES_LAYOUT.screens?.repositories).toBe(GatesRepositories);
     // Each other layout that arranges the page has its own template, never Gate Board's.
     for (const l of LAYOUTS.filter((x) => x.slug !== 'gates'))
