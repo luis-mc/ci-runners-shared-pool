@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"runtime"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -113,7 +114,7 @@ func TestStartWritesTheOldPoolKeys(t *testing.T) {
 			t.Errorf("db.env misses the line %q", line)
 		}
 	}
-	if fi, _ := os.Stat(acc.Path); fi.Mode().Perm() != 0o600 {
+	if fi, _ := os.Stat(acc.Path); runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600 { // Windows has no Unix modes
 		t.Errorf("mode %v", fi.Mode())
 	}
 	if len(learned) != 1 || !strings.Contains(text, learned[0]) {
