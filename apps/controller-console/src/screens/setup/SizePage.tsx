@@ -193,7 +193,9 @@ export function SizePage() {
             <Section title="Machines" count={0}>
               <Empty
                 title="No machines yet. Add a machine, then set its size here."
-                action={<LinkButton to="/setup/machines/add">Add a machine</LinkButton>}
+                action={
+                  <LinkButton to="/setup/pool/machines/add">Add a machine</LinkButton>
+                }
               />
             </Section>
           ) : (
@@ -217,7 +219,7 @@ export function SizePage() {
                   rowKey={(m) => m.id}
                   action={{
                     label: 'Open',
-                    to: (m) => `/setup/machines/${m.id}`,
+                    to: (m) => `/setup/pool/machines/${m.id}`,
                     name: (m) => m.name,
                   }}
                 />

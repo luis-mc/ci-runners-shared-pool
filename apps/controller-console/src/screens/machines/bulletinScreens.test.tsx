@@ -12,7 +12,7 @@ afterEach(() => {
 describe('Machines under Bulletin', () => {
   it('draws the shipped list in Terminal: no Action column, the pool size cards kept', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
-    const { container } = renderApp(api, '/setup/machines');
+    const { container } = renderApp(api, '/setup/pool');
     await screen.findByRole('button', { name: /^Online/ });
     expect(container.querySelector('.bulletin-page--machines')).toBeNull();
     expect(container.querySelector('.current-page--machines')).toBeNull();
@@ -25,7 +25,7 @@ describe('Machines under Bulletin', () => {
 describe('Machine under Bulletin', () => {
   it('draws the plain page in Terminal', async () => {
     const api = signedIn().on('GET', '/api/v1/machines/:id', machine());
-    const { container } = renderApp(api, '/setup/machines/m1');
+    const { container } = renderApp(api, '/setup/pool/machines/m1');
     await screen.findByRole('button', { name: 'Stop new jobs' });
     expect(container.querySelector('.bulletin-grid--machine')).toBeNull();
   });

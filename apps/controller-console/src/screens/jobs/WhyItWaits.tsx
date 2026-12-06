@@ -49,7 +49,7 @@ export function waitAction(
     id === 'concurrency' && blocking
       ? `/pool/now/runs/${blocking}`
       : id === 'no_runner'
-        ? '/setup/runners'
+        ? '/setup/pool/runners'
         : id === 'drained' && job.machine_id
           ? `/pool/machines/${job.machine_id}`
           : `/pool/now/runs/${job.run_id}?attempt=${job.run_attempt}`;

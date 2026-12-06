@@ -8,19 +8,19 @@ describe('placeOf', () => {
     expect(placeOf('/pool')).toEqual({ trail: [{ label: 'Now' }], path: '/pool' });
   });
   it('links each step up and names the tab in words', () => {
-    expect(placeOf('/setup/machines/add')).toEqual({
+    expect(placeOf('/setup/pool/machines/add')).toEqual({
       trail: [
         { label: 'Setup', to: '/setup' },
-        { label: 'Machines', to: '/setup/machines' },
+        { label: 'Pool', to: '/setup/pool' },
         { label: 'add' },
       ],
-      path: '/setup/machines/add',
+      path: '/setup/pool/machines/add',
     });
   });
   it('keeps a name deeper down as it is', () => {
-    expect(placeOf('/setup/repos/octo/app').trail.map((s) => s.label)).toEqual([
+    expect(placeOf('/setup/repositories/octo/app').trail.map((s) => s.label)).toEqual([
       'Setup',
-      'Repos',
+      'Repositories',
       'octo',
       'app',
     ]);
@@ -35,15 +35,17 @@ describe('placeOf', () => {
   });
   it('names a machine by its name when the shell knows it, and keeps the id in the address', () => {
     const name = (seg: string, parent: string) =>
-      parent === '/setup/machines' && seg === 'm-linux-2' ? 'build-linux-02' : undefined;
-    expect(placeOf('/setup/machines/m-linux-2', name)).toEqual({
+      parent === '/setup/pool/machines' && seg === 'm-linux-2'
+        ? 'build-linux-02'
+        : undefined;
+    expect(placeOf('/setup/pool/machines/m-linux-2', name)).toEqual({
       trail: [
         { label: 'Setup', to: '/setup' },
-        { label: 'Machines', to: '/setup/machines' },
+        { label: 'Pool', to: '/setup/pool' },
         { label: 'build-linux-02' },
       ],
-      path: '/setup/machines/m-linux-2',
+      path: '/setup/pool/machines/m-linux-2',
     });
-    expect(placeOf('/setup/machines/m-9', name).trail[2]).toEqual({ label: 'm-9' });
+    expect(placeOf('/setup/pool/machines/m-9', name).trail[2]).toEqual({ label: 'm-9' });
   });
 });

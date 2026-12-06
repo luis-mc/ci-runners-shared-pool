@@ -723,10 +723,11 @@ export function factsOf(
 export function openTarget(model: OrbitModel, id: string): string | null {
   const idx = indexOrbit(model);
   const m = idx.machine.get(id);
-  if (m) return `/setup/machines/${encodeURIComponent(m.rawId)}`;
+  if (m) return `/setup/pool/machines/${encodeURIComponent(m.rawId)}`;
   const j = idx.job.get(id);
   if (j) return `/pool/jobs/${j.jobId}`;
   const r = idx.repo.get(id);
-  if (r) return `/setup/repos/${r.name.split('/').map(encodeURIComponent).join('/')}`;
+  if (r)
+    return `/setup/repositories/${r.name.split('/').map(encodeURIComponent).join('/')}`;
   return null;
 }

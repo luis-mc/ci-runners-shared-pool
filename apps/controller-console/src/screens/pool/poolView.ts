@@ -196,7 +196,7 @@ export function needsYouList(
       severity: 'needs-you',
       text: `${j.repository} waits for a runner with the ${labels.includes(',') ? 'labels' : 'label'} ${labels}. Open the repository to fix its runs-on variable.`,
       action: 'Open',
-      to: `/setup/repos/${j.repository}`,
+      to: `/setup/repositories/${j.repository}`,
     });
   }
   return out;

@@ -32,7 +32,7 @@ export function RunnerLines({
           </ul>
         )}
         <Text>
-          <TextLink to="/setup/runners">Manage runners</TextLink>
+          <TextLink to="/setup/pool/runners">Manage runners</TextLink>
         </Text>
       </Stack>
     </Pane>

@@ -3829,3 +3829,20 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | Pull request #{n} is open on {repo}. Review it on GitHub; crsp never merges it. | The line after it opens; its button reads Review it on GitHub. |
 | In your workflow, change the job's runs-on to the pool's label:; crsp sees the change on the next push. | The self choice. |
 | You can change this later on the repository's page. Open {repo}. | The foot line. |
+
+## Setup tabs and Shared services words (LOOK192)
+
+| Words | Where |
+| --- | --- |
+| Setup; Repositories, Pool, Shared services | The title of Setup and the three tabs of its tab row (Setup sections). |
+| Repositories, the pool and the services every machine shares. Change things here. | The lead under the title. |
+| More about the pool | The pane on Pool with two rows. |
+| Runners; Every runner of the pool, with its state, and how to delete or replace one | The row that opens the runner list. |
+| Sizes and backends; The job sizes, what each machine allows and what the pool is asked for | The row that opens the sizes page. |
+| Shared services | The pane on the Shared services tab; also the place line of each page under it. |
+| Cloud overflow; Where a job goes when it waits too long for your machines | The row to the cloud page. |
+| Image registry; The mirror of upstream images, its budgets and the image of each machine | The row to the registry page. |
+| Images and caches; Base images, cached layers and how much room they take | The row to the images page. |
+| GitHub App; The App, its webhooks and the name of the pool | The row to the GitHub App page; also the title of that page. |
+| The crsp App, whether its webhooks deliver, and the name of the pool. | The lead of the GitHub App page. |
+| Back to Shared services | The way back on each page under Shared services. |

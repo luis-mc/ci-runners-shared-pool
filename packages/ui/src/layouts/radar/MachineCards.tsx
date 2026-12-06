@@ -98,7 +98,9 @@ export function MachineCards({
           return (
             <li key={m.id} className="rdr-card">
               <h3>
-                <Link to={`/setup/machines/${encodeURIComponent(m.id)}`}>{title}</Link>
+                <Link to={`/setup/pool/machines/${encodeURIComponent(m.id)}`}>
+                  {title}
+                </Link>
               </h3>
               {status ? (
                 <span className="rdr-status" data-tone="warn">

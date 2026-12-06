@@ -42,7 +42,9 @@ function MachineBody({ m }: { m: Schemas['Machine'] }) {
       <BusySlots machineId={m.id} />
       <MachineFacts m={m} health={h} />
       <ActionBar
-        primary={<LinkButton to={`/setup/machines/${m.id}`}>Manage {m.name}</LinkButton>}
+        primary={
+          <LinkButton to={`/setup/pool/machines/${m.id}`}>Manage {m.name}</LinkButton>
+        }
       />
     </Stack>
   );

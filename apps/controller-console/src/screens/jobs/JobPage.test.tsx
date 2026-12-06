@@ -155,7 +155,7 @@ describe('Job page', () => {
     });
     press({ wait_reason: 'machine_drained', machine_id: 'winbuild' });
     expect(go).toEqual([
-      '/setup/runners',
+      '/setup/pool/runners',
       '/pool/now/runs/8142',
       '/pool/machines/winbuild',
     ]);

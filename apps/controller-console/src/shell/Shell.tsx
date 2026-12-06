@@ -157,10 +157,12 @@ export function placeOf(
     .filter((s) => s !== '');
   const trail: FrameTrailStep[] = [{ label: area.label, to: area.to }];
   let at = area.to;
-  // The first part under the area is a tab of it (Machines, Jobs); a deeper part is a name or an id and stays as it is.
+  // The first part under the area is a tab of it (Pool, Shared services); a deeper part is a name or an id and stays as it is.
   rest.forEach((s, i) => {
     const parent = at;
     at += `/${s}`;
+    // Under Pool, `machines` only groups the pages below it (it is not a page): no step of their own.
+    if (i === 1 && i < rest.length - 1 && rest[0] === 'pool' && s === 'machines') return;
     const id = decodeURIComponent(s);
     trail.push({ label: i === 0 ? segmentWords(s) : (nameOf(id, parent) ?? id), to: at });
   });
@@ -248,7 +250,7 @@ async function findNamed(client: Client): Promise<Command[]> {
         id: `runner:${r.id}`,
         label: r.name,
         hint: 'runner',
-        to: '/setup/runners',
+        to: '/setup/pool/runners',
       });
   if (repos.status === 'fulfilled')
     for (const r of repos.value.items)
@@ -256,7 +258,7 @@ async function findNamed(client: Client): Promise<Command[]> {
         id: `repo:${r.id}`,
         label: r.full_name,
         hint: 'repository',
-        to: `/setup/repos/${r.owner}/${r.name}`,
+        to: `/setup/repositories/${r.owner}/${r.name}`,
       });
   return out;
 }
@@ -278,7 +280,7 @@ function paletteItems(
       id: `machine:${m.id}`,
       label: m.name,
       hint: 'machine',
-      to: `/setup/machines/${m.id}`,
+      to: `/setup/pool/machines/${m.id}`,
     });
   items.push(...found);
   if (session.can('admin')) {
@@ -287,19 +289,19 @@ function paletteItems(
         id: 'cmd:add-machine',
         label: 'Add a machine',
         hint: 'command',
-        to: '/setup/machines/add',
+        to: '/setup/pool/machines/add',
       },
       {
         id: 'cmd:add-runners',
         label: 'Add runners',
         hint: 'command',
-        to: '/setup/runners/add',
+        to: '/setup/pool/runners/add',
       },
       {
         id: 'cmd:pool-on',
         label: 'Turn on the pool',
         hint: 'command',
-        to: '/setup/repos',
+        to: '/setup/repositories',
       },
     );
   }
@@ -527,7 +529,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <Message
         key="hosted-fallback"
         tone="needs-you"
-        action={<TextLink to="/setup/repos">Open Repositories</TextLink>}
+        action={<TextLink to="/setup/repositories">Open Repositories</TextLink>}
       >
         {hosted === 1
           ? '1 repository runs on GitHub-hosted runners because no crsp machine is up.'

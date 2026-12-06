@@ -129,8 +129,8 @@ describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
       to: '/setup',
       label: 'Setup',
       pages: [
-        { to: '/setup/machines', label: 'Machines' },
-        { to: '/setup/runners', label: 'Runners' },
+        { to: '/setup/pool', label: 'Machines' },
+        { to: '/setup/pool/runners', label: 'Runners' },
       ],
     },
   ];
@@ -154,7 +154,7 @@ describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
   );
   const render = (
     menu: React.ReactNode,
-    at = '/setup/machines',
+    at = '/setup/pool',
     head: React.ReactNode = header,
   ) =>
     renderToStaticMarkup(
@@ -235,14 +235,14 @@ describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
         ?.getAttribute('data-screen'),
     ).toBe('overview');
     expect(
-      dom(render(<AreaMenu />, '/setup/machines'))
+      dom(render(<AreaMenu />, '/setup/pool'))
         .querySelector('.mission-shell')
         ?.getAttribute('data-screen'),
     ).toBe('machines');
-    expect(missionScreenOf('/setup/machines/m1')).toBe('page');
-    expect(missionScreenOf('/setup/machines/add')).toBe('add-machine');
+    expect(missionScreenOf('/setup/pool/machines/m1')).toBe('page');
+    expect(missionScreenOf('/setup/pool/machines/add')).toBe('add-machine');
     expect(missionScreenOf('/pool/jobs')).toBe('jobs');
-    expect(missionScreenOf('/setup/repos')).toBe('repositories');
+    expect(missionScreenOf('/setup/repositories')).toBe('repositories');
   });
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
@@ -340,13 +340,13 @@ describe('Mission Control status sentence (CRSP509 wave 4)', () => {
         id: 'a',
         text: 'build-linux-03 is offline.',
         action: 'Open',
-        to: '/setup/machines/m3',
+        to: '/setup/pool/machines/m3',
       },
       {
         id: 'b',
         text: 'octo/infra waits for a runner.',
         action: 'Open',
-        to: '/setup/repos',
+        to: '/setup/repositories',
       },
     ],
   };

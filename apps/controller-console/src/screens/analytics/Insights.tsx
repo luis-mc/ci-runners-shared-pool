@@ -95,7 +95,7 @@ export function Insights() {
                         changeText: `${pool.used} of ${pool.slots} slots in use`,
                       }
                     : {})}
-                  to="/setup/machines"
+                  to="/setup/pool"
                   linkName="Open the machines"
                 />
               </StatGrid>

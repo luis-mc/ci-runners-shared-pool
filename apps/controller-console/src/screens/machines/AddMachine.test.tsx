@@ -64,7 +64,7 @@ describe('Copy and wait', () => {
   it('puts the system and the join method side by side in one field grid (CRSP412, CORE-7)', async () => {
     renderApp(
       api(() => code()),
-      '/setup/machines/add',
+      '/setup/pool/machines/add',
     );
     const grid = (await screen.findByRole('radio', { name: 'Linux' })).closest(
       '.ds-field-grid',
@@ -84,7 +84,7 @@ describe('Copy and wait', () => {
         return code({ state: 'joined', progress: 'connected', machine_id: 'm1' });
       return code({ state: 'joined', progress: 'ready', machine_id: 'm1' });
     });
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
     fireEvent.click(screen.getByRole('radio', { name: 'Run a command' }));
     await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
@@ -103,7 +103,7 @@ describe('Copy and wait', () => {
     const a = api(() =>
       code({ state: 'joined', progress: 'connected', machine_id: 'm1' }),
     );
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
     await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
@@ -119,7 +119,7 @@ describe('Copy and wait', () => {
   it('offers the SSH choice for Windows with its note', async () => {
     renderApp(
       api(() => code()),
-      '/setup/machines/add',
+      '/setup/pool/machines/add',
     );
     await screen.findByRole('radio', { name: 'Windows' });
     fireEvent.click(screen.getByRole('radio', { name: 'Windows' }));
@@ -147,7 +147,7 @@ describe('Over SSH', () => {
   it('asks for what is missing before Review', async () => {
     renderApp(
       api(() => code()),
-      '/setup/machines/add',
+      '/setup/pool/machines/add',
     );
     await screen.findByRole('radio', { name: 'Linux' });
     fireEvent.click(screen.getByRole('radio', { name: 'Over SSH' }));
@@ -170,7 +170,7 @@ describe('Over SSH', () => {
         ]);
       return Response.json(code(), { status: 201 });
     });
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
     fill();
     await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
@@ -203,7 +203,7 @@ describe('Over SSH', () => {
       '/api/v1/join-codes/ssh',
       apiError(400, 'bad_request', 'the install command did not finish on build1.lan'),
     );
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
     fill();
     await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
@@ -225,7 +225,7 @@ describe('Over SSH', () => {
         'the SSH user is not an administrator on this machine',
       );
     });
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Windows' });
     fireEvent.click(screen.getByRole('radio', { name: 'Windows' }));
     fill();
@@ -280,7 +280,7 @@ describe('Installer file', () => {
         ? code()
         : code({ state: 'joined', progress: 'ready', machine_id: 'm1' });
     }).on('POST', '/api/v1/join-files', () => file());
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
     fireEvent.click(screen.getByRole('radio', { name: 'Installer file' }));
     await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
@@ -304,7 +304,7 @@ describe('Installer file', () => {
     const a = api(() => code()).on('POST', '/api/v1/join-files', () =>
       file('crsp-join-windows-until-20991114T1015Z.cmd'),
     );
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Windows' });
     fireEvent.click(screen.getByRole('radio', { name: 'Windows' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Installer file' }));
@@ -324,7 +324,7 @@ describe('Installer file', () => {
         'This controller has no release packages. Copy the command instead.',
       ),
     );
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
     fireEvent.click(screen.getByRole('radio', { name: 'Installer file' }));
     await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
@@ -358,7 +358,7 @@ describe('Add this PC', () => {
         inPool = true;
         return { in_pool: false, can_add: false, adding: true };
       });
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await press('Add this PC');
     expect(screen.queryByText('System of the new machine')).toBeNull();
     expect(screen.queryByText('How the machine joins')).toBeNull();
@@ -374,7 +374,7 @@ describe('Add this PC', () => {
       can_add: true,
       adding: false,
     });
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     const which = await screen.findByRole('radio', { name: 'Run a command' });
     fireEvent.click(which);
     expect(await screen.findByText('System of the new machine')).toBeTruthy();
@@ -388,7 +388,7 @@ describe('Add this PC', () => {
       can_add: false,
       adding: false,
     });
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     expect(await screen.findByText('System of the new machine')).toBeTruthy();
     expect(screen.queryByRole('radio', { name: 'Add this PC' })).toBeNull();
   });
@@ -399,7 +399,7 @@ describe('Runners step and system notes', () => {
     const a = api(() =>
       code({ state: 'joined', progress: 'runners_ready', machine_id: 'm1' }),
     );
-    renderApp(a, '/setup/machines/add');
+    renderApp(a, '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
     await press(/^(Next|Get the command|Download the installer|Connect and install)$/);
     await press(/^(Next|Get the command|Download the installer|Connect and install)$/);

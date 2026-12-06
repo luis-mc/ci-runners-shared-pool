@@ -95,10 +95,12 @@ export function UntrackedBusyNotice({ runners }: { runners: readonly Untracked[]
     <Message
       tone="needs-you"
       action={
-        <TextLink to={one ? `/setup/runners/${first.runner_id}` : '/setup/runners'}>
+        <TextLink
+          to={one ? `/setup/pool/runners/${first.runner_id}` : '/setup/pool/runners'}
+        >
           {one
-            ? 'Look at the runner in Setup > Runners'
-            : 'Look at the runners in Setup > Runners'}
+            ? 'Look at the runner in Setup > Pool'
+            : 'Look at the runners in Setup > Pool'}
         </TextLink>
       }
     >

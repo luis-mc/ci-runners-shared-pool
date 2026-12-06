@@ -126,7 +126,7 @@ export function PoolSizeCard({ m }: { m: Machine }) {
     <Card title={`${m.name}: pool size`}>
       <Stack>
         {poolMeters(m)}
-        <LinkButton to={`/setup/machines/${m.id}`}>Change the pool size</LinkButton>
+        <LinkButton to={`/setup/pool/machines/${m.id}`}>Change the pool size</LinkButton>
       </Stack>
     </Card>
   );
@@ -166,7 +166,7 @@ export function MachinesList() {
     {
       id: 'name',
       header: 'Machine',
-      cell: (m) => <TextLink to={`/setup/machines/${m.id}`}>{m.name}</TextLink>,
+      cell: (m) => <TextLink to={`/setup/pool/machines/${m.id}`}>{m.name}</TextLink>,
       sort: (m) => m.name,
     },
     { id: 'os', header: 'System', cell: (m) => systemText(m), sort: (m) => m.os },
@@ -210,11 +210,13 @@ export function MachinesList() {
             header: 'Action',
             cell: (m: Machine) =>
               rowActions ? (
-                <LinkButton to={`/setup/machines/${m.id}`}>
+                <LinkButton to={`/setup/pool/machines/${m.id}`}>
                   Change the pool size
                 </LinkButton>
               ) : (
-                <TextLink to={`/setup/machines/${m.id}`}>Change the pool size</TextLink>
+                <TextLink to={`/setup/pool/machines/${m.id}`}>
+                  Change the pool size
+                </TextLink>
               ),
           } satisfies Column<Machine>,
         ]
@@ -225,7 +227,7 @@ export function MachinesList() {
     id: 'action',
     header: 'Action',
     cell: (m) => (
-      <LinkButton to={`/setup/machines/${m.id}`}>Change the pool size</LinkButton>
+      <LinkButton to={`/setup/pool/machines/${m.id}`}>Change the pool size</LinkButton>
     ),
   };
   const listOf = (extras: boolean) => {
@@ -320,7 +322,7 @@ export function MachinesList() {
           kind="primary"
           disabled={!session.can('admin')}
           reason={session.can('admin') ? undefined : session.whyNot('admin')}
-          onPress={() => void navigate('/setup/machines/add')}
+          onPress={() => void navigate('/setup/pool/machines/add')}
         >
           Add a machine
         </Button>
@@ -353,12 +355,12 @@ export function MachineDetail() {
   );
   // The doctor's link "Get this machine ready" (DEP14) opens the dependency wizard of this machine.
   if (query.get('setup') === 'deps')
-    return <Navigate to={`/setup/machines/${id}/ready`} replace />;
+    return <Navigate to={`/setup/pool/machines/${id}/ready`} replace />;
   return (
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/setup/machines', label: 'Machines' },
+          { to: '/setup/pool', label: 'Pool' },
           { label: result.state === 'ready' ? result.data.name : 'Machine' },
         ]}
       />
@@ -541,7 +543,7 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
       <MachineActionsPane
         m={m}
         onChanged={onChanged}
-        onRemoved={() => void navigate('/setup/machines')}
+        onRemoved={() => void navigate('/setup/pool')}
       />
       <MachineLimitsPane m={m} onChanged={onChanged} />
       <MachineUptimeSection machineId={m.id} />
