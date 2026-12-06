@@ -16,11 +16,31 @@ import (
 )
 
 type fakeRunControl struct {
-	err   error
-	calls []string
+	err    error
+	calls  []string
+	scope  string
+	jobID  int64
+	debug  bool
+	checks runctl.CommitChecks
 }
 
-func (f *fakeRunControl) RerunJob(_ context.Context, _ auth.Principal, _ audit.Actor, id int64) (runctl.Result, error) {
+func (f *fakeRunControl) Rerun(_ context.Context, _ auth.Principal, _ audit.Actor, id int64, scope string, jobID int64, debug bool) (runctl.Result, error) {
+	f.calls = append(f.calls, "rerun-run")
+	f.scope, f.jobID, f.debug = scope, jobID, debug
+	return runctl.Result{RunID: id, JobID: jobID, Attempt: 2}, f.err
+}
+
+func (f *fakeRunControl) ForceCancelRun(_ context.Context, _ auth.Principal, _ audit.Actor, id int64) (runctl.Result, error) {
+	f.calls = append(f.calls, "force-cancel")
+	return runctl.Result{RunID: id}, f.err
+}
+
+func (f *fakeRunControl) Checks(_ context.Context, sha, repo string) (runctl.CommitChecks, error) {
+	f.calls = append(f.calls, "checks:"+sha+":"+repo)
+	return f.checks, f.err
+}
+
+func (f *fakeRunControl) RerunJob(_ context.Context, _ auth.Principal, _ audit.Actor, id int64, _ bool) (runctl.Result, error) {
 	f.calls = append(f.calls, "rerun")
 	return runctl.Result{RunID: 500, JobID: id}, f.err
 }

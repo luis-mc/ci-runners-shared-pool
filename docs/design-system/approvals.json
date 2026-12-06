@@ -35,6 +35,15 @@
       },
       "digest": "b7e8d17e5e51d61f482b8f3a9def345594d0b6d0412ce34b05fea4a98ec589ce",
       "implementation": null
+    },
+    "v5": {
+      "approved": {
+        "by": "owner",
+        "date": "2026-12-04",
+        "evidence": "D192: promote next-version to v5 when RELEASE-106 lands; RELEASE-106 merged as #760"
+      },
+      "digest": "9934806d8ecd8f5e6db76f7681dcdfb4deb914b46fa59c2e22a5596d66d1b4ab",
+      "implementation": null
     }
   }
 }

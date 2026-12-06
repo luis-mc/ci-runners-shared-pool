@@ -241,11 +241,10 @@ describe('Gate Board trace parts', () => {
   });
 });
 
-describe('gates run and jobs seams (LOOK96)', () => {
-  it('opts in to the jobs view and names a run screen', async () => {
+describe('gates jobs seam (LOOK96)', () => {
+  it('opts in to the jobs view', async () => {
     const { GATES_LAYOUT } = await import('./index');
     expect(GATES_LAYOUT.jobsFirst).toBe(true);
-    expect(GATES_LAYOUT.screens?.run).toBeTypeOf('function');
   });
   it('no other layout opts in to the jobs view', async () => {
     const { LAYOUTS } = await import('../registry');

@@ -6,7 +6,7 @@
 //             default preset, since their series follow the range and not the pool
 //   terminal  every page, default preset, 1300 and 393 px (layout `current`)
 //   bulletin  every page, default preset, 1300 and 393 px
-//   smoke     16 layouts, one page (Setup), default preset, 1300 px
+//   smoke     10 layouts, one page (Setup), default preset, 1300 px
 // Always the prototype's `pause=1` and a fixed clock `t` (a preset names its own; the default is `t=30`).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,21 +24,15 @@ const data = JSON.parse(
 
 export const LAYOUT_SLUGS = [
   'current',
-  'classic',
   'neon',
   'gates',
   'prompt',
-  'tree',
   'bulletin',
   'phosphor',
   'mission',
-  'pulse',
   'pixel',
   'sheet',
-  'ledger',
-  'greenhouse',
   'radar',
-  'poolmap',
 ] as const;
 export type LayoutSlug = (typeof LAYOUT_SLUGS)[number];
 
@@ -112,24 +106,18 @@ export interface PageDef {
 const SETTING_PAGE = 'memory';
 const ADVANCED_PAGE = data.settings.find((s) => s.group === 'Advanced')?.key ?? 'port';
 const REPO = 'luis-mc/moobable';
-/** The path of each layout's own visual page (`visuals/<slug>.tsx`, `path`); the five plain layouts share `steps`. */
+/** The path of each layout's own visual page (`visuals/<slug>.tsx`, `path`); the three plain layouts share `steps`. */
 const VISUAL_PATH: Record<LayoutSlug, string> = {
   current: 'steps',
-  classic: 'steps',
   neon: 'steps',
   phosphor: 'steps',
-  ledger: 'steps',
   radar: 'radar',
   bulletin: 'map',
   gates: 'gates',
-  greenhouse: 'planters',
   mission: 'telemetry',
   pixel: 'yard',
-  poolmap: 'map',
   prompt: 'session',
-  pulse: 'pulses',
   sheet: 'worksheet',
-  tree: 'trees',
 };
 const MACHINE = data.fleet[0]?.id ?? 'gameroompc';
 
@@ -214,22 +202,23 @@ export const PAGES: readonly PageDef[] = [
   { id: 'notices', area: 'run', path: '/pool/runs7/notices', consolePath: '/notices' },
   { id: 'analytics-failures', area: 'analytics', path: '/analytics/failures' },
   // Setup and its pages
-  { id: 'setup', area: 'setup', path: '/setup' },
-  { id: 'setup-machine', area: 'setup', path: `/setup/machines/${MACHINE}` },
-  { id: 'setup-add-machine', area: 'setup', path: '/setup/machines/add' },
-  { id: 'setup-runners', area: 'setup', path: '/setup/runners' },
-  { id: 'setup-images', area: 'setup', path: '/setup/images' },
-  { id: 'setup-sizes', area: 'setup', path: '/setup/sizes' },
-  { id: 'setup-cloud', area: 'setup', path: '/setup/cloud' },
-  { id: 'setup-add-repo', area: 'setup', path: '/setup/repos/add' },
-  { id: 'setup-repo', area: 'setup', path: `/setup/repos/${REPO}` },
+  // The prototype sends /setup to its first tab, Repositories; the console's /setup is that landing.
+  { id: 'setup', area: 'setup', path: '/setup/repositories', consolePath: '/setup' },
+  { id: 'setup-machine', area: 'setup', path: `/setup/pool/machines/${MACHINE}` },
+  { id: 'setup-add-machine', area: 'setup', path: '/setup/pool/machines/add' },
+  { id: 'setup-runners', area: 'setup', path: '/setup/pool/runners' },
+  { id: 'setup-images', area: 'setup', path: '/setup/shared/images' },
+  { id: 'setup-sizes', area: 'setup', path: '/setup/pool/sizes' },
+  { id: 'setup-cloud', area: 'setup', path: '/setup/shared/cloud' },
+  { id: 'setup-add-repo', area: 'setup', path: '/setup/repositories/add' },
+  { id: 'setup-repo', area: 'setup', path: `/setup/repositories/${REPO}` },
   // Doctor: the presets show the problems; the leftovers confirmation is the page after one press
   { id: 'doctor', area: 'doctor', path: '/doctor' },
   {
     id: 'doctor-leftovers',
     area: 'doctor',
     path: '/doctor',
-    steps: [{ kind: 'press', name: 'Remove the leftovers' }],
+    steps: [{ kind: 'press', name: 'Remove the leftovers|^Remove \\d+ items?$' }],
   },
   // Analytics and its five More pages, in three ranges
   { id: 'analytics', area: 'analytics', path: '/analytics', ranged: true },

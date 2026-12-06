@@ -24,11 +24,11 @@ import { later, onDemand } from './screens/lazy';
 import { analyticsRoutes } from './screens/analytics/routes';
 import { doctorRoutes } from './screens/doctor/routes';
 import { helpRoutes } from './screens/help/routes';
-import { jobsRoutes } from './screens/jobs/routes';
+import { poolRoutes } from './screens/pool/routes';
+import { queueRoute } from './screens/analytics/queueRoute';
 import { settingsRoutes } from './screens/settings/routes';
 import { setupRoutes } from './screens/setup/routes';
 import { NotFound } from './screens/Later';
-import { Overview } from './screens/overview/Overview';
 import { ThemeApplier } from './shell/ThemeApplier';
 import { useLook } from './shell/lookPreferences';
 
@@ -198,9 +198,9 @@ export function App({
                   <Route path="update" element={<UpdateCompactPage />} />
                 </Route>
                 <Route element={<Gate factory={eventSource} />}>
-                  <Route index element={<Overview />} />
                   <Route path="tray/link" element={<TrayLinkPage />} />
-                  {jobsRoutes}
+                  {poolRoutes}
+                  {queueRoute}
                   {analyticsRoutes}
                   {setupRoutes}
                   {doctorRoutes}

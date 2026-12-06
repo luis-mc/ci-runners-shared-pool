@@ -23,6 +23,7 @@ const (
 	defaultJobLimit = 25
 	maxJobLimit     = 100
 	historyLen      = 30
+	maxSearchLen    = 200
 )
 
 func errBody(code, msg string) gen.ErrorEnvelope {
@@ -62,6 +63,12 @@ func waitReason(r string) *gen.WaitReason {
 		out = gen.WaitReasonOverMemory
 	case "missing_layer":
 		out = gen.WaitReasonMissingLayer
+	case "fork_approval":
+		out = gen.WaitReasonForkApproval
+	case "reviewer":
+		out = gen.WaitReasonReviewer
+	case "concurrency":
+		out = gen.WaitReasonConcurrency
 	default:
 		out = gen.WaitReasonUnknown
 	}
@@ -155,6 +162,8 @@ type jobQuery struct {
 	Branch       *string
 	RunID        *int64
 	From, To     *time.Time
+	// Q and Label are the History search (port P5).
+	Q, Label *string
 }
 
 // jobFilter validates a query and gives the filter of the store; msg is the 400 text, empty when it is valid.
@@ -187,6 +196,15 @@ func (q jobQuery) jobFilter() (f jobsdata.JobFilter, msg string) {
 	setIf(&f.To, q.To)
 	if q.Result != nil {
 		f.Result = jobsdata.Result(*q.Result)
+	}
+	if q.Q != nil {
+		f.Query = strings.TrimSpace(*q.Q)
+		if len(f.Query) > maxSearchLen {
+			return f, "q must be at most 200 characters"
+		}
+	}
+	if q.Label != nil {
+		f.Label = strings.TrimSpace(*q.Label)
 	}
 	return f, ""
 }
@@ -221,7 +239,7 @@ func (q jobQuery) legacy() (slots.JobFilter, string) {
 
 func queryOf(p gen.ListJobsParams) jobQuery {
 	q := jobQuery{RepositoryID: p.RepositoryId, MachineID: p.MachineId, Backend: p.Backend, Runner: p.Runner, JobType: p.JobType, JobKey: p.JobIdent,
-		Branch: p.Branch, RunID: p.RunId, From: p.From, To: p.To}
+		Branch: p.Branch, RunID: p.RunId, From: p.From, To: p.To, Q: p.Q, Label: p.Label}
 	if p.State != nil {
 		q.State = ptrOf(string(*p.State))
 	}

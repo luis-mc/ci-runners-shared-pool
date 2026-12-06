@@ -150,36 +150,4 @@ describe('the registry', () => {
       expect(typeof parts?.Preview).toBe('function');
     }
   });
-
-  it('arranges any named route: the console page until the chunk arrives, then the template; no template keeps the page', async () => {
-    const c = chunk();
-    const l = lazyLayout('radar', c.load, { screens: ['pool', 'jobs'] });
-    const Pool = l.screens?.pool;
-    const Jobs = l.screens?.jobs;
-    expect(Pool).toBeDefined();
-    expect(l.screens?.machines).toBeUndefined();
-    if (!Pool || !Jobs) return;
-    render(
-      <>
-        <Pool title="Pool" lead="" data={undefined} slots={{}}>
-          <p>pool page</p>
-        </Pool>
-        <Jobs title="Jobs" lead="" data={undefined} slots={{}}>
-          <p>jobs page</p>
-        </Jobs>
-      </>,
-    );
-    expect(screen.getByText('pool page')).toBeTruthy();
-    await act(() => {
-      c.arrive({
-        Frame: OwnFrame,
-        Preview: OwnPreview,
-        screens: { pool: (p) => <p data-testid="own-pool">{p.title}</p> },
-      });
-      return Promise.resolve();
-    });
-    expect(await screen.findByTestId('own-pool')).toBeTruthy();
-    expect(screen.queryByText('pool page')).toBeNull();
-    expect(screen.getByText('jobs page')).toBeTruthy();
-  });
 });

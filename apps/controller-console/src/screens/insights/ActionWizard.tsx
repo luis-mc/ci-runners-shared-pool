@@ -91,7 +91,7 @@ export function ActionWizard() {
           <>
             <Breadcrumbs
               trail={[
-                { label: 'Jobs', to: '/pool' },
+                { label: 'Now', to: '/pool/now' },
                 { label: 'Suggestions', to: '/analytics' },
                 { label: f.title, to: `/analytics/finding/${f.id}` },
                 { label: 'Review the change' },

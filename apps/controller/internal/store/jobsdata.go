@@ -370,7 +370,10 @@ func mergeFacts(base, f jobsdata.Facts) jobsdata.Facts {
 
 // ReplaceSteps stores the steps of a job.
 func (s *JobsStore) ReplaceSteps(ctx context.Context, jobID int64, steps []jobsdata.Step) error {
-	return s.inTx(ctx, func(ctx context.Context, _ *sql.Tx, q *sqlcgen.Queries) error {
+	return s.inTx(ctx, func(ctx context.Context, tx *sql.Tx, q *sqlcgen.Queries) error {
+		if err := saveProgress(ctx, tx, jobID, steps); err != nil {
+			return fmt.Errorf("job progress: %w", err)
+		}
 		if err := q.DeleteJobSteps(ctx, jobID); err != nil {
 			return fmt.Errorf("delete steps: %w", err)
 		}
@@ -578,6 +581,9 @@ func (s *JobsStore) Prune(ctx context.Context, now time.Time, r jobsdata.Retenti
 		count(&out.Summaries, n, e)
 		n, e = q.PruneWorkflowGraphs(ctx, jobsCut)
 		count(&out.Graphs, n, e)
+		if err == nil {
+			err = pruneP5(ctx, tx)
+		}
 		if err != nil {
 			return fmt.Errorf("prune: %w", err)
 		}

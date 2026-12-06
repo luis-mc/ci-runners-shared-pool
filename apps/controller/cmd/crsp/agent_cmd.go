@@ -101,6 +101,8 @@ func agentRun(args []string, stderr io.Writer) error {
 	cfg.Recoverer = rec
 	// The per-job CPU and memory peaks (OPS66): the reader of this operating system, sampled while a job runs.
 	cfg.JobSampling = agent.NewJobSampling(jobsample.NewPlatform(), nil)
+	// The runner hooks' socket and the database of each job (runners R5.205 d).
+	cfg.HookSocket, cfg.JobDBFor = agentHookSocket(), agentJobDBFor
 	cfg.UpdaterFor = func(g *agent.Gate) agent.Updater {
 		u := newAgentUpdater(cfg, g, logger)
 		rec.set(u)

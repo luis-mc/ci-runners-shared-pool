@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/dbuse"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/runson"
 )
 
@@ -127,6 +128,9 @@ type Change struct {
 	// Hosted is true when the job named a GitHub-hosted runner (ubuntu-latest) and
 	// the change moves it to crsp only, with no hosted fallback (CRSP407).
 	Hosted bool
+	// Database is true when the change belongs to the database rewrite
+	// (CRSP651): a step that loads the settings, or a line removed.
+	Database bool
 }
 
 // HostedJob is a job whose runs-on names a GitHub-hosted runner as a literal.
@@ -195,6 +199,17 @@ type Patch struct {
 	// Hosted lists the jobs the patch moves from a GitHub-hosted runner to crsp
 	// only (CRSP407). They run nowhere else once the pull request is merged.
 	Hosted []HostedJob
+	// Database lists the jobs whose use of the old pool's db.env the patch
+	// moves to `crsp services-env` ("path: job"); the repository's profile
+	// then needs the postgres service (CRSP651).
+	Database []string
+	// DatabaseLeft lists jobs that read db.env in a way the patch does not
+	// rewrite ("path: job"): the owner moves those by hand.
+	DatabaseLeft []string
+	// Services lists jobs that declare a `services:` database. crsp pool
+	// runners run no services: containers, so the pull request leaves them and
+	// says so; the profile's postgres service is the way (CRSP651).
+	Services []dbuse.Use
 }
 
 // Empty says whether the patch changes nothing.
@@ -349,6 +364,17 @@ func MakePatchForRunners(files map[string][]byte, vars map[string]string, runner
 			paths = append(paths, p)
 		}
 	}
+	dbFiles := map[string]bool{}
+	for _, u := range dbuse.Scan(files) {
+		if u.Kind == dbuse.Services {
+			patch.Services = append(patch.Services, u)
+			continue
+		}
+		if !seen[u.Path] && !dbFiles[u.Path] {
+			dbFiles[u.Path] = true
+			paths = append(paths, u.Path)
+		}
+	}
 	sort.Strings(paths)
 	for _, p := range paths {
 		old := files[p]
@@ -398,8 +424,22 @@ func MakePatchForRunners(files map[string][]byte, vars map[string]string, runner
 			patch.Hosted = append(patch.Hosted, h)
 		}
 		sort.Slice(fp.Changes, func(i, j int) bool { return fp.Changes[i].Line < fp.Changes[j].Line })
+		cur := []byte(strings.Join(lines, "\n"))
+		moved, dbChanges, left := dbuse.Rewrite(p, cur)
+		patch.DatabaseLeft = append(patch.DatabaseLeft, left...)
+		jobsDone := map[string]bool{}
+		for _, c := range dbChanges {
+			fp.Changes = append(fp.Changes, Change{Job: c.Job, Line: c.Line, To: c.Text, Database: true})
+			if !jobsDone[c.Job] {
+				jobsDone[c.Job] = true
+				patch.Database = append(patch.Database, p+": "+c.Job)
+			}
+		}
+		if len(dbChanges) > 0 {
+			cur = moved
+		}
 		if len(fp.Changes) > 0 {
-			fp.New = []byte(strings.Join(lines, "\n"))
+			fp.New = cur
 			patch.Files = append(patch.Files, fp)
 		}
 	}
@@ -425,6 +465,26 @@ func (p Patch) HostedNote() string {
 		strings.Join(osNames, ", ") + " (crsp writes it when the repository uses the pool): " + strings.Join(jobs, ", ") + "."
 }
 
+// DatabaseNote is the text the pull request and the preview show about
+// databases; "" when no job expects one the patch knows (CRSP651).
+func (p Patch) DatabaseNote() string {
+	var parts []string
+	if len(p.Database) > 0 {
+		parts = append(parts, "These jobs read the database settings from the old pool's db.env file. They now run `"+dbuse.LoadStep+"` first, which writes the same variable names to the job, and the repository's profile gets the `"+DatabaseService+"` service: "+strings.Join(p.Database, ", ")+".")
+	}
+	if len(p.DatabaseLeft) > 0 {
+		parts = append(parts, "These jobs also use db.env in a way crsp did not rewrite; read the variables from the job environment instead: "+strings.Join(p.DatabaseLeft, ", ")+".")
+	}
+	if len(p.Services) > 0 {
+		var jobs []string
+		for _, u := range p.Services {
+			jobs = append(jobs, "`"+u.Path+"` job `"+u.Job+"` ("+u.Engine+")")
+		}
+		parts = append(parts, "crsp pool runners do not run `services:` containers. These jobs keep their `services:` block, which only works on GitHub-hosted runners; the profile's `"+DatabaseService+"` service gives a pool job a database, and `"+dbuse.LoadStep+"` loads its settings: "+strings.Join(jobs, ", ")+".")
+	}
+	return strings.Join(parts, "\n\n")
+}
+
 // isHostedValue says whether the runs-on value on its line is the label alone,
 // bare, quoted or as a one-item flow list.
 func isHostedValue(v, label string) bool {
@@ -436,44 +496,119 @@ func isHostedValue(v, label string) bool {
 }
 
 // Diff writes the patch as a unified diff that git apply takes, three lines
-// of context. Every change replaces one line, so hunks never shift.
+// of context.
 func (p Patch) Diff() string {
 	var b bytes.Buffer
 	for _, f := range p.Files {
-		old := strings.Split(string(f.Old), "\n")
-		if len(old) > 0 && old[len(old)-1] == "" {
-			old = old[:len(old)-1]
-		}
 		fmt.Fprintf(&b, "diff --git a/%s b/%s\n--- a/%s\n+++ b/%s\n", f.Path, f.Path, f.Path, f.Path)
-		newText := strings.Split(string(f.New), "\n")
-		const ctx = 3
-		type hunk struct{ from, to int } // 0-based inclusive line range
-		var hunks []hunk
-		for _, c := range f.Changes {
-			lo, hi := c.Line-1-ctx, c.Line-1+ctx
-			if lo < 0 {
-				lo = 0
-			}
-			if hi > len(old)-1 {
-				hi = len(old) - 1
-			}
-			if n := len(hunks); n > 0 && lo <= hunks[n-1].to+1 {
-				hunks[n-1].to = hi
-				continue
-			}
-			hunks = append(hunks, hunk{lo, hi})
-		}
-		for _, h := range hunks {
-			n := h.to - h.from + 1
-			fmt.Fprintf(&b, "@@ -%d,%d +%d,%d @@\n", h.from+1, n, h.from+1, n)
-			for i := h.from; i <= h.to; i++ {
-				if i < len(newText) && newText[i] != old[i] {
-					fmt.Fprintf(&b, "-%s\n+%s\n", old[i], newText[i])
-				} else {
-					fmt.Fprintf(&b, " %s\n", old[i])
-				}
+		b.WriteString(unifiedHunks(splitLines(f.Old), splitLines(f.New)))
+	}
+	return b.String()
+}
+
+func splitLines(b []byte) []string {
+	l := strings.Split(string(b), "\n")
+	if len(l) > 0 && l[len(l)-1] == "" {
+		l = l[:len(l)-1]
+	}
+	return l
+}
+
+type diffOp struct {
+	kind byte // ' ', '-', '+'
+	text string
+}
+
+// unifiedHunks diffs two line lists (longest common subsequence) and writes
+// the hunks with three lines of context.
+func unifiedHunks(a, b []string) string {
+	n, m := len(a), len(b)
+	lcs := make([][]int, n+1)
+	for i := range lcs {
+		lcs[i] = make([]int, m+1)
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := m - 1; j >= 0; j-- {
+			if a[i] == b[j] {
+				lcs[i][j] = lcs[i+1][j+1] + 1
+			} else if lcs[i+1][j] >= lcs[i][j+1] {
+				lcs[i][j] = lcs[i+1][j]
+			} else {
+				lcs[i][j] = lcs[i][j+1]
 			}
 		}
 	}
-	return b.String()
+	var ops []diffOp
+	i, j := 0, 0
+	for i < n || j < m {
+		switch {
+		case i < n && j < m && a[i] == b[j]:
+			ops = append(ops, diffOp{' ', a[i]})
+			i++
+			j++
+		case i < n && (j >= m || lcs[i+1][j] >= lcs[i][j+1]):
+			ops = append(ops, diffOp{'-', a[i]})
+			i++
+		default:
+			ops = append(ops, diffOp{'+', b[j]})
+			j++
+		}
+	}
+	const ctx = 3
+	var out bytes.Buffer
+	for k := 0; k < len(ops); {
+		if ops[k].kind == ' ' {
+			k++
+			continue
+		}
+		lo := k
+		for c := 0; c < ctx && lo > 0 && ops[lo-1].kind == ' '; c++ {
+			lo--
+		}
+		hi := k
+		for hi < len(ops) {
+			// extend over changes and short runs of context between them
+			if ops[hi].kind != ' ' {
+				hi++
+				continue
+			}
+			run := 0
+			for hi+run < len(ops) && ops[hi+run].kind == ' ' {
+				run++
+			}
+			if hi+run < len(ops) && run <= 2*ctx {
+				hi += run
+				continue
+			}
+			if run > ctx {
+				run = ctx
+			}
+			hi += run
+			break
+		}
+		oldStart, newStart := 1, 1
+		for _, o := range ops[:lo] {
+			if o.kind != '+' {
+				oldStart++
+			}
+			if o.kind != '-' {
+				newStart++
+			}
+		}
+		oldN, newN := 0, 0
+		for _, o := range ops[lo:hi] {
+			if o.kind != '+' {
+				oldN++
+			}
+			if o.kind != '-' {
+				newN++
+			}
+		}
+		fmt.Fprintf(&out, "@@ -%d,%d +%d,%d @@\n", oldStart, oldN, newStart, newN)
+		for _, o := range ops[lo:hi] {
+			out.WriteString(string(o.kind) + o.text + "\n")
+		}
+		k = hi
+	}
+	return out.String()
 }

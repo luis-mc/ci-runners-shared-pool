@@ -397,6 +397,9 @@ message RunnerSpec {
   // that repository, set while the package proxy is on (caches R5.76). The
   // agent asks the hub at start and points npm and pip at it when it answers.
   PackageProxy package_proxy = 15;
+  // The repository's rule "A database for each job" is on (runners R5.205).
+  // The runner's hooks then ask the agent for one database for each job.
+  bool job_database = 16;
 }
 
 // PackageProxy names one repository's package proxy address on the controller

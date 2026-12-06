@@ -54,7 +54,7 @@ describe('Add runners: kind (D93, D94(b))', () => {
       [machine()],
       [repository({ visibility: 'private', pool_on: true })],
     );
-    renderApp(api, '/setup/runners/add');
+    renderApp(api, '/setup/pool/runners/add');
     expect((await radio(/^Persistent/)).checked).toBe(true);
     expect((await radio(/^Ephemeral/)).checked).toBe(false);
     expect(
@@ -72,7 +72,7 @@ describe('Add runners: kind (D93, D94(b))', () => {
       [machine()],
       [repository({ visibility: 'public', pool_on: true })],
     );
-    renderApp(api, '/setup/runners/add');
+    renderApp(api, '/setup/pool/runners/add');
     expect((await radio(/^Ephemeral/)).checked).toBe(true);
     expect(
       screen.getByText('Ephemeral is chosen because a public repository uses the pool.'),
@@ -90,7 +90,7 @@ describe('Add runners: kind (D93, D94(b))', () => {
 
   it('keeps downloaded dependencies by default and sends the choice', async () => {
     const api = addApi([machine()], []);
-    renderApp(api, '/setup/runners/add');
+    renderApp(api, '/setup/pool/runners/add');
     const keep = await screen.findByRole<HTMLInputElement>('checkbox', {
       name: /Keep downloaded dependencies/,
     });
@@ -109,7 +109,7 @@ describe('Add runners: kind (D93, D94(b))', () => {
       [machine()],
       [repository({ visibility: 'public', pool_on: true })],
     );
-    renderApp(api, '/setup/runners/add');
+    renderApp(api, '/setup/pool/runners/add');
     fireEvent.click(await radio(/^Persistent/));
     expect((await radio(/^Persistent/)).checked).toBe(true);
     expect(screen.queryByText(/is chosen because/)).toBeNull();
@@ -117,7 +117,7 @@ describe('Add runners: kind (D93, D94(b))', () => {
 
   it('greys Ephemeral without the container backend, with the reason and a link', async () => {
     const api = addApi([noDocker], [repository({ visibility: 'public', pool_on: true })]);
-    renderApp(api, '/setup/runners/add');
+    renderApp(api, '/setup/pool/runners/add');
     const eph = await radio(/^Ephemeral/);
     expect(eph.disabled).toBe(true);
     expect(
@@ -134,7 +134,7 @@ describe('Add runners: kind (D93, D94(b))', () => {
       screen
         .getByRole('button', { name: 'Allow it on the machine' })
         .getAttribute('href'),
-    ).toBe('/setup/machines/m1');
+    ).toBe('/setup/pool/machines/m1');
   });
 
   it('greys Ephemeral for Windows and for macOS', () => {
@@ -154,7 +154,7 @@ describe('Add runners: kind (D93, D94(b))', () => {
 
   it('shows the Windows reason on the page', async () => {
     const api = addApi([machine({ os: 'windows' })], []);
-    renderApp(api, '/setup/runners/add');
+    renderApp(api, '/setup/pool/runners/add');
     fireEvent.click(await radio(/^Windows/));
     expect(
       await screen.findByText(
@@ -221,7 +221,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
         runner({ id: 'r2', name: 'eph-1', kind: 'ephemeral', keeps_state: false }),
       ],
     });
-    renderApp(api, '/setup/runners');
+    renderApp(api, '/setup/pool/runners');
     const table = await screen.findByRole('table', { name: /^Runners on/ });
     // The Isolation cell is one line; the kind and what it keeps are in its hover text (UX-72).
     expect(
@@ -246,7 +246,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
         },
       ],
     });
-    renderApp(api, '/setup/runners/r1');
+    renderApp(api, '/setup/pool/runners/r1');
     expect(await screen.findByText('gated: offline by design')).toBeTruthy();
     expect(screen.getByText('Weekly wake-up')).toBeTruthy();
     expect(screen.getByText('waiting for room on M1: needs 6 CPU, 5 free')).toBeTruthy();
@@ -259,14 +259,14 @@ describe('Runner page (runners R5.89, R5.90)', () => {
       wake_every_days: 7,
       runners: [],
     });
-    renderApp(api, '/setup/runners/r1');
+    renderApp(api, '/setup/pool/runners/r1');
     await screen.findByText('Dependency cache size');
     expect(screen.queryByText('Weekly wake-up')).toBeNull();
   });
 
   it('saves the keep-dependencies setting when it is clicked and says Saved, with no Save bar', async () => {
     const api = page({ keep_dependencies: true });
-    renderApp(api, '/setup/runners/r1');
+    renderApp(api, '/setup/pool/runners/r1');
     const box = await screen.findByRole<HTMLInputElement>('checkbox', {
       name: /Keep downloaded dependencies/,
     });
@@ -287,7 +287,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
 
   it('clears the cache now, and says it waits for a running job', async () => {
     const api = page({ state: 'busy' });
-    renderApp(api, '/setup/runners/r1');
+    renderApp(api, '/setup/pool/runners/r1');
     expect(
       await screen.findByText('A job is running. Clearing waits for it to finish.'),
     ).toBeTruthy();
@@ -299,7 +299,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
 
   it('shows why a runner is not clean', async () => {
     const api = page({ unclean_reason: 'a process of the last job is still running' });
-    renderApp(api, '/setup/runners/r1');
+    renderApp(api, '/setup/pool/runners/r1');
     expect(
       await screen.findByText(
         'Not clean: a process of the last job is still running. It takes no new job until it is clean.',
@@ -309,7 +309,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
 
   it('has no dependency setting for an ephemeral runner', async () => {
     const api = page({ kind: 'ephemeral', keeps_state: false });
-    renderApp(api, '/setup/runners/r1');
+    renderApp(api, '/setup/pool/runners/r1');
     await screen.findByRole('heading', { level: 1, name: 'crsp-linux-1' });
     expect(screen.queryByRole('checkbox', { name: /Keep downloaded/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Clear now' })).toBeNull();
@@ -334,7 +334,7 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
       .on('PATCH', '/api/v1/repositories/:id/policy', r);
 
   it('shows the kind with (default) and the capacity line on the repository page', async () => {
-    renderApp(apiFor({ ...pub, visibility: 'private' }), '/setup/repos/octo/app');
+    renderApp(apiFor({ ...pub, visibility: 'private' }), '/setup/repositories/octo/app');
     expect(await screen.findByText('Ephemeral only (default)')).toBeTruthy();
     expect(
       screen.getByText('No ephemeral runner capacity: jobs would wait.'),
@@ -350,12 +350,12 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
         runner_kinds_set: true,
       },
     });
-    renderApp(apiFor(r), '/setup/repos/octo/app');
+    renderApp(apiFor(r), '/setup/repositories/octo/app');
     expect((await screen.findAllByText('Ephemeral only')).length).toBeGreaterThan(0);
   });
 
   it('links to Add runners from the repository page when there is no capacity', async () => {
-    renderApp(apiFor(), '/setup/repos/octo/app');
+    renderApp(apiFor(), '/setup/repositories/octo/app');
     const note = await screen.findByText(
       'No ephemeral runner capacity: jobs would wait.',
     );
@@ -363,12 +363,12 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
       within(note.closest('[role], div') as HTMLElement)
         .getByRole('button', { name: 'Add runners' })
         .getAttribute('href'),
-    ).toBe('/setup/runners/add');
+    ).toBe('/setup/pool/runners/add');
   });
 
   it('asks before a public repository takes Any runner, then saves it', async () => {
     const api = apiFor();
-    renderApp(api, '/setup/repos/octo/app');
+    renderApp(api, '/setup/repositories/octo/app');
     fireEvent.click(await screen.findByRole('radio', { name: /^Any runner/ }));
     expect(
       screen.getAllByText(/Anyone who can open a pull request may reach it/).length,
@@ -397,7 +397,7 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
       },
     });
     const api = apiFor(chosen);
-    renderApp(api, '/setup/repos/octo/app');
+    renderApp(api, '/setup/repositories/octo/app');
     fireEvent.click(
       await screen.findByRole('radio', { name: /^Use the default \(Any runner\)/ }),
     );

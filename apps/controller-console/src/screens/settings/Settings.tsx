@@ -22,7 +22,6 @@ import {
   Table,
   LAYOUTS,
   LookSettings,
-  useLayout,
   type LookChange,
   TextField,
   TimePicker,
@@ -294,8 +293,6 @@ export function LookPageSettings() {
       setStatus(ok ? `Saved ${what}.` : `Could not save ${what}.`),
     );
   };
-  // CRSP508: a layout may frame the Look page its own way; the choices are the same shared part.
-  const Template = useLayout().screens?.look;
   const value = {
     layout: look.layout.slug,
     theme: look.themeId,
@@ -303,7 +300,7 @@ export function LookPageSettings() {
     textSize: look.textSize,
     graphs: look.graphs,
   };
-  const page = (
+  return (
     <LookSettings
       look={value}
       layouts={LAYOUTS.map((l) => ({
@@ -314,17 +311,6 @@ export function LookPageSettings() {
       onChange={change}
       status={status}
     />
-  );
-  if (!Template) return page;
-  return (
-    <Template
-      title="Look"
-      lead="The layout, the colours and the size of the text. Each choice is saved at once."
-      data={value}
-      slots={{ page }}
-    >
-      {page}
-    </Template>
   );
 }
 

@@ -39,6 +39,7 @@ async function controls(page: Page): Promise<string[]> {
       const r = e.getBoundingClientRect();
       const s = getComputedStyle(e);
       if (r.width === 0 || r.height === 0 || s.visibility === 'hidden') return;
+      if (e.checkVisibility && !e.checkVisibility()) return; // inside a closed details: only its summary is a stop
       if (e.getAttribute('tabindex')?.startsWith('-')) return; // a roving member: its group's own keys
       if (e.closest('[inert], [hidden], [aria-hidden=true]')) return;
       (e as HTMLElement).dataset.kwalk = String(i);

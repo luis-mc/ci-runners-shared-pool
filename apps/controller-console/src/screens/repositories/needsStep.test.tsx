@@ -152,7 +152,7 @@ describe('every action kind has a next step', () => {
       })
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/repositories/:id/needs', needsOf(items));
-    renderApp(api, '/setup/repos/octo/app');
+    renderApp(api, '/setup/repositories/octo/app');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     for (const [i, k] of kinds.entries()) {
       const row = within(table)
@@ -183,7 +183,7 @@ describe('every action kind has a next step', () => {
         value: '["self-hosted","linux","crsp-home"]',
         needs: needsOf([fixed]),
       });
-    renderApp(api, '/setup/repos/octo/app');
+    renderApp(api, '/setup/repositories/octo/app');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     fireEvent.click(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' }));
     expect(
@@ -241,7 +241,7 @@ describe('Change pool: the Review step before Apply (CRSP514)', () => {
     const api = world().on('POST', '/api/v1/repositories/:id/needs/scan', () =>
       needsOf([stale]),
     );
-    renderApp(api, '/setup/repos/change?to=on&repo=7');
+    renderApp(api, '/setup/repositories/change?to=on&repo=7');
     const steps = await screen.findByRole('list', { name: 'Steps' });
     expect(within(steps).getByRole('button', { name: /Review/ })).toBeTruthy();
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
@@ -276,7 +276,7 @@ describe('Change pool: the Review step before Apply (CRSP514)', () => {
     const api = world()
       .on('POST', '/api/v1/repositories/:id/needs/scan', () => needsOf([hosted]))
       .on('GET', '/api/v1/repositories/:id/needs', () => needsOf([hosted]));
-    renderApp(api, '/setup/repos/change?to=on&repo=7');
+    renderApp(api, '/setup/repositories/change?to=on&repo=7');
     expect(
       await screen.findByText(
         "Every job of octo/app names GitHub's own runners, so turning the pool on changes nothing until the switch pull request is merged.",
@@ -288,14 +288,14 @@ describe('Change pool: the Review step before Apply (CRSP514)', () => {
   });
 
   it('a reload of a finished plan opens Done; an old Needs address opens Done too', async () => {
-    renderApp(world(), '/setup/repos/change?to=on&repo=7&plan=p1');
+    renderApp(world(), '/setup/repositories/change?to=on&repo=7&plan=p1');
     expect(
       await screen.findByText(
         /^The pool is on for octo\/app, but its jobs cannot run yet\./,
       ),
     ).toBeTruthy();
     cleanup();
-    renderApp(world(), '/setup/repos/change?to=on&repo=7&plan=p1&at=done');
+    renderApp(world(), '/setup/repositories/change?to=on&repo=7&plan=p1&at=done');
     expect(
       await screen.findByText(
         /^The pool is on for octo\/app, but its jobs cannot run yet\./,
@@ -312,7 +312,7 @@ describe('Change pool: the Review step before Apply (CRSP514)', () => {
       .on('POST', '/api/v1/repository-plans', planOf('planned'))
       .on('POST', '/api/v1/repository-plans/:id/apply', planOf('done'))
       .on('GET', '/api/v1/repository-plans/:id', planOf('done'));
-    renderApp(api, '/setup/repos/change?to=off&repo=7');
+    renderApp(api, '/setup/repositories/change?to=off&repo=7');
     const steps = await screen.findByRole('list', { name: 'Steps' });
     expect(within(steps).queryByRole('button', { name: /Check/ })).toBeNull();
     expect(within(steps).getByRole('button', { name: /Review/ })).toBeTruthy();
@@ -335,7 +335,7 @@ describe('"What now?" with an open fix', () => {
         return current;
       });
     // A reload of Done (the needs went stale after Done was reached).
-    renderApp(api, '/setup/repos/add?plan=p1');
+    renderApp(api, '/setup/repositories/turn-on?plan=p1');
     const what = (await screen.findByRole('heading', { name: 'What now?' })).closest(
       '.ds-pane',
     ) as HTMLElement;
@@ -373,7 +373,7 @@ describe('State pane and the Switch pane', () => {
       .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
       .on('GET', '/api/v1/repositories/:id', r)
       .on('GET', '/api/v1/repositories/:id/needs', needsOf([stale]));
-    renderApp(api, '/setup/repos/octo/app');
+    renderApp(api, '/setup/repositories/octo/app');
     const state = (await screen.findByRole('heading', { name: 'State' })).closest(
       '.ds-pane',
     ) as HTMLElement;
@@ -395,7 +395,7 @@ describe('State pane and the Switch pane', () => {
       .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
       .on('GET', '/api/v1/repositories/:id', r)
       .on('GET', '/api/v1/repositories/:id/needs', needsOf([hard]));
-    renderApp(api, '/setup/repos/octo/app');
+    renderApp(api, '/setup/repositories/octo/app');
     await screen.findByRole('table', { name: 'What octo/app needs' });
     const panes = await waitFor(() => {
       const all = screen.getAllByRole('heading', { name: 'Switch to crsp runners' });
