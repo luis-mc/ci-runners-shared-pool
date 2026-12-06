@@ -62,8 +62,8 @@ describe('Analytics > Suggestions on a real pool', () => {
       .on('GET', '/api/v1/insights/findings', { items: [] })
       .on('GET', '/api/v1/insights/summary', { open: 0, minutes_saved_week: 0 })
       .on('GET', '/api/v1/insights/digests', { items: [] });
-    renderApp(api, '/analytics');
-    const region = await screen.findByRole('region', { name: 'Suggestions, best first' });
+    renderApp(api, '/analytics/suggestions');
+    const region = await screen.findByRole('region', { name: 'Ranked' });
     expect(
       within(region).getByText('Nothing to do. crsp found no waste in the last 7 days.'),
     ).toBeTruthy();

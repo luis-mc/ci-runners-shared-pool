@@ -1,0 +1,93 @@
+diff --git a/e2e/tests/web-console/analytics-layout.spec.ts b/e2e/tests/web-console/analytics-layout.spec.ts
+index 6468009c..a1f115ad 100644
+--- a/e2e/tests/web-console/analytics-layout.spec.ts
++++ b/e2e/tests/web-console/analytics-layout.spec.ts
+@@ -35,19 +35,39 @@ for (const width of [360, 393, 1300]) {
+         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+       ).toBe(true);
+ 
+-    test('Suggestions: the five columns, the fix inline and the one primary', async ({
++    // Prototype AnalyticsScreen (analytics6.tsx): two tiles, three question panes, folded Tests and Guardrails and the
++    // More rows with one suggestions line (Q-A1, Q-A13). No tab row, no Do next table.
++    test('Landing: the tiles, the three panes, the folds and the More rows', async ({
+       page,
+     }) => {
+       await analytics().install(page);
+       await page.goto('/analytics');
+-      const pane = page.getByRole('region', { name: 'Suggestions, best first' });
+-      for (const h of ['#', 'Change', 'Sure?', 'Saves a week', 'Who decides'])
+-        await expect(
+-          pane.getByRole('columnheader', { name: h, exact: true }),
+-        ).toBeVisible();
+-      await expect(pane.getByText(/^Fix: /).first()).toBeVisible();
++      for (const name of [
++        'Slower?',
++        'Waiting why?',
++        'Runner or code?',
++        'Tests',
++        'Guardrails',
++        'More analytics',
++      ])
++        await expect(page.getByRole('region', { name })).toBeVisible();
++      await expect(page.getByText('Pass rate')).toBeVisible();
++      await expect(page.getByText('Pool busy')).toBeVisible();
++      const more = page.getByRole('region', { name: 'More analytics' });
++      for (const row of [
++        'Suggestions',
++        'Savings',
++        'Compare',
++        'Charts',
++        'Run elsewhere',
++        'Run failures',
++        'Insights',
++        'Queue analysis',
++      ])
++        await expect(more.getByText(row, { exact: true })).toBeVisible();
++      await expect(page.getByRole('tablist')).toHaveCount(0);
+       await expect(
+-        page.getByRole('button', { name: 'Review the first change' }),
++        page.getByRole('group', { name: 'Range for all of Analytics' }),
+       ).toBeVisible();
+       await noSideways(page);
+     });
+diff --git a/e2e/tests/web-console/insights-fixtures.ts b/e2e/tests/web-console/insights-fixtures.ts
+index 8e97c728..d2d7fb57 100644
+--- a/e2e/tests/web-console/insights-fixtures.ts
++++ b/e2e/tests/web-console/insights-fixtures.ts
+@@ -48,6 +48,36 @@ export const insightsApi = (mock: Mock): Mock =>
+         { key: 'octo/app build', jobs: 4, wait: stats(2), hold: stats(1), run: stats(3) },
+       ],
+     })
++    .on('GET', '/api/v1/insights/trends', {
++      days: 14,
++      covered_days: 14,
++      repositories: [
++        {
++          repository_id: 1,
++          repository: 'octo/app',
++          jobs: 10,
++          median_seconds: 260,
++          previous_jobs: 10,
++          previous_median_seconds: 230,
++          change_percent: 13,
++          flaky: 1,
++          points: Array.from({ length: 32 }, (_, i) => ({
++            at: at(-i),
++            median_seconds: 200 + i,
++            jobs: 1,
++          })),
++        },
++      ],
++    })
++    .on('GET', '/api/v1/insights/failure-causes', {
++      days: 14,
++      covered_days: 14,
++      total: 6,
++      code: 3,
++      flaky: 1,
++      runner: 1,
++      cancelled: 1,
++    })
+     .on('GET', '/api/v1/insights/timeline', {
+       from: at(-360),
+       to: at(0),

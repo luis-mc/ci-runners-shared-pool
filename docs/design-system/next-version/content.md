@@ -3829,3 +3829,20 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | Pull request #{n} is open on {repo}. Review it on GitHub; crsp never merges it. | The line after it opens; its button reads Review it on GitHub. |
 | In your workflow, change the job's runs-on to the pool's label:; crsp sees the change on the next push. | The self choice. |
 | You can change this later on the repository's page. Open {repo}. | The foot line. |
+
+## Analytics landing words (LOOK191, Q-A1, Q-A13)
+
+| Words | Where |
+| --- | --- |
+| Slower?; Waiting why?; Runner or code?; More analytics | The pane titles. |
+| {n}% slower; {n}% faster; same; median {time}, {n} flaky | A repository row of Slower?. |
+| {n} more stayed within 5%. All repositories: Compare. | The foot of Slower?. |
+| Slow end of the wait by system, {range}; slow end {time}; {system}: {n} machines, {m} slots. More slots would cut the wait. | Waiting why?. |
+| Waits by runner label: {n} sets; Labels asked for; Jobs; Median wait; Slow end | The fold under Waiting why?. |
+| Failed jobs by cause, {range}; The code (a test or build step failed); A flaky test (passed when re-run); The runner or machine, not the code; Cancelled by a newer push; {n} failures were the runner. Open Doctor. | Runner or code?. |
+| Pass rate; Pool busy; See the failed jobs; Open Now; {n} of {m} jobs failed in {range}; {n} of {m} slots busy now on {k} machines | The two tiles. |
+| Today's numbers include every job up to {time}; they move as jobs finish. | The live line. |
+| {n} changes would save about {m} minutes a week, {range} measured | The Suggestions row of More analytics. |
+| {n} jobs ran on another runner instead of the pool | The Run elsewhere row. |
+| Insights; Queue analysis; Where the time goes, the waits by label and the runner timeline; What waits, why it waits and where running jobs are going | The Insights and Queue analysis rows. |
+| History reaches back {n} of {m} days. | A pane when the history is shorter than the range. |
