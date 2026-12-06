@@ -72,7 +72,7 @@ describe('parity table', () => {
   it('covers the pages of the owner brief at the prototype addresses', () => {
     const paths = PAGES.map((p) => p.path);
     for (const want of [
-      '/setup',
+      '/setup/repositories',
       '/setup/pool/sizes',
       '/setup/repositories/add',
       '/setup/pool/runners',
@@ -93,6 +93,11 @@ describe('parity table', () => {
       '/help?tab=words',
     ])
       expect(paths, want).toContain(want);
+    // By design the prototype sends /setup to its first tab; the console's /setup is that landing (CRSP696).
+    const setup = PAGES.find((p) => p.id === 'setup');
+    expect(setup?.path).toBe('/setup/repositories');
+    expect(setup?.consolePath).toBe('/setup');
+    expect(paths).not.toContain('/setup');
     expect(
       PAGES.some(
         (p) =>
@@ -116,8 +121,15 @@ describe('parity table', () => {
   });
 
   it('has a Doctor leftovers confirmation', () => {
-    expect(PAGES.find((p) => p.id === 'doctor-leftovers')?.steps).toEqual([
-      { kind: 'press', name: 'Remove the leftovers' },
-    ]);
+    // The prototype says 'Remove the leftovers', the console 'Remove N items' (by design, CRSP696); the runner reads the name as a pattern.
+    const steps = PAGES.find((p) => p.id === 'doctor-leftovers')?.steps;
+    expect(steps).toHaveLength(1);
+    expect(steps?.[0]?.kind).toBe('press');
+    const name = steps?.[0] && 'name' in steps[0] ? steps[0].name : '';
+    const button = new RegExp(name);
+    for (const label of ['Remove the leftovers', 'Remove 1 item', 'Remove 12 items'])
+      expect(button.test(label), label).toBe(true);
+    for (const label of ['Remove', 'Remove items', 'Remove 3 items now'])
+      expect(button.test(label), label).toBe(false);
   });
 });

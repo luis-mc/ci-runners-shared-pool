@@ -78,7 +78,7 @@ A retired word is not drawn as a label, button or message. The guard scans the s
 | Abort | Stop |
 | Dismiss | Hide |
 | Check | Review (to look over, or to open what waits), or Try again (to ask once more for a state) |
-| Try again | Try again |
+| Check again | Try again |
 | Check now | Try again |
 | Recheck | Try again |
 | Erase | Delete |
