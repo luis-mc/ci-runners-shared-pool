@@ -16,6 +16,7 @@ import {
   SelectField,
   Status,
   Table,
+  Text,
   TextLink,
   Button,
   formatDuration,
@@ -282,10 +283,10 @@ export function HistoryPage() {
                 </>
               )}
               <Pane title="Export">
-                <p className="p-fold-line">
+                <Text>
                   The file holds every job that matches the search and filters, {total}{' '}
                   rows.
-                </p>
+                </Text>
                 <ExportButton
                   what="job history"
                   label="Export as CSV"
