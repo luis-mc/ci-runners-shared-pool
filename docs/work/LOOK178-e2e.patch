@@ -1,0 +1,99 @@
+diff --git a/e2e/tests/web-console/jobs-doctor.spec.ts b/e2e/tests/web-console/jobs-doctor.spec.ts
+index f2fcdd15..29f0d2bb 100644
+--- a/e2e/tests/web-console/jobs-doctor.spec.ts
++++ b/e2e/tests/web-console/jobs-doctor.spec.ts
+@@ -62,7 +62,7 @@ test('Jobs: Details goes straight to the Run page', async ({ page }) => {
+     .first()
+     .click();
+   await expect(page.getByRole('heading', { level: 1 })).toContainText('ci.yml on');
+-  await expect(page.getByRole('region', { name: 'Job graph' })).toBeVisible();
++  await expect(page.getByRole('region', { name: 'Jobs' })).toBeVisible();
+ });
+ 
+ test('Jobs: an empty pool says so', async ({ page }) => {
+diff --git a/e2e/tests/web-console/run-page-fixture.ts b/e2e/tests/web-console/run-page-fixture.ts
+index 3f01b591..30c59580 100644
+--- a/e2e/tests/web-console/run-page-fixture.ts
++++ b/e2e/tests/web-console/run-page-fixture.ts
+@@ -6,6 +6,8 @@ const job = (id: number, name: string, needs: string[], over = {}) =>
+ 
+ export const RUN = {
+   id: 100,
++  title: 'Add the run page (#52)',
++  actor: 'luis',
+   attempt: 1,
+   attempts: [1],
+   repository: 'octo/app',
+diff --git a/e2e/tests/web-console/ux-jobs-rows.spec.ts b/e2e/tests/web-console/ux-jobs-rows.spec.ts
+index 0af95d5e..5198dc3f 100644
+--- a/e2e/tests/web-console/ux-jobs-rows.spec.ts
++++ b/e2e/tests/web-console/ux-jobs-rows.spec.ts
+@@ -119,7 +119,7 @@ test('Details lands on the Run page and the page does not scroll sideways at 130
+     .first()
+     .click();
+   await expect(page).toHaveURL(/\/pool\/runs\/\d+\?attempt=\d+/);
+-  await expect(page.getByRole('region', { name: 'Job graph' })).toBeVisible();
++  await expect(page.getByRole('region', { name: 'Jobs' })).toBeVisible();
+   const wide = await page.evaluate(
+     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+   );
+diff --git a/e2e/tests/web-console/ux-run-page.spec.ts b/e2e/tests/web-console/ux-run-page.spec.ts
+index cf5428e7..54097acc 100644
+--- a/e2e/tests/web-console/ux-run-page.spec.ts
++++ b/e2e/tests/web-console/ux-run-page.spec.ts
+@@ -1,12 +1,14 @@
+-// UX-41, UX-72, UX-49 (OPS42): the run page has one Jobs table that the graph and the timeline point to; its rows are
+-// one line high on a desktop, and the page never scrolls sideways at phone and desktop width.
++// UX-72, UX-49 (OPS42, LOOK178): the run page (prototype Run7Screen) lists the jobs in one pane, Jobs, with the
++// failed, waiting and running ones first and the rest folded; its rows are one line high on a desktop, and the page
++// never scrolls sideways at phone and desktop width. The timeline and the table that is its text alternative sit in
++// the folded pane "More about this run" (Q-R6).
+ import { expect, test } from '@playwright/test';
+ import { RUN } from './run-page-fixture';
+ import { openRoute } from './ux-guards';
+ 
+ for (const width of [393, 1300]) {
+   for (const mode of ['dark', 'light'] as const) {
+-    test(`run page at ${width} px, ${mode}: one Jobs table, no sideways scroll`, async ({
++    test(`run page at ${width} px, ${mode}: the Jobs pane, no sideways scroll`, async ({
+       page,
+     }) => {
+       const mock = await openRoute(
+@@ -17,15 +19,14 @@ for (const width of [393, 1300]) {
+       mock.on('GET', '/api/v1/runs/:id', RUN);
+       await page.reload();
+       await page.getByRole('heading', { name: 'Jobs', level: 2 }).waitFor();
+-      // one table for the jobs: the graph and the timeline fold none of their own
+-      await expect(page.locator('table.ds-table')).toHaveCount(1);
+-      await expect(page.getByText('Show as table')).toHaveCount(0);
+-      const described = await page.evaluate(() =>
+-        Array.from(document.querySelectorAll('[aria-describedby]')).map((e) =>
+-          e.getAttribute('aria-describedby'),
+-        ),
++      // prototype Run7Screen: the result line, then the pane Jobs with the graph and the jobs of the run
++      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
++        'Add the run page (#52)',
+       );
+-      expect(described).toEqual(['run-jobs-table', 'run-jobs-table']);
++      const jobs = page.getByRole('region', { name: 'Jobs' });
++      await expect(jobs.getByRole('group', { name: /^Jobs of run #100/ })).toBeVisible();
++      // every job passed, so the front table is empty and all four jobs are folded under one line
++      await expect(jobs.getByText('4 other jobs (passed)')).toBeVisible();
+       expect(
+         await page.evaluate(
+           () =>
+@@ -38,11 +39,12 @@ for (const width of [393, 1300]) {
+       });
+       expect(frame).toBe(false);
+       if (width >= 1300) {
++        await page.getByText('4 other jobs (passed)').click();
+         const heights = await page.evaluate(() => {
+           const rows = Array.from(
+-            document.querySelectorAll<HTMLElement>('table.ds-table tbody tr'),
++            document.querySelectorAll<HTMLElement>('[aria-label="Jobs"] table.ds-table tbody tr'),
+           );
+-          const button = document.querySelector('table.ds-table tbody .ds-button');
++          const button = document.querySelector('[aria-label="Jobs"] table.ds-table tbody .ds-button');
+           return {
+             button: button ? button.getBoundingClientRect().height : 0,
+             heights: [
