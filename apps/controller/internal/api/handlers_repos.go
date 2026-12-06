@@ -206,6 +206,7 @@ func toRepository(v repos.RepositoryView) gen.Repository {
 		out.ActionsSettings = &as
 	}
 	out.RunsOnPr = runsOnPRBody(v.RunsOnPR)
+	addRepositorySetupFields(&out, v)
 	for _, mv := range v.Variables {
 		val, at := mv.Value, mv.WrittenAt
 		out.Variables = append(out.Variables, gen.RepositoryVariable{Name: gen.RepositoryVariableName(mv.Name),
@@ -631,4 +632,31 @@ func (s *server) SetRepositoryRunsOnChange(ctx context.Context, req gen.SetRepos
 		return fail(err)
 	}
 	return gen.SetRepositoryRunsOnChange200JSONResponse(s.withHealth(toRepository(v))), nil
+}
+
+// addRepositorySetupFields fills the Setup fields of a repository (port P11,
+// Q-S2). fallback_mode is read from the policy: a repository that turned the
+// hosted fallback on is `allow`, any other follows the pool setting. `never`
+// has no stored choice yet. checked_at is the newest variable check.
+func addRepositorySetupFields(out *gen.Repository, v repos.RepositoryView) {
+	mode := gen.RepositoryFallbackModeFollow
+	if v.Policy.HostedFallback {
+		mode = gen.RepositoryFallbackModeAllow
+	}
+	out.FallbackMode = &mode
+	archived := v.Archived
+	out.Archived = &archived
+	if !v.PoolOn && !v.PoolChangedAt.IsZero() {
+		at := v.PoolChangedAt
+		out.PoolOffAt = &at
+	}
+	var newest time.Time
+	for _, mv := range v.Variables {
+		if mv.CheckedAt.After(newest) {
+			newest = mv.CheckedAt
+		}
+	}
+	if !newest.IsZero() {
+		out.CheckedAt = &newest
+	}
 }
