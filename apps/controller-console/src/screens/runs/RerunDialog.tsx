@@ -84,7 +84,6 @@ export function RerunDialog({
               label: rerunLabel(scope, run),
               busy: ask.busy,
               busyLabel: 'Asking GitHub',
-              kind: 'primary' as const,
               disabled: needsGrant || (scope === 'failed' && failed.length === 0),
               reason: needsGrant ? 'Give crsp the permission first.' : 'No job failed',
               onPress: () => void ask.run(),
