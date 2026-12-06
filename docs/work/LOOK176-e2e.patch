@@ -1,0 +1,5 @@
+LOOK176 e2e patch: nothing left to apply.
+
+After the merge of CRSP682-integration (CRSP694 joined LOOK176 and CRSP696 updated the e2e specs in its own
+commits), the earlier patch (a11y.spec.ts, deep-link.spec.ts, keyboard.spec.ts, perf.spec.ts, routes.ts) applies
+in reverse on the merged tree: every change it held is already in e2e/. No remaining e2e diff is needed.
