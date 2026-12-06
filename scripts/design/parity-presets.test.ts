@@ -62,22 +62,22 @@ describe('parity table', () => {
     }
   });
 
-  it('smokes all 16 layouts at 1300 px', () => {
+  it('smokes all 10 layouts at 1300 px', () => {
     const smoke = entries('smoke');
     expect(smoke.map((e) => e.layout)).toEqual([...LAYOUT_SLUGS]);
-    expect(LAYOUT_SLUGS).toHaveLength(16);
+    expect(LAYOUT_SLUGS).toHaveLength(10);
     expect(new Set(smoke.map((e) => e.width))).toEqual(new Set([1300]));
   });
 
   it('covers the pages of the owner brief at the prototype addresses', () => {
     const paths = PAGES.map((p) => p.path);
     for (const want of [
-      '/setup',
-      '/setup/sizes',
-      '/setup/repos/add',
-      '/setup/runners',
-      '/setup/images',
-      '/setup/machines/add',
+      '/setup/repositories',
+      '/setup/pool/sizes',
+      '/setup/repositories/add',
+      '/setup/pool/runners',
+      '/setup/shared/images',
+      '/setup/pool/machines/add',
       '/doctor',
       '/analytics',
       '/analytics/suggestions',
@@ -93,18 +93,26 @@ describe('parity table', () => {
       '/help?tab=words',
     ])
       expect(paths, want).toContain(want);
+    // By design the prototype sends /setup to its first tab; the console's /setup is that landing (CRSP696).
+    const setup = PAGES.find((p) => p.id === 'setup');
+    expect(setup?.path).toBe('/setup/repositories');
+    expect(setup?.consolePath).toBe('/setup');
+    expect(paths).not.toContain('/setup');
     expect(
       PAGES.some(
-        (p) => /^\/setup\/machines\/[^/]+$/.test(p.path) && !p.path.endsWith('/add'),
+        (p) =>
+          /^\/setup\/pool\/machines\/[^/]+$/.test(p.path) && !p.path.endsWith('/add'),
       ),
     ).toBe(true);
-    expect(PAGES.some((p) => /^\/setup\/repos\/[^/]+\/[^/]+$/.test(p.path))).toBe(true);
+    expect(PAGES.some((p) => /^\/setup\/repositories\/[^/]+\/[^/]+$/.test(p.path))).toBe(
+      true,
+    );
     expect(PAGES.filter((p) => p.area === 'settings')).toHaveLength(4);
     expect(PAGES.filter((p) => p.area === 'help')).toHaveLength(4);
   });
 
   it('compares each Analytics page in 24h, 14d and 90d', () => {
-    for (const p of PAGES.filter((x) => x.area === 'analytics')) {
+    for (const p of PAGES.filter((x) => x.area === 'analytics' && x.ranged)) {
       const ranges = entries('radar')
         .filter((e) => e.page.id === p.id && e.width === 1300)
         .map((e) => e.range);
@@ -113,8 +121,15 @@ describe('parity table', () => {
   });
 
   it('has a Doctor leftovers confirmation', () => {
-    expect(PAGES.find((p) => p.id === 'doctor-leftovers')?.steps).toEqual([
-      { kind: 'press', name: 'Remove the leftovers' },
-    ]);
+    // The prototype says 'Remove the leftovers', the console 'Remove N items' (by design, CRSP696); the runner reads the name as a pattern.
+    const steps = PAGES.find((p) => p.id === 'doctor-leftovers')?.steps;
+    expect(steps).toHaveLength(1);
+    expect(steps?.[0]?.kind).toBe('press');
+    const name = steps?.[0] && 'name' in steps[0] ? steps[0].name : '';
+    const button = new RegExp(name);
+    for (const label of ['Remove the leftovers', 'Remove 1 item', 'Remove 12 items'])
+      expect(button.test(label), label).toBe(true);
+    for (const label of ['Remove', 'Remove items', 'Remove 3 items now'])
+      expect(button.test(label), label).toBe(false);
   });
 });

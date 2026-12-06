@@ -19,6 +19,9 @@ const REASON_WORDS: Record<Schemas['WaitReason'], string> = {
   on_battery: 'waits because its machine runs on battery',
   over_memory: 'was stopped for going over its memory limit',
   missing_layer: 'waits for a pool layer',
+  fork_approval: 'waits for someone to approve a run from a fork',
+  reviewer: 'waits for a reviewer to approve it',
+  concurrency: 'waits for another run in its concurrency group',
   unknown: 'waits, the reason is not known yet',
 };
 
@@ -72,6 +75,9 @@ const REASON_SHORT: Record<Schemas['WaitReason'], string> = {
   on_battery: 'machine on battery',
   over_memory: 'over memory',
   missing_layer: 'waits for a layer',
+  fork_approval: 'needs approval',
+  reviewer: 'needs a reviewer',
+  concurrency: 'waits for another run',
   unknown: 'reason not known yet',
 };
 
@@ -335,7 +341,7 @@ export const RUNNER_KIND_WORDS = {
 
 /** "owner/name" to the address of the repository page. */
 export function repoPath(full: string): string {
-  return `/setup/repos/${full}`;
+  return `/setup/repositories/${full}`;
 }
 
 /** The median of a list of numbers; 0 for none. */

@@ -21,7 +21,7 @@ function TestPreview({ mode }: LayoutPreviewProps) {
 }
 
 export const TEST_LAYOUT: LayoutInfo = {
-  slug: 'classic',
+  slug: 'sheet',
   rootClass: 'layout-test',
   theme: 'nord',
   Frame: TestFrame,

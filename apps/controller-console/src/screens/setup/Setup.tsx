@@ -862,12 +862,12 @@ export function FirstMachineDone() {
           machine={m}
           os="linux"
           kind="ephemeral"
-          back="/setup/summary"
+          back="/setup/pool"
           words={`No container engine answers on ${m.name}. Linux runners need one.`}
         />
       ))}
       {/* CRSP497 D: more machines are added on the machines screen, never between the first-run steps. */}
-      <Text tone="muted">You can add more machines later, in Setup, Machines.</Text>
+      <Text tone="muted">You can add more machines later, in Setup, Pool.</Text>
     </Stack>
   );
 }
@@ -877,11 +877,11 @@ const FIRST_RUN_PARAMS = ['code', 'step', 'app', 'app_url', 'error', 'wizard'] a
 
 /**
  * /setup is two things (LOOK56): with a first-run parameter it is the first-run page, which works without a
- * session; without one it is the Setup section, which opens on its Summary. The setup link and GitHub's way back
+ * session; without one it is the Setup section, which opens on its first tab, Repositories (LOOK192). The setup link and GitHub's way back
  * come from the controller, so the first-run page stays at this address.
  */
 export function SetupEntry() {
   const [params] = useSearchParams();
   if (FIRST_RUN_PARAMS.some((k) => params.has(k))) return <SetupPage />;
-  return <Navigate to="/setup/summary" replace />;
+  return <Navigate to="/setup/repositories" replace />;
 }

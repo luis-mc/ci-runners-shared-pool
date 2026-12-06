@@ -233,7 +233,7 @@ func view(v View, repo string, rows []Row) []Insight {
 		var out []Insight
 		for _, d := range DuplicateTests(rows) {
 			out = append(out, Insight{TestID: d.TestID, Name: d.Name, Suite: d.Suite, File: d.File, Repository: repo,
-				JobIdents: d.JobIdents, Kind: d.Kind, Runs: d.Runs, Assertions: -1, LastSeen: d.LastSeen})
+				JobIdents: d.JobIdents, Copies: len(d.JobIdents), Files: d.Files, Kind: d.Kind, Runs: d.Runs, Assertions: -1, LastSeen: d.LastSeen})
 		}
 		return out
 	case NoAssertions:

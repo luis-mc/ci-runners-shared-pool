@@ -118,3 +118,32 @@ export function keyLine(k: Schemas['JobKeyMeasured']): string {
     ? MEASURED_WORDS.noGoodRun
     : `Not measured yet: ${k.runs} of 5 good runs.`;
 }
+
+/** The words of Suggestions and a suggestion page (LOOK181; Q-A7: the API's per-week estimate, never scaled by a range). */
+export const SUGGESTION_WORDS = {
+  title: 'Suggestions',
+  ranked: 'Ranked',
+  hidden: 'Hidden for 7 days',
+  review: 'Review before applying',
+  apply: 'Apply',
+  applying: 'Applying',
+  hide: 'Hide for 7 days',
+  hiding: 'Hiding',
+  showAgain: 'Show it again',
+  showing: 'Showing',
+  details: 'Details',
+  whoDecides: 'crsp changes nothing until you press Apply.',
+  planState: {
+    draft: 'Ready to apply',
+    running: 'Applying',
+    done: 'Applied. crsp watches the next runs to check the saving.',
+    failed: 'The change failed.',
+    stopped: 'The change was stopped.',
+  },
+} as const;
+
+/** "Saves about 45 min a week." */
+export const savesWords = (n: number): string => `Saves ${minutesWords(n)}.`;
+
+export const suggestionsLead = (open: number): string =>
+  `Changes that would save the most minutes, ranked. ${open} still open. ${SUGGESTION_WORDS.whoDecides}`;

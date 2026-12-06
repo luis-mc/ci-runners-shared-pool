@@ -29,7 +29,7 @@ describe('Machines list', () => {
         machine({ id: 'm2', name: 'win-1', os: 'windows', online: false }),
       ],
     });
-    renderApp(api, '/setup/machines');
+    renderApp(api, '/setup/pool');
     const table = await screen.findByRole('table', { name: 'Machines' });
     expect(
       within(table)
@@ -59,7 +59,7 @@ describe('Machines list', () => {
         }),
       ],
     });
-    renderApp(api, '/setup/machines', {
+    renderApp(api, '/setup/pool', {
       layout: 'mission',
       wrap: (page) => (
         <MachineCardFormContext.Provider value="unit">
@@ -96,7 +96,7 @@ describe('Machines list', () => {
     const api = signedIn().on('GET', '/api/v1/machines', {
       items: [machine({ id: 'm2', name: 'win-1', os: 'windows', container_os: 'linux' })],
     });
-    renderApp(api, '/setup/machines');
+    renderApp(api, '/setup/pool');
     const table = await screen.findByRole('table', { name: 'Machines' });
     expect(within(table).getByText('Windows, runs Linux containers')).toBeTruthy();
   });
@@ -105,7 +105,7 @@ describe('Machines list', () => {
     const api = signedIn().on('GET', '/api/v1/machines', {
       items: [machine(), machine({ id: 'm2', name: 'win-1', state: 'drained' })],
     });
-    renderApp(api, '/setup/machines');
+    renderApp(api, '/setup/pool');
     await screen.findByRole('table', { name: 'Machines' });
     fireEvent.change(screen.getByRole('textbox', { name: 'Search machines' }), {
       target: { value: 'win' },
@@ -123,7 +123,7 @@ describe('Machines list', () => {
   });
 
   it('says what to do when there is none, and offers Add a machine to an admin', async () => {
-    renderApp(signedIn().on('GET', '/api/v1/machines', { items: [] }), '/setup/machines');
+    renderApp(signedIn().on('GET', '/api/v1/machines', { items: [] }), '/setup/pool');
     expect(
       await screen.findByText('No machines yet. Use Add a machine above to start.'),
     ).toBeTruthy();
@@ -134,7 +134,7 @@ describe('Machines list', () => {
   it('shows Add a machine disabled with its reason to a viewer (UX-38)', async () => {
     renderApp(
       signedIn(viewer).on('GET', '/api/v1/machines', { items: [machine()] }),
-      '/setup/machines',
+      '/setup/pool',
     );
     const button = await screen.findByRole<HTMLButtonElement>('button', {
       name: 'Add a machine',
@@ -145,7 +145,7 @@ describe('Machines list', () => {
 
   it('puts the search, filters and table inside one pane titled Machines', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
-    renderApp(api, '/setup/machines');
+    renderApp(api, '/setup/pool');
     const pane = await screen.findByRole('region', { name: 'Machines' });
     expect(within(pane).getByRole('textbox', { name: 'Search machines' })).toBeTruthy();
     expect(within(pane).getByRole('table', { name: 'Machines' })).toBeTruthy();
@@ -156,7 +156,7 @@ describe('Machines list', () => {
       signedIn().on('GET', '/api/v1/machines', () =>
         apiError(503, 'unavailable', 'The database is busy.'),
       ),
-      '/setup/machines',
+      '/setup/pool',
     );
     expect(await screen.findByText(/Could not load machines\./)).toBeTruthy();
     expect(screen.getByText(/The database is busy\. Try again\./)).toBeTruthy();
@@ -169,7 +169,7 @@ describe('Machine detail', () => {
     signedIn().on('GET', '/api/v1/machines/:id', machine({ running_jobs: running }));
 
   it('shows facts, backends and the budget', async () => {
-    renderApp(base(), '/setup/machines/m1');
+    renderApp(base(), '/setup/pool/machines/m1');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'build-1' }),
     ).toBeTruthy();
@@ -190,7 +190,7 @@ describe('Machine detail', () => {
         ],
       }),
     );
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     await screen.findByRole('heading', { level: 1, name: 'build-1' });
     expect(await screen.findAllByText(why)).toHaveLength(1);
   });
@@ -204,29 +204,29 @@ describe('Machine detail', () => {
       started_at: 'x',
       waiting_for: [],
     });
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     fireEvent.click(await screen.findByRole('button', { name: 'Stop new jobs' }));
-    const dialog = await screen.findByRole('dialog', {
-      name: 'Stop new jobs on build-1?',
-    });
-    expect(within(dialog).getByText('octo/app e2e')).toBeTruthy();
+    // LOOK185: the question is asked in the row itself, never in a dialog.
+    expect(await screen.findByText('Stop new jobs on build-1?')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('octo/app e2e')).toBeTruthy();
     expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Stop new jobs' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop new jobs' }));
     await waitFor(() => expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(1));
   });
 
-  // CRSP235, scheduling R5.75: Gate maximum wait is on the page, 1 or 2 minutes, saved by the page's Save bar.
-  it('has the Longest wait for a slot field and saves a change with the one Save', async () => {
+  // CRSP235, scheduling R5.75, LOOK185: the hook wait is a limit of the Limits pane, 1 or 2 minutes, saved alone.
+  it('has the job-started hook wait in the Limits pane and saves it with its own Save', async () => {
     const api = base().on('PATCH', '/api/v1/machines/:id', machine());
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     fireEvent.click(
-      await screen.findByRole('button', { name: /Longest wait for a slot/ }),
+      await screen.findByRole('button', { name: /Wait for the job-started hook/ }),
     );
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: '1' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save hook wait' }));
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
     const body = api.calls.find((c) => c.method === 'PATCH')?.body as {
       gate_max_wait_minutes?: number;
@@ -234,21 +234,19 @@ describe('Machine detail', () => {
     expect(body.gate_max_wait_minutes).toBe(1);
   });
 
-  // CRSP500: the wait field is a child of the grid (its box shares a line with the others) and keeps the deep link.
-  it('keeps #gate-max-wait on the field in the grid, and the five boxes share one row', async () => {
-    renderApp(base(), '/setup/machines/m1');
-    await screen.findByRole('button', { name: /Longest wait for a slot/ });
+  // CRSP500, LOOK185: the Doctor's deep link #gate-max-wait lands on the field in the Limits pane.
+  it('keeps #gate-max-wait on the hook wait field', async () => {
+    renderApp(base(), '/setup/pool/machines/m1');
+    await screen.findByRole('button', { name: /Wait for the job-started hook/ });
     const anchor = document.getElementById('gate-max-wait');
     expect(anchor?.classList.contains('ds-field')).toBe(true);
-    expect(anchor?.parentElement?.classList.contains('ds-field-grid')).toBe(true);
-    expect(anchor?.parentElement?.querySelectorAll(':scope > .ds-field').length).toBe(5);
     expect(anchor?.querySelector('.ds-field__help')?.textContent).toBe(
       BUDGET_WORDS.gate.help,
     );
   });
 
   it('gives each budget field one plain help line, the words Settings, Budgets uses', async () => {
-    renderApp(base(), '/setup/machines/m1');
+    renderApp(base(), '/setup/pool/machines/m1');
     for (const w of [BUDGET_WORDS.memory, BUDGET_WORDS.cpu, BUDGET_WORDS.slots]) {
       const field = (
         await screen.findByRole('button', { name: new RegExp(w.label) })
@@ -265,7 +263,7 @@ describe('Machine detail', () => {
     const api = signedIn()
       .on('GET', '/api/v1/machines/:id', m)
       .on('PATCH', '/api/v1/machines/:id', m);
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     expect(await screen.findByText(/Saved as 30 minutes/)).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: /docker/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -276,37 +274,43 @@ describe('Machine detail', () => {
   });
 
   it('opens the Restart the service wizard of an agent machine, and the controller one from Settings', async () => {
-    renderApp(base(), '/setup/machines/m1');
-    expect(await screen.findByText(/Stop and start the service/)).toBeTruthy();
+    renderApp(base(), '/setup/pool/machines/m1');
+    expect(await screen.findByText(/no running job is stopped/)).toBeTruthy();
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Restart the service' })
-        .disabled,
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Restart' }).disabled,
     ).toBe(false);
   });
 
   it('locks Restart the service while the machine is offline and says why', async () => {
     const api = signedIn().on('GET', '/api/v1/machines/:id', machine({ online: false }));
-    renderApp(api, '/setup/machines/m1');
-    const b = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Restart the service',
-    });
+    renderApp(api, '/setup/pool/machines/m1');
+    const b = await screen.findByRole<HTMLButtonElement>('button', { name: 'Restart' });
     expect(b.disabled).toBe(true);
     expect(screen.getByText('The machine is offline.')).toBeTruthy();
   });
 
   it('does nothing when the question is cancelled', async () => {
     const api = base();
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     fireEvent.click(await screen.findByRole('button', { name: 'Stop new jobs' }));
-    const dialog = await screen.findByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await screen.findByText('Stop new jobs on build-1?');
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Machine actions' })).getByRole(
+        'button',
+        {
+          name: 'Cancel',
+        },
+      ),
+    );
+    await waitFor(() =>
+      expect(screen.queryByText('Stop new jobs on build-1?')).toBeNull(),
+    );
     expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
   });
 
   it('never offers Remove crsp on a machine page (CRSP496)', async () => {
     const api = base().on('POST', '/api/v1/remove', {});
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     await screen.findByRole('heading', { level: 1, name: 'build-1' });
     expect(screen.queryByRole('button', { name: 'Remove crsp' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Remove crsp' })).toBeNull();
@@ -317,7 +321,7 @@ describe('Machine detail', () => {
     const api = signedIn()
       .on('GET', '/api/v1/machines/:id', machine({ state: 'drained' }))
       .on('POST', '/api/v1/machines/:id/resume', machine());
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     fireEvent.click(await screen.findByRole('button', { name: 'Resume' }));
     await waitFor(() => expect(api.count('POST', '/api/v1/machines/m1/resume')).toBe(1));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -334,7 +338,7 @@ describe('Machine detail', () => {
       }
       return machine();
     });
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     await screen.findByRole('heading', { name: 'build-1' });
     fireEvent.click(screen.getAllByRole('checkbox')[0]!);
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -353,7 +357,7 @@ describe('Machine detail', () => {
   it('shows the viewer the form with Save disabled and why', async () => {
     renderApp(
       signedIn(viewer).on('GET', '/api/v1/machines/:id', machine()),
-      '/setup/machines/m1',
+      '/setup/pool/machines/m1',
     );
     await screen.findByRole('heading', { name: 'build-1' });
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(
@@ -370,21 +374,22 @@ describe('Machine detail, one page', () => {
     signedIn().on('GET', '/api/v1/machines/:id', machine({ running_jobs: running }));
   it('has one primary (Save; Stop new jobs is secondary), one foot with Cancel and Save, and Remove in its pane', async () => {
     const api = base();
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     await screen.findByRole('heading', { level: 1, name: 'build-1' });
     const primaries = Array.from(document.querySelectorAll('button[data-primary]')).map(
       (b) => b.textContent,
     );
     expect(primaries).not.toContain('Stop new jobs');
     expect(
-      screen.getByText('Running jobs finish first. Resume takes jobs again.'),
+      screen.getByText('Running jobs finish; no new job starts here until you resume.'),
     ).toBeTruthy();
     expect(primaries).toEqual(['Save']);
     expect(screen.getAllByRole('button', { name: 'Save' }).length).toBe(1);
     expect(screen.getAllByRole('button', { name: 'Cancel' }).length).toBe(1);
-    const remove = screen.getByRole('region', { name: 'Remove from the pool' });
+    // LOOK185: Remove is a row of Machine actions with an inline confirm.
+    const actions = screen.getByRole('region', { name: 'Machine actions' });
     expect(
-      within(remove).getByRole('button', { name: 'Remove from the pool' }),
+      within(actions).getByRole('button', { name: 'Remove from pool' }),
     ).toBeTruthy();
   });
 
@@ -392,7 +397,7 @@ describe('Machine detail, one page', () => {
     const api = signedIn().on('GET', '/api/v1/machines/:id', () =>
       apiError(500, 'internal', 'The controller could not answer.'),
     );
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Machine' }),
     ).toBeTruthy();
@@ -430,7 +435,7 @@ describe('Machine detail, a drain that waits', () => {
         },
       }),
     );
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     expect(await screen.findByText('octo/app build on runner-1')).toBeTruthy();
     expect(screen.getByText('45 min')).toBeTruthy();
     expect(screen.getByText('10 min')).toBeTruthy();
@@ -467,7 +472,7 @@ describe('Machine detail, a drain that waits', () => {
     const api = signedIn()
       .on('GET', '/api/v1/machines/:id', waiting(['wait_longer', 'cancel']))
       .on('POST', '/api/v1/machines/:id/changes/:cid', {});
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     fireEvent.click(await screen.findByRole('button', { name: 'Wait longer' }));
     await waitFor(() =>
       expect(api.count('POST', '/api/v1/machines/m1/changes/c1')).toBe(1),
@@ -483,14 +488,14 @@ describe('Machine detail, a drain that waits', () => {
       .on('POST', '/api/v1/machines/:id/changes/:cid', () =>
         apiError(409, 'conflict', 'The change has ended.'),
       );
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     fireEvent.click(await screen.findByRole('button', { name: 'Wait longer' }));
     expect(await screen.findByText(/Could not wait longer/)).toBeTruthy();
   });
 
   it('offers no Wait longer when the change does not allow it', async () => {
     const api = signedIn().on('GET', '/api/v1/machines/:id', waiting(['cancel']));
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     await screen.findByText('Waiting for jobs to finish');
     expect(screen.queryByRole('button', { name: 'Wait longer' })).toBeNull();
   });
@@ -545,7 +550,7 @@ describe('Machine detail, the pool size', () => {
   };
 
   it('is a section, not a wizard: facts, three choices with their words, no step row', async () => {
-    renderApp(api(fits), '/setup/machines/m1');
+    renderApp(api(fits), '/setup/pool/machines/m1');
     expect(await screen.findByText('Room for the pool')).toBeTruthy();
     expect(screen.getAllByText('CPU budget').length).toBeGreaterThan(0);
     expect(screen.getByText('not set')).toBeTruthy();
@@ -567,13 +572,13 @@ describe('Machine detail, the pool size', () => {
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Review' })).toBeNull();
     // No Save of its own: the page has the one Save, disabled until a change.
-    expect(screen.getAllByRole('button', { name: /^Save/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Save$/ })).toHaveLength(1);
     expect(saveButton().disabled).toBe(true);
   });
 
   it('a recommended choice fills the size, runs the live check and saves with the page Save', async () => {
     const a = api(fits);
-    renderApp(a, '/setup/machines/m1');
+    renderApp(a, '/setup/pool/machines/m1');
     await choose(/half of the free room/);
     expect(
       await screen.findByText(/This size fits the budget of the machine/),
@@ -591,7 +596,7 @@ describe('Machine detail, the pool size', () => {
 
   it('the three quarters choice sends its own size', async () => {
     const a = api(fits);
-    renderApp(a, '/setup/machines/m1');
+    renderApp(a, '/setup/pool/machines/m1');
     await choose(/three quarters/);
     await screen.findByText(/This size fits the budget of the machine/);
     await waitFor(() => expect(saveButton().disabled).toBe(false));
@@ -605,7 +610,7 @@ describe('Machine detail, the pool size', () => {
 
   it('Custom shows the memory and CPU fields, marks them and checks 250 ms after the last edit', async () => {
     const a = api(fits);
-    renderApp(a, '/setup/machines/m1');
+    renderApp(a, '/setup/pool/machines/m1');
     await choose(/Custom/);
     const before = a.count('POST', '/api/v1/machines/m1/pool-size-check');
     await typeNumber(/Pool memory/, ['1', '2', '.', '5']);
@@ -627,7 +632,7 @@ describe('Machine detail, the pool size', () => {
   });
 
   it('a size that leaves little for the PC is a warning, still savable', async () => {
-    renderApp(api({ ...fits, room_gib: 18 }), '/setup/machines/m1');
+    renderApp(api({ ...fits, room_gib: 18 }), '/setup/pool/machines/m1');
     await choose(/Custom/);
     await typeNumber(/Pool memory/, ['1', '6']);
     expect(await screen.findByText(/fits, but leaves 2 GiB for this PC/)).toBeTruthy();
@@ -646,7 +651,7 @@ describe('Machine detail, the pool size', () => {
           }
         : fits,
     );
-    renderApp(a, '/setup/machines/m1');
+    renderApp(a, '/setup/pool/machines/m1');
     await choose(/Custom/);
     await typeNumber(/Pool memory/, ['3', '0']);
     expect(
@@ -678,7 +683,7 @@ describe('Machine detail, the pool size', () => {
       { ...fits, needs_shrink_confirm: true, current_memory_gib: 16, current_cpus: 4 },
       m,
     );
-    renderApp(a, '/setup/machines/m1');
+    renderApp(a, '/setup/pool/machines/m1');
     await choose(/Custom/);
     await typeNumber(/Pool memory/, ['8']);
     expect(await screen.findByText(/This lowers the pool size/)).toBeTruthy();
@@ -714,7 +719,7 @@ describe('Machine detail, the pool size', () => {
       },
       m,
     );
-    renderApp(a, '/setup/machines/m1');
+    renderApp(a, '/setup/pool/machines/m1');
     await choose(/Recommended: half/);
     const tick = await screen.findByRole('checkbox', {
       name: 'Yes, lower the pool size',
@@ -742,7 +747,7 @@ describe('Machine detail, the pool size', () => {
       { ...fits, current_memory_gib: 16, current_cpus: 4, needs_shrink_confirm: true },
       m,
     );
-    renderApp(a, '/setup/machines/m1');
+    renderApp(a, '/setup/pool/machines/m1');
     await waitFor(() =>
       expect(
         screen.getByRole<HTMLInputElement>('radio', { name: /Recommended: half/ })
@@ -771,7 +776,7 @@ describe('Machine detail, the pool size', () => {
         ++n <= 2 ? fits : { ...fits, current_memory_gib: 12, current_cpus: 3 },
       )
       .on('PATCH', '/api/v1/machines/:id', machine());
-    renderApp(a, '/setup/machines/m1');
+    renderApp(a, '/setup/pool/machines/m1');
     await choose(/half of the free room/);
     await screen.findByText(/This size fits the budget of the machine/);
     await waitFor(() => expect(saveButton().disabled).toBe(false));
@@ -783,7 +788,7 @@ describe('Machine detail, the pool size', () => {
   });
 
   it('Cancel puts the choice back to what is saved', async () => {
-    renderApp(api(fits), '/setup/machines/m1');
+    renderApp(api(fits), '/setup/pool/machines/m1');
     await choose(/half of the free room/);
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByText('Unsaved changes (1)')).toBeNull());
@@ -802,7 +807,7 @@ describe('Machine detail, the pool size', () => {
   it('preselects half of the free room when it is the size now (OPS47)', async () => {
     renderApp(
       api({ ...fits, current_memory_gib: 9, current_cpus: 2 }, sized(9, 2)),
-      '/setup/machines/m1',
+      '/setup/pool/machines/m1',
     );
     await waitFor(() => expect(radio(/half of the free room/).checked).toBe(true));
     expect(radio(/three quarters/).checked).toBe(false);
@@ -814,7 +819,7 @@ describe('Machine detail, the pool size', () => {
   it('preselects three quarters when it is the size now (OPS47)', async () => {
     renderApp(
       api({ ...fits, current_memory_gib: 14, current_cpus: 3 }, sized(14, 3)),
-      '/setup/machines/m1',
+      '/setup/pool/machines/m1',
     );
     await waitFor(() => expect(radio(/three quarters/).checked).toBe(true));
     expect(radio(/half of the free room/).checked).toBe(false);
@@ -823,7 +828,7 @@ describe('Machine detail, the pool size', () => {
   it('preselects Custom with the current values when no recommended size matches (OPS47)', async () => {
     renderApp(
       api({ ...fits, current_memory_gib: 12, current_cpus: 3 }, sized(12, 3)),
-      '/setup/machines/m1',
+      '/setup/pool/machines/m1',
     );
     await waitFor(() => expect(radio(/Custom/).checked).toBe(true));
     expect(radio(/half of the free room/).checked).toBe(false);
@@ -848,7 +853,7 @@ describe('Machine detail, the pool size', () => {
       signedIn(viewer)
         .on('GET', '/api/v1/machines/:id', machine())
         .on('POST', '/api/v1/machines/:id/pool-size-check', fits),
-      '/setup/machines/m1',
+      '/setup/pool/machines/m1',
     );
     await screen.findByText('Room for the pool');
     expect(saveButton().disabled).toBe(true);

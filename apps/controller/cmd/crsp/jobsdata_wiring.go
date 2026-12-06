@@ -103,6 +103,16 @@ func (w *jobsWiring) placeByRunner(j github.Job) {
 	}
 }
 
+// WorkflowRun records the title, actor and pull request title of a workflow_run event (port P5).
+func (w *jobsWiring) WorkflowRun(ev github.WorkflowRunEvent) {
+	w.worker.Submit(func() {
+		m := jobsdata.RunMeta{Title: ev.RunTitle, Actor: ev.Actor, PullRequestTitle: ev.PullRequestTitle}
+		if err := w.rec.OnRunMeta(w.ctx, ev.Repository, ev.RunID, m); err != nil && w.ctx.Err() == nil {
+			w.log.Warn("record run words", "run", ev.RunID, "err", err)
+		}
+	})
+}
+
 // JobDetail records the steps of a workflow_job event; it runs after Job in the same queue.
 func (w *jobsWiring) JobDetail(ev github.JobEvent) {
 	if len(ev.Steps) == 0 {

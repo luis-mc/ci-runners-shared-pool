@@ -164,6 +164,7 @@ func (s *Service) PreviewRunsOnPR(ctx context.Context, p auth.Principal, t RunsO
 		case patch.Empty():
 			pv.State = PRNothing
 			pv.Skipped = append(pv.Skipped, patch.Skipped...)
+			pv.Message = patch.DatabaseNote()
 		default:
 			pv.State, pv.Diff = PRPreviewChange, patch.Diff()
 			pv.Skipped = append(pv.Skipped, patch.Skipped...)
@@ -171,7 +172,7 @@ func (s *Service) PreviewRunsOnPR(ctx context.Context, p auth.Principal, t RunsO
 				one := routing.Patch{Files: []routing.FilePatch{f}}
 				pv.Files = append(pv.Files, RunsOnPRFile{Path: f.Path, Changes: len(f.Changes), Diff: one.Diff()})
 			}
-			pv.Message = s.hostedMessage(ctx, r, patch)
+			pv.Message = joinNotes(patch.DatabaseNote(), s.hostedMessage(ctx, r, patch))
 		}
 		out = append(out, pv)
 	}
@@ -279,4 +280,15 @@ func (s *Service) OpenRunsOnPR(ctx context.Context, p auth.Principal, t RunsOnPR
 		out = append(out, res)
 	}
 	return out, nil
+}
+
+// joinNotes joins the non-empty notes of a preview with a blank line.
+func joinNotes(notes ...string) string {
+	var out []string
+	for _, n := range notes {
+		if n != "" {
+			out = append(out, n)
+		}
+	}
+	return strings.Join(out, "\n\n")
 }

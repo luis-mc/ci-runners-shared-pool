@@ -141,8 +141,16 @@ export function installNote(c: DepChoice): string {
   return `${text[0]!.toUpperCase()}${text.slice(1)}.`;
 }
 
-export const reviewLabel = (c: DepChoice): string =>
-  `Install ${c.item_ids.length} ${c.item_ids.length === 1 ? 'item' : 'items'}`;
+/** The primary of Review, in the words of the prototype: "Get {machine} ready" (LOOK172). */
+export const readyLabel = (machine: string): string => `Get ${machine} ready`;
+
+/** The guide above Review: what was found, and that nothing is installed yet. */
+export const readyGuide = (machine: string): string =>
+  `crsp found what ${machine} lacks to run its Linux runners. Nothing is installed until you press the button.`;
+
+/** The first line under the guide: how many things, and that running jobs go on. */
+export const reviewIntro = (machine: string, n: number): string =>
+  `${n} ${n === 1 ? 'thing' : 'things'} will be installed or started on ${machine}. Jobs that run now are not interrupted.`;
 
 /** The headline of the first run (spec 4). */
 export function headline(c: DepCheck): string {
@@ -197,7 +205,7 @@ export function failedWords(j: DepJob, items: readonly DepItem[]): string {
     : 'crsp has no reason from the machine.';
   const next =
     j.added.length > 0
-      ? 'Try again, follow the steps yourself, or undo what crsp added.'
+      ? 'Try again; the steps that finished are not repeated. Or follow the steps yourself, or undo what crsp added.'
       : 'Nothing was added. Try again, or follow the steps yourself.';
   return `${what} ${why} ${next}`;
 }

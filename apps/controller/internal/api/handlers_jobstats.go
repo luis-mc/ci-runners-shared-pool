@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"net/http"
+	"slices"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/forecast"
@@ -59,9 +60,9 @@ func (s *server) ListJobGroups(ctx context.Context, req gen.ListJobGroupsRequest
 	}
 	by := jobsdata.GroupBy(ptrString(req.Params.By))
 	switch by {
-	case jobsdata.ByRepository, jobsdata.ByMachine, jobsdata.ByRunner, jobsdata.ByRunnerType, jobsdata.ByJobType:
+	case jobsdata.ByRepository, jobsdata.ByMachine, jobsdata.ByRunner, jobsdata.ByRunnerType, jobsdata.ByJobType, jobsdata.ByResult, jobsdata.ByDay:
 	default:
-		return fail(http.StatusBadRequest, CodeBadRequest, "by must be repository, machine, runner, runner-type or job-type")
+		return fail(http.StatusBadRequest, CodeBadRequest, "by must be repository, machine, runner, runner-type, job-type, result or day")
 	}
 	if etag, ok := s.notModified(ctx, s.now()); ok {
 		return notModifiedResponse{etag}, nil
@@ -70,6 +71,10 @@ func (s *server) ListJobGroups(ctx context.Context, req gen.ListJobGroupsRequest
 	if err != nil {
 		s.opts.Logger.Error("list job groups", "err", err)
 		return fail(http.StatusInternalServerError, CodeInternal, "internal error")
+	}
+	if by == jobsdata.ByDay { // newest day first, as History shows it
+		rows = slices.Clone(rows) // the rows may be a cached slice
+		slices.Reverse(rows)
 	}
 	out := gen.JobGroupList{Items: []gen.JobGroupRow{}}
 	for _, r := range rows {
@@ -112,12 +117,15 @@ func (s *server) GetJobStats(ctx context.Context, req gen.GetJobStatsRequestObje
 	if etag, ok := s.notModified(ctx, s.now()); ok {
 		return notModifiedResponse{etag}, nil
 	}
+	wide, hasWide := s.wideHistory(ctx, days, f)
 	st, err := s.opts.JobsData.Stats(ctx, days, f)
 	if err != nil {
 		s.opts.Logger.Error("job stats", "err", err)
 		return fail(http.StatusInternalServerError, CodeInternal, "internal error")
 	}
-	return gen.GetJobStats200JSONResponse(toJobStats(st)), nil
+	out := toJobStats(st)
+	s.addDayExtras(ctx, &out, days, wide, hasWide, st)
+	return gen.GetJobStats200JSONResponse(out), nil
 }
 
 // ListJobSummaries implements GET /api/v1/jobs/summaries.

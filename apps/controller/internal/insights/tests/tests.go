@@ -117,6 +117,8 @@ type Insight struct {
 	Name, Suite, File string
 	Repository        string
 	JobIdents         []string
+	Copies            int      // view duplicated: how many copies of the test exist
+	Files             []string // view duplicated: the files that hold the copies
 	Kind              TestKind
 	Runs, Failures    int
 	P50, P95          time.Duration

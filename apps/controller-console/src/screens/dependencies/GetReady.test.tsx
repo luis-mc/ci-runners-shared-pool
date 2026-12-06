@@ -310,10 +310,15 @@ describe('Get this machine ready (spec 4)', () => {
     ])
       expect(screen.getAllByText(w).length).toBeGreaterThan(0);
     expect(screen.getByText(/one restart/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Install 2 items' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Get Office PC ready' })).toBeTruthy();
+    // LOOK172 (ready6.tsx): the guide and the first line of Review.
+    expect(
+      screen.getByText(/Nothing is installed until you press the button\./),
+    ).toBeTruthy();
+    expect(screen.getByText(/Jobs that run now are not interrupted\./)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Not now' })).toBeTruthy();
     expect(jobPosts(a)).toBe(0);
-    await press('Install 2 items');
+    await press('Get Office PC ready');
     await waitFor(() => expect(jobPosts(a)).toBe(1));
     expect(jobBody(a)).toMatchObject({
       choice_id: 'wsl-docker',
@@ -325,7 +330,7 @@ describe('Get this machine ready (spec 4)', () => {
     const a = api();
     mount(a);
     await press(/^Install WSL2 and Docker(?!ing)/);
-    await press('Cancel');
+    await press('Not now');
     await screen.findByText('This PC cannot run Linux containers yet');
     expect(jobPosts(a)).toBe(0);
   });
@@ -336,7 +341,7 @@ describe('Get this machine ready (spec 4)', () => {
     fireEvent.click(await screen.findByRole('radio', { name: /Docker Desktop/ }));
     await press(/^Install WSL2 and Docker Desktop/);
     const primary = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Install 2 items',
+      name: 'Get Office PC ready',
     });
     expect(primary.disabled).toBe(true);
     expect(screen.getByText('Tick the licence box first.')).toBeTruthy();
@@ -344,9 +349,10 @@ describe('Get this machine ready (spec 4)', () => {
       screen.getByRole('checkbox', { name: /right to use Docker Desktop/ }),
     );
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Install 2 items' }).disabled,
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Get Office PC ready' })
+        .disabled,
     ).toBe(false);
-    await press('Install 2 items');
+    await press('Get Office PC ready');
     await waitFor(() => expect(jobPosts(a)).toBe(1));
     expect(jobBody(a)).toMatchObject({
       choice_id: 'desktop',
@@ -374,7 +380,7 @@ describe('Get this machine ready (spec 4)', () => {
     const a = api((x) => x.on('GET', `${BASE}/jobs/:id`, job('installing')));
     mount(a);
     await press(/^Install WSL2 and Docker(?!ing)/);
-    await press('Install 2 items');
+    await press('Get Office PC ready');
     await screen.findByText(/^Step 1 of 3: Downloading Docker/);
     expect(screen.getByRole('log', { name: 'Command log' })).toBeTruthy();
     expect(screen.getByText(/48\.0 MB of 120 MB/)).toBeTruthy();
@@ -454,7 +460,7 @@ describe('Get this machine ready (spec 4)', () => {
       x.on('GET', `${BASE}/jobs/:id`, job('stopped', { added: done().added }));
     });
     mount(a, { jobId: 'j1' });
-    await screen.findByText(/Stopped\. 2 items were installed/);
+    await screen.findByText(/Stopped before the next step\. 2 items were installed/);
     await press('Undo what was installed');
     await screen.findByText(/WSL2 2\.3: windows-feature WSL/);
     expect(screen.getByText(/Docker in WSL2 27\.3\.1: package docker-ce/)).toBeTruthy();
@@ -520,7 +526,7 @@ describe('Get this machine ready (spec 4)', () => {
     const a = api((x) => x.on('GET', `${BASE}/jobs`, () => [job('verifying')]));
     mount(a);
     await screen
-      .findByRole('button', { name: 'Install 2 items', hidden: true })
+      .findByRole('button', { name: 'Get Office PC ready', hidden: true })
       .catch(() => undefined);
     await waitFor(() =>
       expect(
@@ -647,7 +653,7 @@ const driver: WizardDriver = {
     await press(/^Install WSL2 and Docker(?!ing)/);
     await screen.findByText('Nothing has changed yet.');
     if (state === 'ready-to-review') return snap();
-    await press('Install 2 items');
+    await press('Get Office PC ready');
     if (state === 'running') {
       await screen.findByText(/Downloading Docker/, { selector: 'p' });
       return snap();

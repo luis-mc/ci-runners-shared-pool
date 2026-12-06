@@ -41,6 +41,8 @@ export const EVENT_WORDS: Record<EventType, string> = {
   'runner.outdated': 'Runner outdated',
   'doctor.finding': 'Doctor finding',
   'update.available': 'Update available',
+  'run.failed': 'Run failed',
+  'run.recovered': 'Run back to green',
 };
 const EVENTS = Object.keys(EVENT_WORDS) as EventType[];
 const SEVERITY_WORDS: Record<Severity, string> = {

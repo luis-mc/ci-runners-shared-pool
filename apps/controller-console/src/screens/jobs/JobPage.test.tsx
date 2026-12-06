@@ -1,157 +1,241 @@
-// R5.113, R5.114, R5.115 (OPS34): the Job page: branch, task and worktree, steps as a waterfall (names as text,
-// never markup), "steps are no longer kept", the forecast as a range with its basis, the queue place and the history.
-import { cleanup, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { apiError, renderApp } from '../../testing/mock';
-import { job, jobDetail, jobsApi } from '../../testing/jobsData';
+// The job page (port LOOK179, prototype `Job7Screen`): the result line, the failure first with a link to its error line,
+// the seven reasons a job waits and their one next action, the job card, the log from GitHub (and "The log is ready when
+// the job ends" while it runs, Q-X6), the size line of CPU and memory, and the one primary action per state.
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderApp } from '../../testing/mock';
+import { jobDetail, jobsApi, runItem, type JobDetail } from '../../testing/jobsData';
+import { lineKind, waitId, WAITS } from './jobWords';
+import { waitAction } from './WhyItWaits';
 
 afterEach(cleanup);
 
-describe('Job page', () => {
-  it('shows branch, task and, only when reported, the worktree', async () => {
-    renderApp(jobsApi({ detail: jobDetail() }), '/pool/jobs/12');
-    expect(await screen.findByRole('heading', { level: 1, name: 'test' })).toBeTruthy();
-    const section = screen.getByRole('region', { name: 'Project and code' });
-    expect(within(section).getByText('OPS34-jobs-section')).toBeTruthy();
-    expect(within(section).getByText('OPS34')).toBeTruthy();
-    expect(within(section).getByText('not reported')).toBeTruthy();
-    expect(within(section).getByText('a1b2c3d')).toBeTruthy();
+const STEPS = [
+  { number: 1, name: 'Set up job', state: 'passed', lines: 1, seconds: 10 },
+  { number: 2, name: 'Unit tests', state: 'failed', lines: 3, seconds: 64 },
+];
+const BY_STEP: Record<number, unknown[]> = {
+  1: [{ n: 1, text: 'Current runner version', kind: 'plain' }],
+  2: [
+    { n: 1, text: 'RUN npm test', kind: 'command' },
+    { n: 2, text: '2 tests failed', kind: 'plain' },
+    { n: 3, text: 'Error: expected 3 got 4', kind: 'error' },
+  ],
+};
+/** What the controller answers: the step list, and the lines of the step asked for (the failed one by default). */
+const LOG = (c: { query: URLSearchParams }) => {
+  const step = Number(c.query.get('step') ?? 2);
+  return { available: true, step, steps: STEPS, lines: BY_STEP[step] ?? [] };
+};
+
+const failed = (over: Partial<JobDetail> = {}) =>
+  jobDetail({
+    result: 'failure',
+    steps: [
+      {
+        number: 1,
+        name: 'Set up job',
+        state: 'done',
+        result: 'success',
+        run_seconds: 10,
+      },
+      {
+        number: 2,
+        name: 'Unit tests',
+        state: 'done',
+        result: 'failure',
+        run_seconds: 64,
+      },
+    ],
+    ...over,
   });
 
-  it('shows the worktree the job reported', async () => {
-    renderApp(jobsApi({ detail: jobDetail({ worktree: 'wt-ops34' }) }), '/pool/jobs/12');
-    expect(await screen.findByText('wt-ops34')).toBeTruthy();
-  });
-
-  it('shows no task when the branch has none', async () => {
-    renderApp(
-      jobsApi({ detail: jobDetail({ branch: 'main', task_id: undefined }) }),
-      '/pool/jobs/12',
-    );
-    expect(await screen.findByText('none in the branch name')).toBeTruthy();
-  });
-
-  it('draws the steps as a waterfall and shows a step name as text, never as markup', async () => {
-    renderApp(jobsApi({ detail: jobDetail() }), '/pool/jobs/12');
-    const steps = await screen.findByRole('region', { name: 'Steps' });
-    expect(within(steps).getAllByText(/2\. <b>Run tests<\/b>/).length).toBeGreaterThan(0);
-    expect(steps.querySelector('b')).toBeNull();
-    expect(within(steps).getByText(/Step times are from GitHub/)).toBeTruthy();
-  });
-
-  it('says a job with no stored steps reported none', async () => {
-    renderApp(jobsApi({ detail: jobDetail({ steps: [] }) }), '/pool/jobs/12');
-    const steps = await screen.findByRole('region', { name: 'Steps' });
-    expect(within(steps).getByText('This job reported no steps.')).toBeTruthy();
-  });
-
-  it('says steps are no longer kept for a job older than 30 days', async () => {
-    renderApp(
-      jobsApi({
-        detail: jobDetail({ steps: [], completed_at: '2026-09-01T09:05:00Z' }),
-      }),
-      '/pool/jobs/12',
-    );
-    const steps = await screen.findByRole('region', { name: 'Steps' });
-    expect(
-      within(steps).getByText('Steps are no longer kept for a job this old.'),
-    ).toBeTruthy();
-  });
-
-  it('shows the forecast as a range with its basis, and where the time landed', async () => {
-    renderApp(jobsApi({ detail: jobDetail() }), '/pool/jobs/12');
-    const forecast = await screen.findByRole('region', { name: 'Forecast' });
-    expect(
-      within(forecast).getByText(
-        'about 4 to 6 min, median of the last 20 runs on all machines',
-      ),
-    ).toBeTruthy();
-    expect(within(forecast).getByText('4 min 30 s, inside the range')).toBeTruthy();
-  });
-
-  it('says there is not enough history yet and names the workflow time as a stand-in', async () => {
-    renderApp(
-      jobsApi({
-        detail: jobDetail({
-          forecast: { p50: 240, lo: 200, hi: 300, basis: 'workflow', samples: 3 },
-        }),
-      }),
-      '/pool/jobs/12',
-    );
-    const forecast = await screen.findByRole('region', { name: 'Forecast' });
-    expect(
-      within(forecast).getByText(
-        /not enough history yet; the workflow's typical time is about 3 to 5 min/,
-      ),
-    ).toBeTruthy();
-  });
-
-  it('makes up no number for a job nothing is known about', async () => {
-    renderApp(
-      jobsApi({
-        detail: jobDetail({
-          forecast: { p50: 0, lo: 0, hi: 0, basis: 'not_enough_history', samples: 1 },
-        }),
-      }),
-      '/pool/jobs/12',
-    );
-    const forecast = await screen.findByRole('region', { name: 'Forecast' });
-    expect(
-      within(forecast).getByText(/^not enough history yet, 1 of 5 runs needed/),
-    ).toBeTruthy();
-  });
-
-  it('shows a queued job with its place, why it waits and a start range', async () => {
-    renderApp(
-      jobsApi({
-        detail: jobDetail({
-          state: 'queued',
-          result: undefined,
-          steps: [],
-          queue_position: 3,
-          wait_reason: 'free_slot',
-          wait_text: 'waits for a free slot on build-1',
-          queue_eta: { p50: 300, lo: 240, hi: 420 },
-          queued_at: new Date(Date.now() - 60_000).toISOString(),
-          runner: undefined,
-        }),
-      }),
-      '/pool/jobs/12',
-    );
-    const queue = await screen.findByRole('region', { name: 'Queue' });
-    expect(within(queue).getByText('number 3')).toBeTruthy();
-    expect(within(queue).getByText('waits for a free slot on build-1')).toBeTruthy();
-    expect(
-      within(queue).getByText(/in about 4 to 7 min \(a forecast, not a promise\)/),
-    ).toBeTruthy();
-  });
-
-  it('shows the runner, the history of the job and the link to GitHub', async () => {
-    renderApp(jobsApi({ detail: jobDetail() }), '/pool/jobs/12');
-    const runner = await screen.findByRole('region', { name: 'Runner' });
-    expect(within(runner).getByText('runner-1')).toBeTruthy();
-    expect(within(runner).getByText('build-1')).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'History of this job' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Open the run on GitHub' })).toBeTruthy();
-  });
-
-  it('breadcrumbs back to the run', async () => {
-    renderApp(
-      jobsApi({ detail: jobDetail({ ...job({ run_id: 100 }) }) }),
-      '/pool/jobs/12',
-    );
-    await screen.findByRole('heading', { level: 1, name: 'test' });
-    const crumbs = screen.getByRole('navigation', { name: 'You are here' });
-    expect(within(crumbs).getByText('Run #100, attempt 1')).toBeTruthy();
-  });
-
-  it('says it could not load the job', async () => {
-    const api = jobsApi().on(
+const open = (detail: JobDetail, log: unknown = LOG, path = '/pool/now/jobs/12') =>
+  renderApp(
+    jobsApi({ detail, run: runItem() }).on(
       'GET',
-      '/api/v1/jobs/:jobId',
-      apiError(404, 'not_found', 'No such job.'),
+      '/api/v1/jobs/:jobId/log',
+      log as never,
+    ),
+    path,
+  );
+
+describe('Job page', () => {
+  it('names the job, says where it ran and shows the job card', async () => {
+    open(jobDetail());
+    expect(await screen.findByRole('heading', { level: 1, name: 'test' })).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Job in octo\/app · ci\.yml · OPS34-jobs-section · commit a1b2c3d · attempt 1/,
+      ),
+    ).toBeTruthy();
+    const card = screen.getByRole('region', { name: 'Job card' });
+    expect(within(card).getByText('Runs on')).toBeTruthy();
+    expect(within(card).getByText(/build-1/)).toBeTruthy();
+    expect(within(card).getByText('Start to end')).toBeTruthy();
+  });
+
+  it('puts the failure first: the failed step, its first error line and a link to it', async () => {
+    open(failed());
+    expect(
+      await screen.findByText(/Failed at step 2 of 2, Unit tests, after 1 min 4 s\./),
+    ).toBeTruthy();
+    expect(
+      (await screen.findAllByText(/Error: expected 3 got 4/)).length,
+    ).toBeGreaterThan(1);
+    const link = screen.getByRole('button', { name: 'Show the error in the log' });
+    expect(link.getAttribute('href')).toBe('/pool/now/jobs/12?line=2:3');
+  });
+
+  it('draws the log of every step with its failed step open', async () => {
+    open(failed());
+    expect(await screen.findByRole('region', { name: 'Steps and log' })).toBeTruthy();
+    expect(await screen.findByText('2 tests failed')).toBeTruthy();
+  });
+
+  it('says the log is ready when the job ends while it runs (Q-X6)', async () => {
+    open(jobDetail({ state: 'running', result: undefined }), {
+      available: false,
+      reason: 'running',
+      steps: [],
+      lines: [],
+    });
+    expect(await screen.findByText('The log is ready when the job ends.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Stop the run' })).toBeTruthy();
+    expect(
+      screen.getByText('Steps and the log update as the runner reports them.'),
+    ).toBeTruthy();
+  });
+
+  it('offers Re-run this job after the job ended and opens the dialog on this job', async () => {
+    open(failed());
+    fireEvent.click(await screen.findByRole('button', { name: 'Re-run this job' }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+  });
+
+  it('opens the job on GitHub', async () => {
+    open(jobDetail());
+    const a = await screen.findByRole('button', { name: 'Open on GitHub' });
+    expect(a.getAttribute('href')).toBe(
+      'https://github.com/octo/app/actions/runs/100/job/1',
     );
-    renderApp(api, '/pool/jobs/99');
-    expect(await screen.findByText(/Could not load the job/)).toBeTruthy();
+  });
+
+  it('says why a waiting job waits and offers the one next action', async () => {
+    open(
+      jobDetail({
+        state: 'queued',
+        result: undefined,
+        wait_reason: 'fork_approval',
+        started_at: undefined,
+        completed_at: undefined,
+      }),
+    );
+    const why = await screen.findByRole('region', { name: 'Why it waits' });
+    expect(within(why).getByText('Waits for approval')).toBeTruthy();
+    expect(within(why).getByText('Approve on GitHub')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Approve on GitHub' })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Steps and log' })).toBeNull();
+  });
+
+  it('sends a job with no runner to the runners page, a blocked one to its blocking run, a drained one to its machine', () => {
+    const go: string[] = [];
+    const base = jobDetail({ state: 'queued', result: undefined });
+    const press = (over: Partial<JobDetail>) =>
+      waitAction(
+        { ...base, ...over },
+        undefined,
+        () => undefined,
+        (to) => go.push(to),
+      ).press();
+    press({ wait_reason: 'no_runner_with_labels' });
+    press({
+      wait_reason: 'concurrency',
+      wait_detail: { concurrency_group: 'deploy', blocking_run_id: 8142 },
+    });
+    press({ wait_reason: 'machine_drained', machine_id: 'winbuild' });
+    expect(go).toEqual([
+      '/setup/pool/runners',
+      '/pool/now/runs/8142',
+      '/pool/machines/winbuild',
+    ]);
+  });
+
+  it('opens GitHub for an approval and says so', () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const said: string[] = [];
+    waitAction(
+      jobDetail({ state: 'queued', result: undefined, wait_reason: 'fork_approval' }),
+      'https://github.com/octo/app/actions/runs/100',
+      (l) => said.push(l),
+      () => undefined,
+    ).press();
+    expect(open).toHaveBeenCalledWith(
+      'https://github.com/octo/app/actions/runs/100',
+      '_blank',
+      'noopener,noreferrer',
+    );
+    expect(said).toEqual([WAITS.fork_approval.done]);
+    open.mockRestore();
+  });
+
+  it('says there is nothing to do for a busy pool, and the status line says it was seen', async () => {
+    open(jobDetail({ state: 'queued', result: undefined, wait_reason: 'free_slot' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Wait for a slot' }));
+    expect(screen.getByText(WAITS.busy.done)).toBeTruthy();
+  });
+
+  it('says a job that needs others is not queued yet and goes back to the run', async () => {
+    open(
+      jobDetail({
+        state: 'queued',
+        result: undefined,
+        wait_reason: undefined,
+        needs: ['build', 'lint'],
+      }),
+    );
+    expect(
+      await screen.findByText('Not queued yet. It queues when build and lint finish.'),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to the run' })).toBeTruthy();
+  });
+
+  it('shows the size line of CPU and memory and the label to use when it does not fit', async () => {
+    renderApp(
+      jobsApi({
+        detail: jobDetail({ labels: ['self-hosted', 'crsp-large'] }),
+        run: runItem(),
+      })
+        .on('GET', '/api/v1/jobs/:jobId/log', LOG)
+        .on('GET', '/api/v1/jobs/:jobId/resources', {
+          samples: [0, 1, 2].map((i) => ({
+            at: new Date(Date.parse('2026-11-18T09:00:30Z') + i * 60_000).toISOString(),
+            cpu_cores: 0.5,
+            memory_bytes: 1_000_000_000,
+            known: true,
+          })),
+          cpu_peak_cores: 0.5,
+          memory_peak_bytes: 1_000_000_000,
+        }),
+      '/pool/now/jobs/12',
+    );
+    expect(await screen.findByText(/Fits medium better\./)).toBeTruthy();
+  });
+});
+
+describe('Job words', () => {
+  it('maps every wait reason to one of the seven the page explains', () => {
+    expect(waitId('no_runner_with_labels')).toBe('no_runner');
+    expect(waitId('machine_drained')).toBe('drained');
+    expect(waitId('missing_layer')).toBe('layer');
+    expect(waitId('load_over_budget')).toBe('busy');
+    expect(Object.keys(WAITS)).toHaveLength(7);
+  });
+
+  it('reads progress and debug lines as noise and an error mark as error', () => {
+    expect(lineKind('plain', '##[debug]x')).toBe('debug');
+    expect(lineKind('plain', 'Receiving objects: 40%')).toBe('noise');
+    expect(lineKind('error', 'boom')).toBe('error');
+    expect(lineKind('warning', 'hmm')).toBe('warn');
   });
 });

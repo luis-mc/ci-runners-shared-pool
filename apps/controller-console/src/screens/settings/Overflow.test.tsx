@@ -2,7 +2,14 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, signedIn } from '../../testing/mock';
-import { budgetWords, completeTargets, overflowProblems, whereNow } from './Overflow';
+import {
+  budgetWords,
+  completeTargets,
+  overflowProblems,
+  waitChoices,
+  waitWords,
+  whereNow,
+} from './Overflow';
 
 afterEach(cleanup);
 
@@ -23,10 +30,52 @@ describe('cloud overflow words and checks', () => {
   });
 });
 
+describe('cloud overflow wait (Q-S2)', () => {
+  it('says each wait in words and keeps a saved odd wait', () => {
+    expect(waitWords(0)).toBe('Off, never');
+    expect(waitWords(10)).toBe('After 10 minutes of waiting');
+    expect(waitChoices(0).map((c) => c.value)).toEqual(['0', '5', '10', '30', '60']);
+    expect(waitChoices(45).map((c) => c.value)).toEqual([
+      '0',
+      '5',
+      '10',
+      '30',
+      '45',
+      '60',
+    ]);
+  });
+
+  it('sends the old Settings address to the Setup page', async () => {
+    renderApp(signedIn().on('GET', '/api/v1/settings', {}), '/settings/cloud');
+    expect(
+      await screen.findByRole('heading', { name: 'Cloud overflow', level: 1 }),
+    ).toBeTruthy();
+    expect(
+      await screen.findByRole('radio', { name: /After 10 minutes of waiting/ }),
+    ).toBeTruthy();
+  });
+
+  it('saves the wait first, with the targets', async () => {
+    const a = signedIn()
+      .on('GET', '/api/v1/settings', { overflow_after_minutes: 0 })
+      .on('PATCH', '/api/v1/settings', (c) => c.body);
+    renderApp(a, '/setup/shared/cloud');
+    fireEvent.click(
+      await screen.findByRole('radio', { name: /After 10 minutes of waiting/ }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(a.count('PATCH', '/api/v1/settings')).toBe(1));
+    const body = a.calls.find((c) => c.method === 'PATCH')?.body as {
+      overflow_after_minutes: number;
+    };
+    expect(body.overflow_after_minutes).toBe(10);
+  });
+});
+
 describe('cloud overflow settings', () => {
   it('puts the label on its own line above the row of number fields (CRSP412, component 43)', async () => {
-    renderApp(signedIn().on('GET', '/api/v1/settings', {}), '/settings/cloud');
-    await screen.findByRole('heading', { name: 'Cloud overflow', level: 2 });
+    renderApp(signedIn().on('GET', '/api/v1/settings', {}), '/setup/shared/cloud');
+    await screen.findByRole('heading', { name: 'Cloud overflow', level: 1 });
     fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
     const label = await screen.findByLabelText(/Label of AWS EC2 runners/);
     expect(label.closest('.ds-field-grid')).toBeNull();
@@ -39,8 +88,8 @@ describe('cloud overflow settings', () => {
     const a = signedIn()
       .on('GET', '/api/v1/settings', {})
       .on('PATCH', '/api/v1/settings', (c) => c.body);
-    renderApp(a, '/settings/cloud');
-    await screen.findByRole('heading', { name: 'Cloud overflow', level: 2 });
+    renderApp(a, '/setup/shared/cloud');
+    await screen.findByRole('heading', { name: 'Cloud overflow', level: 1 });
     fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
     fireEvent.change(screen.getByLabelText(/Label of AWS EC2 runners/), {
       target: { value: 'ec2-pool-4x' },
@@ -66,7 +115,7 @@ describe('cloud overflow settings', () => {
 
   it('keeps Save off and says why when AWS EC2 is on without a label', async () => {
     const a = signedIn().on('GET', '/api/v1/settings', {});
-    renderApp(a, '/settings/cloud');
+    renderApp(a, '/setup/shared/cloud');
     fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
     expect(
@@ -132,7 +181,7 @@ describe('cloud overflow now and minutes used (R5.115)', () => {
         ],
         stale: { stale: false },
       });
-    renderApp(a, '/settings/cloud');
+    renderApp(a, '/setup/shared/cloud');
     expect(await screen.findByText('acme/api')).toBeTruthy();
     expect(screen.queryByText('acme/web')).toBeNull();
     expect(await screen.findByText('42 min')).toBeTruthy();

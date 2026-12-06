@@ -51,8 +51,14 @@ const (
 	ScopePool     = "pool"
 )
 
+// Run events (port P7): one notice per failed run, and one when the same workflow on the same branch is green again.
+const (
+	EventRunFailed    = "run.failed"
+	EventRunRecovered = "run.recovered"
+)
+
 // Events are the stable event types of R5.1, in the order the console shows them.
-var Events = []string{"machine.offline", "job.waiting", "disk.low", "runner.outdated", "doctor.finding", "update.available"}
+var Events = []string{"machine.offline", "job.waiting", "disk.low", "runner.outdated", "doctor.finding", "update.available", EventRunFailed, EventRunRecovered}
 
 // Severities, lowest first (R5.4).
 var Severities = []string{"info", "warning", "error"}

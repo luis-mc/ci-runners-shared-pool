@@ -33,6 +33,7 @@ import {
   waitingText,
 } from './gateWords';
 import { KIND_NAMES } from './kinds';
+import { RunnerActions } from './MachineRunners';
 import { RunnerJobs } from './RunnerJobs';
 
 type Runner = Schemas['Runner'];
@@ -68,7 +69,7 @@ export function RunnerPage() {
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/setup/runners', label: 'Runners' },
+          { to: '/setup/pool/runners', label: 'Runners' },
           { label: result.state === 'ready' ? result.data.name : 'Runner' },
         ]}
       />
@@ -211,7 +212,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
             {
               name: 'Machine',
               value: (
-                <TextLink to={`/setup/machines/${r.machine_id}`}>
+                <TextLink to={`/setup/pool/machines/${r.machine_id}`}>
                   {r.machine_name}
                 </TextLink>
               ),
@@ -223,6 +224,15 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
               : []),
           ]}
         />
+      </Section>
+      <Section title="Runner actions">
+        <Stack>
+          <Text tone="muted">
+            Pause stops new jobs and keeps the runner. Drain lets its job finish, then
+            stops. Remove deletes it from the machine and GitHub; crsp can make it again.
+          </Text>
+          <RunnerActions r={r} admin={admin} why={why} onChanged={onChanged} />
+        </Stack>
       </Section>
       {gate && gateRow ? (
         <Section title={GATE_SECTION}>

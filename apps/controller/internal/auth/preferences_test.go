@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"os"
 	"regexp"
 	"slices"
@@ -46,7 +47,40 @@ func TestThemeIDsMatchTheConsoleThemes(t *testing.T) {
 			t.Errorf("theme id %q is in ThemeIDs but not in themes.ts", id)
 		}
 	}
-	if len(LayoutSlugs) != 16 {
-		t.Fatalf("%d layouts, want 16", len(LayoutSlugs))
+	if len(LayoutSlugs) != 10 {
+		t.Fatalf("%d layouts, want 10", len(LayoutSlugs))
+	}
+	for _, gone := range []string{"classic", "tree", "pulse", "ledger", "greenhouse", "poolmap"} {
+		if slices.Contains(LayoutSlugs, gone) || slices.Contains(ThemeIDs, gone+"-default") {
+			t.Errorf("removed layout %q is still accepted", gone)
+		}
+	}
+}
+
+// A saved record that names a layout the console no longer has (Frames, Tree, Pulse, Ledger, Greenhouse, Pool Map;
+// LOOK175) reads as Bulletin with the default theme; a record that still holds valid choices is returned as stored.
+func TestPreferencesOfARemovedLayoutFallBackToBulletin(t *testing.T) {
+	ctx := context.Background()
+	for _, gone := range []string{"classic", "tree", "pulse", "ledger", "greenhouse", "poolmap"} {
+		store := NewMemStore()
+		svc := New(store, Config{})
+		p := Principal{UserID: 7, Login: "ann", Role: RoleViewer}
+		_ = store.SetPreferences(ctx, 7, Preferences{Layout: gone, Theme: gone + "-default", Mode: "dark", TextSize: 120, Graphs: "dots"})
+		got, err := svc.Preferences(ctx, p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := Preferences{Layout: "bulletin", Theme: "default", Mode: "dark", TextSize: 120, Graphs: "dots"}
+		if got != want {
+			t.Errorf("%s: got %+v, want %+v", gone, got, want)
+		}
+	}
+	store := NewMemStore()
+	svc := New(store, Config{})
+	p := Principal{UserID: 7, Login: "ann", Role: RoleViewer}
+	kept := Preferences{Layout: "radar", Theme: "nord", Mode: "light", TextSize: 90, Graphs: "blocks"}
+	_ = store.SetPreferences(ctx, 7, kept)
+	if got, _ := svc.Preferences(ctx, p); got != kept {
+		t.Errorf("a record with valid choices changed: %+v", got)
 	}
 }

@@ -42,6 +42,7 @@ const rows = (table: string): string[][] =>
 /** The retired words of content.md. */
 export const retiredWords = (contentMd: string): string[] =>
   rows(section(contentMd, 'retired-words'))
+    .filter((r) => r[0]!.toLowerCase() !== (r[1] ?? '').toLowerCase()) // a word that maps to itself is not retired
     .map((r) => r[0]!)
     .filter((w) => /^[\w' -]+$/.test(w));
 
@@ -57,12 +58,15 @@ export const findRetired = (source: string, words: readonly string[]): string[] 
  * optional note in parentheses; `none` and `none yet` name no guard.
  */
 export const guardPaths = (cell: string): string[] =>
-  cell
-    .replaceAll('`', '')
-    .replace(/\([^)]*\)/g, '')
-    .split(',')
-    .map((p) => p.trim())
-    .filter((p) => p !== '' && p !== 'none' && p !== 'none yet');
+  /`: /.test(cell)
+    ? // `path`: what it proves (UX-1): the paths are the backticked tokens with a folder; the prose after the colon is no path
+      [...cell.matchAll(/`([^`\s]+\/[^`\s]+)`/g)].map((m) => m[1]!)
+    : cell
+        .replaceAll('`', '')
+        .replace(/\([^)]*\)/g, '')
+        .split(/,|;|\s+and\s+/)
+        .map((p) => p.trim())
+        .filter((p) => p !== '' && p !== 'none' && p !== 'none yet');
 
 /**
  * Guard files a version names that are not in the tree yet. A RATCHET: an entry
@@ -76,14 +80,16 @@ const MISSING_GUARDS: Record<string, string> = {
 /**
  * Folders that moved after a numbered version froze (a numbered version is read-only).
  * CRSP306 moved the console from apps/web to apps/controller-console; a guard path a
- * version names under the old folder is read under the new one.
+ * version names under the old folder is read under the new one, unless the old path still exists.
  */
 const MOVED_FOLDERS: [string, string][] = [['apps/web/', 'apps/controller-console/']];
 const movedPath = (p: string): string =>
-  MOVED_FOLDERS.reduce(
-    (q, [from, to]) => (q.startsWith(from) ? to + q.slice(from.length) : q),
-    p,
-  );
+  existsSync(join(repoRoot, p)) // the folder still holds the file (the public website stays in apps/web): no move
+    ? p
+    : MOVED_FOLDERS.reduce(
+        (q, [from, to]) => (q.startsWith(from) ? to + q.slice(from.length) : q),
+        p,
+      );
 
 /** The rule IDs and their guard column, from the rule table. */
 export const ruleTable = (uxRules: string): { id: string; guard: string }[] =>
@@ -120,6 +126,20 @@ describe('the pure checks', () => {
       ]),
     ).toEqual(['Submit', 'Click here']);
     expect(findRetired('const submitForm = () => {}', ['Submit'])).toEqual([]);
+  });
+  it('skips a retired row that maps a word to itself', () => {
+    const table = (body: string) =>
+      `<!-- retired-words:start -->\n\n| Retired | Use instead |\n|---|---|\n${body}\n\n<!-- retired-words:end -->`;
+    expect(
+      retiredWords(table('| Retry | Try again |\n| Try again | Try again |')),
+    ).toEqual(['Retry']);
+  });
+  it('reads the guard paths of a cell, with a note after the colon', () => {
+    expect(
+      guardPaths('`a/b.test.ts`: no native date, time or number input (LOOK72)'),
+    ).toEqual(['a/b.test.ts']);
+    expect(guardPaths('`a/b.ts`, `c/d.ts` (the scan)')).toEqual(['a/b.ts', 'c/d.ts']);
+    expect(guardPaths('none yet')).toEqual([]);
   });
   it('reads citations and raw colours', () => {
     expect(citations('see design system UX-1, UX-4 and design system UX-2')).toEqual([

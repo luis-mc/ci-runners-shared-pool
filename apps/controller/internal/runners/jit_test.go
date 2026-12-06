@@ -208,3 +208,29 @@ func TestJitRunnerCarriesProfileServices(t *testing.T) {
 		})
 	}
 }
+
+// Runners R5.205: a native runner of a repository whose rule is on gets it in
+// the spec; a pool container does not (it has its own database).
+func TestPersistentRunnerSpecCarriesTheJobDatabaseRule(t *testing.T) {
+	r := newRig(machine("windows", "x64", true))
+	r.svc.PoolSettings = func(context.Context, Scope) (backend.PoolSetup, error) {
+		return backend.PoolSetup{JobDatabase: true}, nil
+	}
+	a := AddSpec{Name: "box-1", OS: "windows", Scope: Scope{Kind: "repository", RepositoryID: 7}}
+	if !r.svc.runnerSpec(context.Background(), "id", a, Target{}, Pin{}).JobDatabase {
+		t.Fatal("the rule did not reach the spec")
+	}
+	a.Backend = string(backend.Docker)
+	if r.svc.runnerSpec(context.Background(), "id", a, Target{}, Pin{}).JobDatabase {
+		t.Fatal("a pool container got the rule")
+	}
+	a.Backend, a.Scope = "", Scope{Kind: ScopePool}
+	if r.svc.runnerSpec(context.Background(), "id", a, Target{}, Pin{}).JobDatabase {
+		t.Fatal("a pool runner got a repository's rule")
+	}
+	r.svc.PoolSettings = nil
+	a.Scope = Scope{Kind: "repository", RepositoryID: 7}
+	if r.svc.runnerSpec(context.Background(), "id", a, Target{}, Pin{}).JobDatabase {
+		t.Fatal("no settings, no rule")
+	}
+}

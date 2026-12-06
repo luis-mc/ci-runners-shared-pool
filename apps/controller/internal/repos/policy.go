@@ -38,6 +38,8 @@ type PolicyUpdate struct {
 	// RunnerKindsEphemeralOnly, RunnerKindsAnyRunner, or RunnerKindsDefault to
 	// clear the owner's choice (github-integration R5.60).
 	RunnerKinds *string
+	// JobDatabase turns the database for each job on or off (runners R5.205).
+	JobDatabase *bool
 }
 
 // RunnerKindsDefault in a PolicyUpdate clears the owner's choice.
@@ -69,6 +71,9 @@ func (u PolicyUpdate) Apply(p Policy) (Policy, error) {
 			return p, ErrForkNeedsConfirm
 		}
 		p.AllowForkPRs = *u.AllowForkPRs
+	}
+	if u.JobDatabase != nil {
+		p.JobDatabase = *u.JobDatabase
 	}
 	if u.Labels != nil {
 		if err := CheckLabels(*u.Labels); err != nil {

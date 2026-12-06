@@ -23,7 +23,7 @@ import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
-import { useAskFirst } from './ImagesAndCaches';
+import { useAskFirst } from './askFirst';
 import { imageTitle, missingOf, usedBy } from './labels';
 
 type Image = Schemas['Image'];
@@ -53,7 +53,7 @@ export function ImageDetail() {
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/setup/images', label: '‹ Images' },
+          { to: '/setup/shared/images', label: '‹ Images' },
           { label: machine ?? 'Image' },
         ]}
       />

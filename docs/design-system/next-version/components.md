@@ -42,7 +42,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Progress list (CRSP474):** `progressList` is a list of rows `{name, status}` (`done`, `active`, `later`, `failed`) that the wizard draws under the live line: a glyph, the name and the state word (`✓ done`, `▍ working`, `○ waiting`, `✕ failed`). A state is never colour alone (UX-58). The existing `progress` prop stays the one live line.
 - **Guide line and row detail (CRSP497):** `guide` is one plain sentence the wizard draws under its steps, in every phase but loading: what the current step does and what it does not touch (content.md, Setup guidance words). A progress-list row may carry `detail`, one more line under it: the reason of a failed row. The step, lock, Stop and busy state stay in the part.
 - **Log closed (CRSP514):** `liveOpen` (default `true`) says whether the command log of the work starts open. A wizard whose step words already say what runs and how long it takes passes `false`: the log starts closed behind its own button and the person opens it when they want the commands. The step, lock, Stop and busy state stay in the part.
-- **Picture slot (CRSP474):** `picture` is a decorative picture (Greenhouse's pot) drawn after the step content once the wizard is done (`done`, `done-after-reload`). It is hidden from screen readers; the words of Done carry the result.
+- **Picture slot (CRSP474):** `picture` is a decorative picture drawn after the step content once the wizard is done (`done`, `done-after-reload`). It is hidden from screen readers; the words of Done carry the result.
 - **Source:** `src/ui/wizard`
 - **Rules:** UX-5, UX-4, UX-24, UX-30, UX-35.
 - **Guard:** none yet.
@@ -1118,7 +1118,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 - **Used for:** the whole of Settings, Look (the tab named Look, D152) in every layout: Layout picker (94), Theme choice (42 with 95), Graphs (component 13, one row, UX-100), Text size (component 105, D159) and Mode (component 13, one row, UX-100), in that order, each saved at once.
 - **Props:** none from a page; it reads and writes the one preference record per user on the server (`/api/v1/me/preferences`, D153, D154; tokens.md "Theme keys and layouts"); `layoutPreviews` comes from the layout registry.
 - **States:** loading, saving (a passing message), save failed (the Failure words), offline (choices kept locally until saved), signed out or no record (the browser uses the defaults: Terminal, its default theme, System, 100 %, Blocks; D155).
-- **Text size row:** component 105 replaces every form the layouts draw today: the radio list (Terminal), minus and plus (Frames), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row (D160).
+- **Text size row:** component 105 replaces every form the layouts draw today: the radio list (Terminal), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row (D160).
 - **Layouts:** every layout draws its own today (`baseline/Ux.tsx` is the plain one).
 - **Source:** `packages/ui/src/components/LookSettings.tsx` (the part takes the look and one `onChange` patch; the console page `LookPageSettings` in `apps/controller-console/src/screens/settings/Settings.tsx` reads and saves the record through `lookPreferences`), replacing `AppearanceSettings`.
 - **Rules:** UX-109, UX-102, UX-22, UX-100, CORE-4, CORE-5.
@@ -1131,7 +1131,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 - **Looks:** six columns of job cards (board), or the same as a tree or a table; a card says the glyph, the job name, its run and one line of what it is doing; a selected card opens the detail pane (104). Columns fold on a phone; the table stacks.
 - **Props:** `scope: overview | machine | runner | run`, `subject`, `headingLevel`, `bare` (no title or view switch), `view` (remembered per user).
 - **States:** live, paused (`‖ paused · N held`), empty lane (a thin line), selected card (`aria-pressed`), reduced motion (cards do not slide).
-- **Layouts:** all 16 (inventory row "StepBoard"); each frames it.
+- **Layouts:** all 10 (inventory row "StepBoard"); each frames it.
 - **Change when it moves:** read `--ds-*` tokens and the type scale (UX-111: it fixes 13 px today, `parts/StepBoard/StepBoard.css:12`); words from content.md (`ui.steps`).
 - **Source:** `packages/ui/src/components/StepBoard.tsx` and `StepBoard.model.ts` (the six steps, the step machine, lanes), from `apps/console-concepts/src/parts/StepBoard/` and `src/steps.ts`. The part takes its jobs and words as props; it holds no app copy.
 - **Rules:** UX-110, UX-111, UX-58, UX-57, UX-17, CORE-1, CORE-3.
@@ -1199,7 +1199,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 - **Used for:** the slots of one machine: busy and free, with the words.
 - **Looks:** `■■□□ 2 of 4 busy`: one glyph per slot (busy, free, not ready), `aria-hidden`, then the words; a layout may draw the glyphs as bulbs, holes or cells.
 - **Props:** `used`, `total`, `notReady`, `words`. Busy slots come first, then free, then not ready; a count is held between 0 and the total. Each glyph carries `data-slot` (`busy`, `free`, `not-ready`) for a layout to draw.
-- **Layouts:** Ledger, Mission, Pool Map, Sheet, Greenhouse (inventory row "Slot row").
+- **Layouts:** Mission, Sheet (inventory row "Slot row").
 - **Source:** `packages/ui/src/components/SlotRow.tsx` (`SlotRow`, `slotStates`). Not wired into a screen yet.
 - **Rules:** UX-58, UX-86, CORE-3.
 - **Guard:** `packages/ui/src/components/SlotRow.test.tsx`.
@@ -1209,8 +1209,8 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 - **Status:** built (CRSP471), not on a screen yet: the layout tasks place it.
 - **Used for:** the facts and the one action of a selected job, machine or node, beside the view that selected it.
 - **Looks:** a pane at the side from 1100 px, a sheet from the bottom below, full screen on a phone; Close and Escape close it; the view keeps its scroll.
-- **Props:** `title`, `facts`, `action`, `onClose`, `always` (open beside at 1600 px and up, Greenhouse).
-- **Layouts:** inside StepBoard and PoolTree; Radar, Greenhouse, Ledger draw their own.
+- **Props:** `title`, `facts`, `action`, `onClose`, `always` (open beside at 1600 px and up).
+- **Layouts:** inside StepBoard and PoolTree; Radar draws its own.
 - **Source:** `packages/ui/src/components/DetailPane.tsx` (title, facts, action, content slot, Close and Escape), shared by 97 and 98.
 - **Rules:** UX-49, UX-57, UX-107, CORE-4.
 - **Guard:** none yet.
@@ -1218,7 +1218,7 @@ Where several layouts hand-roll the same part, the NEW or EXTEND row names the o
 ## 105. Text size choice
 
 - **Status:** built (CRSP470).
-- **Used for:** the Text size row of 96 Look settings (Settings, Look) in all 16 layouts. It replaces every text-size form the layouts draw today: the radio list (Terminal), minus and plus (Frames), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row of the others (D160).
+- **Used for:** the Text size row of 96 Look settings (Settings, Look) in all 10 layouts. It replaces every text-size form the layouts draw today: the radio list (Terminal), the stepper and slider forms (Gate Board, Neon, Pixel) and the plain row of the others (D160).
 - **Looks:** a row of seven buttons of equal size, 70 %, 80 %, 90 %, 100 %, 110 %, 120 % and 130 %. Each label is drawn at the size the text will become: the label's font size is the base size times 0.7 to 1.3, so the row reads as a ramp from small to large. 100 % is always the middle button, and the row is balanced around it. The chosen button is filled (the primary fill with its on-colour) and marked by `aria-checked`, not by colour alone. Under the row a sample line, `Sample: <machine> is running 8 jobs, 3 waiting.`, takes the chosen size at once.
 - **Layout by width:** one centred row on wide views. On a phone (360 and 393 px) it wraps symmetric 3 + 1 + 3: three centred lines, `70 80 90`, then `100` alone in the middle, then `110 120 130`. The buttons keep their size on every width; the page never scrolls sideways (UX-107).
 - **Reference markup and CSS** (the owner-approved prototype `textsize-d2.html`; the shared part uses tokens, not these pixel values, and the layout restyles it under its root class):
@@ -1433,3 +1433,174 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/Help.tsx`, `components.css` (`.ds-helpflow`, `.ds-helpanswer`, `.ds-helplist`).
 - **Rules:** CORE-3, CORE-5, CORE-6, UX-10, UX-49, UX-58.
 - **Guard:** `packages/ui/src/components/Help.test.tsx`; the DOM layout check of Help at 360, 393 and 1300 px (`e2e/tests/web-console/help.spec.ts`).
+
+## 118. Freshness line
+
+- **Status:** proposed (LOOK149, prototype `parts.tsx` `Freshness`); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** the one line that says how fresh a live screen is and who told crsp: the time of the last change, from the runner at once (GitHub confirms in a few seconds) or confirmed by GitHub.
+- **When not:** the live mark of the frame (component 19); a time that is not a change of live data (component 68).
+- **Anatomy:** a small dot, then `Live. Last change {time}, {source}.`.
+- **Looks:** muted small text; the dot has the done colour and is hidden from a screen reader (the word `Live` says it, CORE-5).
+- **States:** `runner` (from the runner), `github` (confirmed by GitHub).
+- **Keyboard and screen reader:** a polite live region, so a change of source is read once and does not interrupt.
+- **Narrow screens:** the sentence wraps; no sideways scroll (UX-49).
+- **Props:** `at` (the time, already written by the page's date part), `by` (`runner` or `github`).
+- **Source:** `packages/ui/src/components/Freshness.tsx`, `components.css` (`.ds-fresh`).
+- **Rules:** CORE-3, CORE-5, UX-49, UX-58.
+- **Guard:** `packages/ui/src/components/Freshness.test.tsx`.
+
+## 119. State word, job row and run block
+
+- **Status:** proposed (LOOK149, prototype `parts.tsx` StateWord, JobRow, RunBlock); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** the same job on Now, Run and Machine (CORE-1): `StateWord` is the state as a status word; `JobRow` is one job (state, name as a link, the line that says where it is, the queue line while it waits, where it runs, the time); `RunBlock` heads a run's jobs with its title as a link and one meta line.
+- **When not:** a table of many runs to sort and filter (component 7); a job with its steps (component 121).
+- **Anatomy:** a run block is a state word and the title, the meta line, then a list of job rows; a job row is four columns (state, name and lines, where, time).
+- **Looks:** the name is semibold; a failed job's line has the problem colour and always says `Failed at step n of m` too (CORE-5); where and time are small and muted, the time right-aligned with tabular digits.
+- **States:** the six job states `waiting`, `running`, `passed`, `failed`, `skipped`, `cancelled` and `upcoming`, each with its status kind.
+- **Keyboard and screen reader:** the name and the title are links; the run block is a labelled region named by the title.
+- **Narrow screens:** under 720 px a job row is three columns (state, name and lines, time) with the place on a second line; long words break (UX-49).
+- **Props:** `StateWord`: `state`. `JobRow`: `job` (`state`, `name`, `to`, `inRun?`, `line`, `queue?`, `where?`, `time?`). `JobList`: `jobs`. `RunBlock`: `run` (`state`, `title`, `to`, `meta`, `jobs`). The page writes the words from its data; the part adds none.
+- **Source:** `packages/ui/src/components/Jobs.tsx`, `components.css` (`.ds-run`, `.ds-job`)
+- **Rules:** CORE-1, CORE-3, CORE-5, UX-49, UX-58.
+- **Guard:** `packages/ui/src/components/Jobs.test.tsx`; `GalleryParts.test.tsx`
+
+## 120. Header parts: needs count, update line, service banner
+
+- **Status:** proposed (LOOK149, prototype `ui6.tsx` HeaderNeeds, HeaderUpdate, ServiceBanner); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** the frame's three header facts: `HeaderNeedsCount` (`Needs you n` as a link to Doctor, nothing at zero), `HeaderUpdate` (the version that is ready and when it installs, or `up to date`, with the link to Updates), `ServiceBanner` (a runner service did not start on a machine, with a busy `Start it`).
+- **When not:** a message that is not about the frame (component 12).
+- **Anatomy:** a count link; one sentence and a link; a problem message with one button in the app-wide banner slot (UX-27).
+- **Looks:** the count is the Needs-you count form (component 100); the banner is the shared Message in the problem tone.
+- **States:** `ServiceBanner`: `down`, `starting` (button busy, says `Starting`), `up` (nothing).
+- **Keyboard and screen reader:** the banner is an alert; the button is a native button that says when it is busy.
+- **Narrow screens:** the banner text wraps; the button stays under the words.
+- **Props:** `HeaderNeedsCount`: `count`, `to?`. `HeaderUpdate`: `ready`, `version`, `installs?`, `to?`. `ServiceBanner`: `service`, `machine`, `runners`, `onStart`.
+- **Source:** `packages/ui/src/components/HeaderParts.tsx`
+- **Rules:** CORE-2, CORE-3, CORE-5, UX-6, UX-27.
+- **Guard:** `packages/ui/src/components/HeaderParts.test.tsx`
+
+## 121. Step list
+
+- **Status:** proposed (LOOK149, prototype `screens.tsx` StepList); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** the steps of a job as a glyph list with times: passed steps fold into one line, the running or failed step is open with its last lines, the next three show and the rest are counted; a job that passed folds whole under `All n steps passed`.
+- **When not:** a step with a full log (component 123).
+- **Anatomy:** one row for each step: glyph, number, name, time; a fold for the passed steps; the last lines of the open step; one line that counts the steps left.
+- **Looks:** a failed step has the problem colour and weight, a running glyph the primary colour, a passed glyph the done colour, a pending step is inactive; an error line of the log is bold in the problem colour. The state is also in the glyph and the time word (`skipped`) (CORE-5).
+- **States:** `pending`, `running`, `passed`, `failed`, `skipped`, `cancelled`.
+- **Keyboard and screen reader:** the glyph is hidden from a screen reader; the fold is a native `details` (UX-49); the log has the label `Last lines of {step}`.
+- **Narrow screens:** names wrap; the log wraps; no sideways scroll.
+- **Props:** `steps` (`n`, `name`, `state`, `secs`, `log?`), `after?`.
+- **Source:** `packages/ui/src/components/StepList.tsx`, `components.css` (`.ds-step`)
+- **Rules:** CORE-1, CORE-3, CORE-5, UX-49.
+- **Guard:** `packages/ui/src/components/StepList.test.tsx`
+
+## 122. Markdown lite
+
+- **Status:** proposed (LOOK149, prototype `runs7.tsx` Summary); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** the job summary a workflow writes: `### ` headings, `- ` list items and plain lines, drawn as text nodes only.
+- **When not:** any other markup: no links, images, bold or HTML are read (a summary can never inject a tag).
+- **Anatomy:** a heading, a list for each run of items, a paragraph for each other line.
+- **Looks:** the shared text look; the list is indented by the large space.
+- **States:** none.
+- **Keyboard and screen reader:** headings and lists are native elements.
+- **Narrow screens:** lines wrap anywhere.
+- **Props:** `text`.
+- **Source:** `packages/ui/src/components/MarkdownLite.tsx`, `components.css` (`.ds-md`)
+- **Rules:** CORE-3, UX-49.
+- **Guard:** `packages/ui/src/components/MarkdownLite.test.tsx` (never markup from the text)
+
+## 123. Log viewer
+
+- **Status:** proposed (LOOK149, prototype `runs7.tsx` LogViewer, StepLog; amends component 18 (code lines)); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** the log of one job on the job page: the steps as folds, each with its lines; line numbers that are links; one search over every step (`Mark matches` or `Only matching lines`) with the count in words; the failed or running step open at first with its first error line in view; error lines bold in the problem colour and warning lines in the needs-you colour (the line kind is also a data attribute for a screen reader, CORE-5); download progress and runner notes folded into one line with `Show all`; long lines wrapped, or scrolled when `Wrap long lines` is off; set-up and clean-up steps folded under one line; a live step that follows its newest line until the person scrolls up (`Jump to the latest line`).
+- **When not:** a short output (component 121); a file to download (component 5).
+- **Anatomy:** a pane `Steps and log` with a search bar, the search mode, a count line, two check rows, the step folds and the set-up fold.
+- **Looks:** mono-spaced lines on the page colour inside a border; a matched line has the selection colour, the linked line a focus outline.
+- **States:** closed or open for each step; searching opens the steps that match; live (following, paused with the count of new lines); no match.
+- **Keyboard and screen reader:** a line number is a link named `Link to line n of step m`; the count line is polite; each log has the label `Log of step {name}`; the folds are native `details`.
+- **Narrow screens:** lines wrap by default; with wrapping off the log scrolls sideways inside its own box, never the page (UX-49); the toolbar wraps.
+- **Props:** `steps` (`n`, `name`, `state`, `secs`, `quiet?`, `lines`: `text`, `kind`), `target?` (`step:line`), `lineHref?`, `title?`. The page streams more lines of the running step by passing a longer list.
+- **Source:** `packages/ui/src/components/LogViewer.tsx`, `components.css` (`.ds-log`, `.ds-logstep`)
+- **Rules:** CORE-1, CORE-3, CORE-5, CORE-7, UX-49.
+- **Guard:** `packages/ui/src/components/LogViewer.test.tsx`
+
+## 124. Manual steps
+
+- **Status:** proposed (LOOK149, prototype `doctor6.tsx` DockerSteps; component 114 gains `fix.does` and `fix.disabled`, an `actions` slot and a `below` slot); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** the steps a person does by hand, per system, inside the `I'll do it myself` fold of a problem row (component 114): a choice of Windows, macOS or Linux that starts on the machine's own system, the numbered steps and the line to copy.
+- **When not:** steps that are the same on every system (component 75).
+- **Anatomy:** the system choice, the numbered steps (component 75), the code block (component 15).
+- **Looks:** the shared segmented choice, steps and code block; nothing of its own.
+- **States:** one system chosen at all times; a system with no steps is not offered; a system with no line shows no code block.
+- **Keyboard and screen reader:** the choice is a group of buttons that say which is pressed; the steps are an ordered list named by the title.
+- **Narrow screens:** the steps and the line wrap; no sideways scroll.
+- **Props:** `title`, `body` (`windows`, `macos`, `linux`: `steps`, `code?`), `defaultOs?`, `codeLabel?`.
+- **Source:** `packages/ui/src/components/ManualSteps.tsx`
+- **Rules:** CORE-3, CORE-5, UX-49, UX-116.
+- **Guard:** `packages/ui/src/components/ManualSteps.test.tsx`
+
+## 125. Trend row
+
+- **Status:** proposed (LOOK149, prototype `analytics6.tsx` p-trend); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** one thing that moved over the range, in the `Slower?` pane: its name (a link when it has a page), a status word that says how (`12% slower`), one detail line and its 32-bar trend (component 110).
+- **When not:** a table where every number matters (component 7).
+- **Anatomy:** name and status on one line, the detail, the bars at the full row width.
+- **Looks:** the status word is a status (CORE-5); the bars take the done or the needs-you colour.
+- **States:** `ok`, `needs` tone.
+- **Keyboard and screen reader:** the bars are an image named by the label with the first and last value.
+- **Narrow screens:** the name wraps and the status stays on its line; the bars fill the row at 360 px.
+- **Props:** `TrendRow`: `row` (`name`, `to?`, `status`, `detail?`, `label`, `values`, `tone?`, `unit?`). `TrendRows`: `rows`, `label?`.
+- **Source:** `packages/ui/src/components/TrendRow.tsx`, `components.css` (`.ds-trend-row`)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-58.
+- **Guard:** `packages/ui/src/components/RowParts.test.tsx`
+
+## 126. Question panes
+
+- **Status:** proposed (LOOK149, prototype `analytics6.tsx` p-three); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** the three questions of Analytics (`Slower?`, `Waiting why?`, `Runner or code?`): three panes in three columns that stack on a phone.
+- **When not:** two or four panes (component 116 alone).
+- **Anatomy:** pane columns with `columns` 3 and one pane for each question with its count.
+- **Looks:** all of component 116 and component 8.
+- **States:** a layout only.
+- **Keyboard and screen reader:** the panes are regions with a heading.
+- **Narrow screens:** one column at 360 and 393 px; the order is the reading order (UX-14).
+- **Props:** `panes` (`title`, `count?`, children).
+- **Source:** `packages/ui/src/components/QuestionPanes.tsx`
+- **Rules:** CORE-2, CORE-7, UX-10, UX-14.
+- **Guard:** `packages/ui/src/components/RowParts.test.tsx`
+
+## 127. Status row, progress list and code diff
+
+- **Status:** proposed (LOOK149, prototype `setup6.tsx`, `setup8.tsx`); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** the setup lists: `StatusRow` is one line (status word, bold title, detail, actions on the right); `ProgressList` is the steps of a join or a pull request as `done`, `now` and `next`; `CodeDiff` is one line that changes, before and after (the runs-on line).
+- **When not:** a problem with a fix (component 114); a job in a running wizard (component 4).
+- **Anatomy:** a row with its words and its actions; a list of steps; a figure with the file and two lines.
+- **Looks:** the row is the shared row look (`ds-row`); the diff has the removed line in the problem colour and the added line in the done colour, with `-` and `+` marks and the words `removed` and `added` for a screen reader (CORE-5).
+- **States:** progress: done, now, next.
+- **Keyboard and screen reader:** the progress list is polite; the diff is a figure named by its label.
+- **Narrow screens:** actions wrap under the words; diff lines wrap.
+- **Props:** `StatusRow`: `kind`, `word`, `title`, `detail?`, `actions?`. `StatusRows`: children, `label?`. `ProgressList`: `steps`, `at`, `label?`. `CodeDiff`: `label`, `file?`, `line?`, `before`, `after`.
+- **Source:** `packages/ui/src/components/StatusRow.tsx`, `components.css` (`.ds-statusrow`, `.ds-progresslist`, `.ds-codediff`)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-58.
+- **Guard:** `packages/ui/src/components/RowParts.test.tsx`
+
+## 128. Meter row
+
+- **Status:** proposed (LOOK149, prototype `p-meters`); built in `packages/ui` by LOOK149; the owner approves this entry.
+- **Used for:** up to three meters of one thing side by side (Memory, CPU, Runners of a machine; the outcomes of a window of jobs); each is the meter of component 79 with its words.
+- **When not:** one meter (component 79).
+- **Anatomy:** a grid of meters, each at least 15 em wide.
+- **Looks:** component 79; `noLevels` turns the amber and red off for a count.
+- **States:** as the meter.
+- **Keyboard and screen reader:** each is a meter with a label and a value text.
+- **Narrow screens:** one column on a phone.
+- **Props:** `meters` (`key`, `label`, `value`, `max?`, `text`, `budget?`, `noLevels?`).
+- **Source:** `packages/ui/src/components/MeterRow.tsx`, `components.css` (`.ds-meter-row`)
+- **Rules:** CORE-3, CORE-5, UX-49.
+- **Guard:** `packages/ui/src/components/RowParts.test.tsx`
+
+### Amended and covered by the parts of LOOK149
+
+- **Component 107 (Fact grid):** `unknownOn` (the system's name) and the value `*` draw the footnote `* Unknown on {system}: {system} does not report it to crsp.` (`FACT_UNKNOWN`; `FactGrid.test.tsx`).
+- **Component 114 (Problem row):** `fix.does` writes `Fix it: crsp will {action}.`; `fix.disabled` and `busy` stop a second press; the `actions` slot holds more buttons; the `below` slot holds a confirmation or a details fold; the fold is open only when crsp offers nothing (`ProblemRow.test.tsx`).
+- **Component 111 (Range control)** already is the range bar of Analytics (24 h, 7, 14, 30, 90 days, 14 by default); no second part. Components 110 (trend bars), 113 (in-page confirmation), 115 (folded checks) and 116 (pane columns) are used as they are.

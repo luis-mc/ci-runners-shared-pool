@@ -66,12 +66,21 @@ async function doSteps(page: Page, steps: readonly Step[]): Promise<void> {
       }[s.range];
       const group = page.getByRole('group', { name: /Range for all of Analytics/ });
       const target = (await group.count()) ? group : page;
-      const control = target
-        .getByRole('radio', { name: label, exact: true })
-        .or(target.getByRole('button', { name: label, exact: true }));
+      // The console's first range is "1 day", not "24 h" (Q-A2): by design, so both words are the same control.
+      const words = s.range === '24h' ? [label, '1 day'] : [label];
+      const named = (n: string) =>
+        target
+          .getByRole('radio', { name: n, exact: true })
+          .or(target.getByRole('button', { name: n, exact: true }));
+      const control = words.map(named).reduce((a, b) => a.or(b));
       await control.first().click({ timeout: 4000 });
+    } else if (s.kind === 'fold') {
+      await page.getByText(new RegExp(s.summary)).first().click({ timeout: 4000 });
     } else {
-      await page.getByRole('button', { name: s.name }).first().click({ timeout: 4000 });
+      await page
+        .getByRole('button', { name: new RegExp(s.name) })
+        .first()
+        .click({ timeout: 4000 });
     }
     await rest(page);
   }
@@ -95,6 +104,10 @@ async function openProto(page: Page, e: ParityEntry): Promise<void> {
   await page.goto(`${PROTO}${e.protoUrl}`);
   await page.locator('h1').first().waitFor({ timeout: 15000 });
   await rest(page);
+  // The prototype sends an address it does not know to Now: a wrong table entry must fail here, not pass as Now.
+  const want = new URL(e.protoUrl, PROTO).pathname;
+  const here = new URL(page.url()).pathname;
+  if (here !== want) throw new Error(`the prototype answered ${here} for ${want}`);
   await doSteps(page, e.steps);
 }
 

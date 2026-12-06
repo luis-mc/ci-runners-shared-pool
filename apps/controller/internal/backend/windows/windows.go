@@ -251,6 +251,9 @@ func (b *Backend) want(r backend.RunnerSpec, account string) (persistent.Meta, s
 	}
 	// The package proxy of the runner's repository, when the hub answered at start (caches R5.76).
 	maps.Copy(kv, r.PackageEnv)
+	if r.JobDatabase {
+		kv[hygiene.EnvJobDatabase] = "1" // hooks ask the agent for one database per job (runners R5.205)
+	}
 	kv["ACTIONS_RUNNER_HOOK_JOB_STARTED"] = Join(hookDir, "job-started.ps1")
 	kv["ACTIONS_RUNNER_HOOK_JOB_COMPLETED"] = Join(hookDir, "job-completed.ps1")
 	kv["PSExecutionPolicyPreference"] = "RemoteSigned"
@@ -488,6 +491,7 @@ func (b *Backend) start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 // old services are cleared (by name and by display name) and the call is made
 // once more, so the add does not fail on a service that is leaving (CRSP664).
 func (b *Backend) registerService(ctx context.Context, env, secret map[string]string) error {
+	env = withRoot(env, b.cfg.Root)
 	err := b.psOK(ctx, "register service", scriptRegisterService, env, secret)
 	if err == nil || !strings.Contains(strings.ToLower(err.Error()), "already exists") {
 		return err
@@ -497,6 +501,17 @@ func (b *Backend) registerService(ctx context.Context, env, secret map[string]st
 		return fmt.Errorf("%w; clearing the old service did not help: %v", err, cerr)
 	}
 	return b.psOK(ctx, "register service", scriptRegisterService, env, secret)
+}
+
+// withRoot is env with CRSP_ROOT, the runners folder, which tells crsp's own
+// services from another program's (R5.202).
+func withRoot(env map[string]string, root string) map[string]string {
+	out := make(map[string]string, len(env)+1)
+	for k, v := range env {
+		out[k] = v
+	}
+	out["CRSP_ROOT"] = root
+	return out
 }
 
 // ErrServiceForeign is the error of an add whose service name is taken by a

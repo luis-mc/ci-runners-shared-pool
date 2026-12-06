@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"sort"
 	"time"
 
@@ -107,7 +108,44 @@ func toJobItem(j jobsdata.Job) gen.Job {
 	if j.CleanupMS > 0 {
 		out.CleanupSeconds = ptr(int(j.CleanupMS / 1000))
 	}
+	out.RunTitle, out.Actor, out.PullRequestTitle = ptr(j.RunTitle), ptr(j.Actor), ptr(j.PullRequestTitle)
+	out.StepsTotal = ptr(j.StepsTotal)
+	out.StepCurrent, out.FailedStep = toStepRef(j.StepCurrent), toStepRef(j.FailedStep)
+	out.FailureSummary = ptr(failureSummary(j))
 	return out
+}
+
+func toStepRef(s *jobsdata.StepRef) *gen.StepRef {
+	if s == nil {
+		return nil
+	}
+	return &gen.StepRef{Number: s.Number, Name: s.Name, Seconds: ptr(s.Seconds)}
+}
+
+// failureSummary is one plain sentence of why a finished job did not pass; "" for a job that passed or is open.
+func failureSummary(j jobsdata.Job) string {
+	if j.State != jobsdata.Done {
+		return ""
+	}
+	switch j.Result {
+	case jobsdata.Failure:
+		if f := j.FailedStep; f != nil {
+			if j.StepsTotal > 0 {
+				return fmt.Sprintf("Failed at step %d of %d, %s", f.Number, j.StepsTotal, f.Name)
+			}
+			return fmt.Sprintf("Failed at step %d, %s", f.Number, f.Name)
+		}
+		return "The job failed"
+	case jobsdata.TimedOut:
+		return "The job ran out of time"
+	case jobsdata.Lost:
+		return "The machine went offline"
+	case jobsdata.Cancelled:
+		return "The job was cancelled"
+	case jobsdata.Skipped:
+		return "Skipped because a job it needs did not pass"
+	}
+	return ""
 }
 
 func ptrOf[T any](v T) *T { return &v }
