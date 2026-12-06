@@ -11,7 +11,14 @@ import {
   signedIn,
   viewer,
 } from '../../testing/mock';
-import { areaChecks, areaOf, groupFindings, openTarget, severityStatus } from './Doctor';
+import {
+  areaChecks,
+  areaOf,
+  doctorLead,
+  groupFindings,
+  openTarget,
+  severityStatus,
+} from './Doctor';
 
 afterEach(cleanup);
 
@@ -24,7 +31,7 @@ function finding(over: Partial<Finding> = {}): Finding {
     severity: 'fail',
     title: 'No online runner carries [self-hosted, linux, arm64]',
     detail: '.github/workflows/ci.yml:12 needs [self-hosted, linux, arm64]',
-    fix: { text: 'Add a runner with these labels.', link: '/setup/runners' },
+    fix: { text: 'Add a runner with these labels.', link: '/setup/pool' },
     needs_admin: false,
     milestone: 1,
     checked_at: '2026-11-14T10:00:12Z',
@@ -80,7 +87,7 @@ describe('the logon right finding (runners R5.89, doctor R5.45)', () => {
     subject: { kind: 'runner', id: 'r1', name: 'crsp-a' },
     fix: {
       text: 'Press Start. The agent gives the account the right again.',
-      link: '/setup/machines/m9',
+      link: '/setup/pool/machines/m9',
     },
   });
 
@@ -101,7 +108,7 @@ describe('the logon right finding (runners R5.89, doctor R5.45)', () => {
       last_run_at: lastRun,
     });
     renderApp(api, '/doctor');
-    await screen.findByText(/1 problem found/);
+    await screen.findByRole('region', { name: 'Needs you' });
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
   });
 });
@@ -112,7 +119,28 @@ describe('Doctor screen', () => {
     expect(await screen.findByText('Loading the doctor findings')).toBeTruthy();
   });
 
-  it('lists findings by area with status word, what is wrong, the fix and the last run', async () => {
+  it('says in the lead how many things need you and how many checks pass', async () => {
+    const api = signedIn().on('GET', '/api/v1/doctor/findings', {
+      items: [
+        finding(),
+        finding({
+          check: 'machine.online',
+          severity: 'warn',
+          title: 'build-2 is offline',
+        }),
+        finding({ check: 'machine.clock', severity: 'ok', title: 'Clock fine' }),
+      ],
+      last_run_at: lastRun,
+    });
+    renderApp(api, '/doctor');
+    expect(
+      await screen.findByText('2 things need you. 1 of 3 checks pass.'),
+    ).toBeTruthy();
+    expect(doctorLead(1, 4)).toBe('1 thing needs you. 3 of 4 checks pass.');
+    expect(doctorLead(0, 5)).toBe('Nothing needs you. All 5 checks pass.');
+  });
+
+  it('lists one Needs you row per problem with its word, title, detail and an Open link', async () => {
     const api = signedIn().on('GET', '/api/v1/doctor/findings', {
       items: [
         finding(),
@@ -128,47 +156,36 @@ describe('Doctor screen', () => {
       last_run_at: lastRun,
     });
     renderApp(api, '/doctor');
-    const machines = await screen.findByRole('region', { name: 'Fix: Machines' });
-    expect(within(machines).getByText('warning')).toBeTruthy();
-    expect(within(machines).getByText('build-2 is offline')).toBeTruthy();
-    expect(within(machines).getByText('Start the agent.')).toBeTruthy();
-    expect(within(machines).getByLabelText('Fix command').textContent).toBe(
+    const needs = await screen.findByRole('region', { name: 'Needs you' });
+    expect(within(needs).getAllByRole('listitem').length).toBeGreaterThanOrEqual(2);
+    expect(within(needs).getByText('warning')).toBeTruthy();
+    expect(within(needs).getByText('failed')).toBeTruthy();
+    expect(within(needs).getByText('build-2 is offline')).toBeTruthy();
+    expect(
+      within(needs).getByRole('link', { name: 'Open octo/app' }).getAttribute('href'),
+    ).toBe('/setup/pool');
+    // Details fold: what crsp saw, the target, whether an administrator is needed and the fix command.
+    expect(within(needs).getAllByText('Details').length).toBe(2);
+    expect(within(needs).getByText(/Needs an administrator: yes/)).toBeTruthy();
+    expect(within(needs).getByLabelText('Fix command').textContent).toBe(
       'crsp agent start',
     );
-    const labels = screen.getByRole('region', { name: 'Fix: Workflow labels' });
-    expect(within(labels).getByText('failed')).toBeTruthy();
-    // LOOK19: the detail is one clipped line with a Details button; the full text opens in a row under it.
-    const details = within(labels).getByRole('button', { name: 'Details' });
-    expect(details.getAttribute('aria-expanded')).toBe('false');
-    expect(within(labels).queryByRole('region', { name: /Details/ })).toBeNull();
-    fireEvent.click(details);
-    expect(details.getAttribute('aria-expanded')).toBe('true');
-    expect(within(labels).getByRole('region', { name: /Details/ }).textContent).toBe(
-      '.github/workflows/ci.yml:12 needs [self-hosted, linux, arm64]',
-    );
-    expect(details.getAttribute('aria-controls')).toBe(
-      within(labels).getByRole('region', { name: /Details/ }).id,
-    );
-    expect(
-      within(labels).getByRole('button', { name: 'Open' }).getAttribute('href'),
-    ).toBe('/setup/runners');
-    expect(
-      screen.getByText(
-        /Last run (Today |Yesterday |\d{4}-\d{2}-\d{2} )\d{2}:\d{2} \(5 min ago\)\./,
-      ),
-    ).toBeTruthy();
-    expect(screen.getByText(/2 problems found/)).toBeTruthy();
-    expect(screen.queryByText('needs admin')).toBeNull(); // the owner is admin
+    // No fix: the "I'll do it myself" fold is open and first.
+    const folds = needs.querySelectorAll('details.ds-folded-checks');
+    const mine = [...folds].filter((d) => d.textContent?.includes("I'll do it myself"));
+    expect(mine.length).toBe(2);
+    expect(mine.every((d) => (d as HTMLDetailsElement).open)).toBe(true);
   });
 
-  it('says No problems found with the time of the run when every finding is ok', async () => {
+  it('says Nothing to fix when every finding is ok', async () => {
     const api = signedIn().on('GET', '/api/v1/doctor/findings', {
       items: [finding({ severity: 'ok', title: 'fine' })],
       last_run_at: lastRun,
     });
     renderApp(api, '/doctor');
-    expect(await screen.findByText(/No problems found\. The doctor ran/)).toBeTruthy();
-    expect(screen.queryByRole('table')).toBeNull();
+    expect(await screen.findByText('Nothing to fix. Every check passes.')).toBeTruthy();
+    expect(screen.getByText('Nothing needs you. All 1 checks pass.')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Needs you' })).toBeNull();
   });
 
   it('starts a run by itself when it opens with no run (CRSP665)', async () => {
@@ -185,7 +202,7 @@ describe('Doctor screen', () => {
       last_run_at: new Date().toISOString(),
     });
     renderApp(api, '/doctor');
-    await screen.findByText(/No problems found/);
+    await screen.findByText(/Nothing to fix/);
     expect(api.count('POST', '/api/v1/doctor/runs')).toBe(0);
   });
 
@@ -200,7 +217,7 @@ describe('Doctor screen', () => {
       ),
     ).toBeTruthy();
     const buttons = screen.getAllByRole('button', { name: 'Run checks' });
-    expect(buttons.length).toBe(1); // one primary, not a second one in the empty state
+    expect(buttons.length).toBe(1);
     expect(screen.getByRole('heading', { level: 1, name: 'Doctor' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Findings' })).toBeTruthy();
     fireEvent.click(buttons[0] as HTMLElement);
@@ -218,14 +235,12 @@ describe('Doctor screen', () => {
     renderApp(api, '/doctor');
     expect(await screen.findByText('Could not load the doctor findings.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(
-      await screen.findByRole('region', { name: 'Fix: Workflow labels' }),
-    ).toBeTruthy();
+    expect(await screen.findByRole('region', { name: 'Needs you' })).toBeTruthy();
   });
 
-  it('runs the doctor: busy with progress while it runs, findings reload when it ends (UX-13, UX-29)', async () => {
+  it('runs the doctor from the Checks pane: busy Checking with progress, findings reload when it ends (UX-13, UX-29)', async () => {
     let state: 'running' | 'done' = 'running';
-    let findings: Finding[] = [];
+    let findings: Finding[] = [finding({ severity: 'ok', title: 'fine' })];
     const api = signedIn()
       .on('GET', '/api/v1/doctor/findings', () => ({
         items: findings,
@@ -234,10 +249,10 @@ describe('Doctor screen', () => {
       .on('POST', '/api/v1/doctor/runs', () => run({ state: 'running' }))
       .on('GET', '/api/v1/doctor/runs/:id', () => run({ state, counts: { fail: 1 } }));
     renderApp(api, '/doctor');
-    await screen.findByText(/No problems found/);
+    await screen.findByText(/Nothing to fix/);
     fireEvent.click(screen.getByRole('button', { name: 'Run checks again' }));
     const busy = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Running the doctor',
+      name: 'Checking',
     });
     expect(busy.disabled).toBe(true);
     expect(screen.getByRole('progressbar', { name: 'Running the doctor' })).toBeTruthy();
@@ -249,9 +264,7 @@ describe('Doctor screen', () => {
     act(() =>
       FakeEventSource.latest().emit({ id: '2', type: 'doctor.progress', at: 'x' }),
     );
-    expect(
-      await screen.findByRole('region', { name: 'Fix: Workflow labels' }),
-    ).toBeTruthy();
+    expect(await screen.findByRole('region', { name: 'Needs you' })).toBeTruthy();
     const again = screen.getByRole<HTMLButtonElement>('button', {
       name: 'Run checks again',
     });
@@ -268,7 +281,7 @@ describe('Doctor screen', () => {
         apiError(500, 'internal', 'the doctor could not start'),
       );
     renderApp(api, '/doctor');
-    await screen.findByRole('region', { name: 'Fix: Workflow labels' });
+    await screen.findByRole('region', { name: 'Needs you' });
     fireEvent.click(screen.getByRole('button', { name: 'Run checks again' }));
     expect(
       await screen.findByText(/Could not run the doctor\. the doctor could not start/),
@@ -279,18 +292,15 @@ describe('Doctor screen', () => {
     ).toBe(false);
   });
 
-  it('keeps Run checks again as the one primary, in the bar; a fix button in a row stays normal (D27)', async () => {
+  it('makes Run checks again the one primary, in the action bar, when crsp can fix nothing (UX-4, UX-71)', async () => {
     const api = signedIn().on('GET', '/api/v1/doctor/findings', {
-      items: [finding({ fix: { text: 'Open it.', link: '/setup/machines' } })],
+      items: [finding({ fix: { text: 'Open it.', link: '/setup/pool' } })],
       last_run_at: lastRun,
     });
     renderApp(api, '/doctor');
-    const bar = await screen.findByRole('region', { name: 'Actions' });
-    const again = await within(bar).findByRole('button', { name: 'Run checks again' });
-    expect(again.getAttribute('data-primary')).toBe('true');
-    const fix = screen.getByRole('button', { name: 'Open' });
-    expect(fix.hasAttribute('data-primary')).toBe(false);
-    expect(document.querySelectorAll('[data-primary]')).toHaveLength(1);
+    const again = await screen.findByRole('button', { name: 'Run checks again' });
+    expect(again.hasAttribute('data-primary')).toBe(true);
+    expect(screen.getAllByRole('button', { name: 'Run checks again' })).toHaveLength(1);
   });
 
   it('keeps a viewer from running it and says why (UX-38)', async () => {
@@ -303,7 +313,6 @@ describe('Doctor screen', () => {
       name: 'Run checks again',
     });
     expect(button.disabled).toBe(true);
-    expect(await screen.findByText('needs admin')).toBeTruthy();
   });
 });
 
@@ -341,31 +350,34 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
       .on('GET', '/api/v1/doctor/findings', { items: [f], last_run_at: lastRun })
       .on('POST', '/api/v1/doctor/runs', run({ state: 'done' }));
 
-  it('lists each leftover with kind, name, size, account and why', async () => {
+  // LOOK180: the leftovers of every machine are one pane (prototype LeftoverPane) with one Remove that asks first.
+  const REMOVE_ALL = /^Remove 2 items$/;
+
+  it('lists each leftover under its machine with kind, name, size and why', async () => {
     renderApp(setup(), '/doctor');
-    const list = await screen.findByRole('list', { name: 'Runner leftovers' });
-    const lines = within(list)
+    const pane = await screen.findByRole('region', { name: 'Remove 2 leftovers?' });
+    const lines = within(within(pane).getByRole('region', { name: 'build-2' }))
       .getAllByRole('listitem')
       .map((l) => l.textContent);
     expect(lines).toEqual([
-      'Service actions.runner.old, account .\\crsp-old. No runner of this controller owns it.',
-      'Folder C:\\runners\\old (2.1 GB). No runner record points to it.',
+      '○ service actions.runner.old No runner of this controller owns it.',
+      '○ folder C:\\runners\\old 2.1 GB; No runner record points to it.',
     ]);
   });
 
   it('asks first, naming every item, and does nothing on Cancel', async () => {
     const api = setup();
     renderApp(api, '/doctor');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    fireEvent.click(await screen.findByRole('button', { name: REMOVE_ALL }));
     const card = await screen.findByRole('dialog');
     expect(within(card).getByText(/cannot be undone/)).toBeTruthy();
-    expect(within(card).getByText('Remove these leftovers from build-2?')).toBeTruthy();
+    expect(within(card).getByText('Remove 2 leftovers?')).toBeTruthy();
     const items = within(within(card).getByRole('list', { name: 'What goes' }))
       .getAllByRole('listitem')
       .map((l) => l.textContent);
     expect(items).toEqual([
-      'Service actions.runner.old',
-      'Folder C:\\runners\\old (2.1 GB)',
+      'build-2: service actions.runner.old',
+      'build-2: folder C:\\runners\\old (2.1 GB)',
     ]);
     expect(
       within(card).getByRole('button', { name: 'Remove' }).getAttribute('data-kind'),
@@ -375,7 +387,7 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
     expect(api.count('POST', REMOVE)).toBe(0);
   });
 
-  it('removes exactly the items, shows the result per item and runs the check again for the machine', async () => {
+  it('removes exactly the items, shows the result per item and runs the check again', async () => {
     let release: (() => void) | undefined;
     const gate = new Promise<void>((r) => (release = r));
     const api = setup().on('POST', REMOVE, async () => {
@@ -399,7 +411,7 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
       };
     });
     renderApp(api, '/doctor');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    fireEvent.click(await screen.findByRole('button', { name: REMOVE_ALL }));
     const card = await screen.findByRole('dialog');
     fireEvent.click(within(card).getByRole('button', { name: 'Remove' }));
     const busy = await within(
@@ -407,15 +419,8 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
     ).findByRole<HTMLButtonElement>('button', { name: 'Removing' });
     expect(busy.disabled).toBe(true);
     release?.();
-    const results = await screen.findByRole('list', { name: 'Removal results' });
-    expect(
-      within(results)
-        .getAllByRole('listitem')
-        .map((l) => l.textContent),
-    ).toEqual([
-      'Service actions.runner.old: Removed',
-      'Folder C:\\runners\\old: Failed. A file is in use.',
-    ]);
+    expect(await screen.findByText('Leftovers: 1 of 2 removed')).toBeTruthy();
+    expect(screen.getByText(/Result: failed: A file is in use\.$/)).toBeTruthy();
     expect(api.calls.find((c) => c.path === REMOVE)?.body).toEqual({
       items: [
         { kind: 'service', name: 'actions.runner.old' },
@@ -424,7 +429,7 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
     });
     await waitFor(() =>
       expect(api.calls.find((c) => c.path === '/api/v1/doctor/runs')?.body).toEqual({
-        scope: { machines: ['m2'], checks: ['machine.runner_leftovers'] },
+        scope: { checks: ['machine.runner_leftovers'] },
       }),
     );
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -433,12 +438,12 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
   it('disables Remove and says why when the agent has no administrator rights', async () => {
     renderApp(setup(leftoverFinding({ needs_admin: true })), '/doctor');
     const button = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Remove',
+      name: REMOVE_ALL,
     });
     expect(button.disabled).toBe(true);
     expect(
       screen.getByText(
-        'The agent has no administrator rights. Run it as a service with rights.',
+        'The agent on build-2 has no administrator rights. Run it as a service with rights.',
       ),
     ).toBeTruthy();
   });
@@ -446,7 +451,7 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
   it('keeps a viewer from removing and says why (UX-38)', async () => {
     renderApp(setup(leftoverFinding(), signedIn(viewer)), '/doctor');
     const button = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Remove',
+      name: REMOVE_ALL,
     });
     expect(button.disabled).toBe(true);
   });
@@ -509,9 +514,11 @@ describe('Doctor LOOK64: Open buttons and the Checks list', () => {
 
   it('openTarget uses the fix link, else the page of the area', () => {
     expect(openTarget({ check: 'machine.online', fix: { text: 'x' } })).toBe(
-      '/setup/machines',
+      '/setup/pool',
     );
-    expect(openTarget({ check: 'repo.var', fix: { text: 'x' } })).toBe('/setup/repos');
+    expect(openTarget({ check: 'repo.var', fix: { text: 'x' } })).toBe(
+      '/setup/repositories',
+    );
     expect(openTarget({ check: 'zzz.q', fix: { text: 'x' } })).toBe('/doctor');
   });
 
@@ -523,7 +530,7 @@ describe('Doctor LOOK64: Open buttons and the Checks list', () => {
     ]);
   });
 
-  it('shows an Open button per Needs you row and a Checks card per area', async () => {
+  it('shows an Open link per Needs you row and folds the passing checks per area in the Checks pane', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/doctor/findings', {
         items: many,
@@ -532,9 +539,15 @@ describe('Doctor LOOK64: Open buttons and the Checks list', () => {
       '/doctor',
     );
     const needs = await screen.findByRole('region', { name: 'Needs you' });
-    expect(within(needs).getByRole('button', { name: /Open/ })).toBeTruthy();
+    expect(within(needs).getByRole('link', { name: /Open/ })).toBeTruthy();
     const checks = screen.getByRole('region', { name: 'Checks' });
-    expect(within(checks).getByText('1 problem in 2 checks')).toBeTruthy();
-    expect(within(checks).getByText('1 of 1 ok')).toBeTruthy();
+    expect(
+      within(checks).getByText('Machines: 1 pass, 1 with a problem above'),
+    ).toBeTruthy();
+    expect(within(checks).getByText('GitHub registration: 1 pass')).toBeTruthy();
+    expect(within(checks).getByText('build-2 is offline')).toBeTruthy();
+    // Nothing here is a fix crsp can make: Run checks again is the bar's primary, not a second button in the pane.
+    expect(screen.getAllByRole('button', { name: 'Run checks again' })).toHaveLength(1);
+    expect(within(checks).queryByRole('button', { name: 'Run checks again' })).toBeNull();
   });
 });

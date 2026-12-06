@@ -103,7 +103,7 @@ describe('Image profile pane', () => {
       profile: rust,
       choices: [base, rust],
     });
-    renderApp(a, '/setup/repos/luis-mc/comics-organizer');
+    renderApp(a, '/setup/repositories/luis-mc/comics-organizer');
     const p = await pane();
     expect(within(p).getAllByText('Adds nothing.').length).toBeGreaterThan(0);
     expect(within(p).getByText('Adds Rust 1.84.0, LLVM cross-compiler.')).toBeTruthy();
@@ -141,10 +141,14 @@ describe('Image profile pane', () => {
       profile: base,
       choices: [base, rust],
     });
-    renderApp(a, '/setup/repos/luis-mc/comics-organizer');
+    renderApp(a, '/setup/repositories/luis-mc/comics-organizer');
     const p = await pane();
+    const use = within(p).getByRole<HTMLButtonElement>('button', {
+      name: 'Use this profile',
+    });
     fireEvent.click(within(p).getByRole('radio', { name: /Let crsp decide/ }));
-    fireEvent.click(within(p).getByRole('button', { name: 'Use this profile' }));
+    await waitFor(() => expect(use.disabled).toBe(false));
+    fireEvent.click(use);
     await waitFor(() =>
       expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ profile_id: '' }),
     );

@@ -19,6 +19,12 @@ describe('old addresses', () => {
     '/runners',
     '/pool/runners',
     '/pool/images',
+    // LOOK176 (Q-X2, owner 05 Dec): the old Pool addresses answer Not found too, run and job links included.
+    '/pool/live',
+    '/pool/queue',
+    '/pool/jobs',
+    '/pool/jobs/12',
+    '/pool/runs/12',
   ])('%s is not a page', async (path) => {
     renderApp(jobsApi(), path);
     expect(await screen.findByText('This page does not exist.')).toBeTruthy();
@@ -27,10 +33,14 @@ describe('old addresses', () => {
 
 describe('new addresses', () => {
   it.each([
-    ['/pool', 'Pool'],
-    ['/pool/jobs', 'Pool'],
+    ['/', 'Now'],
+    ['/pool', 'Now'],
+    ['/pool/now', 'Now'],
+    ['/pool/history', 'History'],
+    ['/pool/machines', 'Machines'],
+    ['/analytics/queue', 'Queue analysis'],
     ['/analytics', 'Analytics'],
-    ['/setup/repos', 'Setup'],
+    ['/setup/repositories', 'Setup'],
   ])('%s opens its screen', async (path, title) => {
     renderApp(jobsApi(), path);
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();

@@ -37,6 +37,45 @@ export const insightsApi = (mock: Mock): Mock =>
       enough_data: true,
     })
     .on('GET', '/api/v1/insights/digests', { items: [] })
+    // Cloud overflow (LOOK190): the wait and the targets of the one settings record.
+    .on('GET', '/api/v1/settings', {
+      overflow_after_minutes: 10,
+      overflow_targets: [],
+      overflow_usage: [],
+    })
+    // Run failures and Run elsewhere (LOOK183): the pages of Analytics fed by their own endpoints.
+    .on('GET', '/api/v1/insights/workflow-failures', {
+      days: 14,
+      covered_days: 14,
+      items: [
+        {
+          repository: 'octo/app',
+          workflow: 'ci',
+          runs: 10,
+          failed: 5,
+          flaky: 2,
+          latest_failed_run_id: 8141,
+        },
+      ],
+      flake_trend: [{ day: '2026-11-18', value: 0.4 }],
+    })
+    .on('GET', '/api/v1/insights/elsewhere', {
+      days: 14,
+      covered_days: 14,
+      total_cost_usd: 4.2,
+      items: [
+        {
+          repository: 'octo/app',
+          job_name: 'build',
+          runner_name: 'ubuntu-latest',
+          runner_labels: ['ubuntu-latest'],
+          took_seconds: 120,
+          result: 'success',
+          why: 'labels',
+          cost_usd: 4.2,
+        },
+      ],
+    })
     .on('GET', '/api/v1/jobs/stats', { days: [], hours: [], forecast_points: [] })
     .on('GET', '/api/v1/jobs/groups', { items: [] })
     .on('GET', '/api/v1/jobs', { items: [], total: 0, stale: { stale: false } })
@@ -47,6 +86,36 @@ export const insightsApi = (mock: Mock): Mock =>
       rows: [
         { key: 'octo/app build', jobs: 4, wait: stats(2), hold: stats(1), run: stats(3) },
       ],
+    })
+    .on('GET', '/api/v1/insights/trends', {
+      days: 14,
+      covered_days: 14,
+      repositories: [
+        {
+          repository_id: 1,
+          repository: 'octo/app',
+          jobs: 10,
+          median_seconds: 260,
+          previous_jobs: 10,
+          previous_median_seconds: 230,
+          change_percent: 13,
+          flaky: 1,
+          points: Array.from({ length: 32 }, (_, i) => ({
+            at: at(-i),
+            median_seconds: 200 + i,
+            jobs: 1,
+          })),
+        },
+      ],
+    })
+    .on('GET', '/api/v1/insights/failure-causes', {
+      days: 14,
+      covered_days: 14,
+      total: 6,
+      code: 3,
+      flaky: 1,
+      runner: 1,
+      cancelled: 1,
     })
     .on('GET', '/api/v1/insights/timeline', {
       from: at(-360),

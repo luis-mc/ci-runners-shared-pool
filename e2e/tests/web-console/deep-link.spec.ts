@@ -20,18 +20,20 @@ test('a signed-out visitor is sent to sign-in and the deep link is kept', async 
       body: '<h1>GitHub</h1>',
     });
   });
-  await page.goto('/setup/machines/m1');
+  await page.goto('/setup/pool/machines/m1');
   await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
   await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
-  await expect.poll(() => loginUrl).toContain('return_to=%2Fsetup%2Fmachines%2Fm1');
+  await expect
+    .poll(() => loginUrl)
+    .toContain('return_to=%2Fsetup%2Fpool%2Fmachines%2Fm1');
 });
 
 test('after sign-in the deep link opens its screen with the session shell', async ({
   page,
 }) => {
   await signedIn().install(page);
-  await page.goto('/setup/machines/m1');
+  await page.goto('/setup/pool/machines/m1');
   await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Areas' })).toBeVisible();
 });
@@ -41,7 +43,7 @@ test('an unknown path shows not found with a link to the overview', async ({ pag
   await page.goto('/no/such/page');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   await page.getByRole('link', { name: 'Open the overview' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
 });
 
 test('a user with no access gets the no-access page and no data', async ({ page }) => {

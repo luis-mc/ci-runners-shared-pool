@@ -20,13 +20,9 @@ import {
   type ScreenState,
 } from './ux-guards';
 
-// A tab is a state of a route, not a route of its own: the Registry tab (REG5) is checked like a screen.
+// A tab is a state of a route, not a route of its own. (The Registry page, once a tab, is a routed page now and is
+// checked as a route.)
 const TABS = [
-  {
-    pattern: '/setup/images?tab=registry',
-    url: '/setup/images?tab=registry',
-    signedOut: false,
-  },
   // LOOK63: the Help sections are states of one route; the first and the longest of the new guides are checked like screens.
   { pattern: '/help/where', url: '/help/where', signedOut: false },
   { pattern: '/help/admission', url: '/help/admission', signedOut: false },

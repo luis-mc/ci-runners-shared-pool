@@ -1,6 +1,6 @@
 // CRSP256: minutes and money saved on screen (observability R5.15 to R5.19, R5.34): the Overview tiles, the Analytics
 // Savings report with its ranges, the Compare view, and the editable rates in Settings.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Schemas } from '../../api/api';
 import { jobsApi } from '../../testing/jobsData';
@@ -52,75 +52,45 @@ const rates = (over: Partial<Schemas['SavingsRates']> = {}): Schemas['SavingsRat
 });
 
 describe('minutes and money saved', () => {
-  it('Overview shows the minutes tile and the money tile with its estimate and rate date', async () => {
-    const mock = jobsApi().on('GET', '/api/v1/savings', report());
-    renderApp(mock, '/');
-    await waitFor(() =>
-      expect(
-        screen.getByRole('link', { name: /Minutes saved today/ }).textContent,
-      ).toContain('15'),
-    );
-    await waitFor(() => {
-      const money =
-        screen.getByRole('link', { name: /Money saved today/ }).textContent ?? '';
-      expect(money).toContain('$0.120');
-      expect(money).toContain('estimate');
-      expect(money).toContain('2026-11-15');
-    });
-  });
-
-  it('Analytics > Savings lists repository, system and machine, and says public repositories save no money', async () => {
-    const mock = jobsApi().on('GET', '/api/v1/savings', report());
+  it('Analytics > Savings lists repository and machine, links the repository, names the rates, and says public repositories save no money', async () => {
+    const mock = jobsApi()
+      .on('GET', '/api/v1/savings', report())
+      .on('GET', '/api/v1/savings/rates', rates());
     renderApp(mock, '/analytics/savings');
-    await screen.findByRole('table', { name: 'By repository' });
-    const repoRows = within(
-      screen.getByRole('table', { name: 'By repository' }),
-    ).getAllByRole('row');
-    expect(repoRows.map((r) => r.textContent)).toEqual(
-      expect.arrayContaining([expect.stringContaining('o/public')]),
-    );
-    expect(screen.getByRole('table', { name: 'By system' })).toBeTruthy();
-    expect(screen.getByRole('table', { name: 'By machine' })).toBeTruthy();
+    const repoTable = await screen.findByRole('table', { name: 'Savings by repository' });
+    expect(
+      within(repoTable).getByRole('link', { name: 'o/app' }).getAttribute('href'),
+    ).toBe('/setup/repositories/o/app');
+    expect(within(repoTable).getByText('o/public')).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Savings by machine' })).toBeTruthy();
+    // Q-A9: no By system table, no custom range, no rates editor on this page.
+    expect(screen.queryByRole('table', { name: 'By system' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'A range' })).toBeNull();
+    expect(screen.queryByText('Reset to shipped rates')).toBeNull();
+    expect(await screen.findByText(/^Rates used: Linux \$0\.008/)).toBeTruthy();
+    expect(screen.getAllByText('Saved').length).toBeGreaterThan(0);
+    expect(screen.getByText('Minutes run on your machines')).toBeTruthy();
     expect(
       screen.getByText(/Public repositories count their minutes but save no money/),
     ).toBeTruthy();
     expect(
       screen.getByText(/Rates copied from https:\/\/docs\.github\.com/),
     ).toBeTruthy();
+    expect(
+      screen.getByText(/^Against GitHub-hosted runners, the last 14 days:/),
+    ).toBeTruthy();
   });
 
-  it('asks for 7 days, 30 days and a range', async () => {
+  it('always sends the shared range as days, and follows it', async () => {
     const mock = jobsApi().on('GET', '/api/v1/savings', report());
-    renderApp(mock, '/analytics/savings');
-    await screen.findByRole('table', { name: 'By repository' });
-    fireEvent.click(screen.getByRole('button', { name: '7 days' }));
-    await waitFor(() =>
-      expect(
-        mock.calls.some(
-          (c) => c.path === '/api/v1/savings' && c.query.get('range') === '7d',
-        ),
-      ).toBe(true),
-    );
-    fireEvent.click(screen.getByRole('button', { name: '30 days' }));
-    await waitFor(() =>
-      expect(
-        mock.calls.some(
-          (c) => c.path === '/api/v1/savings' && c.query.get('range') === '30d',
-        ),
-      ).toBe(true),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'A range' }));
-    await waitFor(() =>
-      expect(
-        mock.calls.some(
-          (c) =>
-            c.path === '/api/v1/savings' &&
-            c.query.get('range') === 'custom' &&
-            Boolean(c.query.get('from')) &&
-            Boolean(c.query.get('to')),
-        ),
-      ).toBe(true),
-    );
+    renderApp(mock, '/analytics/savings?days=7');
+    await screen.findByRole('table', { name: 'Savings by repository' });
+    expect(
+      mock.calls.some((c) => c.path === '/api/v1/savings' && c.query.get('days') === '7'),
+    ).toBe(true);
+    expect(
+      mock.calls.every((c) => c.path !== '/api/v1/savings' || !c.query.get('range')),
+    ).toBe(true);
   });
 
   it('says so when no job ran on the pool', async () => {
@@ -138,47 +108,73 @@ describe('minutes and money saved', () => {
     expect(await screen.findByText('No job ran on the pool in this range.')).toBeTruthy();
   });
 
-  it('Compare reads the repository and shows the two sides, never a number the data lacks', async () => {
+  it('Compare picks the slowest repository, waits for the Compare button, and shows both sides', async () => {
     const side = (n: number, med: number) => ({
       queue: { count: n, median_seconds: 1, p95_seconds: 2 },
       run: { count: n, median_seconds: med, p95_seconds: med },
     });
-    const mock = jobsApi().on('GET', '/api/v1/compare', {
-      repository: 'o/app',
-      days: 14,
-      since: '2026-11-11T00:00:00Z',
-      excluded: false,
-      rows: [
-        {
-          job: 'build',
-          crsp: side(3, 120),
-          hosted: side(3, 300),
-          minutes_saved: 3,
-          cost_avoided_usd: 0.04,
-        },
-      ],
-      unmatched_jobs: 0,
-      total_minutes_saved: 3,
-      total_cost_avoided_usd: 0.04,
+    const point = { at: '2026-11-20T00:00:00Z', median_seconds: 100, jobs: 2 };
+    const trend = (name: string, change: number) => ({
+      repository_id: 1,
+      repository: name,
+      jobs: 5,
+      median_seconds: 120,
+      previous_jobs: 5,
+      previous_median_seconds: 100,
+      change_percent: change,
+      flaky: 0,
+      points: Array.from({ length: 32 }, () => point),
     });
+    const mock = jobsApi()
+      .on('GET', '/api/v1/insights/trends', {
+        days: 14,
+        covered_days: 14,
+        repositories: [trend('o/fast', -5), trend('o/app', 20)],
+      })
+      .on('GET', '/api/v1/compare', {
+        repository: 'o/app',
+        days: 14,
+        since: '2026-11-11T00:00:00Z',
+        excluded: false,
+        rows: [
+          {
+            job: 'build',
+            crsp: side(3, 120),
+            hosted: side(3, 300),
+            minutes_saved: 3,
+            cost_avoided_usd: 0.04,
+          },
+        ],
+        unmatched_jobs: 0,
+        total_minutes_saved: 3,
+        total_cost_avoided_usd: 0.04,
+      });
     renderApp(mock, '/analytics/compare');
-    const compare = await screen.findByRole('button', { name: 'Compare' });
-    expect(
-      compare.hasAttribute('disabled') ||
-        compare.getAttribute('aria-disabled') === 'true',
-    ).toBe(true);
-    fireEvent.change(screen.getByLabelText('Repository'), { target: { value: 'o/app' } });
-    // CRSP412 (UX-6): before the first run the page says what will show.
+    const select = await screen.findByRole<HTMLSelectElement>('combobox', {
+      name: 'Repository',
+    });
+    // The slowest repository is the default.
+    expect(select.value).toBe('o/app');
+    expect(screen.getByText(/^o\/app: the last 14 days, its jobs on crsp/)).toBeTruthy();
+    // Q-A10: nothing is read from GitHub until the button is pressed.
     expect(screen.getByText(/^Nothing compared yet\./)).toBeTruthy();
+    expect(mock.calls.some((c) => c.path === '/api/v1/compare')).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
     const table = await screen.findByRole('table', {
-      name: 'crsp against GitHub-hosted runners',
+      name: 'Jobs of o/app on crsp and on GitHub-hosted runners',
     });
     expect(within(table).getByText('build')).toBeTruthy();
+    expect(
+      screen.getByText(/^Median 2 min on crsp; about 5 min on GitHub-hosted\./),
+    ).toBeTruthy();
+    expect(screen.getByText(/^Waiting for a runner: crsp/)).toBeTruthy();
     expect(screen.queryByText(/^Nothing compared yet\./)).toBeNull();
     expect(
       mock.calls.some(
-        (c) => c.path === '/api/v1/compare' && c.query.get('repository') === 'o/app',
+        (c) =>
+          c.path === '/api/v1/compare' &&
+          c.query.get('repository') === 'o/app' &&
+          c.query.get('days') === '14',
       ),
     ).toBe(true);
   });

@@ -42,7 +42,7 @@ const ov = (q = queued) =>
 
 describe('Queue Analysis table', () => {
   it('offers All, Waiting for room, Reserved and No runner fits with real counts, and each keeps its own jobs', async () => {
-    renderApp(ov(), '/pool/queue');
+    renderApp(ov(), '/analytics/queue');
     await screen.findByText('plain');
     expect(screen.getByRole('button', { name: 'All 3' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Waiting for room 1' })).toBeTruthy();
@@ -59,7 +59,7 @@ describe('Queue Analysis table', () => {
   });
 
   it('is one row per job with one status word, and says once why jobs have no runner', async () => {
-    renderApp(ov(), '/pool/queue');
+    renderApp(ov(), '/analytics/queue');
     await screen.findByText('plain');
     expect(
       within(screen.getByRole('table', { name: 'Queue, in start order' })).getAllByRole(
@@ -77,7 +77,7 @@ describe('Queue Analysis table', () => {
   });
 
   it('opens the details of a row: start estimate, machine and the whole reason', async () => {
-    renderApp(ov(), '/pool/queue');
+    renderApp(ov(), '/analytics/queue');
     await screen.findByText('nofit');
     fireEvent.click(screen.getByText('nofit').closest('tr') as HTMLElement);
     expect(
@@ -88,7 +88,7 @@ describe('Queue Analysis table', () => {
   });
 
   it('has no count tiles and no slot timeline, and shows the Reservation pane and the running jobs, each in its own full pane (LOOK70)', async () => {
-    renderApp(ov(), '/pool/queue');
+    renderApp(ov(), '/analytics/queue');
     await screen.findByText('plain');
     expect(screen.queryByText('Starting')).toBeNull();
     expect(screen.queryByText('Where the queue lands on the slots')).toBeNull();
@@ -103,7 +103,7 @@ describe('Queue Analysis table', () => {
   });
 
   it('shows no Reservation pane when no job is reserved', async () => {
-    renderApp(ov([queued[0]!]), '/pool/queue');
+    renderApp(ov([queued[0]!]), '/analytics/queue');
     await screen.findByText('plain');
     expect(screen.queryByRole('region', { name: 'Reservation' })).toBeNull();
   });

@@ -108,7 +108,7 @@ const data: OverviewScreenData = {
         memory: { text: 'Memory 1 of 2 GiB', percent: 50 },
         over: false,
         running: 'build',
-        to: '/setup/machines/m1',
+        to: '/setup/pool/machines/m1',
       },
     ],
   },

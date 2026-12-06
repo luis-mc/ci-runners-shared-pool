@@ -486,7 +486,7 @@ export function SheetOverview({
           {W.noMachine}
         </Cell>
         <Cell c={n - 2} s={2}>
-          <LinkText to="/setup/machines/add">{W.addMachine}</LinkText>
+          <LinkText to="/setup/pool/machines/add">{W.addMachine}</LinkText>
         </Cell>
       </Row>,
     );

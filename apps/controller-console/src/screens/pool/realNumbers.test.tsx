@@ -4,8 +4,7 @@ import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { overview, renderApp, signedIn } from '../../testing/mock';
 import { job } from '../../testing/jobsData';
-import { labelsInUse } from '../overview/OverviewPanes';
-import { labelRows } from './PoolOverview';
+import { labelsInUse } from './poolPanes';
 import { mergeLabels, noRunnerFitsCount, poolCounts } from './poolWords';
 
 afterEach(cleanup);
@@ -33,28 +32,16 @@ const queued = [
   }),
 ];
 
-// The live sentence beside the tiles carries the same four counts as the tiles.
-const noRunnerShown = (): string =>
-  /(\d+) with no runner that fits/.exec(document.body.textContent ?? '')?.[1] ?? 'none';
-
 describe('No runner fits: one number', () => {
   it('counts the jobs no runner with their labels exists for, not the one on a machine that is not taking jobs', () => {
     expect(noRunnerFitsCount(queued)).toBe(2);
     expect(poolCounts({ running: [], queued, queued_count: 5 }).noRunner).toBe(2);
   });
 
-  it('shows the same number on Overview, Pool > Overview and Queue Analysis', async () => {
+  it('shows the number of jobs no runner fits on the queue analysis', async () => {
     const api = () =>
       signedIn().on('GET', '/api/v1/overview', overview({ queued, queued_count: 5 }));
-    renderApp(api(), '/', { stream: false });
-    await screen.findByRole('region', { name: 'Next to start' });
-    expect(noRunnerShown()).toBe('2');
-    cleanup();
-    renderApp(api(), '/pool', { stream: false });
-    await screen.findByRole('region', { name: 'Queue plan' });
-    expect(noRunnerShown()).toBe('2');
-    cleanup();
-    renderApp(api(), '/pool/queue', { stream: false });
+    renderApp(api(), '/analytics/queue', { stream: false });
     const filter = await screen.findByRole('button', { name: 'No runner fits 2' });
     expect(filter).toBeTruthy();
   });
@@ -67,17 +54,6 @@ describe('Routing labels ignore case', () => {
       labelsInUse([{ labels: ['linux'] }, { labels: ['Linux', 'self-hosted'] }]),
     ).toEqual(['linux', 'self-hosted']);
   });
-
-  it('matches the runner that carries the label in another case', () => {
-    const rows = labelRows(
-      [
-        job({ job_name: 'a', labels: ['linux'] }),
-        job({ job_name: 'b', labels: ['Linux'] }),
-      ],
-      [{ name: 'r1', labels: ['LINUX'] } as never],
-    );
-    expect(rows).toEqual([{ label: 'linux', jobs: ['a', 'b'], runners: ['r1'] }]);
-  });
 });
 
 describe('Analytics > Suggestions on a real pool', () => {
@@ -86,8 +62,8 @@ describe('Analytics > Suggestions on a real pool', () => {
       .on('GET', '/api/v1/insights/findings', { items: [] })
       .on('GET', '/api/v1/insights/summary', { open: 0, minutes_saved_week: 0 })
       .on('GET', '/api/v1/insights/digests', { items: [] });
-    renderApp(api, '/analytics');
-    const region = await screen.findByRole('region', { name: 'Suggestions, best first' });
+    renderApp(api, '/analytics/suggestions');
+    const region = await screen.findByRole('region', { name: 'Ranked' });
     expect(
       within(region).getByText('Nothing to do. crsp found no waste in the last 7 days.'),
     ).toBeTruthy();

@@ -3,7 +3,7 @@
 // demand, so the lists are written here and `areaPages.test.ts` fails when one drifts from its screen.
 import { useLayout, type NavItem } from '@crsp/ui';
 import { analyticsArea } from './areas/analytics';
-import { poolArea } from './areas/pool';
+import { poolArea, poolPages } from './areas/pool';
 import { settingsArea } from './areas/settings';
 import { setupArea } from './areas/setup';
 
@@ -13,7 +13,7 @@ interface Page {
   end?: boolean | undefined;
 }
 
-/** A page whose address is the start of another page's (`/pool` before `/pool/jobs`) is open only on its own address. */
+/** A page whose address is the start of another page's (`/pool` before `/pool/history`) is open only on its own address. */
 function withEnds(pages: readonly Page[]): Page[] {
   return pages.map((p) =>
     pages.some((o) => o !== p && o.to.startsWith(`${p.to}/`))
@@ -27,16 +27,23 @@ const pagesOf = (area: NavItem): [string, Page[]] => [
   withEnds(area.pages ?? []),
 ];
 
+/** The sub-pages of the areas whose pages do not change with the layout (Setup, Analytics, Settings). */
 export const AREA_PAGES: Readonly<Record<string, readonly Page[]>> = Object.fromEntries(
-  [setupArea, poolArea, analyticsArea, settingsArea]
+  [setupArea, analyticsArea, settingsArea]
     .map(pagesOf)
     .filter(([, pages]) => pages.length > 0),
 );
 
-/** The areas of the window with their sub-pages. */
-export function areasWithPages(areas: readonly NavItem[]): NavItem[] {
+/**
+ * The areas of the window with their sub-pages. The pages of Now follow the layout: its visual page has the name and
+ * address of the layout (Q-N4, `poolPages`).
+ */
+export function areasWithPages(
+  areas: readonly NavItem[],
+  slug: Parameters<typeof poolPages>[0],
+): NavItem[] {
   return areas.map((a) => {
-    const pages = AREA_PAGES[a.to];
+    const pages = a.to === poolArea.to ? withEnds(poolPages(slug)) : AREA_PAGES[a.to];
     return pages ? { ...a, pages } : a;
   });
 }

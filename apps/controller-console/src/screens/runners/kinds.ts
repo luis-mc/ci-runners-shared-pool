@@ -203,6 +203,6 @@ export function engineCause(
   if (!m || !m.online || m.container_os) return undefined;
   return {
     words: `The container engine on ${r.machine_name} does not answer.`,
-    to: `/setup/machines/${r.machine_id}?setup=deps`,
+    to: `/setup/pool/machines/${r.machine_id}?setup=deps`,
   };
 }

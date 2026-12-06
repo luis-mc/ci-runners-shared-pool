@@ -1,7 +1,7 @@
 // CRSP161: the machines screens are panes, the detail has one primary and one page foot, Remove is in its pane,
 // and a machine that cannot load keeps its h1 (UX-4, UX-10, UX-17, UX-24, UX-37). At 360, 393 and 1300 px.
 import { expect, test } from '@playwright/test';
-import { failure, signedIn } from './fixtures';
+import { failure, openFolds, signedIn } from './fixtures';
 
 for (const width of [360, 393, 1300]) {
   test.describe(`machines at ${width} px`, () => {
@@ -9,7 +9,7 @@ for (const width of [360, 393, 1300]) {
 
     test('the list is one pane titled Machines, with one primary', async ({ page }) => {
       await signedIn().install(page);
-      await page.goto('/setup/machines');
+      await page.goto('/setup/pool');
       const pane = page.getByRole('region', { name: 'Machines' });
       await expect(pane.getByRole('table', { name: 'Machines' })).toBeVisible();
       await expect(pane.getByRole('textbox', { name: 'Search machines' })).toBeVisible();
@@ -21,20 +21,22 @@ for (const width of [360, 393, 1300]) {
       ).toBe(true);
     });
 
-    test('the detail has one primary, one foot and Remove in its pane', async ({
+    // LOOK185, prototype MachineActionsPane: Remove is a row of the Machine actions pane, not a pane of its own.
+    test('the detail has one primary, one foot and Remove in Machine actions', async ({
       page,
     }) => {
       await signedIn().install(page);
-      await page.goto('/setup/machines/m1');
+      await page.goto('/setup/pool/machines/m1');
       await expect(
         page.getByRole('heading', { level: 1, name: 'build-1' }),
       ).toBeVisible();
       await expect(page.getByRole('button', { name: 'Save' })).toHaveCount(1);
       await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(1);
+      await openFolds(page);
       await expect(
         page
-          .getByRole('region', { name: 'Remove from the pool' })
-          .getByRole('button', { name: 'Remove from the pool' }),
+          .getByRole('region', { name: 'Machine actions' })
+          .getByRole('button', { name: 'Remove from pool' }),
       ).toBeVisible();
       await expect(
         page.locator('button[data-primary]').filter({ hasText: 'Save' }),
@@ -51,14 +53,14 @@ for (const width of [360, 393, 1300]) {
         failure(500, 'internal', 'The controller could not answer.'),
       );
       await mock.install(page);
-      await page.goto('/setup/machines/m1');
+      await page.goto('/setup/pool/machines/m1');
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.getByText(/Could not load the machine/)).toBeVisible();
     });
 
     test('add a machine is inside a pane', async ({ page }) => {
       await signedIn().install(page);
-      await page.goto('/setup/machines/add');
+      await page.goto('/setup/pool/machines/add');
       await expect(page.getByRole('region', { name: 'New machine' })).toBeVisible();
     });
   });

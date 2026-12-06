@@ -134,7 +134,7 @@ function howTo(d: HelpData): How[] {
         },
       ],
       extra: {
-        to: '/setup/repos',
+        to: '/setup/repositories',
         label: 'Open Repositories',
       },
     },
@@ -145,7 +145,7 @@ function howTo(d: HelpData): How[] {
         'Follow the steps it shows on that computer.',
         'Wait about 5 seconds. crsp makes its runners and the machine shows as online.',
       ],
-      extra: { to: '/setup/machines/add', label: 'Open Add a machine' },
+      extra: { to: '/setup/pool/machines/add', label: 'Open Add a machine' },
     },
     {
       q: 'See why my job waits',
@@ -154,7 +154,7 @@ function howTo(d: HelpData): How[] {
         'A slot or memory wait ends by itself; the time shows next to it.',
         'A label or machine wait needs you: Doctor lists it with the fix.',
       ],
-      extra: { to: '/pool', label: 'Open Now' },
+      extra: { to: '/pool/now', label: 'Open Now' },
     },
     {
       q: 'See why my job failed',
@@ -163,7 +163,7 @@ function howTo(d: HelpData): How[] {
         'The failed step is marked and its last lines show.',
         'The note says whether it was the code, a flaky test or the runner.',
       ],
-      extra: { to: '/pool', label: 'Open Now' },
+      extra: { to: '/pool/now', label: 'Open Now' },
     },
     {
       q: 'Re-run a failed job',
@@ -190,7 +190,7 @@ function howTo(d: HelpData): How[] {
         'Press Save. Jobs over the limit wait.',
       ],
       code: [{ label: 'Value to enter', text: '40' }],
-      extra: { to: '/settings', label: 'Open CPU jobs may use' },
+      extra: { to: '/settings/cpu', label: 'Open CPU jobs may use' },
     },
     {
       q: 'Fix a problem',

@@ -55,7 +55,7 @@ describe('useGitHubRefresh', () => {
   it('reads at once when the page opens from GitHub’s return', async () => {
     expect(openedFromGitHub('?setup_action=update&installation_id=9')).toBe(true);
     expect(openedFromGitHub('?tab=pool')).toBe(false);
-    window.history.replaceState(null, '', '/setup/repos?setup_action=update');
+    window.history.replaceState(null, '', '/setup/repositories?setup_action=update');
     const { read } = reader();
     const { result } = renderHook(() => useGitHubRefresh(read, { current: '1' }));
     await flush();

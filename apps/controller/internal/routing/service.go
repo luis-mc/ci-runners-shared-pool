@@ -69,7 +69,20 @@ type Service struct {
 	// CrspLabels gives the label sets of the crsp runners, each with its system
 	// and architecture; nil means a non-hosted label counts as reaching crsp.
 	CrspLabels func(ctx context.Context) [][]string
+	// Profile gives the repository's profile the postgres service when the
+	// patch moves jobs off db.env (CRSP651); nil leaves profiles alone.
+	Profile ProfileServices
 }
+
+// ProfileServices reads and changes the services of a repository's profile.
+// (profiles.Services) implements it.
+type ProfileServices interface {
+	Has(ctx context.Context, repository, service string) (bool, error)
+	Ensure(ctx context.Context, repository, service string) (changed bool, err error)
+}
+
+// DatabaseService is the built-in profile service that gives a job a database.
+const DatabaseService = "postgres"
 
 func (s *Service) now() time.Time {
 	if s.Now != nil {
@@ -625,6 +638,9 @@ func prBody(p Patch) string {
 			fmt.Fprintf(&b, "- `%s` job `%s` (line %d)\n", f.Path, c.Job, c.Line)
 		}
 	}
+	if note := p.DatabaseNote(); note != "" {
+		b.WriteString("\n" + note + "\n")
+	}
 	if note := p.HostedNote(); note != "" {
 		b.WriteString("\n" + note + "\n")
 	}
@@ -664,6 +680,11 @@ func (s *Service) OpenPR(ctx context.Context, r Repo) (PRResult, error) {
 	if err != nil {
 		_ = s.noteLimit(err)
 		return PRResult{}, err
+	}
+	if len(patch.Database) > 0 && s.Profile != nil {
+		// The jobs now read their database from the profile's service: give the
+		// profile the service, once. A failure is not the pull request's.
+		_, _ = s.Profile.Ensure(ctx, r.Owner+"/"+r.Name, DatabaseService)
 	}
 	st.PR = &PRState{Number: pr.Number, URL: pr.URL, OpenedAt: s.now()}
 	if err := s.Store.Save(ctx, r.Full(), st); err != nil {

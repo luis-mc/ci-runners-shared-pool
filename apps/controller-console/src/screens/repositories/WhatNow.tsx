@@ -128,7 +128,7 @@ export function WhatNow({
             <RepositoryCheck
               repositoryId={r.id}
               fullName={r.full_name}
-              back={back ?? `/setup/repos/${r.full_name}#needs`}
+              back={back ?? `/setup/repositories/${r.full_name}#needs`}
               onNeeds={(x) => setOpen((m) => ({ ...m, [x.repositoryId]: x.open.length }))}
             />
           );
@@ -173,7 +173,7 @@ export function WhatNow({
             </Stack>
           );
         })}
-        <LinkButton to="/pool/queue">Open the pool queue</LinkButton>
+        <LinkButton to="/analytics/queue">Open the pool queue</LinkButton>
       </Stack>
     </Pane>
   );

@@ -323,15 +323,15 @@ describe('Colour themes (UX-60)', () => {
     fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
     const layout = screen.getByRole('group', { name: 'Layout' });
     fireEvent.click(within(layout).getByRole('button', { name: /^Terminal/ })); // the current layout: no change, no call
-    fireEvent.click(within(layout).getByRole('button', { name: /^Frames/ }));
+    fireEvent.click(within(layout).getByRole('button', { name: /^Prompt/ }));
     await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(2));
     expect(a.calls.filter((c) => c.method === 'PUT').map((c) => c.body)).toEqual([
       { theme: 'nord' },
-      { layout: 'classic' },
+      { layout: 'prompt' },
     ]);
     expect(mirror().theme).toBe('nord');
-    expect(mirror().layout).toBe('classic');
-    expect(document.documentElement.getAttribute('data-layout')).toBe('classic');
+    expect(mirror().layout).toBe('prompt');
+    expect(document.documentElement.getAttribute('data-layout')).toBe('prompt');
     // The route stays: Settings, Look is still on screen.
     expect(await screen.findByRole('group', { name: 'Layout' })).toBeTruthy();
   });

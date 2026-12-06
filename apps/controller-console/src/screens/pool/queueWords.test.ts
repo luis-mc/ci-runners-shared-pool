@@ -25,7 +25,7 @@ describe('queue words (CRSP391)', () => {
     expect(g[0]!.words).toBe(
       "3 jobs ask for the label pool-main, which no runner has. Check the repository's runs-on variable.",
     );
-    expect(g[0]!.to).toBe('/setup/repos');
+    expect(g[0]!.to).toBe('/setup/repositories');
   });
 
   it('says how long a job waited, and days past two', () => {

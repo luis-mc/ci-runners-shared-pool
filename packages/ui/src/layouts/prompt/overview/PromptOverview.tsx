@@ -360,7 +360,7 @@ export function PromptOverview({
               >
                 {cards.length === 0 ? (
                   <p>
-                    {W.noMachine} <Lnk to="/setup/machines/add">{W.addMachine}</Lnk>
+                    {W.noMachine} <Lnk to="/setup/pool/machines/add">{W.addMachine}</Lnk>
                   </p>
                 ) : (
                   <ul className="pov-cards">

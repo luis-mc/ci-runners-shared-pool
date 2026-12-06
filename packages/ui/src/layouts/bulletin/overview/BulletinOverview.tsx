@@ -265,7 +265,7 @@ export function BulletinOverview({
             {v.machineCards.length === 0 ? (
               <p>
                 {W.noMachine}{' '}
-                <Link className="bov-btn bov-btn--quiet" to="/setup/machines/add">
+                <Link className="bov-btn bov-btn--quiet" to="/setup/pool/machines/add">
                   {W.addMachine}
                 </Link>
               </p>

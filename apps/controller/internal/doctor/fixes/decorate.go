@@ -25,6 +25,7 @@ var rules = []rule{
 	{"machine.load.measured", RestartAgent, "Restart the agent", manualAgent},
 	{"machine.drain", ResumeMachine, "Stop draining", manualResume},
 	{"machine.gate", ResumeMachine, "Stop draining", manualResume},
+	{"github.webhook", SendTestWebhook, "Send a test delivery", manualWebhook},
 	{"assign.capacity", "", "", manualAddMachine},
 }
 
@@ -33,6 +34,16 @@ var rules = []rule{
 // the backend can do the action (supports), so a finding crsp cannot fix has
 // action=nil and the console shows the manual steps first.
 func Decorator(supports func(action string) bool) func(doctor.Finding) doctor.Finding {
+	if supports == nil {
+		return DecoratorFor(nil)
+	}
+	return DecoratorFor(func(action string, _ doctor.Finding) bool { return supports(action) })
+}
+
+// DecoratorFor is Decorator for a backend that can say, per finding, whether it can do the action:
+// a Windows machine that runs Docker Desktop gets no "Start Docker" button, because the agent service
+// cannot start Docker Desktop in a person's session (Q-D2); its steps by hand come first instead.
+func DecoratorFor(can func(action string, f doctor.Finding) bool) func(doctor.Finding) doctor.Finding {
 	return func(f doctor.Finding) doctor.Finding {
 		if f.Severity == doctor.OK || f.Severity == doctor.Info || f.Action != nil {
 			return f
@@ -47,7 +58,7 @@ func Decorator(supports func(action string) bool) func(doctor.Finding) doctor.Fi
 			if r.manual != nil && len(f.Manual) == 0 {
 				f.Manual = r.manual()
 			}
-			if r.action != "" && (supports == nil || supports(r.action)) {
+			if r.action != "" && (can == nil || can(r.action, f)) {
 				f.Action = &doctor.Action{ID: r.action, Label: r.label}
 			}
 			return f

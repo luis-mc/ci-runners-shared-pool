@@ -20,6 +20,7 @@ const (
 	StartEngine           = "start_engine"
 	CleanDisk             = "clean_disk"
 	RerunJob              = "rerun_job"
+	SendTestWebhook       = "send_test_webhook"
 	RemoveRunnerLeftovers = "remove_runner_leftovers"
 	RemoveGitHubRunner    = "remove_github_runner"
 	RemoveRunnerRecord    = "remove_runner_record"
@@ -36,6 +37,7 @@ const (
 	ActionAuditEngine    = "doctor.fix_start_engine"
 	ActionAuditDisk      = "doctor.fix_clean_disk"
 	ActionAuditRerun     = "doctor.fix_rerun_job"
+	ActionAuditWebhook   = "doctor.fix_send_test_webhook"
 	ActionAuditLeftovers = "doctor.fix_remove_runner_leftovers"
 	ActionAuditGitHub    = "doctor.fix_remove_github_runner"
 	ActionAuditRecord    = "doctor.fix_remove_runner_record"
@@ -53,6 +55,11 @@ type spec struct {
 	checks []string
 	// kinds are the subject kinds a finding of this action may have.
 	kinds []string
+	// noRecheck: the action cannot change what the check reads (a test delivery adds no delivery at
+	// GitHub), so the engine does not run the check again and says what the result means.
+	noRecheck bool
+	// done is the message of a fix that worked and is not re-checked.
+	done string
 }
 
 var allowlist = map[string]spec{
@@ -61,7 +68,9 @@ var allowlist = map[string]spec{
 	ReconnectViaPeer: {audit: ActionAuditReconnect, doing: "Reconnecting %s through another machine", checks: []string{"machine.online"}, kinds: []string{"machine"}},
 	StartEngine:      {audit: ActionAuditEngine, doing: "Starting the container engine on %s", checks: []string{"machine.engine"}, kinds: []string{"machine"}},
 	CleanDisk:        {destructive: true, audit: ActionAuditDisk, doing: "Cleaning up %s", checks: []string{"machine.disk", "machine.guard.disk", "machine.floor.disk", "machine.health.disk"}, kinds: []string{"machine"}},
-	RerunJob:         {audit: ActionAuditRerun, doing: "Re-running %s", checks: []string{"job."}, kinds: []string{"job"}},
+	SendTestWebhook: {audit: ActionAuditWebhook, doing: "Sending a test delivery to GitHub's webhook address%.0s", checks: []string{"github.webhook"}, kinds: []string{"controller"},
+		noRecheck: true, done: "The test delivery reached the controller and it accepted the signature. The finding stays until GitHub's next delivery arrives."},
+	RerunJob: {audit: ActionAuditRerun, doing: "Re-running %s", checks: []string{"job."}, kinds: []string{"job"}},
 	RemoveRunnerLeftovers: {destructive: true, audit: ActionAuditLeftovers, doing: "Removing leftovers on %s",
 		checks: []string{"machine.runner_leftovers", "runner.light_leftover"}, kinds: []string{"machine", "runner"}},
 	RemoveGitHubRunner: {destructive: true, audit: ActionAuditGitHub, doing: "Removing the GitHub runner %s", checks: []string{"runner.registrations", "runner.orphan"}, kinds: []string{"machine", "github_runner"}},
@@ -73,7 +82,7 @@ func Allowed(id string) bool { _, ok := allowlist[id]; return ok }
 
 // IDs lists the allowlist.
 func IDs() []string {
-	return []string{ResumeMachine, RestartAgent, ReconnectViaPeer, StartEngine, CleanDisk, RerunJob,
+	return []string{ResumeMachine, RestartAgent, ReconnectViaPeer, StartEngine, CleanDisk, RerunJob, SendTestWebhook,
 		RemoveRunnerLeftovers, RemoveGitHubRunner, RemoveRunnerRecord}
 }
 
