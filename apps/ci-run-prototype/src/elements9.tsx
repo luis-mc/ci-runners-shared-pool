@@ -612,7 +612,7 @@ export function GithubScreen() {
   const repos = allRepos(s).length;
   return (
     <Page>
-      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} here="GitHub App" />
+      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} />
       <PageHeader
         title="GitHub App"
         lead={`The crsp App is installed on luis-mc and sees ${repos} repositories. ${problems.length ? `${problems.length} ${problems.length === 1 ? 'problem needs' : 'problems need'} you.` : 'Its webhook answers.'}`}
@@ -699,7 +699,6 @@ export function RunnerScreen() {
           { to: POOL_PATH, label: 'Pool' },
           { to: machineSetup(m.id), label: m.name },
         ]}
-        here={runner}
       />
       <PageHeader
         title={runner}

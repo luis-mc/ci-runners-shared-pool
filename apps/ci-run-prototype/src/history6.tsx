@@ -301,7 +301,7 @@ export function HistoryScreen() {
 
   return (
     <Page>
-      <Crumbs trail={[{ to: '/pool/now', label: 'Now' }]} here="History" />
+      <Crumbs trail={[{ to: '/pool/now', label: 'Now' }]} />
       <PageHeader
         title="History"
         lead={`${rows.length} finished ${rows.length === 1 ? 'job' : 'jobs'} in the last ${range} days, ${failed} failed. crsp keeps 90 days.`}

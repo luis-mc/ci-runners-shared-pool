@@ -366,7 +366,7 @@ export function MachineSetupScreen() {
   const nRunner = mine.length - own.length;
   return (
     <Page>
-      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} here={m.name} />
+      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} />
       <PageHeader
         title={m.name}
         lead={`${m.host}. ${state === 'online' ? (stopped ? 'Stopped for new jobs.' : 'Takes jobs.') : `${state}.`} ${rows.length} runners, ${m.slots} slots (${load.busy} busy).${own.length ? ` ${own.length} ${own.length === 1 ? 'problem' : 'problems'} on the machine.` : ''}${nRunner ? ` ${nRunner} on a runner.` : ''}`}
@@ -502,7 +502,7 @@ export function ImagesScreen() {
   ];
   return (
     <Page>
-      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} here="Images" />
+      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} />
       <PageHeader
         title="Images and caches"
         lead="One image per system, built and kept up to date by crsp. Caches make jobs start warm. Nothing here needs a click to work; the buttons are for when you want it now."
@@ -596,7 +596,7 @@ export function SizesScreen() {
   ] as const;
   return (
     <Page>
-      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} here="Sizes" />
+      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} />
       <PageHeader
         title="Size and backends"
         lead="A job asks for a size with a label. A backend is how a runner is isolated. Each switch saves at once."
@@ -678,7 +678,7 @@ export function AddMachineScreen() {
     mine ? order.indexOf(mine.phase) >= order.indexOf(ph) : false;
   return (
     <Page>
-      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} here="Add a machine" />
+      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} />
       <PageHeader
         title="Add a machine"
         lead="Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Setup."
@@ -932,10 +932,7 @@ export function AddRepoScreen() {
   const done = s.repos[repo]?.added ? s.repos[repo] : undefined;
   return (
     <Page>
-      <Crumbs
-        trail={[{ to: REPOSITORIES_PATH, label: 'Repositories' }]}
-        here="Add a repository"
-      />
+      <Crumbs trail={[{ to: REPOSITORIES_PATH, label: 'Repositories' }]} />
       <PageHeader
         title="Add a repository"
         lead="Pick the repository, then choose who changes its runs-on line. crsp checks the rest for you."
@@ -1055,10 +1052,7 @@ export function RepoSetupScreen() {
   const allLabels = [...lines.values()].flatMap((l) => l.labels);
   return (
     <Page>
-      <Crumbs
-        trail={[{ to: REPOSITORIES_PATH, label: 'Repositories' }]}
-        here={repoShort(repo)}
-      />
+      <Crumbs trail={[{ to: REPOSITORIES_PATH, label: 'Repositories' }]} />
       <PageHeader
         title={repoShort(repo)}
         lead={`${off ? 'Not using the pool.' : 'Uses the pool.'} ${mineProblems.length ? `${mineProblems.length} ${mineProblems.length === 1 ? 'problem needs' : 'problems need'} you.` : st.missing}`}
