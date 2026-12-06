@@ -17,7 +17,13 @@ describe('buildNow', () => {
       wait_reason: 'no_runner_with_labels',
       wait_text: 'pool-main',
     });
-    const d = buildNow(overview({ queued: [queued], queued_count: 1 }), [], NOW, NOW, undefined);
+    const d = buildNow(
+      overview({ queued: [queued], queued_count: 1 }),
+      [],
+      NOW,
+      NOW,
+      undefined,
+    );
     expect(d.open[0]!.jobs[0]!.line).toContain('No runner has the label pool-main');
   });
 
@@ -93,10 +99,13 @@ describe('readFinishedJobs (CRSP704)', () => {
     createApiClient('http://controller.test', api.fetch as typeof fetch);
 
   it('asks for at most 100 a page (the API refuses more) and follows the cursor', async () => {
-    const all = Array.from({ length: 130 }, (_, i) => job({ id: i + 1, result: 'failure' }));
+    const all = Array.from({ length: 130 }, (_, i) =>
+      job({ id: i + 1, result: 'failure' }),
+    );
     const api = signedIn().on('GET', '/api/v1/jobs', (c) => {
       const limit = Number(c.query.get('limit'));
-      if (!(limit >= 1 && limit <= 100)) return apiError(400, 'bad_request', 'limit must be 1 to 100');
+      if (!(limit >= 1 && limit <= 100))
+        return apiError(400, 'bad_request', 'limit must be 1 to 100');
       const start = Number(c.query.get('cursor') ?? 0);
       const items = all.slice(start, start + limit);
       return {

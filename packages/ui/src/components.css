@@ -6684,9 +6684,14 @@ a.ds-stat:focus-visible {
 /* A folded pane: one summary line (the native disclosure: Enter and Space open it, the state is announced). */
 .ds-pane__fold > summary {
   min-block-size: var(--ds-target-min);
-  display: flex;
-  align-items: center;
+  /* list-item keeps the disclosure marker: flex or grid here drops it and the summary reads as plain text (CRSP704). */
+  display: list-item;
+  /* The label sits in the middle of the touch target. */
+  align-content: center;
   cursor: pointer;
+}
+.ds-pane__fold > summary::marker {
+  color: var(--ds-color-text-muted);
 }
 .ds-pane__fold > .ds-pane__body {
   padding-block-start: var(--ds-space-2);

@@ -60,7 +60,12 @@ const WANTED_SLOT = 'crsp.wantedPage';
  */
 export function rememberReturnPath(path: string): void {
   const safe = safeReturnPath(path);
-  if (safe === '/' || safe === '/sign-in' || safe.startsWith('/sign-in?') || safe.startsWith('/sign-in/'))
+  if (
+    safe === '/' ||
+    safe === '/sign-in' ||
+    safe.startsWith('/sign-in?') ||
+    safe.startsWith('/sign-in/')
+  )
     return;
   try {
     window.sessionStorage.setItem(WANTED_SLOT, safe);

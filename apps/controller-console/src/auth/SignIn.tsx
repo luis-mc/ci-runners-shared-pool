@@ -59,7 +59,9 @@ export function SignInPage() {
   const location = useLocation();
   const [starting, setStarting] = useState(false);
   const from = (location.state as { from?: string } | null)?.from;
-  const returnTo = safeReturnPath(params.get('return_to') ?? from ?? rememberedReturnPath());
+  const returnTo = safeReturnPath(
+    params.get('return_to') ?? from ?? rememberedReturnPath(),
+  );
   const failed = params.get('error');
   const { result: setup } = useLoad(() => unwrap(client.GET('/api/v1/setup')), []);
 

@@ -225,7 +225,7 @@ export async function readFinishedJobs(
             ...(cursor ? { cursor } : {}),
           },
         },
-        signal,
+        ...(signal ? { signal } : {}),
       }),
     );
     items.push(...got.items);
