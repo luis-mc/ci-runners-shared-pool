@@ -1,0 +1,140 @@
+diff --git a/e2e/tests/web-console/jobs-doctor.spec.ts b/e2e/tests/web-console/jobs-doctor.spec.ts
+index f2fcdd15..d3bcfc8b 100644
+--- a/e2e/tests/web-console/jobs-doctor.spec.ts
++++ b/e2e/tests/web-console/jobs-doctor.spec.ts
+@@ -1,7 +1,7 @@
+ // CRSP35: the jobs and doctor screens against the mocked API: the queue and its wait reason, the history and its
+ // filters, Export of the filter, the detail with its GitHub link, and a doctor run from busy to done.
+ import { expect, test } from '@playwright/test';
+-import { signedIn } from './fixtures';
++import { signedIn, type Call } from './fixtures';
+ import { doneJob, finding, jobsAndDoctor } from './jobs-doctor-fixtures';
+ 
+ test('Jobs: the waiting runs say why a run waits, Passed lists finished runs', async ({
+@@ -233,3 +233,102 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
+     'Run elsewhere',
+   ]);
+ });
++
++// LOOK179 (port P21, prototype `Job7Screen`): the job page. Each case names the prototype detail it checks.
++const LOG_STEPS = [
++  { number: 1, name: 'Set up job', state: 'passed', lines: 1, seconds: 10 },
++  { number: 2, name: 'Unit tests', state: 'failed', lines: 2, seconds: 64 },
++];
++const LOG_LINES: Record<number, unknown[]> = {
++  1: [{ n: 1, text: 'Current runner version', kind: 'plain' }],
++  2: [
++    { n: 1, text: '2 tests failed', kind: 'plain' },
++    { n: 2, text: 'Error: expected 3 got 4', kind: 'error' },
++  ],
++};
++
++test('Job page: a failed job shows the failed step first and links to its error line', async ({
++  page,
++}) => {
++  await jobsAndDoctor(signedIn())
++    .on('GET', '/api/v1/jobs/:id', {
++      ...doneJob(9, { result: 'failure' }),
++      steps: [
++        {
++          number: 1,
++          name: 'Set up job',
++          state: 'done',
++          result: 'success',
++          run_seconds: 10,
++        },
++        {
++          number: 2,
++          name: 'Unit tests',
++          state: 'done',
++          result: 'failure',
++          run_seconds: 64,
++        },
++      ],
++      history: [],
++      attempts: [{ attempt: 1, job_id: 9, result: 'failure', state: 'done' }],
++    })
++    .on('GET', '/api/v1/jobs/:id/log', (c: Call) => {
++      const step = Number(c.query.get('step') ?? 2);
++      return { available: true, step, steps: LOG_STEPS, lines: LOG_LINES[step] ?? [] };
++    })
++    .install(page);
++  await page.goto('/pool/jobs/9');
++  // prototype: the result line and the problem message "Failed at step N, <name>, after <dur>."
++  await expect(
++    page.getByText(/Failed at step 2 of 2, Unit tests, after 1 min 4 s/).first(),
++  ).toBeVisible();
++  // prototype: "Show the error in the log" opens the failed step at its first error line (`?line=step:n`)
++  const link = page.getByRole('button', { name: 'Show the error in the log' });
++  await expect(link).toHaveAttribute('href', /\?line=2:2$/);
++  // prototype: the failed step is open, its error line in the log
++  await expect(page.getByText('Error: expected 3 got 4').last()).toBeVisible();
++  // prototype: Re-run this job is the one primary action of a finished job
++  await expect(page.getByRole('button', { name: 'Re-run this job' })).toBeVisible();
++});
++
++test('Job page: a running job says the log is ready when the job ends and offers Stop the run', async ({
++  page,
++}) => {
++  await jobsAndDoctor(signedIn())
++    .on('GET', '/api/v1/jobs/:id', {
++      ...doneJob(9, { state: 'running', result: undefined, completed_at: undefined }),
++      steps: [],
++      history: [],
++      attempts: [],
++    })
++    .on('GET', '/api/v1/jobs/:id/log', {
++      available: false,
++      reason: 'running',
++      steps: [],
++      lines: [],
++    })
++    .install(page);
++  await page.goto('/pool/jobs/9');
++  // Q-X6: GitHub serves the log after the job ends
++  await expect(page.getByText('The log is ready when the job ends.')).toBeVisible();
++  await expect(page.getByRole('button', { name: 'Stop the run' })).toBeVisible();
++});
++
++test('Job page: a job that waits for approval says why and has the one next action', async ({
++  page,
++}) => {
++  await jobsAndDoctor(signedIn())
++    .on('GET', '/api/v1/jobs/:id', {
++      ...doneJob(9, { state: 'queued', result: undefined, wait_reason: 'fork_approval' }),
++      steps: [],
++      history: [],
++      attempts: [],
++    })
++    .install(page);
++  await page.goto('/pool/jobs/9');
++  // prototype: Pane "Why it waits" with the word, the sentence and "Next: <b>action</b>."
++  const why = page.getByRole('region', { name: 'Why it waits' });
++  await expect(why.getByText('Waits for approval')).toBeVisible();
++  await expect(why.getByText('Approve on GitHub')).toBeVisible();
++  await expect(page.getByRole('button', { name: 'Approve on GitHub' })).toBeVisible();
++});
+diff --git a/e2e/tests/web-console/ux-run-page.spec.ts b/e2e/tests/web-console/ux-run-page.spec.ts
+index cf5428e7..5715e6ff 100644
+--- a/e2e/tests/web-console/ux-run-page.spec.ts
++++ b/e2e/tests/web-console/ux-run-page.spec.ts
+@@ -58,3 +58,19 @@ for (const width of [393, 1300]) {
+     });
+   }
+ }
++
++// LOOK179 (port P21): the job page never scrolls sideways at phone and desktop width (prototype `Job7Screen`, 393 and 1300 px).
++for (const width of [393, 1300]) {
++  test(`job page at ${width} px: the job card and the log do not scroll the page sideways`, async ({
++    page,
++  }) => {
++    await openRoute(page, { url: '/pool/jobs/2', signedOut: false }, { width });
++    await page.getByRole('heading', { level: 1 }).waitFor();
++    await expect(page.getByRole('region', { name: 'Job card' })).toBeVisible();
++    expect(
++      await page.evaluate(
++        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
++      ),
++    ).toBe(false);
++  });
++}
