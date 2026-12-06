@@ -3864,3 +3864,4 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | GitHub App; The App, its webhooks and the name of the pool | The row to the GitHub App page; also the title of that page. |
 | The crsp App, whether its webhooks deliver, and the name of the pool. | The lead of the GitHub App page. |
 | Back to Shared services | The way back on each page under Shared services. |
+| Back to Pool; Sizes and backends | The way back and the title of the sizes page under Pool. |
