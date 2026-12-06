@@ -3462,6 +3462,6 @@ The words the shared parts of the port write themselves; every other word of the
 | done, now, next | The progress words (component 127). |
 | removed, added | The words a screen reader hears before the two lines of a code diff. |
 | * Unknown on {system}: {system} does not report it to crsp. | The footnote of a fact grid (component 107). |
-| Checks of {sha}; Every check of this commit, failed ones first; Needed to merge; What happened; Runs on | The commit checks page: breadcrumb, table caption and column heads (LOOK166). |
+| Checks of {sha}; Every check of this commit, failed ones first; Needed to merge; What happened; Runs on; Name | The commit checks page: breadcrumb, table caption and column heads (LOOK166). |
 | not ready to merge, ready to merge; {n} failed, {n} waiting, {n} skipped, {n} passed of {n} checks. | The result line under the commit title. |
 | {check}: {note}. {n} checks were skipped because of it.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page. |

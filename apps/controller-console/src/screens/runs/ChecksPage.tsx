@@ -50,7 +50,7 @@ const columns: Column<CommitCheck>[] = [
   },
   {
     id: 'name',
-    header: 'Check',
+    header: 'Name',
     grow: 2,
     cell: (c) => {
       const to = checkLink(c);
@@ -170,15 +170,9 @@ function ChecksBody({ d, reload }: { d: CommitChecks; reload: () => void }) {
           ) : undefined
         }
         primary={
-          failedTo ? (
-            <LinkButton kind="primary" to={failedTo}>
-              Open the failed step
-            </LinkButton>
-          ) : (
-            <LinkButton kind="primary" to={NOW_PATH}>
-              Back to Now
-            </LinkButton>
-          )
+          <LinkButton kind="primary" to={failedTo ?? NOW_PATH}>
+            {failedTo ? 'Open the failed step' : 'Back to Now'}
+          </LinkButton>
         }
       />
     </Stack>
