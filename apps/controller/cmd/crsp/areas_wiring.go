@@ -44,6 +44,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/profiles"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runctl"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runfiles"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
@@ -516,6 +517,11 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	c.Options.Jobs, c.Options.Slots, c.Options.Live = d.DB, d.Queue, live
 	c.Options.JobsData = liveJobs
 	c.Options.RunControl = &runctl.Service{Data: liveJobs, GH: gh, Grants: rsvc, Audit: audit.New(d.DB),
+		Installation: func(ctx context.Context, repositoryID int64) (int64, error) {
+			r, err := repoStore.GetRepository(ctx, repositoryID)
+			return r.InstallationID, err
+		}}
+	c.Options.RunFiles = &runfiles.Service{Data: liveJobs, GH: gh, Grants: rsvc,
 		Installation: func(ctx context.Context, repositoryID int64) (int64, error) {
 			r, err := repoStore.GetRepository(ctx, repositoryID)
 			return r.InstallationID, err
