@@ -3462,3 +3462,4 @@ The words the shared parts of the port write themselves; every other word of the
 | done, now, next | The progress words (component 127). |
 | removed, added | The words a screen reader hears before the two lines of a code diff. |
 | * Unknown on {system}: {system} does not report it to crsp. | The footnote of a fact grid (component 107). |
+| Run failed, Run back to green | The two run notice types: the Event column of Notices and the event checks of a notification channel (LOOK170). |

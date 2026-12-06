@@ -55,6 +55,24 @@ const api = (items: unknown[] = [offline, back]) =>
   signedIn().on('GET', '/api/v1/notices', { items });
 
 describe('Notices page', () => {
+  it('names the two run notice types in words (prototype: run failed, back to green)', async () => {
+    expect(eventWord('run.failed')).toBe('Run failed');
+    expect(eventWord('run.recovered')).toBe('Run back to green');
+    const failed = {
+      ...back,
+      id: 'ntc_3',
+      type: 'run.failed',
+      subject: 'moobable run #8141',
+      state: 'firing',
+      tone: 'problem',
+      summary: 'test (node 24) failed at Unit tests, 2 tests failed.',
+    };
+    renderApp(api([failed]), '/notices');
+    const table = await screen.findByRole('table', { name: /Notices of the last 30 days/ });
+    expect(within(table).getByText('Run failed')).toBeTruthy();
+    expect(screen.queryByText(/How crsp decides/)).toBeNull();
+  });
+
   it('lists notices with the event, subject, state and tone as words', async () => {
     renderApp(api(), '/notices');
     const table = await screen.findByRole('table', {
