@@ -1,4 +1,4 @@
-READY
+NOT READY
 
 # LOOK182 (port P28): Savings, Compare, Run elsewhere
 
@@ -13,3 +13,6 @@ Base: origin/CRSP682-integration (4bfd15e9). Owner answers followed: Q-A9 (rates
 
 ## Tests
 Vitest savings, analytics, settings: 228 passed. tsc clean.
+
+## Open
+Parity pairs, e2e patch run and 16-layout smoke not run (no browser gate in the cloud).
