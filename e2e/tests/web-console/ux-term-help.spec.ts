@@ -1,4 +1,4 @@
-// CRSP406 (design system UX-93, component 66): a term explains itself. On the Pool overview machine card the Memory, CPU and Slots rows
+// CRSP406 (design system UX-93, component 66): a term explains itself. On the Pool > Live machine card the Memory, CPU and Slots rows
 // of a machine card are one list: their labels, bars and values share edges and one row height, the Slots label is the
 // term (a dotted underlined button named by its words), and no control in the whole screen is named only "?".
 import { expect, test } from '@playwright/test';
@@ -22,7 +22,7 @@ const big = machine({
 });
 
 for (const width of [360, 393, 1300]) {
-  test.describe(`term help on the Pool overview card at ${width} px`, () => {
+  test.describe(`term help on the Pool > Live card at ${width} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
     async function open(page: import('@playwright/test').Page) {
@@ -30,7 +30,7 @@ for (const width of [360, 393, 1300]) {
         .on('GET', '/api/v1/machines', { items: [big] })
         .on('GET', '/api/v1/machines/:id', big)
         .install(page);
-      await page.goto('/pool');
+      await page.goto('/pool/live');
       const card = page.getByRole('region', { name: 'GameRoomPC' });
       await expect(card.getByRole('meter', { name: 'Slots' })).toBeVisible();
       await frames(page);
