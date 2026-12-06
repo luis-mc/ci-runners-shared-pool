@@ -3573,3 +3573,43 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | Run failed, Run back to green | The two run notice types: the Event column of Notices and the event checks of a notification channel (LOOK170). |
 | Steps; Each machine’s slots, then every job by the step it is in. Open a job for its screen. | The name and lead of the plain visual page (Terminal, Neon, Phosphor). |
 | Pool map; Gates; Telemetry; Yard; Session; Radar; Worksheet | The tab names of the visual pages of the layouts that have a picture of their own (their leads are the one-line sentences in `packages/ui/src/layouts/visuals.ts`). |
+
+## Job page words
+
+| Words | Where |
+|---|---|
+| Now / #{run id} {run title} / {job name} | The breadcrumb of the job page. |
+| Job in {repository} · {workflow} · {branch} · commit {sha} · attempt {n} | The lead under the job name. |
+| Failed at step {n} of {total}, {step}, after {time} | The result line and the problem message of a failed job. |
+| Show the error in the log | The button of that message: opens the failed step at its first error line. |
+| Step {n} of {total}, {step}; Starting; Waiting to start; Skipped because a job it needs failed; Cancelled before it ended; All {n} steps passed | The result line of the other states. |
+| Why it waits | The pane of a waiting job. |
+| No runner fits; Machines busy; Waits for approval; Waits for a reviewer; Waits for another run; Image layer being built; Machine not taking jobs | The seven reasons, as the first line of the pane. |
+| Next: {action}. | The last line of the pane. |
+| Add the label to a machine; Wait for a slot; Approve on GitHub; Review on GitHub; Open the run it waits for; Wait for the layer; Resume the machine | The one next action of each reason, also the primary button. |
+| Opened Setup, runners. Add the label to a machine and the job starts by itself. | The status line after the first action. |
+| You will get a notice when it starts. Nothing else to do. | The status line after Wait for a slot or Wait for the layer. |
+| GitHub opened. After you approve, this job queues within a second.; GitHub opened. After the review, this job queues within a second. | The status line after the two GitHub actions. |
+| Opened the run it waits for.; Opened the machine. Press Resume there to take jobs again. | The status line after the other two. |
+| Not queued yet. It queues when {jobs} finish. | The note of a job that waits for jobs it needs. |
+| Job card | The pane of facts. |
+| Runs on; Machine ready in; Waited in line; Ran; Start to end | Its facts. |
+| Not started; Not queued; Not placed yet | What a fact says when the job has not got there. |
+| Steps and log | The pane of the log viewer (component 123). |
+| The log is ready when the job ends. | While the job runs (Q-X6). |
+| GitHub gives out the log of a job only when it has ended. This page reads it as soon as it does. | The line under it. |
+| GitHub no longer keeps the log of this job.; GitHub has no log for this job.; The log is not there. | The log is gone. |
+| crsp needs the GitHub permission to read job logs. Give it once; the log shows right after. | The grant message above the grant guide. |
+| The log is long: crsp shows the part GitHub sent. Open the job on GitHub for the rest. | A cut log. |
+| Size of this job | The folded pane of CPU and memory over the run. |
+| Peak CPU {n}%, memory {x} of {y} GB on {size}. Fits {other} better.; Peak CPU {n}%, memory {x} of {y} GB on {size}. The size fits. | Its summary line. |
+| Measured while the job runs; Nothing was measured for this job. | Its empty states. |
+| Steps on the chart: {steps}. | The line under the chart. |
+| This job used at most {n}% of {cpus} CPUs and {x} of {y} GB. It is too big for its size. | The note when a smaller size fits. |
+| This job reached {n}% of its {size} machine. It is too small and may slow down or run out of memory. | The note when a larger size fits. |
+| Switch the label to crsp-{size} ({cpus} CPU, {gb} GB) in the workflow file: | The line before the code block. |
+| Runner label to use | The label of that code block. |
+| The size fits: peak CPU {n}%, memory {m}% of {y} GB. | The note when it fits. |
+| Open on GitHub | The action bar's other button. |
+| Steps and the log update as the runner reports them.; {job} {status}. | The action bar status line. |
+| Stop the run; Back to the run; Re-run this job | The primary button by state. |
