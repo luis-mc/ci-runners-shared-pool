@@ -4,11 +4,14 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/leftovers"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machinehealth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poolsize"
 )
@@ -21,6 +24,8 @@ type MachinesService interface {
 	Get(ctx context.Context, id string) (machines.View, error)
 	UpdateSettings(ctx context.Context, actor, id string, u machines.SettingsUpdate) (machines.View, *machines.Change, error)
 	Drain(ctx context.Context, actor, id, reason string) (machines.Change, error)
+	ExtendDrain(ctx context.Context, actor, id string) (machines.Change, error)
+	Reach(ctx context.Context, actor, id string) (machines.ReachResult, error)
 	RestartService(ctx context.Context, actor, id string, confirm bool) (machines.Change, error)
 	Resume(ctx context.Context, actor, id string, confirm bool) (machines.View, error)
 	Remove(ctx context.Context, actor, id string, confirm bool) (machines.Change, error)
@@ -323,7 +328,145 @@ func machineToAPI(v machines.View, now time.Time) gen.Machine {
 		c := changeToAPI(*v.PendingChange)
 		out.PendingChange = &c
 	}
+	summaryToAPI(&out, v, now)
 	return out
+}
+
+// summaryToAPI fills the fields of the machine table (port P8): nothing here
+// is guessed, a field without a source stays out.
+func summaryToAPI(out *gen.Machine, v machines.View, now time.Time) {
+	m := v.Machine
+	if m.AgentVersion != "" {
+		out.AgentVersion = machinesPtr(m.AgentVersion)
+	}
+	if t, ok := v.StateSince(); ok {
+		out.StateSince = machinesPtr(t)
+	}
+	if r := v.StateReason(); r != "" {
+		out.StateReason = machinesPtr(r)
+	}
+	f := m.Facts
+	if f.OSName != "" {
+		label := f.OSName
+		if f.OSVersion != "" {
+			label += " " + f.OSVersion
+		}
+		out.OsLabel = machinesPtr(label)
+	}
+	if hw := hardwareLabel(f); hw != "" {
+		out.Hardware = machinesPtr(hw)
+	}
+	lim := gen.MachineLimits{
+		WaitForHookSeconds: machinesPtr(v.Settings.GateMaxWaitMinutes * 60),
+		CpuCapInUse:        machinesPtr(v.Settings.EffectiveCPUCap()),
+		RunnerLimit:        machinesPtr(v.Settings.JobSlots),
+	}
+	if t, ok := v.PausedUntil(now); ok {
+		lim.PausedUntil = machinesPtr(t)
+	}
+	out.Limits = &lim
+	if p := machineProblem(v); p != nil {
+		out.Problem = p
+	}
+}
+
+func hardwareLabel(f machines.Facts) string {
+	var parts []string
+	if f.CPUModel != "" {
+		parts = append(parts, f.CPUModel)
+	}
+	if f.MemoryBytes > 0 {
+		parts = append(parts, fmt.Sprintf("%d GB", (f.MemoryBytes+(1<<29))>>30))
+	}
+	if f.DiskTotalBytes > 0 {
+		if tb := float64(f.DiskTotalBytes) / (1 << 40); tb >= 1 {
+			parts = append(parts, fmt.Sprintf("%.3g TB", tb))
+		} else {
+			parts = append(parts, fmt.Sprintf("%d GB", f.DiskTotalBytes>>30))
+		}
+	}
+	return strings.Join(parts, ", ")
+}
+
+// machineProblem is the one thing wrong with a machine, worst first, from what
+// the machine service already knows. Disk is added by the health read.
+func machineProblem(v machines.View) *gen.MachineProblemSummary {
+	p := func(k string, reason string) *gen.MachineProblemSummary {
+		return &gen.MachineProblemSummary{Kind: k, Reason: reason}
+	}
+	switch {
+	case !v.Machine.Online && !v.PlannedRestart():
+		return p("offline", "The machine does not answer.")
+	case v.Recovery != nil:
+		return p("update", "The agent is too old to take part and needs an update.")
+	case v.Engine.Reported && !v.Engine.Usable:
+		reason := "The container engine does not answer."
+		if v.Engine.Reason != "" {
+			reason = v.Engine.Reason
+		}
+		return p("docker", reason)
+	case len(v.RunnerProblems()) > 0:
+		return p("service", "A runner service on the machine has a problem.")
+	}
+	return nil
+}
+
+// diskToAPI adds the disk part of the table from the health read: the
+// fullest drive crsp watches, and a disk problem when it is nearly full and
+// nothing worse is set.
+func diskToAPI(out *gen.Machine, hv machinehealth.View, th machinehealth.Thresholds) {
+	worst, seen := 0.0, false
+	for _, d := range hv.Disks {
+		if !d.Known || d.Total <= 0 {
+			continue
+		}
+		if used := 100 - d.FreePct; !seen || used > worst {
+			worst, seen = used, true
+		}
+	}
+	if !seen {
+		return
+	}
+	out.WorstDiskUsedPct = machinesPtr(float32(worst))
+	if out.Problem == nil && 100-worst < float64(th.DiskFreePctUnder) {
+		out.Problem = &gen.MachineProblemSummary{Kind: "disk", Reason: fmt.Sprintf("The fullest drive is %.0f%% used.", worst)}
+	}
+}
+
+// enrichHealth reads the health of the listed machines once and adds the disk
+// fields; a failed read leaves the table without them, never without rows.
+func (s *server) enrichHealth(ctx context.Context, items []gen.Machine) {
+	hs := s.opts.Health
+	if hs == nil || len(items) == 0 {
+		return
+	}
+	th, err := hs.Thresholds(ctx)
+	if err != nil {
+		th = machinehealth.DefaultThresholds
+	}
+	byID := map[string]machinehealth.View{}
+	if all, ok := hs.(interface {
+		Views(context.Context) ([]machinehealth.View, error)
+	}); ok {
+		vs, err := all.Views(ctx)
+		if err != nil {
+			return
+		}
+		for _, v := range vs {
+			byID[v.MachineID] = v
+		}
+	} else {
+		for _, it := range items {
+			if v, err := hs.View(ctx, it.Id); err == nil {
+				byID[it.Id] = v
+			}
+		}
+	}
+	for i := range items {
+		if hv, ok := byID[items[i].Id]; ok && hv.Reported {
+			diskToAPI(&items[i], hv, th)
+		}
+	}
 }
 
 func installToAPI(svc MachinesService, code string) gen.InstallCommands {
@@ -368,6 +511,7 @@ func (s *server) ListMachines(ctx context.Context, _ gen.ListMachinesRequestObje
 	for _, v := range vs {
 		out.Items = append(out.Items, machineToAPI(v, now))
 	}
+	s.enrichHealth(ctx, out.Items)
 	return out, nil
 }
 
@@ -380,7 +524,9 @@ func (s *server) GetMachine(ctx context.Context, r gen.GetMachineRequestObject) 
 	if err != nil {
 		return fail[gen.GetMachinedefaultJSONResponse](s, err), nil
 	}
-	return gen.GetMachine200JSONResponse(machineToAPI(v, time.Now())), nil
+	one := []gen.Machine{machineToAPI(v, time.Now())}
+	s.enrichHealth(ctx, one)
+	return gen.GetMachine200JSONResponse(one[0]), nil
 }
 
 // UpdateMachine implements PATCH /api/v1/machines/{machineId} (machines R5.22 to R5.26).
@@ -465,6 +611,32 @@ func (s *server) DrainMachine(ctx context.Context, r gen.DrainMachineRequestObje
 		return fail[gen.DrainMachinedefaultJSONResponse](s, err), nil
 	}
 	return gen.DrainMachine202JSONResponse(changeToAPI(ch)), nil
+}
+
+// ExtendMachineDrain implements POST /api/v1/machines/{machineId}/drain/extend
+// (port P8, "Wait longer"). 409 when the machine is not draining.
+func (s *server) ExtendMachineDrain(ctx context.Context, r gen.ExtendMachineDrainRequestObject) (gen.ExtendMachineDrainResponseObject, error) {
+	if s.machinesOff() {
+		return machinesUnavailable[gen.ExtendMachineDraindefaultJSONResponse](), nil
+	}
+	c, err := s.opts.Machines.ExtendDrain(ctx, s.actor(ctx), r.MachineId)
+	if err != nil {
+		return fail[gen.ExtendMachineDraindefaultJSONResponse](s, err), nil
+	}
+	return gen.ExtendMachineDrain200JSONResponse{Accepted: true, DrainEndsAt: machinesPtr(c.Deadline), Message: machinesPtr("Waiting longer for the jobs to finish.")}, nil
+}
+
+// ReachMachine implements POST /api/v1/machines/{machineId}/reach (port P8,
+// "Try to reach it again").
+func (s *server) ReachMachine(ctx context.Context, r gen.ReachMachineRequestObject) (gen.ReachMachineResponseObject, error) {
+	if s.machinesOff() {
+		return machinesUnavailable[gen.ReachMachinedefaultJSONResponse](), nil
+	}
+	res, err := s.opts.Machines.Reach(ctx, s.actor(ctx), r.MachineId)
+	if err != nil {
+		return fail[gen.ReachMachinedefaultJSONResponse](s, err), nil
+	}
+	return gen.ReachMachine200JSONResponse{Accepted: res.Reached, Message: machinesPtr(res.Message)}, nil
 }
 
 // RestartMachineService implements POST /api/v1/machines/{machineId}/restart (machines R5.78).
