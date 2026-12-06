@@ -134,7 +134,7 @@ function howTo(d: HelpData): How[] {
         },
       ],
       extra: {
-        to: '/setup/repos',
+        to: '/setup/repositories',
         label: 'Open Repositories',
       },
     },
@@ -145,7 +145,7 @@ function howTo(d: HelpData): How[] {
         'Follow the steps it shows on that computer.',
         'Wait about 5 seconds. crsp makes its runners and the machine shows as online.',
       ],
-      extra: { to: '/setup/machines/add', label: 'Open Add a machine' },
+      extra: { to: '/setup/pool/machines/add', label: 'Open Add a machine' },
     },
     {
       q: 'See why my job waits',

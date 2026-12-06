@@ -73,11 +73,11 @@ describe('parity table', () => {
     const paths = PAGES.map((p) => p.path);
     for (const want of [
       '/setup',
-      '/setup/sizes',
-      '/setup/repos/add',
-      '/setup/runners',
-      '/setup/images',
-      '/setup/machines/add',
+      '/setup/pool/sizes',
+      '/setup/repositories/add',
+      '/setup/pool/runners',
+      '/setup/shared/images',
+      '/setup/pool/machines/add',
       '/doctor',
       '/analytics',
       '/analytics/suggestions',
@@ -95,10 +95,13 @@ describe('parity table', () => {
       expect(paths, want).toContain(want);
     expect(
       PAGES.some(
-        (p) => /^\/setup\/machines\/[^/]+$/.test(p.path) && !p.path.endsWith('/add'),
+        (p) =>
+          /^\/setup\/pool\/machines\/[^/]+$/.test(p.path) && !p.path.endsWith('/add'),
       ),
     ).toBe(true);
-    expect(PAGES.some((p) => /^\/setup\/repos\/[^/]+\/[^/]+$/.test(p.path))).toBe(true);
+    expect(PAGES.some((p) => /^\/setup\/repositories\/[^/]+\/[^/]+$/.test(p.path))).toBe(
+      true,
+    );
     expect(PAGES.filter((p) => p.area === 'settings')).toHaveLength(4);
     expect(PAGES.filter((p) => p.area === 'help')).toHaveLength(4);
   });

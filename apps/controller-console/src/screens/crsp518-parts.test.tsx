@@ -10,7 +10,7 @@ describe('CRSP518 shared parts on the screens', () => {
   it('Add a machine: System and How the machine joins are chip radio groups', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/machines', { items: [] }),
-      '/setup/machines/add',
+      '/setup/pool/machines/add',
     );
     for (const name of ['System of the new machine', 'How the machine joins']) {
       const group = await screen.findByRole('group', { name });
@@ -30,7 +30,7 @@ describe('CRSP518 shared parts on the screens', () => {
       signedIn()
         .on('GET', '/api/v1/machines', { items: [machine()] })
         .on('GET', '/api/v1/machines/:id', machine()),
-      '/setup/machines/m1',
+      '/setup/pool/machines/m1',
     );
     const pane = await screen.findByRole('region', { name: 'Facts' });
     const grid = pane.querySelector('dl.ds-fact-grid');
@@ -47,11 +47,11 @@ describe('CRSP518 shared parts on the screens', () => {
       signedIn()
         .on('GET', '/api/v1/runners', { items: [runner()] })
         .on('GET', '/api/v1/runners/:id', runner()),
-      '/setup/runners/r1',
+      '/setup/pool/runners/r1',
     );
     const pane = await screen.findByRole('region', { name: 'Runner' });
     expect(pane.querySelector('dl.ds-fact-grid')).not.toBeNull();
     const link = within(pane).getAllByRole('link')[0]!;
-    expect(link.getAttribute('href')).toBe('/setup/machines/m1');
+    expect(link.getAttribute('href')).toBe('/setup/pool/machines/m1');
   });
 });

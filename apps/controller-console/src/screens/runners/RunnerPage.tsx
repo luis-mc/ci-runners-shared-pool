@@ -68,7 +68,7 @@ export function RunnerPage() {
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/setup/runners', label: 'Runners' },
+          { to: '/setup/pool/runners', label: 'Runners' },
           { label: result.state === 'ready' ? result.data.name : 'Runner' },
         ]}
       />
@@ -211,7 +211,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
             {
               name: 'Machine',
               value: (
-                <TextLink to={`/setup/machines/${r.machine_id}`}>
+                <TextLink to={`/setup/pool/machines/${r.machine_id}`}>
                   {r.machine_name}
                 </TextLink>
               ),

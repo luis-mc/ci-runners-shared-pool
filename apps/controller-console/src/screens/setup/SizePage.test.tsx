@@ -46,7 +46,7 @@ describe('Size and backends', () => {
       reserve_after_passes: 3,
       reserve_after_minutes: 10,
     });
-    renderApp(api, '/setup/sizes');
+    renderApp(api, '/setup/pool/sizes');
     const sizes = await screen.findByRole('table', { name: 'Size classes' });
     expect(
       within(sizes)
@@ -89,7 +89,7 @@ describe('Size and backends', () => {
       cost_table: [cost('kafka', true), cost('redis', false), cost('postgres', true)],
       file_error: '',
     });
-    renderApp(api, '/setup/sizes');
+    renderApp(api, '/setup/pool/sizes');
     // LOOK188 (Q-S6): the cost table is a folded pane; the link #cost-table opens it.
     window.location.hash = '#cost-table';
     const t = await screen.findByRole('table', { name: 'Cost table' });

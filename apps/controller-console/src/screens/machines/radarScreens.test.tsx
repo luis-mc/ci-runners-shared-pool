@@ -17,7 +17,7 @@ const radar = {
 describe('Machine under Radar', () => {
   it('draws the plain page in Terminal', async () => {
     const api = signedIn().on('GET', '/api/v1/machines/:id', machine());
-    const { container } = renderApp(api, '/setup/machines/m1');
+    const { container } = renderApp(api, '/setup/pool/machines/m1');
     await screen.findByRole('button', { name: 'Stop new jobs' });
     expect(container.querySelector('.rdr-split--machine')).toBeNull();
   });
@@ -39,14 +39,14 @@ describe('Add a machine under Radar', () => {
   it('draws the same plain page as every layout, with no Radar split (LOOK186)', async () => {
     const { container } = renderApp(
       addApi().on('GET', '/api/v1/me/preferences', radar),
-      '/setup/machines/add',
+      '/setup/pool/machines/add',
     );
     expect(await screen.findByRole('radio', { name: 'Linux' })).toBeTruthy();
     expect(container.querySelector('.rdr-split')).toBeNull();
   });
 
   it('draws the plain page in Terminal', async () => {
-    const { container } = renderApp(addApi(), '/setup/machines/add');
+    const { container } = renderApp(addApi(), '/setup/pool/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
     expect(container.querySelector('.rdr-split')).toBeNull();
   });
@@ -55,7 +55,7 @@ describe('Add a machine under Radar', () => {
 describe('Machines under Radar', () => {
   it('draws the plain page in Terminal', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
-    const { container } = renderApp(api, '/setup/machines');
+    const { container } = renderApp(api, '/setup/pool');
     await screen.findByRole('table', { name: 'Machines' });
     expect(container.querySelector('.rdr-split')).toBeNull();
   });

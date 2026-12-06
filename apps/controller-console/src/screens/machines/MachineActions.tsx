@@ -15,7 +15,7 @@ type Machine = Schemas['Machine'];
 export function restartPath(m: Pick<Machine, 'id' | 'is_controller'>): string {
   return m.is_controller
     ? '/settings/updates/review?kind=restart'
-    : `/setup/machines/${m.id}/restart`;
+    : `/setup/pool/machines/${m.id}/restart`;
 }
 
 function Row({

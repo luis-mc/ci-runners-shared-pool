@@ -21,7 +21,7 @@ function problem(over: Partial<Finding> = {}): Finding {
     severity: 'fail',
     title: 'Docker is not running on GameRoomPC',
     detail: 'The engine does not answer.',
-    fix: { text: 'Start Docker.', link: '/setup/machines/m1' },
+    fix: { text: 'Start Docker.', link: '/setup/pool/machines/m1' },
     needs_admin: false,
     finding_id: 'machine.engine:m1',
     action: { id: 'start_engine', label: 'Start Docker' },

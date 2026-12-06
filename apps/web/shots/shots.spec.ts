@@ -30,7 +30,7 @@ const SCREENS = [
   },
   {
     name: 'console-repositories',
-    path: '/setup/repos',
+    path: '/setup/repositories',
     alt: 'The Setup page of a demo pool, with its list of repositories and the choice of which ones use the pool.',
   },
 ] as const;

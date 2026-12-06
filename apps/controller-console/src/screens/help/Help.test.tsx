@@ -175,7 +175,7 @@ describe('Help (LOOK132)', () => {
     ).toBeTruthy();
     expect(
       within(fold).getByRole('link', { name: 'Open Add a machine' }).getAttribute('href'),
-    ).toBe('/setup/machines/add');
+    ).toBe('/setup/pool/machines/add');
     expect(within(fold).queryByRole('button', { name: 'Copy' })).toBeNull();
     expect(screen.queryByText(/install\.sh/)).toBeNull();
   });
@@ -219,7 +219,7 @@ describe('a term opens its own help (LOOK44, LOOK63, UX-93)', () => {
   it('opens a short answer with a link to its Help section and closes with Escape', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/machines/:id', machine()),
-      '/setup/machines/m1',
+      '/setup/pool/machines/m1',
     );
     const ask = await screen.findByRole('button', { name: 'Slots in use' });
     expect(ask.getAttribute('aria-expanded')).toBe('false');

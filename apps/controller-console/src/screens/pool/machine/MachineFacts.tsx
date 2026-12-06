@@ -291,7 +291,7 @@ export function MachineFacts({ m, health }: { m: Machine; health: Health | undef
     ) : (
       <>
         {formatPercent(week.uptime_pct)},{' '}
-        <TextLink to={`/setup/machines/${m.id}`}>history in Setup</TextLink>
+        <TextLink to={`/setup/pool/machines/${m.id}`}>history in Setup</TextLink>
       </>
     );
   const items = factsOf(m, health, uptime7);

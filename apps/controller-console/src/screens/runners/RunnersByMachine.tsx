@@ -73,7 +73,7 @@ const columns: Column<MachineRunnerCount>[] = [
     header: 'Action',
     cell: (c) => (
       <RowAction
-        to={`/setup/machines/${c.machine.id}`}
+        to={`/setup/pool/machines/${c.machine.id}`}
         label="Open"
         name={c.machine.name}
       />

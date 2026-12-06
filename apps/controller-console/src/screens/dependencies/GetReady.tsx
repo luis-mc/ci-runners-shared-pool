@@ -756,7 +756,7 @@ const emptyJob: DepJob = {
   log: [],
 };
 
-/** The page: /setup/machines/:id/ready?os=linux&kind=persistent&job=...&return=/setup/runners/add */
+/** The page: /setup/pool/machines/:id/ready?os=linux&kind=persistent&job=...&return=/setup/pool/runners/add */
 export function GetReadyPage() {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
@@ -782,13 +782,13 @@ export function GetReadyPage() {
   const back = params.get('return');
   const target =
     back && back.startsWith('/') && !back.startsWith('//') ? back : undefined;
-  const leave = () => void navigate(target ?? `/setup/machines/${id}`);
+  const leave = () => void navigate(target ?? `/setup/pool/machines/${id}`);
   return (
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/setup/machines', label: 'Machines' },
-          { to: `/setup/machines/${id}`, label: name ?? 'Machine' },
+          { to: '/setup/pool', label: 'Pool' },
+          { to: `/setup/pool/machines/${id}`, label: name ?? 'Machine' },
           { label: 'Get this machine ready' },
         ]}
       />
@@ -801,7 +801,7 @@ export function GetReadyPage() {
         jobId={params.get('job') ?? undefined}
         onDone={leave}
         doneLabel={target ? 'Continue where you were' : 'Open the machine'}
-        onUseAnother={() => void navigate('/setup/machines')}
+        onUseAnother={() => void navigate('/setup/pool')}
         onLeave={leave}
         onJob={(j) => {
           const next = new URLSearchParams(params);

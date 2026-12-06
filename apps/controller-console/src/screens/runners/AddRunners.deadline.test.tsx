@@ -25,7 +25,7 @@ describe('Add runners first read deadline', () => {
           ? new Promise(() => undefined)
           : { items: [], stale: { stale: false } };
       });
-    renderApp(api, '/setup/runners/add');
+    renderApp(api, '/setup/pool/runners/add');
     await screen.findByRole('group', { name: 'Add runners' });
     await vi.advanceTimersByTimeAsync(LOAD_DEADLINE_MS);
     expect(await screen.findByText(new RegExp(LOAD_TIMEOUT_TEXT))).toBeTruthy();

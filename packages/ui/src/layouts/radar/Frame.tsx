@@ -1,7 +1,7 @@
 // The Radar layout's window (slug `radar`, "Radar", CRSP489, CRSP508): the pool as a radar scope. The frame is the
 // prototype's (concept 14): one top block with the brand mark and product, the pool status, the Commands button and the
 // account; the real main menu on top with the sub-menu of the current area under it; the prompt line (`❯ crsp Setup >
-// Machines /setup/machines`) with its command field, which takes a node name or a command; then the page; and one foot
+// Machines /setup/pool`) with its command field, which takes a node name or a command; then the page; and one foot
 // line with the key hints and the time the data is from. The areas and the menu are the shared `TopMenu`, the header
 // words and the account are the shared header's own; this frame only places them. The page passes data and nodes only.
 // Without `areas` (a test, another host) the frame is the plain shared window.

@@ -1,12 +1,20 @@
 // The controller names a console address in each Doctor fix (Fix.link). Some of them still use the addresses from
-// before LOOK56. The console has no redirects (owner decision), so this one table turns such an address into the
+// before LOOK56 or before the three Setup tabs (LOOK192). The console has no redirects (owner decision), so this one table turns such an address into the
 // address of its screen today. An address it does not know is used as it is. This file is the only source file that
 // may name an old address (the guard in oldPaths.test.ts allows it).
+const BEFORE = '(?:\\/setup|\\/pool)?';
 const OLD_TO_NEW: readonly (readonly [RegExp, string])[] = [
-  [/^\/pool\/(machines|runners|images|size)(?=[/?#]|$)/, '/setup/$1'],
-  [/^\/(machines|runners|images)(?=[/?#]|$)/, '/setup/$1'],
-  [/^\/caches(?=[/?#]|$)/, '/setup/images?tab=caches'],
-  [/^\/repositories(?=[/?#]|$)/, '/setup/repos'],
+  // Setup has three tabs (LOOK192): Repositories, Pool and Shared services.
+  [new RegExp(`^${BEFORE}\\/machines\\/`), '/setup/pool/machines/'],
+  [new RegExp(`^${BEFORE}\\/machines(?=[?#]|$)`), '/setup/pool'],
+  [new RegExp(`^${BEFORE}\\/runners\\/`), '/setup/pool/runners/'],
+  [new RegExp(`^${BEFORE}\\/runners(?=[?#]|$)`), '/setup/pool/runners'],
+  [/^\/setup\/images\/registry(?=[/?#]|$)/, '/setup/shared/registry'],
+  [new RegExp(`^${BEFORE}\\/images\\/`), '/setup/shared/images/'],
+  [new RegExp(`^${BEFORE}\\/images(?=[?#]|$)`), '/setup/shared/images'],
+  [/^\/(?:setup|pool)\/(?:sizes?)(?=[/?#]|$)/, '/setup/pool/sizes'],
+  [/^\/caches(?=[/?#]|$)/, '/setup/shared/images'],
+  [/^\/(?:setup\/repos|repositories)(?=[/?#]|$)/, '/setup/repositories'],
   [/^\/jobs\/run\//, '/pool/now/runs/'],
   [/^\/jobs(?=[/?#]|$)/, '/pool/history'],
 ];
@@ -19,12 +27,12 @@ export function consoleAddress(link: string): string {
 
 /** Where the Open link of a problem goes: the fix link of the finding, else the Setup page of its area. */
 const AREA_PAGE: Record<string, string> = {
-  machine: '/setup/machines',
-  backend: '/setup/sizes',
-  runner: '/setup/runners',
-  github: '/setup/repos',
-  repo: '/setup/repos',
-  workflow: '/setup/repos',
+  machine: '/setup/pool',
+  backend: '/setup/pool/sizes',
+  runner: '/setup/pool/runners',
+  github: '/setup/shared/github',
+  repo: '/setup/repositories',
+  workflow: '/setup/repositories',
   controller: '/settings',
 };
 

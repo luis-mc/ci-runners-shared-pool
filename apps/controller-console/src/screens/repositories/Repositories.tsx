@@ -297,7 +297,7 @@ export function RepositoriesList() {
   const blocked = admin ? undefined : session.whyNot('admin');
   const go = (to: 'on' | 'off' | 'repair', rows: Repository[]) =>
     void navigate(
-      `/setup/repos/change?to=${to}&${rows.map((r) => `repo=${r.id}`).join('&')}`,
+      `/setup/repositories/change?to=${to}&${rows.map((r) => `repo=${r.id}`).join('&')}`,
     );
   const build = (data: NonNullable<typeof items>) => {
     // Only repositories of an active type are listed (LOOK D16); the rest are counted in a note.
@@ -463,7 +463,7 @@ export function RepositoriesList() {
           tone={returned === 'request' ? 'needs-you' : 'done'}
           action={
             returned === 'request' ? undefined : (
-              <LinkButton to="/setup/repos">Pool setup</LinkButton>
+              <LinkButton to="/setup/repositories">Pool setup</LinkButton>
             )
           }
         >
@@ -538,7 +538,7 @@ export function RepositoryDetail() {
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/setup/repos', label: 'Repositories' },
+          { to: '/setup/repositories', label: 'Repositories' },
           // The name is the page title; the trail says where the page is, once (CRSP514).
           { label: 'Repository' },
         ]}
@@ -745,7 +745,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
                       ? 'Public repositories are off. Turn them on in Settings first.'
                       : undefined
               }
-              onPress={() => void navigate(`/setup/repos/add?repo=${r.id}`)}
+              onPress={() => void navigate(`/setup/repositories/add?repo=${r.id}`)}
             >
               Use pool
             </Button>
@@ -767,7 +767,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
                 ) : a.id === 'repair_pool' ? (
                   <LinkButton
                     key={a.id}
-                    to={`/setup/repos/change?to=repair&repo=${r.id}`}
+                    to={`/setup/repositories/change?to=repair&repo=${r.id}`}
                   >
                     {a.label}
                   </LinkButton>
@@ -947,7 +947,9 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
               {r.pool_on && r.ephemeral_capacity === false ? (
                 <Message
                   tone="needs-you"
-                  action={<LinkButton to="/setup/runners/add">Add runners</LinkButton>}
+                  action={
+                    <LinkButton to="/setup/pool/runners/add">Add runners</LinkButton>
+                  }
                 >
                   {NO_CAPACITY}
                 </Message>

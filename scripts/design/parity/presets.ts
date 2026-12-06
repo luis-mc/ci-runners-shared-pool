@@ -203,14 +203,14 @@ export const PAGES: readonly PageDef[] = [
   { id: 'analytics-failures', area: 'analytics', path: '/analytics/failures' },
   // Setup and its pages
   { id: 'setup', area: 'setup', path: '/setup' },
-  { id: 'setup-machine', area: 'setup', path: `/setup/machines/${MACHINE}` },
-  { id: 'setup-add-machine', area: 'setup', path: '/setup/machines/add' },
-  { id: 'setup-runners', area: 'setup', path: '/setup/runners' },
-  { id: 'setup-images', area: 'setup', path: '/setup/images' },
-  { id: 'setup-sizes', area: 'setup', path: '/setup/sizes' },
-  { id: 'setup-cloud', area: 'setup', path: '/setup/cloud' },
-  { id: 'setup-add-repo', area: 'setup', path: '/setup/repos/add' },
-  { id: 'setup-repo', area: 'setup', path: `/setup/repos/${REPO}` },
+  { id: 'setup-machine', area: 'setup', path: `/setup/pool/machines/${MACHINE}` },
+  { id: 'setup-add-machine', area: 'setup', path: '/setup/pool/machines/add' },
+  { id: 'setup-runners', area: 'setup', path: '/setup/pool/runners' },
+  { id: 'setup-images', area: 'setup', path: '/setup/shared/images' },
+  { id: 'setup-sizes', area: 'setup', path: '/setup/pool/sizes' },
+  { id: 'setup-cloud', area: 'setup', path: '/setup/shared/cloud' },
+  { id: 'setup-add-repo', area: 'setup', path: '/setup/repositories/add' },
+  { id: 'setup-repo', area: 'setup', path: `/setup/repositories/${REPO}` },
   // Doctor: the presets show the problems; the leftovers confirmation is the page after one press
   { id: 'doctor', area: 'doctor', path: '/doctor' },
   {

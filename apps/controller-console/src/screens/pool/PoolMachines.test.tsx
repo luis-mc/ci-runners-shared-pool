@@ -219,7 +219,7 @@ describe('the machine page (LOOK177)', () => {
     expect(screen.queryByText('Memory and swap')).toBeNull();
     // Q-M6: no action here, one link to Setup.
     const manage = (await screen.findByText('Manage build-1')).closest('a');
-    expect(manage?.getAttribute('href')).toBe('/setup/machines/m1');
+    expect(manage?.getAttribute('href')).toBe('/setup/pool/machines/m1');
     expect(screen.getAllByRole('meter').length).toBeGreaterThanOrEqual(3);
   });
 

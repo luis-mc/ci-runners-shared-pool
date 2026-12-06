@@ -164,7 +164,7 @@ function Body({ visual }: { visual: LayoutVisual }) {
     return (
       <Empty
         title="No machine is in the pool yet. Add a machine so jobs have somewhere to run."
-        action={<TextLink to="/setup/machines/add">Add a machine</TextLink>}
+        action={<TextLink to="/setup/pool/machines/add">Add a machine</TextLink>}
       />
     );
   const V = visual.Visual;

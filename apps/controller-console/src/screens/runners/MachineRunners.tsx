@@ -1,6 +1,6 @@
 // Runners of one machine, on the machine's setup page (LOOK185, prototype `RunnersScreen` row and `AddRunners` pane).
 // The list rows pause, drain or remove a runner; Add runners is one inline form with a real Review inside the pane
-// (Q-S1). The runner page `/setup/runners/:id` stays for what the row does not hold (Q-S9).
+// (Q-S1). The runner page `/setup/pool/runners/:id` stays for what the row does not hold (Q-S9).
 import {
   BulletList,
   Button,
@@ -324,7 +324,7 @@ function columns(
       header: 'Runner',
       cell: (r) => (
         <Stack gap="tight">
-          <TextLink to={`/setup/runners/${r.id}`}>{r.name}</TextLink>
+          <TextLink to={`/setup/pool/runners/${r.id}`}>{r.name}</TextLink>
           <Text tone="muted">
             {r.reason ? `${runnerLine(r)} ${r.reason}` : runnerLine(r)}
           </Text>
@@ -390,7 +390,7 @@ export function MachineRunners({ m }: { m: Machine }) {
                   then stops. Remove deletes it from the machine and GitHub; crsp can make
                   it again.
                 </Text>
-                <LinkButton to={`/setup/runners?machine=${m.id}`}>
+                <LinkButton to={`/setup/pool/runners?machine=${m.id}`}>
                   See this machine&apos;s runners
                 </LinkButton>
               </Pane>

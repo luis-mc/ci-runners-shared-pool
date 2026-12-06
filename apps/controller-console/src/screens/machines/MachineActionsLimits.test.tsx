@@ -32,7 +32,7 @@ describe('Machine actions', () => {
             { id: 'a', text: '2 runners are deleted from GitHub.' },
           ]),
     );
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     fireEvent.click(await screen.findByRole('button', { name: 'Remove from pool' }));
     expect(await screen.findByText('Remove build-1?')).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -43,7 +43,7 @@ describe('Machine actions', () => {
     const api = signedIn(viewer)
       .on('GET', '/api/v1/machines/:id', machine())
       .on('GET', '/api/v1/runners', { items: [] });
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     const actions = await screen.findByRole('region', { name: 'Machine actions' });
     expect(
       within(actions).getByRole<HTMLButtonElement>('button', { name: 'Remove from pool' })
@@ -59,7 +59,7 @@ describe('Machine actions', () => {
 describe('Limits', () => {
   it('saves the CPU cap alone, with only that field', async () => {
     const api = page();
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     const save = await screen.findByRole<HTMLButtonElement>('button', {
       name: 'Save CPU cap',
     });
@@ -75,7 +75,7 @@ describe('Limits', () => {
 
   it('shows the runner limit the controller reports', async () => {
     const m = { ...machine(), limits: { runner_limit: 8 } };
-    renderApp(page(m), '/setup/machines/m1');
+    renderApp(page(m), '/setup/pool/machines/m1');
     expect(await screen.findByText('8 runners at most')).toBeTruthy();
   });
 });
@@ -83,7 +83,7 @@ describe('Limits', () => {
 describe('Runners of the machine', () => {
   it('lists the runners with Pause, Drain and Remove, and Remove asks in the row', async () => {
     const api = page();
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     const row = (await screen.findByText('crsp-1')).closest('tr') as HTMLElement;
     expect(within(row).getByRole('button', { name: 'Pause' })).toBeTruthy();
     expect(within(row).getByRole('button', { name: 'Drain' })).toBeTruthy();
@@ -111,7 +111,7 @@ describe('Runners of the machine', () => {
       ],
     };
     const api = page().on('POST', '/api/v1/runner-plans', plan);
-    renderApp(api, '/setup/machines/m1');
+    renderApp(api, '/setup/pool/machines/m1');
     fireEvent.click(await screen.findByRole('button', { name: /^Review 1 runner/ }));
     expect(await screen.findByText('Add runner crsp-3')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Create 1 runner' })).toBeTruthy();

@@ -128,7 +128,7 @@ export function WhatNow({
             <RepositoryCheck
               repositoryId={r.id}
               fullName={r.full_name}
-              back={back ?? `/setup/repos/${r.full_name}#needs`}
+              back={back ?? `/setup/repositories/${r.full_name}#needs`}
               onNeeds={(x) => setOpen((m) => ({ ...m, [x.repositoryId]: x.open.length }))}
             />
           );

@@ -43,7 +43,7 @@ function MachineBody({ m }: { m: Schemas['Machine'] }) {
       <MachineFacts m={m} health={h} />
       <ActionBar
         primary={
-          <LinkButton kind="primary" to={`/setup/machines/${m.id}`}>
+          <LinkButton kind="primary" to={`/setup/pool/machines/${m.id}`}>
             Manage {m.name}
           </LinkButton>
         }

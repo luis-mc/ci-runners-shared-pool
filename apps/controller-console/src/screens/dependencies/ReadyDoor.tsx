@@ -15,7 +15,7 @@ export function readyAddress(
 ): string {
   const q = new URLSearchParams({ os, kind });
   if (back) q.set('return', back);
-  return `/setup/machines/${machineId}/ready?${q.toString()}`;
+  return `/setup/pool/machines/${machineId}/ready?${q.toString()}`;
 }
 
 /** A Linux runner runs in a container: the machine needs a container engine that answers. */
