@@ -34,6 +34,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/events"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/history"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/joblog"
 	joblive "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata/live"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/listenaddr"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
@@ -516,6 +517,11 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	c.Options.Jobs, c.Options.Slots, c.Options.Live = d.DB, d.Queue, live
 	c.Options.JobsData = liveJobs
 	c.Options.RunControl = &runctl.Service{Data: liveJobs, GH: gh, Grants: rsvc, Audit: audit.New(d.DB),
+		Installation: func(ctx context.Context, repositoryID int64) (int64, error) {
+			r, err := repoStore.GetRepository(ctx, repositoryID)
+			return r.InstallationID, err
+		}}
+	c.Options.JobLog = &joblog.Service{Data: liveJobs, GH: gh, Grants: rsvc,
 		Installation: func(ctx context.Context, repositoryID int64) (int64, error) {
 			r, err := repoStore.GetRepository(ctx, repositoryID)
 			return r.InstallationID, err
