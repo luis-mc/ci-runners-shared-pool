@@ -1,6 +1,6 @@
 // Run elsewhere (owner decision D7): Queue and Running list only jobs crsp can run; a job another runner runs has
 // its own filter naming the runner and labels. The API has no runner_origin filter, so the browser filters.
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp as baseRenderApp } from '../../testing/mock';
 import { job, jobsApi } from '../../testing/jobsData';
