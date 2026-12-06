@@ -1,0 +1,75 @@
+diff --git a/e2e/tests/web-console/analytics-layout.spec.ts b/e2e/tests/web-console/analytics-layout.spec.ts
+index 61a8546b..4dd87c53 100644
+--- a/e2e/tests/web-console/analytics-layout.spec.ts
++++ b/e2e/tests/web-console/analytics-layout.spec.ts
+@@ -8,6 +8,23 @@ const analytics = () =>
+   insightsApi(signedIn())
+     .on('GET', '/api/v1/jobs/stats', { days: [], hours: [], forecast_points: [] })
+     .on('GET', '/api/v1/jobs/groups', { items: [] })
++    .on('GET', '/api/v1/insights/elsewhere', {
++      days: 14,
++      covered_days: 14,
++      total_cost_usd: 4.2,
++      items: [
++        {
++          repository: 'octo/app',
++          job_name: 'build',
++          runner_name: 'ubuntu-latest',
++          runner_labels: ['ubuntu-latest'],
++          took_seconds: 120,
++          result: 'success',
++          why: 'labels',
++          cost_usd: 4.2,
++        },
++      ],
++    })
+     .on('GET', '/api/v1/jobs', { items: [], total: 0, stale: { stale: false } });
+ 
+ for (const width of [360, 393, 1300]) {
+@@ -49,14 +66,44 @@ for (const width of [360, 393, 1300]) {
+       await noSideways(page);
+     });
+ 
+-    test('Run elsewhere: a plain table', async ({ page }) => {
++    // Prototype ElsewhereScreen (analytics6.tsx): the lead with count and cost, the pane "Jobs that left the pool",
++    // a row per job with its why sentence and the fold "Move it to the pool".
++    test('Run elsewhere: the lead, the pane and the move fold', async ({ page }) => {
+       await analytics().install(page);
+       await page.goto('/analytics/elsewhere');
+-      await expect(page.getByRole('region', { name: 'Run elsewhere' })).toBeVisible();
++      await expect(
++        page.getByText(
++          '1 job ran on another runner instead of the pool in the last 14 days. That cost $4.20.',
++        ),
++      ).toBeVisible();
++      await expect(
++        page.getByRole('region', { name: 'Jobs that left the pool' }),
++      ).toBeVisible();
++      await expect(page.getByText('Move it to the pool')).toBeVisible();
+       await expect(page.getByRole('searchbox')).toHaveCount(0);
+       await noSideways(page);
+     });
+ 
++    // Prototype SavingsScreen: three tiles, then By repository and By machine; no By system, no custom range (Q-A9).
++    test('Savings: the two panes, no custom range', async ({ page }) => {
++      await analytics().install(page);
++      await page.goto('/analytics/savings');
++      await expect(page.getByRole('region', { name: 'By repository' })).toBeVisible();
++      await expect(page.getByRole('region', { name: 'By machine' })).toBeVisible();
++      await expect(page.getByRole('region', { name: 'By system' })).toHaveCount(0);
++      await expect(page.getByRole('button', { name: 'A range' })).toHaveCount(0);
++      await noSideways(page);
++    });
++
++    // Prototype CompareScreen: the Repository pane and a Compare button; nothing is read before it is pressed (Q-A10).
++    test('Compare: the repository pane and the Compare button', async ({ page }) => {
++      await analytics().install(page);
++      await page.goto('/analytics/compare');
++      await expect(page.getByRole('region', { name: 'Repository' })).toBeVisible();
++      await expect(page.getByRole('button', { name: 'Compare' })).toBeVisible();
++      await noSideways(page);
++    });
++
+     test('Insights: Waits and the Runner timeline below the tiles', async ({ page }) => {
+       await analytics().install(page);
+       await page.goto('/analytics/insights');

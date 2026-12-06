@@ -2146,6 +2146,37 @@ The words of the savings tiles, the Savings and Compare tabs and the Savings rat
 | Hosted minutes are free for a public repository, so there is nothing to compare. | Public repository in Compare. |
 | In this window: {n} minutes saved, {amount} avoided (estimate). | Total line of Compare. |
 
+## Savings, Compare and Run elsewhere pages (LOOK182, port P28; Q-A9, Q-A10)
+
+Built from the shared Pane, PaneColumns, StatTile, Table, SelectField, ActionBar, Button, TrendBars, Disclosure, CodeBlock, Status and TextLink parts. They replace the range, date and field words above where they differ.
+
+| Word | Where |
+|---|---|
+| Against GitHub-hosted runners, {range in words}: {amount} and {n} minutes of billed time. | Lead of Savings. |
+| Saved, Minutes run on your machines, Jobs | Tiles of Savings. |
+| By repository, By machine; Savings by repository, Savings by machine | Panes and table captions of Savings. |
+| Repository, Minutes, Saved; Machine, Jobs, Minutes, Saved | Their columns. |
+| Rates used: Linux {rate}, Windows {rate}, macOS {rate} a minute. | Line under the machine table. |
+| {repository}: {range in words}, its jobs on crsp and on GitHub-hosted runners. | Lead of Compare. |
+| Repository | Pane and choice of Compare. |
+| Nothing compared yet. Choose a repository and press Compare: ... | Compare before its first run. |
+| The range changed. Press Compare to load this repository again. | Note when the range changed after the last Compare. |
+| No repository ran a job on the pool in this range, so there is nothing to compare. | Empty Compare. |
+| Run time; By job | Panes of Compare. |
+| On crsp, GitHub-hosted, Runs, Would cost | Columns of the By job table. |
+| Median {time} on crsp; about {time} on GitHub-hosted. | Run time pane. |
+| Waiting for a runner: crsp {time} at the slow end; GitHub-hosted {time}. crsp costs {amount} a minute. | Run time pane. |
+| {n} jobs ran on another runner instead of the pool in {range in words}. That cost {amount}. | Lead of Run elsewhere. |
+| Jobs that left the pool | Pane of Run elsewhere. |
+| elsewhere | Status word of a job. |
+| Ran on {runner}, {amount}. {why} | Line of a job. |
+| Its runs-on has no crsp label, so GitHub gave the job to its own runner. | Why: labels. |
+| It waited over 10 minutes and Cloud overflow sent it to GitHub-hosted runners. | Why: cloud. |
+| The repository is not on the pool yet. | Why: new. |
+| Move it to the pool; Keep it on the pool | Folds of a job. |
+| Turn Cloud overflow off, or add capacity. Change Cloud overflow | Body of Keep it on the pool. |
+| No job ran on another runner in this range. | Empty Run elsewhere. |
+
 ## Summary line words (CRSP298, UX-86)
 
 One line of counts, number first, on Setup > Runners, Setup > Summary and the Overview.
