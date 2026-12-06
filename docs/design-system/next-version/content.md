@@ -3573,3 +3573,24 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | Run failed, Run back to green | The two run notice types: the Event column of Notices and the event checks of a notification channel (LOOK170). |
 | Steps; Each machine’s slots, then every job by the step it is in. Open a job for its screen. | The name and lead of the plain visual page (Terminal, Neon, Phosphor). |
 | Pool map; Gates; Telemetry; Yard; Session; Radar; Worksheet | The tab names of the visual pages of the layouts that have a picture of their own (their leads are the one-line sentences in `packages/ui/src/layouts/visuals.ts`). |
+
+## Add a repository words (LOOK189)
+
+| Words | Where |
+|---|---|
+| Add a repository; Pick the repository, then choose who changes its runs-on line. crsp checks the rest for you. | The title and lead of the Add a repository page. |
+| 1. Repository; 2. runs-on | The two pane titles. |
+| Already on the pool.; Archived on GitHub: it cannot run jobs. | The reason a repository cannot be picked. |
+| The crsp App sees {n} repositories. Missing one? | The line above the install button. |
+| Install the crsp App on more repositories | The install button. |
+| Who changes runs-on in its workflows | The label of the choice. |
+| Change runs-on for me with a pull request; crsp opens one pull request that changes the runs-on lines. You review and merge it on GitHub. | The first way. |
+| I'll change it myself; crsp shows the exact line to copy and the line to change. | The second way. |
+| {repo}: crsp opens a pull request; {repo}: you change the line | The status of the bar. |
+| Add repository | The primary button and the name of the bar. |
+| {repo} is on the pool | The pane after the wizard is done. |
+| Reading its workflow files; Creating the branch crsp/use-the-pool; Changing the runs-on lines; Opening the pull request | The steps of the pull request progress list. |
+| Open the pull request | The button that opens it; busy word Opening. |
+| Pull request #{n} is open on {repo}. Review it on GitHub; crsp never merges it. | The line after it opens; its button reads Review it on GitHub. |
+| In your workflow, change the job's runs-on to the pool's label:; crsp sees the change on the next push. | The self choice. |
+| You can change this later on the repository's page. Open {repo}. | The foot line. |
