@@ -48,7 +48,8 @@ const REPO_OF = {
 export const RUN_REPOS: readonly string[] = Object.values(REPO_OF);
 
 const realJobs = JOBS.filter((j) => !j.skipped);
-const jobLink = (n: number) => (realJobs[n % realJobs.length] as (typeof JOBS)[number]).id;
+const jobLink = (n: number) =>
+  (realJobs[n % realJobs.length] as (typeof JOBS)[number]).id;
 const runLink = (n: number) => (RUNS[n % RUNS.length] as (typeof RUNS)[number]).id;
 
 /** A runner on a machine, by an index: `docker-3` on GameRoomPC. */
@@ -222,7 +223,9 @@ function runningRuns(): TRun[] {
   );
   // Run 2: the pool pull request, one job already failed (red), the others still run.
   const b = live('r2', r, POOL.slice(0, 3), 'go test (agent, windows)');
-  const b2 = b.map((j) => (j.name.startsWith('e2e') ? { ...j, result: undefined, durSec: 2400 } : j));
+  const b2 = b.map((j) =>
+    j.name.startsWith('e2e') ? { ...j, result: undefined, durSec: 2400 } : j,
+  );
   // Run 3: dev-standards on main: a short run whose last job waits for the Raspberry Pi.
   const c = live('r3', r, STANDARDS);
   const c2 = c.map((j) =>
@@ -286,7 +289,8 @@ export interface JobAt {
 }
 
 export function jobStateAt(job: TJob, ageSec: number): JobAt {
-  if (ageSec < job.queueSec) return { job, state: 'hidden', waited: 0, ran: 0, endSec: 0 };
+  if (ageSec < job.queueSec)
+    return { job, state: 'hidden', waited: 0, ran: 0, endSec: 0 };
   if (ageSec < job.startSec)
     return {
       job,
@@ -378,7 +382,12 @@ function pastRuns(): TRun[] {
     const number = w.first + 20 - seen;
     const x = r();
     const failName = x < 0.22 ? (w.stages[1]?.jobs[0]?.name ?? '') : '';
-    let jobs = layout(`p${i}`, w.stages, r, failName ? { name: failName, at: 0.6 } : undefined);
+    let jobs = layout(
+      `p${i}`,
+      w.stages,
+      r,
+      failName ? { name: failName, at: 0.6 } : undefined,
+    );
     let result: RunResult = failName ? 'failed' : 'passed';
     if (!failName && x > 0.88) {
       const cut = Math.round(runEndSec({ jobs }) * (0.45 + r() * 0.2));
