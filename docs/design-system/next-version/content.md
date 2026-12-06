@@ -3348,6 +3348,24 @@ The Analytics page and its sub-pages (`analytics6.tsx`; UX-113, UX-112, UX-118, 
 | System notes | macOS arm64: one Mac mini, {n} slots; Windows x64: 2 machines, {n} slots; Linux x64: 2 machines, {n} slots; Linux arm64: one Raspberry Pi, {n} slots |
 | Trend text equivalent | {label}: from {first} to {last} seconds |
 
+### Tests and Guardrails panes (LOOK184, Q-A6)
+
+Two folded panes under the three questions, and the same two panes opened on their own More rows (`/analytics/tests`, `/analytics/guardrails`). One list of report formats and one list of guardrail names.
+
+| Where | Words |
+|---|---|
+| Tests, pane | Tests ({n}); fold line: {n} slowest, {n} flaky, {n} duplicated, {n} that check nothing. |
+| Tests, folds | Slowest tests: {n}; Flaky tests: {n}; Duplicated tests: {n}; Tests that check nothing: {n} |
+| Tests, columns | Test, File, Repository, then Median / Failures / Copies / Checks, then Seen |
+| Tests, Seen | median over {n} runs; failed {f} of {n} runs, passed when re-run; same name and same checks in {n} files; runs, checks nothing |
+| Tests, formats line | Formats we read: JUnit, Playwright, vitest, go test, nextest and TRX reports. A job that writes none of them is not counted here. Flaky ones also show on History. |
+| Tests, empty | No test reports found. crsp reads JUnit, Playwright, vitest, go test, nextest and TRX reports your CI uploads. |
+| Tests, empty fold | No test matches this view. |
+| Guardrails, pane | Guardrails (7); fold line: {n} of 7 hold. {G1} has {n} breaks, ... |
+| Guardrails, names | G1 Every test has a time limit; G2 Every CI job has a timeout; G3 No retries in CI; G4 No sleeps in tests; G5 At most 20 cases per test; G6 No slow property tests on pull requests; G7 Test times are reported |
+| Guardrails, row | the name, a status word ({n} breaks, or holds), the trend bars (label: {id} breaks over 8 weeks, unit breaks) |
+| Guardrails, empty | No project reports its guardrails yet. |
+
 ### More analytics (rows, component 109)
 
 Pane `More analytics` with the count. End word: Open.
