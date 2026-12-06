@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "kind": "branch-gate",
+  "branch": "CRSP694-join2",
+  "head": "f6ba7bd5e47ce52411ae65c106ebbb355b059ddd",
+  "base": "7f82ba246824548f7f7580252e882c5d081bf078",
+  "base_ref": "origin/main",
+  "base_fetched": true,
+  "widened": false,
+  "changed_dirs": [
+    "."
+  ],
+  "steps": [
+    {
+      "name": "setup",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "--no-setup"
+    },
+    {
+      "name": "secret-scan",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "change-notes",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "guards",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "typecheck",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-windows",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-web",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "unit",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "e2e",
+      "outcome": "pass",
+      "seconds": 1555.7,
+      "command": "{ [ -n \"${E2E_CHROMIUM_PATH:-}\" ] && [ -x \"$E2E_CHROMIUM_PATH\" ]; } || pnpm exec playwright install chromium && pnpm exec playwright test e2e/tests/design-layout.spec.ts e2e/tests/web-console/a11y.spec.ts e2e/tests/web-console/analytics-layout.spec.ts e2e/tests/web-console/analytics-suggestions.spec.ts e2e/tests/web-console/analytics-tests.spec.ts e2e/tests/web-console/choice-align.spec.ts e2e/tests/web-console/console-review.spec.ts e2e/tests/web-console/deep-link.spec.ts e2e/tests/web-console/exports-stop.spec.ts e2e/tests/web-console/flows-machines.spec.ts e2e/tests/web-console/flows-repos.spec.ts e2e/tests/web-console/help.spec.ts e2e/tests/web-console/jobs-doctor.spec.ts e2e/tests/web-console/keyboard.spec.ts e2e/tests/web-console/machine-restart-gate.spec.ts e2e/tests/web-console/machines-panes.spec.ts e2e/tests/web-console/native-scrollbars.spec.ts e2e/tests/web-console/notifications.spec.ts e2e/tests/web-console/perf.spec.ts e2e/tests/web-console/pool-change-progress.spec.ts e2e/tests/web-console/pool-jobs.spec.ts e2e/tests/web-console/pool-machines.spec.ts e2e/tests/web-console/pool-name.spec.ts e2e/tests/web-console/pool-setup-row-links.spec.ts e2e/tests/web-console/pool-timeline.spec.ts e2e/tests/web-console/registry.spec.ts e2e/tests/web-console/repo-check-fix.spec.ts e2e/tests/web-console/repositories-panes.spec.ts e2e/tests/web-console/repository-job-database.spec.ts e2e/tests/web-console/runner-keep-dependencies.spec.ts e2e/tests/web-console/runners-images-doctor.spec.ts e2e/tests/web-console/settings-no-dead-bar.spec.ts e2e/tests/web-console/settings-save-bar.spec.ts e2e/tests/web-console/setup-cloud.spec.ts e2e/tests/web-console/terminal-scroll.spec.ts e2e/tests/web-console/ux-action-bar.spec.ts e2e/tests/web-console/ux-card-title.spec.ts e2e/tests/web-console/ux-caret.spec.ts e2e/tests/web-console/ux-jobs-rows.spec.ts e2e/tests/web-console/ux-keyboard.spec.ts e2e/tests/web-console/ux-look.spec.ts e2e/tests/web-console/ux-look66.spec.ts e2e/tests/web-console/ux-meter-lists.spec.ts e2e/tests/web-console/ux-pool-size.spec.ts e2e/tests/web-console/ux-queue-rows.spec.ts e2e/tests/web-console/ux-routes.spec.ts e2e/tests/web-console/ux-run-page.spec.ts e2e/tests/web-console/ux-runners-table.spec.ts e2e/tests/web-console/ux-table-cells.spec.ts e2e/tests/web-console/ux-term-help.spec.ts e2e/tests/web-console/ux-text-size.spec.ts",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/e2e.log",
+      "selection": "full",
+      "specs": []
+    }
+  ],
+  "required_steps": [
+    "typecheck",
+    "lint"
+  ],
+  "pass": true,
+  "timed_out": false,
+  "partial": true,
+  "e2e_only": true,
+  "ui_changed": true,
+  "e2e": {
+    "required": true,
+    "step": "e2e",
+    "outcome": "pass",
+    "selection": "full",
+    "specs": [],
+    "changed_specs": [
+      "e2e/tests/design-layout.spec.ts",
+      "e2e/tests/web-console/a11y.spec.ts",
+      "e2e/tests/web-console/analytics-layout.spec.ts",
+      "e2e/tests/web-console/analytics-suggestions.spec.ts",
+      "e2e/tests/web-console/analytics-tests.spec.ts",
+      "e2e/tests/web-console/choice-align.spec.ts",
+      "e2e/tests/web-console/console-review.spec.ts",
+      "e2e/tests/web-console/deep-link.spec.ts",
+      "e2e/tests/web-console/exports-stop.spec.ts",
+      "e2e/tests/web-console/flows-machines.spec.ts",
+      "e2e/tests/web-console/flows-repos.spec.ts",
+      "e2e/tests/web-console/help.spec.ts",
+      "e2e/tests/web-console/jobs-doctor.spec.ts",
+      "e2e/tests/web-console/keyboard.spec.ts",
+      "e2e/tests/web-console/machine-restart-gate.spec.ts",
+      "e2e/tests/web-console/machines-panes.spec.ts",
+      "e2e/tests/web-console/native-scrollbars.spec.ts",
+      "e2e/tests/web-console/perf.spec.ts",
+      "e2e/tests/web-console/pool-change-progress.spec.ts",
+      "e2e/tests/web-console/pool-jobs.spec.ts",
+      "e2e/tests/web-console/pool-machines.spec.ts",
+      "e2e/tests/web-console/pool-name.spec.ts",
+      "e2e/tests/web-console/pool-setup-row-links.spec.ts",
+      "e2e/tests/web-console/pool-timeline.spec.ts",
+      "e2e/tests/web-console/registry.spec.ts",
+      "e2e/tests/web-console/repo-check-fix.spec.ts",
+      "e2e/tests/web-console/repositories-panes.spec.ts",
+      "e2e/tests/web-console/repository-job-database.spec.ts",
+      "e2e/tests/web-console/runner-keep-dependencies.spec.ts",
+      "e2e/tests/web-console/runners-images-doctor.spec.ts",
+      "e2e/tests/web-console/settings-no-dead-bar.spec.ts",
+      "e2e/tests/web-console/settings-save-bar.spec.ts",
+      "e2e/tests/web-console/setup-cloud.spec.ts",
+      "e2e/tests/web-console/terminal-scroll.spec.ts",
+      "e2e/tests/web-console/ux-action-bar.spec.ts",
+      "e2e/tests/web-console/ux-card-title.spec.ts",
+      "e2e/tests/web-console/ux-caret.spec.ts",
+      "e2e/tests/web-console/ux-jobs-rows.spec.ts",
+      "e2e/tests/web-console/ux-keyboard.spec.ts",
+      "e2e/tests/web-console/ux-look.spec.ts",
+      "e2e/tests/web-console/ux-look66.spec.ts",
+      "e2e/tests/web-console/ux-meter-lists.spec.ts",
+      "e2e/tests/web-console/ux-pool-size.spec.ts",
+      "e2e/tests/web-console/ux-queue-rows.spec.ts",
+      "e2e/tests/web-console/ux-routes.spec.ts",
+      "e2e/tests/web-console/ux-run-page.spec.ts",
+      "e2e/tests/web-console/ux-runners-table.spec.ts",
+      "e2e/tests/web-console/ux-table-cells.spec.ts",
+      "e2e/tests/web-console/ux-term-help.spec.ts",
+      "e2e/tests/web-console/ux-text-size.spec.ts"
+    ]
+  },
+  "started_at": "2026-12-06T13:03:34Z",
+  "finished_at": "2026-12-06T13:29:29Z",
+  "tool": "branch_gate.py 2"
+}
