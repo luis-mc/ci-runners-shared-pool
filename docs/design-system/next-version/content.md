@@ -3462,3 +3462,29 @@ The words the shared parts of the port write themselves; every other word of the
 | done, now, next | The progress words (component 127). |
 | removed, added | The words a screen reader hears before the two lines of a code diff. |
 | * Unknown on {system}: {system} does not report it to crsp. | The footnote of a fact grid (component 107). |
+
+## Run action words (LOOK169)
+
+The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both say "GitHub" while busy.
+
+| Word | Where and meaning |
+|---|---|
+| Re-run | Title of the re-run dialog. |
+| Which jobs; Failed jobs ({n}); All jobs ({n}); One job; Job | The scope choice and the job drop-down. Failed jobs is off with the reason `No job failed`. |
+| Re-run all {n} jobs; Re-run {n} failed job(s); Re-run this job | The primary button, by scope. Busy word `Asking GitHub`. |
+| The jobs that need them run again after it. About {time} on the pool. | The line under the choice (all and failed jobs). |
+| The jobs that need this one run again after it. | The same line for One job (Q-R4, kept as the prototype has it). |
+| More options; Enable debug logging; Adds the runner's own lines to the log. Easier to read than to write; leave it off unless a job fails without a clear reason. | The fold and its check row. |
+| Attempt {n} asked. GitHub queues {the failed jobs / all jobs / the job} within a second. A re-run costs $0 on the pool. | The done line; {n} is the attempt GitHub started. |
+| Stop the run; Force stop the run | The titles of the stop dialog. |
+| Stop the run, Stopping; Force stop, Forcing | The primary button and its busy word. |
+| Jobs that stop | The label of the list of running jobs. |
+| The jobs stop where they are. Finished jobs keep their results; the log up to now stays. | The stop line. |
+| The jobs end at once and skip their clean-up steps. Use it only when Stop did not end the run. | The force stop line. |
+| Stop asked. Jobs get 30 seconds to clean up. If the run is still going after that, Force stop appears here. | The done line of Stop. |
+| Force stop asked. GitHub ends the run without waiting for the jobs to clean up. | The done line of Force stop. |
+| Could not ask GitHub. {reason} | The error line of both dialogs. |
+| crsp may not run workflows again. Give the GitHub App Actions at write, and accept it on the installation. | The grant message of Re-run (Q-R2), above the grant guide. |
+| crsp may not stop workflows. Give the GitHub App Actions at write, and accept it on the installation. | The grant message of Stop. |
+| Give crsp the permission first. | The reason the primary button is off while the grant is missing. |
+| Close | The cancel button after the dialog is done. |
