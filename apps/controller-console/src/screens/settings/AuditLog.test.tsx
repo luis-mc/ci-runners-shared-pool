@@ -81,7 +81,9 @@ describe('Audit log', () => {
     const trail = screen.getByRole('navigation', { name: 'You are here' });
     expect(within(trail).getByRole('link', { name: 'Settings' })).toBeTruthy();
     expect(within(trail).getByRole('link', { name: '← Back to Settings' })).toBeTruthy();
-    expect(screen.getByText('What people changed, newest first.')).toBeTruthy();
+    expect(screen.getByText(
+        "What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask.",
+      )).toBeTruthy();
   });
 
   it('prototype: people only by default; each row is the sentence, newest first, pane "Changes" with its count', async () => {

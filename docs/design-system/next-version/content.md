@@ -157,6 +157,7 @@ A message is one or two short sentences in plain words. It names the thing, neve
 | On | What the change acted on: its kind, a space, its name. "repository luis-mc/app". |
 | Details | The note of the change as plain text, with no key name before it. |
 | Export | The word Export, at the end of the toolbar. |
+| Lead | What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask. |
 
 ## Restart and new build words
 
@@ -3133,7 +3134,7 @@ The audit log page (UX-117) and the line "Last change" on Settings. A sentence s
 | Where | Words |
 |---|---|
 | Trail | Settings › Audit log, then · ← Back to Settings |
-| Title and lead | Audit log; What people changed, newest first. |
+| Title and lead | Audit log; What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask. |
 | Switch | Show machine reports (off at first) |
 | Pane title | Changes (switch off); Changes and machine reports (switch on); each with its count |
 | Each row | the time, then the sentence; a fold named Details holds the code and IDs, in code type |
@@ -3365,11 +3366,11 @@ Pane `How do I` with the count; each question is a fold, the first open; each ha
 |---|---|---|---|
 | Make a workflow run on the pool | 1. Open Repositories and press Switch to crsp runners. crsp opens a pull request that changes each runs-on line to read a repository variable, and you merge it. 2. crsp writes the variable CRSP_RUNS_ON_LINUX on the repository (and one for each job, CRSP_<JOB>) with the labels below. A job reads its own variable first, then this one, then a GitHub-hosted runner. 3. Push. The job shows on Now within a second. | ["self-hosted","linux","x64"] (Value of CRSP_RUNS_ON_LINUX); runs-on: ${{ fromJSON(vars.CRSP_RUNS_ON_LINUX \|\| '"ubuntu-latest"') }} (The runs-on line in the workflow) | Open Repositories |
 | Add a machine | 1. Open Setup > Add a machine and pick its system. 2. Follow the steps it shows on that computer. 3. Wait about 5 seconds. crsp makes its runners and the machine shows as online. | | Open Add a machine |
-| See why my job waits | 1. Open Now and find the job; its row says why in words. 2. A slot or memory wait ends by itself; the time shows next to it. 3. A label or machine wait needs you: Doctor lists it with the fix. | | Open Now |
-| See why my job failed | 1. Open the job on Now. 2. The failed step is marked and its last lines show. 3. The note says whether it was the code, a flaky test or the runner. | | Open Now |
+| See why my job waits | 1. Open Now and find the job; its row says why in words. 2. A slot or memory wait ends by itself; the time shows next to it. 3. A label or machine wait needs you: Doctor lists it with the fix. | | Open Now (`/pool/now`) |
+| See why my job failed | 1. Open the job on Now. 2. The failed step is marked and its last lines show. 3. The note says whether it was the code, a flaky test or the runner. | | Open Now (`/pool/now`) |
 | Re-run a failed job | 1. Open the job. 2. Press Re-run this job. 3. If it passes, crsp marks the first failure as flaky. | | |
 | Run macOS jobs | 1. Add a Mac in Setup (Apple silicon). 2. crsp makes its Tart VM runners. 3. Switch the repository to crsp runners; crsp writes CRSP_RUNS_ON_MACOS with these labels: | ["self-hosted","macos","arm64"] (Value of CRSP_RUNS_ON_MACOS) | |
-| Give CI less of my PC | 1. Open Settings > Pool > CPU jobs may use. 2. Type a lower value, for example 40. 3. Press Save. Jobs over the limit wait. | 40 (Value to enter) | Open CPU jobs may use |
+| Give CI less of my PC | 1. Open Settings > Pool > CPU jobs may use. 2. Type a lower value, for example 40. 3. Press Save. Jobs over the limit wait. | 40 (Value to enter) | Open CPU jobs may use (`/settings/cpu`) |
 | Fix a problem | 1. Open Doctor. 2. Each problem has its fix: a button that does it, or steps with the exact command. 3. The check turns green by itself when it is fixed. | | Open Doctor |
 
 ### Words
