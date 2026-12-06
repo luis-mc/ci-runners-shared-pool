@@ -3464,6 +3464,25 @@ The rule on the repository page, in the Rules pane beside the choices for public
 | Live. Last change {time}, from the runner (GitHub confirms in a few seconds). | The Freshness line while the runner has told crsp and GitHub has not yet. |
 | Live. Last change {time}, confirmed by GitHub. | The Freshness line once GitHub has confirmed. |
 
+## History words (LOOK165)
+
+| Word | Where and meaning |
+|---|---|
+| History | Title of Pool > History. |
+| {n} finished jobs in the last {range} days, {k} failed. crsp keeps 90 days. | Lead of History; `job` for one. |
+| Search jobs | Label of the search box of History. |
+| Search, or repo: job: branch: machine: result: label: | Placeholder of that box. |
+| Filters: {any result or the result}, {every repository or its name}, {every machine or its name}, {n} days | Summary of the folded filters of History. |
+| Every repository, Every machine, How far back, Today, Last 7 days, Last 30 days, Last 90 days | Fields of the folded filters. |
+| No grouping, Repository, Machine, Result, Day | Choices of Group by. |
+| Finished jobs | Title and table name of the list. |
+| Show more | Button under the list that reads the next 25 jobs; busy word `Loading more jobs`. |
+| Today {time}, Yesterday {time}, {n} days ago {time} | The When cell. |
+| No job matches. Clear the search or widen the filters to see them. | Note when the search and filters match nothing. |
+| The file holds every job that matches the search and filters, {n} rows. | Line of the Export pane. |
+| Export as CSV | Button of the Export pane. |
+| No job matches, so there is nothing to export. | Reason of the disabled Export as CSV. |
+
 ## Port parts words (LOOK149)
 
 The words the shared parts of the port write themselves; every other word of these parts comes from the page.
