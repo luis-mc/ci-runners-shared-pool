@@ -167,9 +167,9 @@ describe('minutes and money saved', () => {
         total_cost_avoided_usd: 0.04,
       });
     renderApp(mock, '/analytics/compare');
-    const select = (await screen.findByRole('combobox', {
+    const select = await screen.findByRole<HTMLSelectElement>('combobox', {
       name: 'Repository',
-    })) as HTMLSelectElement;
+    });
     // The slowest repository is the default.
     expect(select.value).toBe('o/app');
     expect(screen.getByText(/^o\/app: the last 14 days, its jobs on crsp/)).toBeTruthy();
