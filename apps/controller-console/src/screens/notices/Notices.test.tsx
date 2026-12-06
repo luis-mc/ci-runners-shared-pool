@@ -68,7 +68,9 @@ describe('Notices page', () => {
       summary: 'test (node 24) failed at Unit tests, 2 tests failed.',
     };
     renderApp(api([failed]), '/notices');
-    const table = await screen.findByRole('table', { name: /Notices of the last 30 days/ });
+    const table = await screen.findByRole('table', {
+      name: /Notices of the last 30 days/,
+    });
     expect(within(table).getByText('Run failed')).toBeTruthy();
     expect(screen.queryByText(/How crsp decides/)).toBeNull();
   });
