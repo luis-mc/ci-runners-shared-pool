@@ -3518,3 +3518,6 @@ The words the shared parts of the port write themselves; every other word of the
 | Steps; Each machine’s slots, then every job by the step it is in. Open a job for its screen. | The name and lead of the plain visual page (Classic, Terminal, Ledger, Neon, Phosphor). |
 | Pool map; Gates; Planters; Telemetry; Yard; Session; Pulses; Radar; Worksheet; Trees | The tab names of the visual pages of the layouts that have a picture of their own (their leads are the one-line sentences in `packages/ui/src/layouts/visuals.ts`). |
 | Seeds; Plant; Slot; Job; State; Now | The pane and column words of the Planters visual. |
+| Checks of {sha}; Every check of this commit, failed ones first; Needed to merge; What happened; Runs on; Name | The commit checks page: breadcrumb, table caption and column heads (LOOK166). |
+| not ready to merge, ready to merge; {n} failed, {n} waiting, {n} skipped, {n} passed of {n} checks. | The result line under the commit title. |
+| {check}: {note}. {n} checks were skipped because of it.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page. |

@@ -708,6 +708,7 @@ flowchart LR
 | `/` | Overview |
 | `/setup`, `/setup/summary`, `/setup/machines`, `/setup/machines/add`, `/setup/machines/:id`, `/setup/runners`, `/setup/runners/add`, `/setup/runners/:id`, `/setup/images`, `/setup/images/:imageId`, `/setup/images/registry/...`, `/setup/sizes`, `/setup/repos`, `/setup/repos/add`, `/setup/repos/:owner/:name` | Setup (Summary, Machines, Runners, Images and caches, Size and backends, Pool setup) |
 | `/pool`, `/pool/live`, `/pool/queue`, `/pool/jobs`, `/pool/machines`, `/pool/runs/:id`, `/pool/jobs/:id` | Pool |
+| `/pool/now/checks/:sha` (with `repository`) | Commit checks (LOOK166): the commit line, every check (required and failed first) with its app, state, time and link to crsp's own run or job; the grant card when GitHub lets crsp read none of them (Q-R2). Built beside the old pages; the release switch wires it in. |
 | `/doctor` | Doctor |
 | `/analytics`, `/analytics/tests`, `/analytics/guardrails`, `/analytics/insights`, `/analytics/charts`, `/analytics/elsewhere`, `/analytics/finding/:id`, `/analytics/finding/:id/change` | Analytics |
 | `/help` and `/help?tab=decides`, `?tab=how`, `?tab=words` | Help |
