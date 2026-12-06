@@ -79,6 +79,8 @@ export interface SettingRow {
   fallback: string;
   /** The form of the page; `reload` re-reads the list values after a save. */
   form: (reload: () => void) => ReactNode;
+  /** Where the row opens when it is not `/settings/<key>`: Cloud overflow lives in Setup > Shared services. */
+  to?: string;
   /** Every choice saves at once (Look): the page shows no Save bar and no Change it frame (CRSP658). */
   savesAtOnce?: boolean;
 }
@@ -284,6 +286,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     effect: 'Jobs that wait longer than this go to GitHub-hosted runners.',
     aside: 'Change',
     fallback: 'Off, never',
+    to: '/setup/shared/cloud',
     form: () => <OverflowSettings />,
   },
   {
@@ -383,6 +386,32 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const lookLine = (slug: string, mode: string) =>
   `${LAYOUT_WORDS[slug]?.name ?? cap(slug)}, ${mode}`;
 
+/** The agent port is fixed in the installer (the Network ports row says so). */
+const AGENT_PORT = 8444;
+const portOf = (addr: string) => addr.slice(addr.lastIndexOf(':') + 1);
+/** The host of a listen address when it is one people can reach from outside; loopback and wildcard say nothing. */
+const hostOf = (addr: string): string => {
+  const host = addr.slice(0, addr.lastIndexOf(':'));
+  return ['', '127.0.0.1', 'localhost', '0.0.0.0', '[::]', '[::1]'].includes(host)
+    ? ''
+    : host;
+};
+const NOTICE_WORDS: Record<string, string> = {
+  desktop: 'Tray icon',
+  email: 'email',
+  webhook: 'webhook',
+};
+/** Where notices go, in the prototype's words: "Tray icon", "Tray icon and email", "Nowhere (I look here)". */
+const noticesLine = (kinds: readonly string[]): string => {
+  if (kinds.length === 0) return 'Nowhere (I look here)';
+  const words = ['desktop', 'email', 'webhook']
+    .filter((k) => kinds.includes(k))
+    .map((k) => NOTICE_WORDS[k] ?? k);
+  return words.length > 1
+    ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
+    : (words[0] ?? 'Nowhere (I look here)');
+};
+
 /** The value form of every row, read from the API that owns each; a value that could not be read keeps its fallback. */
 export function useSettingValues(): { values: Values; reload: () => void } {
   const client = useClient();
@@ -403,6 +432,10 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       timers,
       users,
       audit,
+      channels,
+      listen,
+      webhook,
+      setup,
     ] = await Promise.allSettled([
       unwrap(client.GET('/api/v1/settings/pool')),
       unwrap(client.GET('/api/v1/settings/queue')),
@@ -416,7 +449,13 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       unwrap(client.GET('/api/v1/settings/metrics')),
       unwrap(client.GET('/api/v1/timer-settings')),
       unwrap(client.GET('/api/v1/users')),
-      unwrap(client.GET('/api/v1/audit', { params: { query: { limit: 1 } } })),
+      unwrap(
+        client.GET('/api/v1/audit', { params: { query: { limit: 1, kind: 'person' } } }),
+      ),
+      unwrap(client.GET('/api/v1/notification-channels')),
+      unwrap(client.GET('/api/v1/settings/listen-address')),
+      unwrap(client.GET('/api/v1/app/webhook')),
+      unwrap(client.GET('/api/v1/setup')),
     ]);
     const v: Values = {};
     const ok = <T,>(r: PromiseSettledResult<T>) =>
@@ -479,8 +518,30 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       v['users'] =
         `${admins.length} admin${admins.length === 1 ? '' : 's'}: ${admins.map((x) => x.login).join(', ')}`;
     }
-    const last = ok(audit)?.items[0];
-    if (last) v['last-change'] = `${last.actor}: ${last.summary}`;
+    // The last change is a person's, said as the audit sentence (settings6.tsx: the first `person` entry).
+    const last = ok(audit)?.items.find((x) => x.kind === 'person');
+    if (last) v['last-change'] = last.sentence;
+    const ch = ok(channels);
+    if (ch) v['notices'] = noticesLine(ch.items.filter((c) => c.enabled).map((c) => c.kind));
+    if (s && s.overflow_after_minutes !== undefined)
+      v['cloud'] =
+        s.overflow_after_minutes > 0
+          ? `After ${s.overflow_after_minutes} minutes of waiting`
+          : 'Off, never';
+    const l = ok(listen);
+    if (l) {
+      v['port'] = `Console ${portOf(l.running)}, agents ${AGENT_PORT}`;
+      const chosen = hostOf(l.stored || l.running);
+      if (chosen) v['signin-address'] = chosen;
+    }
+    const w = ok(webhook);
+    if (w)
+      v['webhooks'] =
+        w.state === 'off'
+          ? 'Off, crsp asks GitHub every 15 seconds'
+          : `${w.state === 'failing' ? 'Failing' : 'On'}${w.address ? `, ${w.address}` : ''}`;
+    const app = ok(setup)?.app;
+    if (app) v['app-key'] = `App ${app.slug}, key in use`;
     return v;
   }, []);
   const values: Values = {
