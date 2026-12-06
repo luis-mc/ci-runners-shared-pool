@@ -1845,9 +1845,9 @@ The top menu, in this order: Overview, Setup, Pool, Doctor, Analytics, Settings,
 | Pool > Overview, Routing labels in use | The labels and their jobs show at once; the last column says checking until the runner list is read, then the runners, or none yet; not read when the list failed |
 | Pool > Live, panes | Jobs over time (Each row is a slot of a machine. Scroll left for the past 24 hours, right for the forecast.), Machines |
 | Pool > Live, empty | No job runs or waits. Jobs show here as they come. |
-| Pool > Machines, note | This page shows what runs where. To change a machine, its pool size or its load budget, go to Setup > Machines. |
-| Pool > Machines, link | Change {machine} in Setup > Machines |
-| Pool > Machines, runner table | In each machine card: the line Runners on {machine} above a table; columns Runner, Type, Size, Doing now (Size is the class: small, medium, large or xl; idle when the runner holds no job). Empty: No runner is on this machine. (LOOK66) |
+| Pool > Machines, lead | {n} machines, {m} need a look. (or `, all taking jobs.`) {k} jobs run across them now. A row opens the machine. Said as the live line under the title. |
+| Pool > Machines, table | Pane All machines {n}; table Every machine of the pool, problems first; columns Status, Machine, Slots busy ({busy} of {slots}), CPU, Memory, Disk used, Version, Last seen; a value the machine does not report reads no data (Version: unknown); Status word online, draining, offline, stopped or needs a look. |
+| Pool > Machines, needs a look line | One line above the table for each machine with a problem: the Status, the bold name, then the reason: Offline since {time}: {why}. Draining: {why}. or the controller's own words. |
 | Pool > Jobs | One list of every job: filter All, Queue, Running, Done; Range; Group by; Export CSV. A row's button says Details; for a waiting job its panel says why it waits and when it starts. |
 | Live updates paused | The shell banner says: Live updates paused. The data on screen is the last that arrived. The lists ask again every 5 seconds, and the console reconnects by itself. |
 | Analytics tabs | Suggestions, Insights, Charts, Run elsewhere |
