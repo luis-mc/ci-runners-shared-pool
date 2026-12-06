@@ -182,7 +182,7 @@ function Swatches({ theme }: { theme: string }) {
   );
 }
 
-/** UX-100 (component 13, Short row): 2 to 4 answers, each named in one or two words with nothing else on the row
+/** UX-100 (component 13, Short row): 2 to 4 answers, each named in one or two words (up to 24 characters) with nothing else on the row
  * (no detail, description, preview, swatch, extra or disabled reason), sit side by side in one wrapping row.
  * Picked from the data, never by a page. */
 export function isShortChoiceRow(choices: readonly Choice[]): boolean {
@@ -199,7 +199,8 @@ export function isShortChoiceRow(choices: readonly Choice[]): boolean {
     )
       return false;
     const words = c.label.trim().split(/\s+/).filter(Boolean);
-    return words.length >= 1 && words.length <= 2;
+    // A name that long does not fit a row beside others on a phone (a repository name): it keeps a row of its own.
+    return words.length >= 1 && words.length <= 2 && c.label.trim().length <= 24;
   });
 }
 

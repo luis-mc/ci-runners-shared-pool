@@ -3151,7 +3151,10 @@ type RunnerSpec struct {
 	// Persistent runner of one repository: the package proxy key and token of
 	// that repository, set while the package proxy is on (caches R5.76). The
 	// agent asks the hub at start and points npm and pip at it when it answers.
-	PackageProxy  *PackageProxy `protobuf:"bytes,15,opt,name=package_proxy,json=packageProxy,proto3" json:"package_proxy,omitempty"`
+	PackageProxy *PackageProxy `protobuf:"bytes,15,opt,name=package_proxy,json=packageProxy,proto3" json:"package_proxy,omitempty"`
+	// The repository's rule "A database for each job" is on (runners R5.205).
+	// The runner's hooks then ask the agent for one database for each job.
+	JobDatabase   bool `protobuf:"varint,16,opt,name=job_database,json=jobDatabase,proto3" json:"job_database,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3289,6 +3292,13 @@ func (x *RunnerSpec) GetPackageProxy() *PackageProxy {
 		return x.PackageProxy
 	}
 	return nil
+}
+
+func (x *RunnerSpec) GetJobDatabase() bool {
+	if x != nil {
+		return x.JobDatabase
+	}
+	return false
 }
 
 // PackageProxy names one repository's package proxy address on the controller
@@ -12117,7 +12127,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\fregistration\x18\x03 \x01(\tH\x00R\fregistration\x12\x1f\n" +
 	"\n" +
 	"jit_config\x18\x04 \x01(\tH\x00R\tjitConfigB\a\n" +
-	"\x05start\"\x95\x04\n" +
+	"\x05start\"\xb8\x04\n" +
 	"\n" +
 	"RunnerSpec\x12\x1b\n" +
 	"\trunner_id\x18\x01 \x01(\tR\brunnerId\x12\x12\n" +
@@ -12136,7 +12146,8 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x15windows_symlink_right\x18\f \x01(\bR\x13windowsSymlinkRight\x12%\n" +
 	"\x0eextra_packages\x18\r \x03(\tR\rextraPackages\x120\n" +
 	"\x11keep_dependencies\x18\x0e \x01(\bH\x00R\x10keepDependencies\x88\x01\x01\x12;\n" +
-	"\rpackage_proxy\x18\x0f \x01(\v2\x16.agent.v1.PackageProxyR\fpackageProxyB\x14\n" +
+	"\rpackage_proxy\x18\x0f \x01(\v2\x16.agent.v1.PackageProxyR\fpackageProxy\x12!\n" +
+	"\fjob_database\x18\x10 \x01(\bR\vjobDatabaseB\x14\n" +
 	"\x12_keep_dependencies\"8\n" +
 	"\fPackageProxy\x12\x12\n" +
 	"\x04repo\x18\x01 \x01(\tR\x04repo\x12\x14\n" +

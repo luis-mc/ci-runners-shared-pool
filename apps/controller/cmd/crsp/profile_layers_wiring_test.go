@@ -138,3 +138,36 @@ func TestProfileServicesReachThePoolStart(t *testing.T) {
 		}
 	}
 }
+
+type namesWithPolicy struct {
+	namesByID
+	on map[int64]bool
+}
+
+func (n namesWithPolicy) GetPolicy(_ context.Context, id int64) (repos.Policy, error) {
+	return repos.Policy{JobDatabase: n.on[id]}, nil
+}
+
+// R5.205 (CRSP652): the rule "A database for each job" gives the runner of that
+// repository a database of its own; a repository without the rule gets none.
+func TestJobDatabaseRuleGivesTheRunnerADatabase(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.OpenForTests(ctx, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	if err := profiles.Seed(ctx, db.Profiles()); err != nil {
+		t.Fatal(err)
+	}
+	pool := profilePoolSettings(&profiles.Resolver{Store: db.Profiles()},
+		namesWithPolicy{namesByID{1: "luis-mc/lan-link", 2: "luis-mc/app"}, map[int64]bool{1: true}})
+	on, err := pool(ctx, runners.Scope{Kind: "repository", RepositoryID: 1})
+	if err != nil || on.Database == nil {
+		t.Fatalf("rule on: %+v %v", on, err)
+	}
+	off, err := pool(ctx, runners.Scope{Kind: "repository", RepositoryID: 2})
+	if err != nil || off.Database != nil {
+		t.Fatalf("rule off: %+v %v", off, err)
+	}
+}

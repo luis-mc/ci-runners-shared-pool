@@ -25,7 +25,7 @@ const big = (id: string, name: string, cpu: number, mem: number) =>
 const SCREENS = [
   '/',
   '/pool/machines/m1',
-  '/pool/queue',
+  '/analytics/queue',
   '/analytics/insights',
   '/settings/appearance',
 ];

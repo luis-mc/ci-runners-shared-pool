@@ -39,10 +39,6 @@ export interface LookLayout {
 /** Layout names and their one line (content.md, Layout words), by slug. */
 export const LAYOUT_WORDS: Readonly<Record<string, { name: string; line: string }>> = {
   current: { name: 'Terminal', line: 'The console as it ships today.' },
-  classic: {
-    name: 'Frames',
-    line: 'Every pane in a titled frame, a Needs-you strip on top and count tiles with coloured edges.',
-  },
   neon: {
     name: 'Neon',
     line: 'Deep purple-black with flat fills and a glow on live things only.',
@@ -54,10 +50,6 @@ export const LAYOUT_WORDS: Readonly<Record<string, { name: string; line: string 
   prompt: {
     name: 'Prompt',
     line: 'A shell session: the place is a prompt line, each section the output of a command.',
-  },
-  tree: {
-    name: 'Tree',
-    line: 'Two outlines side by side: the work that waits and the pool that runs it.',
   },
   bulletin: {
     name: 'Bulletin',
@@ -71,7 +63,6 @@ export const LAYOUT_WORDS: Readonly<Record<string, { name: string; line: string 
     name: 'Mission Control',
     line: 'One status sentence, then a wall of telemetry in simple colours.',
   },
-  pulse: { name: 'Pulse', line: 'A live strip of pulses along the top, then the pool.' },
   pixel: {
     name: 'Pixel',
     line: '8-bit and playful: chunky pixels, game-like badges and bars.',
@@ -80,16 +71,10 @@ export const LAYOUT_WORDS: Readonly<Record<string, { name: string; line: string 
     name: 'Sheet',
     line: 'A keyboard-first spreadsheet: rows, cells, and a cursor.',
   },
-  ledger: {
-    name: 'Ledger',
-    line: 'A thermal receipt roll: a narrow strip of lines, newest at the bottom.',
-  },
-  greenhouse: { name: 'Greenhouse', line: 'Machines as planters and runners as plants.' },
   radar: {
     name: 'Radar',
     line: 'The pool as a radar: machines on a ring, waiting jobs falling inward.',
   },
-  poolmap: { name: 'Pool Map', line: 'The pool as a map of machines and their slots.' },
 };
 
 export interface LookSettingsProps {

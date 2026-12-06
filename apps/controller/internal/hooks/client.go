@@ -58,6 +58,7 @@ type envelope struct {
 	Load      *scheduler.Load        `json:"load,omitempty"`
 	Job       *scheduler.JobRef      `json:"job,omitempty"`
 	Claims    []string               `json:"claims,omitempty"`
+	Runner    string                 `json:"runner,omitempty"` // jobdb_start, jobdb_stop
 }
 
 type reply struct {
@@ -66,6 +67,7 @@ type reply struct {
 	Hello    *Hello              `json:"hello,omitempty"`
 	Decision *scheduler.Decision `json:"decision,omitempty"`
 	Freed    []scheduler.Freed   `json:"freed,omitempty"`
+	DBEnv    string              `json:"db_env,omitempty"` // jobdb_start: the content of db.env
 }
 
 // SocketClient talks to the agent on a Unix domain socket, one request and one
@@ -142,6 +144,47 @@ func (c *SocketClient) Release(ctx context.Context, machineID string, job schedu
 	return r.Freed, err
 }
 
+// JobDBClient is the agent's database for each job (runners R5.205). The agent
+// starts one PostgreSQL database for the job of a runner and gives back the
+// text of db.env; the hook writes it to its own home. Stop removes the
+// database. A Client that is also a JobDBClient serves these two calls.
+type JobDBClient interface {
+	// JobDBStart sweeps the databases of dead jobs, makes this runner's
+	// database and returns the content of db.env.
+	JobDBStart(ctx context.Context, runnerName string) (string, error)
+	// JobDBStop removes the runner's database; a missing one is no error.
+	JobDBStop(ctx context.Context, runnerName string) error
+}
+
+// JobDBTimeout is how long a hook waits for the agent to start or remove a
+// database: an image may have to be pulled. It is longer than CallTimeout,
+// which bounds the gate calls.
+const JobDBTimeout = 5 * time.Minute
+
+var _ JobDBClient = (*SocketClient)(nil)
+
+// JobDBStart implements JobDBClient.
+func (c *SocketClient) JobDBStart(ctx context.Context, runnerName string) (string, error) {
+	cc := *c
+	cc.Timeout = JobDBTimeout
+	r, err := cc.call(ctx, envelope{Op: "jobdb_start", Runner: runnerName})
+	if err != nil {
+		return "", err
+	}
+	if r.DBEnv == "" {
+		return "", errors.New("the agent gave no database")
+	}
+	return r.DBEnv, nil
+}
+
+// JobDBStop implements JobDBClient.
+func (c *SocketClient) JobDBStop(ctx context.Context, runnerName string) error {
+	cc := *c
+	cc.Timeout = JobDBTimeout
+	_, err := cc.call(ctx, envelope{Op: "jobdb_stop", Runner: runnerName})
+	return err
+}
+
 func decision(r reply, err error) (scheduler.Decision, error) {
 	if err != nil {
 		return scheduler.Decision{}, err
@@ -180,6 +223,11 @@ func Serve(ln net.Listener, h Client) error {
 			_ = conn.SetDeadline(time.Now().Add(time.Minute))
 			var env envelope
 			if err := json.NewDecoder(bufio.NewReader(conn)).Decode(&env); err != nil {
+				return
+			}
+			if env.Op == "jobdb_start" || env.Op == "jobdb_stop" {
+				_ = conn.SetDeadline(time.Now().Add(JobDBTimeout + time.Minute))
+				_ = json.NewEncoder(conn).Encode(handleJobDB(context.Background(), h, env))
 				return
 			}
 			_ = json.NewEncoder(conn).Encode(handle(context.Background(), h, env))
@@ -235,4 +283,29 @@ func handle(ctx context.Context, h Client, env envelope) reply {
 		return reply{Error: err.Error()}
 	}
 	return r
+}
+
+// handleJobDB answers jobdb_start and jobdb_stop. It has its own limit, not the
+// short forward limit of the gate calls.
+func handleJobDB(ctx context.Context, h Client, env envelope) reply {
+	db, ok := h.(JobDBClient)
+	if !ok {
+		return reply{Error: "this agent has no database for each job"}
+	}
+	if strings.TrimSpace(env.Runner) == "" {
+		return reply{Error: "runner name is missing"}
+	}
+	ctx, cancel := context.WithTimeout(ctx, JobDBTimeout)
+	defer cancel()
+	if env.Op == "jobdb_stop" {
+		if err := db.JobDBStop(ctx, env.Runner); err != nil {
+			return reply{Error: err.Error()}
+		}
+		return reply{}
+	}
+	text, err := db.JobDBStart(ctx, env.Runner)
+	if err != nil {
+		return reply{Error: err.Error()}
+	}
+	return reply{DBEnv: text}
 }

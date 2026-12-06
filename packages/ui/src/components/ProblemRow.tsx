@@ -56,7 +56,8 @@ export function ProblemRow({
     | {
         summary: string;
         steps: ReactNode;
-        /** The button inside the fold that says the person did it (runs a check). */
+        /** The button inside the fold that says the person did it (runs a check). A plain button: the one primary of
+         *  a screen is in its action bar or on its one fix (UX-4, UX-71), and every problem has this button. */
         done?: { label: string; busyLabel: string; busy: boolean; onPress: () => void };
       }
     | undefined;
@@ -106,7 +107,6 @@ export function ProblemRow({
           {manual.done ? (
             <p className="ds-fold-line">
               <Button
-                kind="primary"
                 busy={manual.done.busy}
                 busyLabel={manual.done.busyLabel}
                 onPress={manual.done.onPress}

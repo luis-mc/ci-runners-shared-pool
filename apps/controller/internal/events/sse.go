@@ -55,6 +55,9 @@ func LiveEventJSON(e Event) []byte {
 	if e.ReplayGap {
 		b.WriteString(`,"replay_gap":true`)
 	}
+	if e.Source == "runner" || e.Source == "github" {
+		b.WriteString(`,"source":"` + e.Source + `"`)
+	}
 	if len(e.Data) > 0 {
 		b.WriteString(`,"` + field(e.Type) + `":`)
 		b.Write(e.Data)

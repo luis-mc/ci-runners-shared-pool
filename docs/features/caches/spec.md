@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/cache/**", "apps/controller/internal/mirror/**", "apps/controller/internal/lancache/**", "apps/controller/internal/tools/**", "apps/controller/internal/runnercache/**", "apps/controller/internal/caches/**", "apps/controller/internal/vmcheck/**", "apps/controller/internal/dockercompact/**"]
 design_system: [UX-4, UX-6, UX-9, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-34, UX-38, UX-41, UX-58, UX-62]
-last_verified: 2026-12-05
+last_verified: 2026-12-06
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -624,9 +624,12 @@ Ported from (dev-standards, read-only):
 
 A rule this spec cites is proven by a test that exists. A rule whose guard is still `none yet` (ux-rules.md) is held by the follow guard, which fails when the rule table is malformed or a citation does not resolve.
 
-Proof: CORE-1, CORE-7, UX-6, UX-11, UX-18, UX-19, UX-22, UX-24, UX-25, UX-26, UX-28, UX-29, UX-34, UX-37, UX-41, UX-58, UX-62 `scripts/design/design-system-follow.test.ts`
+Proof: CORE-1, CORE-3, CORE-7, UX-6, UX-11, UX-18, UX-19, UX-22, UX-24, UX-25, UX-26, UX-28, UX-29, UX-34, UX-37, UX-41, UX-58, UX-62 `scripts/design/design-system-follow.test.ts`
 Proof: UX-4, UX-10, UX-16, UX-17 `e2e/tests/web-console/ux-routes.spec.ts`
 Proof: UX-9 `e2e/tests/web-console/ux-static.spec.ts`
 Proof: UX-13, UX-38 `scripts/design/wizard-behaviour.test.ts`
 Proof: UX-57 `e2e/tests/web-console/ux-keyboard.spec.ts`
 Proof: CORE-5 `e2e/tests/web-console/ux-routes.spec.ts`
+Proof: UX-116 `packages/ui/src/components/ProblemRow.test.tsx`
+
+**R5.84** (LOOK187, port plan P34, Built: `apps/controller-console/src/screens/images/ImagesPage.tsx`, `apps/controller-console/src/screens/registry/RegistryPage.tsx`) — **Images and caches is one page.** No `?tab=` row. First a **Needs you** pane (tone problem) with one row per image whose build failed: the words *build failed*, the machine, why it stopped, that the last good image is still used, and **Build again** (busy word *Building*; asks first, UX-62). Then **Images** beside **Caches** (pane columns): images grouped by system (Linux, macOS, Windows), one row per machine image with the state word (*up to date*, *needs a rebuild*, *rebuilding*, *not built yet*), base, size, age and **Rebuild now** (busy *Rebuilding*); caches as `name: size` with **Clear** (busy *Clearing*; the question card names what goes) and the line *{used} of {budget}. crsp clears the oldest entries by itself when a machine runs low on disk.* Then four folded panes: **Image for each repository** (Repository, Extra packages, **Save packages**), **Cache use** (the hub of R5.78), **Registry** (mirror, budget, pulls and bytes of 7 days, link to the registry page) and **Downloads** (the keep list of dependency setup). The registry has its own page, **Image registry**, with the place line *Shared services*. Owner question Q-S7: images stay per machine, grouped by system (recommendation; no owner answer yet). The routes `/setup/shared/images` and `/setup/shared/registry` are wired by the Setup switch (P38). Rules: CORE-1, CORE-3, CORE-5, UX-4, UX-13, UX-62, UX-116.

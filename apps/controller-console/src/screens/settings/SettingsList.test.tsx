@@ -93,7 +93,7 @@ describe('One setting alone (settings6.tsx SettingScreen)', () => {
     await screen.findByRole('heading', { name: 'Memory jobs may use', level: 1 });
     expect(screen.getByRole('link', { name: '← Back to Settings' })).toBeTruthy();
     expect(screen.getByText(/The share of each machine's memory/)).toBeTruthy();
-    expect(screen.getByText('Now')).toBeTruthy();
+    expect(screen.getAllByText('Now').length).toBeGreaterThan(0);
     expect(screen.getByText('After Save')).toBeTruthy();
     expect(
       screen.getByText('New jobs start only while a machine is under this share.'),
@@ -220,7 +220,9 @@ describe('Settings list columns and Look page (CRSP658)', () => {
     row.unmount();
     renderApp(api(), '/settings/look');
     await screen.findByRole('group', { name: 'Layout' });
-    expect(screen.getByText('Now').nextSibling?.textContent).toBe(line);
+    expect(
+      screen.getAllByText('Now').some((el) => el.nextSibling?.textContent === line),
+    ).toBe(true);
     expect(screen.getAllByText('✓ Current')).toHaveLength(1);
   });
 
@@ -232,5 +234,79 @@ describe('Settings list columns and Look page (CRSP658)', () => {
       expect(screen.getByRole('status').textContent).toBe('Saved the mode.'),
     );
     expect(screen.getAllByRole('status')).toHaveLength(1);
+  });
+
+  it('fills the values of Notices, Network ports, Cloud overflow, Sign-in address, Webhooks and App key (settings6.tsx show)', async () => {
+    const a = api()
+      .on('GET', '/api/v1/notification-channels', {
+        items: [
+          { id: 'c1', kind: 'desktop', enabled: true },
+          { id: 'c2', kind: 'email', enabled: true },
+        ],
+      })
+      .on('GET', '/api/v1/settings/listen-address', {
+        running: '10.0.0.5:8460',
+        stored: 'crsp.example.com:8460',
+        from_env: false,
+        candidates: [],
+      })
+      .on('GET', '/api/v1/settings', { overflow_after_minutes: 30 })
+      .on('GET', '/api/v1/app/webhook', {
+        state: 'on',
+        address: 'https://hooks.example.com',
+      })
+      .on('GET', '/api/v1/setup', {
+        has_app: true,
+        has_owner: true,
+        setup_link_redeemed: true,
+        app: {
+          id: 1,
+          slug: 'crsp-home',
+          owner_login: 'luis-mc',
+          html_url: '',
+          webhook_active: true,
+        },
+      });
+    renderApp(a, '/settings');
+    const text = async (name: RegExp, want: string) => {
+      const row = await screen.findByRole('button', { name });
+      await waitFor(() => expect(row.textContent).toContain(want));
+    };
+    await text(/^Notices/, 'Tray icon and email');
+    await text(/^Network ports/, 'Console 8460, agents 8444');
+    await text(/^Cloud overflow/, 'After 30 minutes of waiting');
+    await text(/^Sign-in address/, 'crsp.example.com');
+    await text(/^Webhooks/, 'On, https://hooks.example.com');
+    await text(/^GitHub App key/, 'App crsp-home');
+  });
+
+  it('opens Cloud overflow in Setup > Shared services', () => {
+    expect(SETTING_ROWS.find((r) => r.key === 'cloud')?.to).toBe('/setup/shared/cloud');
+  });
+
+  it('says the last change as the sentence of the newest person entry, asking for people only', async () => {
+    const a = api().on('GET', '/api/v1/audit', (c) => ({
+      items: [
+        {
+          id: 'e1',
+          kind: 'person',
+          actor: 'luis-mc',
+          action: 'settings.set',
+          sentence: 'luis-mc set Job timeout from 360 to 120 minutes.',
+        },
+      ],
+      query: c.query,
+    }));
+    renderApp(a, '/settings');
+    await screen.findByText(
+      /Last change: luis-mc set Job timeout from 360 to 120 minutes\./,
+    );
+    expect(
+      a.calls.some(
+        (c) =>
+          c.path.startsWith('/api/v1/audit') &&
+          String(c.query ?? c.path).includes('person'),
+      ),
+    ).toBe(true);
   });
 });

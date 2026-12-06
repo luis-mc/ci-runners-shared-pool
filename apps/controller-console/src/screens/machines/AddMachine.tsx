@@ -25,9 +25,7 @@ import {
   formatSize,
   Text,
   Stack,
-  Tabs,
   Wizard,
-  useLayout,
   useNow,
   type WizardPhase,
 } from '@crsp/ui';
@@ -36,8 +34,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { fileNameOf, saveBlob } from '../../api/download';
 import { Ask } from '../common';
-import { SETUP_TABS } from '../setup/SetupLayout';
-import { usePoolMap } from './poolMap';
 import { TIMING } from '../../timing';
 
 type JoinCode = Schemas['JoinCode'];
@@ -47,6 +43,21 @@ type Progress = NonNullable<JoinCode['progress']>;
 type Method = 'copy' | 'ssh' | 'download';
 type ThisPc = Schemas['ThisPc'];
 type Target = 'this-pc' | 'other';
+
+type Way = 'command' | 'this-pc' | 'ssh' | 'installer';
+const WAY_LABELS: readonly { value: Way; label: string }[] = [
+  { value: 'command', label: 'Run a command' },
+  { value: 'this-pc', label: 'This PC' },
+  { value: 'ssh', label: 'Over SSH' },
+  { value: 'installer', label: 'Installer file' },
+];
+
+/** The note under the join way, per system (prototype Add a machine, pane 2). */
+export function systemNote(os: OS): string {
+  if (os === 'linux') return 'Needs Docker and a user that may use sudo.';
+  if (os === 'macos') return 'Needs Apple silicon; crsp installs Tart for macOS jobs.';
+  return 'Run it in an Administrator PowerShell. Jobs run as native Windows services.';
+}
 
 const STEPS = ['Machine', 'Review', 'Joining', 'Done'] as const;
 
@@ -62,6 +73,7 @@ const TTL_MINUTES = 15;
 export const PROGRESS_STEPS: readonly { id: Progress; name: string }[] = [
   { id: 'waiting', name: 'Waiting for the agent' },
   { id: 'connected', name: 'Agent connected' },
+  { id: 'runners_ready', name: 'Runners created' },
   { id: 'ready', name: 'Machine ready' },
 ];
 
@@ -447,73 +459,66 @@ export function AddMachineWizard({ onDone }: Props) {
   };
   const usingSsh = method === 'ssh';
   const addingThisPc = target === 'this-pc';
+  const way: Way = addingThisPc
+    ? 'this-pc'
+    : method === 'copy'
+      ? 'command'
+      : method === 'ssh'
+        ? 'ssh'
+        : 'installer';
+  const pickWay = (v: string) => {
+    if (v === 'this-pc') setTarget('this-pc');
+    else {
+      setTarget('other');
+      setMethod(v === 'command' ? 'copy' : v === 'ssh' ? 'ssh' : 'download');
+    }
+  };
+  const ways = WAY_LABELS.filter((w) => w.value !== 'this-pc' || thisPc?.can_add);
   let body;
-  if (step === 0 && addingThisPc) {
+  if (step === 0) {
     body = (
       <Stack>
-        <ChoiceChips
-          label="Which machine"
-          value={target}
-          onChange={(v) => setTarget(v as Target)}
-          choices={[
-            { value: 'this-pc', label: 'Add this PC' },
-            { value: 'other', label: 'Another machine' },
-          ]}
-        />
-        <Text>
-          This PC runs the controller. It joins the pool by itself: no join code, no
-          command and no installer.
-        </Text>
-      </Stack>
-    );
-  } else if (step === 0) {
-    body = (
-      <Stack>
-        {thisPc?.can_add ? (
-          <ChoiceChips
-            label="Which machine"
-            value={target}
-            onChange={(v) => setTarget(v as Target)}
-            choices={[
-              { value: 'this-pc', label: 'Add this PC' },
-              { value: 'other', label: 'Another machine' },
-            ]}
-          />
-        ) : null}
         {/* CRSP412 (CORE-7, component 43): the two short choice lists share one row on a wide screen. */}
         <FieldGrid>
           <ChoiceChips
-            label="Operating system of the machine"
-            help="The machine runs the agent. Pick the system it has."
+            label="System of the new machine"
+            help="Pick the system it has."
             value={os}
-            onChange={(v) => {
-              setOs(v as OS);
-            }}
+            onChange={(v) => setOs(v as OS)}
             choices={[
               { value: 'linux', label: 'Linux' },
-              { value: 'windows', label: 'Windows' },
               { value: 'macos', label: 'macOS' },
+              { value: 'windows', label: 'Windows' },
             ]}
           />
           <ChoiceChips
             label="How the machine joins"
-            help="Copy one command and run it on the machine, let crsp sign in over SSH once, or download a file to open on the machine."
-            value={method}
-            onChange={(v) => setMethod(v as Method)}
-            choices={[
-              { value: 'copy', label: 'Copy a command' },
-              { value: 'ssh', label: 'I have SSH' },
-              { value: 'download', label: 'Download an installer' },
-            ]}
+            value={way}
+            onChange={pickWay}
+            choices={ways}
           />
         </FieldGrid>
-        {os === 'windows' && method !== 'download' ? (
+        {os === 'windows' && way !== 'installer' && way !== 'this-pc' ? (
           <Message tone="note">
-            {method === 'ssh'
+            {usingSsh
               ? 'A Windows machine needs the OpenSSH server, and the user must be an administrator.'
               : 'Run the command in an administrator terminal.'}
           </Message>
         ) : null}
+        {addingThisPc ? (
+          <Text>
+            This PC runs the controller. It joins the pool by itself: no join code, no
+            command and no installer.
+          </Text>
+        ) : (
+          <>
+            <Text>
+              The join code is made when you go on. It works once and runs out after{' '}
+              {TTL_MINUTES} minutes; then crsp makes a new one for you.
+            </Text>
+            <Text>{systemNote(os)}</Text>
+          </>
+        )}
         {usingSsh ? (
           <Stack>
             <ErrorSummary errors={errors} />
@@ -637,7 +642,7 @@ export function AddMachineWizard({ onDone }: Props) {
             <Message
               tone="needs-you"
               action={
-                <LinkButton to={`/setup/machines/${machine.id}`}>
+                <LinkButton to={`/pool/machines/${machine.id}`}>
                   Open the machine
                 </LinkButton>
               }
@@ -657,7 +662,7 @@ export function AddMachineWizard({ onDone }: Props) {
               machine={machine}
               os="linux"
               kind="ephemeral"
-              back="/setup/machines"
+              back="/pool/machines"
               words={`No container engine answers on ${machine.name}. Linux runners need one.`}
             />
           ) : null}
@@ -733,10 +738,18 @@ export function AddMachineWizard({ onDone }: Props) {
               onPress: () => void addThisPc(),
             }
           : step === 0
-            ? { label: 'Next', onPress: () => void next() }
+            ? {
+                label: 'Next',
+                busyLabel: 'Checking',
+                onPress: () => void next(),
+              }
             : {
-                label: 'Join a machine',
-                busyLabel: 'Joining',
+                label: usingSsh
+                  ? 'Connect and install'
+                  : method === 'download'
+                    ? 'Download the installer'
+                    : 'Get the command',
+                busyLabel: 'Waiting for the machine',
                 onPress: () => void startJoining(),
               }
       }
@@ -747,8 +760,8 @@ export function AddMachineWizard({ onDone }: Props) {
         ? {}
         : {
             donePrimary: {
-              label: 'Open Machines',
-              onPress: () => void navigate('/setup/machines'),
+              label: 'Back to Pool',
+              onPress: () => void navigate('/pool/machines'),
             },
           })}
     >
@@ -775,59 +788,18 @@ export function AddMachineWizard({ onDone }: Props) {
 }
 
 export function AddMachinePage() {
-  // CRSP508: a layout may arrange the page its own way, over the same wizard.
-  const Template = useLayout().screens?.addMachine;
-  const pool = usePoolMap();
-  const navigate = useNavigate();
-  const crumbs = (
-    <Breadcrumbs
-      trail={[{ to: '/setup/machines', label: 'Machines' }, { label: 'Add a machine' }]}
-    />
-  );
-  const sections = (
-    <Tabs
-      label="Setup sections"
-      section
-      tabs={SETUP_TABS}
-      current="machines"
-      onChange={(id) =>
-        void navigate(SETUP_TABS.find((t) => t.id === id)?.to ?? '/setup/summary')
-      }
-    />
-  );
-  const wizard = (
-    <Pane title="New machine">
-      <AddMachineWizard />
-    </Pane>
-  );
-  // The Setup sections, for a layout that shows them above the wizard (classic, LOOK92); the add page itself has none.
-  const tabs = (
-    <Tabs
-      label="Setup sections"
-      section
-      tabs={SETUP_TABS}
-      current="machines"
-      onChange={(id) =>
-        void navigate(SETUP_TABS.find((t) => t.id === id)?.to ?? '/setup/summary')
-      }
-    />
-  );
-  const page = (
-    <Page>
-      {crumbs}
-      <PageHeader title="Add a machine" />
-      {wizard}
-    </Page>
-  );
-  if (!Template) return page;
   return (
-    <Template
-      title="Add a machine"
-      lead=""
-      data={{ pool }}
-      slots={{ crumbs, wizard, tabs, sections }}
-    >
-      {page}
-    </Template>
+    <Page>
+      <Breadcrumbs
+        trail={[{ to: '/pool/machines', label: 'Pool' }, { label: 'Add a machine' }]}
+      />
+      <PageHeader
+        title="Add a machine"
+        lead="Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Pool."
+      />
+      <Pane title="New machine">
+        <AddMachineWizard />
+      </Pane>
+    </Page>
   );
 }

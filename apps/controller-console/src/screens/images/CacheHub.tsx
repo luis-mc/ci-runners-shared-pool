@@ -155,17 +155,19 @@ function HubView({ hub, reload }: { hub: Hub; reload: () => void }) {
           ) : null}
         </Stack>
       </Section>
-      <CardGrid>
-        {hub.cards.map((c) => (
-          <HubCardView
-            key={c.kind}
-            card={c}
-            busy={save.busy}
-            onSwitch={(value) => void save.run({ [KINDS[c.kind].setting]: value })}
-            onChanged={reload}
-          />
-        ))}
-      </CardGrid>
+      {hub.cards.length === 0 ? null : (
+        <CardGrid>
+          {hub.cards.map((c) => (
+            <HubCardView
+              key={c.kind}
+              card={c}
+              busy={save.busy}
+              onSwitch={(value) => void save.run({ [KINDS[c.kind].setting]: value })}
+              onChanged={reload}
+            />
+          ))}
+        </CardGrid>
+      )}
       {hub.repos.length === 0 ? (
         <Section title="Warmth by repository" count={0}>
           <Empty title="No repository has used the cache yet." />

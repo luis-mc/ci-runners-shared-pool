@@ -234,6 +234,27 @@ export async function openRoute(
   const mode = opts.mode ?? 'dark';
   const state = opts.state ?? 'data';
   const mock = insightsApi(jobsAndDoctor(signedIn()));
+  // The checks of one commit (Pool > Now > Checks): one failed, one passed.
+  mock.on('GET', '/api/v1/commits/:sha/checks', {
+    sha: 'a1b2c3d4e5f6',
+    repository: 'octo/app',
+    message: 'Retry the upload',
+    branch: 'feature/retry-loop',
+    required_known: true,
+    items: [
+      { name: 'lint', state: 'passed', external: false, required: true, seconds: 30 },
+      {
+        name: 'test (node 24)',
+        state: 'failed',
+        external: false,
+        required: true,
+        note: '2 tests failed',
+        run_id: 8141,
+        job_id: 77,
+        seconds: 125,
+      },
+    ],
+  });
   mock.on('GET', '/api/v1/me/preferences', {
     layout: opts.look?.layout ?? process.env.E2E_LAYOUT ?? 'current',
     theme:

@@ -33,6 +33,14 @@ type Backend interface {
 	RemoveRunnerRecord(ctx context.Context, actor, runnerID string) error
 }
 
+// WebhookBackend is the optional part of a Backend that sends the test delivery of the github.webhook
+// finding. A Backend without it cannot do send_test_webhook (ErrNotSupported).
+type WebhookBackend interface {
+	// SendTestWebhook sends a signed test delivery to the webhook address the controller keeps and
+	// answers why it did not arrive (the words are for people).
+	SendTestWebhook(ctx context.Context, actor string) error
+}
+
 // Findings is the doctor as the fix engine uses it.
 type Findings interface {
 	// Latest returns the latest finding of a check, subject kind and subject; ErrStale when the latest run that covered the check did not report it.
@@ -304,6 +312,8 @@ func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f
 	err := e.do(audit.WithCovered(ctx), actor.Login, f)
 	msg, state, manual := "", Done, false
 	switch {
+	case err == nil && sp.noRecheck:
+		msg = ""
 	case err == nil:
 		msg = e.recheck(ctx, f)
 		if msg != "" {
@@ -318,6 +328,9 @@ func (e *Engine) run(ctx context.Context, actor audit.Actor, fx *Fix, sp spec, f
 	}
 	if state == Done {
 		msg = "Done. " + f.Subject.Name + " is fine now."
+		if sp.done != "" {
+			msg = sp.done
+		}
 	}
 	result := audit.ResultDone
 	if state == Failed {
@@ -348,6 +361,12 @@ func (e *Engine) do(ctx context.Context, actor string, f doctor.Finding) error {
 		return b.CleanDisk(ctx, actor, id)
 	case RerunJob:
 		return b.RerunJob(ctx, actor, id)
+	case SendTestWebhook:
+		wb, ok := b.(WebhookBackend)
+		if !ok {
+			return ErrNotSupported
+		}
+		return wb.SendTestWebhook(ctx, actor)
 	case RemoveRunnerLeftovers:
 		refs := make([]leftovers.Ref, 0, len(f.Items))
 		for _, it := range f.Items {
@@ -399,7 +418,7 @@ func (e *Engine) audit(ctx context.Context, actor audit.Actor, sp spec, f doctor
 		return
 	}
 	target := audit.Target{Type: f.Subject.Kind, ID: f.Subject.ID}
-	details := map[string]any{"finding_id": doctor.FindingID(f.Check, f.Subject.ID), "check": f.Check, "subject": f.Subject.Name, "note": note}
+	details := map[string]any{"finding_id": doctor.FindingID(f.Check, f.Subject.ID), "check": f.Check, "subject": f.Subject.Name, "note": note, "summary": note}
 	// The row must survive a fix that timed out or was cancelled: its own context, its own 10 s.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), auditTimeout)
 	defer cancel()

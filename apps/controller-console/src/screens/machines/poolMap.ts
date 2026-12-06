@@ -4,7 +4,7 @@ import type { OverviewScreenData } from '@crsp/ui';
 import { useMemo } from 'react';
 import type { Schemas } from '../../api/api';
 import { useLiveState } from '../../live/LiveProvider';
-import { overviewData } from '../overview/Overview';
+import { overviewData } from '../pool/poolShared';
 
 type Machine = Schemas['Machine'];
 

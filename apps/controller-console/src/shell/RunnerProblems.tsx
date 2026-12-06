@@ -52,7 +52,7 @@ export function RunnerProblemBanner({
           disabled={!admin}
           reason={!admin ? session.whyNot('admin') : undefined}
         >
-          Start
+          Start it
         </Button>
       }
     >

@@ -3,13 +3,9 @@
 // `./layouts/sheet/sheet.tokens.css` and `./layouts/sheet/sheet.css` in `ui.css`.
 import type { LayoutInfo } from '../registry';
 import { SheetFrame } from './Frame';
-import { SheetJobs } from './Jobs';
-import { SheetRun } from './Run';
 import { SheetPreview } from './Preview';
 import { SHEET_THEME_ID } from './themeData';
 import { SheetOverview } from './overview/SheetOverview';
-import { SheetMachine, SheetMachines, SheetRunner } from './setup/SheetSetup';
-import { SheetAddMachine, SheetRepositories, SheetSuggestions } from './setup/index';
 
 export { SheetFrame } from './Frame';
 export { SheetPreview } from './Preview';
@@ -24,15 +20,5 @@ export const SHEET_LAYOUT: LayoutInfo = {
   Preview: SheetPreview,
   headerNeeds: true,
   // The page bodies Sheet arranges its own way (LOOK105 on); `registry.ts` SHEET_SCREENS names the same keys.
-  screens: {
-    overview: SheetOverview,
-    jobs: SheetJobs,
-    run: SheetRun,
-    machines: SheetMachines,
-    machine: SheetMachine,
-    runner: SheetRunner,
-    addMachine: SheetAddMachine,
-    repositories: SheetRepositories,
-    suggestions: SheetSuggestions,
-  },
+  screens: { overview: SheetOverview },
 };

@@ -11037,6 +11037,9 @@ components:
           description: The hosted label per operating system; a missing one is the default (ubuntu-latest, windows-latest, macos-latest).
           additionalProperties:
             type: string
+        job_database:
+          type: boolean
+          description: One database for each job of this repository, with the old pool's db.env, for jobs that cannot take the profile database (runners R5.205). Off by default.
         updated_at:
           type: string
           format: date-time
@@ -11077,6 +11080,9 @@ components:
           description: Hosted label per operating system (linux, windows, macos); an empty value puts the default back.
           additionalProperties:
             type: string
+        job_database:
+          type: boolean
+          description: Turn the database for each job on or off (runners R5.205).
         labels:
           type: array
           items:

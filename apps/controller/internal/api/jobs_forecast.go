@@ -3,12 +3,14 @@ package api
 import (
 	"context"
 	"fmt"
+	"math"
 	"slices"
 	"sort"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/forecast"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/trends"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
 )
 
@@ -275,4 +277,135 @@ func jobWithForecast(j jobsdata.Job, fc forecast.Forecast, q queueInfo, hasQ boo
 		}
 	}
 	return out
+}
+
+// The per-day figures of getJobStats added by port P9: flaky failures, CPU and memory, the forecast of jobs per
+// day, and the forecast of the next 7 days. Every one is optional: when its source is missing or fails, the
+// field is left out and the route still answers.
+
+const (
+	forecastHistoryDays = 30 // days of jobs the demand forecast learns from
+	forecastNextDays    = 7
+)
+
+// wideHistory reads the pool-wide jobs per day the demand forecast learns from when the stats answer of the
+// request is not that: a range under 30 days, or a filtered one. nil means the answer itself is the history.
+// The caller reads it before the stats answer, so the answer is the last read.
+func (s *server) wideHistory(ctx context.Context, days int, f jobsdata.JobFilter) ([]jobsdata.Day, bool) {
+	if days >= forecastHistoryDays && f == (jobsdata.JobFilter{}) {
+		return nil, false
+	}
+	wide, err := s.opts.JobsData.Stats(ctx, forecastHistoryDays, jobsdata.JobFilter{})
+	if err != nil {
+		s.opts.Logger.Warn("job stats: demand history", "err", err)
+		return nil, true
+	}
+	return wide.Days, true
+}
+
+func demandHistory(days []jobsdata.Day) []forecast.DayJobs {
+	out := make([]forecast.DayJobs, 0, len(days))
+	for _, d := range days {
+		if t, err := time.Parse("2006-01-02", d.Day); err == nil {
+			out = append(out, forecast.DayJobs{Day: t, Jobs: float64(d.Jobs)})
+		}
+	}
+	return out
+}
+
+// poolLoadByDay is the average CPU and memory of the pool per UTC day (the mean of every machine's samples of
+// the day), over the days of the range.
+func (s *server) poolLoadByDay(ctx context.Context, from, to time.Time) (cpu, mem map[string]float32) {
+	if s.opts.Machines == nil {
+		return nil, nil
+	}
+	views, err := s.opts.Machines.List(ctx)
+	if err != nil {
+		s.opts.Logger.Warn("job stats: machines", "err", err)
+		return nil, nil
+	}
+	type sum struct {
+		n   int
+		tot float64
+	}
+	cs, ms := map[string]*sum{}, map[string]*sum{}
+	add := func(m map[string]*sum, day string, v float64) {
+		a := m[day]
+		if a == nil {
+			a = &sum{}
+			m[day] = a
+		}
+		a.n++
+		a.tot += v
+	}
+	for _, v := range views {
+		pts, err := s.opts.Machines.LoadHistory(ctx, v.Machine.ID, from, to)
+		if err != nil {
+			s.opts.Logger.Warn("job stats: load history", "machine", v.Machine.ID, "err", err)
+			continue
+		}
+		for _, p := range pts {
+			day := p.At.UTC().Format("2006-01-02")
+			if p.CPUPct != nil {
+				add(cs, day, *p.CPUPct)
+			}
+			if p.MemoryPct != nil {
+				add(ms, day, *p.MemoryPct)
+			}
+		}
+	}
+	mean := func(m map[string]*sum) map[string]float32 {
+		out := make(map[string]float32, len(m))
+		for d, a := range m {
+			out[d] = float32(math.Round(a.tot/float64(a.n)*10) / 10)
+		}
+		return out
+	}
+	return mean(cs), mean(ms)
+}
+
+// addDayExtras fills the P9 fields of the days of a stats answer, and forecast_next.
+func (s *server) addDayExtras(ctx context.Context, out *gen.JobStats, days int, wide []jobsdata.Day, hasWide bool, st jobsdata.Stats) {
+	now := s.now().UTC()
+	var flaky map[string]int
+	if a := s.opts.Insights; a != nil && a.Trends != nil {
+		if fr, ok := a.Trends.(trends.DayFlakyReader); ok {
+			var err error
+			if flaky, err = fr.FlakyByDay(ctx, days); err != nil {
+				s.opts.Logger.Warn("job stats: flaky by day", "err", err)
+				flaky = nil
+			}
+		}
+	}
+	cpu, mem := s.poolLoadByDay(ctx, now.Add(-time.Duration(days)*24*time.Hour), now)
+	histDays := st.Days
+	if hasWide {
+		histDays = wide
+	}
+	hist := demandHistory(histDays)
+	back := forecast.Backtest(hist)
+	for i := range out.Days {
+		d := &out.Days[i]
+		if flaky != nil {
+			d.Flaky = ptrOf(flaky[d.Day])
+		}
+		if v, ok := cpu[d.Day]; ok {
+			d.CpuPct = ptrOf(v)
+		}
+		if v, ok := mem[d.Day]; ok {
+			d.MemPct = ptrOf(v)
+		}
+		if t, err := time.Parse("2006-01-02", d.Day); err == nil {
+			if fd, ok := back[t]; ok {
+				d.JobsForecast = ptrOf(float32(fd.Jobs))
+			}
+		}
+	}
+	if next := forecast.NextDays(hist, now, forecastNextDays); len(next) > 0 {
+		items := make([]gen.DemandForecastDay, 0, len(next))
+		for _, n := range next {
+			items = append(items, gen.DemandForecastDay{Day: dateOf(n.Day), Jobs: float32(n.Jobs), Lo: float32(n.Lo), Hi: float32(n.Hi)})
+		}
+		out.ForecastNext = &items
+	}
 }

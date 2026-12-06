@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/scheduler/**", "apps/controller/internal/timers/**", "apps/controller/internal/api/handlers_timers.go", "apps/controller/internal/github/cancel.go", "apps/controller/internal/store/timers.go", "apps/controller/internal/hooks/**", "apps/controller/internal/api/handlers_jobs.go", "apps/controller/internal/store/schedstore.go", "apps/controller/internal/jobsize/**", "apps/controller/internal/api/handlers_jobsizes.go", "apps/controller/internal/store/jobsizes.go", "apps/controller/internal/scheduler/admit/**", "apps/controller/internal/memcap/**", "apps/controller/internal/runners/sizeclass*.go", "apps/controller/internal/store/schedadmit.go", "apps/controller/internal/api/handlers_runnerclasses.go"]
 design_system: [UX-6, UX-14, UX-17, UX-19, UX-29, UX-34, UX-38, UX-41, UX-52, UX-53, UX-58, UX-62, components 15, components 16, components 17, components 19]
-last_verified: 2026-12-04
+last_verified: 2026-12-06
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -560,7 +560,7 @@ A test with a path in backticks exists; one marked planned is NOT YET IMPLEMENTE
 | R5.45 | `apps/controller/internal/scheduler/load/load_test.go` TestOverNamesTheNumbers; `apps/controller/internal/scheduler/gate_test.go` TestOverNamesTheNumbers | `test_load.py` Limits `test_over_names_the_numbers` |
 | R5.46 | `apps/controller/internal/scheduler/load/load_test.go` TestTopProcesses | `test_load.py` Parsers `test_process_names` |
 | R5.47 | `apps/controller/internal/load/wslvm_test.go` (the VM read), `apps/controller/internal/load/docker_test.go` (Docker CLI first, then WSL), `apps/controller/internal/load/sizing_test.go` TestSizingReadIsMedianOfFiveSamplesOneSecondApart, TestFreshPublishedFigureWinsWhenLarger | `test_dl177_pool_measure.py` VmReadTests (4), DockerReadTests (5), HostTests (6); `test_dl176_pool_resize.py` MedianTests `test_a_spike_does_not_cut_the_cap`, `test_sampling_sleeps_between_reads_through_the_probe`, `test_even_count_uses_the_middle_pair`, `test_three_resize_plans_with_different_spikes_agree` |
-| R5.48 | planned (fit rules): apps/controller/internal/scheduler/placement_test.go TestFittingMachines. Built (why a job waits, CRSP76): `apps/controller/internal/scheduler/gate_test.go` TestWaitWordsForEveryReason; `apps/controller/internal/overview/overview_test.go` TestWaitingListHasWords; `apps/controller/internal/api/handlers_live_test.go` TestGetOverview; `apps/controller-console/src/screens/overview/Overview.test.tsx` | new |
+| R5.48 | planned (fit rules): apps/controller/internal/scheduler/placement_test.go TestFittingMachines. Built (why a job waits, CRSP76): `apps/controller/internal/scheduler/gate_test.go` TestWaitWordsForEveryReason; `apps/controller/internal/overview/overview_test.go` TestWaitingListHasWords; `apps/controller/internal/api/handlers_live_test.go` TestGetOverview; `apps/controller-console/src/screens/pool/poolPanes.test.tsx` | new |
 | R5.49 | planned: apps/controller/internal/scheduler/placement_test.go TestRankCapacityThenRoomThenWarmth | new |
 | R5.50 | `apps/controller/internal/scheduler/placement_test.go` TestPlacementTakesSlotInOneTransaction, TestPlacementWithNoFreeSlotRecordsNothing, TestPlacingTheSameJobTwiceIsOnePlacement, TestPlacedSlotFreedWhenGitHubReportsCompleted, TestPlacedSlotFreedWhenTheRunnerIsGone | new |
 | R5.51 | planned: apps/controller/internal/scheduler/demand_test.go TestScaleSetDemand | new |

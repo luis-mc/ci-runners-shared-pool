@@ -2,7 +2,7 @@
 // on a question, add a user, the repository policy, the session-ended dialog, and the Budgets (split from
 // flows.spec.ts, LOOK129; the assertions are unchanged).
 import { expect, test } from '@playwright/test';
-import { failure, machine, repository, signedIn, type Call } from './fixtures';
+import { failure, machine, repository, signedIn, type Call, openFolds } from './fixtures';
 
 test('Turn on the pool: choose, Review, Turning on, Done with what was really done', async ({
   page,
@@ -35,7 +35,7 @@ test('Turn on the pool: choose, Review, Turning on, Done with what was really do
     .on('POST', '/api/v1/repository-plans/:id/apply', plan('applying', 'running'))
     .on('GET', '/api/v1/repository-plans/:id', plan('done', 'done'));
   await mock.install(page);
-  await page.goto('/setup/repos/add');
+  await page.goto('/setup/repositories/turn-on');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Turn on the pool' }),
   ).toBeVisible();
@@ -69,12 +69,15 @@ test('Stop new jobs asks first, names the running jobs, and stops new jobs on ye
     waiting_for: [],
   });
   await mock.install(page);
-  await page.goto('/setup/machines/m1');
+  await page.goto('/setup/pool/machines/m1');
+  await openFolds(page);
   await page.getByRole('button', { name: 'Stop new jobs', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Stop new jobs on build-1?' });
-  await expect(dialog).toContainText('octo/app e2e');
+  // LOOK185: the question is in the row of Machine actions, never in a dialog (prototype MachineActionsPane).
+  const actions = page.getByRole('region', { name: 'Machine actions' });
+  await expect(actions.getByText('Stop new jobs on build-1?')).toBeVisible();
+  await expect(actions).toContainText('octo/app e2e');
   expect(mock.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
-  await dialog.getByRole('button', { name: 'Stop new jobs' }).click();
+  await actions.getByRole('button', { name: 'Stop new jobs', exact: true }).click();
   await expect.poll(() => mock.count('POST', '/api/v1/machines/m1/drain')).toBe(1);
 });
 
@@ -87,13 +90,13 @@ test('Escape closes the question and nothing changes (UX-46)', async ({ page }) 
     return {};
   });
   await mock.install(page);
-  await page.goto('/setup/machines/m1');
-  await page.getByRole('button', { name: 'Remove from the pool' }).click();
-  await expect(
-    page.getByRole('dialog', { name: /^Remove .* from the pool\?$/ }),
-  ).toBeVisible();
+  await page.goto('/setup/pool/machines/m1');
+  await openFolds(page);
+  await page.getByRole('button', { name: 'Remove from pool' }).click();
+  const actions = page.getByRole('region', { name: 'Machine actions' });
+  await expect(actions.getByText(/^Remove build-1\?$/)).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(actions.getByText(/^Remove build-1\?$/)).toHaveCount(0);
   expect(mock.count('DELETE', '/api/v1/machines/m1')).toBe(1);
 });
 
@@ -118,7 +121,7 @@ test('The repository policy asks first before public forks are allowed', async (
     .on('GET', '/api/v1/repositories/:id', repository())
     .on('PATCH', '/api/v1/repositories/:id/policy', repository().policy);
   await mock.install(page);
-  await page.goto('/setup/repos/octo/app');
+  await page.goto('/setup/repositories/octo/app');
   await page.getByRole('checkbox', { name: 'Run jobs from public forks' }).check();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Allow jobs from public forks?' });
@@ -137,7 +140,7 @@ test('When the session ends the dialog shows over the page and the page stays', 
     failure(401, 'session_expired', 'The session ended.'),
   );
   await mock.install(page);
-  await page.goto('/setup/machines');
+  await page.goto('/setup/pool');
   const dialog = page.getByRole('dialog', { name: 'Session ended' });
   await expect(dialog).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();

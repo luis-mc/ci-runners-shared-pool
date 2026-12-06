@@ -140,6 +140,19 @@ func stateOf(status string) jobsdata.State {
 	return ""
 }
 
+// waitFromStatus names the reason GitHub's own status gives for a job that waits before any runner is asked for
+// (port P5): "waiting" is a deployment that needs a reviewer's approval, "pending" a concurrency group another run
+// holds. The scheduler's reasons take over once the job is queued for a runner.
+func waitFromStatus(status string) string {
+	switch status {
+	case "waiting":
+		return "reviewer"
+	case "pending":
+		return "concurrency"
+	}
+	return ""
+}
+
 // resultOf maps a GitHub conclusion. skipped, neutral and stale give Skipped; action_required gives "": the job is
 // done and has no result.
 func resultOf(conclusion string) jobsdata.Result {
@@ -210,6 +223,12 @@ func (r *Recorder) OnJob(ctx context.Context, gj github.Job) error {
 	if err := r.cfg.Writer.UpsertJob(ctx, j); err != nil {
 		return err
 	}
+	if why := waitFromStatus(gj.Status); why != "" {
+		if err := r.cfg.Writer.SetFacts(ctx, j.ID, jobsdata.Facts{WaitReason: why}); err != nil {
+			r.log.Warn("store a job wait reason", "job", j.ID, "err", err)
+		}
+	}
+	r.setMeta(ctx, j.RepositoryID, j.RunID, jobsdata.RunMeta{Title: gj.RunTitle, Actor: gj.Actor, PullRequestTitle: gj.PullRequestTitle})
 	if firstDone && r.cfg.OnJobCompleted != nil {
 		r.cfg.OnJobCompleted()
 	}
@@ -504,4 +523,25 @@ func (r *Recorder) applyParked(ctx context.Context, rk runKey, pending []parkedF
 			r.log.Warn("store parked job facts", "run", rk.runID, "err", err)
 		}
 	}
+}
+
+// setMeta stores a run's own words when the writer keeps them (port P5); a failure is logged, never fatal.
+func (r *Recorder) setMeta(ctx context.Context, repoID, runID int64, m jobsdata.RunMeta) {
+	w, ok := r.cfg.Writer.(jobsdata.RunMetaWriter)
+	if !ok || m == (jobsdata.RunMeta{}) {
+		return
+	}
+	if err := w.SetRunMeta(ctx, repoID, runID, m); err != nil {
+		r.log.Warn("store run meta", "run", runID, "err", err)
+	}
+}
+
+// OnRunMeta records the words of a workflow_run webhook for a repository crsp serves (port P5).
+func (r *Recorder) OnRunMeta(ctx context.Context, repository string, runID int64, m jobsdata.RunMeta) error {
+	repoID, ok := r.cfg.Repos(ctx, repository)
+	if !ok || runID == 0 {
+		return nil
+	}
+	r.setMeta(ctx, repoID, runID, m)
+	return nil
 }

@@ -1,6 +1,6 @@
-// "Needs you n" in the header, for a layout that shows it (CRSP508 wave 4, LayoutInfo.headerNeeds). The count is the
-// one the Doctor page lists under "Needs you": the findings that fail or warn. Nothing is asked when the layout does
-// not show it, and nothing is drawn while the count is zero or not known.
+// "Needs you n" in the header of every layout (Q-N9, LOOK176); it opens Doctor. The count is the
+// one the Doctor page lists under "Needs you": the findings that fail or warn. Nothing is asked when `on` is false, and nothing is drawn while the count is zero or not known.
+import { TextLink } from '@crsp/ui';
 import { unwrap, useClient, type Schemas } from '../api/api';
 import { useRefreshTick } from '../api/machines';
 import { useLoad } from '../api/hooks';
@@ -30,8 +30,8 @@ export function useNeedsCount(on: boolean): number | undefined {
 export function NeedsYou({ count }: { count: number | undefined }) {
   if (!count) return null;
   return (
-    <>
+    <TextLink to="/doctor">
       <span aria-hidden="true">◷</span> Needs you {count}
-    </>
+    </TextLink>
   );
 }

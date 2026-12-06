@@ -48,6 +48,8 @@ type Event struct {
 	ID   uint64
 	Type Type
 	At   time.Time
+	// Source says who told crsp (port P5): "runner" or "github"; "" for an event that is not about a job.
+	Source string
 	// Data is the JSON of the LiveEvent field that matches Type. It has been
 	// through the redactor (R6.5).
 	Data []byte
@@ -61,6 +63,11 @@ type Publisher interface {
 	// Publish hands an event to the hub. It never blocks on a subscriber. At
 	// most one machine.load per machine per 5 seconds is kept (R6.2).
 	Publish(t Type, data []byte)
+}
+
+// SourcePublisher is the optional half of a Publisher that tells who reported the event (port P5).
+type SourcePublisher interface {
+	PublishFrom(t Type, source string, data []byte)
 }
 
 // Subscription is one open stream.
