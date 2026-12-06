@@ -15,7 +15,7 @@ design_system:
   - v1 components 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 24 26 27 28 29 31 33 34 36 37
   - v1 content action vocabulary, wizard step names, wizard state words, message wording, empty failed and waiting states, dates times and numbers
   - v1 tokens themes, breakpoints, motion, focus
-last_verified: 2026-12-05
+last_verified: 2026-12-06
 artifact:
 generator: luismc-docs 2.6.0
 ---
@@ -705,6 +705,7 @@ flowchart LR
 | `/` | Overview |
 | `/setup`, `/setup/summary`, `/setup/machines`, `/setup/machines/add`, `/setup/machines/:id`, `/setup/runners`, `/setup/runners/add`, `/setup/runners/:id`, `/setup/images`, `/setup/images/:imageId`, `/setup/images/registry/...`, `/setup/sizes`, `/setup/repos`, `/setup/repos/add`, `/setup/repos/:owner/:name` | Setup (Summary, Machines, Runners, Images and caches, Size and backends, Pool setup) |
 | `/pool`, `/pool/live`, `/pool/queue`, `/pool/jobs`, `/pool/machines`, `/pool/runs/:id`, `/pool/jobs/:id` | Pool |
+| `/pool/now/checks/:sha` (with `repository`) | Commit checks (LOOK166): the commit line, every check (required and failed first) with its app, state, time and link to crsp's own run or job; the grant card when GitHub lets crsp read none of them (Q-R2). Built beside the old pages; the release switch wires it in. |
 | `/doctor` | Doctor |
 | `/analytics`, `/analytics/tests`, `/analytics/guardrails`, `/analytics/insights`, `/analytics/charts`, `/analytics/elsewhere`, `/analytics/finding/:id`, `/analytics/finding/:id/change` | Analytics |
 | `/help` and `/help?tab=decides`, `?tab=how`, `?tab=words` | Help |
