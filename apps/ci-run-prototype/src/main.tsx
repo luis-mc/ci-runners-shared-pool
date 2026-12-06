@@ -31,6 +31,7 @@ import {
   SizesScreen,
 } from './setup6';
 import { HISTORY_PATH, HistoryScreen } from './history6';
+import { RUNS_PATH, RunsScreen } from './runs10';
 import { DoctorScreen, problemsAt } from './doctor6';
 import { HeaderNeeds, HeaderUpdate, ServiceBanner } from './ui6';
 import { DEMO_OPEN, demoOn } from './demo';
@@ -90,6 +91,7 @@ const VISUAL_PATH = `/pool/${VISUAL.path}`;
  * under it (the shared menu's route prefix match), so Now stays marked on a run or a job. */
 const POOL_PAGES = [
   { to: NOW_PATH, label: 'Now' },
+  { to: RUNS_PATH, label: 'Runs' },
   { to: HISTORY_PATH, label: 'History' },
   { to: VISUAL_PATH, label: VISUAL.name },
   { to: MACHINES_PATH, label: 'Machines' },
@@ -244,6 +246,7 @@ function Shell() {
         <Route path={NOW_PATH} element={<NowScreen />} />
         <Route path={`${NOW_PATH}/runs/:id`} element={<RunScreen />} />
         <Route path={`${NOW_PATH}/jobs/:id`} element={<JobScreen />} />
+        <Route path={RUNS_PATH} element={<RunsScreen />} />
         <Route path={HISTORY_PATH} element={<HistoryScreen />} />
         {/* LOOK142: run and job pages with logs, checks, notices (runs7); ?preset=runfail|runlive|runwait|runok|checks. */}
         <Route path="/pool/runs7" element={<Runs7Entry />} />

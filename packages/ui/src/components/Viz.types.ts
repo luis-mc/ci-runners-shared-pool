@@ -20,6 +20,8 @@ export interface WaterfallRow {
   waitFromSec?: number | undefined;
   /** The forecast range for the bar's end: drawn as a bracket after the bar. */
   forecast?: { loSec: number; hiSec: number } | undefined;
+  /** A short value at the right end of the row, after the bar: the duration ("4 min 12 s"). Rows of one chart all have one or none. */
+  value?: string | undefined;
   /** True for the row of the job being looked at. */
   current?: boolean | undefined;
   /** True for a row on the critical path. */

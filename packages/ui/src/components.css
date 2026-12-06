@@ -2558,6 +2558,16 @@ legend > .ds-field__changed {
   gap: var(--ds-space-3);
   align-items: center;
 }
+.ds-waterfall[data-value] .ds-waterfall__axis,
+.ds-waterfall[data-value] .ds-waterfall__row {
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) 12ch;
+}
+.ds-waterfall__value {
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+  text-align: end;
+  white-space: nowrap;
+}
 .ds-waterfall__ticks {
   position: relative;
   block-size: var(--ds-size-4);
@@ -2702,6 +2712,10 @@ legend > .ds-field__changed {
   }
   .ds-waterfall__axis-gap {
     display: none;
+  }
+  .ds-waterfall[data-value] .ds-waterfall__axis,
+  .ds-waterfall[data-value] .ds-waterfall__row {
+    grid-template-columns: minmax(0, 1fr);
   }
   /* A narrow chart keeps the first and the last time only, so the labels never run into each other. */
   .ds-waterfall__tick:not([data-end]):not(:first-child) {

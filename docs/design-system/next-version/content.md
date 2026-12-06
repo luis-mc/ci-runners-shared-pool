@@ -2973,3 +2973,24 @@ Setup stays one main section and draws three tabs with the shared tab row: Repos
 | Images | A line and a page: base image, cached images, layers and caches. |
 | GitHub App | A line and a page of Shared services. Its action is Open the GitHub App, or Fix the GitHub App while a problem needs you. |
 | Shared services: GitHub App | The Where words of a Doctor problem about the App. |
+
+## Runs lists words, LOOK196
+
+Now > Runs (`/pool/runs`) holds two lists of CI runs on the pool: Running now (every run with a job queued or running, live) and Past runs (the latest 20 that finished, newest first). A row opens in place to the run's jobs on one time axis; the run name opens the run page and a job bar opens the job page. Prototype only.
+
+| Word | Where |
+|---|---|
+| Runs | The tab (Now area) and the page title. |
+| Running now | The title of the first list: runs with a job queued or running. |
+| Past runs | The title of the second list, with the count that matches the filters. |
+| running / waiting / failing / passed / failed / cancelled | The status of a run. _failing_ is a run that still runs and has a failed job. |
+| Branch or PR | The column that says `ready PR #864`, `draft PR #865`, `push to main` or `tag v1.12.0`. |
+| Machines | The pool machines the run's jobs use, as a short list with a count. |
+| Elapsed / Started | Columns of Running now. |
+| Took / Ended | Columns of Past runs. |
+| Jobs | The word of the row that opens the run's jobs; each job bar says its runner and machine, `waits {time}` while queued and its duration at the right. |
+| Result: All, Passed, Failed, Cancelled / Every repository | The filters of Past runs. |
+| No run is queued or running on the pool. | Running now when it is empty. |
+| No finished run matches. Choose All or another repository to see them. | Past runs when the filters match nothing. |
+| No job is queued yet. | The jobs of a run before any job is queued. |
+
