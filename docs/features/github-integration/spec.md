@@ -21,7 +21,7 @@ code:
   - apps/controller-console/src/features/repositories/**
   - apps/controller-console/src/features/users/**
 design_system: [CORE-3, CORE-5, components 4, components 9, components 15, components 18, components 19, rules UX-5, rules UX-6, rules UX-9, rules UX-22, rules UX-26, rules UX-28, rules UX-29, rules UX-30, rules UX-38, rules UX-58, rules UX-62]
-last_verified: 2026-12-05
+last_verified: 2026-12-06
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -390,6 +390,14 @@ Back end only. Admission (OPS74) and runner creation before assignment (wave 2) 
 **R5.127** (CRSP607) — **The owner adds the `pull_request` event.** crsp reads merges and closes from the `pull_request` webhook event, which the App does not subscribe to unless the owner adds it once: on GitHub, open the App's permissions page and under Subscribe to events tick Pull request, then save (the same steps the console shows for Workflow job, web-console R5.102, with the event name changed). Pull request read access is part of the optional `pull_requests` permission (R5.125); the event needs that permission to appear in the list. Until the owner does it, the poll of R5.126 keeps the state right within 10 minutes; nothing fails.
 
 **R5.128** (CRSP614) — **For an organization repository, crsp reads the organization's own policy as well.** `actions_settings` gains `org_policy`, `organization` and `runner_group`; they are absent for a personal account (nothing is said) and when the organization's policy could not be read (a refused read never fails the page, and an optional permission never shows as missing). crsp reads `GET /orgs/{org}/actions/permissions` and, when it says `selected`, `.../permissions/repositories`, through the installation token with the permissions the App already holds; no permission is added. `org_policy` is `allowed`, `blocked` (the organization allows no repository, or selected ones that do not include this one; `state` becomes `not_allowed`, `self_hosted_allowed` false) or `group_not_granted` (the repository is on the pool and the pool's runner group, read with the existing runner group calls, is limited to selected repositories that do not include it, or is private; same `state`). A repository that is not on the pool is `allowed` while the group is closed to it, because turning the pool on opens the group (R5.21). The repository's `problem` carries the answer in one plain sentence and one next action: `org_blocks_self_hosted` with `open_org_actions_settings` (the organization's Actions settings on GitHub, since crsp cannot change an organization's policy with the permissions it holds; the controller builds the address from its GitHub web address, `CRSP_GITHUB_URL`, and sends it as the optional `url` of the action, and the console shows the button only when `url` is set) or `runner_group_not_granted` with `repair_pool` (crsp opens the group itself). This problem comes before the public repositories problem (R5.56). The answer is kept for 5 minutes like R5.123.
+
+### 5.12 Run actions and commit checks (LOOK159, port round 1)
+
+**R5.120** (LOOK159, built) — `POST /api/v1/runs/{runId}/rerun` with `scope` `failed`, `all` or `job` (with the crsp job id) and `debug`. `POST /api/v1/jobs/{jobId}/rerun` also takes `debug`. The answer carries the `attempt` GitHub started (read back; the next number when GitHub does not say). "One job" runs the jobs that need it again, as GitHub does (owner answer Q-R4).
+
+**R5.121** (LOOK159, built) — `POST /api/v1/runs/{runId}/force-cancel`. Re-run, cancel and force cancel need the optional permission `actions: write`; without it the answer is 409 `needs_permission` with the grant steps. Each accepted call writes one audit row (`run.rerun`, `run.cancel`, `run.force_cancel`). Admin role.
+
+**R5.122** (LOOK159, built) — `GET /api/v1/commits/{sha}/checks`: every check run and commit status of the commit with state, where it ran, seconds, whether branch protection requires it, whether it comes from outside Actions, and a link to the crsp run and job. A permission the App lacks (`checks: read`, `statuses: read`, `administration: read`) is listed in `missing_permissions` and the answer still comes, from crsp's own jobs; no check is marked required when the rules cannot be read (`required_known` false). Any signed-in user.
 
 ## 6. Non-functional requirements
 
