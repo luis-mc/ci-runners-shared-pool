@@ -129,7 +129,10 @@ export const AREAS: readonly NavItem[] = [
 ];
 
 /** The area an address belongs to: `/` is Now, the first area (the console opens on it). */
-function areaOf(pathname: string, areas: readonly NavItem[] = AREAS): NavItem | undefined {
+function areaOf(
+  pathname: string,
+  areas: readonly NavItem[] = AREAS,
+): NavItem | undefined {
   if (pathname === '/') return areas[0];
   return areas.find((a) => pathname === a.to || pathname.startsWith(`${a.to}/`));
 }
@@ -376,7 +379,15 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const { Frame, numberKeys, slug } = useLayout();
   // Needs you shows in the header of every layout and links to Doctor (Q-N9, LOOK176).
   const needs = useNeedsCount(true);
-  const areas = useMemo(() => areasWithPages(AREAS, slug), [slug]);
+  // The console opens on `/`, which is Now: its item is the open one there (and links to `/`).
+  const atRoot = useLocation().pathname === '/';
+  const areas = useMemo(
+    () =>
+      areasWithPages(AREAS, slug).map((a) =>
+        atRoot && a.to === poolArea.to ? { ...a, to: '/', end: true } : a,
+      ),
+    [slug, atRoot],
+  );
   const session = useSession();
   const live = useLiveSelect((s) => ({ progress: s.progress, status: s.status }));
   const queued = useLiveSelect((s) => s.overview?.queued);
@@ -400,9 +411,11 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const repositoriesVersion = useVersion('repositories');
   // The banner is read again on a timer and when the tab is shown, so it clears itself after the last step.
   const refresh = useRefreshTick();
-  // Every page says in one line while a repository runs on GitHub-hosted runners (github-integration R5.44, Q-X3).
+  // Now says in one line while a repository runs on GitHub-hosted runners (github-integration R5.44, Q-X3).
   const [hosted, setHosted] = useState(0);
+  const onNow = ['/', '/pool', '/pool/now'].includes(location.pathname);
   useEffect(() => {
+    if (!onNow) return;
     let on = true;
     const read = () =>
       allRepositories(client, { pool: 'on' })
@@ -417,7 +430,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       on = false;
       clearInterval(t);
     };
-  }, [client]);
+  }, [client, onNow]);
   useEffect(() => {
     let on = true;
     unwrap(client.GET('/api/v1/setup'))
@@ -509,7 +522,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
         {`First run is not finished. Next: ${open}.`}
       </Message>,
     );
-  if (hosted > 0)
+  if (onNow && hosted > 0)
     banners.push(
       <Message
         key="hosted-fallback"

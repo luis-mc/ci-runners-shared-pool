@@ -1,5 +1,14 @@
 // The table of the jobs that run, with the machine and runner each holds (Analytics > Queue analysis).
-import { Empty, Section, Status, Table, TextLink, formatDuration, useNow, type Column } from '@crsp/ui';
+import {
+  Empty,
+  Section,
+  Status,
+  Table,
+  TextLink,
+  formatDuration,
+  useNow,
+  type Column,
+} from '@crsp/ui';
 import { jobStatus, ranSeconds, type Job } from '../jobs/words';
 import { placeWords } from './poolWords';
 

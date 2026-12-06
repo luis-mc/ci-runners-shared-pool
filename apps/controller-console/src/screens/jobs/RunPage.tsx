@@ -121,7 +121,7 @@ export function RunPage() {
           ...(run
             ? [
                 {
-                  to: `/pool/history?repository=${encodeURIComponent(run.repository)}`,
+                  to: `/pool/history?q=${encodeURIComponent(run.repository)}`,
                   label: run.repository,
                 },
                 { label: `Run #${run.id}, attempt ${run.attempt}` },

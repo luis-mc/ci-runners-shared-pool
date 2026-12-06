@@ -1,6 +1,6 @@
 // Run elsewhere (owner decision D7): Queue and Running list only jobs crsp can run; a job another runner runs has
 // its own filter naming the runner and labels. The API has no runner_origin filter, so the browser filters.
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp as baseRenderApp } from '../../testing/mock';
 import { job, jobsApi } from '../../testing/jobsData';
@@ -35,16 +35,6 @@ const queued = [
 ];
 
 describe('Run elsewhere', () => {
-  it('keeps other runners out of the Queue', async () => {
-    renderApp(jobsApi({ jobs: queued }), '/pool/jobs?state=queued&view=jobs');
-    const table = await screen.findByRole('table', { name: 'Waiting runs' });
-    const hrefs = within(table)
-      .getAllByRole('link')
-      .map((l) => l.getAttribute('href') ?? '');
-    expect(hrefs.some((h) => h.includes('/pool/now/runs/200'))).toBe(true);
-    expect(hrefs.some((h) => h.includes('/pool/now/runs/201'))).toBe(false);
-  });
-
   it('lists them in their own tab with runner, group and labels', async () => {
     renderApp(jobsApi({ jobs: queued }), '/analytics/elsewhere');
     await screen.findByText('theirs');

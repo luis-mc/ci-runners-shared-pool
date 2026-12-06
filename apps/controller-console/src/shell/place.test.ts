@@ -4,8 +4,8 @@ import { placeOf } from './Shell';
 
 describe('placeOf', () => {
   it('is the area alone on an area page', () => {
-    expect(placeOf('/')).toEqual({ trail: [{ label: 'Overview' }], path: '/' });
-    expect(placeOf('/pool')).toEqual({ trail: [{ label: 'Pool' }], path: '/pool' });
+    expect(placeOf('/')).toEqual({ trail: [{ label: 'Now' }], path: '/' });
+    expect(placeOf('/pool')).toEqual({ trail: [{ label: 'Now' }], path: '/pool' });
   });
   it('links each step up and names the tab in words', () => {
     expect(placeOf('/setup/machines/add')).toEqual({
@@ -26,7 +26,9 @@ describe('placeOf', () => {
     ]);
   });
   it('turns a dashed tab into words', () => {
-    expect(placeOf('/pool/queue-analysis').trail[1]).toEqual({ label: 'Queue analysis' });
+    expect(placeOf('/analytics/queue-analysis').trail[1]).toEqual({
+      label: 'Queue analysis',
+    });
   });
   it('has no trail outside the areas', () => {
     expect(placeOf('/no/such/page')).toEqual({ trail: [], path: '/no/such/page' });

@@ -80,7 +80,7 @@ export function JobPage() {
           ...(j
             ? [
                 {
-                  to: `/pool/history?repository=${encodeURIComponent(j.repository)}`,
+                  to: `/pool/history?q=${encodeURIComponent(j.repository)}`,
                   label: j.repository,
                 },
                 {

@@ -19,7 +19,10 @@ describe('Job page', () => {
   });
 
   it('shows the worktree the job reported', async () => {
-    renderApp(jobsApi({ detail: jobDetail({ worktree: 'wt-ops34' }) }), '/pool/now/jobs/12');
+    renderApp(
+      jobsApi({ detail: jobDetail({ worktree: 'wt-ops34' }) }),
+      '/pool/now/jobs/12',
+    );
     expect(await screen.findByText('wt-ops34')).toBeTruthy();
   });
 

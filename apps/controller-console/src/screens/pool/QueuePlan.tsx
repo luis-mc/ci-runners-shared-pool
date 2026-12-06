@@ -201,7 +201,9 @@ function QueueDetail({ j, readAt }: { j: Job; readAt: number }) {
         {placeWords(j) === 'none yet' ? 'No machine yet.' : `Plan: ${placeWords(j)}.`}
       </Text>
       <Text mono>{j.labels.join(', ')}</Text>
-      <TextLink to={`/pool/now/jobs/${j.id}`}>{`Open ${j.job_name} in Pool > Jobs`}</TextLink>
+      <TextLink
+        to={`/pool/now/jobs/${j.id}`}
+      >{`Open ${j.job_name} in Pool > Jobs`}</TextLink>
       {j.html_url ? (
         <ExternalButton href={j.html_url}>Open on GitHub</ExternalButton>
       ) : null}

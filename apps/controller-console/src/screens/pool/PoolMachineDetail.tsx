@@ -566,7 +566,7 @@ function StatsSection({
                   />
                 ))}
               </MeterList>
-              <StatsSummary stats={d.machine} machineId={m.id} window={window} />
+              <StatsSummary stats={d.machine} window={window} />
               {runnerRowsOf(runners, d).length === 0 ? (
                 <Empty title="No runner is on this machine." />
               ) : (

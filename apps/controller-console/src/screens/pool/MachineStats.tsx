@@ -115,11 +115,9 @@ export function MetricFacts({
 /** The job stats of a machine or a runner: counts, times, busy, the last failure and the top failing jobs. */
 export function StatsSummary({
   stats,
-  machineId,
   window,
 }: {
   stats: StatsSet;
-  machineId: string;
   window: StatsWindow;
 }) {
   const now = useNow();
@@ -150,9 +148,7 @@ export function StatsSummary({
           items={stats.top_failing.map((f) => ({
             name: `${f.repository} ${f.job}`,
             value: (
-              <TextLink
-                to={`/pool/history?repository=${encodeURIComponent(f.repository)}&machine=${encodeURIComponent(machineId)}&q=${encodeURIComponent(f.job)}`}
-              >
+              <TextLink to={`/pool/history?q=${encodeURIComponent(f.job)}`}>
                 {f.failures} {f.failures === 1 ? 'failure' : 'failures'}
               </TextLink>
             ),

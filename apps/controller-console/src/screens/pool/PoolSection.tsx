@@ -47,7 +47,9 @@ export function PoolSection() {
             section
             tabs={tabs}
             current={current}
-            onChange={(id) => void navigate(tabs.find((t) => t.id === id)?.to ?? NOW_PAGE)}
+            onChange={(id) =>
+              void navigate(tabs.find((t) => t.id === id)?.to ?? NOW_PAGE)
+            }
           />
         </Page>
       )}

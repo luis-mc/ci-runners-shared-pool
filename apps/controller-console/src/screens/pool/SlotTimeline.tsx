@@ -112,7 +112,10 @@ export function SlotTimeline({
       .finally(() => setLoading(false));
   }, [client, earliest, loading, machineId]);
 
-  const open = useCallback((id: number) => void navigate(`/pool/now/jobs/${id}`), [navigate]);
+  const open = useCallback(
+    (id: number) => void navigate(`/pool/now/jobs/${id}`),
+    [navigate],
+  );
   const merged = useMemo(
     () => (headData ? mergePages(headData, older) : undefined),
     [headData, older],

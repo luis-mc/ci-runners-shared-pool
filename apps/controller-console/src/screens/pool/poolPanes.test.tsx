@@ -1,13 +1,7 @@
 // LOOK61: the words and numbers of the Overview parts.
 import { describe, expect, it } from 'vitest';
 import { machine } from '../../testing/mock';
-import {
-  jobNames,
-  labelsInUse,
-  sizeWords,
-  startWord,
-  untrackedWords,
-} from './poolPanes';
+import { jobNames, labelsInUse, sizeWords, startWord, untrackedWords } from './poolPanes';
 
 const job = (over: Record<string, unknown>) =>
   ({

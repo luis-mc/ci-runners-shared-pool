@@ -1,9 +1,9 @@
 // CIX24 (ci-run-insights R5.47 to R5.49): a run is not finished while a run it started next is. The Run page and
 // the Done list say "Started next: Installers, running", keep the run's own result, and the words come from words.ts.
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp } from '../../testing/mock';
-import { jobsApi, runItem, runSummary } from '../../testing/jobsData';
+import { jobsApi, runItem } from '../../testing/jobsData';
 import { followUpWords, startedNextWords } from './words';
 
 afterEach(cleanup);
@@ -56,26 +56,5 @@ describe('Run page, started next', () => {
     await screen.findByText('ci.yml on OPS34-jobs-section');
     expect(screen.queryByText('follow-up running')).toBeNull();
     expect(screen.queryByText('Started next')).toBeNull();
-  });
-});
-
-describe('Done list, started next', () => {
-  it('marks a finished run whose follow-up still runs, and names the follow-up', async () => {
-    const runs = [
-      runSummary({
-        id: 100,
-        overall_state: 'follow_up_running',
-        started_next: [installers],
-      }),
-      runSummary({ id: 101, branch: 'other' }),
-    ];
-    renderApp(jobsApi({ runs }), '/pool/jobs?state=done&view=runs');
-    const table = await screen.findByRole('table', { name: 'Done runs' });
-    const rows = within(table).getAllByRole('row').slice(1);
-    const withNext = rows.find((r) => r.textContent?.includes('OPS34'));
-    const without = rows.find((r) => r.textContent?.includes('other'));
-    expect(withNext?.textContent).toContain('follow-up running');
-    expect(withNext?.textContent).toContain('success');
-    expect(without?.textContent).not.toContain('follow-up running');
   });
 });

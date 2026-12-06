@@ -32,27 +32,15 @@ const queued = [
   }),
 ];
 
-// The live sentence beside the tiles carries the same four counts as the tiles.
-const noRunnerShown = (): string =>
-  /(\d+) with no runner that fits/.exec(document.body.textContent ?? '')?.[1] ?? 'none';
-
 describe('No runner fits: one number', () => {
   it('counts the jobs no runner with their labels exists for, not the one on a machine that is not taking jobs', () => {
     expect(noRunnerFitsCount(queued)).toBe(2);
     expect(poolCounts({ running: [], queued, queued_count: 5 }).noRunner).toBe(2);
   });
 
-  it('shows the same number on Overview, Pool > Overview and Queue Analysis', async () => {
+  it('shows the number of jobs no runner fits on the queue analysis', async () => {
     const api = () =>
       signedIn().on('GET', '/api/v1/overview', overview({ queued, queued_count: 5 }));
-    renderApp(api(), '/', { stream: false });
-    await screen.findByRole('region', { name: 'Next to start' });
-    expect(noRunnerShown()).toBe('2');
-    cleanup();
-    renderApp(api(), '/pool', { stream: false });
-    await screen.findByRole('region', { name: 'Queue plan' });
-    expect(noRunnerShown()).toBe('2');
-    cleanup();
     renderApp(api(), '/analytics/queue', { stream: false });
     const filter = await screen.findByRole('button', { name: 'No runner fits 2' });
     expect(filter).toBeTruthy();

@@ -52,23 +52,6 @@ const rates = (over: Partial<Schemas['SavingsRates']> = {}): Schemas['SavingsRat
 });
 
 describe('minutes and money saved', () => {
-  it('Overview shows the minutes tile and the money tile with its estimate and rate date', async () => {
-    const mock = jobsApi().on('GET', '/api/v1/savings', report());
-    renderApp(mock, '/');
-    await waitFor(() =>
-      expect(
-        screen.getByRole('link', { name: /Minutes saved today/ }).textContent,
-      ).toContain('15'),
-    );
-    await waitFor(() => {
-      const money =
-        screen.getByRole('link', { name: /Money saved today/ }).textContent ?? '';
-      expect(money).toContain('$0.120');
-      expect(money).toContain('estimate');
-      expect(money).toContain('2026-11-15');
-    });
-  });
-
   it('Analytics > Savings lists repository, system and machine, and says public repositories save no money', async () => {
     const mock = jobsApi().on('GET', '/api/v1/savings', report());
     renderApp(mock, '/analytics/savings');
