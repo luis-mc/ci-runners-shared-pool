@@ -34,6 +34,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/events"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/history"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/joblog"
 	joblive "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata/live"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/listenaddr"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
@@ -525,11 +526,12 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 			r, err := repoStore.GetRepository(ctx, repositoryID)
 			return r.InstallationID, err
 		}}
-	c.Options.RunFiles = &runfiles.Service{Data: liveJobs, GH: gh, Grants: rsvc,
-		Installation: func(ctx context.Context, repositoryID int64) (int64, error) {
-			r, err := repoStore.GetRepository(ctx, repositoryID)
-			return r.InstallationID, err
-		}}
+	runInstallation := func(ctx context.Context, repositoryID int64) (int64, error) {
+		r, err := repoStore.GetRepository(ctx, repositoryID)
+		return r.InstallationID, err
+	}
+	c.Options.RunFiles = &runfiles.Service{Data: liveJobs, GH: gh, Grants: rsvc, Installation: runInstallation}
+	c.Options.JobLog = &joblog.Service{Data: liveJobs, GH: gh, Grants: rsvc, Installation: runInstallation}
 	// Debug access to a running job (CRSP331): off for every repository until an admin switches it on.
 	wireDebugAccess(ctx, d.DB, logger, c, d.DB.Jobs(), repoStore)
 	c.Options.Runners, c.Options.Doctor = runnerSvc, docSvc

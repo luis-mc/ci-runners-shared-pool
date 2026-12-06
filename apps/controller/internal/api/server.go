@@ -125,6 +125,8 @@ type Options struct {
 	RunControl RunControlService
 	// RunFiles reads the annotations and artifacts of a run (handlers_runfiles.go, port P5). Nil answers 501.
 	RunFiles RunFilesService
+	// JobLog serves the log of a job (handlers_joblog.go, port task P6). Nil answers 501.
+	JobLog JobLogService
 	// Timers serves the timer settings and the grace actions (handlers_timers.go, scheduling R5.99 to R5.106). Nil answers 501.
 	Timers TimerService
 	// Health serves machine health, job stats and the health thresholds (handlers_machinehealth.go, OPS83). Nil answers 501.
