@@ -46,3 +46,11 @@ Every cloud agent runs `bash scripts/delivery/agent_setup.sh` first, then cuts i
 - It prints the path of a sourceable env file on stdout. In every new shell: `. "$(bash scripts/delivery/agent_setup.sh)"`, or source the path it printed.
 - A pre-push refusal that names a tool version means the setup was skipped. Run it again; never push with `--no-verify`.
 - `scripts/ci/test_agent_setup_pins.py` fails when a pin in the script differs from `ci.yml`.
+
+## Generated docs check (CRSP699)
+
+- The pre-push hook refuses a push that changes a file under `docs/` while a generated docs file is stale (`docs/index.html`, `docs/llms.txt`, `docs/features/index.md`, `docs/architecture/decisions.md`, `docs/docs-map.json`, `docs/reference/`). It is the same test as the CI job G1. A push that leaves `docs/` untouched skips it.
+- Fix: run `docs_index.py build` from the dev-standards checkout, then commit the files it changed. The message is `generated docs are stale: run docs_index.py build and commit`.
+- The hook builds in a temporary worktree of the pushed commit, so it never edits your working tree. `scripts/ci/prepush_docs_fresh.py` holds the logic; `scripts/ci/test_prepush_docs_fresh.py` tests it.
+- One pin: the `ref:` of the `luis-mc/dev-standards` checkout step in `.github/workflows/dev-standards.yml`. The checkout is cached in `.dev-standards-tools/` (gitignored) and fetched again only when the pin changes.
+- No git or network: the hook prints a warning and lets the push go on (fail open). CI still runs G1.
