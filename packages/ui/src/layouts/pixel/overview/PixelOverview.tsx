@@ -234,7 +234,7 @@ export function PixelOverview({
             {v.machineCards.length === 0 ? (
               <p className="px-empty">
                 <Bot pose="idle" size={4} /> {W.noMachine}{' '}
-                <TextLink to="/setup/machines/add">{W.addMachine}</TextLink>
+                <TextLink to="/setup/pool/machines/add">{W.addMachine}</TextLink>
               </p>
             ) : (
               <ul className="px-yard">

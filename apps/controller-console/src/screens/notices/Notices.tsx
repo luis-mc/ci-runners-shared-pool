@@ -33,6 +33,8 @@ const EVENT_WORDS: Record<string, string> = {
   'runner.outdated': 'Runner outdated',
   'doctor.finding': 'Doctor finding',
   'update.available': 'Update available',
+  'run.failed': 'Run failed',
+  'run.recovered': 'Run back to green',
   'notice.summary': 'More notices',
 };
 

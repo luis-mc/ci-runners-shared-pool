@@ -34,6 +34,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/events"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/history"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/joblog"
 	joblive "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata/live"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/listenaddr"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
@@ -44,6 +45,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/profiles"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runctl"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runfiles"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
@@ -199,8 +201,12 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		FallbackGrace: fallbackGrace(d), OverflowLabel: overflowLabel(d), OverflowTargets: overflowTargets(d), Rate: overflowRate(&history.Rates{DB: d.DB}), FactsReported: factsReported(d, d.Now()), PublicRepositories: publicRepositories(d), Now: d.Now})
 	// The runs-on pull request (R5.113): built and opened only by the owner's
 	// explicit call; no loop or webhook of this wiring opens one.
-	routeSvc := &routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now}
+	// The profile service of a repository (CRSP651): the Review reads it, and
+	// the pull request that moves db.env jobs adds the postgres service.
+	profSvc := profiles.Services{Store: d.DB.Profiles(), Resolver: &profiles.Resolver{Store: d.DB.Profiles()}}
+	routeSvc := &routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now, Profile: profSvc}
 	rsvc.SetRunsOnPullRequests(routeSvc)
+	rsvc.SetProfileServices(profSvc)
 	// Layers from job needs (CRSP522): adding a layer to the running pools.
 	pl := newPoolLayers(d.Link, cbSettings, logger)
 	pl.Builds = imageBuildOf(d.DB.ImageBuilds())
@@ -520,6 +526,12 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 			r, err := repoStore.GetRepository(ctx, repositoryID)
 			return r.InstallationID, err
 		}}
+	runInstallation := func(ctx context.Context, repositoryID int64) (int64, error) {
+		r, err := repoStore.GetRepository(ctx, repositoryID)
+		return r.InstallationID, err
+	}
+	c.Options.RunFiles = &runfiles.Service{Data: liveJobs, GH: gh, Grants: rsvc, Installation: runInstallation}
+	c.Options.JobLog = &joblog.Service{Data: liveJobs, GH: gh, Grants: rsvc, Installation: runInstallation}
 	// Debug access to a running job (CRSP331): off for every repository until an admin switches it on.
 	wireDebugAccess(ctx, d.DB, logger, c, d.DB.Jobs(), repoStore)
 	c.Options.Runners, c.Options.Doctor = runnerSvc, docSvc

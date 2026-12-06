@@ -242,7 +242,7 @@ export function MachineRestartPage() {
   const name = machine?.name ?? 'this machine';
   const jobs = machine ? jobWords(machine) : [];
   const minutes = machine?.settings.drain_timeout_minutes;
-  const toMachine = () => void navigate(`/setup/machines/${id}`);
+  const toMachine = () => void navigate(`/setup/pool/machines/${id}`);
   const done = phase === 'done' || phase === 'done-after-reload';
 
   let body;
@@ -356,8 +356,8 @@ export function MachineRestartPage() {
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/setup/machines', label: 'Machines' },
-          { to: `/setup/machines/${id}`, label: machine?.name ?? 'Machine' },
+          { to: '/setup/pool', label: 'Pool' },
+          { to: `/setup/pool/machines/${id}`, label: machine?.name ?? 'Machine' },
           { label: 'Restart the service' },
         ]}
       />

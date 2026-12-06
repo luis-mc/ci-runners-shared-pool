@@ -61,7 +61,7 @@ describe('engineCause', () => {
   it('names the engine when the machine is online and reports none', () => {
     expect(engineCause(r, [{ id: 'm1', online: true }])).toEqual({
       words: 'The container engine on GameRoomPC does not answer.',
-      to: '/setup/machines/m1?setup=deps',
+      to: '/setup/pool/machines/m1?setup=deps',
     });
   });
   it('says nothing when the engine answers, the machine is offline or the runner is not a container runner', () => {

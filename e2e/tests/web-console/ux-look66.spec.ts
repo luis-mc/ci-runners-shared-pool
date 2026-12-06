@@ -35,7 +35,7 @@ const runners = [
 for (const mode of MODES) {
   for (const w of TEXT_WIDTHS) {
     for (const [name, path, region] of [
-      ['Pool > Machines', '/pool/machines', 'build-1'],
+      ['Pool > Machines', '/pool/machines', 'All machines'],
       ['Analytics > Insights', '/analytics/insights', 'Waits'],
     ] as const) {
       test(`${name} at ${w.width} px (${mode})`, async ({ page }) => {
@@ -53,11 +53,14 @@ for (const mode of MODES) {
           page.getByRole('region', { name: region, exact: true }),
         ).toBeVisible();
         if (name === 'Pool > Machines') {
-          const card = page.getByRole('region', { name: 'build-1', exact: true });
-          await expect(card.getByText('gameroompc-pool-4')).toBeVisible();
-          await expect(card.getByText('No runner is on this machine.')).toHaveCount(0);
+          // LOOK168: one table (machines8 MachinesScreen); the cards and their runner tables are gone.
           await expect(
-            page.getByRole('region', { name: 'Runners', exact: true }),
+            page.getByRole('table', {
+              name: 'Every machine of the pool, problems first',
+            }),
+          ).toBeVisible();
+          await expect(
+            page.getByRole('region', { name: 'build-1', exact: true }),
           ).toHaveCount(0);
         } else {
           const waits = page.getByRole('region', { name: 'Waits' });

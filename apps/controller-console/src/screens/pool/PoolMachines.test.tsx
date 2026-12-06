@@ -32,145 +32,161 @@ function api(
           })
         : machineStats('24h'),
     )
-    .on('GET', '/api/v1/runners', { items: opts.runners ?? [runner()] });
+    .on('GET', '/api/v1/runners', { items: opts.runners ?? [runner()] })
+    .on('GET', '/api/v1/jobs', { items: [], total: 0 })
+    .on('GET', '/api/v1/timeline', () => {
+      const at = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
+      return {
+        now: at(0),
+        from: at(-120),
+        to: at(120),
+        more_before: false,
+        rows: [
+          {
+            key: 'm1:1',
+            machine_id: 'm1',
+            machine_name: 'build-1',
+            slot: 1,
+            label: 'build-1 slot 1',
+          },
+        ],
+        bars: [
+          {
+            id: 'a',
+            job_id: 1,
+            row_id: 'm1:1',
+            state: 'running',
+            label: 'unit tests',
+            repository: 'o/r',
+            start: at(-20),
+          },
+          {
+            id: 'b',
+            job_id: 2,
+            row_id: 'm1:1',
+            state: 'forecast',
+            label: 'lint',
+            repository: 'o/r',
+            start: at(30),
+            end_lo: at(40),
+            end_hi: at(50),
+          },
+        ],
+      };
+    })
+    .on('GET', '/api/v1/machines/:id/uptime', {
+      machine_id: 'm1',
+      watched: true,
+      since: '2026-01-01T00:00:00Z',
+      windows: [
+        {
+          window: '24h',
+          covered_seconds: 1,
+          online_seconds: 1,
+          taking_seconds: 1,
+          uptime_pct: 100,
+          taking_pct: 100,
+        },
+        {
+          window: '7d',
+          covered_seconds: 1,
+          online_seconds: 1,
+          taking_seconds: 1,
+          uptime_pct: 99.4,
+          taking_pct: 99,
+        },
+        {
+          window: '30d',
+          covered_seconds: 1,
+          online_seconds: 1,
+          taking_seconds: 1,
+          uptime_pct: 99,
+          taking_pct: 99,
+        },
+      ],
+      periods: [],
+    });
 }
 
-describe('Pool > Machines cards', () => {
-  it('shows the health badges, the key numbers, the job stats and the runners of a machine', async () => {
-    renderApp(api(), '/pool/machines');
-    const card = await screen.findByRole('region', { name: 'build-1' });
-    await within(card).findByText('3 days 4 h');
-    expect(within(card).getByText('Uptime')).toBeTruthy();
-    expect(within(card).getByText('Days until full')).toBeTruthy();
-    expect(within(card).getByText('about 6.5 days (Docker disk)')).toBeTruthy();
-    expect(within(card).getByText('1.0 GB of 8.0 GB used')).toBeTruthy();
-    expect(within(card).getByText('61.5 °C')).toBeTruthy();
-    expect(within(card).getByText('1.2, 0.9, 0.7')).toBeTruthy();
-    expect(within(card).getByText('Average run time')).toBeTruthy();
-    expect(within(card).getByText('4 min 12 s')).toBeTruthy();
-    expect(within(card).getByText('Stopped by crsp')).toBeTruthy();
-    // The runners of the machine: one table in the card (LOOK66).
-    const table = within(card).getByRole('table', { name: 'Runners on build-1' });
-    expect(within(table).getByText('crsp-linux-1')).toBeTruthy();
-    // The last failure links to the job.
-    const link = within(card).getByRole('link', { name: 'build' });
-    expect(link.getAttribute('href')).toBe('/pool/jobs/77');
-    // The title opens the machine page.
-    expect(within(card).getByRole('link', { name: 'build-1' }).getAttribute('href')).toBe(
-      '/pool/machines/m1',
-    );
+describe('Pool > Machines table (LOOK168)', () => {
+  const fine = machine({ id: 'm1', name: 'build-1' });
+  const offline = machine({
+    id: 'm2',
+    name: 'Rpi5',
+    online: false,
+    state_since: '2026-11-14T07:57:00Z',
+    state_reason: 'no heartbeat',
+    last_seen_at: '2026-11-14T07:57:00Z',
+  });
+  const sick = machine({
+    id: 'm3',
+    name: 'GameRoomPC',
+    agent_version: '1.4.2',
+    worst_disk_used_pct: 93,
+    problem: { kind: 'disk', reason: 'The Docker disk is 93% full.' },
+  });
+  const draining = machine({
+    id: 'm4',
+    name: 'Mac mini',
+    state: 'draining',
+    state_reason: 'update waits for its jobs',
   });
 
-  it('reads unknown on the OS of the machine for a value the API left out', async () => {
-    renderApp(
-      api({ machines: [machine({ os: 'windows' })], health: unknownHealth() }),
-      '/pool/machines',
-    );
-    const card = await screen.findByRole('region', { name: 'build-1' });
-    await waitFor(() =>
-      expect(within(card).getAllByText(/^unknown on Windows/).length).toBeGreaterThan(5),
-    );
-    expect(
-      within(card).getByText('unknown on Windows: Windows has no load average'),
-    ).toBeTruthy();
-    expect(within(card).queryByText(/^unknown on Linux/)).toBeNull();
-  });
-
-  it('says the health is not reported yet and still shows every number as unknown', async () => {
-    renderApp(
-      api({ health: { machine_id: 'm1', reported: false, stale: false, volumes: [] } }),
-      '/pool/machines',
-    );
-    const card = await screen.findByRole('region', { name: 'build-1' });
-    await within(card).findByText('health not reported yet');
-    expect(within(card).getAllByText(/^unknown on Linux/).length).toBe(13);
-  });
-
-  it('switches the job stats between 24 h and 7 days', async () => {
-    const mock = api();
-    renderApp(mock, '/pool/machines');
-    const card = await screen.findByRole('region', { name: 'build-1' });
-    const group = await within(card).findByRole('group', { name: 'Job stats window' });
-    expect(
-      within(group).getByRole('button', { name: '24 h' }).getAttribute('aria-pressed'),
-    ).toBe('true');
-    await within(card).findByText('18');
-    fireEvent.click(within(group).getByRole('button', { name: '7 days' }));
-    await within(card).findByText('140');
-    expect(
-      mock.calls.some(
-        (c) => c.path.endsWith('/job-stats') && c.query.get('window') === '7d',
-      ),
-    ).toBe(true);
-    expect(
-      within(group).getByRole('button', { name: '7 days' }).getAttribute('aria-pressed'),
-    ).toBe('true');
-  });
-
-  it('says so when no job failed and when the machine has no runner', async () => {
-    const mock = api({ runners: [] }).on(
-      'GET',
-      '/api/v1/machines/:id/job-stats',
-      machineStats('24h', {
-        machine: statsSet({ top_failing: [] }, ['last_failure']),
-        runners: [],
-      }),
-    );
-    renderApp(mock, '/pool/machines');
-    const card = await screen.findByRole('region', { name: 'build-1' });
-    await within(card).findByText('none in the last 24 hours');
-    expect(within(card).getByText('No job failed in the last 24 hours.')).toBeTruthy();
-    expect(within(card).getByText('No runner is on this machine.')).toBeTruthy();
-  });
-
-  // LOOK66: the card said "No runner is on this machine." while the runner list was still loading.
-  it('shows the runners of a machine, never "no runner" while the list loads', async () => {
-    let release: (v: { items: Schemas['Runner'][] }) => void = () => undefined;
-    const late = new Promise<{ items: Schemas['Runner'][] }>((r) => (release = r));
-    const mock = api().on('GET', '/api/v1/runners', () => late);
-    renderApp(mock, '/pool/machines');
-    const card = await screen.findByRole('region', { name: 'build-1' });
-    await within(card).findByText('1.2, 0.9, 0.7');
-    expect(within(card).queryByText('No runner is on this machine.')).toBeNull();
-    release({
-      items: [1, 2, 3, 4].map((n) =>
-        runner({
-          id: `p${n}`,
-          name: `gameroompc-pool-${n}`,
-          ...(n === 1 ? { size_class: 'large' as const } : {}),
-          ...(n === 2 ? { current_job: { job_name: 'unit' } as Schemas['Job'] } : {}),
-        }),
-      ),
+  it('is one table with the prototype columns, problems first, and a line for each problem', async () => {
+    renderApp(api({ machines: [fine, draining, sick, offline] }), '/pool/machines');
+    const table = await screen.findByRole('table', {
+      name: 'Every machine of the pool, problems first',
     });
-    const table = await within(card).findByRole('table', { name: 'Runners on build-1' });
-    expect(within(table).getByText('gameroompc-pool-4')).toBeTruthy();
     expect(
       within(table)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Runner', 'Type', 'Size', 'Doing now']);
-    expect(within(table).getByText('large')).toBeTruthy();
-    expect(within(table).getByText('unit')).toBeTruthy();
-    expect(within(table).getAllByText('idle')).toHaveLength(3);
-    expect(within(card).queryByText('No runner is on this machine.')).toBeNull();
+    ).toEqual([
+      'Status',
+      'Machine',
+      'Slots busy',
+      'CPU',
+      'Memory',
+      'Disk used',
+      'Version',
+      'Last seen',
+    ]);
+    const names = within(table)
+      .getAllByRole('row')
+      .slice(1)
+      .map((r) => within(r).getByRole('link').textContent);
+    expect(names).toEqual(['Rpi5', 'GameRoomPC', 'Mac mini', 'build-1']);
+    expect(within(table).getAllByText('1 of 4').length).toBe(4);
+    expect(within(table).getByText('93%')).toBeTruthy();
+    expect(within(table).getByText('1.4.2')).toBeTruthy();
+    // A value the API leaves out reads "unknown" or "no data", never blank or 0.
+    expect(within(table).getAllByText('unknown').length).toBe(3);
+    expect(within(table).getAllByText('no data').length).toBeGreaterThan(0);
+    // The "needs a look" lines above the table.
+    expect(screen.getByText(/Offline since .*: no heartbeat\./)).toBeTruthy();
+    expect(screen.getByText(/The Docker disk is 93% full\./)).toBeTruthy();
+    expect(screen.getByText(/Draining: update waits for its jobs\./)).toBeTruthy();
+    expect(screen.getByText(/^4 machines, 3 need a look\./)).toBeTruthy();
   });
 
-  it('puts each runner in the card of its own machine and keeps no shared Runners table', async () => {
-    const mock = api({
-      machines: [machine(), machine({ id: 'm2', name: 'build-2' })],
-      runners: [
-        runner({ id: 'a', name: 'on-one', machine_id: 'm1' }),
-        runner({ id: 'b', name: 'on-two', machine_id: 'm2' }),
-      ],
+  it('says all machines take jobs when none has a problem, and opens a machine from its row', async () => {
+    renderApp(api(), '/pool/machines');
+    await screen.findByText(/^1 machine, all taking jobs\./);
+    expect(screen.queryByText(/needs a look/)).toBeNull();
+    fireEvent.click(await screen.findByRole('link', { name: 'build-1' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'build-1' }),
+    ).toBeTruthy();
+  });
+
+  it('keeps no card, no runner table and no Setup note on the page', async () => {
+    renderApp(api(), '/pool/machines');
+    await screen.findByRole('table', {
+      name: 'Every machine of the pool, problems first',
     });
-    renderApp(mock, '/pool/machines');
-    const one = await screen.findByRole('region', { name: 'build-1' });
-    const two = await screen.findByRole('region', { name: 'build-2' });
-    expect(await within(one).findByText('on-one')).toBeTruthy();
-    expect(within(one).queryByText('on-two')).toBeNull();
-    expect(await within(two).findByText('on-two')).toBeTruthy();
-    expect(screen.queryByRole('table', { name: 'Runners by machine' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Runners' })).toBeNull();
+    expect(screen.queryByRole('table', { name: 'Runners on build-1' })).toBeNull();
+    expect(screen.queryByText(/This page shows what runs where/)).toBeNull();
+    expect(screen.queryByRole('link', { name: /Open Setup/ })).toBeNull();
   });
 
   it('says no machine is in the pool yet', async () => {
@@ -179,54 +195,57 @@ describe('Pool > Machines cards', () => {
   });
 });
 
-describe('the machine page', () => {
-  it('shows every metric, the disks, the job stats, the runners and the Jobs over time section', async () => {
+describe('the machine page (LOOK177)', () => {
+  it('draws the prototype panes in order, one page for every layout', async () => {
     renderApp(api(), '/pool/machines/m1');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'build-1' }),
     ).toBeTruthy();
+    // Q-M1: the crumbs read Machines > name.
     const crumbs = screen.getByRole('navigation', { name: 'You are here' });
     expect(within(crumbs).getByText('Machines')).toBeTruthy();
-    await screen.findByText('Key numbers');
     for (const name of [
+      'Needs a look',
+      'Running here',
+      'Runners',
       'Disks',
-      'Memory and swap',
-      'Network and clock',
-      'Restarts, sleep and power',
-      'Versions and Docker',
-      'Heat and load',
       'Job stats',
       'Jobs over time',
+      'Machine facts',
     ])
-      expect(screen.getByRole('region', { name })).toBeTruthy();
-    const disks = screen.getByRole('table', { name: 'Disks of this machine' });
-    expect(within(disks).getByText('Docker disk')).toBeTruthy();
-    expect(within(disks).getByText('6.5')).toBeTruthy();
-    expect(within(disks).getByText('free space is not falling')).toBeTruthy();
-    const runners = await screen.findByRole('table', { name: 'Runners of this machine' });
-    expect(within(runners).getByText('crsp-linux-1')).toBeTruthy();
-    expect(screen.getByText('Docker 27.1')).toBeTruthy();
+      expect(await screen.findByRole('region', { name })).toBeTruthy();
+    // The old sections are gone.
+    expect(screen.queryByText('Key numbers')).toBeNull();
+    expect(screen.queryByText('Memory and swap')).toBeNull();
+    // Q-M6: no action here, one link to Setup.
+    const manage = (await screen.findByText('Manage build-1')).closest('a');
+    expect(manage?.getAttribute('href')).toBe('/setup/pool/machines/m1');
+    expect(screen.getAllByRole('meter').length).toBeGreaterThanOrEqual(3);
   });
 
-  it('reads unknown on Windows with the reason for each value the machine could not give', async () => {
+  it('merges the volumes of one drive into one disks row', async () => {
+    renderApp(api(), '/pool/machines/m1');
+    const disks = await screen.findByRole('table', { name: 'Disks of this machine' });
+    expect(within(disks).getByText('Docker in use')).toBeTruthy();
+  });
+
+  it('reads * for what a Windows machine does not report, with one footnote', async () => {
     renderApp(
       api({ machines: [machine({ os: 'windows' })], health: unknownHealth() }),
       '/pool/machines/m1',
     );
-    await screen.findByText('Key numbers');
-    expect(screen.getAllByText(/^unknown on Windows/).length).toBeGreaterThan(15);
-    expect(screen.getAllByText('unknown on Windows: no sensor').length).toBeGreaterThan(
-      0,
+    const facts = await screen.findByRole('region', { name: 'Machine facts' });
+    fireEvent.click(within(facts).getByText(/facts: /));
+    await waitFor(() =>
+      expect(within(facts).getAllByText('*').length).toBeGreaterThan(10),
     );
-    expect(screen.queryByText(/^unknown on Linux/)).toBeNull();
+    expect(within(facts).getAllByText(/^\* Unknown on Windows/)).toHaveLength(1);
   });
 
   it('switches the job stats window on the page', async () => {
     const mock = api();
     renderApp(mock, '/pool/machines/m1');
-    const section = await screen.findByRole('region', {
-      name: 'Job stats',
-    });
+    const section = await screen.findByRole('region', { name: 'Job stats' });
     await within(section).findByText('Jobs that finished in the last 24 hours.');
     fireEvent.click(within(section).getByRole('button', { name: '7 days' }));
     await within(section).findByText('Jobs that finished in the last 7 days.');
@@ -237,5 +256,15 @@ describe('the machine page', () => {
         ),
       ).toBe(true),
     );
+  });
+
+  it('shows the busy-slots strip and Show slots draws each slot', async () => {
+    renderApp(api(), '/pool/machines/m1');
+    const pane = await screen.findByRole('region', { name: 'Jobs over time' });
+    const show = within(pane).getByRole('button', { name: 'Show slots' });
+    fireEvent.click(show);
+    expect(await within(pane).findByRole('button', { name: 'Hide slots' })).toBeTruthy();
+    expect(within(pane).getByText(/^Running now:/)).toBeTruthy();
+    expect(within(pane).getByText(/^Next:/)).toBeTruthy();
   });
 });

@@ -58,6 +58,7 @@ const (
 	ByJobKey     Group = "job_key"
 	ByLabel      Group = "label"
 	ByDay        Group = "day"
+	ByOSArch     Group = "os_arch"
 )
 
 // Row is one group of the split.

@@ -1,31 +1,32 @@
-// UX-41, UX-72, UX-49 (OPS42): the run page has one Jobs table that the graph and the timeline point to; its rows are
-// one line high on a desktop, and the page never scrolls sideways at phone and desktop width.
+// UX-72, UX-49 (OPS42, LOOK178): the run page (prototype Run7Screen) lists the jobs in one pane, Jobs, with the
+// failed, waiting and running ones first and the rest folded; its rows are one line high on a desktop, and the page
+// never scrolls sideways at phone and desktop width. The timeline and the table that is its text alternative sit in
+// the folded pane "More about this run" (Q-R6).
 import { expect, test } from '@playwright/test';
 import { RUN } from './run-page-fixture';
 import { openRoute } from './ux-guards';
 
 for (const width of [393, 1300]) {
   for (const mode of ['dark', 'light'] as const) {
-    test(`run page at ${width} px, ${mode}: one Jobs table, no sideways scroll`, async ({
+    test(`run page at ${width} px, ${mode}: the Jobs pane, no sideways scroll`, async ({
       page,
     }) => {
       const mock = await openRoute(
         page,
-        { url: '/pool/runs/100', signedOut: false },
+        { url: '/pool/now/runs/100', signedOut: false },
         { width, mode },
       );
       mock.on('GET', '/api/v1/runs/:id', RUN);
       await page.reload();
       await page.getByRole('heading', { name: 'Jobs', level: 2 }).waitFor();
-      // one table for the jobs: the graph and the timeline fold none of their own
-      await expect(page.locator('table.ds-table')).toHaveCount(1);
-      await expect(page.getByText('Show as table')).toHaveCount(0);
-      const described = await page.evaluate(() =>
-        Array.from(document.querySelectorAll('[aria-describedby]')).map((e) =>
-          e.getAttribute('aria-describedby'),
-        ),
+      // prototype Run7Screen: the result line, then the pane Jobs with the graph and the jobs of the run
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Add the run page (#52)',
       );
-      expect(described).toEqual(['run-jobs-table', 'run-jobs-table']);
+      const jobs = page.getByRole('region', { name: 'Jobs' });
+      await expect(jobs.getByRole('group', { name: /^Jobs of run #100/ })).toBeVisible();
+      // every job passed, so the front table is empty and all four jobs are folded under one line
+      await expect(jobs.getByText('4 other jobs (passed)')).toBeVisible();
       expect(
         await page.evaluate(
           () =>
@@ -38,11 +39,16 @@ for (const width of [393, 1300]) {
       });
       expect(frame).toBe(false);
       if (width >= 1300) {
+        await page.getByText('4 other jobs (passed)').click();
         const heights = await page.evaluate(() => {
           const rows = Array.from(
-            document.querySelectorAll<HTMLElement>('table.ds-table tbody tr'),
+            document.querySelectorAll<HTMLElement>(
+              '[aria-label="Jobs"] table.ds-table tbody tr',
+            ),
           );
-          const button = document.querySelector('table.ds-table tbody .ds-button');
+          const button = document.querySelector(
+            '[aria-label="Jobs"] table.ds-table tbody .ds-button',
+          );
           return {
             button: button ? button.getBoundingClientRect().height : 0,
             heights: [
@@ -57,4 +63,20 @@ for (const width of [393, 1300]) {
       }
     });
   }
+}
+
+// LOOK179 (port P21): the job page never scrolls sideways at phone and desktop width (prototype `Job7Screen`, 393 and 1300 px).
+for (const width of [393, 1300]) {
+  test(`job page at ${width} px: the job card and the log do not scroll the page sideways`, async ({
+    page,
+  }) => {
+    await openRoute(page, { url: '/pool/now/jobs/2', signedOut: false }, { width });
+    await page.getByRole('heading', { level: 1 }).waitFor();
+    await expect(page.getByRole('region', { name: 'Job card' })).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      ),
+    ).toBe(false);
+  });
 }

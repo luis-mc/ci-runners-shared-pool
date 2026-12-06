@@ -76,6 +76,16 @@ type StatusEntry struct {
 	Entry
 	Source     Source
 	ReportedAt time.Time
+	// Breaks8Weeks and BreaksByWeek are how many times the guardrail broke in the last 8 weeks and per week
+	// (port P9, see BreakWeeks). The store that answers Status fills them; a nil BreaksByWeek says nothing.
+	Breaks8Weeks int
+	BreaksByWeek []WeekCount
+}
+
+// WeekCount is the breaks of one week; Monday is the UTC date of the week's Monday.
+type WeekCount struct {
+	Monday time.Time
+	Count  int
 }
 
 // DayCount is the known-list count of one day.

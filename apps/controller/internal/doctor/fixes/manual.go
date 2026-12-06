@@ -26,15 +26,29 @@ func manualEngine() []doctor.ManualSteps {
 }
 
 func manualDisk() []doctor.ManualSteps {
-	steps := []string{
-		"Clean up removes all unused images and the build cache, never volumes. By hand, on the machine, run the two lines below.",
+	// The words of the approved prototype (doctor6.tsx): the one line frees caches older than 7 days,
+	// stopped containers and unused images. The line is the same on every system; only where it runs differs.
+	cmd := []string{"docker system prune -af --filter until=168h"}
+	steps := func(where string) []string {
+		return []string{
+			"Clean up removes caches older than 7 days, stopped containers and unused images. By hand, " + where + ":",
+			"Check the space afterwards with docker system df.",
+		}
 	}
-	cmd := []string{"docker image prune -af", "docker builder prune -af"}
 	return []doctor.ManualSteps{
-		{OS: "windows", Steps: steps, Commands: cmd},
-		{OS: "macos", Steps: steps, Commands: cmd},
-		{OS: "linux", Steps: steps, Commands: cmd},
+		{OS: "windows", Steps: steps("in PowerShell on the machine"), Commands: cmd},
+		{OS: "macos", Steps: steps("in Terminal on the machine"), Commands: cmd},
+		{OS: "linux", Steps: steps("in a shell on the machine"), Commands: cmd},
 	}
+}
+
+func manualWebhook() []doctor.ManualSteps {
+	s := []string{
+		"Open the GitHub App's settings on GitHub, then Advanced, then Recent Deliveries.",
+		"Press Redeliver on the newest delivery and read the answer. A 200 means the controller got it.",
+		"If it fails, check that the webhook address in Settings still reaches this controller.",
+	}
+	return []doctor.ManualSteps{{OS: "windows", Steps: s, Commands: []string{}}, {OS: "macos", Steps: s, Commands: []string{}}, {OS: "linux", Steps: s, Commands: []string{}}}
 }
 
 func manualAgent() []doctor.ManualSteps {

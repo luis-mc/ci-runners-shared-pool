@@ -1,11 +1,13 @@
 // Setup > Size and backends (D24, LOOK31): one row per machine with its job slots and the backends it allows.
 // The size wizard and the policy stay on the machine's own page; this page is the pool-wide view with a way in.
 import {
+  Breadcrumbs,
   ClampText,
   Empty,
   LinkButton,
   Message,
   Page,
+  PageHeader,
   Pane,
   Section,
   Status,
@@ -65,10 +67,11 @@ function SizeClasses() {
     { id: 'class', header: 'Class', cell: (c) => <Tag>{c.class}</Tag> },
     { id: 'cpus', header: 'CPU', cell: (c) => String(c.cpus) },
     { id: 'memory', header: 'Memory', cell: (c) => `${c.memory_gib} GiB` },
+    { id: 'good_for', header: 'Good for', cell: (c) => c.good_for ?? '—', kind: 'grow' },
   ];
   return (
     <Section title="Size classes" count={result.data.classes.length}>
-      <Text tone="muted">{`Preset: ${result.data.preset}.`}</Text>
+      <Text tone="muted">{`Preset: ${result.data.preset}. Add the label to runs-on, for example size-large.`}</Text>
       <Table
         caption="Size classes"
         columns={columns}
@@ -105,7 +108,15 @@ function CostTable() {
   return (
     <Load result={result} what="the cost table" reload={reload}>
       {(l) => (
-        <Pane title="Cost table" count={l.cost_table.length} id="cost-table">
+        <Pane
+          title="Cost table"
+          count={l.cost_table.length}
+          id="cost-table"
+          fold={{
+            summary: `${l.cost_table.length} rows the job size guesses use`,
+            open: typeof window !== 'undefined' && window.location.hash === '#cost-table',
+          }}
+        >
           <Message tone="note" dismissible={false}>
             Every row is an assumption until measured sizes replace it.
           </Message>
@@ -174,9 +185,14 @@ export function SizePage() {
   ];
   return (
     <Page>
-      <Text tone="muted">
-        How many jobs each machine runs at once, and how it isolates them.
-      </Text>
+      <Breadcrumbs
+        trail={[{ to: '/setup/pool', label: 'Pool' }, { label: 'Sizes and backends' }]}
+        back="← Back to {name}"
+      />
+      <PageHeader
+        title="Sizes and backends"
+        lead="How many jobs each machine runs at once, and how it isolates them."
+      />
       <SizeClasses />
       <Load result={result} what="the machines" reload={reload}>
         {(data) =>
@@ -184,12 +200,17 @@ export function SizePage() {
             <Section title="Machines" count={0}>
               <Empty
                 title="No machines yet. Add a machine, then set its size here."
-                action={<LinkButton to="/setup/machines/add">Add a machine</LinkButton>}
+                action={
+                  <LinkButton to="/setup/pool/machines/add">Add a machine</LinkButton>
+                }
               />
             </Section>
           ) : (
             <>
               <Section title="Backends" count={backendRows(data.items).length}>
+                <Text tone="muted">
+                  How many machines allow each backend. Change it on the machine's page.
+                </Text>
                 <Table
                   caption="Backends"
                   columns={backendColumns}
@@ -205,7 +226,7 @@ export function SizePage() {
                   rowKey={(m) => m.id}
                   action={{
                     label: 'Open',
-                    to: (m) => `/setup/machines/${m.id}`,
+                    to: (m) => `/setup/pool/machines/${m.id}`,
                     name: (m) => m.name,
                   }}
                 />

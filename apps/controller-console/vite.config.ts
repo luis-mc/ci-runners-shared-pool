@@ -60,8 +60,9 @@ const ON_DEMAND_FILE = /\/(Analytics|Insights|Settings|Wizard)Screens(\.ts)?$/;
 
 // CRSP494 (R6.14): a layout other than Terminal is a chunk of its own, loaded by the layout registry from the layout's
 // folder (`import('./<slug>/index')` in `packages/ui/src/layouts/registry.ts`); every other dynamic import is inlined.
-const LAYOUT_REGISTRY = /\/packages\/ui\/src\/layouts\/registry\.ts$/;
-const LAYOUT_CHUNK = /^\.\/[a-z]+\/index$/;
+// LOOK176: a layout's visual page (`visuals.ts`, `import('./<slug>/visual')`) is a chunk of its own too, fetched with the visual page.
+const LAYOUT_REGISTRY = /\/packages\/ui\/src\/layouts\/(registry|visuals)\.ts$/;
+const LAYOUT_CHUNK = /^\.\/[a-z]+\/(index|visual)$/;
 
 /**
  * Turns every other `import('./screen')` of the app into a static import, so Analytics, Insights and Settings are the

@@ -24,6 +24,8 @@ import (
 var (
 	ErrNotFound = errors.New("no such finding")
 	ErrResolved = errors.New("the finding is resolved")
+	// ErrNotHidden is what Unhide returns for a finding that is not hidden now (port P9).
+	ErrNotHidden = errors.New("the finding is not hidden")
 )
 
 // Kind is the kind of a finding (spec section 7, Kinds and minutes).
@@ -140,6 +142,14 @@ type Dismisser interface {
 	Dismiss(ctx context.Context, id int64, now time.Time) (until time.Time, err error)
 }
 
+// Unhider shows a hidden finding again before its 7 days end (port P9, the opposite of Dismiss). A store that
+// implements it also answers Filter.Hidden.
+type Unhider interface {
+	// Unhide clears the hide of the finding. ErrNotFound when no such finding, ErrNotHidden when it is not
+	// hidden at now (never dismissed, or the time has passed), ErrResolved when it is resolved.
+	Unhide(ctx context.Context, id int64, now time.Time) error
+}
+
 // Window is the half-open time range [From, To) an analyser pass reads, in UTC.
 type Window struct {
 	From, To time.Time
@@ -221,8 +231,11 @@ type Filter struct {
 	Area         Area
 	Guardrail    Guardrail
 	Resolved     bool // false: open findings; true: resolved ones
-	Limit        int
-	Cursor       string
+	// Hidden lists the open findings that are hidden now (dismissed, 7 days not over) and only those; the
+	// other lists leave them out (port P9).
+	Hidden bool
+	Limit  int
+	Cursor string
 }
 
 // Summary is what the Overview shows (R5.11, UX-52).

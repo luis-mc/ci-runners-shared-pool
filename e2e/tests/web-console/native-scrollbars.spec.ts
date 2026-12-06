@@ -14,11 +14,6 @@ test.describe.configure({ mode: 'parallel' });
 
 const routes = [
   ...consoleRoutes(),
-  {
-    pattern: '/setup/images?tab=registry',
-    url: '/setup/images?tab=registry',
-    signedOut: false,
-  },
   { pattern: 'not found', url: NOT_FOUND_URL, signedOut: false },
 ];
 const STATES: ScreenState[] = ['data', 'stress'];

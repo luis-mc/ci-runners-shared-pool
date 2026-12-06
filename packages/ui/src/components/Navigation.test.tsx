@@ -207,3 +207,38 @@ describe('roving members and zero-size controls', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'A' }));
   });
 });
+
+describe('content of a closed details', () => {
+  it('is not a stop: Down passes over a button the closed fold keeps laid out', async () => {
+    const user = userEvent.setup();
+    // jsdom has no checkVisibility: a closed details answers false for what it holds, as a browser does.
+    const proto = HTMLElement.prototype as unknown as {
+      checkVisibility?: () => boolean;
+    };
+    const had = proto.checkVisibility;
+    proto.checkVisibility = function (this: HTMLElement) {
+      const fold = this.closest('details');
+      return !(fold && !fold.open && !this.matches('summary'));
+    };
+    try {
+      render(
+        <ArrowNavigation>
+          <button type="button">A</button>
+          <details>
+            <summary>Details</summary>
+            <button type="button">Copy</button>
+          </details>
+          <button type="button">B</button>
+        </ArrowNavigation>,
+      );
+      screen.getByRole('button', { name: 'A' }).focus();
+      await user.keyboard('{ArrowDown}');
+      expect(document.activeElement?.tagName).toBe('SUMMARY');
+      await user.keyboard('{ArrowDown}');
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'B' }));
+    } finally {
+      if (had) proto.checkVisibility = had;
+      else delete proto.checkVisibility;
+    }
+  });
+});

@@ -11,9 +11,7 @@ import {
   Status,
   Switch,
   Text,
-  formatDateTime,
 } from '@crsp/ui';
-import { useEffect } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -32,8 +30,6 @@ const MODE_HELP: Record<string, string> = {
   always: 'Takes jobs on battery too. A pause from the tray still holds.',
   paused: 'Takes no new job. The jobs that run finish.',
 };
-
-const CAPS = [25, 50, 75, 100] as const;
 
 type Reason = NonNullable<Machine['taking']['reason']>;
 
@@ -117,18 +113,8 @@ export function MachinePolicySection({
   const why = session.whyNot('admin');
   const s = m.settings;
   const mode = s.mode ?? 'automatic';
-  const cap = s.cpu_cap_pct ?? 100;
   const policy = m.policy;
   const heldByUser = Boolean(s.pause_until_resumed || s.pause_until);
-  const capUnsupported = m.os === 'macos' || policy?.cpu_cap_state === 'not_supported';
-
-  // The agent answers after the setting reaches it: read again until the state settles.
-  const applying = policy?.cpu_cap_state === 'applying';
-  useEffect(() => {
-    if (!applying) return;
-    const t = setInterval(onChanged, 2000);
-    return () => clearInterval(t);
-  }, [applying, onChanged]);
 
   const change = useCommand(async (body: Settings) => {
     await unwrap(
@@ -158,12 +144,6 @@ export function MachinePolicySection({
         <Facts
           items={[
             { name: 'Now', value: <PolicyStatus m={m} /> },
-            ...(s.pause_until
-              ? [{ name: 'Paused until', value: formatDateTime(s.pause_until) }]
-              : []),
-            ...(s.pause_until_resumed
-              ? [{ name: 'Paused', value: 'Until you resume' }]
-              : []),
             ...(policy?.battery_known
               ? [
                   {
@@ -203,37 +183,6 @@ export function MachinePolicySection({
               : 'On: Automatic takes no new job while the machine runs on battery.'}
           </Text>
         )}
-        <ChoiceField
-          label="CPU for runners"
-          help={
-            capUnsupported
-              ? 'Not supported on macOS yet. The runners use all the CPU.'
-              : 'The most CPU the runner processes may use. The load budget stays as it is.'
-          }
-          value={String(cap)}
-          choices={CAPS.map((c) => ({
-            value: String(c),
-            label: `${c}%`,
-            ...(capUnsupported
-              ? { disabledReason: 'Not supported on macOS yet.' }
-              : !session.can('admin')
-                ? { disabledReason: why }
-                : {}),
-          }))}
-          onChange={(v) =>
-            void change.run({ cpu_cap_pct: Number(v) as Schemas['CpuCapPct'] })
-          }
-        />
-        {applying ? (
-          <Message tone="note" dismissible={false}>
-            Setting the CPU cap.
-          </Message>
-        ) : null}
-        {policy?.cpu_cap_state === 'failed' ? (
-          <Message tone="problem">
-            The CPU cap was not set. {policy.cpu_cap_detail ?? ''}
-          </Message>
-        ) : null}
         {change.error ? (
           <Message tone="problem">Could not save. {change.error}</Message>
         ) : null}

@@ -136,6 +136,14 @@ describe('Notifications: add and edit', () => {
     expect(screen.queryByRole('region', { name: 'Add a channel' })).toBeNull();
   });
 
+  it('offers the run events in the picker (Run failed, Run back to green)', async () => {
+    const a = api([]);
+    renderApp(a, '/settings/notices');
+    fireEvent.click(await screen.findByRole('button', { name: 'Add channel' }));
+    expect(screen.getByRole('checkbox', { name: 'Run failed' })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'Run back to green' })).toBeTruthy();
+  });
+
   it('adds an email channel with its mail server', async () => {
     const a = api([]).on('POST', '/api/v1/notification-channels', (c) => ({
       ...(c.body as object),

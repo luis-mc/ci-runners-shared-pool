@@ -7068,6 +7068,8 @@ export interface components {
             hosted_labels?: {
                 [key: string]: string;
             };
+            /** @description One database for each job of this repository, with the old pool's db.env, for jobs that cannot take the profile database (runners R5.205). Off by default. */
+            job_database?: boolean;
             /** Format: date-time */
             updated_at?: string;
             updated_by?: string;
@@ -7099,6 +7101,8 @@ export interface components {
             hosted_labels?: {
                 [key: string]: string;
             };
+            /** @description Turn the database for each job on or off (runners R5.205). */
+            job_database?: boolean;
             labels?: string[];
             runner_groups?: string[];
             budget_memory_pct?: number;

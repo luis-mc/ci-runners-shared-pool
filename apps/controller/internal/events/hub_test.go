@@ -287,3 +287,21 @@ func TestRingDropsByAgeAndKeepsOrderAcrossWrap(t *testing.T) {
 		}
 	}
 }
+
+func TestPublishFromKeepsTheSourceOfAJobEvent(t *testing.T) {
+	h := NewHub(Options{Snapshotter: snap{}})
+	s, err := h.Subscribe(context.Background(), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recv(t, s)
+	h.PublishFrom(JobStarted, "runner", []byte(`{"id":1}`))
+	h.Publish(JobQueued, []byte(`{"id":2}`))
+	a, b := recv(t, s), recv(t, s)
+	if a.Source != "runner" || b.Source != "" {
+		t.Fatalf("sources %q %q", a.Source, b.Source)
+	}
+	if !strings.Contains(string(LiveEventJSON(a)), `"source":"runner"`) || strings.Contains(string(LiveEventJSON(b)), `"source"`) {
+		t.Fatalf("json %s / %s", LiveEventJSON(a), LiveEventJSON(b))
+	}
+}
