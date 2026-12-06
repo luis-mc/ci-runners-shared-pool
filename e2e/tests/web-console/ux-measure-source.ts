@@ -5,7 +5,7 @@
 // pane border, words glued, rows of one table with different heights, a row action word that content.md does not list.
 import { readFileSync } from 'node:fs';
 
-export const VISIBLE = `const visible = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+export const VISIBLE = `const visible = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && (!e.checkVisibility || e.checkVisibility()); };
 const label = (e) => e.tagName.toLowerCase() + (e.getAttribute('aria-label') ? '[' + e.getAttribute('aria-label') + ']' : '') + ':' + (e.textContent || e.getAttribute('name') || '').trim().replace(/\\s+/g, ' ').slice(0, 30);`;
 
 /** The words a table row action may use: the first column of the Row action words table of content.md (UX-72). */

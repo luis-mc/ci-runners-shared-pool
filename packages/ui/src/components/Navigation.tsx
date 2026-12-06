@@ -69,6 +69,8 @@ function hidden(el: HTMLElement): boolean {
     if (r.width === 0 || r.height === 0) return true;
     if (getComputedStyle(el).visibility === 'hidden') return true;
   }
+  // Inside a closed details the controls keep a box but cannot take focus: only its summary is a stop.
+  if (typeof el.checkVisibility === 'function' && !el.checkVisibility()) return true;
   // A member of a roving group (an inactive tab, a stepper button) is reached with the group's own keys.
   if (el.getAttribute('tabindex') === '-1' && !el.hasAttribute('data-list-row'))
     return true;

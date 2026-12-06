@@ -292,15 +292,15 @@ describe('Doctor screen', () => {
     ).toBe(false);
   });
 
-  it('keeps Run checks again secondary and draws no bar when crsp can fix nothing', async () => {
+  it('makes Run checks again the one primary, in the action bar, when crsp can fix nothing (UX-4, UX-71)', async () => {
     const api = signedIn().on('GET', '/api/v1/doctor/findings', {
       items: [finding({ fix: { text: 'Open it.', link: '/setup/machines' } })],
       last_run_at: lastRun,
     });
     renderApp(api, '/doctor');
     const again = await screen.findByRole('button', { name: 'Run checks again' });
-    expect(again.hasAttribute('data-primary')).toBe(false);
-    expect(screen.queryByRole('region', { name: 'Actions' })).toBeNull();
+    expect(again.hasAttribute('data-primary')).toBe(true);
+    expect(screen.getAllByRole('button', { name: 'Run checks again' })).toHaveLength(1);
   });
 
   it('keeps a viewer from running it and says why (UX-38)', async () => {
@@ -548,6 +548,8 @@ describe('Doctor LOOK64: Open buttons and the Checks list', () => {
     ).toBeTruthy();
     expect(within(checks).getByText('GitHub registration: 1 pass')).toBeTruthy();
     expect(within(checks).getByText('build-2 is offline')).toBeTruthy();
-    expect(within(checks).getByRole('button', { name: 'Run checks again' })).toBeTruthy();
+    // Nothing here is a fix crsp can make: Run checks again is the bar's primary, not a second button in the pane.
+    expect(screen.getAllByRole('button', { name: 'Run checks again' })).toHaveLength(1);
+    expect(within(checks).queryByRole('button', { name: 'Run checks again' })).toBeNull();
   });
 });

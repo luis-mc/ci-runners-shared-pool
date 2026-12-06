@@ -161,7 +161,10 @@ export function DoctorScreen() {
   const problemsAll = data?.items.filter(isProblem) ?? [];
   const fixable = problemsAll.filter((f) => canFix(f) && !asksFirst(f));
   const empty = data !== undefined && data.items.length === 0 && !data.last_run_at;
-  const check = !data || empty;
+  // The bar's one primary (UX-4, UX-71): Run checks while nothing was read or crsp has no fix of its own to offer,
+  // else Fix it / Fix all N. A screen that offers an action has exactly one primary.
+  const check = !data || empty || (!fixes.all.running && fixable.length === 0);
+  const runWord = hasRun ? 'Run checks again' : 'Run checks';
   return (
     <Page>
       <PageHeader
@@ -258,47 +261,40 @@ export function DoctorScreen() {
                   disabled={!admin}
                   reason={why}
                   onRun={() => void start.run()}
+                  withRun={!check}
                 />
               ) : null}
             </Stack>
           );
         }}
       </Load>
-      {!data || empty || fixes.all.running || problemsAll.some(canFix) ? (
-        <ActionBar
-          status={
-            fixes.all.running
-              ? `Fixing ${fixes.all.done + 1} of ${fixes.all.total}.`
-              : fixable.length > 0
-                ? `${formatCount(fixable.length, 'problem')} crsp can fix for you.`
-                : undefined
-          }
-          primary={
-            <Button
-              kind="primary"
-              busy={check ? busyRun : fixes.all.running}
-              busyLabel={
-                check ? 'Checking' : `Fixing ${fixes.all.done + 1} of ${fixes.all.total}`
-              }
-              disabled={!admin || (!check && (fixable.length === 0 || fixes.busy))}
-              reason={
-                !admin
-                  ? why
-                  : !check && fixable.length === 0
-                    ? 'Each fix left asks first. Press its own Fix it.'
-                    : undefined
-              }
-              onPress={() => (check ? void start.run() : void fixes.startAll(fixable))}
-            >
-              {check
-                ? 'Run checks'
-                : fixable.length === 1
-                  ? 'Fix it'
-                  : `Fix all ${fixable.length}`}
-            </Button>
-          }
-        />
-      ) : null}
+      <ActionBar
+        status={
+          fixes.all.running
+            ? `Fixing ${fixes.all.done + 1} of ${fixes.all.total}.`
+            : fixable.length > 0
+              ? `${formatCount(fixable.length, 'problem')} crsp can fix for you.`
+              : undefined
+        }
+        primary={
+          <Button
+            kind="primary"
+            busy={check ? busyRun : fixes.all.running}
+            busyLabel={
+              check ? 'Checking' : `Fixing ${fixes.all.done + 1} of ${fixes.all.total}`
+            }
+            disabled={!admin || (!check && fixes.busy)}
+            reason={!admin ? why : undefined}
+            onPress={() => (check ? void start.run() : void fixes.startAll(fixable))}
+          >
+            {check
+              ? runWord
+              : fixable.length === 1
+                ? 'Fix it'
+                : `Fix all ${fixable.length}`}
+          </Button>
+        }
+      />
     </Page>
   );
 }

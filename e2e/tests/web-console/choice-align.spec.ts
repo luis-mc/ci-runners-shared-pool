@@ -1,11 +1,11 @@
 // CRSP500 (LOOK25, CORE-7, UX-23): the drawn box of every check box or round choice starts on the text column's left
 // edge (within 1 px), and the five Budget and slots boxes of a machine share one top line, at 360, 393 and 1300 px,
-// in the Terminal look and in Classic.
+// in the Terminal look and in Bulletin (Classic was removed by LOOK175: a saved `classic` reads as Bulletin).
 import { expect, test } from '@playwright/test';
 import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
-const LAYOUTS = ['current', 'classic'];
+const LAYOUTS = ['current', 'bulletin'];
 const ROUTES = ['/setup/machines/m1', '/setup/runners/add', '/settings/console'];
 
 for (const layout of LAYOUTS)
@@ -17,7 +17,7 @@ for (const layout of LAYOUTS)
         test(`${url}: the box is on the text edge`, async ({ page }) => {
           const mock = signedIn().on('GET', '/api/v1/me/preferences', {
             layout,
-            theme: 'default',
+            theme: layout === 'current' ? 'default' : `${layout}-default`,
             mode: 'dark',
             textSize: 100,
             graphs: 'blocks',
@@ -66,7 +66,7 @@ for (const layout of LAYOUTS)
       test('the five Budget and slots boxes share one top line', async ({ page }) => {
         const mock = signedIn().on('GET', '/api/v1/me/preferences', {
           layout,
-          theme: 'default',
+          theme: layout === 'current' ? 'default' : `${layout}-default`,
           mode: 'dark',
           textSize: 100,
           graphs: 'blocks',
@@ -109,8 +109,13 @@ for (const layout of LAYOUTS)
             })
             .toBe(true);
         }
-        if (width === 1300) {
-          const ys = Object.values(tops);
+        const ys = names.map((n) => tops[n] as number);
+        if (layout === 'bulletin') {
+          // Bulletin sets the machine page in two columns of panes: the five boxes are one column of rows, in order.
+          if (width === 1300)
+            for (let i = 1; i < ys.length; i++)
+              expect(ys[i]).toBeGreaterThan(ys[i - 1] as number);
+        } else if (width === 1300) {
           expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(1);
         }
       });

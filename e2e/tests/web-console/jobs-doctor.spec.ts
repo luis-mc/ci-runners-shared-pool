@@ -102,14 +102,18 @@ test('Doctor: opens with a run of its own (CRSP665), then Run checks again is bu
     }));
   await mock.install(page);
   await page.goto('/doctor');
-  await expect(page.getByRole('region', { name: 'Fix: Machines' })).toContainText(
-    'build-2 is offline',
-  );
-  await expect(page.getByRole('region', { name: 'Fix: Workflow labels' })).toContainText(
-    'failed',
-  );
+  // LOOK171: one Needs you list holds every problem (the fix first), the Checks pane folds the checks by area.
+  const needs = page.getByRole('region', { name: 'Needs you' });
+  await expect(needs).toContainText('build-2 is offline');
+  await expect(needs).toContainText('No online runner carries');
+  await expect(needs).toContainText('failed');
+  await expect(
+    page
+      .getByRole('region', { name: 'Checks' })
+      .getByText('Machines: 0 pass, 1 with a problem above'),
+  ).toBeVisible();
   // The run the page started on open: busy, with its progress bar.
-  await expect(page.getByRole('button', { name: 'Running the doctor' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Checking/ })).toBeDisabled();
   await expect(
     page.getByRole('progressbar', { name: 'Running the doctor' }),
   ).toBeVisible();
@@ -121,7 +125,7 @@ test('Doctor: opens with a run of its own (CRSP665), then Run checks again is bu
   // A run the user asks for: busy again until it ends.
   state = 'running';
   await page.getByRole('button', { name: 'Run checks again' }).click();
-  await expect(page.getByRole('button', { name: 'Running the doctor' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Checking/ })).toBeDisabled();
   await expect(
     page.getByRole('progressbar', { name: 'Running the doctor' }),
   ).toBeVisible();
@@ -222,14 +226,11 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
     'Jobs',
     'Machines',
   ]);
+  // LOOK173: Analytics has no tab row; its pages are reached from the landing's rows.
   await page.goto('/analytics');
-  await expect(page.getByRole('tab', { name: 'Suggestions' })).toBeVisible();
-  expect(await page.getByRole('tab').allTextContents()).toEqual([
-    'Suggestions',
-    'Insights',
-    'Savings',
-    'Compare',
-    'Charts',
-    'Run elsewhere',
-  ]);
+  await expect(page.getByRole('heading', { level: 1, name: 'Analytics' })).toBeVisible();
+  await expect(
+    page.getByRole('group', { name: 'Range for all of Analytics' }),
+  ).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveCount(0);
 });

@@ -159,7 +159,8 @@
   text-align: start;
 }
 .layout-bulletin .bulletin-grid .ds-choice__row:not([data-card]) > .ds-checkbox {
-  margin-inline: 0;
+  /* the 44 px hit area is pulled left so the drawn box starts on the text edge (UX-23, CORE-7) */
+  margin-inline: calc((var(--ds-icon-size) - var(--ds-target-min)) / 2) 0;
 }
 .layout-bulletin .bulletin-grid .ds-pane__body > .ds-stack {
   gap: var(--ds-space-1);
@@ -253,8 +254,9 @@
     inset-block-start: 4px;
     inset-inline-start: 4px;
   }
+  /* the drawn box sits 4px inside the 24px frame: pull the frame out so the drawn box starts on the text edge (UX-23) */
   .layout-bulletin .bulletin-grid .ds-choice__row:not([data-card]) > .ds-checkbox {
-    margin-inline-start: 0;
+    margin-inline-start: -4px;
   }
 }
 
