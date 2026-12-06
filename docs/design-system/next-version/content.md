@@ -3573,3 +3573,20 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | Run failed, Run back to green | The two run notice types: the Event column of Notices and the event checks of a notification channel (LOOK170). |
 | Steps; Each machine’s slots, then every job by the step it is in. Open a job for its screen. | The name and lead of the plain visual page (Terminal, Neon, Phosphor). |
 | Pool map; Gates; Telemetry; Yard; Session; Radar; Worksheet | The tab names of the visual pages of the layouts that have a picture of their own (their leads are the one-line sentences in `packages/ui/src/layouts/visuals.ts`). |
+
+## Images and caches words (LOOK187)
+
+| Words | Where |
+| --- | --- |
+| Images and caches; Each machine keeps an image, built and kept up to date by crsp. Caches make jobs start warm. Nothing here needs a click to work; the buttons are for when you want it now. | Title and lead of the page. |
+| Needs you | The problem pane at the top; one row for each failed build. |
+| build failed, up to date, needs a rebuild, rebuilding, not built yet | The state words of an image. |
+| Build again, Building | The button of a failed build and its busy word. |
+| Rebuild now, Rebuilding | The button of an image row and its busy word. |
+| Clear, Clearing, kept, clearing, not cleared | The button of a cache row, its busy word and its state words. |
+| {used} of {budget}. crsp clears the oldest entries by itself when a machine runs low on disk. | The line under the Caches pane. |
+| crsp found these layers in your workflows: {layers}. crsp rebuilds when one changes. | The line under the Images pane. |
+| Image for each repository; Detected from the workflows; add packages here; Save packages; Nothing changed yet. | The first fold. |
+| Cache use; Registry; Downloads; The mirror of the images jobs pull; Files for a machine without internet | The other folds and their summaries. |
+| Image registry; The pool keeps a mirror of the images jobs pull, so a pull comes from your own network first. | Title and lead of the registry page. |
+
