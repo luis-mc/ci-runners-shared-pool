@@ -654,3 +654,20 @@ func TestLostRegistrationRegistersAgainInPlace(t *testing.T) {
 		}
 	}
 }
+
+// Runners R5.205: the rule "A database for each job" reaches a native runner's
+// environment, so its hooks ask the agent; without the rule nothing is added.
+func TestEnvCarriesTheJobDatabaseRule(t *testing.T) {
+	r := newRig()
+	spec := r.spec()
+	spec.JobDatabase = true
+	if _, err := r.b.Start(context.Background(), spec, backend.StartConfig{Registration: "REGTOKEN"}); err != nil {
+		t.Fatal(err)
+	}
+	if env := string(r.fs.Files["/var/lib/crsp/runners/box-1/.env"]); !strings.Contains(env, "CRSP_JOB_DATABASE=1\n") {
+		t.Errorf(".env:\n%s", env)
+	}
+	if env := string(started(t).fs.Files["/var/lib/crsp/runners/box-1/.env"]); strings.Contains(env, "CRSP_JOB_DATABASE") {
+		t.Errorf("default adds the variable:\n%s", env)
+	}
+}

@@ -3,7 +3,10 @@
 // the minutes a repository, and all repositories together, may use there each month. Shared parts only (UX-2, UX-22, UX-71); the words are in
 // design system `next-version/content.md` (Cloud overflow words). The tab's one Save saves it.
 import {
+  ActionBar,
+  Button,
   CheckRow,
+  ChoiceField,
   Empty,
   ErrorSummary,
   FieldGrid,
@@ -226,6 +229,20 @@ function UsageTable({
   );
 }
 
+/** The waits a job may have before it goes away; the saved wait is always one of them (0 is off). */
+export function waitChoices(saved: number): { value: string; label: string }[] {
+  const out = [0, 5, 10, 30, 60].map((n) => n);
+  if (!out.includes(saved)) out.push(saved);
+  return out
+    .sort((a, b) => a - b)
+    .map((n) => ({ value: String(n), label: waitWords(n) }));
+}
+
+/** One wait in words (content.md, Cloud overflow words, Wait). */
+export function waitWords(n: number): string {
+  return n === 0 ? 'Off, never' : `After ${n} minutes of waiting`;
+}
+
 const same = (a: readonly Target[], b: readonly Target[]) =>
   JSON.stringify(a) === JSON.stringify(b);
 
@@ -238,8 +255,12 @@ export function OverflowSettings() {
       <Load result={result} what="cloud overflow" reload={reload}>
         {(s) => (
           <OverflowForm
-            key={JSON.stringify(s.overflow_targets ?? [])}
+            key={JSON.stringify([
+              s.overflow_targets ?? [],
+              s.overflow_after_minutes ?? 0,
+            ])}
             saved={completeTargets(s.overflow_targets)}
+            savedWait={s.overflow_after_minutes ?? 0}
             usage={s.overflow_usage ?? []}
             onSaved={reload}
             canEdit={session.can('owner')}
@@ -251,21 +272,28 @@ export function OverflowSettings() {
   );
 }
 
-function OverflowForm({
+/** The form of cloud overflow: the wait first, then the targets. `bar` draws its own action bar (the Setup page);
+ * without it the setting's page bar saves it (Settings). */
+export function OverflowForm({
   saved,
+  savedWait,
   usage,
   onSaved,
   canEdit,
   why,
+  bar = false,
 }: {
   saved: Target[];
+  savedWait: number;
   usage: readonly Usage[];
+  bar?: boolean;
   onSaved: () => void;
   canEdit: boolean;
   why: string | undefined;
 }) {
   const client = useClient();
   const [targets, setTargets] = useState<Target[]>(saved);
+  const [wait, setWait] = useState(savedWait);
   const [errors, setErrors] = useState<string[]>([]);
   const [done, setDone] = useState(false);
   const change = (kind: Kind, patch: Partial<Target>) =>
@@ -291,7 +319,9 @@ function OverflowForm({
           ] as const
         ).filter((f) => changedField(t, f)).length,
       0,
-    ) + (orderChanged ? 1 : 0);
+    ) +
+    (orderChanged ? 1 : 0) +
+    (wait !== savedWait ? 1 : 0);
   const save = useCommand(async () => {
     setDone(false);
     const problems = overflowProblems(targets);
@@ -300,6 +330,7 @@ function OverflowForm({
     await unwrap(
       client.PATCH('/api/v1/settings', {
         body: {
+          overflow_after_minutes: wait,
           overflow_targets: targets.map((t) => ({ ...t, label: (t.label ?? '').trim() })),
         },
       }),
@@ -309,18 +340,31 @@ function OverflowForm({
     return true;
   });
   useTabPart('overflow', {
-    changes: same(saved, targets) ? 0 : changes,
+    changes: same(saved, targets) && wait === savedWait ? 0 : changes,
     save: async () => (await save.run()) === true,
     reset: () => {
       setTargets(saved);
+      setWait(savedWait);
       setErrors([]);
       setDone(false);
       save.clear();
     },
     blocked: canEdit ? undefined : (why ?? 'Only the owner can change this.'),
   });
+  const pending = same(saved, targets) && wait === savedWait ? 0 : changes;
+  const blocked = canEdit ? undefined : (why ?? 'Only the owner can change this.');
   return (
     <Stack>
+      <Pane title="When" level={3}>
+        <ChoiceField
+          label="Send a waiting job away"
+          help="A job that waits this long goes to the first target below. Off keeps every job on your machines."
+          value={String(wait)}
+          changed={wait !== savedWait}
+          choices={waitChoices(savedWait)}
+          onChange={(v) => setWait(Number(v))}
+        />
+      </Pane>
       <Text>
         When no crsp machine can take the jobs of a repository that turned its fallback
         on, they go to the first target below that is on, serves the system and has
@@ -333,14 +377,16 @@ function OverflowForm({
       <Pane title="Minutes and money used this month" level={3}>
         <UsageTable saved={saved} usage={usage} />
       </Pane>
-      <OrderList
-        label="Overflow order"
-        items={KINDS}
-        value={targets.map((t) => t.kind)}
-        onChange={(order) =>
-          setTargets(order.map((k) => targets.find((t) => t.kind === k) as Target))
-        }
-      />
+      <Pane title="Order" level={3}>
+        <OrderList
+          label="Overflow order"
+          items={KINDS}
+          value={targets.map((t) => t.kind)}
+          onChange={(order) =>
+            setTargets(order.map((k) => targets.find((t) => t.kind === k) as Target))
+          }
+        />
+      </Pane>
       {targets.map((t) => (
         <Pane key={t.kind} title={NAME[t.kind]} level={3}>
           <Stack>
@@ -435,6 +481,49 @@ function OverflowForm({
       <ErrorSummary errors={errors} />
       {done ? <Message tone="done">Cloud overflow saved.</Message> : null}
       {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
+      {bar ? (
+        <ActionBar
+          label="Cloud overflow"
+          status={
+            save.busy
+              ? 'Saving'
+              : pending
+                ? 'Unsaved change'
+                : done
+                  ? 'Saved'
+                  : 'Nothing changed yet.'
+          }
+          secondary={
+            <Button
+              disabled={!pending || save.busy}
+              reason="Nothing changed yet."
+              reasonQuiet
+              onPress={() => {
+                setTargets(saved);
+                setWait(savedWait);
+                setErrors([]);
+                setDone(false);
+                save.clear();
+              }}
+            >
+              Cancel
+            </Button>
+          }
+          primary={
+            <Button
+              kind="primary"
+              busy={save.busy}
+              busyLabel="Saving"
+              disabled={!pending || Boolean(blocked)}
+              reason={blocked ?? 'Nothing changed yet.'}
+              reasonQuiet
+              onPress={() => void save.run()}
+            >
+              Save
+            </Button>
+          }
+        />
+      ) : null}
     </Stack>
   );
 }

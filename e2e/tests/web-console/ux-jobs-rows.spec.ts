@@ -1,22 +1,33 @@
-// UX-72 (OPS34, RES17): table rows of the Jobs screens are one line high on desktop, the rows of one table have one
+// UX-72 (OPS34, RES17): table rows of the job lists are one line high on desktop, the rows of one table have one
 // height, a button in a table does not wrap, and a row action uses only the words of the Row action words table in
 // content.md (Open run, Open, Open job). At phone width the action of every card sits in the same place. The guard
 // runs over every Jobs list the console has, with the mocked Jobs API; a breach is fixed, never listed.
 import { expect, test } from '@playwright/test';
-import { openRoute } from './ux-guards';
+import type { Page } from '@playwright/test';
+import { signedIn } from './fixtures';
+import { insightsApi } from './insights-fixtures';
+import { jobsAndDoctor } from './jobs-doctor-fixtures';
+import { frames, settle } from './ux-guards';
 import { rowActionWords } from './ux-measure-source';
 
+// CRSP695: the Jobs lists of Pool are gone by design (port plan P13/P16, Q-X2). Every list of finished or waiting work the
+// console has now: Now, History (flat, and grouped by repository), the queue analysis, the machines and Run elsewhere.
+/** The screen with the mocked jobs (three finished, one waiting, one running): the shared route opener answers Jobs with none. */
+async function openRoute(page: Page, route: { url: string }, opts: { width: number }) {
+  await jobsAndDoctor(insightsApi(signedIn())).install(page);
+  await page.setViewportSize({ width: opts.width, height: 900 });
+  await page.goto(route.url);
+  await settle(page, 'dark');
+  await frames(page);
+}
+
 const SCREENS = [
-  { name: 'All', url: '/pool/jobs?view=runs' },
-  { name: 'Queue', url: '/pool/jobs?state=queued&view=runs' },
-  { name: 'Running', url: '/pool/jobs?state=running&view=runs' },
-  { name: 'Done', url: '/pool/jobs?state=done&view=runs' },
+  { name: 'Now', url: '/pool/now' },
+  { name: 'History', url: '/pool/history' },
+  { name: 'History grouped by repository', url: '/pool/history?result=failed' },
+  { name: 'Queue analysis', url: '/analytics/queue' },
+  { name: 'Machines', url: '/pool/machines' },
   { name: 'Run elsewhere', url: '/analytics/elsewhere' },
-  { name: 'Group by repository', url: '/pool/jobs?group=repository' },
-  { name: 'Group by machine', url: '/pool/jobs?group=machine' },
-  { name: 'Group by runner', url: '/pool/jobs?group=runner' },
-  { name: 'Group by runner type', url: '/pool/jobs?group=runner-type' },
-  { name: 'Group by job type', url: '/pool/jobs?group=job-type' },
 ];
 
 /** Runs in the page: the breaches of UX-72 in every visible table, as `{ table, what }`. */
@@ -90,36 +101,33 @@ const CARD_SOURCE = `(() => [...document.querySelectorAll('table.ds-table')]
 
 for (const s of SCREENS) {
   test(`rows of ${s.name} are one line with one set of words`, async ({ page }) => {
-    await openRoute(page, { url: s.url, signedOut: false }, { width: 1300 });
+    await openRoute(page, { url: s.url }, { width: 1300 });
     expect(await page.evaluate<string[]>(ROW_SOURCE([...rowActionWords()]))).toEqual([]);
   });
 
   test(`rows of ${s.name} at 1220 px have no fit cell cut and no sideways scroll`, async ({
     page,
   }) => {
-    await openRoute(page, { url: s.url, signedOut: false }, { width: 1220 });
+    await openRoute(page, { url: s.url }, { width: 1220 });
     expect(await page.evaluate<string[]>(ROW_SOURCE([...rowActionWords()]))).toEqual([]);
   });
 
   test(`cards of ${s.name} at 393 px have the action in the same place`, async ({
     page,
   }) => {
-    await openRoute(page, { url: s.url, signedOut: false }, { width: 393 });
+    await openRoute(page, { url: s.url }, { width: 393 });
     const spots = await page.evaluate<string[][]>(CARD_SOURCE);
     for (const seen of spots) expect(seen.length).toBeLessThanOrEqual(1);
   });
 }
 
-test('Details lands on the Run page and the page does not scroll sideways at 1300 px', async ({
+test('a job of History lands on the job page and the page does not scroll sideways at 1300 px', async ({
   page,
 }) => {
-  await openRoute(page, { url: '/pool/jobs', signedOut: false }, { width: 1300 });
-  await page
-    .getByRole('button', { name: /^Details: / })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/pool\/runs\/\d+\?attempt=\d+/);
-  await expect(page.getByRole('region', { name: 'Job graph' })).toBeVisible();
+  await openRoute(page, { url: '/pool/history' }, { width: 1300 });
+  await page.locator('table.ds-table a[href^="/pool/now/jobs/"]').first().click();
+  await expect(page).toHaveURL(/\/pool\/now\/jobs\/\d+/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const wide = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );

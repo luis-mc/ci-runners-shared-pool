@@ -113,7 +113,8 @@ export function domLayoutSource(
   return `((cfg) => {
     const visible = (e) => {
       const r = e.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none';
+      // a closed details keeps its content laid out but out of sight: checkVisibility says so
+      return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none' && (!e.checkVisibility || e.checkVisibility());
     };
     const name = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') +
       (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/).slice(0, 3).join('.') : '');

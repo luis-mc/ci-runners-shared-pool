@@ -136,3 +136,35 @@ func TestRunnerReregister(t *testing.T) {
 		t.Fatal("a runner name is needed")
 	}
 }
+
+func TestRepoPolicyDatabaseForEachJob(t *testing.T) { // runners R5.205
+	f := newFixture(t)
+	f.repos(repoJSON(10, "luis-mc/app", true))
+	var body map[string]any
+	f.handle("PATCH /api/v1/repositories/10/policy", func(w http.ResponseWriter, r *http.Request) {
+		body = nil
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		p := repoJSON(10, "luis-mc/app", true)["policy"].(map[string]any)
+		if v, ok := body["job_database"].(bool); ok {
+			p["job_database"] = v
+		}
+		writeJSON(w, 200, p)
+	})
+	if code, out, _ := f.run("repo", "policy", "luis-mc/app"); code != 0 || !strings.Contains(out, "Database per job: off") {
+		t.Fatalf("show: %d %q", code, out)
+	}
+	code, out, e := f.run("repo", "policy", "luis-mc/app", "--database")
+	if code != 0 || body["job_database"] != true || !strings.Contains(out, "Database per job: on") || !strings.Contains(e, "Policy saved.") {
+		t.Fatalf("on: %d %v %q %q", code, body, out, e)
+	}
+	if code, out, _ := f.run("repo", "policy", "luis-mc/app", "--database=false"); code != 0 || body["job_database"] != false || !strings.Contains(out, "Database per job: off") {
+		t.Fatalf("off: %d %v %q", code, body, out)
+	}
+	// a change of another field never touches the rule
+	if code, _, _ := f.run("repo", "policy", "luis-mc/app", "--priority", "2"); code != 0 {
+		t.Fatal("priority")
+	}
+	if _, has := body["job_database"]; has {
+		t.Fatalf("the rule was sent without its flag: %v", body)
+	}
+}

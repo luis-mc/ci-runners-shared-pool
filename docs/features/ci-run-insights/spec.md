@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/insights/**", "apps/controller/internal/jobsdata/reconcile/**", "apps/controller/internal/jobsdata/followup*.go", "apps/controller/internal/store/jobsdata_followups*.go", "apps/controller/internal/agent/jobsample/**", "apps/controller/internal/github/rest_insights*.go", "apps/controller/internal/doctor/checks/workflows*.go", "apps/controller/internal/agentlink/insights*.go", "apps/controller/internal/agent/jobsample*.go", "apps/controller/cmd/crsp/insights*wiring.go", "apps/controller/internal/store/insights*.go", "apps/controller/internal/store/queries/insights_*.sql", "apps/controller/internal/store/migrations/00030_ci_insights.sql", "apps/controller/internal/store/migrations/00031_insight_dismiss.sql", "apps/controller/internal/tray/menu*.go", "apps/controller-console/src/screens/settings/InsightsUpdate*", "apps/controller/internal/api/handlers_insights*.go", "apps/controller-console/src/screens/insights/**"]
 design_system: [UX-4, UX-6, UX-11, UX-14, UX-17, UX-18, UX-19, UX-25, UX-28, UX-29, UX-30, UX-33, UX-38, UX-41, UX-49, UX-52, UX-53, UX-54, UX-58, UX-62, UX-71, UX-72]
-last_verified: 2026-12-05
+last_verified: 2026-12-06
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -293,6 +293,22 @@ Requirement IDs are this spec's own. "Idea n" is the owner's list of 20 Nov 2026
 
 **R5.43** — **Doctor.** The doctor reads `workflow_checks` and shows the failing checks as findings in an area Workflows, one per repository and check ID (doctor feature, R5.2 shape).
 
+### Analytics data for the console port (LOOK161, port round 1 task P9)
+
+**R5.113** — **Data the Analytics pages draw (owner decisions Q-A7, Q-A11).** All of these take the shared `days` (1, 7, 14, 30 or 90, default 14, anything else is 400). `getWaitSplit` also groups by `os_arch`, the system the job ran on (`macos-arm64`, `linux-x64`; read from the labels of the runner that ran it, else the labels the job asked for; a part no label names reads `unknown`). `getJobStats` gives each day `flaky` (failed jobs that passed on a later attempt of the same commit), `cpu_pct` and `mem_pct` (the mean of every machine's samples of the day) and `jobs_forecast`, and gives `forecast_next`, the jobs of the next 7 days with a low and a high. Each is left out when its source has nothing; the route never fails for them.
+
+**R5.114** — **The demand forecast.** The point of a day is the median of the same weekday over the previous 4 weeks (the previous 14 days when fewer than 3 same weekdays are known), the range is p10 to p90 of those samples. With fewer than 3 days of history there is no forecast. `jobs_forecast` of a past day is the forecast it would have had from the days before it, so "within 20% of the forecast" compares like with like. Savings stay per week (Q-A7).
+
+**R5.115** — **Workflow failures.** `getWorkflowFailures` gives per workflow the run attempts that ended, those with a failed job, and those whose every failed job was flaky (the rule of `getInsightFailureCauses`), the newest failed run, and `flake_trend`, the share of failed runs that were flaky per day (0 to 1). A cancelled run is not counted as a run.
+
+**R5.116** — **Run elsewhere.** `getElsewhere` lists the jobs of the range that ran on a runner outside the pool. `why` is `new` (the repository is not on crsp), `cloud` (the job asked for a crsp label and a GitHub-hosted runner ran it) or `labels` (its runs-on has no crsp label). `cost_usd` is the job's whole minutes at the savings rate of its system, for GitHub-hosted jobs only; `total_cost_usd` adds them.
+
+**R5.117** — **Guardrails and tests.** A guardrail state carries `breaks` and `breaks_by_week` (8 weeks, oldest first, `day` is the Monday) when the store knows the history. A duplicated test carries `copies` (job keys that ran it) and `files` (the distinct files).
+
+**R5.118** — **Hidden findings.** `listInsightFindings?state=hidden` lists the open findings hidden now (dismissed, 7 days not over). `POST /insights/findings/{id}/unhide` (admin) shows one again: 404 when there is no such finding, 409 when it is not hidden or is resolved; one audit row (`insight.unhide`).
+
+**R5.119** — **Savings, Compare and Run elsewhere pages** (LOOK182, port P28; owner answers Q-A9, Q-A10). The three pages follow the one Analytics range and send it as `days`. *Savings* shows the lead *Against GitHub-hosted runners, {range}: {money} and {n} minutes of billed time.*, three tiles (Saved, Minutes run on your machines, Jobs), the panes By repository (repository links to its page) and By machine side by side with the line *Rates used: Linux, Windows, macOS a minute*, and the estimate notes. The *today* default, the custom date range and the By system table are gone; the rates editor stays in Settings. *Compare* offers the repositories of the pool (from `getInsightTrends`), the slowest first; it reads GitHub (10 a minute per person) only when Compare is pressed, never when the range or repository changes, and says so when the range changed after the last Compare. It shows the median run on both kinds of runner, the run-time bars of the repository, the slow-end waits and a table by job. *Run elsewhere* reads `getElsewhere`: the lead with the count and cost, and per job where it ran, what it cost, why, and either *Move it to the pool* (the `runs-on` line) or *Keep it on the pool* (link to Cloud overflow). Built (LOOK182).
+
 ## 6. Non-functional requirements
 
 **R6.1** — **Rate budget.** All collection (R5.2, R5.3, R5.26, R5.40, R5.41) is background work (github-integration R6.6: stops at half the installation's hourly limit). Within that, insights use at most 25 percent of the hourly limit per installation, in this order: reconcile (R5.41), steps (R5.40), workflow files, run artifacts, logs, commit trees. Work over the share waits for the next hour and the screens say how many jobs are not read yet (4.10). Webhook-driven and user-driven calls are never held back by it.
@@ -451,6 +467,12 @@ Every row is planned; the paths are where each test will live (wave CIX).
 | R5.47 | apps/controller/internal/jobsdata/followup_test.go TestOverallStateStaysRunningWhileAFollowUpIs; apps/controller/internal/api/handlers_jobsdata_test.go TestRunDetailAndListCarryTheFollowUps |
 | R5.48 | apps/controller-console/src/screens/jobs/followUps.test.tsx |
 | R5.49 | apps/controller/internal/insights/timeline/timeline_test.go TestFollowUpRunnerWaitIsASegment; apps/controller-console/src/screens/insights/Views.test.tsx |
+| R5.113 | apps/controller/internal/api/contract_p9_test.go TestP9WaitSplitOSArch, TestP9JobStatsDayFigures, TestP9ExtraSourcesFailingDoNotFailTheRoute; apps/controller/internal/insights/waits/split_test.go TestOSArchOf |
+| R5.114 | apps/controller/internal/forecast/demand_test.go TestForecastDayNeedsHistory, TestForecastDaySameWeekday, TestForecastDayFallsBackToRecentDays, TestNextDaysAndBacktest |
+| R5.115 | apps/controller/internal/insights/trends/workflows_test.go TestWorkflowFailures, TestFlakyByDay; apps/controller/internal/api/contract_p9_test.go TestP9WorkflowFailures |
+| R5.116 | apps/controller/internal/insights/elsewhere/elsewhere_test.go TestWhyAndCost; apps/controller/internal/api/contract_p9_test.go TestP9Elsewhere |
+| R5.117 | apps/controller/internal/insights/guardrails/weeks_test.go TestBreakWeeks8; apps/controller/internal/insights/tests/duplicate_test.go TestDuplicateFilesAndCopies; apps/controller/internal/api/contract_p9_test.go TestP9TestsAndGuardrails |
+| R5.118 | apps/controller/internal/api/contract_p9_test.go TestP9UnhideAndHiddenList |
 | R6.1 | apps/controller/internal/insights/collect/budget_test.go TestQuarterShareAndOrder, TestCollectorWaitsForTheShare; apps/controller/internal/github/rest_insights_test.go TestInsightsCallsAreBackground |
 | R6.2 | apps/controller/internal/insights/collect/retention_test.go TestDefaultsFloorsCeilings |
 | R6.3 | apps/controller/internal/insights/engine_bench_test.go BenchmarkPass20kJobs, apps/controller/internal/insights/engine_test.go TestRunSchedule |

@@ -572,6 +572,16 @@ type JobHistory struct {
 	HtmlUrl      string
 }
 
+type JobProgress struct {
+	JobID         int64
+	StepsTotal    int64
+	CurrentNumber int64
+	CurrentName   string
+	FailedNumber  int64
+	FailedName    string
+	FailedSeconds int64
+}
+
 type JobQueue struct {
 	ID          int64
 	Kind        string
@@ -1239,6 +1249,15 @@ type RunFollowUp struct {
 	ParentRunID  int64
 	Source       string
 	UpdatedAt    string
+}
+
+type RunMetum struct {
+	RepositoryID     int64
+	RunID            int64
+	Title            string
+	Actor            string
+	PullRequestTitle string
+	UpdatedAt        string
 }
 
 type Runner struct {

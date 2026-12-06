@@ -341,7 +341,7 @@ export const RUNNER_KIND_WORDS = {
 
 /** "owner/name" to the address of the repository page. */
 export function repoPath(full: string): string {
-  return `/setup/repos/${full}`;
+  return `/setup/repositories/${full}`;
 }
 
 /** The median of a list of numbers; 0 for none. */

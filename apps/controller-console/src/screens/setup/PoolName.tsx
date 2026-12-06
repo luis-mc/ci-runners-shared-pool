@@ -432,7 +432,7 @@ export function PoolNameWizard({
         : {
             donePrimary: {
               label: 'Open Setup',
-              onPress: () => void navigate('/setup/summary'),
+              onPress: () => void navigate('/setup/shared/github'),
             },
           })}
     >
@@ -445,7 +445,10 @@ export function PoolRenamePage() {
   return (
     <Page>
       <Breadcrumbs
-        trail={[{ to: '/setup/summary', label: 'Setup' }, { label: 'Rename the pool' }]}
+        trail={[
+          { to: '/setup/shared/github', label: 'GitHub App' },
+          { label: 'Rename the pool' },
+        ]}
       />
       <PageHeader title="Rename the pool" />
       <PoolNameWizard mode="rename" />

@@ -51,6 +51,7 @@ func SpecFromProto(p *agentv1.RunnerSpec) backend.RunnerSpec {
 		ExtraPackages: p.GetExtraPackages(), KeepDependencies: p.KeepDependencies == nil || p.GetKeepDependencies(),
 		Container:    p.GetKind() == "persistent" && p.GetBackend() == string(backend.Docker),
 		PackageProxy: lancache.ProxyGrant{Repo: p.GetPackageProxy().GetRepo(), Token: p.GetPackageProxy().GetToken()},
+		JobDatabase:  p.GetJobDatabase(),
 	}
 }
 

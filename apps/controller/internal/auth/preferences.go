@@ -34,11 +34,11 @@ var TextSizes = []int{70, 80, 90, 100, 110, 120, 130}
 // GraphStyles are the graph styles.
 var GraphStyles = []string{"blocks", "dots"}
 
-// LayoutSlugs are the 16 console layouts. The list is the one place the server reads; a test compares it with the
-// console's own list.
+// LayoutSlugs are the 10 console layouts. The list is the one place the server reads; a test compares it with the
+// console's own list. Frames, Tree, Pulse, Ledger, Greenhouse and Pool Map were removed (LOOK175).
 var LayoutSlugs = []string{
-	"current", "classic", "neon", "gates", "prompt", "tree", "bulletin", "phosphor",
-	"mission", "pulse", "pixel", "sheet", "ledger", "greenhouse", "radar", "poolmap",
+	"current", "neon", "gates", "prompt", "bulletin", "phosphor",
+	"mission", "pixel", "sheet", "radar",
 }
 
 // ThemeIDs are the theme ids a save may carry: the default, the 12 console themes of packages/ui/src/themes.ts and
@@ -63,8 +63,9 @@ func oneOf[T comparable](v T, list []T) bool {
 	return false
 }
 
-// Preferences reads the user's own record, or the defaults when none was saved. A stored value an older build
-// wrote is returned as it is.
+// Preferences reads the user's own record, or the defaults when none was saved. A stored layout the console no
+// longer has (a removed layout, LOOK175) reads as Bulletin, and a stored theme it no longer has reads as the default
+// theme; the other fields are returned as stored. The stored record is not rewritten until the next save.
 func (s *Service) Preferences(ctx context.Context, p Principal) (Preferences, error) {
 	if err := Require(p, RoleViewer); err != nil {
 		return Preferences{}, err
@@ -76,7 +77,19 @@ func (s *Service) Preferences(ctx context.Context, p Principal) (Preferences, er
 	if !ok {
 		return DefaultPreferences, nil
 	}
-	return got, nil
+	return withoutRemovedChoices(got), nil
+}
+
+// withoutRemovedChoices maps a layout or theme id the console no longer offers to the default one (LOOK175): a
+// layout not in LayoutSlugs reads as Bulletin, a theme not in ThemeIDs as "default" (the layout's own default theme).
+func withoutRemovedChoices(p Preferences) Preferences {
+	if !oneOf(p.Layout, LayoutSlugs) {
+		p.Layout = DefaultPreferences.Layout
+	}
+	if !oneOf(p.Theme, ThemeIDs) {
+		p.Theme = DefaultPreferences.Theme
+	}
+	return p
 }
 
 // UpdatePreferences saves the fields sent into the user's own record and returns the result. Each new value is
