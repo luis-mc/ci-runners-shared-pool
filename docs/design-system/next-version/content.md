@@ -3547,3 +3547,4 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | crsp may not stop workflows. Give the GitHub App Actions at write, and accept it on the installation. | The grant message of Stop. |
 | Give crsp the permission first. | The reason the primary button is off while the grant is missing. |
 | Close | The cancel button after the dialog is done. |
+| Run failed, Run back to green | The two run notice types: the Event column of Notices and the event checks of a notification channel (LOOK170). |
