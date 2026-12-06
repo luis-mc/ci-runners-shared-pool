@@ -218,7 +218,7 @@ export const PAGES: readonly PageDef[] = [
     id: 'doctor-leftovers',
     area: 'doctor',
     path: '/doctor',
-    steps: [{ kind: 'press', name: 'Remove the leftovers|^Remove \d+ items?$' }],
+    steps: [{ kind: 'press', name: 'Remove the leftovers|^Remove \\d+ items?$' }],
   },
   // Analytics and its five More pages, in three ranges
   { id: 'analytics', area: 'analytics', path: '/analytics', ranged: true },
