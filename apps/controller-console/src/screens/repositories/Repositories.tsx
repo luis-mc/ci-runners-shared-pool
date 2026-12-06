@@ -25,7 +25,6 @@ import {
   TextLink,
   formatPast,
   useNow,
-  type RepositoriesSlots,
   type StatusKind,
   EditBar,
   ExternalButton,
@@ -329,7 +328,7 @@ export function RepositoriesList() {
           </Pane>
         ),
       };
-    const slots: RepositoriesSlots = {
+    const slots = {
       health: <PoolHealth all={data.items} listed={listed} needsYou={g.bad.length} />,
       listNotes: (
         <>

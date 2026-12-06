@@ -10,16 +10,6 @@ import { lazyLayout } from './lazy';
 import { Frame } from './current/Frame';
 import { Preview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
-import type { PoolTemplateProps } from './screens/pool';
-import type { JobsTemplate } from './screens/jobs';
-import type { RunTemplateProps } from './screens/run';
-import type { MachinesTemplateProps } from './screens/machines';
-import type { MachineTemplateProps } from './screens/machine';
-import type { AddMachineTemplateProps } from './screens/addMachine';
-import type { RunnerTemplateProps } from './screens/runner';
-import type { RepositoriesTemplateProps } from './screens/repositories';
-import type { SuggestionsTemplateProps } from './screens/suggestions';
-import type { LookTemplateProps } from './screens/look';
 
 /** The 10 console layouts, in the order the picker shows them: Terminal first (D150). */
 export const LAYOUT_SLUGS = [
@@ -329,29 +319,9 @@ export interface OverviewTemplateProps {
 
 /** The routes a layout may arrange its own way. */
 export type { RouteTemplateProps } from './screens/template';
-export type * from './screens/pool';
-export type * from './screens/jobs';
-export type * from './screens/run';
-export type * from './screens/machines';
-export type * from './screens/machine';
-export type * from './screens/addMachine';
-export type * from './screens/runner';
-export type * from './screens/repositories';
-export type * from './screens/suggestions';
-export type * from './screens/look';
 
 export interface ScreenTemplates {
   readonly overview?: ComponentType<OverviewTemplateProps> | undefined;
-  readonly pool?: ComponentType<PoolTemplateProps> | undefined;
-  readonly jobs?: JobsTemplate | undefined;
-  readonly run?: ComponentType<RunTemplateProps> | undefined;
-  readonly machines?: ComponentType<MachinesTemplateProps> | undefined;
-  readonly machine?: ComponentType<MachineTemplateProps> | undefined;
-  readonly addMachine?: ComponentType<AddMachineTemplateProps> | undefined;
-  readonly runner?: ComponentType<RunnerTemplateProps> | undefined;
-  readonly repositories?: ComponentType<RepositoriesTemplateProps> | undefined;
-  readonly suggestions?: ComponentType<SuggestionsTemplateProps> | undefined;
-  readonly look?: ComponentType<LookTemplateProps> | undefined;
 }
 
 /** The keys of `ScreenTemplates`, for a lazy layout that says which ones its chunk brings. */
@@ -378,82 +348,8 @@ export const TERMINAL_LAYOUT: LayoutInfo = {
 // chunk). Its Frame and Preview arrive with the chunk (the folder's own entry, `NEON_LAYOUT` and the others) the first
 // time the layout is drawn.
 
-/** The routes Radar arranges its own way (CRSP508). */
-const RADAR_SCREENS: readonly ScreenKey[] = [
-  'overview',
-  'pool',
-  'jobs',
-  'run',
-  'machines',
-  'machine',
-  'addMachine',
-  'runner',
-  'repositories',
-  'suggestions',
-  'look',
-];
-
-/** The routes Gate Board arranges its own way (LOOK95 to LOOK98). */
-const GATES_SCREENS: readonly ScreenKey[] = [
-  'overview',
-  'pool',
-  'run',
-  'machines',
-  'repositories',
-];
-
-/** The routes Pixel arranges its own way (LOOK99, LOOK100): Overview, Pool > Jobs and the run page. */
-const PIXEL_SCREENS: readonly ScreenKey[] = [
-  'overview',
-  'jobs',
-  'run',
-  'machines',
-  'machine',
-  'addMachine',
-  'runner',
-  'repositories',
-  'suggestions',
-  'look',
-];
-
-/** The routes Bulletin arranges its own way (CRSP511): the prototype's page bodies. */
-const BULLETIN_SCREENS: readonly ScreenKey[] = [
-  'overview',
-  'run',
-  'pool',
-  'machines',
-  'machine',
-  'addMachine',
-  'runner',
-  'repositories',
-  'suggestions',
-  'look',
-];
-
-/** The routes Prompt arranges its own way (LOOK101 to LOOK104): the prototype's page bodies, route by route. */
-const PROMPT_SCREENS: readonly ScreenKey[] = [
-  'overview',
-  'pool',
-  'jobs',
-  'run',
-  'machines',
-  'machine',
-  'runner',
-  'repositories',
-];
-
-/** The routes Sheet arranges its own way (LOOK105 on): the prototype's page bodies, route by route. */
-const SHEET_SCREENS: readonly ScreenKey[] = [
-  'overview',
-  'jobs',
-  'run',
-  'machines',
-  'machine',
-  'runner',
-  'addMachine',
-  'repositories',
-  'suggestions',
-];
+/** Every layout that draws its own Overview keeps just that one page body (LOOK195 retired the rest). */
+const OVERVIEW_ONLY: readonly ScreenKey[] = ['overview'];
 
 /** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
 export const LAYOUTS: readonly LayoutInfo[] = [
@@ -461,28 +357,28 @@ export const LAYOUTS: readonly LayoutInfo[] = [
   lazyLayout('neon', () => import('./neon/index').then((m) => m.NEON_LAYOUT)),
   lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT), {
     jobsFirst: true,
-    screens: GATES_SCREENS,
+    screens: OVERVIEW_ONLY,
   }),
   lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT), {
-    screens: PROMPT_SCREENS,
+    screens: OVERVIEW_ONLY,
   }),
   lazyLayout(
     'bulletin',
     () => import('./bulletin/index').then((m) => m.BULLETIN_LAYOUT),
-    { numberKeys: true, screens: BULLETIN_SCREENS },
+    { numberKeys: true, screens: OVERVIEW_ONLY },
   ),
   lazyLayout('phosphor', () => import('./phosphor/index').then((m) => m.PHOSPHOR_LAYOUT)),
   lazyLayout('mission', () => import('./mission/index').then((m) => m.MISSION_LAYOUT)),
   lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT), {
-    screens: PIXEL_SCREENS,
+    screens: OVERVIEW_ONLY,
     jobsBoard: true,
   }),
   lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT), {
-    screens: SHEET_SCREENS,
+    screens: OVERVIEW_ONLY,
     headerNeeds: true,
   }),
   lazyLayout('radar', () => import('./radar/index').then((m) => m.RADAR_LAYOUT), {
-    screens: RADAR_SCREENS,
+    screens: OVERVIEW_ONLY,
     statTile: { glyph: true, linkLine: true },
     headerNeeds: true,
   }),

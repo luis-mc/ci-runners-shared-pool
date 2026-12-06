@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { OverviewScreenData, ScreenJob, ScreenMachine } from '../../registry';
-import { BulletinPool } from './BulletinPool';
+import { BulletinPoolMap } from './BulletinPoolMap';
 import { poolMap } from './mapModel';
 
 afterEach(cleanup);
@@ -103,23 +103,10 @@ describe('poolMap', () => {
   });
 });
 
-describe('BulletinPool map', () => {
-  const show = (tab: 'overview' | 'jobs') =>
-    render(
-      <BulletinPool
-        title="Pool"
-        lead=""
-        data={{ tab, cli: undefined, overview: DATA }}
-        slots={{ tabs: null, tiles: <p>the counts</p>, outlet: <p>the tab</p> }}
-      >
-        <p>console page</p>
-      </BulletinPool>,
-    );
-  it('draws the map on the Overview tab, after the counts and before the tab', () => {
-    const { container } = show('overview');
-    expect(screen.getByRole('region', { name: /The pool as a map/ })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /The pool as a map/ })).toBeTruthy();
-    expect(container.textContent).toMatch(/the counts.*The pool as a map.*the tab/);
+describe('BulletinPoolMap', () => {
+  const show = () => render(<BulletinPoolMap data={DATA} />);
+  it('draws the map: gates, supply tree and demand tree', () => {
+    show();
     expect(screen.getByRole('list', { name: /Gates/ }).textContent).toMatch(/Slot 2/);
     expect(screen.getByRole('tree', { name: /Supply tree/ }).textContent).toMatch(
       /slot 1.*job-1.*slot 2.*free/,
@@ -129,7 +116,7 @@ describe('BulletinPool map', () => {
     );
   });
   it('draws a wire from the running job to its slot and switches to Table', () => {
-    const { container } = show('overview');
+    const { container } = show();
     expect(container.querySelectorAll('.ds-pooltree__wires line').length).toBeGreaterThan(
       0,
     );
@@ -138,12 +125,8 @@ describe('BulletinPool map', () => {
     expect(screen.getByRole('button', { name: /Pause/ })).toBeTruthy();
   });
   it('shows Details for a picked node', () => {
-    show('overview');
+    show();
     fireEvent.click(screen.getAllByRole('button', { name: /job-1/ })[0] as HTMLElement);
     expect(screen.getByRole('heading', { name: 'job-1' })).toBeTruthy();
-  });
-  it('leaves the map out on the other tabs', () => {
-    show('jobs');
-    expect(screen.queryByText(/The pool as a map/)).toBeNull();
   });
 });
