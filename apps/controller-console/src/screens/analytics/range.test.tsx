@@ -3,7 +3,12 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ANALYTICS_RANGE_OPTIONS, parseDays, rangeWords, useAnalyticsRange } from './range';
+import {
+  ANALYTICS_RANGE_OPTIONS,
+  parseDays,
+  rangeWords,
+  useAnalyticsRange,
+} from './range';
 
 beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
@@ -19,7 +24,9 @@ const setup = (url: string) => {
 
 describe('parseDays', () => {
   it('accepts only the five ranges', () => {
-    expect([1, 7, 14, 30, 90].map((d) => parseDays(String(d)))).toEqual([1, 7, 14, 30, 90]);
+    expect([1, 7, 14, 30, 90].map((d) => parseDays(String(d)))).toEqual([
+      1, 7, 14, 30, 90,
+    ]);
     for (const bad of ['0', '2', '15', '7d', '-7', '', 'x', null, undefined])
       expect(parseDays(bad)).toBeUndefined();
   });

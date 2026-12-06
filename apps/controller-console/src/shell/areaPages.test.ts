@@ -25,10 +25,7 @@ describe('the sub-pages of the areas', () => {
   it('are added to the areas that have them and to no other', () => {
     const areas = areasWithPages(AREAS);
     expect(areas.map((a) => a.to)).toEqual(AREAS.map((a) => a.to));
-    expect(areas.filter((a) => a.pages).map((a) => a.label)).toEqual([
-      'Setup',
-      'Pool',
-    ]);
+    expect(areas.filter((a) => a.pages).map((a) => a.label)).toEqual(['Setup', 'Pool']);
     // The rail's own sub-pages (D161, CRSP509) are the same pages, in the same order.
     for (const a of areas.filter((x) => x.pages))
       expect(

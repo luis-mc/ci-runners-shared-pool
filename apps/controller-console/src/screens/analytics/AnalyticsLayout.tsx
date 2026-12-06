@@ -8,7 +8,6 @@ import {
   parseDays,
   rangeWords,
   useAnalyticsRange,
-  type RangeDays,
 } from './range';
 
 /** The name of a sub-page in the crumb line, by the first part of its address under `/analytics`. */
@@ -53,7 +52,7 @@ export function AnalyticsLayout() {
         options={ANALYTICS_RANGE_OPTIONS}
         onChange={(v) => {
           const d = parseDays(v);
-          if (d !== undefined) setDays(d as RangeDays);
+          if (d !== undefined) setDays(d);
         }}
       />
       <Outlet />

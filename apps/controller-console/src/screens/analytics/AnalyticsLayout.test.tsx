@@ -36,10 +36,14 @@ describe('AnalyticsLayout', () => {
     show('/analytics');
     const group = screen.getByRole('group', { name: 'Range for all of Analytics' });
     expect(group).toBeTruthy();
-    expect(screen.getByRole('button', { name: '14 days' }).getAttribute('aria-pressed')).toBe('true');
+    expect(
+      screen.getByRole('button', { name: '14 days' }).getAttribute('aria-pressed'),
+    ).toBe('true');
     expect(screen.getByRole('button', { name: '1 day' })).toBeTruthy();
     expect(
-      screen.getByText('Every number and chart on Analytics and its pages follows this range.'),
+      screen.getByText(
+        'Every number and chart on Analytics and its pages follows this range.',
+      ),
     ).toBeTruthy();
     expect(screen.queryByRole('navigation', { name: 'You are here' })).toBeNull();
     expect(screen.getByText('landing body')).toBeTruthy();
@@ -49,7 +53,9 @@ describe('AnalyticsLayout', () => {
     const crumbs = screen.getByRole('navigation', { name: 'You are here' });
     expect(crumbs.textContent).toContain('Savings');
     expect(screen.getByRole('link', { name: '← Back to Analytics' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '7 days' }).getAttribute('aria-pressed')).toBe('true');
+    expect(
+      screen.getByRole('button', { name: '7 days' }).getAttribute('aria-pressed'),
+    ).toBe('true');
     expect(screen.getByText('From the last 7 days.')).toBeTruthy();
   });
   it('changes the range in the address and omits 14', () => {
