@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/notify/**", "apps/controller/internal/mail/**", "apps/controller-console/src/screens/notices/**", "apps/controller/cmd/crsp/notify_wiring.go"]
 design_system: [UX-6, UX-9, UX-13, UX-18, UX-20, UX-22, UX-26, UX-27, UX-37, UX-38, UX-52, UX-58, components 8, components 14, components 15, components 18]
-last_verified: 2026-12-04
+last_verified: 2026-12-06
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -110,6 +110,10 @@ No mocks yet. The screens below cite the design system v1 by ID and add no rules
 | `runner.outdated` | A runner's version is older than the pinned version, or GitHub has said it will stop accepting it. | The runner is updated or removed. | Needs you; Problem when GitHub has set a date |
 | `doctor.finding` | The doctor reports a new finding. | The finding is gone on a later run. | By the finding's severity |
 | `update.available` | A newer stable release of `crsp` exists. | The pool runs that version. | Note |
+| `run.failed` | A workflow run ends red (LOOK159). One notice per run, however many of its jobs fail. | Never; the run is over. | Problem |
+| `run.recovered` | The first run that passes after a failure of the same workflow on the same branch (LOOK159). Sent once. | Never. | Done |
+
+**R5.1a** (LOOK159, built in `internal/notify`: `Service.RunFinished`; the run-completion source that calls it is wired with the Now page) — A run notice MUST say which run, the failed job and step when known, and open the failed step in the console (`/pool/now/jobs/<id>?line=<step>:<line>`), else the run. It goes through the channels and the tray like any other event. A cancelled or skipped run makes none.
 
 **R5.2** (built, CRSP258) — Each event MUST have a key of type plus subject. The controller MUST keep one state per key: firing or resolved, with the time of the last change.
 
