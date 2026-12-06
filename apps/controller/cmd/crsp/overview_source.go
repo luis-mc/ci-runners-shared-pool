@@ -44,6 +44,22 @@ func (p *poolOverviewSource) BusyRunners(ctx context.Context) ([]overview.BusyRu
 	return busyRunners(vs), nil
 }
 
+// RunnerRecords lists the runner records the no-fit mark reads (CRSP704): online and offline runners alike.
+func (p *poolOverviewSource) RunnerRecords(ctx context.Context) ([]runners.Record, error) {
+	if p.Runners == nil {
+		return nil, nil
+	}
+	vs, err := p.Runners.ListView(ctx, runners.Filter{})
+	if err != nil {
+		return nil, err
+	}
+	rs := make([]runners.Record, 0, len(vs))
+	for _, v := range vs {
+		rs = append(rs, v.Record)
+	}
+	return rs, nil
+}
+
 // busyRunners keeps the views that are busy. A pool runner shows the repository of its job as Serving.
 func busyRunners(vs []runners.View) []overview.BusyRunner {
 	var out []overview.BusyRunner

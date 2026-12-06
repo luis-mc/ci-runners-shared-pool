@@ -57,10 +57,10 @@ func TestMarkNoRunnerKeepsReservedAndLabelless(t *testing.T) {
 
 func TestUnplaceableLabelsNeverCarriedTogether(t *testing.T) {
 	rs := []runners.Record{{OS: "linux", Labels: []string{"a"}}, {OS: "linux", Labels: []string{"b"}}}
-	if got := unplaceable([]string{"a", "b"}, rs); len(got) != 2 {
+	if got := overview.Unplaceable([]string{"a", "b"}, rs); len(got) != 2 {
 		t.Fatalf("each label has a runner but none has both: %v", got)
 	}
-	if got := unplaceable([]string{"a", "c"}, rs); len(got) != 1 || got[0] != "c" {
+	if got := overview.Unplaceable([]string{"a", "c"}, rs); len(got) != 1 || got[0] != "c" {
 		t.Fatalf("got %v", got)
 	}
 }
