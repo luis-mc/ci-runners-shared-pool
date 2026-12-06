@@ -112,3 +112,27 @@ func TestGroupByLabelAndP90(t *testing.T) {
 		t.Fatalf("others = %+v", got)
 	}
 }
+
+func TestOSArchOf(t *testing.T) {
+	cases := []struct {
+		runner, asked []string
+		want          string
+	}{
+		{[]string{"self-hosted", "macOS", "ARM64"}, nil, "macos-arm64"},
+		{[]string{"self-hosted", "Linux", "X64"}, nil, "linux-x64"},
+		{nil, []string{"windows", "x64"}, "windows-x64"},
+		{[]string{"Linux"}, []string{"arm64"}, "linux-arm64"},
+		{[]string{"crsp-pool"}, nil, "unknown"},
+		{nil, []string{"arm64"}, "unknown-arm64"},
+		{[]string{"Linux"}, nil, "linux"},
+	}
+	for _, c := range cases {
+		j := insights.JobFact{RunnerLabels: c.runner, Labels: c.asked}
+		if got := OSArchOf(j); got != c.want {
+			t.Errorf("%v %v: got %q want %q", c.runner, c.asked, got, c.want)
+		}
+		if GroupKey(j, ByOSArch) != c.want {
+			t.Errorf("GroupKey differs")
+		}
+	}
+}
