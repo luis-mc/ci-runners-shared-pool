@@ -3573,3 +3573,26 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | Run failed, Run back to green | The two run notice types: the Event column of Notices and the event checks of a notification channel (LOOK170). |
 | Steps; Each machine’s slots, then every job by the step it is in. Open a job for its screen. | The name and lead of the plain visual page (Terminal, Neon, Phosphor). |
 | Pool map; Gates; Telemetry; Yard; Session; Radar; Worksheet | The tab names of the visual pages of the layouts that have a picture of their own (their leads are the one-line sentences in `packages/ui/src/layouts/visuals.ts`). |
+
+## Machine page words (LOOK185)
+
+| Word | Where |
+|---|---|
+| Runners; Add runners; Room for {n} more on {machine}. | The two panes of the runners of one machine. |
+| Pause; Resume; Drain; Remove; Remove {runner}?; Removing | The buttons and the inline question of a runner row. |
+| Pause stops new jobs and keeps the runner. Drain lets its job finish, then stops. Remove deletes it from the machine and GitHub; crsp can make it again. | The foot line of the Runners pane. |
+| See this machine's runners | The link under the Runners pane. |
+| How many runners; {n} runner, {n} runners; Review {n} runner(s); Create {n} runner(s); Back; Add more | The Add runners form and its Review. |
+| Review: these steps run on {machine}. Your code and workflows are not touched. | The line over the steps of the Review. |
+| The runners are added and registered with GitHub. | The done line of Add runners. |
+| Only {n} more fit on this machine.; Pick at least one label. | The reasons Review is off. |
+| Machine actions; Stop or resume new jobs, restart the service, remove from the pool | The title and fold line of the actions pane. |
+| Stop new jobs; Resume new jobs; Stop new jobs on {machine}?; Stopping; Resuming | The first row and its inline question. |
+| Running jobs finish; no new job starts here until you resume. No new job starts here. Resume lets the next waiting job in. | The two lines of the first row. |
+| Restart the crsp service; Restart; Restarts the agent on {machine}; no running job is stopped. | The second row; Restart opens the restart wizard (Q-M7). |
+| Remove from the pool; Remove from pool; Remove {machine}?; Reading what goes | The third row and its inline question. |
+| Limits; Memory {m}%, CPU {c}%, {n} slots; pauses on battery | The pane and its fold line. |
+| Wait for the job-started hook; Save hook wait; CPU cap while someone uses the computer; Save CPU cap; Nothing changed yet. | One limit and its own Save. |
+| Paused until; Not paused; Until you resume; Pause for an hour; End the pause; Runner limit; {n} runners at most; Not reported | The pause and runner limit rows of the Limits pane. |
+| By machine; Manage runners; {n} runners on {m} machines. crsp creates them when you add a machine or press Add runners, keeps them registered, and removes them when you ask. | The Runners page lead and its by-machine pane. |
+
