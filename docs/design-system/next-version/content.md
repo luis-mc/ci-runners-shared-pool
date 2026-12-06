@@ -3573,3 +3573,23 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | Run failed, Run back to green | The two run notice types: the Event column of Notices and the event checks of a notification channel (LOOK170). |
 | Steps; Each machine’s slots, then every job by the step it is in. Open a job for its screen. | The name and lead of the plain visual page (Terminal, Neon, Phosphor). |
 | Pool map; Gates; Telemetry; Yard; Session; Radar; Worksheet | The tab names of the visual pages of the layouts that have a picture of their own (their leads are the one-line sentences in `packages/ui/src/layouts/visuals.ts`). |
+
+## Suggestions words (LOOK181)
+
+| Word | Where |
+| --- | --- |
+| Suggestions; Changes that would save the most minutes, ranked. {n} still open. crsp changes nothing until you press Apply. | The title and lead of Analytics > Suggestions. |
+| Ranked; Hidden for 7 days | The panes of the list; the second is a fold, one line of titles. |
+| Saves about {n} min a week. Confidence: {sure, likely or a guess}. | The estimate line of a row and of the suggestion page; always the API's per-week figure, never scaled by the range (Q-A7). |
+| Review before applying: {title} | The fold of a row whose fix crsp can make. |
+| Review before applying | The pane of the suggestion page (needs tone). |
+| What changes: {fix}; Who decides: you. crsp changes nothing until you press Apply. | The first and last lines of the review. |
+| Apply, Applying | The primary button of the review and its busy word (Q-A8). |
+| Ready to apply; Applying; Applied. crsp watches the next runs to check the saving.; The change failed.; The change was stopped. | The plan states, from the plan API (draft, running, done, failed, stopped). |
+| This waits for running jobs to finish: | The note over the jobs a change waits for (UX-62). |
+| applied | The status word of a row after Apply. |
+| Details | The row's link to the suggestion page. |
+| What was measured; Steps; Not now | The panes of the suggestion page. |
+| Hide this suggestion for 7 days. It comes back if it still holds.; Hide for 7 days, Hiding | The Not now pane and its button. |
+| Hidden until {time}. It comes back on its own.; Show it now, Showing; Show it again, Showing | The hidden note of the suggestion page and the row of the hidden fold (P9 unhide). |
+| No such suggestion; It may have been applied or removed. | A suggestion that is not there. |
