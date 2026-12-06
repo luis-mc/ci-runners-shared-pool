@@ -1,10 +1,10 @@
-// The jobs list of the Classic layout (LOOK90): one compact row per job as the approved prototype draws it, Job (name,
-// repository, run), Status, Machine, Start, Why. Opt-in through the layout's `listsJobs` seam; every other layout keeps
-// `jobColumns`. The words are the console's own (the start range, the wait reason).
+// The jobs list with one compact row per job (LOOK90, LOOK94): Job (name, repository, run), Status, Machine, Start,
+// Why. Terminal's `jobsView` opens on it; the other layouts keep `jobColumns`. The words are the console's own (the
+// start range, the wait reason).
 import { Status, TextLink, formatDateTime, type Column } from '@crsp/ui';
 import { jobStatus, startRange, waitShort, waitWords, type Job } from './words';
 
-export function classicJobColumns(): Column<Job>[] {
+export function byJobColumns(): Column<Job>[] {
   return [
     {
       id: 'job',

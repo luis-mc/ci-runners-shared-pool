@@ -169,9 +169,9 @@ describe('the visuals registry', () => {
       expect(v.path).toMatch(/^[a-z]+$/);
     }
   });
-  it('marks exactly the five layouts without a picture of their own as plain', () => {
+  it('marks exactly the three layouts without a picture of their own as plain', () => {
     const plain = LAYOUT_SLUGS.filter((s) => VISUALS[s].plain !== undefined).sort();
-    expect(plain).toEqual(['classic', 'current', 'ledger', 'neon', 'phosphor']);
+    expect(plain).toEqual(['current', 'neon', 'phosphor']);
   });
 });
 
@@ -197,7 +197,7 @@ describe.each(['light', 'dark'] as const)('in the %s theme', (theme) => {
 
 describe('the plain visual', () => {
   it('names the machine of a job and links each job to its screen', async () => {
-    const V = VISUALS.classic.Visual;
+    const V = VISUALS.current.Visual;
     render(
       <MemoryRouter>
         <Suspense fallback={<p>loading</p>}>

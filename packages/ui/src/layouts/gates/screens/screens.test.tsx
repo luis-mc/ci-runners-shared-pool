@@ -16,7 +16,6 @@ describe('GatesMachines', () => {
           'gates',
           'bulletin',
           'radar',
-          'classic',
           'current',
           'prompt',
           'sheet',

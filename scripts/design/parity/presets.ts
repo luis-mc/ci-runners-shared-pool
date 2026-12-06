@@ -24,21 +24,15 @@ const data = JSON.parse(
 
 export const LAYOUT_SLUGS = [
   'current',
-  'classic',
   'neon',
   'gates',
   'prompt',
-  'tree',
   'bulletin',
   'phosphor',
   'mission',
-  'pulse',
   'pixel',
   'sheet',
-  'ledger',
-  'greenhouse',
   'radar',
-  'poolmap',
 ] as const;
 export type LayoutSlug = (typeof LAYOUT_SLUGS)[number];
 
@@ -112,24 +106,18 @@ export interface PageDef {
 const SETTING_PAGE = 'memory';
 const ADVANCED_PAGE = data.settings.find((s) => s.group === 'Advanced')?.key ?? 'port';
 const REPO = 'luis-mc/moobable';
-/** The path of each layout's own visual page (`visuals/<slug>.tsx`, `path`); the five plain layouts share `steps`. */
+/** The path of each layout's own visual page (`visuals/<slug>.tsx`, `path`); the three plain layouts share `steps`. */
 const VISUAL_PATH: Record<LayoutSlug, string> = {
   current: 'steps',
-  classic: 'steps',
   neon: 'steps',
   phosphor: 'steps',
-  ledger: 'steps',
   radar: 'radar',
   bulletin: 'map',
   gates: 'gates',
-  greenhouse: 'planters',
   mission: 'telemetry',
   pixel: 'yard',
-  poolmap: 'map',
   prompt: 'session',
-  pulse: 'pulses',
   sheet: 'worksheet',
-  tree: 'trees',
 };
 const MACHINE = data.fleet[0]?.id ?? 'gameroompc';
 

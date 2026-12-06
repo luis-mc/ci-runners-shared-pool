@@ -643,14 +643,14 @@ func TestPreferencesRoundTripAndPartialPut(t *testing.T) {
 		t.Fatalf("%v", got)
 	}
 	// A partial save keeps what it does not send.
-	if code, b := put(map[string]any{"layout": "ledger"}); code != 200 || !strings.Contains(string(b), `"ledger"`) {
+	if code, b := put(map[string]any{"layout": "sheet"}); code != 200 || !strings.Contains(string(b), `"sheet"`) {
 		t.Fatalf("%d %s", code, b)
 	}
-	want["layout"] = "ledger"
+	want["layout"] = "sheet"
 	if got := prefsOf(t, h, c); !reflect.DeepEqual(got, want) {
 		t.Fatalf("%v", got)
 	}
-	for _, f := range []map[string]any{{"theme": "poolmap-default"}, {"theme": "terminal-amber"}, {"textSize": 70}, {"textSize": 130}} {
+	for _, f := range []map[string]any{{"theme": "radar-default"}, {"theme": "terminal-amber"}, {"textSize": 70}, {"textSize": 130}} {
 		if code, b := put(f); code != 200 {
 			t.Fatalf("%v: %d %s", f, code, b)
 		}
@@ -662,7 +662,7 @@ func TestPreferencesBadValueIsRefused(t *testing.T) {
 	c, csrf := h.setup(1, "alice")
 	hdr := map[string]string{"X-CSRF-Token": csrf}
 	for _, bad := range []map[string]any{
-		{"layout": "nope"}, {"theme": "nope"}, {"mode": "sepia"}, {"textSize": 95}, {"graphs": "lines"},
+		{"layout": "nope"}, {"theme": "nope"}, {"layout": "ledger"}, {"theme": "classic-default"}, {"mode": "sepia"}, {"textSize": 95}, {"graphs": "lines"},
 		// One bad value refuses the whole save.
 		{"layout": "radar", "graphs": "lines"},
 	} {

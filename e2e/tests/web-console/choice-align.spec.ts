@@ -1,11 +1,11 @@
 // CRSP500 (LOOK25, CORE-7, UX-23): the drawn box of every check box or round choice starts on the text column's left
 // edge (within 1 px), and the five Budget and slots boxes of a machine share one top line, at 360, 393 and 1300 px,
-// in the Terminal look and in Classic.
+// in the Terminal look and in Prompt.
 import { expect, test } from '@playwright/test';
 import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
-const LAYOUTS = ['current', 'classic'];
+const LAYOUTS = ['current', 'prompt'];
 const ROUTES = ['/setup/machines/m1', '/setup/runners/add', '/settings/console'];
 
 for (const layout of LAYOUTS)

@@ -64,7 +64,7 @@ describe('the page root', () => {
     const layouts = [...LAYOUTS, TEST_LAYOUT];
     applyLayoutRoot(TEST_LAYOUT, root, layouts);
     expect(root.className.split(' ').sort()).toEqual(['layout-test', 'other']);
-    expect(root.getAttribute('data-layout')).toBe('classic');
+    expect(root.getAttribute('data-layout')).toBe('sheet');
     applyLayoutRoot(TERMINAL_LAYOUT, root, layouts);
     expect(root.className.split(' ').sort()).toEqual(['layout-terminal', 'other']);
   });

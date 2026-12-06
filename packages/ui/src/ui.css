@@ -7,10 +7,6 @@
 @import './pickers/time-picker.css';
 @import './pickers/number-keypad.css';
 @import './components.css';
-@import './layouts/classic/classic.tokens.css';
-@import './layouts/classic/classic.css';
-@import './layouts/classic/overview/overview.css';
-@import './layouts/classic/setup/setup.css';
 @import './layouts/neon/neon.tokens.css';
 @import './layouts/neon/neon.css';
 @import './layouts/gates/gates.tokens.css';
@@ -30,8 +26,6 @@
 @import './layouts/phosphor/phosphor.css';
 @import './layouts/mission/mission.tokens.css';
 @import './layouts/mission/mission.css';
-@import './layouts/pulse/pulse.tokens.css';
-@import './layouts/pulse/pulse.css';
 @import './layouts/pixel/pixel.tokens.css';
 @import './layouts/pixel/pixel.css';
 @import './layouts/pixel/parts.css';
@@ -41,10 +35,6 @@
 @import './layouts/sheet/sheet.css';
 @import './layouts/sheet/sheet.rows.css';
 @import './layouts/sheet/setup/setup.css';
-@import './layouts/ledger/ledger.tokens.css';
-@import './layouts/ledger/ledger.css';
-@import './layouts/greenhouse/greenhouse.tokens.css';
-@import './layouts/greenhouse/greenhouse.css';
 @import './layouts/radar/radar.tokens.css';
 @import './layouts/radar/radar.css';
 @import './layouts/radar/overview.css';
@@ -53,8 +43,4 @@
 @import './layouts/radar/pool/pool.css';
 @import './layouts/radar/machines/machines.css';
 @import './layouts/radar/setup/setup.css';
-@import './layouts/poolmap/poolmap.tokens.css';
-@import './layouts/poolmap/poolmap.css';
-@import './layouts/tree/tree.tokens.css';
-@import './layouts/tree/tree.css';
 @import './layouts/current/screens.css';
