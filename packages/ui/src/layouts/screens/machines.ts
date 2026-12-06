@@ -18,11 +18,6 @@ export interface MachinesSlots {
    */
   readonly listWithActions?: ReactNode;
   /**
-   * `listWithActions` with the search, the filters and the count above the box instead of inside it (Classic, LOOK91).
-   * Absent: use `listWithActions`.
-   */
-  readonly listToolbarOutside?: ReactNode;
-  /**
    * The same list as `listWithActions`, with the search and the filter above the table instead of inside its pane, the
    * table titled in its own pane (CRSP575). Absent: use `listWithActions`.
    */

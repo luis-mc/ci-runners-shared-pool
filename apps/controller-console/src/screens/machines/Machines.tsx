@@ -279,7 +279,7 @@ export function MachinesList() {
       <LinkButton to={`/setup/machines/${m.id}`}>Change the pool size</LinkButton>
     ),
   };
-  const listOf = (extras: boolean, toolbarOutside = false) => {
+  const listOf = (extras: boolean) => {
     const toolbarOf = (data: { items: Machine[] }, rows: Machine[]) => (
       <ListToolbar
         label="Machines"
@@ -318,7 +318,7 @@ export function MachinesList() {
               count={data.items.length}
               cli={extras ? 'crsp machine list' : undefined}
             >
-              {toolbarOutside ? null : toolbarOf(data, rows)}
+              {toolbarOf(data, rows)}
               {rows.length === 0 ? (
                 <Message
                   tone="note"
@@ -350,15 +350,7 @@ export function MachinesList() {
               )}
             </Pane>
           );
-          // Classic (LOOK91): the prototype puts the search and the filters above the box, not inside it.
-          return toolbarOutside ? (
-            <>
-              {toolbarOf(data, rows)}
-              {pane}
-            </>
-          ) : (
-            pane
-          );
+          return pane;
         }}
       </Load>
     );
@@ -497,7 +489,6 @@ export function MachinesList() {
       slots={{
         list,
         listWithActions: listOf(true),
-        listToolbarOutside: listOf(true, true),
         listOutside: listOfOutside(true, true),
         sizes,
         actions,

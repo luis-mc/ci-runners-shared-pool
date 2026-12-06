@@ -62,10 +62,10 @@ describe('parity table', () => {
     }
   });
 
-  it('smokes all 16 layouts at 1300 px', () => {
+  it('smokes all 10 layouts at 1300 px', () => {
     const smoke = entries('smoke');
     expect(smoke.map((e) => e.layout)).toEqual([...LAYOUT_SLUGS]);
-    expect(LAYOUT_SLUGS).toHaveLength(16);
+    expect(LAYOUT_SLUGS).toHaveLength(10);
     expect(new Set(smoke.map((e) => e.width))).toEqual(new Set([1300]));
   });
 

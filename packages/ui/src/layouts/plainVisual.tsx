@@ -1,4 +1,4 @@
-// LOOK154: the plainest fitting visual, shared by classic, current, ledger, neon and phosphor (no picture of their own):
+// LOOK154: the plainest fitting visual, shared by current, neon and phosphor (no picture of their own):
 // the slots of each machine (shared `SlotRow`) and the jobs by step (shared `StepBoard`: waiting, starting, running,
 // finished), each job opening its Job screen from the detail pane. Every part is shared; the layout's CSS paints it.
 import { useState } from 'react';

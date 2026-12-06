@@ -59,7 +59,7 @@ import {
   type RunRow,
 } from './runList';
 import { GroupTab, type GroupBy } from './Groups';
-import { classicJobColumns } from './JobColumnsClassic';
+import { byJobColumns } from './JobColumnsByJob';
 import { JobsTemplated } from './JobsTemplated';
 import { BranchWords, runColumns, runPath, runStatus } from './RunRows';
 import {
@@ -677,14 +677,13 @@ function JobsListTab({ tab }: { tab: Tab }) {
   };
   // Run elsewhere lists jobs: the API has no runner_origin filter, so this one filters in the browser.
   const elsewhere = tab === 'elsewhere';
-  // LOOK90 / LOOK94 / LOOK96 / LOOK100: a layout that lists jobs (`listsJobs`), has `jobsView` (Terminal), `jobsFirst`
+  // LOOK90 / LOOK94 / LOOK96 / LOOK100: a layout that has `jobsView` (Terminal), `jobsFirst`
   // (Gate Board) or `jobsBoard` (Pixel) opens on one row per job and offers the runs by a choice (?view=runs). Others:
   // runs, as before.
   const jobsView = look.jobsView === true && !elsewhere;
   const jobsFirst = look.jobsFirst === true && !elsewhere && tab === 'jobs';
   const jobsBoard = look.jobsBoard === true && !elsewhere;
-  const byJob =
-    (Template?.listsJobs === true || jobsView) && params.get('view') !== 'runs';
+  const byJob = jobsView && params.get('view') !== 'runs';
   const view: View =
     elsewhere || byJob || ((jobsFirst || jobsBoard) && params.get('view') !== 'runs')
       ? 'jobs'
@@ -1177,7 +1176,7 @@ function JobsListTab({ tab }: { tab: Tab }) {
               }}
               columns={
                 byJob
-                  ? classicJobColumns()
+                  ? byJobColumns()
                   : withElsewhere(
                       jobsFirst
                         ? boardJobColumns()

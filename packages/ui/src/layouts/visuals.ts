@@ -101,10 +101,6 @@ export const VISUALS: Readonly<Record<LayoutSlug, LayoutVisual>> = {
     lead: 'The seven gates a job passes, the jobs on one side and the machine slots on the other, a wire from each running job to its slot.',
     Visual: lz(() => import('./bulletin/visual')),
   },
-  classic: plain(
-    'Classic has no picture of its own: its pages are the plain console lists and boards, so this page shows the plainest fitting form, each machine’s slots and the jobs by step.',
-    lz(() => import('./classic/visual')),
-  ),
   current: plain(
     'Current (Terminal) has no picture of its own: its Overview is the step board, so this page shows the same plain form, each machine’s slots and the jobs by step.',
     lz(() => import('./current/visual')),
@@ -115,16 +111,6 @@ export const VISUALS: Readonly<Record<LayoutSlug, LayoutVisual>> = {
     lead: 'Each job in the column of the gate it is at, the machine rack beside it. Press a job to light its route to its slot.',
     Visual: lz(() => import('./gates/visual')),
   },
-  greenhouse: {
-    name: 'Planters',
-    path: 'planters',
-    lead: 'Each machine is a planter and each slot a plant: it grows with the job, blooms when it passes and wilts when it fails. Waiting jobs are seeds.',
-    Visual: lz(() => import('./greenhouse/visual')),
-  },
-  ledger: plain(
-    'Ledger has no picture of its own: the receipt roll is the frame and the console lists, so this page shows the plain form, each machine’s slots and the jobs by step.',
-    lz(() => import('./ledger/visual')),
-  ),
   mission: {
     name: 'Telemetry',
     path: 'telemetry',
@@ -145,23 +131,11 @@ export const VISUALS: Readonly<Record<LayoutSlug, LayoutVisual>> = {
     lead: 'Each machine as a yard row: sprite, block meters and one bay per slot with a bot in the busy ones. Below, every job in the step it is in.',
     Visual: lz(() => import('./pixel/visual')),
   },
-  poolmap: {
-    name: 'Pool map',
-    path: 'map',
-    lead: 'The pool on top, each machine on the rail under it with its slots and the jobs it holds or that wait for it.',
-    Visual: lz(() => import('./poolmap/visual')),
-  },
   prompt: {
     name: 'Session',
     path: 'session',
     lead: 'The pool as shell output: the counts, then one command block per machine with its jobs as lines. Open a line for its job.',
     Visual: lz(() => import('./prompt/visual')),
-  },
-  pulse: {
-    name: 'Pulses',
-    path: 'pulses',
-    lead: 'The pool’s live numbers with their last minute as a pulse, then each machine’s slots and what runs or waits on it.',
-    Visual: lz(() => import('./pulse/visual')),
   },
   radar: {
     name: 'Radar',
@@ -174,11 +148,5 @@ export const VISUALS: Readonly<Record<LayoutSlug, LayoutVisual>> = {
     path: 'worksheet',
     lead: 'The pool as worksheet rows: a band per machine, a row per slot with its job, then the jobs that wait.',
     Visual: lz(() => import('./sheet/visual')),
-  },
-  tree: {
-    name: 'Trees',
-    path: 'trees',
-    lead: 'Two outlines: the work that waits or runs, by repository, and the pool that runs it, by machine and slot. Pick a row for its details.',
-    Visual: lz(() => import('./tree/visual')),
   },
 };
