@@ -982,7 +982,7 @@ Source: apps/controller-console/src/screens/pool/PoolOverview.tsx
 Source: apps/controller-console/src/screens/pool/PoolLive.tsx
 Source: apps/controller-console/src/screens/pool/QueuePlan.tsx
 Source: apps/controller-console/src/screens/pool/PoolMachines.tsx
-Source: apps/controller-console/src/screens/pool/PoolMachineCard.tsx
+Source: apps/controller-console/src/screens/pool/PoolMachines.tsx
 Source: apps/controller-console/src/screens/pool/PoolMachineDetail.tsx
 Source: apps/controller-console/src/screens/pool/MachineStats.tsx
 Source: apps/controller-console/src/screens/pool/machineHealth.ts

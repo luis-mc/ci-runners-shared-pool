@@ -259,7 +259,7 @@ Ported from runner-pool R5.10 (no rebuild under a running job) and learning 1 of
 
 ### 5.10 Console and CLI
 
-**R5.50** (M1) — The Machines screen lists every machine with its state, OS, backends, load against budget, slots used and last seen. Load updates live (server-sent events).
+**R5.50** (M1; LOOK168: Pool > Machines is one sortable table, problems first, with a "needs a look" line above it for each machine with a problem; a row opens the machine page; a value the machine does not report reads "no data"; Q-X5: the column says slots) — The Machines screen lists every machine with its state, OS, backends, load against budget, slots used and last seen. Load updates live (server-sent events).
 
 **R5.51** (M1) — The CLI has the same powers: `crsp machines list`, `show`, `set`, `drain`, `resume`, `join-code` (M1), and from M3 `remove`. A destructive command lists what goes and asks for a yes; `--yes` answers it in a script.
 
