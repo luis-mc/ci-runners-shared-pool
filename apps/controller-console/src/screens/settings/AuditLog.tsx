@@ -144,7 +144,10 @@ export function AuditLogSettings() {
         trail={[{ to: '/settings', label: 'Settings' }, { label: 'Audit log' }]}
         back="← Back to {name}"
       />
-      <PageHeader title="Audit log" lead="What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask." />
+      <PageHeader
+        title="Audit log"
+        lead="What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask."
+      />
       <Switch
         label="Show machine reports"
         on={machines}
