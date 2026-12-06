@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "shard": "image",
+  "key": "9e8f83916b131afb760fde61e005d37e25034a1d54f832d244118b80eeac0da6",
+  "state": "success",
+  "sha": "b469cccebace13ec1615cea4dd30a78c07fc03ff",
+  "branch": "main",
+  "seconds": 0.0,
+  "at": "2026-12-06T22:51:43Z",
+  "copied_from": "CRSP682-integration"
+}
