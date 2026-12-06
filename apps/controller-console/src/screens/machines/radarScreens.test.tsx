@@ -59,19 +59,13 @@ describe('Add a machine under Radar', () => {
         ],
       });
 
-  it('puts the wizard in the left column and keeps its own steps', async () => {
+  it('draws the same plain page as every layout, with no Radar split (LOOK186)', async () => {
     const { container } = renderApp(
       addApi().on('GET', '/api/v1/me/preferences', radar),
       '/setup/machines/add',
     );
-    await waitFor(() => expect(container.querySelector('.rdr-split')).not.toBeNull());
-    const split = container.querySelector('.rdr-split') as HTMLElement;
-    expect(await within(split).findByRole('radio', { name: 'Linux' })).toBeTruthy();
-    expect(
-      split.querySelector(
-        '.rdr-split__main .ds-wizard, .rdr-split__main [role="radiogroup"]',
-      ),
-    ).not.toBeNull();
+    expect(await screen.findByRole('radio', { name: 'Linux' })).toBeTruthy();
+    expect(container.querySelector('.rdr-split')).toBeNull();
   });
 
   it('draws the plain page in Terminal', async () => {

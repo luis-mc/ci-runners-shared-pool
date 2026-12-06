@@ -557,7 +557,12 @@ The words of the Add a machine wizard (machines R5.3a, R5.4a), the runner states
 
 | Where | Word |
 |---|---|
-| Join choice | How the machine joins (help: Copy one command and run it on the machine, let crsp sign in over SSH once, or download a file to open on the machine.): Copy a command, I have SSH, Download an installer |
+| System choice | System of the new machine (help: The machine runs the agent. Pick the system it has.): Linux, macOS, Windows |
+| Join choice | How the machine joins: Run a command, This PC (only while the controller PC is not in the pool), Over SSH, Installer file |
+| Join code line | The join code is made when you go on. It works once and runs out after 15 minutes; then crsp makes a new one for you. |
+| System note | Linux: Needs Docker and a user that may use sudo. / macOS: Needs Apple silicon; crsp installs Tart for macOS jobs. / Windows: Run it in an Administrator PowerShell. Jobs run as native Windows services. |
+| Add a machine buttons | Next, then Get the command / Download the installer / Connect and install (busy: Waiting for the machine); This PC: Add this PC. Done: Back to Pool |
+| Add a machine place | Pool > Add a machine; lead: Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Pool. |
 | Windows note | Copied command: Run the command in an administrator terminal. / Over SSH: A Windows machine needs the OpenSSH server, and the user must be an administrator. |
 | SSH fields | Host, User, SSH port, SSH key file (help: Paste the content of the private key file. crsp uses it once for this join and never keeps it. There is no password option; the user needs sudo without a password. On Windows: the user must be an administrator.) |
 | SSH errors | Enter the host name or address. / Enter the user name. / Paste the SSH key file. |
@@ -567,7 +572,7 @@ The words of the Add a machine wizard (machines R5.3a, R5.4a), the runner states
 | Installer saved | The installer is saved as {file name}. It holds a one-time join code, valid 15 minutes. Delete the file after you use it. Then, per system: Windows: On the machine, double-click it and accept the administrator prompt. Waiting for the agent. / macOS: On the machine, open it. If it does not open, run it with sh in Terminal. Waiting for the agent. / Linux: On the machine, run it with sh. It asks for sudo. Waiting for the agent. |
 | Installer wait | Making the installer (the wait text while the file is made) |
 | Installer failure | Could not make the installer. {reason} |
-| Join steps | Waiting for the agent, Agent connected, Machine ready; each says done, in progress or not yet |
+| Join steps | Waiting for the agent, Agent connected, Runners created, Machine ready; each says done, in progress or not yet |
 | SSH question card | Title: Is this the host key? Line: Host {host} shows the key {fingerprint}. Action: Yes, sign in (busy word: Signing in) |
 | SSH failure | Could not join over SSH. {reason} |
 | Runner state | idle, busy |

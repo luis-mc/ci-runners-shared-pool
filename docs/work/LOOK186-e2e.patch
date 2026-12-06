@@ -1,0 +1,34 @@
+diff --git a/e2e/tests/web-console/flows-machines.spec.ts b/e2e/tests/web-console/flows-machines.spec.ts
+index 488337c6..dc0f393f 100644
+--- a/e2e/tests/web-console/flows-machines.spec.ts
++++ b/e2e/tests/web-console/flows-machines.spec.ts
+@@ -44,9 +44,9 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
+   ).toBeVisible();
+   await page.getByRole('button', { name: 'Next' }).click();
+   await expect(page.getByText('Nothing has changed yet.')).toBeVisible();
+-  // RES3: Review says what comes next; the command with the join code shows only after Join a machine.
++  // RES3, LOOK186: Review says what comes next; the command with the join code shows only after Get the command (the code is made on press).
+   await expect(page.getByText('Next you get one command')).toBeVisible();
+-  await page.getByRole('button', { name: 'Join a machine' }).click();
++  await page.getByRole('button', { name: 'Get the command' }).click();
+   await expect(page.getByLabel('Join command')).toContainText('--code ABCD-1234');
+   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+   // The primary is busy and says so; the code is never in the address (R6.4).
+@@ -57,7 +57,7 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
+     timeout: 10_000,
+   });
+   await expect(page.getByText('build-1')).toBeVisible();
+-  await expect(page.getByRole('button', { name: 'Open Machines' })).toBeVisible();
++  await expect(page.getByRole('button', { name: 'Back to Pool' })).toBeVisible();
+ });
+ 
+ test('Add a machine: Stop withdraws the code and the wizard still ends at Done', async ({
+@@ -85,7 +85,7 @@ test('Add a machine: Stop withdraws the code and the wizard still ends at Done',
+   await mock.install(page);
+   await page.goto('/setup/machines/add');
+   await page.getByRole('button', { name: 'Next' }).click();
+-  await page.getByRole('button', { name: 'Join a machine' }).click();
++  await page.getByRole('button', { name: 'Get the command' }).click();
+   await page.getByRole('button', { name: 'Stop' }).click();
+   await expect(page.getByText(/The join code is withdrawn/)).toBeVisible();
+   expect(mock.count('DELETE', '/api/v1/join-codes/j1')).toBe(1);
