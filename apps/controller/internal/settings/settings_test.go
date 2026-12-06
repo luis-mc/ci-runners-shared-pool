@@ -128,6 +128,8 @@ func patchFor(key string, v int) Patch {
 		p.MaxEventStreams = &v
 	case "fallback_grace_minutes":
 		p.FallbackGraceMinutes = &v
+	case "overflow_after_minutes":
+		p.OverflowAfterMinutes = &v
 	case "insights_ci_data_days":
 		p.InsightsCIDataDays = &v
 	case "insights_ci_data_mib_per_repository":

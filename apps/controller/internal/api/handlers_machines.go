@@ -859,8 +859,10 @@ func (s *server) GetJoinCode(ctx context.Context, r gen.GetJoinCodeRequestObject
 	out := codeToAPI(c, st)
 	if st == machines.CodeJoined && c.MachineID != "" {
 		// Ready from the machine's first heartbeat (RES3).
-		if v, err := s.opts.Machines.Get(ctx, c.MachineID); err == nil && v.Machine.Online {
-			out.Progress = machinesPtr(gen.JoinCodeProgressReady)
+		if v, err := s.opts.Machines.Get(ctx, c.MachineID); err == nil {
+			if p, ok := joinProgressOf(v); ok {
+				out.Progress = machinesPtr(p)
+			}
 		}
 	}
 	return gen.GetJoinCode200JSONResponse(out), nil

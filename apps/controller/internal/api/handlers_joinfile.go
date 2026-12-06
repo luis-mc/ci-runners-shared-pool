@@ -74,3 +74,18 @@ func (s *server) GetPackage(ctx context.Context, r gen.GetPackageRequestObject) 
 	s.opts.Logger.Error("package: open failed", "err", err)
 	return errAnswer(http.StatusServiceUnavailable, CodeUnavailable, "the package could not be read"), nil
 }
+
+// joinProgressOf is the progress of a join code whose machine joined (port P11):
+// `ready` from the machine's first heartbeat, `runners_ready` once its agent
+// reports a runner service, so the Setup wizard can show "runners created" as
+// its own step. A machine that is not online has no progress yet.
+func joinProgressOf(v machines.View) (gen.JoinCodeProgress, bool) {
+	switch {
+	case !v.Machine.Online:
+		return "", false
+	case len(v.RunnerServices) > 0:
+		return gen.JoinCodeProgressRunnersReady, true
+	default:
+		return gen.JoinCodeProgressReady, true
+	}
+}

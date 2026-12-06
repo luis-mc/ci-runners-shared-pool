@@ -174,6 +174,7 @@ var keyLabels = map[string]struct{ label, unit string }{
 	"no_runner_wait_minutes":     {"wait for a runner", " minutes"},
 	"backup_time_local":          {"backup time", ""},
 	"overflow_label":             {"overflow label", ""},
+	"overflow_after_minutes":     {"cloud overflow wait", " minutes"},
 	"overflow_targets":           {"overflow targets", ""},
 	"auto_update":                {"automatic updates", ""},
 	"insights_keep_ci_data":      {"keep CI data", ""},
