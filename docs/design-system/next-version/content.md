@@ -3485,3 +3485,6 @@ The words the shared parts of the port write themselves; every other word of the
 | done, now, next | The progress words (component 127). |
 | removed, added | The words a screen reader hears before the two lines of a code diff. |
 | * Unknown on {system}: {system} does not report it to crsp. | The footnote of a fact grid (component 107). |
+| Steps; Each machine’s slots, then every job by the step it is in. Open a job for its screen. | The name and lead of the plain visual page (Classic, Terminal, Ledger, Neon, Phosphor). |
+| Pool map; Gates; Planters; Telemetry; Yard; Session; Pulses; Radar; Worksheet; Trees | The tab names of the visual pages of the layouts that have a picture of their own (their leads are the one-line sentences in `packages/ui/src/layouts/visuals.ts`). |
+| Seeds; Plant; Slot; Job; State; Now | The pane and column words of the Planters visual. |
