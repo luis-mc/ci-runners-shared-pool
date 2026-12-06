@@ -697,7 +697,7 @@ func TestPreferencesAreOwnedByTheUser(t *testing.T) {
 		t.Fatalf("%d %s", res.StatusCode, b)
 	}
 	bob, bcsrf := h.signIn(2, cookies{})
-	if res, b := h.do("PUT", "/api/v1/me/preferences", map[string]any{"layout": "pulse", "mode": "dark"}, alice, map[string]string{"X-CSRF-Token": acsrf}); res.StatusCode != 200 {
+	if res, b := h.do("PUT", "/api/v1/me/preferences", map[string]any{"layout": "pixel", "mode": "dark"}, alice, map[string]string{"X-CSRF-Token": acsrf}); res.StatusCode != 200 {
 		t.Fatalf("%d %s", res.StatusCode, b)
 	}
 	if got := prefsOf(t, h, bob); got["layout"] != "bulletin" || got["mode"] != "system" {
@@ -706,7 +706,7 @@ func TestPreferencesAreOwnedByTheUser(t *testing.T) {
 	if res, b := h.do("PUT", "/api/v1/me/preferences", map[string]any{"layout": "sheet"}, bob, map[string]string{"X-CSRF-Token": bcsrf}); res.StatusCode != 200 {
 		t.Fatalf("%d %s", res.StatusCode, b)
 	}
-	if got := prefsOf(t, h, alice); got["layout"] != "pulse" || got["mode"] != "dark" {
+	if got := prefsOf(t, h, alice); got["layout"] != "pixel" || got["mode"] != "dark" {
 		t.Fatalf("bob must not write alice's record: %v", got)
 	}
 }
