@@ -199,8 +199,12 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		FallbackGrace: fallbackGrace(d), OverflowLabel: overflowLabel(d), OverflowTargets: overflowTargets(d), Rate: overflowRate(&history.Rates{DB: d.DB}), FactsReported: factsReported(d, d.Now()), PublicRepositories: publicRepositories(d), Now: d.Now})
 	// The runs-on pull request (R5.113): built and opened only by the owner's
 	// explicit call; no loop or webhook of this wiring opens one.
-	routeSvc := &routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now}
+	// The profile service of a repository (CRSP651): the Review reads it, and
+	// the pull request that moves db.env jobs adds the postgres service.
+	profSvc := profiles.Services{Store: d.DB.Profiles(), Resolver: &profiles.Resolver{Store: d.DB.Profiles()}}
+	routeSvc := &routing.Service{Store: d.DB.Routing(), Files: workflowFileReader{gh: gh}, PRs: gh, Now: d.Now, Profile: profSvc}
 	rsvc.SetRunsOnPullRequests(routeSvc)
+	rsvc.SetProfileServices(profSvc)
 	// Layers from job needs (CRSP522): adding a layer to the running pools.
 	pl := newPoolLayers(d.Link, cbSettings, logger)
 	pl.Builds = imageBuildOf(d.DB.ImageBuilds())

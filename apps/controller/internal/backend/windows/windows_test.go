@@ -962,3 +962,20 @@ func isAccountList(c sys.Command) bool {
 	return c.Name == "icacls" && (strings.Contains(c.String(), ":"+accountListRight) ||
 		strings.Contains(c.String(), "/remove:g *") || strings.Contains(c.String(), "/findsid *"))
 }
+
+// Runners R5.205: the rule "A database for each job" reaches the runner's
+// environment, so its hooks ask the agent; without the rule nothing is added.
+func TestEnvCarriesTheJobDatabaseRule(t *testing.T) {
+	folder := `C:\ProgramData\crsp\runners\box-1`
+	for _, on := range []bool{true, false} {
+		r := newRig(t)
+		spec := r.spec()
+		spec.JobDatabase = on
+		if err := start(t, r, spec, backend.StartConfig{Registration: "REGTOKEN"}); err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(string(r.fs.Files[folder+`\.env`]), "CRSP_JOB_DATABASE=1"); got != on {
+			t.Errorf("rule %v: .env has it = %v", on, got)
+		}
+	}
+}
