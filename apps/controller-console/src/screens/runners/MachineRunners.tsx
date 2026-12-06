@@ -135,13 +135,17 @@ function RunnerActions({
           <Button
             onPress={() => setConfirm(true)}
             disabled={off || r.state === 'removing'}
-            reason={off ? why : r.state === 'removing' ? 'It is being removed.' : undefined}
+            reason={
+              off ? why : r.state === 'removing' ? 'It is being removed.' : undefined
+            }
           >
             Remove
           </Button>
         </Cluster>
       )}
-      {error ? <Message tone="problem">{`Could not change ${r.name}. ${error}`}</Message> : null}
+      {error ? (
+        <Message tone="problem">{`Could not change ${r.name}. ${error}`}</Message>
+      ) : null}
     </Stack>
   );
 }
@@ -188,7 +192,8 @@ export function AddRunnersInline({
         },
       }),
     );
-    if (p.steps.length === 0) throw new Error('Nothing would be added with these choices.');
+    if (p.steps.length === 0)
+      throw new Error('Nothing would be added with these choices.');
     setPlan(p);
     setState('review');
   });
@@ -201,14 +206,21 @@ export function AddRunnersInline({
         body: { approved_steps: needsYes(plan) },
       }),
     );
-    for (let i = 0; i < 600 && (p.state === 'applying' || p.state === 'planned'); i += 1) {
+    for (
+      let i = 0;
+      i < 600 && (p.state === 'applying' || p.state === 'planned');
+      i += 1
+    ) {
       await new Promise((r) => setTimeout(r, TIMING.planPollMs));
       p = await unwrap(
-        client.GET('/api/v1/runner-plans/{planId}', { params: { path: { planId: p.id } } }),
+        client.GET('/api/v1/runner-plans/{planId}', {
+          params: { path: { planId: p.id } },
+        }),
       );
     }
     setPlan(p);
-    if (p.state !== 'done') throw new Error('The runners were not all added. Try Add runners again.');
+    if (p.state !== 'done')
+      throw new Error('The runners were not all added. Try Add runners again.');
     setState('done');
     onChanged();
   });
@@ -236,7 +248,9 @@ export function AddRunnersInline({
               key={l}
               label={l}
               checked={labels.includes(l)}
-              onChange={(on) => setLabels(on ? [...labels, l] : labels.filter((x) => x !== l))}
+              onChange={(on) =>
+                setLabels(on ? [...labels, l] : labels.filter((x) => x !== l))
+              }
               {...(l === 'gpu' ? { help: 'Only jobs that ask for gpu use it.' } : {})}
             />
           ))}
@@ -256,7 +270,9 @@ export function AddRunnersInline({
       ) : null}
       {state === 'review' || state === 'working' ? (
         <>
-          <Text>Review: these steps run on {m.name}. Your code and workflows are not touched.</Text>
+          <Text>
+            Review: these steps run on {m.name}. Your code and workflows are not touched.
+          </Text>
           <BulletList items={(plan?.steps ?? []).map((s) => s.text)} />
           <Button
             kind="primary"
@@ -277,8 +293,12 @@ export function AddRunnersInline({
           <Button onPress={() => setState('form')}>Add more</Button>
         </>
       ) : null}
-      {review.error ? <Message tone="problem">{`Could not plan the runners. ${review.error}`}</Message> : null}
-      {create.error ? <Message tone="problem">{`Could not add the runners. ${create.error}`}</Message> : null}
+      {review.error ? (
+        <Message tone="problem">{`Could not plan the runners. ${review.error}`}</Message>
+      ) : null}
+      {create.error ? (
+        <Message tone="problem">{`Could not add the runners. ${create.error}`}</Message>
+      ) : null}
     </Pane>
   );
 }
@@ -305,7 +325,9 @@ function columns(
       cell: (r) => (
         <Stack gap="tight">
           <TextLink to={`/setup/runners/${r.id}`}>{r.name}</TextLink>
-          <Text tone="muted">{r.reason ? `${runnerLine(r)} ${r.reason}` : runnerLine(r)}</Text>
+          <Text tone="muted">
+            {r.reason ? `${runnerLine(r)} ${r.reason}` : runnerLine(r)}
+          </Text>
         </Stack>
       ),
       sort: (r) => r.name,
@@ -326,7 +348,10 @@ export function MachineRunners({ m }: { m: Machine }) {
   const { result, reload } = useLoad(
     (signal) =>
       unwrap(
-        client.GET('/api/v1/runners', { params: { query: { machine_id: m.id } }, signal }),
+        client.GET('/api/v1/runners', {
+          params: { query: { machine_id: m.id } },
+          signal,
+        }),
       ),
     [m.id],
     [v],
@@ -361,12 +386,20 @@ export function MachineRunners({ m }: { m: Machine }) {
                   />
                 )}
                 <Text tone="muted">
-                  Pause stops new jobs and keeps the runner. Drain lets its job finish, then stops.
-                  Remove deletes it from the machine and GitHub; crsp can make it again.
+                  Pause stops new jobs and keeps the runner. Drain lets its job finish,
+                  then stops. Remove deletes it from the machine and GitHub; crsp can make
+                  it again.
                 </Text>
-                <LinkButton to={`/setup/runners?machine=${m.id}`}>See this machine&apos;s runners</LinkButton>
+                <LinkButton to={`/setup/runners?machine=${m.id}`}>
+                  See this machine&apos;s runners
+                </LinkButton>
               </Pane>
-              <AddRunnersInline m={m} count={rows.length} baseLabels={labels} onChanged={reload} />
+              <AddRunnersInline
+                m={m}
+                count={rows.length}
+                baseLabels={labels}
+                onChanged={reload}
+              />
             </>
           );
         }}

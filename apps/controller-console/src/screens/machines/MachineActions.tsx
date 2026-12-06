@@ -104,7 +104,9 @@ export function MachineActionsPane({
   return (
     <Pane
       title="Machine actions"
-      fold={{ summary: 'Stop or resume new jobs, restart the service, remove from the pool' }}
+      fold={{
+        summary: 'Stop or resume new jobs, restart the service, remove from the pool',
+      }}
     >
       <Stack>
         <Row
@@ -159,8 +161,12 @@ export function MachineActionsPane({
               Stop new jobs
             </Button>
           )}
-          {resume.error ? <Message tone="problem">{`Could not resume. ${resume.error}`}</Message> : null}
-          {drain.error ? <Message tone="problem">{`Could not stop new jobs. ${drain.error}`}</Message> : null}
+          {resume.error ? (
+            <Message tone="problem">{`Could not resume. ${resume.error}`}</Message>
+          ) : null}
+          {drain.error ? (
+            <Message tone="problem">{`Could not stop new jobs. ${drain.error}`}</Message>
+          ) : null}
         </Row>
         <Row
           title="Restart the crsp service"
@@ -169,9 +175,7 @@ export function MachineActionsPane({
           <Button
             onPress={() => void navigate(restartPath(m))}
             disabled={restartOff}
-            reason={
-              !admin ? why : restartOff ? 'The machine is offline.' : undefined
-            }
+            reason={!admin ? why : restartOff ? 'The machine is offline.' : undefined}
           >
             Restart
           </Button>
@@ -189,7 +193,9 @@ export function MachineActionsPane({
           {removing && removeQ.question ? (
             <Stack gap="tight">
               <Text>{`Remove ${m.name}?`}</Text>
-              <BulletList items={[...removeQ.question.items, ...removeQ.question.waitsFor]} />
+              <BulletList
+                items={[...removeQ.question.items, ...removeQ.question.waitsFor]}
+              />
               <Cluster>
                 <Button
                   kind="danger"
@@ -203,7 +209,9 @@ export function MachineActionsPane({
                   Cancel
                 </Button>
               </Cluster>
-              {removeQ.error ? <Message tone="problem">{`Could not remove. ${removeQ.error}`}</Message> : null}
+              {removeQ.error ? (
+                <Message tone="problem">{`Could not remove. ${removeQ.error}`}</Message>
+              ) : null}
             </Stack>
           ) : (
             <Button
@@ -216,7 +224,9 @@ export function MachineActionsPane({
               Remove from pool
             </Button>
           )}
-          {look.error ? <Message tone="problem">{`Could not read what goes. ${look.error}`}</Message> : null}
+          {look.error ? (
+            <Message tone="problem">{`Could not read what goes. ${look.error}`}</Message>
+          ) : null}
         </Row>
       </Stack>
     </Pane>

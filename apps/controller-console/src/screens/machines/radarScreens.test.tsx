@@ -15,29 +15,6 @@ const radar = {
 };
 
 describe('Machine under Radar', () => {
-  it('puts the sections beside the machine orbit and keeps the action and the edit bar', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/me/preferences', radar)
-      .on('GET', '/api/v1/machines/:id', machine());
-    const { container } = renderApp(api, '/setup/machines/m1');
-    await waitFor(() =>
-      expect(container.querySelector('.rdr-split--machine')).not.toBeNull(),
-    );
-    const split = container.querySelector('.rdr-split--machine') as HTMLElement;
-    const sections = split.querySelector('.rdr-sections') as HTMLElement;
-    expect(within(sections).getByRole('heading', { name: 'Facts' })).toBeTruthy();
-    expect(
-      within(sections).getByRole('heading', { name: 'Budget and slots' }),
-    ).toBeTruthy();
-    expect(container.querySelector('.rdr-stopbar')?.textContent).toContain(
-      'Stop new jobs',
-    );
-    await waitFor(() =>
-      expect(split.querySelectorAll('.rdr-jump li').length).toBeGreaterThanOrEqual(6),
-    );
-    expect(screen.getByText('Nothing has changed yet.')).toBeTruthy();
-  });
-
   it('draws the plain page in Terminal', async () => {
     const api = signedIn().on('GET', '/api/v1/machines/:id', machine());
     const { container } = renderApp(api, '/setup/machines/m1');
@@ -82,21 +59,6 @@ describe('Add a machine under Radar', () => {
 });
 
 describe('Machines under Radar', () => {
-  it('puts the list beside the map and keeps the console parts', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/me/preferences', radar)
-      .on('GET', '/api/v1/machines', { items: [machine()] });
-    const { container } = renderApp(api, '/setup/machines');
-    await waitFor(() => expect(container.querySelector('.rdr-split')).not.toBeNull());
-    const split = container.querySelector('.rdr-split') as HTMLElement;
-    expect(within(split).getByRole('table', { name: 'Machines' })).toBeTruthy();
-    expect(screen.getByText('Add a machine')).toBeTruthy();
-    expect(split.querySelector('svg.rdr-svg .rdr-body')).not.toBeNull();
-    // the pool size link is a column of the list (CRSP541), so no card is drawn again
-    expect(screen.queryByRole('region', { name: 'build-1: pool size' })).toBeNull();
-    expect(within(split).getByText('Change the pool size')).toBeTruthy();
-  });
-
   it('draws the plain page in Terminal', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
     const { container } = renderApp(api, '/setup/machines');

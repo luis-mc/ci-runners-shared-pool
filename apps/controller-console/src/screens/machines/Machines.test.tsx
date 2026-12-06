@@ -206,27 +206,27 @@ describe('Machine detail', () => {
     });
     renderApp(api, '/setup/machines/m1');
     fireEvent.click(await screen.findByRole('button', { name: 'Stop new jobs' }));
-    const dialog = await screen.findByRole('dialog', {
-      name: 'Stop new jobs on build-1?',
-    });
-    expect(within(dialog).getByText('octo/app e2e')).toBeTruthy();
+    // LOOK185: the question is asked in the row itself, never in a dialog.
+    expect(await screen.findByText('Stop new jobs on build-1?')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('octo/app e2e')).toBeTruthy();
     expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Stop new jobs' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop new jobs' }));
     await waitFor(() => expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(1));
   });
 
-  // CRSP235, scheduling R5.75: Gate maximum wait is on the page, 1 or 2 minutes, saved by the page's Save bar.
-  it('has the Longest wait for a slot field and saves a change with the one Save', async () => {
+  // CRSP235, scheduling R5.75, LOOK185: the hook wait is a limit of the Limits pane, 1 or 2 minutes, saved alone.
+  it('has the job-started hook wait in the Limits pane and saves it with its own Save', async () => {
     const api = base().on('PATCH', '/api/v1/machines/:id', machine());
     renderApp(api, '/setup/machines/m1');
     fireEvent.click(
-      await screen.findByRole('button', { name: /Longest wait for a slot/ }),
+      await screen.findByRole('button', { name: /Wait for the job-started hook/ }),
     );
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: '1' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save hook wait' }));
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
     const body = api.calls.find((c) => c.method === 'PATCH')?.body as {
       gate_max_wait_minutes?: number;
@@ -234,14 +234,12 @@ describe('Machine detail', () => {
     expect(body.gate_max_wait_minutes).toBe(1);
   });
 
-  // CRSP500: the wait field is a child of the grid (its box shares a line with the others) and keeps the deep link.
-  it('keeps #gate-max-wait on the field in the grid, and the five boxes share one row', async () => {
+  // CRSP500, LOOK185: the Doctor's deep link #gate-max-wait lands on the field in the Limits pane.
+  it('keeps #gate-max-wait on the hook wait field', async () => {
     renderApp(base(), '/setup/machines/m1');
-    await screen.findByRole('button', { name: /Longest wait for a slot/ });
+    await screen.findByRole('button', { name: /Wait for the job-started hook/ });
     const anchor = document.getElementById('gate-max-wait');
     expect(anchor?.classList.contains('ds-field')).toBe(true);
-    expect(anchor?.parentElement?.classList.contains('ds-field-grid')).toBe(true);
-    expect(anchor?.parentElement?.querySelectorAll(':scope > .ds-field').length).toBe(5);
     expect(anchor?.querySelector('.ds-field__help')?.textContent).toBe(
       BUDGET_WORDS.gate.help,
     );
@@ -277,19 +275,16 @@ describe('Machine detail', () => {
 
   it('opens the Restart the service wizard of an agent machine, and the controller one from Settings', async () => {
     renderApp(base(), '/setup/machines/m1');
-    expect(await screen.findByText(/Stop and start the service/)).toBeTruthy();
+    expect(await screen.findByText(/no running job is stopped/)).toBeTruthy();
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Restart the service' })
-        .disabled,
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Restart' }).disabled,
     ).toBe(false);
   });
 
   it('locks Restart the service while the machine is offline and says why', async () => {
     const api = signedIn().on('GET', '/api/v1/machines/:id', machine({ online: false }));
     renderApp(api, '/setup/machines/m1');
-    const b = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Restart the service',
-    });
+    const b = await screen.findByRole<HTMLButtonElement>('button', { name: 'Restart' });
     expect(b.disabled).toBe(true);
     expect(screen.getByText('The machine is offline.')).toBeTruthy();
   });
@@ -298,9 +293,18 @@ describe('Machine detail', () => {
     const api = base();
     renderApp(api, '/setup/machines/m1');
     fireEvent.click(await screen.findByRole('button', { name: 'Stop new jobs' }));
-    const dialog = await screen.findByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await screen.findByText('Stop new jobs on build-1?');
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Machine actions' })).getByRole(
+        'button',
+        {
+          name: 'Cancel',
+        },
+      ),
+    );
+    await waitFor(() =>
+      expect(screen.queryByText('Stop new jobs on build-1?')).toBeNull(),
+    );
     expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
   });
 
@@ -377,14 +381,15 @@ describe('Machine detail, one page', () => {
     );
     expect(primaries).not.toContain('Stop new jobs');
     expect(
-      screen.getByText('Running jobs finish first. Resume takes jobs again.'),
+      screen.getByText('Running jobs finish; no new job starts here until you resume.'),
     ).toBeTruthy();
     expect(primaries).toEqual(['Save']);
     expect(screen.getAllByRole('button', { name: 'Save' }).length).toBe(1);
     expect(screen.getAllByRole('button', { name: 'Cancel' }).length).toBe(1);
-    const remove = screen.getByRole('region', { name: 'Remove from the pool' });
+    // LOOK185: Remove is a row of Machine actions with an inline confirm.
+    const actions = screen.getByRole('region', { name: 'Machine actions' });
     expect(
-      within(remove).getByRole('button', { name: 'Remove from the pool' }),
+      within(actions).getByRole('button', { name: 'Remove from pool' }),
     ).toBeTruthy();
   });
 
@@ -567,7 +572,7 @@ describe('Machine detail, the pool size', () => {
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Review' })).toBeNull();
     // No Save of its own: the page has the one Save, disabled until a change.
-    expect(screen.getAllByRole('button', { name: /^Save/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Save$/ })).toHaveLength(1);
     expect(saveButton().disabled).toBe(true);
   });
 

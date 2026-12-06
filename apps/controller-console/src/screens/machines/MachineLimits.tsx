@@ -14,7 +14,7 @@ import {
   Text,
   formatDateTime,
 } from '@crsp/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -66,13 +66,18 @@ function OneLimit({
     setSaved(true);
     onChanged();
   });
-  const reason = !session.can('admin') ? why : invalid ? invalid : !changed ? 'Nothing changed yet.' : undefined;
+  const reason = !session.can('admin')
+    ? why
+    : invalid
+      ? invalid
+      : !changed
+        ? 'Nothing changed yet.'
+        : undefined;
   return (
     <Stack gap="tight">
       {children}
       <Cluster>
         <Button
-          kind="primary"
           onPress={() => void save.run()}
           busy={save.busy}
           busyLabel="Saving"
@@ -83,12 +88,20 @@ function OneLimit({
         </Button>
         {saved && !changed ? <Text tone="muted">Saved.</Text> : null}
       </Cluster>
-      {save.error ? <Message tone="problem">{`Could not save. ${save.error}`}</Message> : null}
+      {save.error ? (
+        <Message tone="problem">{`Could not save. ${save.error}`}</Message>
+      ) : null}
     </Stack>
   );
 }
 
-export function MachineLimitsPane({ m, onChanged }: { m: Machine; onChanged: () => void }) {
+export function MachineLimitsPane({
+  m,
+  onChanged,
+}: {
+  m: Machine;
+  onChanged: () => void;
+}) {
   const client = useClient();
   const session = useSession();
   const admin = session.can('admin');
@@ -108,6 +121,14 @@ export function MachineLimitsPane({ m, onChanged }: { m: Machine; onChanged: () 
   const capSaved = s.cpu_cap_pct ?? limits?.cpu_cap_in_use ?? 100;
   const [cap, setCap] = useState(capSaved);
   const capUnsupported = m.os === 'macos' || m.policy?.cpu_cap_state === 'not_supported';
+
+  // The agent answers after the cap reaches it: read again until the state settles.
+  const applying = m.policy?.cpu_cap_state === 'applying';
+  useEffect(() => {
+    if (!applying) return;
+    const t = setInterval(onChanged, 2000);
+    return () => clearInterval(t);
+  }, [applying, onChanged]);
 
   // Paused until: the console sets a pause of an hour or until it ends; a stored time is shown as a fact.
   const pausedUntil = s.pause_until ?? limits?.paused_until;
@@ -177,11 +198,23 @@ export function MachineLimitsPane({ m, onChanged }: { m: Machine; onChanged: () 
             choices={CAPS.map((c) => ({
               value: String(c),
               label: `${c}%`,
-              ...(capUnsupported ? { disabledReason: 'Not supported on macOS yet.' } : {}),
+              ...(capUnsupported
+                ? { disabledReason: 'Not supported on macOS yet.' }
+                : {}),
             }))}
             onChange={(v) => setCap(Number(v))}
           />
         </OneLimit>
+        {applying ? (
+          <Message tone="note" dismissible={false}>
+            Setting the CPU cap.
+          </Message>
+        ) : null}
+        {m.policy?.cpu_cap_state === 'failed' ? (
+          <Message tone="problem">
+            The CPU cap was not set. {m.policy.cpu_cap_detail ?? ''}
+          </Message>
+        ) : null}
         <Stack gap="tight">
           <Facts
             items={[
@@ -217,7 +250,7 @@ export function MachineLimitsPane({ m, onChanged }: { m: Machine; onChanged: () 
               </Button>
             ) : null}
           </Cluster>
-          {pauseHour.error ?? endPause.error ? (
+          {(pauseHour.error ?? endPause.error) ? (
             <Message tone="problem">{`Could not change the pause. ${pauseHour.error ?? endPause.error}`}</Message>
           ) : null}
         </Stack>
