@@ -1,7 +1,8 @@
 # LOOK158 report (port plan P6, job log service)
 
-Status: in progress.
+Status: READY (see PR).
 
-- Built: `internal/joblog` (parse, split by step, classify, redact, cache, service), `GET /jobs/{jobId}/log` handler, stub removed, wired in `cmd/crsp/areas_wiring.go`, `Options.JobLog` in `internal/api/server.go`.
-- Q-X6: brief says option b (log after the job ends). The owner answered "live tail now" on 05 Dec; a live tail needs agent changes outside this task's files. Built option b; live tail is an open question.
-- Q-R2: follow the recommendation (grant flow, degrade to a message).
+Built: `internal/joblog` (parse, split by step, classify, redact, cache, service), `GET /jobs/{jobId}/log` handler, stub removed, `Options.JobLog` and wiring.
+Tests: joblog unit tests (-race, 87% cover), `contract_p6_test.go`; api and cmd/crsp suites green; golangci-lint v2.15.0 0 issues.
+Q-X6: built option b; owner's "live tail now" needs an agent change, open question. Q-R2: grant flow, 409.
+Outside-owned edits: `internal/api/server.go` (one field), `cmd/crsp/areas_wiring.go` (wiring), web-console spec R5.198 + change note.

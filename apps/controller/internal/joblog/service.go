@@ -260,7 +260,7 @@ func (s *Service) fetch(ctx context.Context, inst int64, owner, repo string, key
 	if err != nil {
 		return nil, err
 	}
-	defer rc.Close()
+	defer func() { _ = rc.Close() }()
 	raw, over, err := readLines(rc, s.Redactor, s.MaxLogBytes)
 	if err != nil {
 		return nil, err

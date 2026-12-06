@@ -81,9 +81,3 @@ func (c *cache) remove(el *list.Element) {
 	delete(c.items, e.key)
 	c.used -= e.size
 }
-
-func (c *cache) len() int {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return len(c.items)
-}
