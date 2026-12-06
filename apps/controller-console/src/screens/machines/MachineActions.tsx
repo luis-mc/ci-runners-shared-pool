@@ -2,7 +2,7 @@
 // the pool, each as one inline row. Restart keeps the wizard route (Q-M7): the row opens it. Stop and Remove ask in
 // the row itself, naming what happens, never in a dialog.
 import { BulletList, Button, Cluster, Message, Pane, Stack, Text } from '@crsp/ui';
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useQuestion } from '../../api/hooks';
@@ -100,9 +100,10 @@ export function MachineActionsPane({
     setRemoving(false);
   };
 
-  // UX-46: Escape closes a question in its row and changes nothing.
+  // UX-46: Escape closes a question in its row and changes nothing. A layout effect, so the key is heard from the
+  // moment the question is on screen, not after a later idle pass (a slow runner pressed Escape first).
   const asking = Boolean(drain.question) || (removing && Boolean(removeQ.question));
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!asking) return undefined;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
