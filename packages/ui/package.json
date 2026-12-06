@@ -12,7 +12,8 @@
     "./tokens.css": "./src/tokens.css",
     "./radar-font.css": "./src/radar-font.css",
     "./mission-font.css": "./src/mission-font.css",
-    "./lifecycle": "./src/lifecycle.ts"
+    "./lifecycle": "./src/lifecycle.ts",
+    "./visuals": "./src/layouts/visuals.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
