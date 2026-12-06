@@ -16,7 +16,7 @@ import {
   useNow,
 } from '@crsp/ui';
 import type { Schemas } from '../../api/api';
-import { TimerAlert, UntrackedBusyNotice } from '../overview/OverviewPanes';
+import { TimerAlert, UntrackedBusyNotice } from '../pool/poolPanes';
 import { NowIdle } from './NowIdle';
 import { NowMachinesFold } from './NowMachinesFold';
 import { buildNow, useNowData, type NowData } from './nowData';

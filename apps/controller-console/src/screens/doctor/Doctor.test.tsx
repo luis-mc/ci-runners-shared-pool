@@ -350,31 +350,34 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
       .on('GET', '/api/v1/doctor/findings', { items: [f], last_run_at: lastRun })
       .on('POST', '/api/v1/doctor/runs', run({ state: 'done' }));
 
-  it('lists each leftover with kind, name, size, account and why', async () => {
+  // LOOK180: the leftovers of every machine are one pane (prototype LeftoverPane) with one Remove that asks first.
+  const REMOVE_ALL = /^Remove 2 items$/;
+
+  it('lists each leftover under its machine with kind, name, size and why', async () => {
     renderApp(setup(), '/doctor');
-    const list = await screen.findByRole('list', { name: 'Runner leftovers' });
-    const lines = within(list)
+    const pane = await screen.findByRole('region', { name: 'Remove 2 leftovers?' });
+    const lines = within(within(pane).getByRole('region', { name: 'build-2' }))
       .getAllByRole('listitem')
       .map((l) => l.textContent);
     expect(lines).toEqual([
-      'Service actions.runner.old, account .\\crsp-old. No runner of this controller owns it.',
-      'Folder C:\\runners\\old (2.1 GB). No runner record points to it.',
+      '○ service actions.runner.old No runner of this controller owns it.',
+      '○ folder C:\\runners\\old 2.1 GB; No runner record points to it.',
     ]);
   });
 
   it('asks first, naming every item, and does nothing on Cancel', async () => {
     const api = setup();
     renderApp(api, '/doctor');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    fireEvent.click(await screen.findByRole('button', { name: REMOVE_ALL }));
     const card = await screen.findByRole('dialog');
     expect(within(card).getByText(/cannot be undone/)).toBeTruthy();
-    expect(within(card).getByText('Remove these leftovers from build-2?')).toBeTruthy();
+    expect(within(card).getByText('Remove 2 leftovers?')).toBeTruthy();
     const items = within(within(card).getByRole('list', { name: 'What goes' }))
       .getAllByRole('listitem')
       .map((l) => l.textContent);
     expect(items).toEqual([
-      'Service actions.runner.old',
-      'Folder C:\\runners\\old (2.1 GB)',
+      'build-2: service actions.runner.old',
+      'build-2: folder C:\\runners\\old (2.1 GB)',
     ]);
     expect(
       within(card).getByRole('button', { name: 'Remove' }).getAttribute('data-kind'),
@@ -384,7 +387,7 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
     expect(api.count('POST', REMOVE)).toBe(0);
   });
 
-  it('removes exactly the items, shows the result per item and runs the check again for the machine', async () => {
+  it('removes exactly the items, shows the result per item and runs the check again', async () => {
     let release: (() => void) | undefined;
     const gate = new Promise<void>((r) => (release = r));
     const api = setup().on('POST', REMOVE, async () => {
@@ -408,7 +411,7 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
       };
     });
     renderApp(api, '/doctor');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    fireEvent.click(await screen.findByRole('button', { name: REMOVE_ALL }));
     const card = await screen.findByRole('dialog');
     fireEvent.click(within(card).getByRole('button', { name: 'Remove' }));
     const busy = await within(
@@ -416,15 +419,8 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
     ).findByRole<HTMLButtonElement>('button', { name: 'Removing' });
     expect(busy.disabled).toBe(true);
     release?.();
-    const results = await screen.findByRole('list', { name: 'Removal results' });
-    expect(
-      within(results)
-        .getAllByRole('listitem')
-        .map((l) => l.textContent),
-    ).toEqual([
-      'Service actions.runner.old: Removed',
-      'Folder C:\\runners\\old: Failed. A file is in use.',
-    ]);
+    expect(await screen.findByText('Leftovers: 1 of 2 removed')).toBeTruthy();
+    expect(screen.getByText(/Result: failed: A file is in use\.$/)).toBeTruthy();
     expect(api.calls.find((c) => c.path === REMOVE)?.body).toEqual({
       items: [
         { kind: 'service', name: 'actions.runner.old' },
@@ -433,7 +429,7 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
     });
     await waitFor(() =>
       expect(api.calls.find((c) => c.path === '/api/v1/doctor/runs')?.body).toEqual({
-        scope: { machines: ['m2'], checks: ['machine.runner_leftovers'] },
+        scope: { checks: ['machine.runner_leftovers'] },
       }),
     );
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -442,12 +438,12 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
   it('disables Remove and says why when the agent has no administrator rights', async () => {
     renderApp(setup(leftoverFinding({ needs_admin: true })), '/doctor');
     const button = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Remove',
+      name: REMOVE_ALL,
     });
     expect(button.disabled).toBe(true);
     expect(
       screen.getByText(
-        'The agent has no administrator rights. Run it as a service with rights.',
+        'The agent on build-2 has no administrator rights. Run it as a service with rights.',
       ),
     ).toBeTruthy();
   });
@@ -455,7 +451,7 @@ describe('runner leftovers finding (doctor R5.48, OPS33)', () => {
   it('keeps a viewer from removing and says why (UX-38)', async () => {
     renderApp(setup(leftoverFinding(), signedIn(viewer)), '/doctor');
     const button = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Remove',
+      name: REMOVE_ALL,
     });
     expect(button.disabled).toBe(true);
   });

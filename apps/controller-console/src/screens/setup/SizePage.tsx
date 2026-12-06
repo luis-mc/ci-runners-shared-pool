@@ -65,10 +65,11 @@ function SizeClasses() {
     { id: 'class', header: 'Class', cell: (c) => <Tag>{c.class}</Tag> },
     { id: 'cpus', header: 'CPU', cell: (c) => String(c.cpus) },
     { id: 'memory', header: 'Memory', cell: (c) => `${c.memory_gib} GiB` },
+    { id: 'good_for', header: 'Good for', cell: (c) => c.good_for ?? '—', kind: 'grow' },
   ];
   return (
     <Section title="Size classes" count={result.data.classes.length}>
-      <Text tone="muted">{`Preset: ${result.data.preset}.`}</Text>
+      <Text tone="muted">{`Preset: ${result.data.preset}. Add the label to runs-on, for example size-large.`}</Text>
       <Table
         caption="Size classes"
         columns={columns}
@@ -105,7 +106,15 @@ function CostTable() {
   return (
     <Load result={result} what="the cost table" reload={reload}>
       {(l) => (
-        <Pane title="Cost table" count={l.cost_table.length} id="cost-table">
+        <Pane
+          title="Cost table"
+          count={l.cost_table.length}
+          id="cost-table"
+          fold={{
+            summary: `${l.cost_table.length} rows the job size guesses use`,
+            open: typeof window !== 'undefined' && window.location.hash === '#cost-table',
+          }}
+        >
           <Message tone="note" dismissible={false}>
             Every row is an assumption until measured sizes replace it.
           </Message>
@@ -190,6 +199,9 @@ export function SizePage() {
           ) : (
             <>
               <Section title="Backends" count={backendRows(data.items).length}>
+                <Text tone="muted">
+                  How many machines allow each backend. Change it on the machine's page.
+                </Text>
                 <Table
                   caption="Backends"
                   columns={backendColumns}

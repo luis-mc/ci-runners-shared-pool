@@ -25,6 +25,7 @@ import { areaOf, areaOrder, isProblem, severityStatus } from './areas';
 import { DoctorChecks } from './DoctorChecks';
 import { FindingRow, leftoverText, resultText } from './FixIt';
 import { canFix, asksFirst, useFixes, type Finding } from './fixClient';
+import { LeftoversPane } from './Leftovers';
 import { checkScope } from './ManualFold';
 import { openTarget } from './serverLinks';
 
@@ -155,6 +156,10 @@ export function DoctorScreen() {
       setRemovals((prev) => ({ ...prev, [m]: { name, results } })),
     [],
   );
+  const onLeftoversRemoved = useCallback(
+    () => void start.run({ checks: ['machine.runner_leftovers'] }),
+    [start],
+  );
   const busyRun = running || start.busy;
 
   const data = result.state === 'ready' ? result.data : undefined;
@@ -176,6 +181,10 @@ export function DoctorScreen() {
       <Load result={result} what="the doctor findings" reload={reload}>
         {(data) => {
           const problems = data.items.filter(isProblem);
+          // Runner leftovers have their own pane (LOOK180): one Remove for the pool, a result per item.
+          const needsYou = problems.filter(
+            (f) => f.action?.id !== 'remove_runner_leftovers',
+          );
           return (
             <Stack>
               {start.error ? (
@@ -234,10 +243,16 @@ export function DoctorScreen() {
                     {`Runner leftovers on ${name}: ${results.map(resultText).join(', ')}.`}
                   </Message>
                 ))}
-              {problems.length > 0 ? (
-                <Pane title="Needs you" count={problems.length}>
+              <LeftoversPane
+                findings={data.items}
+                admin={admin}
+                why={why}
+                onRemoved={onLeftoversRemoved}
+              />
+              {needsYou.length > 0 ? (
+                <Pane title="Needs you" count={needsYou.length}>
                   <ul className="ds-plain-list">
-                    {problems.map((f) => (
+                    {needsYou.map((f) => (
                       <FindingRow
                         key={`${f.check}:${f.subject.id}`}
                         f={f}

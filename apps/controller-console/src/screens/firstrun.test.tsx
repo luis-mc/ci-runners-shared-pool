@@ -75,7 +75,7 @@ describe('the banner names the next step (finding 3)', () => {
 describe('the header and the machine list agree (finding 1)', () => {
   it('counts the machines online, never "no machines", while one is up', async () => {
     renderApp(signedIn(), '/');
-    expect(await screen.findByText('1 of 1 machine online')).toBeTruthy();
+    expect(await screen.findByText('1 of 1 machine online.')).toBeTruthy();
     expect(screen.queryByText('no machines')).toBeNull();
   });
 });
@@ -234,11 +234,11 @@ describe('the machine page (findings 7, 8, 9)', () => {
     expect(box.checked).toBe(true);
   });
 
-  it('keeps Remove from the pool in its own section, and never Remove crsp (CRSP496)', async () => {
+  it('keeps Remove from the pool as a row of Machine actions, and never Remove crsp (CRSP496, LOOK185)', async () => {
     renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/setup/machines/m1');
-    const section = await screen.findByRole('region', { name: 'Remove from the pool' });
+    const section = await screen.findByRole('region', { name: 'Machine actions' });
     expect(
-      within(section).getByRole('button', { name: 'Remove from the pool' }),
+      within(section).getByRole('button', { name: 'Remove from pool' }),
     ).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Remove crsp' })).toBeNull();
   });

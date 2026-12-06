@@ -7,8 +7,8 @@ const OLD_TO_NEW: readonly (readonly [RegExp, string])[] = [
   [/^\/(machines|runners|images)(?=[/?#]|$)/, '/setup/$1'],
   [/^\/caches(?=[/?#]|$)/, '/setup/images?tab=caches'],
   [/^\/repositories(?=[/?#]|$)/, '/setup/repos'],
-  [/^\/jobs\/run\//, '/pool/runs/'],
-  [/^\/jobs(?=[/?#]|$)/, '/pool/jobs'],
+  [/^\/jobs\/run\//, '/pool/now/runs/'],
+  [/^\/jobs(?=[/?#]|$)/, '/pool/history'],
 ];
 
 /** The address of a screen for a link the controller sent. */

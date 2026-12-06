@@ -282,7 +282,7 @@ describe('First run banner (R5.15)', () => {
 
   it('is gone when every wizard is done', async () => {
     renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     await waitFor(() =>
       expect(screen.queryByText(/First run is not finished\./)).toBeNull(),
     );

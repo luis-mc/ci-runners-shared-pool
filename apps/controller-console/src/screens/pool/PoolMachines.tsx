@@ -19,7 +19,7 @@ import type { Schemas } from '../../api/api';
 import { useMachines } from '../../api/machines';
 import { useLiveState } from '../../live/LiveProvider';
 import { Load } from '../common';
-import { withLiveLoad } from '../overview/Overview';
+import { withLiveLoad } from './poolShared';
 import {
   machineKind,
   machineProblem,

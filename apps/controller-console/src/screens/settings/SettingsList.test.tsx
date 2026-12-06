@@ -93,7 +93,7 @@ describe('One setting alone (settings6.tsx SettingScreen)', () => {
     await screen.findByRole('heading', { name: 'Memory jobs may use', level: 1 });
     expect(screen.getByRole('link', { name: '← Back to Settings' })).toBeTruthy();
     expect(screen.getByText(/The share of each machine's memory/)).toBeTruthy();
-    expect(screen.getByText('Now')).toBeTruthy();
+    expect(screen.getAllByText('Now').length).toBeGreaterThan(0);
     expect(screen.getByText('After Save')).toBeTruthy();
     expect(
       screen.getByText('New jobs start only while a machine is under this share.'),
@@ -220,7 +220,9 @@ describe('Settings list columns and Look page (CRSP658)', () => {
     row.unmount();
     renderApp(api(), '/settings/look');
     await screen.findByRole('group', { name: 'Layout' });
-    expect(screen.getByText('Now').nextSibling?.textContent).toBe(line);
+    expect(
+      screen.getAllByText('Now').some((el) => el.nextSibling?.textContent === line),
+    ).toBe(true);
     expect(screen.getAllByText('✓ Current')).toHaveLength(1);
   });
 

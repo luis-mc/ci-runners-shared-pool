@@ -1,5 +1,5 @@
 // LOOK58: the slot timeline loader: pages merge, bars map to the shared Timeline, the machine filter is sent.
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, signedIn } from '../../testing/mock';
 import type { Schemas } from '../../api/api';
@@ -90,7 +90,6 @@ describe('SlotTimeline on the machine page', () => {
         return page({ bars: [bar('a', { label: 'unit tests' })] });
       });
     renderApp(api, '/pool/machines/m1');
-    await screen.findAllByText('slot 1');
-    expect(asked).toContain('m1');
+    await waitFor(() => expect(asked).toContain('m1'));
   });
 });

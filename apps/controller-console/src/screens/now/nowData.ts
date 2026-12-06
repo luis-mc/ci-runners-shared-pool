@@ -4,7 +4,7 @@ import type { FreshnessSource, JobRowData, JobState, RunBlockData } from '@crsp/
 import { useVersion, useLiveSelect } from '../../live/LiveProvider';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad, type Loaded } from '../../api/hooks';
-import { useOverview } from '../pool/useOverview';
+import { useOverview } from '../pool/livePool';
 import { waitWords } from '../jobs/words';
 import {
   FINISHED_WINDOW_MS,
@@ -125,9 +125,10 @@ export function buildNow(
   lastEventAt: number | undefined,
 ): NowData {
   const machines = overview.machines;
-  const queued = [...(overview.queued ?? [])].sort(
-    (a, b) => (a.queue_position ?? 1e9) - (b.queue_position ?? 1e9),
-  );
+  // Owner decision D7: Now lists only jobs crsp can run; a job another runner runs is on Analytics > Run elsewhere.
+  const queued = (overview.queued ?? [])
+    .filter((j) => j.runner_origin !== 'other')
+    .sort((a, b) => (a.queue_position ?? 1e9) - (b.queue_position ?? 1e9));
   const recentDone = finished.filter((j) => now - endMs(j) < FINISHED_WINDOW_MS);
   const groups = new Map<string, { jobs: { j: Job; s: JobState }[] }>();
   const add = (j: Job) => {

@@ -30,11 +30,9 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('the shell (R5.3)', () => {
-  it('has the header, the seven areas, one headline and the main landmark', async () => {
+  it('has the header, the six areas, one headline and the main landmark', async () => {
     renderApp(signedIn(), '/');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Overview' }),
-    ).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Now' })).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getAllByRole('banner').length).toBeGreaterThan(0);
     expect(screen.getByRole('main')).toBeTruthy();
@@ -43,15 +41,15 @@ describe('the shell (R5.3)', () => {
       within(nav)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual(['Overview', 'Setup', 'Pool', 'Doctor', 'Analytics', 'Settings', 'Help']);
+    ).toEqual(['Now', 'Setup', 'Doctor', 'Analytics', 'Settings', 'Help']);
     expect(
-      within(nav).getByRole('link', { name: 'Overview' }).getAttribute('aria-current'),
+      within(nav).getByRole('link', { name: 'Now' }).getAttribute('aria-current'),
     ).toBe('page');
   });
 
   it('shows the pool status as a word and a glyph (UX-58)', async () => {
     renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     // The live stream opens in an effect after the first paint; wait for it.
     await waitFor(() => FakeEventSource.latest());
     act(() =>
@@ -62,7 +60,7 @@ describe('the shell (R5.3)', () => {
         snapshot: overview(),
       }),
     );
-    expect(await screen.findByText('1 of 1 machine online')).toBeTruthy();
+    expect(await screen.findByText('1 of 1 machine online.')).toBeTruthy();
     expect(screen.getByText('live updates')).toBeTruthy();
   });
 
@@ -76,7 +74,7 @@ describe('the shell (R5.3)', () => {
     expect(screen.getByText('See why').closest('a')?.getAttribute('href')).toBe(
       '/doctor',
     );
-    expect(screen.queryByText('1 of 1 machine online')).toBeNull();
+    expect(screen.queryByText('1 of 1 machine online.')).toBeNull();
   });
 
   it('reads the header count from the machines list, not the overview (UX-19)', async () => {
@@ -84,7 +82,7 @@ describe('the shell (R5.3)', () => {
       items: [machine(), machine({ id: 'm2', name: 'GameRoomPC-2' })],
     });
     renderApp(api, '/');
-    expect(await screen.findByText('2 of 2 machines online')).toBeTruthy();
+    expect(await screen.findByText('2 of 2 machines online.')).toBeTruthy();
     expect(screen.queryByText('no machines')).toBeNull();
   });
 
@@ -101,7 +99,7 @@ describe('the shell (R5.3)', () => {
       ],
     });
     renderApp(api, '/');
-    expect(await screen.findByText('4 of 5 machines online')).toBeTruthy();
+    expect(await screen.findByText('4 of 5 machines online.')).toBeTruthy();
   });
 
   it('says no machines only when the machines list is empty', async () => {
@@ -129,7 +127,7 @@ describe('the shell (R5.3)', () => {
         },
       }));
     renderApp(api, '/');
-    expect(await screen.findByText('1 of 1 machine online')).toBeTruthy();
+    expect(await screen.findByText('1 of 1 machine online.')).toBeTruthy();
 
     // The service goes away: the header waits, it does not claim an empty pool.
     phase = 'down';
@@ -149,14 +147,14 @@ describe('the shell (R5.3)', () => {
     // The machine joins again.
     phase = 'back';
     act(() => void window.dispatchEvent(new Event('focus')));
-    expect(await screen.findByText('1 of 1 machine online')).toBeTruthy();
+    expect(await screen.findByText('1 of 1 machine online.')).toBeTruthy();
     expect(screen.queryByText('reconnecting')).toBeNull();
   });
 
   it('hides the first-run banner when all three steps are done', async () => {
     renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'Overview' });
-    await screen.findByText('1 of 1 machine online');
+    await screen.findByRole('heading', { name: 'Now' });
+    await screen.findByText('1 of 1 machine online.');
     expect(screen.queryByText(/First run is not finished\./)).toBeNull();
   });
 
@@ -190,7 +188,7 @@ describe('the shell (R5.3)', () => {
         stale: { stale: false },
       });
     renderApp(api, '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     await waitFor(() =>
       expect(api.count('GET', '/api/v1/github/repositories')).toBeGreaterThan(0),
     );
@@ -220,7 +218,7 @@ describe('the shell (R5.3)', () => {
 
   it('says Live updates paused and keeps the last data (R5.7)', async () => {
     renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     // The live stream opens in an effect after the first paint; wait for it.
     await waitFor(() => FakeEventSource.latest());
     act(() =>
@@ -237,7 +235,7 @@ describe('the shell (R5.3)', () => {
     expect(screen.getByText('build-1')).toBeTruthy();
   });
 
-  it('says in one line on the Overview while a repository runs on hosted runners (R5.44)', async () => {
+  it('says in one line on Now while a repository runs on hosted runners (R5.44)', async () => {
     const live = repository({
       pool_on: true,
       routing: { where: 'hosted', why: 'fallback_on', oses: ['linux'], used_minutes: 3 },
@@ -266,7 +264,7 @@ describe('the shell (R5.3)', () => {
 describe('the command palette (R5.4)', () => {
   it('opens with Ctrl+K, finds areas and goes to the choice', async () => {
     renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
     const dialog = await screen.findByRole('dialog', { name: 'Commands' });
     fireEvent.change(within(dialog).getByRole('textbox'), {
@@ -278,7 +276,7 @@ describe('the command palette (R5.4)', () => {
 
   it('opens with Cmd+K and closes with Escape', async () => {
     renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     fireEvent.keyDown(document, { key: 'k', metaKey: true });
     const dialog = await screen.findByRole('dialog', { name: 'Commands' });
     fireEvent.keyDown(dialog, { key: 'Escape' });
@@ -287,7 +285,7 @@ describe('the command palette (R5.4)', () => {
 
   it('lists commands only for roles that may use them', async () => {
     const owner = renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
     const d1 = await screen.findByRole('dialog', { name: 'Commands' });
     expect(within(d1).getByText('Add a machine')).toBeTruthy();
@@ -295,7 +293,7 @@ describe('the command palette (R5.4)', () => {
     cleanup();
 
     renderApp(signedIn(viewer), '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
     const d2 = await screen.findByRole('dialog', { name: 'Commands' });
     expect(within(d2).queryByText('Add a machine')).toBeNull();
@@ -305,7 +303,7 @@ describe('the command palette (R5.4)', () => {
   it('opens with focus in the search box, filters as you type, moves with Down, Up, j and k, opens with Enter (UX-57)', async () => {
     const user = userEvent.setup();
     renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     await user.keyboard('{Control>}k{/Control}');
     const dialog = await screen.findByRole('dialog', { name: 'Commands' });
     const box = within(dialog).getByRole('textbox', {
@@ -340,7 +338,7 @@ describe('the command palette (R5.4)', () => {
   it('Escape closes the palette', async () => {
     const user = userEvent.setup();
     renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     await user.keyboard('{Control>}k{/Control}');
     await screen.findByRole('dialog', { name: 'Commands' });
     await user.keyboard('{Escape}');
@@ -349,7 +347,7 @@ describe('the command palette (R5.4)', () => {
 
   it('opens the shortcut list with ?', async () => {
     renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     fireEvent.keyDown(document, { key: '?' });
     const d = await screen.findByRole('dialog', { name: 'Shortcuts' });
     expect(within(d).getByText('Move to the next control or list item')).toBeTruthy();
@@ -418,7 +416,7 @@ describe('sessions (R5.8 to R5.12)', () => {
   it('signs out on the server and goes to sign-in (R5.12)', async () => {
     const api = signedIn().on('POST', '/api/v1/auth/logout', undefined);
     renderApp(api, '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     fireEvent.click(screen.getByRole('button', { name: 'octo' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(api.count('POST', '/api/v1/auth/logout')).toBe(1));
@@ -428,7 +426,7 @@ describe('sessions (R5.8 to R5.12)', () => {
   it('shows the GitHub sign-in as active with its time in the account menu (LOOK15)', async () => {
     const api = signedIn();
     renderApp(api, '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     expect(screen.queryByRole('img', { name: 'GitHub sign-in ended' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'octo' }));
     expect(
@@ -473,7 +471,7 @@ describe('sessions (R5.8 to R5.12)', () => {
       return original(input);
     };
     renderApp(api, '/');
-    await screen.findByRole('heading', { name: 'Overview' });
+    await screen.findByRole('heading', { name: 'Now' });
     fireEvent.click(screen.getByRole('button', { name: 'octo' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(header).toBe('tok'));
@@ -498,11 +496,11 @@ describe('the menu on a phone (UX-15, UX-16)', () => {
     vi.stubGlobal('matchMedia', query);
     try {
       renderApp(signedIn(), '/');
-      const button = await screen.findByRole('button', { name: 'Menu: Overview' });
+      const button = await screen.findByRole('button', { name: 'Menu: Now' });
       expect(screen.queryByRole('navigation', { name: 'Areas' })).toBeNull();
       fireEvent.click(button);
       const nav = screen.getByRole('navigation', { name: 'Areas' });
-      expect(within(nav).getAllByRole('link')).toHaveLength(7);
+      expect(within(nav).getAllByRole('link')).toHaveLength(6);
       expect(screen.getByRole('button', { name: 'Close the menu' })).toBeTruthy();
     } finally {
       vi.unstubAllGlobals();
@@ -538,7 +536,7 @@ describe('a runner service that did not start', () => {
       /crsp-gameroompc-1 on GameRoomPC did not start/,
     );
     expect(banner.textContent).toContain('Logon failure');
-    expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start it' })).toBeTruthy();
   });
 
   it('Start asks that machine to check again, and the banner clears once the service runs', async () => {
@@ -552,7 +550,7 @@ describe('a runner service that did not start', () => {
         return { status: 202 };
       });
     renderApp(api, '/setup/runners');
-    fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Start it' }));
     await waitFor(() =>
       expect(api.count('POST', '/api/v1/machines/m9/redetect')).toBe(1),
     );

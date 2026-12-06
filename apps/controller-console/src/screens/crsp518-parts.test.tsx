@@ -12,17 +12,17 @@ describe('CRSP518 shared parts on the screens', () => {
       signedIn().on('GET', '/api/v1/machines', { items: [] }),
       '/setup/machines/add',
     );
-    for (const name of ['Operating system of the machine', 'How the machine joins']) {
+    for (const name of ['System of the new machine', 'How the machine joins']) {
       const group = await screen.findByRole('group', { name });
       expect(group.classList.contains('ds-chips')).toBe(true);
       expect(group.querySelector('.ds-chip[data-selected]')).not.toBeNull();
     }
-    const os = screen.getByRole('group', { name: 'Operating system of the machine' });
+    const os = screen.getByRole('group', { name: 'System of the new machine' });
     expect(
       within(os)
         .getAllByRole('radio')
         .map((r) => r.closest('label')?.textContent),
-    ).toEqual(['Linux', 'Windows', 'macOS']);
+    ).toEqual(['Linux', 'macOS', 'Windows']);
   });
 
   it('Machine page: the Facts pane is a fact grid with its words and links', async () => {

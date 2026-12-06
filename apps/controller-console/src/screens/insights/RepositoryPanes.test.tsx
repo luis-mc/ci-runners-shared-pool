@@ -104,7 +104,7 @@ describe('Measured peaks on the Job page', () => {
       '/api/v1/jobs/:jobId/resources',
       resources,
     );
-    renderApp(api, '/pool/jobs/12');
+    renderApp(api, '/pool/now/jobs/12');
     return within(await screen.findByRole('region', { name: 'CPU and memory' }));
   };
   const base = { samples: [] };

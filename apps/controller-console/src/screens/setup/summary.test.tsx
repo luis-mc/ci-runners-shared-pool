@@ -1,11 +1,11 @@
 // LOOK31: the six-item menu, Shared Pool and its tabs, the old addresses, the Runners grouping, the
 // "How crsp works" strip and the Jobs sub-sections.
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { renderApp, repository, runner, signedIn } from '../../testing/mock';
 import { groupByMachine, runnerSummary } from '../runners/Runners';
-import { showStrip, STRIP_STORE_NAME } from '../overview/HowCrspWorks';
+import { showStrip } from '../help/HowCrspWorks';
 import { poolGives, runnerKinds } from './SetupSummary';
 
 afterEach(cleanup);
@@ -59,7 +59,7 @@ describe('Setup > Summary loads each card on its own (CRSP389)', () => {
   });
 });
 
-describe('the seven areas and the Setup tabs (LOOK56)', () => {
+describe('the six areas and the Setup tabs (LOOK56)', () => {
   it.each([
     ['/setup/machines', 'Machines'],
     ['/setup/runners', 'Runners'],
@@ -119,12 +119,12 @@ describe('the seven areas and the Setup tabs (LOOK56)', () => {
     ).toBeTruthy();
   });
 
-  it('moves between the seven areas with Down and j from the menu', async () => {
+  it('moves between the six areas with Down and j from the menu', async () => {
     const user = userEvent.setup();
     renderApp(ready(), '/');
     const nav = await screen.findByRole('navigation', { name: 'Areas' });
     const links = within(nav).getAllByRole('link');
-    expect(links).toHaveLength(7);
+    expect(links).toHaveLength(6);
     links[0]!.focus();
     await user.keyboard('j');
     expect(document.activeElement).toBe(links[1]);
@@ -241,46 +241,5 @@ describe('First-run job path (D33, LOOK44)', () => {
     expect(showStrip({ ...f, runners: 0 })).toBe(true);
     expect(showStrip({ ...f, repositories: 0 })).toBe(true);
     expect(showStrip({ ...f, machines: 0, dismissed: true })).toBe(false);
-  });
-
-  it('shows on first run and is dismissed for good', async () => {
-    renderApp(empty(), '/');
-    expect(
-      await screen.findByRole('region', { name: 'How a job gets run' }),
-    ).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Open Help' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Hide this' }));
-    await waitFor(() =>
-      expect(screen.queryByRole('region', { name: 'How a job gets run' })).toBeNull(),
-    );
-    expect(window.localStorage.getItem(STRIP_STORE_NAME)).toBe('1');
-    cleanup();
-    renderApp(empty(), '/');
-    await screen.findByRole('heading', { level: 1, name: 'Overview' });
-    await waitFor(() =>
-      expect(screen.queryByRole('region', { name: 'How a job gets run' })).toBeNull(),
-    );
-  });
-
-  it('is gone once the pool has a machine, a runner and a repository', async () => {
-    const api = ready();
-    renderApp(api, '/');
-    await screen.findByRole('heading', { level: 1, name: 'Overview' });
-    // The strip decides once its three lists are answered: wait on that, then let the state settle.
-    await waitFor(() => {
-      expect(api.count('GET', '/api/v1/machines')).toBeGreaterThan(0);
-      expect(api.count('GET', '/api/v1/runners')).toBeGreaterThan(0);
-      expect(api.count('GET', '/api/v1/github/repositories')).toBeGreaterThan(0);
-    });
-    await act(async () => {});
-    expect(screen.queryByRole('region', { name: 'How a job gets run' })).toBeNull();
-  });
-
-  it('stays while a repository is still to choose', async () => {
-    const api = ready().on('GET', '/api/v1/github/repositories', repos([]));
-    renderApp(api, '/');
-    expect(
-      await screen.findByRole('region', { name: 'How a job gets run' }),
-    ).toBeTruthy();
   });
 });

@@ -157,7 +157,7 @@ export function HistoryPage() {
       grow: 2,
       cell: (j) => (
         <>
-          <TextLink to={`/pool/jobs/${j.id}`}>{j.job_name}</TextLink>
+          <TextLink to={`/pool/now/jobs/${j.id}`}>{j.job_name}</TextLink>
           {j.completed_at ? <Freshness at={whenOf(j)} by={freshnessOf(j)} /> : null}
         </>
       ),

@@ -147,7 +147,7 @@ async function primaryReady(name: string): Promise<void> {
 }
 
 const STORED =
-  /Start again|Try again|Continue|Open Runners|Back to Turn on the pool|Open Repositories|Open Machines|Sign in with GitHub/;
+  /Start again|Try again|Continue|Open Runners|Back to Turn on the pool|Open Repositories|Open Machines|Back to Pool|Sign in with GitHub/;
 
 const machineDriver: WizardDriver = {
   id: 'add-machine',
@@ -201,7 +201,7 @@ const machineDriver: WizardDriver = {
     if (state === 'planning') return snap();
     await screen.findByText(/Nothing has changed yet/);
     if (state === 'ready-to-review') return snap();
-    await press('Join a machine');
+    await press('Get the command');
     if (state === 'running') {
       await screen.findByText(/Run this command on the machine now/);
       return snap();
@@ -907,7 +907,7 @@ describe('wizard harness (UX-5, UX-30, UX-54, R5.19)', () => {
     renderApp(api, '/setup/machines/add');
     await screen.findByRole('radio', { name: 'Linux' });
     await press('Next');
-    await press('Join a machine');
+    await press('Get the command');
     await screen.findByText(/Run this command on the machine now/);
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     await screen.findByText(/Stopped\. The join code is withdrawn/);
