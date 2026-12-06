@@ -202,7 +202,8 @@ export const PAGES: readonly PageDef[] = [
   { id: 'notices', area: 'run', path: '/pool/runs7/notices', consolePath: '/notices' },
   { id: 'analytics-failures', area: 'analytics', path: '/analytics/failures' },
   // Setup and its pages
-  { id: 'setup', area: 'setup', path: '/setup' },
+  // The prototype sends /setup to its first tab, Repositories; the console's /setup is that landing.
+  { id: 'setup', area: 'setup', path: '/setup/repositories', consolePath: '/setup' },
   { id: 'setup-machine', area: 'setup', path: `/setup/pool/machines/${MACHINE}` },
   { id: 'setup-add-machine', area: 'setup', path: '/setup/pool/machines/add' },
   { id: 'setup-runners', area: 'setup', path: '/setup/pool/runners' },
@@ -217,7 +218,7 @@ export const PAGES: readonly PageDef[] = [
     id: 'doctor-leftovers',
     area: 'doctor',
     path: '/doctor',
-    steps: [{ kind: 'press', name: 'Remove the leftovers' }],
+    steps: [{ kind: 'press', name: 'Remove the leftovers|^Remove \d+ items?$' }],
   },
   // Analytics and its five More pages, in three ranges
   { id: 'analytics', area: 'analytics', path: '/analytics', ranged: true },
