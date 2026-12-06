@@ -1,0 +1,166 @@
+diff --git a/e2e/tests/design-layout.spec.ts b/e2e/tests/design-layout.spec.ts
+index d7889d4a..68acabcd 100644
+--- a/e2e/tests/design-layout.spec.ts
++++ b/e2e/tests/design-layout.spec.ts
+@@ -362,8 +362,8 @@ for (const screen of SCREENS) {
+   });
+ }
+ 
+-// LOOK32, UX-3: the machine page header keeps Stop new jobs and Resume at the right edge, with the hint right-aligned
+-// under the button, and the header and the Facts box do not move between the two states.
++// LOOK185 (prototype MachineActionsPane): Stop new jobs and Resume are one row of the Machine actions pane; the
++// button is at the end of its row and the Facts box does not move between the two states.
+ for (const width of [1300, 393, 360]) {
+   test(`machine header: action at the end, same height in both states at ${width} px`, async ({
+     page,
+@@ -377,18 +377,14 @@ for (const width of [1300, 393, 360]) {
+       await expect(button).toBeVisible();
+       const header = (await page.locator('.ds-page-header').boundingBox())!;
+       const b = (await button.boundingBox())!;
+-      const hint = (await page.locator('.ds-page-header__hint').boundingBox())!;
+       const facts = (await page.getByRole('heading', { name: 'Facts' }).boundingBox())!;
+-      return { header, b, hint, facts };
++      return { header, b, facts };
+     };
+     const before = await measure('Stop new jobs');
+     mock.on('GET', '/api/v1/machines/:id', stoppedMachine());
+     const after = await measure('Resume');
+     for (const m of [before, after]) {
+-      const right = m.header.x + m.header.width;
+-      if (width >= 600) expect(Math.abs(m.b.x + m.b.width - right)).toBeLessThan(2);
+-      expect(m.hint.x + m.hint.width).toBeLessThanOrEqual(right + 1);
+-      if (width >= 600) expect(Math.abs(m.hint.x + m.hint.width - right)).toBeLessThan(2);
++      expect(m.b.x + m.b.width).toBeLessThanOrEqual(m.header.x + m.header.width + 1);
+     }
+     expect(Math.abs(after.header.height - before.header.height)).toBeLessThan(1);
+     expect(Math.abs(after.facts.y - before.facts.y)).toBeLessThan(1);
+diff --git a/e2e/tests/web-console/choice-align.spec.ts b/e2e/tests/web-console/choice-align.spec.ts
+index ab1ed761..e4709569 100644
+--- a/e2e/tests/web-console/choice-align.spec.ts
++++ b/e2e/tests/web-console/choice-align.spec.ts
+@@ -78,7 +78,6 @@ for (const layout of LAYOUTS)
+           'CPU budget',
+           'Job slots',
+           'Time to finish running jobs',
+-          'Longest wait for a slot',
+         ];
+         const tops: Record<string, number> = {};
+         for (const n of names) {
+@@ -92,7 +91,7 @@ for (const layout of LAYOUTS)
+             })
+             .toBe(true);
+         }
+-        // At 1300 px the five sit on one row; on a phone they wrap, so each pair on one row shares a top.
++        // At 1300 px the four sit on one row; on a phone they wrap, so each pair on one row shares a top.
+         const field = (n: string) =>
+           page
+             .getByRole('button', { name: new RegExp(n) })
+diff --git a/e2e/tests/web-console/flows-repos.spec.ts b/e2e/tests/web-console/flows-repos.spec.ts
+index f0701914..7a1f97ac 100644
+--- a/e2e/tests/web-console/flows-repos.spec.ts
++++ b/e2e/tests/web-console/flows-repos.spec.ts
+@@ -71,14 +71,16 @@ test('Stop new jobs asks first, names the running jobs, and stops new jobs on ye
+   await mock.install(page);
+   await page.goto('/setup/machines/m1');
+   await page.getByRole('button', { name: 'Stop new jobs', exact: true }).click();
+-  const dialog = page.getByRole('dialog', { name: 'Stop new jobs on build-1?' });
+-  await expect(dialog).toContainText('octo/app e2e');
++  // LOOK185, prototype MachineActionsPane: the question is asked in the row, not in a dialog.
++  await expect(page.getByText('Stop new jobs on build-1?')).toBeVisible();
++  await expect(page.getByRole('dialog')).toHaveCount(0);
++  await expect(page.getByText('octo/app e2e')).toBeVisible();
+   expect(mock.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
+-  await dialog.getByRole('button', { name: 'Stop new jobs' }).click();
++  await page.getByRole('button', { name: 'Stop new jobs', exact: true }).click();
+   await expect.poll(() => mock.count('POST', '/api/v1/machines/m1/drain')).toBe(1);
+ });
+ 
+-test('Escape closes the question and nothing changes (UX-46)', async ({ page }) => {
++test('Cancel closes the inline remove question and nothing changes (LOOK185)', async ({ page }) => {
+   const mock = signedIn().on('DELETE', '/api/v1/machines/:id', (call: Call) => {
+     if (!call.query.get('confirm'))
+       return failure(409, 'needs_confirmation', 'Needs a yes.', [
+@@ -88,12 +90,13 @@ test('Escape closes the question and nothing changes (UX-46)', async ({ page })
+   });
+   await mock.install(page);
+   await page.goto('/setup/machines/m1');
+-  await page.getByRole('button', { name: 'Remove from the pool' }).click();
+-  await expect(
+-    page.getByRole('dialog', { name: /^Remove .* from the pool\?$/ }),
+-  ).toBeVisible();
+-  await page.keyboard.press('Escape');
+-  await expect(page.getByRole('dialog')).toHaveCount(0);
++  await page.getByRole('button', { name: 'Remove from pool' }).click();
++  await expect(page.getByText('Remove build-1?')).toBeVisible();
++  await page
++    .getByRole('region', { name: 'Machine actions' })
++    .getByRole('button', { name: 'Cancel' })
++    .click();
++  await expect(page.getByText('Remove build-1?')).toHaveCount(0);
+   expect(mock.count('DELETE', '/api/v1/machines/m1')).toBe(1);
+ });
+ 
+diff --git a/e2e/tests/web-console/machine-restart-gate.spec.ts b/e2e/tests/web-console/machine-restart-gate.spec.ts
+index 65204c02..81c6c3ae 100644
+--- a/e2e/tests/web-console/machine-restart-gate.spec.ts
++++ b/e2e/tests/web-console/machine-restart-gate.spec.ts
+@@ -39,20 +39,21 @@ const change = (state: string) => ({
+   waiting_for: [],
+ });
+ 
+-test('the machine page has Gate maximum wait, saved by the one Save', async ({
++// LOOK185, prototype Limits pane: the hook wait is a limit that saves alone with its own button.
++test('the machine page has the job-started hook wait, saved by its own Save', async ({
+   page,
+ }) => {
+   const mock = signedIn().on('PATCH', '/api/v1/machines/:id', machine());
+   await mock.install(page);
+   await page.goto('/setup/machines/m1#gate-max-wait');
+-  const field = page.getByRole('button', { name: /Longest wait for a slot/ });
++  const field = page.getByRole('button', { name: /Wait for the job-started hook/ });
+   await expect(field).toBeVisible();
+   await expect(field).toBeInViewport();
+   await field.click();
+   const dialog = page.getByRole('dialog');
+   await dialog.getByRole('button', { name: '1', exact: true }).click();
+   await dialog.getByRole('button', { name: 'Done' }).click();
+-  await page.getByRole('button', { name: 'Save' }).click();
++  await page.getByRole('button', { name: 'Save hook wait' }).click();
+   await expect.poll(() => mock.count('PATCH', '/api/v1/machines/m1')).toBe(1);
+   expect(
+     (mock.calls.find((c) => c.method === 'PATCH')?.body as Record<string, unknown>)
+@@ -79,7 +80,8 @@ test('Restart the service: Review names the job, Restarting, then Done', async (
+     });
+   await mock.install(page);
+   await page.goto('/setup/machines/m1');
+-  await page.getByRole('button', { name: 'Restart the service' }).click();
++  // The Restart row of Machine actions opens the wizard (Q-M7).
++  await page.getByRole('button', { name: 'Restart', exact: true }).click();
+   await expect(page.getByRole('group', { name: 'Restart the service' })).toBeVisible();
+   await expect(page.getByText('octo/app e2e')).toBeVisible();
+   await expect(page.getByText(/Nothing has changed yet/)).toBeVisible();
+diff --git a/e2e/tests/web-console/machines-panes.spec.ts b/e2e/tests/web-console/machines-panes.spec.ts
+index aff457d7..e9b2126a 100644
+--- a/e2e/tests/web-console/machines-panes.spec.ts
++++ b/e2e/tests/web-console/machines-panes.spec.ts
+@@ -21,7 +21,8 @@ for (const width of [360, 393, 1300]) {
+       ).toBe(true);
+     });
+ 
+-    test('the detail has one primary, one foot and Remove in its pane', async ({
++    // LOOK185, prototype MachineActionsPane: Remove is a row of the Machine actions pane, not a pane of its own.
++    test('the detail has one primary, one foot and Remove in Machine actions', async ({
+       page,
+     }) => {
+       await signedIn().install(page);
+@@ -33,8 +34,8 @@ for (const width of [360, 393, 1300]) {
+       await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(1);
+       await expect(
+         page
+-          .getByRole('region', { name: 'Remove from the pool' })
+-          .getByRole('button', { name: 'Remove from the pool' }),
++          .getByRole('region', { name: 'Machine actions' })
++          .getByRole('button', { name: 'Remove from pool' }),
+       ).toBeVisible();
+       await expect(
+         page.locator('button[data-primary]').filter({ hasText: 'Save' }),

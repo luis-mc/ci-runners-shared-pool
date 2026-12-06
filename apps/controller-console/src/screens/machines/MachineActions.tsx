@@ -1,0 +1,234 @@
+// Machine actions (LOOK185, prototype `MachineActionsPane`): Stop or resume new jobs, restart the service, remove from
+// the pool, each as one inline row. Restart keeps the wizard route (Q-M7): the row opens it. Stop and Remove ask in
+// the row itself, naming what happens, never in a dialog.
+import { BulletList, Button, Cluster, Message, Pane, Stack, Text } from '@crsp/ui';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
+import { useCommand, useQuestion } from '../../api/hooks';
+import { useSession } from '../../auth/session';
+import { takingState } from './MachinePolicy';
+
+type Machine = Schemas['Machine'];
+
+/** The page the Restart row opens: the wizard waits for the running jobs; the controller's own PC restarts from Updates. */
+export function restartPath(m: Pick<Machine, 'id' | 'is_controller'>): string {
+  return m.is_controller
+    ? '/settings/updates/review?kind=restart'
+    : `/setup/machines/${m.id}/restart`;
+}
+
+function Row({
+  title,
+  line,
+  children,
+}: {
+  title: string;
+  line: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Stack gap="tight">
+      <Text>
+        <b>{title}</b>
+      </Text>
+      <Text tone="muted">{line}</Text>
+      {children}
+    </Stack>
+  );
+}
+
+export function MachineActionsPane({
+  m,
+  onChanged,
+  onRemoved,
+}: {
+  m: Machine;
+  onChanged: () => void;
+  onRemoved: () => void;
+}) {
+  const client = useClient();
+  const session = useSession();
+  const navigate = useNavigate();
+  const admin = session.can('admin');
+  const why = session.whyNot('admin');
+  const stopped = takingState(m).reason === 'stopped';
+  const jobs = (m.running_jobs ?? []).map((j) => `${j.repository} ${j.job_name}`);
+
+  const drain = useQuestion(
+    () =>
+      unwrap(
+        client.POST('/api/v1/machines/{machineId}/drain', {
+          params: { path: { machineId: m.id } },
+          body: {},
+        }),
+      ),
+    onChanged,
+  );
+  const resume = useCommand(async () => {
+    await unwrap(
+      client.POST('/api/v1/machines/{machineId}/resume', {
+        params: { path: { machineId: m.id }, query: { confirm: true } },
+      }),
+    );
+    onChanged();
+  });
+
+  const [removing, setRemoving] = useState(false);
+  const remove = (confirm: boolean) =>
+    unwrap(
+      client.DELETE('/api/v1/machines/{machineId}', {
+        params: { path: { machineId: m.id }, query: confirm ? { confirm: true } : {} },
+      }),
+    );
+  const removeQ = useQuestion(() => remove(true), onRemoved);
+  // The first press asks the server what goes: without a yes it lists it and changes nothing.
+  const look = useCommand(async () => {
+    try {
+      await remove(false);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'needs_confirmation') {
+        removeQ.ask(e.details.map((d) => d.text ?? d.id ?? '').filter(Boolean));
+        setRemoving(true);
+        return;
+      }
+      throw e;
+    }
+  });
+  const cancelRemove = () => {
+    removeQ.cancel();
+    setRemoving(false);
+  };
+
+  const restartOff = !admin || (!m.online && !m.is_controller);
+  return (
+    <Pane
+      title="Machine actions"
+      fold={{
+        summary: 'Stop or resume new jobs, restart the service, remove from the pool',
+      }}
+    >
+      <Stack>
+        <Row
+          title={stopped ? 'Resume new jobs' : 'Stop new jobs'}
+          line={
+            stopped
+              ? 'No new job starts here. Resume lets the next waiting job in.'
+              : 'Running jobs finish; no new job starts here until you resume.'
+          }
+        >
+          {drain.question ? (
+            <Stack gap="tight">
+              <Text>{`Stop new jobs on ${m.name}?`}</Text>
+              <BulletList items={[...drain.question.items, ...drain.question.waitsFor]} />
+              <Cluster>
+                <Button
+                  onPress={() => void drain.confirm()}
+                  busy={drain.busy}
+                  busyLabel="Stopping"
+                >
+                  Stop new jobs
+                </Button>
+                <Button onPress={drain.cancel} disabled={drain.busy}>
+                  Cancel
+                </Button>
+              </Cluster>
+            </Stack>
+          ) : stopped ? (
+            <Button
+              onPress={() => void resume.run()}
+              busy={resume.busy}
+              busyLabel="Resuming"
+              disabled={!admin}
+              reason={why}
+            >
+              Resume
+            </Button>
+          ) : (
+            <Button
+              onPress={() =>
+                drain.ask(
+                  [
+                    `Running jobs finish first, for up to ${m.settings.drain_timeout_minutes} min.`,
+                    'Nothing is removed. Resume undoes it.',
+                  ],
+                  jobs,
+                )
+              }
+              disabled={!admin}
+              reason={why}
+            >
+              Stop new jobs
+            </Button>
+          )}
+          {resume.error ? (
+            <Message tone="problem">{`Could not resume. ${resume.error}`}</Message>
+          ) : null}
+          {drain.error ? (
+            <Message tone="problem">{`Could not stop new jobs. ${drain.error}`}</Message>
+          ) : null}
+        </Row>
+        <Row
+          title="Restart the crsp service"
+          line={`Restarts the agent on ${m.name}; no running job is stopped.`}
+        >
+          <Button
+            onPress={() => void navigate(restartPath(m))}
+            disabled={restartOff}
+            reason={!admin ? why : restartOff ? 'The machine is offline.' : undefined}
+          >
+            Restart
+          </Button>
+        </Row>
+        <Row
+          title="Remove from the pool"
+          line={
+            m.is_controller
+              ? `${m.name} is the PC the controller runs on. It leaves the pool; the controller keeps running and crsp is not uninstalled.`
+              : m.online
+                ? `${m.name} stops taking jobs, waits for the running jobs, then its runners, images, caches, settings and key go. A running job is never cut.`
+                : `${m.name} is offline. Its key is revoked at once and its runners are deregistered from GitHub.`
+          }
+        >
+          {removing && removeQ.question ? (
+            <Stack gap="tight">
+              <Text>{`Remove ${m.name}?`}</Text>
+              <BulletList
+                items={[...removeQ.question.items, ...removeQ.question.waitsFor]}
+              />
+              <Cluster>
+                <Button
+                  kind="danger"
+                  onPress={() => void removeQ.confirm()}
+                  busy={removeQ.busy}
+                  busyLabel="Removing"
+                >
+                  Remove
+                </Button>
+                <Button onPress={cancelRemove} disabled={removeQ.busy}>
+                  Cancel
+                </Button>
+              </Cluster>
+              {removeQ.error ? (
+                <Message tone="problem">{`Could not remove. ${removeQ.error}`}</Message>
+              ) : null}
+            </Stack>
+          ) : (
+            <Button
+              onPress={() => void look.run()}
+              busy={look.busy}
+              busyLabel="Reading what goes"
+              disabled={!admin}
+              reason={why}
+            >
+              Remove from pool
+            </Button>
+          )}
+          {look.error ? (
+            <Message tone="problem">{`Could not read what goes. ${look.error}`}</Message>
+          ) : null}
+        </Row>
+      </Stack>
+    </Pane>
+  );
+}

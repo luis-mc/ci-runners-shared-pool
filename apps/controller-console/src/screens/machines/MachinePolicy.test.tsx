@@ -44,14 +44,16 @@ describe('Machine policy section', () => {
     expect(lastPatch(api)).toEqual({ mode: 'paused' });
   });
 
-  it('saves the battery switch and the CPU cap at once', async () => {
+  it('saves the battery switch at once and the CPU cap with its own Save', async () => {
     const api = detail();
     renderApp(api, '/setup/machines/m1');
     await screen.findByRole('heading', { name: 'build-1' });
     fireEvent.click(screen.getByRole('switch', { name: 'Pause on battery' }));
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
     expect(lastPatch(api)).toEqual({ pause_on_battery: false });
+    // The CPU cap saves alone with its own button (LOOK185, Limits pane).
     fireEvent.click(screen.getByRole('radio', { name: '25%' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save CPU cap' }));
     await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(2));
     expect(lastPatch(api)).toEqual({ cpu_cap_pct: 25 });
   });
@@ -153,6 +155,7 @@ describe('Machine policy section', () => {
       .on('GET', '/api/v1/machines/:id', applying)
       .on('PATCH', '/api/v1/machines/:id', applying);
     fireEvent.click(screen.getByRole('radio', { name: '50%' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save CPU cap' }));
     expect(await screen.findByText('Setting the CPU cap.')).toBeTruthy();
     expect(screen.queryByText(/The CPU cap was not set/)).toBeNull();
     // The page reads again by itself and shows the result for 50.
